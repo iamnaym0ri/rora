@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
+import { Share2 } from "lucide-react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
+import { useTrackerChangeIndicator } from "../../verses/aestheticTrackerSignal.js";
 import "../../verse.css";
 
 function clamp01(v) {
@@ -247,6 +249,10 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
   const [stale, setStale] = useState(false);
 
   const verseType = normalizeVerseAvailabilityKey(userSubAccount?.versetype || verseName) || "aesthetics";
+  const { hasChange: trackerHasChange, markSeen: markTrackerSeen } = useTrackerChangeIndicator({
+    userSubAccount,
+    verseType,
+  });
   const trackerSettings = verseSettings?.tracker || {};
   const showWidget = trackerSettings?.showWidget !== false;
   const autoRefresh = trackerSettings?.autoRefresh !== false;
@@ -406,10 +412,23 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
   }, [autoRefresh, refreshIntervalSec, fetchTracker]);
 
   const openTracker = () => {
+    markTrackerSeen();
     emitIntent({
       type: "OPEN_AESTHETIC_TRACKER",
       from: "AestheticTrackerCard",
       payload: { verseType, source: variant },
+    });
+  };
+
+  // Owner-only share entry. This widget always renders the viewer's own seat,
+  // so the SHARE_TRACKER intent (external link + internal send) is safe here.
+  const shareSubAccId = userSubAccount?.id || null;
+  const shareTracker = () => {
+    if (!shareSubAccId) return;
+    emitIntent({
+      type: "SHARE_TRACKER",
+      from: "AestheticTrackerCard",
+      payload: { subAccId: String(shareSubAccId), verseType },
     });
   };
 
@@ -596,6 +615,12 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
           <div className="atrkV3__eventType">{eventType.replace(/_/g, " ")}</div>
         </div>
         <div className="atrkV3__status">
+          {trackerHasChange ? (
+            <div className="atrk-pill is-shift" data-role="tracker-change-indicator">
+              <span className="atrk-pill__pulse" aria-hidden="true" />
+              Shifted
+            </div>
+          ) : null}
           {stale ? <div className="atrk-pill is-stale">Updating</div> : null}
           <div className="atrk-pill">{relationship?.state || quick?.relationshipState || "forming"}</div>
         </div>
@@ -717,6 +742,17 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
         <button type="button" className="atrk-openBtn" onClick={openTracker}>
           Open Tracker
         </button>
+        {shareSubAccId ? (
+          <button
+            type="button"
+            className="atrk-shareBtn"
+            onClick={shareTracker}
+            aria-label="Share aesthetic tracker"
+          >
+            <Share2 size={14} className="atrk-shareBtn__icon" aria-hidden />
+            <span>Share</span>
+          </button>
+        ) : null}
         <button
           type="button"
           className="atrk-refreshBtn"

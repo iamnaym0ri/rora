@@ -22,12 +22,15 @@ function formatCount(n) {
   return String(num);
 }
 
-export default function SharedPostCard({ sharedContent, messageBody, createdAt, pending, onOpenOverlay }) {
-  const media = normalizeMedia(sharedContent?.media);
+export default function SharedPostCard({ sharedContent, messageBody, createdAt, pending, onOpenPost }) {
+  const media = normalizeMedia(sharedContent?.media || sharedContent?.visualMedia || sharedContent?.mediaUrls);
   const images = media.filter((item) => {
     const type = String(item?.type || "").toLowerCase();
+    const kind = String(item?.kind || "").toLowerCase();
     const url = String(item?.url || "").toLowerCase();
-    return type.startsWith("image") || type === "image" || /\.(png|jpe?g|webp|gif|bmp|svg)(\?|$)/.test(url);
+    if (!item?.url) return false;
+    if (type.startsWith("video") || kind === "video" || type.startsWith("audio") || kind === "audio") return false;
+    return type.startsWith("image") || type === "image" || kind === "image" || !type || type === "file" || /\.(png|jpe?g|webp|gif|bmp|svg)(\?|$)/.test(url);
   });
   const isSlideshow = images.length > 1;
   const [slideIndex, setSlideIndex] = useState(0);
@@ -69,13 +72,19 @@ export default function SharedPostCard({ sharedContent, messageBody, createdAt, 
   const handleClick = useCallback(() => {
     // Don't open overlay if user just swiped
     if (swiped.current) { swiped.current = false; return; }
-    if (onOpenOverlay) onOpenOverlay(safeIndex);
-  }, [onOpenOverlay, safeIndex]);
+    if (onOpenPost) onOpenPost(safeIndex);
+  }, [onOpenPost, safeIndex]);
 
   const verseType = sharedContent?.verseType || null;
   const verseFontClass = verseType ? resolveVerseFontClass(verseType) : "";
   const verseDisplayName = verseType ? resolveVerseDisplayName(verseType) : null;
-  const captionText = sharedContent?.text || "";
+  const captionText = String(
+    sharedContent?.text ||
+    sharedContent?.caption ||
+    sharedContent?.media?.caption ||
+    messageBody ||
+    ""
+  ).trim();
   const likeCount = Number(sharedContent?.likeCount || 0);
   const commentCount = Number(sharedContent?.commentCount || 0);
 

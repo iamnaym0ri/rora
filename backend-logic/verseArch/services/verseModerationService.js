@@ -80,12 +80,43 @@ export async function ensureTargetBelongsToVerse({
   roomId,
   messageId,
   reportedUserId,
+  postId,
   db = supabase,
 }) {
   if (targetType === "verse") return { ok: true };
   if (targetType === "channel") {
     if (!channelId) return { ok: false, code: 400, error: "channel_id required" };
     return ensureChannelBelongsToVerse({ db, verseId, channelId, roomId });
+  }
+  if (targetType === "post") {
+    if (!postId) return { ok: false, code: 400, error: "post_id required" };
+    const { data: postRow, error: postErr } = await db
+      .from("rora_posts")
+      .select("id, verse_id, verse_type")
+      .eq("id", String(postId))
+      .maybeSingle();
+    if (postErr) {
+      logger.warn({ err: postErr, postId }, "post lookup failed for report");
+      return { ok: false, code: 500, error: "post lookup failed" };
+    }
+    if (!postRow) return { ok: false, code: 404, error: "post not found" };
+    // Self-verse posts are instance-keyed: rora_posts.verse_id === String(verseId).
+    if (String(postRow.verse_id) === String(verseId)) return { ok: true };
+    // Predefined verses key posts by verse_type; accept when this verse's type
+    // matches the post's stored verse_id.
+    const { data: verseRow, error: verseErr } = await db
+      .from("verses")
+      .select("verse_id, verse_type")
+      .eq("verse_id", Number(verseId))
+      .maybeSingle();
+    if (verseErr) {
+      logger.warn({ err: verseErr, verseId }, "verse lookup failed for post report");
+      return { ok: false, code: 500, error: "post lookup failed" };
+    }
+    if (verseRow && String(postRow.verse_id) === String(verseRow.verse_type)) {
+      return { ok: true };
+    }
+    return { ok: false, code: 403, error: "post not in this verse" };
   }
   if (targetType === "message") {
     if (!messageId) return { ok: false, code: 400, error: "message_id required" };
@@ -279,6 +310,7 @@ export async function createReport({
   const channelId       = body?.channel_id ? Number(body.channel_id) : null;
   const roomId          = body?.room_id ? Number(body.room_id) : null;
   const messageId       = body?.message_id != null ? String(body.message_id) : null;
+  const postId          = body?.post_id != null ? String(body.post_id) : null;
   const reportedUserId  = body?.reported_user_id ? Number(body.reported_user_id) : null;
   const severity        = body?.severity ? String(body.severity).toLowerCase() : "normal";
 
@@ -289,6 +321,7 @@ export async function createReport({
     roomId,
     messageId,
     reportedUserId,
+    postId,
     db,
   });
   if (!targetCheck.ok) return targetCheck;
@@ -297,7 +330,10 @@ export async function createReport({
     verse_id: Number(verseId),
     channel_id: channelId,
     room_id: roomId,
-    message_id: messageId,
+    // The reports table has no dedicated post column, so post reports ride in
+    // `message_id` (target_type disambiguates). patchReport only ever touches
+    // status/notes — it never acts on message_id — so this is safe.
+    message_id: targetType === "post" ? postId : messageId,
     reported_user_id: reportedUserId,
     reporter_user_id: Number(reporterUserId),
     target_type: targetType,

@@ -96,6 +96,22 @@ function prettyBreakTag(value) {
     .join(" ");
 }
 
+const BREAKDOWN_MOTIF_STOPWORDS = new Set([
+  "a", "an", "the", "and", "or", "but", "of", "to", "in", "on", "at", "by",
+  "for", "with", "from", "into", "onto", "as", "is", "are", "was", "were",
+  "be", "been", "being", "this", "that", "these", "those", "it", "its",
+  "their", "your", "my", "our", "his", "her", "up", "out", "over", "under",
+  "then", "than", "so", "very", "just", "really", "you", "we", "they",
+  "posing", "poses", "posed", "holding", "holds", "showcasing", "showcase",
+  "featuring", "features", "wearing", "wears", "standing", "sitting",
+  "looking", "showing", "shows",
+]);
+
+function isUsefulBreakTag(value) {
+  const tag = normalizeBreakTag(value);
+  return tag.length > 1 && !BREAKDOWN_MOTIF_STOPWORDS.has(tag);
+}
+
 function normalizeBreakSentence(value) {
   const text = String(value ?? "").replace(/\s+/g, " ").trim();
   if (!text) return "";
@@ -130,6 +146,9 @@ function humanizeBreakReason(value) {
   if (!raw) return "";
 
   const low = raw.toLowerCase();
+  if (low.includes("visual style is close")) return "Visual style is close to this board.";
+  if (low.includes("visual match active")) return "Visual style read is active for this match.";
+  if (low.includes("shares")) return humanizeBreakText(raw);
   if (low.includes("embedding-aligned")) return "Strong style fit based on your saved posts.";
   if (low.includes("clip")) return "Visual vibe is close to this board.";
   if (low.includes("keyword")) return "Captions and tags line up with this board.";
@@ -141,7 +160,7 @@ function extractPostHashtags(post) {
   let tags = [];
   if (Array.isArray(post?.hashtags)) tags = post.hashtags;
   else if (typeof post?.hashtags === "string") tags = post.hashtags.split(",");
-  return [...new Set(tags.map(normalizeBreakTag).filter(Boolean))];
+  return [...new Set(tags.map(normalizeBreakTag).filter(isUsefulBreakTag))];
 }
 
 function buildFallbackBreakdown(post) {
@@ -152,10 +171,10 @@ function buildFallbackBreakdown(post) {
   return {
     title: "What's going on here",
     summary: firstMotif
-      ? `This post is tracking closest to ${firstMotif}.`
+      ? `Going by its tags, this leans toward ${firstMotif}.`
       : "Save this post to a board to start building your aesthetic profile.",
     motifs,
-    boardMatches: motifs.map((m) => ({ id: m.id, label: m.label, confidence: null, reason: "" })),
+    boardMatches: [],
     suggestions: [
       firstMotif
         ? `Save this to a ${firstMotif} board.`
@@ -203,11 +222,11 @@ function normalizeBreakdownPayload(raw, post) {
     .slice(0, 5);
 
   const matchesRaw =
-    Array.isArray(raw?.boardMatches) && raw.boardMatches.length
+    Array.isArray(raw?.boardMatches)
       ? raw.boardMatches
-      : Array.isArray(raw?.matches) && raw.matches.length
+      : Array.isArray(raw?.matches)
       ? raw.matches
-      : topAesthetics;
+      : [];
 
   const matchSeen = new Set();
   const boardMatches = (Array.isArray(matchesRaw) ? matchesRaw : [])
@@ -264,7 +283,7 @@ function normalizeBreakdownPayload(raw, post) {
       humanizeBreakText(firstLegacyLine) ||
       fallback.summary,
     motifs: motifs.length ? motifs : fallback.motifs,
-    boardMatches: (boardMatches.length ? boardMatches : fallback.boardMatches).map((item) => ({
+    boardMatches: boardMatches.map((item) => ({
       ...item,
       reason: humanizeBreakReason(item?.reason),
     })),

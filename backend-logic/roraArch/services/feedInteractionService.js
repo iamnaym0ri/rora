@@ -57,6 +57,105 @@ async function loadPostMeta(postId) {
   return data;
 }
 
+function parseMaybeJson(value) {
+  if (typeof value !== "string") return value;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    return trimmed;
+  }
+}
+
+function firstNonEmptyString(...values) {
+  for (const value of values) {
+    const text = String(value || "").trim();
+    if (text) return text;
+  }
+  return "";
+}
+
+function isVideoShareUrl(url = "") {
+  return /\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/i.test(String(url || "").trim());
+}
+
+function collectSharedPostMedia(value, assumedType = "") {
+  const parsed = parseMaybeJson(value);
+  if (!parsed) return [];
+  if (typeof parsed === "string") {
+    const url = parsed.trim();
+    if (!url) return [];
+    return [{ url, type: assumedType || (isVideoShareUrl(url) ? "video" : "image") }];
+  }
+  if (Array.isArray(parsed)) {
+    return parsed.flatMap((item) => collectSharedPostMedia(item, assumedType));
+  }
+  if (typeof parsed !== "object") return [];
+
+  const directUrl = firstNonEmptyString(
+    parsed.url,
+    parsed.src,
+    parsed.publicUrl,
+    parsed.public_url,
+    parsed.mediaUrl,
+    parsed.media_url,
+    parsed.image,
+    parsed.image_url,
+    parsed.href,
+    parsed.fileUrl,
+    parsed.file_url,
+    parsed.path
+  );
+  const nested = [
+    ...collectSharedPostMedia(parsed.visualMedia, "image"),
+    ...collectSharedPostMedia(parsed.mediaUrls, assumedType),
+    ...collectSharedPostMedia(parsed.media_urls, assumedType),
+    ...collectSharedPostMedia(parsed.previewImages, "image"),
+    ...collectSharedPostMedia(parsed.images, "image"),
+    ...(parsed.media === parsed ? [] : collectSharedPostMedia(parsed.media, assumedType)),
+    ...collectSharedPostMedia(parsed.items, assumedType),
+  ];
+
+  const own = directUrl
+    ? [{
+        ...parsed,
+        url: directUrl,
+        type: parsed.type || parsed.kind || parsed.mediaType || parsed.media_type || assumedType || (isVideoShareUrl(directUrl) ? "video" : "image"),
+      }]
+    : [];
+
+  const seen = new Set();
+  return [...own, ...nested].filter((item) => {
+    const url = String(item?.url || "").trim();
+    if (!url || seen.has(url)) return false;
+    seen.add(url);
+    return true;
+  });
+}
+
+function pickSharedPostText(postData, contentPreview) {
+  const media = parseMaybeJson(postData?.media);
+  const metadata = postData?.metadata && typeof postData.metadata === "object" ? postData.metadata : {};
+  return firstNonEmptyString(
+    postData?.text_content,
+    postData?.caption,
+    media?.caption,
+    media?.text,
+    metadata?.caption,
+    metadata?.blocks?.caption,
+    contentPreview
+  );
+}
+
+function inferSharedPostVerseType({ postData, contentType, navTarget }) {
+  const explicit = firstNonEmptyString(postData?.verse_type, navTarget?.verseType, navTarget?.verseKey);
+  if (explicit) return explicit;
+  const type = String(contentType || "").trim().toLowerCase();
+  if (type.endsWith("_post")) return type.slice(0, -"_post".length);
+  return null;
+}
+
 // ─── Like Toggle (V2) ────────────────────────────────────────
 
 /**
@@ -410,9 +509,27 @@ export async function shareContent(req, res) {
     // Load content data for DM embed
     let postData = null;
     let boardData = null;
+    let trackerData = null;
     const normalizedContentType = String(contentType || "").trim().toLowerCase();
 
-    if (normalizedContentType === "board") {
+    if (normalizedContentType === "tracker") {
+      // Tracker share — the contentId is the verse seat (subaccount) id. Pull
+      // the cached snapshot headline so the DM embed can render a real
+      // tracker card instead of a bare "shared something" line.
+      if (Number.isFinite(numericContentId) && numericContentId > 0) {
+        const { data, error: trackerErr } = await supabase
+          .from("verse_sub_accounts")
+          .select("id, versetype, profiledata, acc_settings")
+          .eq("id", numericContentId)
+          .maybeSingle();
+
+        if (trackerErr) {
+          logger.warn({ err: trackerErr, context: 'shareContent.trackerLookup' }, 'Tracker lookup failed, continuing without embed');
+        } else {
+          trackerData = data;
+        }
+      }
+    } else if (normalizedContentType === "board") {
       // Board share — load board details from verse_boards
       if (Number.isFinite(numericContentId) && numericContentId > 0) {
         const { data, error: boardErr } = await supabase
@@ -431,7 +548,7 @@ export async function shareContent(req, res) {
       // Post share — load post data from rora_posts
       const { data, error: postErr } = await supabase
         .from("rora_posts")
-        .select("id, text_content, media, post_type, verse_type, like_count, comment_count")
+        .select("id, user_id, text_content, media, metadata, post_type, verse_type, verse_id, verse_subaccount_id, like_count, comment_count")
         .eq("id", numericContentId)
         .maybeSingle();
 
@@ -445,7 +562,32 @@ export async function shareContent(req, res) {
     // Deliver via DM (find or create thread, then send message with shared content meta)
     const thread = await findOrCreateDirectThread(userId, numericFriendId);
 
-    const sharedContentMeta = normalizedContentType === "board"
+    const trackerSnapshot = trackerData
+      ? (trackerData.acc_settings?.aesthetic_tracker || trackerData.acc_settings?.aestheticTracker || null)
+      : null;
+    const trackerCoreIdentity = trackerSnapshot?.layers?.core?.identity || trackerSnapshot?.identity || null;
+    const trackerLabel = trackerCoreIdentity?.label
+      || trackerCoreIdentity?.primaryAestheticLabel
+      || trackerCoreIdentity?.primaryAestheticId
+      || null;
+    const sharedPostText = pickSharedPostText(postData, contentPreview);
+    const sharedPostMedia = collectSharedPostMedia(postData?.media);
+
+    const sharedContentMeta = normalizedContentType === "tracker"
+      ? {
+          contentId: String(contentId),
+          contentType: "tracker",
+          verseType: trackerData?.versetype || navTarget?.verseType || null,
+          trackerLabel: trackerLabel,
+          trackerStatus: trackerSnapshot?.layers?.core?.signals?.evolutionStatus
+            || trackerSnapshot?.status
+            || "forming",
+          ownerName: trackerData?.profiledata?.name || trackerData?.profiledata?.displayName || null,
+          ownerPfp: trackerData?.profiledata?.pfp || null,
+          accent: trackerSnapshot?.theme?.accent || null,
+          navTarget: navTarget || null,
+        }
+      : normalizedContentType === "board"
       ? {
           contentId: String(contentId),
           contentType: "board",
@@ -460,18 +602,24 @@ export async function shareContent(req, res) {
       : {
           contentId: String(contentId),
           contentType,
+          source: postData?.verse_type ? "verse" : "main",
           postType: postData?.post_type || null,
-          verseType: postData?.verse_type || null,
-          text: postData?.text_content || null,
-          media: postData?.media || null,
+          verseType: inferSharedPostVerseType({ postData, contentType, navTarget }),
+          verseId: postData?.verse_id || navTarget?.verseId || null,
+          authorUserId: postData?.user_id || navTarget?.profileUserId || navTarget?.userId || null,
+          authorSubaccountId: postData?.verse_subaccount_id || navTarget?.subaccountId || null,
+          text: sharedPostText || null,
+          media: sharedPostMedia.length > 0 ? sharedPostMedia : null,
           likeCount: postData?.like_count || 0,
           commentCount: postData?.comment_count || 0,
           navTarget: navTarget || null,
         };
 
-    const messageBody = normalizedContentType === "board"
+    const messageBody = normalizedContentType === "tracker"
+      ? contentPreview || (trackerLabel ? `Shared an aesthetic: ${trackerLabel}` : "Shared an aesthetic tracker with you.")
+      : normalizedContentType === "board"
       ? contentPreview || boardData?.name || "Shared a board with you."
-      : contentPreview || postData?.text_content || "Shared a post with you.";
+      : contentPreview || sharedPostText || "Shared a post with you.";
 
     await addMessage({
       threadId: thread.id,

@@ -118,7 +118,7 @@ test.describe("mobile-overview-phase6", () => {
       expect(primaryWidth.cardWidth).toBeLessThanOrEqual(primaryWidth.viewportWidth);
 
       // 6. Slot/subaccount cards fit width.
-      const slots = page.locator(".main-overview-mobile-slot");
+      const slots = page.locator(".main-overview-mobile-slot-chip");
       expect(await slots.count()).toBeGreaterThanOrEqual(2);
       const slotCount = await slots.count();
       for (let i = 0; i < slotCount; i += 1) {
@@ -162,6 +162,47 @@ test.describe("mobile-overview-phase6", () => {
     }));
     expect(sheetMetrics.width).toBeLessThanOrEqual(sheetMetrics.viewportWidth + 1);
     await expectNoHorizontalOverflow(page);
+
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(page.locator(".main-overview-mobile-panel")).toHaveCount(0);
+    await expect(page.locator(".main-overview-section.is-phone-overview"))
+      .toHaveAttribute("data-phone-overview-view", "cockpit");
+  });
+
+  test("aesthetic panel switch shows loading veil and remains closable", async ({ page }) => {
+    await preparePhoneOverview(page, { width: 390, height: 844 });
+
+    await page.route("**/verses/activity**", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          items: [
+            {
+              id: "aesthetic-delayed-activity",
+              activity_type: "like_post",
+              is_read: false,
+              created_at: "2026-05-20T10:00:00.000Z",
+              payload: { actor: { username: "fanorbit", displayName: "fan orbit" } },
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.getByRole("button", { name: "Open panel" }).click();
+    await expect(page.locator(".main-mobile-sheet")).toBeVisible();
+    await expect(page.locator(".main-overview-native-aesthetic")).toBeVisible();
+
+    const surface = page.locator(".main-overview-mobile-panel-surface");
+    await page.getByRole("tab", { name: "Activity" }).click();
+    await expect(surface).toHaveAttribute("data-panel-key", "activity");
+    await expect(surface).toHaveAttribute("data-loading", "true");
+    await expect(surface.locator(".main-overview-mobile-panel-loading")).toBeVisible();
+
+    await expect(surface).toHaveAttribute("data-loading", "false");
+    await expect(page.locator(".activity-list")).toBeVisible();
 
     await page.getByRole("button", { name: "Close", exact: true }).click();
     await expect(page.locator(".main-overview-mobile-panel")).toHaveCount(0);
@@ -225,7 +266,8 @@ test.describe("mobile-overview-phase6", () => {
     await preparePhoneOverview(page, { width: 390, height: 844 });
 
     // Anime slot (non-aesthetic) exposes the profile content tabs with activity.
-    await page.locator(".main-overview-mobile-slot").nth(1).click();
+    await page.locator(".main-overview-mobile-slot-chip").nth(1).click();
+    await page.getByRole("button", { name: "Open panel" }).click();
     await expect(page.locator(".main-overview-mobile-panel")).toBeVisible();
 
     // Scope to the profile content tabs (the panel rail also has an "Activity" tab).

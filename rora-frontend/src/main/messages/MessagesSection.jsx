@@ -37,11 +37,12 @@ import { normalizeCallFailure, noticeFromTokenStatus } from "./vc/lib/vcFormat.j
 import LoadingState from "../../components/LoadingState.jsx";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 import SharedPostCard from "./components/SharedPostCard.jsx";
-import SharedPostOverlay from "./components/SharedPostOverlay.jsx";
 import SharedBoardCard from "./components/SharedBoardCard.jsx";
+import SharedPostDeepLinkPrompt from "./components/SharedPostDeepLinkPrompt.jsx";
 import JoinVerseModal from "./components/JoinVerseModal.jsx";
 import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
 import useMobileViewport from "../mobile/useMobileViewport.js";
+import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 
 const COMPOSER_MIN_HEIGHT = 40;
@@ -49,7 +50,6 @@ const COMPOSER_MAX_HEIGHT = 176;
 const ACTIVE_POLL_MS = 4500;
 const LIST_POLL_MS = 15000;
 const BG_POLL_MS = 60000;
-const EMOJI_SET = ["😀", "😂", "🔥", "❤️", "😭", "🙏", "👀", "✨", "👍", "👏", "🎧", "🎯"];
 
 function isGifAttachment(item) {
   return String(item?.type || "").toLowerCase() === "gif";
@@ -168,9 +168,130 @@ function decorateVerseTitle(value) {
   return `✨ ${clean} ✨`;
 }
 
-export default function MessagesSection({ versePriorityContext = null }) {
+function normalizeVerseKey(value) {
+  const key = String(value || "").trim().toLowerCase();
+  return key === "aesthetic" ? "aesthetics" : key;
+}
+
+function firstNumberId(...values) {
+  for (const value of values) {
+    const next = Number(value);
+    if (Number.isFinite(next) && next > 0) return next;
+  }
+  return null;
+}
+
+function firstTextValue(...values) {
+  for (const value of values) {
+    if (value == null) continue;
+    const next = String(value).trim();
+    if (next) return next;
+  }
+  return "";
+}
+
+function resolveSharedPostId(sharedContent = {}) {
+  const navTarget = sharedContent?.navTarget || {};
+  const params = navTarget?.params || {};
+  return firstTextValue(
+    navTarget.postId,
+    navTarget.post_id,
+    params.postId,
+    params.post_id,
+    sharedContent.postId,
+    sharedContent.post_id,
+    sharedContent.contentId,
+    sharedContent.id
+  );
+}
+
+function resolveSharedPostVerseType(sharedContent = {}) {
+  const navTarget = sharedContent?.navTarget || {};
+  const params = navTarget?.params || {};
+  const explicit = normalizeVerseKey(firstTextValue(
+    navTarget.verseType,
+    navTarget.verseKey,
+    navTarget.verse_type,
+    navTarget.verse_key,
+    params.verseType,
+    params.verseKey,
+    params.verse_type,
+    params.verse_key,
+    sharedContent.verseType,
+    sharedContent.verseKey,
+    sharedContent.verse_type,
+    sharedContent.verse_key
+  ));
+  if (explicit) return explicit;
+  const contentType = String(sharedContent?.contentType || "").trim().toLowerCase();
+  if (contentType.endsWith("_post")) return normalizeVerseKey(contentType.slice(0, -"_post".length));
+  if (contentType === "verse-post" || contentType === "verse_post") {
+    return normalizeVerseKey(navTarget.verse || params.verse || "");
+  }
+  return "";
+}
+
+function resolveSharedPostVerseId(sharedContent = {}) {
+  const navTarget = sharedContent?.navTarget || {};
+  const params = navTarget?.params || {};
+  return firstNumberId(
+    navTarget.verseId,
+    navTarget.verse_id,
+    params.verseId,
+    params.verse_id,
+    sharedContent.verseId,
+    sharedContent.verse_id
+  );
+}
+
+function resolveSharedMainPostOwnerId(sharedContent = {}) {
+  const navTarget = sharedContent?.navTarget || {};
+  const params = navTarget?.params || {};
+  return firstNumberId(
+    navTarget.profileUserId,
+    navTarget.profile_user_id,
+    navTarget.userId,
+    navTarget.user_id,
+    params.profileUserId,
+    params.profile_user_id,
+    params.userId,
+    params.user_id,
+    sharedContent.profileUserId,
+    sharedContent.profile_user_id,
+    sharedContent.authorUserId,
+    sharedContent.author_user_id,
+    sharedContent.ownerUserId,
+    sharedContent.owner_user_id,
+    sharedContent.userId,
+    sharedContent.user_id
+  );
+}
+
+function resolveSharedPostKind(sharedContent = {}) {
+  const value = String(sharedContent?.postType || sharedContent?.contentType || "").trim().toLowerCase();
+  return value.includes("tweet") ? "tweet" : "post";
+}
+
+function titleCaseVerse(value) {
+  const key = normalizeVerseKey(value);
+  if (!key) return "Verse";
+  return key
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((chunk) => chunk.charAt(0).toUpperCase() + chunk.slice(1))
+    .join(" ");
+}
+
+export default function MessagesSection({ versePriorityContext = null, refreshVersePriorityContext = null }) {
   const { user } = useAuth();
-  const { inboxFocusIntent, clearInboxFocusIntent, setComposerOpen, setVerseSettingsOpen } = useMain();
+  const {
+    inboxFocusIntent,
+    clearInboxFocusIntent,
+    setComposerOpen,
+    setVerseSettingsOpen,
+    openProfileForUser,
+    pushInboxFocusIntent,
+  } = useMain();
   const navigate = useNavigate();
   const { isPhone } = useMobileViewport();
   const fileInputRef = useRef(null);
@@ -220,7 +341,6 @@ export default function MessagesSection({ versePriorityContext = null }) {
   const [tabletLookIntoVerseIndex, setTabletLookIntoVerseIndex] = useState(0);
   const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
 
-  const [emojiOpen, setEmojiOpen] = useState(false);
   const [gifPickerOpen, setGifPickerOpen] = useState(false);
   const [selectedGif, setSelectedGif] = useState(null);
   const [gifAvailability, setGifAvailability] = useState({
@@ -253,8 +373,9 @@ export default function MessagesSection({ versePriorityContext = null }) {
   const realtimeEnabled = getRealtimeEnabled();
   const showDevRealtimeLabel = String(import.meta.env.VITE_MAIN_MESSAGES_SHOW_REALTIME_LABEL || "").trim() === "1";
 
-  const [sharedPostOverlay, setSharedPostOverlay] = useState(null);
-  const [sharedLikeCache, setSharedLikeCache] = useState({});
+  const [sharedPostDeepLinkPrompt, setSharedPostDeepLinkPrompt] = useState(null);
+  const [sharedPostDeepLinkBusy, setSharedPostDeepLinkBusy] = useState(false);
+  const [imageViewer, setImageViewer] = useState(null);
   const [joinVerseModal, setJoinVerseModal] = useState(null);
 
   const [groupDraftOpen, setGroupDraftOpen] = useState(false);
@@ -266,6 +387,32 @@ export default function MessagesSection({ versePriorityContext = null }) {
   // Only consulted while the shell is in phone mode (<600px).
   const [phoneThreadOpen, setPhoneThreadOpen] = useState(false);
   const [phoneDetailsOpen, setPhoneDetailsOpen] = useState(false);
+  useBodyScrollLock(!!imageViewer);
+
+  const openImageAttachmentViewer = useCallback((item = {}) => {
+    const url = String(item?.url || "").trim();
+    if (!url) return;
+    setImageViewer({
+      url,
+      name: String(item?.name || "attachment").trim() || "attachment",
+    });
+  }, []);
+
+  const closeImageAttachmentViewer = useCallback(() => {
+    setImageViewer(null);
+  }, []);
+
+  useEffect(() => {
+    if (!imageViewer) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        closeImageAttachmentViewer();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [closeImageAttachmentViewer, imageViewer]);
+
   const closePhoneThread = useCallback(() => {
     setPhoneThreadOpen(false);
     setPhoneDetailsOpen(false);
@@ -715,7 +862,6 @@ export default function MessagesSection({ versePriorityContext = null }) {
   useEffect(() => {
     setComposerText("");
     setSelectedGif(null);
-    setEmojiOpen(false);
     setGifPickerOpen(false);
     setUploadPercent(0);
     setAttachmentsNotice("");
@@ -989,24 +1135,57 @@ export default function MessagesSection({ versePriorityContext = null }) {
 
   const joinedVerseKeys = useMemo(() => {
     const rows = versePriorityContext?.joinedVerses || [];
-    return new Set(rows.map((row) => String(row?.verseType || row?.verseKey || "").toLowerCase()).filter(Boolean));
+    return new Set(rows.map((row) => normalizeVerseKey(row?.verseType || row?.verseKey)).filter(Boolean));
   }, [versePriorityContext?.joinedVerses]);
 
   const isUserInVerse = useCallback((verseType) => {
-    if (!verseType) return false;
-    return joinedVerseKeys.has(String(verseType).toLowerCase());
+    const key = normalizeVerseKey(verseType);
+    if (!key) return false;
+    return joinedVerseKeys.has(key);
   }, [joinedVerseKeys]);
 
-  const handleJoinVerseFromShared = useCallback(async (verseType) => {
-    if (!verseType) return;
-    try {
-      await axios.post("/rora/main/verses/join", { verseType: verseType.toLowerCase() });
-      toast.success(`Joined ${verseType.charAt(0).toUpperCase() + verseType.slice(1)} Verse`);
-      setSharedPostOverlay(null);
-    } catch (err) {
-      toast.error(err?.response?.data?.message || "Failed to join verse.");
+  const deepLinkToVersePost = useCallback(async ({ verseType, postId, verseId = null } = {}) => {
+    const verseKey = normalizeVerseKey(verseType);
+    const targetPostId = String(postId || "").trim();
+    if (!verseKey || !targetPostId) {
+      toast.error("Could not open this verse post.");
+      return;
     }
-  }, []);
+
+    try {
+      await Promise.race([
+        emitVerseEnter({
+          verseKey,
+          surface: "messages",
+          context: {
+            source: "dm_shared_post",
+            postId: targetPostId,
+          },
+        }),
+        new Promise((resolve) => setTimeout(resolve, 350)),
+      ]);
+    } catch {
+      // Do not block navigation on analytics/activity failures.
+    }
+
+    const routeState = {};
+    if (Number.isFinite(Number(verseId)) && Number(verseId) > 0) {
+      routeState.verseId = Number(verseId);
+    }
+    navigate(`/verse/${encodeURIComponent(verseKey)}/feed?focusPostId=${encodeURIComponent(targetPostId)}`, {
+      state: Object.keys(routeState).length ? routeState : undefined,
+    });
+  }, [navigate]);
+
+  const joinVerseForSharedPost = useCallback(async (verseType) => {
+    const verseKey = normalizeVerseKey(verseType);
+    if (!verseKey) return false;
+    const res = await axios.post("/rora/main/verses/join", { verseType: verseKey });
+    await refreshVersePriorityContext?.();
+    const alreadyJoined = res?.data?.alreadyJoined === true;
+    toast.success(alreadyJoined ? `Already joined ${titleCaseVerse(verseKey)} Verse.` : `Joined ${titleCaseVerse(verseKey)} Verse`);
+    return true;
+  }, [refreshVersePriorityContext]);
 
   const deepLinkToBoard = useCallback((verseType, boardId) => {
     if (!verseType || !boardId) return;
@@ -1040,32 +1219,92 @@ export default function MessagesSection({ versePriorityContext = null }) {
     }
   }, [joinVerseModal, deepLinkToBoard]);
 
-  const openSharedPostOverlay = useCallback(async (sharedContent, initialSlide = 0) => {
-    const cid = String(sharedContent?.contentId || "");
-    // Always fetch fresh like status from backend BEFORE showing the overlay
-    if (cid) {
+  const deepLinkToMainPost = useCallback(async (sharedContent = {}) => {
+    const postId = resolveSharedPostId(sharedContent);
+    if (!postId) {
+      toast.error("Could not open this post.");
+      return;
+    }
+
+    let ownerUserId = resolveSharedMainPostOwnerId(sharedContent);
+    let postKind = resolveSharedPostKind(sharedContent);
+
+    if (!ownerUserId) {
       try {
-        const res = await axios.get(`/rora/main/content/${cid}`);
-        const post = res.data;
-        const counters = post?.counters || {};
-        setSharedLikeCache((prev) => ({
-          ...prev,
-          [cid]: {
-            liked: post?.likedByMe === true,
-            likeCount: Number(counters.likeCount ?? post?.likeCount ?? sharedContent?.likeCount ?? 0),
-          },
-        }));
+        const res = await axios.get(`/rora/main/content/${encodeURIComponent(postId)}`);
+        ownerUserId = firstNumberId(res?.data?.author?.userId, res?.data?.authorUserId, res?.data?.userId);
+        postKind = resolveSharedPostKind({ ...sharedContent, postType: res?.data?.postType });
       } catch {
-        // fall back to snapshot data from the shared content
+        // The content endpoint only resolves Main-native posts; verse posts are routed separately.
       }
     }
-    setSharedPostOverlay({ sharedContent, initialSlide });
-  }, []);
 
-  const handleSharedLikeChange = useCallback((contentId, liked, likeCount) => {
-    if (!contentId) return;
-    setSharedLikeCache((prev) => ({ ...prev, [String(contentId)]: { liked, likeCount } }));
-  }, []);
+    if (!ownerUserId) {
+      toast.error("Could not find the profile for this post.");
+      return;
+    }
+
+    pushInboxFocusIntent({
+      surface: "profile",
+      profileUserId: ownerUserId,
+      mode: "content",
+      navTarget: {
+        route: "profile",
+        userId: ownerUserId,
+        postId,
+        postType: postKind,
+        view: "content",
+      },
+      focusTarget: {
+        surface: "profile",
+        entityType: postKind,
+        entityId: postId,
+        action: "highlight",
+        view: "content",
+      },
+    });
+
+    const search = postKind === "post" ? `?post=${encodeURIComponent(postId)}` : "";
+    await openProfileForUser(ownerUserId, search ? { search } : undefined);
+  }, [openProfileForUser, pushInboxFocusIntent]);
+
+  const handleSharedPostOpen = useCallback(async (sharedContent) => {
+    const postId = resolveSharedPostId(sharedContent);
+    if (!postId) {
+      toast.error("Could not open this post.");
+      return;
+    }
+
+    const verseType = resolveSharedPostVerseType(sharedContent);
+    if (verseType) {
+      setSharedPostDeepLinkPrompt({
+        sharedContent,
+        verseType,
+        verseId: resolveSharedPostVerseId(sharedContent),
+        postId,
+      });
+      return;
+    }
+
+    await deepLinkToMainPost(sharedContent);
+  }, [deepLinkToMainPost]);
+
+  const confirmSharedPostDeepLink = useCallback(async ({ joinFirst = false } = {}) => {
+    if (!sharedPostDeepLinkPrompt || sharedPostDeepLinkBusy) return;
+    const { verseType, postId, verseId } = sharedPostDeepLinkPrompt;
+    setSharedPostDeepLinkBusy(true);
+    try {
+      if (joinFirst) {
+        await joinVerseForSharedPost(verseType);
+      }
+      setSharedPostDeepLinkPrompt(null);
+      await deepLinkToVersePost({ verseType, postId, verseId });
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Failed to open this verse post.");
+    } finally {
+      setSharedPostDeepLinkBusy(false);
+    }
+  }, [deepLinkToVersePost, joinVerseForSharedPost, sharedPostDeepLinkBusy, sharedPostDeepLinkPrompt]);
 
   const lookIntoRows = useMemo(
     () => buildLookIntoRows(lookInto, metaMap, { defaultVerse: versePriorityContext?.defaultVerse }),
@@ -1387,12 +1626,6 @@ export default function MessagesSection({ versePriorityContext = null }) {
       if (target) revokeComposerDraft(target);
       return prev.filter((row) => row.id !== draftId);
     });
-  }, []);
-
-  const appendEmoji = useCallback((emoji) => {
-    setComposerText((prev) => `${prev}${emoji}`);
-    setEmojiOpen(false);
-    queueMicrotask(() => composerInputRef.current?.focus());
   }, []);
 
   const selectGif = useCallback((gif) => {
@@ -2279,6 +2512,41 @@ export default function MessagesSection({ versePriorityContext = null }) {
     cycleTabletLookIntoVerse(deltaX < 0 ? 1 : -1);
   }, [cycleTabletLookIntoVerse, tabletCollapsedRailMode]);
 
+  // Phone-only horizontal swipe nav. Shared start ref (touches are sequential).
+  const phoneSwipeRef = useRef(null);
+  const onPhoneSwipeStart = useCallback((event) => {
+    if (!isPhone) return;
+    const touch = event.touches?.[0];
+    if (!touch) return;
+    phoneSwipeRef.current = { x: touch.clientX, y: touch.clientY };
+  }, [isPhone]);
+  const readPhoneSwipe = (event) => {
+    const start = phoneSwipeRef.current;
+    phoneSwipeRef.current = null;
+    const touch = event.changedTouches?.[0];
+    if (!start || !touch) return null;
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    // Horizontal-dominant gesture only, so vertical list scroll is untouched.
+    if (Math.abs(deltaX) < 60 || Math.abs(deltaX) <= Math.abs(deltaY) * 1.3) return null;
+    return deltaX;
+  };
+  // List screen: DMs → swipe right → Look Into; Look Into → swipe left → DMs.
+  const onPhoneListSwipeEnd = useCallback((event) => {
+    if (!isPhone) return;
+    const deltaX = readPhoneSwipe(event);
+    if (deltaX == null) return;
+    if (leftRailTab === "dms" && deltaX > 0) switchToLookIntoRail();
+    else if (leftRailTab === "lookInto" && deltaX < 0) switchToDmRail();
+  }, [isPhone, leftRailTab, switchToDmRail, switchToLookIntoRail]);
+  // Chat screen: swipe left → back to whichever list the chat came from.
+  const onPhoneThreadSwipeEnd = useCallback((event) => {
+    if (!isPhone || !phoneThreadOpen) return;
+    const deltaX = readPhoneSwipe(event);
+    if (deltaX == null) return;
+    if (deltaX < 0) closePhoneThread();
+  }, [closePhoneThread, isPhone, phoneThreadOpen]);
+
   return (
     <section className={`main-section main-messages-section${isPhone ? " is-phone-messages" : ""}`} data-phone-view={isPhone ? (phoneThreadScreen ? "thread" : "list") : undefined}>
       <div className="main-messages-layout">
@@ -2290,6 +2558,8 @@ export default function MessagesSection({ versePriorityContext = null }) {
             className={`main-messages-left${isTabletMessagesLayout ? " is-tablet-rail" : ""}${isTabletMessagesLayout && !tabletRailExpanded ? " is-tablet-collapsed" : ""}${isTabletMessagesLayout && tabletRailExpanded ? " is-tablet-expanded" : ""}`}
             data-collapsed-mode={tabletCollapsedRailMode}
             data-verse-key={tabletCollapsedRailMode === "lookInto" ? activeCollapsedLookIntoVerseKey : ""}
+            onTouchStart={isPhone ? onPhoneSwipeStart : undefined}
+            onTouchEnd={isPhone ? onPhoneListSwipeEnd : undefined}
           >
             {isTabletMessagesLayout && !tabletRailExpanded ? (
               <div
@@ -2425,7 +2695,11 @@ export default function MessagesSection({ versePriorityContext = null }) {
             )}
           </aside>
 
-          <div className="main-messages-center">
+          <div
+            className="main-messages-center"
+            onTouchStart={isPhone ? onPhoneSwipeStart : undefined}
+            onTouchEnd={isPhone ? onPhoneThreadSwipeEnd : undefined}
+          >
             {!showComposer ? (
               <div className="main-empty-state">
                 <p>Select a conversation to start chatting or make some friends :)</p>
@@ -2623,7 +2897,41 @@ export default function MessagesSection({ versePriorityContext = null }) {
                                   </div>
                                 ) : null}
                                 {messageMeta.type === "shared_content" && messageMeta.sharedContent ? (
-                                  String(messageMeta.sharedContent.contentType || "").toLowerCase() === "board" ? (
+                                  String(messageMeta.sharedContent.contentType || "").toLowerCase() === "tracker" ? (
+                                    /* Foundation card — the dedicated tracker-share UI pass can
+                                       replace this with a richer SharedTrackerCard. Reads the
+                                       tracker meta the backend attaches (trackerLabel / trackerStatus
+                                       / ownerName / accent). */
+                                    <div
+                                      className="main-chat-shared-tracker-card"
+                                      style={messageMeta.sharedContent.accent ? { "--shared-tracker-accent": messageMeta.sharedContent.accent } : undefined}
+                                    >
+                                      <div className="main-chat-shared-tracker-head">
+                                        {/^(https?:|data:|blob:)/i.test(String(messageMeta.sharedContent.ownerPfp || "")) ? (
+                                          <img
+                                            src={messageMeta.sharedContent.ownerPfp}
+                                            alt=""
+                                            className="main-chat-shared-tracker-avatar"
+                                          />
+                                        ) : (
+                                          <span className="main-chat-shared-tracker-avatar is-fallback" aria-hidden="true">
+                                            {String(messageMeta.sharedContent.ownerName || messageMeta.sharedContent.trackerLabel || "R").charAt(0).toUpperCase()}
+                                          </span>
+                                        )}
+                                        <div className="main-chat-shared-tracker-copy">
+                                          <span className="main-chat-shared-tracker-kicker">
+                                            {(messageMeta.sharedContent.ownerName || (mine ? "your" : selectedMainThreadName))} · aesthetic tracker
+                                          </span>
+                                          <strong className="main-chat-shared-tracker-label">
+                                            {messageMeta.sharedContent.trackerLabel || "Still forming"}
+                                          </strong>
+                                          {messageMeta.sharedContent.trackerStatus ? (
+                                            <small className="main-chat-shared-tracker-status">{messageMeta.sharedContent.trackerStatus}</small>
+                                          ) : null}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  ) : String(messageMeta.sharedContent.contentType || "").toLowerCase() === "board" ? (
                                     <SharedBoardCard
                                       sharedContent={messageMeta.sharedContent}
                                       senderDisplayName={mine ? "your" : selectedMainThreadName}
@@ -2639,7 +2947,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
                                       messageBody={message.body}
                                       createdAt={message.createdAt}
                                       pending={message.pending}
-                                      onOpenOverlay={(slideIdx) => openSharedPostOverlay(messageMeta.sharedContent, slideIdx)}
+                                      onOpenPost={() => handleSharedPostOpen(messageMeta.sharedContent)}
                                     />
                                   )
                                 ) : (
@@ -2651,9 +2959,9 @@ export default function MessagesSection({ versePriorityContext = null }) {
                                           const key = `${message.id}-m-${idx}`;
                                           if (imageLike && item?.url) {
                                             return (
-                                              <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="main-chat-attachment-link is-image">
+                                              <button key={key} type="button" className="main-chat-attachment-link is-image" onClick={() => openImageAttachmentViewer(item)}>
                                                 <img src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
-                                              </a>
+                                              </button>
                                             );
                                           }
                                           if (item?.url) {
@@ -2744,9 +3052,9 @@ export default function MessagesSection({ versePriorityContext = null }) {
                                       const key = `${message.id || message.messageId}-m-${idx}`;
                                       if (imageLike && item?.url) {
                                         return (
-                                          <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="main-chat-attachment-link is-image">
+                                          <button key={key} type="button" className="main-chat-attachment-link is-image" onClick={() => openImageAttachmentViewer(item)}>
                                             <img src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
-                                          </a>
+                                          </button>
                                         );
                                       }
                                       if (item?.url) {
@@ -2807,13 +3115,9 @@ export default function MessagesSection({ versePriorityContext = null }) {
                   gifEnabled={gifEnabled}
                   selectedGif={selectedGif}
                   onRemoveSelectedGif={removeSelectedGif}
-                  emojiOpen={emojiOpen}
-                  onToggleEmoji={() => setEmojiOpen((prev) => !prev)}
-                  onAppendEmoji={appendEmoji}
                   onToggleGifPicker={() => setGifPickerOpen((prev) => !prev)}
                   attachmentsNotice={attachmentsNotice}
                   gifStatusMessage={gifStatusMessage}
-                  emojiSet={EMOJI_SET}
                 />
               </>
             )}
@@ -2993,22 +3297,32 @@ export default function MessagesSection({ versePriorityContext = null }) {
         onSelect={selectGif}
       />
 
-      {sharedPostOverlay ? (() => {
-        const cid = String(sharedPostOverlay.sharedContent?.contentId || "");
-        const cached = sharedLikeCache[cid];
-        return (
-          <SharedPostOverlay
-            sharedContent={sharedPostOverlay.sharedContent}
-            initialSlide={sharedPostOverlay.initialSlide}
-            isInVerse={isUserInVerse(sharedPostOverlay.sharedContent?.verseType)}
-            likedByMe={cached?.liked ?? false}
-            liveLikeCount={cached?.likeCount ?? null}
-            onLikeChange={(liked, count) => handleSharedLikeChange(cid, liked, count)}
-            onJoinVerse={() => handleJoinVerseFromShared(sharedPostOverlay.sharedContent?.verseType)}
-            onClose={() => setSharedPostOverlay(null)}
-          />
-        );
-      })() : null}
+      <SharedPostDeepLinkPrompt
+        open={!!sharedPostDeepLinkPrompt}
+        verseType={sharedPostDeepLinkPrompt?.verseType || ""}
+        isMember={isUserInVerse(sharedPostDeepLinkPrompt?.verseType)}
+        busy={sharedPostDeepLinkBusy}
+        onConfirm={() => confirmSharedPostDeepLink()}
+        onJoinAndOpen={() => confirmSharedPostDeepLink({ joinFirst: true })}
+        onClose={() => {
+          if (!sharedPostDeepLinkBusy) setSharedPostDeepLinkPrompt(null);
+        }}
+      />
+
+      {imageViewer ? (
+        <div className="main-chat-image-viewer" role="dialog" aria-modal="true" aria-label="Image attachment full view">
+          <button
+            type="button"
+            className="main-chat-image-viewer-back"
+            onClick={closeImageAttachmentViewer}
+            aria-label="Back to conversation"
+            title="Back"
+          >
+            <ChevronLeft size={19} />
+          </button>
+          <img src={imageViewer.url} alt={imageViewer.name || "attachment"} referrerPolicy="no-referrer" />
+        </div>
+      ) : null}
 
       <JoinVerseModal
         open={!!joinVerseModal}

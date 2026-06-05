@@ -1,0 +1,79 @@
+// Phase 1 — Aesthetic Verse phone bottom tab bar (blueprint §Phone shell + nav).
+// Five destinations: Feed, Explore, Compose (elevated center), Messages, You.
+// Owner: Verse runtime. No Main dock import.
+//
+// Tab switches replace the current verse route (no stacking). Compose is the
+// elevated center action — in Phase 1 it activates an internal "compose"
+// placeholder pane via onSelect; later phases will swap it for the real
+// composer overlay.
+
+import {
+  Home,
+  Compass,
+  PlusSquare,
+  MessageSquare,
+  CircleUser,
+} from "lucide-react";
+
+const TABS = [
+  { key: "feed", label: "Feed", Icon: Home },
+  { key: "explore", label: "Explore", Icon: Compass },
+  { key: "compose", label: "Compose", Icon: PlusSquare, elevated: true },
+  { key: "messages", label: "Messages", Icon: MessageSquare },
+  { key: "you", label: "You", Icon: CircleUser },
+];
+
+export default function AestheticPhoneTabBar({
+  activeTab,
+  onSelect,
+  hidden = false,
+}) {
+  return (
+    <nav
+      className="av-phone-tabbar"
+      data-role="tabbar"
+      data-hidden={hidden ? "true" : "false"}
+      aria-label="Aesthetic verse navigation"
+    >
+      <ul className="av-phone-tabbar__list" role="tablist">
+        {TABS.map((tab) => {
+          const TabIcon = tab.Icon;
+          const isActive = activeTab === tab.key;
+          return (
+            <li
+              key={tab.key}
+              className={[
+                "av-phone-tabbar__item",
+                tab.elevated ? "av-phone-tabbar__item--elevated" : "",
+                isActive ? "is-active" : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              role="presentation"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-label={tab.label}
+                className="av-phone-tabbar__btn"
+                data-tab={tab.key}
+                data-elevated={tab.elevated ? "true" : "false"}
+                onClick={() => onSelect?.(tab.key)}
+              >
+                <span className="av-phone-tabbar__icon" aria-hidden="true">
+                  <TabIcon
+                    size={tab.elevated ? 24 : 22}
+                    strokeWidth={isActive ? 2 : 1.6}
+                  />
+                </span>
+                <span className="av-phone-tabbar__label">{tab.label}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+

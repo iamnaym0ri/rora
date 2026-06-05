@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Bell,
   Car,
@@ -218,6 +218,9 @@ const DEFAULT_PROFILE_CONTENT_OPTIONS = [
   { key: "posts", label: "Posts" },
   { key: "activity", label: "Activity" },
 ];
+
+const PHONE_PANEL_SWITCH_MS = 220;
+const PHONE_PANEL_LOAD_DELAY_MS = 120;
 
 const AESTHETIC_PROFILE_TABS = [
   { key: "posts", label: "Posts" },
@@ -770,6 +773,7 @@ function AestheticNativeProfileSurface({
   avatar,
   banner,
   badgeState,
+  postsCount,
   followersCount,
   followingCount,
   boards,
@@ -821,6 +825,10 @@ function AestheticNativeProfileSurface({
             </div>
           {normalizedBio ? <div className="aprof__bio">{normalizedBio}</div> : null}
           <div className="aprof__stats">
+            <button type="button" className="aprof__stat">
+              <span className="aprof__statNum">{postsCount == null ? "-" : compactCount(postsCount)}</span>
+              <span className="aprof__statLbl">Posts</span>
+            </button>
             <button type="button" className="aprof__stat">
               <span className="aprof__statNum">{followersCount == null ? "-" : compactCount(followersCount)}</span>
               <span className="aprof__statLbl">Followers</span>
@@ -1589,15 +1597,81 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   // bottom sheet opened from "Open panel" (no longer always-open inline).
   const [phoneActionsOpen, setPhoneActionsOpen] = useState(false);
   const [phonePanelOpen, setPhonePanelOpen] = useState(false);
+  const [phonePanelSwitching, setPhonePanelSwitching] = useState(false);
   const [overviewPhoneSearch, setOverviewPhoneSearch] = useState("");
 
   const pollingRef = useRef({ timer: null });
   const selectedSubIdRef = useRef(selectedSubId);
   const selectedPanelKeyRef = useRef(selectedPanelKey);
+  const phonePanelOpenRef = useRef(phonePanelOpen);
   const overviewTabletActionsRef = useRef(null);
+  const phonePanelSwitchTimerRef = useRef(null);
 
   useEffect(() => { selectedSubIdRef.current = selectedSubId; }, [selectedSubId]);
   useEffect(() => { selectedPanelKeyRef.current = selectedPanelKey; }, [selectedPanelKey]);
+  useEffect(() => { phonePanelOpenRef.current = phonePanelOpen; }, [phonePanelOpen]);
+
+  const clearPhonePanelSwitchTimer = useCallback(() => {
+    if (phonePanelSwitchTimerRef.current) {
+      clearTimeout(phonePanelSwitchTimerRef.current);
+      phonePanelSwitchTimerRef.current = null;
+    }
+  }, []);
+
+  const beginPhonePanelSwitch = useCallback((duration = PHONE_PANEL_SWITCH_MS) => {
+    clearPhonePanelSwitchTimer();
+    setPhonePanelSwitching(true);
+    phonePanelSwitchTimerRef.current = setTimeout(() => {
+      setPhonePanelSwitching(false);
+      phonePanelSwitchTimerRef.current = null;
+    }, duration);
+  }, [clearPhonePanelSwitchTimer]);
+
+  useEffect(() => () => {
+    clearPhonePanelSwitchTimer();
+  }, [clearPhonePanelSwitchTimer]);
+
+  const closePhonePanel = useCallback(() => {
+    clearPhonePanelSwitchTimer();
+    setPhonePanelSwitching(false);
+    setPhonePanelOpen(false);
+  }, [clearPhonePanelSwitchTimer]);
+
+  const switchSelectedPanel = useCallback((nextPanelKey, { phone = false } = {}) => {
+    const panelKey = String(nextPanelKey || "").trim();
+    if (!panelKey || panelKey === selectedPanelKey) return;
+    if (phone) beginPhonePanelSwitch();
+    startTransition(() => {
+      setSelectedPanelKey(panelKey);
+    });
+  }, [beginPhonePanelSwitch, selectedPanelKey]);
+
+  const switchAestheticFeedTab = useCallback((nextTab) => {
+    const tab = String(nextTab || "").trim();
+    if (!tab || tab === aestheticFeedTab) return;
+    if (isPhone && phonePanelOpen) beginPhonePanelSwitch(180);
+    startTransition(() => {
+      setAestheticFeedTab(tab);
+    });
+  }, [aestheticFeedTab, beginPhonePanelSwitch, isPhone, phonePanelOpen]);
+
+  const switchAestheticActivityTab = useCallback((nextTab) => {
+    const tab = String(nextTab || "").trim();
+    if (!tab || tab === aestheticActivityTab) return;
+    if (isPhone && phonePanelOpen) beginPhonePanelSwitch();
+    startTransition(() => {
+      setAestheticActivityTab(tab);
+    });
+  }, [aestheticActivityTab, beginPhonePanelSwitch, isPhone, phonePanelOpen]);
+
+  const switchProfileContentType = useCallback((nextContentType) => {
+    const panelType = String(nextContentType || "").trim();
+    if (!panelType || panelType === contentType) return;
+    if (isPhone && phonePanelOpen) beginPhonePanelSwitch();
+    startTransition(() => {
+      setContentType(panelType);
+    });
+  }, [beginPhonePanelSwitch, contentType, isPhone, phonePanelOpen]);
 
   const loadMetadata = useCallback(async () => {
     try {
@@ -2223,8 +2297,12 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     if (!selectedSubaccount?.id || verseType !== "aesthetics" || selectedPanelKey !== "activity") {
       return;
     }
-    loadAestheticActivity(aestheticActivityTab);
-  }, [aestheticActivityTab, loadAestheticActivity, selectedPanelKey, selectedSubaccount?.id, selectedSubaccount?.verseKey]);
+    const delay = isPhone && phonePanelOpenRef.current ? PHONE_PANEL_LOAD_DELAY_MS : 0;
+    const timerId = setTimeout(() => {
+      loadAestheticActivity(aestheticActivityTab);
+    }, delay);
+    return () => clearTimeout(timerId);
+  }, [aestheticActivityTab, isPhone, loadAestheticActivity, selectedPanelKey, selectedSubaccount?.id, selectedSubaccount?.verseKey]);
 
   // Refetch panel data ONLY when the user actually changes subaccount or panel —
   // not on every poll. Previously this effect depended on the `selectedSubaccount`
@@ -2238,9 +2316,13 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
       return;
     }
     setActivePanelData(null);
-    fetchPanelData(selectedSubaccount, selectedPanelKey);
+    const delay = isPhone && phonePanelOpenRef.current ? PHONE_PANEL_LOAD_DELAY_MS : 0;
+    const timerId = setTimeout(() => {
+      fetchPanelData(selectedSubaccount, selectedPanelKey);
+    }, delay);
+    return () => clearTimeout(timerId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fetchPanelData, selectedPanelKey, selectedSubaccount?.id, selectedSubaccount?.verseKey]);
+  }, [fetchPanelData, isPhone, selectedPanelKey, selectedSubaccount?.id, selectedSubaccount?.verseKey]);
 
   const updateSlotDraft = useCallback((slotIndex, subId) => {
     setSlotDraft((prev) => {
@@ -2376,6 +2458,24 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   const showAestheticNativeProfile = isAesthetic && selectedPanelKey === "profile";
   const showProfilePanel = selectedPanelKey === "profile" && !isAesthetic;
   const showAestheticActivity = isAesthetic && selectedPanelKey === "activity";
+  const phoneOverviewView = phonePanelOpen && selectedSubaccount ? "panel" : "cockpit";
+  const phonePanelSurfaceLoading = phonePanelOpen && (
+    showAestheticNativeProfile
+      ? (loadingProfile || loadingContent)
+      : showAestheticActivity
+      ? loadingAestheticActivity
+      : showProfilePanel
+      ? (loadingProfile || loadingContent)
+      : loadingPanelData
+  );
+  const phonePanelBusy = !!(phonePanelOpen && (phonePanelSwitching || phonePanelSurfaceLoading));
+  const phonePanelSurfaceKey = [
+    selectedSubaccount?.id || "none",
+    selectedPanelKey || "none",
+    "surface",
+    showAestheticActivity ? aestheticActivityTab : "",
+    showAestheticNativeProfile ? aestheticFeedTab : "",
+  ].join(":");
 
   const selectedProfileData = normalizeProfileData(profilePayload?.profileData || selectedSubaccount?.profileData || {});
   const selectedSocialCounts = profilePayload?.socialCounts || selectedSubaccount?.socialCounts || {};
@@ -2406,24 +2506,28 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     user,
     { allowMetaFallback: !isAestheticVerse(selectedSubaccount?.verseKey, selectedSubaccount?.verseName) }
   );
-  // Panel hero: the subaccount's OWN banner if it set one, otherwise the verse's
-  // hero image (NOT the main user's banner) so the panel identifies the verse.
-  const panelHeroImage = useMemo(() => {
-    const subBanner = normalizeImageSource(resolveAssetUrl(
-      selectedProfileData?.banner ||
-      selectedProfileData?.bannerUrl ||
-      selectedProfileData?.cover ||
-      selectedProfileData?.coverImage ||
-      selectedProfileData?.banner_picture ||
-      ""
-    ));
-    if (subBanner) return subBanner;
-    return normalizeImageSource(resolveAssetUrl(
-      selectedMeta?.heroImageUrl ||
-      selectedMeta?.fallbackConfig?.hero_image ||
-      ""
-    ));
-  }, [selectedProfileData, selectedMeta]);
+  // The subaccount's OWN banner if it set one.
+  const subaccountBanner = useMemo(() => normalizeImageSource(resolveAssetUrl(
+    selectedProfileData?.banner ||
+    selectedProfileData?.bannerUrl ||
+    selectedProfileData?.cover ||
+    selectedProfileData?.coverImage ||
+    selectedProfileData?.banner_picture ||
+    ""
+  )), [selectedProfileData]);
+  // The verse's hero artwork (NOT the main user's banner).
+  const verseHeroImage = useMemo(() => normalizeImageSource(resolveAssetUrl(
+    selectedMeta?.heroImageUrl ||
+    selectedMeta?.fallbackConfig?.hero_image ||
+    ""
+  )), [selectedMeta]);
+  // Cockpit panel banner showcases the VERSE so the panel identifies which verse
+  // you're managing; fall back to the subaccount banner only if the verse has no
+  // hero art.
+  const panelHeroImage = verseHeroImage || subaccountBanner;
+  // The subaccount card shows the subaccount's actual banner; a subaccount with
+  // no banner yet falls back to the verse hero image.
+  const phonePrimaryBanner = subaccountBanner || verseHeroImage;
   const selectedDisplayName = profileDisplayName(selectedProfileData, selectedSubaccount, user);
   const selectedUsername = profileUsername(selectedProfileData, selectedSubaccount, user);
   const selectedBackerBadge = useMemo(
@@ -2466,7 +2570,15 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   const assignedSlotCount = slotDraft.filter((id) => String(id || "").trim()).length;
   const selectedBadge = slotBadgeConfig(selectedSubaccount);
   const selectedBadgeCount = Number(extractBadgeTotal(selectedBadge) || 0);
-  const selectedPostsCount = isAesthetic
+  // Prefer the authoritative DB count from the profile payload; fall back to the
+  // number of loaded items only when the count isn't available yet.
+  const resolvedPostsCount = countFromSources(
+    [selectedSocialCounts, selectedProfileData, selectedSubaccount?.socialCounts],
+    ["posts", "postsCount", "posts_count"]
+  );
+  const selectedPostsCount = resolvedPostsCount != null
+    ? resolvedPostsCount
+    : isAesthetic
     ? aestheticPosts.length
     : Array.isArray(contentSlices?.posts?.items)
     ? contentSlices.posts.items.length
@@ -2585,12 +2697,13 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
           avatar={profileAvatar}
           banner={profileBanner}
           badgeState={selectedBackerBadge}
+          postsCount={selectedPostsCount}
           followersCount={resolvedFollowersCount}
           followingCount={resolvedFollowingCount}
           boards={aestheticBoards}
           posts={aestheticPosts}
           activeTab={aestheticFeedTab}
-          onTabChange={setAestheticFeedTab}
+          onTabChange={switchAestheticFeedTab}
           onCreateBoard={() => promptEnterVerse(selectedSubaccount)}
           onEnterVerse={() => promptEnterVerse(selectedSubaccount, { surface: "boards" })}
           onSelectPost={(item) => {
@@ -2621,7 +2734,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
               key={`content-${option.key}`}
               type="button"
               className={contentType === option.key ? "is-active" : ""}
-              onClick={() => setContentType(option.key)}
+              onClick={() => switchProfileContentType(option.key)}
             >
               {option.label}
             </button>
@@ -2717,7 +2830,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         rows={aestheticActivityRows}
         loading={loadingAestheticActivity}
         tab={aestheticActivityTab}
-        onTabChange={setAestheticActivityTab}
+        onTabChange={switchAestheticActivityTab}
         onMarkAllRead={markAllActivityRead}
         onMarkRead={(activityId) => markActivityRead([activityId])}
         onEnterVerse={() => promptEnterVerse(selectedSubaccount)}
@@ -2869,7 +2982,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                     key={panel.panelKey}
                     type="button"
                     className={`main-state-strip-btn${active ? " is-active" : ""}`}
-                    onClick={() => setSelectedPanelKey(panel.panelKey)}
+                    onClick={() => switchSelectedPanel(panel.panelKey)}
                     title={panel.label}
                   >
                     <Icon size={15} />
@@ -3099,7 +3212,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     return (
       <section
         className="main-section main-overview-section is-phone-overview"
-        data-phone-overview-view="cockpit"
+        data-phone-overview-view={phoneOverviewView}
       >
         <div className="main-overview-mobile">
           <header className="main-overview-mobile-head">
@@ -3211,8 +3324,8 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                     <button
                       type="button"
                       className="main-overview-mobile-primary-hero"
-                      style={profileBanner
-                        ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.32), rgba(0,0,0,.84)), url(${profileBanner})` }
+                      style={phonePrimaryBanner
+                        ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.32), rgba(0,0,0,.84)), url(${phonePrimaryBanner})` }
                         : undefined}
                       onClick={() => openPhonePanel(selectedSubaccount)}
                       aria-label={`Open ${selectedVerseTitle} panel`}
@@ -3243,8 +3356,12 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                     </button>
                     <p className="main-overview-mobile-primary-bio">{selectedBio || "No bio set for this subaccount."}</p>
                     <div className="main-overview-mobile-metrics">
-                      <div><strong>{resolvedFollowersCount == null ? "—" : compactCount(resolvedFollowersCount)}</strong><span>Followers</span></div>
-                      <div><strong>{resolvedFollowingCount == null ? "—" : compactCount(resolvedFollowingCount)}</strong><span>Following</span></div>
+                      {resolvedFollowersCount != null ? (
+                        <div><strong>{compactCount(resolvedFollowersCount)}</strong><span>Followers</span></div>
+                      ) : null}
+                      {resolvedFollowingCount != null ? (
+                        <div><strong>{compactCount(resolvedFollowingCount)}</strong><span>Following</span></div>
+                      ) : null}
                       <div><strong>{compactCount(selectedPostsCount)}</strong><span>Posts</span></div>
                       <div><strong>{compactCount(selectedSupplementalMetric.value)}</strong><span>{selectedSupplementalMetric.label}</span></div>
                     </div>
@@ -3272,7 +3389,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
           title={selectedVerseTitle}
           kicker="Cockpit panel"
           swipeToClose
-          onClose={() => setPhonePanelOpen(false)}
+          onClose={closePhonePanel}
           labelledBy="main-overview-mobile-panel-title"
           footer={selectedSubaccount ? (
             <div className="main-overview-mobile-panel-footer">
@@ -3317,7 +3434,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                         role="tab"
                         aria-selected={active}
                         className={`main-overview-mobile-panel-tab${active ? " is-active" : ""}`}
-                        onClick={() => setSelectedPanelKey(panel.panelKey)}
+                        onClick={() => switchSelectedPanel(panel.panelKey, { phone: true })}
                       >
                         <Icon size={14} />
                         <span>{panel.label}</span>
@@ -3327,8 +3444,20 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                 </div>
               ) : null}
 
-              <div className="main-overview-mobile-panel-surface">
-                {renderCockpitSurface()}
+              <div
+                className={`main-overview-mobile-panel-surface${phonePanelBusy ? " is-loading" : ""}${phonePanelSwitching ? " is-switching" : ""}`}
+                data-panel-key={selectedPanelKey || undefined}
+                data-loading={phonePanelBusy ? "true" : "false"}
+                aria-busy={phonePanelBusy ? "true" : "false"}
+              >
+                <div key={phonePanelSurfaceKey} className="main-overview-mobile-panel-surface-frame">
+                  {renderCockpitSurface()}
+                </div>
+                {phonePanelBusy ? (
+                  <div className="main-overview-mobile-panel-loading" aria-hidden={phonePanelSurfaceLoading ? "false" : "true"}>
+                    <LoadingState compact label="Loading panel" />
+                  </div>
+                ) : null}
               </div>
             </div>
           ) : null}

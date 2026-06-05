@@ -354,6 +354,84 @@ export async function getCreatorForSubaccount(subaccountId) {
 }
 
 // ──────────────────────────────────────────────────────────────────────
+// Aesthetic Tracker (verse_sub_accounts.acc_settings.aesthetic_tracker)
+// ──────────────────────────────────────────────────────────────────────
+
+/**
+ * Resolve everything the public tracker payload needs from a single
+ * subaccount id: the seat itself (acc_settings holds the cached tracker
+ * snapshot), the owning user, that user's profile (for the public/private
+ * shareability gate), and the canonical verse routing identity.
+ *
+ * Returns { subAcc, user, profile, verseRouting, snapshot } or null when the
+ * seat doesn't exist. Does NOT enforce shareability — the service layer
+ * decides whether the snapshot is publicly resolvable.
+ */
+export async function getTrackerForShare(subaccountId) {
+  const numericId = Number(subaccountId);
+  if (!Number.isFinite(numericId) || numericId <= 0) return null;
+
+  const { data: subAcc, error: subErr } = await supabase
+    .from("verse_sub_accounts")
+    .select("id, user_id, versetype, verse_id, profiledata, acc_settings, deactivated_at")
+    .eq("id", numericId)
+    .maybeSingle();
+  if (subErr) throw subErr;
+  if (!subAcc) return null;
+
+  // The cached snapshot lives under acc_settings.aesthetic_tracker (snake) with
+  // a legacy camelCase fallback — mirror the reader used everywhere else.
+  const acc = subAcc.acc_settings || {};
+  const snapshot = acc.aesthetic_tracker || acc.aestheticTracker || null;
+
+  let user = null;
+  if (subAcc.user_id) {
+    const { data, error } = await supabase
+      .from("rora")
+      .select("id, username, name, created_at")
+      .eq("id", subAcc.user_id)
+      .maybeSingle();
+    if (error) throw error;
+    user = data || null;
+  }
+
+  let profile = null;
+  if (subAcc.user_id) {
+    const { data, error } = await supabase
+      .from("user_profiles")
+      .select("user_id, bio, profile_picture, banner_picture, background_image, privacy_settings")
+      .eq("user_id", subAcc.user_id)
+      .maybeSingle();
+    if (error) throw error;
+    profile = data || null;
+  }
+
+  let verseRouting = null;
+  if (subAcc.verse_id) {
+    const { data: verseRow, error: verseErr } = await supabase
+      .from("verses")
+      .select("verse_id, slug, is_predefined, template_key, compiled_payload")
+      .eq("verse_id", subAcc.verse_id)
+      .maybeSingle();
+    if (verseErr) throw verseErr;
+    if (verseRow) {
+      const manifest = verseRow.compiled_payload?.manifest || null;
+      const defaultSurface = manifest?.runtime?.defaultSurface || null;
+      verseRouting = {
+        verseId:        Number(verseRow.verse_id),
+        verseSlug:      verseRow.slug || null,
+        isPredefined:   verseRow.is_predefined === true,
+        templateKey:    verseRow.template_key || null,
+        defaultSurface: typeof defaultSurface === "string" && defaultSurface.trim() ? defaultSurface : null,
+        verseKind:      verseRow.is_predefined === true ? "predefined" : "self_verse",
+      };
+    }
+  }
+
+  return { subAcc, user, profile, verseRouting, snapshot };
+}
+
+// ──────────────────────────────────────────────────────────────────────
 // Lightweight attribution (Phase S6)
 // ──────────────────────────────────────────────────────────────────────
 

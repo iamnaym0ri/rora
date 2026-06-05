@@ -46,16 +46,55 @@ export function normalizeMessageMeta(meta) {
 
 export function normalizeMedia(value) {
   if (!value) return [];
-  if (Array.isArray(value)) return value;
+  if (Array.isArray(value)) return value.flatMap((item) => normalizeMedia(item));
   if (typeof value === "string") {
     try {
       const parsed = JSON.parse(value);
-      return Array.isArray(parsed) ? parsed : [parsed];
+      return normalizeMedia(parsed);
     } catch {
       return [{ url: value, type: isImageUrl(value) ? "image" : "file" }];
     }
   }
-  if (typeof value === "object") return [value];
+  if (typeof value === "object") {
+    const directUrl = String(
+      value.url ||
+      value.src ||
+      value.publicUrl ||
+      value.public_url ||
+      value.mediaUrl ||
+      value.media_url ||
+      value.image ||
+      value.image_url ||
+      value.href ||
+      value.fileUrl ||
+      value.file_url ||
+      value.path ||
+      ""
+    ).trim();
+    const nested = [
+      ...normalizeMedia(value.visualMedia),
+      ...normalizeMedia(value.mediaUrls),
+      ...normalizeMedia(value.media_urls),
+      ...normalizeMedia(value.images),
+      ...normalizeMedia(value.previewImages),
+      ...normalizeMedia(value.items),
+    ];
+
+    if (directUrl) {
+      const type = value.type || value.kind || value.mediaType || value.media_type || (isImageUrl(directUrl) ? "image" : "");
+      return [{ ...value, url: directUrl, type }, ...nested];
+    }
+
+    if (nested.length > 0) {
+      return nested.map((item) => {
+        if (!item || typeof item !== "object") return item;
+        if (item.type || item.kind) return item;
+        return { ...item, type: "image" };
+      });
+    }
+
+    return [value];
+  }
   return [];
 }
 
@@ -73,7 +112,7 @@ export function normalizeAttachmentRows(value) {
         };
       }
 
-      const rawUrl = item.url || item.href || item.mediaUrl || item.media_url || item.fileUrl || item.file_url || null;
+      const rawUrl = item.url || item.href || item.publicUrl || item.public_url || item.mediaUrl || item.media_url || item.image || item.image_url || item.fileUrl || item.file_url || item.path || null;
       const url = toSafeAttachmentUrl(rawUrl);
       const type = item.type || item.mime || item.mimetype || item.mediaType || item.media_type || item.fileType || item.file_type || "";
       const name = item.name || item.fileName || item.file_name || item.originalName || item.original_name || (url ? attachmentNameFromUrl(url) : `attachment-${idx + 1}`);

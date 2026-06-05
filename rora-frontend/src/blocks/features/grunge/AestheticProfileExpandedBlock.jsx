@@ -538,6 +538,17 @@ export default function AestheticProfileExpandedBlock({
   }, [boardsProp, fetchedBoards, profileOverrideSubAccId]);
 
   const [fetchedPosts, setFetchedPosts] = useState(null);
+  // Server-paginated post grid. `postsOffsetRef` tracks the raw server offset
+  // (advanced by rows actually returned, never by the deduped client length, so
+  // a post inserted at the top between pages can't trigger an infinite re-fetch
+  // of the boundary row). See the IntersectionObserver sentinel below the grid.
+  const POSTS_PAGE_SIZE = 60;
+  const postsOffsetRef = useRef(0);
+  const loadingMorePostsRef = useRef(false);
+  const [postsHasMore, setPostsHasMore] = useState(false);
+  // Authoritative total from the server (first page carries it) for the
+  // "Posts" stat, independent of how many pages are currently loaded.
+  const [postsTotal, setPostsTotal] = useState(null);
   const posts = useMemo(() => {
     if (Array.isArray(fetchedPosts)) return fetchedPosts;
     if (profileOverrideSubAccId != null) return [];
@@ -713,21 +724,56 @@ export default function AestheticProfileExpandedBlock({
   const fetchPosts = useCallback(async () => {
     const targetSubAccId = profileSubAccId;
     if (!targetSubAccId || targetSubAccId === "me") return;
+    postsOffsetRef.current = 0;
     if (privateLocked) {
       setFetchedPosts([]);
+      setPostsHasMore(false);
+      setPostsTotal(null);
       return;
     }
 
     try {
       const res = await axios.get(`/verses/users/subacc/${targetSubAccId}/posts`, {
-        params: { verseType, verseId, limit: 60 },
+        params: { verseType, verseId, limit: POSTS_PAGE_SIZE, offset: 0 },
       });
-      setFetchedPosts(Array.isArray(res.data?.posts) ? res.data.posts : []);
+      const page = Array.isArray(res.data?.posts) ? res.data.posts : [];
+      setFetchedPosts(page);
+      postsOffsetRef.current = page.length;
+      setPostsHasMore(page.length >= POSTS_PAGE_SIZE);
+      setPostsTotal(Number.isFinite(Number(res.data?.total)) ? Number(res.data.total) : null);
     } catch (err) {
       console.error("[AestheticProfileExpandedBlock] fetchPosts failed", err);
       setFetchedPosts(null);
+      setPostsHasMore(false);
     }
   }, [privateLocked, profileSubAccId, verseId, verseType]);
+
+  const loadMorePosts = useCallback(async () => {
+    const targetSubAccId = profileSubAccId;
+    if (!targetSubAccId || targetSubAccId === "me") return;
+    if (privateLocked || loadingMorePostsRef.current || !postsHasMore) return;
+    loadingMorePostsRef.current = true;
+    try {
+      const res = await axios.get(`/verses/users/subacc/${targetSubAccId}/posts`, {
+        params: { verseType, verseId, limit: POSTS_PAGE_SIZE, offset: postsOffsetRef.current },
+      });
+      const page = Array.isArray(res.data?.posts) ? res.data.posts : [];
+      postsOffsetRef.current += page.length;
+      if (page.length) {
+        setFetchedPosts((prev) => {
+          const base = Array.isArray(prev) ? prev : [];
+          const seen = new Set(base.map((p) => String(p?.id)));
+          return base.concat(page.filter((p) => !seen.has(String(p?.id))));
+        });
+      }
+      setPostsHasMore(page.length >= POSTS_PAGE_SIZE);
+    } catch (err) {
+      console.error("[AestheticProfileExpandedBlock] loadMorePosts failed", err);
+      setPostsHasMore(false);
+    } finally {
+      loadingMorePostsRef.current = false;
+    }
+  }, [privateLocked, profileSubAccId, verseId, verseType, postsHasMore]);
 
   useEffect(() => {
     fetchBoards();
@@ -774,6 +820,25 @@ export default function AestheticProfileExpandedBlock({
 
   const [leftTab, setLeftTab] = useState(tab || "posts");
   useEffect(() => setLeftTab(tab || "posts"), [tab]);
+
+  // Infinite scroll for the post grid. Observing viewport intersection (rather
+  // than a specific scroll container) keeps this working across the desktop
+  // modal and the phone profile route, which scroll different elements. Only
+  // the posts/media tabs are server-paginated; tweets/tagged come from props.
+  const loadMoreSentinelRef = useRef(null);
+  const postsTabActive = leftTab === "posts" || leftTab === "media";
+  useEffect(() => {
+    const el = loadMoreSentinelRef.current;
+    if (!el || !postsHasMore || !postsTabActive) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) loadMorePosts();
+      },
+      { rootMargin: "600px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [postsHasMore, postsTabActive, loadMorePosts]);
 
   const leftList = useMemo(() => {
     if (leftTab === "posts") return posts;
@@ -1554,6 +1619,7 @@ export default function AestheticProfileExpandedBlock({
           <div className="aprofX2__leftScroll">
             <ProfileHeaderCard
               identity={identity}
+              postsCount={postsTotal != null ? postsTotal : posts.length}
               profileActions={effectiveProfileActions}
               onOpenFollowers={
                 privateLocked ? null : () => openConnectionsOnRight("followers")
@@ -1604,6 +1670,9 @@ export default function AestheticProfileExpandedBlock({
                       openPostOnRight(item?.id, { source: "profile", seedItem: item, items: leftList })
                     }
                   />
+                  {postsTabActive && postsHasMore ? (
+                    <div ref={loadMoreSentinelRef} className="aprofX2__loadMore" aria-hidden="true" />
+                  ) : null}
                 </div>
               </>
             )}
@@ -1784,6 +1853,7 @@ function TabBtn({ label, active, onClick }) {
 
 function ProfileHeaderCard({
   identity,
+  postsCount = null,
   profileActions = null,
   onOpenFollowers = null,
   onOpenFollowing = null,
@@ -1818,6 +1888,10 @@ function ProfileHeaderCard({
         {identity?.bio ? <div className="aprofX2__bio">{identity.bio}</div> : null}
 
         <div className="aprofX2__stats">
+          <div className="aprofX2__stat">
+            <span className="aprofX2__statNum">{formatCount(postsCount)}</span>
+            <span className="aprofX2__statLbl">Posts</span>
+          </div>
           <div
             className={`aprofX2__stat ${onOpenFollowers ? "is-clickable" : ""}`}
             onClick={onOpenFollowers || undefined}

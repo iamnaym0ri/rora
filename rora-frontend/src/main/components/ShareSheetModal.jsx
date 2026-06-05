@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Copy,
   ExternalLink,
@@ -75,6 +76,8 @@ function shareTypeLabel(type) {
       return "Board";
     case "profile":
       return "Profile";
+    case "tracker":
+      return "Aesthetic tracker";
     default:
       return "Share";
   }
@@ -250,6 +253,28 @@ export default function ShareSheetModal({
   const [friendsError, setFriendsError] = useState("");
   const [friends, setFriends] = useState([]);
   const [sharingFriendId, setSharingFriendId] = useState(null);
+  const dragRef = useRef(null);
+  const [dragY, setDragY] = useState(0);
+  // On phone the host section is a `contain: layout paint` + `overflow-y: auto`
+  // scroll container, which traps `position: fixed` descendants (they scroll
+  // with the section and clip to its box). Anchor a hidden marker at the
+  // natural render spot, then portal the overlay up to the nearest app/runtime
+  // root (`.main-shell-root` / `.rora-verse-runtime`) — uncontained, so
+  // `position: fixed` resolves against the viewport. CSS scope is preserved
+  // because those roots remain ancestors.
+  const anchorRef = useRef(null);
+  const [portalNode, setPortalNode] = useState(null);
+
+  useLayoutEffect(() => {
+    if (!open) {
+      setPortalNode(null);
+      return;
+    }
+    const anchor = anchorRef.current;
+    if (!anchor) return;
+    const root = anchor.closest(".main-shell-root, .rora-verse-runtime");
+    setPortalNode(root || (typeof document !== "undefined" ? document.body : null));
+  }, [open]);
 
   const shareTitle = String(
     resolvedShare?.title || target?.title || `${shareTypeLabel(target?.type)} on Rora`
@@ -262,6 +287,32 @@ export default function ShareSheetModal({
   const internalShare = target?.internalShare || null;
   const isProfileShare = String(target?.type || "").trim().toLowerCase() === "profile";
   const isBoardShare = String(target?.type || "").trim().toLowerCase() === "board";
+  const isTrackerShare = String(target?.type || "").trim().toLowerCase() === "tracker";
+  // Tracker preview: prefer the resolved public model, fall back to the
+  // locally cached headline so the sheet renders instantly while resolving.
+  const trackerModel = resolvedShare?.tracker || null;
+  const trackerPreview = target?.trackerPreview || null;
+  const trackerCoreLabel = String(
+    trackerModel?.coreLabel || trackerPreview?.coreLabel || ""
+  ).trim();
+  const trackerStatusLabel = String(
+    trackerModel?.evolutionStatus || trackerPreview?.status || "forming"
+  ).trim();
+  const trackerChips = Array.isArray(trackerModel?.chips) ? trackerModel.chips : [];
+  const trackerAccent = String(trackerModel?.theme?.accent || trackerPreview?.accent || "").trim();
+  // Public-safe meters (0..100 ints, null === still forming). Only the three
+  // headline meters surface in the share preview to keep it scannable.
+  const trackerMeters = [
+    { key: "trust", label: "Trust", value: trackerModel?.meters?.trust },
+    { key: "uniqueness", label: "Uniqueness", value: trackerModel?.meters?.uniqueness },
+    { key: "pulse", label: "Pulse", value: trackerModel?.meters?.pulse },
+  ].filter((meter) => Number.isFinite(Number(meter.value)));
+  const trackerOwnerName = String(
+    trackerModel?.owner?.displayName || trackerPreview?.ownerName || ""
+  ).trim();
+  const trackerOwnerAvatar = String(
+    trackerModel?.owner?.profilePicture || trackerPreview?.ownerPfp || ""
+  ).trim();
   const isTweetShare = String(sharePreview.kind || "").includes("tweet");
   const previewMediaUrl = sharePreview.mediaUrls[0] || String(
     resolvedShare?.previewImage || target?.thumbnailUrl || ""
@@ -473,6 +524,51 @@ export default function ShareSheetModal({
     }
   };
 
+  const handleSheetDragStart = useCallback((event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    const interactive = event.target?.closest?.("button, a, input, textarea, select");
+    if (interactive) return;
+    dragRef.current = {
+      pointerId: event.pointerId,
+      y: event.clientY,
+      time: Date.now(),
+    };
+    try {
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    } catch {
+      /* Pointer capture is a best-effort affordance for sheet drag. */
+    }
+  }, []);
+
+  const handleSheetDragMove = useCallback((event) => {
+    const start = dragRef.current;
+    if (!start || start.pointerId !== event.pointerId) return;
+    const nextY = Math.max(0, event.clientY - start.y);
+    if (nextY > 2) event.preventDefault();
+    setDragY(Math.min(180, nextY));
+  }, []);
+
+  const resetSheetDrag = useCallback(() => {
+    dragRef.current = null;
+    setDragY(0);
+  }, []);
+
+  const handleSheetDragEnd = useCallback(
+    (event) => {
+      const start = dragRef.current;
+      if (!start || start.pointerId !== event.pointerId) return;
+      const dy = Math.max(0, event.clientY - start.y);
+      const elapsed = Math.max(1, Date.now() - start.time);
+      const velocity = dy / elapsed;
+      dragRef.current = null;
+      setDragY(0);
+      if (dy > 88 || velocity > 0.55) {
+        onClose?.();
+      }
+    },
+    [onClose]
+  );
+
   const profileUser = resolvedShare?.user || null;
   const profileDisplayName = String(
     profileUser?.displayName
@@ -590,18 +686,26 @@ export default function ShareSheetModal({
 
   if (!open || !target) return null;
 
-  return (
+  const overlay = (
     <div
       className="main-share-sheet-overlay"
       role="dialog"
       aria-modal="true"
-      onMouseDown={() => onClose?.()}
+      onPointerDown={() => onClose?.()}
     >
       <div
         className={`main-share-sheet-card${isProfileShare ? " is-profile-sheet" : ""}`}
-        onMouseDown={(event) => event.stopPropagation()}
+        data-dragging={dragY > 0 ? "true" : "false"}
+        style={dragY > 0 ? { transform: `translate3d(0, ${dragY}px, 0)`, transition: "none" } : undefined}
+        onPointerDown={(event) => event.stopPropagation()}
+        onPointerMove={handleSheetDragMove}
+        onPointerUp={handleSheetDragEnd}
+        onPointerCancel={resetSheetDrag}
       >
-        <header className={`main-share-sheet-head${isProfileShare ? " is-profile-head" : ""}`}>
+        <header
+          className={`main-share-sheet-head${isProfileShare ? " is-profile-head" : ""}`}
+          onPointerDown={handleSheetDragStart}
+        >
           <div className={`main-share-sheet-head-copy${isProfileShare ? " is-profile-head-copy" : ""}`}>
             {isProfileShare ? (
               <h3>{profileHeading}</h3>
@@ -662,7 +766,54 @@ export default function ShareSheetModal({
         ) : (
           <div className="main-share-sheet-generic-panel">
             <div className="main-share-sheet-generic-preview">
-              {isBoardShare ? (
+              {isTrackerShare ? (
+                /* Foundation preview — the dedicated tracker-share UI pass can
+                   restyle this freely; the data contract (label/status/chips/
+                   accent/owner) is what's load-bearing. */
+                <article
+                  className="main-share-sheet-tracker-preview"
+                  style={trackerAccent ? { "--share-tracker-accent": trackerAccent } : undefined}
+                >
+                  <header className="main-share-sheet-tracker-preview-head">
+                    {trackerOwnerAvatar ? (
+                      <img
+                        src={trackerOwnerAvatar}
+                        alt={trackerOwnerName || "Rora user"}
+                        className="main-share-sheet-tracker-preview-avatar"
+                      />
+                    ) : (
+                      <div className="main-share-sheet-tracker-preview-avatar is-fallback" aria-hidden="true">
+                        {String(trackerOwnerName || trackerCoreLabel || "R").charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <div className="main-share-sheet-tracker-preview-copy">
+                      <span>{trackerOwnerName ? `${trackerOwnerName} · aesthetic tracker` : "Aesthetic tracker"}</span>
+                      <strong>{trackerCoreLabel || "Still forming"}</strong>
+                      {trackerStatusLabel ? <small>{trackerStatusLabel}</small> : null}
+                    </div>
+                  </header>
+                  {trackerMeters.length > 0 ? (
+                    <div className="main-share-sheet-tracker-preview-meters">
+                      {trackerMeters.map((meter) => (
+                        <div key={meter.key} className="main-share-sheet-tracker-preview-meter">
+                          <span>{meter.label}</span>
+                          <div className="main-share-sheet-tracker-preview-meter-track" aria-hidden="true">
+                            <i style={{ width: `${Math.max(0, Math.min(100, Number(meter.value)))}%` }} />
+                          </div>
+                          <em>{Math.round(Number(meter.value))}%</em>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                  {trackerChips.length > 0 ? (
+                    <div className="main-share-sheet-tracker-preview-chips">
+                      {trackerChips.slice(0, 6).map((chip) => (
+                        <span key={chip}>{chip}</span>
+                      ))}
+                    </div>
+                  ) : null}
+                </article>
+              ) : isBoardShare ? (
                 <article className="main-share-sheet-board-preview">
                   {previewMediaUrl ? (
                     <div
@@ -776,5 +927,12 @@ export default function ShareSheetModal({
         )}
       </div>
     </div>
+  );
+
+  return (
+    <>
+      <span ref={anchorRef} aria-hidden="true" style={{ display: "none" }} />
+      {portalNode ? createPortal(overlay, portalNode) : overlay}
+    </>
   );
 }

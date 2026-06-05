@@ -2060,6 +2060,20 @@ function ModerationQueueSheet({ ctx, close }) {
     });
   }, [emitIntent]);
 
+  // Post reports store the post id in `message_id` (the table has no post
+  // column). Let moderators open the reported post to review it.
+  const openReportedPost = useCallback((report) => {
+    const postId = report?.message_id;
+    if (!postId) return;
+    close?.();
+    emitIntent({
+      type: "OPEN_POST_FOCUS",
+      from: "ModerationQueueSheet",
+      payload: { postId, verseType: ctx?.verseType || null },
+      meta: { source: "moderation_queue_review" },
+    });
+  }, [emitIntent, close, ctx?.verseType]);
+
   const [statusFilter, setStatusFilter] = useState("open");
   const [busy, setBusy]       = useState(false);
   const [error, setError]     = useState("");
@@ -2182,6 +2196,7 @@ function ModerationQueueSheet({ ctx, close }) {
               </strong>
               <div data-role="moderation-queue-meta">
                 status: {r.status} · severity: {r.severity}
+                {r.target_type === "post" && r.message_id ? ` · post: ${r.message_id}` : ""}
                 {r.channel_id ? ` · channel: ${r.channel_id}` : ""}
                 {r.reported_user_id ? ` · user: ${r.reported_user_id}` : ""}
                 {r.reporter_user_id ? ` · by: ${r.reporter_user_id}` : ""}
@@ -2190,6 +2205,17 @@ function ModerationQueueSheet({ ctx, close }) {
                 <div data-role="moderation-queue-details">{r.details}</div>
               )}
               <div data-role="moderation-queue-actions" className="v-sheet-foot">
+                {r.target_type === "post" && r.message_id ? (
+                  <button
+                    type="button"
+                    className="v-sheet-btn secondary"
+                    data-action="view-post"
+                    onClick={() => openReportedPost(r)}
+                    title="Open the reported post to review it"
+                  >
+                    View post
+                  </button>
+                ) : null}
                 {r.reported_user_id ? (
                   <button
                     type="button"
@@ -2315,6 +2341,7 @@ function ReportTargetSheet({ payload, close, ctx }) {
       if (payload?.channel_id) body.channel_id = payload.channel_id;
       if (payload?.room_id) body.room_id = payload.room_id;
       if (payload?.message_id != null) body.message_id = payload.message_id;
+      if (payload?.post_id != null) body.post_id = payload.post_id;
       if (payload?.reported_user_id) body.reported_user_id = payload.reported_user_id;
       const res = await axios.post(`/verses/${ctx.verseId}/moderation/reports`, body);
       if (res.data?.available === false) {

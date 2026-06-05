@@ -155,7 +155,7 @@ test.describe("mobile-stability-refinement", () => {
     });
     expect(wordmarkFamily.toLowerCase()).toContain("pacifico");
 
-    await expect(page.getByRole("button", { name: "Open settings" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
     await page.getByRole("button", { name: "Open Search users" }).click();
     const sheet = page.locator(".main-mobile-sheet.is-top");
     await expect(sheet).toBeVisible();
@@ -167,7 +167,8 @@ test.describe("mobile-stability-refinement", () => {
     await expectNoHorizontalOverflow(page);
 
     await page.getByRole("button", { name: "Close", exact: true }).click();
-    await page.getByRole("button", { name: "Open settings" }).click();
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await page.getByRole("button", { name: "Settings" }).click();
     await expect(page).toHaveURL(/\/settings$/);
     await waitForAppReady(page, ".main-settings-shell.is-phone-settings");
   });
@@ -198,7 +199,7 @@ test.describe("mobile-stability-refinement", () => {
     await expectNoHorizontalOverflow(page);
   });
 
-  test("profile background covers phone shell and posts focus inline", async ({ page }) => {
+  test("profile background covers phone shell and posts open isolated viewer", async ({ page }) => {
     await prepareMainRoute(page, "/profile/visual_user");
     await applyProfileFixture(page);
     await page.goto("/profile/visual_user");
@@ -216,8 +217,51 @@ test.describe("mobile-stability-refinement", () => {
     expect(layerSize).toContain("cover");
 
     await page.locator(".main-profile-media-card").first().click();
-    await expect(page.locator(".main-profile-stream-shell.is-focused-posts")).toBeVisible();
-    await expect(page.locator(".main-profile-focused-post-card").first()).toBeVisible();
+    const viewer = page.locator('[data-role="profile-post-viewer"]');
+    await expect(viewer).toBeVisible();
+    await expect(page.locator(".main-profile-section.is-phone-profile")).toHaveAttribute("data-phone-profile-view", "post");
+    await expect(viewer.locator(".main-profile-phone-post-back")).toBeVisible();
+    await expect(viewer.locator(".main-profile-phone-post-media")).toBeVisible();
+
+    const viewerBackground = await viewer.evaluate((node) => window.getComputedStyle(node).backgroundColor);
+    expect(viewerBackground).toBe("rgb(0, 0, 0)");
+
+    await viewer.locator(".main-profile-phone-post-back").click();
+    await expect(viewer).toHaveCount(0);
+    await expect(page.locator(".main-profile-section.is-phone-profile")).toHaveAttribute("data-phone-profile-view", "self");
+    await expectNoHorizontalOverflow(page);
+  });
+
+  test("profile edit overlay opens smoothly and swipe-down closes", async ({ page }) => {
+    await prepareMainRoute(page, "/profile/visual_user");
+    await applyProfileFixture(page);
+    await page.goto("/profile/visual_user");
+    await waitForAppReady(page, ".main-profile-section.is-phone-profile");
+
+    await page.locator(".main-profile-mobile-action.is-primary").filter({ hasText: "Edit profile" }).first().click();
+    const overlay = page.locator(".main-profile-edit-overlay");
+    const modal = page.locator(".main-profile-edit-modal");
+    await expect(overlay).toBeVisible();
+    await expect(modal).toBeVisible();
+
+    const animationName = await modal.evaluate((node) => window.getComputedStyle(node).animationName);
+    expect(animationName).toContain("main-profile-edit-sheet-in");
+    await modal.evaluate(async (node) => {
+      await Promise.allSettled(node.getAnimations().map((animation) => animation.finished));
+    });
+
+    const grab = page.locator(".main-profile-edit-grab");
+    const box = await grab.boundingBox();
+    expect(box).not.toBeNull();
+    if (!box) return;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 150, { steps: 8 });
+    await page.mouse.up();
+
+    await expect(overlay).toHaveCount(0);
     await expectNoHorizontalOverflow(page);
   });
 
@@ -240,6 +284,7 @@ test.describe("mobile-stability-refinement", () => {
     expect(positions.railTop).toBeLessThan(positions.primaryTop);
 
     await rail.locator(".main-overview-mobile-slot-chip").first().click();
+    await page.getByRole("button", { name: "Open panel" }).click();
     await expect(page.locator(".main-overview-mobile-panel")).toBeVisible();
     await expectNoHorizontalOverflow(page);
   });

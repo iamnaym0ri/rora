@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Share2 } from "lucide-react";
 import axios from "../../../axios.jsx";
 import { useVerse } from "../../../verseContext.js";
 import { LeftI, RightI, XI } from "../../../assets/svg.jsx";
@@ -1139,6 +1140,10 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
     userSubAccount?.profiledata?.username ||
     "Your";
   const trackerHeading = `${viewerDisplayName}'s aesthetic tracker`;
+  // Owner-only share entry. The overlay always renders the viewer's own
+  // tracker, so the SHARE_TRACKER intent (external link + internal send) is
+  // always safe here — matching the phone tracker's share affordance.
+  const trackerShareSubAccId = userSubAccount?.id || null;
 
   const tabs = [
     { id: "aesthetic", label: "Your Aesthetic", availKey: "yourAesthetic" },
@@ -1248,6 +1253,22 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
           {stale ? <div className="atrkOverlay__stale">Refreshing with latest signals...</div> : null}
         </div>
         <div className="atrkOverlay__topActions">
+          {trackerShareSubAccId ? (
+            <button
+              type="button"
+              className="atrkOverlay__share"
+              onClick={() =>
+                emitIntent({
+                  type: "SHARE_TRACKER",
+                  from: "AestheticTrackerOverlay",
+                  payload: { subAccId: String(trackerShareSubAccId), verseType },
+                })
+              }
+            >
+              <Share2 size={15} className="atrkOverlay__shareIcon" aria-hidden />
+              <span>Share</span>
+            </button>
+          ) : null}
           <button
             type="button"
             className="atrkOverlay__refresh"

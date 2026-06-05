@@ -56,6 +56,104 @@ function truncate(text, max = 200) {
   return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
 }
 
+// ──────────────────────────────────────────────────────────────────────
+// Aesthetic Tracker public model
+// ──────────────────────────────────────────────────────────────────────
+
+function clamp01(n) {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return null;
+  if (v < 0) return 0;
+  if (v > 1) return 1;
+  return v;
+}
+
+// Tracker meters can arrive as 0..1 floats (confidence/distinctiveness) — the
+// public payload normalises them to 0..100 ints so a logged-out landing page
+// never has to know the internal scale. Returns null when "still forming".
+function toPercent(n) {
+  const v = clamp01(n);
+  return v == null ? null : Math.round(v * 100);
+}
+
+function prettyAestheticLabel(value, fallback = "") {
+  const raw = String(value || "").trim();
+  if (!raw) return fallback;
+  return raw
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (m) => m.toUpperCase());
+}
+
+function resolveIdentityLabel(identity) {
+  if (!identity || typeof identity !== "object") return null;
+  const explicit = identity.label || identity.primaryAestheticLabel;
+  if (explicit) return prettyAestheticLabel(explicit);
+  const fromId = identity.primaryAestheticId || identity.id;
+  return fromId ? prettyAestheticLabel(fromId) : null;
+}
+
+/**
+ * Reduce a cached tracker snapshot to the public-safe model. Mirrors the
+ * in-app tracker reading (core + lately labels, the five meters, taste chips)
+ * but intentionally excludes the "similar aesthetic users" and recommended
+ * boards sections — those only exist in the auth-context detail builder, never
+ * in the stored snapshot, so the public link can't leak them.
+ */
+function buildTrackerPublicModel(snapshot) {
+  const core = snapshot?.layers?.core || null;
+  const lately = snapshot?.layers?.lately || null;
+  const relationship = snapshot?.layers?.relationship || null;
+  const coreIdentity = core?.identity || snapshot?.identity || null;
+  const latelyIdentity = lately?.identity || null;
+  const coreSignals = core?.signals || {};
+  const latelySignals = lately?.signals || {};
+
+  const evolutionStatus = String(
+    coreSignals.evolutionStatus || snapshot?.signals?.evolutionStatus || "forming"
+  ).trim().toLowerCase();
+
+  const chips = [];
+  const pushChip = (entry) => {
+    const label = typeof entry === "string"
+      ? prettyAestheticLabel(entry)
+      : prettyAestheticLabel(entry?.label || entry?.id || entry?.aestheticId || "");
+    if (label && !chips.includes(label)) chips.push(label);
+  };
+  pushChip(coreIdentity?.primaryAestheticId || coreIdentity?.label);
+  pushChip(latelyIdentity?.primaryAestheticId || latelyIdentity?.label);
+  for (const entry of Array.isArray(coreIdentity?.topAesthetics) ? coreIdentity.topAesthetics : []) {
+    pushChip(entry);
+  }
+  for (const entry of Array.isArray(coreIdentity?.blend) ? coreIdentity.blend : []) {
+    pushChip(entry);
+  }
+
+  return {
+    status: String(core?.status || snapshot?.status || "forming").trim().toLowerCase(),
+    evolutionStatus,
+    coreLabel: resolveIdentityLabel(coreIdentity),
+    latelyLabel: resolveIdentityLabel(latelyIdentity),
+    meters: {
+      // 0..100 ints (null === still forming) — see toPercent.
+      trust:       toPercent(coreIdentity?.confidence),
+      uniqueness:  toPercent(coreSignals.distinctiveness ?? snapshot?.signals?.distinctiveness),
+      pulse:       toPercent(latelyIdentity?.confidence ?? latelySignals.pulse),
+      drift:       toPercent(relationship?.drift ?? relationship?.alignment),
+      stability:   toPercent(coreSignals.stability ?? snapshot?.signals?.stability),
+    },
+    relationshipState: relationship?.state || null,
+    chips: chips.slice(0, 8),
+    theme: snapshot?.theme && typeof snapshot.theme === "object"
+      ? {
+          bg: snapshot.theme.bg || null,
+          border: snapshot.theme.border || null,
+          accent: snapshot.theme.accent || null,
+        }
+      : null,
+    updatedAt: snapshot?.computedAt || snapshot?.updatedAt || snapshot?.asOf || null,
+  };
+}
+
 function publicSiteOrigin() {
   const raw = String(
     process.env.PUBLIC_SHARE_BASE_URL ||
@@ -179,6 +277,29 @@ export function buildInAppDestination({ type, descriptor }) {
         inAppPath: username ? `/profile/${encodeURIComponent(username)}` : "/main/feed",
       };
     }
+    case SHARE_TYPES.TRACKER: {
+      const verseType = String(descriptor.verseType || "aesthetics").toLowerCase();
+      const verseSlug = descriptor.verseSlug ? String(descriptor.verseSlug).toLowerCase() : null;
+      const verseId   = Number.isFinite(Number(descriptor.verseId)) ? Number(descriptor.verseId) : null;
+      return {
+        type,
+        id: descriptor.id,
+        verseType,
+        verseSlug,
+        verseId,
+        verseKind:      descriptor.verseKind || null,
+        defaultSurface: descriptor.defaultSurface || null,
+        // `tracker=<subaccountId>` is the open-the-tracker query the verse
+        // runtime reads to deep-link straight into the Aesthetic Tracker for
+        // this seat (falls back to the verse's default surface).
+        inAppPath: pickVerseRoutingPath({
+          descriptor,
+          queryKey: "tracker",
+          idValue: descriptor.id,
+          fallbackSurface: descriptor.defaultSurface || null,
+        }),
+      };
+    }
     default:
       return { type, inAppPath: "/main/feed" };
   }
@@ -246,6 +367,36 @@ export function isProfileShareable({ user, profile }) {
       shareable: false,
       code: "profile_not_public",
       message: "This profile isn't public, so it can't be shared outside Rora.",
+    };
+  }
+  return { shareable: true };
+}
+
+export function isTrackerShareable({ subAcc, user, profile, snapshot }) {
+  if (!subAcc || !user) {
+    return { shareable: false, code: "tracker_not_found", message: "Tracker not found." };
+  }
+  if (subAcc.deactivated_at) {
+    return { shareable: false, code: "tracker_not_found", message: "Tracker not found." };
+  }
+  // A seat with no cached snapshot has nothing public to render. The owner
+  // needs to open/refresh the tracker once before it can be shared out.
+  if (!snapshot || typeof snapshot !== "object") {
+    return {
+      shareable: false,
+      code: "tracker_forming",
+      message: "This aesthetic tracker is still forming, so there's nothing to show yet.",
+    };
+  }
+  // Tracker visibility piggybacks on the owner's profile visibility — a
+  // private/friends profile must not leak its aesthetic identity to a
+  // logged-out visitor via a public link.
+  const visibility = String(profile?.privacy_settings?.profileVisibility || "public").toLowerCase();
+  if (visibility !== "public") {
+    return {
+      shareable: false,
+      code: "tracker_not_public",
+      message: "This profile isn't public, so its aesthetic tracker can't be shared outside Rora.",
     };
   }
   return { shareable: true };
@@ -520,6 +671,66 @@ async function buildProfilePayload({ user, profile }) {
   };
 }
 
+function buildTrackerPayload({ subAcc, user, profile, verseRouting, snapshot }) {
+  const model = buildTrackerPublicModel(snapshot);
+
+  const verseType = String(subAcc.versetype || verseRouting?.templateKey || "aesthetics").toLowerCase();
+  const verseSlug = verseRouting?.verseSlug || null;
+  const verseId   = Number.isFinite(verseRouting?.verseId) ? verseRouting.verseId : null;
+
+  const displayName = user.name || user.username || "A Rora aesthetic";
+  const headline = model.coreLabel || prettyAestheticLabel(model.status, "Forming");
+  const slug = buildSlug(`${user.username || displayName}-${headline}`);
+  const canonicalUrl = buildCanonicalUrl({ type: SHARE_TYPES.TRACKER, id: subAcc.id, slug });
+  const destination = buildInAppDestination({
+    type: SHARE_TYPES.TRACKER,
+    descriptor: {
+      id: subAcc.id,
+      verseType,
+      verseSlug,
+      verseId,
+      verseKind:      verseRouting?.verseKind || (verseId ? "self_verse" : "predefined"),
+      defaultSurface: verseRouting?.defaultSurface || null,
+    },
+  });
+
+  const title = model.coreLabel
+    ? `${displayName}'s aesthetic is ${model.coreLabel} · Rora`
+    : `${displayName}'s aesthetic tracker · Rora`;
+  const description = model.coreLabel
+    ? `${model.coreLabel}${model.chips.length > 1 ? ` · ${model.chips.slice(1, 4).join(", ")}` : ""} — tracked on Rora.`
+    : "An evolving aesthetic identity, tracked on Rora.";
+
+  return {
+    type: SHARE_TYPES.TRACKER,
+    id: subAcc.id,
+    canonicalUrl,
+    slug,
+    verseType,
+    verseSlug,
+    verseId,
+    verseKind:      verseRouting?.verseKind || (verseId ? "self_verse" : "predefined"),
+    defaultSurface: verseRouting?.defaultSurface || null,
+    owner: {
+      userId: user.id,
+      username: user.username,
+      displayName,
+      profilePicture: resolveProfilePicture(profile?.profile_picture || subAcc.profiledata?.pfp),
+    },
+    title,
+    description,
+    // The public-safe tracker model — core/lately labels, the five meters,
+    // taste chips and theme. No similar-users / recommended-boards.
+    tracker: model,
+    previewImage:
+      profile?.background_image
+      || profile?.banner_picture
+      || resolveProfilePicture(profile?.profile_picture || subAcc.profiledata?.pfp),
+    createdAt: model.updatedAt || null,
+    destination,
+  };
+}
+
 // ──────────────────────────────────────────────────────────────────────
 // Phase S2 — Canonical resolver
 // ──────────────────────────────────────────────────────────────────────
@@ -581,6 +792,15 @@ export async function resolveShare({ type, id }) {
         throw new ApiError(rule.code, rule.message, status);
       }
       return await buildProfilePayload(found);
+    }
+    case SHARE_TYPES.TRACKER: {
+      const found = await shareModel.getTrackerForShare(rawId);
+      const rule = isTrackerShareable(found || {});
+      if (!rule.shareable) {
+        const status = rule.code === "tracker_not_found" ? 404 : 403;
+        throw new ApiError(rule.code, rule.message, status);
+      }
+      return buildTrackerPayload(found);
     }
     default:
       throw new ApiError("invalid_share_type", "Unknown share type.", 400);

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ArrowUpRight, Bookmark, Check, CheckCheck, ChevronLeft, ChevronRight, EllipsisVertical, Heart, Image as ImageIcon, ImagePlus, MessageCircle, RotateCcw, Send, SendHorizontal, Settings, Settings2, Share2, SquarePen, Trash2, UserRound, Wallpaper, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -22,6 +23,22 @@ import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
 import useMobileViewport from "../mobile/useMobileViewport.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { MobileBottomSheet, MobileActionSheet } from "../mobile/MobileOverlayPrimitives.jsx";
+
+const PROFILE_EDIT_CLOSE_MS = 190;
+
+// On phone the profile section is a `contain: layout paint` + `overflow-y: auto`
+// scroll container, which traps `position: fixed` descendants: they scroll with
+// the section and clip to its (padded) box. Portal phone overlays up to the
+// uncontained `.main-shell-root` so `position: fixed` resolves against the
+// viewport while keeping the `.main-shell-root.is-phone …` CSS scope + vars.
+function PhoneOverlayPortal({ enabled, children }) {
+  if (!enabled || typeof document === "undefined") return children;
+  const mountNode =
+    document.querySelector(".main-shell-root.is-phone") ||
+    document.querySelector(".main-shell-root") ||
+    document.body;
+  return mountNode ? createPortal(children, mountNode) : children;
+}
 
 function dedupeByKey(rows = [], keyFn = (row) => row?.id) {
   const map = new Map();
@@ -556,6 +573,11 @@ function firstTextId(...values) {
   return "";
 }
 
+function postKeySelector(postKey) {
+  const key = String(postKey || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  return key ? `[data-post-key="${key}"]` : "";
+}
+
 function startOfDay(value) {
   const date = new Date(value);
   date.setHours(0, 0, 0, 0);
@@ -846,6 +868,12 @@ export default function ProfileSection() {
   const [expandedReplies, setExpandedReplies] = useState({});
   const [focusedPostId, setFocusedPostId] = useState(null);
   const [focusedPostSource, setFocusedPostSource] = useState("content");
+  const [phonePostViewerOpen, setPhonePostViewerOpen] = useState(false);
+  // Which post's image the phone full-screen viewer is showing (tapped from
+  // within the inline focused-post feed). Null falls back to the first focused
+  // post. The viewer shares postMediaIndexByPostId, so it opens on whatever
+  // carousel frame the feed was showing.
+  const [phoneViewerPostKey, setPhoneViewerPostKey] = useState(null);
   const [postInteractionsById, setPostInteractionsById] = useState({});
   const [loadingPostInteractionsById, setLoadingPostInteractionsById] = useState({});
   const [contentPolicyByPostId, setContentPolicyByPostId] = useState({});
@@ -881,6 +909,7 @@ export default function ProfileSection() {
   const [deletePendingTarget, setDeletePendingTarget] = useState(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [profileEditOpen, setProfileEditOpen] = useState(false);
+  const [profileEditClosing, setProfileEditClosing] = useState(false);
   const [profileEditSaving, setProfileEditSaving] = useState(false);
   const [profileEditDraft, setProfileEditDraft] = useState(() => buildProfileVisualDraft(null));
   const [profileEditBaseline, setProfileEditBaseline] = useState(() => buildProfileVisualDraft(null));
@@ -898,6 +927,8 @@ export default function ProfileSection() {
   // Phone-only: drag-down-to-close offset for the edit sheet (mirrors MobileBottomSheet).
   const [editSheetDragY, setEditSheetDragY] = useState(0);
   const editSheetDragRef = useRef(null);
+  const editSheetCloseTimerRef = useRef(null);
+  const editSheetMouseCleanupRef = useRef(null);
   const [dmThreadState, setDmThreadState] = useState({ loading: false, hasThread: false, threadId: null });
   const [dmActionBusy, setDmActionBusy] = useState(false);
   const [highlightedPostKey, setHighlightedPostKey] = useState("");
@@ -913,6 +944,7 @@ export default function ProfileSection() {
   const friendsPanelRef = useRef(null);
   const streamWrapperRef = useRef(null);
   const initialModeMountRef = useRef(true);
+  const profileModeSwipeRef = useRef(null);
   const profileTabletDrawerRef = useRef(null);
   const profileTabletActionsRef = useRef(null);
   const ownerMenuRef = useRef(null);
@@ -923,6 +955,9 @@ export default function ProfileSection() {
     background: null,
   });
   const focusedCarouselViewportRefs = useRef({});
+  // Horizontal scroll-snap strip for the phone full-screen post viewer, so the
+  // viewer supports native swipe (not just the prev/next buttons).
+  const phoneViewerStripRef = useRef(null);
   const focusedPostLastTapRef = useRef({ postKey: "", time: 0, x: 0, y: 0 });
   const focusedPostTouchStartRef = useRef(null);
   const focusedPostTouchMovedRef = useRef(false);
@@ -1005,6 +1040,7 @@ export default function ProfileSection() {
   useBodyScrollLock(isPhone && (
     phoneActionsOpen
     || phoneFriendsOpen
+    || phonePostViewerOpen
     || shareModalState.open
     || profileEditOpen
     || guestAuthPromptOpen
@@ -1217,9 +1253,6 @@ export default function ProfileSection() {
     }
   }, []);
 
-  const promptGuestProfileAuth = useCallback(() => {
-    setGuestAuthPromptOpen(true);
-  }, []);
   const startGuestProfileOAuth = useCallback((provider) => {
     const cleanProvider = String(provider || "").trim().toLowerCase();
     if (!cleanProvider) return;
@@ -1605,7 +1638,6 @@ export default function ProfileSection() {
     const postKey = String(postId || "").trim();
     if (!Number.isFinite(parsedFriendId) || parsedFriendId <= 0 || !postKey) return;
 
-    const hasMedia = postType !== "tweet";
     const entityType = String(postType || "").toLowerCase() === "tweet" ? "tweet" : "post";
 
     pushInboxFocusIntent({
@@ -1982,6 +2014,11 @@ export default function ProfileSection() {
       setFriendsPanelMode("posts");
       setFocusedPostId(postKey);
       setFocusedPostSource("content");
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          streamWrapperRef.current?.scrollIntoView?.({ block: "start", behavior: "smooth" });
+        });
+      });
     }
     // Tweet path: panel stays at reset defaults (friends mode, collapsed) — no action needed
   }, [inboxFocusIntent, targetUserId]);
@@ -2108,14 +2145,27 @@ export default function ProfileSection() {
     let cancelled = false;
 
     const tryScrollToTarget = () => {
-      const sel = scrollTargetKey ? `[data-post-key="${scrollTargetKey}"]` : "";
+      const sel = postKeySelector(scrollTargetKey);
+      const focusedShell = document.querySelector(".main-profile-stream-shell.is-focused-posts");
+      if (isPostFocus && !nextHighlightedComment && (isPhone || isTabletProfileLayout) && !focusedShell) {
+        return false;
+      }
       let node = null;
       if (nextHighlightedComment) {
-        node = sel ? document.querySelector(`${sel} [data-comment-id="${focusCommentId}"]`) : null;
+        node = sel && focusedShell ? focusedShell.querySelector(`${sel} [data-comment-id="${focusCommentId}"]`) : null;
+        if (!node) node = sel ? document.querySelector(`${sel} [data-comment-id="${focusCommentId}"]`) : null;
         if (!node) node = document.querySelector(`[data-comment-id="${focusCommentId}"]`);
       }
+      if (!node && sel && focusedShell) node = focusedShell.querySelector(sel);
       if (!node && sel) node = document.querySelector(sel);
       if (!node) return false;
+      if (focusedShell && focusedShell.contains(node) && isPostFocus && !nextHighlightedComment) {
+        focusedShell.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
+        window.requestAnimationFrame(() => {
+          node.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
+        });
+        return true;
+      }
       node.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
       return true;
     };
@@ -2134,7 +2184,8 @@ export default function ProfileSection() {
       if (!scrollTargetKey) return;
       let guard = 0;
       while (!cancelled && guard < 18) {
-        if (document.querySelector(`[data-post-key="${scrollTargetKey}"]`)) break;
+        const sel = postKeySelector(scrollTargetKey);
+        if (sel && document.querySelector(sel)) break;
         const cursor = profileRef.current?.content?.nextCursor;
         if (!cursor) break;
         await loadProfile({ append: true, appendMode: "content", contentBefore: cursor });
@@ -2167,6 +2218,8 @@ export default function ProfileSection() {
   }, [
     clearInboxFocusIntent,
     inboxFocusIntent,
+    isPhone,
+    isTabletProfileLayout,
     loadProfile,
     loadPostInteractions,
     targetUserId,
@@ -2210,8 +2263,20 @@ export default function ProfileSection() {
     profileEditFiles.pfp,
   ]);
 
-  const closeProfileEditOverlay = useCallback(() => {
+  const cleanupEditSheetMouseDrag = useCallback(() => {
+    if (!editSheetMouseCleanupRef.current) return;
+    editSheetMouseCleanupRef.current();
+    editSheetMouseCleanupRef.current = null;
+  }, []);
+
+  const finishProfileEditOverlayClose = useCallback(() => {
+    cleanupEditSheetMouseDrag();
+    if (editSheetCloseTimerRef.current) {
+      clearTimeout(editSheetCloseTimerRef.current);
+      editSheetCloseTimerRef.current = null;
+    }
     setProfileEditOpen(false);
+    setProfileEditClosing(false);
     setProfileEditSaving(false);
     setProfileEditDragField("");
     setEditSheetDragY(0);
@@ -2225,34 +2290,133 @@ export default function ProfileSection() {
       }
       return { pfp: "", banner: "", background: "" };
     });
-  }, []);
+  }, [cleanupEditSheetMouseDrag]);
+
+  const closeProfileEditOverlay = useCallback(({ immediate = false } = {}) => {
+    cleanupEditSheetMouseDrag();
+    if (editSheetCloseTimerRef.current) {
+      clearTimeout(editSheetCloseTimerRef.current);
+      editSheetCloseTimerRef.current = null;
+    }
+
+    setEditSheetDragY(0);
+    editSheetDragRef.current = null;
+
+    if (immediate || !isPhone) {
+      finishProfileEditOverlayClose();
+      return;
+    }
+
+    setProfileEditClosing(true);
+    editSheetCloseTimerRef.current = setTimeout(() => {
+      finishProfileEditOverlayClose();
+    }, PROFILE_EDIT_CLOSE_MS);
+  }, [cleanupEditSheetMouseDrag, finishProfileEditOverlayClose, isPhone]);
+
+  useEffect(() => () => {
+    cleanupEditSheetMouseDrag();
+    if (editSheetCloseTimerRef.current) {
+      clearTimeout(editSheetCloseTimerRef.current);
+      editSheetCloseTimerRef.current = null;
+    }
+  }, [cleanupEditSheetMouseDrag]);
 
   // Drag-down-to-close for the phone edit sheet. Attached to the grab handle +
   // header only, so it never competes with scrolling the sheet body.
-  const onEditSheetTouchStart = useCallback((event) => {
-    const y = event.touches?.[0]?.clientY ?? 0;
+  const startEditSheetDrag = useCallback((clientY) => {
+    if (profileEditSaving || profileEditClosing) return;
+    const y = Number(clientY || 0);
     editSheetDragRef.current = { startY: y, lastY: y };
-  }, []);
-  const onEditSheetTouchMove = useCallback((event) => {
-    if (!editSheetDragRef.current) return;
-    const y = event.touches?.[0]?.clientY ?? 0;
+  }, [profileEditClosing, profileEditSaving]);
+
+  const moveEditSheetDrag = useCallback((clientY) => {
+    if (!editSheetDragRef.current || profileEditSaving || profileEditClosing) return;
+    const y = Number(clientY || 0);
     editSheetDragRef.current.lastY = y;
     const delta = y - editSheetDragRef.current.startY;
     setEditSheetDragY(delta > 0 ? delta : delta * 0.16);
-  }, []);
-  const onEditSheetTouchEnd = useCallback(() => {
+  }, [profileEditClosing, profileEditSaving]);
+
+  const endEditSheetDrag = useCallback((clientY = null) => {
     if (!editSheetDragRef.current) return;
+    const y = Number(clientY);
+    if (Number.isFinite(y)) {
+      editSheetDragRef.current.lastY = y;
+    }
     const delta = editSheetDragRef.current.lastY - editSheetDragRef.current.startY;
     editSheetDragRef.current = null;
     setEditSheetDragY(0);
     if (delta > 96 && !profileEditSaving) closeProfileEditOverlay();
   }, [closeProfileEditOverlay, profileEditSaving]);
 
+  const onEditSheetPointerStart = useCallback((event) => {
+    if (!isPhone || profileEditSaving || profileEditClosing) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    startEditSheetDrag(event.clientY);
+  }, [isPhone, profileEditClosing, profileEditSaving, startEditSheetDrag]);
+
+  const onEditSheetPointerMove = useCallback((event) => {
+    if (!editSheetDragRef.current) return;
+    event.preventDefault();
+    moveEditSheetDrag(event.clientY);
+  }, [moveEditSheetDrag]);
+
+  const onEditSheetPointerEnd = useCallback((event) => {
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.releasePointerCapture?.(event.pointerId);
+    }
+    endEditSheetDrag(event.clientY);
+  }, [endEditSheetDrag]);
+
+  const onEditSheetMouseStart = useCallback((event) => {
+    if (!isPhone || profileEditSaving || profileEditClosing || event.button !== 0) return;
+    event.preventDefault();
+    cleanupEditSheetMouseDrag();
+    startEditSheetDrag(event.clientY);
+
+    let cleanup = () => {};
+    const handleMove = (moveEvent) => {
+      moveEvent.preventDefault();
+      moveEditSheetDrag(moveEvent.clientY);
+    };
+    const handleUp = (upEvent) => {
+      cleanup();
+      endEditSheetDrag(upEvent.clientY);
+    };
+
+    cleanup = () => {
+      document.removeEventListener("mousemove", handleMove);
+      document.removeEventListener("mouseup", handleUp);
+      editSheetMouseCleanupRef.current = null;
+    };
+
+    document.addEventListener("mousemove", handleMove);
+    document.addEventListener("mouseup", handleUp, { once: true });
+    editSheetMouseCleanupRef.current = cleanup;
+  }, [
+    cleanupEditSheetMouseDrag,
+    endEditSheetDrag,
+    isPhone,
+    moveEditSheetDrag,
+    profileEditClosing,
+    profileEditSaving,
+    startEditSheetDrag,
+  ]);
+
   const openProfileEditOverlay = useCallback(() => {
     const nextDraft = buildProfileVisualDraft(profile);
     setProfileEditDraft(nextDraft);
     setProfileEditBaseline(nextDraft);
     setProfileEditDragField("");
+    setProfileEditClosing(false);
+    setEditSheetDragY(0);
+    cleanupEditSheetMouseDrag();
+    editSheetDragRef.current = null;
+    if (editSheetCloseTimerRef.current) {
+      clearTimeout(editSheetCloseTimerRef.current);
+      editSheetCloseTimerRef.current = null;
+    }
     setProfileEditFiles({ pfp: null, banner: null, background: null });
     setProfileEditPreviewUrls((prev) => {
       for (const url of Object.values(prev || {})) {
@@ -2264,7 +2428,7 @@ export default function ProfileSection() {
     });
     setOwnerMenuOpen(false);
     setProfileEditOpen(true);
-  }, [profile]);
+  }, [cleanupEditSheetMouseDrag, profile]);
 
   const saveProfileVisuals = useCallback(async () => {
     if (!isSelf || profileEditSaving || !user?.id) return;
@@ -2362,12 +2526,19 @@ export default function ProfileSection() {
     const targetPost = contentMatch || savedMatch;
     if (!targetPost) return;
 
+    setFocusedPostId(targetPost.rawPostId || targetPost.id);
+    setFocusedPostSource(savedMatch ? "saved" : "content");
+    // Phone + desktop/tablet both land on the inline posts-mode focus feed
+    // (showInlinePostFocus drives the phone case off friendsPanelMode).
     setFriendsCollapsedBeforePosts(true);
     setFriendsCollapsed(false);
     setFriendsPanelMode("posts");
-    setFocusedPostId(targetPost.rawPostId || targetPost.id);
-    setFocusedPostSource(savedMatch ? "saved" : "content");
-  }, [contentPosts, location.search, savedPosts]);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        streamWrapperRef.current?.scrollIntoView?.({ block: "start", behavior: "smooth" });
+      });
+    });
+  }, [contentPosts, isPhone, location.search, savedPosts]);
   const contentTweets = useMemo(
     () => contentTimelineItems
       .filter((item) => item.kind === "tweet")
@@ -2560,7 +2731,7 @@ export default function ProfileSection() {
 
   useEffect(() => {
     setOwnerMenuOpen(false);
-    closeProfileEditOverlay();
+    closeProfileEditOverlay({ immediate: true });
   }, [closeProfileEditOverlay, targetUserId]);
 
   useEffect(() => {
@@ -2586,6 +2757,37 @@ export default function ProfileSection() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [closeProfileEditOverlay, profileEditOpen, profileEditSaving]);
+
+  useEffect(() => {
+    if (!phonePostViewerOpen) return undefined;
+
+    const onKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      setPhonePostViewerOpen(false);
+      setPhoneViewerPostKey(null);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [phonePostViewerOpen]);
+
+  // When the phone viewer opens (or switches post), jump its strip to the
+  // media that was tapped — without animation — so it appears already framed
+  // on the right slide. Native swipe takes over from there. Deliberately not
+  // keyed on postMediaIndexByPostId so it doesn't fight the user's swipes.
+  useEffect(() => {
+    if (!phonePostViewerOpen) return undefined;
+    const key = String(phoneViewerPostKey || "");
+    const raf = requestAnimationFrame(() => {
+      const strip = phoneViewerStripRef.current;
+      if (!strip) return;
+      const index = Number(postMediaIndexByPostId[key] || 0);
+      const width = strip.clientWidth || strip.getBoundingClientRect().width || 1;
+      strip.scrollTo({ left: index * width, behavior: "auto" });
+    });
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phonePostViewerOpen, phoneViewerPostKey]);
 
   useEffect(() => () => resetDeleteLongPress(), [resetDeleteLongPress]);
 
@@ -2689,7 +2891,7 @@ export default function ProfileSection() {
   }, [friendsPanelMode, orderedFocusedPosts, loadPostInteractions]);
 
   useEffect(() => {
-    if (!isTabletProfileLayout) return;
+    if (!isTabletProfileLayout && !isPhone) return;
     if (friendsPanelMode !== "posts") return;
     const newSource = mode === "saved" ? "saved" : "content";
     if (focusedPostSource === newSource) return;
@@ -2705,7 +2907,65 @@ export default function ProfileSection() {
     } else {
       setFocusedPostId(null);
     }
-  }, [mode, friendsPanelMode, isTabletProfileLayout, focusedPostSource, savedPosts, contentPosts, loadPostInteractions]);
+  }, [mode, friendsPanelMode, isTabletProfileLayout, isPhone, focusedPostSource, savedPosts, contentPosts, loadPostInteractions]);
+
+  const selectProfileMode = useCallback((nextMode) => {
+    const normalizedMode = nextMode === "saved" ? "saved" : "content";
+    if (normalizedMode === "saved" && guardGuestProfileInteraction()) return;
+
+    setMode(normalizedMode);
+
+    if (!isTabletProfileLayout && !isPhone) return;
+    if (friendsPanelMode !== "posts") return;
+
+    const posts = normalizedMode === "saved" ? savedPosts : contentPosts;
+    setFocusedPostSource(normalizedMode);
+    if (posts.length > 0) {
+      const first = posts[0];
+      const firstKey = first.rawPostId || first.id;
+      setFocusedPostId(firstKey);
+      loadPostInteractions(firstKey, {
+        likeCountHint: Number(first.likeCount || 0),
+        forceLikeActorFetch: normalizedMode === "saved",
+      });
+    } else {
+      setFocusedPostId(null);
+    }
+  }, [
+    contentPosts,
+    friendsPanelMode,
+    guardGuestProfileInteraction,
+    isPhone,
+    isTabletProfileLayout,
+    loadPostInteractions,
+    savedPosts,
+  ]);
+
+  const onProfileModeSwipeStart = useCallback((event) => {
+    const limitedPrivateProfile = routeProfileState.status === "private" && !isSelf && !isFriend;
+    if (!isPhone || limitedPrivateProfile || profileEditOpen || phoneActionsOpen || phoneFriendsOpen || phonePostViewerOpen) return;
+    const touch = event.touches?.[0];
+    if (!touch) return;
+    profileModeSwipeRef.current = { x: touch.clientX, y: touch.clientY };
+  }, [isFriend, isPhone, isSelf, phoneActionsOpen, phoneFriendsOpen, phonePostViewerOpen, profileEditOpen, routeProfileState.status]);
+
+  const onProfileModeSwipeEnd = useCallback((event) => {
+    if (!isPhone) return;
+    const start = profileModeSwipeRef.current;
+    profileModeSwipeRef.current = null;
+    const touch = event.changedTouches?.[0];
+    if (!start || !touch) return;
+
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    if (Math.abs(deltaX) < 60 || Math.abs(deltaX) <= Math.abs(deltaY) * 1.3) return;
+
+    if (mode === "content" && deltaX < 0) {
+      selectProfileMode("saved");
+    } else if (mode === "saved" && deltaX > 0) {
+      selectProfileMode("content");
+    }
+  }, [isPhone, mode, selectProfileMode]);
 
   const scrollFriendsPanelTop = useCallback((behavior = "smooth") => {
     const panel = friendsPanelRef.current;
@@ -2716,19 +2976,45 @@ export default function ProfileSection() {
   const openPostViewer = useCallback((postItem) => {
     if (guardGuestProfileInteraction()) return;
     if (!postItem || postItem.kind !== "post") return;
-    setFriendsCollapsedBeforePosts(friendsCollapsed);
-    setFriendsCollapsed(false);
-    setFriendsPanelMode("posts");
-    setFocusedPostId(postItem.rawPostId || postItem.id);
+    const postKey = postItem.rawPostId || postItem.id;
+    setFocusedPostId(postKey);
     setFocusedPostSource(postItem.source === "saved" ? "saved" : "content");
-    void loadPostInteractions(postItem.rawPostId || postItem.id, {
+    void loadPostInteractions(postKey, {
       likeCountHint: Number(postItem.likeCount || 0),
       forceLikeActorFetch: postItem.source === "saved",
     });
+    if (isPhone) {
+      // Drive the inline focused-post feed (showInlinePostFocus) and snap the
+      // stream into view from the top so the tapped post reads from the start.
+      setFriendsPanelMode("posts");
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          streamWrapperRef.current?.scrollIntoView?.({ block: "start", behavior: "auto" });
+        });
+      });
+      return;
+    }
+    setFriendsCollapsedBeforePosts(friendsCollapsed);
+    setFriendsCollapsed(false);
+    setFriendsPanelMode("posts");
     requestAnimationFrame(() => {
       requestAnimationFrame(() => scrollFriendsPanelTop("smooth"));
     });
-  }, [friendsCollapsed, guardGuestProfileInteraction, loadPostInteractions, scrollFriendsPanelTop]);
+  }, [friendsCollapsed, guardGuestProfileInteraction, isPhone, loadPostInteractions, scrollFriendsPanelTop]);
+
+  const closePhonePostViewer = useCallback(() => {
+    // Close only the full-image overlay; stay in the focused-post feed at the
+    // same scroll position (don't clear focusedPostId / posts mode).
+    setPhonePostViewerOpen(false);
+    setPhoneViewerPostKey(null);
+  }, []);
+
+  const openPhoneFullImage = useCallback((postKey) => {
+    const key = String(postKey || "");
+    if (!key) return;
+    setPhoneViewerPostKey(key);
+    setPhonePostViewerOpen(true);
+  }, []);
 
   const backToFriendsList = useCallback(() => {
     setFriendsPanelMode("friends");
@@ -2827,6 +3113,7 @@ export default function ProfileSection() {
 
     setFocusedPostId(null);
     setFocusedPostSource("content");
+    setPhonePostViewerOpen(false);
     if (friendsPanelMode === "posts") {
       backToFriendsList();
     }
@@ -3071,6 +3358,32 @@ export default function ProfileSection() {
     const current = Number(postMediaIndexByPostId[key] || 0);
     scrollFocusedPostMediaTo(key, current + delta, mediaLength);
   }, [postMediaIndexByPostId, scrollFocusedPostMediaTo]);
+
+  // Phone full-screen viewer carousel: scrolls its own scroll-snap strip
+  // (distinct DOM node from the inline focused-post carousel), while sharing
+  // the same postMediaIndexByPostId so the active index stays in sync.
+  const scrollPhoneViewerMediaTo = useCallback((postId, nextIndex, mediaLength, behavior = "smooth") => {
+    if (!mediaLength || mediaLength <= 1) return;
+    const key = String(postId || "");
+    if (!key) return;
+    const bounded = ((Number(nextIndex) % mediaLength) + mediaLength) % mediaLength;
+    const strip = phoneViewerStripRef.current;
+    if (strip) {
+      const width = strip.clientWidth || strip.getBoundingClientRect().width || 1;
+      strip.scrollTo({ left: bounded * width, behavior });
+    }
+    setPostMediaIndexByPostId((prev) => (
+      prev[key] === bounded ? prev : { ...prev, [key]: bounded }
+    ));
+  }, []);
+
+  const shiftPhoneViewerMedia = useCallback((postId, delta, mediaLength) => {
+    if (!mediaLength || mediaLength <= 1) return;
+    const key = String(postId || "");
+    if (!key) return;
+    const current = Number(postMediaIndexByPostId[key] || 0);
+    scrollPhoneViewerMediaTo(key, current + delta, mediaLength);
+  }, [postMediaIndexByPostId, scrollPhoneViewerMediaTo]);
 
   const syncFocusedCarouselIndex = useCallback((postId, mediaLength, event) => {
     if (!mediaLength || mediaLength <= 1) return;
@@ -3397,6 +3710,9 @@ export default function ProfileSection() {
   }, [overlayCycleTick, postInteractionsById]);
 
   const isPostsMode = friendsPanelMode === "posts";
+  // Phone taps a post → show the same inline, vertically-scrollable focused-post
+  // feed that tablet uses (full posts: media, caption, likes, comments), rather
+  // than a fullscreen image lightbox. Matches how main posts behave.
   const showInlinePostFocus = (isTabletProfileLayout || isPhone) && isPostsMode;
   const showFriendsPanel = isPostsMode || isSelf;
   const isFriendsCollapsed = !isPostsMode && friendsCollapsed;
@@ -3734,8 +4050,9 @@ export default function ProfileSection() {
                           <img
                             src={url}
                             alt={post.text || "Focused post"}
-                            className="main-profile-focused-media-asset"
+                            className={`main-profile-focused-media-asset${isPhone ? " is-zoomable" : ""}`}
                             onLoad={mediaUrls.length > 1 && index === 0 ? (event) => captureCarouselBaseline(postKey, event) : undefined}
+                            onClick={isPhone ? () => openPhoneFullImage(postKey) : undefined}
                           />
                         )}
                       </div>
@@ -3909,6 +4226,127 @@ export default function ProfileSection() {
       )}
     </div>
   );
+
+  const renderPhonePostViewer = () => {
+    if (!isPhone || !phonePostViewerOpen) return null;
+
+    const viewerKey = String(phoneViewerPostKey || "");
+    const post = (viewerKey
+      ? orderedFocusedPosts.find((p) => String(p.rawPostId || p.id || "") === viewerKey)
+      : null) || orderedFocusedPosts[0] || null;
+    if (!post) return null;
+
+    const postKey = String(post.rawPostId || post.id || "");
+    const mediaUrls = Array.isArray(post.mediaUrls) && post.mediaUrls.length > 0
+      ? post.mediaUrls
+      : (post.mediaUrl ? [post.mediaUrl] : []);
+    const activeIndex = mediaUrls.length > 0
+      ? Math.min(Number(postMediaIndexByPostId[postKey] || 0), mediaUrls.length - 1)
+      : 0;
+    const postVideoMeta = normalizeVideoMeta(post.videoMeta);
+    const postTrimStartSec = Number.isFinite(Number(postVideoMeta?.trimStartMs))
+      ? Number(postVideoMeta.trimStartMs) / 1000
+      : null;
+    const postTrimEndSec = Number.isFinite(Number(postVideoMeta?.trimEndMs))
+      ? Number(postVideoMeta.trimEndMs) / 1000
+      : null;
+    const postCoverSec = Number.isFinite(Number(postVideoMeta?.coverTimeMs))
+      ? Number(postVideoMeta.coverTimeMs) / 1000
+      : null;
+
+    return (
+      <PhoneOverlayPortal enabled={isPhone}>
+      <div className="main-profile-phone-post-viewer" role="dialog" aria-modal="true" aria-label="Post media viewer" data-role="profile-post-viewer">
+        <button
+          type="button"
+          className="main-profile-phone-post-back"
+          onClick={closePhonePostViewer}
+          aria-label="Back to profile"
+        >
+          <ChevronLeft size={22} />
+          <span>Back</span>
+        </button>
+
+        <div className="main-profile-phone-post-stage">
+          {mediaUrls.length > 0 ? (
+            <div
+              ref={phoneViewerStripRef}
+              className="main-profile-phone-post-strip"
+              onScroll={mediaUrls.length > 1
+                ? (event) => syncFocusedCarouselIndex(postKey, mediaUrls.length, event)
+                : undefined}
+            >
+              {mediaUrls.map((url, index) => (
+                <div key={`phone-viewer-media-${postKey}-${index}`} className="main-profile-phone-post-slide">
+                  {isVideoUrl(url) ? (
+                    <video
+                      src={url}
+                      controls
+                      preload="metadata"
+                      className="main-profile-phone-post-media"
+                      onLoadedMetadata={(event) => {
+                        const media = event.currentTarget;
+                        const seek = Number.isFinite(postCoverSec) ? postCoverSec : postTrimStartSec;
+                        if (Number.isFinite(seek) && seek > 0) {
+                          try { media.currentTime = seek; } catch { /* ignore */ }
+                        }
+                      }}
+                      onPlay={(event) => {
+                        const media = event.currentTarget;
+                        if (Number.isFinite(postTrimStartSec) && media.currentTime < Math.max(0, postTrimStartSec - 0.05)) {
+                          try { media.currentTime = postTrimStartSec; } catch { /* ignore */ }
+                        }
+                      }}
+                      onTimeUpdate={(event) => {
+                        const media = event.currentTarget;
+                        if (Number.isFinite(postTrimEndSec) && media.currentTime >= postTrimEndSec) {
+                          media.pause();
+                          const fallback = Number.isFinite(postTrimStartSec) ? postTrimStartSec : 0;
+                          try { media.currentTime = fallback; } catch { /* ignore */ }
+                        }
+                      }}
+                    />
+                  ) : (
+                    <img
+                      src={url}
+                      alt={post.text || "Post media"}
+                      className="main-profile-phone-post-media"
+                      draggable={false}
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="main-profile-phone-post-empty">Preview unavailable</div>
+          )}
+
+          {mediaUrls.length > 1 ? (
+            <>
+              <button
+                type="button"
+                className="main-profile-phone-post-nav is-left"
+                onClick={() => shiftPhoneViewerMedia(postKey, -1, mediaUrls.length)}
+                aria-label="Previous media"
+              >
+                <ChevronLeft size={20} />
+              </button>
+              <button
+                type="button"
+                className="main-profile-phone-post-nav is-right"
+                onClick={() => shiftPhoneViewerMedia(postKey, 1, mediaUrls.length)}
+                aria-label="Next media"
+              >
+                <ChevronRight size={20} />
+              </button>
+              <span className="main-profile-phone-post-count">{activeIndex + 1}/{mediaUrls.length}</span>
+            </>
+          ) : null}
+        </div>
+      </div>
+      </PhoneOverlayPortal>
+    );
+  };
 
   const renderThreadList = ({
     postKey,
@@ -4129,7 +4567,7 @@ export default function ProfileSection() {
   return (
     <section
       className={`main-section main-profile-section${isPhone ? " is-phone-profile" : ""}`}
-      data-phone-profile-view={isPhone ? (isSelf ? "self" : isFriend ? "friend" : isLimitedPrivateProfile ? "limited" : "outsider") : undefined}
+      data-phone-profile-view={isPhone ? (phonePostViewerOpen ? "post" : isSelf ? "self" : isFriend ? "friend" : isLimitedPrivateProfile ? "limited" : "outsider") : undefined}
     >
       <div className="main-profile-grid">
         <div className="main-profile-content-panel">
@@ -4388,16 +4826,13 @@ export default function ProfileSection() {
               />
 
               <div className="main-profile-tabs">
-                <button type="button" className={mode === "content" ? "is-active" : ""} onClick={() => setMode("content")}>
+                <button type="button" className={mode === "content" ? "is-active" : ""} onClick={() => selectProfileMode("content")}>
                   {profile.core?.username} content
                 </button>
                 <button
                   type="button"
                   className={mode === "saved" ? "is-active" : ""}
-                  onClick={() => {
-                    if (guardGuestProfileInteraction()) return;
-                    setMode("saved");
-                  }}
+                  onClick={() => selectProfileMode("saved")}
                 >
                   Saved
                 </button>
@@ -4440,7 +4875,13 @@ export default function ProfileSection() {
 
           {!isLimitedPrivateProfile ? (
             <>
-              <div className={`main-profile-stream-shell${showInlinePostFocus ? " is-focused-posts" : ""}`}>
+              <div
+                className={`main-profile-stream-shell${showInlinePostFocus ? " is-focused-posts" : ""}`}
+                ref={streamWrapperRef}
+                onTouchStart={isPhone ? onProfileModeSwipeStart : undefined}
+                onTouchEnd={isPhone ? onProfileModeSwipeEnd : undefined}
+                onTouchCancel={isPhone ? () => { profileModeSwipeRef.current = null; } : undefined}
+              >
                 {showInlinePostFocus ? (
                   <>
                     <div className="main-profile-tablet-post-focus-head">
@@ -4458,7 +4899,7 @@ export default function ProfileSection() {
                     {renderFocusedPostsList()}
                   </>
                 ) : (
-                  <div className="main-profile-stream" data-mode={mode} ref={streamWrapperRef}>
+                  <div className="main-profile-stream" data-mode={mode}>
                     <div key={mode} className="main-profile-stream-pane">
                 {mode === "content" ? (
                 contentTimeline.length === 0 ? (
@@ -5614,6 +6055,8 @@ export default function ProfileSection() {
         </>
       ) : null}
 
+      {renderPhonePostViewer()}
+
       <ShareSheetModal
         open={shareModalState.open}
         target={shareModalState.target}
@@ -5687,37 +6130,43 @@ export default function ProfileSection() {
       ) : null}
 
       {isSelf && profileEditOpen ? (
+        <PhoneOverlayPortal enabled={isPhone}>
         <div
-          className={`main-profile-edit-overlay${isPhone ? " is-phone" : ""}`}
+          className={`main-profile-edit-overlay${isPhone ? " is-phone" : ""}${profileEditClosing ? " is-closing" : ""}`}
           role="dialog"
           aria-modal="true"
           aria-label="Edit profile visuals"
           onMouseDown={(event) => {
-            if (event.target !== event.currentTarget || profileEditSaving) return;
+            if (event.target !== event.currentTarget || profileEditSaving || profileEditClosing) return;
             closeProfileEditOverlay();
           }}
         >
           <div
-            className={`main-profile-edit-modal${isPhone ? " is-phone is-swipeable" : ""}`}
+            className={`main-profile-edit-modal${isPhone ? " is-phone is-swipeable" : ""}${profileEditClosing ? " is-closing" : ""}`}
             onMouseDown={(event) => event.stopPropagation()}
-            style={isPhone && editSheetDragY ? { transform: `translateY(${editSheetDragY}px)`, transition: "none" } : undefined}
+            onPointerMove={isPhone ? onEditSheetPointerMove : undefined}
+            onPointerUp={isPhone ? onEditSheetPointerEnd : undefined}
+            onPointerCancel={isPhone ? onEditSheetPointerEnd : undefined}
+            style={isPhone && editSheetDragY && !profileEditClosing ? { transform: `translateY(${editSheetDragY}px)`, transition: "none" } : undefined}
           >
             {isPhone ? (
               <span
                 className="main-profile-edit-grab"
                 aria-hidden="true"
-                onTouchStart={onEditSheetTouchStart}
-                onTouchMove={onEditSheetTouchMove}
-                onTouchEnd={onEditSheetTouchEnd}
-                onTouchCancel={onEditSheetTouchEnd}
+                onPointerDown={onEditSheetPointerStart}
+                onPointerMove={onEditSheetPointerMove}
+                onPointerUp={onEditSheetPointerEnd}
+                onPointerCancel={onEditSheetPointerEnd}
+                onMouseDown={onEditSheetMouseStart}
               />
             ) : null}
             <div
               className="main-profile-edit-head"
-              onTouchStart={isPhone ? onEditSheetTouchStart : undefined}
-              onTouchMove={isPhone ? onEditSheetTouchMove : undefined}
-              onTouchEnd={isPhone ? onEditSheetTouchEnd : undefined}
-              onTouchCancel={isPhone ? onEditSheetTouchEnd : undefined}
+              onPointerDown={isPhone ? onEditSheetPointerStart : undefined}
+              onPointerMove={isPhone ? onEditSheetPointerMove : undefined}
+              onPointerUp={isPhone ? onEditSheetPointerEnd : undefined}
+              onPointerCancel={isPhone ? onEditSheetPointerEnd : undefined}
+              onMouseDown={isPhone ? onEditSheetMouseStart : undefined}
             >
               <div>
                 <h3>Edit profile</h3>
@@ -5778,10 +6227,10 @@ export default function ProfileSection() {
                 {isPhone ? (
                   <div className="main-profile-edit-mobile-pickers">
                     {[
-                      { field: "pfp", label: "Avatar", hint: "Square image works best", Icon: UserRound },
-                      { field: "banner", label: "Display banner", hint: "Wide image, around 3:1", Icon: ImageIcon },
-                      { field: "background", label: "Page background", hint: "Fills your profile backdrop", Icon: Wallpaper },
-                    ].map(({ field, label, hint, Icon }) => {
+                      { field: "pfp", label: "Avatar", hint: "Square image works best", PickerIcon: UserRound },
+                      { field: "banner", label: "Display banner", hint: "Wide image, around 3:1", PickerIcon: ImageIcon },
+                      { field: "background", label: "Page background", hint: "Fills your profile backdrop", PickerIcon: Wallpaper },
+                    ].map(({ field, label, hint, PickerIcon }) => {
                       const previewSrc = profileEditPreview[field];
                       const staged = profileEditFiles[field];
                       return (
@@ -5796,7 +6245,7 @@ export default function ProfileSection() {
                               className={`main-profile-edit-mobile-picker-thumb is-${field}`}
                               style={previewSrc ? { backgroundImage: `url(${previewSrc})` } : undefined}
                             >
-                              {previewSrc ? null : <Icon size={20} aria-hidden="true" />}
+                              {previewSrc ? null : createElement(PickerIcon, { size: 20, "aria-hidden": true })}
                             </span>
                             <span className="main-profile-edit-mobile-picker-copy">
                               <strong>{label}</strong>
@@ -5975,6 +6424,7 @@ export default function ProfileSection() {
             ) : null}
           </div>
         </div>
+        </PhoneOverlayPortal>
       ) : null}
 
       {isPhone ? (
@@ -5983,6 +6433,7 @@ export default function ProfileSection() {
             open={phoneActionsOpen}
             title="Profile actions"
             swipeToClose
+            hideClose
             onClose={() => setPhoneActionsOpen(false)}
             actions={[
               ...(profileFriends.length > 0

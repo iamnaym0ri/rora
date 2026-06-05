@@ -7,7 +7,7 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
-import { ChevronLeft, ChevronRight, Settings, Settings2, SquarePen } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, Settings, Settings2, SquarePen } from "lucide-react";
 import axios from "../axios.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import { MainContext } from "../main/MainContext.jsx";
@@ -78,12 +78,45 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const [isTabletLayout, setIsTabletLayout] = useState(false);
   const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
   const { isPhone } = useMobileViewport();
-  // Phone-only: the verse-details "rail" becomes a slide-up half-drawer so the
-  // hero collage stays the dominant element. Closed = peek with the title +
-  // tagline visible; open = drawer expands to cover most of the viewport with
-  // internal scroll so all the stat blocks become reachable.
-  const [previewDrawerOpen, setPreviewDrawerOpen] = useState(false);
+  // Phone-only: the verse-details panel is a bottom sheet that covers the
+  // section nav when open (pure black, top z-index) and slides fully away when
+  // swiped down, leaving only the hero + nav. The book button reopens it.
+  const [previewDrawerOpen, setPreviewDrawerOpen] = useState(true);
   const tabletActionsRef = useRef(null);
+  const previewDrawerDragRef = useRef(null);
+  const previewSectionSwipeRef = useRef(null);
+
+  // Swipe DOWN on the drawer handle closes it (book button reopens).
+  const onPreviewDrawerTouchStart = useCallback((event) => {
+    previewDrawerDragRef.current = { y: event.touches?.[0]?.clientY ?? 0 };
+  }, []);
+  const onPreviewDrawerTouchEnd = useCallback((event) => {
+    const start = previewDrawerDragRef.current;
+    previewDrawerDragRef.current = null;
+    const touch = event.changedTouches?.[0];
+    if (!start || !touch) return;
+    const deltaY = touch.clientY - start.y;
+    if (deltaY > 64) setPreviewDrawerOpen(false);
+    else if (deltaY < -48) setPreviewDrawerOpen(true);
+  }, []);
+
+  // Swipe RIGHT anywhere on the preview returns to the verse library.
+  const onPreviewSectionTouchStart = useCallback((event) => {
+    if (!isPhone) return;
+    const touch = event.touches?.[0];
+    if (!touch) return;
+    previewSectionSwipeRef.current = { x: touch.clientX, y: touch.clientY };
+  }, [isPhone]);
+  const onPreviewSectionTouchEnd = useCallback((event) => {
+    if (!isPhone) return;
+    const start = previewSectionSwipeRef.current;
+    previewSectionSwipeRef.current = null;
+    const touch = event.changedTouches?.[0];
+    if (!start || !touch) return;
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    if (deltaX > 70 && Math.abs(deltaX) > Math.abs(deltaY) * 1.3) navigate(-1);
+  }, [isPhone, navigate]);
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
@@ -226,7 +259,11 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   }, [backgroundImageUrl, setVerseShellBackground, usesShellBackground]);
 
   const content = (
-    <section className={`main-section main-verses-section main-verse-preview-page${embeddedShell ? " is-shell-embedded" : " is-standalone"}${isTabletLayout ? " is-tablet-layout" : ""}${isPhone ? " is-phone-preview" : ""}${isPhone && previewDrawerOpen ? " is-phone-drawer-open" : ""}`}>
+    <section
+      className={`main-section main-verses-section main-verse-preview-page${embeddedShell ? " is-shell-embedded" : " is-standalone"}${isTabletLayout ? " is-tablet-layout" : ""}${isPhone ? " is-phone-preview" : ""}${isPhone && previewDrawerOpen ? " is-phone-drawer-open" : ""}`}
+      onTouchStart={isPhone ? onPreviewSectionTouchStart : undefined}
+      onTouchEnd={isPhone ? onPreviewSectionTouchEnd : undefined}
+    >
       {!usesShellBackground && backgroundImageUrl ? (
         <div
           className="main-verse-preview-viewportBg"
@@ -237,6 +274,17 @@ export default function VersePreviewPage({ embeddedShell = false }) {
 
       <div className="main-section-head main-verse-hub-head is-preview-mode">
         <h2 className={`main-verse-hub-title is-preview-title ${nativeTitleClassName}`}>{nativeTitle}</h2>
+        {isPhone ? (
+          <button
+            type="button"
+            className="main-verse-preview-details-toggle"
+            onClick={() => setPreviewDrawerOpen((v) => !v)}
+            aria-label={previewDrawerOpen ? "Hide verse details" : "Show verse details"}
+            aria-pressed={previewDrawerOpen}
+          >
+            <BookOpen size={18} />
+          </button>
+        ) : null}
       </div>
 
       {loading ? (
@@ -313,9 +361,11 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                       <button
                         type="button"
                         className="main-verse-preview-drawer-handle"
-                        onClick={() => setPreviewDrawerOpen((v) => !v)}
+                        onClick={() => setPreviewDrawerOpen(false)}
+                        onTouchStart={onPreviewDrawerTouchStart}
+                        onTouchEnd={onPreviewDrawerTouchEnd}
                         aria-expanded={previewDrawerOpen}
-                        aria-label={previewDrawerOpen ? "Collapse verse details" : "Expand verse details"}
+                        aria-label="Hide verse details"
                       >
                         <span className="main-verse-preview-drawer-grip" aria-hidden="true" />
                       </button>

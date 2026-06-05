@@ -59,6 +59,12 @@ const NAV_ITEMS = [
   { key: "profile", label: "Profile", Icon: UserCircle2 },
 ];
 
+const SECTION_TRANSITION_ORDER = NAV_ITEMS.reduce((map, item, index) => {
+  map[item.key] = index;
+  return map;
+}, {});
+const SECTION_TRANSITION_MS = 340;
+
 const SECTION_SHELL_META = {
   feed: { titleSuffix: "Feed", placeholder: "Search users", searchMode: "users" },
   messages: { titleSuffix: "Messages", placeholder: "Search friends", searchMode: "users" },
@@ -228,6 +234,8 @@ function MainShellInner({ customStageContent = null }) {
     incomingVisible: false,
   });
   const shellBackgroundTransitionTimersRef = useRef([]);
+  const previousActiveSectionRef = useRef(activeSection);
+  const sectionTransitionTimerRef = useRef(null);
   const shellRootRef = useRef(null);
   const mailButtonRef = useRef(null);
   const mobileMailButtonRef = useRef(null);
@@ -241,8 +249,64 @@ function MainShellInner({ customStageContent = null }) {
   const { isPhone } = useMobileViewport();
   const { keyboardOpen } = useKeyboardInset({ enabled: isPhone, targetRef: shellRootRef });
   const mobileOverlayActive = isPhone && (mobileSearchSheetOpen || inboxOpen || composerOpen || verseSettingsOpen || mobileTopbarMenuOpen);
+  const [sectionTransition, setSectionTransition] = useState({
+    active: false,
+    direction: "forward",
+    token: 0,
+  });
 
   useBodyScrollLock(mobileOverlayActive);
+
+  // Section switches use a single, consistent CSS entry animation (the
+  // direction-aware fade-slide keyframed in main.css). We deliberately do NOT
+  // use the View Transitions API here: it cross-fades the heavy outgoing and
+  // incoming sections as overlapping snapshots (the "ghosting"/low-grade feel),
+  // its flushSync commit forces a synchronous re-render of very large sections
+  // (Feed/Profile) that hitches the animation, and `profile` navigation is
+  // async so it could never join the same VT — leaving that tab visually out
+  // of step with the rest. Running every section through the CSS path keeps all
+  // tabs identical and smooth. This stays a thin wrapper so callers are unchanged.
+  const runSectionViewTransition = useCallback((updater) => {
+    if (typeof updater !== "function") return;
+    updater();
+  }, []);
+
+  useEffect(() => {
+    const previousSection = previousActiveSectionRef.current;
+    if (previousSection === activeSection) return undefined;
+
+    previousActiveSectionRef.current = activeSection;
+    if (sectionTransitionTimerRef.current) {
+      window.clearTimeout(sectionTransitionTimerRef.current);
+      sectionTransitionTimerRef.current = null;
+    }
+
+    const previousIndex = SECTION_TRANSITION_ORDER[previousSection] ?? 0;
+    const nextIndex = SECTION_TRANSITION_ORDER[activeSection] ?? previousIndex;
+    const direction = nextIndex >= previousIndex ? "forward" : "back";
+
+    setSectionTransition({
+      active: true,
+      direction,
+      token: Date.now(),
+    });
+
+    sectionTransitionTimerRef.current = window.setTimeout(() => {
+      setSectionTransition((current) => (
+        current.token
+          ? { ...current, active: false }
+          : current
+      ));
+      sectionTransitionTimerRef.current = null;
+    }, SECTION_TRANSITION_MS);
+
+    return () => {
+      if (sectionTransitionTimerRef.current) {
+        window.clearTimeout(sectionTransitionTimerRef.current);
+        sectionTransitionTimerRef.current = null;
+      }
+    };
+  }, [activeSection]);
 
   const clearSearchUi = useCallback(() => {
     searchRunIdRef.current += 1;
@@ -2547,7 +2611,10 @@ function MainShellInner({ customStageContent = null }) {
         }}
       />
 
-      <main className={`main-shell-stage section-${activeSection}`}>
+      <main
+        className={`main-shell-stage section-${activeSection}${isPhone && sectionTransition.active ? ` is-section-transitioning is-section-${sectionTransition.direction}` : ""}`}
+        data-section-transition={isPhone && sectionTransition.active ? sectionTransition.direction : undefined}
+      >
         {customStageContent || (
           <MainContent
             versePriorityContext={versePriorityContext}
@@ -2567,10 +2634,15 @@ function MainShellInner({ customStageContent = null }) {
               title={item.label}
               onClick={() => {
                 if (item.key === "profile") {
+                  // openOwnProfile is async and may navigate via different
+                  // paths; let it run normally and rely on the CSS-only entry
+                  // animation for this case.
                   void openOwnProfile();
                   return;
                 }
-                navigate(`/main/${item.key}`);
+                runSectionViewTransition(() => {
+                  navigate(`/main/${item.key}`);
+                });
               }}
             >
               {item.key === "verses" && item.imageSrc ? (

@@ -651,10 +651,16 @@ export default function VersesSection({ versePriorityContext = null }) {
     });
   }, [ownedCarousel.length]);
 
+  // Phone owned view renders a flat vertical card list (not the desktop
+  // hero showcase), so painting the active verse's showcase image behind
+  // the shell reads as visual noise — the cards already carry their own
+  // hero art. Force the shell background to null on phone for the owned
+  // tab so the section's own black surface shows through. Tablet/desktop
+  // owned still get the showcase image as before.
   const sectionBackground = verseBrowseMode
     ? null
     : hubTab === "myVerses"
-      ? (activeOwnedVerse?.showcaseBackgroundImageUrl || activeOwnedVerse?.showcaseHeroImageUrl || null)
+      ? (isPhone ? null : (activeOwnedVerse?.showcaseBackgroundImageUrl || activeOwnedVerse?.showcaseHeroImageUrl || null))
       : resolveHeroAsset(activeMeta);
   const heroImage = verseBrowseMode
     ? null
@@ -1480,7 +1486,10 @@ export default function VersesSection({ versePriorityContext = null }) {
           type="button"
           className="main-verses-mobile-card-media"
           style={phoneHeroStyle(descriptor.heroImage)}
-          onClick={() => setPhoneDetail(descriptor)}
+          onClick={() => {
+            setPhoneActions(null);
+            setPhoneDetail(descriptor);
+          }}
           aria-label={`Open details for ${descriptor.title}`}
         >
           {descriptor.isDefault ? <span className="main-verses-mobile-chip is-default">Default</span> : null}
@@ -1521,7 +1530,10 @@ export default function VersesSection({ versePriorityContext = null }) {
             <button
               type="button"
               className="main-verses-mobile-icon"
-              onClick={() => setPhoneActions(descriptor)}
+              onClick={() => {
+                setPhoneDetail(null);
+                setPhoneActions(descriptor);
+              }}
               aria-label={`More actions for ${descriptor.title}`}
             >
               <MoreHorizontal size={16} />
@@ -1683,7 +1695,13 @@ export default function VersesSection({ versePriorityContext = null }) {
             ))}
           </nav>
 
-          <div className="main-verses-mobile-stage">
+          {/* `key={phoneVerseView}` forces the stage subtree to fully remount
+              on every segment change. Without it, a follow-up tap after a
+              joined → discover → joined → discover cycle could leave a stale
+              branch painted under the new tab highlight (button updated,
+              content frozen). Remounting is cheap on phone (small lists) and
+              guarantees the content matches `phoneVerseView` on every tap. */}
+          <div key={phoneVerseView} className="main-verses-mobile-stage">
             {hubError ? (
               <div className="main-empty-state is-error">
                 <p>{hubError}</p>

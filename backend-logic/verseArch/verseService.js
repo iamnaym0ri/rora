@@ -487,18 +487,35 @@ async function uploadChatAttachmentWithFallback({ req, file, folder }) {
   }
 }
 
+function _keywordVariants(value) {
+  const raw = String(value || "").trim().toLowerCase();
+  if (!raw) return [];
+
+  const spaced = raw.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+  const compact = spaced.replace(/\s+/g, "");
+  return [...new Set([raw, spaced, compact].filter(Boolean))];
+}
+
 function _buildAestheticKW(aesthetics) {
-  return (aesthetics || []).map((a) => ({
-    id: a.id,
-    tokens: new Set(
-      (a.keywords || [])
-        .filter((kw) => kw && !String(kw).includes(" "))
-        .map((kw) => String(kw).toLowerCase())
-    ),
-    phrases: (a.keywords || [])
-      .filter((kw) => kw && String(kw).includes(" "))
-      .map((kw) => String(kw).toLowerCase()),
-  }));
+  return (aesthetics || []).map((a) => {
+    const keywords = [
+      ..._keywordVariants(a.id),
+      ..._keywordVariants(a.title),
+      ...(a.keywords || []).flatMap(_keywordVariants),
+    ];
+
+    return {
+      id: a.id,
+      tokens: new Set(
+        keywords
+          .filter((kw) => kw && !String(kw).includes(" "))
+          .map((kw) => String(kw).toLowerCase())
+      ),
+      phrases: keywords
+        .filter((kw) => kw && String(kw).includes(" "))
+        .map((kw) => String(kw).toLowerCase()),
+    };
+  });
 }
 
 async function refreshAestheticsIfNeeded() {
@@ -7761,6 +7778,20 @@ export async function getVerseUserProfile(req, res) {
       showBackerBadge: target.show_backer_badge !== false,
     });
 
+    // Authoritative post total (DB COUNT) for the profile "Posts" stat.
+    let postsCount = 0;
+    try {
+      postsCount = await verseModel.countSubAccountPosts({
+        verseType,
+        subAccId: target.id,
+      });
+    } catch (countErr) {
+      logger.warn(
+        { err: countErr, context: "getVerseUserProfile.postsCount" },
+        "Failed to count subaccount posts"
+      );
+    }
+
     return res.json({
       me: { id: me.id },
       user: {
@@ -7774,6 +7805,7 @@ export async function getVerseUserProfile(req, res) {
         acc_settings: {
           followers_count: target.acc_settings?.followers_count ?? 0,
           following_count: target.acc_settings?.following_count ?? 0,
+          posts_count: postsCount,
         },
         privacy: {
           profileVisibility,
@@ -9339,13 +9371,60 @@ export async function getFeed(req, res) {
       }
     }
 
-    //Discovery mode aestheticId: fetch canonical embedding 
+    //Discovery mode aestheticId: fetch canonical embedding
     else if (discoveryMode && aestheticId) {
       const row = await verseModel.getAestheticSeedById(verseType, String(aestheticId));
       seedEmb =
         parseVectorLiteral(row?.seed_emb) ||
         (Array.isArray(row?.seed_emb_arr) ? row.seed_emb_arr : null) ||
         null;
+    }
+
+    // Live search query (raw seedText, no seedId yet): resolve a CLIP text
+    // embedding so results rank by the actual query instead of silently
+    // falling back to the viewer's taste vector. Cache-or-compute: reuse a
+    // stored history embedding when the same query was searched before,
+    // otherwise embed once via the worker (and persist it when a history
+    // row already exists so the next identical search is free).
+    else if (
+      !seedPostId &&
+      String(seedKind || "").toLowerCase() === "search" &&
+      seedTextStr.length > 0
+    ) {
+      try {
+        const queryNorm = seedTextStr.toLowerCase().replace(/\s+/g, " ").trim();
+        const cached = await verseModel.findSearchHistoryByNorm(subAcc.id, verseType, queryNorm);
+        const cachedEmb =
+          (cached?.meta && Array.isArray(cached.meta.query_emb) && cached.meta.query_emb.length >= 32
+            ? cached.meta.query_emb
+            : null) ||
+          parseVectorLiteral(cached?.query_emb) ||
+          null;
+
+        if (cachedEmb) {
+          seedEmb = cachedEmb;
+        } else {
+          const embQuery = [seedTextStr, ...seedTagsArr.map((t) => `#${t}`)].join(" ").trim();
+          const computed = embQuery ? await embedTextViaWorker(embQuery, { traceId }) : null;
+          if (computed) {
+            seedEmb = computed;
+            if (cached?.id) {
+              try {
+                await verseModel.updateSearchHistoryEntry(cached.id, {
+                  meta: { ...(cached.meta || {}), query_emb: computed },
+                });
+              } catch (_) {
+                // Caching is best-effort; ranking already has the live embedding.
+              }
+            }
+          }
+        }
+      } catch (err) {
+        logger.warn(
+          { err, context: "verseService.getFeed", traceId, verseType },
+          "Live search embedding resolution failed; falling back to keyword/taste ranking"
+        );
+      }
     }
 
     // no embedding available => seedEmb stays null
@@ -10476,11 +10555,30 @@ export async function getFeedItem(req, res) {
         .join(" ");
     };
 
+    // Filler words that ride in on caption-derived hashtags (e.g. a caption
+    // "black and white portrait" becomes #black #and #white #portrait). They
+    // are not aesthetic motifs, so drop them before they reach the breakdown.
+    const MOTIF_STOPWORDS = new Set([
+      "a", "an", "the", "and", "or", "but", "of", "to", "in", "on", "at", "by",
+      "for", "with", "from", "into", "onto", "as", "is", "are", "was", "were",
+      "be", "been", "being", "this", "that", "these", "those", "it", "its",
+      "their", "your", "my", "our", "his", "her", "up", "out", "over", "under",
+      "then", "than", "so", "very", "just", "really", "you", "we", "they",
+      "posing", "poses", "posed", "holding", "holds", "showcasing", "showcase",
+      "featuring", "features", "wearing", "wears", "standing", "sitting",
+      "looking", "showing", "shows",
+    ]);
     const extractPostTags = (p) => {
       let tags = [];
       if (Array.isArray(p?.hashtags)) tags = p.hashtags;
       else if (typeof p?.hashtags === "string") tags = p.hashtags.split(",");
-      return [...new Set(tags.map(normalizeBreakTag).filter(Boolean))];
+      return [
+        ...new Set(
+          tags
+            .map(normalizeBreakTag)
+            .filter((t) => t && t.length > 1 && !MOTIF_STOPWORDS.has(t))
+        ),
+      ];
     };
 
     const scoreBoardsForBreakdown = async ({
@@ -10544,7 +10642,8 @@ export async function getFeedItem(req, res) {
       const featureMap = new Map((Array.isArray(featureRows) ? featureRows : []).map((row) => [String(row.post_id), row]));
       const targetVec = ensureNormalizedAestheticVec(targetVecInput || {});
       const targetEmbNorm = targetEmbInput ? l2Normalize(targetEmbInput) : null;
-      const targetTop = topAesthetics(targetVec, 3);
+      const hasTargetKeywordSignal = sumPosAesthetic(targetVec) > 0;
+      const targetTop = hasTargetKeywordSignal ? topAesthetics(targetVec, 3) : [];
 
       const scored = [];
       for (const row of boardRows) {
@@ -10585,7 +10684,9 @@ export async function getFeedItem(req, res) {
           kwSourceCount > 0
             ? ensureNormalizedAestheticVec(vecAccum)
             : emptyVec();
-        const kwSim = kwSourceCount > 0 ? clamp01(dotAesthetic(targetVec, boardVec)) : 0;
+        const kwSim = hasTargetKeywordSignal && kwSourceCount > 0
+          ? clamp01(dotAesthetic(targetVec, boardVec))
+          : 0;
 
         let embSim = null;
         if (targetEmbNorm && embSourceCount > 0 && Array.isArray(embAccum)) {
@@ -10600,24 +10701,32 @@ export async function getFeedItem(req, res) {
         const sizeNorm = clamp01(Math.log1p(boardPostIds.length) / Math.log(15));
 
         const useEmb = embSim != null;
-        const score = useEmb
-          ? clamp01((Number(embSim || 0) * 0.62) + (kwSim * 0.28) + (featureCoverage * 0.06) + (sizeNorm * 0.04))
-          : clamp01((kwSim * 0.72) + (featureCoverage * 0.18) + (sizeNorm * 0.10));
+        const hasSemanticMatch = useEmb ? Number(embSim || 0) > 0 : kwSim > 0;
+        if (!hasSemanticMatch) continue;
 
-        const confidence = Math.max(0, Math.round(score * 100));
+        const score = useEmb
+          ? clamp01((Number(embSim || 0) * 0.72) + (kwSim * 0.20) + (featureCoverage * 0.05) + (sizeNorm * 0.03))
+          : clamp01((kwSim * 0.86) + (featureCoverage * 0.08) + (sizeNorm * 0.06));
+
+        const minMatchScore = useEmb ? 0.18 : 0.12;
+        if (score < minMatchScore) continue;
+
+        const confidence = Math.max(15, Math.min(95, Math.round((score * 100) / 5) * 5));
         const boardTop = topAesthetics(boardVec, 3);
         const overlap = boardTop.filter((id) => targetTop.includes(id)).slice(0, 2);
 
         const reasonBits = [];
         if (overlap.length) {
           reasonBits.push(
-            `Overlap: ${overlap.map((id) => prettyBreakTag(id) || id).join(", ")}`
+            `Shares ${overlap.map((id) => prettyBreakTag(id) || id).join(", ")} signals`
           );
+        } else if (useEmb) {
+          reasonBits.push("Visual style is close to this board");
         } else if (boardTop[0]) {
-          reasonBits.push(`Top motif: ${prettyBreakTag(boardTop[0]) || boardTop[0]}`);
+          reasonBits.push(`Board leans ${prettyBreakTag(boardTop[0]) || boardTop[0]}`);
         }
         reasonBits.push(`${boardPostIds.length} saved post${boardPostIds.length === 1 ? "" : "s"}`);
-        if (useEmb) reasonBits.push("embedding-aligned");
+        if (useEmb) reasonBits.push("visual match active");
 
         scored.push({
           id: board?.id,
@@ -10655,61 +10764,56 @@ export async function getFeedItem(req, res) {
       const motifIds = [...new Set([...tops, ...postTags])].filter(Boolean).slice(0, 5);
       const motifs = motifIds.map((id) => ({ id, label: prettyBreakTag(id) || id }));
 
-      const primaryId = tops[0] || postTags[0] || null;
-      const secondaryId = tops[1] || null;
-      const primaryLabel = primaryId ? (prettyBreakTag(primaryId) || primaryId) : null;
-      const secondaryLabel = secondaryId ? (prettyBreakTag(secondaryId) || secondaryId) : null;
-      const primaryShare = primaryId ? Number(safeVec?.[primaryId] || 0) : 0;
-      const primaryPct = Math.max(0, Math.round(primaryShare * 100));
+      // `tops` are aesthetics the keyword pass actually detected; `postTags`
+      // are the author's descriptive tags. Lead with detected aesthetics, then
+      // fall back to a tag — but never invent a numeric "lean %", because the
+      // keyword vector normalizes a single match to 100% and an unmatched post
+      // to 0%. Both read as broken. Qualitative phrasing is the honest signal.
+      const primaryAestheticId = tops[0] || null;
+      const secondaryAestheticId = tops[1] || null;
+      const primaryAestheticLabel = primaryAestheticId ? (prettyBreakTag(primaryAestheticId) || primaryAestheticId) : null;
+      const secondaryAestheticLabel = secondaryAestheticId ? (prettyBreakTag(secondaryAestheticId) || secondaryAestheticId) : null;
+      const topMotifLabel = motifs[0]?.label || null;
 
-      const summary = primaryLabel
-        ? `This post leans ${primaryPct}% into ${primaryLabel}${secondaryLabel ? ` with hints of ${secondaryLabel}` : ""}.`
-        : "This post has mixed aesthetic signals. Save it to a board to start shaping better matches.";
+      let summary;
+      if (primaryAestheticLabel) {
+        summary = `This post reads as ${primaryAestheticLabel}${secondaryAestheticLabel ? ` with hints of ${secondaryAestheticLabel}` : ""}.`;
+      } else if (topMotifLabel) {
+        summary = `Going by its tags, this leans toward ${topMotifLabel}.`;
+      } else {
+        summary = "Not much to read yet - add a few descriptive tags or save it to a board to sharpen its matches.";
+      }
 
-      const fallbackBoardMatches = tops.map((id) => {
-        const confidence = Math.max(0, Math.round(Number(safeVec?.[id] || 0) * 100));
-        return {
-          id,
-          label: prettyBreakTag(id) || id,
-          confidence,
-          reason: confidence > 0 ? `${confidence}% style overlap` : "Style overlap detected",
-          score: Number((Number(safeVec?.[id] || 0)).toFixed(4)),
-          signals: {
-            usedEmbedding: false,
-            keywordSimilarity: Number((Number(safeVec?.[id] || 0)).toFixed(4)),
-            embeddingSimilarity: null,
-            featureCoverage: null,
-            sourcePosts: null,
-            overlapAesthetics: [id],
-          },
-        };
-      });
-
+      // Don't present aesthetics as if they were boards. When there are no real
+      // board matches, leave the section empty (the UIs show a "collecting"
+      // state) rather than fabricating percentages.
       const boardMatches = Array.isArray(boardMatchesInput) && boardMatchesInput.length
         ? boardMatchesInput.slice(0, 4)
-        : fallbackBoardMatches;
+        : [];
 
       const suggestions = [];
       const bestBoard = boardMatches[0] || null;
 
       if (bestBoard?.label) {
         suggestions.push(
-          `Best save target right now is ${bestBoard.label}${Number.isFinite(bestBoard.confidence) ? ` (${bestBoard.confidence}% match)` : ""}.`
+          `Best save target right now is ${bestBoard.label}${Number.isFinite(bestBoard.confidence) ? ` (${bestBoard.confidence}% rule match)` : ""}.`
         );
-      } else if (primaryLabel) {
-        suggestions.push(`Save this to a ${primaryLabel} board to keep your profile organized.`);
+      } else if (primaryAestheticLabel) {
+        suggestions.push(`Save this to a ${primaryAestheticLabel} board to keep your profile organized.`);
+      } else if (topMotifLabel) {
+        suggestions.push(`Save this to a board for ${topMotifLabel} if that tag fits the style.`);
       } else {
         suggestions.push("Save this post to a board so your profile can learn from it.");
       }
-      if (secondaryLabel) {
-        suggestions.push(`Pair it with ${secondaryLabel} posts to build style range.`);
+      if (secondaryAestheticLabel) {
+        suggestions.push(`Pair it with ${secondaryAestheticLabel} posts to build style range.`);
       }
       suggestions.push("Add 1-2 descriptive hashtags on future posts for stronger matching.");
 
       const topAestheticsPretty = tops.map((id) => prettyBreakTag(id) || id);
 
       return {
-        version: "intelligent-v1",
+        version: "rules-v2",
         mode: "rules",
         title: "What's going on here",
         summary,
@@ -10743,10 +10847,8 @@ export async function getFeedItem(req, res) {
         // legacy compatibility for older clients
         topAesthetics: tops,
         text:
-          `Vibe read: ${topAestheticsPretty.join(" • ")}.\n` +
-          (primaryLabel
-            ? `This post leans ${primaryPct}% into ${primaryLabel}.`
-            : "This post has mixed aesthetic signals.") +
+          `Vibe read: ${topAestheticsPretty.length ? topAestheticsPretty.join(" / ") : "mixed signals"}.\n` +
+          summary +
           (hasClip ? "\nCLIP: on." : "\nCLIP: missing (fallback mode)."),
       };
     };
@@ -10963,6 +11065,12 @@ export async function getFeedItem(req, res) {
         comment_count: Number(post.comment_count || 0),
         view_count: Number(post.view_count || 0),
         save_count: Number(post.save_count || 0),
+
+        // Carry the post's hashtags through so the post-focus view keeps
+        // rendering them. Without this the whitelisted response dropped them
+        // and the chips would flash in (from the feed-list payload) then
+        // vanish once the fresh fetch replaced the post.
+        hashtags: post.hashtags ?? null,
 
         content_family:       post.content_family       ?? null,
         layout_family:        post.layout_family        ?? null,
@@ -13700,7 +13808,18 @@ export async function getSubAccountPosts(req, res) {
 
     const posts = await verseModel.listSubAccountPosts({ verseType, subAccId, limit, offset });
 
-    return res.json({ ok: true, posts, privacy: access });
+    // Authoritative total for the "Posts" stat — only on the first page so
+    // subsequent infinite-scroll pages don't re-run the COUNT needlessly.
+    let total;
+    if (!offset) {
+      try {
+        total = await verseModel.countSubAccountPosts({ verseType, subAccId });
+      } catch (countErr) {
+        logger.warn({ err: countErr, context: "getSubAccountPosts.count" }, "Failed to count subaccount posts");
+      }
+    }
+
+    return res.json({ ok: true, posts, total, privacy: access });
   } catch (err) {
     logger.error({ err, params: req.params, query: req.query, context: 'getSubAccountPosts' }, 'Failed to get subaccount posts');
     return res.status(500).json({ error: err?.message || "Failed to get posts" });

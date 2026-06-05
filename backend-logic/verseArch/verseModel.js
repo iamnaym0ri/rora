@@ -2666,6 +2666,23 @@ export async function listSubAccountPosts({ verseType, subAccId, limit = 50, off
 }
 
 /**
+ * Authoritative total post count for a subaccount (head-only COUNT, no rows).
+ * Used to render the "Posts" profile stat accurately instead of relying on the
+ * length of whatever page the client has loaded so far.
+ */
+export async function countSubAccountPosts({ verseType, subAccId }) {
+  const q = await supabase
+    .from("rora_posts")
+    .select("id", { count: "exact", head: true })
+    .eq("verse_type", verseType)
+    .eq("verse_subaccount_id", subAccId);
+
+  if (q.error) throw q.error;
+
+  return Math.max(0, Number(q.count || 0));
+}
+
+/**
  * Which of the caller's boards already contain a given post.
  * Returns an array of board IDs (numbers).
  */

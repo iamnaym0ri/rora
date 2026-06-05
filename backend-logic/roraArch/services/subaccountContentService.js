@@ -16,6 +16,7 @@ import { logger } from "../../shared/logger.js";
 import { deriveBackerBadgeDisplayState, normalizeBackerBadgeEntitlement } from "../contracts/backerBadge.js";
 import {
   listSubAccountPosts,
+  countSubAccountPosts,
   listActivities,
   listProfileBoards,
 } from "../../verseArch/verseModel.js";
@@ -153,6 +154,19 @@ export async function getSubaccountProfile(req, res) {
 
     const verseMeta = await getVerseMetadata(sa.versetype);
     const socialCounts = extractSocialCounts(sa.acc_settings);
+    // Authoritative post total (DB COUNT), so the profile "Posts" stat is not
+    // bounded by however many posts the client has paged in.
+    try {
+      socialCounts.posts = await countSubAccountPosts({
+        verseType: sa.versetype,
+        subAccId: sa.id,
+      });
+    } catch (countErr) {
+      logger.warn(
+        { err: countErr, context: "subaccountContent.getProfile.postsCount" },
+        "Failed to count subaccount posts"
+      );
+    }
     const { data: accountRow, error: accountErr } = await supabase
       .from("rora")
       .select("is_backer, backer_badge_tier, backer_badge_granted_at, backer_badge_source")

@@ -1,4 +1,4 @@
-import { Loader2, Paperclip, SendHorizontal, Smile, Sticker, X as XIcon } from "lucide-react";
+import { ImagePlay, Loader2, Paperclip, SendHorizontal, X as XIcon } from "lucide-react";
 import AttachmentPicker from "./AttachmentPicker.jsx";
 
 export default function MessageComposer({
@@ -22,13 +22,9 @@ export default function MessageComposer({
   gifEnabled,
   selectedGif,
   onRemoveSelectedGif,
-  emojiOpen,
-  onToggleEmoji,
-  onAppendEmoji,
   onToggleGifPicker,
   attachmentsNotice,
   gifStatusMessage,
-  emojiSet = [],
 }) {
   return (
     <footer className="main-chat-compose">
@@ -97,23 +93,12 @@ export default function MessageComposer({
         <button
           type="button"
           className="main-chat-attach-btn"
-          aria-label="Insert emoji"
-          title="Insert emoji"
-          onClick={onToggleEmoji}
-          disabled={!composerCanReply || activeSending}
-        >
-          <Smile size={15} />
-        </button>
-
-        <button
-          type="button"
-          className="main-chat-attach-btn"
           aria-label="Open GIF picker"
           title={!gifEnabled ? "GIFs unavailable right now" : (composerCanSendMedia ? "Open GIF picker" : "Media is disabled in this verse")}
           onClick={onToggleGifPicker}
           disabled={!gifEnabled || !composerCanReply || !composerCanSendMedia || activeSending}
         >
-          <Sticker size={15} />
+          <ImagePlay size={15} />
         </button>
 
         <textarea
@@ -121,6 +106,7 @@ export default function MessageComposer({
           value={composerText}
           onChange={(e) => onChangeComposerText?.(e.target.value)}
           rows={1}
+          wrap="off"
           className="main-chat-compose-textarea"
           placeholder={composerCanReply ? "start yapping" : "Replying disabled for this verse"}
           disabled={!composerCanReply || activeSending}
@@ -138,13 +124,6 @@ export default function MessageComposer({
         </button>
       </div>
 
-      {emojiOpen ? (
-        <div className="main-emoji-picker">
-          {emojiSet.map((emoji) => (
-            <button key={emoji} type="button" onClick={() => onAppendEmoji?.(emoji)}>{emoji}</button>
-          ))}
-        </div>
-      ) : null}
     </footer>
   );
 }

@@ -189,15 +189,82 @@ body.main-shell-viewport-lock {
 }
 
 .main-shell-stage > .main-section {
-  animation: main-shell-section-enter .4s cubic-bezier(.16,.73,.3,1);
+  animation: main-shell-section-enter .34s cubic-bezier(.2,.76,.24,1) both;
 }
 
 @keyframes main-shell-section-enter {
   0% {
     opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(.992);
   }
   100% {
     opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Phone section entry: iOS-style fade with a small horizontal nudge in the
+   direction of travel. No blur (GPU-expensive on phones) and no scale, both
+   of which were the main sources of the "jagged" feel during section swaps.
+   The Apple-style spring curve below is used by iOS for tab transitions. */
+@keyframes main-phone-section-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--main-section-enter-x, 12px), 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Native cross-fade via the View Transitions API when supported (modern
+   Safari / Chrome / Android). The topbar and dock declare their own
+   view-transition-names below so they stay put while the section content
+   animates. */
+::view-transition-group(main-section-stage) {
+  animation-duration: .28s;
+  animation-timing-function: cubic-bezier(.32, .72, 0, 1);
+}
+::view-transition-old(main-section-stage) {
+  animation: main-vt-section-out .28s cubic-bezier(.32, .72, 0, 1) both;
+}
+::view-transition-new(main-section-stage) {
+  animation: main-vt-section-in .28s cubic-bezier(.32, .72, 0, 1) both;
+}
+@keyframes main-vt-section-out {
+  0%   { opacity: 1; transform: translate3d(0, 0, 0); }
+  100% { opacity: 0; transform: translate3d(calc(var(--main-section-enter-x, 12px) * -.7), 0, 0); }
+}
+@keyframes main-vt-section-in {
+  0%   { opacity: 0; transform: translate3d(var(--main-section-enter-x, 12px), 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+/* Keep the persistent shell chrome from cross-fading with the section. */
+::view-transition-group(main-shell-topbar),
+::view-transition-group(main-shell-dock),
+::view-transition-image-pair(main-shell-topbar),
+::view-transition-image-pair(main-shell-dock) {
+  animation-duration: 0s;
+}
+::view-transition-old(main-shell-topbar),
+::view-transition-new(main-shell-topbar),
+::view-transition-old(main-shell-dock),
+::view-transition-new(main-shell-dock) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-shell-stage > .main-section,
+  .main-shell-root.is-phone .main-shell-stage.is-section-transitioning > .main-section {
+    animation: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  ::view-transition-old(main-section-stage),
+  ::view-transition-new(main-section-stage) {
+    animation: none !important;
   }
 }
 
@@ -587,27 +654,46 @@ body.main-shell-viewport-lock {
     position: relative;
     width: 100%;
     max-height: calc(88dvh - var(--mobile-keyboard-inset));
-    min-height: min(420px, 72dvh);
+    min-height: 0;
     border-radius: 24px 24px 0 0;
     border: 1px solid rgba(255, 255, 255, .12);
     border-bottom: 0;
     background: rgba(4, 4, 6, .96);
     box-shadow: 0 -22px 64px rgba(0, 0, 0, .62);
-    padding: 12px 12px calc(12px + var(--mobile-safe-bottom) + var(--mobile-keyboard-inset));
+    padding: 6px 12px calc(12px + var(--mobile-safe-bottom) + var(--mobile-keyboard-inset));
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     overflow: hidden;
+    transition: transform .26s cubic-bezier(.2, .76, .24, 1);
+  }
+
+  .main-shell-root.is-phone .main-media-tile-comments-inner.is-dragging {
+    transition: none;
+  }
+
+  /* Grab bar — the swipe-down-to-close target (with the header). */
+  .main-shell-root.is-phone .main-media-comments-handle {
+    flex: 0 0 auto;
+    align-self: center;
+    width: 40px;
+    height: 4px;
+    margin: 2px 0 2px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .24);
+    touch-action: none;
+    cursor: grab;
   }
 
   .main-shell-root.is-phone .main-media-comments-mobile-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 12px;
     flex: 0 0 auto;
-    padding-bottom: 10px;
+    padding-bottom: 8px;
     border-bottom: 1px solid rgba(255, 255, 255, .08);
+    touch-action: none;
   }
 
   .main-shell-root.is-phone .main-media-comments-mobile-head p {
@@ -834,6 +920,41 @@ body.main-shell-viewport-lock {
       calc(var(--mobile-dock-height) + var(--mobile-safe-bottom) + 18px)
       max(8px, var(--mobile-safe-left));
     overflow: hidden;
+  }
+
+  .main-shell-root.is-phone .main-shell-stage > .main-section {
+    animation: none;
+    /* Promote to its own view-transition group so the native cross-fade
+       targets only the section, not the persistent topbar/dock chrome. */
+    view-transition-name: main-section-stage;
+    contain: layout paint;
+  }
+
+  .main-shell-root.is-phone .main-shell-stage.is-section-forward {
+    --main-section-enter-x: 12px;
+  }
+
+  .main-shell-root.is-phone .main-shell-stage.is-section-back {
+    --main-section-enter-x: -12px;
+  }
+
+  /* Fallback entry animation for browsers without the View Transitions API.
+     When VT IS available the JS skips toggling `is-section-transitioning`
+     (viewTransitionUsedRef in MainShell), so this never runs at the same time
+     as the native cross-fade — running both was the section-switch jitter.
+     iOS spring curve. */
+  .main-shell-root.is-phone .main-shell-stage.is-section-transitioning > .main-section {
+    animation: main-phone-section-enter .26s cubic-bezier(.32, .72, 0, 1) both;
+    transform-origin: center center;
+    will-change: opacity, transform;
+  }
+
+  /* Keep the topbar and dock anchored during a section view-transition. */
+  .main-shell-root.is-phone .main-mobile-topbar {
+    view-transition-name: main-shell-topbar;
+  }
+  .main-shell-root.is-phone .main-mobile-dock {
+    view-transition-name: main-shell-dock;
   }
 
   .main-shell-root.is-phone .main-shell-stage:has(.main-verses-section.is-library-mode) {
@@ -1127,6 +1248,8 @@ body.main-shell-viewport-lock {
 
   .main-shell-root.is-phone .main-mobile-sheet-header,
   .main-shell-root.is-phone .main-mobile-drawer-header {
+    position: relative;
+    z-index: 3;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1157,6 +1280,8 @@ body.main-shell-viewport-lock {
        and make the sheet feel "compressed." min-height:0 lets the flex child
        actually scroll on iOS Safari. */
     flex: 1 1 auto;
+    position: relative;
+    z-index: 1;
     min-height: 0;
     overflow: auto;
     overscroll-behavior: contain;
@@ -1169,16 +1294,22 @@ body.main-shell-viewport-lock {
     padding-top: 10px;
   }
 
-  /* Swipe-down-to-close sheets (opt-in via `swipeToClose`). The transform is
-     driven inline while dragging; this rule supplies the snap-back/settle
-     animation when the finger lifts. The handle + header become the grab zone
-     so the gesture never fights the scrollable body. */
-  .main-shell-root.is-phone .main-mobile-sheet.is-swipeable {
-    will-change: transform;
+  /* Bottom sheets should always enter like they were swiped up from the bottom.
+     Swipeable sheets still drive transform inline while dragging; this shared
+     transition supplies the snap-back/settle animation when the finger lifts. */
+  .main-shell-root.is-phone .main-mobile-sheet.is-bottom {
     transition: transform .28s cubic-bezier(.32, .72, 0, 1);
     /* Slide up on open. No fill-mode so the finished animation doesn't keep
        overriding the inline drag transform. */
     animation: main-mobile-sheet-rise .32s cubic-bezier(.32, .72, 0, 1);
+  }
+
+  .main-shell-root.is-phone .main-mobile-sheet.is-swipeable {
+    will-change: transform;
+  }
+
+  .main-shell-root.is-phone .main-mobile-sheet.is-bottom.is-closing {
+    transition: transform .18s cubic-bezier(.4, 0, 1, 1);
   }
 
   @keyframes main-mobile-sheet-rise {
@@ -1187,8 +1318,13 @@ body.main-shell-viewport-lock {
   }
 
   /* Fade the scrim in alongside a swipeable sheet so the open feels smooth. */
-  .main-shell-root.is-phone .main-mobile-sheet-layer:has(.main-mobile-sheet.is-swipeable) .main-mobile-scrim {
+  .main-shell-root.is-phone .main-mobile-sheet-layer:has(.main-mobile-sheet.is-bottom) .main-mobile-scrim {
     animation: main-mobile-scrim-fade .32s ease;
+  }
+
+  .main-shell-root.is-phone .main-mobile-sheet-layer.is-closing .main-mobile-scrim {
+    opacity: 0;
+    transition: opacity .18s ease;
   }
 
   @keyframes main-mobile-scrim-fade {
@@ -1221,6 +1357,10 @@ body.main-shell-viewport-lock {
   .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-mobile-sheet,
   .main-shell-root.is-phone .main-mobile-sheet:has(.main-mobile-search-form) {
     background: rgba(3, 3, 5, .98);
+  }
+
+  .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-mobile-sheet {
+    max-height: 100%;
   }
 
   .main-shell-root.is-phone .main-mobile-drawer {
@@ -1475,6 +1615,7 @@ body.main-shell-viewport-lock {
     align-items: flex-end;
     padding: calc(var(--mobile-safe-top) + 8px) 8px calc(var(--mobile-safe-bottom) + var(--mobile-keyboard-inset) + 8px);
     background: rgba(0, 0, 0, .68);
+    animation: main-mobile-scrim-in .24s ease both;
   }
 
   .main-shell-root.is-phone .main-composer-shell.is-mobile-sheet {
@@ -1484,6 +1625,7 @@ body.main-shell-viewport-lock {
     border-radius: 24px 24px 16px 16px;
     border-color: var(--mobile-border-strong);
     background: #030304;
+    animation: main-mobile-sheet-rise .32s cubic-bezier(.32, .72, 0, 1) both;
   }
 
   .main-shell-root.is-phone .main-composer-shell.is-mobile-sheet .main-composer-header {
@@ -6925,6 +7067,11 @@ body.main-shell-viewport-lock {
   max-width: min(100%, 460px);
   justify-self: start;
   overflow: hidden;
+  appearance: none;
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
 }
 
 .main-chat-attachment-link.is-image img {
@@ -6950,6 +7097,56 @@ body.main-shell-viewport-lock {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.main-chat-image-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 3700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(72px, env(safe-area-inset-top)) 0 max(18px, env(safe-area-inset-bottom)) 0;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+}
+
+.main-chat-image-viewer img {
+  display: block;
+  width: 100vw;
+  max-width: 100vw;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  border-radius: 0;
+}
+
+.main-chat-image-viewer-back {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  aspect-ratio: 1 / 1;
+  border: 1px solid rgba(255,255,255,.28);
+  background: rgba(12,12,14,.9);
+  color: #fff;
+  cursor: pointer;
+}
+
+.main-chat-image-viewer-back:hover {
+  background: rgba(255,255,255,.1);
+}
+
+.main-chat-image-viewer-back svg {
+  flex: 0 0 auto;
 }
 
 .main-chat-text {
@@ -6991,6 +7188,59 @@ body.main-shell-viewport-lock {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Shared aesthetic-tracker card in chat — baseline only; the dedicated
+   tracker-share UI pass owns the final card. */
+.main-chat-shared-tracker-card {
+  display: grid;
+  gap: 4px;
+  max-width: 280px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--shared-tracker-accent, rgba(255,255,255,.14)) 45%, rgba(255,255,255,.1));
+  background:
+    radial-gradient(130% 130% at 0% 0%, color-mix(in srgb, var(--shared-tracker-accent, transparent) 18%, transparent), transparent 62%),
+    rgba(255,255,255,.04);
+}
+.main-chat-shared-tracker-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.main-chat-shared-tracker-avatar {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,.08);
+  color: #fff;
+  font-weight: 600;
+}
+.main-chat-shared-tracker-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.main-chat-shared-tracker-kicker {
+  font-size: .68rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.55);
+}
+.main-chat-shared-tracker-label {
+  font-size: 1.02rem;
+  color: #fff;
+  text-transform: capitalize;
+}
+.main-chat-shared-tracker-status {
+  font-size: .76rem;
+  text-transform: capitalize;
+  color: var(--shared-tracker-accent, rgba(255,255,255,.6));
 }
 
 .main-chat-text a {
@@ -7101,6 +7351,7 @@ body.main-shell-viewport-lock {
 
 .main-chat-compose-row {
   display: flex;
+  flex-wrap: nowrap;
   padding: 4px;
   gap: 10px;
   align-items: center;
@@ -7141,11 +7392,19 @@ body.main-shell-viewport-lock {
 }
 
 .main-chat-compose-textarea {
+  flex: 1 1 auto;
   width: 100%;
+  min-width: 0;
   min-height: 40px;
   max-height: 176px;
   resize: none;
+  overflow-x: auto;
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
   border-radius: 10px;
   border: 1px solid rgba(255,255,255,.1);
   background: transparent;
@@ -7159,6 +7418,11 @@ body.main-shell-viewport-lock {
 
 .main-chat-compose-textarea::placeholder {
   color: rgba(232,238,250,.54);
+}
+
+.main-chat-compose-textarea::-webkit-scrollbar {
+  width: 0;
+  height: 0;
 }
 
 .main-chat-compose-textarea:focus,
@@ -7366,26 +7630,6 @@ body.main-shell-viewport-lock {
 .main-gif-modal-card header .main-gif-close-btn:active {
   transform: translateY(0);
   background: rgba(148, 28, 46, 0.65);
-}
-
-.main-emoji-picker {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 3px 2px 0;
-}
-
-.main-emoji-picker button {
-  min-width: 30px;
-  min-height: 30px;
-  border-radius: 8px;
-  border: 1px solid var(--main-border-soft);
-  background: rgba(16,16,16,.92);
-  font-size: 1rem;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .main-enter-verse-btn {
@@ -11311,8 +11555,8 @@ body.main-shell-viewport-lock {
 }
 .main-profile-main-pfp-presence {
   position: absolute;
-  top: 2px;
-  right: 2px;
+  top: 10px;
+  right: 5px;
   width: 18px;
   height: 18px;
   border: 3px solid rgba(5,8,14,.98);
@@ -12460,7 +12704,8 @@ body.main-shell-viewport-lock {
   justify-content: center;
   gap: 7px;
 }
-.main-profile-date-group { margin-bottom: 0; display: grid; gap: 8px; }
+.main-profile-date-group { margin-bottom: 0; display: grid; gap: 10px; }
+.main-profile-date-group + .main-profile-date-group { margin-top: 8px; }
 .main-profile-date {
   margin: 0;
   font-size: .78rem;
@@ -13271,6 +13516,9 @@ body.main-shell-viewport-lock {
   display: block;
   object-fit: cover;
   background: #000;
+}
+.main-profile-focused-media-asset.is-zoomable {
+  cursor: zoom-in;
 }
 .main-profile-focused-media-nav {
   position: absolute;
@@ -19794,6 +20042,116 @@ body.main-shell-viewport-lock {
 }
 .shared-post-join-dismiss:hover { opacity: 1; }
 
+/* ─── Shared Post Deep-Link Gate ─── */
+
+.shared-post-deeplink-overlay {
+  --shared-post-deeplink-accent: #ff4f9a;
+  position: fixed;
+  inset: 0;
+  z-index: 3600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  background: #000;
+}
+
+.shared-post-deeplink-card {
+  position: relative;
+  width: min(420px, 100%);
+  border-radius: 22px;
+  border: 1px solid rgba(255,255,255,.22);
+  background: #08080a;
+  padding: 32px 28px 28px;
+  text-align: center;
+  box-shadow: 0 28px 80px rgba(0,0,0,.72);
+}
+
+.shared-post-deeplink-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.26);
+  background: rgba(255,255,255,.04);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 0;
+}
+
+.shared-post-deeplink-close:hover {
+  background: rgba(255,255,255,.1);
+  color: #fff;
+}
+
+.shared-post-deeplink-verse {
+  margin-bottom: 12px;
+  color: #fff;
+  font-size: 1.22rem;
+}
+
+.shared-post-deeplink-card h3 {
+  margin: 0 0 9px;
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.shared-post-deeplink-card p {
+  margin: 0;
+  color: rgba(255,255,255,.72);
+  font-size: .84rem;
+  line-height: 1.5;
+}
+
+.shared-post-deeplink-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.shared-post-deeplink-primary,
+.shared-post-deeplink-secondary {
+  min-height: 42px;
+  border-radius: 12px;
+  font-size: .88rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.shared-post-deeplink-primary {
+  border: 1px solid rgba(255,79,154,.58);
+  background: rgba(255,79,154,.26);
+  color: #fff;
+}
+
+.shared-post-deeplink-primary:hover:not(:disabled) {
+  background: rgba(255,79,154,.34);
+}
+
+.shared-post-deeplink-secondary {
+  border: 0;
+  background: transparent;
+  color: rgba(255,255,255,.76);
+}
+
+.shared-post-deeplink-secondary:hover:not(:disabled) {
+  color: rgba(235,240,250,.86);
+}
+
+.shared-post-deeplink-primary:disabled,
+.shared-post-deeplink-secondary:disabled {
+  opacity: .58;
+  cursor: not-allowed;
+}
+
 /* ─── Shared Board Card (board messages in DMs) ─── */
 
 .shared-board-card {
@@ -20060,6 +20418,88 @@ body.main-shell-viewport-lock {
   text-transform: uppercase;
 }
 
+/* Public tracker landing (logged-out) — baseline only; dedicated UI pass owns
+   the final treatment. */
+.main-share-public-tracker-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.main-share-public-tracker-avatar {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,.08);
+  border: 1px solid color-mix(in srgb, var(--main-share-tracker-accent, rgba(255,255,255,.2)) 50%, rgba(255,255,255,.12));
+  color: #fff;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+.main-share-public-tracker-meters {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 8px;
+  width: 100%;
+  max-width: 360px;
+}
+.main-share-public-tracker-meter {
+  display: grid;
+  grid-template-columns: 88px 1fr 44px;
+  align-items: center;
+  gap: 10px;
+}
+.main-share-public-tracker-meter span {
+  font-size: .72rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: rgba(228,236,246,.6);
+}
+.main-share-public-tracker-meter-track {
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255,255,255,.09);
+}
+.main-share-public-tracker-meter-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--main-share-tracker-accent, rgba(228,236,246,.7));
+}
+.main-share-public-tracker-meter em {
+  font-style: normal;
+  text-align: right;
+  font-size: .8rem;
+  color: rgba(228,236,246,.88);
+}
+.main-share-public-tracker h1 {
+  color: var(--main-share-tracker-accent, #fff);
+  text-transform: capitalize;
+}
+.main-share-public-tracker > p {
+  text-transform: capitalize;
+  color: rgba(228,236,246,.66);
+}
+.main-share-public-tracker-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.main-share-public-tracker-chips span {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.05);
+  font-size: .78rem;
+  color: rgba(228,236,246,.85);
+}
+
 .main-share-sheet-head h3,
 .main-share-public-head h1 {
   font-size: clamp(1.6rem, 2vw, 2.4rem);
@@ -20257,6 +20697,104 @@ body.main-shell-viewport-lock {
   border: 1px solid rgba(255,255,255,.08);
   background: rgba(255,255,255,.03);
   overflow: hidden;
+}
+
+/* Tracker preview — baseline only; the dedicated tracker-share UI pass owns
+   the final styling. Reuses the share-sheet accent token when present. */
+.main-share-sheet-tracker-preview {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--share-tracker-accent, rgba(255,255,255,.12)) 40%, rgba(255,255,255,.08));
+  background:
+    radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--share-tracker-accent, transparent) 16%, transparent), transparent 60%),
+    rgba(255,255,255,.03);
+}
+.main-share-sheet-tracker-preview-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.main-share-sheet-tracker-preview-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,.08);
+  color: #fff;
+  font-weight: 600;
+}
+.main-share-sheet-tracker-preview-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.main-share-sheet-tracker-preview-copy span {
+  font-size: .72rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.5);
+}
+.main-share-sheet-tracker-preview-copy strong {
+  font-size: 1.18rem;
+  color: #fff;
+}
+.main-share-sheet-tracker-preview-copy small {
+  font-size: .8rem;
+  color: var(--share-tracker-accent, rgba(255,255,255,.6));
+  text-transform: capitalize;
+}
+.main-share-sheet-tracker-preview-meters {
+  display: grid;
+  gap: 8px;
+}
+.main-share-sheet-tracker-preview-meter {
+  display: grid;
+  grid-template-columns: 84px 1fr 42px;
+  align-items: center;
+  gap: 10px;
+}
+.main-share-sheet-tracker-preview-meter span {
+  font-size: .72rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.55);
+}
+.main-share-sheet-tracker-preview-meter-track {
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255,255,255,.08);
+}
+.main-share-sheet-tracker-preview-meter-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--share-tracker-accent, rgba(255,255,255,.7));
+}
+.main-share-sheet-tracker-preview-meter em {
+  font-style: normal;
+  text-align: right;
+  font-size: .78rem;
+  color: rgba(255,255,255,.85);
+}
+.main-share-sheet-tracker-preview-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.main-share-sheet-tracker-preview-chips span {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.04);
+  font-size: .78rem;
+  color: rgba(255,255,255,.82);
 }
 
 .main-share-sheet-post-preview {
@@ -21271,9 +21809,11 @@ body.main-shell-viewport-lock {
     display: block;
     grid-template-columns: none;
     height: 100%;
+    min-height: 0;
     border: none;
     border-radius: 16px;
     background: #030405;
+    overflow: hidden;
   }
 
   /* ---------------- Thread list screen ---------------- */
@@ -21340,20 +21880,21 @@ body.main-shell-viewport-lock {
     display: none;
   }
 
-  /* Full-screen conversation surface between the mobile topbar and the
-     viewport bottom. Fixed positioning escapes the stage padding so the
-     composer can own the bottom edge while the mobile dock is hidden.
-     Top offset includes the topbar's 4+4px vertical padding so the chat
-     head clears the topbar instead of underlapping it. */
+  .main-shell-root.is-phone:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .main-shell-stage {
+    padding-bottom: calc(var(--mobile-safe-bottom) + 10px);
+  }
+
+  /* Keep the conversation in the mobile shell stage. The dock is hidden for
+     the thread view above, so the stage no longer reserves dock-height space. */
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-messages-center {
     display: flex;
-    position: fixed;
-    top: calc(var(--mobile-safe-top) + var(--mobile-topbar-height) + 8px);
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 181;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
     background: #030405;
+    border-radius: 16px;
+    overflow: hidden;
   }
 
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head {
@@ -21400,7 +21941,7 @@ body.main-shell-viewport-lock {
     justify-content: center;
     padding: 0;
     border-radius: 999px;
-    border: 1px solid var(--mobile-border);
+    border: 0;
     background: rgba(255, 255, 255, .045);
     color: rgba(255, 255, 255, .9);
     transition: background-color .16s ease, transform .16s ease, color .16s ease;
@@ -21416,7 +21957,7 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-vc-icon-btn.is-danger {
-    border-color: rgba(255, 116, 116, .42);
+    border: 0;
     background: rgba(60, 24, 24, .9);
     color: rgba(255, 228, 228, .96);
   }
@@ -21432,6 +21973,7 @@ body.main-shell-viewport-lock {
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-vc-ready-inline {
     padding: 0;
     gap: 6px;
+    border: 0;
     background: transparent;
     border-radius: 0;
   }
@@ -21681,7 +22223,16 @@ body.main-shell-viewport-lock {
     min-height: 0;
     padding: 0;
     overflow: hidden;
-    background: #030405;
+    background: #000;
+  }
+
+  /* Owned tab on phone is a flat list — the showcase image bleed reads as
+     noise against the cards, so force pure black here too in case a parent
+     shell layer is painting a fallback gradient through. Pairs with the
+     `isPhone` gate in VersesSection.jsx that nulls the shell background
+     for this view. */
+  .main-shell-root.is-phone .main-verses-section.is-phone-verses[data-phone-verse-view="owned"] {
+    background: #000;
   }
 
   .main-shell-root.is-phone .main-verses-section.is-phone-verses .main-verses-mobile {
@@ -21725,6 +22276,13 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root.is-phone .main-verses-mobile-tabs {
+    /* position + z-index lift the segmented nav above the phone verse detail
+       / action sheet layer (z-index 230 — see the .main-mobile-sheet-layer
+       rule further down). Without this, the sheet's scrim covers the tabs,
+       so the first tap on a tab while a sheet is open only closes the sheet
+       and the tab switch is swallowed (feels like the segment is "stuck"). */
+    position: relative;
+    z-index: 240;
     flex: 0 0 auto;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -22029,8 +22587,8 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root.is-phone .main-verses-mobile-block .main-verses-mobile-list > .main-verses-mobile-card .main-verses-mobile-card-actions {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
     gap: 6px;
   }
 
@@ -22044,7 +22602,6 @@ body.main-shell-viewport-lock {
     width: 34px;
     height: 34px;
     min-width: 34px;
-    align-self: flex-end;
   }
 
   .main-shell-root.is-phone .main-verses-mobile-enter {
@@ -22188,29 +22745,72 @@ body.main-shell-viewport-lock {
   .main-verse-preview-page.is-phone-preview .main-verse-preview-productGrid {
     display: none;
   }
-  /* The rail becomes the slide-up drawer. */
+  /* The rail becomes a full-width bottom sheet. Pure black, fixed above the
+     mobile dock/topbar so an open panel hides the section nav; slides fully off
+     when swiped down (book button reopens). */
   .main-verse-preview-page.is-phone-preview .main-myverses-showcaseRail.is-preview-page {
-    position: absolute;
+    position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 5;
-    max-height: 44dvh;
+    z-index: calc(var(--mobile-overlay-z, 240) + 8);
+    height: 82dvh;
+    max-height: 82dvh;
     overflow: hidden;
-    border-radius: 18px 18px 0 0;
-    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 20px 20px 0 0;
+    border: 1px solid rgba(255, 255, 255, .12);
     border-bottom: 0;
-    background: rgba(8, 9, 13, .88);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    padding: 4px 14px calc(env(safe-area-inset-bottom, 0px) + 12px);
+    background: #000;
+    padding: 2px 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
     display: flex;
     flex-direction: column;
-    box-shadow: 0 -16px 40px rgba(0, 0, 0, .42);
-    transition: max-height .28s cubic-bezier(.2, .8, .2, 1);
+    box-shadow: 0 -18px 48px rgba(0, 0, 0, .7);
+    transform: translateY(102%);
+    pointer-events: none;
+    transition: transform .3s cubic-bezier(.2, .8, .2, 1);
   }
   .main-verse-preview-page.is-phone-preview.is-phone-drawer-open .main-myverses-showcaseRail.is-preview-page {
-    max-height: 84dvh;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .main-shell-root.is-phone:has(.main-verse-preview-page.is-phone-preview.is-phone-drawer-open) .main-mobile-dock,
+  .main-shell-root.is-phone:has(.main-verses-section.is-phone-verses .main-mobile-sheet-layer) .main-mobile-dock {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(-50%, calc(100% + 24px));
+  }
+
+  /* Circle book button in the header, opposite the verse title — blurred so the
+     background hero image shows through (matches the hero outer-div blur). */
+  .main-verse-preview-page.is-phone-preview .main-section-head.is-preview-mode {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .main-verse-preview-details-toggle {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1px solid var(--main-border-soft, rgba(255, 255, 255, .14));
+    background: rgba(0, 0, 0, .35);
+    backdrop-filter: blur(var(--main-verse-panel-blur));
+    -webkit-backdrop-filter: blur(var(--main-verse-panel-blur));
+    color: rgba(255, 255, 255, .92);
+    transition: background-color .18s ease, transform .16s ease, color .18s ease;
+  }
+  .main-verse-preview-details-toggle:active {
+    transform: scale(.94);
+  }
+  .main-verse-preview-details-toggle[aria-pressed="true"] {
+    background: rgba(255, 79, 115, .2);
+    border-color: rgba(255, 79, 115, .4);
   }
   .main-verse-preview-page.is-phone-preview .main-myverses-showcaseInfoCard.is-preview-page {
     flex: 1 1 auto;
@@ -22219,18 +22819,24 @@ body.main-shell-viewport-lock {
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
     padding-top: 4px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
   /* Drag handle button at the top of the drawer. */
   .main-verse-preview-drawer-handle {
     flex: 0 0 auto;
     width: 100%;
-    padding: 8px 0 10px;
+    padding: 10px 0 12px;
     display: flex;
     align-items: center;
     justify-content: center;
     background: transparent;
     border: 0;
-    cursor: pointer;
+    cursor: grab;
+    touch-action: none;
     -webkit-tap-highlight-color: transparent;
   }
   .main-verse-preview-drawer-grip {
@@ -22364,7 +22970,21 @@ body.main-shell-viewport-lock {
      too, otherwise the swipe-down panel's grab/close controls sit under the
      dock. See [[mobile-sheet-layer-zindex]]. */
   .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-mobile-sheet-layer {
-    z-index: 230;
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--mobile-overlay-z) + 24);
+  }
+
+  .main-shell-root.is-phone:has(.main-overview-section.is-phone-overview .main-mobile-sheet-layer) .main-mobile-topbar {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(calc(-100% - 8px));
+  }
+
+  .main-shell-root.is-phone:has(.main-overview-section.is-phone-overview .main-mobile-sheet-layer) .main-mobile-dock {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, calc(100% + 24px));
   }
 
   /* Preview sheet wraps the same card chrome as the regular verse cards so
@@ -22569,9 +23189,29 @@ body.main-shell-viewport-lock {
     background: rgba(255, 255, 255, .28);
   }
 
-  /* Last action row should never kiss the padding edge. */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-mobile-sheet:has(.main-mobile-action-list) {
+    padding-top: 6px;
+    padding-bottom: calc(max(10px, var(--mobile-safe-bottom)) + 4px + var(--mobile-keyboard-inset));
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-mobile-sheet:has(.main-mobile-action-list) .main-mobile-sheet-body {
+    flex: 0 0 auto;
+    overflow: visible;
+    padding-top: 10px;
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-mobile-sheet.is-swipeable:has(.main-mobile-action-list) .main-mobile-sheet-handle {
+    width: 44px;
+    height: 3px;
+    padding: 7px 0;
+    margin: -2px 0 2px;
+    background: rgba(255, 255, 255, .24);
+    background-clip: content-box;
+  }
+
+  /* The sheet padding now owns the bottom breathing room for action sheets. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-mobile-action-list {
-    padding-bottom: 2px;
+    padding-bottom: 0;
   }
 
   /* Hide the floating dock while any profile sheet is open so the darkened
@@ -23198,12 +23838,12 @@ body.main-shell-viewport-lock {
      the old transparent gradient fade that let scrolled content bleed under the
      buttons and read as an overlapping double border. */
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tabs {
-    position: sticky;
     top: 0;
     z-index: 4;
     display: flex;
     gap: 6px;
-    padding: 10px 0;
+    box-sizing: border-box;
+    padding: 10px 12px;
     margin-top: 12px;
     background: rgba(0, 0, 0, .86);
     backdrop-filter: blur(14px);
@@ -23212,6 +23852,7 @@ body.main-shell-viewport-lock {
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tabs button {
     flex: 1 1 0;
+    min-width: 0;
     min-height: 40px;
     white-space: nowrap;
     overflow: hidden;
@@ -23237,8 +23878,11 @@ body.main-shell-viewport-lock {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 0 10px;
-    background: linear-gradient(180deg, #000 74%, rgba(0,0,0,0));
+    padding: 7px 15px;
+    border-radius: 17px;
+    border: 1px solid var(--mobile-border);
+    backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
+    background: rgba(8, 10, 14, .6);
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tablet-post-focus-head h3 {
     margin: 0;
@@ -23253,6 +23897,8 @@ body.main-shell-viewport-lock {
     overflow: visible;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-focused-post-card {
+    backdrop-filter: blur(var(--main-profile-light-blur)) saturate(120%);
+    background: rgba(8, 10, 14, .3);
     width: 100%;
     max-width: 100%;
     min-width: 0;
@@ -23277,6 +23923,7 @@ body.main-shell-viewport-lock {
     width: 100%;
     min-width: 0;
     backdrop-filter: blur(var(--main-profile-light-blur));
+    background: rgba(8, 10, 14, .5);
     -webkit-backdrop-filter: blur(var(--main-profile-light-blur));
     transition: background-color .16s ease, transform .16s ease, border-color .16s ease;
   }
@@ -23301,6 +23948,143 @@ body.main-shell-viewport-lock {
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tweet-media-item video {
     max-width: 100%;
     height: auto;
+  }
+
+  .main-shell-root.is-phone .main-profile-phone-post-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 360;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(var(--mobile-safe-top) + 56px) 0 calc(var(--mobile-safe-bottom) + 18px);
+    background: #000;
+    color: #fff;
+    animation: main-profile-phone-post-viewer-in .2s ease both;
+  }
+
+  .main-shell-root.is-phone .main-profile-phone-post-back {
+    position: fixed;
+    top: calc(var(--mobile-safe-top) + 10px);
+    left: max(12px, var(--mobile-safe-left));
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    min-height: 42px;
+    padding: 0 12px 0 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(0, 0, 0, .62);
+    color: #fff;
+    font-size: .78rem;
+    font-weight: 700;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .main-shell-root.is-phone .main-profile-phone-post-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Horizontal scroll-snap strip so the viewer supports native swipe between
+     carousel media (the prev/next buttons drive the same strip). */
+  .main-shell-root.is-phone .main-profile-phone-post-strip {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pinch-zoom;
+    scrollbar-width: none;
+  }
+
+  .main-shell-root.is-phone .main-profile-phone-post-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .main-shell-root.is-phone .main-profile-phone-post-slide {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    scroll-snap-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .main-shell-root.is-phone .main-profile-phone-post-media {
+    width: 100%;
+    height: 100%;
+    max-width: 100vw;
+    max-height: 100%;
+    object-fit: contain;
+    background: #000;
+  }
+
+  .main-shell-root.is-phone .main-profile-phone-post-empty {
+    color: rgba(255, 255, 255, .64);
+    font-size: .88rem;
+  }
+
+  .main-shell-root.is-phone .main-profile-phone-post-nav {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(0, 0, 0, .56);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transform: translateY(-50%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  /* Chromium collapses a lucide svg to 0 width when it is the sole child of
+     an inline-flex button; keep the chevron from vanishing. */
+  .main-shell-root.is-phone .main-profile-phone-post-nav svg {
+    flex-shrink: 0;
+  }
+
+  .main-shell-root.is-phone .main-profile-phone-post-nav.is-left {
+    left: 12px;
+  }
+
+  .main-shell-root.is-phone .main-profile-phone-post-nav.is-right {
+    right: 12px;
+  }
+
+  .main-shell-root.is-phone .main-profile-phone-post-count {
+    position: fixed;
+    right: max(14px, var(--mobile-safe-right));
+    bottom: calc(var(--mobile-safe-bottom) + 16px);
+    z-index: 2;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .62);
+    color: rgba(255, 255, 255, .82);
+    font-size: .72rem;
+    font-weight: 700;
+  }
+
+  @keyframes main-profile-phone-post-viewer-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 
   /* Delete-selection toolbar (phone uses desktop selection mode) */
@@ -23343,11 +24127,14 @@ body.main-shell-viewport-lock {
     align-items: flex-end;
   }
   .main-shell-root.is-phone .main-profile-edit-modal {
+    /* Portaled out of the contained/scrolling profile section (see
+       PhoneOverlayPortal), so it's a normal flex child of the flex-end overlay
+       — no fixed-pin workaround needed. Full width, ~90% tall bottom sheet. */
     position: relative;
-    width: 100vw;
-    max-width: 100vw;
-    height: calc(100dvh - var(--mobile-safe-top) - 8px);
-    max-height: calc(100dvh - var(--mobile-safe-top) - 8px);
+    width: 100%;
+    max-width: 100%;
+    height: 90dvh;
+    max-height: 90dvh;
     border-radius: 20px 20px 0 0;
     display: flex;
     flex-direction: column;
@@ -23355,11 +24142,31 @@ body.main-shell-viewport-lock {
     /* Slide-down-to-close sheet: slides up on open, grab handle on top, no X.
        No bottom padding — the pinned footer owns the safe-area inset. */
     padding: 14px 14px 0;
-    animation: main-profile-edit-sheet-in .3s cubic-bezier(.32, .72, 0, 1) both;
+    /* `backwards` (not `both`): apply the off-screen start frame before the
+       slide-in so there's no first-frame flash, but DON'T hold a final
+       `transform: translateY(0)` afterwards. A lingering transform keeps the
+       modal on a GPU compositing layer, and at `height: 90dvh` (fractional px)
+       that layer renders all text/borders slightly blurry. Reverting to no
+       transform when idle drops the layer and keeps content crisp. */
+    animation: main-profile-edit-sheet-in .3s cubic-bezier(.32, .72, 0, 1) backwards;
   }
   .main-shell-root.is-phone .main-profile-edit-modal.is-swipeable {
-    will-change: transform;
+    /* No idle `will-change: transform` — it would force a permanent composite
+       layer (same sub-pixel-blur problem as above). The drag already composites
+       on demand via the inline transform; this only owns the snap-back. */
     transition: transform .28s cubic-bezier(.32, .72, 0, 1);
+  }
+  .main-shell-root.is-phone .main-profile-edit-overlay.is-closing {
+    background: rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0);
+    -webkit-backdrop-filter: blur(0);
+    transition: background-color .19s ease, backdrop-filter .19s ease;
+    pointer-events: none;
+  }
+  .main-shell-root.is-phone .main-profile-edit-modal.is-closing {
+    transform: translateY(calc(100% + 32px));
+    transition: transform .19s cubic-bezier(.4, 0, 1, 1);
+    animation: none;
   }
   @keyframes main-profile-edit-sheet-in {
     from { transform: translateY(100%); }
@@ -23368,13 +24175,25 @@ body.main-shell-viewport-lock {
   /* Grab handle (drag down to close) */
   .main-shell-root.is-phone .main-profile-edit-grab {
     display: block;
-    width: 42px;
-    height: 4px;
-    margin: 0 auto 8px;
+    position: relative;
+    width: 72px;
+    height: 22px;
+    margin: -4px auto 2px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, .22);
+    background: transparent;
     touch-action: none;
     cursor: grab;
+  }
+  .main-shell-root.is-phone .main-profile-edit-grab::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 9px;
+    width: 42px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .22);
+    transform: translateX(-50%);
   }
   .main-shell-root.is-phone .main-profile-edit-head {
     touch-action: none;
@@ -23574,6 +24393,58 @@ body.main-shell-viewport-lock {
     -webkit-overflow-scrolling: touch;
     border-radius: 22px 22px 0 0;
     padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+    animation: main-mobile-sheet-rise .32s cubic-bezier(.32, .72, 0, 1) both;
+  }
+
+  /* The SAME ShareSheetModal is rendered inside the Verse Runtime phone root
+     (`.rora-verse-runtime.is-phone`, e.g. SHARE_POST / SHARE_BOARD /
+     SHARE_TRACKER on the Aesthetic phone). That root is distinct from Main's
+     `.main-shell-root`, so without this it fell back to the desktop centered
+     920px modal. Re-anchor it as the same native bottom sheet. The base
+     `.main-share-sheet-overlay { z-index: 3200 }` already sits above the
+     runtime chrome, so z-index is intentionally left untouched here. */
+  .rora-verse-runtime.is-phone .main-share-sheet-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .rora-verse-runtime.is-phone .main-share-sheet-card {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - var(--mobile-safe-top, 0px) - 12px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 22px 22px 0 0;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+    animation: main-mobile-sheet-rise .32s cubic-bezier(.32, .72, 0, 1) both;
+  }
+  .rora-verse-runtime.is-phone .main-share-sheet-card[data-dragging="true"],
+  .main-shell-root.is-phone .main-share-sheet-card[data-dragging="true"] {
+    will-change: transform;
+  }
+  .rora-verse-runtime.is-phone .main-share-sheet-head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 16px 12px;
+    background: #000;
+    border-bottom: 1px solid rgba(255, 255, 255, .07);
+    touch-action: none;
+    cursor: grab;
+  }
+  .rora-verse-runtime.is-phone .main-share-sheet-head::before {
+    content: "";
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 42px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .22);
   }
 
   /* ---------------- Mobile-native share sheet reflow ----------------
@@ -23589,6 +24460,8 @@ body.main-shell-viewport-lock {
     padding: 20px 16px 12px;
     background: #000;
     border-bottom: 1px solid rgba(255, 255, 255, .07);
+    touch-action: none;
+    cursor: grab;
   }
   .main-shell-root.is-phone .main-share-sheet-card.is-profile-sheet .main-share-sheet-head {
     background: #000;
@@ -23645,11 +24518,12 @@ body.main-shell-viewport-lock {
   /* ---------------------------------------------------------------------- */
   /* SETTINGS (outside the shell; own phone root marker)                    */
   /* ---------------------------------------------------------------------- */
-  /* Settings page on phone: fill the viewport, internal scroll on the content
-     area only — title bar + tab rail stay pinned, settings cards scroll. */
+  /* Settings page on phone: pure black, stacked index first, compact grouped
+     panels after it. */
   .main-settings-shell.is-phone-settings {
     --settings-safe-top: env(safe-area-inset-top, 0px);
     --settings-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --settings-accent: #ff4f9a;
     height: 100dvh;
     min-height: 100dvh;
     max-height: 100dvh;
@@ -23661,7 +24535,7 @@ body.main-shell-viewport-lock {
   }
   .main-settings-shell.is-phone-settings .main-settings-top {
     flex: 0 0 auto;
-    padding: calc(var(--settings-safe-top) + 12px) 18px 10px;
+    padding: calc(var(--settings-safe-top) + 22px) 18px 14px;
     border-bottom: 0;
     background: transparent;
     backdrop-filter: none;
@@ -23679,9 +24553,12 @@ body.main-shell-viewport-lock {
     display: none;
   }
   .main-settings-shell.is-phone-settings .main-settings-page-title {
-    font-size: 26px;
-    font-weight: 800;
-    letter-spacing: -.015em;
+    color: #f5f0eb;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 24px;
+    font-style: italic;
+    font-weight: 650;
+    letter-spacing: 0;
   }
   /* Dev-facing schema subtitle is noise on a native settings screen. */
   .main-settings-shell.is-phone-settings .main-settings-page-subtitle {
@@ -23699,8 +24576,11 @@ body.main-shell-viewport-lock {
     min-height: 0;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 0;
+    gap: 16px;
+    padding: 0 18px calc(var(--settings-safe-bottom) + 126px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   }
   .main-settings-shell.is-phone-settings .main-settings-rail-wrap {
     position: static;
@@ -23712,38 +24592,70 @@ body.main-shell-viewport-lock {
   }
   .main-settings-shell.is-phone-settings .main-settings-rail {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     flex-wrap: nowrap;
-    gap: 8px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding: 2px 18px 12px;
+    gap: 0;
+    overflow: hidden;
+    padding: 0;
     scrollbar-width: none;
-    background: transparent;
-    border-radius: 0;
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+    background: #050506;
+    border: 1px solid rgba(255, 255, 255, .07);
+    border-radius: 14px;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
   .main-settings-shell.is-phone-settings .main-settings-rail::-webkit-scrollbar {
     display: none;
   }
   .main-settings-shell.is-phone-settings .main-settings-rail-btn {
+    position: relative;
     flex: 0 0 auto;
+    width: 100%;
+    min-height: 56px;
+    padding: 0 34px 0 48px;
+    border: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, .045);
+    border-radius: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, .9);
+    font-size: 14px;
+    font-weight: 760;
+    text-align: left;
     white-space: nowrap;
-    min-height: 34px;
-    padding: 0 15px;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-rail-btn::before {
+    content: "";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    width: 24px;
+    height: 24px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, .08);
-    background: rgba(255, 255, 255, .05);
-    color: rgba(255, 255, 255, .6);
-    font-size: 13px;
-    font-weight: 600;
+    transform: translateY(-50%);
+    background: rgba(255, 79, 154, .18);
+    box-shadow: inset 0 0 0 1px rgba(255, 79, 154, .08);
+  }
+  .main-settings-shell.is-phone-settings .main-settings-rail-btn::after {
+    content: "›";
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-52%);
+    color: rgba(255, 255, 255, .28);
+    font-size: 22px;
+    font-weight: 500;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-rail-btn:last-child {
+    border-bottom: 0;
   }
   .main-settings-shell.is-phone-settings .main-settings-rail-btn.is-active {
-    background: #fff;
-    border-color: #fff;
-    color: #0a0a0c;
-    font-weight: 700;
+    background: rgba(255, 255, 255, .035);
+    color: #fff;
+    font-weight: 800;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-rail-btn.is-active::before {
+    background: rgba(255, 79, 154, .32);
+    box-shadow: 0 0 16px rgba(255, 79, 154, .18), inset 0 0 0 1px rgba(255, 79, 154, .18);
   }
   .main-settings-shell.is-phone-settings .main-settings-content-shell {
     flex: 1 1 auto;
@@ -23755,10 +24667,8 @@ body.main-shell-viewport-lock {
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    height: 100%;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
+    height: auto;
+    overflow: visible;
   }
   .main-settings-shell.is-phone-settings .main-settings-content {
     width: 100%;
@@ -23766,8 +24676,8 @@ body.main-shell-viewport-lock {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 26px;
-    padding: 4px 18px calc(var(--settings-safe-bottom) + 128px);
+    gap: 18px;
+    padding: 0;
   }
   /* Schema-version / control-count diagnostics are developer info — hidden on
      the native phone settings screen. */
@@ -23787,11 +24697,11 @@ body.main-shell-viewport-lock {
     overflow: visible;
     display: flex;
     flex-direction: column;
-    gap: 11px;
+    gap: 7px;
   }
 
   .main-settings-shell.is-phone-settings .main-settings-card-head {
-    padding: 0 4px;
+    padding: 0 4px 2px;
     border-bottom: 0;
   }
 
@@ -23802,42 +24712,43 @@ body.main-shell-viewport-lock {
     font-weight: 800;
     letter-spacing: .14em;
     text-transform: uppercase;
-    color: rgba(255, 184, 203, .72);
+    color: rgba(255, 193, 78, .72);
   }
 
   .main-settings-shell.is-phone-settings .main-settings-card-title {
-    font-size: 19px;
-    font-weight: 700;
-    letter-spacing: -.01em;
-    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    color: rgba(255, 255, 255, .46);
     margin: 0;
+    text-transform: uppercase;
   }
 
   .main-settings-shell.is-phone-settings .main-settings-card-description {
-    margin-top: 3px;
-    font-size: 12.5px;
-    color: rgba(255, 255, 255, .46);
+    margin-top: 8px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, .58);
     line-height: 1.45;
   }
 
   .main-settings-shell.is-phone-settings .main-settings-card-body {
     padding: 0;
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, .07);
-    background: rgba(255, 255, 255, .045);
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, .065);
+    background: #0b0b0f;
     overflow: hidden;
   }
 
   /* Premium / backer card keeps a warm tint so it reads as distinct. */
   .main-settings-shell.is-phone-settings .main-settings-card--premium .main-settings-card-body {
-    border-color: rgba(255, 184, 203, .2);
-    background: linear-gradient(180deg, rgba(255, 120, 150, .08), rgba(255, 255, 255, .04));
+    border-color: rgba(255, 79, 154, .2);
+    background: linear-gradient(180deg, rgba(255, 79, 154, .08), #0b0b0f);
   }
 
   /* Intro note that some cards render at the top of the panel, above rows. */
   .main-settings-shell.is-phone-settings .main-settings-connected-note {
     margin: 0;
-    padding: 12px 15px;
+    padding: 12px 13px;
     font-size: 12px;
     color: rgba(255, 255, 255, .5);
     line-height: 1.45;
@@ -23850,8 +24761,8 @@ body.main-shell-viewport-lock {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
-    padding: 14px 15px;
+    gap: 9px;
+    padding: 12px 13px;
     border-bottom: 1px solid rgba(255, 255, 255, .06);
     border-radius: 0;
     background: transparent;
@@ -23872,13 +24783,13 @@ body.main-shell-viewport-lock {
     justify-content: flex-end;
   }
   .main-settings-shell.is-phone-settings .main-settings-row-label {
-    font-size: 15px;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 760;
     color: rgba(255, 255, 255, .95);
   }
   .main-settings-shell.is-phone-settings .main-settings-row-description {
-    font-size: 12.5px;
-    color: rgba(255, 255, 255, .46);
+    font-size: 12px;
+    color: rgba(255, 255, 255, .48);
     line-height: 1.45;
   }
   .main-settings-shell.is-phone-settings .main-settings-row-copy {
@@ -23892,11 +24803,11 @@ body.main-shell-viewport-lock {
   .main-settings-shell.is-phone-settings .main-settings-select,
   .main-settings-shell.is-phone-settings .main-settings-text-input {
     width: 100%;
-    min-height: 46px;
+    min-height: 42px;
     font-size: 16px;
-    border-radius: 12px;
-    background: rgba(0, 0, 0, .4);
-    border-color: rgba(255, 255, 255, .12);
+    border-radius: 8px;
+    background: #101016;
+    border-color: rgba(255, 255, 255, .06);
   }
   .main-settings-shell.is-phone-settings .main-settings-input,
   .main-settings-shell.is-phone-settings .main-settings-chips input,
@@ -23906,13 +24817,27 @@ body.main-shell-viewport-lock {
     font-size: 16px;
   }
   .main-settings-shell.is-phone-settings .main-settings-toggle-switch {
-    min-width: 52px;
-    min-height: 31px;
+    width: 45px;
+    height: 26px;
+    min-width: 45px;
+    min-height: 26px;
+    padding: 2px;
+    background: rgba(255, 255, 255, .12);
+    border-color: rgba(255, 255, 255, .08);
   }
   /* Active switch uses the rora accent (native, premium) instead of grey. */
   .main-settings-shell.is-phone-settings .main-settings-toggle-switch.is-on {
-    background: #ff4f73;
-    border-color: #ff4f73;
+    background: var(--settings-accent);
+    border-color: var(--settings-accent);
+    box-shadow: 0 0 18px rgba(255, 79, 154, .22);
+  }
+  .main-settings-shell.is-phone-settings .main-settings-toggle-thumb {
+    width: 20px;
+    height: 20px;
+    background: #fff;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-toggle-switch.is-on .main-settings-toggle-thumb {
+    transform: translateX(19px);
   }
   .main-settings-shell.is-phone-settings .main-settings-connected-control {
     flex-wrap: wrap;
@@ -23938,9 +24863,9 @@ body.main-shell-viewport-lock {
   .main-settings-shell.is-phone-settings .main-settings-badge {
     font-size: 9px;
     padding: 2px 6px;
-    border-color: rgba(255, 255, 255, .12);
-    color: rgba(255, 255, 255, .55);
-    background: transparent;
+    border-color: rgba(255, 193, 78, .18);
+    color: rgba(255, 193, 78, .82);
+    background: rgba(255, 193, 78, .1);
   }
 
   /* Pending-changes bar = floating rounded card with an accent Save. */
@@ -23973,8 +24898,8 @@ body.main-shell-viewport-lock {
     border-radius: 12px;
   }
   .main-settings-shell.is-phone-settings .main-settings-footer-btn.is-primary {
-    background: #ff4f73;
-    border-color: #ff4f73;
+    background: var(--settings-accent);
+    border-color: var(--settings-accent);
     color: #fff;
   }
 
@@ -23986,6 +24911,7 @@ body.main-shell-viewport-lock {
   .main-verse-root-shell {
     --vsettings-safe-top: env(safe-area-inset-top, 0px);
     --vsettings-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --settings-accent: #ff4f9a;
     height: 100dvh;
     min-height: 100dvh;
     max-height: 100dvh;
@@ -23998,7 +24924,7 @@ body.main-shell-viewport-lock {
   .main-verse-root-top {
     flex: 0 0 auto;
     position: static;
-    padding: calc(var(--vsettings-safe-top) + 12px) 18px 10px;
+    padding: calc(var(--vsettings-safe-top) + 22px) 18px 14px;
     border-bottom: 0;
     background: transparent;
   }
@@ -24015,9 +24941,12 @@ body.main-shell-viewport-lock {
     min-width: 0;
   }
   .main-verse-root-shell .main-settings-page-title {
+    color: #f5f0eb;
+    font-family: Georgia, "Times New Roman", serif;
     font-size: 24px;
-    font-weight: 800;
-    letter-spacing: -.015em;
+    font-style: italic;
+    font-weight: 650;
+    letter-spacing: 0;
   }
   /* Dev-facing subtitle + last-update status are noise on the native screen. */
   .main-verse-root-shell .main-settings-page-subtitle,
@@ -24034,10 +24963,13 @@ body.main-shell-viewport-lock {
     min-height: 0;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 16px;
     margin-top: 0;
     grid-template-columns: 1fr;
-    padding: 0;
+    padding: 0 18px calc(var(--vsettings-safe-bottom) + 126px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   }
   .main-verse-root-rail-wrap {
     position: static;
@@ -24046,53 +24978,84 @@ body.main-shell-viewport-lock {
   }
   .main-verse-root-rail {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     flex-wrap: nowrap;
-    gap: 8px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding: 2px 18px 12px;
+    gap: 0;
+    overflow: hidden;
+    padding: 0;
     scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+    background: #050506;
+    border: 1px solid rgba(255, 255, 255, .07);
+    border-radius: 14px;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
   .main-verse-root-rail::-webkit-scrollbar {
     display: none;
   }
   .main-verse-root-rail-btn {
+    position: relative;
     flex: 0 0 auto;
-    width: auto;
-    min-height: 34px;
-    padding: 0 15px;
-    border-radius: 999px;
+    width: 100%;
+    min-height: 56px;
+    padding: 0 34px 0 48px;
+    border-radius: 0;
     white-space: nowrap;
-    border: 1px solid rgba(255, 255, 255, .08);
-    background: rgba(255, 255, 255, .05);
-    color: rgba(255, 255, 255, .6);
-    font-size: 13px;
-    font-weight: 600;
+    border: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, .045);
+    background: transparent;
+    color: rgba(255, 255, 255, .9);
+    font-size: 14px;
+    font-weight: 760;
+    text-align: left;
+  }
+  .main-verse-root-rail-btn::before {
+    content: "";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    transform: translateY(-50%);
+    background: rgba(255, 79, 154, .18);
+    box-shadow: inset 0 0 0 1px rgba(255, 79, 154, .08);
+  }
+  .main-verse-root-rail-btn::after {
+    content: "›";
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-52%);
+    color: rgba(255, 255, 255, .28);
+    font-size: 22px;
+    font-weight: 500;
+  }
+  .main-verse-root-rail-btn:last-child {
+    border-bottom: 0;
   }
   .main-verse-root-rail-btn.is-active {
-    background: #fff;
-    border-color: #fff;
-    color: #0a0a0c;
-    font-weight: 700;
+    background: rgba(255, 255, 255, .035);
+    color: #fff;
+    font-weight: 800;
+  }
+  .main-verse-root-rail-btn.is-active::before {
+    background: rgba(255, 79, 154, .32);
+    box-shadow: 0 0 16px rgba(255, 79, 154, .18), inset 0 0 0 1px rgba(255, 79, 154, .18);
   }
   .main-verse-root-content-shell {
     flex: 1 1 auto;
     min-height: 0;
   }
   .main-verse-root-content-scroller {
-    height: 100%;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
+    height: auto;
+    overflow: visible;
   }
   .main-verse-root-content {
     display: flex;
     flex-direction: column;
-    gap: 26px;
-    padding: 4px 18px calc(var(--vsettings-safe-bottom) + 128px);
+    gap: 18px;
+    padding: 0;
   }
 
   /* Native grouped sections — match the main settings treatment: title sits
@@ -24106,30 +25069,31 @@ body.main-shell-viewport-lock {
     overflow: visible;
     display: flex;
     flex-direction: column;
-    gap: 11px;
+    gap: 7px;
   }
   .main-verse-root-shell .main-verse-root-card-head {
-    padding: 0 4px;
+    padding: 0 4px 2px;
     border-bottom: 0;
   }
   .main-verse-root-shell .main-verse-root-card-title {
-    font-size: 19px;
-    font-weight: 700;
-    letter-spacing: -.01em;
-    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    color: rgba(255, 255, 255, .46);
+    text-transform: uppercase;
   }
   .main-verse-root-shell .main-verse-root-card-description {
-    margin-top: 3px;
-    font-size: 12.5px;
-    color: rgba(255, 255, 255, .46);
+    margin-top: 8px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, .58);
     line-height: 1.45;
   }
   .main-verse-root-shell .main-verse-root-card-body {
     gap: 0;
     padding: 0;
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, .07);
-    background: rgba(255, 255, 255, .045);
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, .065);
+    background: #0b0b0f;
     overflow: hidden;
   }
 
@@ -24139,7 +25103,7 @@ body.main-shell-viewport-lock {
     flex-direction: row;
     align-items: center;
     gap: 12px;
-    padding: 14px 15px;
+    padding: 12px 13px;
     border: 0;
     border-bottom: 1px solid rgba(255, 255, 255, .06);
     border-radius: 0;
@@ -24155,13 +25119,13 @@ body.main-shell-viewport-lock {
     min-width: 0;
   }
   .main-verse-root-shell .main-verse-root-row-copy p {
-    font-size: 15px;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 760;
     color: rgba(255, 255, 255, .95);
   }
   .main-verse-root-shell .main-verse-root-row-copy small {
-    font-size: 12.5px;
-    color: rgba(255, 255, 255, .46);
+    font-size: 12px;
+    color: rgba(255, 255, 255, .48);
     line-height: 1.45;
   }
   .main-verse-root-shell .main-verse-root-row .main-settings-row-control {
@@ -24170,12 +25134,26 @@ body.main-shell-viewport-lock {
     justify-content: flex-end;
   }
   .main-verse-root-shell .main-settings-toggle-switch {
-    min-width: 52px;
-    min-height: 31px;
+    width: 45px;
+    height: 26px;
+    min-width: 45px;
+    min-height: 26px;
+    padding: 2px;
+    background: rgba(255, 255, 255, .12);
+    border-color: rgba(255, 255, 255, .08);
   }
   .main-verse-root-shell .main-settings-toggle-switch.is-on {
-    background: #ff4f73;
-    border-color: #ff4f73;
+    background: var(--settings-accent);
+    border-color: var(--settings-accent);
+    box-shadow: 0 0 18px rgba(255, 79, 154, .22);
+  }
+  .main-verse-root-shell .main-settings-toggle-thumb {
+    width: 20px;
+    height: 20px;
+    background: #fff;
+  }
+  .main-verse-root-shell .main-settings-toggle-switch.is-on .main-settings-toggle-thumb {
+    transform: translateX(19px);
   }
   .main-verse-root-shell .main-verse-settings-note {
     padding: 12px 15px;
@@ -24520,7 +25498,7 @@ body.main-shell-viewport-lock {
   .main-shell-root.is-phone .main-overview-mobile-slot-rail {
     flex: 0 0 auto;
     display: flex;
-    gap: 8px;
+    gap: 10px;
     /* Bleed to the switcher panel's inner edges (panel has 12px padding) so the
        chip rail scrolls edge-to-edge inside the card without odd gutters. */
     width: calc(100% + 24px);
@@ -24532,6 +25510,9 @@ body.main-shell-viewport-lock {
     overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
+    /* One subaccount at a time: x-axis scroll snaps chip-by-chip. */
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 12px;
   }
 
   .main-shell-root.is-phone .main-overview-mobile-slot-rail::-webkit-scrollbar {
@@ -24539,7 +25520,9 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root.is-phone .main-overview-mobile-slot-chip {
-    flex: 0 0 min(72vw, 268px);
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
     min-width: 0;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -24784,7 +25767,8 @@ body.main-shell-viewport-lock {
 
   .main-shell-root.is-phone .main-overview-mobile-metrics {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 6px;
     padding: 0 12px;
   }
@@ -25249,10 +26233,62 @@ body.main-shell-viewport-lock {
   /* Reused cockpit surfaces must flow naturally and stay width-safe inside the
      inline panel. Override the desktop fixed heights. */
   .main-shell-root.is-phone .main-overview-mobile-panel-surface {
+    position: relative;
     width: 100%;
     max-width: 100%;
+    min-height: 220px;
     min-width: 0;
     overflow-x: hidden;
+    border-radius: 16px;
+    contain: layout paint;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel-surface-frame {
+    animation: main-overview-mobile-panel-surface-in .22s cubic-bezier(.32, .72, 0, 1) both;
+    transform-origin: center top;
+    will-change: opacity, transform;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel-surface.is-switching .main-overview-mobile-panel-surface-frame {
+    opacity: .42;
+    transform: translate3d(0, 4px, 0);
+    pointer-events: none;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 176px;
+    padding-top: 54px;
+    border-radius: inherit;
+    background:
+      linear-gradient(180deg, rgba(6, 7, 10, .72), rgba(6, 7, 10, .38) 48%, rgba(6, 7, 10, .74)),
+      rgba(4, 5, 8, .36);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    pointer-events: none;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel-loading .rora-loading-state {
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .12);
+    background: rgba(0, 0, 0, .54);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .28);
+  }
+
+  @keyframes main-overview-mobile-panel-surface-in {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 6px, 0);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
   }
 
   .main-shell-root.is-phone .main-overview-mobile-panel-surface .main-overview-native-aesthetic {
@@ -25332,6 +26368,73 @@ body.main-shell-viewport-lock {
     height: auto;
     min-height: 200px;
     box-sizing: border-box;
+  }
+}
+
+@media (max-width: 599.98px) and (max-height: 760px) {
+  .main-shell-root.is-phone .main-overview-mobile-head {
+    padding: 8px 10px 6px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-stage {
+    gap: 10px;
+    padding: 10px 10px calc(var(--mobile-safe-bottom) + 18px);
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-chip {
+    padding: 6px 4px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-switcher {
+    gap: 8px;
+    padding: 10px;
+    border-radius: 18px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-switcher-search {
+    min-height: 34px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-rail {
+    width: calc(100% + 20px);
+    margin: 0 -10px;
+    padding: 0 10px 1px;
+    scroll-padding: 0 10px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-chip {
+    min-height: 56px;
+    padding: 7px 9px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-primary {
+    min-height: 268px;
+    gap: 8px;
+    padding-bottom: 10px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-primary-hero {
+    min-height: 132px;
+    padding: 12px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-primary-id > img,
+  .main-shell-root.is-phone .main-overview-mobile-avatar-fallback {
+    width: 46px;
+    height: 46px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-primary-bio {
+    -webkit-line-clamp: 1;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-metrics div {
+    padding: 6px 4px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-action {
+    min-height: 40px;
+    padding: 8px 10px;
   }
 }
 

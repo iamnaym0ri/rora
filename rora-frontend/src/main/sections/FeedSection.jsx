@@ -502,6 +502,41 @@ function JoinedVerseMediaTile({
   const [postingComment, setPostingComment] = useState(false);
   const [replyTarget, setReplyTarget] = useState(null);
 
+  // Swipe-down-to-close for the phone comments sheet. Drag is captured on the
+  // handle + header only (never the scrollable list), mirroring MobileBottomSheet.
+  const commentsDragRef = useRef(null);
+  const [commentsDragY, setCommentsDragY] = useState(0);
+  const [commentsDragging, setCommentsDragging] = useState(false);
+  const commentsGrabHandlers = mobileMode
+    ? {
+        onTouchStart: (event) => {
+          const y = event.touches[0]?.clientY ?? 0;
+          commentsDragRef.current = { startY: y, lastY: y };
+          setCommentsDragging(true);
+        },
+        onTouchMove: (event) => {
+          if (!commentsDragRef.current) return;
+          const y = event.touches[0]?.clientY ?? 0;
+          commentsDragRef.current.lastY = y;
+          const delta = y - commentsDragRef.current.startY;
+          setCommentsDragY(delta > 0 ? delta : delta * 0.16);
+        },
+        onTouchEnd: () => {
+          if (!commentsDragRef.current) return;
+          const delta = commentsDragRef.current.lastY - commentsDragRef.current.startY;
+          commentsDragRef.current = null;
+          setCommentsDragging(false);
+          setCommentsDragY(0);
+          if (delta > 96) setCommentsOpen(false);
+        },
+        onTouchCancel: () => {
+          commentsDragRef.current = null;
+          setCommentsDragging(false);
+          setCommentsDragY(0);
+        },
+      }
+    : {};
+
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [carouselBaselineHeight, setCarouselBaselineHeight] = useState(null);
   const carouselViewportRef = useRef(null);
@@ -933,17 +968,22 @@ function JoinedVerseMediaTile({
       </div>
 
       <div className={`main-media-tile-comments${commentsOpen ? " is-open" : ""}`}>
-        <div className="main-media-tile-comments-inner">
+        <div
+          className={`main-media-tile-comments-inner${commentsDragging ? " is-dragging" : ""}`}
+          style={mobileMode && (commentsDragY || commentsDragging)
+            ? { transform: `translateY(${commentsDragY}px)`, transition: commentsDragging ? "none" : undefined }
+            : undefined}
+        >
           {mobileMode ? (
-            <div className="main-media-comments-mobile-head">
-              <div>
-                <p>Comments</p>
-                <span>{formatCount(commentCount)} total</span>
+            <>
+              <span className="main-media-comments-handle" aria-hidden="true" {...commentsGrabHandlers} />
+              <div className="main-media-comments-mobile-head" {...commentsGrabHandlers}>
+                <div>
+                  <p>Comments</p>
+                  <span>{formatCount(commentCount)} total</span>
+                </div>
               </div>
-              <button type="button" onClick={() => setCommentsOpen(false)} aria-label="Close comments">
-                Close
-              </button>
-            </div>
+            </>
           ) : null}
           {commentsLoading ? (
             <LoadingState compact className="main-muted-copy" />

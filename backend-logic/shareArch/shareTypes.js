@@ -1,9 +1,9 @@
 /**
  * Share Type Constants — Public Share Backend Contract
  *
- * The four object types in scope for the desktop-first public share system.
- * Any new shareable object type must be added here AND given a resolver,
- * shareability rule, and public payload builder in shareService.
+ * The shareable object types in scope for the desktop-first public share
+ * system. Any new shareable object type must be added here AND given a
+ * resolver, shareability rule, and public payload builder in shareService.
  */
 
 export const SHARE_TYPES = {
@@ -11,6 +11,8 @@ export const SHARE_TYPES = {
   VERSE_POST: "verse-post",    // Aesthetic Verse posts (rora_posts where verse_type IS NOT NULL)
   BOARD: "board",              // Aesthetic Verse boards (verse_boards)
   PROFILE: "profile",          // Rora Main profile pages (user_profiles + rora)
+  TRACKER: "tracker",          // Aesthetic Tracker snapshot for one verse seat
+                               // (verse_sub_accounts.acc_settings.aesthetic_tracker, keyed by subaccount id)
 };
 
 export const SHARE_TYPE_VALUES = new Set(Object.values(SHARE_TYPES));

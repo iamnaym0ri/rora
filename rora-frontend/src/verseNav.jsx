@@ -23,6 +23,14 @@ import { MAIN_TABLET_MEDIA_QUERY } from "./main/utils/tabletMedia.js";
 // Hub composer can lift above the OS keyboard. Neither touches Main state.
 import useMobileViewport from "./main/mobile/useMobileViewport.js";
 import useKeyboardInset from "./main/mobile/useKeyboardInset.js";
+// AESTHETIC PHONE — Phase 1. Runtime-owned phone shell for the Aesthetic
+// Verse. Mounted ONLY when `normalizedVerseName === "aesthetics"` and the
+// phone viewport hook reports a phone. It does not import Main chrome, the
+// Main dock, or `MainContext`. The desktop and tablet Aesthetic paths are
+// untouched and continue to take precedence at their own viewports.
+import AestheticPhoneShell from "./verses/aestheticPhone/AestheticPhoneShell.jsx";
+import { useTrackerChangeIndicator } from "./verses/aestheticTrackerSignal.js";
+import "./verses/aestheticPhone/verse-aesthetic-phone.css";
 import "./verseNav.css";
 
 const AESTHETIC_TABLET_CLOSE_UI_EVENT = "rora:aesthetic-tablet-close-ui";
@@ -183,7 +191,12 @@ function AestheticTabletBottomDock({ activeSection, onNavigate, profilePfp, fall
   );
 }
 
-function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme }) {
+function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme, userSubAccount, verseType, verseId }) {
+  const { hasChange: trackerHasChange, markSeen: markTrackerSeen } = useTrackerChangeIndicator({
+    userSubAccount,
+    verseType,
+    verseId,
+  });
   const clickTimerRef = useRef(null);
   const dragStartRef = useRef(null);
   const [widgetOpen, setWidgetOpen] = useState(false);
@@ -191,7 +204,7 @@ function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme }) {
   const [trackerTheme, setTrackerTheme] = useState(() => ({
     bg: initialTheme?.bg || "#241d28",
     border: initialTheme?.border || "#745f7d",
-    accent: initialTheme?.accent || "#d7a3c6",
+    accent: initialTheme?.accent || "#d96f68",
   }));
 
   const clampTop = useCallback((value) => {
@@ -217,7 +230,7 @@ function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme }) {
     setTrackerTheme((prev) => ({
       bg: initialTheme?.bg || prev.bg || "#241d28",
       border: initialTheme?.border || prev.border || "#745f7d",
-      accent: initialTheme?.accent || prev.accent || "#d7a3c6",
+      accent: initialTheme?.accent || prev.accent || "#d96f68",
     }));
   }, [initialTheme?.accent, initialTheme?.bg, initialTheme?.border]);
 
@@ -306,7 +319,7 @@ function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme }) {
         className="aest-tablet-tracker-rail"
         style={{
           top: `${top}px`,
-          "--aest-tablet-tracker-accent": trackerTheme?.accent || "#d7a3c6",
+          "--aest-tablet-tracker-accent": trackerTheme?.accent || "#d96f68",
           "--aest-tablet-tracker-border": trackerTheme?.border || "#745f7d",
           "--aest-tablet-tracker-bg": trackerTheme?.bg || "#241d28",
         }}
@@ -317,18 +330,26 @@ function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme }) {
           <button
             type="button"
             className="aest-tablet-tracker-rail__button"
+            data-has-change={trackerHasChange ? "true" : "false"}
             onClick={() =>
               runSingle(() => {
+                markTrackerSeen();
                 window.dispatchEvent(new Event(AESTHETIC_TABLET_CLOSE_UI_EVENT));
                 setWidgetOpen(true);
               })
             }
-            onDoubleClick={runDouble}
+            onDoubleClick={() => {
+              markTrackerSeen();
+              runDouble();
+            }}
             onPointerDown={startDrag}
-            aria-label="Open tracker widget"
+            aria-label={trackerHasChange ? "Open tracker — your aesthetic shifted" : "Open tracker widget"}
             title="Tracker"
           >
             <SparklesI size={20} />
+            {trackerHasChange ? (
+              <span className="aest-tracker-pulse" data-role="tracker-change-indicator" aria-hidden="true" />
+            ) : null}
           </button>
         ) : (
           <div
@@ -430,10 +451,26 @@ export default function VerseNav() {
   const { isPhone: isVersePhone } = useMobileViewport();
   const verseRuntimeRef = useRef(null);
   useKeyboardInset({ enabled: isVersePhone, targetRef: verseRuntimeRef });
+  // AESTHETIC PHONE Phase 1 — phone branch beside the existing Aesthetic
+  // tablet branch. The shell mounts only when the verse is Aesthetic AND the
+  // runtime is in the <600px phone viewport. Tablet path is untouched and
+  // continues to use `isAestheticTablet` (tablet media query).
+  const isAestheticPhone = normalizedVerseName === "aesthetics" && isVersePhone;
   const verseRuntimeClassName = useMemo(
-    () => ["rora-verse-runtime", isVersePhone ? "is-phone" : ""].filter(Boolean).join(" "),
-    [isVersePhone]
+    () => [
+      "rora-verse-runtime",
+      isVersePhone ? "is-phone" : "",
+      isAestheticPhone ? "is-aesthetic-phone" : "",
+    ].filter(Boolean).join(" "),
+    [isAestheticPhone, isVersePhone]
   );
+  // Frontend-only marker required by the blueprint. The compiled
+  // `data-archetype` attribute is only set on `.verse-surface` for self-
+  // verses (see Verse.jsx); Aesthetic is predefined, so we stamp the marker
+  // directly on the runtime root so phone CSS can scope to
+  // `.rora-verse-runtime.is-phone[data-archetype="aesthetic"]`. This does
+  // NOT change Main, the tablet path, or the self-verse archetype contract.
+  const verseRuntimeArchetype = isAestheticPhone ? "aesthetic" : undefined;
 
   useEffect(() => {
     const mql = window.matchMedia(MAIN_TABLET_MEDIA_QUERY);
@@ -842,6 +879,58 @@ export default function VerseNav() {
       shareBlockedMessage: board?.is_private === true ? "Private boards can't be shared outside Rora." : "",
     };
   }, [canonicalVerseType, canonicalWriteVerseType, verseName]);
+
+  // Aesthetic Tracker share target. The canonical id is the verse SEAT
+  // (subaccount) id — the backend resolves the cached snapshot from it. The
+  // sheet preview is hydrated from the locally cached snapshot so it renders
+  // instantly; the public payload is fetched lazily by the sheet.
+  const buildTrackerShareTarget = useCallback((payload = {}) => {
+    const subAccId = String(payload?.subAccId || subAccnt?.id || "").trim();
+    if (!subAccId) return null;
+
+    const verseType = normalizeVerseAvailabilityKey(payload?.verseType || subAccnt?.versetype || canonicalVerseType || canonicalWriteVerseType || verseName);
+    const acc = subAccnt?.acc_settings || {};
+    const snapshot = acc.aesthetic_tracker || acc.aestheticTracker || null;
+    const coreIdentity = snapshot?.layers?.core?.identity || snapshot?.identity || null;
+    const coreLabel = String(
+      coreIdentity?.label || coreIdentity?.primaryAestheticLabel || coreIdentity?.primaryAestheticId || ""
+    ).trim();
+    const ownerName = String(subAccnt?.profiledata?.displayName || subAccnt?.profiledata?.name || "").trim();
+    const headline = coreLabel
+      ? (ownerName ? `${ownerName}'s aesthetic is ${coreLabel}` : `Aesthetic: ${coreLabel}`)
+      : "My aesthetic tracker";
+
+    return {
+      type: "tracker",
+      id: subAccId,
+      slugSource: coreLabel || ownerName || `tracker-${subAccId}`,
+      title: headline,
+      subtitle: verseType,
+      shareHeading: "Share your aesthetic tracker",
+      description: coreLabel
+        ? `${coreLabel} — tracked on Rora.`
+        : "An evolving aesthetic identity, tracked on Rora.",
+      thumbnailUrl: resolveSharePreviewImage(subAccnt?.profiledata?.bannerPicture || subAccnt?.profiledata?.pfp || null),
+      // Foundation hint so the share sheet (and the separate UI pass) can
+      // render the tracker headline/chips without re-reading the snapshot.
+      trackerPreview: {
+        coreLabel: coreLabel || null,
+        status: snapshot?.layers?.core?.signals?.evolutionStatus || snapshot?.status || "forming",
+        accent: snapshot?.theme?.accent || null,
+        ownerName: ownerName || null,
+        ownerPfp: subAccnt?.profiledata?.pfp || null,
+      },
+      internalShare: {
+        contentId: subAccId,
+        contentType: "tracker",
+        contentPreview: headline.slice(0, 100) || null,
+        navTarget: {
+          verseType,
+          trackerSubAccId: subAccId,
+        },
+      },
+    };
+  }, [canonicalVerseType, canonicalWriteVerseType, subAccnt?.id, subAccnt?.versetype, subAccnt?.acc_settings, subAccnt?.profiledata, verseName]);
 
   //helper functions
   const withVerseId = useCallback(
@@ -1475,6 +1564,28 @@ export default function VerseNav() {
           if (!resolvedRoom?.roomKey && !resolvedRoom?.roomId) {
             return logVerseDebugWarn("OPEN_CHAT_ROOM missing room identity");
           }
+          // AESTHETIC PHONE Phase 5 — phone Messages owns the room chat
+          // detail. We update routeState only; no regionOverride is set.
+          // The shell hides the tab bar while a room/DM detail is active.
+          if (isAestheticPhone) {
+            const baseState = stripLiveChatState(stripEphemeral(routeStateRef.current || {}));
+            const nextState = {
+              ...baseState,
+              verseId: resolvedVerseId,
+              phoneTab: "messages",
+              chatMode: "room",
+              activeRoomId: resolvedRoom.roomId,
+              activeRoomKey: resolvedRoom.roomKey,
+              activeRoomLabel: resolvedRoom.roomLabel || "Room",
+              activeRoom: resolvedRoom.room || null,
+              activeDmThreadId: null,
+              activeDmThreadLabel: null,
+            };
+            routeStateRef.current = nextState;
+            setRouteState(nextState);
+            navigate(`/verse/${verseName}/messages`, { state: nextState });
+            break;
+          }
           if (isAestheticTablet) {
             dispatchTabletUiClose();
             navTabletSection("messages", {
@@ -1520,6 +1631,13 @@ export default function VerseNav() {
             if (!overlayType.startsWith("aestheticProfile")) return s;
             return { ...s, overlayOverride: null };
           });
+          setShareSheetTarget(target);
+          break;
+        }
+
+        case "SHARE_TRACKER": {
+          const target = buildTrackerShareTarget(payload);
+          if (!target) return logVerseDebugWarn("SHARE_TRACKER missing subAccId");
           setShareSheetTarget(target);
           break;
         }
@@ -1843,6 +1961,39 @@ export default function VerseNav() {
         case "OPEN_PROFILE": {
           const userId = payload.userId ?? subAccnt?.id ?? null;
 
+          if (isAestheticPhone) {
+            const baseState = stripLiveChatState(stripEphemeral(routeStateRef.current || {}));
+            const targetIsSelf =
+              userId == null ||
+              subAccnt?.id == null ||
+              String(userId) === String(subAccnt.id);
+            const nextState = {
+              ...baseState,
+              verseId: resolvedVerseId,
+              phoneTab: targetIsSelf ? "you" : (baseState.phoneTab || "feed"),
+            };
+            delete nextState.phoneYouScreen;
+            delete nextState.phoneBoardDetailId;
+            delete nextState.phoneBoardReadOnly;
+            delete nextState.phoneBoardOwnerSubAccId;
+            delete nextState.phoneSettingsSection;
+            if (targetIsSelf) {
+              delete nextState.phoneProfileStack;
+              routeStateRef.current = nextState;
+              setRouteState(nextState);
+              navigate(`/verse/${verseName}/profile`, { state: nextState });
+            } else {
+              nextState.phoneProfileStack = {
+                subAccId: userId,
+                tab: "posts",
+                openedAt: Date.now(),
+              };
+              routeStateRef.current = nextState;
+              setRouteState(nextState);
+            }
+            break;
+          }
+
           setRouteState((s) => ({
             ...s,
             regionOverride: {
@@ -1868,6 +2019,59 @@ export default function VerseNav() {
             tweets = [],
             tagged = [],
           } = payload || {};
+
+          if (isAestheticPhone) {
+            const targetSubAccId = subAccId || subAccnt?.id || null;
+            const targetIsSelf =
+              targetSubAccId == null ||
+              subAccnt?.id == null ||
+              String(targetSubAccId) === String(subAccnt.id);
+            const baseState = stripLiveChatState(stripEphemeral(routeStateRef.current || {}));
+            const nextState = {
+              ...baseState,
+              verseId: resolvedVerseId,
+              phoneTab: targetIsSelf ? "you" : (baseState.phoneTab || "feed"),
+              phoneProfileTab: tab || "posts",
+            };
+            delete nextState.phoneYouScreen;
+            delete nextState.phoneBoardDetailId;
+            delete nextState.phoneBoardReadOnly;
+            delete nextState.phoneBoardOwnerSubAccId;
+            delete nextState.phoneSettingsSection;
+            if (targetIsSelf) {
+              delete nextState.phoneProfileStack;
+              routeStateRef.current = nextState;
+              setRouteState(nextState);
+              navigate(`/verse/${verseName}/profile`, { state: nextState });
+            } else {
+              nextState.phoneProfileStack = {
+                subAccId: targetSubAccId,
+                tab: tab || "posts",
+                focus,
+                identity,
+                boards,
+                posts,
+                tweets,
+                tagged,
+                openedAt: Date.now(),
+              };
+              routeStateRef.current = nextState;
+              setRouteState(nextState);
+              // Persist the open profile into the current history entry. The
+              // other-user profile is an overlay driven purely by routeState;
+              // without writing it to location.state, the location.state sync
+              // (see effect ~L431) wipes it on the next popstate — e.g. when
+              // the in-profile post viewer closes via the device/back button,
+              // which is exactly why "open post in a user's profile → back"
+              // used to drop the viewer AND the profile and land on the feed.
+              // Replace (not push) keeps the back-stack depth unchanged.
+              navigate(
+                { pathname: location.pathname, search: location.search, hash: location.hash },
+                { replace: true, state: nextState }
+              );
+            }
+            break;
+          }
 
           setRouteState((s) => ({
             ...s,
@@ -1898,6 +2102,36 @@ export default function VerseNav() {
         case "PROFILE_EXPANDED_GO_TO_POST": {
           const postId = payload?.postId;
           if (!postId) return logVerseDebugWarn("PROFILE_EXPANDED_GO_TO_POST missing postId");
+
+          if (isAestheticPhone) {
+            const verseType =
+              payload?.verseType ||
+              routeStateRef.current?.activeVerseType ||
+              routeStateRef.current?.verseType ||
+              canonicalWriteVerseType;
+            const baseState = stripEphemeral(routeStateRef.current || {});
+            const nextState = {
+              ...baseState,
+              verseId: resolvedVerseId,
+              phoneTab: "feed",
+              postFocus: { postId, verseType, openedAt: Date.now() },
+              phoneFeedScrollTop: 0,
+              phoneFeedScrollRestore: null,
+            };
+            delete nextState.regionOverride;
+            delete nextState.phoneProfileStack;
+            delete nextState.phoneYouScreen;
+            delete nextState.phoneBoardDetailId;
+            delete nextState.phoneBoardReadOnly;
+            delete nextState.phoneBoardOwnerSubAccId;
+            delete nextState.phoneSettingsSection;
+            routeStateRef.current = nextState;
+            setRouteState(nextState);
+            navigate(`/verse/${verseName}/feed/item?postId=${encodeURIComponent(String(postId))}`, {
+              state: nextState,
+            });
+            break;
+          }
 
           setRouteState((s) => {
             const verseType =
@@ -2050,6 +2284,23 @@ export default function VerseNav() {
         }
 
         case "OPEN_AESTHETIC_TRACKER": {
+          if (isAestheticPhone) {
+            const baseState = stripLiveChatState(stripEphemeral(routeStateRef.current || {}));
+            const nextState = {
+              ...baseState,
+              verseId: resolvedVerseId,
+              phoneTab: "you",
+              phoneYouScreen: "tracker",
+              phoneBoardDetailId: null,
+              phoneBoardReadOnly: false,
+              phoneBoardOwnerSubAccId: null,
+              phoneSettingsSection: null,
+            };
+            routeStateRef.current = nextState;
+            setRouteState(nextState);
+            navigate(`/verse/${verseName}/profile`, { state: nextState });
+            break;
+          }
           if (isAestheticTablet) dispatchTabletUiClose();
           const trackerShell = isAestheticTablet
             ? {
@@ -2154,6 +2405,29 @@ export default function VerseNav() {
           const resolvedRoom = resolveRoomPayload(payload.room || payload);
           if (!resolvedRoom?.roomKey && !resolvedRoom?.roomId) return;
 
+          // AESTHETIC PHONE Phase 5 — same mapping as OPEN_CHAT_ROOM. We
+          // never install the desktop `chat` regionOverride on phone; the
+          // phone Messages component reads routeState directly.
+          if (isAestheticPhone) {
+            const baseState = stripLiveChatState(stripEphemeral(routeStateRef.current || {}));
+            const nextState = {
+              ...baseState,
+              verseId: resolvedVerseId,
+              phoneTab: "messages",
+              chatMode: "room",
+              activeRoomId: resolvedRoom.roomId,
+              activeRoomKey: resolvedRoom.roomKey,
+              activeRoomLabel: resolvedRoom.roomLabel || "Room",
+              activeRoom: resolvedRoom.room || null,
+              activeDmThreadId: null,
+              activeDmThreadLabel: null,
+            };
+            routeStateRef.current = nextState;
+            setRouteState(nextState);
+            navigate(`/verse/${verseName}/messages`, { state: nextState });
+            break;
+          }
+
           // PHASE 11UX — Channel Hub recipe path. The recipe surface
           // already renders chatroomRail / channelList / channelStage in
           // dedicated regions, so we must NOT install the regionOverride
@@ -2252,6 +2526,27 @@ export default function VerseNav() {
         }
 
         case "LEAVE_CHAT_ROOM": {
+          // AESTHETIC PHONE Phase 5 — leave the room chat detail, return to
+          // the Messages inbox (Rooms segment preserved by default).
+          if (isAestheticPhone) {
+            const baseState = stripLiveChatState(stripEphemeral(routeStateRef.current || {}));
+            const nextState = {
+              ...baseState,
+              verseId: resolvedVerseId,
+              phoneTab: "messages",
+              chatMode: null,
+              activeRoomId: null,
+              activeRoomKey: null,
+              activeRoomLabel: null,
+              activeRoom: null,
+              activeDmThreadId: null,
+              activeDmThreadLabel: null,
+            };
+            routeStateRef.current = nextState;
+            setRouteState(nextState);
+            navigate(`/verse/${verseName}/messages`, { state: nextState, replace: true });
+            break;
+          }
           if (isAestheticTablet) {
             patchState({
               chatMode: "dm",
@@ -2758,7 +3053,7 @@ export default function VerseNav() {
                 ".v-chat-compose input:not([type=\"file\"]), .v-chat-compose textarea",
               );
               if (input && typeof input.focus === "function") {
-                try { input.focus(); } catch (_e) { /* swallow */ }
+                try { input.focus(); } catch { /* swallow */ }
               }
             }, 0);
           }
@@ -3078,6 +3373,29 @@ export default function VerseNav() {
         }
 
         case "OPEN_PRIVATE_MESSAGES": {
+          // AESTHETIC PHONE Phase 5 — Private Messages = the DMs segment of
+          // the phone Messages inbox. We never install the desktop dmThreads
+          // regionOverride on phone.
+          if (isAestheticPhone) {
+            const baseState = stripLiveChatState(stripEphemeral(routeStateRef.current || {}));
+            const nextState = {
+              ...baseState,
+              verseId: resolvedVerseId,
+              phoneTab: "messages",
+              phoneMessagesSegment: "dms",
+              chatMode: "dm",
+              activeRoomId: null,
+              activeRoomKey: null,
+              activeRoomLabel: null,
+              activeRoom: null,
+              activeDmThreadId: null,
+              activeDmThreadLabel: null,
+            };
+            routeStateRef.current = nextState;
+            setRouteState(nextState);
+            navigate(`/verse/${verseName}/messages`, { state: nextState });
+            break;
+          }
           if (isAestheticTablet) {
             dispatchTabletUiClose();
             navTabletSection("messages", {
@@ -3130,6 +3448,25 @@ export default function VerseNav() {
         }
 
         case "CLOSE_PRIVATE_MESSAGES": {
+          if (isAestheticPhone) {
+            const baseState = stripLiveChatState(stripEphemeral(routeStateRef.current || {}));
+            const nextState = {
+              ...baseState,
+              verseId: resolvedVerseId,
+              phoneTab: "messages",
+              chatMode: null,
+              activeRoomId: null,
+              activeRoomKey: null,
+              activeRoomLabel: null,
+              activeRoom: null,
+              activeDmThreadId: null,
+              activeDmThreadLabel: null,
+            };
+            routeStateRef.current = nextState;
+            setRouteState(nextState);
+            navigate(`/verse/${verseName}/messages`, { state: nextState, replace: true });
+            break;
+          }
           if (isAestheticTablet) {
             dispatchTabletUiClose();
             navTabletSection("feed", {
@@ -3151,6 +3488,35 @@ export default function VerseNav() {
         case "OPEN_DM_THREAD": {
           const { threadId, label } = payload;
           if (!threadId) return logVerseDebugWarn("OPEN_DM_THREAD missing threadId");
+
+          // AESTHETIC PHONE Phase 5 — open the full-screen DM detail. The
+          // shell hides the tab bar while routeState reports an active DM.
+          if (isAestheticPhone) {
+            const baseState = stripLiveChatState(stripEphemeral(routeStateRef.current || {}));
+            const nextState = {
+              ...baseState,
+              verseId: resolvedVerseId,
+              phoneTab: "messages",
+              phoneMessagesSegment: "dms",
+              chatMode: "dm",
+              activeRoomId: null,
+              activeRoomKey: null,
+              activeRoomLabel: null,
+              activeRoom: null,
+              activeDmThreadId: threadId,
+              activeDmThreadLabel: label || null,
+            };
+            delete nextState.phoneProfileStack;
+            delete nextState.phoneYouScreen;
+            delete nextState.phoneBoardDetailId;
+            delete nextState.phoneBoardReadOnly;
+            delete nextState.phoneBoardOwnerSubAccId;
+            delete nextState.phoneSettingsSection;
+            routeStateRef.current = nextState;
+            setRouteState(nextState);
+            navigate(`/verse/${verseName}/messages`, { state: nextState });
+            break;
+          }
 
           if (isAestheticTablet) {
             dispatchTabletUiClose();
@@ -3217,6 +3583,24 @@ export default function VerseNav() {
         }
 
         case "LEAVE_DM_THREAD": {
+          // AESTHETIC PHONE Phase 5 — leave the DM detail and return to the
+          // Messages inbox (DMs segment preserved).
+          if (isAestheticPhone) {
+            const baseState = stripLiveChatState(stripEphemeral(routeStateRef.current || {}));
+            const nextState = {
+              ...baseState,
+              verseId: resolvedVerseId,
+              phoneTab: "messages",
+              phoneMessagesSegment: "dms",
+              chatMode: null,
+              activeDmThreadId: null,
+              activeDmThreadLabel: null,
+            };
+            routeStateRef.current = nextState;
+            setRouteState(nextState);
+            navigate(`/verse/${verseName}/messages`, { state: nextState, replace: true });
+            break;
+          }
           if (isAestheticTablet) {
             patchState({
               activeDmThreadId: null,
@@ -3248,6 +3632,23 @@ export default function VerseNav() {
         case "OPEN_USER_OVERLAY": {
           const { subAccId, verseType } = payload;
           if (!subAccId) return;
+
+          if (isAestheticPhone) {
+            const baseState = stripLiveChatState(stripEphemeral(routeStateRef.current || {}));
+            const nextState = {
+              ...baseState,
+              verseId: resolvedVerseId,
+              phoneProfileStack: {
+                subAccId,
+                verseType: verseType || canonicalWriteVerseType,
+                tab: payload?.tab || "posts",
+                openedAt: Date.now(),
+              },
+            };
+            routeStateRef.current = nextState;
+            setRouteState(nextState);
+            break;
+          }
 
           if (isAestheticTablet) {
             dispatchTabletUiClose();
@@ -3407,6 +3808,85 @@ export default function VerseNav() {
           const initialLeftView = payload.initialLeftView || null;
           if (!postId) return logVerseDebugWarn("OPEN_POST_FOCUS missing postId");
 
+          // AESTHETIC PHONE Phase 3 — phone Post Focus is a full-screen
+          // route-like surface owned by AestheticPhoneShell. The URL is
+          // the source of truth so direct-link, browser back/forward, and
+          // feed scroll restoration all work without overriding the
+          // desktop region.center surface.
+          if (isAestheticPhone) {
+            const verseType =
+              payload.verseType ||
+              routeStateRef.current?.activeVerseType ||
+              routeStateRef.current?.verseType ||
+              canonicalWriteVerseType;
+            const baseState = stripEphemeral(routeStateRef.current || {});
+            const currentUrlPostId = new URLSearchParams(String(location.search || "")).get("postId");
+            const currentPostFocusOpen =
+              Boolean(baseState?.postFocus?.postId) ||
+              /\/feed\/item\/?$/i.test(String(location.pathname || ""));
+            const existingReturnTo = baseState?.postFocusReturnTo || null;
+	            const postFocusReturnTo =
+	              currentPostFocusOpen && existingReturnTo
+	                ? existingReturnTo
+	                : {
+	                    pathname: location.pathname || `/verse/${verseName}/feed`,
+	                    search: location.search || "",
+	                    hash: location.hash || "",
+	                    phoneTab: baseState?.phoneTab || null,
+	                  };
+            const baseStack = Array.isArray(baseState?.postFocusStack) ? baseState.postFocusStack : [];
+            const currentPostId = String(baseState?.postFocus?.postId || currentUrlPostId || "").trim();
+            const openingSamePost = currentPostId && String(currentPostId) === String(postId);
+            let postFocusStack = baseStack;
+            if (currentPostFocusOpen && currentPostId && !openingSamePost) {
+              const previousEntry = {
+                postId: currentPostId,
+                verseType: baseState?.postFocus?.verseType || verseType,
+                post: baseState?.postFocus?.post || null,
+              };
+              const last = baseStack[baseStack.length - 1] || null;
+              postFocusStack =
+                String(last?.postId || "") === currentPostId
+                  ? baseStack
+                  : [...baseStack, previousEntry].slice(-24);
+            }
+            const feedScrollTop = Number(
+              payload?.feedScrollTop ??
+              baseState.phoneFeedScrollTop ??
+              0
+            );
+	            const nextState = {
+	              ...baseState,
+	              verseId: resolvedVerseId,
+	              phoneTab: baseState?.phoneTab || postFocusReturnTo?.phoneTab || "feed",
+	              postFocus: {
+	                postId,
+	                verseType,
+	                post: payload?.post || null,
+	                openedAt: Date.now(),
+	                transitionDirection: currentPostFocusOpen ? "forward" : "up",
+	              },
+	              postFocusStack,
+	              postFocusReturnTo,
+	              phoneFeedScrollTop: Number.isFinite(feedScrollTop) ? feedScrollTop : 0,
+	              phoneFeedScrollRestore: null,
+	            };
+            delete nextState.regionOverride;
+            delete nextState.phoneProfileStack;
+            delete nextState.phoneYouScreen;
+            delete nextState.phoneBoardDetailId;
+            delete nextState.phoneBoardReadOnly;
+            delete nextState.phoneBoardOwnerSubAccId;
+            delete nextState.phoneSettingsSection;
+            routeStateRef.current = nextState;
+            setRouteState(nextState);
+            navigate(
+              `/verse/${verseName}/feed/item?postId=${encodeURIComponent(String(postId))}`,
+              { state: nextState }
+            );
+            break;
+          }
+
           setRouteState((s) => {
             const verseType =
               payload.verseType || s.activeVerseType || s.verseType || canonicalWriteVerseType;
@@ -3480,6 +3960,74 @@ export default function VerseNav() {
 
         case "CLOSE_POST_FOCUS": {
           const returnTo = payload?.ignorePFReturnTo ? null : routeStateRef.current?.postFocusReturnTo;
+
+          // AESTHETIC PHONE Phase 3 — close the full-screen route-like
+          // Post Focus, restore the prior feed scroll position, and
+          // navigate back to /feed. We do not touch regionOverride
+          // because phone Post Focus never used it.
+	          if (isAestheticPhone) {
+	            const baseState = stripEphemeral(routeStateRef.current || {});
+	            const forcedPhoneTab = ["feed", "explore", "messages", "you"].includes(String(payload?.forcePhoneTab || ""))
+	              ? String(payload.forcePhoneTab)
+	              : null;
+	            const returnTo = forcedPhoneTab ? null : baseState?.postFocusReturnTo || null;
+	            const stack = Array.isArray(baseState?.postFocusStack) ? baseState.postFocusStack : [];
+	            const previous = payload?.ignorePFReturnTo || forcedPhoneTab ? null : stack[stack.length - 1] || null;
+	            const previousPostId = String(previous?.postId || previous?.id || "").trim();
+	            if (previousPostId) {
+	              const nextStack = stack.slice(0, -1);
+	              const nextState = {
+	                ...baseState,
+	                verseId: resolvedVerseId,
+	                postFocus: {
+	                  postId: previousPostId,
+	                  verseType: previous?.verseType || baseState?.postFocus?.verseType || canonicalWriteVerseType,
+	                  post: previous?.post || null,
+	                  openedAt: Date.now(),
+	                  transitionDirection: "back",
+	                },
+	                postFocusStack: nextStack,
+	                postFocusReturnTo: returnTo,
+	                phoneTab: baseState?.phoneTab || returnTo?.phoneTab || "feed",
+	                phoneFeedScrollRestore: null,
+	              };
+	              routeStateRef.current = nextState;
+	              setRouteState(nextState);
+	              navigate(
+	                `/verse/${verseName}/feed/item?postId=${encodeURIComponent(previousPostId)}`,
+	                { replace: true, state: nextState }
+	              );
+	              break;
+	            }
+	            const restoreScroll = Number(baseState.phoneFeedScrollTop || 0);
+	            const returnPath = forcedPhoneTab ? `/verse/${verseName}/${forcedPhoneTab}` : String(returnTo?.pathname || "").trim();
+	            const returningToFeed = /\/feed(?:[/?#]|$)/i.test(returnPath);
+            const nextState = {
+              ...baseState,
+	              verseId: resolvedVerseId,
+	              postFocus: null,
+	              postFocusStack: [],
+	              postFocusReturnTo: null,
+              phoneTab: forcedPhoneTab || returnTo?.phoneTab || baseState.phoneTab || (returningToFeed ? "feed" : baseState.phoneTab),
+              phoneFeedScrollTop: 0,
+              phoneFeedScrollRestore: !forcedPhoneTab && returningToFeed && Number.isFinite(restoreScroll) ? restoreScroll : null,
+            };
+            routeStateRef.current = nextState;
+            setRouteState(nextState);
+            if (returnPath) {
+              navigate(
+                {
+                  pathname: returnPath,
+                  search: returnTo?.search || "",
+                  hash: returnTo?.hash || "",
+                },
+                { state: nextState }
+              );
+            } else {
+              navigate(`/verse/${verseName}/feed`, { state: nextState });
+            }
+            break;
+          }
 
           if (isAestheticTablet && returnTo === "viewBoard") {
             navTabletSection("viewBoard", {
@@ -3674,6 +4222,37 @@ export default function VerseNav() {
             presetAesthetic = null, // optional: "grunge" etc
           } = payload || {};
 
+          // AESTHETIC PHONE Phase 4 — composer is a full-screen route-
+          // like surface owned by AestheticPhoneShell, not the desktop /
+          // tablet `postCuration` overlay. The URL is the source of
+          // truth (so direct-link, browser back/forward, and the elevated
+          // Compose tab all converge on the same surface).
+          if (isAestheticPhone) {
+            const baseState = stripEphemeral(routeStateRef.current || {});
+            const nextState = {
+              ...baseState,
+              verseId: resolvedVerseId,
+              phoneTab: "feed",
+              composerMode: mode === "edit" ? "edit" : "create",
+              composerPostId: mode === "edit" && postId ? String(postId) : null,
+              composerSeed: seed || null,
+              composerPresetAesthetic: presetAesthetic || null,
+            };
+            delete nextState.phoneProfileStack;
+            delete nextState.phoneYouScreen;
+            delete nextState.phoneBoardDetailId;
+            delete nextState.phoneBoardReadOnly;
+            delete nextState.phoneBoardOwnerSubAccId;
+            delete nextState.phoneSettingsSection;
+            routeStateRef.current = nextState;
+            setRouteState(nextState);
+            const target = mode === "edit" && postId
+              ? `/verse/${verseName}/compose?postId=${encodeURIComponent(String(postId))}`
+              : `/verse/${verseName}/compose`;
+            navigate(target, { state: nextState });
+            break;
+          }
+
           setRouteState((s) => ({
             ...s,
             overlayOverride: {
@@ -3702,6 +4281,29 @@ export default function VerseNav() {
         }
 
         case "POST_CREATED": {
+          // AESTHETIC PHONE Phase 4 — phone composer is a full-screen
+          // route. On success refresh the feed nonce, clear composer
+          // slice, and navigate back to /feed. We do NOT touch
+          // overlayOverride (the phone path never used it).
+          if (isAestheticPhone) {
+            const baseState = stripEphemeral(routeStateRef.current || {});
+            const nextState = {
+              ...baseState,
+              verseId: resolvedVerseId,
+              feedNonce: Date.now(),
+              lastCreatedPostId: payload?.postId || null,
+              composerMode: null,
+              composerPostId: null,
+              composerSeed: null,
+              composerPresetAesthetic: null,
+              phoneTab: "feed",
+            };
+            routeStateRef.current = nextState;
+            setRouteState(nextState);
+            navigate(`/verse/${verseName}/feed`, { state: nextState });
+            break;
+          }
+
           patchState({
             feedNonce: Date.now(),
             lastCreatedPostId: payload?.postId || null,
@@ -3799,6 +4401,24 @@ export default function VerseNav() {
         }
 
         case "OPEN_ACTIVITY_OVERLAY": {
+          if (isAestheticPhone) {
+            const baseState = stripLiveChatState(stripEphemeral(routeStateRef.current || {}));
+            const nextState = {
+              ...baseState,
+              verseId: resolvedVerseId,
+              phoneTab: "activity",
+              phoneReturnTab: baseState.phoneTab && baseState.phoneTab !== "activity" ? baseState.phoneTab : "you",
+            };
+            delete nextState.phoneYouScreen;
+            delete nextState.phoneBoardDetailId;
+            delete nextState.phoneBoardReadOnly;
+            delete nextState.phoneBoardOwnerSubAccId;
+            delete nextState.phoneSettingsSection;
+            routeStateRef.current = nextState;
+            setRouteState(nextState);
+            navigate(`/verse/${verseName}/activity`, { state: nextState });
+            return;
+          }
           if (isAestheticTablet) dispatchTabletUiClose();
           const rect = intent?.anchorRect || null;
 
@@ -3825,6 +4445,27 @@ export default function VerseNav() {
         }
 
         case "OPEN_VERSE_SETTINGS": {
+          if (isAestheticPhone) {
+            const sectionId =
+              intent?.payload?.sectionId ||
+              intent?.payload?.section ||
+              "identity";
+            const baseState = stripLiveChatState(stripEphemeral(routeStateRef.current || {}));
+            const nextState = {
+              ...baseState,
+              verseId: resolvedVerseId,
+              phoneTab: "you",
+              phoneYouScreen: "settings",
+              phoneSettingsSection: String(sectionId),
+              phoneBoardDetailId: null,
+              phoneBoardReadOnly: false,
+              phoneBoardOwnerSubAccId: null,
+            };
+            routeStateRef.current = nextState;
+            setRouteState(nextState);
+            navigate(`/verse/${verseName}/profile`, { state: nextState });
+            break;
+          }
           const cur = routeStateRef.current || {};
           const sectionId =
             intent?.payload?.sectionId ||
@@ -3854,6 +4495,23 @@ export default function VerseNav() {
           );
           if (!sectionId) break;
 
+          if (isAestheticPhone) {
+            const nextState = {
+              ...stripLiveChatState(stripEphemeral(cur)),
+              verseId: resolvedVerseId,
+              phoneTab: "you",
+              phoneYouScreen: "settings",
+              phoneSettingsSection: sectionId,
+              phoneBoardDetailId: null,
+              phoneBoardReadOnly: false,
+              phoneBoardOwnerSubAccId: null,
+            };
+            routeStateRef.current = nextState;
+            setRouteState(nextState);
+            navigate(`/verse/${verseName}/profile`, { state: nextState });
+            break;
+          }
+
           const nextState = buildSettingsRouteState(cur, { sectionId });
           routeStateRef.current = nextState;
           setRouteState(nextState);
@@ -3863,6 +4521,20 @@ export default function VerseNav() {
 
         case "CLOSE_VERSE_SETTINGS": {
           const cur = routeStateRef.current || {};
+
+          if (isAestheticPhone) {
+            const nextState = { ...cur, verseId: resolvedVerseId, phoneTab: "you" };
+            delete nextState.phoneYouScreen;
+            delete nextState.phoneSettingsSection;
+            delete nextState.phoneBoardDetailId;
+            delete nextState.phoneBoardReadOnly;
+            delete nextState.phoneBoardOwnerSubAccId;
+            routeStateRef.current = nextState;
+            setRouteState(nextState);
+            navigate(`/verse/${verseName}/profile`, { replace: true, state: nextState });
+            break;
+          }
+
           const backTo = cur?.settingsReturnTo;
 
           const nextState = { ...cur };
@@ -4084,7 +4756,7 @@ export default function VerseNav() {
     } catch (e) {
       console.error("Intent handler failed:", intent, e);
     }
-  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, canonicalVerseType, canonicalWriteVerseType, navigate, stripLiveChatState, buildSettingsRouteState, location.pathname, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, navTabletSection, tabletSection, currentUserRole, buildVersePostShareTarget, buildBoardShareTarget]);
+  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, canonicalVerseType, canonicalWriteVerseType, navigate, stripLiveChatState, buildSettingsRouteState, location.pathname, location.search, location.hash, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, isAestheticPhone, navTabletSection, tabletSection, currentUserRole, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget]);
 
   useEffect(() => {
     if (focusPostIdFromQuery) return;
@@ -4297,7 +4969,12 @@ export default function VerseNav() {
     const loadingVerseStyleClass = VERSE_LOADING_STYLE_CLASS_MAP[loadingVerseKey] || "";
 
     return (
-      <div ref={verseRuntimeRef} className={verseRuntimeClassName} data-verse-phone={isVersePhone ? "true" : undefined}>
+      <div
+        ref={verseRuntimeRef}
+        className={verseRuntimeClassName}
+        data-verse-phone={isVersePhone ? "true" : undefined}
+        data-archetype={verseRuntimeArchetype}
+      >
         <div className="verse-nav-loading-screen" role="status" aria-live="polite" aria-busy="true">
           <div className="verse-nav-loading-spinner" aria-hidden="true" />
           <p className="verse-nav-loading-copy">
@@ -4332,8 +5009,20 @@ export default function VerseNav() {
     aestheticTabletMessageDetailOpen || aestheticTabletBoardDetailOpen || aestheticTabletViewProfileOpen || aestheticTabletViewBoardOpen;
 
   return (
-    <div ref={verseRuntimeRef} className={verseRuntimeClassName} data-verse-phone={isVersePhone ? "true" : undefined}>
+    <div
+      ref={verseRuntimeRef}
+      className={verseRuntimeClassName}
+      data-verse-phone={isVersePhone ? "true" : undefined}
+      data-archetype={verseRuntimeArchetype}
+    >
     <VerseContext.Provider value={ctxValue}>
+      {isAestheticPhone ? (
+        // AESTHETIC PHONE Phase 1 — runtime-owned phone surface. The shell
+        // owns its own internal navigation/scroll and replaces the desktop /
+        // tablet `<Routes>` tree on phone viewports. Tab content is
+        // intentionally placeholder in Phase 1; Phase 2+ fills it in.
+        <AestheticPhoneShell verseName={verseName} />
+      ) : (
       <Routes>
         <Route path="/" element={<Navigate to={defaultSurface} />} />
 
@@ -4366,13 +5055,17 @@ export default function VerseNav() {
         <Route path="settings" element={routeEl("settings")} />
         <Route path="*" element={<Navigate to={defaultSurface} replace />} />
       </Routes>
+      )}
 
-      {isAestheticTablet && tabletSection ? (
+      {!isAestheticPhone && isAestheticTablet && tabletSection ? (
         <>
           {!aestheticTabletFullDetailOpen ? (
             <AestheticTabletTrackerRail
               active={AESTHETIC_TABLET_SECTIONS.has(tabletSection)}
               initialTheme={readCachedAestheticTrackerTheme(subAccnt)}
+              userSubAccount={subAccnt}
+              verseType={canonicalWriteVerseType}
+              verseId={resolvedVerseId}
               onOpenTracker={() =>
                 handleIntent({
                   type: "OPEN_AESTHETIC_TRACKER",

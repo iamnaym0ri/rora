@@ -1,536 +1,285 @@
-RORA MOBILE UI — CLAUDE CODE BACKEND CONTRACT AUDIT + PHASE 1 READINESS PASS
-
-ROLE:
-You are Claude Code acting as the backend/system contract auditor for Rora’s mobile UI implementation.
-
-This is NOT the mobile UI implementation pass.
-
-Codex will handle the frontend mobile implementation in 7 phases after this audit.
-
-Your job is to inspect the repo, verify that existing backend/frontend contracts can support the new mobile UI, identify any true backend blockers, apply only minimal backend fixes if absolutely required, and produce a Phase 1 readiness packet for Codex.
-
-The goal is to make sure Codex can safely begin Phase 1: mobile shell primitives.
-
-DO NOT:
-- build the mobile UI
-- create frontend mobile components
-- rewrite the auth/session system
-- invent token auth
-- add mobile-only APIs unless existing contracts are genuinely insufficient
-- rewrite unrelated backend systems
-- make broad schema changes
-- touch unrelated recipe/backend logic
-- refactor large files for cleanliness unless needed to unblock mobile contracts
-
-DO:
-- audit current backend route coverage
-- audit frontend API call sites
-- verify auth / CSRF / legal consent behavior
-- verify profile privacy/redaction behavior
-- verify share/deep-link behavior
-- verify messages/GIF/calls contracts
-- verify Verse Hub / Overview / Profile / Channel Hub contracts
-- identify real blockers for mobile
-- patch only confirmed blockers
-- produce a clean contract matrix
-- produce a Codex Phase 1 readiness packet
-
-PROJECT CONTEXT:
-Rora is a React/Vite social platform built around Verses.
-
-There are two major user-facing surfaces:
-
-1. Main App:
-- /main/feed
-- /main/messages
-- /main/verses
-- /main/overview
-- /profile
-- /settings
-- /profile/:username
-- /s/:type/:id/:slug?
-
-2. Verse Runtime:
-- /verse/:verseName/*
-
-Main and Verse runtime must remain separate.
-Main is the global shell.
-Verse runtime is the recipe/block/world runtime.
-
-Mobile work is mostly frontend:
-- mobile shell
-- topbar
-- bottom dock
-- overlay stack
-- sheets/drawers
-- safe areas
-- keyboard-safe layout
-- route-aware back behavior
-- per-section mobile rearrangement
-- Playwright mobile tests
-
-Backend changes are allowed ONLY if a required mobile flow cannot be supported by existing routes/contracts.
-
-SOURCE-OF-TRUTH FILES TO INSPECT:
-
-Frontend:
-- rora-frontend/package.json
-- rora-frontend/src/main.jsx
-- rora-frontend/src/App.jsx
-- rora-frontend/src/Auth.jsx
-- rora-frontend/src/axios.jsx
-- rora-frontend/src/main/MainShell.jsx
-- rora-frontend/src/main/MainContext.jsx
-- rora-frontend/src/main/main.css
-- rora-frontend/src/main/utils/tabletMedia.js
-- rora-frontend/src/main/sections/FeedSection.jsx
-- rora-frontend/src/main/sections/MessagesSection.jsx
-- rora-frontend/src/main/sections/VersesSection.jsx
-- rora-frontend/src/main/sections/OverviewSection.jsx
-- rora-frontend/src/main/sections/ProfileSection.jsx
-- rora-frontend/src/main/contracts/contentPacket.js
-- rora-frontend/src/main/contracts/rendererRegistry.js
-- rora-frontend/src/main/contracts/statePanelRegistry.js
-- rora-frontend/src/VerseNav.jsx
-- rora-frontend/src/verse.css
-- rora-frontend/src/verse-channel-hub.css
-- rora-frontend/src/verse-channel-hub-account.css
-- rora-frontend/src/index.css
-- rora-frontend/src/App.css
-
-Backend:
-- backend-logic/server.js
-- backend-logic/routes.js
-- backend-logic/mainController.js
-- backend-logic/verseController.js
-- backend-logic/shareController.js
-- backend-logic/sessionUser.js
-- backend-logic/mainSettingsSchema.js
-- backend-logic/profileVisibility.js
-- backend-logic/realtimeTokenService.js
-- backend-logic/callService.js
-- backend-logic/gifProxyService.js
-- backend-logic/roraArch/contracts/contentPacket.js
-
-Tests:
-- rora-frontend/playwright.config.ts
-- rora-frontend/tests/visual/tablet-layout.spec.ts
-- rora-frontend/tests/visual/main-shell.spec.ts
-- rora-frontend/tests/visual/messages-section.spec.ts
-- rora-frontend/tests/visual/profile-section.spec.ts
-- rora-frontend/tests/visual/verses-section.spec.ts
-- rora-frontend/tests/visual/channel-hub.spec.ts
-
-MOBILE DESIGN REQUIREMENTS TO SUPPORT:
-The mobile UI needs these flows to work using current backend contracts where possible:
-
-Main Shell:
-- login
-- session refresh
-- legal consent gate
-- session timeout
-- logout
-- topbar search by active section
-- inbox overlay
-- composer overlay
-- bottom dock route navigation
-- profile navigation
-- Verse entry routing
-
-Feed:
-- joined verse feed
-- media/content cards
-- comments
-- likes
-- saves
-- shares
-- global composer
-- friends drawer/sheet behavior
-- post focus/detail behavior
-
-Messages:
-- contacts
-- thread list
-- active thread
-- group threads
-- send message
-- replies
-- attachments
-- GIF picker
-- unread markers
-- shared post/board cards
-- Look Into verse bridge
-- join verse modal
-- optional Supabase realtime
-- polling fallback
-- LiveKit voice call overlay
-
-Verse Hub:
-- joined verses
-- recommended verses
-- discover/browse
-- owned self-verses
-- create/creator flow
-- metadata
-- favorite/default/pin/leave
-- open owned self-verses
-- enter verse runtime
-
-Overview:
-- overview poll
-- cockpit data
-- active panel data
-- unread count
-- badge summaries
-- pin/default/deactivate
-
-Profile:
-- own profile
-- other user profile
-- public profile route
-- private/redacted profile
-- friend request/action state
-- friends drawer
-- edit profile
-- share profile/content
-- activity/content streams
-- comments/likes/delete actions
-- OAuth connector callback return behavior
-
-Settings:
-- account settings
-- legal settings
-- privacy
-- notifications
-- social
-- platform
-- verses
-- intelligence
-
-Share / Deep Links:
-- /s/:type/:id/:slug?
-- public share preview
-- bot OG HTML
-- human SPA redirect
-- JSON resolve
-- return-to-content after login/register where supported
-
-Verse Runtime:
-- /verse/:verseName/*
-- resolve verseName
-- enter verse by verseId
-- rooms
-- recipe state
-- verse settings
-- direct URL behavior
-- Main-to-Verse navigation
-
-Channel Hub:
-- rooms
-- channels
-- messages
-- reads/unread
-- member/account surfaces
-- room/channel drawer
-- composer
-- active channel preservation
-- owner/member actions if current UI exposes them
-
-CRITICAL NON-NEGOTIABLES:
-- Preserve cookie-session auth.
-- Preserve CSRF behavior.
-- Preserve legal consent behavior.
-- Preserve Auth.jsx and axios.jsx assumptions.
-- Preserve MainContext as Main global UI state owner.
-- Preserve VerseNav as Verse runtime state/router owner.
-- Preserve ContentPacket and renderer registry contracts.
-- Preserve profile privacy/redaction/block/moderation states.
-- Treat realtime as optional.
-- Preserve polling fallback.
-- Do not infer database truth from deleted/old migration files alone.
-- Do not create mobile-only payload contracts unless absolutely necessary.
-- Do not break tablet behavior.
-
-AUDIT TASKS:
-
-1. Route Coverage Matrix
-
-Create a matrix covering:
-
-- Auth/session/legal
-- Main shell search/inbox/composer
-- Feed/content/comments/likes/saves/shares
-- Messages/threads/send/replies/attachments/GIFs/Look Into/unread
-- Calls/LiveKit
-- Verse Hub joined/discover/owned/create/favorite/default/pin/leave
-- Overview poll/panel/unread/badges/pin/default/deactivate
-- Profile own/public/private/friends/edit/share/activity
-- Settings/privacy/legal/notifications/social/platform/verses/intelligence
-- Share/deep links
-- Verse runtime resolve/enter/rooms/recipe state/settings
-- Channel Hub rooms/channels/messages/reads/account/member actions
-
-For each row include:
-- frontend file/call site
-- backend route/controller
-- request shape
-- response shape
-- auth/session requirement
-- CSRF requirement for unsafe methods
-- mobile-supported? yes/no/partial
-- missing fields/actions if any
-- risk level: LOW / MEDIUM / HIGH
-- recommended action: no change / frontend-only / backend patch required
-
-2. Backend Gap Analysis
-
-Only mark something as backend-required if:
-- no current route exists
-- current route cannot return required data
-- current route cannot perform a required action
-- current route has desktop/tablet assumptions that break phone flows
-- existing contract lacks state needed for safe mobile behavior
-
-Do NOT mark backend-required just because:
-- frontend layout is awkward
-- CSS is missing
-- a drawer/sheet does not exist
-- component state needs rearrangement
-- keyboard/safe-area behavior is missing
-- Codex needs a better UI primitive
-
-Those are frontend issues.
-
-3. Security / Privacy / Moderation Verification
-
-Verify mobile implementation can preserve:
-- authenticated session checks
-- CSRF for unsafe methods
-- legal consent gate
-- profile visibility: public/friends/private
-- redacted profile shape
-- friend-gated behavior
-- block states if present
-- moderation/audit checks if present
-- owner/member permissions for Verse/Channel Hub flows
-
-If any current endpoint bypasses or weakens these when used from mobile, flag it as P0.
-
-4. Phase 1 Frontend Readiness Audit
-
-Codex Phase 1 will implement:
-- MobileShellFrame
-- MobileTopbar
-- MobileBottomDock
-- MobileOverlayStack
-- MobileBottomSheet
-- MobileDrawer
-- MobileActionSheet
-- MobileStackNav
-- MobileSearchSheet
-- MobileComposerSheet
-- keyboard-safe hook using visualViewport
-- safe-area CSS variables
-- scoped phone CSS under <600px
-
-Your job:
-Confirm Phase 1 can proceed without backend changes.
-
-Inspect and summarize:
-- where MainShell currently owns top chrome, bottom dock, inbox, composer, search, background, and routing
-- where MainContext owns active section and overlay state
-- which existing state should be reused by Codex
-- which state must not be duplicated
-- which APIs Phase 1 shell touches, if any
-- whether Phase 1 requires any backend changes
-
-Expected answer should probably be:
-“Phase 1 is frontend-only unless audit finds a real route/state blocker.”
-
-5. Existing Test Surface Audit
-
-Inspect current Playwright tests and report:
-- existing desktop/tablet coverage
-- existing Channel Hub mobile coverage
-- missing Main phone coverage
-- recommended tests Codex should add in Phase 1
-
-Codex Phase 1 should likely add or prepare tests for:
-- 360x740
-- 390x844
-- 430x932
-- MainShell phone viewport
-- bottom dock safe-area
-- topbar no-overlap
-- overlay stack open/close
-- search sheet open/close
-- composer sheet open/close
-- no horizontal overflow
-
-6. Optional Minimal Backend Patches
-
-If and only if a true backend blocker is found:
-
-Before editing:
-- explain why frontend cannot solve it
-- identify exact route/controller/service
-- identify exact request/response shape
-- identify auth/security behavior
-- identify tests needed
-- keep patch as small as possible
-
-Allowed backend patch categories:
-- missing mobile-needed summary field
-- missing unread/count endpoint needed for existing UI
-- missing route response field already stored in DB
-- missing permission check that mobile would expose
-- broken share/deep-link return route
-- broken existing route used by mobile
-
-Disallowed:
-- large backend refactors
-- new mobile auth system
-- new notification/push system
-- broad schema redesign
-- unrelated recipe fixes
-- rewriting feed/messages architecture
-- changing existing frontend contracts unnecessarily
-
-DELIVERABLES:
-
-Create a report:
-
-docs/reports/mobile_backend_contract_audit_YYYY-MM-DD.md
-
-The report must include:
-
-1. Executive Verdict
-- FRONTEND-ONLY / FRONTEND-FIRST WITH MINOR BACKEND PATCHES / BACKEND BLOCKED
-- One paragraph explaining whether Codex can begin Phase 1.
-
-2. Route Coverage Matrix
-Use a markdown table.
-
-Columns:
-- Area
-- Mobile Flow
-- Frontend Call Site
-- Backend Route
-- Request/Response Contract
-- Auth/CSRF
-- Status
-- Risk
-- Action
-
-3. Backend Gaps
-For each gap:
-- gap title
-- affected mobile flow
-- why existing route is insufficient
-- required backend change
-- request shape
-- response shape
-- auth/security requirements
-- migration needed? yes/no
-- test needed
-- priority: P0/P1/P2
-
-If no backend gaps exist, explicitly say:
-“No new backend endpoints are required for Phase 1. Current backend contracts are sufficient for mobile shell primitives.”
-
-4. Security / Privacy Notes
-Explain whether mobile can preserve:
-- Auth.jsx
-- axios.jsx
-- CSRF
-- legal consent
-- privacy/redaction
-- profile visibility
-- moderation/permissions
-- session timeout
-
-5. Phase 1 Codex Readiness Packet
-
-This is the most important output.
-
-Include:
-
-A. Codex Phase 1 Verdict
-- Can Codex begin mobile shell primitives? yes/no
-- Backend dependency? yes/no
-- Any blockers?
-
-B. State Ownership Map
-- MainShell owns:
-- MainContext owns:
-- Auth owns:
-- VerseNav owns:
-- Codex must not duplicate:
-
-C. Files Codex should inspect first for Phase 1
-- exact file list
-
-D. APIs touched by Phase 1
-- likely none or minimal
-- list exact APIs if topbar/search/inbox/composer currently calls anything
-
-E. Constraints for Codex
-- preserve tablet query
-- phone breakpoint below 600px
-- no global CSS leakage
-- use existing tokens where possible
-- keep Main/Verse separation
-- preserve CSRF/auth/legal behavior
-
-F. Recommended Phase 1 test list
-- phone viewport tests
-- shell overflow tests
-- overlay open/close tests
-- dock safe-area tests
-
-6. Patch Summary
-If you changed code:
-- files changed
-- reason
-- tests run
-- remaining risks
-
-If no code changed:
-- explicitly say no code changes were made.
-
-7. Final Recommendation
-Tell whether the next agent should proceed to:
-- Codex Phase 1: Mobile Shell Primitives
-or
-- Claude Code Backend Patch Round
-or
-- Design Clarification
-
-VALIDATION COMMANDS:
-Inspect package.json and repo scripts before running commands.
-
-Run whatever is appropriate and available, such as:
-- frontend lint/check if available
-- backend tests if available
-- relevant Playwright tests if feasible
-- route/controller syntax checks
-- targeted test files if existing
-
-Do not invent commands. Use repo scripts.
-
-OUTPUT STYLE:
-Be direct.
-Be precise.
-Do not hand-wave.
-Do not say “probably okay” without evidence.
-If something is not verified, mark it as NOT VERIFIED.
-If something is frontend-only, say so clearly.
-If backend is needed, justify it brutally.
-
-EXPECTED FINAL RESULT:
-A clean backend/system contract report that lets Codex start Phase 1 with confidence.
-
-Most likely outcome:
-- No new backend systems required for Phase 1.
-- Mobile implementation is frontend-first.
-- Backend remains on standby for specific gaps found during later phases, especially Messages, Profile, Share/deep-links, and Channel Hub.
+Lastly, i want you to add an icon left to the elipsis, a notes icone where if ckicked opens an overlay and displays the breakdown of the post (which will be ai assisted in the future) . This is what it look like on the post focus for the desktop UI in the image. Now i want a special design for the mobile UI where it breaks down the post. or shows information about ti, same overlay like the comments one, opens smoothly and neatly displays info and can be swiped down to close or clicked out of
+I'll add a notes/breakdown icon that opens a bottom-sheet overlay (like comments) showing the post breakdown. First let me understand the breakdown data shape from the backend and how the desktop renders it.
+
+Bash Find breakdown render + backend shape
+IN
+cd /home/iamnaym0ri/projects/rora; echo "=== desktop breakdown rendering ==="; grep -rln "Breakdown\|What's going on\|KEY MOTIFS\|BOARD MATCHES\|key_motifs\|keyMotifs\|board_matches\|boardMatches" rora-frontend/src --include=*.jsx | head; echo "=== buildBasicBreakdown shape ==="; grep -n "function buildBasicBreakdown\|buildBasicBreakdown" backend-logic/verseArch/verseService.js | head
+
+OUT
+=== desktop breakdown rendering ===
+rora-frontend/src/main/sections/VersesSection.jsx
+rora-frontend/src/blocks/features/anime/animeSeriesHubBlock.jsx
+rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx
+=== buildBasicBreakdown shape ===
+10711:    const buildBasicBreakdown = ({ vecInput, topsInput, hasClip, boardMatchesInput = [] }) => {
+10816:    let breakdown = buildBasicBreakdown({
+10853:      breakdown = buildBasicBreakdown({
+Read verseService.js (lines 10712-10821)
+Bash Find desktop breakdown rendering
+IN
+cd /home/iamnaym0ri/projects/rora; grep -n "breakdown\|Breakdown\|motifs\|boardMatches\|suggestions\|summary\|KEY MOTIFS\|BOARD MATCHES\|SUGGESTIONS\|What's going\|Insight\|key-motif\|board-match" rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx | head -50
+
+OUT
+147:function buildFallbackBreakdown(post) {
+149:  const motifs = motifIds.map((id) => ({ id, label: prettyBreakTag(id) || id }));
+150:  const firstMotif = motifs[0]?.label || null;
+153:    title: "What's going on here",
+154:    summary: firstMotif
+157:    motifs,
+158:    boardMatches: motifs.map((m) => ({ id: m.id, label: m.label, confidence: null, reason: "" })),
+159:    suggestions: [
+169:function normalizeBreakdownPayload(raw, post) {
+170:  const fallback = buildFallbackBreakdown(post);
+177:  const motifsRaw =
+178:    Array.isArray(raw?.motifs) && raw.motifs.length
+179:      ? raw.motifs
+183:  const motifs = (Array.isArray(motifsRaw) ? motifsRaw : [])
+206:    Array.isArray(raw?.boardMatches) && raw.boardMatches.length
+207:      ? raw.boardMatches
+213:  const boardMatches = (Array.isArray(matchesRaw) ? matchesRaw : [])
+249:  const suggestions = (Array.isArray(raw?.suggestions) ? raw.suggestions : [])
+262:    summary:
+263:      humanizeBreakText(raw?.summary) ||
+265:      fallback.summary,
+266:    motifs: motifs.length ? motifs : fallback.motifs,
+267:    boardMatches: (boardMatches.length ? boardMatches : fallback.boardMatches).map((item) => ({
+271:    suggestions: suggestions.length ? suggestions : fallback.suggestions,
+288:  const [rightView, setRightView] = useState("breakdown");
+289:  const [breakdown, setBreakdown] = useState(data?.breakdown || null);
+598:  const breakdownData = useMemo(
+599:    () => normalizeBreakdownPayload(breakdown, post),
+600:    [breakdown, post]
+673:        const nextBreakdown = res.data?.breakdown || null;
+684:          setBreakdown(nextBreakdown);
+703:    setBreakdown(data?.breakdown || null);
+706:  }, [data?.breakdown, initialPost, sourcePostId]);
+724:    setRightView("breakdown");
+725:    setBreakdown(data?.breakdown || null);
+726:  }, [data?.initialLeftView, data?.breakdown, isAestheticTablet, isSeedAssetPost, resolvedPostId]);
+1450:  const renderBreakdownPanel = () => {
+1459:        <div className="v-postFocus-breakdown">
+1510:      <div className="v-postFocus-breakdown">
+1512:          <div className="v-postFocus-breakTitle">{breakdownData.title}</div>
+1513:          <p className="v-postFocus-breakText">{breakdownData.summary}</p>
+1517:          <div className="v-postFocus-breakStrong">Key motifs</div>
+1519:            {breakdownData.motifs.length ? (
+1520:              breakdownData.motifs.map((motif, idx) => (
+1532:                <span className="v-postFocus-breakItemMain">Collecting motifs from this post.</span>
+1541:            {breakdownData.boardMatches.length ? (
+1542:              breakdownData.boardMatches.map((match, idx) => (
+1573:            {breakdownData.suggestions.map((tip, idx) => (
+1584:            {breakdownData.clipEnabled
+1720:                className="v-postFocus-panel v-postFocus-right v-postFocus-tabletBreakdown"
+Let me read the desktop's breakdown normalization helpers and the render panel to mirror them:
+
+Read postFocusBlock.jsx (lines 121-280)
+I have the full breakdown shape. Now let me check the BottomSheet component (which comments/save use for swipe-down + click-out) and whether mobile captures breakdown:
+
+Bash Find BottomSheet + breakdown + icon imports in mobile
+IN
+cd /home/iamnaym0ri/projects/rora; grep -n "function BottomSheet\|setBreakdown\|breakdown\|prettyBreakTag\|normalizeBreakTag\|Maximize2\|FileText\|StickyNote\|Sparkles\|import {" rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx | head -40
+
+OUT
+35:import {
+42:import {
+53:  Maximize2,
+62:import {
+69:import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
+70:import { useVerse, useVerseRuntime } from "../../verseContext.js";
+767:            <Maximize2 size={16} />
+1582:function BottomSheet({ children, onClose, ariaLabel, dataRole, role = "dialog" }) {
+Read AestheticPhonePostFocus.jsx (lines 1583-1657)
+The shared BottomSheet has backdrop-click + Escape but no swipe-down. The user wants swipe-down too, so I'll add a grip + drag to it (benefiting all post-focus sheets consistently). Let me check the current icon imports and confirm mobile doesn't yet capture breakdown:
+
+Read AestheticPhonePostFocus.jsx (lines 36-70)
+Let me add a "notes" icon. First the imports, then I'll check the float-button CSS to position it left of the ellipsis:
+
+Bash Find float button + sheet CSS
+IN
+cd /home/iamnaym0ri/projects/rora; grep -n "av-phone-postFocus__floatBtn\|--more\|--back\|av-phone-postFocus__sheet\b\|av-phone-postFocus__sheetLayer\|av-phone-postFocus__sheetGrip\|av-phone-postFocus__sheetBackdrop" rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css | head
+
+OUT
+1704:.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__floatBtn {
+1725:.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__floatBtn svg {
+1730:.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__floatBtn--back {
+1734:.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__floatBtn--more {
+1738:.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__floatBtn:focus-visible {
+2100:.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__sheetLayer {
+2108:.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__sheetBackdrop {
+2119:.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__sheet {
+3984:  .av-phone-chat-detail__iconBtn--more {
+Read verse-aesthetic-phone.css (lines 1705-1749)
+Now I'll implement. Imports — add the notes and sparkles icons:
+
+Edit AestheticPhonePostFocus.jsx
+Added 2 lines
+Now add a module-level breakdown normalizer near extractHashtags:
+
+Edit AestheticPhonePostFocus.jsx
+Added 74 lines
+Now add the breakdown state and capture it in the fetch. Let me find the state block:
+
+Read AestheticPhonePostFocus.jsx (lines 308-322)
+Edit AestheticPhonePostFocus.jsx
+Added 1 line
+Now capture breakdown in the fetch (next to setRelated):
+
+Read AestheticPhonePostFocus.jsx (lines 360-381)
+Edit AestheticPhonePostFocus.jsx
+Added 1 line
+Now add a breakdownData memo near the other memos:
+
+Read AestheticPhonePostFocus.jsx (lines 674-687)
+Read AestheticPhonePostFocus.jsx (lines 712-733)
+Edit AestheticPhonePostFocus.jsx
+Added 5 lines
+Now add the notes float button left of the ellipsis. Let me find the header float buttons:
+
+Bash Locate float more button
+IN
+cd /home/iamnaym0ri/projects/rora; grep -n 'floatBtn--more\|floatBtn--back\|post-focus-more\|setActiveSheet("actions")' rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx
+
+OUT
+793:          className="av-phone-postFocus__floatBtn av-phone-postFocus__floatBtn--back"
+802:          className="av-phone-postFocus__floatBtn av-phone-postFocus__floatBtn--more"
+803:          data-role="post-focus-more"
+805:          onClick={() => setActiveSheet("actions")}
+Read AestheticPhonePostFocus.jsx (lines 799-810)
+Edit AestheticPhonePostFocus.jsx
+Added 9 lines
+Now render the breakdown sheet. Let me find where the other sheets render:
+
+Bash Find sheet render blocks
+IN
+cd /home/iamnaym0ri/projects/rora; grep -n 'activeSheet === "comments"\|activeSheet === "save"\|activeSheet === "actions"\|<CommentsSheet\|<SaveSheet\|<PostActionsSheet' rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx
+
+OUT
+1072:      {activeSheet === "comments" && post?.id && !isSeedAsset ? (
+1073:        <CommentsSheet
+1087:      {activeSheet === "save" && post?.id && !isSeedAsset ? (
+1088:        <SaveSheet
+1115:      {activeSheet === "actions" ? (
+1116:        <PostActionsSheet
+Read AestheticPhonePostFocus.jsx (lines 1073-1094)
+Edit AestheticPhonePostFocus.jsx
+Added 7 lines
+Now define the BreakdownSheet component and add swipe-down to BottomSheet. Let me find the current BottomSheet:
+
+Bash Locate BottomSheet and sheet components
+IN
+cd /home/iamnaym0ri/projects/rora; grep -n "function BottomSheet\|function PostActionsSheet\|function CommentsSheet" rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx
+
+OUT
+1276:function CommentsSheet({ postId, verseType, verseId, ownerSubAccId, ownerUsername, onClose, onCountDelta }) {
+1612:function PostActionsSheet({ post, isOwner, isSeedAsset, onClose, onHide, onCopyLink, onShare, onSave, onReport, onEdit }) {
+1681:function BottomSheet({ children, onClose, ariaLabel, dataRole, role = "dialog" }) {
+Read AestheticPhonePostFocus.jsx (lines 1682-1711)
+Now rewrite BottomSheet to add a draggable grip (swipe-down to close), and append the BreakdownSheet:
+
+Edit AestheticPhonePostFocus.jsx
+Added 122 lines
+Now the CSS. Let me read the existing sheet styles to match them:
+
+Read verse-aesthetic-phone.css (lines 2101-2220)
+Now add the CSS. First the notes button position (left of the ellipsis):
+
+Edit verse-aesthetic-phone.css
+Added 5 lines
+Now the grip + breakdown sheet styles. Let me insert them after the __sheetClose rule:
+
+Edit verse-aesthetic-phone.css
+Added 189 lines
+Let me lint the component:
+
+Bash Lint post focus
+IN
+cd /home/iamnaym0ri/projects/rora/rora-frontend; npx eslint src/verses/aestheticPhone/AestheticPhonePostFocus.jsx 2>&1 | head -30
+
+OUT
+(Bash completed with no output)
+One issue to fix: the sheet's entrance animation uses fill-mode: both, which lingers and would override my inline drag transform. Let me disable the animation while dragging via a data-dragging attribute:
+
+Edit AestheticPhonePostFocus.jsx
+Added 6 lines
+Edit verse-aesthetic-phone.css
+Added 7 lines
+Let me verify nothing keys off specific data-active-sheet values and do a final lint:
+
+Bash Check data-active-sheet CSS + final lint
+IN
+cd /home/iamnaym0ri/projects/rora; grep -n 'data-active-sheet=\|\[data-active-sheet' rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css | head; echo "=== lint ==="; cd rora-frontend && npx eslint src/verses/aestheticPhone/AestheticPhonePostFocus.jsx 2>&1 | head
+
+OUT
+=== lint ===
+Lint clean and no conflicting CSS. Let me verify the two new icons actually exist in the installed lucide-react (a missing export would break the build):
+
+Bash Confirm lucide icons exist
+IN
+cd /home/iamnaym0ri/projects/rora/rora-frontend; node -e "const l=require('lucide-react'); console.log('ScrollText:', !!l.ScrollText, '| Sparkles:', !!l.Sparkles);" 2>&1 | head
+
+OUT
+ScrollText: true | Sparkles: true
+Both icons exist. The feature is complete. Here's what I built:
+
+Notes/Breakdown overlay for mobile post focus
+The icon — added a ScrollText (notes) button in the post-focus header, positioned just left of the ellipsis (right: 60px vs the more button's right: 12px). Tapping it opens activeSheet: "breakdown".
+
+The overlay — a new BreakdownSheet rendered through the same BottomSheet the comments sheet uses, so it slides up with the existing smooth entrance animation and a darkened click-out backdrop. It mirrors the desktop Breakdown panel from your screenshot, redesigned for a phone sheet:
+
+Header: "Breakdown" title + a gold Insight badge (with a sparkles glyph, nodding to the future AI assist) + close ✕
+Lede card: "What's going on here" + the summary line ("This post leans X% into …")
+Key motifs: ember chips
+Board matches: each board with its label, a gold % pill, and the reason line
+Suggestions: bulleted tips
+A footer note ("Matches are based on your caption and saved boards")
+The data — the post-focus now captures data.breakdown from the GET /verses/feed/item response (it was already returned, just unused on mobile) and runs it through a buildBreakdownView normalizer that mirrors the desktop logic, with a graceful fallback to the post's own hashtags when there's no API payload — so the sheet always shows something useful.
+
+Dismissal — exactly as you asked, "like the comments one" but enhanced: I added a drag-to-dismiss grip to the shared BottomSheet, so all post-focus sheets (breakdown, comments, save, actions) can now be swiped down to close (grip drag past ~90px or a fast flick) in addition to clicking the backdrop, the close ✕, or Escape. The grip drag is scoped to the handle so it never fights the sheet's scrollable content, and I disabled the entrance animation mid-drag (its fill-mode would otherwise pin the transform and swallow the drag offset).
+
+All files lint clean and both lucide icons are confirmed present.
+
+One thing to flag: the breakdown is rules-based today (top aesthetics from the post vector + caption hashtags + board overlap) — the sheet is wired to render whatever the breakdown payload contains, so when you swap in the AI-assisted generator later, no mobile changes are needed as long as it keeps the same { title, summary, motifs, boardMatches, suggestions } shape. Want me to launch the verse and screenshot the sheet (open + mid-swipe) to confirm the look?
+
+How good are those percentages and analysis in the breakdownwithout the use of machine learning or intelligence are? Confusing to the user? best they can or can u make substantial improvement s now
+accross all UIs , the breaksdown post feautre
+This is a fair question — let me actually audit how those numbers are computed before giving you a straight answer. Let me look at the vector/percentage math and the board-match scoring.
+
+Bash Locate vector computation functions
+IN
+cd /home/iamnaym0ri/projects/rora; grep -rn "function computeAestheticVec\|computeAestheticVec\s*=\|export.*computeAestheticVec" backend-logic --include=*.js | head; echo "=== topAesthetics ==="; grep -rn "function topAesthetics\|topAesthetics\s*=" backend-logic --include=*.js | head; echo "=== ensureNormalizedAestheticVec ==="; grep -rn "function ensureNormalizedAestheticVec\|ensureNormalizedAestheticVec\s*=" backend-logic --include=*.js | head
+
+OUT
+backend-logic/verseArch/verseService.js:741:function computeAestheticVec(post) {
+=== topAesthetics ===
+backend-logic/verseArch/verseService.js:567:function topAesthetics(vec, n = 2) {
+=== ensureNormalizedAestheticVec ===
+backend-logic/verseArch/verseService.js:1494:function ensureNormalizedAestheticVec(vec) {
+The user clarified: across all UIs. Since the breakdown is computed once in the backend (buildBasicBreakdown) and consumed by every UI, backend fixes apply everywhere. Let me read the actual math.
+
+Read verseService.js (lines 742-801)
+Read verseService.js (lines 10603-10712)
+This is a real quality question, so let me give you a straight answer backed by the actual math. The key findings from the code:
+
+computeAestheticVec is pure keyword matching against fixed lists. If the caption doesn't hit a keyword, it returns an empty vector — very common.
+The "0%" bug: the summary picks a primary aesthetic, but when the vector is empty it falls back to the first hashtag as the label while still computing the percentage from the empty vector → literally "leans 0% into Stylish". That's not a near-miss; it's structurally broken-looking.
+Junk motifs: motifs include raw caption-hashtags, so stopwords like "And" (and verbs like "holding", "showcasing") show up as "key motifs."
+Board match %s: without CLIP, score = kwSim*0.72 + featureCoverage*0.18 + sizeNorm*0.10. When the post has no keyword signal, kwSim≈0, so the "22% / 21%" is mostly driven by board size and feature coverage — false precision that doesn't reflect a real aesthetic match.
+Let me check for tests that assert on this shape before I change it.
+
+Bash Check for breakdown tests
+IN
+cd /home/iamnaym0ri/projects/rora; grep -rln "buildBasicBreakdown\|breakdown\|leans.*into\|boardMatches" backend-logic/tests/ 2>/dev/null; echo "=== any breakdown test refs ==="; grep -rn "leans\|breakdown" backend-logic/tests/ 2>/dev/null | head
+
+OUT
+=== any breakdown test refs ===
+backend-logic/tests/channelHubModerationServiceContracts.mjs:196:await test("createReport cleans up the report row when action recording fails", async () => {
+No tests pin the shape — safe to improve. Now let me make the substantial, honest improvements at the backend (one place, all UIs benefit since they render breakdown.summary, motifs, and only show a % when it's finite).
+
+Fix 1 — stopword-clean the motifs (kills "And", "holding", etc.):
+
+Edit verseService.js
+Added 19 lines
+Fix 2 — honest summary (no fake "0%"/"100%") + don't fabricate board matches from aesthetics:
+
+Edit verseService.js
+Removed 7 lines

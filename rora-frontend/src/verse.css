@@ -2702,8 +2702,8 @@ body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__drawerHeaderCop
 .v-nav-search:focus-visible,
 .v-nav-vertSearch:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(255, 90, 180, 0.18);
-  border-color: rgba(255, 90, 180, 0.35);
+  box-shadow: 0 0 0 3px rgba(217, 111, 104, 0.18);
+  border-color: rgba(217, 111, 104, 0.35);
 }
 
 /* Buttons feel less “flat” */
@@ -2897,6 +2897,55 @@ body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__drawerHeaderCop
   position:absolute;
   inset:0;
   background: linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.55));
+}
+
+.aprof__bannerVibe{
+  /* Default ink is soft white; the inline --atrk-accent (set when the user's
+     aesthetic has formed) overrides it for the label, icon, status and border. */
+  --atrk-accent: #f3f4f7;
+  position:absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: min(100px, calc(100% - 24px));
+  max-width: min(280px, calc(100% - 24px));
+  padding: 5px 12px;
+  border: 1px solid color-mix(in oklab, var(--atrk-accent) 30%, transparent);
+  border-radius: 999px;
+  background: rgba(8, 8, 10, 0.72);
+  color: var(--atrk-accent);
+  font-size: 0.74rem;
+  line-height: 1;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.3);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.aprof__bannerVibe svg{
+  flex: 0 0 auto;
+}
+
+.aprof__bannerVibeLabel{
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.aprof__bannerVibeStatus{
+  flex: 0 0 auto;
+  font-style: normal;
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.72;
+  padding-left: 6px;
+  border-left: 1px solid color-mix(in oklab, var(--atrk-accent, currentColor) 40%, transparent);
 }
 
 .aprof__pfpRing{
@@ -3219,6 +3268,17 @@ body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__drawerHeaderCop
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   align-items: start;
+}
+
+/* Infinite-scroll sentinels for the profile post grids. Full-width spacers so
+   the IntersectionObserver has real layout to trip on near the bottom. */
+.aprof__feed .aprof__loadMore{
+  grid-column: 1 / -1;
+}
+.aprof__loadMore,
+.aprofX2__loadMore{
+  width: 100%;
+  min-height: 1px;
 }
 
 .aprof__privateState{
@@ -6774,8 +6834,8 @@ body.is-aesthetic-tablet-ui .v-overlay-panel.v-overlay-panel--aesthetic-tracker-
   --vs-text: rgba(255, 255, 255, 0.92);
   --vs-muted: rgba(255, 255, 255, 0.62);
 
-  /* Accent hook for later (ui.accent) */
-  --vs-accent: rgba(255, 90, 180, 0.95);
+  /* Muted ember default accent; named overrides below still opt into stronger themes. */
+  --vs-accent: rgba(217, 111, 104, 0.95);
 
   --vs-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
   --vs-shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.35);
@@ -7235,10 +7295,10 @@ body.is-aesthetic-tablet-ui .region-center > .block-settings.chrome-surface {
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  border-color: rgba(255, 90, 180, 0.22);
+  border-color: rgba(217, 111, 104, 0.22);
   box-shadow:
     0 20px 38px rgba(0, 0, 0, 0.30),
-    0 0 0 1px rgba(255, 90, 180, 0.08) inset;
+    0 0 0 1px rgba(217, 111, 104, 0.08) inset;
 }
 
 .vs-group.is-profile-editor .vs-group-body {
@@ -7413,14 +7473,14 @@ body.is-aesthetic-tablet-ui .region-center > .block-settings.chrome-surface {
 
 .vs-profCard {
   border-radius: var(--vs-radius-md);
-  border: 1px solid rgba(255, 90, 180, 0.25);
+  border: 1px solid rgba(217, 111, 104, 0.25);
   background: rgba(0, 0, 0, 0.34);
   overflow: hidden;
   width: min(100%, 560px);
   margin-inline: auto;
   box-shadow:
     0 16px 30px rgba(0, 0, 0, 0.36),
-    0 0 35px rgba(255, 90, 180, 0.10);
+    0 0 35px rgba(217, 111, 104, 0.10);
 }
 
 .vs-profCard-banner {
@@ -7559,7 +7619,7 @@ body.is-aesthetic-tablet-ui .region-center > .block-settings.chrome-surface {
 .vs-input:focus,
 .vs-select:focus {
   border-color: rgba(255, 255, 255, 0.22);
-  box-shadow: 0 0 0 3px rgba(255, 90, 180, 0.18);
+  box-shadow: 0 0 0 3px rgba(217, 111, 104, 0.18);
 }
 
 /* Checkbox → real toggle (no markup changes needed) */
@@ -7592,9 +7652,9 @@ body.is-aesthetic-tablet-ui .region-center > .block-settings.chrome-surface {
 }
 
 .vs-toggle input[type="checkbox"]:checked {
-  background: rgba(255, 90, 180, 0.22);
-  border-color: rgba(255, 90, 180, 0.35);
-  box-shadow: 0 0 0 3px rgba(255, 90, 180, 0.12);
+  background: rgba(217, 111, 104, 0.22);
+  border-color: rgba(217, 111, 104, 0.35);
+  box-shadow: 0 0 0 3px rgba(217, 111, 104, 0.12);
 }
 
 .vs-toggle input[type="checkbox"]:checked::after {
@@ -7662,13 +7722,13 @@ body.is-aesthetic-tablet-ui .region-center > .block-settings.chrome-surface {
 }
 
 .vs-btn.primary {
-  background: rgba(255, 90, 180, 0.16);
-  border-color: rgba(255, 90, 180, 0.28);
+  background: rgba(217, 111, 104, 0.16);
+  border-color: rgba(217, 111, 104, 0.28);
 }
 
 .vs-btn.primary:hover {
-  background: rgba(255, 90, 180, 0.22);
-  border-color: rgba(255, 90, 180, 0.38);
+  background: rgba(217, 111, 104, 0.22);
+  border-color: rgba(217, 111, 104, 0.38);
 }
 
 .vs-btn.ghost {
@@ -7818,7 +7878,7 @@ body.is-aesthetic-tablet-ui .region-center > .block-settings.chrome-surface {
 }
 
 /* ── Accent colors ── */
-/* pink is the default — no override needed */
+/* muted ember is the default — no override needed */
 .verse-surface[data-accent="goth-black"] .vs-root  { --vs-accent: #1a1a1a; }
 .verse-surface[data-accent="y2k-chrome"] .vs-root   { --vs-accent: #c0c0c0; }
 .verse-surface[data-accent="neon-green"] .vs-root    { --vs-accent: #39ff14; }
@@ -9980,6 +10040,38 @@ body:not(.is-aesthetic-tablet-ui) .aprofX2__pane--post.is-comments-open .aprofX2
   border-color: rgba(255,255,255,0.3);
 }
 
+/* Tracker "your aesthetic shifted" pill — tinted with the card's live accent so
+   it reads as native to whichever aesthetic theme is active. */
+.atrk-pill.is-shift {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-color: color-mix(in oklab, var(--atrk-accent, #9cb5d8) 60%, rgba(255,255,255,0.18));
+  background: color-mix(in oklab, var(--atrk-accent, #9cb5d8) 18%, rgba(0,0,0,0.4));
+  color: color-mix(in oklab, var(--atrk-accent, #9cb5d8) 70%, #ffffff 30%);
+}
+
+.atrk-pill.is-shift .atrk-pill__pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--atrk-accent, #9cb5d8) 76%, #ffffff 24%);
+  box-shadow: 0 0 0 0 color-mix(in oklab, var(--atrk-accent, #9cb5d8) 55%, transparent);
+  animation: atrk-shift-pulse 1.9s ease-out infinite;
+}
+
+@keyframes atrk-shift-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--atrk-accent, #9cb5d8) 50%, transparent); }
+  70% { box-shadow: 0 0 0 6px color-mix(in oklab, var(--atrk-accent, #9cb5d8) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--atrk-accent, #9cb5d8) 0%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atrk-pill.is-shift .atrk-pill__pulse {
+    animation: none;
+  }
+}
+
 .atrk-message {
   border: 1px solid rgba(255,255,255,0.12);
   background: rgba(0,0,0,0.24);
@@ -10027,7 +10119,8 @@ body:not(.is-aesthetic-tablet-ui) .aprofX2__pane--post.is-comments-open .aprofX2
 }
 
 .atrk-openBtn,
-.atrk-refreshBtn {
+.atrk-refreshBtn,
+.atrk-shareBtn {
   border: 1px solid rgba(255,255,255,0.15);
   border-radius: 11px;
   padding: 8px 12px;
@@ -10043,6 +10136,18 @@ body:not(.is-aesthetic-tablet-ui) .aprofX2__pane--post.is-comments-open .aprofX2
 
 .atrk-refreshBtn {
   background: rgba(0,0,0,0.32);
+}
+
+.atrk-shareBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0,0,0,0.32);
+  margin-right: auto;
+}
+
+.atrk-shareBtn__icon {
+  flex-shrink: 0;
 }
 
 .atrk-refreshBtn:disabled {
@@ -10119,6 +10224,7 @@ body:not(.is-aesthetic-tablet-ui) .aprofX2__pane--post.is-comments-open .aprofX2
 }
 
 .atrkOverlay__refresh,
+.atrkOverlay__share,
 .atrkOverlay__close {
   border-radius: 10px;
   border: 1px solid rgba(255,255,255,0.15);
@@ -10130,6 +10236,24 @@ body:not(.is-aesthetic-tablet-ui) .aprofX2__pane--post.is-comments-open .aprofX2
 .atrkOverlay__refresh {
   padding: 8px 10px;
   font-size: 0.82rem;
+}
+
+.atrkOverlay__share {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  border-color: color-mix(in oklab, var(--atrk-accent, #9cb5d8) 50%, rgba(255,255,255,0.15));
+  background: color-mix(in oklab, var(--atrk-accent, #9cb5d8) 16%, rgba(0,0,0,0.3));
+}
+
+.atrkOverlay__share:hover {
+  background: color-mix(in oklab, var(--atrk-accent, #9cb5d8) 26%, rgba(0,0,0,0.3));
+}
+
+.atrkOverlay__shareIcon {
+  flex-shrink: 0;
 }
 
 .atrkOverlay__close {
@@ -13585,8 +13709,8 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
 
   body.is-aesthetic-tablet-ui .v-nav-titleText {
     font-size: 22px;
-    line-height: 0.96;
-    padding: 8px 6px 8px 0;
+    line-height: 1.22;
+    padding: 7px 6px 9px 0;
   }
 
   body.is-aesthetic-tablet-ui .v-nav-searchRow {
@@ -13758,23 +13882,23 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
     height: fit-content;
     padding: 17px;
     border-radius: 50%;
-    border: 1px solid color-mix(in oklab, var(--aest-tablet-tracker-accent, #d7a3c6) 46%, rgba(255,255,255,.14));
+    border: 1px solid color-mix(in oklab, var(--aest-tablet-tracker-accent, #d96f68) 46%, rgba(255,255,255,.14));
     background:
       linear-gradient(180deg,
-        color-mix(in oklab, var(--aest-tablet-tracker-accent, #d7a3c6) 24%, rgba(0,0,0,.58)),
-        color-mix(in oklab, var(--aest-tablet-tracker-accent, #d7a3c6) 14%, rgba(0,0,0,.5))
+        color-mix(in oklab, var(--aest-tablet-tracker-accent, #d96f68) 24%, rgba(0,0,0,.58)),
+        color-mix(in oklab, var(--aest-tablet-tracker-accent, #d96f68) 14%, rgba(0,0,0,.5))
       );
     backdrop-filter: blur(20px) saturate(1.2);
     -webkit-backdrop-filter: blur(20px) saturate(1.2);
-    color: color-mix(in oklab, var(--aest-tablet-tracker-accent, #d7a3c6) 62%, #ffffff 38%);
+    color: color-mix(in oklab, var(--aest-tablet-tracker-accent, #d96f68) 62%, #ffffff 38%);
     display: inline-flex;
     align-items: center;
     align-content: center;
     justify-content: center;
     box-shadow:
       0 16px 36px rgba(0,0,0,.28),
-      0 0 0 1px color-mix(in oklab, var(--aest-tablet-tracker-accent, #d7a3c6) 20%, transparent),
-      0 12px 28px color-mix(in oklab, var(--aest-tablet-tracker-accent, #d7a3c6) 16%, transparent);
+      0 0 0 1px color-mix(in oklab, var(--aest-tablet-tracker-accent, #d96f68) 20%, transparent),
+      0 12px 28px color-mix(in oklab, var(--aest-tablet-tracker-accent, #d96f68) 16%, transparent);
     will-change: transform;
     animation: aest-tablet-fab-drift 7.2s ease-in-out infinite alternate;
     animation-delay: .55s;
@@ -13784,6 +13908,40 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
     width: 20px;
     height: 20px;
     stroke-width: 2.1;
+  }
+
+  /* Tracker "your aesthetic shifted" indicator — tinted with the live tracker
+     accent so it reads as native to the tablet FAB rather than a bolt-on dot. */
+  body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__button {
+    position: relative;
+  }
+
+  body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__button[data-has-change="true"] {
+    border-color: color-mix(in oklab, var(--aest-tablet-tracker-accent, #d96f68) 70%, rgba(255,255,255,.18));
+  }
+
+  body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__button .aest-tracker-pulse {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--aest-tablet-tracker-accent, #d96f68) 74%, #ffffff 26%);
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--aest-tablet-tracker-accent, #d96f68) 52%, transparent);
+    animation: aest-tracker-pulse 1.9s ease-out infinite;
+  }
+
+  @keyframes aest-tracker-pulse {
+    0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--aest-tablet-tracker-accent, #d96f68) 50%, transparent); }
+    70% { box-shadow: 0 0 0 9px color-mix(in oklab, var(--aest-tablet-tracker-accent, #d96f68) 0%, transparent); }
+    100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--aest-tablet-tracker-accent, #d96f68) 0%, transparent); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__button .aest-tracker-pulse {
+      animation: none;
+    }
   }
 
   body.is-aesthetic-tablet-ui .aest-tablet-tracker-rail__widget {
@@ -13958,6 +14116,8 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
   body.is-aesthetic-tablet-ui .aprof__display {
     font-size: 1.89rem;
     font-family: "Playwrite IS", cursive;
+    line-height: 1.24;
+    padding-block: 2px;
   }
 
   body.is-aesthetic-tablet-ui .aprof__user {
@@ -14107,7 +14267,7 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
     text-align: center;
     font-size: 1.7rem;
     font-weight: 700;
-    line-height: 1.14;
+    line-height: 1.28;
     letter-spacing: 0.01em;
     text-shadow: 0 10px 22px rgba(0,0,0,0.34);
   }
@@ -14117,8 +14277,8 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
     flex: 1 1 auto;
     font-size: 1.46rem;
     font-weight: 600;
-    line-height: 1.16;
-    padding: 4px 12px 7px 4px;
+    line-height: 1.26;
+    padding: 5px 12px 8px 4px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -14227,8 +14387,8 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
   body.is-aesthetic-tablet-ui .aest-boardShelf__name {
     min-width: 0;
     font-size: 1.28rem;
-    line-height: 1.16;
-    padding: 5px 15px;
+    line-height: 1.26;
+    padding: 6px 15px 8px;
     text-align: start;
     color: rgba(255,255,255,0.98);
     font-family: "Playwrite IS", cursive;
@@ -14359,6 +14519,8 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
   body.is-aesthetic-tablet-ui .aest-tablet-viewer__title {
     text-align: center;
     font-family: "Playwrite IS", cursive;
+    line-height: 1.26;
+    padding-block: 2px;
   }
 
   body.is-aesthetic-tablet-ui .aest-tablet-viewer__headerSpacer {
@@ -14474,6 +14636,8 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
     font-family: "Playwrite IS", cursive;
     font-size: 1.15rem;
     font-weight: 500;
+    line-height: 1.26;
+    padding-block: 2px;
     color: rgba(255,255,255,.92);
   }
 

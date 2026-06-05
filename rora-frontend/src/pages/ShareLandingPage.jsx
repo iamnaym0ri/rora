@@ -9,6 +9,7 @@ import "../main/main.css";
 
 const AUTH_GATED_SHARE_TYPES = new Set(["post", "verse-post", "board"]);
 const PROFILE_SHARE_TYPE = "profile";
+const TRACKER_SHARE_TYPE = "tracker";
 
 function normalizeShareType(value = "") {
   return String(value || "").trim().toLowerCase();
@@ -78,6 +79,24 @@ function resolveInAppPath(share) {
       }
       break;
     }
+    case TRACKER_SHARE_TYPE: {
+      // Backend builds destination.inAppPath as
+      // /verse/<slug>/<surface>?tracker=<subaccountId>; trust it, then fall
+      // back to a slug-derived tracker deep link.
+      if (destinationPath) return destinationPath;
+      const routing = pickVerseRoutingKey(share);
+      const surface = String(
+        share?.defaultSurface
+        || share?.destination?.defaultSurface
+        || ""
+      ).trim().toLowerCase();
+      if (routing.value && id) {
+        return surface
+          ? `/verse/${encodeURIComponent(routing.value)}/${encodeURIComponent(surface)}?tracker=${id}`
+          : `/verse/${encodeURIComponent(routing.value)}?tracker=${id}`;
+      }
+      return "/main/feed";
+    }
     default:
       break;
   }
@@ -113,9 +132,80 @@ function redirectCopy(shareType, user) {
     case "verse-post":
     case "post":
       return user ? "Opening the shared post…" : "Redirecting to Rora login…";
+    case TRACKER_SHARE_TYPE:
+      return "Opening this aesthetic tracker…";
     default:
       return "Opening Rora…";
   }
+}
+
+// Minimal public tracker landing for logged-out visitors. Foundation only —
+// the dedicated tracker-share UI pass restyles this; the data it reads
+// (owner, coreLabel, evolutionStatus, chips) is the load-bearing contract.
+function PublicTrackerCard({ share, loginHref }) {
+  const tracker = share?.tracker || {};
+  const owner = share?.owner || {};
+  const ownerName = String(owner.displayName || owner.username || "A Rora user").trim();
+  const ownerAvatar = String(owner.profilePicture || "").trim();
+  const coreLabel = String(tracker.coreLabel || "").trim();
+  const status = String(tracker.evolutionStatus || tracker.status || "forming").trim();
+  const chips = Array.isArray(tracker.chips) ? tracker.chips.slice(0, 8) : [];
+  const accent = String(tracker?.theme?.accent || "").trim();
+  const meters = [
+    { key: "trust", label: "Trust", value: tracker?.meters?.trust },
+    { key: "uniqueness", label: "Uniqueness", value: tracker?.meters?.uniqueness },
+    { key: "pulse", label: "Pulse", value: tracker?.meters?.pulse },
+  ].filter((meter) => Number.isFinite(Number(meter.value)));
+
+  return (
+    <div
+      className="main-share-public-state main-share-public-tracker"
+      style={accent ? { "--main-share-tracker-accent": accent } : undefined}
+    >
+      <div className="main-share-public-tracker-head">
+        {ownerAvatar ? (
+          <img src={ownerAvatar} alt={ownerName} className="main-share-public-tracker-avatar" />
+        ) : (
+          <div className="main-share-public-tracker-avatar is-fallback" aria-hidden="true">
+            {ownerName.charAt(0).toUpperCase()}
+          </div>
+        )}
+        <span className="main-share-public-kicker">
+          {ownerName}{owner.username ? ` · @${owner.username}` : ""} · aesthetic tracker
+        </span>
+      </div>
+      <h1>{coreLabel || "Still forming"}</h1>
+      {status ? <p>{status}</p> : null}
+      {meters.length > 0 ? (
+        <div className="main-share-public-tracker-meters">
+          {meters.map((meter) => (
+            <div key={meter.key} className="main-share-public-tracker-meter">
+              <span>{meter.label}</span>
+              <div className="main-share-public-tracker-meter-track" aria-hidden="true">
+                <i style={{ width: `${Math.max(0, Math.min(100, Number(meter.value)))}%` }} />
+              </div>
+              <em>{Math.round(Number(meter.value))}%</em>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {chips.length > 0 ? (
+        <div className="main-share-public-tracker-chips">
+          {chips.map((chip) => (
+            <span key={chip}>{chip}</span>
+          ))}
+        </div>
+      ) : null}
+      <div className="main-share-public-cta-row">
+        <Link to={loginHref} className="main-share-public-primary">
+          See it on Rora
+        </Link>
+        <Link to="/main/feed" className="main-share-public-secondary">
+          Explore Rora
+        </Link>
+      </div>
+    </div>
+  );
 }
 
 function ShareRedirectState({ copy = "Opening Rora…" }) {
@@ -191,6 +281,7 @@ export default function ShareLandingPage() {
   const loginHref = useMemo(() => withNextQuery("/login", authTargetPath), [authTargetPath]);
   const isProfileShare = shareType === PROFILE_SHARE_TYPE;
   const isAuthGatedShare = AUTH_GATED_SHARE_TYPES.has(shareType);
+  const isTrackerShare = shareType === TRACKER_SHARE_TYPE;
 
   useEffect(() => {
     if (loading || authLoading || !share) return;
@@ -202,12 +293,20 @@ export default function ShareLandingPage() {
 
     if (isAuthGatedShare) {
       navigate(user ? authTargetPath : loginHref, { replace: true });
+      return;
+    }
+
+    // Tracker is a public landing: signed-in visitors deep-link straight into
+    // the in-app tracker; logged-out visitors stay on the public card below.
+    if (isTrackerShare && user) {
+      navigate(authTargetPath, { replace: true });
     }
   }, [
     authLoading,
     authTargetPath,
     isAuthGatedShare,
     isProfileShare,
+    isTrackerShare,
     loading,
     loginHref,
     navigate,
@@ -216,7 +315,7 @@ export default function ShareLandingPage() {
     user,
   ]);
 
-  if (!loading && !errorState.message && share && (isProfileShare || isAuthGatedShare)) {
+  if (!loading && !errorState.message && share && (isProfileShare || isAuthGatedShare || (isTrackerShare && user))) {
     return <ShareRedirectState copy={redirectCopy(shareType, user)} />;
   }
 
@@ -247,6 +346,8 @@ export default function ShareLandingPage() {
                 </Link>
               </div>
             </div>
+          ) : isTrackerShare ? (
+            <PublicTrackerCard share={share} loginHref={loginHref} />
           ) : (
             <ShareRedirectState copy={redirectCopy(shareType, user)} />
           )}

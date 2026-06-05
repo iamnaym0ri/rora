@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState, useCallback } from "react";
+import { useEffect, useMemo, useState, useCallback, useRef } from "react";
+import { Sparkles } from "lucide-react";
 import { CommentI, FullI, HeartI, PrivateI, StarI, TrashI, XI } from "../../../assets/svg.jsx";
 import { useAuth } from "../../../useAuth.js";
 import { useVerse, useVerseRuntime } from "../../../verseContext.js";
+import { buildTrackerTagModel, readTrackerSnapshot } from "../../../verses/aestheticTrackerTag.js";
 import axios from "../../../axios.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
 import { UsernameWithBadge, resolveBackerBadgeState } from "../../../components/BackerBadge.jsx";
@@ -104,6 +106,14 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
       : null;
   const isViewingSelf = !requestedSubAccId || (selfSubAccId != null && requestedSubAccId === selfSubAccId);
   const [selfBadgeState, setSelfBadgeState] = useState(null);
+
+  // Banner "core aesthetic" tag from the viewer's cached tracker snapshot.
+  // Only the viewer's own snapshot is cached client-side, so the tag is gated
+  // to self profiles (other users would have no snapshot to read).
+  const trackerTag = useMemo(
+    () => (isViewingSelf ? buildTrackerTagModel(readTrackerSnapshot(userSubAccount)) : null),
+    [isViewingSelf, userSubAccount]
+  );
 
   // ---- identity (prefer main-account defaults, then explicit verse overrides) ----
   const ownIdentity = useMemo(() => {
@@ -264,26 +274,71 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
   const targetSubAccId = identity?.subAccId ?? requestedSubAccId ?? userSubAccount?.id ?? null;
   const readOnly = cfg.readOnly || !isViewingSelf;
 
-  // ---- posts — fetched from backend ----
+  // ---- posts — fetched from backend (server-paginated) ----
   const [fetchedPosts, setFetchedPosts] = useState(null);
+  // `postsOffsetRef` tracks the raw server offset, advanced by rows actually
+  // returned (not the deduped client length), so a post inserted at the top
+  // between pages can't trigger an infinite re-fetch of the boundary row.
+  const POSTS_PAGE_SIZE = 50;
+  const postsOffsetRef = useRef(0);
+  const loadingMorePostsRef = useRef(false);
+  const [postsHasMore, setPostsHasMore] = useState(false);
+  // Authoritative total from the server (the first page carries it), so the
+  // "Posts" stat reflects the real count rather than the loaded page length.
+  const [postsTotal, setPostsTotal] = useState(null);
 
   const fetchPosts = useCallback(async () => {
     const nextSubAccId = targetSubAccId;
     if (!nextSubAccId || nextSubAccId === "me") return;
+    postsOffsetRef.current = 0;
     if (privateLocked) {
       setFetchedPosts([]);
+      setPostsHasMore(false);
+      setPostsTotal(null);
       return;
     }
     try {
       const res = await axios.get(`/verses/users/subacc/${nextSubAccId}/posts`, {
-        params: { verseType, verseId, limit: 50 },
+        params: { verseType, verseId, limit: POSTS_PAGE_SIZE, offset: 0 },
       });
-      setFetchedPosts(Array.isArray(res.data?.posts) ? res.data.posts : []);
+      const page = Array.isArray(res.data?.posts) ? res.data.posts : [];
+      setFetchedPosts(page);
+      postsOffsetRef.current = page.length;
+      setPostsHasMore(page.length >= POSTS_PAGE_SIZE);
+      setPostsTotal(Number.isFinite(Number(res.data?.total)) ? Number(res.data.total) : null);
     } catch (err) {
       console.error("[AestheticProfileBlock] fetchPosts failed", err);
       setFetchedPosts([]);
+      setPostsHasMore(false);
     }
   }, [privateLocked, targetSubAccId, verseId, verseType]);
+
+  const loadMorePosts = useCallback(async () => {
+    const nextSubAccId = targetSubAccId;
+    if (!nextSubAccId || nextSubAccId === "me") return;
+    if (privateLocked || loadingMorePostsRef.current || !postsHasMore) return;
+    loadingMorePostsRef.current = true;
+    try {
+      const res = await axios.get(`/verses/users/subacc/${nextSubAccId}/posts`, {
+        params: { verseType, verseId, limit: POSTS_PAGE_SIZE, offset: postsOffsetRef.current },
+      });
+      const page = Array.isArray(res.data?.posts) ? res.data.posts : [];
+      postsOffsetRef.current += page.length;
+      if (page.length) {
+        setFetchedPosts((prev) => {
+          const base = Array.isArray(prev) ? prev : [];
+          const seen = new Set(base.map((p) => String(p?.id)));
+          return base.concat(page.filter((p) => !seen.has(String(p?.id))));
+        });
+      }
+      setPostsHasMore(page.length >= POSTS_PAGE_SIZE);
+    } catch (err) {
+      console.error("[AestheticProfileBlock] loadMorePosts failed", err);
+      setPostsHasMore(false);
+    } finally {
+      loadingMorePostsRef.current = false;
+    }
+  }, [privateLocked, targetSubAccId, verseId, verseType, postsHasMore]);
 
   useEffect(() => {
     fetchPosts();
@@ -431,6 +486,27 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
     if (tab === "tagged") return tagged;
     return posts;
   }, [media, posts, tab, tagged, tweets]);
+
+  // Infinite scroll for the post grid. Only paginate when the displayed posts
+  // actually come from the server fetch (not a seeded snapshot via props /
+  // routeState), and only on the posts/media tabs which derive from it.
+  const paginationActive =
+    !Array.isArray(data?.posts) &&
+    !Array.isArray(routeState?.profilePosts) &&
+    (tab === "posts" || tab === "media");
+  const loadMoreSentinelRef = useRef(null);
+  useEffect(() => {
+    const el = loadMoreSentinelRef.current;
+    if (!el || !postsHasMore || !paginationActive) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) loadMorePosts();
+      },
+      { rootMargin: "600px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [postsHasMore, paginationActive, loadMorePosts]);
 
   const openBoardCreation = () => {
     emitIntent({
@@ -614,6 +690,30 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
         >
           <div className="aprof__bannerShade" />
 
+          {trackerTag ? (
+            <span
+              className="aprof__bannerVibe"
+              data-role="profile-banner-vibe"
+              data-tracker-status={trackerTag.status || undefined}
+              style={
+                trackerTag.accent
+                  ? {
+                      "--atrk-accent": trackerTag.accent,
+                      borderColor: `color-mix(in oklab, ${trackerTag.accent} 45%, transparent)`,
+                    }
+                  : undefined
+              }
+            >
+              <Sparkles size={13} />
+              <span className="aprof__bannerVibeLabel" style={trackerTag.titleTheme}>
+                {trackerTag.text}
+              </span>
+              {trackerTag.showStatus ? (
+                <em className="aprof__bannerVibeStatus">{trackerTag.statusLabel}</em>
+              ) : null}
+            </span>
+          ) : null}
+
           {/* pfp overlaps banner like twitter/discord */}
           <div className="aprof__pfpRing">
             <div className="aprof__pfp">
@@ -643,6 +743,10 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
           {identity.bio ? <div className="aprof__bio">{identity.bio}</div> : null}
 
           <div className="aprof__stats">
+            <button className="aprof__stat" type="button">
+              <span className="aprof__statNum">{formatCount(postsTotal != null ? postsTotal : posts.length)}</span>
+              <span className="aprof__statLbl">Posts</span>
+            </button>
             <button className="aprof__stat" type="button">
               <span className="aprof__statNum">{formatCount(identity.followersCount)}</span>
               <span className="aprof__statLbl">Followers</span>
@@ -801,7 +905,11 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
                     onOpen={() => openTimelineItem(it)}
                   />
                 ))
-              ) : (
+              ) : null}
+              {paginationActive && postsHasMore && timeline.length ? (
+                <div ref={loadMoreSentinelRef} className="aprof__loadMore" aria-hidden="true" />
+              ) : null}
+              {!timeline.length ? (
                 readOnly ? (
                   <div className="aprof__empty">
                     <div className="aprof__emptyTitle">No posts yet</div>
@@ -825,7 +933,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
                   </span>
                 </button>
                 )
-              )}
+              ) : null}
             </div>
           </>
         )}
