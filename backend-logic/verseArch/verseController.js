@@ -330,6 +330,7 @@ router.get("/posts/:postId/saves", requireAuth, attachVerseRuntimeContext, verse
 
 //GET posts by subaccount (for profile panel)
 router.get("/users/subacc/:subAccId/posts", requireAuth, attachVerseRuntimeContext, verseService.getSubAccountPosts);
+router.get("/users/subacc/:subAccId/saved", requireAuth, attachVerseRuntimeContext, verseService.getSubAccountSavedPosts);
 
 //GET boards
 router.get("/boards", requireAuth, attachVerseRuntimeContext, verseService.listBoards);

@@ -70,6 +70,7 @@ import {
 } from "../../main/contracts/contentPacket.js";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
+import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
 
 const FEED_ITEM_ENDPOINT = "/verses/feed/item";
 const FEED_EVENT_ENDPOINT = "/verses/feed/event";
@@ -1709,77 +1710,23 @@ function PostActionsSheet({ post, isOwner, isSeedAsset, onClose, onHide, onCopyL
 }
 
 function BottomSheet({ children, onClose, ariaLabel, dataRole, role = "dialog" }) {
-  const sheetRef = useRef(null);
-  const dragRef = useRef(null);
-  const [dragY, setDragY] = useState(0);
-
-  useEffect(() => {
-    const onKey = (event) => {
-      if (event.key === "Escape") onClose?.();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
-  // Swipe-down-to-close from the grip. Scoped to the grip so it never fights
-  // scrollable sheet content (comments list, breakdown body).
-  const handleGripDown = useCallback((event) => {
-    dragRef.current = { startY: event.clientY, time: Date.now() };
-    try { event.currentTarget.setPointerCapture?.(event.pointerId); } catch { /* ignore */ }
-  }, []);
-  const handleGripMove = useCallback((event) => {
-    const start = dragRef.current;
-    if (!start) return;
-    const dy = event.clientY - start.startY;
-    setDragY(dy > 0 ? dy : 0);
-  }, []);
-  const handleGripEnd = useCallback((event) => {
-    const start = dragRef.current;
-    dragRef.current = null;
-    if (!start) return;
-    const dy = event.clientY - start.startY;
-    const velocity = dy / Math.max(1, Date.now() - start.time);
-    if (dy > 90 || velocity > 0.55) {
-      onClose?.();
-    } else {
-      setDragY(0);
-    }
-  }, [onClose]);
-
-  const sheetStyle = dragY > 0
-    ? { transform: `translateY(${dragY}px)`, transition: "none" }
-    : undefined;
-
+  // Delegates to the shared verse bottom-sheet primitive. `bodyScroll={false}`
+  // because these sheets manage their own internal scroll (the comments list
+  // and breakdown body are self-contained scrollers with a pinned header +
+  // composer). Geometry, swipe-down, scroll-lock and the full-cover scrim come
+  // from the primitive; the `av-phone-postFocus__sheet*` classes stay as skin.
   return (
-    <div className="av-phone-postFocus__sheetLayer" data-role={dataRole || "sheet"} role={role} aria-modal="true" aria-label={ariaLabel}>
-      <button
-        type="button"
-        className="av-phone-postFocus__sheetBackdrop"
-        aria-label={`Close ${ariaLabel || "sheet"}`}
-        onClick={onClose}
-        data-role="sheet-backdrop"
-      />
-      <div
-        ref={sheetRef}
-        className="av-phone-postFocus__sheet"
-        data-role="sheet-body"
-        data-dragging={dragY > 0 ? "true" : "false"}
-        style={sheetStyle}
-      >
-        <div
-          className="av-phone-postFocus__sheetGrip"
-          data-role="sheet-grip"
-          aria-hidden="true"
-          onPointerDown={handleGripDown}
-          onPointerMove={handleGripMove}
-          onPointerUp={handleGripEnd}
-          onPointerCancel={handleGripEnd}
-        >
-          <span />
-        </div>
-        {children}
-      </div>
-    </div>
+    <AestheticBottomSheet
+      open
+      onClose={onClose}
+      ariaLabel={ariaLabel}
+      role={role}
+      dataRole={dataRole || "sheet"}
+      cardClassName="av-phone-postFocus__sheet"
+      bodyScroll={false}
+    >
+      {children}
+    </AestheticBottomSheet>
   );
 }
 

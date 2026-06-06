@@ -1,4 +1,6 @@
+import { useCallback, useRef, useState } from "react";
 import { XI } from "../../assets/svg.jsx";
+import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 
 export default function MainSurfaceModal({
   open,
@@ -11,6 +13,38 @@ export default function MainSurfaceModal({
   bodyClassName = "",
   children,
 }) {
+  // Real-modal contract: lock the page behind the modal while it's open.
+  useBodyScrollLock(!!open);
+
+  // Phone-only swipe-down-to-close. Drag is captured on the header grip zone so
+  // it never fights the scrollable body. Harmless on desktop (a deliberate
+  // downward drag past the threshold is required to close).
+  const dragRef = useRef(null);
+  const [dragY, setDragY] = useState(0);
+
+  const handleDragStart = useCallback((event) => {
+    if (event.target?.closest?.("button, a, input, textarea, select")) return;
+    dragRef.current = { startY: event.clientY, time: Date.now() };
+  }, []);
+  const handleDragMove = useCallback((event) => {
+    const start = dragRef.current;
+    if (!start) return;
+    const next = Math.max(0, event.clientY - start.startY);
+    setDragY(Math.min(180, next));
+  }, []);
+  const handleDragEnd = useCallback(
+    (event) => {
+      const start = dragRef.current;
+      dragRef.current = null;
+      if (!start) return;
+      const dy = Math.max(0, event.clientY - start.startY);
+      const velocity = dy / Math.max(1, Date.now() - start.time);
+      setDragY(0);
+      if (dy > 90 || velocity > 0.55) onClose?.();
+    },
+    [onClose]
+  );
+
   if (!open) return null;
 
   return (
@@ -22,9 +56,17 @@ export default function MainSurfaceModal({
     >
       <div
         className={`main-surface-modal-card${cardClassName ? ` ${cardClassName}` : ""}`}
+        data-dragging={dragY > 0 ? "true" : "false"}
+        style={dragY > 0 ? { transform: `translate3d(0, ${dragY}px, 0)`, transition: "none" } : undefined}
         onMouseDown={(event) => event.stopPropagation()}
+        onPointerMove={handleDragMove}
+        onPointerUp={handleDragEnd}
+        onPointerCancel={handleDragEnd}
       >
-        <header className="main-surface-modal-head">
+        <header
+          className="main-surface-modal-head"
+          onPointerDown={handleDragStart}
+        >
           <div>
             <h3>{title}</h3>
             {subtitle ? <p>{subtitle}</p> : null}

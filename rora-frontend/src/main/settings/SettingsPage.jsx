@@ -133,6 +133,7 @@ export default function SettingsPage() {
     [renderableSections, user?.isBacker]
   );
   const [activeSection, setActiveSection] = useState(railSections[0]?.key || "account");
+  const [phoneSectionKey, setPhoneSectionKey] = useState("");
   const [backerCode, setBackerCode] = useState("");
   const [backerRedeemStatus, setBackerRedeemStatus] = useState(""); // "", "loading", "success", "error"
   const [backerRedeemMessage, setBackerRedeemMessage] = useState("");
@@ -160,14 +161,42 @@ export default function SettingsPage() {
     sectionRefs.current.delete(sectionKey);
   }, []);
 
-  const scrollToSection = useCallback((sectionKey) => {
+  const selectSettingsSection = useCallback((sectionKey) => {
+    setActiveSection(sectionKey);
+    if (isPhone) {
+      setPhoneSectionKey(sectionKey);
+      return;
+    }
+
     const node = sectionRefs.current.get(sectionKey);
     if (!node) return;
-    setActiveSection(sectionKey);
     node.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
+  }, [isPhone]);
 
   useEffect(() => {
+    if (!isPhone && phoneSectionKey) {
+      setPhoneSectionKey("");
+    }
+  }, [isPhone, phoneSectionKey]);
+
+  useEffect(() => {
+    if (!isPhone) return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      const body = contentScrollerRef.current?.closest?.(".main-settings-body");
+      body?.scrollTo?.({ top: 0, behavior: "auto" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [isPhone, phoneSectionKey]);
+
+  useEffect(() => {
+    if (railSections.some((section) => section.key === activeSection)) return;
+    const fallback = railSections[0]?.key || "account";
+    setActiveSection(fallback);
+    setPhoneSectionKey("");
+  }, [activeSection, railSections]);
+
+  useEffect(() => {
+    if (isPhone) return undefined;
     if (typeof window === "undefined" || typeof window.IntersectionObserver !== "function") {
       return undefined;
     }
@@ -194,7 +223,7 @@ export default function SettingsPage() {
     }
 
     return () => observer.disconnect();
-  }, [loading, loadError, railSections.length]);
+  }, [isPhone, loading, loadError, railSections.length]);
 
   const applyLinkedProviderSnapshot = useCallback((providers) => {
     const source = providers && typeof providers === "object" ? providers : {};
@@ -488,6 +517,11 @@ export default function SettingsPage() {
   }, [backerCode, refreshUser]);
 
   const handleBackToPrevious = useCallback(() => {
+    if (isPhone && phoneSectionKey) {
+      setPhoneSectionKey("");
+      return;
+    }
+
     if (window.history.length > 1) {
       navigate(-1);
       return;
@@ -500,7 +534,15 @@ export default function SettingsPage() {
     }
 
     navigate("/app", { replace: true });
-  }, [location.state?.settingsReturnTo, navigate]);
+  }, [isPhone, location.state?.settingsReturnTo, navigate, phoneSectionKey]);
+
+  const phoneSectionTitle = useMemo(() => (
+    railSections.find((section) => section.key === phoneSectionKey)?.label || "Settings"
+  ), [phoneSectionKey, railSections]);
+
+  const shouldRenderSection = useCallback((sectionKey) => (
+    !isPhone || phoneSectionKey === sectionKey
+  ), [isPhone, phoneSectionKey]);
 
   const header = (
     <div className="main-settings-head">
@@ -508,14 +550,14 @@ export default function SettingsPage() {
         <button
           type="button"
           className="main-circle-btn main-settings-back-btn"
-          aria-label="Back to Main"
+          aria-label={isPhone && phoneSectionKey ? "Back to settings" : "Back to Main"}
           onClick={handleBackToPrevious}
         >
           <ArrowLeft size={18} />
         </button>
 
         <div>
-          <h1 className="main-settings-page-title">Settings</h1>
+          <h1 className="main-settings-page-title">{isPhone && phoneSectionKey ? phoneSectionTitle : "Settings"}</h1>
           <p className="main-settings-page-subtitle">
             Main account controls aligned with the current validation schema.
           </p>
@@ -570,7 +612,7 @@ export default function SettingsPage() {
         <>
           <SettingsErrorBanner errors={errors} />
 
-          {renderableSections.map((section) => (
+          {renderableSections.filter((section) => shouldRenderSection(section.key)).map((section) => (
             <SettingsSectionCard
               key={section.key}
               id={`settings-${section.key}`}
@@ -609,64 +651,66 @@ export default function SettingsPage() {
             </SettingsSectionCard>
           ))}
 
-          <SettingsSectionCard
-            id="settings-backer-badge"
-            sectionKey={BACKER_BADGE_SECTION.key}
-            title="Backer Badge"
-            description={user?.isBacker
-              ? "Your account has the early backer badge."
-              : "Redeem a backer code to claim the early supporter badge."}
-            innerRef={(node) => registerSectionRef(BACKER_BADGE_SECTION.key, node)}
-          >
-            {user?.isBacker ? (
-              <SettingsRow
-                label="Status"
-                description="Your backer badge is active and displayed across your profiles."
-              >
-                <span className="main-settings-connected-status is-on">Active</span>
-              </SettingsRow>
-            ) : (
-              <SettingsRow
-                label="Claim Code"
-                description="Enter your unique backer code from your Kickstarter reward."
-                error={backerRedeemStatus === "error" ? backerRedeemMessage : ""}
-                helper={backerRedeemStatus === "success" ? backerRedeemMessage : ""}
-              >
-                <div className="main-settings-connected-control">
-                  <input
-                    type="text"
-                    className="main-settings-text-input"
-                    placeholder="Enter backer code"
-                    value={backerCode}
-                    disabled={backerRedeemStatus === "loading"}
-                    onChange={(e) => {
-                      setBackerCode(e.target.value);
-                      if (backerRedeemStatus) {
-                        setBackerRedeemStatus("");
-                        setBackerRedeemMessage("");
-                      }
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        handleRedeemBackerCode();
-                      }
-                    }}
-                  />
-                  <button
-                    type="button"
-                    className="main-settings-connected-btn"
-                    disabled={!backerCode.trim() || backerRedeemStatus === "loading"}
-                    onClick={handleRedeemBackerCode}
-                  >
-                    {backerRedeemStatus === "loading" ? "Claiming..." : "Claim"}
-                  </button>
-                </div>
-              </SettingsRow>
-            )}
-          </SettingsSectionCard>
+          {shouldRenderSection(BACKER_BADGE_SECTION.key) ? (
+            <SettingsSectionCard
+              id="settings-backer-badge"
+              sectionKey={BACKER_BADGE_SECTION.key}
+              title="Backer Badge"
+              description={user?.isBacker
+                ? "Your account has the early backer badge."
+                : "Redeem a backer code to claim the early supporter badge."}
+              innerRef={(node) => registerSectionRef(BACKER_BADGE_SECTION.key, node)}
+            >
+              {user?.isBacker ? (
+                <SettingsRow
+                  label="Status"
+                  description="Your backer badge is active and displayed across your profiles."
+                >
+                  <span className="main-settings-connected-status is-on">Active</span>
+                </SettingsRow>
+              ) : (
+                <SettingsRow
+                  label="Claim Code"
+                  description="Enter your unique backer code from your Kickstarter reward."
+                  error={backerRedeemStatus === "error" ? backerRedeemMessage : ""}
+                  helper={backerRedeemStatus === "success" ? backerRedeemMessage : ""}
+                >
+                  <div className="main-settings-connected-control">
+                    <input
+                      type="text"
+                      className="main-settings-text-input"
+                      placeholder="Enter backer code"
+                      value={backerCode}
+                      disabled={backerRedeemStatus === "loading"}
+                      onChange={(e) => {
+                        setBackerCode(e.target.value);
+                        if (backerRedeemStatus) {
+                          setBackerRedeemStatus("");
+                          setBackerRedeemMessage("");
+                        }
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleRedeemBackerCode();
+                        }
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="main-settings-connected-btn"
+                      disabled={!backerCode.trim() || backerRedeemStatus === "loading"}
+                      onClick={handleRedeemBackerCode}
+                    >
+                      {backerRedeemStatus === "loading" ? "Claiming..." : "Claim"}
+                    </button>
+                  </div>
+                </SettingsRow>
+              )}
+            </SettingsSectionCard>
+          ) : null}
 
-          {user?.isBacker ? (
+          {user?.isBacker && shouldRenderSection(BACKER_PRIVILEGES_SECTION.key) ? (
             <SettingsSectionCard
               id="settings-backer-privileges"
               sectionKey={BACKER_PRIVILEGES_SECTION.key}
@@ -694,156 +738,166 @@ export default function SettingsPage() {
             </SettingsSectionCard>
           ) : null}
 
-          <SettingsSupportSection
-            innerRef={(node) => registerSectionRef(SUPPORT_SECTION.key, node)}
-          />
+          {shouldRenderSection(SUPPORT_SECTION.key) ? (
+            <SettingsSupportSection
+              innerRef={(node) => registerSectionRef(SUPPORT_SECTION.key, node)}
+            />
+          ) : null}
 
-          <SettingsSectionCard
-            id="settings-legal"
-            sectionKey={LEGAL_SECTION.key}
-            title="Legal"
-            description="Review our latest policy documents."
-            innerRef={(node) => registerSectionRef(LEGAL_SECTION.key, node)}
-          >
-            <p className="main-settings-connected-note">
-              Policy pages open in a new tab so your settings draft stays intact.
-            </p>
-
-            <SettingsRow
-              label="Terms of Service"
-              description="Service rules, account responsibilities, and usage terms."
+          {shouldRenderSection(LEGAL_SECTION.key) ? (
+            <SettingsSectionCard
+              id="settings-legal"
+              sectionKey={LEGAL_SECTION.key}
+              title="Legal"
+              description="Review our latest policy documents."
+              innerRef={(node) => registerSectionRef(LEGAL_SECTION.key, node)}
             >
-              <a
-                className="main-settings-connected-btn main-settings-legal-link"
-                href="/terms?from=settings"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <ExternalLink size={14} />
-                <span>Open Terms</span>
-              </a>
-            </SettingsRow>
+              <p className="main-settings-connected-note">
+                Policy pages open in a new tab so your settings draft stays intact.
+              </p>
 
-            <SettingsRow
-              label="Privacy Policy"
-              description="How account data is collected, used, and safeguarded."
-            >
-              <a
-                className="main-settings-connected-btn main-settings-legal-link"
-                href="/privacy?from=settings"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <ExternalLink size={14} />
-                <span>Open Privacy</span>
-              </a>
-            </SettingsRow>
-          </SettingsSectionCard>
-
-          <SettingsSectionCard
-            id="settings-connected-accounts"
-            sectionKey={CONNECTED_ACCOUNTS_SECTION.key}
-            title="Connected Accounts"
-            description={AUTH_PROVIDER_FLAGS.google
-              ? "Link Google or Discord for one-click account access."
-              : "Link Discord for one-click account access."}
-            innerRef={(node) => registerSectionRef(CONNECTED_ACCOUNTS_SECTION.key, node)}
-          >
-            <p className="main-settings-connected-note">{linkedAccountsNotice}</p>
-
-            {AUTH_PROVIDER_FLAGS.google ? (
               <SettingsRow
-                label="Google"
-                description="Use your Google account to sign in."
+                label="Terms of Service"
+                description="Service rules, account responsibilities, and usage terms."
+              >
+                <a
+                  className="main-settings-connected-btn main-settings-legal-link"
+                  href="/terms?from=settings"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <ExternalLink size={14} />
+                  <span>Open Terms</span>
+                </a>
+              </SettingsRow>
+
+              <SettingsRow
+                label="Privacy Policy"
+                description="How account data is collected, used, and safeguarded."
+              >
+                <a
+                  className="main-settings-connected-btn main-settings-legal-link"
+                  href="/privacy?from=settings"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <ExternalLink size={14} />
+                  <span>Open Privacy</span>
+                </a>
+              </SettingsRow>
+            </SettingsSectionCard>
+          ) : null}
+
+          {shouldRenderSection(CONNECTED_ACCOUNTS_SECTION.key) ? (
+            <SettingsSectionCard
+              id="settings-connected-accounts"
+              sectionKey={CONNECTED_ACCOUNTS_SECTION.key}
+              title="Connected Accounts"
+              description={AUTH_PROVIDER_FLAGS.google
+                ? "Link Google or Discord for one-click account access."
+                : "Link Discord for one-click account access."}
+              innerRef={(node) => registerSectionRef(CONNECTED_ACCOUNTS_SECTION.key, node)}
+            >
+              <p className="main-settings-connected-note">{linkedAccountsNotice}</p>
+
+              {AUTH_PROVIDER_FLAGS.google ? (
+                <SettingsRow
+                  label="Google"
+                  description="Use your Google account to sign in."
+                >
+                  <div className="main-settings-connected-control">
+                    <span className={`main-settings-connected-status${linkedAccounts.google.connected ? " is-on" : ""}`}>
+                      {linkedAccounts.google.connected ? "Connected" : "Not connected"}
+                    </span>
+                    <button
+                      type="button"
+                      className="main-settings-connected-btn"
+                      onClick={() => startProviderLink("google")}
+                      disabled={connectingProvider === "google" || refreshingLinkedAccounts || loadingLinkedAccounts}
+                    >
+                      {connectingProvider === "google" ? "Redirecting..." : "Connect"}
+                    </button>
+                  </div>
+                </SettingsRow>
+              ) : null}
+
+              <SettingsRow
+                label="Discord"
+                description="Use your Discord account to sign in."
               >
                 <div className="main-settings-connected-control">
-                  <span className={`main-settings-connected-status${linkedAccounts.google.connected ? " is-on" : ""}`}>
-                    {linkedAccounts.google.connected ? "Connected" : "Not connected"}
+                  <span className={`main-settings-connected-status${linkedAccounts.discord.connected ? " is-on" : ""}`}>
+                    {linkedAccounts.discord.connected ? "Connected" : "Not connected"}
                   </span>
                   <button
                     type="button"
                     className="main-settings-connected-btn"
-                    onClick={() => startProviderLink("google")}
-                    disabled={connectingProvider === "google" || refreshingLinkedAccounts || loadingLinkedAccounts}
+                    onClick={() => startProviderLink("discord")}
+                    disabled={connectingProvider === "discord" || refreshingLinkedAccounts || loadingLinkedAccounts}
                   >
-                    {connectingProvider === "google" ? "Redirecting..." : "Connect"}
+                    {connectingProvider === "discord" ? "Redirecting..." : "Connect"}
                   </button>
                 </div>
               </SettingsRow>
-            ) : null}
 
-            <SettingsRow
-              label="Discord"
-              description="Use your Discord account to sign in."
-            >
-              <div className="main-settings-connected-control">
-                <span className={`main-settings-connected-status${linkedAccounts.discord.connected ? " is-on" : ""}`}>
-                  {linkedAccounts.discord.connected ? "Connected" : "Not connected"}
-                </span>
+              <SettingsRow
+                label="Refresh status"
+                description="Fetches provider link status from the auth identity table."
+              >
                 <button
                   type="button"
-                  className="main-settings-connected-btn"
-                  onClick={() => startProviderLink("discord")}
-                  disabled={connectingProvider === "discord" || refreshingLinkedAccounts || loadingLinkedAccounts}
+                  className="main-settings-connected-refresh"
+                  onClick={refreshConnectedAccounts}
+                  disabled={refreshingLinkedAccounts || loadingLinkedAccounts || !!connectingProvider}
                 >
-                  {connectingProvider === "discord" ? "Redirecting..." : "Connect"}
+                  <RefreshCcw size={14} />
+                  <span>{refreshingLinkedAccounts || loadingLinkedAccounts ? "Refreshing..." : "Refresh"}</span>
                 </button>
-              </div>
-            </SettingsRow>
+              </SettingsRow>
+            </SettingsSectionCard>
+          ) : null}
 
-            <SettingsRow
-              label="Refresh status"
-              description="Fetches provider link status from the auth identity table."
+          {shouldRenderSection(SESSION_SECTION.key) ? (
+            <SettingsSectionCard
+              id="settings-session"
+              sectionKey={SESSION_SECTION.key}
+              title="Session"
+              description="Control your current authenticated session."
+              innerRef={(node) => registerSectionRef(SESSION_SECTION.key, node)}
             >
-              <button
-                type="button"
-                className="main-settings-connected-refresh"
-                onClick={refreshConnectedAccounts}
-                disabled={refreshingLinkedAccounts || loadingLinkedAccounts || !!connectingProvider}
+              <SettingsRow
+                label="Sign Out"
+                description="Log out from this device."
               >
-                <RefreshCcw size={14} />
-                <span>{refreshingLinkedAccounts || loadingLinkedAccounts ? "Refreshing..." : "Refresh"}</span>
-              </button>
-            </SettingsRow>
-          </SettingsSectionCard>
-
-          <SettingsSectionCard
-            id="settings-session"
-            sectionKey="session"
-            title="Session"
-            description="Control your current authenticated session."
-            innerRef={(node) => registerSectionRef("session", node)}
-          >
-            <SettingsRow
-              label="Sign Out"
-              description="Log out from this device."
-            >
-              <button
-                type="button"
-                className="main-settings-session-btn"
-                disabled={saving}
-                onClick={handleLogout}
-              >
-                <LogOut size={14} />
-                <span>Log Out</span>
-              </button>
-            </SettingsRow>
-          </SettingsSectionCard>
+                <button
+                  type="button"
+                  className="main-settings-session-btn"
+                  disabled={saving}
+                  onClick={handleLogout}
+                >
+                  <LogOut size={14} />
+                  <span>Log Out</span>
+                </button>
+              </SettingsRow>
+            </SettingsSectionCard>
+          ) : null}
         </>
       )}
     </>
   );
 
+  const phoneSettingsDetailOpen = isPhone && !!phoneSectionKey;
+
   return (
     <SettingsLayout
-      rootClassName={isPhone ? "is-phone-settings" : ""}
+      rootClassName={isPhone ? `is-phone-settings${phoneSettingsDetailOpen ? " is-phone-settings-detail" : ""}` : ""}
       contentScrollerRef={contentScrollerRef}
       header={header}
-      rail={(
+      rail={phoneSettingsDetailOpen ? null : (
         <SettingsRail
           sections={railSections}
-          activeSection={activeSection}
-          onSelect={scrollToSection}
+          activeSection={isPhone ? "" : activeSection}
+          onSelect={selectSettingsSection}
         />
       )}
       status={statusCard}

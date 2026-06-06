@@ -8,8 +8,10 @@
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import axios from "../axios.jsx";
+import useBodyScrollLock from "../main/mobile/useBodyScrollLock.js";
 import {
   DEFAULT_SURFACE_OPTIONS,
   STYLE_PROFILE_OPTIONS,
@@ -194,6 +196,9 @@ function visibleDesignControls(recipeDef) {
 
 export default function VerseCreatorFlow({ onClose }) {
   const navigate = useNavigate();
+  // This is a top-level modal: lock the page behind it so nothing in the
+  // background can be scrolled or interacted with until it's closed.
+  useBodyScrollLock(true);
   const [stage, setStage] = useState(1);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
@@ -699,8 +704,15 @@ export default function VerseCreatorFlow({ onClose }) {
     )));
   }, []);
 
-  return (
-    <div className="vc-root">
+  // Portal to the shell root so the overlay escapes the verses section's
+  // stacking-context / `contain` trap and renders above all app chrome
+  // (topbar, dock, drawers). Falls back to body if the shell isn't mounted.
+  const overlayMount = typeof document !== "undefined"
+    ? (document.querySelector(".main-shell-root") || document.body)
+    : null;
+
+  const overlay = (
+    <div className="vc-root" role="dialog" aria-modal="true">
       <div className="vc-backdrop" onClick={onClose} />
 
       <div className="vc-panel">
@@ -1889,4 +1901,6 @@ export default function VerseCreatorFlow({ onClose }) {
       </div>
     </div>
   );
+
+  return overlayMount ? createPortal(overlay, overlayMount) : overlay;
 }

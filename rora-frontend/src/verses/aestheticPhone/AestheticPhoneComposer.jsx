@@ -51,6 +51,7 @@ import axios from "../../axios.jsx";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import { pickProfileAvatar, safeUrl } from "./aestheticPhoneUtils.js";
+import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
 
 const CREATE_ENDPOINT = "/verses/aesthetic/posts/create";
 const UPDATE_ENDPOINT = "/verses/aesthetic/posts/update";
@@ -1008,90 +1009,69 @@ export default function AestheticPhoneComposer({ verseName }) {
       </footer>
 
       {showVisibilitySheet ? (
-        <div
-          className="av-phone-composer__sheetLayer"
-          data-role="visibility-sheet"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Choose visibility"
+        <AestheticBottomSheet
+          open
+          onClose={() => setShowVisibilitySheet(false)}
+          dataRole="visibility-sheet"
+          ariaLabel="Choose visibility"
+          bodyClassName="av-phone-composer__sheetBody"
         >
-          <button
-            type="button"
-            className="av-phone-composer__sheetBackdrop"
-            aria-label="Close visibility picker"
-            onClick={() => setShowVisibilitySheet(false)}
-          />
-          <div className="av-phone-composer__sheetBody">
-            <div className="av-phone-composer__sheetGrip" aria-hidden="true">
-              <span />
-            </div>
-            <h3 className="av-phone-composer__sheetTitle">Visibility</h3>
-            <ul className="av-phone-composer__sheetList">
-              {VISIBILITY_OPTIONS.map((opt) => (
-                <li key={opt.value}>
-                  <button
-                    type="button"
-                    className="av-phone-composer__sheetOption"
-                    data-role="visibility-option"
-                    data-value={opt.value}
-                    data-selected={opt.value === visibility ? "true" : "false"}
-                    onClick={() => {
-                      setVisibility(opt.value);
-                      setShowVisibilitySheet(false);
-                    }}
-                  >
-                    <span className="av-phone-composer__sheetOptionLabel">{opt.label}</span>
-                    <span className="av-phone-composer__sheetOptionHint">{opt.hint}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+          <h3 className="av-phone-composer__sheetTitle">Visibility</h3>
+          <ul className="av-phone-composer__sheetList">
+            {VISIBILITY_OPTIONS.map((opt) => (
+              <li key={opt.value}>
+                <button
+                  type="button"
+                  className="av-phone-composer__sheetOption"
+                  data-role="visibility-option"
+                  data-value={opt.value}
+                  data-selected={opt.value === visibility ? "true" : "false"}
+                  onClick={() => {
+                    setVisibility(opt.value);
+                    setShowVisibilitySheet(false);
+                  }}
+                >
+                  <span className="av-phone-composer__sheetOptionLabel">{opt.label}</span>
+                  <span className="av-phone-composer__sheetOptionHint">{opt.hint}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </AestheticBottomSheet>
       ) : null}
 
       {discardConfirm ? (
-        <div
-          className="av-phone-composer__sheetLayer"
-          data-role="discard-sheet"
+        <AestheticBottomSheet
+          open
+          onClose={() => setDiscardConfirm(false)}
           role="alertdialog"
-          aria-modal="true"
-          aria-label="Discard post draft"
+          dataRole="discard-sheet"
+          ariaLabel="Discard post draft"
+          bodyClassName="av-phone-composer__sheetBody av-phone-composer__sheetBody--compact"
         >
-          <button
-            type="button"
-            className="av-phone-composer__sheetBackdrop"
-            aria-label="Keep editing"
-            onClick={() => setDiscardConfirm(false)}
-          />
-          <div className="av-phone-composer__sheetBody av-phone-composer__sheetBody--compact">
-            <div className="av-phone-composer__sheetGrip" aria-hidden="true">
-              <span />
-            </div>
-            <h3 className="av-phone-composer__sheetTitle">Discard this draft?</h3>
-            <p className="av-phone-composer__sheetCopy">
-              Your caption, vibe tags, and staged media will be lost.
-            </p>
-            <div className="av-phone-composer__sheetActions">
-              <button
-                type="button"
-                className="av-phone-composer__sheetBtn av-phone-composer__sheetBtn--ghost"
-                data-role="discard-cancel"
-                onClick={() => setDiscardConfirm(false)}
-              >
-                Keep editing
-              </button>
-              <button
-                type="button"
-                className="av-phone-composer__sheetBtn av-phone-composer__sheetBtn--danger"
-                data-role="discard-confirm"
-                onClick={confirmDiscard}
-              >
-                Discard
-              </button>
-            </div>
+          <h3 className="av-phone-composer__sheetTitle">Discard this draft?</h3>
+          <p className="av-phone-composer__sheetCopy">
+            Your caption, vibe tags, and staged media will be lost.
+          </p>
+          <div className="av-phone-composer__sheetActions">
+            <button
+              type="button"
+              className="av-phone-composer__sheetBtn av-phone-composer__sheetBtn--ghost"
+              data-role="discard-cancel"
+              onClick={() => setDiscardConfirm(false)}
+            >
+              Keep editing
+            </button>
+            <button
+              type="button"
+              className="av-phone-composer__sheetBtn av-phone-composer__sheetBtn--danger"
+              data-role="discard-confirm"
+              onClick={confirmDiscard}
+            >
+              Discard
+            </button>
           </div>
-        </div>
+        </AestheticBottomSheet>
       ) : null}
     </section>
   );

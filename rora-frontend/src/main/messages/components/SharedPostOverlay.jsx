@@ -52,7 +52,7 @@ export default function SharedPostOverlay({
   const [likeCount, setLikeCount] = useState(
     liveLikeCount != null ? liveLikeCount : Number(sharedContent?.likeCount || 0),
   );
-  const [commentCount, setCommentCount] = useState(Number(sharedContent?.commentCount || 0));
+  const [commentCount] = useState(Number(sharedContent?.commentCount || 0));
   const [busy, setBusy] = useState("");
   const overlayRef = useRef(null);
 
@@ -61,24 +61,63 @@ export default function SharedPostOverlay({
   useEffect(() => { if (liveLikeCount != null) setLikeCount(liveLikeCount); }, [liveLikeCount]);
 
   // Touch swipe support
-  const touchStartRef = useRef(null);
+  const touchStateRef = useRef(null);
 
   const handleTouchStart = useCallback((e) => {
-    touchStartRef.current = e.touches[0]?.clientX ?? null;
+    if (!isSlideshow || (e.touches?.length || 0) !== 1) {
+      touchStateRef.current = null;
+      return;
+    }
+    const touch = e.touches[0];
+    touchStateRef.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+      axis: "",
+    };
+  }, [isSlideshow]);
+
+  const handleTouchMove = useCallback((e) => {
+    const start = touchStateRef.current;
+    const touch = e.touches?.[0];
+    if (!start || !touch) return;
+
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    const absX = Math.abs(deltaX);
+    const absY = Math.abs(deltaY);
+
+    if (!start.axis && (absX > 8 || absY > 8)) {
+      start.axis = absX > absY * 1.15 ? "x" : "y";
+    }
+
+    if (start.axis === "x") {
+      e.stopPropagation();
+      e.preventDefault();
+    }
   }, []);
 
   const handleTouchEnd = useCallback((e) => {
-    if (touchStartRef.current == null) return;
-    const endX = e.changedTouches[0]?.clientX ?? touchStartRef.current;
-    const diff = endX - touchStartRef.current;
-    touchStartRef.current = null;
-    if (Math.abs(diff) < 40) return;
+    const start = touchStateRef.current;
+    const touch = e.changedTouches?.[0];
+    touchStateRef.current = null;
+    if (!start || !touch) return;
+
+    const diff = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    const isHorizontal = start.axis === "x" || Math.abs(diff) > Math.abs(deltaY) * 1.35;
+    if (!isHorizontal || Math.abs(diff) < 42) return;
+
+    e.stopPropagation();
     if (diff < 0) {
       setSlideIndex((prev) => (prev >= images.length - 1 ? 0 : prev + 1));
     } else if (diff > 0) {
       setSlideIndex((prev) => (prev <= 0 ? images.length - 1 : prev - 1));
     }
   }, [images.length]);
+
+  const handleTouchCancel = useCallback(() => {
+    touchStateRef.current = null;
+  }, []);
 
   // Keyboard navigation
   useEffect(() => {
@@ -165,8 +204,11 @@ export default function SharedPostOverlay({
         {images.length > 0 ? (
           <div
             className="shared-post-overlay-media"
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
+            data-message-carousel={isSlideshow ? "true" : undefined}
+            onTouchStart={isSlideshow ? handleTouchStart : undefined}
+            onTouchMove={isSlideshow ? handleTouchMove : undefined}
+            onTouchEnd={isSlideshow ? handleTouchEnd : undefined}
+            onTouchCancel={isSlideshow ? handleTouchCancel : undefined}
           >
             <img
               src={images[safeIndex]?.url}

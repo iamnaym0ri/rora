@@ -14,6 +14,7 @@ import {
 import toast from "react-hot-toast";
 import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
+import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 
 function normalizeFriendRow(row = {}) {
   const userId = Number(row?.userId ?? row?.friend_id ?? row?.friendId ?? row?.id ?? 0);
@@ -253,6 +254,7 @@ export default function ShareSheetModal({
   const [friendsError, setFriendsError] = useState("");
   const [friends, setFriends] = useState([]);
   const [sharingFriendId, setSharingFriendId] = useState(null);
+  const [pendingBoardShareFriend, setPendingBoardShareFriend] = useState(null);
   const dragRef = useRef(null);
   const [dragY, setDragY] = useState(0);
   // On phone the host section is a `contain: layout paint` + `overflow-y: auto`
@@ -264,6 +266,10 @@ export default function ShareSheetModal({
   // because those roots remain ancestors.
   const anchorRef = useRef(null);
   const [portalNode, setPortalNode] = useState(null);
+
+  // Real-modal contract: lock the page behind the sheet so it can't be
+  // scrolled/interacted with while the share sheet is open.
+  useBodyScrollLock(!!open && !!target);
 
   useLayoutEffect(() => {
     if (!open) {
@@ -413,6 +419,10 @@ export default function ShareSheetModal({
   }, [internalShare, open, target]);
 
   useEffect(() => {
+    setPendingBoardShareFriend(null);
+  }, [open, target?.id, target?.type]);
+
+  useEffect(() => {
     if (!open) return undefined;
 
     const onKeyDown = (event) => {
@@ -516,12 +526,22 @@ export default function ShareSheetModal({
       });
       target?.onInternalShareSuccess?.({ friendId });
       toast.success("Sent in Rora.");
+      setPendingBoardShareFriend(null);
       onClose?.();
     } catch (error) {
       toast.error(String(error?.response?.data?.error || "Failed to share inside Rora."));
     } finally {
       setSharingFriendId(null);
     }
+  };
+
+  const handleFriendShareClick = (friend) => {
+    if (!friend || sharingFriendId) return;
+    if (isBoardShare) {
+      setPendingBoardShareFriend(friend);
+      return;
+    }
+    void handleShareToFriend(friend.userId);
   };
 
   const handleSheetDragStart = useCallback((event) => {
@@ -639,6 +659,10 @@ export default function ShareSheetModal({
     </>
   );
 
+  const pendingBoardFriendName = String(
+    pendingBoardShareFriend?.displayName || pendingBoardShareFriend?.username || "this friend"
+  ).trim();
+
   const internalSectionContent = !hasInternalShare ? (
     <div className="main-share-sheet-state">
       <p>Direct sends are available for post surfaces inside Rora.</p>
@@ -651,6 +675,38 @@ export default function ShareSheetModal({
     <div className={`main-share-sheet-state${friends.length === 0 ? " is-error" : ""}`}>
       <p>{friendsError}</p>
     </div>
+  ) : pendingBoardShareFriend ? (
+    <div className="main-share-sheet-confirm">
+      <div className="main-share-sheet-confirm-copy">
+        <strong>Send board to {pendingBoardFriendName}?</strong>
+        <span>They will receive the board preview in your Rora messages.</span>
+      </div>
+      <div className="main-share-sheet-confirm-actions">
+        <button
+          type="button"
+          className="main-share-sheet-confirm-btn"
+          onClick={() => setPendingBoardShareFriend(null)}
+          disabled={sharingFriendId === pendingBoardShareFriend.userId}
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          className="main-share-sheet-confirm-btn is-primary"
+          onClick={() => void handleShareToFriend(pendingBoardShareFriend.userId)}
+          disabled={sharingFriendId === pendingBoardShareFriend.userId}
+        >
+          {sharingFriendId === pendingBoardShareFriend.userId ? (
+            <>
+              <Loader2 size={14} className="spin" />
+              <span>Sending...</span>
+            </>
+          ) : (
+            <span>Send board</span>
+          )}
+        </button>
+      </div>
+    </div>
   ) : (
     <div className="main-share-sheet-friends">
       {friends.map((friend) => (
@@ -658,7 +714,7 @@ export default function ShareSheetModal({
           key={`share-friend-${friend.userId}`}
           type="button"
           className="main-share-sheet-friend"
-          onClick={() => void handleShareToFriend(friend.userId)}
+          onClick={() => handleFriendShareClick(friend)}
           disabled={sharingFriendId === friend.userId}
         >
           <span className="main-share-sheet-friend-main">

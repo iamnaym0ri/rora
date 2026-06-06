@@ -123,6 +123,31 @@ function pickContentImage(row) {
   return asText(row?.coverUrl || row?.cover_url || row?.imageUrl || row?.image_url || row?.image || row?.media_url);
 }
 
+function pickPostId(row) {
+  return row?.postId || row?.post_id || row?.id || "";
+}
+
+function isEditorialSeedItem(row) {
+  const id = String(pickPostId(row) || "");
+  return (
+    id.startsWith("seed:") ||
+    row?.postType === "editorial_seed" ||
+    row?.post_type === "editorial_seed" ||
+    row?.contentOrigin === "editorial_seed" ||
+    row?.content_origin === "editorial_seed" ||
+    !!row?.seedAssetId ||
+    !!row?.seed_asset_id
+  );
+}
+
+function canOpenPost(row) {
+  return Boolean(row && typeof row === "object" && pickPostId(row) && !isEditorialSeedItem(row));
+}
+
+function normalizeFallbackTrendingPosts(rows) {
+  return (Array.isArray(rows) ? rows : []).filter(canOpenPost);
+}
+
 function pickTrendingTitle(row) {
   if (typeof row === "string") return prettyTitle(row);
   const top = Array.isArray(row?.top_aesthetics) ? row.top_aesthetics[0] : null;
@@ -147,6 +172,7 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
   const [discovery, setDiscovery] = useState(FALLBACK_AESTHETICS);
   const [trending, setTrending] = useState([]);
   const [emergent, setEmergent] = useState([]);
+  const [styleRailFallback, setStyleRailFallback] = useState(false);
   const [users, setUsers] = useState([]);
   const [contentResults, setContentResults] = useState([]);
   const [loadingDiscovery, setLoadingDiscovery] = useState(true);
@@ -176,18 +202,46 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
   useEffect(() => {
     let alive = true;
     setLoadingDiscovery(true);
-    Promise.allSettled([
-      axios.get("/verses/aesthetic/discovery", { params: { verseType, verseId, limit: 12 } }),
-      axios.get("/verses/aesthetics/explore", { params: { verseType, verseId, limitTrending: 12, limitEmergent: 8 } }),
-    ]).then((results) => {
-      if (!alive) return;
-      const discoveryPayload = results[0].status === "fulfilled" ? results[0].value.data : {};
-      const explorePayload = results[1].status === "fulfilled" ? results[1].value.data : {};
-      setDiscovery(normalizeDiscovery(discoveryPayload.items || discoveryPayload.discovery || discoveryPayload.aesthetics));
-      setTrending(Array.isArray(explorePayload.trending) ? explorePayload.trending : []);
-      setEmergent(Array.isArray(explorePayload.emergent) ? explorePayload.emergent : []);
-      setLoadingDiscovery(false);
-    });
+    const loadExplore = async () => {
+      try {
+        const [discoveryResult, exploreResult] = await Promise.allSettled([
+          axios.get("/verses/aesthetic/discovery", { params: { verseType, verseId, limit: 12 } }),
+          axios.get("/verses/aesthetics/explore", { params: { verseType, verseId, limitTrending: 12, limitEmergent: 8 } }),
+        ]);
+        if (!alive) return;
+
+        const discoveryPayload = discoveryResult.status === "fulfilled" ? discoveryResult.value.data : {};
+        const explorePayload = exploreResult.status === "fulfilled" ? exploreResult.value.data : {};
+        const discoveryRows = discoveryPayload.items || discoveryPayload.discovery || discoveryPayload.aesthetics;
+        let nextTrending = Array.isArray(explorePayload.trending) ? explorePayload.trending : [];
+
+        if (!nextTrending.some(canOpenPost)) {
+          try {
+            const fallback = await axios.get("/verses/feed", {
+              params: { verseType, verseId, mode: "media", limit: 10 },
+            });
+            const fallbackPosts = normalizeFallbackTrendingPosts(fallback.data?.items).slice(0, 10);
+            if (fallbackPosts.length) nextTrending = fallbackPosts;
+          } catch {
+            // The rail can still render its warm-up state if the post fallback is unavailable.
+          }
+        }
+
+        const emergentRows = Array.isArray(explorePayload.emergent) ? explorePayload.emergent : [];
+        const tasteRows = Array.isArray(explorePayload.tasteRow) ? explorePayload.tasteRow : [];
+        const fallbackStyleRows = tasteRows.length ? tasteRows : (Array.isArray(discoveryRows) ? discoveryRows : []);
+        const nextEmergent = emergentRows.length ? emergentRows : fallbackStyleRows;
+
+        if (!alive) return;
+        setDiscovery(normalizeDiscovery(discoveryRows));
+        setTrending(nextTrending);
+        setEmergent(nextEmergent);
+        setStyleRailFallback(!emergentRows.length && fallbackStyleRows.length > 0);
+      } finally {
+        if (alive) setLoadingDiscovery(false);
+      }
+    };
+    void loadExplore();
     return () => {
       alive = false;
     };
@@ -303,8 +357,9 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
 
   const openContentResult = useCallback(
     (item) => {
-      const postId = item?.id || item?.postId || item?.post_id;
+      const postId = pickPostId(item);
       if (!postId) return;
+      if (isEditorialSeedItem(item)) return;
       emitIntent({
         type: "OPEN_POST_FOCUS",
         from: "AestheticPhoneExplore",
@@ -526,6 +581,7 @@ export default function AestheticPhoneExplore({ searchFocus, onReturnToFeed }) {
             <ExploreStyleRail
               loading={loadingDiscovery}
               items={emergentStyles}
+              fallback={styleRailFallback}
               onPick={pickSeed}
             />
           ) : null}
@@ -634,7 +690,7 @@ function ExploreTrendingRail({ loading, items, onOpen }) {
         ) : rows.length ? (
           rows.map((item, index) => {
             const image = resolveMediaUrl(pickContentImage(item), BASE_URL);
-            const canOpen = Boolean(item && typeof item === "object" && (item.id || item.postId || item.post_id));
+            const canOpen = canOpenPost(item);
             return (
               <button
                 key={item?.id || `trend-${index}`}
@@ -667,12 +723,12 @@ function ExploreTrendingRail({ loading, items, onOpen }) {
   );
 }
 
-function ExploreStyleRail({ loading, items, onPick }) {
+function ExploreStyleRail({ loading, items, fallback, onPick }) {
   const rows = Array.isArray(items) ? items.slice(0, 8) : [];
   return (
     <section className="av-phone-exploreRail" data-role="mobile-discover-new-aesthetics">
       <div className="av-phone-section-head">
-        <span><Sparkles size={15} /> Discover new aesthetics</span>
+        <span><Sparkles size={15} /> {fallback ? "Discover aesthetics" : "Discover new aesthetics"}</span>
       </div>
       <div className="av-phone-styleRail">
         {loading ? (

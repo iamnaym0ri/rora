@@ -10,6 +10,7 @@ import {
   safeUrl,
   setAtPath,
 } from "./aestheticPhoneUtils.js";
+import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
 
 // Field paths + defaults mirror the desktop/tablet settingsBlock.jsx schema
 // 1:1 so the phone writes the identical `/verses/settings` patch shape and no
@@ -391,15 +392,12 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
       ) : null}
 
       {confirmClose ? (
-        <div className="av-phone-sheet" data-role="settings-dirty-confirm">
-          <button type="button" className="av-phone-sheet__backdrop" onClick={() => setConfirmClose(false)} aria-label="Cancel close settings" />
-          <div className="av-phone-sheet__card">
-            <h3>Discard changes?</h3>
-            <p>Your settings edits have not been saved.</p>
-            <button type="button" className="is-danger" onClick={() => { discard(); onClose?.(); }}><X size={17} />Discard and close</button>
-            <button type="button" className="av-phone-sheet__primary" onClick={save} disabled={saving}><Save size={17} />Save</button>
-          </div>
-        </div>
+        <AestheticBottomSheet open onClose={() => setConfirmClose(false)} ariaLabel="Discard changes" dataRole="settings-dirty-confirm" bodyClassName="av-phone-sheet__card">
+          <h3>Discard changes?</h3>
+          <p>Your settings edits have not been saved.</p>
+          <button type="button" className="is-danger" onClick={() => { discard(); onClose?.(); }}><X size={17} />Discard and close</button>
+          <button type="button" className="av-phone-sheet__primary" onClick={save} disabled={saving}><Save size={17} />Save</button>
+        </AestheticBottomSheet>
       ) : null}
     </section>
   );

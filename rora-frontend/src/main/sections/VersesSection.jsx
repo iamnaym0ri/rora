@@ -36,13 +36,11 @@ import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
 import useMobileViewport from "../mobile/useMobileViewport.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { MobileActionSheet, MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
+import { VERSE_RICH_DESCRIPTIONS } from "../contracts/verseMetadata.js";
 
-const PLACEHOLDER_VERSE_DESCRIPTIONS = {
-  aesthetics: "A visual-first lane for style studies, moodboards, creator spotlights, and aesthetic culture. Track references, collect palettes, and share visual notes that turn inspiration into finished identity.",
-  tech: "A build-focused lane for product ideas, engineering notes, practical shipping strategy, and technical exchange. Surface what is trending, compare implementation paths, and keep teams moving from concept to release.",
-  anime: "A fandom-forward lane for anime highlights, scenes, character arcs, and watchlist chatter. Follow weekly momentum, discuss episode drops, and keep franchise conversations organized across genres and eras.",
-  car: "An automotive lane for builds, meets, tuning culture, and design-first storytelling. Compare platform trends, follow community favorites, and collect references for performance, fitment, and visual execution.",
-};
+// Shared with the verse preview overlay so both "before you enter" surfaces show
+// the same long-form copy (see verseMetadata.js).
+const PLACEHOLDER_VERSE_DESCRIPTIONS = VERSE_RICH_DESCRIPTIONS;
 
 function dedupeByVerse(rows = []) {
   const map = new Map();

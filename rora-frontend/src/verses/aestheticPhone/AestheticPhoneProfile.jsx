@@ -51,6 +51,29 @@ function readPrivacy(payload) {
   };
 }
 
+function readRowsFromPayload(payload, keys = []) {
+  for (const key of keys) {
+    const rows = payload?.[key];
+    if (Array.isArray(rows)) return rows;
+  }
+  return [];
+}
+
+function normalizeSavedPostRow(row) {
+  const source = row?.post || row;
+  const post = normalizePost(source);
+  if (!post.id) return null;
+  const boardTitle =
+    row?.boardTitle ||
+    row?.board_title ||
+    row?.board?.name ||
+    row?.board?.title ||
+    source?.boardTitle ||
+    source?.board_title ||
+    "";
+  return boardTitle ? { ...post, boardTitle: String(boardTitle) } : post;
+}
+
 export default function AestheticPhoneProfile({
   subAccId = null,
   mode = "own",
@@ -83,6 +106,9 @@ export default function AestheticPhoneProfile({
   const [boards, setBoards] = useState([]);
   const [boardsLoading, setBoardsLoading] = useState(false);
   const [boardsError, setBoardsError] = useState("");
+  const [savedPosts, setSavedPosts] = useState([]);
+  const [savedLoading, setSavedLoading] = useState(false);
+  const [savedError, setSavedError] = useState("");
   const [isFollowing, setIsFollowing] = useState(false);
   const [requestPending, setRequestPending] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
@@ -167,14 +193,20 @@ export default function AestheticPhoneProfile({
     if (!profileSubAccId || privateBlocked) {
       setPosts([]);
       setBoards([]);
+      setSavedPosts([]);
+      setPostsLoading(false);
+      setBoardsLoading(false);
+      setSavedLoading(false);
       return;
     }
     setPostsLoading(true);
     setBoardsLoading(true);
+    setSavedLoading(true);
     setPostsError("");
     setBoardsError("");
+    setSavedError("");
 
-    const [postsResult, boardsResult] = await Promise.allSettled([
+    const [postsResult, boardsResult, savedResult] = await Promise.allSettled([
       axios.get(`/verses/users/subacc/${profileSubAccId}/posts`, {
         params: { verseType: resolvedVerseType, verseId: resolvedVerseId, limit: 72 },
       }),
@@ -186,6 +218,9 @@ export default function AestheticPhoneProfile({
           previewPerBoard: 4,
           limit: 80,
         },
+      }),
+      axios.get(`/verses/users/subacc/${profileSubAccId}/saved`, {
+        params: { verseType: resolvedVerseType, verseId: resolvedVerseId, limit: 120 },
       }),
     ]);
 
@@ -205,15 +240,24 @@ export default function AestheticPhoneProfile({
       setBoardsError(boardsResult.reason?.response?.data?.error || "Could not load boards.");
     }
 
+    if (savedResult.status === "fulfilled") {
+      const rows = readRowsFromPayload(savedResult.value?.data || {}, ["savedPosts", "posts", "saved"]);
+      setSavedPosts(rows.map(normalizeSavedPostRow).filter(Boolean));
+    } else {
+      setSavedPosts([]);
+      setSavedError(savedResult.reason?.response?.data?.error || "Could not load saved posts.");
+    }
+
     setPostsLoading(false);
     setBoardsLoading(false);
+    setSavedLoading(false);
   }, [privateBlocked, profileSubAccId, resolvedVerseId, resolvedVerseType]);
 
   useEffect(() => {
     void loadContent();
   }, [loadContent, routeState?.boardMutationNonce, routeState?.profileBoardsNonce]);
 
-  const savedItems = useMemo(() => {
+  const boardPreviewSavedItems = useMemo(() => {
     const seen = new Set();
     const rows = [];
     boards.forEach((board) => {
@@ -226,6 +270,9 @@ export default function AestheticPhoneProfile({
     });
     return rows;
   }, [boards]);
+  const savedItems = savedPosts.length ? savedPosts : boardPreviewSavedItems;
+  const savedGridLoading = savedLoading && !savedItems.length;
+  const savedGridError = savedItems.length ? "" : (savedError || boardsError);
 
   const tabCounts = useMemo(() => ({
     posts: posts.length,
@@ -634,8 +681,8 @@ export default function AestheticPhoneProfile({
           {!privateBlocked && activeTab === "saved" ? (
             <ProfileGrid
               items={savedItems}
-              loading={boardsLoading}
-              error={boardsError}
+              loading={savedGridLoading}
+              error={savedGridError}
               empty={isSelf ? "No saved posts yet." : "No public saved items."}
               isSelf={false}
               onOpenPost={openPost}

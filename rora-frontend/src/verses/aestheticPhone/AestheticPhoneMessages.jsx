@@ -54,6 +54,7 @@ import {
 } from "lucide-react";
 import axios from "../../axios.jsx";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
+import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
 
 const ROOM_POLL_MS = 2500;
 const DM_POLL_MS = 2500;
@@ -348,92 +349,21 @@ function AestheticPhoneChatSheet({
   role = "dialog",
   className = "",
 }) {
-  const dragRef = useRef(null);
-  const [dragY, setDragY] = useState(0);
-
-  const resetDrag = useCallback(() => {
-    dragRef.current = null;
-    setDragY(0);
-  }, []);
-
-  const handleDragStart = useCallback((event) => {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    const interactive = event.target?.closest?.("button, a, input, textarea, select");
-    if (interactive) return;
-    dragRef.current = {
-      pointerId: event.pointerId,
-      y: event.clientY,
-      time: Date.now(),
-    };
-    try {
-      event.currentTarget.setPointerCapture?.(event.pointerId);
-    } catch {
-      /* capture is best-effort for sheet gestures. */
-    }
-  }, []);
-
-  const handleDragMove = useCallback((event) => {
-    const start = dragRef.current;
-    if (!start || start.pointerId !== event.pointerId) return;
-    const nextY = Math.max(0, event.clientY - start.y);
-    if (nextY > 2) event.preventDefault();
-    setDragY(Math.min(160, nextY));
-  }, []);
-
-  const handleDragEnd = useCallback(
-    (event) => {
-      const start = dragRef.current;
-      if (!start || start.pointerId !== event.pointerId) return;
-      const dy = Math.max(0, event.clientY - start.y);
-      const elapsed = Math.max(1, Date.now() - start.time);
-      const velocity = dy / elapsed;
-      dragRef.current = null;
-      setDragY(0);
-      if (dy > 78 || velocity > 0.55) {
-        onClose?.();
-      }
-    },
-    [onClose]
-  );
-
-  const cardStyle = dragY > 0
-    ? { transform: `translate3d(0, ${dragY}px, 0)`, transition: "none" }
-    : undefined;
-
+  // Thin wrapper over the shared verse bottom-sheet primitive. The chat sheet's
+  // own `av-phone-chat-sheet__*` classes remain as content skin; geometry,
+  // swipe-down, scroll-lock and the full-cover scrim come from the primitive.
   return (
-    <div
-      className={`av-phone-chat-sheet${className ? ` ${className}` : ""}`}
-      data-role={dataRole}
+    <AestheticBottomSheet
+      open
+      onClose={onClose}
+      dataRole={dataRole}
+      ariaLabel={ariaLabel}
       role={role}
-      aria-modal="true"
-      aria-label={ariaLabel}
+      cardClassName={className}
+      bodyClassName={`av-phone-chat-sheet__card${className ? ` ${className}` : ""}`}
     >
-      {/* Tap-outside scrim. A plain div (not a focusable <button>) so it closes
-        * the sheet on tap without reading as a stray control in the tab order —
-        * dismissal is also available via swipe-down on the grip or Close. */}
-      <div
-        className="av-phone-chat-sheet__backdrop"
-        data-role="phone-chat-sheet-backdrop"
-        onClick={onClose}
-      />
-      <div
-        className="av-phone-chat-sheet__card"
-        data-dragging={dragY > 0 ? "true" : "false"}
-        style={cardStyle}
-        onPointerMove={handleDragMove}
-        onPointerUp={handleDragEnd}
-        onPointerCancel={resetDrag}
-      >
-        <div
-          className="av-phone-chat-sheet__grip"
-          aria-hidden="true"
-          onPointerDown={handleDragStart}
-        >
-          <span />
-        </div>
-        {children}
-      </div>
-    </div>
+      {children}
+    </AestheticBottomSheet>
   );
 }
 

@@ -57,6 +57,20 @@ export const VERSE_METADATA = {
 };
 
 /**
+ * Rich, long-form verse descriptions shown in the larger "before you enter"
+ * surfaces — the Verse Hub showcase card AND the verse preview overlay — so
+ * both stay in sync. The short per-verse `description` above remains the
+ * compact fallback (browse chips, tight cards). Keyed by normalized verse key
+ * (see normalizeVerseKey: "aesthetic" → "aesthetics").
+ */
+export const VERSE_RICH_DESCRIPTIONS = {
+  aesthetics: "A visual-first lane for style studies, moodboards, creator spotlights, and aesthetic culture. Track references, collect palettes, and share visual notes that turn inspiration into finished identity.",
+  tech: "A build-focused lane for product ideas, engineering notes, practical shipping strategy, and technical exchange. Surface what is trending, compare implementation paths, and keep teams moving from concept to release.",
+  anime: "A fandom-forward lane for anime highlights, scenes, character arcs, and watchlist chatter. Follow weekly momentum, discuss episode drops, and keep franchise conversations organized across genres and eras.",
+  car: "An automotive lane for builds, meets, tuning culture, and design-first storytelling. Compare platform trends, follow community favorites, and collect references for performance, fitment, and visual execution.",
+};
+
+/**
  * Get metadata for a verse, with fallback to static config.
  * @param {string} verseKey
  * @param {Object} [serverMetadata] - Server-fetched metadata map

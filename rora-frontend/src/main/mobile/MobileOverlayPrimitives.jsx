@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
+import useBodyScrollLock from "./useBodyScrollLock.js";
 
 function cx(...parts) {
   return parts.filter(Boolean).join(" ");
@@ -39,6 +40,11 @@ export function MobileBottomSheet({
   const [dragging, setDragging] = useState(false);
   const [swipingClosed, setSwipingClosed] = useState(false);
   const canSwipe = swipeToClose && placement === "bottom";
+
+  // Guarantee the modal contract for every sheet: while open, the page behind
+  // is scroll-locked so you can't scroll/interact out of the overlay. Called
+  // unconditionally (before the early return) to satisfy the rules of hooks.
+  useBodyScrollLock(open);
 
   useEffect(() => () => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
@@ -134,6 +140,8 @@ export function MobileDrawer({
   onClose,
   children,
 }) {
+  useBodyScrollLock(open);
+
   if (!open) return null;
 
   return (

@@ -3085,6 +3085,14 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     enterVersePrompt.open ? (
       <div className="main-enter-verse-overlay" onClick={(e) => { if (e.target === e.currentTarget) closeEnterVersePrompt(); }}>
         <div className="main-enter-verse-card">
+          <button
+            type="button"
+            className="main-enter-verse-close"
+            onClick={closeEnterVersePrompt}
+            aria-label="Close enter verse prompt"
+          >
+            <X size={16} />
+          </button>
           <h4 className="main-enter-verse-question">
             <span>Do you want to enter</span>
             <span className={`main-enter-verse-title ${enterPromptMeta?.fontClass || ""}${isAestheticVerse(enterVersePrompt.verseKey, enterPromptTitle) ? " main-aesthetic-verse-label" : ""}`}>

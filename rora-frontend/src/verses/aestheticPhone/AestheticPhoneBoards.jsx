@@ -14,6 +14,7 @@ import axios from "../../axios.jsx";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import AestheticPhoneBoardCover from "./AestheticPhoneBoardCover.jsx";
+import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
 import {
   formatCount,
   getBoardItemMedia,
@@ -371,63 +372,54 @@ function BoardSheet({
 }) {
   if (sheet.type === "more") {
     return (
-      <div className="av-phone-sheet" data-role="phone-board-sheet">
-        <button type="button" className="av-phone-sheet__backdrop" onClick={onClose} aria-label="Close board actions" />
-        <div className="av-phone-sheet__card">
-          <h3>Board actions</h3>
-          <button type="button" onClick={onEdit} disabled={readOnly}><Edit3 size={17} /> Edit board</button>
-          <button type="button" className="is-danger" onClick={onDelete} disabled={readOnly}><Trash2 size={17} /> Delete board</button>
-        </div>
-      </div>
+      <AestheticBottomSheet open onClose={onClose} ariaLabel="Board actions" dataRole="phone-board-sheet" bodyClassName="av-phone-sheet__card">
+        <h3>Board actions</h3>
+        <button type="button" onClick={onEdit} disabled={readOnly}><Edit3 size={17} /> Edit board</button>
+        <button type="button" className="is-danger" onClick={onDelete} disabled={readOnly}><Trash2 size={17} /> Delete board</button>
+      </AestheticBottomSheet>
     );
   }
 
   if (sheet.type === "delete") {
     return (
-      <div className="av-phone-sheet" data-role="phone-board-delete-sheet">
-        <button type="button" className="av-phone-sheet__backdrop" onClick={onClose} aria-label="Cancel delete" />
-        <div className="av-phone-sheet__card">
-          <h3>Delete board?</h3>
-          <p>This removes the board and its saved-item links. Posts are not deleted.</p>
-          {error ? <span className="av-phone-sheet__error">{error}</span> : null}
-          <button type="button" className="is-danger" disabled={saving} onClick={onConfirmDelete}><Trash2 size={17} /> Delete</button>
-          <button type="button" onClick={onClose}>Cancel</button>
-        </div>
-      </div>
+      <AestheticBottomSheet open onClose={onClose} ariaLabel="Delete board" dataRole="phone-board-delete-sheet" bodyClassName="av-phone-sheet__card">
+        <h3>Delete board?</h3>
+        <p>This removes the board and its saved-item links. Posts are not deleted.</p>
+        {error ? <span className="av-phone-sheet__error">{error}</span> : null}
+        <button type="button" className="is-danger" disabled={saving} onClick={onConfirmDelete}><Trash2 size={17} /> Delete</button>
+        <button type="button" onClick={onClose}>Cancel</button>
+      </AestheticBottomSheet>
     );
   }
 
   return (
-    <div className="av-phone-sheet" data-role="phone-board-form-sheet">
-      <button type="button" className="av-phone-sheet__backdrop" onClick={onClose} aria-label="Close board form" />
-      <div className="av-phone-sheet__card av-phone-sheet__card--form">
-        <div className="av-phone-sheet__header">
-          <h3>{sheet.type === "edit" ? "Edit board" : "Create board"}</h3>
-          <button type="button" onClick={onClose} aria-label="Close"><X size={18} /></button>
-        </div>
-        <label>
-          <span>Title</span>
-          <input value={draft.name} onChange={(event) => setDraft((prev) => ({ ...prev, name: event.target.value }))} />
-        </label>
-        <label>
-          <span>Description</span>
-          <textarea value={draft.description} onChange={(event) => setDraft((prev) => ({ ...prev, description: event.target.value }))} />
-        </label>
-        <label className="av-phone-sheet__check">
-          <input type="checkbox" checked={draft.isPrivate} onChange={(event) => setDraft((prev) => ({ ...prev, isPrivate: event.target.checked }))} />
-          <span>Private board</span>
-        </label>
-        <label>
-          <span>Cover image</span>
-          <input type="file" accept="image/*" onChange={(event) => setDraft((prev) => ({ ...prev, coverImage: event.target.files?.[0] || null }))} />
-        </label>
-        {error ? <span className="av-phone-sheet__error">{error}</span> : null}
-        <button type="button" className="av-phone-sheet__primary" disabled={saving} onClick={onSubmit}>
-          <Grid3X3 size={17} />
-          {saving ? "Saving" : "Save board"}
-        </button>
+    <AestheticBottomSheet open onClose={onClose} ariaLabel="Board form" dataRole="phone-board-form-sheet" bodyClassName="av-phone-sheet__card av-phone-sheet__card--form">
+      <div className="av-phone-sheet__header">
+        <h3>{sheet.type === "edit" ? "Edit board" : "Create board"}</h3>
+        <button type="button" onClick={onClose} aria-label="Close"><X size={18} /></button>
       </div>
-    </div>
+      <label>
+        <span>Title</span>
+        <input value={draft.name} onChange={(event) => setDraft((prev) => ({ ...prev, name: event.target.value }))} />
+      </label>
+      <label>
+        <span>Description</span>
+        <textarea value={draft.description} onChange={(event) => setDraft((prev) => ({ ...prev, description: event.target.value }))} />
+      </label>
+      <label className="av-phone-sheet__check">
+        <input type="checkbox" checked={draft.isPrivate} onChange={(event) => setDraft((prev) => ({ ...prev, isPrivate: event.target.checked }))} />
+        <span>Private board</span>
+      </label>
+      <label>
+        <span>Cover image</span>
+        <input type="file" accept="image/*" onChange={(event) => setDraft((prev) => ({ ...prev, coverImage: event.target.files?.[0] || null }))} />
+      </label>
+      {error ? <span className="av-phone-sheet__error">{error}</span> : null}
+      <button type="button" className="av-phone-sheet__primary" disabled={saving} onClick={onSubmit}>
+        <Grid3X3 size={17} />
+        {saving ? "Saving" : "Save board"}
+      </button>
+    </AestheticBottomSheet>
   );
 }
 

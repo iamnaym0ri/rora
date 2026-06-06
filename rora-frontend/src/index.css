@@ -1168,7 +1168,10 @@ button:focus:not(:focus-visible) {
 .vc-root {
   position: fixed;
   inset: 0;
-  z-index: 9000;
+  /* Top-most app overlay: must sit above every in-shell layer (mobile sheets,
+     tablet drawers at 99999, topbar/dock). Portaled to the shell root so this
+     z-index actually resolves against the shell, not a trapped section. */
+  z-index: 1000000;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -1588,7 +1588,7 @@ export async function getCanonicalSeedEmbeddings(verseType) {
 export async function getActiveEmergentAesthetics(verseType) {
   const { data, error } = await supabase
     .from("verse_aesthetics_seed")
-    .select("seed_key, title, subtitle, seed_tags, seed_text, image_url, seed_emb, meta, kind")
+    .select("seed_key, title, subtitle, seed_tags, seed_text, image_url, seed_emb, meta, kind, updated_at")
     .eq("verse_type", verseType)
     .eq("kind", "emergent")
     .eq("is_active", true)
@@ -1604,7 +1604,7 @@ export async function getActiveEmergentAesthetics(verseType) {
 export async function getAllActiveAesthetics(verseType) {
   const { data, error } = await supabase
     .from("verse_aesthetics_seed")
-    .select("seed_key, title, subtitle, seed_tags, seed_text, image_url, seed_emb, meta, kind")
+    .select("seed_key, title, subtitle, seed_tags, seed_text, image_url, seed_emb, meta, kind, updated_at")
     .eq("verse_type", verseType)
     .eq("is_active", true)
     .order("kind")
@@ -2305,6 +2305,81 @@ export async function listProfileBoards({
         : {}),
     };
   });
+}
+
+/**
+ * List saved posts for a profile by walking the owner's boards.
+ * This is the profile "Saved" tab source; board previews remain separate.
+ */
+export async function listSubAccountSavedPosts({
+  verseType,
+  subAccId,
+  includePrivateBoards = false,
+  limit = 72,
+  offset = 0,
+}) {
+  const lim = Math.max(1, Math.min(Number(limit) || 72, 200));
+  const off = Math.max(0, Number(offset) || 0);
+
+  let bq = supabase
+    .from("verse_boards")
+    .select("id, name, is_private")
+    .eq("verse_type", verseType)
+    .eq("subaccount_id", subAccId);
+
+  if (!includePrivateBoards) {
+    bq = bq.or("is_private.is.false,is_private.is.null");
+  }
+
+  const boardsResult = await bq;
+  assertOk(!boardsResult.error, `verse_boards.select.saved_profile: ${boardsResult.error?.message}`);
+
+  const boards = boardsResult.data || [];
+  if (!boards.length) return [];
+
+  const boardById = new Map(boards.map((board) => [String(board.id), board]));
+  const iq = await supabase
+    .from("verse_board_items")
+    .select("id, board_id, post_id, sort_index, added_at")
+    .in("board_id", boards.map((board) => board.id))
+    .order("added_at", { ascending: false })
+    .order("sort_index", { ascending: true })
+    .limit(Math.max(1000, off + lim * 3));
+
+  assertOk(!iq.error, `verse_board_items.select.saved_profile: ${iq.error?.message}`);
+
+  const uniqueRows = [];
+  const seenPostIds = new Set();
+  for (const row of iq.data || []) {
+    const postId = row?.post_id;
+    if (postId == null) continue;
+    const key = String(postId);
+    if (seenPostIds.has(key)) continue;
+    seenPostIds.add(key);
+    uniqueRows.push(row);
+  }
+
+  const pageRows = uniqueRows.slice(off, off + lim);
+  if (!pageRows.length) return [];
+
+  const postsById = await _boardFetchPostsByIds(pageRows.map((row) => row.post_id));
+
+  return pageRows
+    .map((row) => {
+      const post = _boardPostToItem(postsById.get(row.post_id));
+      if (!post) return null;
+      const board = boardById.get(String(row.board_id)) || {};
+      return {
+        ...post,
+        postId: post.id,
+        boardItemId: row.id,
+        boardId: row.board_id,
+        boardTitle: board.name || "Board",
+        savedAt: row.added_at ?? null,
+        addedAt: row.added_at ?? null,
+      };
+    })
+    .filter(Boolean);
 }
 
 /**

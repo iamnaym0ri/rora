@@ -164,6 +164,13 @@ async function gotoAestheticPhoneProfileWithContent(page: Page) {
       body: JSON.stringify({ ok: true, posts: PROFILE_POSTS }),
     });
   });
+  await page.route("**/verses/users/subacc/*/saved**", async (route) => {
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, savedPosts: [] }),
+    });
+  });
   await page.route("**/verses/boards**", async (route) => {
     return route.fulfill({
       status: 200,
@@ -272,6 +279,9 @@ async function gotoExploreWithSearchMocks(page: Page) {
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith("/posts")) {
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, posts: [] }) });
+    }
+    if (path.endsWith("/saved")) {
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, savedPosts: [] }) });
     }
     return route.fulfill({
       status: 200,

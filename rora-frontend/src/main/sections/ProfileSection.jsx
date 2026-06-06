@@ -817,6 +817,28 @@ function isLongPressInteractiveTarget(target) {
   return !!node.closest("button, a, input, textarea, select, option, label, video, audio");
 }
 
+function isProfileModeSwipeExcludedTarget(target) {
+  const node = target instanceof Element ? target : null;
+  if (!node) return false;
+  return !!node.closest([
+    "button",
+    "a",
+    "input",
+    "textarea",
+    "select",
+    "option",
+    "label",
+    "video",
+    "audio",
+    "[data-profile-carousel='true']",
+    ".main-profile-focused-post-media",
+    ".main-profile-focused-post-media-viewport",
+    ".main-profile-focused-media-slide",
+    ".main-profile-phone-post-strip",
+    ".main-profile-phone-post-stage",
+  ].join(", "));
+}
+
 export default function ProfileSection() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -2944,6 +2966,10 @@ export default function ProfileSection() {
   const onProfileModeSwipeStart = useCallback((event) => {
     const limitedPrivateProfile = routeProfileState.status === "private" && !isSelf && !isFriend;
     if (!isPhone || limitedPrivateProfile || profileEditOpen || phoneActionsOpen || phoneFriendsOpen || phonePostViewerOpen) return;
+    if (isProfileModeSwipeExcludedTarget(event.target)) {
+      profileModeSwipeRef.current = null;
+      return;
+    }
     const touch = event.touches?.[0];
     if (!touch) return;
     profileModeSwipeRef.current = { x: touch.clientX, y: touch.clientY };
@@ -4003,6 +4029,7 @@ export default function ProfileSection() {
                   <div
                     ref={(node) => setFocusedCarouselViewportRef(postKey, node)}
                     className="main-profile-focused-post-media-viewport"
+                    data-profile-carousel={mediaUrls.length > 1 ? "true" : undefined}
                     style={baselineAspect ? { aspectRatio: `${baselineAspect}`, minHeight: "300px", maxHeight: "1200px" } : undefined}
                     onScroll={mediaUrls.length > 1 ? (event) => syncFocusedCarouselIndex(postKey, mediaUrls.length, event) : undefined}
                     onDoubleClick={onFocusedPostMediaDoubleClick(postKey, { liked: viewerLiked, postKind: "post", authorUserId: postActor.userId })}
@@ -5646,6 +5673,7 @@ export default function ProfileSection() {
                           <div
                             ref={(node) => setFocusedCarouselViewportRef(postKey, node)}
                             className="main-profile-focused-post-media-viewport"
+                            data-profile-carousel={mediaUrls.length > 1 ? "true" : undefined}
                             style={baselineAspect ? { aspectRatio: `${baselineAspect}`, minHeight: "300px", maxHeight: "1200px" } : undefined}
                             onScroll={mediaUrls.length > 1 ? (event) => syncFocusedCarouselIndex(postKey, mediaUrls.length, event) : undefined}
                             onDoubleClick={onFocusedPostMediaDoubleClick(postKey, { liked: viewerLiked, postKind: "post", authorUserId: postActor.userId })}

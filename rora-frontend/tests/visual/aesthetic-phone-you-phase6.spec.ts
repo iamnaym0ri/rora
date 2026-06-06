@@ -121,6 +121,23 @@ const BOARDS = [
   },
 ];
 
+const SAVED_POSTS = [
+  {
+    id: "801",
+    caption: "saved noir study",
+    media: [{ url: image("S1"), type: "image" }],
+    boardTitle: "Noir references",
+    author: { id: OTHER_ID, username: "aurora", name: "Aurora" },
+  },
+  {
+    id: "802",
+    caption: "saved soft archive",
+    media: [{ url: image("S2"), type: "image" }],
+    boardTitle: "Soft archive",
+    author: { id: OTHER_ID, username: "aurora", name: "Aurora" },
+  },
+];
+
 const ACTIVITY = [
   {
     id: "act-request",
@@ -238,6 +255,12 @@ async function mockPhase6Api(page: Page): Promise<MockResult> {
     if (path.endsWith("/verses/activity/unread") && method === "POST") return record(route, 200, { ok: true, updated: 1 });
     if (path.endsWith("/verses/activity/delete") && method === "POST") return record(route, 200, { ok: true, deleted: 1 });
     if (path.endsWith("/verses/users/follow/request/respond") && method === "POST") return record(route, 200, { ok: true });
+
+    const savedMatch = path.match(/\/verses\/users\/subacc\/([^/]+)\/saved$/);
+    if (savedMatch && method === "GET") {
+      if (savedMatch[1] === PRIVATE_ID) return record(route, 403, { error: "Account is private" });
+      return record(route, 200, { ok: true, savedPosts: SAVED_POSTS });
+    }
 
     const postsMatch = path.match(/\/verses\/users\/subacc\/([^/]+)\/posts$/);
     if (postsMatch && method === "GET") {
@@ -398,6 +421,21 @@ test.describe("aesthetic-phone-you-phase6", () => {
       await expectNoHorizontalOverflow(page);
     });
   }
+
+  test("Profile saved tab renders saved posts from the profile saved endpoint", async ({ page }) => {
+    await page.setViewportSize(PHONE_VIEWPORTS[1]);
+    const mock = await gotoAestheticPhone(page, "profile");
+
+    await page.locator(`${PHONE_ROOT_SELECTOR} [data-role="profile-tabs"] button`, { hasText: "Saved" }).click();
+
+    const savedGrid = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="profile-saved-grid"]`);
+    await expect(savedGrid).toBeVisible();
+    await expect(savedGrid.locator("button")).toHaveCount(SAVED_POSTS.length);
+    await expect(savedGrid.locator("button").first()).toContainText("Noir references");
+    await expect.poll(() =>
+      mock.calls.some((call) => call.method === "GET" && call.path.endsWith("/verses/users/subacc/9001/saved"))
+    ).toBeTruthy();
+  });
 
   test("Boards quick rail opens list, detail, create/edit controls, and item post focus", async ({ page }) => {
     await page.setViewportSize(PHONE_VIEWPORTS[1]);

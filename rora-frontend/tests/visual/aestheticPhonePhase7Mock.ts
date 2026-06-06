@@ -340,6 +340,15 @@ export async function mockAestheticPhonePhase7(page: Page, options: Phase7MockOp
     if (path.endsWith("/verses/users/follow/request/respond") && method === "POST") return record(route, 200, { ok: true });
 
     // Profile
+    const savedMatch = path.match(/\/verses\/users\/subacc\/([^/]+)\/saved$/);
+    if (savedMatch && method === "GET") {
+      if (savedMatch[1] === PRIVATE_ID) return record(route, 403, { error: "Account is private" });
+      return record(route, 200, {
+        ok: true,
+        savedPosts: buildPosts(options.feedMode === "media-heavy" ? "media-heavy" : "items").slice(0, 4),
+      });
+    }
+
     const postsMatch = path.match(/\/verses\/users\/subacc\/([^/]+)\/posts$/);
     if (postsMatch && method === "GET") {
       if (postsMatch[1] === PRIVATE_ID) return record(route, 403, { error: "Account is private" });

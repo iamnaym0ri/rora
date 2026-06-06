@@ -118,9 +118,16 @@ const EXPLORE_PERSONALIZATION = {
     recencyHalfLifeHours: 96,
   },
   emergent: {
-    tagWeight: 0.62,
-    embeddingWeight: 0.30,
-    noveltyWeight: 0.08,
+    noveltyWeight: 0.38,
+    clusterWeight: 0.24,
+    bridgeWeight: 0.18,
+    freshnessWeight: 0.12,
+    diversityWeight: 0.08,
+    seenPenaltyWeight: 0.20,
+    negativePenaltyWeight: 0.45,
+    recencyHalfLifeHours: 168,
+    recentEventWindowDays: 45,
+    recentEventLimit: 360,
   },
 };
 const SEED_ASSET_CONTENT_ORIGIN = "editorial_seed";
@@ -1420,6 +1427,311 @@ function buildEmergentSeedsFromEmbeddings({ userId, posts, featsByPostId, k = 6,
       sourcePostId: p.id,
     };
   });
+}
+
+function normalizeDiscoveryTag(value) {
+  return String(value || "")
+    .trim()
+    .replace(/^#+/, "")
+    .replace(/^seed[_:-]+/i, "")
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_")
+    .replace(/[^a-z0-9_]/g, "");
+}
+
+function addDiscoveryTag(out, value) {
+  const key = normalizeDiscoveryTag(value);
+  if (!key) return;
+  out.add(key);
+
+  const compact = key.replace(/_/g, "");
+  if (compact && compact !== key) out.add(compact);
+}
+
+function addDiscoveryTags(out, value) {
+  if (value == null) return;
+
+  if (Array.isArray(value)) {
+    for (const entry of value) addDiscoveryTags(out, entry);
+    return;
+  }
+
+  if (typeof value === "object") {
+    addDiscoveryTag(
+      out,
+      value.id ||
+        value.tag ||
+        value.key ||
+        value.seedKey ||
+        value.seed_key ||
+        value.aesthetic ||
+        value.aesthetic_id ||
+        value.title ||
+        value.label
+    );
+    return;
+  }
+
+  if (typeof value === "string" && value.includes(",")) {
+    for (const part of value.split(",")) addDiscoveryTag(out, part);
+    return;
+  }
+
+  addDiscoveryTag(out, value);
+}
+
+function addKnownAestheticTagsFromText(out, text) {
+  const raw = String(text || "").toLowerCase();
+  if (!raw) return;
+  const normalizedText = ` ${raw.replace(/[^a-z0-9]+/g, " ")} `;
+  for (const id of _aestheticIds || []) {
+    const key = normalizeDiscoveryTag(id);
+    if (!key) continue;
+    const spaced = key.replace(/_/g, " ");
+    if (normalizedText.includes(` ${spaced} `) || normalizedText.includes(` ${key} `)) {
+      addDiscoveryTag(out, key);
+    }
+  }
+}
+
+function seedDiscoveryTags(seed = {}) {
+  const out = new Set();
+  addDiscoveryTags(out, seed.seedTags || seed.seed_tags || seed.tags);
+  addDiscoveryTags(out, seed.aesthetic_id || seed.aestheticId || seed.top_aesthetic);
+
+  if (String(seed.kind || "") === "aesthetic") {
+    addDiscoveryTag(out, seed.id);
+  }
+
+  addKnownAestheticTagsFromText(out, seed.title);
+  addKnownAestheticTagsFromText(out, seed.subtitle);
+  addKnownAestheticTagsFromText(out, seed.seedText || seed.seed_text);
+
+  return [...out];
+}
+
+function discoveryTagsFromEvent(evt, feat) {
+  const out = new Set();
+  const meta = evt?.meta && typeof evt.meta === "object" ? evt.meta : {};
+
+  addDiscoveryTags(out, meta.seedTags || meta.seed_tags);
+  addDiscoveryTags(out, meta.top_aesthetics || meta.topAesthetics);
+  addDiscoveryTags(out, meta.top_aesthetic || meta.topAesthetic);
+  addDiscoveryTags(out, meta.primaryAesthetic || meta.primary_aesthetic);
+  addDiscoveryTags(out, meta.aestheticId || meta.aesthetic_id);
+  addDiscoveryTags(out, meta.seedId || meta.seed_id);
+  addDiscoveryTags(out, feat?.top_aesthetics || feat?.topAesthetics);
+  addDiscoveryTags(out, feat?.top_aesthetic || feat?.topAesthetic);
+
+  return [...out];
+}
+
+function recentDiscoveryEventWeight(evt, nowMs = Date.now()) {
+  const eventType = String(evt?.event_type || evt?.eventType || "").trim();
+  const eventsCfg = TRACKER_CONFIG?.v2?.events || {};
+  const defaultWeight = Number(eventsCfg.default ?? 0.09) || 0.09;
+  const base = Number(eventsCfg[eventType] ?? defaultWeight);
+  const multiplier = Number.isFinite(Number(evt?.weight)) ? Math.max(0.25, Math.min(3, Math.abs(Number(evt.weight)))) : 1;
+  const createdAtMs = Number(new Date(evt?.created_at || evt?.createdAt || 0).getTime()) || nowMs;
+  const ageHours = Math.max(0, (nowMs - createdAtMs) / 36e5);
+  const halfLife = Math.max(1, Number(EXPLORE_PERSONALIZATION.emergent.recencyHalfLifeHours || 168));
+  const recency = Math.exp(-ageHours * Math.LN2 / halfLife);
+  return (Number.isFinite(base) ? base : defaultWeight) * multiplier * recency;
+}
+
+function buildDiscoveryInteractionProfile({ recentEvents = [], featsByPostId = new Map() } = {}) {
+  const positive = {};
+  const negative = {};
+  const interactedTags = new Set();
+  const nowMs = Date.now();
+
+  for (const evt of recentEvents || []) {
+    const feat = featsByPostId.get(String(evt?.post_id || ""));
+    const tags = discoveryTagsFromEvent(evt, feat);
+    if (!tags.length) continue;
+
+    const weight = recentDiscoveryEventWeight(evt, nowMs);
+    const target = weight < 0 ? negative : positive;
+    const share = Math.abs(weight) / Math.max(1, tags.length);
+
+    for (const tag of tags) {
+      target[tag] = Number(target[tag] || 0) + share;
+      if (weight > 0.02) interactedTags.add(tag);
+    }
+  }
+
+  return {
+    recentTasteVec: ensureNormalizedAestheticVec(positive),
+    negativeTasteVec: ensureNormalizedAestheticVec(negative),
+    interactedTags,
+  };
+}
+
+function discoveryTagOverlap(tags, vec) {
+  let score = 0;
+  const source = vec && typeof vec === "object" ? vec : {};
+  for (const tag of tags || []) {
+    score += Math.max(0, Number(source?.[tag] || 0));
+  }
+  return clamp01(score);
+}
+
+function parseSeedClusterSize(seed = {}) {
+  const meta = seed.meta && typeof seed.meta === "object" ? seed.meta : {};
+  const direct =
+    meta.clusterSize ??
+    meta.cluster_size ??
+    meta.postCount ??
+    meta.post_count ??
+    meta.size ??
+    seed.clusterSize ??
+    seed.cluster_size;
+  const directNum = Number(direct);
+  if (Number.isFinite(directNum) && directNum > 0) return directNum;
+
+  const subtitleMatch = String(seed.subtitle || "").match(/cluster\s+size\s+(\d+)/i);
+  if (subtitleMatch) return Number(subtitleMatch[1]) || 0;
+  return 0;
+}
+
+function seedEmbeddingForDiscovery(seed, featsByPostId) {
+  const seedEmb = Array.isArray(seed?._seedEmb) && seed._seedEmb.length >= 32
+    ? l2Normalize(seed._seedEmb)
+    : null;
+  if (seedEmb) return seedEmb;
+
+  const sourcePostId = seed?.sourcePostId || parseSeedPostId(seed?.seedText || seed?.seed_text);
+  if (!sourcePostId) return null;
+  return getFeatEmbedding(featsByPostId.get(String(sourcePostId))) || null;
+}
+
+function seedClusterStrength({ seed, seedTags, posts, featsByPostId, postsById }) {
+  const clusterSize = parseSeedClusterSize(seed);
+  const metaSizeScore = clusterSize > 0
+    ? clamp01(Math.log1p(clusterSize) / Math.log1p(160))
+    : 0;
+
+  let matched = 0;
+  let engagementTotal = 0;
+  const tagSet = new Set(seedTags || []);
+
+  if (tagSet.size) {
+    for (const post of posts || []) {
+      const feat = featsByPostId.get(String(post?.id || ""));
+      const top = Array.isArray(feat?.top_aesthetics) && feat.top_aesthetics.length
+        ? feat.top_aesthetics
+        : topAesthetics(ensureNormalizedAestheticVec(feat?.aesthetic_vec || computeAestheticVec(post)), 3);
+      const normalizedTop = top.map(normalizeDiscoveryTag);
+      if (!normalizedTop.some((tag) => tagSet.has(tag))) continue;
+      matched += 1;
+      engagementTotal += engagementScore(post);
+    }
+  }
+
+  const matchScore = matched ? clamp01(Math.sqrt(matched) / 10) : 0;
+  const engagementScoreAvg = matched ? clamp01((engagementTotal / matched) / 4) : 0;
+
+  const sourcePostId = seed?.sourcePostId || parseSeedPostId(seed?.seedText || seed?.seed_text);
+  const sourcePost = sourcePostId ? postsById.get(String(sourcePostId)) : null;
+  const sourceEngagement = sourcePost ? clamp01(engagementScore(sourcePost) / 5) : 0;
+
+  return clamp01(
+    metaSizeScore * 0.42 +
+      matchScore * 0.32 +
+      engagementScoreAvg * 0.16 +
+      sourceEngagement * 0.10
+  );
+}
+
+function seedFreshnessScore(seed, postsById) {
+  const sourcePostId = seed?.sourcePostId || parseSeedPostId(seed?.seedText || seed?.seed_text);
+  const sourcePost = sourcePostId ? postsById.get(String(sourcePostId)) : null;
+  const rawDate =
+    seed?.updatedAt ||
+    seed?.updated_at ||
+    seed?.createdAt ||
+    seed?.created_at ||
+    sourcePost?.created_at ||
+    sourcePost?.createdAt ||
+    "";
+  const ms = Number(new Date(rawDate || 0).getTime());
+  if (!Number.isFinite(ms) || ms <= 0) return 0.55;
+  const ageHours = Math.max(0, (Date.now() - ms) / 36e5);
+  const halfLife = Math.max(1, Number(EXPLORE_PERSONALIZATION.emergent.recencyHalfLifeHours || 168));
+  return clamp01(Math.exp(-ageHours * Math.LN2 / halfLife));
+}
+
+function rankEmergentDiscoverySeeds({
+  seeds = [],
+  posts = [],
+  featsByPostId = new Map(),
+  tasteVec = {},
+  tasteEmb = null,
+  hasTaste = false,
+  interactionProfile = {},
+  userId = null,
+  limit = 8,
+} = {}) {
+  const postsById = new Map((posts || []).map((post) => [String(post?.id), post]));
+  const weights = EXPLORE_PERSONALIZATION.emergent;
+
+  return (seeds || [])
+    .map((seed) => {
+      const seedTags = seedDiscoveryTags(seed);
+      const seedEmb = seedEmbeddingForDiscovery(seed, featsByPostId);
+      const embBridge =
+        hasTaste && isSameDim(tasteEmb, seedEmb)
+          ? clamp01(Math.max(0, Number(dot(tasteEmb, seedEmb) || 0)))
+          : 0;
+
+      const tasteOverlap = hasTaste ? discoveryTagOverlap(seedTags, tasteVec) : 0;
+      const recentOverlap = discoveryTagOverlap(seedTags, interactionProfile.recentTasteVec);
+      const negativeOverlap = discoveryTagOverlap(seedTags, interactionProfile.negativeTasteVec);
+      const interactedHit = seedTags.some((tag) => interactionProfile.interactedTags?.has?.(tag));
+
+      const noveltyToUser = clamp01(1 - Math.max(
+        tasteOverlap * 0.90,
+        recentOverlap * 1.18,
+        embBridge * 0.68
+      ));
+      const bridgeAffinity = hasTaste
+        ? clamp01(tasteOverlap * 0.58 + embBridge * 0.34 + Math.min(0.08, recentOverlap * 0.16))
+        : 0.35;
+      const clusterStrength = seedClusterStrength({ seed, seedTags, posts, featsByPostId, postsById });
+      const freshness = seedFreshnessScore(seed, postsById);
+      const diversityHint = 0.45 + (stableUnitFloatFromString(`${userId || "anon"}:${seed.id || seed.seedText || seed.title}`) * 0.55);
+      const seenPenalty = clamp01(recentOverlap * 0.72 + (interactedHit ? 0.18 : 0));
+      const negativePenalty = clamp01(negativeOverlap);
+      const score =
+        noveltyToUser * weights.noveltyWeight +
+        clusterStrength * weights.clusterWeight +
+        bridgeAffinity * weights.bridgeWeight +
+        freshness * weights.freshnessWeight +
+        diversityHint * weights.diversityWeight -
+        seenPenalty * weights.seenPenaltyWeight -
+        negativePenalty * weights.negativePenaltyWeight;
+
+      const fallbackImageTag = seedTags[0];
+      const fallbackImage = fallbackImageTag
+        ? buildExploreSeedFromAesthetic(fallbackImageTag)?.image
+        : null;
+
+      return {
+        ...seed,
+        image: seed.image || fallbackImage || null,
+        seedTags: Array.isArray(seed.seedTags) && seed.seedTags.length ? seed.seedTags : seedTags,
+        _score: score,
+        _noveltyToUser: noveltyToUser,
+        _bridgeAffinity: bridgeAffinity,
+        _clusterStrength: clusterStrength,
+        _freshness: freshness,
+      };
+    })
+    .sort((a, b) => {
+      if (b._score !== a._score) return b._score - a._score;
+      return String(a.id || "").localeCompare(String(b.id || ""));
+    })
+    .slice(0, Math.max(1, Number(limit) || 8));
 }
 
 //activity helpers
@@ -12192,6 +12504,41 @@ export async function getAestheticExplore(req, res) {
     const feats = await chunkedGetFeedPostFeatures(ids, verseType);
     const featsByPostId = new Map((feats || []).map((r) => [String(r.post_id), r]));
 
+    let recentEvents = [];
+    try {
+      recentEvents = await verseModel.listRecentFeedEventsForSubAcc({
+        subAccId: subAcc.id,
+        verseType,
+        windowDays: EXPLORE_PERSONALIZATION.emergent.recentEventWindowDays,
+        limit: EXPLORE_PERSONALIZATION.emergent.recentEventLimit,
+      });
+
+      const missingEventPostIds = Array.from(
+        new Set(
+          (recentEvents || [])
+            .map((event) => event?.post_id)
+            .filter((id) => id != null)
+            .filter((id) => !featsByPostId.has(String(id)))
+        )
+      );
+      if (missingEventPostIds.length) {
+        const eventFeats = await chunkedGetFeedPostFeatures(missingEventPostIds, verseType);
+        for (const feat of eventFeats || []) {
+          featsByPostId.set(String(feat.post_id), feat);
+        }
+      }
+    } catch (err) {
+      logger.warn(
+        { err, context: "getAestheticExplore.discoveryInteractionProfile", traceId, verseType },
+        "Failed to load recent discovery interactions"
+      );
+    }
+
+    const discoveryInteractionProfile = buildDiscoveryInteractionProfile({
+      recentEvents,
+      featsByPostId,
+    });
+
     // Trending (taste-aligned for this user; engagement still contributes)
     const nowMs = Date.now();
     const baseTrending = (posts || []).map((p) => {
@@ -12264,6 +12611,8 @@ export async function getAestheticExplore(req, res) {
       image: row.image_url || null,
       seedText: row.seed_text || row.seed_key,
       seedTags: Array.isArray(row.seed_tags) ? row.seed_tags : [],
+      meta: row.meta || {},
+      updatedAt: row.updated_at || null,
       // keep raw seed embedding available for scoring; do not expose in response
       _seedEmb: parseVectorLiteral(row.seed_emb) || null,
     }));
@@ -12285,59 +12634,17 @@ export async function getAestheticExplore(req, res) {
       byId.set(seed.id, seed);
     }
 
-    // Personalize emergent picks to user taste (tags + optional embedding affinity)
-    const emergentRanked = [...byId.values()].map((seed) => {
-      const tags = (Array.isArray(seed.seedTags) ? seed.seedTags : [])
-        .map((t) => String(t || "").trim())
-        .filter(Boolean);
-      const uniqueTags = [...new Set(tags)];
-      const scoreTags = uniqueTags.map((t) => t.toLowerCase());
-      const tagOverlap = hasTaste
-        ? scoreTags.reduce((sum, t) => sum + Number(tasteVec?.[t] || 0), 0)
-        : 0;
-      const tagAffinity = Math.max(0, Math.min(1, tagOverlap));
-
-      let seedEmb =
-        Array.isArray(seed._seedEmb) && seed._seedEmb.length >= 32
-          ? l2Normalize(seed._seedEmb)
-          : null;
-
-      if (!seedEmb) {
-        const sourcePostId = seed.sourcePostId || parseSeedPostId(seed.seedText);
-        if (sourcePostId) {
-          seedEmb = getFeatEmbedding(featsByPostId.get(String(sourcePostId))) || null;
-        }
-      }
-
-      const embAffinity =
-        hasTaste && isSameDim(tasteEmb, seedEmb)
-          ? Math.max(0, Number(dot(tasteEmb, seedEmb) || 0))
-          : 0;
-
-      const novelty = seed.kind === "emergent" ? 1 : 0.35;
-      const score = hasTaste
-        ? (
-            tagAffinity * EXPLORE_PERSONALIZATION.emergent.tagWeight +
-            embAffinity * EXPLORE_PERSONALIZATION.emergent.embeddingWeight +
-            novelty * EXPLORE_PERSONALIZATION.emergent.noveltyWeight
-          )
-        : novelty;
-
-      const fallbackImageTag = scoreTags[0];
-      const fallbackImage = fallbackImageTag
-        ? buildExploreSeedFromAesthetic(fallbackImageTag)?.image
-        : null;
-
-      return {
-        ...seed,
-        image: seed.image || fallbackImage || null,
-        _score: score,
-      };
-    });
-
-    const emergent = emergentRanked
-      .sort((a, b) => b._score - a._score)
-      .slice(0, limitEmergent)
+    const emergent = rankEmergentDiscoverySeeds({
+      seeds: [...byId.values()],
+      posts,
+      featsByPostId,
+      tasteVec,
+      tasteEmb,
+      hasTaste,
+      interactionProfile: discoveryInteractionProfile,
+      userId,
+      limit: limitEmergent,
+    })
       .map((seed) => ({
         id: seed.id,
         kind: seed.kind,
@@ -12357,9 +12664,9 @@ export async function getAestheticExplore(req, res) {
 }
 
 // GET /verses/aesthetic/discovery?verseType=aesthetics&limit=6
-// Returns personalized aesthetic suggestions based on user's taste vector.
-// Scores all active aesthetics (canonical + emergent) against the user's taste,
-// then picks a mix: some aligned with current taste, some exploratory.
+// Returns personalized-but-novel aesthetic suggestions.
+// Scores active aesthetics for novelty against recent interactions, while
+// preserving enough taste bridge that the row still feels relevant.
 export async function getAestheticDiscovery(req, res) {
   const traceId = getTraceId(req, res);
 
@@ -12378,83 +12685,71 @@ export async function getAestheticDiscovery(req, res) {
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
-    const tasteVec = normalizeTasteVec(profile?.taste_vec || {});
+    const tasteVec = ensureNormalizedAestheticVec(profile?.taste_vec || emptyVec());
+    const tasteEmb = l2Normalize(parseVectorLiteral(profile?.taste_emb) || null);
     const hasTaste = Object.values(tasteVec).some((v) => v > 0);
 
     // Fetch every active aesthetic from DB (canonical + emergent)
     const allSeeds = await verseModel.getAllActiveAesthetics(verseType);
 
-    // Build scored list
-    const scored = (allSeeds || []).map((row) => {
-      const id = row.seed_key;
-      const seedTags = Array.isArray(row.seed_tags) ? row.seed_tags : [];
-
-      // Build a keyword vec for this aesthetic to compare against taste
-      const seedKWVec = {};
-      seedKWVec[id] = 1; // direct match if taste has this key
-      const kwScore = hasTaste ? dotAesthetic(normalizeTasteVec(seedKWVec), tasteVec) : 0;
-
-      // Also check if user has any taste signal for this aesthetic's tags
-      let tagOverlap = 0;
-      for (const tag of seedTags) {
-        if (tasteVec[tag] > 0) tagOverlap += tasteVec[tag];
+    let recentEvents = [];
+    const featsByPostId = new Map();
+    try {
+      recentEvents = await verseModel.listRecentFeedEventsForSubAcc({
+        subAccId: subAcc.id,
+        verseType,
+        windowDays: EXPLORE_PERSONALIZATION.emergent.recentEventWindowDays,
+        limit: EXPLORE_PERSONALIZATION.emergent.recentEventLimit,
+      });
+      const eventPostIds = Array.from(
+        new Set(
+          (recentEvents || [])
+            .map((event) => event?.post_id)
+            .filter((id) => id != null)
+        )
+      );
+      if (eventPostIds.length) {
+        const eventFeats = await chunkedGetFeedPostFeatures(eventPostIds, verseType);
+        for (const feat of eventFeats || []) {
+          featsByPostId.set(String(feat.post_id), feat);
+        }
       }
+    } catch (err) {
+      logger.warn(
+        { err, context: "getAestheticDiscovery.discoveryInteractionProfile", traceId, verseType },
+        "Failed to load recent discovery interactions"
+      );
+    }
 
-      // Combined affinity: direct taste key match + tag overlap
-      const affinity = kwScore + tagOverlap * 0.5;
-
-      return {
-        id,
-        kind: row.kind || "canonical",
-        title: row.title || id,
-        subtitle: row.subtitle || "",
-        image: row.image_url || null,
-        seedText: row.seed_text || id,
-        seedTags,
-        affinity,
-        meta: row.meta || {},
-      };
+    const discoveryInteractionProfile = buildDiscoveryInteractionProfile({
+      recentEvents,
+      featsByPostId,
     });
 
-    let picks;
+    const candidates = (allSeeds || []).map((row) => ({
+      id: row.seed_key,
+      kind: row.kind || "canonical",
+      title: row.title || row.seed_key,
+      subtitle: row.subtitle || "",
+      image: row.image_url || null,
+      seedText: row.seed_text || row.seed_key,
+      seedTags: Array.isArray(row.seed_tags) ? row.seed_tags : [],
+      meta: row.meta || {},
+      updatedAt: row.updated_at || null,
+      _seedEmb: parseVectorLiteral(row.seed_emb) || null,
+    }));
 
-    if (!hasTaste || scored.length <= limit) {
-      // No taste yet or few aesthetics — return top by kind (canonical first), then shuffle
-      picks = scored
-        .sort((a, b) => (a.kind === "canonical" ? 0 : 1) - (b.kind === "canonical" ? 0 : 1))
-        .slice(0, limit);
-    } else {
-      // Split: top aligned + some exploratory (low affinity but not zero, or different kind)
-      const sorted = scored.slice().sort((a, b) => b.affinity - a.affinity);
-
-      const alignedCount = Math.ceil(limit * 0.5);  // half aligned with taste
-      const exploreCount = limit - alignedCount;     // half exploratory
-
-      const aligned = sorted.slice(0, alignedCount);
-      const alignedIds = new Set(aligned.map((a) => a.id));
-
-      // Exploratory: pick from the middle-to-low affinity range, prefer emergent/novel
-      const remaining = sorted.filter((s) => !alignedIds.has(s.id));
-      const exploratory = [];
-
-      // Prefer emergent aesthetics the user hasn't strongly engaged with
-      const emergentPool = remaining.filter((s) => s.kind === "emergent");
-      const canonicalPool = remaining.filter((s) => s.kind !== "emergent");
-
-      // Interleave: emergent first, then canonical backfill
-      const explorePool = [...emergentPool, ...canonicalPool];
-      for (let i = 0; i < explorePool.length && exploratory.length < exploreCount; i++) {
-        exploratory.push(explorePool[i]);
-      }
-
-      picks = [...aligned, ...exploratory];
-    }
-
-    // Shuffle the picks so aligned/exploratory aren't in predictable order
-    for (let i = picks.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [picks[i], picks[j]] = [picks[j], picks[i]];
-    }
+    const picks = rankEmergentDiscoverySeeds({
+      seeds: candidates,
+      posts: [],
+      featsByPostId,
+      tasteVec,
+      tasteEmb,
+      hasTaste,
+      interactionProfile: discoveryInteractionProfile,
+      userId,
+      limit,
+    });
 
     const discovery = picks.map((s) => ({
       id: s.id,
@@ -12464,7 +12759,7 @@ export async function getAestheticDiscovery(req, res) {
       image: s.image,
       seedText: s.seedText,
       seedTags: s.seedTags,
-      affinity: Math.round(s.affinity * 1000) / 1000,
+      affinity: Math.round(Number(s._score || 0) * 1000) / 1000,
     }));
 
     return res.json({ ok: true, traceId, discovery });
@@ -13823,6 +14118,70 @@ export async function getSubAccountPosts(req, res) {
   } catch (err) {
     logger.error({ err, params: req.params, query: req.query, context: 'getSubAccountPosts' }, 'Failed to get subaccount posts');
     return res.status(500).json({ error: err?.message || "Failed to get posts" });
+  }
+}
+
+export async function getSubAccountSavedPosts(req, res) {
+  try {
+    // PHASE-4: kernel-provided runtime context.
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId;
+    const verseType = ctx?.verseType;
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.query?.verseId);
+    const { subAccId } = req.params;
+    const limit = Number(req.query.limit ?? 72);
+    const offset = Number(req.query.offset ?? 0);
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!subAccId) return res.status(400).json({ error: "subAccId is required" });
+    if (!verseType) return res.status(400).json({ error: "verseType is required" });
+
+    const me = await ensureSubaccount(ctx);
+    if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    const target = await fetchRuntimeTargetSubAccount({
+      subAccId,
+      verseType,
+      verseId: numericVerseId,
+    });
+    if (!target) return res.status(404).json({ error: "User not found" });
+
+    const targetSettings = await verseModel.getVerseSettingsForSubAccId({
+      subAccId: target.id,
+      verseType,
+    });
+    const access = buildPrivateAccessState({
+      viewerSubAcc: me,
+      targetSubAcc: target,
+      targetSettings,
+    });
+    if (!access.canViewPrivateContent) {
+      return res.status(403).json({ error: "Account is private", privacy: access });
+    }
+
+    const includePrivateBoards = me?.id != null && String(me.id) === String(target.id);
+    const savedPosts = await verseModel.listSubAccountSavedPosts({
+      verseType,
+      subAccId: target.id,
+      includePrivateBoards,
+      limit,
+      offset,
+    });
+    const visiblePosts = await filterPostsByPrivateAccess({
+      posts: savedPosts,
+      viewerSubAcc: me,
+      verseType,
+    });
+
+    return res.json({
+      ok: true,
+      savedPosts: visiblePosts,
+      posts: visiblePosts,
+      privacy: access,
+    });
+  } catch (err) {
+    logger.error({ err, params: req.params, query: req.query, context: 'getSubAccountSavedPosts' }, 'Failed to get subaccount saved posts');
+    return res.status(500).json({ error: err?.message || "Failed to get saved posts" });
   }
 }
 

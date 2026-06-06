@@ -1202,7 +1202,11 @@ body.main-shell-viewport-lock {
     position: relative;
     z-index: 1;
     width: 100%;
-    max-height: calc(100dvh - var(--mobile-safe-top) - 14px);
+    /* Unified bottom-sheet cap: grow with content up to ~85dvh, then the body
+       region scrolls internally. Matches the edit-profile sheet so every
+       bottom-opening overlay shares one geometry. Short sheets (action/confirm
+       menus) stay content-sized and never get forced tall. */
+    max-height: min(85dvh, calc(100dvh - var(--mobile-safe-top) - 14px));
     margin: 0;
     padding: 8px 12px calc(12px + var(--mobile-safe-bottom) + var(--mobile-keyboard-inset));
     border-radius: 24px 24px 0 0;
@@ -1361,6 +1365,31 @@ body.main-shell-viewport-lock {
 
   .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-mobile-sheet {
     max-height: 100%;
+  }
+
+  /* The verse-preview details card is reused as the body of the shared bottom
+     sheet (embedded phone). The sheet already supplies the glass surface +
+     padding + scroll, so flatten the card's own chrome so it doesn't read as a
+     nested panel. (The portaled sheet lives outside `.main-verse-preview-page`,
+     so the page-scoped override doesn't reach it.) */
+  .main-shell-root.is-phone .main-mobile-sheet-body .main-myverses-showcaseInfoCard.is-preview-page {
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  /* The verse-preview details sheet is tall (content fills toward the 85dvh
+     cap), so the idle `will-change: transform` on swipeable sheets pins it to a
+     GPU layer at a fractional-px height and softens its own text/borders (see
+     phone-overlay-fixed-trap). Drop the idle hint for this sheet — swipe-to-
+     close still drives the transform inline while the finger is down. */
+  .main-shell-root.is-phone .main-mobile-sheet.is-swipeable:has(.main-myverses-showcaseInfoCard) {
+    will-change: auto;
   }
 
   .main-shell-root.is-phone .main-mobile-drawer {
@@ -11301,6 +11330,7 @@ body.main-shell-viewport-lock {
 }
 
 .main-enter-verse-card {
+  position: relative;
   width: min(470px, 92vw);
   height: min(250px, 92vh);
   display: flex;
@@ -11314,6 +11344,29 @@ body.main-shell-viewport-lock {
   padding: 16px 18px;
   text-align: left;
   gap: 15px;
+}
+
+.main-enter-verse-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(0,0,0,.34);
+  color: rgba(255,255,255,.82);
+}
+
+.main-enter-verse-close:hover,
+.main-enter-verse-close:focus-visible {
+  border-color: rgba(255,255,255,.24);
+  background: rgba(255,255,255,.08);
+  color: #fff;
+  outline: none;
 }
 
 .main-enter-verse-question {
@@ -19767,6 +19820,9 @@ body.main-shell-viewport-lock {
   overflow: hidden;
   background: #0a0a0a;
   touch-action: pan-y;
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .shared-post-card-img {
@@ -19774,6 +19830,8 @@ body.main-shell-viewport-lock {
   width: 100%;
   max-height: 320px;
   object-fit: cover;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .shared-post-card-caption {
@@ -19924,6 +19982,9 @@ body.main-shell-viewport-lock {
   background: rgba(6,6,8,.6);
   border: 1px solid rgba(255,255,255,.08);
   touch-action: pan-y;
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
   box-shadow: 0 8px 40px rgba(0,0,0,.3);
 }
 
@@ -19933,6 +19994,8 @@ body.main-shell-viewport-lock {
   max-height: min(68dvh, 680px);
   object-fit: contain;
   border-radius: 14px;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .shared-post-overlay-caption {
@@ -21206,6 +21269,66 @@ body.main-shell-viewport-lock {
 
 .main-share-sheet-friend strong {
   color: rgba(248,250,255,.95);
+}
+
+.main-share-sheet-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 170px;
+  justify-content: center;
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(255,255,255,.1);
+  background:
+    radial-gradient(circle at top left, rgba(255, 79, 154, .14), transparent 46%),
+    rgba(0,0,0,.28);
+}
+
+.main-share-sheet-confirm-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.main-share-sheet-confirm-copy strong {
+  color: rgba(250,252,255,.96);
+  font-size: 1rem;
+}
+
+.main-share-sheet-confirm-copy span {
+  color: rgba(214,223,236,.68);
+  line-height: 1.5;
+}
+
+.main-share-sheet-confirm-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.main-share-sheet-confirm-btn {
+  flex: 1 1 0;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.045);
+  color: rgba(248,250,255,.9);
+  font-weight: 650;
+}
+
+.main-share-sheet-confirm-btn.is-primary {
+  border-color: rgba(255, 79, 154, .42);
+  background: rgba(255, 79, 154, .18);
+  color: #fff;
+}
+
+.main-share-sheet-confirm-btn:disabled {
+  opacity: .62;
+  cursor: wait;
 }
 
 .main-share-public-shell {
@@ -22745,29 +22868,52 @@ body.main-shell-viewport-lock {
   .main-verse-preview-page.is-phone-preview .main-verse-preview-productGrid {
     display: none;
   }
-  /* The rail becomes a full-width bottom sheet. Pure black, fixed above the
-     mobile dock/topbar so an open panel hides the section nav; slides fully off
-     when swiped down (book button reopens). */
+  /* Full-cover scrim behind the open drawer — makes it a real modal: dims the
+     hero and intercepts taps/scroll so the page behind can't be scrolled out
+     of (matches the unified bottom-sheet contract). Tap closes the drawer.
+     Sits one layer below the drawer, above all other preview chrome. */
+  .main-verse-preview-page.is-phone-preview .main-verse-preview-scrim {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: calc(var(--mobile-overlay-z, 240) + 7);
+    border: 0;
+    background: rgba(0, 0, 0, .6);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    animation: main-mobile-scrim-in .24s ease both;
+  }
+
+  /* The rail becomes a full-width bottom sheet that matches the unified
+     main-glass bottom-sheet contract (edit-profile / friends sheets): glass
+     surface + blur, rounded top, ~85dvh cap with internal scroll, fixed above
+     the mobile dock/topbar so an open panel hides the section nav. Slides up on
+     open and fully off when swiped down (book button reopens). */
   .main-verse-preview-page.is-phone-preview .main-myverses-showcaseRail.is-preview-page {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
     z-index: calc(var(--mobile-overlay-z, 240) + 8);
-    height: 82dvh;
-    max-height: 82dvh;
+    height: auto;
+    max-height: min(85dvh, calc(100dvh - var(--mobile-safe-top) - 14px));
     overflow: hidden;
-    border-radius: 20px 20px 0 0;
-    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 24px 24px 0 0;
+    border: 1px solid var(--mobile-border-strong, rgba(255, 255, 255, .14));
     border-bottom: 0;
-    background: #000;
-    padding: 2px 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+    background: var(--mobile-glass-strong, rgba(12, 12, 16, .92));
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    color: rgba(255, 255, 255, .94);
+    padding: 8px 12px calc(12px + env(safe-area-inset-bottom, 0px));
     display: flex;
     flex-direction: column;
-    box-shadow: 0 -18px 48px rgba(0, 0, 0, .7);
+    overscroll-behavior: contain;
+    box-shadow: 0 -20px 60px rgba(0, 0, 0, .58);
     transform: translateY(102%);
     pointer-events: none;
-    transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+    transition: transform .3s cubic-bezier(.32, .72, 0, 1);
   }
   .main-verse-preview-page.is-phone-preview.is-phone-drawer-open .main-myverses-showcaseRail.is-preview-page {
     transform: translateY(0);
@@ -22818,18 +22964,19 @@ body.main-shell-viewport-lock {
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
-    padding-top: 4px;
+    padding: 12px 0 0;
     background: transparent;
     border: 0;
     box-shadow: none;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
-  /* Drag handle button at the top of the drawer. */
+  /* Drag handle button at the top of the drawer — mirrors the unified
+     .main-mobile-sheet-handle (42x4 grip) so it reads identically. */
   .main-verse-preview-drawer-handle {
     flex: 0 0 auto;
     width: 100%;
-    padding: 10px 0 12px;
+    padding: 6px 0 8px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -22841,15 +22988,63 @@ body.main-shell-viewport-lock {
   }
   .main-verse-preview-drawer-grip {
     display: block;
-    width: 44px;
+    width: 42px;
     height: 4px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, .3);
+    background: rgba(255, 255, 255, .2);
     transition: background-color .18s ease, transform .18s ease;
   }
   .main-verse-preview-page.is-phone-drawer-open .main-verse-preview-drawer-grip {
-    background: rgba(255, 255, 255, .55);
-    transform: scaleY(1.4);
+    background: rgba(255, 255, 255, .4);
+  }
+
+  /* Sheet header — kicker + title + close button, matching the unified
+     .main-mobile-sheet-header on the edit-profile / friends sheets. */
+  .main-verse-preview-sheet-header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 2px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, .06);
+  }
+  .main-verse-preview-sheet-heading {
+    min-width: 0;
+  }
+  .main-verse-preview-sheet-kicker {
+    margin: 0 0 2px;
+    color: rgba(255, 255, 255, .48);
+    font-size: .66rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .main-verse-preview-sheet-heading h3 {
+    margin: 0;
+    color: rgba(255, 255, 255, .95);
+    font-size: 1.05rem;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .main-verse-preview-sheet-close {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .12);
+    background: rgba(255, 255, 255, .06);
+    color: rgba(255, 255, 255, .9);
+    transition: background-color .16s ease, transform .14s ease;
+  }
+  .main-verse-preview-sheet-close:active {
+    transform: scale(.92);
+    background: rgba(255, 255, 255, .12);
   }
 
   /* ---------------- Streaming-style verse library (phone) ----------------
@@ -23117,6 +23312,30 @@ body.main-shell-viewport-lock {
     border-radius: 0;
     padding-top: calc(var(--mobile-safe-top) + 8px);
     padding-bottom: calc(var(--mobile-safe-bottom) + 10px);
+  }
+
+  .main-shell-root.is-phone .vc-header {
+    padding-right: 64px;
+  }
+
+  .main-shell-root.is-phone .vc-closeBtn {
+    position: fixed;
+    top: calc(var(--mobile-safe-top) + 10px);
+    right: max(12px, var(--mobile-safe-right));
+    z-index: 3;
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(0,0,0,.62);
+    color: rgba(255,255,255,.92);
+    font-size: 1.5rem;
+    line-height: 1;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
 
   .main-shell-root.is-phone .vc-body {
@@ -23906,6 +24125,8 @@ body.main-shell-viewport-lock {
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-focused-post-media-viewport {
     min-height: min(300px, 68vw) !important;
     max-height: min(70dvh, 640px) !important;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pinch-zoom;
   }
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-collapse.is-open,
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-collapse.is-open .main-profile-collapse-inner {
@@ -24133,8 +24354,8 @@ body.main-shell-viewport-lock {
     position: relative;
     width: 100%;
     max-width: 100%;
-    height: 90dvh;
-    max-height: 90dvh;
+    height: 85dvh;
+    max-height: 85dvh;
     border-radius: 20px 20px 0 0;
     display: flex;
     flex-direction: column;
@@ -24378,6 +24599,45 @@ body.main-shell-viewport-lock {
   }
 
   /* Profile share sheet (ShareSheetModal, used from profile + content) */
+  /* Generic surface modal → native bottom sheet on phone. Same skin, but
+     anchored to the bottom edge, full width, ~85dvh cap with the body region
+     scrolling internally, a grab handle on the header, and a slide-up entrance.
+     Matches the unified bottom-sheet contract shared with the share/action
+     sheets and the edit-profile sheet. */
+  .main-shell-root.is-phone .main-surface-modal-overlay {
+    place-items: end stretch;
+    padding: 0;
+  }
+  .main-shell-root.is-phone .main-surface-modal-card {
+    width: 100%;
+    max-width: 100%;
+    max-height: min(85dvh, calc(100dvh - var(--mobile-safe-top) - 12px));
+    border-radius: 22px 22px 0 0;
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    animation: main-mobile-sheet-rise .32s cubic-bezier(.32, .72, 0, 1) both;
+  }
+  .main-shell-root.is-phone .main-surface-modal-card[data-dragging="true"] {
+    will-change: transform;
+  }
+  .main-shell-root.is-phone .main-surface-modal-head {
+    position: relative;
+    touch-action: none;
+    cursor: grab;
+    padding-top: 22px;
+  }
+  .main-shell-root.is-phone .main-surface-modal-head::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 42px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .22);
+  }
+
   .main-shell-root.is-phone .main-share-sheet-overlay {
     z-index: 250;
     align-items: flex-end;
@@ -24387,7 +24647,7 @@ body.main-shell-viewport-lock {
     position: relative;
     width: 100%;
     max-width: 100%;
-    max-height: calc(100dvh - var(--mobile-safe-top) - 12px);
+    max-height: min(85dvh, calc(100dvh - var(--mobile-safe-top) - 12px));
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
@@ -24411,7 +24671,7 @@ body.main-shell-viewport-lock {
     position: relative;
     width: 100%;
     max-width: 100%;
-    max-height: calc(100dvh - var(--mobile-safe-top, 0px) - 12px);
+    max-height: min(85dvh, calc(100dvh - var(--mobile-safe-top, 0px) - 12px));
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
@@ -24582,6 +24842,9 @@ body.main-shell-viewport-lock {
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
   }
+  .main-settings-shell.is-phone-settings:not(.is-phone-settings-detail) .main-settings-body {
+    gap: 0;
+  }
   .main-settings-shell.is-phone-settings .main-settings-rail-wrap {
     position: static;
     top: auto;
@@ -24589,6 +24852,10 @@ body.main-shell-viewport-lock {
     flex: 0 0 auto;
     width: 100%;
     max-width: 100%;
+  }
+  .main-settings-shell.is-phone-settings.is-phone-settings-detail .main-settings-rail-wrap,
+  .main-settings-shell.is-phone-settings:not(.is-phone-settings-detail) .main-settings-content-shell {
+    display: none;
   }
   .main-settings-shell.is-phone-settings .main-settings-rail {
     display: flex;
@@ -26334,26 +26601,34 @@ body.main-shell-viewport-lock {
     align-items: center;
     padding: 16px;
     padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    box-sizing: border-box;
   }
 
   .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-modal-card {
     width: 100%;
-    max-width: 100%;
+    max-width: calc(100vw - 32px);
     max-height: calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 32px);
     overflow-y: auto;
+    overflow-x: hidden;
     box-sizing: border-box;
   }
 
   .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-slot-edit-overlay,
   .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-enter-verse-overlay {
     padding: 16px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    box-sizing: border-box;
   }
 
   .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-slot-edit-panel {
     width: 100%;
-    max-width: 100%;
+    max-width: calc(100vw - 32px);
     max-height: calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 32px);
     overflow-y: auto;
+    overflow-x: hidden;
     box-sizing: border-box;
     padding: 16px;
   }
@@ -26364,10 +26639,18 @@ body.main-shell-viewport-lock {
 
   .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-enter-verse-card {
     width: 100%;
-    max-width: 100%;
+    max-width: calc(100vw - 32px);
     height: auto;
     min-height: 200px;
     box-sizing: border-box;
+    overflow-x: hidden;
+  }
+
+  .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-slot-edit-select,
+  .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-modal-card select,
+  .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-modal-card textarea {
+    max-width: 100%;
+    min-width: 0;
   }
 }
 

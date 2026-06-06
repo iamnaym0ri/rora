@@ -55,6 +55,29 @@ function isGifAttachment(item) {
   return String(item?.type || "").toLowerCase() === "gif";
 }
 
+function isMessagePhoneSwipeExcludedTarget(target) {
+  const node = target instanceof Element ? target : null;
+  if (!node) return false;
+  return !!node.closest([
+    "button",
+    "a",
+    "input",
+    "textarea",
+    "select",
+    "option",
+    "label",
+    "[contenteditable='true']",
+    "[data-message-carousel='true']",
+    ".shared-post-card-media",
+    ".shared-post-overlay-media",
+    ".shared-post-carousel-btn",
+    ".main-chat-media-grid",
+    ".main-chat-media-item",
+    ".main-message-composer",
+    ".main-mobile-sheet",
+  ].join(", "));
+}
+
 function normalizeGifPayload(gif) {
   if (!gif || typeof gif !== "object") return null;
   const providerId = String(gif.providerId || gif.id || "").trim();
@@ -2516,6 +2539,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const phoneSwipeRef = useRef(null);
   const onPhoneSwipeStart = useCallback((event) => {
     if (!isPhone) return;
+    if (isMessagePhoneSwipeExcludedTarget(event.target)) {
+      phoneSwipeRef.current = null;
+      return;
+    }
     const touch = event.touches?.[0];
     if (!touch) return;
     phoneSwipeRef.current = { x: touch.clientX, y: touch.clientY };

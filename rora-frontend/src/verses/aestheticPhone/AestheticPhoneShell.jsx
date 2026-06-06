@@ -57,6 +57,9 @@ const PATH_TO_TAB = {
 
 // Matches `/verse/<name>/feed/item` (with optional trailing slash / query).
 const FEED_ITEM_PATH_REGEX = /\/feed\/item\/?$/i;
+// Matches the bare `/verse/<name>/feed` landing (NOT `/feed/item`). Used by the
+// deep-link URL-repair effect so it only acts on the cold-entry feed landing.
+const FEED_LANDING_PATH_REGEX = /\/feed\/?$/i;
 // Matches `/verse/<name>/compose` (Phase 4 — full-screen composer route).
 const COMPOSE_PATH_REGEX = /\/compose\/?$/i;
 
@@ -185,7 +188,34 @@ export default function AestheticPhoneShell({ verseName }) {
     [onPostFocusUrl, location.search]
   );
   const statePostId = String(routeState?.postFocus?.postId || "").trim();
-  const postFocusOpen = Boolean(onPostFocusUrl && (urlPostId || statePostId));
+  // Post Focus is open when EITHER the URL says so (direct link / browser
+  // back) OR routeState.postFocus is populated. The state branch matters for
+  // cold-entry deep links (DM "open verse post" → `/feed?focusPostId=X`):
+  // verseNav fires OPEN_POST_FOCUS which sets routeState.postFocus, but its
+  // `/feed/item` URL navigation can lose a race against the focusPostId
+  // cleanup/verseId-sync effects (designed for desktop, where the pathname
+  // stays on /feed). Keying off the committed state makes the surface open
+  // reliably; the effect below then repairs the URL to /feed/item so browser
+  // back + scroll restoration still work.
+  const postFocusOpen = Boolean(statePostId || (onPostFocusUrl && urlPostId));
+
+  // URL repair for the deep-link race described above. When postFocus is open
+  // by state but the URL is still the bare /feed landing, drive it to
+  // /feed/item so the shell's URL contract (FEED_ITEM_PATH_REGEX) holds.
+  // Scoped to the /feed landing (not /feed/item, and not other tabs) so it
+  // only acts on the cold-entry deep link and never fights a Post Focus close
+  // that returns to a different surface.
+  const onFeedLandingUrl = useMemo(
+    () => FEED_LANDING_PATH_REGEX.test(String(location.pathname || "")),
+    [location.pathname]
+  );
+  useEffect(() => {
+    if (!statePostId || onPostFocusUrl || !onFeedLandingUrl) return;
+    navigate(
+      `/verse/${encodeURIComponent(verseName)}/feed/item?postId=${encodeURIComponent(statePostId)}`,
+      { replace: true, state: routeState }
+    );
+  }, [statePostId, onPostFocusUrl, onFeedLandingUrl, navigate, verseName, routeState]);
 
   // Phase 4 — derive composer-open state from the URL pattern + optional
   // routeState slice. URL is the source of truth so direct-link entry

@@ -59,6 +59,7 @@ const FEED_ITEMS = [
 
 type Phase2MockOptions = {
   feedMode?: "items" | "empty" | "error" | "loading";
+  exploreMode?: "items" | "empty" | "error";
 };
 
 async function mockPhase2Api(page: Page, options: Phase2MockOptions = {}) {
@@ -119,6 +120,37 @@ async function mockPhase2Api(page: Page, options: Phase2MockOptions = {}) {
     }
 
     if (path.endsWith("/verses/aesthetics/explore") && method === "GET") {
+      if (options.exploreMode === "error") {
+        return route.fulfill({
+          status: 500,
+          contentType: "application/json",
+          body: JSON.stringify({ error: "fixture explore failure" }),
+        });
+      }
+      if (options.exploreMode === "empty") {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            trending: [],
+            emergent: [],
+            tasteRow: [
+              {
+                id: "goth",
+                title: "Goth",
+                subtitle: "dark lace, noir texture",
+                seedText: "goth dark lace noir",
+              },
+              {
+                id: "fairycore",
+                title: "Fairycore",
+                subtitle: "soft green light and glimmer",
+                seedText: "fairycore green glimmer soft",
+              },
+            ],
+          }),
+        });
+      }
       return route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -217,6 +249,16 @@ async function mockPhase2Api(page: Page, options: Phase2MockOptions = {}) {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify({ ok: true, posts: [] }),
+      });
+    }
+
+    const profileSavedMatch = path.match(/\/verses\/users\/subacc\/([^/]+)\/saved$/);
+    if (profileSavedMatch && method === "GET") {
+      await record();
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ ok: true, savedPosts: [] }),
       });
     }
 
@@ -459,6 +501,16 @@ test.describe("aesthetic-phone-feed-explore-phase2", () => {
       window.visualViewport?.dispatchEvent(new Event("resize"));
     }, PHONE_ROOT_SELECTOR);
     await expect(tabbar).toHaveAttribute("data-hidden", "true");
+  });
+
+  test("Explore falls back when explore rails return sparse payloads", async ({ page }) => {
+    await page.setViewportSize(PHONE_VIEWPORTS[1]);
+    await gotoAestheticPhone(page, "explore", { exploreMode: "empty" });
+
+    await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="trending-tags"] [data-role="mobile-trending-post"]`)).toHaveCount(2);
+    await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="mobile-discover-new-aesthetics"] .av-phone-style-card`)).toHaveCount(2);
+    await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="mobile-discover-new-aesthetics"]`)).toContainText("Discover aesthetics");
+    await expect(page.locator(`${PHONE_ROOT_SELECTOR} [data-role="mobile-discover-new-aesthetics"]`)).toContainText("Fairycore");
   });
 
   test("desktop and tablet-range Aesthetic paths do not mount the phone shell", async ({ page }) => {
