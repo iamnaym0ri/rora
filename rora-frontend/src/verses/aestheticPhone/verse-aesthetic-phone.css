@@ -801,13 +801,18 @@
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-explore {
-  flex: 1 1 auto;
-  height: 100%;
   min-height: 0;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  /* The body row was `minmax(0, 1fr)`, which fills the leftover height of an
+   * internal-scroll grid. But `.av-phone-explore` only resolves a definite
+   * height when an ancestor has one, and `.av-phone-routePane` is `min-height:
+   * 100%` (indefinite) — so the grid height is indefinite. Chromium then sizes
+   * the `1fr` row to its content, but WebKit (iOS Safari / iOS Chrome) resolves
+   * `1fr` of indefinite free space to 0, and the body's `overflow: hidden`
+   * clips discovery + trending to nothing. `auto` sizes the row to content on
+   * every engine; the screen already scrolls via the outer `.av-phone-content`. */
+  grid-template-rows: auto auto;
   gap: 12px;
-  overflow: hidden;
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-explore__sticky {
@@ -1117,6 +1122,10 @@
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-discovery-card {
   position: relative;
+  /* See profile grid: WebKit ignores aspect-ratio on native <button> controls,
+   * collapsing the discovery tiles. Drop the native appearance so iOS honors it. */
+  -webkit-appearance: none;
+  appearance: none;
   width: 100%;
   min-width: 0;
   /* Editorial 4:3 cover so labels read against media on every viewport. */
@@ -2010,6 +2019,10 @@
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__relatedCard {
   position: relative;
+  /* WebKit ignores aspect-ratio on native <button> controls — without this the
+   * related tiles collapse to ~0px on iOS Safari / iOS Chrome. */
+  -webkit-appearance: none;
+  appearance: none;
   display: block;
   width: 100%;
   aspect-ratio: 4 / 5;
@@ -5887,6 +5900,12 @@
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-grid__item {
   position: relative;
+  /* WebKit ignores `aspect-ratio` on native form controls, so a <button> with
+   * no explicit height collapses to ~0px and the grid renders blank on
+   * iOS Safari / iOS Chrome. Stripping the native button appearance makes
+   * WebKit size it as a normal box and honor aspect-ratio. */
+  -webkit-appearance: none;
+  appearance: none;
   aspect-ratio: 1;
   min-width: 0;
   overflow: hidden;
