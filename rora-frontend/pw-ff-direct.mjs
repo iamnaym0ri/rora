@@ -1,0 +1,23 @@
+import { firefox } from "playwright";
+import fs from "node:fs";
+const COOKIE_LINE = fs.readFileSync("/tmp/rora_session.txt","utf8").split("\n").find(l=>l.startsWith("COOKIE ")).replace("COOKIE ","").trim();
+const [,cv]=COOKIE_LINE.match(/^connect\.sid=(.+)$/);
+const b=await firefox.launch({headless:true});
+const c=await b.newContext({viewport:{width:390,height:844}});
+await c.addCookies([{name:"connect.sid",value:decodeURIComponent(cv),domain:"api.rorasocial.com",path:"/",httpOnly:true,secure:true,sameSite:"None"}]);
+const p=await c.newPage();
+const errs=[];
+p.on("pageerror",e=>{errs.push("PAGEERROR: "+e.message);console.log("[pageerror]",e.message);});
+p.on("console",m=>{if(m.type()==="error"){errs.push(m.text());console.log("[console.error]",m.text());}});
+await p.goto("https://rorasocial.com/verse/aesthetics/profile",{waitUntil:"networkidle",timeout:60000}).catch(e=>console.log("goto",e.message));
+await p.waitForTimeout(5000);
+await p.screenshot({path:"/tmp/ff-direct-profile.png",fullPage:true});
+const d=await p.evaluate(()=>{
+  const phone=document.querySelector(".av-phone-profile");
+  const items=document.querySelectorAll(".av-phone-profile-grid__item");
+  const imgs=Array.from(document.querySelectorAll(".av-phone-profile-grid__item img"));
+  return {phonePresent:!!phone, mode:phone?.getAttribute("data-profile-mode"), tabs:document.querySelector('[data-role="profile-tabs"]')?.innerText, items:items.length, imgsLoaded:imgs.filter(i=>i.complete&&i.naturalWidth>0).length, imgsBroken:imgs.filter(i=>i.complete&&i.naturalWidth===0).length, empty:document.querySelector(".av-phone-profile__empty")?.innerText||null};
+});
+console.log("FF DIRECT PROFILE:",JSON.stringify(d,null,2));
+console.log("errors:",errs.length);
+await b.close();
