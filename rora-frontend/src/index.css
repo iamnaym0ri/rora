@@ -67,6 +67,20 @@ body {
   background-color: #000000;
 }
 
+/* Native-app scroll model: when the phone Verse runtime is mounted, freeze the
+ * document so the shell stays put and only inner regions (.av-phone-content,
+ * bottom sheets, full-route panes) scroll. Scoped with :has() so auth and
+ * marketing routes keep ordinary page scrolling. overscroll-behavior kills the
+ * iOS rubber-band / pull-to-refresh that made the whole app drift. */
+html:has(.rora-verse-runtime.is-phone),
+body:has(.rora-verse-runtime.is-phone),
+#root:has(.rora-verse-runtime.is-phone) {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 h1 {
   font-size: 3.2em;
   line-height: 1.1;

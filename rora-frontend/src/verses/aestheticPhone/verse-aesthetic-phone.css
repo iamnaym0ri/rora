@@ -5899,14 +5899,16 @@
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-grid__item {
+  /* A <button> never reliably honors `aspect-ratio` — Chromium and WebKit
+   * both ignore it on form controls (even with `appearance: none`), so the
+   * button collapsed to ~0px and the whole posts/saved grid rendered blank
+   * while the data was present. Force normal block flow and drive the square
+   * with the intrinsic-ratio padding technique, which every engine applies to
+   * a real block's `::before`. The image/text fill the box absolutely. */
+  display: block;
   position: relative;
-  /* WebKit ignores `aspect-ratio` on native form controls, so a <button> with
-   * no explicit height collapses to ~0px and the grid renders blank on
-   * iOS Safari / iOS Chrome. Stripping the native button appearance makes
-   * WebKit size it as a normal box and honor aspect-ratio. */
   -webkit-appearance: none;
   appearance: none;
-  aspect-ratio: 1;
   min-width: 0;
   overflow: hidden;
   border: 0;
@@ -5916,6 +5918,12 @@
   padding: 0;
 }
 
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-grid__item::before {
+  content: "";
+  display: block;
+  padding-top: 100%;
+}
+
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-grid__item img,
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-board-card__covers img,
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-board-detail__masonry img,
@@ -5923,6 +5931,14 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* The grid item is sized by the ::before ratio box, so its real content
+ * (image or the text fallback) is pulled out of flow and pinned to the box. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-grid__item img,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-grid__item > span:not(.av-phone-profile-grid__edit) {
+  position: absolute;
+  inset: 0;
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile-grid__item > span:not(.av-phone-profile-grid__edit) {

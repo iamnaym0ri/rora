@@ -561,6 +561,13 @@ export default function AestheticPhoneComposer({ verseName }) {
       if (uploading || discardConfirm || showVisibilitySheet) return;
       const interactive = event.target?.closest?.("button, a, input, textarea, select");
       if (interactive) return;
+      // The swipe-to-close gesture must only arm from the chrome, never from
+      // inside the scrollable body. The media strip scrolls horizontally and
+      // the body scrolls vertically, so a drift during those interactions — or
+      // a stray pointer event fired as the native file picker dismisses — was
+      // closing the composer mid-task ("shaky" file select). Arming only from
+      // the header keeps the back-swipe without hijacking content gestures.
+      if (event.target?.closest?.('[data-role="composer-body"]')) return;
       exitSwipeRef.current = {
         x: event.clientX,
         y: event.clientY,

@@ -60,6 +60,7 @@ import {
   ScrollText,
   Sparkles,
 } from "lucide-react";
+import toast from "react-hot-toast";
 import axios from "../../axios.jsx";
 import {
   getPacketAuthorUsername,
@@ -1548,6 +1549,7 @@ function SaveSheet({ postId, verseType, verseId, subAccId, onClose, onSaveDelta,
             return next;
           });
           onSaveDelta?.(1);
+          toast.success(`Saved to ${board?.name || "board"}`);
         }
         onBoardMutation?.();
       } catch (err) {
