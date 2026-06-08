@@ -6456,7 +6456,13 @@ export default function ProfileSection() {
       ) : null}
 
       {isPhone ? (
-        <>
+        // Portal to the shell root: the section has `contain: layout paint`
+        // (view-transition isolation), which makes it the containing block for
+        // `position: fixed`, so an in-section sheet was trapped below the topbar
+        // — its scrim couldn't cover the chrome, leaving the page interactive.
+        // Mounting at the root (like the edit sheet) restores a true viewport
+        // overlay: full scrim, scroll-locked behind, swipe-to-close.
+        <PhoneOverlayPortal enabled={isPhone}>
           <MobileActionSheet
             open={phoneActionsOpen}
             title="Profile actions"
@@ -6500,7 +6506,7 @@ export default function ProfileSection() {
               {renderFriendsList(false)}
             </div>
           </MobileBottomSheet>
-        </>
+        </PhoneOverlayPortal>
       ) : null}
     </section>
   );

@@ -193,7 +193,24 @@
       "Bash(sed -n '11783,11990p' src/main/main.css)",
       "Bash(ls /home/iamnaym0ri/.claude/projects/-home-iamnaym0ri-projects-rora/memory/ 2>&1 | head; echo \"---wrong path---\"; ls /home/iamnaym0ri/projects/rora/.claude/projects/-home-iamnaym0ri-projects-rora/memory/ 2>&1 | head)",
       "Read(//home/iamnaym0ri/.claude/projects/-home-iamnaym0ri-projects-rora/memory/**)",
-      "Bash(mv /home/iamnaym0ri/projects/rora/.claude/projects/-home-iamnaym0ri-projects-rora/memory/phone-overlay-fixed-trap.md /home/iamnaym0ri/.claude/projects/-home-iamnaym0ri-projects-rora/memory/phone-overlay-fixed-trap.md)"
+      "Bash(mv /home/iamnaym0ri/projects/rora/.claude/projects/-home-iamnaym0ri-projects-rora/memory/phone-overlay-fixed-trap.md /home/iamnaym0ri/.claude/projects/-home-iamnaym0ri-projects-rora/memory/phone-overlay-fixed-trap.md)",
+      "Bash(cd /tmp && echo \"=== profile-grid__item rule in LIVE css ===\" && grep -o \"av-phone-profile-grid__item[^{]*{[^}]*}\" live.css | head -8 && echo \"\" && echo \"=== where padding-top:100% lives \\(context 120 chars before\\) ===\" && grep -oP \".{160}padding-top:100%\" live.css | head && echo \"\" && echo \"=== explore__body and __scroll in live ===\" && grep -o \"av-phone-explore__body[^{]*{[^}]*}\" live.css | head && grep -o \"av-phone-explore__scroll[^,{]*[^{]*{[^}]*}\" live.css | head -3)",
+      "Read(//tmp/**)",
+      "Bash(sed 's#<link rel=\"stylesheet\" href=\"file:///home/iamnaym0ri/projects/rora/rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css\">#<link rel=\"stylesheet\" href=\"__TRACKED_VAR__/index.css\"><link rel=\"stylesheet\" href=\"__TRACKED_VAR__/App.css\"><link rel=\"stylesheet\" href=\"__TRACKED_VAR__/verse.css\"><link rel=\"stylesheet\" href=\"__TRACKED_VAR__/verseNav.css\"><link rel=\"stylesheet\" href=\"__TRACKED_VAR__/verse-channel-hub.css\"><link rel=\"stylesheet\" href=\"__TRACKED_VAR__/verses/aestheticPhone/verse-aesthetic-phone.css\">#' /tmp/real.html)",
+      "Bash(sed 's#/tmp/real.html#/tmp/realall.html#' /tmp/real.cjs)",
+      "Bash(sed -n '1238,1241p' src/verses/aestheticPhone/verse-aesthetic-phone.css)",
+      "Bash(sed -n '1344,1347p' src/verses/aestheticPhone/verse-aesthetic-phone.css)",
+      "Bash(sed -n '1289,1302p' src/verses/aestheticPhone/verse-aesthetic-phone.css)",
+      "Bash(read l *)",
+      "Bash(:)",
+      "Bash(rm -f /tmp/gridtest.* /tmp/real.* /tmp/realall.* /tmp/bisect.* /tmp/diag*.* /tmp/explore.* /tmp/live.* /tmp/live.png 2>/dev/null; echo \"cleaned\")",
+      "Bash(sed -n '78,130p' src/blocks/features/exploreBlock.jsx)",
+      "Bash(sed -n '39,70p' src/verses/aestheticPhone/AestheticPhoneExplore.jsx)",
+      "Bash(rm -f /tmp/exp.html /tmp/exp.cjs /tmp/expshot.* 2>/dev/null; echo cleaned)",
+      "Bash(rm -f /tmp/trap.* /tmp/sheet.* 2>/dev/null; echo cleaned)"
+    ],
+    "additionalDirectories": [
+      "/tmp"
     ]
   }
 }

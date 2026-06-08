@@ -800,18 +800,26 @@
   background: var(--av-bg);
 }
 
+/* The explore uses the internal-scroll model: the content area is frozen
+ * (`overflow: hidden` above) and only `.av-phone-explore__scroll` / the search
+ * overlay scroll, so the sticky search + segment bar stays put. For the bounded
+ * `1fr` body row below to resolve (and not collapse to 0 on WebKit), the height
+ * must be DEFINITE all the way down: content[data-tab="explore"] is a fixed-
+ * height flex column, so its route pane must fill it as a bounded flex child. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-content[data-tab="explore"] > .av-phone-routePane {
+  flex: 1;
+  min-height: 0;
+}
+
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-explore {
+  /* Fill the (now definite-height) route pane so the `minmax(0, 1fr)` body row
+   * has a real height to subtract the sticky row from — without this the body
+   * was content-sized, the content area's `overflow: hidden` clipped everything
+   * below the fold (trending + discover), and nothing scrolled. */
+  height: 100%;
   min-height: 0;
   display: grid;
-  /* The body row was `minmax(0, 1fr)`, which fills the leftover height of an
-   * internal-scroll grid. But `.av-phone-explore` only resolves a definite
-   * height when an ancestor has one, and `.av-phone-routePane` is `min-height:
-   * 100%` (indefinite) — so the grid height is indefinite. Chromium then sizes
-   * the `1fr` row to its content, but WebKit (iOS Safari / iOS Chrome) resolves
-   * `1fr` of indefinite free space to 0, and the body's `overflow: hidden`
-   * clips discovery + trending to nothing. `auto` sizes the row to content on
-   * every engine; the screen already scrolls via the outer `.av-phone-content`. */
-  grid-template-rows: auto auto;
+  grid-template-rows: auto minmax(0, 1fr);
   gap: 12px;
 }
 
@@ -1220,6 +1228,12 @@
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-trending-card,
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-style-card {
   position: relative;
+  /* Fill the rail's auto-column. Required because verse.css's global
+   * `button { width: fit-content }` leaks into the phone runtime, and these
+   * cards' content (img/shade/copy) is all absolutely positioned — so without
+   * an explicit width they shrink to 0 and the Trending / Discover rails look
+   * empty. See the matching note on .av-phone-profile-grid__item. */
+  width: 100%;
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--av-border);
@@ -5904,9 +5918,16 @@
    * button collapsed to ~0px and the whole posts/saved grid rendered blank
    * while the data was present. Force normal block flow and drive the square
    * with the intrinsic-ratio padding technique, which every engine applies to
-   * a real block's `::before`. The image/text fill the box absolutely. */
+   * a real block's `::before`. The image/text fill the box absolutely.
+   * `width: 100%` is mandatory: verse.css ships a global, unscoped
+   * `button { width: fit-content }` that leaks into the phone runtime and wins
+   * over the (width-less) item rule, shrinking the button to its content. Its
+   * only in-flow child is the ratio `::before` (zero intrinsic inline size), so
+   * the button collapsed to 0 width → `padding-top: 100%` resolved against 0 →
+   * the whole posts/saved grid rendered as a 0-height strip. */
   display: block;
   position: relative;
+  width: 100%;
   -webkit-appearance: none;
   appearance: none;
   min-width: 0;
