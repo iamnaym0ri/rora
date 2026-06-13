@@ -247,8 +247,25 @@ export function buildLookIntoRows(summaries = [], metaMap = {}, priority = {}) {
     const verseMeta = getVerseMeta(verseKey, metaMap);
     const comingSoon = isComingSoonVerse(verseKey);
     const baseCaps = summary?.capabilities || {};
+    // Phase 5: distinguish self-verse instances that share the base template key
+    // (`aesthetic_club`). `verseKey` stays the versetype (API param + meta lookup);
+    // `instanceKey` is the per-instance grouping/selection key so two self-verses
+    // never collapse into one Look Into row.
+    const verseIdNum = Number(summary?.verseId);
+    const hasVerseId = Number.isFinite(verseIdNum) && verseIdNum > 0;
+    const isPredefined = summary?.isPredefined === true;
+    const instanceKey = (!isPredefined && hasVerseId) ? `v:${verseIdNum}` : verseKey;
     const base = {
       verseKey,
+      instanceKey,
+      verseId: hasVerseId ? verseIdNum : null,
+      slug: summary?.slug || null,
+      isPredefined,
+      defaultSurface: summary?.defaultSurface || null,
+      recipeKey: summary?.recipeKey || null,
+      templateKey: summary?.templateKey || null,
+      legacyVerseKey: summary?.legacyVerseKey || verseKey,
+      instanceNavTarget: summary?.instanceNavTarget || null,
       verseName: summary?.verseName || verseMeta?.displayName || verseKey,
       accentColor: summary?.accentColor || verseMeta?.accentColor || "#8ea0b9",
       fontClass: summary?.fontClass || verseMeta?.fontClass || "",
@@ -325,7 +342,9 @@ export function buildLookIntoRows(summaries = [], metaMap = {}, priority = {}) {
 export function groupLookIntoByVerse(rows = []) {
   const grouped = new Map();
   for (const row of rows || []) {
-    const key = String(row?.verseKey || "unknown");
+    // Phase 5: group by the per-instance key so two self-verses sharing
+    // `aesthetic_club` do not collapse into one Look Into group.
+    const key = String(row?.instanceKey || row?.verseKey || "unknown");
     if (!grouped.has(key)) grouped.set(key, []);
     grouped.get(key).push(row);
   }

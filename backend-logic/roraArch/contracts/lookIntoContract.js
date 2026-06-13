@@ -114,6 +114,16 @@ export function buildLookIntoSummary({
   slug = null,
   isPredefined = false,
   defaultSurface = null,
+  // Phase 5 canonical instance identity. `templateKey` is the base template
+  // (`aesthetic_club` for self-verses — NOT identity). `legacyVerseKey` is the
+  // versetype, carried for compatibility only. `recipeKey`/`recipeInstanceId`
+  // distinguish recipe instances (e.g. channel_hub). `navTarget` is a safe,
+  // pre-built canonical re-entry target (never /verse/aesthetic_club).
+  templateKey = null,
+  legacyVerseKey = null,
+  recipeKey = null,
+  recipeInstanceId = null,
+  navTarget = null,
 }) {
   return {
     verseKey,
@@ -144,6 +154,11 @@ export function buildLookIntoSummary({
     slug: slug || null,
     isPredefined: isPredefined === true,
     defaultSurface: defaultSurface || null,
+    templateKey: templateKey || null,
+    legacyVerseKey: legacyVerseKey || null,
+    recipeKey: recipeKey || null,
+    recipeInstanceId: recipeInstanceId || null,
+    instanceNavTarget: navTarget || null,
   };
 }
 

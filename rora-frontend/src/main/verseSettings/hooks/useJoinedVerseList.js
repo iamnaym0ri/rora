@@ -2,6 +2,43 @@ import { useCallback, useEffect, useState } from "react";
 import axios from "../../../axios.jsx";
 import { normalizeVerseKey } from "../lib/validateVerseKey.js";
 import { sortRowsByMainPriority } from "../../utils/versePriority.js";
+import { normalizeVerseInstanceRef } from "../../utils/verseInstanceRef.js";
+
+// PHASE 3 — instance-native settings isolation. Two self-verses share the
+// `aesthetic_club` template key, so default/pin/favourite for a self-verse must
+// resolve from the verseId lists, never the shared key. Predefined verses (one
+// verse per key) keep legacy key matching.
+function toNumericIdSet(values) {
+  return new Set(
+    (Array.isArray(values) ? values : [])
+      .map((v) => Number(v))
+      .filter((n) => Number.isFinite(n) && n > 0)
+  );
+}
+
+// A self-verse row is keyed by its verseId so the priority sort cannot
+// re-collapse two same-template self-verses through the shared key.
+function instanceKeyOf(row) {
+  return row?.verseId ? `self:${row.verseId}` : row?.verseKey;
+}
+
+function resolveInstanceFlags(row, ctx) {
+  const isSelf = row.isPredefined !== true && Number.isFinite(row.verseId) && row.verseId > 0;
+  const backendDefault = row.backendIsDefault === true;
+  const backendPinned = row.backendIsPinned === true;
+  const backendFavourite = row.backendIsFavourite === true;
+  return {
+    isDefault: backendDefault || (isSelf
+      ? (ctx.defaultVerseId != null && row.verseId === ctx.defaultVerseId)
+      : row.verseKey === ctx.defaultVerse),
+    isPinned: backendPinned || (isSelf
+      ? ctx.pinnedIdSet.has(row.verseId)
+      : ctx.pinnedKeySet.has(row.verseKey)),
+    isFavourite: backendFavourite || (isSelf
+      ? ctx.favouriteIdSet.has(row.verseId)
+      : ctx.favouriteKeySet.has(row.verseKey)),
+  };
+}
 
 function titleCaseVerse(value) {
   const key = normalizeVerseKey(value);
@@ -35,30 +72,43 @@ function normalizeFromJoinedList(payload, metadataMap) {
     .map((value) => normalizeVerseKey(value))
     .filter(Boolean);
   const favouritesSet = new Set(favourites);
+  const defaultVerseIdRaw = Number(payload?.defaultVerseId);
+  const ctx = {
+    defaultVerse,
+    defaultVerseId: Number.isFinite(defaultVerseIdRaw) && defaultVerseIdRaw > 0 ? defaultVerseIdRaw : null,
+    pinnedKeySet: pinnedSet,
+    favouriteKeySet: favouritesSet,
+    pinnedIdSet: toNumericIdSet(payload?.pinnedVerseIds),
+    favouriteIdSet: toNumericIdSet(payload?.favouriteVerseIds),
+  };
 
   return sortRowsByMainPriority((Array.isArray(payload?.joined) ? payload.joined : [])
     .map((row) => {
+      const ref = normalizeVerseInstanceRef(row, { source: "joined_list" });
       const key = normalizeVerseKey(row?.verseKey || row?.verseType || row?.versetype || row?.verse_key);
       if (!key) return null;
-      return {
+      const base = {
         verseKey: key,
         verseId: Number(row?.verseId || row?.verse_id) || null,
         subaccountId: Number(row?.subaccountId || row?.subaccount_id) || null,
-        slug: String(row?.slug || "").trim(),
+        slug: String(row?.slug || ref.slug || "").trim(),
         isPredefined: row?.isPredefined === true || row?.is_predefined === true,
         defaultSurface: row?.defaultSurface || row?.default_surface || null,
-        label: String(metadataMap.get(key) || row?.title || "").trim() || titleCaseVerse(key),
+        recipeKey: row?.recipeKey || ref.recipeKey || null,
+        route: ref.route?.safe ? ref.route : null,
+        label: String(metadataMap.get(key) || row?.title || row?.name || "").trim() || titleCaseVerse(key),
         joinedAt: row?.joinedAt || row?.created_at || row?.createdAt || null,
-        isDefault: key === defaultVerse,
-        isPinned: pinnedSet.has(key),
-        isFavourite: favouritesSet.has(key),
+        backendIsDefault: row?.isDefault === true || row?.is_default === true,
+        backendIsPinned: row?.isPinned === true || row?.is_pinned === true,
+        backendIsFavourite: row?.isFavourite === true || row?.isFavorite === true,
       };
+      return { ...base, ...resolveInstanceFlags(base, ctx) };
     })
     .filter(Boolean), {
     defaultVerse,
     pinnedVerses: pinned,
     favouriteVerses: favourites,
-    keyOf: (row) => row.verseKey,
+    keyOf: instanceKeyOf,
     fallback: (left, right) => left.label.localeCompare(right.label),
   });
 }
@@ -77,30 +127,43 @@ function normalizeFromHub(payload, metadataMap) {
     .map((value) => normalizeVerseKey(value))
     .filter(Boolean);
   const favouritesSet = new Set(favourites);
+  const defaultVerseIdRaw = Number(settings?.defaultVerseId);
+  const ctx = {
+    defaultVerse,
+    defaultVerseId: Number.isFinite(defaultVerseIdRaw) && defaultVerseIdRaw > 0 ? defaultVerseIdRaw : null,
+    pinnedKeySet: pinnedSet,
+    favouriteKeySet: favouritesSet,
+    pinnedIdSet: toNumericIdSet(settings?.quickSwitchPinnedVerseIds || settings?.pinnedVerseIds),
+    favouriteIdSet: toNumericIdSet(settings?.favouriteVerseIds || settings?.favoriteVerseIds),
+  };
 
   return sortRowsByMainPriority((Array.isArray(payload?.joined) ? payload.joined : [])
     .map((row) => {
+      const ref = normalizeVerseInstanceRef(row, { source: "joined_list" });
       const key = normalizeVerseKey(row?.verseType || row?.versetype || row?.verseKey || row?.verse_key);
       if (!key) return null;
-      return {
+      const base = {
         verseKey: key,
         verseId: Number(row?.verseId || row?.verse_id) || null,
         subaccountId: Number(row?.subaccountId || row?.subaccount_id) || null,
-        slug: String(row?.slug || "").trim(),
+        slug: String(row?.slug || ref.slug || "").trim(),
         isPredefined: row?.isPredefined === true || row?.is_predefined === true,
         defaultSurface: row?.defaultSurface || row?.default_surface || null,
-        label: String(row?.title || metadataMap.get(key) || "").trim() || titleCaseVerse(key),
+        recipeKey: row?.recipeKey || ref.recipeKey || null,
+        route: ref.route?.safe ? ref.route : null,
+        label: String(row?.title || row?.name || metadataMap.get(key) || "").trim() || titleCaseVerse(key),
         joinedAt: row?.joinedAt || row?.created_at || row?.createdAt || null,
-        isDefault: row?.isDefault === true || row?.is_default === true || key === defaultVerse,
-        isPinned: row?.isPinned === true || row?.is_pinned === true || pinnedSet.has(key),
-        isFavourite: row?.isFavourite === true || row?.isFavorite === true || favouritesSet.has(key),
+        backendIsDefault: row?.isDefault === true || row?.is_default === true,
+        backendIsPinned: row?.isPinned === true || row?.is_pinned === true,
+        backendIsFavourite: row?.isFavourite === true || row?.isFavorite === true,
       };
+      return { ...base, ...resolveInstanceFlags(base, ctx) };
     })
     .filter(Boolean), {
     defaultVerse,
     pinnedVerses: pinned,
     favouriteVerses: favourites,
-    keyOf: (row) => row.verseKey,
+    keyOf: instanceKeyOf,
     fallback: (left, right) => left.label.localeCompare(right.label),
   });
 }

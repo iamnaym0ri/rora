@@ -701,6 +701,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       await axios.post("/rora/main/messages/look-into/read", {
         verseKey: target.verseKey,
         threadId: target.threadId,
+        // Phase 5: instance identity so the backend resolves the subaccount by
+        // (user_id, verse_id), never the shared aesthetic_club template key.
+        ...(target.verseId ? { verseId: target.verseId } : {}),
       });
       setLookInto((prev) => prev.map((summary) => {
         if (String(summary.verseKey) !== String(target.verseKey)) return summary;
@@ -738,6 +741,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         params: {
           verseKey: target.verseKey,
           threadId: target.threadId,
+          // Phase 5: instance identity for self-verse subaccount resolution.
+          ...(target.verseId ? { verseId: target.verseId } : {}),
           limit: 50,
           ...(since ? { since } : {}),
         },
@@ -1336,7 +1341,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const groupedLookInto = useMemo(() => {
     const map = new Map();
     for (const row of lookIntoRows || []) {
-      const key = String(row?.verseKey || "unknown");
+      // Phase 5: key by per-instance key so two self-verses sharing
+      // `aesthetic_club` stay as distinct Look Into groups (no collapse).
+      const key = String(row?.instanceKey || row?.verseKey || "unknown");
       if (!map.has(key)) map.set(key, []);
       map.get(key).push(row);
     }
@@ -1362,7 +1369,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const collapsedLookIntoRows = useMemo(() => (
     activeCollapsedLookIntoVerseKey ? (groupedLookInto.get(activeCollapsedLookIntoVerseKey) || []) : []
   ), [activeCollapsedLookIntoVerseKey, groupedLookInto]);
-  const activeCollapsedLookIntoVerseMeta = getVerseMeta(activeCollapsedLookIntoVerseKey, metaMap);
+  // Phase 5: the collapsed-rail group key may be a per-instance key (`v:<verseId>`)
+  // for self-verses; resolve verse meta by the row's versetype, not the group key.
+  const activeCollapsedLookIntoVerseMeta = getVerseMeta(
+    collapsedLookIntoRows[0]?.verseKey || activeCollapsedLookIntoVerseKey,
+    metaMap
+  );
   const collapsedLookIntoBackground = resolveHeroAsset(activeCollapsedLookIntoVerseMeta);
 
   useEffect(() => {
@@ -1493,10 +1505,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     (lookIntoRows || []).find((row) => row?.threadId && row?.capabilities?.canPreview !== false) || null
   ), [lookIntoRows]);
 
-  const findLookIntoRowForTarget = useCallback((verseKeyRaw, targetIdRaw = "") => {
-    const verseKey = String(verseKeyRaw || "").trim().toLowerCase();
-    if (!verseKey) return null;
-    const rows = groupedLookInto.get(verseKey) || [];
+  const findLookIntoRowForTarget = useCallback((groupKeyRaw, targetIdRaw = "") => {
+    // groupKey is the per-instance Look Into key (`v:<verseId>` for self-verses,
+    // versetype for predefined) — matches groupedLookInto's keying.
+    const groupKey = String(groupKeyRaw || "").trim().toLowerCase();
+    if (!groupKey) return null;
+    const rows = groupedLookInto.get(groupKey) || [];
     const openableRows = rows.filter((row) => row?.threadId && row?.capabilities?.canPreview !== false);
     if (openableRows.length === 0) return null;
     const targetId = String(targetIdRaw || "").trim();
@@ -1879,6 +1893,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       const form = new FormData();
       form.append("verseKey", String(target.verseKey));
       form.append("threadId", String(target.threadId));
+      // Phase 5: instance identity so the sender subaccount resolves by
+      // (user_id, verse_id); a self-verse send without it fails closed server-side.
+      if (target.verseId) form.append("verseId", String(target.verseId));
       if (body) form.append("text", body);
       if (replyToMessageId) form.append("replyToMessageId", String(replyToMessageId));
       if (recipientSubaccountId) form.append("recipientSubaccountId", String(recipientSubaccountId));
@@ -2289,10 +2306,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   const activeLookIntoVerseMeta = getVerseMeta(lookIntoThread?.verseKey, metaMap);
   const activeLookIntoGroupRows = useMemo(() => {
-    const verseKey = String(lookIntoThread?.verseKey || "").trim().toLowerCase();
-    if (!verseKey) return [];
-    return groupedLookInto.get(verseKey) || [];
-  }, [groupedLookInto, lookIntoThread?.verseKey]);
+    // Phase 5: select the active instance's group (`v:<verseId>` for self-verses)
+    // so reply targets come only from THIS self-verse, not its siblings.
+    const groupKey = String(lookIntoThread?.instanceKey || lookIntoThread?.verseKey || "").trim().toLowerCase();
+    if (!groupKey) return [];
+    return groupedLookInto.get(groupKey) || [];
+  }, [groupedLookInto, lookIntoThread?.instanceKey, lookIntoThread?.verseKey]);
   const lookIntoReplyTargets = useMemo(() => {
     const entries = new Map();
     const maybePush = (idRaw, labelRaw, handleRaw = "", pfpRaw = "") => {
@@ -2420,11 +2439,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const handleLookIntoReplyTargetChange = useCallback((nextTargetIdRaw) => {
     const nextTargetId = String(nextTargetIdRaw || "").trim();
     setLookIntoReplyTargetSubaccountId(nextTargetId);
-    const nextRow = findLookIntoRowForTarget(lookIntoThread?.verseKey, nextTargetId);
+    const nextRow = findLookIntoRowForTarget(lookIntoThread?.instanceKey || lookIntoThread?.verseKey, nextTargetId);
     if (!nextRow) return;
     if (
       String(nextRow.threadId || "") === String(lookIntoThread?.threadId || "")
-      && String(nextRow.verseKey || "") === String(lookIntoThread?.verseKey || "")
+      && String(nextRow.instanceKey || nextRow.verseKey || "") === String(lookIntoThread?.instanceKey || lookIntoThread?.verseKey || "")
     ) {
       return;
     }
@@ -2432,7 +2451,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       preserveReplyTarget: true,
       preferredReplyTargetId: nextTargetId,
     });
-  }, [findLookIntoRowForTarget, lookIntoThread?.threadId, lookIntoThread?.verseKey, openLookIntoThread]);
+  }, [findLookIntoRowForTarget, lookIntoThread?.threadId, lookIntoThread?.instanceKey, lookIntoThread?.verseKey, openLookIntoThread]);
   const activeReplyContext = (
     composerReply && (
       (activeMode === "main" && composerReply.mode === "main") ||
@@ -2707,7 +2726,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   <LookIntoRail
                     loading={loadingLookInto}
                     groupedRows={groupedLookInto}
-                    activeKey={activeMode === "lookInto" ? `${lookIntoThread?.verseKey || ""}:${lookIntoThread?.threadId || ""}` : ""}
+                    activeKey={activeMode === "lookInto" ? `${lookIntoThread?.instanceKey || lookIntoThread?.verseKey || ""}:${lookIntoThread?.threadId || ""}` : ""}
                     activeThread={activeMode === "lookInto" ? lookIntoThread : null}
                     onOpenThread={openLookIntoThreadFromList}
                     onOpenForTarget={openLookIntoThreadForTarget}

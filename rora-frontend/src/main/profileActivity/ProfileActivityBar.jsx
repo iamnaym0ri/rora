@@ -7,6 +7,7 @@ import VerseActivityCard from "./cards/VerseActivityCard.jsx";
 import useConnectorActivity from "./hooks/useConnectorActivity.js";
 import useFriendsActivity from "./hooks/useFriendsActivity.js";
 import useProfileActivityRealtime from "./hooks/useProfileActivityRealtime.js";
+import { SELF_VERSE_TEMPLATE_KEY } from "../utils/verseInstanceRef.js";
 
 const EMPTY_ACTIVITY = Object.freeze({});
 
@@ -173,6 +174,12 @@ export default function ProfileActivityBar({
       );
       return;
     }
+    // Route-safety guard (Phase 4): never collapse a self-verse onto its base
+    // template key. If the only key available is `aesthetic_club` and we have no
+    // safe instance slug, refuse rather than navigate to /verse/aesthetic_club
+    // (which would land on an ambiguous template-keyed URL). Predefined keys
+    // (their own unique route coordinate) keep working.
+    if (key === SELF_VERSE_TEMPLATE_KEY) return;
     navigate(`/verse/${encodeURIComponent(key)}`);
   }, [navigate]);
 

@@ -8,7 +8,8 @@
     "landing:test:visual": "npm --prefix rora-landing run test:visual",
     "waitlist:dev": "npm --prefix rora-waitlist run dev",
     "waitlist:build": "npm --prefix rora-waitlist run build",
-    "waitlist:test:visual": "npm --prefix rora-waitlist run test:visual"
+    "waitlist:test:visual": "npm --prefix rora-waitlist run test:visual",
+    "audit:selfverse:identity": "npm --prefix backend-logic run audit:selfverse:identity"
   },
   "dependencies": {
     "@pixiv/three-vrm": "^3.4.5",

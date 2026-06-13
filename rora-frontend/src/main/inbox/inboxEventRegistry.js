@@ -1,3 +1,15 @@
+// SELF-VERSE MVP REPAIR — Phase 4: canonical verse-route normalization for
+// inbox events. Self-verse inbox events (verse invites, verse re-entry) must
+// route by slug + verseId, NEVER by the shared base template key
+// `aesthetic_club`. The live inbox consumer (MainShell.navigateInboxTarget) is
+// already slug-safe — it routes verse invites through `/verse/:slug/...` and
+// never builds `/verse/:templateKey`. This helper exposes the same canonical
+// route safety for any consumer that re-enters a verse from an inbox payload.
+import {
+  normalizeVerseInstanceRef,
+  buildVerseInstanceRoute,
+} from "../utils/verseInstanceRef.js";
+
 const EVENT_REGISTRY = {
   friend_request_received: {
     label: "Friend request",
@@ -187,4 +199,47 @@ export function getInboxBodyPreview(event = {}) {
 export function hasNavigationTarget(event = {}) {
   if (normalizeNavTarget(event.nav_target)) return true;
   return Boolean(event.target_type || event.target_id || event.parent_id || event.actor_id);
+}
+
+/**
+ * Build a SAFE verse re-entry route from an inbox event's verse-bearing payload
+ * (nav_target / action_payload / focus_target), using the Phase 1 canonical
+ * instance normalizer.
+ *
+ * Returns `{ pathname, state, safe }` when the event carries enough instance
+ * identity (slug for a self-verse, or a predefined key) to route safely; returns
+ * `null` for non-verse events or when a self-verse would collapse to its base
+ * template key (`/verse/aesthetic_club` is never emitted).
+ *
+ * @param {object} event - an inbox_events row
+ * @returns {{ pathname: string, state: object|null, safe: boolean }|null}
+ */
+export function normalizeInboxVerseRoute(event = {}) {
+  const navTarget = normalizeNavTarget(event?.nav_target) || {};
+  const actionPayload = normalizeInboxActionPayload(event?.action_payload) || {};
+  const focusTarget = normalizeFocusTarget(event?.focus_target) || {};
+
+  const isVerseEvent =
+    String(event?.target_type || "").trim().toLowerCase() === "verse" ||
+    String(navTarget?.route || "").trim().toLowerCase().startsWith("verse") ||
+    String(focusTarget?.entityType || "").trim().toLowerCase() === "verse" ||
+    actionPayload?.verseSlug != null ||
+    actionPayload?.verseId != null;
+  if (!isVerseEvent) return null;
+
+  const ref = normalizeVerseInstanceRef(
+    {
+      verseId: navTarget?.verseId ?? actionPayload?.verseId ?? focusTarget?.entityId,
+      slug: actionPayload?.verseSlug ?? navTarget?.slug ?? navTarget?.verseSlug,
+      templateKey: actionPayload?.verseTemplateKey ?? navTarget?.templateKey,
+      recipeKey: actionPayload?.recipeKey ?? navTarget?.recipeKey,
+      defaultSurface: actionPayload?.defaultSurface ?? navTarget?.defaultSurface,
+      isPredefined: actionPayload?.isPredefined ?? navTarget?.isPredefined,
+    },
+    { source: "inbox_payload" },
+  );
+
+  const route = buildVerseInstanceRoute(ref);
+  if (!route.safe || !route.pathname) return null;
+  return { pathname: route.pathname, state: route.state || null, safe: true };
 }

@@ -20,7 +20,8 @@
     "fetch:licensedAssets": "node scripts/licensedAssetFetcher.js",
     "backfill:seedAssetPromotions": "node scripts/backfillSeedAssetPromotions.js",
     "reclassify:aesthetics": "node scripts/reclassifyExpandedCanonicals.js",
-    "grant:backer-badge": "node scripts/grantBackerBadge.js"
+    "grant:backer-badge": "node scripts/grantBackerBadge.js",
+    "audit:selfverse:identity": "node ../scripts/audits/selfVerseIdentityInvariantProbe.mjs"
   },
   "keywords": [],
   "author": "iamnaym0ri",

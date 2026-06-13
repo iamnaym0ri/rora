@@ -163,7 +163,6 @@ export async function getJoinedMemberships(userId) {
         ),
         verse:verses (
           slug,
-          name,
           template_key,
           is_predefined,
           status,
@@ -189,10 +188,23 @@ export async function getJoinedMemberships(userId) {
           subaccountId:   Number(row.subaccount_id) || null,
           versetype:      String(row.subaccount?.versetype || row.verse?.template_key || "").trim().toLowerCase() || null,
           slug:           row.verse?.slug || null,
-          name:           row.verse?.name || null,
+          // The `verses` table has no `name` column — the display name lives in
+          // `compiled_payload.name` (same source as create/resolve invite). The
+          // prior `verses.name` select raised 42703 ("column does not exist"),
+          // which `relationMissing()` treated as recoverable, silently dropping
+          // every joined self-verse to the legacy versetype-only fallback
+          // (verseId=null, isPredefined=true) and collapsing quick-switch routes
+          // to `/verse/<template_key>` (e.g. /verse/aesthetic_club).
+          name:           row.verse?.compiled_payload?.name || null,
           isPredefined:   row.verse?.is_predefined === true,
           defaultSurface: manifest?.runtime?.defaultSurface || null,
           archetype:      manifest?.runtime?.archetype || null,
+          // PHASE 3 — surface recipe identity (e.g. channel_hub) from the
+          // already-loaded manifest so the joined list can distinguish a
+          // recipe-backed self-verse without an extra query.
+          recipeKey:      (manifest?.recipe?.key
+            ? String(manifest.recipe.key).trim().toLowerCase()
+            : null),
           joinedAt:       row.joined_at || null,
         };
       });

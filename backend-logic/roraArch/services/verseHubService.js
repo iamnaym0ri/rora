@@ -258,7 +258,7 @@ export async function joinVerse(req, res) {
 
     if (existing) {
       await recordVerseSignal(userId, { verseType, action: "join" });
-      recordEventSafe(userId, { verseKey: verseType, eventType: "join", surface: "joinVerse" });
+      recordEventSafe(userId, { verseKey: verseType, eventType: "join", surface: "joinVerse", verseId });
       return res.status(200).json({
         message: "Verse already joined",
         subaccount: {
@@ -283,7 +283,7 @@ export async function joinVerse(req, res) {
       if (reactivated) {
         invalidateSnapshotCache(userId);
         await recordVerseSignal(userId, { verseType, action: "join" });
-        recordEventSafe(userId, { verseKey: verseType, eventType: "join", surface: "rejoin" });
+        recordEventSafe(userId, { verseKey: verseType, eventType: "join", surface: "rejoin", verseId });
         return res.status(200).json({
           message: "Verse rejoined — your previous identity has been restored",
           subaccount: {
@@ -305,7 +305,7 @@ export async function joinVerse(req, res) {
     } catch (createError) {
       if (isDuplicateSubaccountError(createError)) {
         await recordVerseSignal(userId, { verseType, action: "join" });
-        recordEventSafe(userId, { verseKey: verseType, eventType: "join", surface: "joinVerse" });
+        recordEventSafe(userId, { verseKey: verseType, eventType: "join", surface: "joinVerse", verseId });
         return res.status(200).json({
           message: "Verse already joined",
           subaccount: {
@@ -323,7 +323,7 @@ export async function joinVerse(req, res) {
     }
 
     await recordVerseSignal(userId, { verseType, action: "join" });
-    recordEventSafe(userId, { verseKey: verseType, eventType: "join", surface: "joinVerse" });
+    recordEventSafe(userId, { verseKey: verseType, eventType: "join", surface: "joinVerse", verseId });
     return res.status(201).json({
       message: "Verse joined",
       subaccount: created,
@@ -410,7 +410,7 @@ export async function setDefaultVerse(req, res) {
     invalidateSnapshotCache(userId);
 
     await recordVerseSignal(userId, { verseType, action: "enter" });
-    recordEventSafe(userId, { verseKey: verseType, eventType: "enter", surface: "setDefault" });
+    recordEventSafe(userId, { verseKey: verseType, eventType: "enter", surface: "setDefault", verseId: numericVerseId });
     return res.status(200).json({
       message: "Default verse updated",
       defaultVerse: settings?.verses?.defaultVerse || verseType,

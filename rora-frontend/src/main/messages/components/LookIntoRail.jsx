@@ -54,7 +54,7 @@ export default function LookIntoRail({
   const [openTargetKey, setOpenTargetKey] = useState("");
   const openTargetRef = useRef(null);
 
-  const buildGroupDisplayRow = (verseKey, rows = []) => {
+  const buildGroupDisplayRow = (groupKey, rows = []) => {
     const orderedRows = [...rows].sort((left, right) => {
       const leftUnread = Number(left?.unreadCount || 0);
       const rightUnread = Number(right?.unreadCount || 0);
@@ -84,7 +84,10 @@ export default function LookIntoRail({
 
     return {
       ...representative,
-      verseKey,
+      // Phase 5: keep the representative's real `verseKey` (versetype, the API
+      // param) and carry the per-instance `instanceKey` (the group key) so two
+      // self-verses sharing `aesthetic_club` stay distinct in the rail.
+      instanceKey: groupKey || representative.instanceKey || representative.verseKey,
       otherParties: [...partyMap.values()],
       unreadCount: orderedRows.reduce((sum, row) => sum + Number(row?.unreadCount || 0), 0),
       title: representative.title || [...partyMap.values()].map((party) => party?.displayName).filter(Boolean).slice(0, 2).join(", ") || "Direct thread",
@@ -128,10 +131,10 @@ export default function LookIntoRail({
 
   return (
     <div className="main-look-into-list is-left-rail">
-      {groups.map(([verseKey, rows]) => (
-        <section key={`verse-${verseKey}`} className="main-look-group">
+      {groups.map(([groupKey, rows]) => (
+        <section key={`verse-${groupKey}`} className="main-look-group">
           {(() => {
-            const label = rows?.[0]?.verseName || verseKey;
+            const label = rows?.[0]?.verseName || groupKey;
             const aesthetic = isAestheticVerse(rows?.[0]?.verseKey || label);
             return (
               <h4 className={aesthetic ? "main-aesthetic-verse-label main-look-group-title-aesthetic" : ""}>
@@ -141,9 +144,12 @@ export default function LookIntoRail({
           })()}
           <div className="main-look-group-list">
             {(() => {
-              const row = buildGroupDisplayRow(verseKey, rows);
+              const row = buildGroupDisplayRow(groupKey, rows);
               if (!row) return null;
-              const selected = String(activeKey || "").startsWith(`${row.verseKey}:`);
+              // Phase 5: select / open by the per-instance key so two self-verses
+              // sharing `aesthetic_club` are addressed independently.
+              const rowInstanceKey = row.instanceKey || row.verseKey;
+              const selected = String(activeKey || "").startsWith(`${rowInstanceKey}:`);
               const canOpen = !!row.threadId && row?.capabilities?.canPreview !== false;
               const aesthetic = isAestheticVerse(row.verseKey || row.verseName);
               const participantText = (row.otherParties || [])
@@ -152,7 +158,7 @@ export default function LookIntoRail({
                 .slice(0, 2)
                 .join(", ");
               const primaryParty = (row.otherParties || [])[0] || null;
-              const activeThreadParty = selected && String(activeThread?.verseKey || "").trim().toLowerCase() === String(row.verseKey || "").trim().toLowerCase()
+              const activeThreadParty = selected && String(activeThread?.instanceKey || activeThread?.verseKey || "").trim().toLowerCase() === String(rowInstanceKey || "").trim().toLowerCase()
                 ? (activeThread?.otherParties || [])[0] || null
                 : null;
               const displayVerse = aesthetic ? starredVerseLabel(row.verseName || row.verseKey) : (row.verseName || row.verseKey);
@@ -165,11 +171,11 @@ export default function LookIntoRail({
                 : primaryParty;
               const avatar = targetAvatar(displayTarget) || row.iconUrl || "";
               const rowDisplayName = displayTarget?.shortLabel || displayTarget?.displayName || displayTarget?.name || displayTarget?.username || row.title || participantText || "Direct thread";
-              const targetOpen = openTargetKey === row.verseKey;
+              const targetOpen = openTargetKey === rowInstanceKey;
 
               return (
                 <div
-                  key={`lookinto-${row.verseKey}`}
+                  key={`lookinto-${rowInstanceKey}`}
                   role="button"
                   tabIndex={canOpen ? 0 : -1}
                   aria-disabled={!canOpen}
@@ -266,7 +272,7 @@ export default function LookIntoRail({
                             onClick={(event) => {
                               event.preventDefault();
                               event.stopPropagation();
-                              setOpenTargetKey((current) => (current === row.verseKey ? "" : row.verseKey));
+                              setOpenTargetKey((current) => (current === rowInstanceKey ? "" : rowInstanceKey));
                             }}
                           >
                             <span>{selectedTarget?.shortLabel || "Everyone"}</span>
@@ -301,7 +307,7 @@ export default function LookIntoRail({
                                       // rather than just switching reply-target filter — clicking a
                                       // name should jump straight into that conversation.
                                       if (typeof onOpenForTarget === "function") {
-                                        onOpenForTarget(row.verseKey, String(target.id));
+                                        onOpenForTarget(row.instanceKey || row.verseKey, String(target.id));
                                       } else {
                                         onChangeReplyTarget?.(String(target.id));
                                       }

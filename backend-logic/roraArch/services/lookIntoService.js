@@ -16,11 +16,21 @@ import { getVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { buildLookIntoSummary, sortLookIntoSummaries } from "../contracts/lookIntoContract.js";
 import { isCapable } from "../contracts/verseCapabilityGate.js";
 import {
+  buildLookIntoInstanceContext,
+  validateLookIntoInstanceContext,
+  buildLookIntoEnterUrl,
+  resolveLookIntoCapabilities,
+  looksLikeSelfVerseLookInto,
+  SELF_VERSE_TEMPLATE_KEY,
+} from "./lookIntoInstanceContext.js";
+import {
   isSubAccMemberOfThread,
   insertDmMessage,
   touchDmThread,
   getDmThreadMemberSubAccIds,
   upsertDmMessageActivity,
+  fetchSubAccountUser,
+  fetchVerseById,
 } from "../../verseArch/verseModel.js";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
 import { parseAndValidateGif } from "./gifProxyService.js";
@@ -29,8 +39,74 @@ import { logger } from "../../shared/logger.js";
 
 // ─── Canonical deep-link contract ───────────────────────────────────
 
+// Legacy template-keyed deep link. SAFE ONLY for predefined verses (one verse
+// owns each key). For self-verses this would emit `/verse/aesthetic_club`, which
+// collapses every self-verse onto one instance — so self-verse callers must use
+// `buildLookIntoEnterUrl(ref, ...)` (slug-based, fails closed) instead. Kept for
+// the predefined path's exact prior behavior.
 function buildEnterVerseUrl(verseKey, threadId) {
   return `/verse/${encodeURIComponent(verseKey)}?surface=messaging&threadId=${threadId}`;
+}
+
+function coerceVerseId(value) {
+  if (value == null || value === "") return null;
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return n;
+}
+
+/**
+ * Instance-native Look Into actor resolution (Phase 5).
+ *
+ * Self-verses (`verseKey === aesthetic_club`) are resolved by `(user_id, verse_id)`
+ * via the canonical membership-aware resolver `fetchSubAccountUser` — NEVER by
+ * `(user_id, versetype)`, which collapses every self-verse onto `aesthetic_club`
+ * and (with two self-verses) returns nothing and 403s. A self-verse request with
+ * no `verseId` FAILS CLOSED (no first-row fallback, no template-keyed lookup).
+ * Predefined verses keep the exact legacy `(user_id, versetype)` lookup.
+ *
+ * Returns `{ ok, status, error, code }` on failure, or
+ * `{ ok:true, subaccount, verseRow, isSelf }` on success.
+ *
+ * @param {{ userId:number, verseKey:string, verseId?:number|null,
+ *           select?:string }} args
+ */
+async function resolveLookIntoActor({ userId, verseKey, verseId = null, select = "id" }) {
+  const isSelf = looksLikeSelfVerseLookInto({ verseKey });
+
+  if (isSelf) {
+    const vid = coerceVerseId(verseId);
+    if (vid == null) {
+      return {
+        ok: false,
+        status: 400,
+        error: "verseId is required for this verse",
+        code: "self_verse_verse_id_required",
+      };
+    }
+    // (user_id, verse_id) -> membership -> subaccount (Phase 10B fence honored
+    // inside fetchSubAccountUser: no versetype-keyed fallback for self-verses).
+    const subaccount = await fetchSubAccountUser(userId, verseKey, vid);
+    if (!subaccount) {
+      return { ok: false, status: 403, error: "No active subaccount for this verse", code: "no_subaccount" };
+    }
+    const verseRow = await fetchVerseById(vid);
+    return { ok: true, subaccount, verseRow: verseRow || null, isSelf: true };
+  }
+
+  // Predefined: legacy versetype lookup (safe — one verse per key).
+  const { data: subaccount } = await supabase
+    .from("verse_sub_accounts")
+    .select(select)
+    .eq("user_id", userId)
+    .eq("versetype", verseKey)
+    .is("deactivated_at", null)
+    .maybeSingle();
+
+  if (!subaccount) {
+    return { ok: false, status: 403, error: "No active subaccount for this verse", code: "no_subaccount" };
+  }
+  return { ok: true, subaccount, verseRow: null, isSelf: false };
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────
@@ -101,19 +177,17 @@ export async function getLookIntoSummaries(req, res) {
         .map((sa) => Number(sa?.verse_id))
         .filter((id) => Number.isFinite(id) && id > 0)
     )];
+    // Store the raw verse row so we can build the Phase 5 canonical instance
+    // context (verseId/slug/templateKey/recipeKey/defaultSurface/safe route) for
+    // each self-verse subaccount, not just slug/defaultSurface.
     const versesById = new Map();
     if (verseIdSet.length > 0) {
       const { data: verseRows } = await supabase
         .from("verses")
-        .select("verse_id, slug, is_predefined, compiled_payload")
+        .select("verse_id, slug, is_predefined, template_key, compiled_payload")
         .in("verse_id", verseIdSet);
       for (const v of verseRows || []) {
-        const runtime = v?.compiled_payload?.manifest?.runtime || {};
-        versesById.set(Number(v.verse_id), {
-          slug: v.slug || null,
-          isPredefined: v.is_predefined === true,
-          defaultSurface: runtime.defaultSurface || null,
-        });
+        versesById.set(Number(v.verse_id), v);
       }
     }
 
@@ -192,7 +266,60 @@ export async function getLookIntoSummaries(req, res) {
     for (const sa of subaccounts) {
       const verseMeta = await getVerseMetadata(sa.versetype);
       const memberships = membershipsBySa.get(String(sa.id)) || [];
-      const instance = versesById.get(Number(sa.verse_id)) || {};
+      const verseRow = versesById.get(Number(sa.verse_id)) || null;
+
+      // Phase 5: canonical instance context for this subaccount's verse. Carries
+      // verseId/slug/templateKey/recipeKey/defaultSurface + a SAFE route (never
+      // /verse/aesthetic_club). Self-verses are kept distinct by verseId even
+      // though they all share template_key = aesthetic_club.
+      const { instanceRef, lookIntoContext } = buildLookIntoInstanceContext({
+        verse: verseRow,
+        subaccount: { id: sa.id, verse_id: sa.verse_id, versetype: sa.versetype, user_id: userId },
+        participant: { userId, subaccountId: sa.id },
+        legacy: { verseType: sa.versetype, versetype: sa.versetype },
+      });
+      const instanceFields = {
+        verseId: lookIntoContext.verseId || sa.verse_id || null,
+        slug: lookIntoContext.slug || null,
+        isPredefined: lookIntoContext.isPredefined === true,
+        defaultSurface: lookIntoContext.defaultSurface || null,
+        templateKey: lookIntoContext.templateKey || null,
+        legacyVerseKey: lookIntoContext.legacyVerseKey || sa.versetype || null,
+        recipeKey: lookIntoContext.recipeKey || null,
+        recipeInstanceId: lookIntoContext.recipeInstanceId || null,
+        navTarget: lookIntoContext.navTarget || null,
+      };
+
+      // Instance-aware capabilities: for self-verses the grant is bound to this
+      // resolved instance (verseId + the viewer's subaccount), not the shared
+      // aesthetic_club key. The viewer holds this subaccount, so isMember=true.
+      const caps = resolveLookIntoCapabilities({
+        ref: instanceRef,
+        isMember: true,
+        baseCapabilities: {
+          canReply: isCapable(sa.versetype, "verse.messaging.reply"),
+          canPreview: isCapable(sa.versetype, "verse.thread.preview"),
+          canSendMedia: isCapable(sa.versetype, "verse.messaging.reply"),
+        },
+      });
+      const capabilityFlags = {
+        canReply: caps.canReply,
+        canPreview: caps.canPreview,
+        canSendMedia: caps.canSendMedia,
+        canEnterVerse: caps.canEnterVerse,
+      };
+
+      // Safe enter URL: predefined keeps the exact legacy template-keyed link
+      // (one verse per key); self-verses route by slug and fail closed (null)
+      // rather than collapse onto /verse/aesthetic_club.
+      const enterUrlFor = (threadId) => {
+        if (instanceFields.isPredefined) {
+          return threadId != null
+            ? buildEnterVerseUrl(sa.versetype, threadId)
+            : `/verse/${encodeURIComponent(sa.versetype)}?surface=messaging`;
+        }
+        return buildLookIntoEnterUrl(instanceRef, { threadId, surface: instanceFields.defaultSurface });
+      };
 
       if (memberships.length === 0) {
         summaries.push(
@@ -205,10 +332,7 @@ export async function getLookIntoSummaries(req, res) {
             subaccountId: sa.id,
             unreadCount: 0,
             lastMessage: null,
-            verseId: sa.verse_id || null,
-            slug: instance.slug || null,
-            isPredefined: instance.isPredefined === true,
-            defaultSurface: instance.defaultSurface || null,
+            ...instanceFields,
           })
         );
         continue;
@@ -238,10 +362,7 @@ export async function getLookIntoSummaries(req, res) {
             subaccountId: sa.id,
             unreadCount: 0,
             lastMessage: null,
-            verseId: sa.verse_id || null,
-            slug: instance.slug || null,
-            isPredefined: instance.isPredefined === true,
-            defaultSurface: instance.defaultSurface || null,
+            ...instanceFields,
           })
         );
         continue;
@@ -307,9 +428,6 @@ export async function getLookIntoSummaries(req, res) {
         };
       }
 
-      const canReply = isCapable(sa.versetype, "verse.messaging.reply");
-      const canPreview = isCapable(sa.versetype, "verse.thread.preview");
-
       // Build thread summaries from batched data (no per-thread queries)
       const threadSummaries = threads.slice(0, 10).map((thread) => {
         const memberIds = dmMembersByThread.get(String(thread.id)) || [];
@@ -331,8 +449,8 @@ export async function getLookIntoSummaries(req, res) {
           lastMessagePreview: thread.last_message_text || null,
           lastMessageAt: thread.last_message_at || null,
           unreadCount: unreadByThread.get(String(thread.id)) || 0,
-          enterVerseUrl: buildEnterVerseUrl(sa.versetype, thread.id),
-          capabilities: { canReply, canPreview, canSendMedia: canReply, canEnterVerse: true },
+          enterVerseUrl: enterUrlFor(thread.id),
+          capabilities: { ...capabilityFlags },
         };
       });
 
@@ -346,17 +464,12 @@ export async function getLookIntoSummaries(req, res) {
         unreadCount: totalUnread,
         lastMessage,
         lastActivityAt: threads[0]?.last_message_at || null,
-        verseId: sa.verse_id || null,
-        slug: instance.slug || null,
-        isPredefined: instance.isPredefined === true,
-        defaultSurface: instance.defaultSurface || null,
+        ...instanceFields,
       });
 
       summary.threads = threadSummaries;
-      summary.capabilities = { canReply, canPreview, canSendMedia: canReply, canEnterVerse: true };
-      summary.enterVerseUrl = lastMessage?.threadId
-        ? buildEnterVerseUrl(sa.versetype, lastMessage.threadId)
-        : `/verse/${encodeURIComponent(sa.versetype)}?surface=messaging`;
+      summary.capabilities = { ...capabilityFlags };
+      summary.enterVerseUrl = enterUrlFor(lastMessage?.threadId || null);
 
       summaries.push(summary);
     }
@@ -374,7 +487,7 @@ export async function getLookIntoSummaries(req, res) {
 export async function getLookIntoThread(req, res) {
   try {
     const userId = req.session.user.id;
-    const { verseKey, threadId, cursor, since, limit: limitStr } = req.query;
+    const { verseKey, threadId, verseId, cursor, since, limit: limitStr } = req.query;
 
     if (!verseKey || !threadId) {
       return res.status(400).json({ error: "verseKey and threadId are required" });
@@ -384,15 +497,14 @@ export async function getLookIntoThread(req, res) {
       return res.status(400).json({ error: "Thread preview not supported for this verse" });
     }
 
-    const { data: sa } = await supabase
-      .from("verse_sub_accounts")
-      .select("id")
-      .eq("user_id", userId)
-      .eq("versetype", verseKey)
-      .is("deactivated_at", null)
-      .maybeSingle();
-
-    if (!sa) return res.status(403).json({ error: "No active subaccount for this verse" });
+    // Phase 5: resolve the participant subaccount by INSTANCE. Self-verses resolve
+    // by (user_id, verse_id) — never by (user_id, aesthetic_club), which 403s when
+    // the user has multiple self-verses and can preview the wrong thread.
+    const resolved = await resolveLookIntoActor({ userId, verseKey, verseId, select: "id" });
+    if (!resolved.ok) {
+      return res.status(resolved.status).json({ error: resolved.error, code: resolved.code });
+    }
+    const sa = resolved.subaccount;
 
     // threadId is UUID string — pass as-is
     const isMember = await isSubAccMemberOfThread({ threadId, subAccId: sa.id });
@@ -437,6 +549,20 @@ export async function getLookIntoThread(req, res) {
     const filtered = await filterVerseDmMessages(normalized, userId);
     const nextCursor = paged.length > 0 ? buildCursor(paged[paged.length - 1]) : null;
 
+    // Phase 5: canonical instance context for re-entry. Self-verses carry
+    // verseId/slug/recipeKey/defaultSurface + a safe route; the enter URL routes
+    // by slug (never /verse/aesthetic_club). Predefined keeps the legacy link.
+    const { instanceRef, lookIntoContext } = buildLookIntoInstanceContext({
+      verse: resolved.verseRow,
+      subaccount: { id: sa.id, verse_id: resolved.verseRow?.verse_id ?? null, versetype: verseKey, user_id: userId },
+      participant: { userId, subaccountId: sa.id },
+      thread: thread || { id: threadId },
+      legacy: { verseType: verseKey, versetype: verseKey, isPredefined: !resolved.isSelf },
+    });
+    const safeEnterUrl = resolved.isSelf
+      ? buildLookIntoEnterUrl(instanceRef, { threadId, surface: lookIntoContext.defaultSurface })
+      : buildEnterVerseUrl(verseKey, threadId);
+
     return res.json({
       threadId,
       verseKey,
@@ -444,7 +570,8 @@ export async function getLookIntoThread(req, res) {
       messages: filtered,
       selfSubaccountId: sa.id,
       pagination: { hasMore, nextCursor },
-      enterVerseUrl: buildEnterVerseUrl(verseKey, threadId),
+      enterVerseUrl: safeEnterUrl,
+      lookIntoContext,
     });
   } catch (err) {
     logger.error({ err, context: "lookInto.getLookIntoThread" }, "Failed to fetch Look Into thread");
@@ -457,7 +584,7 @@ export async function getLookIntoThread(req, res) {
 export async function sendLookIntoMessage(req, res) {
   try {
     const userId = req.session.user.id;
-    const { verseKey, threadId, text, replyToMessageId, gif } = req.body;
+    const { verseKey, threadId, verseId, text, replyToMessageId, gif } = req.body;
 
     if (!verseKey || !threadId) {
       return res.status(400).json({ error: "verseKey and threadId are required" });
@@ -467,15 +594,14 @@ export async function sendLookIntoMessage(req, res) {
       return res.status(400).json({ error: "Reply not supported for this verse" });
     }
 
-    const { data: sa } = await supabase
-      .from("verse_sub_accounts")
-      .select("id, profiledata")
-      .eq("user_id", userId)
-      .eq("versetype", verseKey)
-      .is("deactivated_at", null)
-      .maybeSingle();
-
-    if (!sa) return res.status(403).json({ error: "No active subaccount for this verse" });
+    // Phase 5: resolve the SENDER subaccount by INSTANCE. A self-verse send
+    // resolves by (user_id, verse_id) and FAILS CLOSED if verseId is missing —
+    // it never sends into the wrong self-verse via the shared aesthetic_club key.
+    const resolved = await resolveLookIntoActor({ userId, verseKey, verseId, select: "id, profiledata" });
+    if (!resolved.ok) {
+      return res.status(resolved.status).json({ error: resolved.error, code: resolved.code });
+    }
+    const sa = resolved.subaccount;
 
     const isMember = await isSubAccMemberOfThread({ threadId, subAccId: sa.id });
     if (!isMember) return res.status(403).json({ error: "Not a member of this thread" });
@@ -637,21 +763,20 @@ export async function sendLookIntoMessage(req, res) {
 export async function markLookIntoRead(req, res) {
   try {
     const userId = req.session.user.id;
-    const { verseKey, threadId } = req.body;
+    const { verseKey, threadId, verseId } = req.body;
 
     if (!verseKey || !threadId) {
       return res.status(400).json({ error: "verseKey and threadId are required" });
     }
 
-    const { data: sa } = await supabase
-      .from("verse_sub_accounts")
-      .select("id")
-      .eq("user_id", userId)
-      .eq("versetype", verseKey)
-      .is("deactivated_at", null)
-      .maybeSingle();
-
-    if (!sa) return res.status(403).json({ error: "No active subaccount for this verse" });
+    // Phase 5: resolve the subaccount by INSTANCE (self-verse: by verse_id, fail
+    // closed when missing) so mark-read can never clear the wrong self-verse's
+    // unread state.
+    const resolved = await resolveLookIntoActor({ userId, verseKey, verseId, select: "id" });
+    if (!resolved.ok) {
+      return res.status(resolved.status).json({ error: resolved.error, code: resolved.code });
+    }
+    const sa = resolved.subaccount;
 
     // Use RPC to set last_read_at = max(created_at) from dm_messages (DB server time)
     const { data: readAt, error: rpcErr } = await supabase.rpc("mark_dm_thread_read", {

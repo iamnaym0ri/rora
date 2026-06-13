@@ -26,6 +26,10 @@ import { buildRoraAssistancePosture } from "./roraAssistanceModel.js";
 import { buildVerseSupportAttachment } from "./roraSupportCatalog.js";
 import { loadSupportPolicy } from "./supportPolicyStore.js";
 import { listOwnerAuditEvents } from "./ownerAuditService.js";
+import { getVerseAnalyticsSummary } from "../services/verseAnalyticsService.js";
+import { getModerationSummary } from "../services/verseModerationService.js";
+import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";
+import { INSTANCE_TELEMETRY_CLASSIFICATION } from "../../roraArch/services/analyticsInstanceContext.js";
 
 const require = createRequire(import.meta.url);
 const { getBehaviorPolicyDefaults } = require("../templateCompiler/behaviorContract.cjs");
@@ -379,6 +383,102 @@ function buildControlsView({ verse, manifest, governance }) {
 // returns `{ available: false, reason }`, preserving the honest
 // unavailable state the owner control room contract expects.
 
+// ── Instance telemetry (Phase 6 — honest Channel Hub / self-verse truth) ──
+//
+// SELF-VERSE MVP REPAIR — Phase 6. The owner control room must report TRUE
+// Channel Hub counts (rooms, channels, messages, recipe instance, moderation
+// readiness, analytics availability) or an explicit unavailable/0-with-evidence
+// state — never a faked success. Message counts join through room/channel ids
+// (verse_chat_messages has no verse_id). The block also carries the canonical
+// instance identity so two self-verses sharing `aesthetic_club` stay distinct.
+
+async function buildInstanceTelemetry({ verseId, capabilities }) {
+  const [analytics, moderation, recipeInstance] = await Promise.all([
+    safeValue(() => getVerseAnalyticsSummary({ verseId, window: "all" }), null),
+    safeValue(() => getModerationSummary({ verseId }), null),
+    safeValue(() => getActiveRecipeInstanceForVerse(verseId), null),
+  ]);
+
+  const metrics = analytics?.metrics || {};
+  const instance = analytics?.instance || null;
+  const chatRoom = capabilities?.chatRoom || {};
+
+  const messages = metrics.messages || { available: false, value: 0 };
+  const recipeMessages = metrics.recipe_messages || { available: false, value: 0 };
+  const channels = metrics.channels || { available: false, value: 0 };
+  const activeSenders = metrics.active_senders || { available: false, value: 0 };
+
+  // Moderation readiness = can we read the moderation backend for this verse?
+  const moderationReadiness = {
+    available: moderation?.available !== false,
+    openReports: Number(moderation?.open_reports || 0),
+    reviewingReports: Number(moderation?.reviewing_reports || 0),
+    escalatedReports: Number(moderation?.escalated_reports || 0),
+    reason: moderation?.available === false
+      ? "Moderation backend (verse_moderation_reports) not available in this environment."
+      : null,
+  };
+
+  const analyticsAvailability = {
+    available: messages.available === true,
+    reason: messages.available === true
+      ? null
+      : "Message metrics unavailable: chat rooms table unreadable in this environment.",
+  };
+
+  return {
+    instance: instance
+      ? {
+          verseId: instance.verseId,
+          slug: instance.slug,
+          templateKey: instance.templateKey,
+          legacyVerseKey: instance.legacyVerseKey,
+          recipeKey: instance.recipeKey,
+          recipeInstanceId: instance.recipeInstanceId,
+          isPredefined: instance.isPredefined,
+          route: instance.route,
+          navTarget: instance.navTarget,
+          scopeKey: instance.metricScope?.scopeKey ?? null,
+        }
+      : null,
+    recipeInstanceId: recipeInstance?.id != null ? String(recipeInstance.id) : (instance?.recipeInstanceId ?? null),
+    recipeKey: recipeInstance?.recipe_key || instance?.recipeKey || null,
+    roomCount: {
+      value: Number(chatRoom.activeArtifactCount ?? chatRoom.artifactCount ?? 0),
+      total: Number(chatRoom.artifactCount ?? 0),
+      available: chatRoom.artifactCountAvailable === true,
+      metricClass: INSTANCE_TELEMETRY_CLASSIFICATION.roomCount,
+    },
+    channelCount: {
+      value: Number(channels.value || 0),
+      available: channels.available === true,
+      metricClass: INSTANCE_TELEMETRY_CLASSIFICATION.channelCount,
+    },
+    messageCount: {
+      value: Number(messages.value || 0),
+      available: messages.available === true,
+      error: messages.error || null,
+      evidence: messages.available === true
+        ? "counted via verse_chat_rooms.verse_id → room_id join (not verse_chat_messages.verse_id)"
+        : null,
+      metricClass: INSTANCE_TELEMETRY_CLASSIFICATION.messageCount,
+    },
+    recipeMessageCount: {
+      value: Number(recipeMessages.value || 0),
+      available: recipeMessages.available === true,
+      reason: recipeMessages.available === true ? null : (recipeMessages.reason || "No active recipe instance / messages not recipe-stamped."),
+      metricClass: INSTANCE_TELEMETRY_CLASSIFICATION.recipeMessageCount,
+    },
+    activeSenderCount: {
+      value: Number(activeSenders.value || 0),
+      available: activeSenders.available === true,
+      metricClass: INSTANCE_TELEMETRY_CLASSIFICATION.activeSenderCount,
+    },
+    moderationReadiness,
+    analyticsAvailability,
+  };
+}
+
 // ── Public API ──────────────────────────────────────────────────────────
 
 export async function buildOwnerControlOverview({ verseId, userId }) {
@@ -408,11 +508,25 @@ export async function buildOwnerControlOverview({ verseId, userId }) {
     adminPolicy: await loadSupportPolicy(),
   });
 
+  // Phase 6 — honest instance telemetry (truthful Channel Hub / self-verse
+  // counts or explicit unavailable states), computed after capabilities so the
+  // room counts are reused rather than re-queried.
+  const instanceTelemetry = await buildInstanceTelemetry({ verseId, capabilities });
+  const instance = instanceTelemetry.instance;
+
   return {
     verse: {
       id:             verse.verse_id,
       slug:           verse.slug,
       templateKey:    verse.template_key,
+      // Canonical instance identity (Phase 6) — self-verses are never their
+      // template key; carry the distinct recipe/route coordinates.
+      legacyVerseKey: instance?.legacyVerseKey ?? null,
+      recipeKey:      instance?.recipeKey ?? instanceTelemetry.recipeKey ?? null,
+      recipeInstanceId: instance?.recipeInstanceId ?? instanceTelemetry.recipeInstanceId ?? null,
+      scopeKey:       instance?.scopeKey ?? null,
+      route:          instance?.route ?? null,
+      navTarget:      instance?.navTarget ?? null,
       visibility:     verse.visibility,
       status:         verse.status,
       isPredefined:   verse.is_predefined === true,
@@ -423,6 +537,7 @@ export async function buildOwnerControlOverview({ verseId, userId }) {
     governance,
     rora,
     supportAttachment,
+    instanceTelemetry,
     capabilities,
     metrics,
     limits,

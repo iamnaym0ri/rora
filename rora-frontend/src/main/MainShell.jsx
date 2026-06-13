@@ -38,6 +38,7 @@ import { sortRowsByMainPriority } from "./utils/versePriority.js";
 import { isComingSoonVerse } from "./utils/verseAvailability.js";
 import { buildVersePreviewPath } from "./utils/versePreviewRoute.js";
 import { resolveVerseEntryPath } from "./utils/verseEntryPath.js";
+import { SELF_VERSE_TEMPLATE_KEY } from "./utils/verseInstanceRef.js";
 import { MAIN_TABLET_MEDIA_QUERY } from "./utils/tabletMedia.js";
 import { emitVerseClick } from "./verses/verseEvents.js";
 import { normalizeAvatarSource } from "./utils/profileDefaults.js";
@@ -872,6 +873,14 @@ function MainShellInner({ customStageContent = null }) {
       navigate(path, Number.isFinite(verseId) && verseId > 0 ? { state: { verseId } } : undefined);
       return true;
     }
+    // PHASE 3 — never route a self-verse to `/verse/aesthetic_club`. The template
+    // key is shared by every self-verse, so it is not a usable instance route.
+    // A self-verse reaching here lacks a distinct slug; refuse rather than
+    // collapse all self-verses to one destination.
+    if (verseKey === SELF_VERSE_TEMPLATE_KEY) {
+      toast.error(unauthorizedMessage, { id: "verse-unauthorized" });
+      return false;
+    }
     navigate(`/verse/${encodeURIComponent(verseKey)}`);
     return true;
   }, [navigate]);
@@ -988,48 +997,77 @@ function MainShellInner({ customStageContent = null }) {
       )
         .map((value) => normalizeVerseKey(value))
         .filter(Boolean)));
-      return { defaultVerse, pinned, favourites };
+      // PHASE 3 — instance id lists, so default/pin/favourite for a self-verse
+      // resolve by verseId instead of the shared `aesthetic_club` template key.
+      const toIdList = (value) => Array.from(new Set(
+        (Array.isArray(value) ? value : [])
+          .map((v) => Number(v))
+          .filter((n) => Number.isFinite(n) && n > 0)
+      ));
+      const defaultVerseIdRaw = Number(directContext?.defaultVerseId ?? settingsContext?.defaultVerseId);
+      const defaultVerseId = Number.isFinite(defaultVerseIdRaw) && defaultVerseIdRaw > 0 ? defaultVerseIdRaw : null;
+      const pinnedIds = toIdList(directContext?.pinnedVerseIds
+        ?? settingsContext?.quickSwitchPinnedVerseIds
+        ?? settingsContext?.pinnedVerseIds);
+      const favouriteIds = toIdList(directContext?.favouriteVerseIds
+        ?? settingsContext?.favouriteVerseIds
+        ?? settingsContext?.favoriteVerseIds);
+      return { defaultVerse, pinned, favourites, defaultVerseId, pinnedIds, favouriteIds };
     };
 
-    const mapJoinedRows = (rows, context) => sortRowsByMainPriority(
-      (Array.isArray(rows) ? rows : [])
-        .map((row) => {
-          const key = normalizeVerseKey(
-            row?.verseType
-            || row?.versetype
-            || row?.verseKey
-            || row?.verse_key
-          );
-          if (!key) return null;
-          // PHASE 10B-A2 Task 6 — capture instance ids and the
-          // manifest-declared default surface so default/pin/fav setters
-          // and entry routing can be instance-aware for self-verses.
-          const verseIdRaw = row?.verseId ?? row?.verse_id ?? null;
-          const verseIdNum = Number(verseIdRaw);
-          const verseId = Number.isFinite(verseIdNum) && verseIdNum > 0 ? verseIdNum : null;
-          return {
-            verseType: key,
-            verseId,
-            subaccountId: Number(row?.subaccountId ?? row?.subaccount_id) || null,
-            slug: row?.slug || null,
-            isPredefined: row?.isPredefined === true,
-            defaultSurface: row?.defaultSurface || null,
-            archetype: row?.archetype || null,
-            title: String(row?.title || row?.displayName || row?.name || "").trim() || titleCaseVerse(key),
-            isDefault: row?.isDefault === true || row?.is_default === true || context.defaultVerse === key,
-            isPinned: row?.isPinned === true || row?.is_pinned === true || context.pinned.includes(key),
-            isFavourite: row?.isFavourite === true || row?.isFavorite === true || context.favourites.includes(key),
-          };
-        })
-        .filter(Boolean),
-      {
-        defaultVerse: context.defaultVerse,
-        pinnedVerses: context.pinned,
-        favouriteVerses: context.favourites,
-        keyOf: (row) => row.verseType,
-        fallback: (left, right) => left.title.localeCompare(right.title),
-      }
-    );
+    const mapJoinedRows = (rows, context) => {
+      const pinnedIdSet = new Set(Array.isArray(context.pinnedIds) ? context.pinnedIds : []);
+      const favouriteIdSet = new Set(Array.isArray(context.favouriteIds) ? context.favouriteIds : []);
+      return sortRowsByMainPriority(
+        (Array.isArray(rows) ? rows : [])
+          .map((row) => {
+            const key = normalizeVerseKey(
+              row?.verseType
+              || row?.versetype
+              || row?.verseKey
+              || row?.verse_key
+            );
+            if (!key) return null;
+            // PHASE 10B-A2 Task 6 — capture instance ids and the
+            // manifest-declared default surface so default/pin/fav setters
+            // and entry routing can be instance-aware for self-verses.
+            const verseIdRaw = row?.verseId ?? row?.verse_id ?? null;
+            const verseIdNum = Number(verseIdRaw);
+            const verseId = Number.isFinite(verseIdNum) && verseIdNum > 0 ? verseIdNum : null;
+            const isPredefined = row?.isPredefined === true;
+            // PHASE 3 — a self-verse resolves default/pin/favourite ONLY from the
+            // verseId lists, never the shared key, so siblings don't collapse.
+            const isSelf = !isPredefined && verseId != null;
+            return {
+              verseType: key,
+              verseId,
+              subaccountId: Number(row?.subaccountId ?? row?.subaccount_id) || null,
+              slug: row?.slug || null,
+              isPredefined,
+              defaultSurface: row?.defaultSurface || null,
+              archetype: row?.archetype || null,
+              recipeKey: row?.recipeKey || null,
+              title: String(row?.title || row?.displayName || row?.name || "").trim() || titleCaseVerse(key),
+              isDefault: row?.isDefault === true || row?.is_default === true
+                || (isSelf
+                  ? (context.defaultVerseId != null && verseId === context.defaultVerseId)
+                  : context.defaultVerse === key),
+              isPinned: row?.isPinned === true || row?.is_pinned === true
+                || (isSelf ? pinnedIdSet.has(verseId) : context.pinned.includes(key)),
+              isFavourite: row?.isFavourite === true || row?.isFavorite === true
+                || (isSelf ? favouriteIdSet.has(verseId) : context.favourites.includes(key)),
+            };
+          })
+          .filter(Boolean),
+        {
+          defaultVerse: context.defaultVerse,
+          pinnedVerses: context.pinned,
+          favouriteVerses: context.favourites,
+          keyOf: (row) => (row.verseId ? `self:${row.verseId}` : row.verseType),
+          fallback: (left, right) => left.title.localeCompare(right.title),
+        }
+      );
+    };
 
     const applySuccessState = (joined, context) => {
       setVerseSettingsState({
@@ -1060,6 +1098,9 @@ function MainShellInner({ customStageContent = null }) {
         defaultVerse: joinedListRes.data?.defaultVerse,
         pinned: joinedListRes.data?.pinned,
         favourites: joinedListRes.data?.favourites,
+        defaultVerseId: joinedListRes.data?.defaultVerseId,
+        pinnedVerseIds: joinedListRes.data?.pinnedVerseIds,
+        favouriteVerseIds: joinedListRes.data?.favouriteVerseIds,
       });
       applySuccessState(mapJoinedRows(joinedListRes.data?.joined || [], context), context);
       return;

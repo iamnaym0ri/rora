@@ -10,6 +10,10 @@
 import * as verseActivityModel from "../models/verseActivityModel.js";
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
+import {
+  groupProfileActivityEvents,
+  resolveActivityAggregateGroup,
+} from "./analyticsInstanceContext.js";
 
 // Rate limit: at most 1 dwell_ping per 60s per user+verse
 const DWELL_PING_INTERVAL_MS = 60 * 1000;
@@ -107,36 +111,48 @@ export async function getUserVerseActivitySummary(userId, windowHours = 24) {
 
   const events = (eventsRaw || []).filter((row) => joinedVerses.has(normalizeVerseKey(row?.verse_key)));
 
-  // Active now: verses with activity in last 10 minutes
-  const activeNowCutoff = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-  const activeNowMap = {};
-  for (const e of events) {
-    if (e.created_at >= activeNowCutoff && !activeNowMap[e.verse_key]) {
-      activeNowMap[e.verse_key] = { verseKey: e.verse_key, lastActiveAt: e.created_at };
-    }
-  }
+  // SELF-VERSE MVP REPAIR — Phase 6. Aggregate grouping is now instance-native:
+  // two self-verses sharing `aesthetic_club` produce two groups (`v:151`,
+  // `v:152`) keyed by the Phase 4 `context.verseInstance.verseId` — never one
+  // merged `aesthetic_club` bucket. Self-verse events with no instance context
+  // (old rows) fall into an explicitly-marked `legacy:aesthetic_club` bucket; no
+  // false per-instance identity is invented. Predefined verses keep their
+  // (unique) verse_key. See analyticsInstanceContext.groupProfileActivityEvents.
+  const { activeNow, countsByVerse, countsByInstance } = groupProfileActivityEvents(events, {
+    activeWindowMs: 10 * 60 * 1000,
+  });
 
-  // Today timeline: all events sorted by recency
-  const todayTimeline = events.map((e) => ({
-    verseKey: e.verse_key,
-    eventType: e.event_type,
-    createdAt: e.created_at,
-    surface: e.surface,
-  }));
-
-  // Counts by verse
-  const countsByVerse = {};
-  for (const e of events) {
-    countsByVerse[e.verse_key] = (countsByVerse[e.verse_key] || 0) + 1;
-  }
+  // Today timeline: all events sorted by recency. Each row carries its canonical
+  // instance context (Phase 4 `context.verseInstance`) plus the Phase 6 instance
+  // group key + display name so a card can both re-enter the exact instance and
+  // label it by its real name instead of the collapsed `aesthetic_club`.
+  const todayTimeline = events.map((e) => {
+    const verseInstance = e?.context && typeof e.context === "object" ? e.context.verseInstance : null;
+    const navTarget = verseInstance && verseInstance.navTarget ? verseInstance.navTarget : null;
+    const { descriptor } = resolveActivityAggregateGroup(e);
+    return {
+      verseKey: e.verse_key,
+      instanceKey: descriptor.instanceKey,
+      displayName: descriptor.displayName,
+      eventType: e.event_type,
+      createdAt: e.created_at,
+      surface: e.surface,
+      verseId: verseInstance?.verseId ?? descriptor.verseId ?? null,
+      slug: verseInstance?.slug ?? descriptor.slug ?? null,
+      isSelfVerse: descriptor.isSelfVerse,
+      legacy: descriptor.legacy,
+      navTarget,
+    };
+  });
 
   // Last event timestamp
   const lastEventAt = events.length > 0 ? events[0].created_at : null;
 
   return {
-    activeNow: Object.values(activeNowMap),
+    activeNow,
     todayTimeline: todayTimeline.slice(0, 20),
     countsByVerse,
+    countsByInstance,
     lastEventAt,
   };
 }
@@ -149,26 +165,31 @@ export async function getUserVerseActivitySummary(userId, windowHours = 24) {
 export async function getProfileVerseActivity(userId) {
   const summary = await getUserVerseActivitySummary(userId, 24);
 
-  // Also build the legacy-compatible recentActivity array
-  const verseGrouped = {};
-  for (const [verseKey, count] of Object.entries(summary.countsByVerse)) {
-    const lastEvent = summary.todayTimeline.find((e) => e.verseKey === verseKey);
-    verseGrouped[verseKey] = {
-      verseKey,
-      lastEventAt: lastEvent?.createdAt || null,
-      eventCount: count,
-    };
-  }
+  // Legacy-compatible recentActivity array, now built from the instance-native
+  // aggregate so two self-verses are not merged under `aesthetic_club`. Each row
+  // carries the instance display name + verseKey for backward-compatible render.
+  const countsByInstance = Array.isArray(summary.countsByInstance) ? summary.countsByInstance : [];
+  const recentActivity = countsByInstance
+    .map((row) => ({
+      verseKey: row.verseKey,
+      instanceKey: row.instanceKey,
+      displayName: row.displayName,
+      verseId: row.verseId ?? null,
+      slug: row.slug ?? null,
+      lastEventAt: row.lastEventAt || null,
+      eventCount: Number(row.count || 0),
+    }))
+    .sort((a, b) => String(b.lastEventAt || "").localeCompare(String(a.lastEventAt || "")))
+    .slice(0, 8);
 
   return {
     // New structured data
     activeNow: summary.activeNow,
     todayTimeline: summary.todayTimeline,
     countsByVerse: summary.countsByVerse,
+    countsByInstance: summary.countsByInstance,
     lastEventAt: summary.lastEventAt,
     // Legacy-compatible shape
-    recentActivity: Object.values(verseGrouped)
-      .sort((a, b) => String(b.lastEventAt || "").localeCompare(String(a.lastEventAt || "")))
-      .slice(0, 8),
+    recentActivity,
   };
 }

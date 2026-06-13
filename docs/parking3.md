@@ -1,934 +1,830 @@
-AESTHETIC VERSE MOBILE UI - PHASE 8A
-MASS UI/UX VISUAL POLISH + ICON COMPLETION + ALIGNMENT PASS
-EXECUTOR: CLAUDE CODE
-
-AUTHORITATIVE SOURCES TO INGEST FIRST:
-
-1. Aesthetic Verse Mobile UI Blueprint
-   - File: Aesthetic Verse Codex Blueprint.md
-   - This is the engineering/product source of truth.
-
-2. Aesthetic Verse Design Gallery
-   - File: Aesthetic Verse Design Gallery (standalone).html
-   - This is the visual/design source of truth from Claude Design.
-   - Open it in a browser and compare the implementation against it visually.
-   - Do not treat it as decorative context.
-
-3. Phase 1-7 reports:
-   - phase1 shell/nav report
-   - phase2 feed/explore report
-   - phase3 post focus report
-   - phase4 composer report
-   - phase5 messages report
-   - phase6 profile/boards/activity/tracker/settings report
-   - phase7 final QA report
-   - phase7 blueprint compliance matrix
-   - phase7 design compliance matrix
-   - phase7 bugfix log
-
-4. User-provided screenshots from manual local testing:
-   - Feed screen
-   - Explore screen
-   - Messages inbox
-   - Profile / You screen
-   - Profile Boards tab
-   - Room chat detail
-   - DM chat detail
-   - Post Focus with empty related strip
-   - Post Focus with related strip
-
-These screenshots are part of the QA input. Do not ignore them just because automated tests passed.
-
-============================================================
-PHASE PURPOSE
-============================================================
-
-This is a mass visual polish phase.
-
-The Aesthetic mobile UI is already functionally built and Phase 7 GREEN.
-This phase is about making it look and feel product-grade.
-
-Primary goals:
-
-1. Replace the current dark-brown / sepia base tone with a near-black neutral base.
-2. Add missing icons to all icon buttons and ambiguous controls.
-3. Fix alignment issues across all phone surfaces.
-4. Fix awkward spacing, compressed cards, cramped rows, and weak hierarchy.
-5. Make every screen feel visually coherent with the Design Gallery.
-6. Improve UX clarity without changing product architecture.
-7. Preserve all backend/API/Supabase/recipe/payload contracts.
-8. Preserve all Phase 1-7 behavior and tests.
-9. Make the UI feel intentionally designed, not merely technically rendered.
-
-This phase is NOT:
-- a redesign
-- a new feature phase
-- a backend phase
-- a layout architecture rewrite
-- a tablet/desktop rewrite
-- a Main mobile rewrite
-- a recipe/payload/compiler change
-
-============================================================
-CORE NON-NEGOTIABLES
-============================================================
-
-Expected backend changes: NONE.
-Expected API changes: NONE.
-Expected Supabase/schema changes: NONE.
-Expected recipe changes: NONE.
-Expected payload changes: NONE.
-
-Do not change:
-- backend routes
-- services
-- Supabase tables
-- request/response shapes
-- recipe manifests
-- payload contracts
-- desktop Aesthetic UI
-- tablet Aesthetic UI
-- Main mobile UI
-- Channel Hub CSS
-- MainContext ownership
-
-Allowed files are primarily:
-
-- rora-frontend/src/verses/aestheticPhone/*
-- rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css
-- existing Aesthetic phone-safe branches in verseNav.jsx only if needed
-- Aesthetic phone visual tests/specs only
-
-Do not make major structural rewrites unless absolutely necessary to fix a visual bug.
-
-============================================================
-MANDATORY PROCESS: AUDIT FIRST, PATCH SECOND
-============================================================
-
-Do not immediately start editing CSS randomly.
-
-First, gather evidence.
-
-Step 1 - Visual inventory:
-
-Create:
-
-docs/reports/aesthetic_mobile_phase8a_visual_polish_inventory_YYYY-MM-DD.md
-
-For every screen, record:
-
-- current visual problems
-- missing icons
-- alignment issues
-- spacing issues
-- color/token issues
-- typography inconsistencies
-- awkward UX
-- screenshot reference
-- affected files/classes
-- severity
-- proposed fix
-
-Screens to inspect:
-
-1. Shell / topbar / tabbar
-2. Feed
-3. Explore/Search
-4. Post Focus
-5. Comments sheet
-6. Save-to-board sheet
-7. Post actions sheet
-8. Composer
-9. Messages inbox
-10. Room chat detail
-11. DM chat detail
-12. Attachment sheet
-13. Group manage sheet
-14. Profile / You
-15. Other-user profile
-16. Boards list
-17. Board detail
-18. Activity
-19. Tracker
-20. Settings
-21. Empty states
-22. Error states
-23. Loading states
-
-Step 2 - Reread the inventory:
-
-After writing the inventory, reread it and group findings into:
-
-- color/token fixes
-- icon fixes
-- alignment fixes
-- spacing fixes
-- typography fixes
-- card/grid fixes
-- chat/message fixes
-- post focus fixes
-- profile fixes
-- explore fixes
-- state/copy fixes
-
-Step 3 - Patch in passes:
-
-Patch one category at a time.
-
-Recommended order:
-
-1. Color token pass
-2. Icon inventory pass
-3. Global spacing/alignment pass
-4. Feed/Explore card polish
-5. Post Focus polish
-6. Messages/chat polish
-7. Profile/Boards polish
-8. Activity/Tracker/Settings polish
-9. Empty/error/loading polish
-10. Regression/test pass
-
-Do not do random edits across the whole file with no audit trail.
-
-Step 4 - Create a bugfix/polish log:
-
-Create:
-
-docs/reports/aesthetic_mobile_phase8a_visual_polish_log_YYYY-MM-DD.md
-
-For every fix, include:
-
-- issue
-- screenshot/surface
-- file changed
-- exact fix
-- why it improves UX
-- regression risk
-- tests run
-
-============================================================
-COLOR SYSTEM REQUIREMENT
-============================================================
-
-The current UI appears too dark-brown / sepia in several surfaces.
-The Aesthetic Verse should feel near-black, not pure black, and not brown.
-
-Target:
-
-- near-black neutral base
-- very slight charcoal warmth allowed
-- no muddy brown/sepia background dominance
-- glass surfaces still visible
-- borders subtle but readable
-- peach-coral accent preserved
-- gold tracker accent preserved
-- bone primary actions preserved
-
-Implement through CSS tokens, not scattered one-off colors.
-
-Audit and adjust tokens such as:
-
-- --av-bg
-- --av-surface
-- --av-surface-2
-- --av-panel
-- --av-card
-- --av-border
-- --av-border-soft
-- --av-text
-- --av-muted
-- --av-accent
-- --av-gold
-- --av-bone
-
-Recommended visual direction:
-
-:root or scoped Aesthetic phone root should move toward:
-
---av-bg: #050506;
---av-bg-soft: #08080a;
---av-surface: rgba(255, 255, 255, 0.035);
---av-surface-2: rgba(255, 255, 255, 0.055);
---av-card: rgba(255, 255, 255, 0.04);
---av-border: rgba(255, 255, 255, 0.105);
---av-border-soft: rgba(255, 255, 255, 0.065);
-
-Rules:
-
-- do not use pure #000 as the dominant visible UI base unless needed behind media.
-- do not allow brown panels to dominate.
-- do not flatten everything into generic grey.
-- preserve the Aesthetic identity.
-- preserve contrast.
-- verify text readability.
-- verify icons remain visible.
-- verify screenshots at 360 / 390 / 430.
-
-============================================================
-ICON COMPLETION PASS
-============================================================
-
-Several buttons appear as empty rounded squares/circles in the screenshots.
-This is not acceptable for product-grade UI.
-
-Audit every icon button in Aesthetic phone surfaces.
-
-Every icon-only button must have:
-
-1. visible icon
-2. accessible label
-3. clear hit target
-4. visual hover/active/focus state where current design supports it
-5. consistent size and alignment
-
-Use the project’s existing icon system if present.
-Prefer lucide-react icons if already used in the codebase.
-
-Do not introduce a new icon library unless no existing one is available.
-
-Specific visible issues from screenshots:
-
-Feed:
-- top-right action buttons appear empty.
-- verify search/layout/filter/hide controls have icons.
-- tabbar icons exist, but verify active/inactive clarity.
-
-Explore:
-- search icon is visible, but discovery cards look compressed.
-- verify tabbar Explore icon and active state.
-- verify content/users segmented icons if expected.
-
-Messages:
-- room rows have icons, but verify consistency.
-- Private Messages row should have recognizable message icon.
-- full chat composer buttons appear as blank squares.
-- attach button needs paperclip/image icon.
-- send button needs send/arrow icon.
-- back/header controls need recognizable icons.
-
-Profile:
-- quick rail icons exist but should be visually consistent.
-- Edit button has pencil; verify alignment and icon size.
-- board/post item edit icons may be too visually noisy.
-
-Post Focus:
-- top floating circles appear empty.
-- back button must show arrow.
-- more button must show dots.
-- action bar icons should be clear:
-  - heart
-  - comment
-  - share
-  - bookmark/save
-- drag handle should not be confused for an action.
-- viewer controls need visible arrows/close where applicable.
-
-Boards:
-- edit/more/share/delete/create icons must be clear.
-- board cover actions should not clutter cards.
-
-Activity:
-- selection mode icons must be identifiable.
-- read/unread/delete icons should be clear.
-
-Tracker:
-- refresh icon should be visible and clear.
-
-Settings:
-- row icons should be consistent or intentionally absent.
-- toggles/selects should be understandable.
-
-Deliverable:
-Add an icon audit section to the inventory:
-
-| Surface | Control | Current Issue | Icon Needed | File/Class | Fixed? |
-
-============================================================
-SPECIFIC SCREEN POLISH TARGETS FROM SCREENSHOTS
-============================================================
-
-Use these screenshot observations as explicit targets.
-
-------------------------------------------------------------
-1. Feed
-------------------------------------------------------------
-
-Observed:
-- base color feels brown/sepia, not near-black.
-- top-right controls appear as empty buttons.
-- card grid mostly works but needs tighter visual polish.
-- captions and overlays could use stronger alignment consistency.
-- bottom tabbar is usable but should be visually crisper.
-
-Fix targets:
-- near-black background token.
-- add icons to top-right controls.
-- ensure Feed title/header spacing is intentional.
-- align card gutters.
-- align caption padding.
-- make overlay stat pills consistent.
-- ensure like/comment counts do not float awkwardly.
-- verify no image/card overflow.
-- verify skeleton/loading/empty states match visual style.
-
-------------------------------------------------------------
-2. Explore/Search
-------------------------------------------------------------
-
-Observed:
-- discovery cards look compressed and awkward.
-- card labels appear clipped to one or two letters.
-- grid has too much dead space and strange sizing.
-- search section feels structurally okay but visually under-polished.
-
-Fix targets:
-- redesign card dimensions within existing layout, not architecture.
-- make discovery cards readable.
-- prevent label clipping.
-- use consistent card min-height / aspect ratio.
-- fix grid spacing.
-- make content/users segment look intentional.
-- ensure search history and trending states look polished.
-- verify long search queries do not break layout.
-
-Do not rebuild Explore.
-Polish the existing Explore.
-
-------------------------------------------------------------
-3. Messages Inbox
-------------------------------------------------------------
-
-Observed:
-- header repeats “Aesthetic / Messages” feeling slightly redundant.
-- room rows are functional but sparse.
-- Private Messages row is okay but needs stronger visual polish.
-- active segment pill is readable but should align with overall design.
-
-Fix targets:
-- standardize screen header pattern.
-- avoid duplicate-looking header hierarchy.
-- align room row icons, labels, descriptions, chevrons.
-- make pinned main visually special but not bulky.
-- ensure DM segment row design matches room segment quality.
-- preserve functional behavior.
-
-------------------------------------------------------------
-4. Room Chat Detail
-------------------------------------------------------------
-
-Observed:
-- message alignment looks awkward.
-- left/right message groups have uneven spacing.
-- names/timestamps cluster oddly.
-- composer buttons appear as blank boxes.
-- send/attach controls are not identifiable.
-- input area feels unfinished.
-- messages can look like raw text dumped on a black canvas.
-
-Fix targets:
-- add attach/send icons.
-- improve message bubble/group rhythm without making it generic.
-- align avatar/name/date/message content.
-- make own vs other messages visually distinct but subtle.
-- reduce awkward wide gaps.
-- ensure long messages wrap cleanly.
-- preserve “chat room” aesthetic.
-- input composer should feel finished:
-  - attach icon
-  - input
-  - send icon
-  - disabled state
-  - safe-area clearance
-
-------------------------------------------------------------
-5. DM Chat Detail
-------------------------------------------------------------
-
-Observed:
-- same issues as room chat.
-- header title is minimal but may be too bare.
-- messages align awkwardly.
-- composer controls blank.
-
-Fix targets:
-- align with room detail polish.
-- DM header should clearly show participant/group context.
-- attach/send icons visible.
-- clean message rhythm.
-- no tabbar leak.
-- back/close control visible.
-
-------------------------------------------------------------
-6. Profile / You
-------------------------------------------------------------
-
-Observed:
-- profile is close but still visually rigid.
-- stats cards and quick rail spacing could be improved.
-- grid is strong but item edit icons may clutter.
-- banner/avatar overlap works but needs refined spacing.
-- dark tone still too brown.
-
-Fix targets:
-- improve profile header spacing.
-- refine banner/avatar/name/vibe alignment.
-- make stats cards consistent height and text alignment.
-- quick rail buttons should align perfectly and look tappable.
-- Posts/Boards/Saved segmented control should feel polished.
-- grid gutters should be clean.
-- edit icons on grid items should not dominate.
-
-------------------------------------------------------------
-7. Profile Boards Tab / Boards
-------------------------------------------------------------
-
-Observed:
-- board cards are decent but need polish.
-- cover grids need consistent clipping/aspect ratio.
-- card labels/counts should align.
-- bottom tabbar overlap/clearance must be checked.
-
-Fix targets:
-- align board card title/count.
-- make 4-up covers feel intentional.
-- ensure private badge/icon is readable.
-- improve board detail masonry spacing.
-- ensure empty board state is beautiful, not placeholder-like.
-
-------------------------------------------------------------
-8. Post Focus
-------------------------------------------------------------
-
-Observed:
-- top floating buttons appear as empty circles.
-- image hero works but controls lack clarity.
-- metadata drawer works but spacing can be refined.
-- action bar is readable but should feel more premium.
-- related strip sometimes looks good, sometimes empty state feels plain.
-
-Fix targets:
-- add visible back/more/expand icons.
-- refine floating controls:
-  - position
-  - opacity
-  - icon contrast
-  - touch target
-- improve metadata drawer spacing.
-- align author chip/avatar/name.
-- action bar icons and counts should align.
-- “More like this” empty state should look intentional.
-- related strip card sizing should not feel clipped.
-- verify swipe/dots alignment.
-
-============================================================
-GLOBAL UI/UX CONSISTENCY TARGETS
-============================================================
-
-Audit and polish:
-
-1. Header patterns:
-   - topbar label
-   - screen title
-   - subtitle/kicker
-   - avoid duplicate “Aesthetic” labels unless intentional
-
-2. Buttons:
-   - icon-only buttons must not be blank
-   - consistent border radius
-   - consistent padding
-   - consistent active/disabled state
-   - minimum touch target around 40px where practical
-
-3. Cards:
-   - consistent border color
-   - consistent background
-   - no muddy brown
-   - consistent image clipping
-   - consistent text padding
-
-4. Segmented controls:
-   - Feed/Explore/Profile/Messages tabs should share visual logic.
-   - active state should be obvious but not oversized.
-
-5. Sheets:
-   - consistent handle
-   - consistent title row
-   - consistent close/back control
-   - consistent max height
-   - internal scroll
-
-6. Full-screen routes:
-   - consistent back control
-   - consistent title hierarchy
-   - consistent safe-area padding
-   - no tabbar unless appropriate
-
-7. Typography:
-   - display font only where intended.
-   - body text readable.
-   - avoid tiny clipped labels.
-   - long text wraps cleanly.
-   - dates/counts aligned.
-
-8. Empty/error/loading states:
-   - no placeholder/dev language.
-   - no Phase X references.
-   - no generic ugly blocks.
-   - match Aesthetic tone.
-
-9. Accessibility:
-   - aria-label for icon buttons.
-   - focus states not broken.
-   - buttons identifiable without relying only on color.
-   - no hidden placeholder DOM beneath active full-screen routes.
-
-============================================================
-DESIGN GALLERY ALIGNMENT
-============================================================
-
-Open:
-
-Aesthetic Verse Design Gallery (standalone).html
-
-Compare implementation against it visually.
-
-Do not claim “design matched” just because tokens match.
-
-For each implemented surface, check:
-
-- Does it look as premium as the gallery?
-- Does it use similar hierarchy?
-- Does it preserve the editorial-grunge mood?
-- Does it avoid generic app-card layout?
-- Are icons/states aligned with the visual language?
-- Are surfaces clean enough for a user-facing product?
-
-Create:
-
-docs/reports/aesthetic_mobile_phase8a_design_polish_delta_YYYY-MM-DD.md
-
-Columns:
-
-| Surface | Gallery Target | Current Implementation Issue | Screenshot Evidence | Fix Applied | Remaining Delta |
-
-============================================================
-SCREENSHOT-DRIVEN QA
-============================================================
-
-Use the provided screenshots as manual evidence.
-
-Create:
-
-docs/reports/aesthetic_mobile_phase8a_screenshot_findings_YYYY-MM-DD.md
-
-For each screenshot, record:
-
-- screen
-- issue observed
-- severity
-- likely CSS/component cause
-- fix applied
-- verification screenshot/test
-
-At minimum include findings from:
-
-- Feed screenshot
-- Explore screenshot
-- Messages inbox screenshot
-- Profile screenshot
-- Boards tab screenshot
-- Room chat screenshot
-- DM chat screenshot
-- Post Focus empty-related screenshot
-- Post Focus related-strip screenshot
-
-============================================================
-SEVERITY SYSTEM
-============================================================
-
-P0 - Blocker:
-- UI unusable
-- invisible controls
-- missing critical action
-- broken route/screen after polish
-- Main chrome leak
-- backend/API contract changed accidentally
-- private data leak
-
-P1 - Must fix:
-- blank icon button
-- unreadable label
-- major misalignment
-- cramped/compressed card
-- keyboard collision
-- horizontal overflow
-- ugly or misleading placeholder copy
-- action unclear to normal user
-- obvious Design Gallery mismatch
-
-P2 - Should fix:
-- minor spacing inconsistency
-- slightly weak hierarchy
-- small icon sizing inconsistency
-- minor card rhythm issue
-- empty state copy could be better
-- minor visual mismatch
-
-P3 - Document:
-- subjective polish preference
-- real-device-only nuance
-- future design refinement
-- non-blocking animation/tactility improvement
-
-============================================================
-ALLOWED FIX TYPES
-============================================================
-
-Allowed:
-- CSS token cleanup
-- icon additions
-- button alignment
-- spacing/padding/margin fixes
-- card grid sizing fixes
-- typography hierarchy fixes
-- sheet visual polish
-- empty/error/loading copy polish
-- safe-area/bottom clearance fixes
-- aria-label additions
-- small component markup adjustments if necessary
-
-Not allowed:
-- backend/API changes
-- schema changes
-- new product features
-- desktop/tablet rewrite
-- Main shell changes
-- large architecture rewrites
-- new design system outside Aesthetic phone scope
-- broad global CSS
-- unscoped body selectors
-- changing route contracts
-- changing payload contracts
-
-============================================================
-TEST REQUIREMENTS
-============================================================
-
-Add or update visual polish tests where practical.
-
-Create:
-
-rora-frontend/tests/visual/aesthetic-phone-phase8a-visual-polish.spec.ts
-
-Test categories:
-
-1. Color tokens:
-   - root background is near-black, not brown.
-   - surface tokens are neutral near-black/glass.
-   - accent/gold/bone preserved.
-
-2. Icon completion:
-   - no icon-only button is empty.
-   - key buttons have SVG/icon child.
-   - key buttons have aria-label.
-
-3. Feed:
-   - top-right action buttons have icons.
-   - card grid aligns at 360/390/430.
-   - no horizontal overflow.
-
-4. Explore:
-   - discovery cards are not compressed below usable width/height.
-   - labels are readable, not clipped to one letter.
-   - grid spacing is sane.
-
-5. Messages:
-   - attach/send buttons have icons.
-   - message rows wrap without overflow.
-   - composer controls visible.
-
-6. Profile:
-   - stats cards align.
-   - quick rail buttons align.
-   - 3-column grid remains clean.
-   - board cards align.
-
-7. Post Focus:
-   - floating controls have icons.
-   - action bar icons align.
-   - related strip/empty state presentable.
-
-8. Global:
-   - no Phase X text.
-   - no visible placeholder/dev copy.
-   - no Main chrome.
-   - no tablet dock.
-   - no horizontal overflow.
-   - tabbar remains safe.
-
-Required viewports:
-
-- 360x740
-- 390x844
-- 430x932
-
-Also rerun:
-
-- Phase 1 spec
-- Phase 2 spec
-- Phase 3 spec
-- Phase 4 spec
-- Phase 5 spec
-- Phase 6 spec
-- Phase 7 specs
-- runtime/mobile regressions
-
-If any existing Phase 7 tests fail due to intentional visual-token changes, update only the assertions that reference old token values, and document why.
-
-============================================================
-VALIDATION COMMANDS
-============================================================
-
-Before editing:
-
-git status --short
-git diff --name-only
-git diff --check
-
-After edits:
-
-npx eslint src/verses/aestheticPhone/*.jsx src/verses/aestheticPhone/*.js
-
-npx playwright test tests/visual/aesthetic-phone-phase8a-visual-polish.spec.ts
-
-npx playwright test tests/visual/aesthetic-phone-shell-phase1.spec.ts
-
-npx playwright test tests/visual/aesthetic-phone-feed-explore-phase2.spec.ts
-
-npx playwright test tests/visual/aesthetic-phone-post-focus-phase3.spec.ts
-
-npx playwright test tests/visual/aesthetic-phone-composer-phase4.spec.ts
-
-npx playwright test tests/visual/aesthetic-phone-messages-phase5.spec.ts
-
-npx playwright test tests/visual/aesthetic-phone-you-phase6.spec.ts
-
-npx playwright test tests/visual/aesthetic-phone-phase7-blueprint-parity.spec.ts
-
-npx playwright test tests/visual/aesthetic-phone-phase7-route-backstack.spec.ts
-
-npx playwright test tests/visual/aesthetic-phone-phase7-keyboard-overflow.spec.ts
-
-npx playwright test tests/visual/aesthetic-phone-phase7-design-compliance.spec.ts
-
-npx playwright test tests/visual/aesthetic-phone-phase7-edge-states.spec.ts
-
-npx playwright test tests/visual/aesthetic-phone-phase7-production-risk.spec.ts
-
-npx playwright test tests/visual/mobile-verse-runtime-phase7.spec.ts tests/visual/mobile-final-qa-phase7.spec.ts tests/visual/mobile-logic-parity-verse-runtime.spec.ts
-
-git diff --check
-git status --short
-
-Optional but strongly recommended:
-
-npm run build
-
-If build fails due to unrelated pre-existing issues, document exactly.
-
-============================================================
-REPORT REQUIRED
-============================================================
-
-Create:
-
-docs/reports/aesthetic_mobile_phase8a_visual_polish_report_YYYY-MM-DD.md
-
-Must include:
-
-1. Summary
-2. Screenshots reviewed
-3. Design Gallery reviewed
-4. Blueprint constraints preserved
-5. Files changed
-6. Color-token changes
-7. Icon-completion changes
-8. Alignment/spacing changes
-9. Feed polish
-10. Explore polish
-11. Messages/chat polish
-12. Profile/Boards polish
-13. Post Focus polish
-14. Activity/Tracker/Settings polish if touched
-15. Empty/error/loading polish
-16. Accessibility improvements
-17. Tests added
-18. Tests run/results
-19. Tests not run/why
-20. Backend/API/Supabase changes:
-    - should say none
-21. Desktop/tablet/Main regression result
-22. Remaining visual deltas
-23. Real-device checklist additions
-24. Final verdict:
-    - GREEN / YELLOW / RED
-
-Also create:
-
-- docs/reports/aesthetic_mobile_phase8a_visual_polish_inventory_YYYY-MM-DD.md
-- docs/reports/aesthetic_mobile_phase8a_visual_polish_log_YYYY-MM-DD.md
-- docs/reports/aesthetic_mobile_phase8a_design_polish_delta_YYYY-MM-DD.md
-- docs/reports/aesthetic_mobile_phase8a_screenshot_findings_YYYY-MM-DD.md
-
-============================================================
-FINAL VERDICT RULES
-============================================================
-
-GREEN:
-- near-black color system applied.
-- no brown/sepia dominance remains.
-- all obvious blank icon buttons fixed.
-- major alignment issues fixed.
-- Explore discovery cards readable.
-- chat composers have visible attach/send icons.
-- Post Focus controls visible.
-- Profile/Boards alignment improved.
-- no Phase 1-7 regression.
-- no backend/API/schema changes.
-- no Main/tablet/desktop leak.
-
-YELLOW:
-- major polish improved, but some P2 visual deltas remain.
-- no functional regression.
-- no contract changes.
-- remaining issues documented.
-
-RED:
-- blank critical controls remain.
-- UI still visibly broken/compressed.
-- major route/surface regression.
-- Main/tablet leak.
-- backend/API/schema changed.
-- critical tests failing.
-
-============================================================
-EXPECTED RESULT
-============================================================
-
-After Phase 8A, the Aesthetic Verse mobile UI should still be the same product from Phases 1-7, but visually cleaner and more usable:
-
-- near-black premium base
-- no muddy brown dominance
-- visible icons on icon buttons
-- aligned headers/cards/buttons
-- readable Explore cards
-- polished chat composers
-- cleaner message rhythm
-- cleaner Profile and Boards layout
-- clearer Post Focus controls
-- consistent Aesthetic design identity
-- no broken functionality
-- no backend changes
-
-This is polish, not reconstruction.
-Make it feel finished.
+```txt
+# Rora Self-Verse MVP Audit Context Packet
+# For Powerful Audit Agent
+
+You are about to audit the attached Self-Verse Full MVP Completion Strategy against the live Rora codebase and platform behavior.
+
+Your job is not to politely agree with the strategy.
+
+Your job is to stress it against the actual system, find what is wrong, incomplete, risky, outdated, overcomplicated, under-specified, or strategically suboptimal, and return a hard verdict.
+
+Assume the platform integration map and current-state reports are real-time and reflect the most recent known state.
+
+You should read this context packet first, then read the full strategy document produced after it, then audit the strategy against the codebase and live platform realities.
+
+---
+
+# 1. High-Level Product Context
+
+Rora is evolving from a normal social app into a platform that can mint independent user-created social systems called Self-Verses.
+
+A Self-Verse is not just a themed room or template.
+
+A Self-Verse is intended to behave like its own small social product, with:
+
+- its own identity/membership layer,
+- its own owner/admin controls,
+- its own runtime features,
+- its own recipe-specific resources,
+- its own invite/share entry points,
+- its own moderation and support posture,
+- its own analytics/readiness state,
+- and its own place inside the wider Rora platform.
+
+The current MVP completion goal is:
+
+Rora MVP is complete when a user can create one production-grade Self-Verse from each of the 6 archetypes, invite others, have members join, use the recipe-specific features, and have those Verses behave correctly across the entire Rora platform.
+
+This means the MVP is not complete just because the recipe compiles.
+
+It is not complete just because `/verse/:slug` opens.
+
+It is not complete just because starter resources appear.
+
+The MVP is complete only when Self-Verses are platform-real.
+
+---
+
+# 2. The 6 Archetypes And MVP Recipe Goal
+
+The platform has 6 compiler archetypes:
+
+1. `chat_community`
+2. `hybrid_club`
+3. `media_social`
+4. `boards_collections`
+5. `editorial_journal`
+6. `gallery_showcase`
+
+The original target was one production-grade recipe per archetype:
+
+| Archetype | Target Recipe |
+| --- | --- |
+| `chat_community` | `channel_hub` |
+| `hybrid_club` | `living_room` |
+| `media_social` | `discovery_loop` |
+| `boards_collections` | `reference_library` |
+| `editorial_journal` | `reader` |
+| `gallery_showcase` | `showcase_wall` |
+
+However, live production data introduced an important correction:
+
+- `chat_community` has real recipe instances through `channel_hub`.
+- `hybrid_club` live data shows `aesthetic_club` recipe instances.
+- It is not yet clear whether `aesthetic_club` is a real recipe, a legacy recipe label, an undocumented recipe, a scaffold, or the correct MVP candidate for `hybrid_club`.
+
+You must audit `aesthetic_club` carefully.
+
+Do not assume `living_room` should be built from scratch unless the codebase and live data support that decision.
+
+---
+
+# 3. Current Live State Summary
+
+Known live production state from the latest audit:
+
+## Verse Inventory
+
+- total `verses`: 18
+- predefined verses: 4
+- self-verses: 14
+- active self-verses: 14
+- self-verses with archetype `hybrid_club`: 8
+- self-verses with archetype `chat_community`: 6
+- self-verses with recipe `aesthetic_club`: 9
+- self-verses with recipe `channel_hub`: 5
+
+Important:
+
+One live user has 7 active `aesthetic_club` self-verse instances.
+
+This proves same-template/self-verse multiplicity is not hypothetical.
+
+Any platform logic that collapses self-verses by `versetype`, `verseKey`, or template key is unsafe.
+
+---
+
+# 4. Current Recipe State
+
+## `chat_community / channel_hub`
+
+Channel Hub is the only clearly real and structurally developed recipe.
+
+It has:
+
+- catalog identity,
+- compiler overlay,
+- recipe instance persistence,
+- seeded rooms/channels,
+- origin stamping,
+- recipe-state hydration,
+- owner setup tasks,
+- read markers,
+- moderation routes,
+- analytics routes,
+- audit routes,
+- support visibility,
+- access request/pin/suggested-channel paths.
+
+But live data still shows:
+
+- `verse_chat_messages`: 26 total
+- messages with `channel_id`: 0
+- messages with `recipe_instance_id`: 0
+- messages joined to self-verse rooms: 0
+
+So Channel Hub is structurally real but not fully live-proven as a production-grade channel-scoped recipe.
+
+The strategy proposes making Channel Hub the reference recipe only after full-platform hardening.
+
+Audit whether this is correct.
+
+## Other Recipes
+
+The other recipe paths are not yet confirmed as production-grade.
+
+The strategy assumes that missing recipes should be built only after the platform becomes instance-native.
+
+Audit whether any existing implementation already changes this assumption.
+
+---
+
+# 5. Platform Integration Reality
+
+Self-Verse now touches much more than `verseArch`.
+
+It connects to:
+
+- `/verses` runtime and builder routes,
+- `/rora/main`,
+- `/api/share`,
+- `/s` public share routes,
+- identity and subaccount creation,
+- memberships,
+- Main feed,
+- Main settings,
+- recommendation service,
+- event learning,
+- profile activity,
+- friend activity,
+- saved content,
+- Look Into messaging,
+- inbox/notifications,
+- moderation,
+- owner control room,
+- Rora support catalog,
+- analytics services,
+- privilege/admin portal.
+
+This is the reason the strategy argues that recipe expansion must wait until instance-native platform correctness is established.
+
+Your audit should specifically test whether that sequencing is correct.
+
+---
+
+# 6. Strongest Completed Foundation
+
+The latest integration map says the strongest completed foundation is:
+
+## Identity
+
+Self-verse identity is mostly instance-native.
+
+Self-verse seats are keyed by:
+
+`(user_id, verse_id)`
+
+and memberships link through:
+
+`verse_memberships.subaccount_id`
+
+Known relevant behavior:
+
+- `identityModel.subAccCreation()` is dual-mode.
+- If `verseId` is supplied and the target is not predefined, it delegates to self-verse identity creation.
+- If `verseId` is absent or predefined, it preserves legacy `(user_id, versetype)` behavior.
+- `createSelfVerseIdentity()` inserts/restores `verse_sub_accounts` keyed by `(user_id, verse_id)` and upserts `verse_memberships`.
+- `verseModel.fetchSubAccountUser()` is dual-mode:
+  - without `verseId`, it performs legacy lookup by `(user_id, versetype)`;
+  - with `verseId`, it loads membership by `(user_id, verse_id)` and then loads `membership.subaccount_id`.
+
+This is a strong boundary, but live data has 3 active membership/subaccount mismatches.
+
+Those mismatches must be treated as important because many proposed platform improvements rely on membership/subaccount joins as truth.
+
+---
+
+# 7. Weakest Platform Dependencies
+
+The latest audit identified these weak points:
+
+## 7.1 Main Feed / Content Delivery
+
+`contentDeliveryService.getJoinedVerseFeed()` still appears to start from `versetype`.
+
+It loads active subaccounts with:
+
+- `id`
+- `versetype`
+- `profiledata`
+- `acc_settings`
+
+It derives `verseKeys` from `subaccounts.map(sa => sa.versetype)`.
+
+It queries posts by `verse_type`.
+
+It builds routes like:
+
+`/verse/${verseKey}`
+
+This is a major key-collapse risk.
+
+Audit whether the strategy correctly prioritizes fixing this before recipe expansion.
+
+## 7.2 Main Settings
+
+Production settings are still mostly legacy-keyed.
+
+Known live counts:
+
+- `rora_main_settings` rows: 37
+- rows with `defaultVerseId`: 1
+- rows with non-empty `favouriteVerseIds`: 0
+- rows with non-empty `quickSwitchPinnedVerseIds`: 0
+- rows with legacy `defaultVerse`: 37
+- rows with legacy favourites: 1
+- rows with legacy pins: 1
+
+The strategy proposes making self-verse default/pinned/favourite behavior ID-based.
+
+Audit whether this is sufficient and what migrations/backfills are needed.
+
+## 7.3 Events / Learning / Activity
+
+`verseEventService.recordEvent()` is currently key-first.
+
+Live data shows:
+
+- `verse_hub_events`: 496 rows
+- 0 rows with `context.verseId` or slug
+- `user_verse_activity_events`: 307 rows
+- 0 rows with `context.verseId` or slug
+
+This means event learning and activity are not currently instance-native.
+
+The strategy proposes an event context primitive and instance-aware event payloads.
+
+Audit the proposed event shape and whether it fits current tables/services.
+
+## 7.4 Recommendations
+
+Recommendation service currently has some instance-aware enrichment, but scoring/candidates appear to remain key-first.
+
+The strategy proposes a hybrid model:
+
+- template-level learning,
+- recipe-level learning,
+- instance-level learning.
+
+Audit whether this is the correct recommendation strategy or whether a different model is safer.
+
+## 7.5 Look Into / Messaging
+
+Look Into summaries are partially instance-aware.
+
+But thread preview/send still appear to resolve the user’s subaccount by:
+
+`(user_id, versetype)`
+
+not by:
+
+`(user_id, verse_id)`
+
+This can misaddress users who belong to multiple self-verses sharing the same template.
+
+The strategy proposes making Look Into resolve identity by `verseId` where present.
+
+Audit whether this is sufficient and whether there are hidden DM/thread constraints.
+
+## 7.6 Analytics / Support Telemetry
+
+`verseAnalyticsService` reportedly counts `verse_chat_messages` by `verse_id`.
+
+But live `verse_chat_messages` storage appears room-scoped, not directly verse-scoped.
+
+This means support/analytics may not reflect live storage truth.
+
+The strategy proposes recipe-specific telemetry adapters.
+
+Audit whether telemetry adapters are the correct abstraction, and whether `verse_chat_messages` should instead gain `verse_id`, `channel_id`, and/or `recipe_instance_id` as required columns.
+
+---
+
+# 8. Core Strategic Thesis To Stress-Test
+
+The strategy’s central thesis is:
+
+Self-Verse MVP completion requires platform-wide instance-native correctness before large-scale recipe expansion.
+
+In simpler terms:
+
+Do not build five more recipes until the platform stops collapsing self-verse instances into legacy keys.
+
+You must try to disprove this thesis.
+
+If the thesis is wrong, explain why.
+
+If it is right, identify the exact implementation blockers and missing details.
+
+---
+
+# 9. Canonical Instance Reference Proposal
+
+The strategy proposes a canonical instance reference object:
+
+{
+  verseId,
+  verseKey,
+  slug,
+  isPredefined,
+  defaultSurface,
+  subaccountId,
+  membershipId,
+  recipeKey,
+  recipeInstanceId,
+  archetype,
+  ownerUserId
+}
+
+For predefined verses:
+
+- `verseId` may be nullable in legacy contexts.
+
+For self-verses:
+
+- `verseId` must be present.
+- slug should be present.
+- defaultSurface should be present.
+- subaccountId should be present when viewer identity matters.
+- recipeKey and recipeInstanceId should be present when recipe runtime exists.
+
+Audit this object.
+
+Questions:
+
+1. Is this the correct shape?
+2. Are fields missing?
+3. Are any fields unnecessary?
+4. Should `slug` or `subaccountId` ever be primary instead of `verseId`?
+5. Are there flows where a self-verse reference cannot safely provide `verseId`?
+6. Does this align with current backend/frontend data shapes?
+7. Where should this object be created?
+8. Which services should consume it first?
+
+---
+
+# 10. Proposed New Primitive Classes
+
+The strategy separates primitives into two classes:
+
+## 10.1 Platform Instance Primitives
+
+These coordinate Self-Verse identity across the entire platform:
+
+- Instance Reference Primitive
+- Instance Resolver Primitive
+- Instance Routing Primitive
+- Membership Invariant Primitive
+- Main Settings Preference Primitive
+- Main Feed Aggregation Primitive
+- Event Context Primitive
+- Activity Projection Primitive
+- Saved/Share Target Primitive
+- Inbox Target Primitive
+- Look Into Identity Primitive
+
+Audit whether this primitive list is complete.
+
+Find missing platform consumers.
+
+Find places where this abstraction is overkill.
+
+Find places where the strategy should be more concrete.
+
+## 10.2 Recipe Runtime Primitives
+
+These coordinate reusable recipe/runtime systems:
+
+- Setup Checklist Primitive
+- Resource Origin Primitive
+- Recipe State Primitive
+- Permission / Visibility Primitive
+- Audit Primitive
+- Moderation Primitive
+- Moderation Subject Registry
+- Analytics Counter Primitive
+- Telemetry Adapter Primitive
+- Support Attachment Primitive
+- Collection / Resource Primitive
+- Media Object Primitive
+- Interaction Primitive
+- Search Index Hook Primitive
+- Recommendation Hook Primitive
+- Publishing Primitive
+- Feed Primitive
+
+Audit whether this list is complete and whether any primitive should be merged, split, deferred, or renamed.
+
+---
+
+# 11. Rora Support Systems Context
+
+Rora support systems are intended to be Rora-owned services that attach to or support independent Self-Verses.
+
+They may include:
+
+- platform safety floor,
+- policy enforcement,
+- content delivery,
+- operational telemetry,
+- spec upgrades,
+- admin intervention,
+- identity verification,
+- moderation pipeline,
+- abuse review queue,
+- search index,
+- recommendation engine,
+- federation feed,
+- scale health support,
+- analytics insights,
+- media embedding,
+- monetization ads.
+
+Support attachment modes:
+
+- `auto`
+- `opt_in`
+- `requested`
+- `view_only`
+- `future`
+- `unavailable`
+
+The strategy says support systems must be honest.
+
+If a metric is unavailable, the owner UI must say unavailable.
+
+If telemetry is partial, the owner UI must say partial.
+
+If scale support is not real autoscaling, it must not pretend to be autoscaling.
+
+Audit whether the support strategy is sufficient for MVP.
+
+---
+
+# 12. Updated Recipe Production Standard
+
+The strategy defines a production-grade recipe as one satisfying:
+
+1. Catalog contract
+2. Compiler contract
+3. Persistence contract
+4. Runtime contract
+5. Platform contract
+6. Owner contract
+7. Member contract
+8. Testing contract
+
+The most important correction is the Platform Contract.
+
+Each recipe must define:
+
+- Main feed artifacts,
+- share targets,
+- saved content targets,
+- inbox targets,
+- event payloads,
+- profile activity projections,
+- recommendation hooks,
+- Look Into behavior if applicable,
+- moderation subject registry,
+- support service requirements,
+- telemetry adapter.
+
+Audit whether this production standard is correct, too strict, too loose, or missing something.
+
+---
+
+# 13. Expanded MVP Gate
+
+The strategy proposes this expanded universal MVP gate:
+
+create
+→ seed
+→ hydrate
+→ enter by slug/verseId
+→ invite
+→ inbox/notification target works
+→ join with correct subaccount
+→ use core recipe feature
+→ Main feed displays correct instance content
+→ settings/default/pin/favourite work by instance
+→ share route returns to correct instance
+→ saved content returns to correct instance
+→ event learning records instance context
+→ profile/friend activity carries instance context
+→ Look Into resolves correct instance identity when applicable
+→ owner controls work
+→ moderation validates resource ownership by verseId
+→ support telemetry is truthful
+→ analytics counts match live storage
+→ re-entry preserves state
+
+Audit this gate.
+
+Questions:
+
+1. Is anything missing?
+2. Is anything unnecessary for MVP?
+3. Should any gate be deferred?
+4. Which gate is most likely to fail first?
+5. Which gate requires schema migration?
+6. Which gate requires only service-layer refactor?
+7. Which gate requires frontend changes?
+
+---
+
+# 14. Proposed Implementation Order
+
+The strategy recommends:
+
+1. Freeze audits as baseline.
+2. Repair identity/membership mismatches.
+3. Audit and classify `aesthetic_club`.
+4. Build canonical instance reference/resolver/normalizer.
+5. Make Main feed/settings instance-native.
+6. Make events/activity/recommendations instance-aware.
+7. Fix saved/share/inbox target consistency.
+8. Fix Look Into/message identity resolution.
+9. Fix analytics/support telemetry against live schema.
+10. Harden Channel Hub as full-platform reference.
+11. Resolve `hybrid_club` official recipe path.
+12. Build Showcase Wall.
+13. Build Reference Library.
+14. Build Reader.
+15. Build Discovery Loop.
+16. Run expanded MVP gate across all 6 archetypes.
+17. Declare Self-Verse MVP complete only after all gates pass.
+
+Stress-test this order.
+
+You should decide:
+
+- Is this the right order?
+- Should Channel Hub hardening happen earlier?
+- Should support telemetry happen before Main?
+- Should `aesthetic_club` audit happen before all platform work?
+- Should recipe scaffold be created earlier?
+- Should generic resource substrate be defined before platform refactors?
+- Are there dependency cycles hidden in this order?
+
+Return a better order if needed.
+
+---
+
+# 15. Key Risk Matrix
+
+Audit these known risks:
+
+## High Risk
+
+1. Main aggregation collapses same-template self-verses.
+2. Event/recommendation layer learns template behavior instead of instance behavior.
+3. Support/analytics cannot prove readiness because counters do not match live storage.
+4. Adding more recipes before platform contracts are fixed multiplies repair work.
+
+## Medium-High Risk
+
+5. Membership/subaccount mismatches route users to the wrong instance.
+6. Look Into sends/previews through the wrong subaccount identity.
+7. Main settings cannot reliably pin/favourite/default individual self-verses.
+
+## Medium Risk
+
+8. Share routing is mostly strong but docs/comments are stale.
+9. Low live self-verse traffic hides runtime bugs.
+10. Saved content has the right shape in some rows but is not live-proven with self-verse content.
+11. Inbox invite flow has little or no live proof.
+12. Existing `aesthetic_club` live data may complicate recipe migration.
+
+Add risks that are missing.
+
+Correct severity if wrong.
+
+---
+
+# 16. Areas You Must Inspect In Codebase
+
+Inspect at minimum:
+
+## Backend
+
+- `backend-logic/routes.js`
+- `backend-logic/verseArch/verseController.js`
+- `backend-logic/verseArch/verseService.js`
+- `backend-logic/verseArch/verseModel.js`
+- `backend-logic/verseArch/shared/verseRuntimeContext.js`
+- `backend-logic/verseArch/shared/verseContentSubstrate.js`
+- `backend-logic/verseArch/selfVerse/selfVerseIdentity.js`
+- `backend-logic/verseArch/templateCompiler/*`
+- `backend-logic/verseArch/controlPlane/controlOverviewService.js`
+- `backend-logic/verseArch/controlPlane/roraSupportCatalog.js`
+- `backend-logic/verseArch/services/verseAnalyticsService.js`
+- `backend-logic/roraArch/models/identityModel.js`
+- `backend-logic/roraArch/services/contentDeliveryService.js`
+- `backend-logic/roraArch/services/recommendationService.js`
+- `backend-logic/roraArch/services/verseEventService.js`
+- `backend-logic/roraArch/services/savedContentService.js`
+- `backend-logic/roraArch/services/lookIntoService.js`
+- `backend-logic/roraArch/contracts/subaccountCockpit.js`
+- `backend-logic/shareArch/shareModel.js`
+- `backend-logic/shareArch/shareService.js`
+
+## Frontend
+
+- `rora-frontend/src/verseNav.jsx`
+- `rora-frontend/src/main/MainShell.jsx`
+- `rora-frontend/src/main/utils/verseEntryPath.js`
+- `rora-frontend/src/main/verseSettings/hooks/useJoinedVerseList.js`
+- `rora-frontend/src/pages/ShareLandingPage.jsx`
+- Any recipe runtime components
+- Owner control room components
+- Main feed components
+- Saved content components
+- Inbox/notification components
+- Look Into UI components
+
+## Database / Live Data
+
+Inspect:
+
+- `verses`
+- `verse_recipe_instances`
+- `verse_sub_accounts`
+- `verse_memberships`
+- `verse_chat_rooms`
+- `verse_chat_channels`
+- `verse_chat_messages`
+- `rora_posts`
+- `verse_boards`
+- `saved_content`
+- `verse_hub_events`
+- `user_verse_activity_events`
+- `friend_activity_events`
+- `dm_threads`
+- `dm_members`
+- `dm_messages`
+- `inbox_events`
+- `rora_main_settings`
+- moderation tables
+- owner audit tables
+- support-related tables/config
+
+Add any missing tables.
+
+---
+
+# 17. Specific Findings To Confirm Or Refute
+
+Confirm or refute each:
+
+1. `channel_hub` is the only fully structured current recipe.
+2. `aesthetic_club` requires classification before `hybrid_club` recipe work.
+3. Main feed currently risks collapsing self-verses by template key.
+4. Main settings are not yet production-adopted for ID-based self-verse preferences.
+5. Events/activity are currently not instance-native.
+6. Recommendation scoring is still key-first.
+7. Look Into send/preview can resolve wrong subaccount for same-template self-verses.
+8. Share routing is mostly self-verse safe.
+9. Saved content is partly ready but not self-verse live-proven.
+10. Analytics/support telemetry currently does not match live chat storage.
+11. Channel Hub has not yet live-proven channel-scoped recipe-stamped messaging.
+12. Adding recipes before platform instance fixes would multiply future repair work.
+
+---
+
+# 18. Output Format Required
+
+Return your audit in this structure:
+
+Verdict:
+  GREEN / YELLOW / RED
+
+One-line summary:
+  Short direct statement of whether the strategy is safe to implement.
+
+Critical Findings:
+  Numbered list. Include only findings that materially affect MVP strategy.
+
+Incorrect Assumptions:
+  Numbered list. For each, include the corrected truth.
+
+Missing Areas:
+  Numbered list. Include code, data, frontend, platform, recipe, support, or testing areas missed.
+
+Sequencing Critique:
+  State whether the proposed implementation order is correct.
+  If not, provide a corrected order.
+
+Aesthetic Club Decision:
+  Explain what `aesthetic_club` is and how it should affect the `hybrid_club` MVP recipe path.
+
+Instance-Native Platform Critique:
+  Evaluate the canonical instance reference object, resolver plan, and platform primitive strategy.
+
+Main / Feed / Settings Critique:
+  Evaluate whether proposed Main changes are correct and sufficient.
+
+Events / Recommendations / Activity Critique:
+  Evaluate whether proposed instance-aware event and recommendation model is correct.
+
+Support / Telemetry Critique:
+  Evaluate the telemetry adapter proposal and analytics/support readiness.
+
+Recipe Strategy Critique:
+  Evaluate recipe order, scaffold, shared resource substrate, and per-recipe production standards.
+
+Testing / MVP Gate Critique:
+  Evaluate whether the expanded universal MVP gate is complete and realistic.
+
+Data Migration Risks:
+  List all migrations/backfills/repairs needed and their risk.
+
+Final Recommended Plan:
+  Provide the best revised implementation order.
+
+Greenlight Conditions:
+  List exact conditions required before implementation should begin.
+
+Blocked Items:
+  List items that cannot safely proceed without more information or code changes.
+
+---
+
+# 19. Desired Audit Style
+
+Be strict.
+
+Do not be diplomatic.
+
+Do not rubber-stamp.
+
+Do not assume the strategy is correct.
+
+If the strategy is too broad, say so.
+
+If it misses code paths, identify them.
+
+If the recipe order is wrong, replace it.
+
+If the MVP standard is too strict, explain what can be deferred safely.
+
+If the MVP standard is too loose, add the missing gates.
+
+If a proposed abstraction is overengineered, call it out.
+
+If a proposed abstraction is necessary, confirm it and explain why.
+
+The final output should help decide whether Rora can safely begin the Self-Verse MVP completion push or whether platform corrections must happen first.
+
+---
+
+# 20. Final Goal Reminder
+
+The final goal is the user-defined Rora MVP completion standard:
+
+Rora reaches full MVP completion when all 6 archetypes each have one production-grade recipe, users can create those Verses, invite friends or members, use each Verse’s core features without broken flows, and the Verse behaves correctly across the entire Rora platform.
+
+This includes:
+
+- creation,
+- recipe instance persistence,
+- live starter resources,
+- owner controls,
+- member flow,
+- invite/share,
+- Main routing,
+- feed/settings correctness,
+- saved/share/inbox routing,
+- events/activity/recommendations,
+- moderation,
+- support systems,
+- telemetry/analytics,
+- scale-readiness posture,
+- and re-entry persistence.
+
+Audit the attached strategy against that goal.
+
+If the strategy gets Rora to this goal safely, greenlight it.
+
+If not, return the corrected path.
+```

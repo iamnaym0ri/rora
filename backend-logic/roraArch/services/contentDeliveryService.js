@@ -15,6 +15,14 @@ import { resolveRenderer } from "../contracts/rendererRegistry.js";
 import { checkSavedBatch } from "./savedContentService.js";
 import { annotatePacketsForFeed } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
+import { planJoinedVerseFeedQuery, selfVerseScopeKey } from "./feedInstancePlan.js";
+import { buildVerseRouteTarget } from "../../verseArch/shared/verseInstanceRef.js";
+
+// Self-verse content is scoped by instance (verse_subaccount_id / verseId), not
+// by the shared `aesthetic_club` template key. A predefined verse-type key is
+// only ever safe to interpolate into a PostgREST `.in.()` list when it matches
+// this charset (no `,`/`(`/`)` that would break out of the value position).
+const SAFE_VERSE_KEY_RE = /^[a-z0-9][a-z0-9_-]*$/;
 
 // Strict cursor validation. The cursor is `${created_at}|${id}` and gets
 // embedded into a PostgREST `.or()` filter string, so the parts must not
@@ -46,10 +54,11 @@ export async function getJoinedVerseFeed(req, res) {
     const limit = parseInt(req.query.limit) || 30;
     const before = req.query.before || null;
 
-    // 1. Get user's active subaccounts (include acc_settings for follow lists)
+    // 1. Get user's active subaccounts (include verse_id for instance identity
+    //    and acc_settings for follow lists)
     const { data: subaccounts, error: saErr } = await supabase
       .from("verse_sub_accounts")
-      .select("id, versetype, profiledata, acc_settings")
+      .select("id, versetype, verse_id, profiledata, acc_settings")
       .eq("user_id", userId)
       .is("deactivated_at", null);
 
@@ -60,7 +69,33 @@ export async function getJoinedVerseFeed(req, res) {
 
     const verseKeys = [...new Set(subaccounts.map((sa) => sa.versetype))];
 
-    // 2. Get verse metadata for all joined verses
+    // 1b. Resolve the verse rows the self-verse subaccounts point at so the feed
+    //     can be planned by instance identity rather than collapsing every
+    //     self-verse onto `verse_type = aesthetic_club`.
+    const joinedVerseIds = [...new Set(
+      subaccounts.map((sa) => Number(sa.verse_id)).filter((n) => Number.isFinite(n) && n > 0)
+    )];
+    const verseRowsById = new Map();
+    if (joinedVerseIds.length > 0) {
+      const { data: verseRows, error: verseErr } = await supabase
+        .from("verses")
+        .select("verse_id, slug, name, template_key, is_predefined, compiled_payload, builder_config")
+        .in("verse_id", joinedVerseIds);
+      if (verseErr) throw verseErr;
+      for (const v of verseRows || []) verseRowsById.set(Number(v.verse_id), v);
+    }
+
+    // 1c. Plan the feed query: self-verse posts scope by the viewer's joined
+    //     self-verse subaccount ids; predefined verses keep legacy key scoping.
+    const feedPlan = planJoinedVerseFeedQuery(subaccounts, verseRowsById);
+    const selfVerseSubaccountIds = feedPlan.selfVerseSubaccountIds;
+    const predefinedVerseKeys = feedPlan.predefinedVerseKeys.filter((k) => SAFE_VERSE_KEY_RE.test(k));
+
+    if (selfVerseSubaccountIds.length === 0 && predefinedVerseKeys.length === 0) {
+      return res.json({ packets: [], hasMore: false, nextCursor: null });
+    }
+
+    // 2. Get verse metadata for template-level rendering (font/accent/icon).
     const metadataEntries = await getVerseMetadataBatch(verseKeys);
     const metaMap = {};
     for (const m of metadataEntries) metaMap[m.verseKey] = m;
@@ -77,11 +112,25 @@ export async function getJoinedVerseFeed(req, res) {
       let query = supabase
         .from("rora_posts")
         .select("*")
-        .in("verse_type", verseKeys)
         .not("verse_subaccount_id", "is", null)
         .order("created_at", { ascending: false })
         .order("id", { ascending: false })
         .limit(batchSize + 1);
+
+      // Instance-native scope. Self-verse posts are scoped by the viewer's
+      // joined self-verse subaccount ids (never `verse_type = aesthetic_club`);
+      // predefined posts keep their safe legacy key scope. When both groups are
+      // present they are OR-combined (PostgREST AND-combines separate `.or()`
+      // groups, so the cursor `.or()` below still narrows this set).
+      if (selfVerseSubaccountIds.length > 0 && predefinedVerseKeys.length > 0) {
+        query = query.or(
+          `verse_subaccount_id.in.(${selfVerseSubaccountIds.join(",")}),verse_type.in.(${predefinedVerseKeys.join(",")})`
+        );
+      } else if (selfVerseSubaccountIds.length > 0) {
+        query = query.in("verse_subaccount_id", selfVerseSubaccountIds);
+      } else {
+        query = query.in("verse_type", predefinedVerseKeys);
+      }
 
       if (currentCursor) {
         const parsed = parseFeedCursor(currentCursor);
@@ -102,7 +151,7 @@ export async function getJoinedVerseFeed(req, res) {
 
       const batchRaw = (posts || []).slice(0, batchSize);
       const batchHasMore = (posts || []).length > batchSize;
-      const filtered = await filterPrivateAccountPosts(batchRaw, subaccounts);
+      const filtered = await filterPrivateAccountPosts(batchRaw, subaccounts, verseRowsById);
 
       trimmed = trimmed.concat(filtered);
 
@@ -186,14 +235,51 @@ export async function getJoinedVerseFeed(req, res) {
       const isLiked = likedSet.has(post.id);
       const mediaParsed = parseMedia(post.media);
       const mediaPresentation = buildMediaPresentation(mediaParsed);
-      const enterVerseUrl = `/verse/${verseKey}?focusPostId=${post.id}`;
+
+      // Instance-native re-entry. For a self-verse post, route through the
+      // verse's own slug + manifest surface (never `/verse/aesthetic_club`) and
+      // carry the full instance identity into the nav target so saved / inbox
+      // re-entry resolves the exact instance. Predefined verses keep the legacy
+      // `/verse/:key` route and template-level display name.
+      const selfInfo = feedPlan.selfVerseSubaccountById.get(String(post.verse_subaccount_id)) || null;
+      const selfRoute = selfInfo?.ref ? buildVerseRouteTarget(selfInfo.ref) : null;
+      const isSelfInstanceRoute = !!(selfRoute && selfRoute.safe && selfRoute.pathname);
+
+      let verseName = meta.displayName || verseKey;
+      let enterVerseUrl;
+      let navTarget;
+      if (isSelfInstanceRoute) {
+        const ref = selfInfo.ref;
+        verseName = selfInfo.verseRow?.name || ref.slug || verseName;
+        enterVerseUrl = `${selfRoute.pathname}?focusPostId=${post.id}`;
+        navTarget = {
+          verseKey: ref.slug, // route by the instance slug, not the template key
+          surface: selfRoute.surface || "post_detail",
+          params: {
+            postId: post.id,
+            verseId: ref.verseId ?? post.verse_id ?? null,
+            slug: ref.slug,
+            subaccountId: post.verse_subaccount_id ?? null,
+            templateKey: ref.templateKey || null,
+            recipeKey: ref.recipeKey || null,
+            defaultSurface: ref.defaultSurface || null,
+          },
+        };
+      } else {
+        enterVerseUrl = `/verse/${verseKey}?focusPostId=${post.id}`;
+        navTarget = {
+          verseKey,
+          surface: "post_detail",
+          params: { postId: post.id, verseId: post.verse_id },
+        };
+      }
 
       // Resolve renderer from registry
       const renderer = resolveRenderer(verseKey, pType, RENDER_VARIANTS.STANDARD);
 
       return buildContentPacket({
         verseKey,
-        verseName: meta.displayName || verseKey,
+        verseName,
         fontClass: meta.fontClass,
         accentColor: meta.accentColor,
         iconUrl: meta.iconUrl,
@@ -228,11 +314,7 @@ export async function getJoinedVerseFeed(req, res) {
           metadata: post.metadata || {},
           verseId: post.verse_id || null,
         },
-        nav: {
-          verseKey,
-          surface: "post_detail",
-          params: { postId: post.id, verseId: post.verse_id },
-        },
+        nav: navTarget,
         createdAt: post.created_at,
         cursor: `${post.created_at}|${post.id}`,
         fromFriend: friendIds.has(post.user_id),
@@ -270,22 +352,28 @@ export async function getJoinedVerseFeed(req, res) {
 /**
  * Filter out posts from private accounts the viewer doesn't mutually follow.
  * Mirrors the privacy model in verseService.filterPostsByPrivateAccess.
+ *
+ * Instance-native: the viewer's relevant seat for a post is resolved by the
+ * post's verse *instance* scope (`v:${verseId}` for self-verses, versetype for
+ * predefined) — NOT by the shared `aesthetic_club` template key, which would
+ * let one self-verse's follow map overwrite every sibling self-verse.
  */
-async function filterPrivateAccountPosts(posts, viewerSubaccounts) {
+async function filterPrivateAccountPosts(posts, viewerSubaccounts, verseRowsById = new Map()) {
   if (!posts.length) return posts;
 
-  // Build viewer following map: verseType → Set of followed subaccount IDs
-  const viewerSubAccByVerse = {};
-  const viewerFollowingByVerse = {};
+  // Build viewer following map keyed by instance scope.
+  const viewerFollowingByScope = {};
   for (const sa of viewerSubaccounts) {
-    viewerSubAccByVerse[sa.versetype] = sa;
+    const verseRow = sa.verse_id != null ? verseRowsById.get(Number(sa.verse_id)) || null : null;
+    const scope = selfVerseScopeKey(sa, verseRow);
+    if (!scope) continue;
     const accSettings = typeof sa.acc_settings === "string"
       ? JSON.parse(sa.acc_settings || "{}")
       : (sa.acc_settings || {});
     const following = Array.isArray(accSettings.following)
       ? new Set(accSettings.following.map(String))
       : new Set();
-    viewerFollowingByVerse[sa.versetype] = { subAccId: String(sa.id), following };
+    viewerFollowingByScope[scope] = { subAccId: String(sa.id), following };
   }
 
   // Collect unique author subaccount IDs
@@ -297,10 +385,10 @@ async function filterPrivateAccountPosts(posts, viewerSubaccounts) {
   )];
   if (!authorSubAccIds.length) return posts;
 
-  // Fetch author subaccounts with acc_settings
+  // Fetch author subaccounts with acc_settings (verse_id needed for instance scope)
   const { data: authorSubs } = await supabase
     .from("verse_sub_accounts")
-    .select("id, user_id, versetype, acc_settings")
+    .select("id, user_id, verse_id, versetype, acc_settings")
     .in("id", authorSubAccIds);
 
   // Fetch author verse_user_settings for privacy flag
@@ -310,14 +398,16 @@ async function filterPrivateAccountPosts(posts, viewerSubaccounts) {
     .select("user_id, verse_type, settings")
     .in("user_id", authorUserIds);
 
-  // Build privacy lookup: "userId:verseType" → accountPrivate
+  // Build privacy lookup: "userId:verseType" → accountPrivate. Privacy is stored
+  // per (user, verse_type) in verse_user_settings, so it remains keyed by
+  // versetype here; the instance distinction lives in the follow-map scoping.
   const privacyMap = new Map();
   for (const us of userSettings || []) {
     const s = typeof us.settings === "string" ? JSON.parse(us.settings || "{}") : (us.settings || {});
     privacyMap.set(`${us.user_id}:${us.verse_type}`, !!s?.privacy?.accountPrivate);
   }
 
-  // Build author following lookup: subAccId → Set of followed IDs
+  // Build author following lookup: subAccId → { userId, verseType, scope, following }
   const authorFollowingMap = new Map();
   for (const as of authorSubs || []) {
     const acc = typeof as.acc_settings === "string"
@@ -326,7 +416,13 @@ async function filterPrivateAccountPosts(posts, viewerSubaccounts) {
     const following = Array.isArray(acc?.following)
       ? new Set(acc.following.map(String))
       : new Set();
-    authorFollowingMap.set(String(as.id), { userId: as.user_id, verseType: as.versetype, following });
+    const verseRow = as.verse_id != null ? verseRowsById.get(Number(as.verse_id)) || null : null;
+    authorFollowingMap.set(String(as.id), {
+      userId: as.user_id,
+      verseType: as.versetype,
+      scope: selfVerseScopeKey(as, verseRow),
+      following,
+    });
   }
 
   return posts.filter((post) => {
@@ -339,8 +435,8 @@ async function filterPrivateAccountPosts(posts, viewerSubaccounts) {
     const isPrivate = privacyMap.get(`${authorInfo.userId}:${authorInfo.verseType}`);
     if (!isPrivate) return true;
 
-    // Private account — check mutual following
-    const viewer = viewerFollowingByVerse[authorInfo.verseType];
+    // Private account — check mutual following within the same verse instance.
+    const viewer = authorInfo.scope ? viewerFollowingByScope[authorInfo.scope] : null;
     if (!viewer) return false;
 
     // Self-posts always visible

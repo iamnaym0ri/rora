@@ -120,9 +120,14 @@ export async function ensureTargetBelongsToVerse({
   }
   if (targetType === "message") {
     if (!messageId) return { ok: false, code: 400, error: "message_id required" };
+    // SELF-VERSE MVP REPAIR — Phase 6. `verse_chat_messages` has NO `verse_id`
+    // column; selecting it errored (42703) and turned every message-target
+    // check into a 500. A chat message is bound to a verse THROUGH its
+    // room/channel: message.channel_id → verse_chat_channels.verse_id, or
+    // message.room_id → verse_chat_rooms.verse_id. Resolve via that shape only.
     const { data, error } = await db
       .from("verse_chat_messages")
-      .select("id, verse_id, channel_id, room_id")
+      .select("id, channel_id, room_id, recipe_instance_id")
       .eq("id", String(messageId))
       .maybeSingle();
     if (error) {
@@ -130,15 +135,14 @@ export async function ensureTargetBelongsToVerse({
       return { ok: false, code: 500, error: "message lookup failed" };
     }
     if (!data) return { ok: false, code: 404, error: "message not found" };
-    if (data.verse_id != null && Number(data.verse_id) !== Number(verseId)) {
-      return { ok: false, code: 403, error: "message not in this verse" };
-    }
     if (channelId && data.channel_id != null && Number(data.channel_id) !== Number(channelId)) {
       return { ok: false, code: 400, error: "message not in supplied channel" };
     }
     if (roomId && data.room_id != null && Number(data.room_id) !== Number(roomId)) {
       return { ok: false, code: 400, error: "message not in supplied room" };
     }
+
+    let resolvedVerseRoomId = data.room_id != null ? Number(data.room_id) : null;
     if (data.channel_id != null) {
       const channelCheck = await ensureChannelBelongsToVerse({
         db,
@@ -147,6 +151,7 @@ export async function ensureTargetBelongsToVerse({
         roomId: data.room_id != null ? Number(data.room_id) : roomId,
       });
       if (!channelCheck.ok) return { ...channelCheck, error: "message not in this verse" };
+      if (channelCheck.channel?.room_id != null) resolvedVerseRoomId = Number(channelCheck.channel.room_id);
     } else if (data.room_id != null) {
       const roomCheck = await ensureRoomBelongsToVerse({
         db,
@@ -154,10 +159,23 @@ export async function ensureTargetBelongsToVerse({
         roomId: Number(data.room_id),
       });
       if (!roomCheck.ok) return { ...roomCheck, error: "message not in this verse" };
-    } else if (data.verse_id == null) {
+    } else {
+      // No room/channel binding — resolve through neither column means we cannot
+      // attribute the message to a verse. Fail closed (never via verse_id).
       return { ok: false, code: 403, error: "message verse binding unavailable" };
     }
-    return { ok: true };
+
+    return {
+      ok: true,
+      target: {
+        kind: "message",
+        messageId: String(data.id),
+        verseId: Number(verseId),
+        roomId: resolvedVerseRoomId,
+        channelId: data.channel_id != null ? Number(data.channel_id) : null,
+        recipeInstanceId: data.recipe_instance_id != null ? String(data.recipe_instance_id) : null,
+      },
+    };
   }
   if (targetType === "user") {
     if (!reportedUserId) return { ok: false, code: 400, error: "reported_user_id required" };

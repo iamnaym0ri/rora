@@ -30,6 +30,7 @@ import * as inbox from "./services/inboxService.js";
 import * as verseLike from "./services/verseLikeService.js";
 import * as lookInto from "./services/lookIntoService.js";
 import * as contentDelivery from "./services/contentDeliveryService.js";
+import { resolveInstanceSettingFlags } from "./services/feedInstancePlan.js";
 import * as savedContent from "./services/savedContentService.js";
 import * as friendsCorner from "./services/friendsCornerService.js";
 import * as feedInteraction from "./services/feedInteractionService.js";
@@ -794,25 +795,42 @@ router.get("/verses/joined-list", requireAuth, async (req, res) => {
     const pinnedIds = dedupeIds(settings?.platform?.quickSwitchPinnedVerseIds);
     const favouriteIds = dedupeIds(settings?.verses?.favouriteVerseIds);
 
+    // PHASE 3 — instance-native settings isolation. A self-verse (non
+    // predefined, carries a verseId) resolves default/pin/favourite ONLY from
+    // the verseId lists, never from the shared `aesthetic_club` versetype key —
+    // otherwise pinning one self-verse would mark every sibling self-verse
+    // pinned too. Predefined verses keep legacy key matching. The rule lives in
+    // a pure, contract-tested helper so the backend and the Phase 3 contract
+    // share one definition.
     const joined = (memberships || [])
-      .map((m) => ({
-        verseKey:       m.versetype,
-        verseId:        m.verseId,
-        subaccountId:   m.subaccountId,
-        slug:           m.slug,
-        name:           m.name,
-        isPredefined:   m.isPredefined === true,
-        defaultSurface: m.defaultSurface,
-        archetype:      m.archetype,
-        joinedAt:       m.joinedAt,
-        isDefault:      defaultVerseIdValue != null
-          ? m.verseId === defaultVerseIdValue
-          : (m.versetype && defaultVerse === m.versetype),
-        isPinned:       (m.verseId != null && pinnedIds.includes(m.verseId))
-          || (m.versetype && pinned.includes(m.versetype)),
-        isFavourite:    (m.verseId != null && favouriteIds.includes(m.verseId))
-          || (m.versetype && favourites.includes(m.versetype)),
-      }))
+      .map((m) => {
+        const flags = resolveInstanceSettingFlags(
+          { verseId: m.verseId, versetype: m.versetype, isPredefined: m.isPredefined === true },
+          {
+            defaultVerse,
+            defaultVerseId: defaultVerseIdValue,
+            pinnedKeys: pinned,
+            pinnedIds,
+            favouriteKeys: favourites,
+            favouriteIds,
+          },
+        );
+        return {
+          verseKey:       m.versetype,
+          verseId:        m.verseId,
+          subaccountId:   m.subaccountId,
+          slug:           m.slug,
+          name:           m.name,
+          isPredefined:   m.isPredefined === true,
+          defaultSurface: m.defaultSurface,
+          archetype:      m.archetype,
+          recipeKey:      m.recipeKey || null,
+          joinedAt:       m.joinedAt,
+          isDefault:      flags.isDefault,
+          isPinned:       flags.isPinned,
+          isFavourite:    flags.isFavourite,
+        };
+      })
       .filter((r) => r.verseKey);
 
     return res.status(200).json({

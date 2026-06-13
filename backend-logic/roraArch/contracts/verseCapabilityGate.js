@@ -85,6 +85,18 @@ export function getCapability(verseKey, dataSourceKey) {
 
 /**
  * Check if a verse has at least partial capability for a data source.
+ *
+ * NOTE (Phase 5 — self-verse instance identity): this gate is keyed by the
+ * verse TEMPLATE key. For self-verses every instance shares
+ * `template_key = aesthetic_club`, so `isCapable("aesthetic_club", …)` answers
+ * only "does the self-verse template support this feature?" (the DM tier). It is
+ * NOT sufficient to grant/deny a SPECIFIC self-verse instance, because two
+ * self-verses share the key. The per-instance grant is bound at the service layer
+ * by resolving the viewer's subaccount/membership by `verse_id` and passing the
+ * canonical instance ref through `resolveLookIntoCapabilities`
+ * (see services/lookIntoInstanceContext.js). Never treat this gate's result as a
+ * per-instance authorization for a self-verse.
+ *
  * @param {string} verseKey
  * @param {string} dataSourceKey
  * @returns {boolean}
