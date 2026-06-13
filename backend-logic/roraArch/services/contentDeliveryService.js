@@ -16,12 +16,12 @@ import { checkSavedBatch } from "./savedContentService.js";
 import { annotatePacketsForFeed } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
 import { planJoinedVerseFeedQuery, selfVerseScopeKey } from "./feedInstancePlan.js";
-import { buildVerseRouteTarget } from "../../verseArch/shared/verseInstanceRef.js";
+import { buildVerseRouteTarget, buildVerseInstanceRefFromVerseRow } from "../../verseArch/shared/verseInstanceRef.js";
 
-// Self-verse content is scoped by instance (verse_subaccount_id / verseId), not
-// by the shared `aesthetic_club` template key. A predefined verse-type key is
-// only ever safe to interpolate into a PostgREST `.in.()` list when it matches
-// this charset (no `,`/`(`/`)` that would break out of the value position).
+// Self-verse content is scoped by instance (`rora_posts.verse_id`), not by the
+// shared `aesthetic_club` template key. A predefined verse-type key is only ever
+// safe to interpolate into a PostgREST `.in.()` list when it matches this
+// charset (no `,`/`(`/`)` that would break out of the value position).
 const SAFE_VERSE_KEY_RE = /^[a-z0-9][a-z0-9_-]*$/;
 
 // Strict cursor validation. The cursor is `${created_at}|${id}` and gets
@@ -79,19 +79,27 @@ export async function getJoinedVerseFeed(req, res) {
     if (joinedVerseIds.length > 0) {
       const { data: verseRows, error: verseErr } = await supabase
         .from("verses")
-        .select("verse_id, slug, name, template_key, is_predefined, compiled_payload, builder_config")
+        // NOTE: `verses` has no `name` column — the instance display name lives
+        // in compiled_payload.name / builder_config.name (see verseModel.js).
+        // Selecting a non-existent `name` here makes PostgREST 500 the whole feed.
+        .select("verse_id, slug, template_key, is_predefined, compiled_payload, builder_config")
         .in("verse_id", joinedVerseIds);
       if (verseErr) throw verseErr;
       for (const v of verseRows || []) verseRowsById.set(Number(v.verse_id), v);
     }
 
-    // 1c. Plan the feed query: self-verse posts scope by the viewer's joined
-    //     self-verse subaccount ids; predefined verses keep legacy key scoping.
+    // 1c. Plan the feed query: self-verse posts scope by the verse instance id
+    //     (`rora_posts.verse_id`); predefined verses keep legacy key scoping.
     const feedPlan = planJoinedVerseFeedQuery(subaccounts, verseRowsById);
-    const selfVerseSubaccountIds = feedPlan.selfVerseSubaccountIds;
+    // Self-verse posts scope by the verse INSTANCE id (`rora_posts.verse_id`, a
+    // text column holding String(verseId)) — every member of a self-verse posts
+    // into that shared instance, so scoping by the viewer's own seat id would
+    // return only the viewer's own posts. Verse ids come from `verses` primary
+    // keys (numeric), so they are safe to interpolate into a `.or()` value list.
+    const selfVerseIdStrings = feedPlan.selfVerseIds.map((id) => String(id));
     const predefinedVerseKeys = feedPlan.predefinedVerseKeys.filter((k) => SAFE_VERSE_KEY_RE.test(k));
 
-    if (selfVerseSubaccountIds.length === 0 && predefinedVerseKeys.length === 0) {
+    if (selfVerseIdStrings.length === 0 && predefinedVerseKeys.length === 0) {
       return res.json({ packets: [], hasMore: false, nextCursor: null });
     }
 
@@ -117,17 +125,19 @@ export async function getJoinedVerseFeed(req, res) {
         .order("id", { ascending: false })
         .limit(batchSize + 1);
 
-      // Instance-native scope. Self-verse posts are scoped by the viewer's
-      // joined self-verse subaccount ids (never `verse_type = aesthetic_club`);
-      // predefined posts keep their safe legacy key scope. When both groups are
+      // Instance-native scope. Self-verse posts are scoped by the verse instance
+      // id (`verse_id`) so every member's post in a joined verse shows — never
+      // `verse_type = aesthetic_club` (collapses every self-verse together) and
+      // never the viewer's own seat id (would hide every other member's posts).
+      // Predefined posts keep their safe legacy key scope. When both groups are
       // present they are OR-combined (PostgREST AND-combines separate `.or()`
       // groups, so the cursor `.or()` below still narrows this set).
-      if (selfVerseSubaccountIds.length > 0 && predefinedVerseKeys.length > 0) {
+      if (selfVerseIdStrings.length > 0 && predefinedVerseKeys.length > 0) {
         query = query.or(
-          `verse_subaccount_id.in.(${selfVerseSubaccountIds.join(",")}),verse_type.in.(${predefinedVerseKeys.join(",")})`
+          `verse_id.in.(${selfVerseIdStrings.join(",")}),verse_type.in.(${predefinedVerseKeys.join(",")})`
         );
-      } else if (selfVerseSubaccountIds.length > 0) {
-        query = query.in("verse_subaccount_id", selfVerseSubaccountIds);
+      } else if (selfVerseIdStrings.length > 0) {
+        query = query.in("verse_id", selfVerseIdStrings);
       } else {
         query = query.in("verse_type", predefinedVerseKeys);
       }
@@ -239,18 +249,29 @@ export async function getJoinedVerseFeed(req, res) {
       // Instance-native re-entry. For a self-verse post, route through the
       // verse's own slug + manifest surface (never `/verse/aesthetic_club`) and
       // carry the full instance identity into the nav target so saved / inbox
-      // re-entry resolves the exact instance. Predefined verses keep the legacy
+      // re-entry resolves the exact instance. The post may be authored by any
+      // member, so resolve its instance by the post's own `verse_id` — NOT the
+      // viewer's seat. Predefined posts (whose Number(verse_id) misses the
+      // joined-verse map, e.g. the literal 'aesthetics') keep the legacy
       // `/verse/:key` route and template-level display name.
-      const selfInfo = feedPlan.selfVerseSubaccountById.get(String(post.verse_subaccount_id)) || null;
-      const selfRoute = selfInfo?.ref ? buildVerseRouteTarget(selfInfo.ref) : null;
+      const postVerseRow = post.verse_id != null
+        ? verseRowsById.get(Number(post.verse_id)) || null
+        : null;
+      const selfRef = postVerseRow && postVerseRow.is_predefined !== true
+        ? buildVerseInstanceRefFromVerseRow(postVerseRow, { source: "verse_row" })
+        : null;
+      const selfRoute = selfRef ? buildVerseRouteTarget(selfRef) : null;
       const isSelfInstanceRoute = !!(selfRoute && selfRoute.safe && selfRoute.pathname);
 
       let verseName = meta.displayName || verseKey;
       let enterVerseUrl;
       let navTarget;
       if (isSelfInstanceRoute) {
-        const ref = selfInfo.ref;
-        verseName = selfInfo.verseRow?.name || ref.slug || verseName;
+        const ref = selfRef;
+        verseName = postVerseRow?.compiled_payload?.name
+          || postVerseRow?.builder_config?.name
+          || ref.slug
+          || verseName;
         enterVerseUrl = `${selfRoute.pathname}?focusPostId=${post.id}`;
         navTarget = {
           verseKey: ref.slug, // route by the instance slug, not the template key

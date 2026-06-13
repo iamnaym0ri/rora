@@ -2,10 +2,13 @@
 // Owner: Main ↔ Verse content boundary (consumed by contentDeliveryService)
 // Policy: Turn a viewer's active subaccounts + the verse rows they point at
 //   into an instance-native feed query plan. Self-verse content is scoped by
-//   `verse_subaccount_id` (the viewer's joined self-verse subaccount ids) — NOT
-//   by `verse_type = aesthetic_club`, which collapses every self-verse into one
-//   bucket. Predefined verses keep their legacy `verse_type` key scoping (there
-//   is exactly one verse per predefined key, so the key is safe identity).
+//   the verse instance id (`rora_posts.verse_id`) — NOT by `verse_type =
+//   aesthetic_club`, which collapses every self-verse into one bucket, and NOT
+//   by the viewer's own seat id (`verse_subaccount_id`), which would surface
+//   only the viewer's own posts instead of every member's. This mirrors the
+//   verse runtime pool (`all_verse_posts_..._v2` filters by p.verse_id).
+//   Predefined verses keep their legacy `verse_type` key scoping (there is
+//   exactly one verse per predefined key, so the key is safe identity).
 //
 //   This module is PURE: it performs no database reads and imports only the
 //   Phase 1 canonical instance reference layer. That keeps it unit-testable
@@ -116,7 +119,8 @@ export function resolveInstanceSettingFlags(row = {}, settings = {}) {
  * @param {Map<number, object>} verseRowsById - verseId → `verses` row (with
  *   `is_predefined`, `slug`, `template_key`, `compiled_payload`)
  * @returns {{
- *   selfVerseSubaccountIds: number[],     // scope self-verse posts by these
+ *   selfVerseIds: number[],               // scope self-verse posts by these (verse_id)
+ *   selfVerseSubaccountIds: number[],     // the viewer's own seats (nav/diagnostics)
  *   predefinedVerseKeys: string[],        // scope predefined posts by these
  *   selfVerseSubaccountById: Map<string, {
  *     subaccountId: number, verseId: number|null, verseRow: object|null,
@@ -125,6 +129,7 @@ export function resolveInstanceSettingFlags(row = {}, settings = {}) {
  * }}
  */
 export function planJoinedVerseFeedQuery(subaccounts, verseRowsById = new Map()) {
+  const selfVerseIds = [];
   const selfVerseSubaccountIds = [];
   const predefinedVerseKeys = new Set();
   const selfVerseSubaccountById = new Map();
@@ -136,8 +141,13 @@ export function planJoinedVerseFeedQuery(subaccounts, verseRowsById = new Map())
     const versetype = lowerKey(sa?.versetype);
 
     if (isSelfVerseSubaccount(sa, verseRow)) {
-      if (subId == null) continue; // cannot scope a self-verse post without a subaccount id
+      if (subId == null) continue; // cannot describe a self-verse seat without its id
       selfVerseSubaccountIds.push(subId);
+      // Instance scope: self-verse posts are matched by `rora_posts.verse_id`
+      // (the verse instance every member posts into) — NOT by the viewer's own
+      // seat id, which would surface only the viewer's own posts. Mirrors the
+      // verse runtime pool (`all_verse_posts_..._v2` filters by p.verse_id).
+      if (verseId != null) selfVerseIds.push(verseId);
       const ref = verseRow
         ? buildVerseInstanceRefFromSubaccount({ subaccount: sa, verse: verseRow })
         : null;
@@ -149,6 +159,7 @@ export function planJoinedVerseFeedQuery(subaccounts, verseRowsById = new Map())
   }
 
   return {
+    selfVerseIds: [...new Set(selfVerseIds)],
     selfVerseSubaccountIds: [...new Set(selfVerseSubaccountIds)],
     predefinedVerseKeys: [...predefinedVerseKeys],
     selfVerseSubaccountById,

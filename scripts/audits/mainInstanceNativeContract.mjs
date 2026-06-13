@@ -171,11 +171,16 @@ const verseRowsById = new Map([
 // ─── Case 4 — Backend feed query planning ────────────────────────────────────
 {
   const plan = planJoinedVerseFeedQuery([sub221, sub222, subAesthetics], verseRowsById);
-  eq("4: self-verse post filter uses subaccount ids [221, 222]",
-    [...plan.selfVerseSubaccountIds].sort((x, y) => x - y), [221, 222]);
+  // The feed scopes self-verse posts by the verse INSTANCE id (every member
+  // posts into the shared instance), NOT by the viewer's own seat id (221/222)
+  // which would surface only the viewer's own posts.
+  eq("4: self-verse post filter scopes by verse ids [151, 152]",
+    [...plan.selfVerseIds].sort((x, y) => x - y), [151, 152]);
   eq("4: predefined keys scope by versetype", plan.predefinedVerseKeys, ["aesthetics"]);
   ok("4: plan does NOT scope self-verses by aesthetic_club key",
     !plan.predefinedVerseKeys.includes("aesthetic_club"));
+  ok("4: viewer seat ids tracked for diagnostics, not post scoping",
+    [...plan.selfVerseSubaccountIds].sort((x, y) => x - y).join(",") === "221,222");
   ok("4: both self subaccounts mapped to refs",
     plan.selfVerseSubaccountById.has("221") && plan.selfVerseSubaccountById.has("222"));
   // self-verse classification is by instance, predefined by template
