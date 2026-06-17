@@ -10,6 +10,23 @@
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import { recordVerseAuditEvent } from "./auditService.js";
+// Hybrid Club Phase 2 — Prompt Engine moderation targets (instance-native;
+// resolve a prompt / prompt_response to THIS verse, never via templateKey).
+import { getPromptById, getResponseById } from "../promptEngine/promptEngineModel.js";
+// Hybrid Club Phase 3 — Presence Trace moderation target (member-authored note
+// text; resolve a trace to THIS verse, never via templateKey).
+import { getTraceById } from "../presenceTrace/presenceTraceModel.js";
+// Hybrid Club Phase 4 — Hearth soft-drop moderation target. Resolve by
+// verse_id only; hidden/deleted drops still belong to the verse for review.
+import { getDropById } from "../hearthGA/hearthGAModel.js";
+// HYBRID CLUB Phase 5 — Open Hours Cadence: resolve a cadence (ritual template
+// text) to THIS verse for host-text moderation. Ritual RESPONSES are already
+// covered by the `prompt_response` branch (ritual prompts are verse_prompts).
+import { getCadenceById } from "../openHoursCadence/cadenceModel.js";
+// HYBRID CLUB Phase 6 — Open Hours featured response wrapper. The underlying
+// user text is still a prompt_response; this branch verifies the spotlight row
+// itself belongs to the same verse and exposes the wrapped response id.
+import { getFeaturedResponseById } from "../openHoursGA/openHoursGAModel.js";
 
 const MISSING_TABLE_CODES = new Set(["42P01", "PGRST205"]);
 
@@ -206,6 +223,142 @@ export async function ensureTargetBelongsToVerse({
     }
     if (verse && Number(verse.owner_user_id) === uid) return { ok: true };
     return { ok: false, code: 403, error: "reported user not in this verse" };
+  }
+  // HYBRID CLUB Phase 2 — Prompt-Engine targets. The prompt / response id rides
+  // in `message_id` (the overloaded id column, exactly like `post`). The model
+  // reads scope by verse_id, so a row from another verse fails closed (404), and
+  // a not-yet-applied Prompt-Engine table degrades to 404 (never a 500).
+  if (targetType === "prompt" || targetType === "prompt_response") {
+    const id = messageId || postId;
+    if (!id) return { ok: false, code: 400, error: `${targetType} id required` };
+    try {
+      if (targetType === "prompt") {
+        const prompt = await getPromptById({ promptId: String(id), verseId: Number(verseId) });
+        if (!prompt) return { ok: false, code: 404, error: "prompt not in this verse" };
+        return {
+          ok: true,
+          target: {
+            kind: "prompt",
+            promptId: String(prompt.id),
+            verseId: Number(verseId),
+            recipeInstanceId: prompt.recipe_instance_id != null ? String(prompt.recipe_instance_id) : null,
+          },
+        };
+      }
+      const response = await getResponseById({ responseId: String(id), verseId: Number(verseId) });
+      if (!response) return { ok: false, code: 404, error: "prompt response not in this verse" };
+      return {
+        ok: true,
+        target: {
+          kind: "prompt_response",
+          responseId: String(response.id),
+          promptId: String(response.prompt_id),
+          verseId: Number(verseId),
+          subaccountId: response.subaccount_id != null ? Number(response.subaccount_id) : null,
+        },
+      };
+    } catch (err) {
+      logger.warn({ err, id, verseId }, "prompt target lookup failed for report");
+      return { ok: false, code: 500, error: `${targetType} lookup failed` };
+    }
+  }
+  // HYBRID CLUB Phase 3 — Presence Trace target. The trace id rides in
+  // `message_id` (the overloaded id column, exactly like `prompt`/`post`). The
+  // model read scopes by verse_id, so a trace from another verse fails closed
+  // (404), and a not-yet-applied table degrades to 404 (never a 500).
+  if (targetType === "presence_trace") {
+    const id = messageId || postId;
+    if (!id) return { ok: false, code: 400, error: "presence_trace id required" };
+    try {
+      const trace = await getTraceById({ traceId: String(id), verseId: Number(verseId) });
+      if (!trace) return { ok: false, code: 404, error: "presence trace not in this verse" };
+      return {
+        ok: true,
+        target: {
+          kind: "presence_trace",
+          traceId: String(trace.id),
+          verseId: Number(verseId),
+          subaccountId: trace.subaccount_id != null ? Number(trace.subaccount_id) : null,
+          traceKind: trace.kind || null,
+        },
+      };
+    } catch (err) {
+      logger.warn({ err, id, verseId }, "presence_trace target lookup failed for report");
+      return { ok: false, code: 500, error: "presence_trace lookup failed" };
+    }
+  }
+  // HYBRID CLUB Phase 4 — Hearth soft-drop target. The drop id rides in
+  // `message_id` (the overloaded object id column). The model read scopes by
+  // verse_id, so a drop from another verse fails closed.
+  if (targetType === "hearth_drop") {
+    const id = messageId || postId;
+    if (!id) return { ok: false, code: 400, error: "hearth_drop id required" };
+    try {
+      const drop = await getDropById({ dropId: String(id), verseId: Number(verseId) });
+      if (!drop) return { ok: false, code: 404, error: "hearth drop not in this verse" };
+      return {
+        ok: true,
+        target: {
+          kind: "hearth_drop",
+          dropId: String(drop.id),
+          verseId: Number(verseId),
+          subaccountId: drop.subaccount_id != null ? Number(drop.subaccount_id) : null,
+          dropKind: drop.kind || null,
+          status: drop.status || null,
+        },
+      };
+    } catch (err) {
+      logger.warn({ err, id, verseId }, "hearth_drop target lookup failed for report");
+      return { ok: false, code: 500, error: "hearth_drop lookup failed" };
+    }
+  }
+  // HYBRID CLUB Phase 5 — Open Hours Cadence target (host-authored ritual
+  // template text). The cadence id rides in `message_id` (the overloaded object
+  // id column). The model read scopes by verse_id, so a cadence from another
+  // verse fails closed (404), and a not-yet-applied table degrades to 404.
+  if (targetType === "cadence") {
+    const id = messageId || postId;
+    if (!id) return { ok: false, code: 400, error: "cadence id required" };
+    try {
+      const cadence = await getCadenceById({ cadenceId: String(id), verseId: Number(verseId) });
+      if (!cadence) return { ok: false, code: 404, error: "cadence not in this verse" };
+      return {
+        ok: true,
+        target: {
+          kind: "cadence",
+          cadenceId: String(cadence.id),
+          verseId: Number(verseId),
+          recipeInstanceId: cadence.recipe_instance_id != null ? String(cadence.recipe_instance_id) : null,
+          createdBy: cadence.created_by != null ? Number(cadence.created_by) : null,
+        },
+      };
+    } catch (err) {
+      logger.warn({ err, id, verseId }, "cadence target lookup failed for report");
+      return { ok: false, code: 500, error: "cadence lookup failed" };
+    }
+  }
+  if (targetType === "open_hours_featured_response") {
+    const id = messageId || postId;
+    if (!id) return { ok: false, code: 400, error: "featured response id required" };
+    try {
+      const feature = await getFeaturedResponseById({ featureId: String(id), verseId: Number(verseId) });
+      if (!feature) return { ok: false, code: 404, error: "featured response not in this verse" };
+      return {
+        ok: true,
+        target: {
+          kind: "open_hours_featured_response",
+          featureId: String(feature.id),
+          responseId: String(feature.response_id),
+          promptId: String(feature.prompt_id),
+          cadenceId: String(feature.cadence_id),
+          verseId: Number(verseId),
+          recipeInstanceId: feature.recipe_instance_id != null ? String(feature.recipe_instance_id) : null,
+        },
+      };
+    } catch (err) {
+      logger.warn({ err, id, verseId }, "open_hours_featured_response target lookup failed for report");
+      return { ok: false, code: 500, error: "open_hours_featured_response lookup failed" };
+    }
   }
   return { ok: false, code: 400, error: "unknown target_type" };
 }

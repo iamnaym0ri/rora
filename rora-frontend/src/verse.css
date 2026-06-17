@@ -4800,6 +4800,15 @@ body.is-aesthetic-tablet-ui .aprof__feed .aprof__mediaStats{
   overflow: hidden;
 }
 
+.v-overlay-panel--command-panel {
+  border-radius: 4px;
+  border-color: rgba(255, 255, 255, 0.14);
+  background: #000;
+  box-shadow:
+    0 24px 90px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
 /* Popover tweaks */
 .v-overlay-root.variant-popover{
   place-items: start;   /* stop “centered modal” vibes */
@@ -17130,7 +17139,7 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
     place-items: end stretch;
     padding: 0 0 var(--mobile-keyboard-inset, 0px);
   }
-  .rora-verse-runtime.is-phone .v-overlay-root.variant-modal > .v-overlay-panel:not(.v-overlay-ch-account):not(.v-overlay-panel--verse-owner),
+  .rora-verse-runtime.is-phone .v-overlay-root.variant-modal > .v-overlay-panel:not(.v-overlay-ch-account):not(.v-overlay-panel--verse-owner):not(.v-overlay-panel--command-panel),
   .rora-verse-runtime.is-phone .v-overlay-root.variant-popover > .v-overlay-panel {
     position: relative !important;
     left: auto !important;
@@ -17145,6 +17154,26 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
     padding-bottom: calc(var(--verse-safe-bottom) + 8px) !important;
     overflow-y: auto;
     box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  .rora-verse-runtime.is-phone .v-overlay-root.variant-modal:has(> .v-overlay-panel--command-panel) {
+    place-items: center stretch;
+    padding:
+      calc(var(--verse-safe-top, 0px) + 6px)
+      max(6px, env(safe-area-inset-right, 0px))
+      calc(var(--verse-safe-bottom, 0px) + 6px)
+      max(6px, env(safe-area-inset-left, 0px));
+  }
+
+  .rora-verse-runtime.is-phone .v-overlay-root.variant-modal > .v-overlay-panel.v-overlay-panel--command-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: calc(100dvh - var(--verse-safe-top, 0px) - var(--verse-safe-bottom, 0px) - 12px) !important;
+    max-height: calc(100dvh - var(--verse-safe-top, 0px) - var(--verse-safe-bottom, 0px) - 12px) !important;
+    margin: 0 !important;
+    place-self: stretch !important;
+    border-radius: 4px !important;
+    overflow: hidden;
   }
 
   /* Dense owner admin workspace → full-screen on phone. */

@@ -70,6 +70,19 @@ import {
   RECIPE_AUDIT_ACTIONS,
   RECIPE_ORIGIN_KIND,
 } from "./services/recipeInstanceService.js";
+// Hybrid Club Phase 2 — Prompt Engine live-seed-at-creation. Best-effort and
+// itself swallows missing-table errors, so it is safe to call unconditionally
+// from the happy-path verse-create return (Hearth gets one live prompt row;
+// Open Hours / non-prompt recipes no-op).
+import { seedLivePromptsForNewVerse } from "./promptEngine/promptEngineService.js";
+// Hybrid Club Phase 3 — Hearth Core live-seed-at-creation (ambient mood + owner
+// first-present trace). Both best-effort; a seed failure never blocks creation.
+import { seedAmbientForNewVerse } from "./ambientRoomState/ambientRoomStateService.js";
+import { seedOwnerTraceForNewVerse } from "./presenceTrace/presenceTraceService.js";
+// Hybrid Club Phase 5 — Open Hours Cadence live-seed-at-creation (a real
+// verse_cadences row + a live first ritual at t=0). Open Hours only; Hearth /
+// non-cadence recipes no-op. Best-effort; a seed failure never blocks creation.
+import { seedCadencesForNewVerse } from "./openHoursCadence/cadenceService.js";
 import { appendCacheBuster, resolvePublicStorageUrl } from "../shared/storageUrl.js";
 import {
   mergeVerseGovernance,
@@ -14629,6 +14642,72 @@ export async function createVerseInstance(req, res) {
       verseId: newVerse.verse_id,
       modeOverride: "self-verse",
     });
+
+    // HYBRID CLUB Phase 2 — live-seed-at-creation. For a Hearth (always-on)
+    // recipe this writes ONE real `verse_prompts` live row from the manifest's
+    // primitiveBindings.prompt.seed (never a render fixture). Open Hours and
+    // non-prompt recipes no-op (no Cadence yet). Best-effort: a seed failure
+    // never blocks verse creation. created_by = owner subaccount where available.
+    try {
+      const ownerSubaccountId = subaccount?.id ?? subaccount?.subaccount_id ?? null;
+      await seedLivePromptsForNewVerse({
+        verseId:          newVerse.verse_id,
+        recipeInstanceId: recipeInstance?.id || null,
+        compiledPayload:  compiled_payload,
+        ownerSubaccountId,
+        ownerUserId:      userId,
+      });
+    } catch (seedErr) {
+      logger.warn({ err: seedErr, verseId: newVerse.verse_id, traceId },
+        "seedLivePromptsForNewVerse threw — verse created without a seed prompt");
+    }
+
+    // HYBRID CLUB Phase 3 — Hearth Core live-seed-at-creation. For a Hearth
+    // recipe this writes ONE real `verse_ambient_state` mood row from the
+    // manifest's primitiveBindings.ambient.seed (the variant starter mood, never
+    // a render fixture) and ONE owner `verse_presence_traces` check-in so a
+    // fresh Hearth is never dead (blueprint §7.4). Open Hours / non-ambient
+    // recipes no-op. Best-effort: a seed failure never blocks verse creation.
+    try {
+      const ownerSubaccountId = subaccount?.id ?? subaccount?.subaccount_id ?? null;
+      await seedAmbientForNewVerse({
+        verseId:          newVerse.verse_id,
+        recipeInstanceId: recipeInstance?.id || null,
+        compiledPayload:  compiled_payload,
+        ownerSubaccountId,
+        ownerUserId:      userId,
+      });
+      await seedOwnerTraceForNewVerse({
+        verseId:          newVerse.verse_id,
+        recipeInstanceId: recipeInstance?.id || null,
+        compiledPayload:  compiled_payload,
+        ownerSubaccountId,
+        ownerUserId:      userId,
+      });
+    } catch (seedErr) {
+      logger.warn({ err: seedErr, verseId: newVerse.verse_id, traceId },
+        "Hearth Core seed threw — verse created without a seeded mood/trace");
+    }
+
+    // HYBRID CLUB Phase 5 — Open Hours Cadence live-seed-at-creation. For an
+    // Open Hours recipe this writes ONE active `verse_cadences` row from the
+    // manifest's primitiveBindings.cadence.seed and opens the FIRST ritual
+    // immediately (a real live `verse_prompts` row, cadence_id set) so the room
+    // has a heartbeat at t=0 even at population 1. Hearth / non-cadence recipes
+    // no-op. Best-effort: a seed failure never blocks verse creation.
+    try {
+      const ownerSubaccountId = subaccount?.id ?? subaccount?.subaccount_id ?? null;
+      await seedCadencesForNewVerse({
+        verseId:          newVerse.verse_id,
+        recipeInstanceId: recipeInstance?.id || null,
+        compiledPayload:  compiled_payload,
+        ownerSubaccountId,
+        ownerUserId:      userId,
+      });
+    } catch (seedErr) {
+      logger.warn({ err: seedErr, verseId: newVerse.verse_id, traceId },
+        "Open Hours Cadence seed threw — verse created without a seeded cadence");
+    }
 
     return res.status(201).json({
       message: "Verse created",

@@ -43,6 +43,308 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
       acceptedBlockRoles: ['feed', 'discovery', 'identity', 'navigation', 'chat'],
       sharedDataHints:    ['memberCount', 'recentActivity'],
     },
+    // PHASE 8A (Hybrid Club) — Soft-presence recipe overlays. These two
+    // siblings reframe `hybrid_club` from the legacy "balanced feed/boards/
+    // chat" base into the blueprint's soft-presence social home base. Each
+    // recipe declares its OWN single-room structural contract (regionPolicy
+    // shape `single_room`), so the recipe overlay fully replaces the base
+    // archetype's three_region feed/boards/chat posture when active. The
+    // base archetype fields above are left untouched and remain the fallback
+    // for any recipe-less `hybrid_club` Verse (and the compiler default).
+    //
+    // SCAFFOLDING ONLY (Phase 8A): the Prompt Engine / Ambient / Trace /
+    // Cadence mechanics are NOT implemented here. `primitiveBindings` and the
+    // soft-presence `starterStructure` describe rows to WRITE LIVE at
+    // instance-creation time in later phases — they are never render-time
+    // fixtures. See docs/blueprint.md §5 / §9 and parkingLot.md §4.4.
+    recipes: {
+      hearth: {
+        label: 'Hearth',
+        userFacingName: 'Hearth',
+        archetypeKey: 'hybrid_club',
+        // Single-room shell flag the compiler reads to suppress the legacy
+        // feed/boards/chat features and emit a single-room lounge route.
+        shellKind: 'single-room',
+        // Lounge maps onto the repo-native `feed` surface key (a known,
+        // route-safe default surface); the product-facing name is carried
+        // here + in the runtime shell, never as the route identity.
+        defaultSurfaceKey: 'feed',
+        defaultSurfaceLabel: 'The Hearth',
+        // navigationSkin ∈ {single-room, lobby} only — the anti-Channel-Hub
+        // guardrail. Default to single-room.
+        defaultNavigationModel: 'single-room',
+        defaultStarter: 'cozy_hearth',
+        // Modes adjust presence emphasis / owner surface, NOT structure.
+        modes: {
+          intimate:   { label: 'Intimate',   densityDefault: 'cozy',        navigationSkin: 'single-room' },
+          open_house: { label: 'Open House', densityDefault: 'comfortable', navigationSkin: 'single-room' },
+        },
+        defaultMode: 'intimate',
+        // Variants adjust recipe-safe visual + starter defaults only. They
+        // reuse existing palette tokens + an exact accent hex so the catalog
+        // design-option tables stay unchanged. navigationSkin is pinned to
+        // single-room for every variant (a Hearth variant can never add a
+        // channel rail).
+        variants: {
+          cozy: {
+            label: 'Cozy',
+            modes: ['intimate', 'open_house'],
+            defaultMode: 'intimate',
+            defaultStarter: 'cozy_hearth',
+            visibilityPosture: 'invite_only',
+            starterMood: 'slow & golden',
+            // warm ember (#e8a24a) on near-black — studio apartment at golden hour.
+            designDefaults: { palette: 'ember', accent: '#e8a24a', surface: 'void', density: 'cozy', typography: 'serif', navigationSkin: 'single-room', emptyState: 'quote' },
+          },
+          studio: {
+            label: 'Studio',
+            modes: ['intimate', 'open_house'],
+            defaultMode: 'intimate',
+            defaultStarter: 'cozy_hearth',
+            visibilityPosture: 'invite_only',
+            starterMood: 'heads-down',
+            // cool graphite + accent — creative workspace.
+            designDefaults: { palette: 'mono', accent: '#9fb2c9', surface: 'slate', density: 'comfortable', typography: 'inter', navigationSkin: 'single-room', emptyState: 'minimal' },
+          },
+          salon: {
+            label: 'Salon',
+            modes: ['intimate', 'open_house'],
+            defaultMode: 'intimate',
+            defaultStarter: 'cozy_hearth',
+            visibilityPosture: 'invite_only',
+            starterMood: 'considered',
+            // refined charcoal + jewel — intimate members' room.
+            designDefaults: { palette: 'violet', accent: '#a678ff', surface: 'dawn', density: 'comfortable', typography: 'serif', navigationSkin: 'single-room', emptyState: 'quote' },
+          },
+        },
+        defaultVariant: 'cozy',
+        // Design Primitive slice (Phase 8A static defaults). Bounded to the
+        // blueprint-approved slice (§6.1). navigationSkin is bound to the two
+        // soft-presence skins only — rails / channel-tabs are rejected.
+        allowedDesignControls: {
+          palette:        ['none_black', 'rora_teal', 'violet', 'mono', 'ocean', 'sunset', 'ember'],
+          accent:         { type: 'hex' },
+          surface:        ['void', 'dark', 'midnight', 'slate', 'dim', 'dawn'],
+          density:        ['compact', 'comfortable', 'cozy'],
+          typography:     ['system', 'inter', 'serif', 'mono_display'],
+          navigationSkin: ['single-room', 'lobby'],
+          emptyState:     ['quote', 'minimal'],
+          banner:         { type: 'url' },
+        },
+        regionPolicy: {
+          shape: 'single_room',
+          regions: [
+            { id: 'topbar', role: 'verse-identity', priority: 'always',  density: 'comfortable' },
+            { id: 'center', role: 'lounge',         priority: 'primary', density: 'cozy' },
+          ],
+          acceptedBlockRoles: ['verseIdentity', 'hybridClubLounge'],
+          sharedDataHints:    ['presenceMap', 'ambientState', 'livePrompt'],
+        },
+        // PHASE 8A — primitive binding CONFIG/SEED placeholders only. No live
+        // verse_prompts / verse_ambient_state / verse_presence_traces rows are
+        // written here; `seed` describes rows to write at instance creation in
+        // Phase 8B+. Hearth = always-on prompt + mood ambient + traces, NO cadence.
+        primitiveBindings: {
+          prompt: {
+            alwaysOn: true,
+            shapesAllowed: ['one_tap', 'word', 'short_text'],
+            maxOptions: 4,
+            seed: [
+              { text: "What's the smallest good thing today?", shape: 'short_text' },
+            ],
+          },
+          ambient: {
+            kind: 'mood',
+            seed: { label: 'slow & golden', warmth: 70 },
+          },
+          trace: {
+            kinds: ['check_in', 'wave', 'note'],
+            windowHours: 48,
+          },
+          // cadence intentionally absent for Hearth (sibling Open Hours owns it).
+        },
+        // Owner first-run / setup checklist scaffold (§4.10). Uncompletable
+        // placeholders in Phase 8A — they MUST NOT claim completion from fake
+        // state; completion triggers wire up with the real mutations later.
+        setupChecklist: [
+          { key: 'set-room-mood',       label: 'Set the room mood',       hint: 'Pick a word + warmth for tonight.',  intent: 'OPEN_SET_MOOD_SHEET',     phase: 'Phase 3' },
+          { key: 'write-first-prompt',  label: 'Write your first prompt',  hint: 'Ask the room one small thing.',     intent: 'OPEN_WRITE_PROMPT_SHEET', phase: 'Phase 2' },
+          { key: 'invite-first-members', label: 'Invite first members',    hint: 'Send your invite to three people.', intent: 'OPEN_INVITE_SHEET',       phase: 'Phase 1' },
+          { key: 'leave-first-trace',   label: 'Light the room',           hint: 'Leave the first check-in or wave.', intent: 'OPEN_LEAVE_TRACE',        phase: 'Phase 3' },
+          { key: 'drop-first-thought',  label: 'Drop the first thought',   hint: 'Share a small note or link.',       intent: 'OPEN_SOFT_COMPOSER',      phase: 'Phase 4' },
+          { key: 'pin-first-drop',      label: 'Choose the room focus',    hint: 'Pin one drop, trace, or answer.',   intent: 'OPEN_PINNED_DROP',        phase: 'Phase 4' },
+        ],
+        // Suggested objects scaffold (§4.11) — config/manifest entries only;
+        // no live Prompt/Mood rows are created in Phase 8A.
+        suggestedObjects: {
+          starterPrompts: [
+            { text: 'One word for how today felt.', shape: 'word' },
+            { text: 'Show us where you are right now.', shape: 'short_text' },
+          ],
+          starterMoods: [
+            { label: 'slow & golden', warmth: 70 },
+            { label: 'quiet focus',   warmth: 35 },
+          ],
+          traceIdeas: [
+            { kind: 'check_in', label: 'Checked in' },
+            { kind: 'wave',     label: 'Waved' },
+          ],
+          dropIdeas: [
+            { kind: 'note', label: 'A small note', body: 'One tiny thing worth keeping here.' },
+            { kind: 'link', label: 'A link for the room', body: 'Something for later' },
+          ],
+        },
+        starters: {
+          cozy_hearth: {
+            label: 'Cozy Hearth',
+            description: 'One warm room with an always-on prompt, a felt mood, and presence — no channels.',
+            // Single-room recipe: no chatrooms/channels (the anti-drift line).
+            chatrooms: [],
+            firstRunTasks: [
+              { key: 'set-room-mood',        label: 'Set the room mood',      hint: 'Pick a word + warmth for tonight.', intent: 'OPEN_SET_MOOD_SHEET' },
+              { key: 'write-first-prompt',   label: 'Write your first prompt', hint: 'Ask the room one small thing.',    intent: 'OPEN_WRITE_PROMPT_SHEET' },
+              { key: 'invite-first-members', label: 'Invite first members',   hint: 'Send your invite to three people.', intent: 'OPEN_INVITE_SHEET' },
+              { key: 'leave-first-trace',     label: 'Light the room',         hint: 'Leave the first check-in or wave.', intent: 'OPEN_LEAVE_TRACE' },
+              { key: 'drop-first-thought',    label: 'Drop the first thought', hint: 'Share a small note or link.',       intent: 'OPEN_SOFT_COMPOSER' },
+              { key: 'pin-first-drop',        label: 'Choose the room focus',  hint: 'Pin one drop, trace, or answer.',   intent: 'OPEN_PINNED_DROP' },
+            ],
+            suggestedChannels: [],
+          },
+        },
+      },
+      open_hours: {
+        label: 'Open Hours',
+        userFacingName: 'Open Hours',
+        archetypeKey: 'hybrid_club',
+        shellKind: 'single-room',
+        defaultSurfaceKey: 'feed',
+        defaultSurfaceLabel: 'Today',
+        defaultNavigationModel: 'single-room',
+        defaultStarter: 'daily_room',
+        modes: {
+          club:      { label: 'Club',      densityDefault: 'comfortable', navigationSkin: 'single-room' },
+          broadcast: { label: 'Broadcast', densityDefault: 'compact',     navigationSkin: 'single-room' },
+        },
+        defaultMode: 'club',
+        variants: {
+          daily_ritual: {
+            label: 'Daily Ritual',
+            modes: ['club', 'broadcast'],
+            defaultMode: 'club',
+            defaultStarter: 'daily_room',
+            visibilityPosture: 'invite_only',
+            starterTheme: 'three words for today',
+            // twilight indigo (#9aa6f5) — a club with standing hours.
+            designDefaults: { palette: 'violet', accent: '#9aa6f5', surface: 'midnight', density: 'comfortable', typography: 'inter', navigationSkin: 'single-room', emptyState: 'minimal' },
+          },
+          weekly_club: {
+            label: 'Weekly Club',
+            modes: ['club', 'broadcast'],
+            defaultMode: 'club',
+            defaultStarter: 'daily_room',
+            visibilityPosture: 'invite_only',
+            starterTheme: 'a salon that meets on a schedule',
+            // deep plum — a salon that meets on a schedule.
+            designDefaults: { palette: 'violet', accent: '#9b5fb0', surface: 'dawn', density: 'comfortable', typography: 'serif', navigationSkin: 'single-room', emptyState: 'quote' },
+          },
+          standup: {
+            label: 'Standup',
+            modes: ['club', 'broadcast'],
+            defaultMode: 'club',
+            defaultStarter: 'daily_room',
+            visibilityPosture: 'invite_only',
+            starterTheme: "a team's gentle daily",
+            // slate utility — a team's gentle daily.
+            designDefaults: { palette: 'mono', accent: '#8aa0b8', surface: 'slate', density: 'compact', typography: 'mono_display', navigationSkin: 'single-room', emptyState: 'minimal' },
+          },
+        },
+        defaultVariant: 'daily_ritual',
+        allowedDesignControls: {
+          palette:        ['none_black', 'rora_teal', 'violet', 'mono', 'ocean', 'sunset', 'ember'],
+          accent:         { type: 'hex' },
+          surface:        ['void', 'dark', 'midnight', 'slate', 'dim', 'dawn'],
+          density:        ['compact', 'comfortable', 'cozy'],
+          typography:     ['system', 'inter', 'serif', 'mono_display'],
+          navigationSkin: ['single-room', 'lobby'],
+          emptyState:     ['quote', 'minimal'],
+          banner:         { type: 'url' },
+        },
+        regionPolicy: {
+          shape: 'single_room',
+          regions: [
+            { id: 'topbar', role: 'verse-identity', priority: 'always',  density: 'comfortable' },
+            { id: 'center', role: 'lounge',         priority: 'primary', density: 'comfortable' },
+          ],
+          acceptedBlockRoles: ['verseIdentity', 'hybridClubLounge'],
+          sharedDataHints:    ['presenceMap', 'ambientState', 'liveRitual', 'cadence'],
+        },
+        // PHASE 6 — Open Hours = scheduled-ritual room. prompt.alwaysOn=false;
+        // cadence is PRESENT as config/seed; live cadence rows are created by
+        // the Open Hours service and GA reads closed cadence prompts as archive.
+        // ambient.kind=theme. trace absent (not specified by the blueprint for
+        // Open Hours — do not invent trace-first behavior).
+        primitiveBindings: {
+          prompt: {
+            alwaysOn: false,
+            shapesAllowed: ['one_tap', 'word', 'short_text'],
+            maxOptions: 4,
+          },
+          ambient: {
+            kind: 'theme',
+            seed: { label: 'this week we are…' },
+          },
+          cadence: {
+            // Scheduler/seed config only; never a manifest-baked live ritual.
+            seed: [
+              {
+                recurrence: 'daily',
+                openTime: '18:00',
+                durationHours: 4,
+                timezone: 'UTC',
+                promptTemplate: { text: 'Three words for today.', shape: 'word' },
+              },
+            ],
+          },
+        },
+        setupChecklist: [
+          { key: 'pick-ritual-cadence',   label: 'Pick a ritual cadence',     hint: 'Daily, weekly, or custom — when does the room meet?', intent: 'OPEN_EDIT_CADENCE_SHEET', phase: '6' },
+          { key: 'confirm-first-ritual',  label: 'Confirm the first ritual',  hint: 'Approve the prompt your first open hour will ask.',   intent: 'OPEN_PICK_RITUALS_SHEET', phase: '6' },
+          { key: 'invite-first-open-hour', label: 'Invite for the first open hour', hint: 'Bring people for the first ritual.',           intent: 'OPEN_INVITE_SHEET',       phase: '6' },
+          { key: 'archive-first-ritual',  label: 'Archive the first ritual',  hint: 'Close one real cadence-linked ritual into memory.',   intent: 'OPEN_RITUAL_ARCHIVE',    phase: '6' },
+          { key: 'start-ritual-rhythm',   label: 'Start the room rhythm',     hint: 'A member answers a real Open Hours ritual.',         intent: 'OPEN_TODAY_RITUAL',      phase: '6' },
+          { key: 'feature-first-response', label: 'Feature a response',       hint: 'Host-highlight one real ritual answer.',             intent: 'OPEN_FEATURE_RESPONSE',   phase: '6' },
+        ],
+        suggestedObjects: {
+          starterRituals: [
+            { text: 'Three words for today.', shape: 'word' },
+            { text: 'Show us your desk.',     shape: 'short_text' },
+          ],
+          cadenceTemplates: [
+            { recurrence: 'daily',  openTime: '18:00', durationHours: 4 },
+            { recurrence: 'weekly', days: [1, 3, 5],   openTime: '19:00', durationHours: 3 },
+          ],
+          weeklyRhythmTemplates: [
+            { label: 'Mon question · Wed show-&-tell · Fri wind-down' },
+          ],
+        },
+        starters: {
+          daily_room: {
+            label: 'Daily Room',
+            description: 'One room that runs on a daily ritual with a countdown — responses gather, closed rituals archive. No channels.',
+            chatrooms: [],
+            firstRunTasks: [
+              { key: 'pick-ritual-cadence',    label: 'Pick a ritual cadence',          hint: 'When does the room meet?',              intent: 'OPEN_EDIT_CADENCE_SHEET' },
+              { key: 'confirm-first-ritual',   label: 'Confirm the first ritual',       hint: 'Approve the first open hour prompt.',   intent: 'OPEN_PICK_RITUALS_SHEET' },
+              { key: 'invite-first-open-hour', label: 'Invite for the first open hour', hint: 'Bring people for the first ritual.',    intent: 'OPEN_INVITE_SHEET' },
+              { key: 'archive-first-ritual',   label: 'Archive the first ritual',       hint: 'Close one real ritual into memory.',    intent: 'OPEN_RITUAL_ARCHIVE' },
+              { key: 'start-ritual-rhythm',    label: 'Start the room rhythm',          hint: 'A member answers a real ritual.',       intent: 'OPEN_TODAY_RITUAL' },
+              { key: 'feature-first-response', label: 'Feature a response',             hint: 'Choose one real answer to highlight.',  intent: 'OPEN_FEATURE_RESPONSE' },
+            ],
+            suggestedChannels: [],
+          },
+        },
+      },
+    },
   },
   media_social: {
     label: 'Media Social',

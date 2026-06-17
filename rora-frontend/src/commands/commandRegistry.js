@@ -6,12 +6,21 @@
 // capability-filters, and sorts. Backwards-compatible exports (matching
 // the legacy `commandRegistry.js`) keep CommandPanelBlock and any tests
 // pointed at the old module unchanged.
+//
+// PHASE control-plane/command-provider-architecture — the recipe layer no
+// longer imports `channelHubCommands` directly or gates on
+// `recipeKey === "channel_hub"`. It dispatches through
+// `recipeProviderRegistry` (channel_hub → channelHub, hearth → hearth,
+// open_hours → openHours), so a new recipe is one registry line, not a core
+// edit. The context now also exposes recipeLabel / navigationSkin / isSelfVerse
+// / archetypeKey so providers can read them without re-resolving.
 
 import { buildCommands as buildGlobal }    from "./providers/globalCommands.js";
 import { buildCommands as buildArchetype } from "./providers/archetypeCommands.js";
-import { buildCommands as buildRecipe }    from "./providers/channelHubCommands.js";
+import { buildCommands as buildMembers }   from "./providers/memberCommands.js";
 import { buildCommands as buildManifest }  from "./providers/manifestCommands.js";
 import { buildCommands as buildRuntime }   from "./providers/runtimeCommands.js";
+import { getRecipeCommandProvider, recipeUserFacingLabel } from "./providers/recipeProviderRegistry.js";
 
 import {
   normalizeCommand,
@@ -69,27 +78,58 @@ function resolveCapabilities({ manifest }) {
   return declared && typeof declared === "object" ? declared : {};
 }
 
+function resolveNavigationSkin({ manifest, rawPayload }) {
+  return (
+    manifest?.runtime?.commandPanel?.navigationSkin
+    || manifest?.runtime?.navigationModel
+    || manifest?.recipe?.navigationModel
+    || rawPayload?.verse?.builder_config?.designProfile?.navigationSkin
+    || null
+  );
+}
+
+function resolveIsSelfVerse({ manifest, rawPayload }) {
+  if (typeof manifest?.isSelfVerse === "boolean") return manifest.isSelfVerse;
+  if (manifest?.runtime?.blockMode === "self_verse") return true;
+  if (typeof rawPayload?.verse?.is_self_verse === "boolean") return rawPayload.verse.is_self_verse;
+  return null;
+}
+
 function buildPanelContext(input) {
   const manifest    = input?.manifest || null;
   const rawPayload  = input?.rawPayload || null;
   const routeState  = input?.routeState || null;
   const recipeState = input?.recipeState || null;
+  const liveRecipeState = input?.recipeLiveContext || input?.liveRecipeState || null;
   const verseRooms  = Array.isArray(input?.verseRooms) ? input.verseRooms : [];
   const role        = lower(input?.role);
 
   const activeRoom    = resolveActiveRoom({ verseRooms, routeState });
   const activeChannel = resolveActiveChannel({ routeState, activeRoom });
+  const recipeKey     = resolveRecipeKey({ manifest, rawPayload });
+  const archetype     = resolveArchetype({ manifest, rawPayload });
 
   return {
     manifest,
     rawPayload,
     routeState,
     recipeState,
+    liveRecipeState,
+    recipeInstanceId: liveRecipeState?.recipeInstanceId || recipeState?.recipeInstanceId || null,
+    supportState: liveRecipeState?.supportState || rawPayload?.verse?.supportState || manifest?.runtime?.supportState || null,
+    analyticsAvailability: liveRecipeState?.analyticsAvailability || null,
+    setupProgress: liveRecipeState?.setupProgress || null,
     verseRooms,
     role,
-    recipeKey:    resolveRecipeKey({ manifest, rawPayload }),
-    archetype:    resolveArchetype({ manifest, rawPayload }),
-    capabilities: resolveCapabilities({ manifest }),
+    recipeKey,
+    // `archetype` kept for back-compat (archetypeCommands reads it);
+    // `archetypeKey` is the §6 alias.
+    archetype,
+    archetypeKey:   archetype,
+    recipeLabel:    recipeKey ? recipeUserFacingLabel(recipeKey) : null,
+    navigationSkin: resolveNavigationSkin({ manifest, rawPayload }),
+    isSelfVerse:    resolveIsSelfVerse({ manifest, rawPayload }),
+    capabilities:   resolveCapabilities({ manifest }),
     activeRoom,
     activeChannel,
     activeChannelId: activeChannel?.id ?? routeState?.activeChannelId ?? null,
@@ -97,12 +137,24 @@ function buildPanelContext(input) {
 }
 
 function runProviders(ctx) {
+  // The recipe layer dispatches through the registry: any recipe with a
+  // registered provider (channel_hub / hearth / open_hours / future) runs;
+  // a recipe-less or unknown-key Verse simply skips this layer.
+  const recipeProvider = getRecipeCommandProvider(ctx.recipeKey);
+  // control-plane/command-panel-final-certification — the member-directory
+  // provider is recipe-agnostic: it runs for every self-made Verse (any recipe
+  // or a self_verse manifest) so Channel Hub / Hearth / Open Hours all get the
+  // first-class Members section. Predefined verses (no recipe, not self_verse)
+  // skip it. It emits unique `members:*` ids, so it never collides with the
+  // recipe/archetype `comms:*` rows during dedupe.
+  const memberProviderEnabled = ctx.isSelfVerse === true || !!ctx.recipeKey;
   const providers = [
-    { name: "global",    fn: buildGlobal,    enabled: true },
-    { name: "archetype", fn: buildArchetype, enabled: !!ctx.archetype },
-    { name: "recipe",    fn: buildRecipe,    enabled: ctx.recipeKey === "channel_hub" },
-    { name: "manifest",  fn: buildManifest,  enabled: true },
-    { name: "runtime",   fn: buildRuntime,   enabled: true },
+    { name: "global",    fn: buildGlobal,     enabled: true },
+    { name: "archetype", fn: buildArchetype,  enabled: !!ctx.archetype },
+    { name: "recipe",    fn: recipeProvider,  enabled: !!recipeProvider },
+    { name: "members",   fn: buildMembers,    enabled: memberProviderEnabled },
+    { name: "manifest",  fn: buildManifest,   enabled: true },
+    { name: "runtime",   fn: buildRuntime,    enabled: true },
   ];
 
   const collected = [];

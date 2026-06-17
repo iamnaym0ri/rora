@@ -44,6 +44,9 @@ import ChannelTopTabsBlock from "./features/channelTopTabsBlock.jsx";
 import ChannelPillsBlock from "./features/channelPillsBlock.jsx";
 import BottomTabsBlock from "./features/bottomTabsBlock.jsx";
 
+// HYBRID CLUB (PHASE 8A recipe — single-room soft-presence shell)
+import HybridClubLoungeBlock from "./features/hybridClubLoungeBlock.jsx";
+
 // OVERLAYS
 import RoomRulesOverlay from "./features/overlays/roomConfirm.jsx";
 import UserDisplayOverlayBlock from "./features/overlays/userDisplayOverlayBlock.jsx";
@@ -127,6 +130,9 @@ const blockPayload = {
   channelTopTabs:      ChannelTopTabsBlock,
   channelPills:        ChannelPillsBlock,
   bottomTabs:          BottomTabsBlock,
+
+  // Hybrid Club recipe (PHASE 8A — Hearth / Open Hours single-room shell)
+  hybridClubLounge:    HybridClubLoungeBlock,
 
   // Overlays
   roomRulesOverlay: RoomRulesOverlay,

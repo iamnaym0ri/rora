@@ -461,7 +461,8 @@ async function main() {
     })),
   };
 
-  const unexpectedRecipes = [...new Set(recipeInstances.map((row) => row.recipe_key).filter((key) => key && key !== "channel_hub"))];
+  const expectedRecipeKeys = new Set(["channel_hub", "hearth", "open_hours"]);
+  const unexpectedRecipes = [...new Set(recipeInstances.map((row) => row.recipe_key).filter((key) => key && !expectedRecipeKeys.has(key)))];
   if (unexpectedRecipes.length > 0) {
     warnings.push(`unexpected recipe instance keys found: ${unexpectedRecipes.join(", ")}`);
   }

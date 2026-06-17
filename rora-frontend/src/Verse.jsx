@@ -12,6 +12,7 @@
 import { useEffect, useMemo } from "react";
 import blockPayload from "./blocks/blockPayload.js";
 import BlockShell from "./blocks/blockShell.jsx";
+import SelfVerseCommandLauncher from "./blocks/features/selfVerseCommandLauncher.jsx";
 import { useVerse, useVerseManifest, useVerseBlockMode } from "./verseContext.js";
 import { GridLayout, ChatLayout, ChatHubLayout, PanelLayout, FreeformLayout, StackLayout, MasonryLayout } from "./layout.jsx";
 import "./verse-channel-hub.css";
@@ -30,11 +31,25 @@ const SELF_VERSE_FULL_SURFACE_BLOCKS = new Set([
   "channelStage",
 ]);
 
+// FINAL UI REALIGNMENT — the Hybrid Club lounge is a complete, full-bleed
+// recipe surface that owns its own topbar/canvas; it must render with ZERO
+// block chrome (no card border, no padding, no width cap) so it can fuse into
+// one immersive room instead of a centered proof card.
+const SELF_VERSE_BLEED_BLOCKS = new Set([
+  "hybridClubLounge",
+]);
+
 function resolveBlockShell(feature, blockMode, shellOverride = null) {
   const type = feature?.type;
   const source = shellOverride || feature?.props?.ui || {};
   let chrome = source.chrome || "card";
   let pad = source.pad || "md";
+
+  if (blockMode === "self_verse" && SELF_VERSE_BLEED_BLOCKS.has(type)) {
+    // Full-bleed recipe surface: no shell chrome at all — the block paints
+    // edge-to-edge and owns every pixel (topbar, canvas, sections).
+    return { title: undefined, chrome: "none", join: "none", pad: "none" };
+  }
 
   if (blockMode === "self_verse" && SELF_VERSE_FULL_SURFACE_BLOCKS.has(type)) {
     chrome = chrome === "none" ? "none" : "surface";
@@ -410,6 +425,11 @@ export default function Verse({ payload }) {
        style={designStyle}
      >
         {renderLayout()}
+        {/* FINAL UI REALIGNMENT — Global self-verse command launcher. A
+            shell-level (not recipe-level) floating affordance that opens the
+            existing role-aware Command Panel for every user-created verse.
+            Replaces the old banner "Manage" button; never pushes layout. */}
+        {blockMode === "self_verse" && <SelfVerseCommandLauncher />}
      </div>
     </>
   );

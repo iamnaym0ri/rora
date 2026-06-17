@@ -11,6 +11,7 @@
 // possible if they had the role. Backend remains the authority for the
 // underlying intent handler.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import {
   filterCommands,
@@ -19,7 +20,55 @@ import {
   groupCommands,
   isCommandPanelEnabled,
 } from "../../commandRegistry.js";
+import {
+  Activity,
+  BarChart3,
+  LayoutDashboard,
+  LifeBuoy,
+  ListChecks,
+  Palette,
+  Search,
+  ShieldAlert,
+  SlidersHorizontal,
+  Terminal,
+  Users,
+  X,
+} from "lucide-react";
+import {
+  fetchRecipeLiveContext,
+  isSoftPresenceRecipe,
+  resolveRecipeKeyFromRuntime,
+} from "../../commands/recipeLiveContext.js";
+import CommandPanelMembersSection from "./commandPanelMembersSection.jsx";
 import "../../verse.css";
+
+const COMMAND_SECTIONS = Object.freeze([
+  { key: "overview", label: "Overview", Icon: LayoutDashboard, groups: ["navigation", "verse", "other"] },
+  { key: "recipe", label: "Recipe Controls", Icon: SlidersHorizontal, groups: ["recipe", "owner"] },
+  { key: "analytics", label: "Analytics", Icon: BarChart3, groups: ["stats"] },
+  { key: "support", label: "Support", Icon: LifeBuoy, groups: ["support"] },
+  { key: "members", label: "Members", Icon: Users, groups: ["communication"] },
+  { key: "moderation", label: "Moderation", Icon: ShieldAlert, groups: ["moderation"] },
+  { key: "design", label: "Design", Icon: Palette, groups: ["design"] },
+  { key: "setup", label: "Setup", Icon: ListChecks, groups: ["setup"] },
+  { key: "diagnostics", label: "Diagnostics", Icon: Activity, groups: ["diagnostics"] },
+]);
+
+const SECTION_GROUPS = new Map(COMMAND_SECTIONS.map((section) => [section.key, new Set(section.groups)]));
+const SECTION_KEYS = new Set(COMMAND_SECTIONS.map((section) => section.key));
+
+function resolveInitialSection(payload) {
+  const requested = String(payload?.initialSection || "").trim().toLowerCase();
+  return SECTION_KEYS.has(requested) ? requested : "overview";
+}
+
+function sectionForGroup(groupKey) {
+  const key = String(groupKey || "other").toLowerCase();
+  for (const section of COMMAND_SECTIONS) {
+    if (SECTION_GROUPS.get(section.key)?.has(key)) return section.key;
+  }
+  return "overview";
+}
 
 function badgeForSource(source) {
   switch (source) {
@@ -51,6 +100,7 @@ function commandRoleLabel(cmd) {
 export default function CommandPanelBlock({ payload }) {
   const {
     emitIntent,
+    verseId,
     verseManifest,
     rawPayload,
     routeState,
@@ -61,9 +111,45 @@ export default function CommandPanelBlock({ payload }) {
 
   const [query, setQuery] = useState(String(payload?.initialQuery || ""));
   const [activeIndex, setActiveIndex] = useState(0);
+  // parking §7 — a member command can re-open the panel focused on a section
+  // (e.g. "Open member directory" → initialSection: "members").
+  const [activeSection, setActiveSection] = useState(() => resolveInitialSection(payload));
+  const [liveRecipeState, setLiveRecipeState] = useState(null);
   const inputRef = useRef(null);
 
   const role = String(currentUserRole || "").toLowerCase();
+  const recipeKey = useMemo(
+    () => resolveRecipeKeyFromRuntime({ manifest: verseManifest, rawPayload, payload }),
+    [verseManifest, rawPayload, payload],
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!verseId || !isSoftPresenceRecipe(recipeKey)) {
+      setLiveRecipeState(null);
+      return () => { cancelled = true; };
+    }
+    setLiveRecipeState((prev) => ({
+      ...(prev || {}),
+      recipeKey,
+      loading: true,
+    }));
+    fetchRecipeLiveContext({ axiosClient: axios, verseId, recipeKey, role })
+      .then((next) => {
+        if (!cancelled) setLiveRecipeState(next ? { ...next, loading: false } : null);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLiveRecipeState({
+            recipeKey,
+            loading: false,
+            error: true,
+            analyticsAvailability: { prompt: false, hearth: false, openHours: false },
+          });
+        }
+      });
+    return () => { cancelled = true; };
+  }, [verseId, recipeKey, role]);
 
   // parking2 §3.3 — When the compiled manifest disables the panel,
   // render a minimal honest notice instead of a header + empty body.
@@ -78,10 +164,11 @@ export default function CommandPanelBlock({ payload }) {
       rawPayload,
       routeState,
       recipeState,
+      recipeLiveContext: liveRecipeState,
       verseRooms,
       role,
     }),
-    [verseManifest, rawPayload, routeState, recipeState, verseRooms, role],
+    [verseManifest, rawPayload, routeState, recipeState, liveRecipeState, verseRooms, role],
   );
 
   const groupConfig = useMemo(
@@ -89,14 +176,36 @@ export default function CommandPanelBlock({ payload }) {
     [verseManifest],
   );
 
-  const filtered = useMemo(() => filterCommands(allCommands, query), [allCommands, query]);
+  const sectionedCommands = useMemo(() => {
+    const q = String(query || "").trim();
+    if (q) return allCommands;
+    const groups = SECTION_GROUPS.get(activeSection) || SECTION_GROUPS.get("overview");
+    return allCommands.filter((cmd) => groups.has(cmd.group));
+  }, [allCommands, activeSection, query]);
+
+  const sectionCounts = useMemo(() => {
+    const counts = new Map(COMMAND_SECTIONS.map((section) => [section.key, 0]));
+    for (const cmd of allCommands) {
+      const sectionKey = sectionForGroup(cmd?.group);
+      counts.set(sectionKey, (counts.get(sectionKey) || 0) + 1);
+    }
+    return counts;
+  }, [allCommands]);
+
+  const filtered = useMemo(() => filterCommands(sectionedCommands, query), [sectionedCommands, query]);
   const grouped  = useMemo(() => groupCommands(filtered, groupConfig), [filtered, groupConfig]);
 
   // Flat ordered list for keyboard navigation (matches render order).
   const flat = useMemo(() => grouped.flatMap((g) => g.items), [grouped]);
 
+  // parking §6 — the Members section is a first-class directory surface, not a
+  // command list. We swap in the in-panel directory when it's the active
+  // section and there's no global command query (global search still spans all
+  // sections, including the member workflow commands).
+  const showMembersDirectory = !query.trim() && activeSection === "members";
+
   // Reset selection when filter changes.
-  useEffect(() => { setActiveIndex(0); }, [query]);
+  useEffect(() => { setActiveIndex(0); }, [query, activeSection]);
 
   // Autofocus input on mount.
   useEffect(() => {
@@ -149,13 +258,16 @@ export default function CommandPanelBlock({ payload }) {
       setActiveIndex((i) => Math.max(0, i - 1));
     } else if (event.key === "Enter") {
       event.preventDefault();
+      // The Members directory owns its own interactions; the header input is
+      // only a global command search there, so Enter must not run a hidden row.
+      if (showMembersDirectory) return;
       const cmd = flat[activeIndex];
       if (cmd) runCommand(cmd);
     } else if (event.key === "Escape") {
       event.preventDefault();
       close();
     }
-  }, [flat, activeIndex, runCommand, close]);
+  }, [flat, activeIndex, runCommand, close, showMembersDirectory]);
 
   if (!panelEnabled) {
     return (
@@ -168,7 +280,9 @@ export default function CommandPanelBlock({ payload }) {
         aria-label="Verse command panel disabled"
       >
         <div className="v-command-panel-head">
-          <span className="v-command-panel-head-glyph" aria-hidden="true">⌘</span>
+          <span className="v-command-panel-head-glyph" aria-hidden="true">
+            <Terminal size={17} strokeWidth={2} />
+          </span>
           <span className="v-command-panel-input" aria-live="polite">
             Command panel is disabled for this Verse.
           </span>
@@ -179,7 +293,7 @@ export default function CommandPanelBlock({ payload }) {
             aria-label="Close command panel"
             data-role="command-panel-close"
           >
-            ×
+            <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
         <div className="v-command-panel-body" data-role="command-panel-disabled-body">
@@ -201,19 +315,24 @@ export default function CommandPanelBlock({ payload }) {
       aria-label="Verse command panel"
     >
       <div className="v-command-panel-head">
-        <span className="v-command-panel-head-glyph" aria-hidden="true">⌘</span>
-        <input
-          ref={inputRef}
-          type="text"
-          className="v-command-panel-input"
-          data-role="command-panel-input"
-          placeholder="Search commands…"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={onKeyDown}
-          autoComplete="off"
-          spellCheck={false}
-        />
+        <span className="v-command-panel-head-glyph" aria-hidden="true">
+          <Terminal size={17} strokeWidth={2} />
+        </span>
+        <label className="v-command-panel-search" aria-label="Search commands">
+          <Search size={17} strokeWidth={2} aria-hidden="true" />
+          <input
+            ref={inputRef}
+            type="text"
+            className="v-command-panel-input"
+            data-role="command-panel-input"
+            placeholder="Search commands…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={onKeyDown}
+            autoComplete="off"
+            spellCheck={false}
+          />
+        </label>
         <span className="v-command-panel-head-hint" aria-hidden="true">Esc</span>
         <button
           type="button"
@@ -222,93 +341,132 @@ export default function CommandPanelBlock({ payload }) {
           aria-label="Close command panel"
           data-role="command-panel-close"
         >
-          ×
+          <X size={18} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
       <div className="v-command-panel-body" data-role="command-panel-body">
-        {flat.length === 0 && (
-          <div className="v-command-panel-empty" data-role="command-panel-empty">
-            No commands match "{query}".
-          </div>
-        )}
-        {grouped.map((group) => (
-          <div className="v-command-panel-group" key={group.key} data-group={group.key}>
-            <div className="v-command-panel-group-label">{group.label}</div>
-            {group.items.map((cmd) => {
-              const flatIdx    = flat.indexOf(cmd);
-              const isActive   = flatIdx === activeIndex;
-              const isDisabled = !cmd.enabled;
-              const statusBadge = commandStatusLabel(cmd);
-              const roleBadge   = commandRoleLabel(cmd);
-              const sourceTag   = badgeForSource(cmd.source);
-              const describedBy = cmd.disabledReason ? `cmd-reason-${cmd.id}` : undefined;
-              const classes = [
-                "v-command-panel-item",
-                isActive ? "is-active" : "",
-                isDisabled ? "is-disabled" : "",
-                cmd.danger ? "is-danger" : "",
-                cmd.status ? `is-status-${cmd.status}` : "",
-              ].filter(Boolean).join(" ");
-              return (
-                <button
-                  key={cmd.id}
-                  type="button"
-                  className={classes}
-                  data-role="command-panel-item"
-                  data-command-id={cmd.id}
-                  data-source={cmd.source || ""}
-                  data-status={cmd.status || ""}
-                  data-required-role={cmd.requiredRole || ""}
-                  data-enabled={cmd.enabled ? "true" : "false"}
-                  disabled={isDisabled}
-                  aria-describedby={describedBy}
-                  onMouseEnter={() => setActiveIndex(flatIdx)}
-                  onClick={() => runCommand(cmd)}
-                  title={cmd.disabledReason || cmd.description || cmd.label}
-                >
-                  <span className="v-command-panel-item-main">
-                    {sourceTag && (
-                      <span
-                        className="v-command-panel-item-source"
-                        data-source={cmd.source}
-                        aria-hidden="true"
-                        title={cmd.source}
-                      >
-                        {sourceTag}
-                      </span>
-                    )}
-                    <span className="v-command-panel-item-label">{cmd.label}</span>
-                    {cmd.badge != null && (
-                      <span className="v-command-panel-item-badge" aria-hidden="true">
-                        {cmd.badge}
-                      </span>
-                    )}
-                    <span className="v-command-panel-item-tags">
-                      {roleBadge && (
-                        <span className={`v-command-panel-item-tag tag-role tag-${roleBadge}`}>
-                          {roleBadge}
-                        </span>
-                      )}
-                      {statusBadge && (
-                        <span className={`v-command-panel-item-tag tag-status tag-${statusBadge}`}>
-                          {statusBadge}
-                        </span>
-                      )}
-                    </span>
+        <nav className="v-command-panel-section-nav" data-role="command-panel-section-nav" aria-label="Command sections">
+          {COMMAND_SECTIONS.map((section) => {
+            const count = sectionCounts.get(section.key) || 0;
+            const active = !query && activeSection === section.key;
+            const SectionIcon = section.Icon;
+            return (
+              <button
+                key={section.key}
+                type="button"
+                className={`v-command-panel-section-btn ${active ? "is-active" : ""}`}
+                data-role="command-panel-section-button"
+                data-section={section.key}
+                data-active={active ? "true" : "false"}
+                onClick={() => setActiveSection(section.key)}
+              >
+                <span className="v-command-panel-section-main">
+                  <span className="v-command-panel-section-icon" aria-hidden="true">
+                    <SectionIcon size={16} strokeWidth={2} />
                   </span>
-                  {(cmd.description || cmd.disabledReason) && (
-                    <span
-                      id={describedBy}
-                      className="v-command-panel-item-reason"
-                    >
-                      {cmd.disabledReason || cmd.description}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+                  <span className="v-command-panel-section-label">{section.label}</span>
+                </span>
+                <span className="v-command-panel-section-count">{count}</span>
+              </button>
+            );
+          })}
+        </nav>
+        <div
+          className="v-command-panel-content"
+          data-role="command-panel-section-content"
+          data-section={query ? "search" : activeSection}
+          data-live-context={liveRecipeState?.loading ? "loading" : (liveRecipeState ? "ready" : "none")}
+        >
+          <div className="v-command-panel-section-headline" data-role="command-panel-section-heading">
+            {query
+              ? `Search results for "${query}"`
+              : (COMMAND_SECTIONS.find((s) => s.key === activeSection)?.label || "Overview")}
           </div>
-        ))}
+          {showMembersDirectory && <CommandPanelMembersSection />}
+          {!showMembersDirectory && flat.length === 0 && (
+            <div className="v-command-panel-empty" data-role="command-panel-empty">
+              {query ? `No commands match "${query}".` : "No commands are available in this section yet."}
+            </div>
+          )}
+          {!showMembersDirectory && grouped.map((group) => (
+            <div className="v-command-panel-group" key={group.key} data-group={group.key}>
+              <div className="v-command-panel-group-label">{group.label}</div>
+              {group.items.map((cmd) => {
+                const flatIdx    = flat.indexOf(cmd);
+                const isActive   = flatIdx === activeIndex;
+                const isDisabled = !cmd.enabled;
+                const statusBadge = commandStatusLabel(cmd);
+                const roleBadge   = commandRoleLabel(cmd);
+                const sourceTag   = badgeForSource(cmd.source);
+                const describedBy = cmd.disabledReason ? `cmd-reason-${cmd.id}` : undefined;
+                const classes = [
+                  "v-command-panel-item",
+                  isActive ? "is-active" : "",
+                  isDisabled ? "is-disabled" : "",
+                  cmd.danger ? "is-danger" : "",
+                  cmd.status ? `is-status-${cmd.status}` : "",
+                ].filter(Boolean).join(" ");
+                return (
+                  <button
+                    key={cmd.id}
+                    type="button"
+                    className={classes}
+                    data-role="command-panel-item"
+                    data-command-id={cmd.id}
+                    data-source={cmd.source || ""}
+                    data-status={cmd.status || ""}
+                    data-required-role={cmd.requiredRole || ""}
+                    data-enabled={cmd.enabled ? "true" : "false"}
+                    disabled={isDisabled}
+                    aria-describedby={describedBy}
+                    onMouseEnter={() => setActiveIndex(flatIdx)}
+                    onClick={() => runCommand(cmd)}
+                    title={cmd.disabledReason || cmd.description || cmd.label}
+                  >
+                    <span className="v-command-panel-item-main">
+                      {sourceTag && (
+                        <span
+                          className="v-command-panel-item-source"
+                          data-source={cmd.source}
+                          aria-hidden="true"
+                          title={cmd.source}
+                        >
+                          {sourceTag}
+                        </span>
+                      )}
+                      <span className="v-command-panel-item-label">{cmd.label}</span>
+                      {cmd.badge != null && (
+                        <span className="v-command-panel-item-badge" aria-hidden="true">
+                          {cmd.badge}
+                        </span>
+                      )}
+                      <span className="v-command-panel-item-tags">
+                        {roleBadge && (
+                          <span className={`v-command-panel-item-tag tag-role tag-${roleBadge}`}>
+                            {roleBadge}
+                          </span>
+                        )}
+                        {statusBadge && (
+                          <span className={`v-command-panel-item-tag tag-status tag-${statusBadge}`}>
+                            {statusBadge}
+                          </span>
+                        )}
+                      </span>
+                    </span>
+                    {(cmd.description || cmd.disabledReason) && (
+                      <span
+                        id={describedBy}
+                        className="v-command-panel-item-reason"
+                      >
+                        {cmd.disabledReason || cmd.description}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
       </div>
       <div className="v-command-panel-foot" data-role="command-panel-foot">
         <span className="v-command-panel-hint">↑ ↓ navigate · ⏎ run · Esc close</span>

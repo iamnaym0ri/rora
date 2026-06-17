@@ -2700,93 +2700,254 @@ select.v-sheet-input {
   flex-direction: column;
   width: 100%;
   height: 100%;
-  max-height: 82vh;
-  color: rgba(232, 234, 240, 0.92);
+  max-height: none;
+  --cmd-bg: #000;
+  --cmd-panel: rgba(0, 0, 0, 0.84);
+  --cmd-panel-strong: rgba(255, 255, 255, 0.055);
+  --cmd-line: rgba(255, 255, 255, 0.08);
+  --cmd-line-strong: rgba(255, 255, 255, 0.16);
+  --cmd-text: rgba(255, 255, 255, 0.94);
+  --cmd-muted: rgba(255, 255, 255, 0.58);
+  --cmd-dim: rgba(255, 255, 255, 0.38);
+  color: var(--cmd-text);
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: #0a0a0a;
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  border-radius: 10px;
+  background: var(--cmd-bg);
+  border: 1px solid var(--cmd-line-strong);
+  border-radius: 4px;
   overflow: hidden;
 }
 .v-command-panel-head {
   display: flex;
-  gap: 10px;
   align-items: center;
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 12px;
+  min-height: 66px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--cmd-line);
   flex-shrink: 0;
-  background: #050505;
+  background: rgba(0, 0, 0, 0.94);
 }
 .v-command-panel-head-glyph {
-  font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.45);
-  width: 18px;
-  text-align: center;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  color: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--cmd-line-strong);
+  background: rgba(255, 255, 255, 0.035);
+  border-radius: 2px;
   font-family: ui-monospace, "JetBrains Mono", monospace;
 }
 .v-command-panel-head-hint {
-  font-size: 0.65rem;
-  color: rgba(255, 255, 255, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  border-radius: 4px;
-  padding: 1px 6px;
-  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 28px;
+  padding: 0 8px;
+  font-size: 0.62rem;
+  color: var(--cmd-dim);
+  border: 1px solid var(--cmd-line);
+  border-radius: 2px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   font-family: ui-monospace, "JetBrains Mono", monospace;
+}
+.v-command-panel-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--cmd-line);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--cmd-muted);
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.v-command-panel-search:focus-within {
+  border-color: rgba(255, 255, 255, 0.46);
+  background: rgba(255, 255, 255, 0.026);
 }
 .v-command-panel-input {
   flex: 1 1 auto;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: inherit;
-  padding: 7px 10px;
-  border-radius: 6px;
-  font-size: 0.88rem;
-  outline: none;
-  letter-spacing: 0.01em;
-}
-.v-command-panel-input::placeholder {
-  color: rgba(255, 255, 255, 0.32);
-}
-.v-command-panel-input:focus {
-  border-color: rgba(255, 255, 255, 0.30);
-  background: rgba(255, 255, 255, 0.04);
-}
-.v-command-panel-close {
+  min-width: 0;
+  height: 100%;
   background: transparent;
   border: 0;
-  color: rgba(255, 255, 255, 0.65);
-  font-size: 1.1rem;
-  line-height: 1;
-  padding: 4px 8px;
-  cursor: pointer;
-  border-radius: 4px;
+  color: inherit;
+  padding: 0;
+  border-radius: 0;
+  font-size: 0.95rem;
+  outline: none;
+  letter-spacing: 0;
 }
-.v-command-panel-close:hover { color: rgba(255, 255, 255, 0.95); background: rgba(255,255,255,0.06); }
+.v-command-panel-head > span.v-command-panel-input {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--cmd-line);
+  border-radius: 2px;
+  color: var(--cmd-muted);
+}
+.v-command-panel-input::placeholder {
+  color: var(--cmd-dim);
+}
+.v-command-panel-input:focus {
+  background: transparent;
+}
+.v-command-panel-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--cmd-muted);
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.v-command-panel-close:hover,
+.v-command-panel-close:focus-visible {
+  color: var(--cmd-text);
+  border-color: var(--cmd-line-strong);
+  background: rgba(255, 255, 255, 0.045);
+  outline: none;
+}
 .v-command-panel-body {
   flex: 1 1 auto;
+  overflow: hidden;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 0;
+}
+.v-command-panel-section-nav {
+  min-width: 0;
+  padding: 14px 0;
   overflow-y: auto;
-  padding: 4px 0 8px;
+  border-right: 1px solid var(--cmd-line);
+  background: rgba(0, 0, 0, 0.76);
+}
+.v-command-panel-section-btn {
+  appearance: none;
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 14px 0 12px;
+  border: 0;
+  border-left: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cmd-muted);
+  cursor: pointer;
+  text-align: left;
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+  font-size: 0.68rem;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.v-command-panel-section-main {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+}
+.v-command-panel-section-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  color: rgba(255, 255, 255, 0.48);
+}
+.v-command-panel-section-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v-command-panel-section-btn:hover,
+.v-command-panel-section-btn.is-active {
+  color: var(--cmd-text);
+  background: rgba(255, 255, 255, 0.045);
+}
+.v-command-panel-section-btn.is-active {
+  border-left-color: #fff;
+}
+.v-command-panel-section-btn:hover .v-command-panel-section-icon,
+.v-command-panel-section-btn.is-active .v-command-panel-section-icon {
+  color: rgba(255, 255, 255, 0.9);
+}
+.v-command-panel-section-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 2px;
+  border: 1px solid var(--cmd-line);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--cmd-dim);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+}
+.v-command-panel-section-btn.is-active .v-command-panel-section-count {
+  color: rgba(255, 255, 255, 0.76);
+  border-color: var(--cmd-line-strong);
+}
+.v-command-panel-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 0 0 16px;
+  background: rgba(0, 0, 0, 0.9);
+}
+.v-command-panel-section-headline {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--cmd-line);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cmd-muted);
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+  font-weight: 600;
 }
 .v-command-panel-empty {
-  padding: 18px;
+  margin: 16px 18px;
+  padding: 22px 18px;
+  border: 1px dashed var(--cmd-line-strong);
   text-align: center;
-  opacity: 0.55;
-  font-size: 0.82rem;
+  color: var(--cmd-muted);
+  font-size: 0.86rem;
   font-family: ui-monospace, "JetBrains Mono", monospace;
+  background: rgba(255, 255, 255, 0.018);
 }
-.v-command-panel-group { padding: 2px 0; }
+.v-command-panel-group { padding: 10px 18px 0; }
 .v-command-panel-group + .v-command-panel-group {
-  border-top: 1px solid rgba(255, 255, 255, 0.04);
-  margin-top: 2px;
-  padding-top: 4px;
+  margin-top: 4px;
 }
 .v-command-panel-group-label {
-  padding: 8px 14px 4px;
-  font-size: 0.62rem;
-  letter-spacing: 0.10em;
+  padding: 0 0 8px;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.42);
+  color: var(--cmd-dim);
   font-family: ui-monospace, "JetBrains Mono", monospace;
   font-weight: 500;
 }
@@ -2795,40 +2956,44 @@ select.v-sheet-input {
   flex-direction: column;
   align-items: stretch;
   width: 100%;
-  background: transparent;
+  margin: 0 0 8px;
+  background: rgba(0, 0, 0, 0.58);
   color: inherit;
-  border: 0;
-  padding: 5px 14px;
-  min-height: 32px;
+  border: 1px solid var(--cmd-line);
+  border-radius: 3px;
+  padding: 11px 13px;
+  min-height: 56px;
   text-align: left;
   cursor: pointer;
-  font-size: 0.86rem;
+  font-size: 0.91rem;
   position: relative;
   font-family: inherit;
+  transition: background 120ms ease, border-color 120ms ease, opacity 120ms ease;
 }
 .v-command-panel-item-main {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
   width: 100%;
 }
 .v-command-panel-item:hover,
 .v-command-panel-item.is-active {
   background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.22);
 }
 .v-command-panel-item.is-active::before {
   content: "";
   position: absolute;
-  left: 0;
-  top: 4px;
-  bottom: 4px;
+  left: -1px;
+  top: 8px;
+  bottom: 8px;
   width: 2px;
-  background: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.82);
 }
 .v-command-panel-item.is-disabled {
   cursor: not-allowed;
-  opacity: 0.42;
+  opacity: 0.48;
 }
 .v-command-panel-item.is-danger .v-command-panel-item-label {
   color: #ff6b6b;
@@ -2837,13 +3002,13 @@ select.v-sheet-input {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 3px;
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(255, 255, 255, 0.55);
-  font-size: 0.6rem;
+  width: 28px;
+  height: 28px;
+  border-radius: 2px;
+  border: 1px solid var(--cmd-line-strong);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--cmd-muted);
+  font-size: 0.68rem;
   font-family: ui-monospace, "JetBrains Mono", monospace;
   letter-spacing: 0;
   flex: 0 0 auto;
@@ -2854,7 +3019,7 @@ select.v-sheet-input {
 .v-command-panel-item-source[data-source="manifest"]  { color: rgba(220, 180, 255, 0.78); }
 .v-command-panel-item-source[data-source="global"]    { color: rgba(255, 255, 255, 0.55); }
 .v-command-panel-item-label {
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -2866,14 +3031,15 @@ select.v-sheet-input {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 9px;
-  font-size: 0.66rem;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 2px;
+  font-size: 0.64rem;
   font-weight: 600;
-  background: rgba(255, 255, 255, 0.10);
-  color: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--cmd-line);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--cmd-text);
   font-family: ui-monospace, "JetBrains Mono", monospace;
   flex: 0 0 auto;
 }
@@ -2885,14 +3051,14 @@ select.v-sheet-input {
   margin-left: auto;
 }
 .v-command-panel-item-tag {
-  font-size: 0.6rem;
-  letter-spacing: 0.05em;
+  font-size: 0.58rem;
+  letter-spacing: 0.10em;
   text-transform: uppercase;
-  padding: 1px 6px;
-  border-radius: 3px;
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  background: rgba(255, 255, 255, 0.03);
-  color: rgba(255, 255, 255, 0.55);
+  padding: 3px 6px;
+  border-radius: 2px;
+  border: 1px solid var(--cmd-line);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--cmd-muted);
   font-family: ui-monospace, "JetBrains Mono", monospace;
   white-space: nowrap;
 }
@@ -2921,22 +3087,388 @@ select.v-sheet-input {
   background: rgba(255, 107, 107, 0.06);
 }
 .v-command-panel-item-reason {
-  font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.48);
-  margin-top: 2px;
-  padding-left: 24px;
+  font-size: 0.75rem;
+  color: var(--cmd-muted);
+  margin-top: 5px;
+  padding-left: 38px;
   letter-spacing: 0.005em;
+  line-height: 1.35;
 }
 .v-command-panel-foot {
-  padding: 6px 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 0.66rem;
-  color: rgba(255, 255, 255, 0.40);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 38px;
+  padding: 0 16px;
+  border-top: 1px solid var(--cmd-line);
+  font-size: 0.64rem;
+  color: var(--cmd-dim);
   text-align: right;
   flex-shrink: 0;
   font-family: ui-monospace, "JetBrains Mono", monospace;
-  letter-spacing: 0.05em;
-  background: #050505;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: rgba(0, 0, 0, 0.94);
+}
+
+/* ── Members directory (parking §6 — first-class in-panel surface) ───────── */
+.v-command-panel-members {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px 18px 4px;
+}
+.v-command-panel-members:has(.v-command-panel-member-preview) {
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  align-items: start;
+}
+.v-command-panel-members-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  grid-column: 1 / -1;
+}
+.v-command-panel-members-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  appearance: none;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 2px;
+  border: 1px solid var(--cmd-line);
+  background: transparent;
+  color: var(--cmd-text);
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+.v-command-panel-members-search:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.025);
+}
+.v-command-panel-members-search::placeholder { color: var(--cmd-dim); }
+.v-command-panel-members-invite {
+  flex: 0 0 auto;
+  appearance: none;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 2px;
+  border: 1px solid var(--cmd-line-strong);
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--cmd-text);
+  font-size: 0.68rem;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.v-command-panel-members-invite:hover { background: rgba(255, 255, 255, 0.08); }
+.v-command-panel-members-note,
+.v-command-panel-members-state {
+  grid-column: 1 / -1;
+  font-size: 0.78rem;
+  color: var(--cmd-muted);
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+  padding: 8px 2px;
+}
+.v-command-panel-members-state {
+  text-align: center;
+  padding: 24px 12px;
+  border: 1px dashed var(--cmd-line-strong);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.018);
+}
+.v-command-panel-members-inline-invite {
+  appearance: none;
+  border: 1px solid var(--cmd-line-strong);
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--cmd-text);
+  border-radius: 2px;
+  padding: 8px 14px;
+  font-size: 0.7rem;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+}
+.v-command-panel-members-inline-invite:hover { background: rgba(255, 255, 255, 0.08); }
+.v-command-panel-members-count {
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cmd-dim);
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+}
+.v-command-panel-members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v-command-panel-member-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  appearance: none;
+  border: 1px solid var(--cmd-line);
+  background: rgba(0, 0, 0, 0.58);
+  color: inherit;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  min-height: 48px;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.v-command-panel-member-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.v-command-panel-member-row.is-active {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.26);
+}
+.v-command-panel-member-avatar {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.075);
+  border: 1px solid var(--cmd-line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+}
+.v-command-panel-member-avatar.sm { width: 30px; height: 30px; font-size: 0.74rem; }
+.v-command-panel-member-row-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 0.9rem;
+  color: var(--cmd-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v-command-panel-member-row-handle {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 0.75rem;
+  color: var(--cmd-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v-command-panel-member-self { color: rgba(180, 220, 255, 0.72); font-size: 0.72rem; }
+.v-command-panel-member-rolechip {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 0.58rem;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: 2px;
+  border: 1px solid var(--cmd-line);
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--cmd-muted);
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+}
+.v-command-panel-member-rolechip.tag-owner { background: rgba(255, 210, 150, 0.16); color: rgba(255, 214, 158, 0.92); }
+.v-command-panel-member-rolechip.tag-mod,
+.v-command-panel-member-rolechip.tag-moderator { background: rgba(170, 210, 255, 0.16); color: rgba(180, 216, 255, 0.92); }
+.v-command-panel-member-preview {
+  grid-column: 2;
+  grid-row: 2 / span 3;
+  border: 1px solid var(--cmd-line-strong);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.64);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.v-command-panel-member-preview-top { display: flex; align-items: flex-start; gap: 12px; }
+.v-command-panel-member-preview-id { flex: 1 1 auto; min-width: 0; }
+.v-command-panel-member-preview-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--cmd-text);
+}
+.v-command-panel-member-preview-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: var(--cmd-muted);
+  margin-top: 2px;
+}
+.v-command-panel-member-preview-joined {
+  font-size: 0.72rem;
+  color: var(--cmd-dim);
+  margin-top: 3px;
+}
+.v-command-panel-member-preview-bio {
+  font-size: 0.82rem;
+  color: var(--cmd-muted);
+  line-height: 1.45;
+}
+.v-command-panel-member-preview-close {
+  flex: 0 0 auto;
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--cmd-muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  border-radius: 2px;
+  display: grid;
+  place-items: center;
+}
+.v-command-panel-member-preview-close:hover {
+  color: var(--cmd-text);
+  border-color: var(--cmd-line);
+  background: rgba(255, 255, 255, 0.04);
+}
+.v-command-panel-member-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.v-command-panel-member-btn {
+  appearance: none;
+  border: 1px solid var(--cmd-line-strong);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--cmd-text);
+  border-radius: 2px;
+  padding: 8px 12px;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+  cursor: pointer;
+}
+.v-command-panel-member-btn:hover { background: rgba(255, 255, 255, 0.08); }
+.v-command-panel-member-btn.primary {
+  border-color: rgba(255, 255, 255, 0.72);
+  background: #fff;
+  color: #000;
+}
+.v-command-panel-member-btn.ghost { background: transparent; color: rgba(255, 180, 180, 0.86); border-color: rgba(255, 150, 150, 0.32); }
+.v-command-panel-member-btn.ghost:hover { background: rgba(255, 120, 120, 0.12); }
+
+@media (max-width: 640px) {
+  .v-command-panel {
+    min-height: 0;
+    border-radius: 4px;
+  }
+  .v-command-panel-head {
+    min-height: 58px;
+    padding: 9px 10px;
+    gap: 8px;
+  }
+  .v-command-panel-head-glyph,
+  .v-command-panel-close {
+    width: 36px;
+    height: 36px;
+  }
+  .v-command-panel-search {
+    height: 38px;
+    padding: 0 10px;
+  }
+  .v-command-panel-head-hint {
+    display: none;
+  }
+  .v-command-panel-body {
+    display: flex;
+    flex-direction: column;
+  }
+  .v-command-panel-section-nav {
+    width: auto;
+    flex: 0 0 auto;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-right: 0;
+    border-bottom: 1px solid var(--cmd-line);
+    padding: 8px 10px;
+  }
+  .v-command-panel-section-btn {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 38px;
+    padding: 0 10px;
+    border-left: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .v-command-panel-section-btn.is-active {
+    border-left-color: transparent;
+    border-bottom-color: #fff;
+  }
+  .v-command-panel-section-icon {
+    width: 20px;
+    height: 20px;
+  }
+  .v-command-panel-section-count {
+    min-width: 20px;
+    height: 18px;
+    padding: 0 5px;
+  }
+  .v-command-panel-content {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .v-command-panel-section-headline {
+    min-height: 46px;
+    padding: 0 12px;
+  }
+  .v-command-panel-group {
+    padding: 10px 12px 0;
+  }
+  .v-command-panel-item {
+    padding: 10px;
+    min-height: 54px;
+  }
+  .v-command-panel-item-main {
+    align-items: flex-start;
+  }
+  .v-command-panel-item-label {
+    white-space: normal;
+  }
+  .v-command-panel-item-tags {
+    margin-left: 0;
+  }
+  .v-command-panel-item-reason {
+    padding-left: 38px;
+  }
+  .v-command-panel-foot {
+    justify-content: center;
+    min-height: 34px;
+    padding: 0 10px;
+    text-align: center;
+  }
+  .v-command-panel-members,
+  .v-command-panel-members:has(.v-command-panel-member-preview) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+  .v-command-panel-member-preview {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .v-command-panel-members-head {
+    flex-wrap: wrap;
+  }
+  .v-command-panel-members-invite {
+    flex: 0 0 auto;
+  }
 }
 
 /* Verse strip command + access trigger affordances */

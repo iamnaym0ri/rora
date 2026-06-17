@@ -32,6 +32,14 @@ import { addPostToBoardSchema } from "./schemas/addPostToBoardSchema.js";
 import { patchVerseSettingsSchema } from "./schemas/patchVerseSettingsSchema.js";
 // parking2 — channel-hub trust/ops sub-router (moderation, audit, analytics).
 import moderationRoutes from "./moderationRoutes.js";
+// Hybrid Club Phase 2 — Prompt Engine sub-router (live prompt + responses).
+import promptEngineRoutes from "./promptEngine/promptEngineRoutes.js";
+// Hybrid Club Phase 3 — Hearth Core sub-router (ambient mood + presence traces).
+import hearthCoreRoutes from "./hearthCore/hearthCoreRoutes.js";
+// Hybrid Club Phase 5 — Open Hours Cadence sub-router (rituals + scheduler).
+import cadenceRoutes from "./openHoursCadence/cadenceRoutes.js";
+// Hybrid Club Phase 6 — Open Hours GA sub-router (archive/streaks/featured).
+import openHoursGARoutes from "./openHoursGA/openHoursGARoutes.js";
 
 function rateLimit(prefix, windowSec, limit) {
   return async (req, res, next) => {
@@ -49,6 +57,27 @@ const router = express.Router();
 // Mounted at the top so the explicit /:id/moderation/*, /:id/audit/*,
 // /:id/analytics/* prefixes resolve before any catch-all below.
 router.use("/", moderationRoutes);
+
+// Hybrid Club Phase 2 — Prompt Engine. Mounted alongside moderationRoutes so the
+// explicit /:id/prompts/* and /:id/prompt-responses/* prefixes resolve before
+// any catch-all below. Verse-scoped + authed; service owns permissions.
+router.use("/", promptEngineRoutes);
+
+// Hybrid Club Phase 3 — Hearth Core. Mounted alongside the Prompt Engine so the
+// explicit /:id/hearth/* prefixes resolve before any catch-all below. Verse-
+// scoped + authed; the ambient/trace services own the permission matrix (owner
+// sets mood; member leaves trace).
+router.use("/", hearthCoreRoutes);
+
+// Hybrid Club Phase 5 — Open Hours Cadence. Mounted alongside the others so the
+// explicit /:id/open-hours/* prefixes resolve before any catch-all below. Verse-
+// scoped + authed; the cadence service owns the permission matrix (owner/cohost
+// manage cadence; member responds to the live ritual through the Prompt Engine).
+router.use("/", cadenceRoutes);
+
+// Hybrid Club Phase 6 — Open Hours GA. Archive/streak/feature routes stay under
+// /:id/open-hours/* and remain verse-scoped + authed.
+router.use("/", openHoursGARoutes);
 
 // Phase 4 endpoints
 router.post("/create", requireAuth, verseService.createVerseInstance);

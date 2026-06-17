@@ -9,6 +9,12 @@
 export const DEFAULT_GROUPS = Object.freeze([
   { key: "navigation",    label: "Navigation",    priority: 10 },
   { key: "communication", label: "Communication", priority: 20 },
+  // PHASE control-plane/command-provider-architecture — recipe-specific
+  // controls (Hearth prompt/mood/traces/drops, Open Hours cadence/ritual…)
+  // cluster here, between Communication and the generic Owner controls. The
+  // compiled manifest does not ship a `recipe` group override, so this default
+  // survives mergeGroupConfig and gets a stable slot/label.
+  { key: "recipe",        label: "Recipe controls",priority: 25 },
   { key: "owner",         label: "Owner controls",priority: 30 },
   { key: "moderation",    label: "Moderation",    priority: 40 },
   { key: "support",       label: "Support",       priority: 50 },
@@ -39,6 +45,7 @@ export const LEGACY_GROUP_LABEL_TO_KEY = Object.freeze({
 export const GROUP_KEYS = Object.freeze({
   NAVIGATION:    "navigation",
   COMMUNICATION: "communication",
+  RECIPE:        "recipe",
   OWNER:         "owner",
   MODERATION:    "moderation",
   SUPPORT:       "support",

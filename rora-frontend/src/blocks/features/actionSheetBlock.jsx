@@ -17,6 +17,14 @@ import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import CommandPanelBlock from "./commandPanelBlock.jsx";
 import ChannelHubAccountSheet from "./channelHubAccount/ChannelHubAccountSheet.jsx";
+import {
+  buildRecipeStatsRows,
+  buildRecipeSupportRows,
+  fetchRecipeLiveContext,
+  isSoftPresenceRecipe,
+  resolveRecipeKeyFromRuntime,
+  rowValue,
+} from "../../commands/recipeLiveContext.js";
 import "../../verse.css";
 
 // ─── Sheet registry ────────────────────────────────────────────────────────
@@ -1716,15 +1724,43 @@ function MemberListSheet({ ctx, close }) {
 // supportState block the compiler stamps onto the manifest (chat,
 // presence) plus the recipe key/archetype. When a value is missing the
 // sheet says "unknown" rather than faking a healthy signal.
-function SupportStatusSheet({ close }) {
+function SupportStatusSheet({ payload, close, ctx }) {
   const { verseManifest, rawPayload } = useVerse();
   const supportState = rawPayload?.verse?.supportState
     || verseManifest?.runtime?.supportState
     || null;
-  const recipeKey = verseManifest?.recipe?.key || "(unknown)";
+  const recipeKey = resolveRecipeKeyFromRuntime({ manifest: verseManifest, rawPayload, payload }) || "(unknown)";
   const archetype = verseManifest?.archetype || "(unknown)";
+  const [recipeContext, setRecipeContext] = useState(null);
+  const [loadingRecipeContext, setLoadingRecipeContext] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!ctx?.verseId || !isSoftPresenceRecipe(recipeKey)) {
+      setRecipeContext(null);
+      setLoadingRecipeContext(false);
+      return () => { cancelled = true; };
+    }
+    setLoadingRecipeContext(true);
+    fetchRecipeLiveContext({
+      axiosClient: axios,
+      verseId: ctx.verseId,
+      recipeKey,
+      role: ctx?.currentUserRole || null,
+    }).then((next) => {
+      if (!cancelled) setRecipeContext(next);
+    }).catch(() => {
+      if (!cancelled) setRecipeContext(null);
+    }).finally(() => {
+      if (!cancelled) setLoadingRecipeContext(false);
+    });
+    return () => { cancelled = true; };
+  }, [ctx?.verseId, ctx?.currentUserRole, recipeKey]);
 
   const rows = useMemo(() => {
+    if (isSoftPresenceRecipe(recipeKey)) {
+      return recipeContext ? buildRecipeSupportRows(recipeContext) : [];
+    }
     if (!supportState || typeof supportState !== "object") {
       return [{ key: "support_state", value: "unavailable" }];
     }
@@ -1732,21 +1768,52 @@ function SupportStatusSheet({ close }) {
       key:   k,
       value: v == null ? "unknown" : String(v),
     }));
-  }, [supportState]);
+  }, [supportState, recipeKey, recipeContext]);
 
-  const degraded = rows.some((r) => /(degraded|down|broken)/i.test(r.value));
+  const recipeAware = isSoftPresenceRecipe(recipeKey);
+  const degraded = rows.some((r) => (
+    recipeAware
+      ? ["degraded", "unavailable"].includes(String(r.status || "").toLowerCase())
+      : /(degraded|down|broken)/i.test(r.value)
+  ));
+  const hasUnknown = rows.some((r) => String(r.status || r.value || "").toLowerCase() === "unknown");
+  const hasDeferred = rows.some((r) => String(r.status || r.value || "").toLowerCase() === "deferred");
 
   return (
-    <div className="v-sheet-body" data-role="support-status-sheet" data-degraded={degraded ? "true" : "false"}>
+    <div
+      className="v-sheet-body"
+      data-role="support-status-sheet"
+      data-degraded={degraded ? "true" : "false"}
+      data-support-recipe={recipeAware ? recipeKey : "generic"}
+    >
       <div className="v-sheet-row v-sheet-hint" data-role="support-status-summary">
-        {degraded
-          ? "One or more support channels are degraded."
-          : "All known support channels are reporting OK."}
+        {loadingRecipeContext
+          ? "Loading live recipe support context."
+          : degraded
+            ? "One or more support systems are degraded or unavailable."
+            : hasDeferred
+              ? "One or more support systems are intentionally deferred."
+              : hasUnknown
+                ? "Some support systems are unknown from this client view."
+                : "Known support systems are active."}
       </div>
       <div className="v-sheet-row" data-role="support-status-list">
+        {rows.length === 0 && (
+          <div className="v-sheet-pin-body" data-role="support-status-row" data-key="recipe_context" data-value={loadingRecipeContext ? "loading" : "unavailable"}>
+            <strong>recipe_context</strong>: {loadingRecipeContext ? "loading" : "unavailable"}
+          </div>
+        )}
         {rows.map((row) => (
-          <div key={row.key} className="v-sheet-pin-body" data-role="support-status-row" data-key={row.key} data-value={row.value}>
-            <strong>{row.key}</strong>: {row.value}
+          <div
+            key={row.key}
+            className="v-sheet-pin-body"
+            data-role="support-status-row"
+            data-key={row.key}
+            data-value={recipeAware ? row.status : row.value}
+            data-status={recipeAware ? row.status : ""}
+          >
+            <strong>{recipeAware ? row.label : row.key}</strong>: {recipeAware ? row.status : row.value}
+            {recipeAware && row.detail ? <div>{row.detail}</div> : null}
           </div>
         ))}
       </div>
@@ -1869,16 +1936,20 @@ function VerseStatsSheet({ payload, close, ctx }) {
     verseRooms,
     recipeState,
     rawPayload,
+    verseManifest,
     routeState,
   } = useVerse();
 
   const featureKey = payload?.feature === "channel_stats" ? "channel_stats" : "verse_stats";
+  const recipeKey = resolveRecipeKeyFromRuntime({ manifest: verseManifest, rawPayload, payload });
+  const recipeAware = featureKey !== "channel_stats" && isSoftPresenceRecipe(recipeKey);
   const activeChannelId = Number(routeState?.activeChannelId || 0) || null;
 
   const [window, setWindow] = useState("7d");
   const [busy, setBusy]     = useState(false);
   const [error, setError]   = useState("");
   const [summary, setSummary] = useState(null);
+  const [recipeContext, setRecipeContext] = useState(null);
 
   const allowedFetch = ctx?.isOwner
     || String(ctx?.currentUserRole || "").toLowerCase() === "mod"
@@ -1889,6 +1960,17 @@ function VerseStatsSheet({ payload, close, ctx }) {
     setBusy(true);
     setError("");
     try {
+      if (recipeAware) {
+        const next = await fetchRecipeLiveContext({
+          axiosClient: axios,
+          verseId: ctx.verseId,
+          recipeKey,
+          role: ctx?.currentUserRole || null,
+        });
+        setRecipeContext(next);
+        setSummary(null);
+        return;
+      }
       const url = featureKey === "channel_stats" && activeChannelId
         ? `/verses/${ctx.verseId}/channels/${activeChannelId}/analytics?window=${encodeURIComponent(window)}`
         : `/verses/${ctx.verseId}/analytics/summary?window=${encodeURIComponent(window)}`;
@@ -1900,7 +1982,7 @@ function VerseStatsSheet({ payload, close, ctx }) {
     } finally {
       setBusy(false);
     }
-  }, [allowedFetch, ctx?.verseId, featureKey, activeChannelId, window]);
+  }, [allowedFetch, ctx?.verseId, ctx?.currentUserRole, featureKey, activeChannelId, window, recipeAware, recipeKey]);
 
   useEffect(() => { reload(); }, [reload]);
 
@@ -1937,7 +2019,14 @@ function VerseStatsSheet({ payload, close, ctx }) {
     return { available: m.available !== false, value: Number(m.value || 0) };
   }
 
-  const rows = featureKey === "channel_stats"
+  const recipeRows = useMemo(
+    () => (recipeAware && recipeContext ? buildRecipeStatsRows(recipeContext) : []),
+    [recipeAware, recipeContext],
+  );
+
+  const rows = recipeAware
+    ? recipeRows
+    : featureKey === "channel_stats"
     ? [
         { key: "channel.id",              value: activeChannelId == null ? "(none)" : String(activeChannelId), available: true },
         { key: "channel.pins.local",      value: String(
@@ -1966,21 +2055,34 @@ function VerseStatsSheet({ payload, close, ctx }) {
       ];
 
   return (
-    <div className="v-sheet-body" data-role="verse-stats-sheet" data-stats-feature={featureKey}>
+    <div
+      className="v-sheet-body"
+      data-role="verse-stats-sheet"
+      data-stats-feature={featureKey}
+      data-stats-recipe={recipeAware ? recipeKey : "generic"}
+    >
       <div className="v-sheet-row" data-role="verse-stats-controls">
-        <label className="v-sheet-label">Window</label>
-        <select
-          className="v-sheet-input"
-          value={window}
-          data-role="verse-stats-window"
-          onChange={(e) => { setWindow(e.target.value); setTimeout(reload, 0); }}
-          disabled={busy}
-        >
-          <option value="24h">Last 24h</option>
-          <option value="7d">Last 7 days</option>
-          <option value="30d">Last 30 days</option>
-          <option value="all">All time</option>
-        </select>
+        {recipeAware ? (
+          <div className="v-sheet-hint" data-role="verse-stats-recipe-context">
+            Live recipe read model.
+          </div>
+        ) : (
+          <>
+            <label className="v-sheet-label">Window</label>
+            <select
+              className="v-sheet-input"
+              value={window}
+              data-role="verse-stats-window"
+              onChange={(e) => { setWindow(e.target.value); setTimeout(reload, 0); }}
+              disabled={busy}
+            >
+              <option value="24h">Last 24h</option>
+              <option value="7d">Last 7 days</option>
+              <option value="30d">Last 30 days</option>
+              <option value="all">All time</option>
+            </select>
+          </>
+        )}
         <button
           type="button"
           className="v-sheet-btn secondary"
@@ -2002,6 +2104,16 @@ function VerseStatsSheet({ payload, close, ctx }) {
         </div>
       )}
       <div className="v-sheet-row" data-role="verse-stats-list">
+        {recipeAware && rows.length === 0 && !busy && (
+          <div
+            className="v-sheet-pin-body"
+            data-role="verse-stats-row"
+            data-key="recipe_context"
+            data-availability="unavailable"
+          >
+            <strong>recipe_context</strong>: unavailable
+          </div>
+        )}
         {rows.map((r) => (
           <div
             key={r.key}
@@ -2010,7 +2122,7 @@ function VerseStatsSheet({ payload, close, ctx }) {
             data-key={r.key}
             data-availability={r.available === false ? "unavailable" : "live"}
           >
-            <strong>{r.key}</strong>: {r.value}
+            <strong>{recipeAware ? r.label : r.key}</strong>: {recipeAware ? rowValue(r) : r.value}
           </div>
         ))}
       </div>
@@ -2699,21 +2811,24 @@ export default function ActionSheetBlock({ sheet, payload, title }) {
   const entry = SHEET_REGISTRY[sheet] || null;
   const Component = entry?.Component || null;
   const resolvedTitle = title || entry?.title || "Action";
+  const componentOwnsChrome = sheet === "commandPanel";
 
   return (
     <div className="v-sheet" data-role="action-sheet" data-sheet={sheet || "unknown"}>
-      <div className="v-sheet-head">
-        <div className="v-sheet-title" data-role="sheet-title">{resolvedTitle}</div>
-        <button
-          type="button"
-          className="v-sheet-close"
-          onClick={close}
-          aria-label="Close"
-          data-role="sheet-close"
-        >
-          ×
-        </button>
-      </div>
+      {!componentOwnsChrome && (
+        <div className="v-sheet-head">
+          <div className="v-sheet-title" data-role="sheet-title">{resolvedTitle}</div>
+          <button
+            type="button"
+            className="v-sheet-close"
+            onClick={close}
+            aria-label="Close"
+            data-role="sheet-close"
+          >
+            ×
+          </button>
+        </div>
+      )}
       {Component ? (
         <Component payload={payload || {}} ctx={ctx} close={close} refresh={refresh} />
       ) : (

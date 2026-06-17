@@ -2896,10 +2896,11 @@ export default function VerseNav() {
               type: "actionSheet",
               shell: {
                 variant: "modal",
-                width: "min(640px, 92vw)",
-                maxWidth: "92vw",
-                height: "fit-content",
-                maxHeight: "82vh",
+                width: "min(92vw, 1380px)",
+                maxWidth: "calc(100vw - 48px)",
+                height: "min(88vh, 920px)",
+                maxHeight: "calc(100dvh - 48px)",
+                className: "v-overlay-panel--command-panel",
               },
               props: {
                 sheet: "commandPanel",
@@ -2956,8 +2957,8 @@ export default function VerseNav() {
               type: "actionSheet",
               shell: {
                 variant: "modal",
-                width: "min(640px, 92vw)",
-                maxWidth: "92vw",
+                width: "min(780px, 94vw)",
+                maxWidth: "94vw",
                 height: "fit-content",
                 maxHeight: "82vh",
               },
@@ -3057,6 +3058,43 @@ export default function VerseNav() {
               }
             }, 0);
           }
+          break;
+        }
+
+        case "FOCUS_RUNTIME_REGION": {
+          // control-plane/command-provider-architecture — Soft-presence recipe
+          // commands (Hearth / Open Hours) cannot open an action sheet for
+          // their primitives because the primitive controls render INLINE in
+          // the lounge (mood band, prompt card, cadence controls, archive…).
+          // This intent honestly walks the owner/member TO that inline control:
+          // it scrolls the matching `.v-hc-lounge [data-role="…"]` region into
+          // view and focuses the first interactive element inside it. No state
+          // change, no fabricated sheet — if the region isn't mounted (e.g. a
+          // broadcast-only panel in a non-broadcast room) it simply no-ops.
+          const REGION_ROLES = new Set([
+            "prompt", "ritual", "ambient-band", "presence", "soft-composer",
+            "drop-list", "pinned-drop", "host-steward", "cadence-controls",
+            "this-week", "archive", "streak-state", "featured-response",
+            "broadcast-sampling", "setup-checklist",
+          ]);
+          const region = String(payload?.region || "").trim();
+          if (!region || !REGION_ROLES.has(region) || typeof document === "undefined") break;
+          // Defer so the command-panel close animation completes first.
+          setTimeout(() => {
+            try {
+              const el = document.querySelector(`.v-hc-lounge [data-role="${region}"]`);
+              if (!el) return;
+              if (typeof el.scrollIntoView === "function") {
+                el.scrollIntoView({ behavior: "smooth", block: "center" });
+              }
+              const focusable = el.querySelector(
+                "input:not([type=\"file\"]), textarea, button:not([disabled]), [href]",
+              );
+              if (focusable && typeof focusable.focus === "function") {
+                focusable.focus({ preventScroll: true });
+              }
+            } catch { /* swallow — focus is best-effort */ }
+          }, 0);
           break;
         }
 

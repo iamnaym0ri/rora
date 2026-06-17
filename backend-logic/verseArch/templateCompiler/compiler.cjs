@@ -91,6 +91,13 @@ function compileVersePayload(templateKey, builderConfig, options) {
   if (recipeKey && !recipe) {
     warnings.push(`recipe '${recipeKey}' not declared on archetype '${builderConfig.archetype}'; falling back to base archetype policy`);
   }
+  // PHASE 8A (Hybrid Club) — Soft-presence recipes (Hearth / Open Hours)
+  // declare a single-room structural contract via `shellKind`. When set, the
+  // compiler suppresses the legacy feed/boards/chat features inherited from
+  // the base archetype and emits a single-room lounge route instead. This is
+  // what keeps a hybrid_club Verse a single inhabited room rather than the
+  // base archetype's three_region console.
+  const isSoftPresenceRecipe = !!(recipe && recipe.shellKind === 'single-room');
   // PHASE 11UX Phase 3 — Variant + Mode resolution. The compiler accepts
   // `builderConfig.variant` and `builderConfig.mode` and gates them to
   // values the recipe declares. The variant supplies starter/visibility
@@ -105,7 +112,15 @@ function compileVersePayload(templateKey, builderConfig, options) {
         ? recipe.defaultVariant
         : null);
   const variant = variantKey && recipe.variants ? recipe.variants[variantKey] : null;
-  if (typeof builderConfig.variant === 'string' && builderConfig.variant && !variant) {
+  // Warn whenever a requested variant is not a declared variant key — even when
+  // it silently coerces to the recipe default. This mirrors the mode warning
+  // below and `resolveRecipeSelection`, so the compiler and the builder-preview
+  // path agree that an out-of-range variant was rejected (not honored).
+  const requestedVariantInvalid =
+    typeof builderConfig.variant === 'string'
+    && builderConfig.variant
+    && !(recipe && recipe.variants && recipe.variants[builderConfig.variant]);
+  if (requestedVariantInvalid) {
     warnings.push(`variant '${builderConfig.variant}' not declared on recipe '${recipeKey}'; using '${variantKey || 'none'}'`);
   }
 
@@ -170,15 +185,40 @@ function compileVersePayload(templateKey, builderConfig, options) {
   const designProfile = designResolution.resolvedProfile;
   const designTokens = designResolution.tokens;
 
-  const features = {
-    boards:         archetype.defaultFeatures.boards === true,
-    chat_room:      archetype.defaultFeatures.chat_room === true,
-    discovery_rail: archetype.defaultFeatures.discovery_rail === true,
-    gathering:      archetype.defaultFeatures.gathering === true,
-    ...(builderConfig.features && typeof builderConfig.features === 'object'
-      ? builderConfig.features
-      : {}),
-  };
+  // PHASE 8A (Hybrid Club) — Anti-Channel-Hub-drift guard (blueprint E1/E2,
+  // §4.8). A soft-presence recipe may only navigate via single-room | lobby.
+  // If anything (owner override, mode default, stale token) resolved the
+  // navigation skin to a channel-rail family, force it back to the recipe's
+  // declared single-room model and record a warning. This guarantees a
+  // hybrid_club recipe can never emit rails / channel-tabs / a channel rail.
+  if (isSoftPresenceRecipe && designTokens) {
+    const recipeNavDefault = (recipe && recipe.defaultNavigationModel) || 'single-room';
+    if (!HYBRID_CLUB_NAV_SKINS.includes(designTokens.navigationSkin)) {
+      warnings.push(
+        `navigationSkin '${designTokens.navigationSkin}' is not allowed for hybrid_club recipe '${recipeKey}'; ` +
+        `forcing '${recipeNavDefault}' (single-room recipes reject rails/channel-tabs)`,
+      );
+      designTokens.navigationSkin = recipeNavDefault;
+      if (designProfile && designProfile.navigationSkin && !HYBRID_CLUB_NAV_SKINS.includes(designProfile.navigationSkin)) {
+        designProfile.navigationSkin = recipeNavDefault;
+      }
+    }
+  }
+
+  const features = isSoftPresenceRecipe
+    // Single-room soft-presence recipes own no feed/boards/chat/discovery
+    // surfaces. Suppressing them here removes the messages/board routes and
+    // every side-region block, so the only route is the single-room lounge.
+    ? { boards: false, chat_room: false, discovery_rail: false, gathering: false }
+    : {
+        boards:         archetype.defaultFeatures.boards === true,
+        chat_room:      archetype.defaultFeatures.chat_room === true,
+        discovery_rail: archetype.defaultFeatures.discovery_rail === true,
+        gathering:      archetype.defaultFeatures.gathering === true,
+        ...(builderConfig.features && typeof builderConfig.features === 'object'
+          ? builderConfig.features
+          : {}),
+      };
 
   const resolvedTone = TONE_DEFAULTS[builderConfig.tone]
     ? builderConfig.tone
@@ -210,9 +250,13 @@ function compileVersePayload(templateKey, builderConfig, options) {
   const feedSort = builderConfig.feedSort === 'latest' || builderConfig.feedSort === 'trending'
     ? builderConfig.feedSort
     : archetype.defaultFeedSort;
-  const defaultSurfaceCandidate = DEFAULT_SURFACE_IDS.includes(builderConfig.defaultSurface)
-    ? builderConfig.defaultSurface
-    : archetype.defaultSurface;
+  const defaultSurfaceCandidate = isSoftPresenceRecipe
+    // The lounge (Hearth) / today (Open Hours) maps onto a repo-native,
+    // route-safe surface key — never a template key, never an invented key.
+    ? (DEFAULT_SURFACE_IDS.includes(recipe.defaultSurfaceKey) ? recipe.defaultSurfaceKey : 'feed')
+    : (DEFAULT_SURFACE_IDS.includes(builderConfig.defaultSurface)
+        ? builderConfig.defaultSurface
+        : archetype.defaultSurface);
 
   const navbarSlots = compileNavbarSlots(builderConfig?.navbar?.slots, { useDrawer, warnings });
 
@@ -437,22 +481,155 @@ function compileVersePayload(templateKey, builderConfig, options) {
       }
     : null;
 
-  // ── Assemble the feed route by layout preset ───────────────────────────
-  const feedRoute = assembleFeedRoute({
-    routeMode: archetype.feedRouteMode,
-    layoutPreset,
-    tone,
-    styleProfile,
-    builderConfig,
-    verseIdentityFeature,
-    navbarFeature,
-    feedFeature,
-    drawerFeature,
-    aestheticDiscoveryFeature,
-    grungeBoardFeature,
-    chatLobbyFeature,
-    chatroomMembersFeature,
-  });
+  // PHASE 8A (Hybrid Club) — Single-room lounge block. Carries scaffold
+  // DESCRIPTORS only (recipe identity, variant/mode, primitive-binding shapes,
+  // seeded setup checklist + suggested objects). It is NOT fed any live
+  // prompt/mood/cadence rows — the frontend renders shell placeholders + the
+  // current user's own presence from useVerse(). Live rows arrive in 8B+.
+  const hybridClubLoungeFeature = isSoftPresenceRecipe
+    ? {
+        type:   'hybridClubLounge',
+        order:  2,
+        region: 'center',
+        props: {
+          ui: withShellUi({
+            title:        builderConfig.name,
+            subtitle:     builderConfig.tagline || '',
+            recipeLabel:  recipe.userFacingName || recipe.label || recipeKey,
+            surfaceLabel: recipe.defaultSurfaceLabel || null,
+          }, shell, 'feed'),
+          data: {
+            recipeKey,
+            verseType:       verseTypeNs,
+            archetype:       'hybrid_club',
+            mode:            modeKey || null,
+            variant:         variantKey || null,
+            navigationSkin:  (designTokens && designTokens.navigationSkin) || 'single-room',
+            isOpenHours:     recipeKey === 'open_hours',
+            // Scaffold descriptors (NOT live rows).
+            ambientKind:      (recipe.primitiveBindings && recipe.primitiveBindings.ambient && recipe.primitiveBindings.ambient.kind) || null,
+            ambientSeedLabel: (recipe.primitiveBindings && recipe.primitiveBindings.ambient && recipe.primitiveBindings.ambient.seed && recipe.primitiveBindings.ambient.seed.label)
+              || (variant && variant.starterMood) || (variant && variant.starterTheme) || null,
+            promptAlwaysOn:   !!(recipe.primitiveBindings && recipe.primitiveBindings.prompt && recipe.primitiveBindings.prompt.alwaysOn),
+            cadencePresent:   !!(recipe.primitiveBindings && recipe.primitiveBindings.cadence),
+            traceKinds:       (recipe.primitiveBindings && recipe.primitiveBindings.trace && Array.isArray(recipe.primitiveBindings.trace.kinds))
+              ? recipe.primitiveBindings.trace.kinds.slice() : [],
+            // PHASE 2 (Prompt Engine) — the lounge block now renders the LIVE
+            // prompt from verse_prompts by verseId. These are shape CONFIG (what
+            // input affordance to show) + owner-only SUGGESTIONS (accept→create a
+            // real row). The seed prompt itself is NEVER passed here as a live
+            // row; the block fetches the live row from /verses/:id/prompts/lounge.
+            promptShapesAllowed: (recipe.primitiveBindings && recipe.primitiveBindings.prompt && Array.isArray(recipe.primitiveBindings.prompt.shapesAllowed))
+              ? recipe.primitiveBindings.prompt.shapesAllowed.slice() : ['one_tap', 'word', 'short_text'],
+            promptMaxOptions:    (recipe.primitiveBindings && recipe.primitiveBindings.prompt && recipe.primitiveBindings.prompt.maxOptions) || 4,
+            suggestedPrompts:    (recipe.suggestedObjects && Array.isArray(recipe.suggestedObjects.starterPrompts))
+              ? recipe.suggestedObjects.starterPrompts.map((p) => ({ text: String(p.text || ''), shape: String(p.shape || 'short_text') }))
+              : [],
+            // PHASE 3 (Hearth Core) — the Mood Band + Trace Stream now render
+            // LIVE ambient/trace rows fetched by verseId from /hearth/lounge.
+            // These are owner-only SUGGESTIONS (accept→set a real mood row) +
+            // member trace affordances + the recency window. The seeded mood /
+            // owner trace are NEVER passed here as live rows; the block fetches
+            // live state from /verses/:id/hearth/lounge.
+            suggestedMoods:      (recipe.suggestedObjects && Array.isArray(recipe.suggestedObjects.starterMoods))
+              ? recipe.suggestedObjects.starterMoods.map((m) => ({ label: String(m.label || ''), warmth: (m.warmth != null ? Number(m.warmth) : null) }))
+              : [],
+            traceIdeas:          (recipe.suggestedObjects && Array.isArray(recipe.suggestedObjects.traceIdeas))
+              ? recipe.suggestedObjects.traceIdeas.map((t) => ({ kind: String(t.kind || 'check_in'), label: String(t.label || '') }))
+              : [],
+            // PHASE 4 (Hearth GA) — suggested soft drops are CONFIG only.
+            // Accepting one calls the Soft Composer path and creates a real
+            // verse_hearth_drops row; these suggestions are never rendered as
+            // live room activity.
+            suggestedDrops:      (recipe.suggestedObjects && Array.isArray(recipe.suggestedObjects.dropIdeas))
+              ? recipe.suggestedObjects.dropIdeas.map((d) => ({
+                  kind: String(d.kind || 'note'),
+                  label: String(d.label || ''),
+                  body: String(d.body || ''),
+                  url: d.url ? String(d.url) : null,
+                }))
+              : [],
+            traceWindowHours:    (recipe.primitiveBindings && recipe.primitiveBindings.trace && recipe.primitiveBindings.trace.windowHours) || 48,
+            // PHASE 6 (Open Hours GA) — the Open Hours Today surface renders
+            // the LIVE ritual prompt + countdown + This Week schedule + archive
+            // + streaks + featured-response state fetched by verseId from
+            // /open-hours/today. These remain config/suggestions only; live
+            // rows are never manifest-baked.
+            cadenceSeed:         (recipe.primitiveBindings && recipe.primitiveBindings.cadence && Array.isArray(recipe.primitiveBindings.cadence.seed) && recipe.primitiveBindings.cadence.seed[0])
+              ? {
+                  recurrence:   String(recipe.primitiveBindings.cadence.seed[0].recurrence || 'daily'),
+                  openTime:     String(recipe.primitiveBindings.cadence.seed[0].openTime || '18:00'),
+                  durationHours: recipe.primitiveBindings.cadence.seed[0].durationHours != null ? Number(recipe.primitiveBindings.cadence.seed[0].durationHours) : 4,
+                  timezone:     String(recipe.primitiveBindings.cadence.seed[0].timezone || 'UTC'),
+                  promptText:   String((recipe.primitiveBindings.cadence.seed[0].promptTemplate && recipe.primitiveBindings.cadence.seed[0].promptTemplate.text) || 'Three words for today.'),
+                  shape:        String((recipe.primitiveBindings.cadence.seed[0].promptTemplate && recipe.primitiveBindings.cadence.seed[0].promptTemplate.shape) || 'word'),
+                }
+              : null,
+            suggestedRituals:    (recipe.suggestedObjects && Array.isArray(recipe.suggestedObjects.starterRituals))
+              ? recipe.suggestedObjects.starterRituals.map((r) => ({ text: String(r.text || ''), shape: String(r.shape || 'word') }))
+              : [],
+            cadenceTemplates:    (recipe.suggestedObjects && Array.isArray(recipe.suggestedObjects.cadenceTemplates))
+              ? recipe.suggestedObjects.cadenceTemplates.map((c) => ({
+                  recurrence: String(c.recurrence || 'daily'),
+                  openTime: String(c.openTime || '18:00'),
+                  durationHours: c.durationHours != null ? Number(c.durationHours) : 4,
+                  days: Array.isArray(c.days) ? c.days.slice() : [],
+                }))
+              : [],
+            setupChecklist:   Array.isArray(recipe.setupChecklist)
+              ? recipe.setupChecklist.map((t) => ({ key: String(t.key || ''), label: String(t.label || ''), hint: String(t.hint || ''), intent: String(t.intent || ''), phase: t.phase ? String(t.phase) : null }))
+              : [],
+          },
+          behavior: {
+            // PHASE 6 — Prompt Engine, Hearth Core, Hearth GA, Open Hours
+            // Cadence, and Open Hours GA are live. Hearth fetches live prompt
+            // rows from /prompts/lounge + /hearth/lounge; Open Hours fetches
+            // the live ritual + countdown + This Week + archive/streak/feature
+            // state from /open-hours/today by verseId.
+            scaffold:         false,
+            phase:            '6',
+            promptEngine:     true,
+            hearthCore:       true,
+            hearthGA:         true,
+            cadence:          recipeKey === 'open_hours',
+            openHoursGA:      recipeKey === 'open_hours',
+            loungeEndpoint:   '/prompts/lounge',
+            hearthEndpoint:   '/hearth/lounge',
+            openHoursEndpoint: '/open-hours/today',
+            verseType:        verseTypeNs,
+          },
+        },
+      }
+    : null;
+
+  // ── Assemble the feed/lounge route by recipe + layout preset ────────────
+  const feedRoute = isSoftPresenceRecipe
+    ? {
+        // Single inhabited room: topbar identity + a lounge body. No feed,
+        // no rails, no channel list, no side regions.
+        id:      builderConfig.slug,
+        layout:  buildStackLayout(styleProfile?.route || {}),
+        regions: { topbar: {}, center: {} },
+        features: [
+          cloneFeature(verseIdentityFeature, { region: 'topbar', order: 0 }),
+          hybridClubLoungeFeature,
+        ].filter(Boolean),
+      }
+    : assembleFeedRoute({
+        routeMode: archetype.feedRouteMode,
+        layoutPreset,
+        tone,
+        styleProfile,
+        builderConfig,
+        verseIdentityFeature,
+        navbarFeature,
+        feedFeature,
+        drawerFeature,
+        aestheticDiscoveryFeature,
+        grungeBoardFeature,
+        chatLobbyFeature,
+        chatroomMembersFeature,
+      });
 
   const profileRoute = buildProfileRoute({
     builderConfig,
@@ -662,6 +839,35 @@ function buildManifest({
       // a recipe-state subscriber, owner setup block, or drawer can offer
       // accept-to-create without re-resolving the variant cluster.
       suggestedChannelsResolved: buildResolvedSuggestedChannels(recipeStarter, variant),
+      // PHASE 8A (Hybrid Club) — soft-presence scaffolding fields. Emitted
+      // only for shellKind==='single-room' recipes; channel_hub leaves these
+      // null/absent so its contract is unchanged.
+      shellKind: recipe.shellKind || null,
+      defaultSurfaceLabel: recipe.defaultSurfaceLabel || null,
+      navigationModel: recipe.shellKind === 'single-room'
+        ? ((designTokens && designTokens.navigationSkin) || recipe.defaultNavigationModel || 'single-room')
+        : null,
+      // primitiveBindings — CONFIG + SEED placeholders ONLY. `seed` describes
+      // rows the instance-creation service writes LIVE in later phases
+      // (Prompt/Ambient/Trace/Cadence). The compiler never bakes a renderable
+      // prompt/mood/cadence row, and the frontend never renders from here.
+      primitiveBindings: recipe.primitiveBindings
+        ? JSON.parse(JSON.stringify(recipe.primitiveBindings))
+        : null,
+      // Setup checklist + suggested objects scaffold (§4.10 / §4.11) — config
+      // entries only; uncompletable placeholders until the mechanics ship.
+      setupChecklist: Array.isArray(recipe.setupChecklist)
+        ? recipe.setupChecklist.map((t) => ({
+            key:    String(t.key || ''),
+            label:  String(t.label || ''),
+            hint:   String(t.hint || ''),
+            intent: String(t.intent || ''),
+            phase:  t.phase ? String(t.phase) : null,
+          }))
+        : null,
+      suggestedObjects: recipe.suggestedObjects
+        ? JSON.parse(JSON.stringify(recipe.suggestedObjects))
+        : null,
       starterStructure: recipeStarter ? {
         chatrooms: (recipeStarter.chatrooms || []).map((r) => ({
           slug:       String(r.slug || ''),
@@ -779,12 +985,16 @@ function buildManifest({
           navigation:    true,
           communication: true,
           owner:         true,
-          moderation:    recipeKey === 'channel_hub',
-          support:       recipeKey === 'channel_hub',
-          stats:         recipeKey === 'channel_hub',
-          design:        recipeKey === 'channel_hub',
-          setup:         recipeKey === 'channel_hub',
-          diagnostics:   recipeKey === 'channel_hub',
+          // FINAL UI REALIGNMENT — Hybrid Club (soft-presence) verses also
+          // expose the full owner control surface through the global command
+          // launcher, so the panel carries moderation / support / stats /
+          // design / setup / diagnostics groups (not just navigation).
+          moderation:    recipeKey === 'channel_hub' || recipe.shellKind === 'single-room',
+          support:       recipeKey === 'channel_hub' || recipe.shellKind === 'single-room',
+          stats:         recipeKey === 'channel_hub' || recipe.shellKind === 'single-room',
+          design:        recipeKey === 'channel_hub' || recipe.shellKind === 'single-room',
+          setup:         recipeKey === 'channel_hub' || recipe.shellKind === 'single-room',
+          diagnostics:   recipeKey === 'channel_hub' || recipe.shellKind === 'single-room',
         },
       },
       // PHASE 11UX Phase 4 — Design Primitive preset list. The design
@@ -1173,6 +1383,10 @@ const DESIGN_DENSITY_TOKENS = Object.freeze({
   compact:      { densityRow: '28px', densityRowTouch: '40px' },
   comfortable:  { densityRow: '34px', densityRowTouch: '46px' },
   spacious:     { densityRow: '40px', densityRowTouch: '52px' },
+  // PHASE 8A (Hybrid Club) — `cozy` is the soft-presence default: roomy,
+  // unhurried vertical rhythm for a single inhabited room. Sits between
+  // comfortable and spacious so a Hearth lounge breathes.
+  cozy:         { densityRow: '38px', densityRowTouch: '50px' },
 });
 const DESIGN_RAIL_TOKENS = Object.freeze({
   flat:      { railBorder: '0',                              railShadow: 'none' },
@@ -1195,7 +1409,17 @@ const DESIGN_MEMBER_RAIL_TOKENS = Object.freeze({
 // to rails. Until a real top/bottom-tabs renderer ships, the validator
 // rejects `tabs` and the compiler falls back to `rails` (with a warning
 // emitted in resolveDesignProfile so dev sees the deferral).
-const DESIGN_NAV_SKINS = Object.freeze(['rails', 'rails-dense', 'top-tabs', 'channel-pills', 'bottom-tabs']);
+// PHASE 8A (Hybrid Club) — `single-room` and `lobby` are the ONLY navigation
+// skins a soft-presence (hybrid_club) recipe may use. Registering them here is
+// required so resolveDesignProfile does not clamp a hybrid_club skin back to
+// `rails` (which would be a silent Channel-Hub drift). The anti-drift guard in
+// compileVersePayload additionally rejects any channel-rail skin for a
+// shellKind==='single-room' recipe.
+const DESIGN_NAV_SKINS = Object.freeze(['rails', 'rails-dense', 'top-tabs', 'channel-pills', 'bottom-tabs', 'single-room', 'lobby']);
+// The channel-rail skin family a hybrid_club soft-presence recipe must never
+// emit (anti-Channel-Hub-drift allowlist complement).
+const CHANNEL_RAIL_NAV_SKINS = Object.freeze(['rails', 'rails-dense', 'top-tabs', 'channel-pills', 'bottom-tabs', 'channel-tabs', 'channel-list-first', 'unread-count-sidebar']);
+const HYBRID_CLUB_NAV_SKINS = Object.freeze(['single-room', 'lobby']);
 const DESIGN_NAV_SKINS_DEFERRED = Object.freeze([]);
 const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
 const URL_RE = /^(https?:)\/\/[^\s]+$/i;

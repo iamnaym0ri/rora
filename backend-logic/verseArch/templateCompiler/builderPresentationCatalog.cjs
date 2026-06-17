@@ -374,6 +374,126 @@ const RECIPE_PRESENTATION = Object.freeze({
       ],
     },
   },
+  // PHASE 8A (Hybrid Club) — soft-presence recipes. A place you ENTER, not a
+  // feed you scroll. Participation is one tap; an empty room still feels alive.
+  hearth: {
+    userFacingName: 'Hearth',
+    shortDescription:
+      'A warm room with a felt mood: set the atmosphere, answer one small ' +
+      'always-on prompt, see who is around, and leave a light trace.',
+    longDescription:
+      'Hearth is a soft-presence home base. The host sets the room’s mood, ' +
+      'members feel it on entry, and a single always-on prompt asks the room ' +
+      'one small thing. Members answer in a tap, leave lightweight presence ' +
+      'traces, and come back because the room changed — without ever ' +
+      'writing a heavy post. One room, one mood, one prompt: no channels, no ' +
+      'threads, no scheduler.',
+    primaryJob: 'Give a small group a warm room they feel on entry and can join in one tap.',
+    audience: 'Close groups, creators with an inner circle, anyone who wants soft presence over chat.',
+    productPromise:
+      'A single inhabited room with a felt mood, an always-on prompt, live ' +
+      'presence, and lightweight traces — alive even when quiet.',
+    coreBehaviors: [
+      'The host sets the room’s mood and it is felt on entry.',
+      'One always-on prompt asks the room a small thing; members answer in a tap.',
+      'Presence shows who is around and what they left.',
+      'Members leave lightweight traces (check-in, wave, note).',
+      'No channels, no threads, no message stream — presence over posting.',
+    ],
+    bestFor: 'Intimate clubs, inner circles, cozy creator rooms, quiet co-presence.',
+    notFor: 'Multi-channel servers, scheduled rituals (that is Open Hours), heavy posting.',
+    examples: [
+      { title: 'Golden-hour studio', description: 'A cozy room set to “slow & golden” with one daily prompt and a presence row.' },
+      { title: 'Inner circle',       description: 'An invite-only Hearth where a creator and close members just hang out.' },
+    ],
+    menu: {
+      eyebrow: 'Recipe',
+      title: 'Hearth',
+      subtitle: 'A room that runs on mood & presence',
+      badge: 'New',
+      cardTone: 'warm',
+      recommendedFor: 'You want a warm, low-effort room people enter and feel — not a chat server.',
+      avoidIf: 'You need channels, threads, or a posting-first feed.',
+    },
+    visual: {
+      thumbnailKind: 'single_room',
+      icon: 'flame',
+      accent: '#e8a24a',
+      swatch: { primary: '#e8a24a', surface: '#000000', rail: '#0c0d11' },
+      layoutSketch: {
+        kind: 'single_room',
+        regions: [
+          { id: 'topbar', label: 'Identity', role: 'verse identity', weight: 'thin' },
+          { id: 'center', label: 'The Hearth', role: 'lounge (mood · presence · prompt · traces)', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Mood',     body: 'Tonight the room feels — slow & golden' },
+        { title: 'Prompt',   body: 'What’s the smallest good thing today?' },
+        { title: 'Presence', body: 'Who’s around · a wave · a check-in' },
+      ],
+    },
+  },
+  open_hours: {
+    userFacingName: 'Open Hours',
+    shortDescription:
+      'A room that runs on time & ritual: recurring prompts open and close on ' +
+      'a cadence, responses gather as a live stream, and closed rituals become ' +
+      'the room’s memory.',
+    longDescription:
+      'Open Hours is a soft-presence room with a heartbeat. A cadence drives ' +
+      'recurring rituals (“three words for today”, “show us your desk”) ' +
+      'that open and close on a schedule. One ritual is always live with a ' +
+      'countdown — even at a population of one — responses gather as a ' +
+      'stream, and closed rituals archive into the room’s memory. No ' +
+      'channels, no free-chat: conversation is bounded by the ritual, not an ' +
+      'endless feed.',
+    primaryJob: 'Give a room a recurring ritual heartbeat so it is never silent and never a chat server.',
+    audience: 'Daily-ritual clubs, standups, weekly salons, creator check-ins.',
+    productPromise:
+      'A scheduled ritual room: a live prompt with a countdown, a response ' +
+      'stream, a visible week cadence, and an archive of past rituals.',
+    coreBehaviors: [
+      'A cadence spawns recurring ritual prompts that open and close on time.',
+      'One ritual is always live with a countdown, even at population one.',
+      'Members respond in a tap; responses gather as a live stream.',
+      'Closed rituals archive into the room’s memory.',
+      'A visible week schedule shows the room’s rhythm — no channels.',
+    ],
+    bestFor: 'Daily rituals, gentle standups, weekly clubs, scheduled creator hours.',
+    notFor: 'Always-on hangouts with no schedule (that is Hearth), multi-channel servers.',
+    examples: [
+      { title: 'Three words for today', description: 'A daily ritual that opens at 6pm and closes after four hours, with a streak chip.' },
+      { title: 'Weekly salon',           description: 'Mon question · Wed show-&-tell · Fri wind-down on a weekly cadence.' },
+    ],
+    menu: {
+      eyebrow: 'Recipe',
+      title: 'Open Hours',
+      subtitle: 'A room that runs on time & ritual',
+      badge: 'New',
+      cardTone: 'twilight',
+      recommendedFor: 'You want a recurring ritual that keeps a room alive on a schedule.',
+      avoidIf: 'You want an always-on room with no cadence, or a chat server.',
+    },
+    visual: {
+      thumbnailKind: 'single_room',
+      icon: 'clock',
+      accent: '#9aa6f5',
+      swatch: { primary: '#9aa6f5', surface: '#080911', rail: '#0e1019' },
+      layoutSketch: {
+        kind: 'single_room',
+        regions: [
+          { id: 'topbar', label: 'Identity', role: 'verse identity · streak', weight: 'thin' },
+          { id: 'center', label: 'Today', role: 'live ritual · response stream · week strip · archive', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Live ritual', body: 'Three words for today · closes in 4h' },
+        { title: 'This week',   body: 'Mon ●  Wed ○  Fri ○' },
+        { title: 'Archive',     body: '142 rituals · the room’s memory' },
+      ],
+    },
+  },
 });
 
 // ─── Variant menu copy + visual blueprint ───────────────────────────────────
@@ -859,6 +979,7 @@ const DESIGN_DENSITY_PRESENTATION = Object.freeze({
   compact:     { label: 'Compact',     description: 'Tight rows, more content visible at once.',     bestFor: 'Bigger communities with many rooms.' },
   comfortable: { label: 'Comfortable', description: 'Balanced rows with room to breathe.',           bestFor: 'Mid-sized clubs and groups.' },
   spacious:    { label: 'Spacious',    description: 'Loose rows that feel calm and roomy.',          bestFor: 'Small friend groups and intimate spaces.' },
+  cozy:        { label: 'Cozy',        description: 'Roomy, unhurried rhythm for a single inhabited room.', bestFor: 'Hybrid Club soft-presence rooms (Hearth / Open Hours).' },
 });
 
 const DESIGN_TYPOGRAPHY_PRESENTATION = Object.freeze({
@@ -892,6 +1013,11 @@ const DESIGN_NAVIGATION_SKIN_PRESENTATION = Object.freeze({
   'top-tabs':    { label: 'Top Tabs',      description: 'Channel tabs along the top of the conversation.',   bestFor: 'Private clubs with fewer rooms.' },
   'channel-pills': { label: 'Channel Pills', description: 'Channels rendered as horizontal pills.',          bestFor: 'Creator/fan hubs with topical channels.' },
   'bottom-tabs': { label: 'Bottom Tabs',   description: 'A bottom-tab navigation closer to messaging apps.', bestFor: 'Cozy friend groups.' },
+  // PHASE 8A (Hybrid Club) — soft-presence navigation skins. These are the
+  // ONLY skins a Hearth / Open Hours Verse may use; the compiler rejects
+  // every channel-rail skin for a single-room recipe.
+  'single-room': { label: 'Single Room', description: 'One inhabited room — no rooms, channels, or rails. The Hybrid Club default.', bestFor: 'Hearth and Open Hours (soft-presence home bases).' },
+  lobby:         { label: 'Lobby',       description: 'A single room with a light lobby entry — still no channel rail.',            bestFor: 'Slightly larger soft-presence rooms.' },
 });
 
 // Channel Hub account card style copy. Compiler enforces variant compatibility;
@@ -922,11 +1048,12 @@ const DESIGN_PRESET_PRESENTATION = Object.freeze({
 // copy — they don't unlock anything in the compiler.
 
 const RECIPE_ROADMAP = Object.freeze({
+  // PHASE 8A — hybrid_club now ships two live soft-presence recipes (Hearth +
+  // Open Hours), so it no longer advertises a planned recipe. The earlier
+  // "Living Room" idea evolved into these two sibling recipes (blueprint §1).
   hybrid_club: {
-    plannedCount: 1,
-    planned: [
-      { userFacingName: 'Living Room',  status: 'planned', summary: 'A balanced feed + chat + boards core for mixed clubs.' },
-    ],
+    plannedCount: 0,
+    planned: [],
   },
   media_social: {
     plannedCount: 1,

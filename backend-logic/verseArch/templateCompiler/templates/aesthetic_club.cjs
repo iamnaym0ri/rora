@@ -418,6 +418,15 @@ const BLOCK_ALLOWLIST = {
   // navigationModel slot; they consume the same `suggestedChannels` data
   // surface the regular channelList does so a variant without channelList
   // never silently loses its variant suggestions.
+  // PHASE 8A (Hybrid Club) — single-room lounge body for the soft-presence
+  // recipes (Hearth / Open Hours). Self-verse only; emitted only when the
+  // active recipe declares shellKind==='single-room'. Renders the room shell
+  // (mood/theme band placeholder, presence, prompt/ritual placeholder, invite,
+  // setup checklist) from scaffold descriptors — never live prompt/mood rows.
+  hybridClubLounge: {
+    configurable: ['ui.title', 'ui.subtitle', 'ui.recipeLabel', 'ui.surfaceLabel'],
+    locked:       ['data.recipeKey', 'data.verseType', 'behavior.scaffold']
+  },
   channelTopTabs: {
     configurable: ['ui.title', 'ui.subtitle'],
     locked:       ['behavior.recipe']
