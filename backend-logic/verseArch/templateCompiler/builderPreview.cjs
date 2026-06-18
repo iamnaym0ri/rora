@@ -313,10 +313,22 @@ function buildUserExplanation({ archetypeKey, recipeKey, variantKey, starterKey,
   let launchState = '';
   if (variantPres && variantPres.emptyStatePromise) launchState = variantPres.emptyStatePromise;
   else if (starterPres && starterPres.longDescription) launchState = starterPres.longDescription;
+  // PHASE 5A — soft-presence recipes are single-room: never surface "0 rooms /
+  // 0 channels" as the launch summary. Translate the room/channel structure
+  // into plain single-room language; only Channel-Hub-style room networks get
+  // the room/channel count tail.
+  const isSingleRoom = !!generated && (
+    generated.navigationModel === 'single-room'
+    || generated.regionPolicyShape === 'single_room'
+    || (recipeKey && generated.roomCount === 0 && generated.channelCount === 0)
+  );
   if (generated && generated.roomCount && generated.channelCount) {
     const roomNoun = generated.roomCount === 1 ? 'room' : 'rooms';
     const chanNoun = generated.channelCount === 1 ? 'channel' : 'channels';
     const tail = ` Launches with ${generated.roomCount} ${roomNoun} and ${generated.channelCount} ${chanNoun}.`;
+    launchState = launchState ? `${launchState}${tail}` : tail.trim();
+  } else if (isSingleRoom) {
+    const tail = ' Launches as a single room — no channels, no thread network.';
     launchState = launchState ? `${launchState}${tail}` : tail.trim();
   }
 

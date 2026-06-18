@@ -98,6 +98,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   // section nav when open (pure black, top z-index) and slides fully away when
   // swiped down, leaving only the hero + nav. The book button reopens it.
   const [previewDrawerOpen, setPreviewDrawerOpen] = useState(true);
+  const [previewRailPage, setPreviewRailPage] = useState("details");
   // Real-modal contract for the STANDALONE (logged-out) render only — there the
   // details panel is the bespoke drawer and needs its own scroll-lock. In the
   // embedded render the shared MobileBottomSheet handles scroll-lock itself.
@@ -168,6 +169,10 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   useEffect(() => {
     void loadPreview();
   }, [loadPreview]);
+
+  useEffect(() => {
+    setPreviewRailPage("details");
+  }, [verseName]);
 
   const preview = previewPayload;
   const previewTitle = String(
@@ -341,6 +346,62 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     </article>
   );
 
+  const previewProductCards = (
+    <>
+      <article className="main-verse-preview-productCard">
+        <span className="main-myverses-showcaseSubLabel">Domain structure</span>
+        <div className="main-myverses-showcaseStats">
+          <p><span>Block mode</span><strong>{formatProductLabel(previewProduct.blockMode)}</strong></p>
+          <p><span>Type</span><strong>{formatProductLabel(previewProduct.verseTypeLiteral)}</strong></p>
+          <p><span>Region policy</span><strong>{formatProductLabel(previewRegionPolicy?.layout || previewRegionPolicy?.id || previewRegionPolicy?.kind)}</strong></p>
+          <p><span>Surfaces</span><strong>{Array.isArray(previewProduct.surfaces) ? previewProduct.surfaces.length : 0}</strong></p>
+        </div>
+        <div className="main-verse-preview-chipRow">
+          {previewCapabilities.slice(0, 6).map((capability) => (
+            <span key={capability} className="main-verse-preview-chip">{formatProductLabel(capability)}</span>
+          ))}
+          {!previewCapabilities.length ? <span className="main-verse-preview-chip is-muted">No optional capabilities</span> : null}
+        </div>
+      </article>
+
+      <article className="main-verse-preview-productCard">
+        <span className="main-myverses-showcaseSubLabel">Rora support</span>
+        <div className="main-myverses-showcaseStats">
+          <p><span>Attached</span><strong>{attachedSupport.length}</strong></p>
+          <p><span>Required</span><strong>{requiredSupport.length}</strong></p>
+          <p><span>Owner-actionable</span><strong>{ownerSupport.length}</strong></p>
+          <p><span>Future/unavailable</span><strong>{futureSupport.length}</strong></p>
+        </div>
+        <div className="main-verse-preview-chipRow">
+          {attachedSupport.slice(0, 5).map((service) => (
+            <span key={service.id} className="main-verse-preview-chip">{service.label}</span>
+          ))}
+          {futureSupport.length ? <span className="main-verse-preview-chip is-muted">{futureSupport.length} future or unavailable</span> : null}
+        </div>
+      </article>
+
+      <article className="main-verse-preview-productCard">
+        <span className="main-myverses-showcaseSubLabel">Behavior posture</span>
+        <div className="main-verse-preview-behaviorList">
+          {previewBehaviors.slice(0, 6).map((behavior) => (
+            <p key={behavior.id}>
+              <strong>{formatProductLabel(behavior.id)}</strong>
+              <span>{summarizePolicy(behavior.policy)}</span>
+            </p>
+          ))}
+          {!previewBehaviors.length ? <p><strong>Unavailable</strong><span>No behavior catalog returned.</span></p> : null}
+        </div>
+      </article>
+
+      <article className="main-verse-preview-productCard">
+        <span className="main-myverses-showcaseSubLabel">Owner controls later</span>
+        <p className="main-myverses-showcaseDescription">
+          Owners can manage identity copy, default surface, capabilities, safe behavior policies, and Rora request surfaces from the control room. Rora-reserved support and future services remain view-only until the platform exposes them.
+        </p>
+      </article>
+    </>
+  );
+
   const content = (
     <section
       className={`main-section main-verses-section main-verse-preview-page${embeddedShell ? " is-shell-embedded" : " is-standalone"}${isTabletLayout ? " is-tablet-layout" : ""}${isPhone ? " is-phone-preview" : ""}${isPhone && previewDrawerOpen ? " is-phone-drawer-open" : ""}`}
@@ -481,64 +542,45 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                         </button>
                       </header>
                     ) : null}
-                    {previewInfoCard}
+                    {isPhone ? previewInfoCard : (
+                      <div className="main-verse-preview-railFrame">
+                        <div
+                          key={previewRailPage}
+                          className={`main-verse-preview-railSlide${previewRailPage === "product" ? " is-product-page" : ""}`}
+                        >
+                          {previewRailPage === "details" ? previewInfoCard : (
+                            <div className="main-verse-preview-railProductPage">
+                              <header className="main-verse-preview-railProductHead">
+                                <span className="main-myverses-showcaseLabel">Product details</span>
+                                <h3>Structure &amp; controls</h3>
+                                <p>Domain behavior, support, and owner boundaries.</p>
+                              </header>
+                              <div className="main-verse-preview-productGrid is-rail-slide">
+                                {previewProductCards}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          className="main-verse-preview-railNav"
+                          onClick={() => setPreviewRailPage((page) => page === "details" ? "product" : "details")}
+                          aria-label={previewRailPage === "details" ? "Show structure and controls" : "Show verse details"}
+                          title={previewRailPage === "details" ? "Show structure and controls" : "Show verse details"}
+                        >
+                          {previewRailPage === "details" ? <ChevronRight size={19} /> : <ChevronLeft size={19} />}
+                        </button>
+                      </div>
+                    )}
                   </aside>
                 ) : null}
               </div>
 
-              <div className="main-verse-preview-productGrid">
-                <article className="main-verse-preview-productCard">
-                  <span className="main-myverses-showcaseSubLabel">Domain structure</span>
-                  <div className="main-myverses-showcaseStats">
-                    <p><span>Block mode</span><strong>{formatProductLabel(previewProduct.blockMode)}</strong></p>
-                    <p><span>Type</span><strong>{formatProductLabel(previewProduct.verseTypeLiteral)}</strong></p>
-                    <p><span>Region policy</span><strong>{formatProductLabel(previewRegionPolicy?.layout || previewRegionPolicy?.id || previewRegionPolicy?.kind)}</strong></p>
-                    <p><span>Surfaces</span><strong>{Array.isArray(previewProduct.surfaces) ? previewProduct.surfaces.length : 0}</strong></p>
-                  </div>
-                  <div className="main-verse-preview-chipRow">
-                    {previewCapabilities.slice(0, 6).map((capability) => (
-                      <span key={capability} className="main-verse-preview-chip">{formatProductLabel(capability)}</span>
-                    ))}
-                    {!previewCapabilities.length ? <span className="main-verse-preview-chip is-muted">No optional capabilities</span> : null}
-                  </div>
-                </article>
-
-                <article className="main-verse-preview-productCard">
-                  <span className="main-myverses-showcaseSubLabel">Rora support</span>
-                  <div className="main-myverses-showcaseStats">
-                    <p><span>Attached</span><strong>{attachedSupport.length}</strong></p>
-                    <p><span>Required</span><strong>{requiredSupport.length}</strong></p>
-                    <p><span>Owner-actionable</span><strong>{ownerSupport.length}</strong></p>
-                    <p><span>Future/unavailable</span><strong>{futureSupport.length}</strong></p>
-                  </div>
-                  <div className="main-verse-preview-chipRow">
-                    {attachedSupport.slice(0, 5).map((service) => (
-                      <span key={service.id} className="main-verse-preview-chip">{service.label}</span>
-                    ))}
-                    {futureSupport.length ? <span className="main-verse-preview-chip is-muted">{futureSupport.length} future or unavailable</span> : null}
-                  </div>
-                </article>
-
-                <article className="main-verse-preview-productCard">
-                  <span className="main-myverses-showcaseSubLabel">Behavior posture</span>
-                  <div className="main-verse-preview-behaviorList">
-                    {previewBehaviors.slice(0, 6).map((behavior) => (
-                      <p key={behavior.id}>
-                        <strong>{formatProductLabel(behavior.id)}</strong>
-                        <span>{summarizePolicy(behavior.policy)}</span>
-                      </p>
-                    ))}
-                    {!previewBehaviors.length ? <p><strong>Unavailable</strong><span>No behavior catalog returned.</span></p> : null}
-                  </div>
-                </article>
-
-                <article className="main-verse-preview-productCard">
-                  <span className="main-myverses-showcaseSubLabel">Owner controls later</span>
-                  <p className="main-myverses-showcaseDescription">
-                    Owners can manage identity copy, default surface, capabilities, safe behavior policies, and Rora request surfaces from the control room. Rora-reserved support and future services remain view-only until the platform exposes them.
-                  </p>
-                </article>
-              </div>
+              {isTabletLayout || isPhone ? (
+                <div className="main-verse-preview-productGrid">
+                  {previewProductCards}
+                </div>
+              ) : null}
             </div>
           </div>
         </div>

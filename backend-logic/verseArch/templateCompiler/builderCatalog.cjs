@@ -64,6 +64,7 @@ const { DESIGN_TOKEN_TABLES } = require('./compiler.cjs');
 const {
   ARCHETYPE_PRESENTATION,
   RECIPE_PRESENTATION,
+  CAPABILITY_VOCABULARY,
   VARIANT_PRESENTATION,
   STARTER_PRESENTATION,
   DESIGN_PALETTE_PRESENTATION,
@@ -228,6 +229,46 @@ function getRecipeDef(recipeKey) {
   return null;
 }
 
+// ─── Capability resolution (dynamic recipe contract — parkingLot §4.7/§5) ───
+
+// Map of compiler-level signals → canonical capability keys, used only as the
+// Layer 4 safe fallback when a recipe has not declared `capabilities` in its
+// presentation metadata. A future recipe therefore still produces a non-empty,
+// label-resolved support-systems list instead of an empty panel.
+function deriveCapabilitiesFromDef(recipeDef) {
+  const out = [];
+  const pb = (recipeDef && recipeDef.primitiveBindings) || {};
+  if (pb.prompt)  out.push('promptEngine');
+  if (pb.ambient) out.push('ambientMood');
+  if (pb.trace)   out.push('presenceTraces');
+  if (pb.cadence) out.push('cadence', 'scheduler', 'archive');
+  const shape = recipeDef && recipeDef.regionPolicy && recipeDef.regionPolicy.shape;
+  if (shape && shape !== 'single_room') out.push('roomsChannels');
+  // Owner control + design are universal to every self-verse recipe, so even a
+  // recipe with no def (an unknown/future recipe) resolves a non-empty,
+  // label-safe support-systems list rather than an empty panel.
+  out.push('moderation', 'analytics', 'designControls', 'commandPanelSetup');
+  // de-dup while preserving order
+  return out.filter((k, i) => out.indexOf(k) === i);
+}
+
+// Resolve an array of capability keys into user-facing support-system entries.
+// Unknown keys are humanized via titleCaseFromKey so user copy is never a raw
+// snake_case token, satisfying the Layer 4 missing-metadata safety rule.
+function resolveSupportSystems(capabilityKeys) {
+  return (Array.isArray(capabilityKeys) ? capabilityKeys : [])
+    .filter((k) => typeof k === 'string' && k.trim())
+    .map((key) => {
+      const v = CAPABILITY_VOCABULARY[key] || {};
+      return {
+        key,
+        label:       v.label || titleCaseFromKey(key),
+        description: v.description || '',
+        category:    v.category || 'other',
+      };
+    });
+}
+
 // ─── Recipe materializer ────────────────────────────────────────────────────
 
 function materializeRecipe(archetypeKey, compilerRecipe) {
@@ -260,6 +301,15 @@ function materializeRecipe(archetypeKey, compilerRecipe) {
 
   const designPresets = buildDesignPresets(compilerRecipe.allowedDesignControls);
 
+  // PHASE 5A — capability vocabulary → support systems. Prefer the recipe's
+  // declared `capabilities` (presentation metadata); fall back to a set derived
+  // from the compiler recipe def so an undeclared/future recipe still resolves
+  // a non-empty, label-safe support-systems list (Layer 4 safety).
+  const capabilities = (Array.isArray(pres.capabilities) && pres.capabilities.length)
+    ? pres.capabilities.slice()
+    : deriveCapabilitiesFromDef(recipeDef);
+  const supportSystems = resolveSupportSystems(capabilities);
+
   return {
     key: recipeKey,
     label: compilerRecipe.label || titleCaseFromKey(recipeKey),
@@ -275,6 +325,16 @@ function materializeRecipe(archetypeKey, compilerRecipe) {
     examples:         Array.isArray(pres.examples) ? pres.examples.map(clone) : [],
     menu:             pres.menu   ? clone(pres.menu)   : null,
     visual:           pres.visual ? clone(pres.visual) : null,
+    // PHASE 5A — structural/surface truth so the creator derives the default
+    // surface from recipe truth (never forcing "messages" for a single-room
+    // recipe) and branches soft-presence copy without hardcoding recipe keys.
+    defaultSurfaceKey:   compilerRecipe.defaultSurfaceKey   || null,
+    defaultSurfaceLabel: compilerRecipe.defaultSurfaceLabel || null,
+    navigationModel:     compilerRecipe.navigationModel     || null,
+    shellKind:           compilerRecipe.shellKind           || null,
+    structureType:       compilerRecipe.structureType       || 'multi_region',
+    capabilities,
+    supportSystems,
     defaultMode:      compilerRecipe.defaultMode    || null,
     defaultVariant:   compilerRecipe.defaultVariant || null,
     defaultStarter:   compilerRecipe.defaultStarter || null,
@@ -558,6 +618,14 @@ function listBuilderCatalog() {
     }
   }
 
+  // PHASE 5A — capability vocabulary exposed at the top level so Phase 5B can
+  // render a generic Support Systems panel and a capability-driven fallback
+  // preview by looking up any recipe.capabilities[] key here.
+  const capabilityVocabulary = {};
+  for (const [key, v] of Object.entries(CAPABILITY_VOCABULARY)) {
+    capabilityVocabulary[key] = { key, ...clone(v) };
+  }
+
   return {
     version: CATALOG_VERSION,
     updatedAt: CATALOG_UPDATED_AT,
@@ -566,6 +634,7 @@ function listBuilderCatalog() {
     designOptions,
     designPresets,
     defaultSurfaces: DEFAULT_SURFACE_IDS.slice(),
+    capabilityVocabulary,
     compatibility,
   };
 }
@@ -573,4 +642,8 @@ function listBuilderCatalog() {
 module.exports = {
   listBuilderCatalog,
   CATALOG_VERSION,
+  // PHASE 5A — exported for the soft-presence / dynamic-recipe contract test so
+  // a synthetic future recipe can be materialized in isolation and asserted
+  // safe (no null/undefined/raw-key user copy). Not part of the public API.
+  _internal: { materializeRecipe, materializeVariant, materializeStarter, resolveSupportSystems, deriveCapabilitiesFromDef },
 };

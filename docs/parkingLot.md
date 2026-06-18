@@ -1,408 +1,909 @@
-# RORA VERSE CREATOR UI/UX RECONNAISSANCE AUDIT
+# RORA VERSE STUDIO
 
-# Agent: Codex
+# PHASE 5B.1 — THEME REALIGNMENT + PREMIUM DARK VISUAL CORRECTION
 
-# Mode: Deep UI/UX/component/style/context audit
+# Agent: Claude Code / Claude Opus
 
-# Branch: audit/verse-creator-ui-reconstruction-context
+# Mode: Surgical UI/theme correction
 
-# Scope: Verse Creator / builder / creation preview / post-create presentation context
+# Scope:
 
-# Output: report + screenshots + component/style map
+# Verse Creator / Verse Studio visual styling only
 
-# Do NOT implement the redesign in this pass
+# No product logic reconstruction
+
+# No backend changes
+
+# No data-contract changes unless a visual bug reveals a real wiring bug
+
+# Preserve Phase 5B layout/functionality
+
+PHASE 5B CERTIFIED BASELINE
+
+The Verse Studio full rebuild is functionally approved.
+
+Preserve the Phase 5B certified structure:
+
+  - six-step flow:
+      Name
+      Kind
+      Behavior
+      Look
+      Access
+      Launch
+
+  - DynamicRecipeGallery
+  - OutcomeRecipeCard
+  - RecipeThumbnail
+  - BehaviorConfigurator
+  - LookAndFeel
+  - SupportSystemsPanel
+  - AccessSafety
+  - ChangeLaterPanel
+  - CommandPanelHandoffCard
+  - LaunchReview
+  - LivePreviewPanel
+  - HearthPreview
+  - OpenHoursPreview
+  - ChannelHubPreview
+  - GenericRecipePreview
+  - MobilePreviewDrawer
+
+Preserve Phase 5B certified behavior:
+
+  - catalog-driven rendering for all returned recipes
+  - synthetic future recipe fallback
+  - Hearth preview enhancement
+  - Open Hours preview enhancement
+  - Channel Hub preview enhancement
+  - mobile preview drawer
+  - support systems visibility
+  - no user-facing aesthetic_club
+  - no user-facing template_key
+  - no primary 0 rooms / 0 channels for soft-presence
+  - create/handoff to Command Panel Setup
+
+This pass is not allowed to reinterpret Verse Studio.
+This pass is not allowed to rebuild the UX architecture.
+This pass only changes theme, color, surface treatment, spacing polish, icon alignment, and visual consistency.
 
 ---
 
 ## 0. ABSOLUTE INSTRUCTION
 
-This is a reconnaissance and audit pass.
+The current Verse Studio layout and functional direction are approved.
 
-Do not redesign the Verse Creator.
-Do not implement the new creator UI.
-Do not rewrite the builder.
-Do not alter backend create logic.
-Do not change production data.
-Do not add migrations.
-Do not modify core recipe/compiler behavior.
-Do not start Verse Resources.
-Do not touch the already-certified Command Panel except to inspect handoff integration points.
+Do not rebuild the Verse Creator logic.
+Do not alter recipe selection behavior.
+Do not alter dynamic recipe rendering.
+Do not alter catalog/compile-preview/create contracts.
+Do not change routing.
+Do not change Command Panel handoff.
+Do not change recipe metadata.
+Do not add new product flows.
+Do not restart Phase 5B.
 
-Your job is to crawl the current Verse Creator system top-to-bottom and produce the evidence needed for a Claude Design reconstruction brief.
+This is a **visual theme realignment pass**.
 
-The next phase will use your report to design a completely new user-facing Verse Creator experience.
+The user likes the new layout and functional architecture, but rejects the current visual style.
 
-This audit must focus on presentation, UI composition, styling, visual clarity, user comprehension, preview quality, and how the builder explains itself to normal users.
+The problem is:
 
-The logic is mostly fine. Still, inspect logic where it affects presentation:
+* too colorful
+* too many gradients
+* overuse of bright accents
+* recipe cards feel rainbow-like
+* preview surfaces feel disconnected from Rora Main
+* mobile preview inherits the same over-colored style
+* the creator does not feel like part of Rora
+* visual tone is not premium, dark, minimal, or authoritative enough
 
-* compile preview
-* build preview
-* recipe selection
-* default surface
-* post-create routing
-* Command Panel/setup handoff
-* catalog data used by the UI
-* design controls/presets
-* preview payload shape
+The required outcome:
 
-Do not “fix” these yet unless the brief explicitly says you may write report artifacts only.
-
-You are gathering truth so the architect can create the Claude Design reconstruction brief.
+The Verse Studio must feel like a premium dark Rora-native creation surface.
 
 ---
 
-## 1. WHY THIS AUDIT EXISTS
+## 1. USER FEEDBACK SUMMARY
 
-The Command Panel is now certified and visually refined.
+The screenshots show a strong new structure:
 
-The next platform problem is the Verse Creator.
+* creator shell is larger and clearer
+* stepper is more useful
+* recipe cards are understandable
+* live preview is now central
+* member/owner toggle makes sense
+* desktop/mobile preview toggle makes sense
+* mobile preview exists
+* layout is directionally correct
 
-Known current state from prior context:
+But the styling is wrong.
 
-* backend catalog exists
-* compile preview exists
-* create path exists
-* validation exists
-* recipe instance creation exists
-* seed paths exist
-* design controls exist
-* frontend creator is functional
-* frontend creator is confusing
-* flow is overloaded
-* copy is too internal/dev-facing
-* current preview is not enough
-* user does not get a clear visual sense of what they are creating
-* creator does not clearly explain what members do
-* creator does not clearly explain what owners control
-* creator does not clearly explain what can change later
-* post-create handoff into the Command Panel/setup is not strong enough
-* current UI likely relies too much on paragraphs and technical framing
+User feedback:
 
-The desired future state:
+* “The layout and function are good.”
+* “The style is completely garbage.”
+* “It is too colorful.”
+* “Too many gradients.”
+* “Overuse of color everywhere.”
+* “It looks like a rainbow.”
+* “It needs to match Rora’s premium dark theme.”
+* “Use accent color and other colors sparingly.”
+* “No gradients.”
+* “It should feel like part of Rora Main.”
+* “This is a UX issue, no logic change unless a bug is encountered.”
 
-The Verse Creator should become a visual, user-friendly, guided creation experience that even an average non-technical user can understand.
-
-No more developer-language explanations.
-
-No more “read this paragraph to understand the recipe.”
-
-No more hidden consequences.
-
-No more weak preview.
-
-The creator should show, not explain.
+Treat this feedback as binding.
 
 ---
 
-## 2. USER VISION SUMMARY
+## 2. VISUAL TARGET
 
-The future Verse Creator should feel like a guided visual builder.
+The Verse Studio should visually align with:
 
-It should help the user understand:
+* Rora Main
+* Rora dark premium theme
+* certified Command Panel visual language
+* Rora’s authoritative/minimal product surfaces
 
-* What kind of verse am I making?
-* What does this space feel like?
-* What will members do here?
-* What can I control as owner?
-* What systems are included?
-* What does this look like on desktop?
-* What does this look like on mobile?
-* What happens after I create it?
-* What can I change later in the Command Panel?
-* What is permanent?
-* What is only a starting default?
+Target feeling:
 
-The experience should be:
+* premium
+* dark
+* restrained
+* calm
+* sharp
+* elegant
+* intentional
+* high-contrast where needed
+* minimal use of color
+* no rainbow effect
+* no decorative gradients
+* no loud recipe-card color blocks
 
-* highly visual
-* user-facing
-* friendly
-* clear
-* modern
-* preview-rich
-* not dev-language-heavy
-* not paragraph-heavy
-* not overloaded
-* not internally named
-* not confusing to average users
+The builder should feel like:
 
-The creator should support clear user-facing explanations for:
+“A serious Rora-native creation studio.”
 
-* Channel Hub
-* Hearth
-* Open Hours
-* future recipes/archetypes
-* privacy/access
-* design/style
-* support systems
-* starter content
-* owner controls
-* member behavior
-* post-create setup
+Not:
 
-The user wants Claude Design to later produce a completely different approach, not a mild polish of the existing wizard.
+“A colorful startup wizard.”
 
-Your audit must collect enough evidence for that design brief.
+Not:
+
+“A theme marketplace preview.”
+
+Not:
+
+“A gradient card gallery.”
 
 ---
 
-## 3. REQUIRED CONTEXT TO READ FIRST
+## 3. HARD VISUAL RULES
 
-Read the latest Command Panel certification context only for handoff awareness:
+### 3.1 No gradients
 
-docs/reports/platform-reconstruction/command-panel-final-certification-report.md
-docs/reports/platform-reconstruction/command-panel-admin-visual-refinement-report.md
-if present
+Remove gradients from primary Verse Studio UI.
 
-Read creator/context reports:
+Do not use gradients for:
 
-docs/reports/platform-context/command-panel-verse-creator-current-state-report.md
-docs/reports/self-verse-mvp-repair/README.md
-docs/reports/self-verse-mvp-repair/phase-07b-invite-join-closure-report.md
-if present
-
-Read recipe/construction context:
-
-docs/reports/self-verse-recipe-construction/phase-06-final-ui-blueprint-realignment-report.md
-docs/reports/self-verse-recipe-construction/phase-06-open-hours-ga-hybrid-club-certification-report.md
-docs/reports/self-verse-recipe-construction/phase-04-hearth-ga-report.md
-docs/reports/self-verse-recipe-construction/phase-05-open-hours-cadence-report.md
-docs/reports/self-verse-recipe-construction/phase-02-prompt-engine-report.md
-docs/reports/self-verse-recipe-construction/phase-03-hearth-core-report.md
-docs/reports/self-verse-recipe-construction/phase-08a-hybrid-club-scaffolding-report.md
-
-Read source truth:
-
-docs/blueprint.md
-docs/designSpecs.html
-
-Do not trust reports blindly. Verify repo truth.
-
----
-
-## 4. PRIMARY FILES TO INSPECT
-
-Start with:
-
-rora-frontend/src/pages/VerseCreatorFlow.jsx
-rora-frontend/src/verseBuilderCatalog.js
-
-Then inspect all files imported by `VerseCreatorFlow.jsx`.
-
-Search for:
-
-VerseCreator
-VerseCreatorFlow
-builder
-builder catalog
-compile preview
-preview
-create verse
-new verse
-archetype
-recipe
-variant
-mode
-starter
-design controls
-design presets
-support posture
-privacy
-setup
-suggested objects
-progressBuild
-payloadPreview
-template_key
-aesthetic_club
-defaultSurface
-messages
-feed
-command panel
-setup checklist
-afterCreate
-post-create
-create success
-/verses/create
-/verses/builder/catalog
-/verses/builder/compile-preview
-
-Backend/compiler files to inspect:
-
-backend-logic/verseArch/verseController.js
-backend-logic/verseArch/verseService.js
-backend-logic/verseArch/templateCompiler/compiler.cjs
-backend-logic/verseArch/templateCompiler/diversityCatalog.cjs
-backend-logic/verseArch/templateCompiler/builderCatalog.cjs
-backend-logic/verseArch/templateCompiler/builderPreview.cjs
-backend-logic/verseArch/templateCompiler/index.cjs
-backend-logic/tests/builderCatalogContract.mjs
-backend-logic/tests/builderCatalogCompilerConsistency.mjs
-backend-logic/tests/builderCompilePreviewContract.mjs
-
-Runtime preview/source files to inspect for visual truth:
-
-rora-frontend/src/blocks/features/hybridClubLoungeBlock.jsx
-rora-frontend/src/blocks/features/commandPanelBlock.jsx
-rora-frontend/src/blocks/features/selfVerseCommandLauncher.jsx
-rora-frontend/src/verse-hybrid-club.css
-rora-frontend/src/verse-channel-hub.css
-rora-frontend/src/selfVerseCommandLauncher.css
-
-Also inspect shared styles/components:
-
-global CSS files
-design token files
-shared button/card/input components
-modal/sheet components
-route layout wrappers
-any admin panel styling source
-any onboarding/wizard/stepper components
-any preview/device-frame components
-any icon system
-
-Search broadly. Do not assume this file list is complete.
-
----
-
-## 5. AUDIT AREA A — CURRENT CREATOR FLOW
-
-Document the current creation flow step-by-step.
-
-For each step/stage/screen, capture:
-
-* route/path
-* screenshot desktop
-* screenshot mobile if possible
-* component(s)
-* file/class names
-* title/header copy
-* user choices
-* required fields
-* optional fields
-* visual hierarchy
-* layout composition
-* controls/buttons
-* help text
-* warnings/errors
-* preview shown, if any
-* what data changes when user interacts
-* what gets sent to compile preview
-* what gets sent to create
-* confusion risks
-* visual problems
-* UX problems
-* whether average users would understand it
-
-Create a table:
-
-Step
-Current label
-Purpose
-Components
-Visual layout
-User decision
-Copy quality
-Preview quality
-Confusion risk
-Reuse potential
-Redesign priority
-
-Expected stages from prior context:
-
-1. Identity
-2. Archetype / visual setup
-3. Recipe / variant / mode / starter
-4. Privacy / design / support
-5. Review / create
-
-Verify actual repo truth.
-
----
-
-## 6. AUDIT AREA B — STYLE AND COMPONENT SYSTEM
-
-Crawl every style/composition/component relevant to the Verse Creator.
-
-Document:
-
-* page shell
-* layout wrappers
-* stepper/progress UI
-* cards
 * recipe cards
-* archetype cards
-* input fields
-* dropdowns/selectors
-* toggles
-* chips/pills
+* preview cards
+* headers
+* stepper
+* selected states
+* mobile preview
+* recipe thumbnails
+* support cards
 * buttons
-* preview panels
-* generated summary cards
-* warning/error cards
-* design preset cards
-* color/palette controls
-* typography controls
-* support posture controls
-* privacy controls
-* starter content controls
-* review/create summary
-* mobile layout behavior
-* empty states
-* loading states
-* disabled states
-* error states
+* panels
 
-For each component group, report:
+Allowed exception:
 
-* source file
-* styling source
-* visual quality
-* consistency with Rora design system
-* whether it feels user-facing or developer-facing
-* whether it should be reused
-* whether it should be redesigned
-* whether it should be deleted/replaced
+* If an existing user-uploaded image or recipe visual asset is itself gradient-like, do not mutate the asset.
+* But the UI chrome must not generate decorative gradients.
 
-Create a component matrix:
+If a subtle lighting effect is absolutely necessary, use flat dark surfaces, borders, opacity, shadow, or blur instead.
 
-Component / style
-File
-Current use
-Visual quality
-UX quality
-Reuse / redesign / replace
-Notes
+### 3.2 Restrained accent color
 
-This audit should be brutally honest.
+Use one primary Rora accent color.
 
-If something looks like leftover scaffolding, say so.
+Use it sparingly for:
+
+* selected state
+* primary CTA
+* active step
+* focused control
+* key status indicator
+* tiny icon/chip emphasis
+
+Do not use accent color everywhere.
+
+Avoid multiple competing accent colors.
+
+### 3.3 Secondary colors only for meaning
+
+Secondary colors are allowed only when they carry clear meaning:
+
+* success
+* warning
+* error
+* disabled
+* selected
+* live/active
+* privacy/status
+
+They should be muted, not neon.
+
+No rainbow palette.
+
+### 3.4 Premium dark surfaces
+
+Use a dark surface hierarchy:
+
+* app backdrop
+* creator shell
+* panel/surface
+* card
+* inset card
+* input/control
+
+Surfaces should differ by subtle contrast, border, and shadow, not loud color fills.
+
+### 3.5 Rora-native typography and spacing
+
+Align with Rora Main / Command Panel:
+
+* sober hierarchy
+* strong readable headings
+* restrained uppercase micro-labels
+* consistent card padding
+* consistent border radius
+* clean control sizing
+* no cramped text
+* no decorative chaos
 
 ---
 
-## 7. AUDIT AREA C — COPY / LANGUAGE / INFORMATION ARCHITECTURE
+## 4. SPECIFIC SCREENSHOT ISSUES TO FIX
 
-Audit every user-facing text string in the creator.
+### 4.1 Recipe cards are too colorful
 
-Capture:
+Current cards use strong colored/gradient header blocks.
 
-* headings
-* section labels
-* button labels
-* recipe descriptions
-* archetype descriptions
-* mode/variant labels
-* support descriptions
-* privacy descriptions
-* design descriptions
-* preview explanations
-* warnings
-* errors
-* create/review copy
-* success/handoff copy
+Fix:
 
-Flag copy that is:
+* remove gradient headers
+* use dark premium cards
+* use a small icon/status chip instead of a colored banner
+* use restrained selected border/accent
+* keep recipe identity readable without loud color
 
-* too technical
-* too long
-* paragraph
+Selected card should feel premium, not neon.
+
+### 4.2 Preview panel is too colorful
+
+Current preview uses large colored bands and strong bright elements.
+
+Fix:
+
+* convert preview surfaces to Rora dark layers
+* use accent only for selected/live state
+* avoid large bright fills
+* represent Hearth/Open Hours behavior through layout/content, not color flooding
+
+### 4.3 Stepper overuses accent
+
+Current stepper has bright pink/magenta accents.
+
+Fix:
+
+* active step may use accent
+* completed step may use subtle accent or neutral check
+* inactive steps should be low-contrast neutral
+* connecting lines should be muted
+
+### 4.4 CTAs too loud
+
+Current Next button uses strong saturated pink.
+
+Fix:
+
+* primary CTA can keep accent but should be premium and restrained
+* avoid glowing/neon feel
+* button should match Rora controls
+
+### 4.5 Mobile preview inherits bad palette
+
+Current mobile preview is structurally good but visually over-colored.
+
+Fix:
+
+* same premium dark treatment
+* same restrained accent rules
+* no gradients
+* improved contrast and spacing
+
+### 4.6 Recipe thumbnails must stop acting like hero art
+
+Current thumbnails read like colorful banners.
+
+Fix:
+
+* replace with compact dark preview miniatures
+* use flat dark UI mock shapes
+* use tiny accent details only
+* no decorative color block dominance
+
+---
+
+## 5. REQUIRED STYLE SYSTEM
+
+Create or refactor Verse Studio styling around a clear token model.
+
+Use existing Rora tokens if available.
+
+If existing tokens are insufficient, create local Verse Studio tokens that map to Rora’s visual language.
+
+Suggested token categories:
+
+```css
+--vs-bg-root
+--vs-bg-shell
+--vs-bg-panel
+--vs-bg-card
+--vs-bg-card-hover
+--vs-bg-card-selected
+--vs-bg-inset
+--vs-border-subtle
+--vs-border-strong
+--vs-text-primary
+--vs-text-secondary
+--vs-text-muted
+--vs-accent
+--vs-accent-soft
+--vs-success
+--vs-warning
+--vs-danger
+--vs-focus-ring
+--vs-shadow-shell
+```
+
+Rules:
+
+* no gradient tokens
+* no multi-accent decorative palette
+* no recipe-specific rainbow colors
+* recipe identity should be communicated by copy/icon/layout, not large color fields
+
+---
+
+## 6. COMPONENTS TO REALIGN
+
+Audit and realign all Verse Studio components.
+
+### CreatorShell
+
+Must feel premium and Rora-native.
+
+Fix:
+
+* shell background
+* border
+* shadow
+* radius
+* backdrop
+* internal separators
+
+### CreatorStepper
+
+Fix:
+
+* active state
+* completed state
+* inactive state
+* connecting lines
+* labels
+* icon alignment
+
+### DynamicRecipeGallery
+
+Fix:
+
+* recipe cards
+* selected state
+* card hover/focus
+* card thumbnail/miniature
+* chips
+* member/owner labels
+* support labels
+
+### OutcomeRecipeCard
+
+Fix:
+
+* no gradients
+* no colorful top banners
+* better selected border
+* restrained icon use
+* less visual noise
+* readable hierarchy
+
+### BehaviorConfigurator
+
+Fix:
+
+* cards
+* toggles
+* pills
+* chips
+* selected states
+* spacing
+
+### LivePreviewPanel
+
+Fix:
+
+* preview shell
+* member/owner toggle
+* desktop/mobile toggle
+* preview cards
+* live status indicators
+* recipe preview UI
+* mini feed/ritual/prompt surfaces
+
+### SupportSystemsPanel
+
+Fix:
+
+* status cards
+* included/optional/deferred styling
+* icon alignment
+* chip color restraint
+
+### ChangeLaterPanel
+
+Fix:
+
+* structural/change-later labels
+* warning/info surfaces
+* no loud colors unless semantically needed
+
+### LaunchReview
+
+Fix:
+
+* review rows
+* summary cards
+* create CTA
+* setup/handoff card
+
+### MobilePreviewDrawer
+
+Fix:
+
+* drawer shell
+* preview cards
+* sticky actions
+* touch target clarity
+* no colorful clutter
+
+---
+
+## 7. COLOR USAGE RULES BY STATE
+
+### Selected
+
+Use:
+
+* accent border
+* subtle dark selected background
+* tiny accent dot/check
+* optional low-opacity accent shadow
+
+Do not use:
+
+* gradient fill
+* full-color card fill
+* neon outline
+* multiple color badges
+
+### Hover
+
+Use:
+
+* slightly lighter dark card background
+* border lift
+* subtle shadow
+
+Do not use:
+
+* color flood
+* gradient
+* major layout jump
+
+### Active/live
+
+Use:
+
+* small live dot
+* small status chip
+* one muted live color
+
+Do not use:
+
+* big bright bars
+* large color blocks
+* animated glow unless already part of Rora language
+
+### Warning/error/success
+
+Use:
+
+* muted semantic colors
+* border/chip/icon
+* concise copy
+
+Do not use:
+
+* giant red/yellow surfaces unless critical
+
+---
+
+## 8. RECIPE IDENTITY WITHOUT RAINBOW COLOR
+
+Recipes should still feel distinct.
+
+But distinction should come from:
+
+* icon
+* title
+* member behavior
+* owner controls
+* support systems
+* miniature layout
+* structure labels
+* copy
+* subtle accent detail
+
+Not from:
+
+* unique colorful gradients
+* large recipe-specific color banners
+* rainbow cards
+* neon chips
+
+For example:
+
+### Hearth
+
+Visual identity:
+
+* small warm dot or icon
+* soft prompt miniature
+* muted warm semantic chip only if necessary
+
+No golden gradient panel.
+
+### Open Hours
+
+Visual identity:
+
+* small clock/cadence icon
+* countdown/ritual miniature
+* subtle live status chip
+
+No blue/purple gradient panel.
+
+### Channel Hub
+
+Visual identity:
+
+* small rooms/channel icon
+* stacked channel miniature
+* neutral structure chips
+
+No bright channel banner.
+
+---
+
+## 9. NO LOGIC CHANGE RULE
+
+Do not alter:
+
+* recipe selection logic
+* catalog loading
+* compile preview behavior
+* create behavior
+* routing
+* Command Panel handoff
+* dynamic recipe fallback
+* support system logic
+* recipe capability mapping
+* tests from Phase 5A
+
+Exception:
+
+If a styling bug reveals a real UI bug, fix the smallest possible bug and document it.
+
+Example acceptable bug fix:
+
+* icon not centered because button structure is wrong
+* selected state class not applied
+* mobile overflow caused by CSS layout
+
+Example not acceptable:
+
+* changing how recipes are selected
+* changing backend contract fields
+* changing create payload
+* changing catalog schema
+
+---
+
+## 10. RESPONSIVE REQUIREMENTS
+
+Apply the corrected theme on:
+
+* desktop
+* tablet
+* mobile
+
+Mobile must preserve:
+
+* preview drawer/tab
+* recipe selection readability
+* sticky actions
+* clear stepper
+* touch targets
+* no overflow traps
+
+The mobile screenshot must no longer show:
+
+* colorful banner-heavy preview
+* cramped card content
+* overuse of accent
+
+---
+
+## 11. ACCESSIBILITY REQUIREMENTS
+
+Preserve or improve:
+
+* contrast
+* visible focus states
+* keyboard navigation
+* non-color-only selection indicators
+* tap targets
+* screen-reader labels
+* disabled states
+
+No gradients should be used as the only way to distinguish state. Obviously. Because humans keep inventing illegible beauty and then calling it UX.
+
+---
+
+## 12. TESTING REQUIREMENTS
+
+Run existing Phase 5B/5A tests.
+
+At minimum:
+
+```bash
+npm --prefix rora-frontend run build
+node backend-logic/tests/builderSoftPresenceContract.mjs
+node backend-logic/tests/builderCatalogContract.mjs
+node backend-logic/tests/builderCatalogCompilerConsistency.mjs
+node backend-logic/tests/builderCompilePreviewContract.mjs
+node rora-frontend/src/commands/__tests__/commandRegistry.contract.mjs
+```
+
+Run Verse Studio browser tests if present:
+
+```bash
+cd rora-frontend && npx playwright test tests/visual/verse-studio*.spec.ts
+```
+
+If exact path differs, find and run the current Verse Creator / Verse Studio visual tests.
+
+Also run relevant regressions:
+
+```bash
+node scripts/audits/hybridClubFamilyCertificationContract.mjs
+node scripts/audits/hybridClubHearthGAContract.mjs
+node scripts/audits/hybridClubOpenHoursGAContract.mjs
+node scripts/audits/channelHubReferenceCertification.mjs
+```
+
+No production write probes.
+
+---
+
+## 13. SCREENSHOT PROOF REQUIRED
+
+Generate updated screenshots for:
+
+* desktop recipe selection with Hearth selected
+* desktop recipe selection with Open Hours selected
+* desktop live preview member view
+* desktop live preview owner view
+* look and feel step
+* support systems step
+* launch preview step
+* mobile preview drawer
+* mobile recipe selection
+
+Screenshots must prove:
+
+* no gradients
+* premium dark Rora-native styling
+* restrained accent use
+* no rainbow effect
+* selected states still clear
+* preview still readable
+* mobile still usable
+* layout/functionality preserved
+
+---
+
+## 14. REQUIRED REPORT
+
+Create:
+
+docs/reports/platform-reconstruction/verse-studio-theme-realignment-report.md
+
+Report must include:
+
+Verdict:
+GREEN / YELLOW / RED
+
+Executive Summary
+
+Scope:
+visual/theme realignment only
+no logic reconstruction
+
+User Feedback Addressed
+
+Files Inspected
+
+Files Changed
+
+Rora Theme Source Matched:
+Rora Main / Command Panel / shared tokens
+
+Color System Changes
+
+Gradient Removal Proof
+
+Accent Usage Rules Applied
+
+Component-by-Component Changes:
+CreatorShell
+CreatorStepper
+DynamicRecipeGallery
+OutcomeRecipeCard
+BehaviorConfigurator
+LivePreviewPanel
+SupportSystemsPanel
+ChangeLaterPanel
+LaunchReview
+MobilePreviewDrawer
+
+Desktop Proof
+
+Mobile Proof
+
+Logic Preservation Proof
+
+Tests Run
+
+Screenshots Generated
+
+Remaining Issues:
+P0/P1/P2/P3
+
+Recommendation
+
+---
+
+## 15. SEVERITY DEFINITIONS
+
+### P0
+
+Use P0 for:
+
+* creator broken
+* recipe selection broken
+* preview broken
+* create broken
+* routing/handoff broken
+* build failure
+
+### P1
+
+Use P1 for:
+
+* gradients still present in Verse Studio chrome
+* builder still looks rainbow/color-heavy
+* creator does not match Rora premium dark theme
+* accent color is still overused
+* mobile still visually over-colored
+* selected states unclear after theme reduction
+* major visual inconsistency with Rora Main
+
+### P2
+
+Use P2 for:
+
+* minor spacing issues
+* minor icon alignment issues
+* small contrast improvements
+* non-blocking chip polish
+* optional animation cleanup
+
+### P3
+
+Use P3 for:
+
+* future animation refinement
+* advanced theming controls
+* future recipe-specific custom art
+* future creator marketplace visuals
+
+---
+
+## 16. ACCEPTANCE CRITERIA
+
+GREEN if:
+
+* Verse Studio visually matches Rora premium dark theme
+* gradients are removed from creator chrome/cards/previews/buttons
+* accent color is restrained and meaningful
+* secondary colors are sparse and semantic
+* recipe cards no longer look rainbow-like
+* live preview remains readable and useful
+* layout/functionality from Phase 5B remains intact
+* dynamic recipe rendering still works
+* Hearth/Open Hours/Channel Hub previews still work
+* mobile remains usable
+* tests/build pass
+* screenshots prove the theme correction
+* report is written
+
+YELLOW if:
+
+* theme is mostly corrected
+* minor visual polish remains
+* no logic regressions
+
+RED if:
+
+* creator still looks colorful/gradient-heavy
+* Rora theme alignment fails
+* core creator behavior regresses
+* build/tests fail
+
+---
+
+## 17. FINAL RESPONSE TO USER
+
+When complete, respond with:
+
+1. Verdict
+2. What changed visually
+3. Confirmation no logic reconstruction was done
+4. Gradient removal status
+5. Accent usage status
+6. Rora theme alignment status
+7. Desktop/mobile proof
+8. Tests run
+9. Screenshots generated
+10. Remaining gaps
+11. Report path
+
+Stop after this pass.
+
+Do not begin new feature work.
+Do not start Verse Resources.
+Do not start recipe implementation.

@@ -729,25 +729,49 @@ export default function VerseNav() {
     if (subAcc) setSubAccState(subAcc);
   }, [subAcc]);
 
-  // ── 5C: Auto-open owner panel on fresh creation ──
+  // ── 5A: Hand fresh creation off to certified Command Panel Setup ──
+  // PHASE 5A — the creator routed here with { freshCreation, openCommandPanelSetup }.
+  // The certified Command Panel is the owner control plane, so a new verse opens
+  // it focused on Setup (initialSection "setup") instead of the legacy owner
+  // panel. If the recipe opted the panel out, we fall back safely by landing on
+  // the verse (the always-present global command launcher carries setup).
   const freshCreationHandledRef = useRef(false);
   useEffect(() => {
     if (freshCreationHandledRef.current) return;
     if (!rawPayload) return;
     if (!location.state?.freshCreation) return;
     freshCreationHandledRef.current = true;
-    // Open owner panel overlay
-    setRouteState(s => ({
-      ...s,
-      overlayOverride: {
-        type: "verseOwnerPanel",
-        shell: OWNER_PANEL_OVERLAY_SHELL,
-        props: { verseId: resolvedVerseId },
-      },
-    }));
-    // Clear the state flag so refresh doesn't re-trigger
+
+    const commandPanelDisabled = verseManifest?.runtime?.commandPanel?.enabled === false;
+    if (commandPanelDisabled) {
+      // Safe fallback: clear any overlay and land on the verse. The global
+      // command launcher remains available for the owner to open setup.
+      setRouteState((s) => ({ ...s, overlayOverride: null }));
+    } else {
+      // Open the Command Panel as the action-sheet host, focused on Setup.
+      setRouteState((s) => ({
+        ...s,
+        overlayOverride: {
+          type: "actionSheet",
+          shell: {
+            variant: "modal",
+            width: "min(92vw, 1380px)",
+            maxWidth: "calc(100vw - 48px)",
+            height: "min(88vh, 920px)",
+            maxHeight: "calc(100dvh - 48px)",
+            className: "v-overlay-panel--command-panel",
+          },
+          props: {
+            sheet: "commandPanel",
+            payload: { initialSection: "setup", freshCreation: true, recipeKey: location.state?.recipeKey || null },
+            title: "Set up your Verse",
+          },
+        },
+      }));
+    }
+    // Clear the state flag so refresh doesn't re-trigger the handoff.
     navigate(location.pathname, { replace: true, state: {} });
-  }, [rawPayload, location.state?.freshCreation, resolvedVerseId, navigate, location.pathname]);
+  }, [rawPayload, location.state?.freshCreation, location.state?.recipeKey, resolvedVerseId, navigate, location.pathname, verseManifest]);
 
   const subAccnt = subAccState;
   const currentUserRole = subAccnt?.membership?.role ?? null;

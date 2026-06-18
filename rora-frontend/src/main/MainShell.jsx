@@ -1512,7 +1512,7 @@ function MainShellInner({ customStageContent = null }) {
               title="Create on Main"
             >
               <SquarePen size={15} />
-              <span>Create</span>
+              <span>Post</span>
             </button>
           </div>
         </div>

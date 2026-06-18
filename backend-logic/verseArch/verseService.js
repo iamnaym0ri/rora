@@ -14310,6 +14310,11 @@ export async function previewBuilderCompile(req, res) {
       defaultSurface:   runtime?.defaultSurface || null,
       navigationModel:  runtime?.navigationModel || null,
       regionPolicyShape:runtime?.regionPolicy?.shape || null,
+      // PHASE 5A — explicit single-room signal so the creator renders soft-
+      // presence copy ("Single room · no channels") instead of "0 rooms,
+      // 0 channels" for Hearth / Open Hours and any future single-room recipe.
+      structureType:    runtime?.regionPolicy?.shape === 'single_room' ? 'single_room' : 'multi_region',
+      softPresence:     runtime?.navigationModel === 'single-room' || runtime?.regionPolicy?.shape === 'single_room',
       designTokens:     runtime?.designTokens || null,
       firstRunTasks:    recipe?.firstRunTasks || [],
       suggestedChannels:recipe?.suggestedChannelsResolved || [],
@@ -14719,6 +14724,14 @@ export async function createVerseInstance(req, res) {
         visibility: newVerse.visibility,
         owner_user_id: newVerse.owner_user_id,
         routes: compiled_payload.routes,
+        // PHASE 5A — compiled-manifest route truth for the post-create handoff.
+        // The creator navigates by this, never by its local builderConfig
+        // default surface (which can force a missing `/messages` route for a
+        // single-room recipe). recipeKey lets the creator carry recipe identity
+        // into fresh-creation state for the Command Panel Setup handoff.
+        defaultSurface: compiled_payload?.manifest?.runtime?.defaultSurface || "feed",
+        navigationModel: compiled_payload?.manifest?.runtime?.navigationModel || null,
+        recipeKey: compiled_payload?.manifest?.recipe?.key || null,
         governance: normalizeVerseGovernance(newVerse.governance),
       },
       recipe_instance: recipeInstance

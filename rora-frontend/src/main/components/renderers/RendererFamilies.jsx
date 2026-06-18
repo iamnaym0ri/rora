@@ -279,6 +279,30 @@ export function TechHeroCard(props) {
   return <VerseHeroCard {...props} />;
 }
 
+// Resolves the slot background image with a strict hierarchy:
+//   1. the verse's own hero image (subaccount banner / verse hero),
+//   2. the main account's banner image,
+//   3. nothing (the slot falls back to its solid black base in CSS).
+function resolveSlotBanner(profile = {}, meta = null, user = null) {
+  const heroImage =
+    profile?.banner ||
+    profile?.bannerUrl ||
+    profile?.cover ||
+    profile?.coverImage ||
+    profile?.banner_picture ||
+    meta?.heroImageUrl ||
+    meta?.fallbackConfig?.hero_image ||
+    "";
+  const mainBanner =
+    user?.banner ||
+    user?.banner_picture ||
+    user?.bannerPicture ||
+    user?.cover ||
+    user?.coverImage ||
+    "";
+  return heroImage || mainBanner || "";
+}
+
 export function CockpitSlotWidget({ slot, meta, user, inheritedAvatar = "", selected, onClick, empty = false }) {
   if (empty) {
     return (
@@ -305,7 +329,8 @@ export function CockpitSlotWidget({ slot, meta, user, inheritedAvatar = "", sele
     user?.avatar ||
     ""
   );
-  const banner = profile?.banner || profile?.bannerUrl || profile?.cover || profile?.coverImage || meta?.heroImageUrl || "";
+  // Slot background hierarchy: verse hero image → main account banner → black.
+  const banner = resolveSlotBanner(profile, meta, user);
   const hasIdentity = !!(username || displayName || avatar);
   const minimalUsername = String(
     username ||
@@ -394,13 +419,8 @@ export function AestheticCockpitSlotWidget(props) {
     user?.avatar ||
     ""
   );
-  const banner =
-    profile?.banner ||
-    profile?.bannerUrl ||
-    profile?.cover ||
-    profile?.coverImage ||
-    meta?.heroImageUrl ||
-    "";
+  // Slot background hierarchy: verse hero image → main account banner → black.
+  const banner = resolveSlotBanner(profile, meta, user);
   const accent = meta?.accentColor || "#ff7ca3";
   const social = slot?.socialCounts && typeof slot.socialCounts === "object" ? slot.socialCounts : {};
   const verseLabel = slotVerseLabel(slot, meta, { aesthetic: true, full: true });

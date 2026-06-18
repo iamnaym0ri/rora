@@ -1039,6 +1039,18 @@ function listRecipeOptions(archetypeId) {
     defaultMode:     def.defaultMode || null,
     defaultVariant:  def.defaultVariant || null,
     defaultStarter:  def.defaultStarter || null,
+    // PHASE 5A — structural/surface truth the builder needs so the creator can
+    // derive the default surface from recipe truth (never force "messages" for
+    // a single-room recipe) and so the UI can branch soft-presence copy without
+    // hardcoding recipe keys. `structureType` is derived from the recipe's own
+    // regionPolicy shape, so a future single-room recipe is handled too.
+    defaultSurfaceKey:   def.defaultSurfaceKey || arch.defaultSurface || null,
+    defaultSurfaceLabel: def.defaultSurfaceLabel || null,
+    navigationModel:     def.defaultNavigationModel || null,
+    shellKind:           def.shellKind || null,
+    structureType:       (def.regionPolicy && def.regionPolicy.shape === 'single_room')
+      ? 'single_room'
+      : 'multi_region',
     modes:           Object.entries(def.modes || {}).map(([modeKey, mode]) => ({
       key:                 modeKey,
       label:               mode.label || modeKey,

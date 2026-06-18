@@ -1,712 +1,552 @@
-# Hybrid Club — Hearth & Open Hours Recipe Blueprint
+# Verse Creator Reconstruction — Implementation Blueprint
 
-**Branch (suggested):** `phase12ux/hybrid-club`
-**Recipe paths:**
-`Rora › Verse System › Self-Verse System › Recipe Library › Hybrid Club Archetype › Hearth Recipe`
-`Rora › Verse System › Self-Verse System › Recipe Library › Hybrid Club Archetype › Open Hours Recipe`
-**Author:** Claude Design
-**Date:** 2026-06-15
-**Status:** v1 — new archetype (`hybrid_club`) + two co-built recipes; shared Prompt engine introduced
-**Companion design artifact:** `Hybrid Club Design Spec.html` (the authoritative UI source; this `.md` is the authoritative system spec for downstream ingestion)
-**Builds on:** `CHANNEL_HUB_V3A_RECIPE_BLUEPRINT_UPDATE.md` (recipe model, global-primitives model, Design Primitive), `living-room/Living Room Exploration.html` (the 5-way exploration this selects from)
+**Codename:** Verse Studio
+**Agent:** Claude Design
+**Mode:** Design reconstruction blueprint (system contract) + standalone HTML design spec
+**Scope:** Verse Creator / Verse Builder only — birth process for every self-made Verse
+**Date:** 2026-06-17
+**Status:** v1 — full creator renovation; catalog-driven; behavior-first preview; Command Panel handoff
+**Companion design artifact:** `docs/design/verse-creator-reconstruction-spec.html` (the authoritative UI source; this `.md` is the authoritative system + implementation contract)
+**Builds on:** `HYBRID_CLUB_HEARTH_OPENHOURS_BLUEPRINT.md` (recipe model, Prompt Engine, primitives), Channel Hub v3A recipe model, certified Command Panel handoff.
+
+> **Read order for implementers.** This `.md` is the contract. The `.html` spec is the visual truth. Build to both. Where the two ever disagree, the `.html` wins on *look*, this `.md` wins on *behavior, data, and sequencing*.
 
 ---
 
 ## 1. Executive Summary
 
-This document specifies **two recipes built together** under a **new archetype, `hybrid_club`**: a *social home base* — a place you **enter**, not a feed you scroll. Where `chat_community` (Channel Hub) is structured communication, `hybrid_club` is **soft social presence**: you feel the room's mood, see who's around, leave a small trace in seconds, and come back because the room changed — without ever writing a heavy post.
+The Verse Creator is the **birth process for every self-made Verse**. Today it behaves like an internal compiler form: it asks the user to pick an *archetype*, a *recipe*, a *variant*, a *default surface*, a *navigation posture*, and a *support posture* — internal taxonomy — before the user has any sense of what they are actually making. The preview is weak, the language leaks implementation, choices are scrambled across stages, and `template_key: "aesthetic_club"` quietly rides along under the hood.
 
-The two recipes are the two strongest interpretations from the Living Room exploration:
+This blueprint specifies **Verse Studio**: a complete renovation of the creator that is **outcome-first, behavior-previewed, and catalog-driven.**
 
-- **Hearth** — the room runs on **mood & presence**. A host sets the room's atmosphere; members feel it on entry, answer one small always-on prompt, and leave lightweight traces.
-- **Open Hours** — the room runs on **time & ritual**. Recurring prompts ("three words for today", "show us your desk") open and close on a cadence; responses gather as a live stream; closed rituals become the room's archive.
+Three structural moves define the redesign:
 
-**The reason they are built together — the central architectural decision of this blueprint:**
+1. **Lead with the lived outcome, not the taxonomy.** The user first names the place, then chooses *a kind of place* in human language (a cozy always-on room; a scheduled ritual room; a structured community), then shapes how it works. Internal terms (archetype, variant, default surface, `template_key`) never reach the user.
 
-> **A Ritual is just a Prompt with a Cadence.**
->
-> Both recipes are powered by one new global primitive — the **Prompt Engine** (Prompt + Response). Hearth uses a single always-on Prompt with no schedule. Open Hours uses Prompts spawned by a **Cadence** (scheduler) that open and close on time. Build the Prompt Engine once and Hearth's core mechanic is live; add the Cadence primitive and Archive on top of the same data model and Open Hours is live. The two recipes share ~70% of their new system surface.
+2. **The preview is the product, not a thumbnail.** A persistent, behavior-first **Live Preview** sits beside every step and shows what the Verse *becomes* — Hearth's mood band and always-on prompt, Open Hours' live ritual and countdown, Channel Hub's rooms — in both **member view** and **owner view**, on **desktop and mobile**. The preview is never a generic gradient card.
 
-This document specifies:
+3. **The creator is a catalog-driven product studio, not a hardcoded recipe wizard.** Recipe cards, behavior controls, support-system lists, and previews are **rendered from catalog + compile-preview data**. A new recipe added to the backend appears in the creator with a polished generic card, capability-driven controls, and a capability-driven preview — **without a creator rebuild**. Hearth / Open Hours / Channel Hub are canonical examples with rich custom previews, not the permanent universe.
 
-1. Where `hybrid_club` sits in the Rora hierarchy, and why it is a genuinely new archetype (not a Channel Hub reskin).
-2. The archetype → mode → recipe → variant model for these two recipes.
-3. The **global primitives** the recipes reuse (certified substrate), the **four new primitives** they unlock, and — critically — the **14 extensions to existing systems** (§5.3) each with a concrete how-to, so the phasing agent knows exactly what existing code must change.
-4. The shared **Prompt Engine** data + runtime contract — the spine of both recipes.
-5. The three supporting new primitives: **Ambient Room State**, **Presence Trace**, **Cadence / Scheduler**.
-6. The **Hearth** recipe contract — surfaces, regions, blocks, owner controls, support hooks.
-7. The **Open Hours** recipe contract — surfaces, regions, blocks, scheduler lifecycle, archive, streaks.
-8. The manifest / compiler contract for both recipes.
-9. The recommended **phase map** (this is what the implementing agent will break down).
-10. Acceptance criteria, test plan, migration/seed plan, and Claude Code handoff with deliberate latitude.
+After create, the creator routes to the compiled backend default surface and **hands off into the certified Command Panel Setup flow** — it does not spin up a separate owner-control mental model.
 
-**Cost honesty (the brief's explicit constraint).** `hybrid_club` must **not** be as expensive as Channel Hub. It is not: there are no rooms × channels × messages contract, no five-region console, no live-channel round-trip to repair. The expensive part is **one** new engine (Prompt/Response) plus a scheduler. Everything else — identity, presence, design tokens, invite, moderation, analytics, setup checklist, suggested objects, action sheets — is **reused** certified substrate.
+**One pass vs. two.** The work splits cleanly into **Phase A — contract cleanup (Claude Code)** and **Phase B — visual creator rebuild (Codex)**. The contract bugs (default-surface mismatch, post-create routing, `aesthetic_club` leakage, Hearth/Open Hours rooms-channels mislabel, dynamic-fallback contract) should land *before or alongside* the visual rebuild so the new UI never has to compensate for a lying backend. See §18.
 
 ---
 
-## 2. Where Hybrid Club Sits — Corrected Hierarchy
+## 2. Current Problem Statement
 
-```
-Rora Platform
-└── Verse System
-    └── Self-Verse System
-        └── Recipe Library
-            ├── Chat Community Archetype
-            │   └── Channel Hub Recipe            (shipped / repairing)
-            └── Hybrid Club Archetype             ◀── NEW (this document)
-                ├── Hearth Recipe                 ◀── NEW
-                └── Open Hours Recipe             ◀── NEW
-```
+The creator is **functional and wired to real backend contracts** — it is not broken; it is *mis-framed*. The problems are problems of meaning, not plumbing:
 
-**Hybrid Club owns nothing concrete.** Exactly like Chat Community, the archetype defines a *family* — soft-presence social home bases — and picks no layout, chrome, navigation pattern, or feature set. The recipes own their structural contracts; everything reusable is a global primitive.
+- **The user cannot answer the five questions that matter:** *What am I making? What will members do? What can I control later? What systems come attached? What happens after I click create?*
+- **Internal lingo is primary.** "Archetype menu," "recipe," "variant," "scale mode," "default surface," "navigation posture," "support posture," "region policy," "compiler preview," and `aesthetic_club` are all user-facing or one click away.
+- **Taxonomy precedes outcome.** Stage 2 asks the user to choose between "Mixed Club / Media Community / Collection Verse / Chat Community / Editorial Verse / Gallery Verse" before they understand any lived result. Style/palette is chosen before product shape is understood.
+- **The preview is weak.** A "My Verse Carousel" panel shows a name, a gradient, and "Add 1–4 showcase metrics" — it never shows the actual product behavior.
+- **Support systems are invisible.** The user cannot tell which systems are included at launch, optional, required, owner-configurable, or platform-managed.
+- **Choices are scrambled.** Identity, product type, visuals, support, room structure, privacy, and feature toggles are mixed across overloaded stages (Stage 4 alone mixes invite-policy, board-collection, discovery rail, chat-room seeding, and support posture).
+- **Rooms/channels language is wrong for soft-presence recipes.** Hearth and Open Hours are single-room recipes; surfacing "Seed chat rooms," "0 rooms / 0 channels," "Messages requires rooms" actively misleads.
+- **Post-create handoff is wrong.** Create currently opens an older owner-panel mental model instead of the certified Command Panel Setup.
 
-**Hybrid Club does NOT own:** auth, accounts, profiles, subaccounts, moderation, storage, media, embeddings, admin tooling, the Design Primitive, Action Sheets, Setup Checklist, Suggested Objects, Permission/Visibility, Invite, Presence, the feed instance plan, analytics, or support — all consumed via Shared Verse Core.
-
-**Hybrid Club DOES own (via its recipes):** the soft-presence product contract, its mode definitions, its variant presets, its allowed Design-Primitive slice, its starter structures, and its setup task templates. The **Prompt Engine, Ambient Room State, Presence Trace, and Cadence** primitives are *unlocked* by these recipes but become **global primitives** (see §5) — they are not owned by hybrid_club.
-
-### 2.1 Why this is a new archetype, not a Channel Hub variant
-
-| | Chat Community (Channel Hub) | Hybrid Club (Hearth / Open Hours) |
-|---|---|---|
-| Core unit | A **message** in a channel | A **prompt + presence trace** in a room |
-| Structure | rooms × channels × messages | one room + ambient state + (prompts \| rituals) |
-| Primary verb | "say something" (write) | "be here / answer / leave a trace" (presence) |
-| Empty-room feel | dead (no messages) | **alive** (mood is set / a prompt or ritual is always live) |
-| Navigation | five-region console | single inhabited room |
-| Participation cost | a written message | one tap |
-| Scales by | more channels, more people | more presence, more rhythm |
-
-A member can **fully participate in a hybrid_club Verse without ever opening a conversation thread.** That is the line that makes it a new family. Any implementation that recreates a channel list, an unread-count sidebar, or a message-list-first layout has drifted back into `chat_community` and must be corrected.
+The redesign's success test: a first-time owner finishes the creator able to say *"I designed a live social place and I understand what it will become"* — not *"I configured a template compiler."*
 
 ---
 
-## 3. Self-Verse Pipeline (unchanged, recipes plug in)
+## 3. Screenshot Audit (current builder, all stages)
 
-```
-User intent in builder
-        │
-        ▼
-builder_config (archetype=hybrid_club, recipe∈{hearth, open_hours}, mode, variant, designProfile, owner inputs)
-        │
-        ▼
-Compiler  ──── validates against:
-        │     • recipe.structuralContract
-        │     • recipe.allowedDesignControls
-        │     • recipe.primitiveBindings   (Prompt / Ambient / Trace / Cadence configs)
-        │     • global primitive contracts
-        ▼
-Manifest / Compiled Payload
-        │     (routes · regions · blocks · runtime tokens · starter structures ·
-        │      prompt/ritual seeds · ambient defaults · setup tasks · suggested objects)
-        ▼
-Verse Engine Runtime
-        │
-        ▼
-Live Verse  ──── reads live state from:
-              • verse_prompts / verse_prompt_responses        (Prompt Engine)
-              • verse_ambient_state                            (Ambient Room State)
-              • verse_presence_traces                          (Presence Trace)
-              • verse_cadences  (+ prompts spawned by them)    (Cadence / Scheduler)
-              • memberships · subaccounts · presence · support state · setup task state
-              • design tokens applied to blocks
-```
+The user supplied screenshots of the live builder. Findings, stage by stage, with the design response.
 
-**The compiler emits an executable product contract, not random UI.** As in Channel Hub v3A: live-data bindings, not static fixtures; design tokens, not CSS literals; instance-native scoping by `verseId` / `recipeInstanceId`, never by templateKey.
-
-**Do not repeat Channel Hub's central failure.** Channel Hub broke because the compiler emitted manifest-baked starter rows that the frontend fell back to instead of live IDs. For hybrid_club, **seed data is written to the live tables at instance-creation time** (a real Prompt row, a real ambient row, the owner as the first present member) — the frontend always reads live rows by `verseId`. The manifest carries *config and seeds-to-write*, never *rows-to-render*.
-
----
-
-## 4. Archetype / Mode / Recipe / Variant Model
-
-Use the hierarchy strictly (per V3A §4):
-
-```
-Archetype  hybrid_club  — soft-presence social home base
-   │
-   └── Mode  — operating scale / social complexity
-         │
-         └── Recipe  hearth | open_hours  — full product package
-                │
-                └── Variant / Preset  — recipe-safe visual + starter + defaults layer
-                       │
-                       └── Design Profile + Owner Settings  — mutable runtime customization
-```
-
-### 4.1 Modes (kept deliberately light — this is not Channel Hub)
-
-Both recipes are **small-to-mid, intimate by default.** Modes here adjust presence emphasis and owner surface, not a rooms/channels explosion.
-
-**Hearth modes**
-- **Intimate** (default) — ≤ ~30 members; presence-forward; solo host; minimal moderation surface.
-- **Open House** — larger; presence row becomes a presence *summary*; prompt answers paginate; optional co-hosts.
-
-**Open Hours modes**
-- **Club** (default) — ≤ ~50 members; everyone responds; responses shown in full.
-- **Broadcast** — host-led; many members; responses sampled/aggregated; reminders emphasized.
-
-A mode change is an explicit migration with structural consent (per V3A) — not a toggle. Most Verses never leave the default mode.
-
-### 4.2 Variants (the main variation layer; tie directly to the exploration palettes)
-
-**Hearth variants**
-| Variant | Palette (Design Primitive) | Starter mood | Feel |
+| Stage | Observed (current) | Core problem | Design response |
 |---|---|---|---|
-| **Cozy** (default) | warm ember (`--acc #e8a24a` on near-black) | "slow & golden" | studio apartment at golden hour |
-| **Studio** | cool graphite + accent | "heads-down" | creative workspace |
-| **Salon** | refined charcoal + jewel | "considered" | intimate members' room |
+| **1 — Identity** | Dark modal; name / slug / tagline / description; right "My Verse Carousel" preview; "Stage 1 of 5." | Clearest stage, but only captures identity — teaches nothing about the product outcome; preview is a gradient. | Keep as **Step 1 · Name the place**. Add a live identity card in the preview, URL preview, and name rendered into the real shell chrome. Semantic stepper replaces "Stage n of 5." |
+| **2 — Pick the kind of Verse** | "Archetype menu" cards: Mixed Club, Media Community, Collection Verse, Chat Community, Editorial Verse, Gallery Verse; "N planned recipes" / "1 recipe available"; generic right preview. | User picks **internal taxonomy** before understanding the lived result; most cards look alike; "planned recipes" exposes build state. | **Step 2 · Choose the kind of place** becomes an outcome gallery (`DynamicRecipeGallery` of `OutcomeRecipeCard`s) keyed on *what members do / what the owner controls / best for / not for / systems included / change-later & structural labels*, with a real behavior thumbnail. Unbuildable archetypes are hidden or shown as honest "coming soon," never as primary choices. |
+| **2 — Style / palette** | "Style profile" cards (Minimal, Editorial, Dense Command, Gallery, Social Dark, Soft Community); hero-visual palette/image; few colors; weak preview. | Visual choices happen **before product shape is understood**; preview doesn't show the result. | Moved to **Step 4 · Look & feel**, *after* the kind and shape are chosen. Every visual choice re-renders the Live Preview in real time. Style names become plain ("Calm / Editorial / Command / Gallery / Social / Soft"). |
+| **3 — Structure** | "Recipe menu," "Base layout default" (Multi-panel workspace / Single-stage surface), "Default home surface" (Feed / Messages / Board / Profile / Settings), "Use a drawer for control links?" | Pure layout knobs; "recipe," "default surface," "drawer" unexplained; rooms/surface language misleads for Hearth/Open Hours. | **Step 3 · Shape how it works** becomes a **recipe-specific** configurator framed as *member experience*, driven by recipe capability metadata. Layout primitives are derived from the recipe, not chosen as raw knobs. |
+| **3 — Feed posture / content model** | "Text only / Text + image / Long video / Short video," composition (Text first / Image first), feed posture (Trending / Latest), navbar posture (Standard / Control / Quiet). | Useful controls framed as a pile of knobs, not as member experience. | Folded into Step 3 as plain choices ("What do members mostly share?", "What rises first — what's active, or what's newest?"), shown only when the recipe declares the capability. |
+| **4 — Access / support / rooms** | Invite only / Unlisted; collect boards / discovery rail / seed chat rooms toggles; "Required support" / "Requestable support" cards; generic preview. | One overloaded step mixing privacy, support, structure, rooms, launch behavior, feature toggles; can't tell what's included/optional/required/platform-managed. | Split: **Step 5 · Access & safety** owns privacy + safety + support visibility via `SupportSystemsPanel` with explicit **included / optional / platform-managed / deferred** status. Room/structure toggles only appear for recipes that have rooms (never Hearth/Open Hours). |
+| **5 — Review** | Table summary (Name, Slug, Tagline, Archetype, Style, Tone, Structure…); "Compile OK"; "Resolved: hybrid_club → (none) → (none)"; "1 rooms · 0 channels"; "Create my Verse." | Verifies config; reads like a compiler confirmation, not a launch preview; exposes resolved-token internals and "0 channels" for a single-room recipe. | **Step 6 · Launch preview** becomes a real day-one preview: member view, owner view, Command Panel Setup preview, attached support systems, setup checklist, plain-language runtime surfaces, calm warnings, change-later vs structural. "Compile OK" and resolved tokens move to an optional advanced/debug disclosure. |
 
-**Open Hours variants**
-| Variant | Palette | Starter rituals | Feel |
+A note observed in the screenshots: the resolved line reads `hybrid_club → (none) → (none) · — · —` with `Archetype: Hybrid Club` and `template_key` implied. **`aesthetic_club` / `template_key` and resolved-token strings must never be primary user-facing copy.**
+
+---
+
+## 4. Repo Context Audit — what implementers must verify before building
+
+The reports and screenshots are guidance; **the repo is source truth.** Before Phase B, verify the current state of each file below and reconcile any drift against this blueprint. (Paths from the brief; confirm against the live tree.)
+
+**Creator / builder frontend**
+- `rora-frontend/src/pages/VerseCreatorFlow.jsx` — current 5-stage flow; the file being replaced.
+- `rora-frontend/src/verseBuilderCatalog.js` — catalog shape consumed by the UI; the dynamic contract lives or dies here.
+- `rora-frontend/src/main/sections/VersesSection.jsx` — entry point / "My Verses" surface that launches the creator and receives the created Verse.
+- `rora-frontend/src/verseNav.jsx` — post-create navigation; must route by compiled default route, not local state.
+- `rora-frontend/src/index.css`, `rora-frontend/src/main/main.css` — design tokens to reuse (do not invent a new palette).
+
+**Catalog / compiler / builder backend**
+- `backend-logic/verseArch/verseController.js`, `verseService.js` — `GET /verses/builder/catalog`, `POST /verses/builder/compile-preview`, `POST /verses/create` shapes.
+- `backend-logic/verseArch/templateCompiler/*` — compile-preview output, `progressBuild`, `payloadPreview`, resolved manifest + default route.
+- builder catalog / preview / diversity-presentation files; recipe / variant / starter definitions; design-control definitions; support-systems metadata.
+
+**Recent recipe / runtime systems** (verify current truth — these moved recently)
+- Hearth recipe; Open Hours recipe; Channel Hub recipe; Prompt Engine; Hearth Core / GA; Open Hours Cadence / GA; Command Panel final certification + visual refinement.
+
+**Command Panel handoff target**
+- `rora-frontend/src/blocks/features/commandPanelBlock.jsx`, `commandPanelMembersSection.jsx`, `selfVerseCommandLauncher.jsx`, `selfVerseCommandLauncher.css`; command provider / context / action-sheet files.
+
+**Audit output required (deliverable of Phase A kickoff):** a short reconciliation note recording, for each of the three endpoints, the *actual* field names returned, the *actual* `template_key` value posted, the *actual* default-surface resolution, and any catalog presentation gaps for Hearth / Open Hours (missing variant/starter copy). The UI contract in §10 must be keyed to the verified field names, not to the names assumed here.
+
+### 4.1 Verified repo findings (this pass — `iamnaym0ri/rora@main`)
+
+The design pass inspected the live repo directly. The following are **confirmed facts**, not assumptions; build to them.
+
+1. **Endpoints are live and authed.** `verseController.js` mounts `GET /verses/builder/catalog` (`verseService.getBuilderCatalog`), `POST /verses/builder/compile-preview` (`previewBuilderCompile`, rate-limited 30/60s), `POST /verses/create` (`createVerseInstance`), plus `PATCH /verses/:id/admin/config` and `GET /verses/:id/admin/overview` (the control-plane snapshot the Command Panel reads). Setup-task completion (`POST /:id/setupTasks/:taskKey/done`), recipe-state hydration (`GET /:id/recipeState`), and recipe migration (`POST /:id/recipe/migrate`) already exist — reuse them for the handoff and change-later story, do not invent new ones.
+
+2. **The runtimes for Hearth & Open Hours already ship.** `verseController` mounts `promptEngineRoutes` (Phase 2), `hearthCoreRoutes` (Phase 3, ambient mood + presence traces), `cadenceRoutes` (Phase 5, Open Hours rituals/scheduler), and `openHoursGARoutes` (Phase 6, archive/streaks/featured). The backend dirs confirm it: `promptEngine/`, `ambientRoomState/`, `presenceTrace/`, `hearthCore/`, `hearthGA/`, `openHoursCadence/`, `openHoursGA/`. **The Prompt Engine, Ambient Mood, Presence Trace, Cadence, Archive, and Streak systems are real and running.**
+
+3. **But the *builder catalog* does not expose them as selectable recipes yet.** `verseBuilderCatalog.js` still ships the **old archetype menu** — `media_social`, `boards_collections`, `chat_community`, `editorial_journal`, `gallery_showcase`, `hybrid_club` — as a hardcoded fallback (`VERSE_ARCHETYPE_OPTIONS`). `VerseCreatorFlow.jsx` fetches `/verses/builder/catalog` and *does* render `catalog.archetypes[].recipes[].variants[].modes[].starters[]` when present, but the in-file comment states the recipe model is **"currently `chat_community → channel_hub`"** only. **Gap → Phase A:** register `hearth` and `open_hours` as recipes in the builder catalog (under `hybrid_club`) with full presentation + capability metadata, so the creator can surface them. Their runtimes are ready; only the *builder* entry is missing.
+
+4. **`template_key: "aesthetic_club"` is hardcoded** in both the compile-preview POST and the create POST inside `VerseCreatorFlow.jsx`. A boundary banner in the file confirms: *"Single template hard-coded today (`aesthetic_club`)… the request contract still targets the single `aesthetic_club` compiler entry while runtime diversity comes from builder-config presets."* It must stay internal; strip from all user-facing copy.
+
+5. **Both contract bugs are confirmed verbatim.** (a) Selecting a recipe runs `setDefaultSurface("messages")` (in the catalog-default effect *and* the recipe-select handler) — the default-surface mismatch. (b) `create()` navigates to `` `/verse/${verseSlug}/${builderConfig.defaultSurface || "feed"}` `` — routing off **local** builder state, not the compiled manifest's default route. Both are in §17.
+
+6. **compile-preview already returns a visual payload.** The flow reads `livePreview.progressBuild.visual.{designTokens, previewCards, layoutSketch, starterRooms}` and `payloadPreview`. The new `LivePreviewPanel` should consume these (§11) rather than maintaining a hand-built React mirror — the in-file comment explicitly wants "the real region/feature map the compiler will emit, not a hand-maintained React mirror."
+
+7. **Support-systems source exists.** `controlPlane/roraSupportCatalog.js` (large) + `supportPolicyStore.js` + `controlTaxonomy.js` are the source of truth for the `SupportSystemsPanel` status model (§14) — drive status from there, do not hand-author it.
+
+---
+
+## 5. Product Vision
+
+> **Verse Studio is where a person designs a live social place and understands what it will become — before it exists.**
+
+The creator should feel like a **product studio**, not a settings form:
+
+- **Outcome-first.** Every choice is framed as *what members will do* and *what the owner will control*.
+- **Behavior-previewed.** A persistent live preview renders the actual product loop for the selected recipe, in member and owner views, on desktop and mobile.
+- **Honest.** Included / optional / required / platform-managed / deferred is always legible. Nothing is implied live that is deferred.
+- **Guided, not interrogating.** A semantic stepper with meaningful names; calm copy; no compiler vocabulary.
+- **Catalog-driven.** The studio reflects whatever the catalog/compiler knows. New recipes belong from the start.
+- **Continuous with Rora.** Same dark visual language as Rora Main, the certified Command Panel, and the Hybrid Club recipe UI — but purpose-built for creation, and far more visual and explanatory than the current modal.
+
+---
+
+## 6. Dynamic Catalog-Driven Architecture (hard requirement)
+
+**The creator must not need a reconstruction every time a recipe is added.** This is the central architectural requirement and the thing most likely to be violated by an implementer in a hurry.
+
+### 6.1 Design principle
+
+> The creator is a catalog-driven product studio, not a hardcoded recipe wizard. If the database / catalog / compiler knows about a recipe, the frontend reflects it as if it belonged from the start.
+
+The frontend **must not** hardcode Hearth / Open Hours / Channel Hub as the entire universe. They are **canonical examples with rich custom enhancements**, not permanent hard limits.
+
+### 6.2 The layered rendering model
+
+Every recipe-dependent surface (cards, controls, previews, support lists) resolves through three layers, with a fourth safety net:
+
+```
+1. Generic recipe renderer        ← always works from catalog data
+2. Recipe-specific enhancement    ← rich, bespoke UI for known recipes (opt-in)
+3. Capability-driven fallback     ← for new recipes lacking bespoke UI
+4. Missing-metadata safety        ← never blank/broken; report gaps for cleanup
+```
+
+**Layer 1 — Generic recipe renderer.** Renders any recipe from catalog presentation metadata: `title`, `description`, `bestFor`, `notFor`, `memberBehavior`, `ownerControls`, `supportSystems`, `designTokens`, `capabilities`, `structuralLabel`, `changeLater`. This is the floor; every recipe gets a polished card and configurator from this alone.
+
+**Layer 2 — Recipe-specific enhancement.** A registry maps `recipe.key → { card?, configurator?, preview? }`. Hearth, Open Hours, and Channel Hub register rich previews and bespoke control groupings. The registry is **lookup-by-key with graceful fallthrough** — a missing entry falls to Layer 1/3, never throws.
+
+```js
+// pseudo-contract — NOT a hardcoded switch on the recipe set
+const ENHANCEMENTS = {
+  hearth:      { preview: HearthPreview,     controls: hearthControlGroups },
+  open_hours:  { preview: OpenHoursPreview,  controls: openHoursControlGroups },
+  channel_hub: { preview: ChannelHubPreview, controls: channelHubControlGroups },
+};
+function enhancementFor(key) { return ENHANCEMENTS[key] ?? {}; } // never throws
+```
+
+**Layer 3 — Capability-driven fallback preview & controls.** For a recipe with no Layer-2 entry, the UI builds a preview and controls **from capability metadata**, mapping each known capability group to a generic block:
+
+| Capability flag | Generic preview block | Generic control |
+|---|---|---|
+| `promptEngine` | "Live prompt" block w/ sample answers | prompt energy / response shape |
+| `cadence` | "Scheduled ritual" block w/ countdown | rhythm (daily/weekly), duration |
+| `traces` | presence/trace strip | trace emphasis |
+| `dropsPins` | pinned-item block | pin behavior |
+| `roomsChannels` | rooms/channels list | structure (rooms, public/private) |
+| `archive` | archive teaser | archive visibility |
+| `streaks` | participation chip | streak visibility |
+| `mediaFeed` | media/feed grid | content model, composition |
+| `memberTools` | member roster block | permissions |
+| (design controls) | palette/typography applied | from `allowedDesignControls` |
+
+Unknown capability groups render as a neutral, labeled "capability" chip rather than breaking. The fallback preview is **never** blank and **never** shows `0 rooms / 0 channels` as a headline.
+
+**Layer 4 — Missing-metadata safety.** If a recipe lacks presentation copy or preview metadata, the UI still renders a polished generic card and a safe preview, and **reports the missing fields** (dev console + an optional in-UI "incomplete presentation data" affordance visible only in an internal/debug mode) so the gap can be cleaned up. Degrade gracefully; never crash; never show raw nulls.
+
+### 6.3 Implementer instruction (non-negotiable)
+
+- **Do not** build the gallery, configurator, or preview as a `switch (recipe.key)` that enumerates only the current recipes. Build the generic renderer first, then *attach* enhancements.
+- **Do not** gate a recipe's existence on a frontend constant. The recipe set comes from `GET /verses/builder/catalog`.
+- A future recipe must be able to appear with title, description, member behavior, owner controls, support systems, allowed design controls, compile-preview output, a generic preview, and an optional custom enhancement — **with zero creator rebuild.**
+- Test this explicitly (§19): inject a synthetic catalog recipe with only Layer-1 metadata and assert the creator renders it end-to-end (card → configurator → preview → review).
+
+---
+
+## 7. New Information Architecture / Flow
+
+Six semantic steps. Create is the terminal action of Step 6; handoff follows. The stepper shows meaningful names and progress, never "Stage n of 5."
+
+```
+1 · Name the place      2 · Choose the kind     3 · Shape how it works
+4 · Look & feel         5 · Access & safety      6 · Launch & create  → Command Panel Setup
+```
+
+The whole flow is a **two-pane studio**: a working pane (left/top) and a **persistent Live Preview** (right/drawer) that is present at every step.
+
+### Step 1 — Name the place
+*Purpose:* identity. *Fields:* Verse name, slug (with availability), short tagline (optional), description (optional). *Preview:* identity card, URL preview, name rendered into the live shell chrome.
+
+### Step 2 — Choose the kind of place
+*Purpose:* choose the lived outcome in human language. *UI:* `DynamicRecipeGallery` of `OutcomeRecipeCard`s, catalog-driven. Each card shows: what members do · what the owner controls · best for · not good for · systems included · a behavior thumbnail · change-later & structural labels. Known recipes (Hearth, Open Hours, Channel Hub) get rich thumbnails; future recipes get the generic card. *Preview:* updates to the selected recipe's behavior preview.
+
+### Step 3 — Shape how it works
+*Purpose:* recipe-specific configuration, framed as member experience. *UI:* `BehaviorConfigurator`, driven by recipe capability metadata.
+- *Hearth:* mood/energy, prompt energy, presence/trace emphasis, drop/pin behavior, quiet ↔ active.
+- *Open Hours:* cadence rhythm, ritual duration, response style, archive/streak visibility, host-led ↔ member-led.
+- *Channel Hub:* room/channel structure, public/private rooms, conversation density, moderation/access posture.
+- *Future:* generic capability-driven controls derived from `capabilities` + `allowedDesignControls`.
+
+### Step 4 — Look & feel
+*Purpose:* visual design. *Controls:* palette, accent, typography, density, motion, background/empty-state feel, recipe-specific visual defaults, plus any custom controls from the catalog. Every change re-renders the preview. Each control is labeled **can change later in Command Panel** or **structural / harder to change**.
+
+### Step 5 — Access & safety
+*Purpose:* who can enter, and what systems protect/assist the Verse. *Controls:* invite-only / unlisted / public (if supported), member permissions, moderation level, and the `SupportSystemsPanel` showing attached systems with status. Room/structure toggles appear **only** for recipes that have rooms — never for Hearth/Open Hours.
+
+### Step 6 — Launch & create
+*Purpose:* show what will be created, then create. *Shows:* member-view preview, owner-view preview, Command Panel Setup preview, attached support systems, day-one setup checklist, generated runtime surfaces in plain language, calm warnings/errors from compile-preview, change-later vs structural. *Action:* **Create my Verse** → success state → route to compiled default surface → open Command Panel Setup (or highlight the launcher with a setup prompt). Optional advanced disclosure holds the technical compile summary.
+
+---
+
+## 8. Step-by-Step Screen Requirements
+
+For every step, the contract:
+
+**Global (all steps)**
+- Persistent Live Preview visible (desktop: right pane; mobile: drawer/tab — §16). Preview never disappears.
+- Semantic stepper with named steps, current-step emphasis, completed/locked states, and back/next that preserves state.
+- Sticky primary action (Next / Review / Create) reachable without scrolling on mobile.
+- All copy passes the **no-jargon** check (§13): no archetype/variant/default-surface/posture/`aesthetic_club`/resolved-token strings in primary copy.
+
+**Step 1 — Name**
+- Required: name. Optional: tagline, description. Slug auto-derives from name, editable, with live availability (Available / Taken / Checking) — non-color-only indicators (icon + text).
+- Preview: identity card + `rora.app/verse/<slug>` + name in shell chrome.
+- Validation: name length, slug charset, reserved-slug rejection (calm inline messages).
+
+**Step 2 — Kind**
+- `DynamicRecipeGallery` from catalog. Cards filterable/groupable if the catalog provides groups; otherwise a flat responsive grid.
+- `OutcomeRecipeCard` content (§15) is required for every card; unknown recipes use Layer-1 generic content.
+- Selecting a card sets the recipe and updates the preview. Selection is non-color-only (check + ring + label). Keyboard-navigable.
+- "Coming soon" recipes are visibly non-selectable (disabled state), labeled honestly, never shown as primary options.
+
+**Step 3 — Shape**
+- Controls grouped by the recipe's capability metadata; each control has a plain title + one-line outcome.
+- Never render rooms/channels controls for recipes without `roomsChannels`.
+- Each control labeled change-later or structural where relevant.
+- Preview reflects each change (e.g. Hearth "quiet ↔ active" changes presence density in the preview).
+
+**Step 4 — Feel**
+- Palette swatches (curated, 3–5), accent, typography buckets, density, motion, background/empty-state. Custom controls from catalog appended.
+- Live preview re-renders on every change. Provide a member/owner and desktop/mobile toggle on the preview.
+- Labels: structural vs change-later.
+
+**Step 5 — Access & safety**
+- Privacy options as cards (invite-only / unlisted / public-if-supported) with one-line consequences.
+- `SupportSystemsPanel` (§11) grouped: Required Rora systems · Recipe systems · Owner tools · Platform-managed/future — each with status chip.
+- Recipe-appropriate structure controls only (rooms seeding for Channel Hub; nothing room-like for Hearth/Open Hours).
+
+**Step 6 — Launch & create**
+- Launch preview with member view, owner view, Command Panel Setup preview, support systems, setup checklist, plain-language surfaces, warnings.
+- Plain-language runtime line instead of `0 rooms / 0 channels`: e.g. *"Single-room Hearth. No channels. Members enter one shared prompt room."* / *"Launches as one ritual room with cadence, responses, archive, and setup tasks."*
+- Create button with loading + success + error states. On success: route by compiled default route; open Command Panel Setup.
+
+---
+
+## 9. Component Map
+
+| Component | Role | Layered? | Notes |
 |---|---|---|---|
-| **Daily Ritual** (default) | twilight indigo (`--acc #9aa6f5`) | "three words for today" (daily) | a club with standing hours |
-| **Weekly Club** | deep plum | Mon question · Wed show-&-tell · Fri wind-down | a salon that meets on a schedule |
-| **Standup** | slate utility | daily check-in + blocker | a team's gentle daily |
-
-A variant **must not violate the recipe's structural contract.** A Hearth variant cannot add a scheduler (that is Open Hours); an Open Hours variant cannot drop the cadence (that is Hearth).
-
-### 4.3 Hearth and Open Hours are siblings, not modes of each other
-
-They differ **structurally** (Open Hours has a scheduler + ritual lifecycle + archive that Hearth has no concept of), not by **scale**. Therefore they are **two recipes**, not two modes of one recipe — consistent with the V3A rule that mode = capacity, not structure. They share primitives; they do not share a structural contract.
+| `CreatorShell` | Full-screen creation studio (desktop/tablet/mobile) | — | Two-pane on desktop; stacked + preview drawer on mobile. Replaces the cramped modal. |
+| `CreatorStepper` | Semantic stepper | — | Named steps, progress, completed/current/locked states; keyboard + screen-reader labels. |
+| `WorkingPane` | Hosts the current step's controls | — | Scrollable; sticky action bar. |
+| `LivePreviewPanel` | Behavior-first preview | ✅ | member/owner + desktop/mobile toggles; renders via the layered model. |
+| `DynamicRecipeGallery` | Catalog-driven recipe selection | ✅ | Grid/grouping from catalog; no hardcoded recipe set. |
+| `OutcomeRecipeCard` | One recipe, outcome-framed | ✅ | Generic (Layer 1) + enhanced thumbnail (Layer 2); disabled "coming soon" state. |
+| `BehaviorConfigurator` | Recipe-specific controls | ✅ | Bespoke groups for known recipes; capability-driven groups for the rest. |
+| `SupportSystemsPanel` | Attached systems + status | ✅ | Required / recipe / owner / platform-managed grouping; status chips. |
+| `ChangeLaterPanel` | What can change later in Command Panel | — | Reused across steps as inline labels + a Step-6 summary. |
+| `LaunchReview` | Final day-one preview (not a compiler dump) | ✅ | member/owner/Command-Panel previews, checklist, surfaces, warnings. |
+| `CommandPanelHandoffCard` | What happens after create | — | Mirrors certified Command Panel Setup; sets expectation for next action. |
+| `MobilePreviewDrawer` | Keeps preview reachable on mobile | — | Bottom drawer / tab; sticky action remains visible. |
+| `StatusChip` | included / optional / platform / deferred | — | Non-color-only (icon + label). |
+| `Field`, `Toggle`, `Choice`, `Swatch` | Form atoms | — | Reuse Rora tokens; accessible labels + focus rings. |
 
 ---
 
-## 5. Global Primitives Model
+## 10. Data / API Mapping
 
-Per V3A §5: a global primitive is a reusable capability shared across recipes. A recipe **declares it uses** a primitive and **configures within allowed limits**; it does not own it.
+The UI maps to **existing** contracts. Do not add endpoints for the visual rebuild.
 
-### 5.1 Primitives reused as-is (certified substrate — found in repo)
+### 10.1 Endpoints
 
-| Primitive | Source (repo) | Hybrid Club's use |
+| Endpoint | Used by | Notes |
 |---|---|---|
-| Instance identity | `verseArch/shared/verseInstanceRef.js` | route by `slug`; scope all state by `verseId` / `recipeInstanceId`. |
-| Membership / subaccount | `identityService` · `verse_sub_accounts` | `(verse_id, subaccount_id)` is the only member linkage; member cards. |
-| Design Primitive | compiler → runtime tokens | palette / accent / typography / density / surface — **and ambient state tints these tokens** (see §6.2). |
-| Action Sheet | `verseArch · actionSheet` | intent sheets: set mood · write prompt · pick rituals · leave trace · moderate · design. |
-| Setup Checklist | `setup_checklist_tasks` | owner activation tasks; server-backed; mode/variant-aware. |
-| Suggested Objects | `compiled_payload suggestions` | suggested prompts / rituals / moods; accept→create; dismiss persists. |
-| Permission + Visibility | `controlTaxonomy.js` · `mutationSafety.js` | role×action matrix; public / members-only / invite-only / request / hidden / archived. |
-| Invite / Join | `verseHubService` · `verseBridgeService` | copy / QR / DM-to-Rora-user; expiry + max-uses; respects visibility. |
-| Member / Presence surface | `verseActivityService` · `realtimeTokenService` | live membership + presence; **Presence Trace (§5.2.3) extends this**. |
-| Owner control plane | `controlPlane/controlOverviewService.js` | owner overview, audit, mutation safety, assistance. |
-| Support catalog + state | `controlPlane/roraSupportCatalog.js` | `supportState.presence` / `.chat` → dot / banner / tint. |
-| Moderation hooks | `moderationRoutes.js` · report schemas | text/link/media + verse moderation targets, reused per object (prompt answers, traces, notes). |
-| Event / Activity context | `eventInstanceContext.js` · `verseEventService.js` | **Cadence (§5.2.4) is built on this**; activity aggregation; inbox. |
-| Feed instance plan | `feedInstancePlan.js` | instance-native scoping pattern reused for prompts/responses/traces. |
-| Analytics instance context | `analyticsInstanceContext.js` | participation, retention, support counts. |
-| Saved + reactions | `savedContentService` · `verseLikeService` · `feedInteractionService` | reactions on prompts/responses/traces; saved rituals. |
+| `GET /verses/builder/catalog` | Step 2 gallery, Step 3 controls, Step 5 support lists | Source of the recipe universe; **never** hardcode the set. |
+| `POST /verses/builder/compile-preview` | Step 6 launch preview, live warnings | Returns `progressBuild`, `payloadPreview`, resolved manifest + default route, warnings/errors. |
+| `POST /verses/create` | Step 6 Create action | Returns created Verse + compiled manifest/default route + setup tasks. |
+| `PATCH /verses/:id/admin/config` | (post-create, Command Panel) | Not the creator's job; referenced for handoff continuity. |
 
-### 5.2 New global primitives these recipes unlock
+### 10.2 Data sources → UI
 
-These are unlocked by hybrid_club but generalize to future recipes — therefore they are **global primitives**, not recipe-private.
-
-#### 5.2.1 Prompt Engine — **the spine of both recipes** (P0)
-
-**Concept.** A *Prompt* is a small social question with a defined response shape; a *Response* is a member's lightweight answer. This is the lowest-cost social mechanic on the platform: participation is one tap, not a written post.
-
-**Why it's a primitive.** Hearth, Open Hours, and at least three future hybrid_club / creator-hub recipes all want "ask the room one small thing." Per the >2–3 rule, it is a primitive.
-
-**Data model.**
-```
-verse_prompts {
-  id                uuid pk
-  verse_id          uuid   (instance-native scope; NOT template key)
-  recipe_instance_id uuid
-  text              text
-  response_shape    enum( one_tap | word | short_text | choice | media )
-  response_options  jsonb  -- for one_tap / choice
-  status            enum( draft | live | closed | archived )
-  opens_at          timestamptz null   -- null = always-on (Hearth)
-  closes_at         timestamptz null
-  cadence_id        uuid null  fk verse_cadences  -- null = manual (Hearth); set = ritual (Open Hours)
-  created_by        uuid  (subaccount_id)
-  created_at        timestamptz
-}
-verse_prompt_responses {
-  id          uuid pk
-  prompt_id   uuid fk
-  verse_id    uuid   (denormalized for instance-native queries)
-  subaccount_id uuid
-  value       jsonb  -- shape-dependent
-  created_at  timestamptz
-  edited_at   timestamptz null
-  unique(prompt_id, subaccount_id)  -- one response per member per prompt (editable)
-}
-```
-
-**Runtime behavior.**
-- Exactly one prompt per verse is `live` at a time in Hearth (always-on, manually rotated by host). Open Hours may have one `live` ritual instance at a time + a queue.
-- Responding upserts into `verse_prompt_responses` (one per member, editable until close).
-- Closing a prompt sets `status=closed`; archiving sets `archived`. Responses persist with the prompt.
-- Reactions on responses reuse `feedInteractionService`.
-
-**Control surface.** Host: create/edit/rotate/close prompt (Action Sheet). Member: respond / edit own / react. Reuses Permission Model (`prompt.create` = owner+cohost; `prompt.respond` = member).
-
-**Compiler/manifest contract.** Recipe declares `primitiveBindings.prompt = { shapesAllowed, alwaysOn: bool, maxOptions, seed: [...starter prompts to WRITE LIVE] }`.
-
-**Acceptance.** A freshly created Verse has ≥1 live prompt row in `verse_prompts` (written at creation, not manifest-baked) and the lounge renders it from the live row by `verse_id`.
-
-#### 5.2.2 Ambient Room State (P1)
-
-**Concept.** A latest-wins room atmosphere — Hearth's **Mood** ("slow & golden") and Open Hours' weekly **Theme**. It is *felt*: it tints the Design-Primitive tokens (see §6.2) and is shown on entry.
-
-**Data model.**
-```
-verse_ambient_state {
-  verse_id    uuid
-  kind        enum( mood | theme )
-  label       text          -- "slow & golden" / "things we're proud of"
-  warmth      smallint null -- 0..100, drives token tint for mood
-  accent      text null     -- optional accent override token
-  set_by      uuid (subaccount_id)
-  set_at      timestamptz
-  primary key (verse_id, kind)   -- latest-wins; optional *_history table for memory
-}
-```
-**Runtime.** Set via Action Sheet (host). On read, the runtime resolves ambient → token overrides layered on the variant's base palette (bounded by `allowedDesignControls`). **Felt, not decorative**: it changes the entry experience and persists between sessions.
-
-**Why a primitive.** Mood/theme generalizes to any presence-forward recipe.
-
-#### 5.2.3 Presence Trace (P1) — extends the Member/Presence surface
-
-**Concept.** A lightweight mark of presence left in the room — a check-in, a wave, a soft note, a "lit the fire". Distinct from a Response (which answers a prompt) and from a message (there are none). Traces **fade by recency**.
-
-**Data model.**
-```
-verse_presence_traces {
-  id           uuid pk
-  verse_id     uuid
-  subaccount_id uuid
-  kind         enum( check_in | wave | note | reaction )
-  note         text null
-  surface_ref  jsonb null   -- optional: which surface/corner it was left in
-  created_at   timestamptz
-  expires_at   timestamptz  -- recency window (e.g. 48h); pruned on a job
-}
-```
-**Runtime.** Extends the existing Presence surface with a trace stream; presence "who's around now" is reused as-is, traces add the "what they left" layer. Moderated as text.
-
-**Why a primitive.** Any soft-presence surface (incl. future Corners/Parlour) reuses traces.
-
-#### 5.2.4 Cadence / Scheduler (P2) — Open Hours only, built on Event context
-
-**Concept.** A recurrence engine that **spawns Prompt instances on a schedule** and opens/closes them. This is what turns a Prompt into a Ritual.
-
-**Data model.**
-```
-verse_cadences {
-  id              uuid pk
-  verse_id        uuid
-  prompt_template jsonb   -- text + response_shape + options for spawned prompts
-  recurrence      enum( daily | weekly | custom )
-  recurrence_spec jsonb   -- e.g. { days:[1,3,5], openTime:"18:00", durationHours:4 }
-  timezone        text
-  status          enum( active | paused )
-  next_run_at     timestamptz
-  last_run_at     timestamptz null
-}
-```
-**Runtime.** A scheduled job (built on `eventInstanceContext` / `verseEventService`) reads due cadences, **writes a new `verse_prompts` row** (`cadence_id` set, `opens_at`/`closes_at` populated, `status=live`), closes the prior instance, and emits reminders via the Notification/inbox primitive. **The ritual instance IS a Prompt row** — no separate table. Archive = `verse_prompts WHERE cadence_id IS NOT NULL AND status=archived`.
-
-**Why a primitive.** Recurrence generalizes to events, recurring spotlights, scheduled drops — reused widely.
-
-### 5.3 Extensions required to EXISTING systems (and exactly how)
-
-Several systems listed in §5.1 are *not* pure reuse — they need a **defined extension** to support hybrid_club. None of these is a rewrite; each is an additive change to a system that already exists. **The implementing agent must treat each row below as a required work item with the stated how-to.** Anything not listed here is reused exactly as-is.
-
-| # | System (repo) | What it does today | Extension required | How (concrete) | Phase |
-|---|---|---|---|---|---|
-| E1 | **Compiler** (`builder_config`→manifest) | Validates Channel Hub recipe; emits manifest-baked starter rows | Validate the new `primitiveBindings` (prompt/ambient/trace/cadence); **write seeds to live tables at creation** instead of baking render rows; reject channel-rail nav | Add `validatePrimitiveBindings()`; add a `seedLiveRows(verseId, manifest)` step in the instance-creation service that inserts the seed prompt/ambient/cadence/owner-presence rows; add `navigationSkin ∈ {single-room,lobby}` guard | P0 |
-| E2 | **Design Primitive** (runtime tokens) | Resolves owner design choices → tokens | Add `single-room` + `lobby` navigation skins; accept **ambient-state token overrides** bounded by `allowedDesignControls` | Add the two skins to the skin registry; implement `mergeBounded(variant, ownerOverrides, ambient.resolveTokens())` (§6.2) with a `maxTokenDelta` clamp so a mood can never break contrast | P0 (skins) / P2 (ambient) |
-| E3 | **Permission Model** (`controlTaxonomy.js`) | role×action matrix for chat actions | Register new actions | Add `prompt.create`, `prompt.edit`, `prompt.respond`, `mood.set`, `trace.leave`, `trace.feature`, `cadence.edit`, `response.feature` to the matrix with role defaults (owner/cohost vs member) | P1→P4 (per feature) |
-| E4 | **Member / Presence surface** (`verseActivityService`) | Live membership + presence list | Add a **trace association** + a "passed through / soft status" read model so presence shows *what people left*, not just who's online | Join `verse_presence_traces` into the presence read; add a `recentTraces(verseId, window)` query; presence row renders status from latest trace per member | P2 |
-| E5 | **Pins / Rules primitive** | Pins messages/channels | Generalize **pin target** from message/channel to **any verse object ref** (a prompt, a trace, an external drop) | Change pin target from `{channelId,messageId}` to a polymorphic `{verseId, objectType, objectId}`; Hearth's Pinned Drop pins an arbitrary object | P3 |
-| E6 | **Feed instance plan** (`feedInstancePlan.js`) | Instance-native posts scoped by `verse_id` | Support a **lightweight `thought` post kind** with no title and **no required `channel_id`** (Channel Hub assumed one) | Add `kind='thought'` to the post schema; make `channel_id` nullable on the verse-scoped path; soft composer writes a `thought` scoped by `verse_id` only | P3 |
-| E7 | **Event / Activity context** (`eventInstanceContext.js`) | Instance-native events + activity aggregation | Add a **recurrence driver** that spawns generic instances on a schedule, and an **archive read model** | Extend the event scheduler with a `cadence` source that calls `seedLiveRows` to spawn a `verse_prompts` instance; add `archivedInstances(verseId)` aggregation reused by the Archive surface | P4 |
-| E8 | **Notification / inbox primitive** | Verse notifications | Add a **scheduled reminder** type tied to `cadence.next_run_at` | Register a `ritual_opening` notification scheduled at `next_run_at − leadTime`, opt-in per member; delivered through existing inbox | P4 |
-| E9 | **Setup Checklist** (`setup_checklist_tasks`) | Server-backed owner tasks, complete on real actions | Register **new task templates** + completion triggers for hybrid_club | Add task templates (set-mood, write-first-prompt, invite, set-cadence) keyed by recipe; wire completion to the `mood.set` / `prompt.create` / `cadence.edit` mutations | P3 (Hearth) / P5 (Open Hours) |
-| E10 | **Suggested Objects** | Suggests rooms/channels | Add **suggestion providers** for prompts / rituals / moods | Register providers returning verse-aware suggested prompts/rituals; accept→create via Prompt/Cadence CRUD; dismiss persists (reuse existing dismiss store) | P3 / P5 |
-| E11 | **Action Sheet system** | Intent-bound sheets (invite/create/edit/moderate) | Register **new intents + sheet schemas** | Add `set-mood`, `write-prompt`, `leave-trace`, `pick-rituals`, `edit-cadence`, `feature-response` intents with their field schemas; reuse sheet chrome | P1→P4 (per feature) |
-| E12 | **Moderation hooks** (`moderationRoutes.js`) | text/link/media + verse moderation targets | Register **new moderation targets**: prompt response, presence trace, shared note | Add target patterns for the three object types reusing existing text/media classifiers + report schemas; no new classifier needed | P1 (responses) / P2 (traces) |
-| E13 | **Analytics instance context** (`analyticsInstanceContext.js`) | Instance-native activity/health counts | Add **new metric definitions** | Define `promptResponseRate`, `checkInCount`, `ritualParticipation`, `streakRetention`, `moodChangeFreq`, `reminderCTR`; emit from the respective mutations | P1→P5 (per feature) |
-| E14 | **Realtime token service** (`realtimeTokenService`) | Realtime presence channels | Add **topics** for the live response stream + trace fan-out (polling fallback always available) | Add `prompt:{id}:responses` and `verse:{id}:traces` topics; clients subscribe on the lounge; degrade to polling if realtime unavailable | P2 (traces) / P4 (responses) |
-
-**Reading this table.** Columns E-numbers are stable references for the phasing agent. The *How* column is intentionally concrete but leaves integration latitude (naming, file placement) to the implementer per §14. If a system is in §5.1 but **not** in this table, it is reused with **zero** changes — calling that out explicitly prevents scope creep.
-
-### 5.4 Streaks (recipe state, Open Hours — NOT a primitive yet)
-
-Soft participation cadence (`verse_id, subaccount_id, count, last_at`), materialized from responses. Kept as **Open Hours recipe state**, not a global primitive, until a second consumer appears. Decays on missed cadence. Display only — never punitive.
-
----
-
-## 6. Design Primitive — Hybrid Club's allowed slice
-
-Per V3A §6, each recipe exposes a validated subset of the design vocabulary.
-
-### 6.1 Allowed controls (both recipes)
-
-- palette preset (variant-seeded)
-- accent color (single token)
-- background / banner image
-- typography family/style bucket (display = Cormorant italic by default; body = Inter; mono = JetBrains)
-- density (compact / comfortable / **cozy** default)
-- surface style (graphite / paper / refined / glass)
-- empty-state style (quote / minimal — **never** illustration-heavy)
-- **navigation skin** ∈ `{ single-room, lobby }` only — **NOT rails, NOT channel-tabs** (the guardrail against Channel-Hub drift)
-
-Open Hours additionally exposes:
-- schedule-strip style (week-row / list)
-- response-stream style (cards / minimal lines)
-
-Hearth additionally exposes:
-- mood-band style (gradient / flat / hidden)
-- presence-row style (avatars / summary)
-
-### 6.2 Ambient state binds INTO the Design Primitive
-
-This is the one novel design contract. **Ambient Room State (§5.2.2) resolves to token overrides** layered on the variant palette:
-
-```
-runtimeTokens = mergeBounded(
-   variant.paletteTokens,                 // base
-   designProfile.ownerOverrides,           // owner choices (validated)
-   ambientState.resolveTokens()            // mood/theme tint — bounded by allowedDesignControls
-)
-```
-
-Mood `warmth` shifts accent temperature + background warmth within a safe range; theme `accent` swaps the accent token. **Blocks consume only tokens** — never literals — so a mood change re-tints the whole room with no per-block code. The bound is enforced by the compiler's `allowedDesignControls` so a mood can never break contrast/legibility.
-
-### 6.3 Recipe contract block
-
-```
-recipe.designPrimitive = {
-  controlsExposed:  [ palette, accent, background, typography, density, surface,
-                      emptyState, navigationSkin, ...recipeExtras ],
-  perControlLimits: { navigationSkin: ["single-room","lobby"],
-                      density: ["compact","comfortable","cozy"],
-                      emptyState: ["quote","minimal"] },
-  ambientBinding:   { kind: "mood"|"theme", maxTokenDelta: <safe range> },
-  variantDefaults:  { Cozy:{palette:"warm-ember", mood:"slow & golden"}, ... }
-}
-```
-
----
-
-## 7. The Hearth Recipe
-
-**One-liner.** A warm room with a felt atmosphere: the host sets a mood, members feel it on entry, answer one small always-on prompt, see who's around, and leave a trace.
-
-**Structural contract (permanent).** One room. One always-on Prompt at a time. Ambient Mood. Presence + Traces. **No scheduler. No channels. No threads.** The unit is *mood + prompt + presence*, never a message stream.
-
-### 7.1 Surfaces & regions
-
-| Surface | `surfaceKey` | Region contents | Member actions | Owner-only |
-|---|---|---|---|---|
-| **The Hearth** (lounge / default) | `defaultSurface` | Mood band · presence row · live prompt + answers · pinned drop · soft composer | answer prompt · react · leave a thought · check in | set mood · rotate prompt · pin |
-| **Around Now** | `presence` | Who's here / passed through · trace stream | wave · view member card | feature a trace |
-| **Traces** | `history` | Gentle, recency-faded log of what's been left | react · revisit | — |
-| **Members** | `roster` | Verse-local member cards (private_club_card) | open card · invite | role change · remove |
-| **Host Steward** | `owner` | Set mood · rotate prompt · pin · review check-ins · setup checklist | — | all curation |
-
-**Lounge region map (lounge = the product).**
-```
-┌─ Topbar: versemark · name · "N here" · Invite ───────────────┐
-├─ Mood Band (Ambient): "Tonight the room feels — slow & golden"│  ← felt on entry, tints tokens
-├─ Presence Row: avatars of who's around (+ soft status traces) │
-├─ Prompt Block: "What's the smallest good thing today?" + one- │  ← Prompt Engine, always-on
-│   tap/short answers streaming below                            │
-├─ Pinned Drop (optional): host-pinned single item              │  ← Pins primitive (reused)
-└─ Soft Composer: "leave a thought…"  (no title, no heavy post)  │  ← feed instance plan, verse-scoped
-```
-
-### 7.2 Blocks → systems
-
-| Block | System | Status |
+| Data source | Feeds | Implementer note |
 |---|---|---|
-| Mood Band | Ambient Room State | **NEW (P1)** |
-| Presence Row | Member/Presence surface | reuse |
-| Prompt Block | Prompt Engine | **NEW (P0)** |
-| Trace stream / check-in | Presence Trace | **NEW (P1)** |
-| Pinned Drop | Pins/Rules primitive | reuse (retarget) |
-| Soft Composer | Feed instance plan (verse_id scope) | extend |
-| Member cards | Subaccount card styles | reuse |
-| Invite / Setup / Suggestions | Invite · Setup Checklist · Suggested Objects | reuse |
+| `catalog.archetypes` | grouping / family labels (internal → human map) | Map internal archetype names to human kind-labels; never show raw archetype keys. |
+| `catalog.recipes` | `OutcomeRecipeCard`, gallery | Each recipe's presentation block (title/description/bestFor/notFor/member/owner/systems/capabilities/structuralLabel/changeLater). |
+| modes / variants / starters | Step 3 defaults, Step 4 visual defaults | Internal labels mapped to plain copy; variant = visual+starter preset, not a user term. |
+| design controls / presets | Step 4 controls | Drive palette/accent/typography/density/motion; respect `perControlLimits`. |
+| compile-preview `progressBuild` | Step 6 build/progress state | Show as calm "preparing your Verse," not raw stages. |
+| `payloadPreview` | Step 6 plain-language surfaces | Translate to human runtime surfaces; never dump JSON. |
+| create response → manifest/default route | post-create routing | **Route from this, not from local `defaultSurface`.** |
+| setup tasks | Step 6 checklist + Command Panel handoff | Seeded server-side; render in plain language. |
+| support systems metadata | `SupportSystemsPanel` | Status comes from metadata, not guessed. |
+| Command Panel setup focus | handoff target | Open Command Panel Setup or highlight launcher. |
 
-### 7.3 Owner controls (Host Steward)
+### 10.3 Required implementation notes (contract rules)
 
-- **Set the mood** — Action Sheet: pick a word + warmth; writes `verse_ambient_state`.
-- **Rotate the prompt** — Action Sheet: write/replace the always-on prompt; closes prior, opens new.
-- **Pin a drop** — Pins primitive over any item.
-- **Review check-ins / feature a trace** — light moderation + spotlight.
-- **Setup checklist** (seeded): set tonight's mood · write first prompt · invite three people. Auto-dismiss at 100%.
-
-### 7.4 First-run / empty state
-
-A fresh Hearth is **never dead**: the variant's starter mood is felt immediately, a seeded starter prompt is live (written to `verse_prompts` at creation), and the owner is the first present member. Empty-state style = `quote` or `minimal` (never illustration). This is the cheapest empty-state win on the platform.
-
-### 7.5 Support / safety / analytics
-
-- `supportState.presence` → honesty of "who's around" (degrades gracefully to polling).
-- Moderation: prompt answers + traces moderated as text (reused).
-- Analytics: check-in count, prompt response rate, return rate, mood-change frequency.
+- **Do not expose `template_key`** (`aesthetic_club` is internal lineage only). Strip from all user-facing copy and the review summary.
+- **Do not route from local `defaultSurface`** if the create/compile response carries better truth. Use the compiled manifest/default route.
+- **Do not force `messages`** as default surface for Hearth/Open Hours. (Current bug: local builder state can force `defaultSurface = "messages"` while Hearth/Open Hours compile to feed/default route behavior — see §17.)
+- **Do not show rooms/channels as primary** for single-room recipes. Use plain-language runtime copy.
+- **Use compile-preview warnings/errors calmly** — translate to human messages; never a red stack trace.
+- **Fill or compensate for missing Hearth/Open Hours variant/starter presentation data** — Layer-4 safety must cover gaps while they are patched in the catalog.
+- **Design recipe rendering so future recipes need no creator rebuild** (§6).
 
 ---
 
-## 8. The Open Hours Recipe
+## 11. Compile-Preview Mapping
 
-**One-liner.** The room runs on recurring rituals: a daily/weekly ritual is always live with a countdown; responses gather as a stream; closed rituals become the room's memory.
+`POST /verses/builder/compile-preview` is the source of truth for the launch preview. Map its output to **human** surfaces:
 
-**Structural contract (permanent).** One room. A **Cadence** drives recurring Prompt instances (rituals). One ritual `live` at a time + a visible **week schedule**. Closed rituals **archive**. Soft participation **streaks**. **No channels. No free-chat stream.** Conversation is bounded by ritual instances, not endless channels — the opposite of a server.
-
-### 8.1 Surfaces & regions
-
-| Surface | `surfaceKey` | Region contents | Member actions | Owner-only |
-|---|---|---|---|---|
-| **Today** (lounge / default) | `defaultSurface` | Live ritual + countdown · response stream · streak/cadence chip | respond · react · view all | start/skip · feature response |
-| **This Week** | `schedule` | The week's ritual cadence (Mon/Wed/Fri…) | set reminder · preview | edit cadence |
-| **Responses** | `responses` | All responses to the active ritual, gridded | react · reply | feature |
-| **Archive** | `archive` | Past rituals + best responses — the room's memory | browse · revisit | curate |
-| **Members** | `roster` | Member cards + soft participation streaks | open card · invite | role change |
-| **Host** | `owner` | Choose rituals · set cadence · start/skip · feature · setup | — | all scheduling + curation |
-
-**Today region map.**
-```
-┌─ Topbar: versemark · name · "day N · kept" streak · Invite ──┐
-├─ Live Ritual (Prompt instance): "Three words for today."     │  ← Prompt + Cadence
-│   • countdown chip "closes in 4h"  • "17 in so far"          │
-│   • response composer (shape-aware)                           │
-├─ Response Stream: incoming responses as cards/lines          │  ← Prompt responses, live
-├─ This Week strip (compact): Mon ● Wed ○ Fri ○                │  ← Cadence schedule
-└─ Archive teaser: "142 rituals · the room's memory"           │
-```
-
-### 8.2 Blocks → systems
-
-| Block | System | Status |
+| Compile-preview field | Human surface | Rule |
 |---|---|---|
-| Live Ritual | Prompt Engine + Cadence | **NEW (P0 + P2)** |
-| Response stream | Prompt responses | reuse Prompt Engine |
-| Cadence / scheduler | Cadence primitive (on Event context) | **NEW (P2)** |
-| This Week schedule | Cadence read model | **NEW (P2)** |
-| Archive | Activity aggregation (retarget) + closed prompts | extend |
-| Streak | Open Hours recipe state | **NEW (recipe state)** |
-| Reminder | Notification / inbox primitive | reuse |
-| Weekly Theme (optional) | Ambient Room State | reuse (shared w/ Hearth) |
-
-### 8.3 Ritual lifecycle (the core state machine)
-
-```
-Cadence due  ──► spawn Prompt instance (status=live, opens_at=now, closes_at=now+duration)
-                     │            └─ emit reminders (opt-in)
-                     ▼
-            members respond (upsert responses, editable)
-                     │
-            closes_at reached  ──► status=closed  (stream freezes, becomes read-only)
-                     │
-            host may feature best responses
-                     ▼
-            after grace window  ──► status=archived  (appears in Archive surface)
-                     │
-            next cadence due  ──► new live instance (loop)
-```
-
-At **population 1**, a ritual is still live with a countdown — the room is never silent. This is Open Hours' headline advantage and must be preserved: the scheduler runs regardless of attendance.
-
-### 8.4 Owner controls (Host)
-
-- **Pick rituals + cadence** — Action Sheet: choose ritual prompts, recurrence (daily/weekly/custom), open time, duration, timezone; writes `verse_cadences`.
-- **Start / skip / pause** — manual control over the next instance.
-- **Feature a response** — spotlight within the stream / archive.
-- **Setup checklist** (seeded): pick your rituals · set cadence · invite for the first ritual.
-
-### 8.5 First-run / empty + support / analytics
-
-- Seeded with 3 starter rituals + a week cadence (written live); first instance opens immediately so the room has a heartbeat on day one.
-- `supportState` for reminder-delivery health.
-- Moderation on responses (text/media).
-- Analytics: ritual participation rate, streak retention, archive revisits, reminder opt-in/CTR.
+| `progressBuild` (stages) | "Preparing your Verse" calm progress | Never expose stage tokens; show motion + a short label. |
+| resolved manifest routes | plain-language runtime surfaces | "Members enter one shared prompt room" — not `defaultSurface: messages`. |
+| `payloadPreview` regions/blocks | member-view & owner-view preview blocks | Drives the recipe-specific preview; falls back to capability blocks (§6.2). |
+| rooms/channels counts | plain-language structure line | For single-room recipes, say "single-room, no channels"; **never** `0 rooms / 0 channels` headline. |
+| warnings | calm inline notices | Yellow tone, human text, with a fix hint. |
+| errors | blocking but calm | Explain what to change; keep the user oriented; never a compiler dump. |
+| `Compile OK` / resolved tokens (`hybrid_club → (none) → (none)`) | advanced/debug disclosure only | Hidden behind an "advanced details" toggle, off by default. |
 
 ---
 
-## 9. Manifest / Compiler Contract
+## 12. Preview System Requirements
 
-The compiler emits, per Verse, an executable contract. For both recipes:
+The preview is the heart of the system, rebuilt around **product behavior**, not compiler metadata. It supports **member view / owner view** and **desktop / mobile**, and always shows: identity, privacy/invite posture, the member loop, the owner loop, support systems, what appears on day one, what changes later, and the post-create destination.
 
-```jsonc
-{
-  "archetype": "hybrid_club",
-  "recipe": "hearth | open_hours",
-  "mode": "intimate | open_house | club | broadcast",
-  "variant": "cozy | studio | salon | daily_ritual | weekly_club | standup",
-  "recipeInstanceId": "<uuid>",
-  "verseId": "<uuid>",
-  "slug": "<slug>",                       // ALL routing uses slug, never templateKey
+**Hearth preview** — mood band; always-on prompt with one-tap/short answers; response/trace area; pinned drop; presence row; owner actions (set mood, rotate prompt, pin); first-run setup tasks.
 
-  "routes": {                             // surfaceKey → route; lounge is default
-    "defaultSurface": "/v/:slug",
-    "presence|schedule": "/v/:slug/around | /v/:slug/week",
-    "history|responses": "...", "roster": "...", "owner": "..."
-  },
+**Open Hours preview** — live ritual prompt; cadence/countdown state; response stream; archive affordance; streak/participation chips; owner actions (set cadence, start/skip, feature response); first-run setup tasks.
 
-  "regions": { /* per-surface region → block list, see §7.1 / §8.1 */ },
+**Channel Hub preview** — rooms/channels; member list; moderation/access; setup tasks.
 
-  "designPrimitive": { /* §6.3 — controlsExposed, limits, ambientBinding, variantDefaults */ },
+**Generic capability-driven preview** — derived from catalog + compile-preview fields; fallback blocks per capability group (§6.2); never blank or broken when metadata is incomplete.
 
-  "primitiveBindings": {
-    "prompt":   { "shapesAllowed": ["one_tap","word","short_text"],
-                  "alwaysOn": true,                 // hearth: true; open_hours: false
-                  "seed": [ /* starter prompts WRITTEN LIVE at creation */ ] },
-    "ambient":  { "kind": "mood",                   // hearth: mood; open_hours: theme(optional)
-                  "seed": { "label": "slow & golden", "warmth": 70 } },
-    "trace":    { "kinds": ["check_in","wave","note"], "windowHours": 48 },   // hearth
-    "cadence":  { /* OPEN HOURS ONLY */
-                  "seed": [ { "recurrence":"daily", "openTime":"18:00", "durationHours":4,
-                             "promptTemplate": { "text":"Three words for today.", "shape":"word" } } ] }
-  },
-
-  "starterStructure": { /* what to WRITE to live tables at creation — not render-time fixtures */ },
-  "setupChecklist":   [ /* §7.3 / §8.4 seeded tasks */ ],
-  "suggestedObjects": [ /* suggested prompts / rituals / moods */ ]
-}
-```
-
-**Hard rule (the Channel Hub lesson).** `starterStructure` and `primitiveBindings.*.seed` describe rows to **write to live tables at instance-creation time**. The frontend renders **only** live rows fetched by `verseId`. The manifest never ships rows-to-render. There is no manifest-baked fallback path to fall into.
-
-**Compiler validations.**
-- `designProfile` ⊆ `recipe.designPrimitive.controlsExposed`, within `perControlLimits`.
-- `navigationSkin ∈ {single-room, lobby}` — reject `rails` / `channel-tabs` (anti-drift guard).
-- `prompt.shapesAllowed` ⊆ engine-supported shapes.
-- Open Hours: at least one `cadence.seed` present; Hearth: `cadence` binding absent.
-- All scoping keys present: `verseId`, `recipeInstanceId`, `slug`.
+**Hard rule:** avoid `0 rooms / 0 channels` as primary output for soft-presence recipes. Prefer plain-language behavior copy.
 
 ---
 
-## 10. Recommended Phase Map
+## 13. Copy System
 
-This is the suggested decomposition for the implementing agent. Each phase is independently shippable and leaves the system in a working state. **Hearth ships at end of Phase 3; Open Hours at end of Phase 5.**
+**Tone:** clear, calm, confident — not childish, not technical, not vague marketing fluff.
 
-### Phase 0 — Archetype & recipe scaffolding *(no new social mechanics)*
-- Register `hybrid_club` archetype + `hearth` / `open_hours` recipe metadata in the Recipe Library.
-- Two recipe manifests; compiler validates them; instance creation by `slug`.
-- Single-room shell renders by `verseId` with topbar + empty lounge + member/presence (reused) + invite + setup checklist scaffold.
-- Design Primitive slice wired (palette/accent/typography/density/surface) — static, no ambient yet.
-- **Exit:** a created Verse routes by slug, renders its variant palette, shows the owner present. No prompts yet.
+**For every major choice, provide:** plain title · one-sentence outcome · best for · member behavior · owner control · change-later status · structural status (where applicable).
 
-### Phase 1 — Prompt Engine *(the spine; P0)*
-- `verse_prompts` + `verse_prompt_responses` tables; CRUD; one-response-per-member upsert; reactions via existing interaction service.
-- Prompt Block renders the live `live` prompt by `verseId`; response shapes: one_tap, word, short_text.
-- Seed a starter prompt at instance creation (live row).
-- Moderation on responses; analytics counters.
-- **Exit:** in a Hearth Verse, the always-on prompt renders from a live row and members can answer/edit/react end-to-end.
+**Word swaps (internal → primary user-facing):**
 
-### Phase 2 — Ambient Room State + Presence Trace *(P1)*
-- `verse_ambient_state`; Mood Band; ambient→token resolution bounded by `allowedDesignControls` (§6.2).
-- `verse_presence_traces`; Trace stream; check-in/wave; recency prune job; trace moderation.
-- Host Action Sheets: set mood, leave trace.
-- **Exit:** Hearth lounge is fully alive — mood felt on entry + tints tokens, prompt live, presence + traces flowing.
+| Internal (keep in docs/debug only) | User-facing |
+|---|---|
+| archetype | kind of place |
+| recipe | (named directly: "Hearth," "Open Hours," "Channel Hub") or "how it works" |
+| variant / preset | (a named look/starter; not a user term) |
+| scale mode | size / who it's for |
+| starter structure | what's there on day one |
+| default surface | where people land |
+| layout model / region policy | shape / structure |
+| navigation posture | (omit; derived) |
+| support posture | attached systems |
+| compiler preview | launch preview |
+| generated rooms/channels | what's there on day one |
+| `aesthetic_club` / `template_key` | (never shown) |
 
-### Phase 3 — **Hearth ships** *(hardening)*
-- Pinned Drop (Pins primitive retarget), soft composer (feed instance plan, verse-scoped), Host Steward surface, seeded setup checklist + suggested objects, empty-state polish, support-state wiring.
-- Full QA gate (§12). **Hearth recipe GA.**
+**Canonical recipe copy:**
 
-### Phase 4 — Cadence / Scheduler *(P2)*
-- `verse_cadences`; scheduled job on `eventInstanceContext` spawns/closes Prompt instances; reminders via Notification/inbox.
-- Ritual lifecycle state machine (§8.3); "This Week" read model + schedule strip.
-- **Exit:** in an Open Hours Verse, rituals open/close on cadence automatically; a ritual is always live with a countdown even at population 1.
+> **Hearth — A cozy always-on room.** Members answer a small prompt, leave traces, and keep a quiet sense of presence — without a busy chat.
+> *Best for:* intimate communities, clubs, small rituals. *Owner controls:* mood, prompt, pins, invites, setup. *Can change later:* design, mood, prompts, invites. *Structural:* single-room recipe.
 
-### Phase 5 — **Open Hours ships** *(archive, streaks, hardening)*
-- Archive surface (closed/archived prompts) + curation; Streak recipe state + soft display; feature-a-response; Host scheduling surface; setup checklist + suggestions; broadcast-mode response sampling.
-- Full QA gate. **Open Hours recipe GA.**
+> **Open Hours — A scheduled ritual room.** Members gather around recurring prompts that open and close on a cadence, building a soft rhythm over time.
+> *Best for:* weekly clubs, daily check-ins, structured rituals. *Owner controls:* cadence, ritual prompts, archive, featured responses. *Can change later:* cadence, design, invites. *Structural:* ritual-based single-room recipe.
 
-### Dependency graph
-```
-P0 scaffolding
-   └─► P1 Prompt Engine ──┬─► P2 Ambient + Trace ─► P3 HEARTH GA
-                          └─► P4 Cadence/Scheduler ─► P5 OPEN HOURS GA
-```
-Prompt Engine (P1) is the shared bottleneck; both recipes depend on it. Ambient/Trace (P2) and Cadence (P4) are parallelizable after P1.
+> **Channel Hub — A structured community.** Rooms and channels for ongoing conversation, with member tools and mature owner controls.
+> *Best for:* active communities, multi-topic groups. *Owner controls:* rooms, channels, access, reports, members. *Can change later:* rooms, channels, design, access. *Structural:* room/channel community.
 
 ---
 
-## 11. P0 / P1 Priority Map
+## 14. Support Systems Model
 
-| Priority | Item | Why |
-|---|---|---|
-| **P0** | Prompt Engine (Prompt + Response, live rows) | Spine of both recipes; nothing works without it. |
-| **P0** | Instance-native scoping + slug routing | The Channel Hub failure mode; non-negotiable. |
-| **P0** | Live-seed-at-creation (no manifest-baked render fallback) | Prevents Channel Hub's severed-contract bug. |
-| **P1** | Ambient Room State + token binding | Hearth's identity; the "felt on entry" promise. |
-| **P1** | Presence Trace | Hearth's soft participation; reuses presence. |
-| **P2** | Cadence / Scheduler | Open Hours' heartbeat; built on event context. |
-| **P2** | Archive + Streak | Open Hours' memory + retention. |
-| **P3** | Pinned drop, broadcast sampling, suggestion depth | Polish; deferrable. |
+Support systems are shown as **attached services** with explicit status, never implied-live when deferred.
 
----
+**Status vocabulary (non-color-only — icon + label):** `Included at launch` · `Optional / requestable` · `Platform-managed` · `Owner-configurable` · `Deferred / unavailable`.
 
-## 12. Acceptance Criteria & QA Gates
+**Groups:**
 
-**Shared (both recipes)**
-- [ ] Verse routes by `slug`; all state queries scope by `verseId` / `recipeInstanceId`; **zero** reads keyed on templateKey.
-- [ ] Every rendered object comes from a live table row, fetched by `verseId`. No manifest-baked render fallback exists in the code path.
-- [ ] Blocks consume runtime tokens only — no CSS literals; ambient/variant changes re-skin with no per-block edits.
-- [ ] `navigationSkin` cannot be set to `rails`/`channel-tabs` (compiler rejects).
-- [ ] Permission matrix enforced server-side for every mutation (set mood, prompt CRUD, respond, trace, cadence edit).
-- [ ] Moderation applied to all member text (responses, traces, notes).
-- [ ] Reduced-motion + empty-state + offline/polling-fallback all render content (never a dead room).
+- **Required Rora systems** (always on, owner cannot remove): identity & membership, routing, content delivery, safety floor, moderation base.
+- **Recipe systems** (from the recipe's capabilities):
+  - *Hearth:* Prompt Engine, Ambient Mood, Presence Traces, Drops/Pins.
+  - *Open Hours:* Prompt Engine, Cadence, Scheduler status, Archive, Streaks, Featured Responses.
+  - *Channel Hub:* Rooms, Channels, Access Requests, Reports, Member Accounts.
+  - *Future:* generated from recipe capabilities + support metadata.
+- **Owner tools:** Command Panel Setup, Analytics, Members, Design, Diagnostics.
+- **Platform-managed / future:** recommendations, federation, monetization, advanced identity verification — shown as future/managed, **never** implied live.
 
-**Hearth**
-- [ ] Fresh Verse has a live mood + a live always-on prompt + owner present, at t=0.
-- [ ] Mood change re-tints tokens within the safe range and persists across sessions.
-- [ ] One response per member per prompt, editable until rotation; reactions work.
-- [ ] Traces appear in the stream and fade per the recency window.
-
-**Open Hours**
-- [ ] A ritual is `live` with a correct countdown even with one member.
-- [ ] Cadence spawns the next instance on schedule, closes the prior, emits opt-in reminders.
-- [ ] Closed rituals become read-only and land in Archive after the grace window.
-- [ ] Streaks compute from responses and decay on a missed cadence; never punitive.
-
-**Test plan**
-- Unit: prompt upsert (one-per-member), ambient token-merge bounds, cadence next-run math + timezone, trace prune, streak decay.
-- Integration: **hit the live data path** (do not mock the API — the Channel Hub tests passed because they mocked it). Create Verse → assert live seed rows → respond → close → archive.
-- E2E: create Hearth, set mood, answer prompt, leave trace, refresh → state persists. Create Open Hours, wait for cadence tick (or force), assert new live instance + closed prior + reminder.
-- Load: response stream at broadcast-mode population; presence/trace fan-out.
+The `SupportSystemsPanel` appears in Step 5 and again (summarized) in the Step 6 launch preview.
 
 ---
 
-## 13. Migration / Seed Plan
+## 15. `OutcomeRecipeCard` Content Contract
 
-- **No destructive migration** — these are new recipes; new tables only (`verse_prompts`, `verse_prompt_responses`, `verse_ambient_state`, `verse_presence_traces`, `verse_cadences`, `verse_streaks`).
-- **Seed-at-creation service**: on instance creation, write the variant's seed prompt(s), ambient row, owner presence, setup tasks, and (Open Hours) cadence + first ritual instance — all to live tables.
-- **Backfill**: none required (greenfield).
-- **Rollback**: recipes are additive; disabling the archetype hides the recipes from the builder without affecting `chat_community`.
+Every recipe card must render (Layer 1 from catalog; Layer 2 enhances visuals):
 
----
-
-## 14. Claude Code Implementation Handoff
-
-**Deliberate latitude.** This blueprint specifies the *contract* (data model, lifecycle, surfaces, validations, acceptance), not the integration details. The implementing agent chooses: table/column naming conventions to match repo style, service decomposition, job scheduler mechanism (reuse the existing event-context scheduler), realtime vs. polling thresholds, and React component structure.
-
-**Non-negotiables (do not deviate):**
-1. Instance-native scoping by `verseId` / `recipeInstanceId`; routing by `slug`. Never templateKey.
-2. Live-seed-at-creation; no manifest-baked render fallback. Render only live rows.
-3. **A Ritual is a Prompt with a Cadence** — one `verse_prompts` table serves both recipes; do not fork it.
-4. `navigationSkin ∈ {single-room, lobby}` — never reintroduce a channel rail.
-5. Blocks consume tokens only; ambient binds through the Design Primitive within bounds.
-6. Tests hit the live data path.
-
-**Build order:** follow the Phase Map (§10). Ship Hearth at P3 before starting Open Hours' archive/streak work (P5); the Cadence work (P4) can begin in parallel once the Prompt Engine (P1) is merged.
-
-**Existing-system extensions:** §5.3 (E1–E14) lists every existing system that must be *changed* (not just consumed), with the how and the phase. Treat each E-item as a tracked work item. Any §5.1 system absent from §5.3 is used with zero changes — do not modify it.
-
-**Definition of done per recipe:** all shared + recipe-specific acceptance criteria (§12) pass against the live data path, the design matches `Hybrid Club Design Spec.html`, and the QA gate is green.
+- **Name** (human) + accent.
+- **One-sentence outcome.**
+- **What members do** (2–4 verbs).
+- **What the owner controls** (2–4 items).
+- **Best for** (2–3) and **not good for** (1–2).
+- **Systems included** (chips from recipe capabilities).
+- **Behavior thumbnail** (Layer-2 rich for known recipes; Layer-3 capability thumbnail otherwise).
+- **Change-later** and **structural** labels.
+- **States:** default · hover/focus · selected (check + ring + label, non-color-only) · disabled ("coming soon") · warning (incomplete metadata, internal/debug only).
 
 ---
 
-## 15. Companion Design Artifact
+## 16. Responsive / Mobile Requirements
 
-`Hybrid Club Design Spec.html` is the **authoritative UI source**: the Rora design language (pure-black canvas, pink `#ec3c8a`, gold `#f1b842`, Pacifico wordmark, Cormorant italic names), the shared component library (Prompt Card, Response Row, Mood Band, Presence Row, Trace Item, Ritual Stage, Schedule Strip, Archive Item), and every surface for both recipes rendered desktop + mobile with empty / active / owner states. This `.md` is the system contract; the `.html` is the visual contract. Implement to both.
+**Mobile is first-class.** The current flow hides the preview on small screens; the reconstruction must not lose the preview.
+
+- **Stacked layout:** working pane scrolls; stepper collapses to a compact progress bar with the current step name.
+- **`MobilePreviewDrawer`:** a bottom drawer or a "Preview" tab that brings the live preview forward at any step; member/owner + desktop/mobile toggles inside it.
+- **Sticky bottom action:** Next / Review / Create always visible; never trapped below long forms.
+- **Cards:** single-column, readable; recipe explanation and support systems fully legible (not a cramped side panel).
+- **Collapsible summary:** Step-6 review collapses sections; warnings surface first.
+- **Tap targets ≥ 44px.** No disappearing right panel; no massive context-free forms.
+
+The HTML spec demonstrates the exact mobile behavior (drawer + tab + sticky action).
 
 ---
 
-*End of blueprint. This document is for downstream ingestion: an implementing agent will decompose §10 into executable phases and build one phase at a time into Rora.*
+## 17. Contract Issues to Fix (Phase A — Claude Code)
+
+These are backend/contract corrections the UI must not paper over. Fix before/with Phase B.
+
+1. **Default-surface mismatch.** *Confirmed:* in `VerseCreatorFlow.jsx`, both the catalog-default effect and the recipe-select handler call `setDefaultSurface("messages")` whenever a recipe is chosen — yet Hearth/Open Hours compile to feed/default route behavior. *Fix:* derive default surface from the compiled manifest; never force `messages` for single-room recipes.
+2. **Post-create routing.** *Confirmed:* `create()` navigates to `` `/verse/${verseSlug}/${builderConfig.defaultSurface || "feed"}` `` — local builder state, not the compiled manifest's default route. *Fix:* route to the compiled backend/manifest default route from the create response.
+3. **Command Panel handoff.** *Fix:* after create, open Command Panel Setup (or highlight the launcher with a setup prompt) — the certified owner-control destination.
+4. **`aesthetic_club` / `template_key` leakage.** *Fix:* keep `template_key` internal; remove from all user-facing copy and the review summary.
+5. **Catalog presentation gaps.** *Confirmed:* the builder catalog exposes recipes only for `chat_community → channel_hub`; Hearth and Open Hours have live runtimes but no builder-catalog recipe entry. *Fix:* register `hearth` + `open_hours` recipes (under `hybrid_club`) with full presentation + capability metadata; document/patch missing variant/starter copy; until patched, Layer-4 safety compensates.
+6. **Recipe/variant/starter labels.** *Fix:* correct mislabels (e.g. "Hybrid Club / Mixed Club" framing; Hearth/Open Hours must not read as rooms/channels products).
+7. **Dynamic-fallback contract.** *Fix:* confirm the catalog returns enough presentation + capability metadata for Layer-1/Layer-3 rendering; define the capability vocabulary (§6.2) in the catalog schema.
+
+---
+
+## 18. Implementation Sequencing
+
+**Recommended split: two passes.** One pass is possible but not advised — the contract bugs (§17) would force the new UI to compensate for a lying backend, and the dynamic-fallback contract needs catalog schema confirmation that is cleaner to land first.
+
+### Phase A — Contract cleanup (Claude Code)
+- Repo audit reconciliation note (§4).
+- Fix default-surface derivation; post-create routes by compiled default route.
+- Wire post-create handoff to Command Panel Setup.
+- Remove `template_key`/`aesthetic_club` from user-facing surfaces.
+- Patch or document catalog presentation gaps; define the capability vocabulary in the catalog schema.
+- Correct recipe/variant/starter labels; ensure Hearth/Open Hours never resolve to rooms/channels copy.
+- **Exit:** the three endpoints return clean, human-mappable data; routing + handoff are correct; the capability contract is defined.
+
+### Phase B — Visual creator rebuild (Codex)
+- Build `CreatorShell` + `CreatorStepper` + six steps per §7–§8.
+- Build the layered rendering model (§6): generic renderer → enhancement registry → capability fallback → missing-metadata safety.
+- Build `DynamicRecipeGallery` / `OutcomeRecipeCard`, `BehaviorConfigurator`, `SupportSystemsPanel`, `LivePreviewPanel` (Hearth/Open Hours/Channel Hub/generic), `LaunchReview`, `CommandPanelHandoffCard`, `MobilePreviewDrawer`.
+- Wire to existing endpoints (§10); map compile-preview (§11).
+- Mobile-first preview (§16); accessibility (§20).
+- Tests + screenshots (§19).
+- **Exit:** the spec's acceptance criteria (§21) are green against the live data path.
+
+Phase B may begin on the gallery/preview shells in parallel with Phase A using catalog fixtures, but must not ship until Phase A's contract is live.
+
+---
+
+## 19. Testing Requirements
+
+- **Dynamic-recipe test (must-have):** inject a synthetic catalog recipe with **only Layer-1 metadata** and assert the creator renders it end-to-end — card → configurator → preview → review — with no crash and no blank preview. This is the guardrail against re-hardcoding.
+- **Capability-fallback test:** a recipe with `{ promptEngine, cadence }` but no Layer-2 entry produces a capability-driven preview with prompt + ritual blocks.
+- **Missing-metadata test:** a recipe missing presentation copy renders the generic card + safe preview and reports the gap (no nulls shown).
+- **Routing test:** create a Hearth and an Open Hours Verse; assert routing uses the compiled default route, **not** `messages`.
+- **Handoff test:** after create, Command Panel Setup opens (or the launcher is highlighted with a setup prompt).
+- **No-jargon test:** snapshot all user-facing copy; assert absence of `archetype`, `variant`, `default surface`, `posture`, `aesthetic_club`, `template_key`, resolved-token strings, and `0 rooms / 0 channels` for single-room recipes.
+- **Preview-parity test:** member-view and owner-view previews render for each known recipe and for the generic fallback.
+- **Responsive test:** preview reachable on mobile via drawer/tab at every step; sticky action visible; tap targets ≥ 44px.
+- **A11y test:** keyboard traversal of stepper + gallery + controls; visible focus; selection not color-only; screen-reader labels for preview toggles and status chips; contrast AA.
+- **Compile-preview tests:** warnings/errors render calmly; advanced disclosure hidden by default.
+- **Integration (hit the live path, do not mock the API):** catalog → compile-preview → create → manifest default route → handoff.
+
+---
+
+## 20. Accessibility Requirements
+
+- Full keyboard navigation (stepper, gallery, controls, preview toggles); logical tab order; no keyboard traps.
+- Visible focus rings on every interactive element.
+- Selection indicators are **not color-only** — pair color with an icon (check) + ring + text label.
+- Status chips pair color with icon + label.
+- Labeled controls (explicit `<label>`/`aria-label`); error/warning text is descriptive, not just a red border.
+- Screen-reader labels for preview member/owner + desktop/mobile toggles and the mobile preview drawer.
+- Contrast meets AA on the dark canvas (the Rora tokens already satisfy this; verify accents on panel backgrounds).
+- Mobile tap targets ≥ 44px; respect `prefers-reduced-motion` (previews render content, not pre-animation hidden states).
+
+---
+
+## 21. Risks, Non-Goals & Acceptance Criteria
+
+### 21.1 Risks
+- **Re-hardcoding the recipe set** under deadline pressure — mitigated by §6.3 and the §19 dynamic-recipe test.
+- **Backend not cleaned first** — the UI ends up compensating for `messages` default / `template_key` leakage; mitigated by sequencing Phase A first (§18).
+- **Catalog presentation gaps** for Hearth/Open Hours — mitigated by Layer-4 safety until patched.
+- **Preview scope creep** — keep previews behavior-first and recipe-scoped; do not rebuild full runtime surfaces.
+
+### 21.2 Non-Goals
+Verse Resources creator; monetization creator; advanced federation setup; full admin/Command Panel replacement; compiler rewrite; new DB models; recipe migration flow; public template marketplace; full onboarding tutorial. Future placeholders may exist but must not distract from the core recipes.
+
+### 21.3 Acceptance Criteria (GREEN)
+- [ ] Markdown blueprint + standalone HTML design spec delivered.
+- [ ] Screenshot audit + repo-context audit requirements present.
+- [ ] Dynamic catalog-driven recipe system with the four-layer model + future-recipe fallback.
+- [ ] Behavior-first recipe selection; recipe-specific + generic capability-driven previews.
+- [ ] Support systems visible with explicit status; change-later vs structural labels.
+- [ ] Command Panel handoff specified; mobile-first preview solution.
+- [ ] Backend contract mapping; implementation sequencing; testing requirements.
+- [ ] No user-facing `aesthetic_club`; no rooms/channels primary copy for Hearth/Open Hours.
+- [ ] HTML spec visually demonstrates the new creator (all required screens + component states).
+
+---
+
+## 22. Handoff Summary
+
+- **Phase A (Claude Code):** contract cleanup — default-surface, routing, handoff, `template_key` removal, catalog gaps, labels, capability contract (§17).
+- **Phase B (Codex):** visual creator rebuild — layered rendering model + all components + endpoints + mobile + a11y + tests (§18).
+- **Definition of done:** §21.3 acceptance criteria green against the live data path; UI matches `verse-creator-reconstruction-spec.html`; the §19 dynamic-recipe test passes (a synthetic catalog recipe renders end-to-end with no rebuild).
+
+*End of blueprint. This document is the system + implementation contract; `verse-creator-reconstruction-spec.html` is the authoritative visual source. Build to both.*

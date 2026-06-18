@@ -1542,6 +1542,11 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   const [activePanelData, setActivePanelData] = useState(null);
   const [loadingPanelData, setLoadingPanelData] = useState(false);
   const [showOverflow, setShowOverflow] = useState(false);
+  // When the overflow browser is open, this holds the overflow subaccount the
+  // user drilled into (null = full-panel list). The detail panel then shows
+  // that subaccount full-bleed with a "back to list" control.
+  const [overflowSelectedId, setOverflowSelectedId] = useState(null);
+  const [overflowSearch, setOverflowSearch] = useState("");
 
   const [editMode, setEditMode] = useState(false);
   const [slotDraft, setSlotDraft] = useState(["", "", "", "", ""]);
@@ -2845,9 +2850,151 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     )
   );
 
-  const renderCockpitDetail = ({ isModal = false } = {}) => (
+  const closeOverflowBrowser = () => {
+    setShowOverflow(false);
+    setOverflowSelectedId(null);
+    setOverflowSearch("");
+  };
+
+  // Selecting an orbit slot always wins: it shows that subaccount in the panel,
+  // closing the overflow browser (list or drill-in) no matter what was open.
+  const selectSlot = (id) => {
+    if (id == null) return;
+    setSelectedSubId(id);
+    setShowOverflow(false);
+    setOverflowSelectedId(null);
+  };
+
+  const openOverflowSubaccount = (row) => {
+    if (!row) return;
+    setSelectedSubId(row.id);
+    setOverflowSelectedId(row.id);
+  };
+
+  // Searchable, alphabetised directory of every subaccount. The "All
+  // subaccounts" browser owns the whole detail panel.
+  const subaccountSortKey = (row) =>
+    subaccountVerseLabel(row, getVerseMeta(normalizeVerseKey(row?.verseKey), metaMap), { full: true })
+      .toLowerCase()
+      .trim();
+  const subaccountSearchText = (row) => {
+    const label = subaccountVerseLabel(row, getVerseMeta(normalizeVerseKey(row?.verseKey), metaMap), { full: true });
+    const profile = row?.profileData || {};
+    return `${label} ${profileUsername(profile, row)} ${profileDisplayName(profile, row)} ${row?.verseKey || ""}`.toLowerCase();
+  };
+  const matchesOverflowSearch = (row) => {
+    const q = overflowSearch.trim().toLowerCase();
+    return !q || subaccountSearchText(row).includes(q);
+  };
+  const sortAlphabetically = (rows) => [...rows].sort((a, b) => subaccountSortKey(a).localeCompare(subaccountSortKey(b)));
+
+  const renderOverflowList = ({ isModal = false } = {}) => {
+    const activeRows = sortAlphabetically([...(cockpit.visible || []), ...(cockpit.overflow || [])]).filter(matchesOverflowSearch);
+    const deactivatedRows = sortAlphabetically(cockpit.deactivated || []).filter(matchesOverflowSearch);
+    const hasResults = activeRows.length > 0 || deactivatedRows.length > 0;
+    return (
     <>
       <div className="main-cockpit-detail-head">
+        <div className="main-cockpit-head-copy">
+          <div className="main-cockpit-head-title-row">
+            <h3>All subaccounts</h3>
+          </div>
+        </div>
+        <div className="main-cockpit-detail-head-actions">
+          <button
+            type="button"
+            className="main-icon-btn"
+            onClick={() => {
+              closeOverflowBrowser();
+              if (isModal) setTabletDetailOpen(false);
+            }}
+            aria-label="Close subaccount list"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      </div>
+      <div className="main-overflow-search">
+        <Search size={15} />
+        <input
+          type="text"
+          value={overflowSearch}
+          onChange={(e) => setOverflowSearch(e.target.value)}
+          placeholder="Search subaccounts"
+          aria-label="Search subaccounts"
+        />
+        {overflowSearch ? (
+          <button type="button" className="main-overflow-search-clear" onClick={() => setOverflowSearch("")} aria-label="Clear search">
+            <X size={13} />
+          </button>
+        ) : null}
+      </div>
+      <div className="main-overflow-fullpanel">
+        {!hasResults ? (
+          <p className="main-muted-copy main-overflow-empty">No subaccounts match "{overflowSearch}".</p>
+        ) : null}
+        {activeRows.length > 0 ? (
+          <div className="main-overflow-rows">
+            {activeRows.map((row) => {
+              const meta = getVerseMeta(normalizeVerseKey(row.verseKey), metaMap);
+              const SlotRenderer = resolveCockpitSlotRenderer(row.verseKey);
+              return (
+                <button
+                  key={`overflow-${row.id}`}
+                  type="button"
+                  className={`main-overflow-row${String(selectedSubId) === String(row.id) ? " is-selected" : ""}`}
+                  onClick={() => openOverflowSubaccount(row)}
+                >
+                  <SlotRenderer
+                    slot={row}
+                    meta={meta}
+                    user={user}
+                    inheritedAvatar={mainAccountAvatar}
+                    selected={String(selectedSubId) === String(row.id)}
+                    onClick={() => openOverflowSubaccount(row)}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+        {deactivatedRows.length > 0 ? (
+          <>
+            <p className="main-overflow-subtitle">Deactivated</p>
+            {deactivatedRows.map((row) => (
+              <button key={`deact-${row.id}`} type="button" className="is-deactivated" onClick={() => openOverflowSubaccount(row)}>
+                {subaccountVerseLabel(row, getVerseMeta(row?.verseKey, metaMap), { full: true })} ({row?.deactivationMeta?.duration || "indefinite"})
+              </button>
+            ))}
+          </>
+        ) : null}
+      </div>
+    </>
+    );
+  };
+
+  const renderCockpitDetail = ({ isModal = false } = {}) => {
+    const overflowActive = showOverflow && cockpit.overflow.length > 0;
+    // Full-panel list mode: the overflow browser owns the whole panel.
+    if (overflowActive && overflowSelectedId == null) {
+      return renderOverflowList({ isModal });
+    }
+    // Drilled into an overflow subaccount: show it full-bleed with a back control.
+    const inOverflowDetail = overflowActive && overflowSelectedId != null;
+    return (
+    <>
+      <div className="main-cockpit-detail-head">
+        {inOverflowDetail ? (
+          <button
+            type="button"
+            className="main-overflow-back"
+            onClick={() => setOverflowSelectedId(null)}
+            aria-label="Back to all subaccounts"
+          >
+            <ChevronLeft size={16} />
+            <span>All subaccounts</span>
+          </button>
+        ) : null}
         <div className="main-cockpit-head-copy">
           <div className="main-cockpit-head-title-row">
             <h3 className={`${selectedMeta?.fontClass || ""}${isAestheticVerse(selectedSubaccount?.verseKey, selectedSubaccount?.verseName) ? " main-aesthetic-verse-label" : ""}`}>
@@ -2876,6 +3023,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                 setTabletDetailOpen(false);
                 setMenuOpen(false);
                 setShowOverflow(false);
+                setOverflowSelectedId(null);
               }}
               aria-label="Close overview details"
             >
@@ -2893,46 +3041,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         </div>
       ) : null}
 
-      {showOverflow && cockpit.overflow.length > 0 ? (
-        <div className="main-overflow-panel main-overflow-panel-right">
-          <p>Overflow subaccounts</p>
-          <div className="main-overflow-rows">
-            {cockpit.overflow.map((row) => {
-              const meta = getVerseMeta(normalizeVerseKey(row.verseKey), metaMap);
-              const SlotRenderer = resolveCockpitSlotRenderer(row.verseKey);
-              return (
-                <button
-                  key={`overflow-${row.id}`}
-                  type="button"
-                  className={`main-overflow-row${String(selectedSubId) === String(row.id) ? " is-selected" : ""}`}
-                  onClick={() => setSelectedSubId(row.id)}
-                >
-                  <SlotRenderer
-                    slot={row}
-                    meta={meta}
-                    user={user}
-                    inheritedAvatar={mainAccountAvatar}
-                    selected={String(selectedSubId) === String(row.id)}
-                    onClick={() => setSelectedSubId(row.id)}
-                  />
-                </button>
-              );
-            })}
-          </div>
-          {cockpit.deactivated.length > 0 ? (
-            <>
-              <p className="main-overflow-subtitle">Deactivated</p>
-              {cockpit.deactivated.map((row) => (
-                <button key={`deact-${row.id}`} type="button" className="is-deactivated" onClick={() => setSelectedSubId(row.id)}>
-                  {subaccountVerseLabel(row, getVerseMeta(row?.verseKey, metaMap), { full: true })} ({row?.deactivationMeta?.duration || "indefinite"})
-                </button>
-              ))}
-            </>
-          ) : null}
-        </div>
-      ) : null}
-
-      <div className="main-cockpit-viewer">
+      <div className="main-cockpit-viewer" key={`cockpit-viewer-${selectedSubId ?? "none"}`}>
         {!selectedSubaccount ? (
           <OverviewEmpty text="Select a subaccount to inspect details." />
         ) : (
@@ -2965,7 +3074,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
               </div>
             ) : null}
 
-            <div className="main-cockpit-viewer-surface">
+            <div className="main-cockpit-viewer-surface" key={`cockpit-surface-${selectedSubId ?? "none"}-${selectedPanelKey || "default"}`}>
               {renderCockpitSurface()}
             </div>
 
@@ -2995,7 +3104,8 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         )}
       </div>
     </>
-  );
+    );
+  };
 
   // Shared control overlays. Identical markup/handlers across desktop, tablet,
   // and the phone cockpit so pin/default/deactivate/slot-edit/enter all run the
@@ -3563,7 +3673,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                   inheritedAvatar={mainAccountAvatar}
                   selected={String(selectedSubId) === String(slot?.id)}
                   empty={!slot}
-                  onClick={() => slot && setSelectedSubId(slot.id)}
+                  onClick={() => slot && selectSlot(slot.id)}
                 />
                 {slot ? <SlotBadge badge={badge} verseKey={slot.verseKey} /> : null}
                 <span className="main-orbit-label">
@@ -3577,7 +3687,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
             <button
               type="button"
               className={`main-overflow-btn${showOverflow ? " is-open" : ""}`}
-              onClick={() => setShowOverflow((v) => !v)}
+              onClick={() => { setOverflowSelectedId(null); setOverflowSearch(""); setShowOverflow((v) => !v); }}
               aria-label={`Show ${cockpit.overflow.length} overflow subaccounts`}
             >
               <MoreHorizontal size={14} />

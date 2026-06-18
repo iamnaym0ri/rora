@@ -373,6 +373,11 @@ const RECIPE_PRESENTATION = Object.freeze({
         { title: 'Members',  body: 'Owner, mods, online members' },
       ],
     },
+    // PHASE 5A — capability vocabulary (see CAPABILITY_VOCABULARY). These are
+    // the canonical support-system keys the recipe runs on; the catalog
+    // materializer resolves them into user-facing supportSystems for the
+    // Phase 5B Support Systems panel. Channel Hub is a room/channel product.
+    capabilities: ['roomsChannels', 'memberDirectory', 'moderation', 'analytics', 'designControls', 'commandPanelSetup'],
   },
   // PHASE 8A (Hybrid Club) — soft-presence recipes. A place you ENTER, not a
   // feed you scroll. Participation is one tap; an empty room still feels alive.
@@ -433,6 +438,9 @@ const RECIPE_PRESENTATION = Object.freeze({
         { title: 'Presence', body: 'Who’s around · a wave · a check-in' },
       ],
     },
+    // PHASE 5A — Hearth runs on mood + an always-on prompt + presence/traces +
+    // drops/pins. No cadence, no scheduler, no rooms/channels.
+    capabilities: ['promptEngine', 'ambientMood', 'presenceTraces', 'dropsPins', 'moderation', 'analytics', 'designControls', 'commandPanelSetup'],
   },
   open_hours: {
     userFacingName: 'Open Hours',
@@ -493,15 +501,419 @@ const RECIPE_PRESENTATION = Object.freeze({
         { title: 'Archive',     body: '142 rituals · the room’s memory' },
       ],
     },
+    // PHASE 5A — Open Hours runs on a cadence/scheduler that opens recurring
+    // rituals, gathers responses, archives closed rituals, and tracks streaks +
+    // featured responses. Broadcast mode is a scale option. No rooms/channels.
+    capabilities: ['promptEngine', 'cadence', 'scheduler', 'archive', 'streaks', 'featuredResponses', 'broadcastMode', 'moderation', 'analytics', 'designControls', 'commandPanelSetup'],
   },
+});
+
+// ─── Capability vocabulary (dynamic recipe contract — parkingLot §4.7/§5) ───
+//
+// PHASE 5A. The canonical vocabulary of recipe support systems / primitives.
+// A recipe declares which of these it runs on via `capabilities: [...keys]`
+// in RECIPE_PRESENTATION; the catalog materializer resolves each key into a
+// user-facing { key, label, description } entry (`recipe.supportSystems`) so
+// Phase 5B can render a generic Support Systems panel and a capability-driven
+// fallback preview for ANY recipe — including a future one — without another
+// builder reconstruction. Keys reuse the runtime's own primitive naming
+// (prompt/ambient/trace/cadence) where it already exists; new keys here are
+// presentation-only and never duplicate a compiler manifest key.
+//
+// A recipe with no declared capabilities still renders safely: the catalog
+// derives a minimal capability set from the compiler recipe def
+// (primitiveBindings + features), so the vocabulary is the single source of
+// truth for labels and the safe fallback never shows a raw key.
+const CAPABILITY_VOCABULARY = Object.freeze({
+  promptEngine:      { label: 'Prompt Engine',       description: 'A small always-on or recurring prompt the room answers in a tap.', category: 'core' },
+  ambientMood:       { label: 'Ambient Mood',        description: 'A felt room mood/theme set by the owner and felt on entry.',        category: 'core' },
+  presenceTraces:    { label: 'Presence & Traces',   description: 'Who is around plus the light traces they leave behind.',           category: 'core' },
+  dropsPins:         { label: 'Drops & Pins',        description: 'Small shared drops and a pinned room focus.',                       category: 'core' },
+  cadence:           { label: 'Cadence',             description: 'A recurring rhythm that opens and closes rituals on time.',         category: 'core' },
+  scheduler:         { label: 'Scheduler',           description: 'Schedules ritual open/close windows and the week ahead.',           category: 'core' },
+  archive:           { label: 'Archive',             description: 'Closed rituals become the room’s memory.',                          category: 'core' },
+  streaks:           { label: 'Streaks',             description: 'Soft participation streaks that reward showing up.',                category: 'engagement' },
+  featuredResponses: { label: 'Featured Responses',  description: 'The host highlights standout ritual answers.',                      category: 'engagement' },
+  broadcastMode:     { label: 'Broadcast Mode',      description: 'A scale posture where the host leads and members respond.',         category: 'scale' },
+  roomsChannels:     { label: 'Rooms & Channels',    description: 'A network of rooms and channels members move between.',             category: 'structure' },
+  memberDirectory:   { label: 'Members',             description: 'A member directory and presence rail.',                            category: 'community' },
+  moderation:        { label: 'Moderation',          description: 'Reports, access requests, and owner moderation tools.',             category: 'safety' },
+  analytics:         { label: 'Analytics',           description: 'Activity and participation insight for the owner.',                 category: 'insight' },
+  supportStatus:     { label: 'Support Status',      description: 'Which Rora platform services are attached to this Verse.',          category: 'insight' },
+  designControls:    { label: 'Design Controls',     description: 'The recipe-safe slice of palette, surface, density, and type.',     category: 'design' },
+  mediaFeed:         { label: 'Media Feed',          description: 'A scrolling media-first content feed.',                             category: 'structure' },
+  boards:            { label: 'Boards',              description: 'Collection-style boards for curated content.',                      category: 'structure' },
+  profiles:          { label: 'Profiles',            description: 'Member profile surfaces.',                                          category: 'community' },
+  settings:          { label: 'Settings',            description: 'Owner and member settings surfaces.',                               category: 'core' },
+  commandPanelSetup: { label: 'Command Panel Setup', description: 'The owner control plane and first-run setup checklist.',            category: 'owner' },
 });
 
 // ─── Variant menu copy + visual blueprint ───────────────────────────────────
 //
 // One entry per Channel Hub variant. This is where the old React VARIANT_GUIDE
 // lives now. The frontend should read this and never hardcode variant copy.
+//
+// PHASE 5A added the soft-presence variants for the Hybrid Club recipes
+// (Hearth: cozy/studio/salon — Open Hours: daily_ritual/weekly_club/standup).
+// Their copy describes mood/prompt/presence/ritual behavior and NEVER falls
+// back to rooms/channels language (parkingLot §4.6).
 
 const VARIANT_PRESENTATION = Object.freeze({
+  // ── Hearth variants (single-room soft presence — no channels) ──────────────
+  cozy: {
+    userFacingName: 'Cozy',
+    shortDescription: 'A warm, unhurried room set to a slow golden mood.',
+    longDescription:
+      'Cozy is the default Hearth: one warm room at golden hour. The mood ' +
+      'runs slow and warm, the always-on prompt asks something small, and ' +
+      'presence stays gentle. It is the most intimate way to keep a few ' +
+      'people quietly together.',
+    useCase: 'An intimate always-on room for a small, close group.',
+    bestFor: 'Inner circles, close creator rooms, quiet co-presence.',
+    notFor: 'Scheduled rituals, busy chat, large public communities.',
+    audience: 'A handful of people who want to feel together without posting.',
+    examples: [
+      { title: 'Golden-hour studio', description: 'A room set to “slow & golden” with one small daily prompt.', suggestedName: 'The Hearth' },
+    ],
+    ownerLoop:
+      'Set the room mood, keep one small prompt alive, pin a drop, and ' +
+      'invite a few people in.',
+    memberLoop:
+      'Enter and feel the mood, answer the prompt in a tap, leave a light ' +
+      'trace, and see who is around.',
+    emptyStatePromise:
+      'A fresh Cozy Hearth opens with a warm mood, one starter prompt, and ' +
+      'the owner’s first trace — it feels inhabited from the first visit.',
+    populatedStatePromise:
+      'The room carries a living mood, a rotating prompt, recent traces, and ' +
+      'a pinned drop — warm even when no one is typing.',
+    suggestedChannelsExplanation:
+      'No channels. The room launches with a starter prompt and a mood instead of a channel list.',
+    visualIdentityExplanation:
+      'Warm ember accent on a near-black surface — a studio apartment at golden hour.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Cozy',
+      subtitle: 'Slow, golden, intimate',
+      badge: 'Default',
+      cardTone: 'warm',
+      recommendedFor: 'You want the warmest, most intimate single room.',
+      avoidIf: 'You want a schedule, a ritual, or channels.',
+    },
+    visual: {
+      thumbnailKind: 'single_room',
+      icon: 'flame',
+      accent: '#e8a24a',
+      swatch: { primary: '#e8a24a', surface: '#000000', rail: '#0c0d11' },
+      layoutSketch: {
+        kind: 'single_room',
+        regions: [
+          { id: 'topbar', label: 'Identity',  role: 'verse identity', weight: 'thin' },
+          { id: 'center', label: 'The Hearth', role: 'lounge (mood · presence · prompt · traces)', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Mood',     body: 'slow & golden' },
+        { title: 'Prompt',   body: 'The smallest good thing today?' },
+        { title: 'Presence', body: 'A wave · a check-in' },
+      ],
+    },
+  },
+  studio: {
+    userFacingName: 'Studio',
+    shortDescription: 'A heads-down room with a cooler, focused mood.',
+    longDescription:
+      'Studio is a Hearth for people who want to be together while they ' +
+      'work. The mood is cooler and quieter, the prompt nudges toward what ' +
+      'you are making, and presence reads like a shared workspace rather ' +
+      'than a hangout.',
+    useCase: 'A calm co-working room where presence beats posting.',
+    bestFor: 'Creative co-working, focus rooms, maker circles.',
+    notFor: 'Loud social chat, scheduled rituals, large communities.',
+    audience: 'People who want quiet company while they make things.',
+    examples: [
+      { title: 'Maker’s studio', description: 'A focus room set to “heads-down” with a what-are-you-making prompt.', suggestedName: 'The Studio' },
+    ],
+    ownerLoop:
+      'Set a focused mood, keep a making-oriented prompt alive, pin a ' +
+      'resource, and invite your circle.',
+    memberLoop:
+      'Drop in to work alongside others, answer the prompt, leave a trace ' +
+      'when you start or finish.',
+    emptyStatePromise:
+      'A fresh Studio opens with a focused mood, a making prompt, and the ' +
+      'owner’s first trace so it reads as a real workspace immediately.',
+    populatedStatePromise:
+      'Quiet presence, a steady focus mood, and traces of what people are ' +
+      'working on keep the room useful without chatter.',
+    suggestedChannelsExplanation:
+      'No channels. The room launches with a focus prompt and a mood instead of a channel list.',
+    visualIdentityExplanation:
+      'Cool graphite with a soft accent — a calm creative workspace.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Studio',
+      subtitle: 'Cool, focused, co-working',
+      badge: 'Focus',
+      cardTone: 'cool',
+      recommendedFor: 'You want a quiet room to be productive together in.',
+      avoidIf: 'You want a warm hangout or a scheduled ritual.',
+    },
+    visual: {
+      thumbnailKind: 'single_room',
+      icon: 'flame',
+      accent: '#9fb2c9',
+      swatch: { primary: '#9fb2c9', surface: '#10131a', rail: '#161a22' },
+      layoutSketch: {
+        kind: 'single_room',
+        regions: [
+          { id: 'topbar', label: 'Identity', role: 'verse identity', weight: 'thin' },
+          { id: 'center', label: 'The Studio', role: 'lounge (mood · presence · prompt · traces)', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Mood',     body: 'heads-down' },
+        { title: 'Prompt',   body: 'What are you making today?' },
+        { title: 'Presence', body: 'Two people · working' },
+      ],
+    },
+  },
+  salon: {
+    userFacingName: 'Salon',
+    shortDescription: 'A refined members’ room with a considered mood.',
+    longDescription:
+      'Salon is the most composed Hearth: an intimate members’ room with a ' +
+      'considered mood and a more thoughtful prompt. It feels like a quiet ' +
+      'evening gathering — small, warm, and a little elevated.',
+    useCase: 'An elevated, invite-only room for a considered circle.',
+    bestFor: 'Members’ rooms, considered communities, intimate salons.',
+    notFor: 'Casual drop-in chat, schedules, channel networks.',
+    audience: 'A small circle that values a more composed room.',
+    examples: [
+      { title: 'Evening salon', description: 'A jewel-toned room set to “considered” with a reflective prompt.', suggestedName: 'The Salon' },
+    ],
+    ownerLoop:
+      'Curate the mood, write a thoughtful prompt, pin something worth ' +
+      'keeping, and invite by hand.',
+    memberLoop:
+      'Arrive into a composed room, answer with a little care, leave a ' +
+      'considered trace, and sense who else is present.',
+    emptyStatePromise:
+      'A fresh Salon opens with a considered mood, a reflective starter ' +
+      'prompt, and the owner’s trace so it feels intentional from entry.',
+    populatedStatePromise:
+      'A steady, refined mood with thoughtful answers and a curated pin ' +
+      'keeps the room feeling like a small evening gathering.',
+    suggestedChannelsExplanation:
+      'No channels. The room launches with a reflective prompt and a mood instead of a channel list.',
+    visualIdentityExplanation:
+      'Refined charcoal with a jewel violet accent — an intimate members’ room.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Salon',
+      subtitle: 'Composed, intimate, considered',
+      badge: 'Refined',
+      cardTone: 'warm',
+      recommendedFor: 'You want an elevated, invite-only single room.',
+      avoidIf: 'You want something casual or scheduled.',
+    },
+    visual: {
+      thumbnailKind: 'single_room',
+      icon: 'flame',
+      accent: '#a678ff',
+      swatch: { primary: '#a678ff', surface: '#14101c', rail: '#1b1626' },
+      layoutSketch: {
+        kind: 'single_room',
+        regions: [
+          { id: 'topbar', label: 'Identity', role: 'verse identity', weight: 'thin' },
+          { id: 'center', label: 'The Salon', role: 'lounge (mood · presence · prompt · traces)', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Mood',     body: 'considered' },
+        { title: 'Prompt',   body: 'What are you sitting with lately?' },
+        { title: 'Presence', body: 'A small circle, present' },
+      ],
+    },
+  },
+  // ── Open Hours variants (single ritual room — no channels) ─────────────────
+  daily_ritual: {
+    userFacingName: 'Daily Ritual',
+    shortDescription: 'A room that meets every day around one recurring prompt.',
+    longDescription:
+      'Daily Ritual is the default Open Hours: a single room with a daily ' +
+      'heartbeat. Each day a ritual opens with a countdown, the room answers ' +
+      'a recurring prompt, responses gather as a stream, and the closed ' +
+      'ritual archives into memory. A soft streak rewards showing up.',
+    useCase: 'A daily check-in room with a live ritual and a countdown.',
+    bestFor: 'Daily check-ins, gentle standups, everyday rituals.',
+    notFor: 'Always-on hangouts with no schedule, channel networks.',
+    audience: 'A group that wants to meet briefly every day.',
+    examples: [
+      { title: 'Three words for today', description: 'Opens at 6pm, closes after four hours, with a streak chip.', suggestedName: 'Today' },
+    ],
+    ownerLoop:
+      'Pick the cadence, confirm the daily prompt, feature a standout ' +
+      'answer, and watch the streak build.',
+    memberLoop:
+      'Open the live ritual, answer before the countdown ends, see the ' +
+      'response stream, and keep your streak.',
+    emptyStatePromise:
+      'A fresh Daily Ritual opens with a live first ritual already running ' +
+      'on a countdown — the room has a heartbeat from minute one.',
+    populatedStatePromise:
+      'A live ritual with a countdown, a growing response stream, a visible ' +
+      'week strip, and an archive of past days.',
+    suggestedChannelsExplanation:
+      'No channels. The room launches with a live ritual and a cadence instead of a channel list.',
+    visualIdentityExplanation:
+      'Twilight indigo accent on midnight — a club with standing hours.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Daily Ritual',
+      subtitle: 'A daily heartbeat',
+      badge: 'Default',
+      cardTone: 'twilight',
+      recommendedFor: 'You want the room to meet every day around one prompt.',
+      avoidIf: 'You want a weekly rhythm or an always-on room.',
+    },
+    visual: {
+      thumbnailKind: 'single_room',
+      icon: 'clock',
+      accent: '#9aa6f5',
+      swatch: { primary: '#9aa6f5', surface: '#080911', rail: '#0e1019' },
+      layoutSketch: {
+        kind: 'single_room',
+        regions: [
+          { id: 'topbar', label: 'Identity', role: 'verse identity · streak', weight: 'thin' },
+          { id: 'center', label: 'Today', role: 'live ritual · response stream · week strip · archive', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Live ritual', body: 'Three words for today · closes in 4h' },
+        { title: 'This week',   body: 'Mon ●  Tue ●  Wed ○' },
+        { title: 'Streak',      body: '6 days in a row' },
+      ],
+    },
+  },
+  weekly_club: {
+    userFacingName: 'Weekly Club',
+    shortDescription: 'A salon that meets on a weekly schedule of rituals.',
+    longDescription:
+      'Weekly Club is an Open Hours room with a weekly rhythm. Instead of a ' +
+      'daily beat, it runs a small schedule of rituals across the week ' +
+      '(question · show-&-tell · wind-down), each opening with a countdown ' +
+      'and archiving when it closes.',
+    useCase: 'A weekly salon with a small schedule of scheduled rituals.',
+    bestFor: 'Weekly clubs, salons, recurring creator hours.',
+    notFor: 'Daily check-ins, always-on rooms, channel networks.',
+    audience: 'A community that gathers a few times a week.',
+    examples: [
+      { title: 'Weekly salon', description: 'Mon question · Wed show-&-tell · Fri wind-down on a weekly cadence.', suggestedName: 'The Club' },
+    ],
+    ownerLoop:
+      'Shape the week’s schedule, confirm each ritual prompt, feature the ' +
+      'best responses, and keep the rhythm.',
+    memberLoop:
+      'Show up for the week’s rituals, answer when one is live, and revisit ' +
+      'the archive between meetings.',
+    emptyStatePromise:
+      'A fresh Weekly Club opens with its first ritual live and a visible ' +
+      'week ahead so the rhythm is clear from the start.',
+    populatedStatePromise:
+      'A visible weekly schedule, a live ritual when it is time, response ' +
+      'streams per ritual, and an archive of past weeks.',
+    suggestedChannelsExplanation:
+      'No channels. The room launches with a weekly ritual schedule instead of a channel list.',
+    visualIdentityExplanation:
+      'Deep plum accent on a dawn surface with a serif voice — a salon that meets on a schedule.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Weekly Club',
+      subtitle: 'A weekly rhythm',
+      badge: 'Weekly',
+      cardTone: 'twilight',
+      recommendedFor: 'You want a small weekly schedule of rituals.',
+      avoidIf: 'You want a daily beat or an always-on hangout.',
+    },
+    visual: {
+      thumbnailKind: 'single_room',
+      icon: 'clock',
+      accent: '#9b5fb0',
+      swatch: { primary: '#9b5fb0', surface: '#14101c', rail: '#1b1626' },
+      layoutSketch: {
+        kind: 'single_room',
+        regions: [
+          { id: 'topbar', label: 'Identity', role: 'verse identity · streak', weight: 'thin' },
+          { id: 'center', label: 'This Week', role: 'live ritual · response stream · week schedule · archive', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'This week', body: 'Mon question · Wed show-&-tell · Fri wind-down' },
+        { title: 'Live now',  body: 'Wed show-&-tell · closes in 3h' },
+        { title: 'Archive',   body: 'Last week’s rituals' },
+      ],
+    },
+  },
+  standup: {
+    userFacingName: 'Standup',
+    shortDescription: 'A team’s gentle daily standup in one ritual room.',
+    longDescription:
+      'Standup is a utilitarian Open Hours room for a team. A short daily ' +
+      'ritual opens on a compact schedule, members answer in a tap, and the ' +
+      'host can run it in broadcast mode for larger groups. Closed standups ' +
+      'archive so nothing is lost.',
+    useCase: 'A quick daily team standup with a countdown and an archive.',
+    bestFor: 'Teams, working groups, gentle daily standups.',
+    notFor: 'Casual hangouts, weekly-only clubs, channel networks.',
+    audience: 'A team that wants a low-friction daily check-in.',
+    examples: [
+      { title: 'Daily standup', description: 'A compact daily ritual: what are you on, anything blocking you?', suggestedName: 'Standup' },
+    ],
+    ownerLoop:
+      'Set the standup time, confirm the prompt, run it live or in ' +
+      'broadcast, and feature blockers worth surfacing.',
+    memberLoop:
+      'Answer the standup before it closes, scan the response stream, and ' +
+      'check the archive for what you missed.',
+    emptyStatePromise:
+      'A fresh Standup opens with the first standup already live on a ' +
+      'countdown so the team has a rhythm from day one.',
+    populatedStatePromise:
+      'A live standup with a countdown, a compact response stream, and a ' +
+      'clean archive of past days.',
+    suggestedChannelsExplanation:
+      'No channels. The room launches with a live standup and a cadence instead of a channel list.',
+    visualIdentityExplanation:
+      'Slate utility with a calm accent and monospace voice — a team’s gentle daily.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Standup',
+      subtitle: 'A team’s daily',
+      badge: 'Team',
+      cardTone: 'cool',
+      recommendedFor: 'You want a quick daily check-in for a team.',
+      avoidIf: 'You want a social hangout or a weekly-only rhythm.',
+    },
+    visual: {
+      thumbnailKind: 'single_room',
+      icon: 'clock',
+      accent: '#8aa0b8',
+      swatch: { primary: '#8aa0b8', surface: '#10131a', rail: '#161a22' },
+      layoutSketch: {
+        kind: 'single_room',
+        regions: [
+          { id: 'topbar', label: 'Identity', role: 'verse identity · streak', weight: 'thin' },
+          { id: 'center', label: 'Standup', role: 'live ritual · response stream · week strip · archive', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Live standup', body: 'What are you on today? · closes in 2h' },
+        { title: 'This week',    body: 'Mon ●  Tue ●  Wed ○' },
+        { title: 'Archive',      body: 'Yesterday’s standup' },
+      ],
+    },
+  },
   public_community: {
     userFacingName: 'Public Community',
     shortDescription: 'Open community for a public audience.',
@@ -838,6 +1250,85 @@ const VARIANT_PRESENTATION = Object.freeze({
 // ─── Starter menu copy + visual blueprint ───────────────────────────────────
 
 const STARTER_PRESENTATION = Object.freeze({
+  // ── Soft-presence starters (single room — no channels) ─────────────────────
+  // PHASE 5A. These describe what a single-room Hybrid Club recipe launches
+  // with in soft-presence terms (prompt · mood · presence · cadence) and never
+  // mention rooms/channels (parkingLot §4.6). roomCount/channelCount resolve to
+  // 0 from the compiler; the builder UI renders "Single room · no channels".
+  cozy_hearth: {
+    userFacingName: 'Cozy Hearth',
+    shortDescription: 'One warm room with an always-on prompt, a felt mood, and presence.',
+    longDescription:
+      'Launches as a single warm room — no channels, no thread network. The ' +
+      'room opens with a starter mood, one always-on prompt, and the owner’s ' +
+      'first trace, so the very first visitor walks into a space that already ' +
+      'feels inhabited.',
+    bestFor: 'Hearth Verses — intimate clubs, inner circles, cozy creator rooms.',
+    menu: {
+      eyebrow: 'Starter',
+      title: 'Cozy Hearth',
+      subtitle: 'Single room · mood · prompt · presence',
+      badge: 'Soft',
+      cardTone: 'warm',
+      recommendedFor: 'You want one warm always-on room, not a channel list.',
+      avoidIf: 'You want multiple rooms or a scheduled ritual.',
+    },
+    visual: {
+      thumbnailKind: 'single_room',
+      icon: 'flame',
+      accent: '#e8a24a',
+      swatch: { primary: '#e8a24a', surface: '#000000', rail: '#0c0d11' },
+      layoutSketch: {
+        kind: 'single_room',
+        regions: [
+          { id: 'topbar', label: 'Identity',  role: 'verse identity', weight: 'thin' },
+          { id: 'center', label: 'The Hearth', role: 'mood · prompt · presence · traces', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Mood',     body: 'slow & golden' },
+        { title: 'Prompt',   body: 'The smallest good thing today?' },
+        { title: 'Presence', body: 'The owner checked in' },
+      ],
+    },
+  },
+  daily_room: {
+    userFacingName: 'Daily Room',
+    shortDescription: 'One room that runs on a daily ritual with a countdown.',
+    longDescription:
+      'Launches as a single ritual room — no channels, no free-chat. The ' +
+      'first ritual is already live on a countdown, responses gather as a ' +
+      'stream, and closed rituals archive into the room’s memory, so the ' +
+      'room has a heartbeat from minute one even at a population of one.',
+    bestFor: 'Open Hours Verses — daily check-ins, gentle standups, weekly clubs.',
+    menu: {
+      eyebrow: 'Starter',
+      title: 'Daily Room',
+      subtitle: 'Single ritual room · cadence · archive',
+      badge: 'Ritual',
+      cardTone: 'twilight',
+      recommendedFor: 'You want one room with a recurring ritual, not channels.',
+      avoidIf: 'You want an always-on room or multiple channels.',
+    },
+    visual: {
+      thumbnailKind: 'single_room',
+      icon: 'clock',
+      accent: '#9aa6f5',
+      swatch: { primary: '#9aa6f5', surface: '#080911', rail: '#0e1019' },
+      layoutSketch: {
+        kind: 'single_room',
+        regions: [
+          { id: 'topbar', label: 'Identity', role: 'verse identity · streak', weight: 'thin' },
+          { id: 'center', label: 'Today', role: 'live ritual · response stream · archive', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Live ritual', body: 'Three words for today · closes in 4h' },
+        { title: 'Responses',   body: 'Gathering as a stream' },
+        { title: 'Archive',     body: 'Closed rituals become memory' },
+      ],
+    },
+  },
   cozy_crew: {
     userFacingName: 'Cozy Crew',
     shortDescription: 'One room, one channel — perfect for tight crews.',
@@ -1088,6 +1579,7 @@ const RECIPE_ROADMAP = Object.freeze({
 module.exports = {
   ARCHETYPE_PRESENTATION,
   RECIPE_PRESENTATION,
+  CAPABILITY_VOCABULARY,
   VARIANT_PRESENTATION,
   STARTER_PRESENTATION,
   DESIGN_PALETTE_PRESENTATION,

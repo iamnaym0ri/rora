@@ -1,106 +1,169 @@
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
 // Owner: self-verse-only
-// Policy: Self-verse creator flow. Single template hard-coded today (`aesthetic_club`). Predefined verses are not created via this surface.
-// Phase 9 (builder expansion) layered archetype/style/runtime selection on
-// top of the current self-verse compiler family. The request contract still
-// targets the single `aesthetic_club` compiler entry while runtime diversity
-// comes from builder-config presets.
-// See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+// Policy: Self-verse creator flow. The frontend still posts the internal
+// single compiler entry; Verse Studio presents only catalog recipe truth.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
+import {
+  Activity,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  Eye,
+  Flame,
+  Globe2,
+  Layers3,
+  Link2,
+  ListChecks,
+  Lock,
+  Monitor,
+  Palette,
+  ShieldCheck,
+  SlidersHorizontal,
+  Smartphone,
+  Sparkles,
+  TerminalSquare,
+  Users,
+  X,
+} from "lucide-react";
 import axios from "../axios.jsx";
 import useBodyScrollLock from "../main/mobile/useBodyScrollLock.js";
-import {
-  DEFAULT_SURFACE_OPTIONS,
-  STYLE_PROFILE_OPTIONS,
-  VERSE_ARCHETYPE_OPTIONS,
-  getArchetypeOption,
-  getStyleProfileOption,
-} from "../verseBuilderCatalog.js";
 import "../index.css";
 
-const PALETTES = {
-  dusk:     { label: "Dusk",     gradient: "linear-gradient(135deg, #2d1b69 0%, #1a3a5c 100%)" },
-  ember:    { label: "Ember",    gradient: "linear-gradient(135deg, #5c3a1a 0%, #3d2b1a 100%)" },
-  void:     { label: "Void",     gradient: "linear-gradient(135deg, #111111 0%, #1a1a1a 100%)" },
-  bloom:    { label: "Bloom",    gradient: "linear-gradient(135deg, #5c1a3a 0%, #3d1a2b 100%)" },
-  forest:   { label: "Forest",   gradient: "linear-gradient(135deg, #1a3d2b 0%, #1a3a3a 100%)" },
-  slate:    { label: "Slate",    gradient: "linear-gradient(135deg, #2a2e35 0%, #1e2a35 100%)" },
-  midnight: { label: "Midnight", gradient: "linear-gradient(135deg, #0d0d2b 0%, #050510 100%)" },
-  ash:      { label: "Ash",      gradient: "linear-gradient(135deg, #2a2a2a 0%, #1e1e1e 100%)" },
-};
+const INTERNAL_TEMPLATE_KEY = "aesthetic_club";
 
-const PALETTE_ACCENT_DEFAULTS = {
-  dusk: "#7c5cbf", ember: "#c78a4e", void: "#666666", bloom: "#c75c8a",
-  forest: "#4ec78a", slate: "#7c8fa0", midnight: "#5c6cbf", ash: "#888888",
-};
-
-const TONES = [
-  { key: "intimate", label: "Intimate", descLines: ["A close, personal room.", "Reader-first and warm."] },
-  { key: "expressive", label: "Expressive", descLines: ["A public social surface.", "Discovery and movement stay visible."] },
-  { key: "archival", label: "Archival", descLines: ["A collected domain.", "Dense, curation-forward rhythm."] },
-  { key: "electric", label: "Electric", descLines: ["Fast and reactive.", "Built for velocity and response."] },
+const STEPS = [
+  { id: 1, key: "identity", label: "Name", title: "Name the place" },
+  { id: 2, key: "kind", label: "Kind", title: "Choose the kind" },
+  { id: 3, key: "behavior", label: "Behavior", title: "Shape how it works" },
+  { id: 4, key: "look", label: "Look", title: "Look & feel" },
+  { id: 5, key: "access", label: "Access", title: "Access & safety" },
+  { id: 6, key: "launch", label: "Launch", title: "Launch & create" },
 ];
 
-const PRIVACY_OPTIONS = [
-  { key: "invite_only", label: "Invite only", desc: "Only people with your invite link can join.\nYou keep the gate." },
-  { key: "unlisted", label: "Unlisted", desc: "Anyone with the link can join.\nNot surfaced publicly." },
-];
-
-const STEP_BY_STAGE = {
+const PREVIEW_STEP = {
   1: "identity",
-  2: "archetype",
+  2: "recipe",
   3: "variant",
   4: "design",
   5: "review",
+  6: "review",
 };
 
-const FEED_FAMILIES = [
-  { key: "image_dominant", label: "Image dominant", desc: "Masonry/gallery surfaces for visual domains." },
-  { key: "text_only", label: "Text only", desc: "Longform reader-first posts." },
-  { key: "text_image", label: "Text + image", desc: "Mixed essays, notes, and image-led pieces." },
-  { key: "video_long", label: "Long video", desc: "Watch-page video programming." },
-  { key: "video_short", label: "Short video", desc: "Rail-style short clips and discovery." },
+const PRIVACY_OPTIONS = [
+  {
+    key: "invite_only",
+    label: "Invite only",
+    consequence: "Only invited people can enter. Best when trust matters more than reach.",
+    icon: Lock,
+  },
+  {
+    key: "unlisted",
+    label: "Unlisted",
+    consequence: "Anyone with the link can enter. The place stays out of public discovery.",
+    icon: Link2,
+  },
+  {
+    key: "public",
+    label: "Public",
+    consequence: "Visible and open when the selected kind supports public entry.",
+    icon: Globe2,
+  },
 ];
 
-const FEED_SORT_OPTIONS = [
-  { key: "trending", label: "Trending first", desc: "Discovery-led ordering for active, public, or visual verses." },
-  { key: "latest", label: "Latest first", desc: "Chronological ordering for journals, rooms, and archive-heavy spaces." },
+const DEFAULT_SHOWCASE_STATS = [
+  { label: "Launch state", value: "Ready" },
+  { label: "Owner setup", value: "Command Panel" },
 ];
 
-const NAVBAR_PRESETS = {
-  standard: {
-    label: "Standard",
-    slots: {
-      left: [{ type: "title" }],
-      center: [{ type: "search" }],
-      right: [{ type: "action", label: "Rooms", intent: "OPEN_ROOMS" }, { type: "profile" }],
-    },
+const RECIPE_ACCENT_THEMES = {
+  hearth: {
+    accent: "#e8a24a",
+    soft: "rgba(232,162,74,0.16)",
+    line: "rgba(232,162,74,0.44)",
+    ink: "#120b02",
+    text: "#f0b45b",
   },
-  control: {
-    label: "Control",
-    slots: {
-      left: [{ type: "title" }],
-      center: [],
-      right: [{ type: "inbox" }, { type: "settings" }, { type: "profile" }],
-    },
+  open_hours: {
+    accent: "#8fdcff",
+    soft: "rgba(143,220,255,0.16)",
+    line: "rgba(143,220,255,0.42)",
+    ink: "#061119",
+    text: "#9fe2ff",
   },
-  quiet: {
-    label: "Quiet",
-    slots: {
-      left: [{ type: "title" }],
-      center: [],
-      right: [{ type: "action", label: "Rooms", intent: "OPEN_ROOMS" }, { type: "exit" }],
-    },
+  channel_hub: {
+    accent: "#050505",
+    soft: "rgba(255,255,255,0.08)",
+    line: "rgba(255,255,255,0.34)",
+    ink: "#f8fafc",
+    text: "#f8fafc",
   },
 };
 
-const EMPTY_SHOWCASE_STATS = Array.from({ length: 4 }, () => ({ label: "", value: "" }));
+const PALETTE_PREVIEW_TOKENS = {
+  ember: "#e8a24a",
+  twilight: "#8fdcff",
+  graphite: "#050505",
+};
 
-function slugify(name) {
-  return name
+const DEFAULT_RORA_ACCENT = "#d83a7b";
+
+const KNOWN_RECIPE_COPY = {
+  hearth: {
+    title: "Hearth",
+    outcome: "A cozy always-on room.",
+    memberBehavior: ["Answer a small prompt", "Leave light traces", "Feel who is around"],
+    ownerControls: ["Mood", "Prompt", "Pins", "Invites"],
+    bestFor: "Intimate communities, clubs, small rituals.",
+    notFor: "Busy servers or scheduled ritual rooms.",
+    structural: "Single shared room",
+    changeLater: "Mood, prompts, design, invites",
+  },
+  open_hours: {
+    title: "Open Hours",
+    outcome: "A scheduled ritual room.",
+    memberBehavior: ["Join live rituals", "Answer before close", "Build a soft rhythm"],
+    ownerControls: ["Cadence", "Ritual prompts", "Archive", "Featured responses"],
+    bestFor: "Weekly clubs, daily check-ins, structured rituals.",
+    notFor: "Always-on rooms with no rhythm.",
+    structural: "Ritual single room",
+    changeLater: "Cadence, design, prompts, invites",
+  },
+  channel_hub: {
+    title: "Channel Hub",
+    outcome: "A structured community.",
+    memberBehavior: ["Enter rooms", "Follow channels", "Use member tools"],
+    ownerControls: ["Rooms", "Channels", "Access", "Reports"],
+    bestFor: "Active communities and multi-topic groups.",
+    notFor: "Quiet single-room presence.",
+    structural: "Room-and-channel community",
+    changeLater: "Rooms, channels, design, access",
+  },
+};
+
+const GENERIC_CAPABILITY_BLOCKS = {
+  promptEngine: { title: "Live prompt", body: "A prompt gives members a clear first action." },
+  ambientMood: { title: "Room mood", body: "The place opens with a felt atmosphere." },
+  presenceTraces: { title: "Presence", body: "Members can tell who is around and what they left." },
+  dropsPins: { title: "Pinned focus", body: "A small shared object can anchor the room." },
+  cadence: { title: "Gathering rhythm", body: "A timed ritual gives the place a heartbeat." },
+  scheduler: { title: "Schedule", body: "Open and close windows guide recurring rituals." },
+  archive: { title: "Memory", body: "Closed moments remain available later." },
+  streaks: { title: "Participation", body: "Showing up becomes visible without pressure." },
+  featuredResponses: { title: "Featured answer", body: "The owner can highlight a strong response." },
+  roomsChannels: { title: "Room network", body: "Members move through named spaces and topics." },
+  memberDirectory: { title: "Members", body: "People can see the community around them." },
+  moderation: { title: "Safety tools", body: "Reports and moderation stay attached." },
+  analytics: { title: "Signals", body: "The owner gets useful activity context." },
+  designControls: { title: "Design controls", body: "The look can be tuned safely." },
+  commandPanelSetup: { title: "Owner setup", body: "Command Panel continues launch setup after creation." },
+};
+
+function slugify(value) {
+  return String(value || "")
     .toLowerCase()
     .replace(/[^a-z0-9\s-]/g, "")
     .trim()
@@ -109,66 +172,143 @@ function slugify(name) {
     .slice(0, 40);
 }
 
-function parseChatRooms(text) {
-  const lines = String(text || "")
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean);
-  const rooms = [];
-  for (const line of lines) {
-    const [nameRaw, topicRaw = "", privacyRaw = ""] = line.split("|").map((part) => String(part || "").trim());
-    const name = nameRaw.slice(0, 40);
-    if (!name) continue;
-    rooms.push({
-      name,
-      topic: topicRaw.slice(0, 100),
-      is_private: /^private$/i.test(privacyRaw),
-    });
-  }
-  return rooms.length ? rooms : [{ name: "main", topic: "", is_private: false }];
-}
-
-function swatchStyleFromVisual(visual, fallback = "#3DD1B3") {
-  const swatch = visual?.swatch || {};
-  const primary = swatch.primary || visual?.accent || fallback;
-  const surface = swatch.surface || "#09090b";
-  const rail = swatch.rail || surface;
-  return { background: `linear-gradient(135deg, ${primary} 0%, ${surface} 54%, ${rail} 100%)` };
-}
-
-function tokenShellStyle(tokens, fallbackStyle) {
-  if (!tokens) return fallbackStyle;
-  const bgBase = tokens.bgBase || "#09090b";
-  const bgRail = tokens.bgRail || bgBase;
-  const accent = tokens.accent || "#3DD1B3";
-  return {
-    background:
-      `linear-gradient(180deg, rgba(0,0,0,0.26), rgba(0,0,0,0.74)), ` +
-      `linear-gradient(135deg, ${bgBase} 0%, ${bgRail} 62%, ${accent} 140%)`,
-  };
-}
-
-function optionTitle(option) {
-  return option?.menu?.title || option?.userFacingName || option?.label || option?.key || "";
-}
-
-function optionSubtitle(option) {
-  return option?.menu?.subtitle || option?.shortDescription || option?.purpose || "";
-}
-
-function optionDescription(option) {
-  return option?.menu?.recommendedFor || option?.longDescription || option?.bestUse || option?.bestFor || "";
-}
-
-function formatKeyLabel(key) {
-  return String(key || "")
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (char) => char.toUpperCase());
+function cx(...values) {
+  return values.filter(Boolean).join(" ");
 }
 
 function normalizeDesignProfile(profile) {
   if (!profile || typeof profile !== "object") return {};
-  return Object.fromEntries(Object.entries(profile).filter(([, value]) => value !== undefined && value !== null && value !== ""));
+  return Object.fromEntries(
+    Object.entries(profile).filter(([, value]) => value !== undefined && value !== null && value !== ""),
+  );
+}
+
+function formatKeyLabel(value) {
+  return String(value || "")
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function sentenceList(value, fallback = []) {
+  if (Array.isArray(value)) return value.map((item) => String(item || "").trim()).filter(Boolean);
+  return String(value || "")
+    .split(/[,.;]/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .slice(0, 4)
+    .concat(fallback)
+    .slice(0, 4);
+}
+
+function getRecipeTitle(recipe) {
+  return KNOWN_RECIPE_COPY[recipe?.key]?.title
+    || recipe?.userFacingName
+    || recipe?.label
+    || formatKeyLabel(recipe?.key || "future place");
+}
+
+function getRecipeOutcome(recipe) {
+  return KNOWN_RECIPE_COPY[recipe?.key]?.outcome
+    || recipe?.productPromise
+    || recipe?.shortDescription
+    || "A catalog-backed place with member loops and owner controls.";
+}
+
+function getRecipeCopy(recipe) {
+  const known = KNOWN_RECIPE_COPY[recipe?.key] || {};
+  return {
+    title: getRecipeTitle(recipe),
+    outcome: getRecipeOutcome(recipe),
+    memberBehavior: known.memberBehavior || sentenceList(recipe?.coreBehaviors, ["Enter", "Participate", "Return"]),
+    ownerControls: known.ownerControls || sentenceList(recipe?.primaryJob, ["Invite", "Tune", "Moderate"]),
+    bestFor: known.bestFor || recipe?.bestFor || recipe?.audience || "A focused community with a clear purpose.",
+    notFor: known.notFor || recipe?.notFor || "A different structure if your members need another loop.",
+    structural: known.structural || (
+      isSingleRoomRecipe(recipe) ? "Single shared room" : "Structured community"
+    ),
+    changeLater: known.changeLater || "Design, access, owner setup",
+  };
+}
+
+function isSingleRoomRecipe(recipe, livePreview = null) {
+  return recipe?.structureType === "single_room"
+    || recipe?.navigationModel === "single-room"
+    || livePreview?.summary?.structureType === "single_room"
+    || livePreview?.summary?.softPresence === true;
+}
+
+function recipeHasCapability(recipe, key) {
+  return Array.isArray(recipe?.capabilities) && recipe.capabilities.includes(key);
+}
+
+function getRecipeAccentTheme(recipe) {
+  const known = RECIPE_ACCENT_THEMES[recipe?.key];
+  if (known) return known;
+  const accent = recipe?.visual?.accent || DEFAULT_RORA_ACCENT;
+  return {
+    accent,
+    soft: `color-mix(in srgb, ${accent} 16%, transparent)`,
+    line: `color-mix(in srgb, ${accent} 42%, transparent)`,
+    ink: "#08080b",
+    text: accent,
+  };
+}
+
+function recipeAccent(recipe, activeVariant = null, designTokens = null) {
+  return RECIPE_ACCENT_THEMES[recipe?.key]?.accent
+    || designTokens?.accent
+    || activeVariant?.visual?.accent
+    || recipe?.visual?.accent
+    || DEFAULT_RORA_ACCENT;
+}
+
+function recipeThemeStyle(recipe) {
+  const theme = getRecipeAccentTheme(recipe);
+  return {
+    "--vs-accent": theme.accent,
+    "--vs-accent-soft": theme.soft,
+    "--vs-accent-line": theme.line,
+    "--vs-accent-ink": theme.ink,
+    "--vs-accent-text": theme.text,
+    "--vs-focus-ring": theme.soft,
+  };
+}
+
+function flattenRecipes(catalog) {
+  const rows = [];
+  for (const archetype of catalog?.archetypes || []) {
+    for (const recipe of archetype.recipes || []) {
+      rows.push({
+        ...recipe,
+        archetypeKey: archetype.key,
+        archetypeLabel: archetype.userFacingName || archetype.label || formatKeyLabel(archetype.key),
+        archetypeDefaults: archetype.defaults || {},
+      });
+    }
+  }
+  return rows;
+}
+
+function getDefaultVariant(recipe) {
+  return (recipe?.variants || []).find((item) => item.key === recipe?.defaultVariant)
+    || recipe?.variants?.[0]
+    || null;
+}
+
+function getDefaultMode(recipe, variant) {
+  return variant?.defaultMode || recipe?.defaultMode || recipe?.modes?.[0]?.key || null;
+}
+
+function getDefaultStarter(recipe, variant) {
+  return variant?.defaultStarter || recipe?.defaultStarter || recipe?.starters?.[0]?.key || null;
+}
+
+function getDefaultDesignProfile(recipe, variant) {
+  return normalizeDesignProfile(
+    variant?.designDefaults
+    || recipe?.designPresets?.[0]?.designProfile
+    || {},
+  );
 }
 
 function designOptionList(catalog, control) {
@@ -186,20 +326,1095 @@ function designOptionList(catalog, control) {
   return catalog?.designOptions?.[map[control]] || [];
 }
 
-function visibleDesignControls(recipeDef) {
-  const entries = Object.entries(recipeDef?.designControls || {});
-  const preferred = ["palette", "surface", "density", "navigationSkin", "accountStyle", "typography"];
-  return preferred
-    .filter((key) => entries.some(([control]) => control === key))
-    .map((key) => [key, recipeDef.designControls[key]]);
+function findDesignOption(catalog, control, key) {
+  if (!key) return null;
+  return designOptionList(catalog, control).find((item) => item.key === key) || null;
+}
+
+function designOptionAccent(catalog, control, key, fallback) {
+  if (control === "palette" && PALETTE_PREVIEW_TOKENS[key]) return PALETTE_PREVIEW_TOKENS[key];
+  return findDesignOption(catalog, control, key)?.accent || fallback;
+}
+
+function isNearBlack(value) {
+  const color = String(value || "").trim().toLowerCase();
+  return color === "#000" || color === "#000000" || color === "#050505" || color === "#0a0a0a";
+}
+
+function getPreviewDesignState(catalog, activeRecipe, activeVariant, designProfile = {}) {
+  const recipeTheme = getRecipeAccentTheme(activeRecipe);
+  const paletteKey = designProfile?.palette || getDefaultDesignProfile(activeRecipe, activeVariant)?.palette || null;
+  const surface = designProfile?.surface || "black";
+  const density = designProfile?.density || "comfortable";
+  const typography = designProfile?.typography || "editorial";
+  const accent = designOptionAccent(catalog, "palette", paletteKey, recipeTheme.accent);
+  const accentIsBlack = isNearBlack(accent);
+
+  return {
+    accent,
+    accentSoft: accentIsBlack ? "rgba(255,255,255,0.08)" : `color-mix(in srgb, ${accent} 17%, transparent)`,
+    accentLine: accentIsBlack ? "rgba(255,255,255,0.32)" : `color-mix(in srgb, ${accent} 42%, transparent)`,
+    accentInk: accentIsBlack ? "#f8fafc" : "#071016",
+    paletteLabel: findDesignOption(catalog, "palette", paletteKey)?.label || formatKeyLabel(paletteKey || "Default"),
+    surface,
+    density,
+    typography,
+  };
+}
+
+function getAllowedDesignOptions(catalog, recipe, control) {
+  const allOptions = designOptionList(catalog, control);
+  const spec = recipe?.designControls?.[control];
+  if (!spec) return allOptions;
+  if (Array.isArray(spec.allowed)) return allOptions.filter((item) => spec.allowed.includes(item.key));
+  return allOptions;
+}
+
+function stepTitle(step) {
+  return STEPS.find((item) => item.id === step)?.title || "Verse Studio";
+}
+
+function statusIcon(status) {
+  if (status === "optional") return "○";
+  if (status === "platform") return "◇";
+  if (status === "deferred") return "…";
+  return "✓";
+}
+
+function StatusChip({ status = "included", children }) {
+  return (
+    <span className={`vs-status vs-status--${status}`}>
+      <span aria-hidden="true">{statusIcon(status)}</span>
+      {children}
+    </span>
+  );
+}
+
+function CreatorStepper({ step, onStep }) {
+  return (
+    <nav className="vs-stepper" aria-label="Verse Studio steps">
+      {STEPS.map((item, index) => {
+        const done = item.id < step;
+        const current = item.id === step;
+        return (
+          <div className="vs-stepWrap" key={item.key}>
+            <button
+              type="button"
+              className={cx("vs-step", done && "is-done", current && "is-current")}
+              onClick={() => onStep(item.id)}
+              aria-current={current ? "step" : undefined}
+              aria-label={`${item.id}. ${item.title}`}
+            >
+              <span className="vs-stepNum">{done ? <Check size={13} /> : item.id}</span>
+              <span className="vs-stepText">{item.title}</span>
+            </button>
+            {index < STEPS.length - 1 ? <span className={cx("vs-stepLine", item.id < step && "is-on")} /> : null}
+          </div>
+        );
+      })}
+    </nav>
+  );
+}
+
+function MobileStepBar({ step }) {
+  const pct = `${Math.round((step / STEPS.length) * 100)}%`;
+  return (
+    <div className="vs-mobileStep" aria-label={`Step ${step} of ${STEPS.length}: ${stepTitle(step)}`}>
+      <span>{stepTitle(step)}</span>
+      <div className="vs-mobileTrack"><i style={{ width: pct }} /></div>
+    </div>
+  );
+}
+
+function OutcomeRecipeCard({ recipe, selected, onSelect }) {
+  const copy = getRecipeCopy(recipe);
+  const AccentIcon = recipe.key === "hearth" ? Flame : recipe.key === "open_hours" ? Clock3 : recipe.key === "channel_hub" ? Users : Sparkles;
+  const cardAccent = recipeAccent(recipe);
+  return (
+    <button
+      type="button"
+      className={cx("vs-recipeCard", selected && "is-selected")}
+      style={{ "--vs-card-accent": cardAccent }}
+      onClick={() => onSelect(recipe)}
+      aria-pressed={selected}
+      data-recipe-key={recipe.key}
+    >
+      <RecipeThumbnail recipe={recipe} compact />
+      <span className="vs-recipeTop">
+        <span className="vs-recipeIcon">
+          <AccentIcon size={16} />
+        </span>
+        <span className="vs-recipeTitle">
+          <strong>{copy.title}</strong>
+          <small>{copy.outcome}</small>
+        </span>
+        <span className="vs-selectedMark" aria-hidden="true">{selected ? <Check size={14} /> : null}</span>
+      </span>
+
+      <span className="vs-cardGrid">
+        <span><b>Members</b>{copy.memberBehavior.slice(0, 3).join(" · ")}</span>
+        <span><b>Owner</b>{copy.ownerControls.slice(0, 3).join(" · ")}</span>
+      </span>
+
+      <span className="vs-cardText"><b>Best for</b>{copy.bestFor}</span>
+      <span className="vs-cardText"><b>Not for</b>{copy.notFor}</span>
+
+      <span className="vs-chipRow">
+        {(recipe.supportSystems || []).slice(0, 4).map((system) => (
+          <span className="vs-chip" key={system.key}>{system.label}</span>
+        ))}
+      </span>
+
+      <span className="vs-labelRow">
+        <span className="vs-choiceLabel is-structural">{copy.structural}</span>
+        <span className="vs-choiceLabel is-later">Can tune later</span>
+      </span>
+    </button>
+  );
+}
+
+function RecipeThumbnail({ recipe, compact = false }) {
+  const kind = recipe?.key || "generic";
+  const copy = getRecipeCopy(recipe);
+
+  if (kind === "hearth") {
+    return (
+      <span className={cx("vs-thumb", compact && "is-compact", "is-hearth")}>
+        <span className="vs-thumbBand">slow & golden</span>
+        <span className="vs-thumbPrompt">What is one small good thing?</span>
+        <span className="vs-thumbPresence"><i /> <i /> <i /> present</span>
+      </span>
+    );
+  }
+  if (kind === "open_hours") {
+    return (
+      <span className={cx("vs-thumb", compact && "is-compact", "is-openHours")}>
+        <span className="vs-thumbBand">live ritual · closes in 4h</span>
+        <span className="vs-thumbPrompt">Three words for today</span>
+        <span className="vs-thumbPresence">Mon ● Wed ○ Fri ○</span>
+      </span>
+    );
+  }
+  if (kind === "channel_hub") {
+    return (
+      <span className={cx("vs-thumb", compact && "is-compact", "is-channel")}>
+        <span className="vs-thumbRails"><i /> <i /> <i /></span>
+        <span className="vs-thumbPrompt">#announcements</span>
+        <span className="vs-thumbPresence">general · media · staff</span>
+      </span>
+    );
+  }
+
+  return (
+    <span className={cx("vs-thumb", compact && "is-compact")}>
+      <span className="vs-thumbBand">{copy.title}</span>
+      <span className="vs-thumbPrompt">{copy.outcome}</span>
+      <span className="vs-thumbPresence">{(recipe?.capabilities || []).slice(0, 3).map(formatKeyLabel).join(" · ")}</span>
+    </span>
+  );
+}
+
+function DynamicRecipeGallery({ recipes, activeRecipe, onSelect, catalogError }) {
+  if (catalogError) return <div className="vs-callout is-error">{catalogError}</div>;
+  if (!recipes.length) return <div className="vs-callout">Loading place kinds from the catalog…</div>;
+  return (
+    <div className="vs-recipeGallery" data-testid="dynamic-recipe-gallery">
+      {recipes.map((recipe) => (
+        <OutcomeRecipeCard
+          key={`${recipe.archetypeKey}-${recipe.key}`}
+          recipe={recipe}
+          selected={activeRecipe?.key === recipe.key}
+          onSelect={onSelect}
+        />
+      ))}
+    </div>
+  );
+}
+
+function ChoiceButton({ selected, onClick, title, description, meta, accent }) {
+  return (
+    <button
+      type="button"
+      className={cx("vs-choice", selected && "is-selected")}
+      style={accent ? { "--vs-card-accent": accent } : undefined}
+      onClick={onClick}
+      aria-pressed={selected}
+    >
+      <span className="vs-choiceHead">
+        <strong>{title}</strong>
+        <span className="vs-selectedMark">{selected ? <Check size={14} /> : null}</span>
+      </span>
+      {description ? <span>{description}</span> : null}
+      {meta ? <small>{meta}</small> : null}
+    </button>
+  );
+}
+
+function BehaviorConfigurator({
+  activeRecipe,
+  activeVariant,
+  activeMode,
+  activeStarter,
+  setVariant,
+  setMode,
+  setRecipeStarter,
+  setDesignProfile,
+  behaviorProfile,
+  setBehaviorProfile,
+}) {
+  if (!activeRecipe) return <div className="vs-callout">Choose a kind of place first.</div>;
+  const variants = activeRecipe.variants || [];
+  const modes = activeRecipe.modes || [];
+  const starters = activeRecipe.starters || [];
+  const singleRoom = isSingleRoomRecipe(activeRecipe);
+
+  const chooseVariant = (item) => {
+    setVariant(item.key);
+    setMode(getDefaultMode(activeRecipe, item));
+    if (item.defaultStarter) setRecipeStarter(item.defaultStarter);
+    setDesignProfile(getDefaultDesignProfile(activeRecipe, item));
+  };
+
+  const recipeKey = activeRecipe.key;
+  const heading = recipeKey === "hearth"
+    ? "Set the room's energy"
+    : recipeKey === "open_hours"
+      ? "Set the ritual rhythm"
+      : recipeKey === "channel_hub"
+        ? "Set the community shape"
+        : "Set the member loop";
+
+  return (
+    <div className="vs-sectionStack">
+      <section className="vs-block">
+        <div className="vs-blockHead">
+          <SlidersHorizontal size={17} />
+          <div>
+            <h3>{heading}</h3>
+            <p>
+              {singleRoom
+                ? "These choices shape the shared room members enter on day one."
+                : "These choices shape how members move, gather, and participate on day one."}
+            </p>
+          </div>
+        </div>
+        {variants.length ? (
+          <div className="vs-choiceGrid">
+            {variants.map((item) => (
+              <ChoiceButton
+                key={item.key}
+                selected={activeVariant?.key === item.key}
+                onClick={() => chooseVariant(item)}
+                title={item.userFacingName || item.label || formatKeyLabel(item.key)}
+                description={item.useCase || item.shortDescription}
+                meta={item.bestFor ? `Best for: ${item.bestFor}` : item.menu?.recommendedFor}
+                accent={item.visual?.accent}
+              />
+            ))}
+          </div>
+        ) : (
+          <CapabilityControls activeRecipe={activeRecipe} />
+        )}
+      </section>
+
+      {modes.length > 1 ? (
+        <section className="vs-block">
+          <h3>{recipeKey === "open_hours" ? "Participation style" : "Community size"}</h3>
+          <div className="vs-segmentRow">
+            {modes.map((item) => (
+              <button
+                type="button"
+                key={item.key}
+                className={cx("vs-segment", activeMode?.key === item.key && "is-on")}
+                onClick={() => setMode(item.key)}
+              >
+                {item.userFacingName || item.label || formatKeyLabel(item.key)}
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {starters.length ? (
+        <section className="vs-block">
+          <h3>Day-one setup</h3>
+          <div className="vs-choiceGrid">
+            {starters.map((item) => (
+              <ChoiceButton
+                key={item.key}
+                selected={activeStarter?.key === item.key}
+                onClick={() => setRecipeStarter(item.key)}
+                title={item.userFacingName || item.label || formatKeyLabel(item.key)}
+                description={item.shortDescription || item.longDescription}
+                meta={singleRoom ? "Single shared room" : `${item.roomCount || 0} rooms · ${item.channelCount || 0} channels`}
+                accent={item.visual?.accent}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <section className="vs-block">
+        <h3>{recipeKey === "open_hours" ? "Ritual tuning" : recipeKey === "hearth" ? "Presence tuning" : "Participation tuning"}</h3>
+        <div className="vs-controlList">
+          <SegmentControl
+            label={recipeKey === "open_hours" ? "Hosting style" : "Room feel"}
+            description={recipeKey === "open_hours" ? "Choose whether the host leads or the group carries the ritual." : "Choose whether the room opens quiet or active."}
+            value={behaviorProfile.energy}
+            options={[
+              { key: "quiet", label: recipeKey === "open_hours" ? "Host-led" : "Quiet" },
+              { key: "balanced", label: "Balanced" },
+              { key: "active", label: recipeKey === "open_hours" ? "Member-led" : "Active" },
+            ]}
+            onChange={(value) => setBehaviorProfile((prev) => ({ ...prev, energy: value }))}
+          />
+          <SegmentControl
+            label={recipeKey === "channel_hub" ? "Conversation density" : "Response shape"}
+            description={recipeKey === "channel_hub" ? "Tune whether the community starts compact or busy." : "Tune how lightweight the first response should feel."}
+            value={behaviorProfile.response}
+            options={[
+              { key: "tap", label: "Tap" },
+              { key: "short", label: "Short" },
+              { key: "open", label: "Open" },
+            ]}
+            onChange={(value) => setBehaviorProfile((prev) => ({ ...prev, response: value }))}
+          />
+          <ToggleControl
+            label={recipeKey === "open_hours" ? "Show archive and streaks" : recipeKey === "hearth" ? "Emphasize traces and pinned drops" : "Start with stricter access checks"}
+            description={recipeKey === "open_hours" ? "The preview shows the room's memory and participation chips." : recipeKey === "hearth" ? "The preview makes the light presence layer more visible." : "The preview shows owner moderation and access surfaces."}
+            checked={behaviorProfile.supportVisible}
+            onChange={(checked) => setBehaviorProfile((prev) => ({ ...prev, supportVisible: checked }))}
+          />
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function CapabilityControls({ activeRecipe }) {
+  const capabilities = activeRecipe?.capabilities || [];
+  return (
+    <div className="vs-capabilityGrid">
+      {capabilities.slice(0, 8).map((key) => {
+        const block = GENERIC_CAPABILITY_BLOCKS[key] || { title: formatKeyLabel(key), body: "This capability is attached to the launch shape." };
+        return (
+          <div className="vs-capabilityCard" key={key}>
+            <strong>{block.title}</strong>
+            <span>{block.body}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function SegmentControl({ label, description, value, options, onChange }) {
+  return (
+    <div className="vs-controlRow">
+      <div>
+        <strong>{label}</strong>
+        <span>{description}</span>
+      </div>
+      <div className="vs-segmented" role="group" aria-label={label}>
+        {options.map((item) => (
+          <button
+            type="button"
+            key={item.key}
+            className={cx(value === item.key && "is-on")}
+            onClick={() => onChange(item.key)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ToggleControl({ label, description, checked, onChange }) {
+  return (
+    <div className="vs-controlRow">
+      <div>
+        <strong>{label}</strong>
+        <span>{description}</span>
+      </div>
+      <button
+        type="button"
+        className={cx("vs-toggle", checked && "is-on")}
+        onClick={() => onChange(!checked)}
+        aria-pressed={checked}
+        aria-label={label}
+      >
+        <span />
+      </button>
+    </div>
+  );
+}
+
+function LookAndFeel({
+  catalog,
+  activeRecipe,
+  activeVariant,
+  designProfile,
+  setDesignProfile,
+  lookProfile,
+  setLookProfile,
+}) {
+  const controls = Object.keys(activeRecipe?.designControls || {});
+  const primaryControls = controls.length ? controls : ["palette", "surface", "density", "typography"];
+  const accent = recipeAccent(activeRecipe, activeVariant);
+
+  return (
+    <div className="vs-sectionStack">
+      {activeRecipe?.designPresets?.length ? (
+        <section className="vs-block">
+          <div className="vs-blockHead">
+            <Palette size={17} />
+            <div>
+              <h3>Design starting point</h3>
+              <p>Pick a safe look for this kind of place. You can tune these later in Command Panel.</p>
+            </div>
+          </div>
+          <div className="vs-choiceGrid">
+            {activeRecipe.designPresets.map((preset) => {
+              const selected = JSON.stringify(normalizeDesignProfile(designProfile)) === JSON.stringify(normalizeDesignProfile(preset.designProfile));
+              return (
+                <ChoiceButton
+                  key={preset.key}
+                  selected={selected}
+                  onClick={() => setDesignProfile(normalizeDesignProfile(preset.designProfile))}
+                  title={preset.label || formatKeyLabel(preset.key)}
+                  description={preset.description || preset.bestFor}
+                  meta="Can change later in Command Panel"
+                  accent={preset.previewTokens?.accent || accent}
+                />
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+
+      <section className="vs-block">
+        <h3>Safe design controls</h3>
+        <div className="vs-designControls">
+          {primaryControls.map((control) => {
+            const options = getAllowedDesignOptions(catalog, activeRecipe, control);
+            if (!options.length) return null;
+            if (control === "palette") {
+              return (
+                <div className="vs-designControl" key={control}>
+                  <div className="vs-inlineHead">
+                    <strong>Palette</strong>
+                    <span>Can change later</span>
+                  </div>
+                  <div className="vs-swatchGrid">
+                    {options.slice(0, 6).map((item) => (
+                      <button
+                        type="button"
+                        key={item.key}
+                        className={cx("vs-swatch", designProfile?.palette === item.key && "is-on")}
+                        style={{ background: designOptionAccent(catalog, "palette", item.key, item.accent || accent) }}
+                        onClick={() => setDesignProfile((prev) => normalizeDesignProfile({ ...prev, palette: item.key }))}
+                        aria-label={`Palette ${item.label || formatKeyLabel(item.key)}`}
+                      >
+                        <span>{item.label || formatKeyLabel(item.key)}</span>
+                        <i>{designProfile?.palette === item.key ? <Check size={12} /> : null}</i>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            }
+            return (
+              <div className="vs-designControl" key={control}>
+                <div className="vs-inlineHead">
+                  <strong>{formatKeyLabel(control)}</strong>
+                  <span>Can change later</span>
+                </div>
+                <div className="vs-segmentRow">
+                  {options.map((item) => (
+                    <button
+                      type="button"
+                      key={item.key}
+                      className={cx("vs-segment", designProfile?.[control] === item.key && "is-on")}
+                      onClick={() => setDesignProfile((prev) => normalizeDesignProfile({ ...prev, [control]: item.key }))}
+                    >
+                      {item.label || formatKeyLabel(item.key)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="vs-block">
+        <h3>Motion and empty-state feel</h3>
+        <div className="vs-controlList">
+          <SegmentControl
+            label="Motion"
+            description="Controls how lively the preview feels while keeping reduced-motion users safe."
+            value={lookProfile.motion}
+            options={[
+              { key: "still", label: "Still" },
+              { key: "soft", label: "Soft" },
+              { key: "live", label: "Live" },
+            ]}
+            onChange={(value) => setLookProfile((prev) => ({ ...prev, motion: value }))}
+          />
+          <SegmentControl
+            label="Empty state"
+            description="Choose how a fresh place feels before members arrive."
+            value={lookProfile.emptyState}
+            options={[
+              { key: "calm", label: "Calm" },
+              { key: "guided", label: "Guided" },
+              { key: "active", label: "Active" },
+            ]}
+            onChange={(value) => setLookProfile((prev) => ({ ...prev, emptyState: value }))}
+          />
+        </div>
+      </section>
+
+      <ChangeLaterPanel activeRecipe={activeRecipe} />
+    </div>
+  );
+}
+
+function SupportSystemsPanel({ activeRecipe, compact = false }) {
+  const recipeSystems = activeRecipe?.supportSystems || [];
+  const ownerSystems = recipeSystems.filter((item) => ["owner", "design", "insight"].includes(item.category));
+  const kindSystems = recipeSystems.filter((item) => !["owner", "design", "insight", "safety"].includes(item.category));
+  const safetySystems = recipeSystems.filter((item) => item.category === "safety");
+
+  const groups = [
+    {
+      key: "required",
+      label: "Required Rora systems",
+      rows: [
+        { key: "identity", label: "Identity & membership", description: "Accounts, membership, and roles attach automatically.", status: "platform" },
+        { key: "routing", label: "Routing", description: "People land on the compiled home for this place.", status: "platform" },
+        { key: "safety", label: "Safety floor", description: "Baseline policy and reporting remain on.", status: "included" },
+      ],
+    },
+    {
+      key: "kind",
+      label: "Place systems",
+      rows: kindSystems.map((item) => ({ ...item, status: "included" })),
+    },
+    {
+      key: "owner",
+      label: "Owner tools",
+      rows: [
+        ...ownerSystems.map((item) => ({ ...item, status: item.category === "owner" ? "included" : "optional" })),
+        { key: "members", label: "Members", description: "Member directory and invite management continue in Command Panel.", status: "included" },
+      ],
+    },
+    {
+      key: "managed",
+      label: "Platform-managed / future",
+      rows: [
+        ...safetySystems.map((item) => ({ ...item, status: "platform" })),
+        { key: "recommendations", label: "Recommendations", description: "Discovery expansion is platform-managed.", status: "deferred" },
+      ],
+    },
+  ].filter((group) => group.rows.length > 0);
+
+  return (
+    <div className={cx("vs-supportPanel", compact && "is-compact")} data-testid="support-systems-panel">
+      {groups.map((group) => (
+        <section className="vs-supportGroup" key={group.key}>
+          <h4>{group.label}</h4>
+          <div className="vs-supportRows">
+            {group.rows.slice(0, compact ? 3 : undefined).map((row) => (
+              <div className="vs-supportRow" key={`${group.key}-${row.key}`}>
+                <span>
+                  <strong>{row.label}</strong>
+                  <small>{row.description}</small>
+                </span>
+                <StatusChip status={row.status}>
+                  {row.status === "included" ? "Included" : row.status === "optional" ? "Optional" : row.status === "platform" ? "Managed" : "Deferred"}
+                </StatusChip>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function AccessSafety({ activeRecipe, privacy, setPrivacy }) {
+  const publicSupported = activeRecipe?.key === "channel_hub" || recipeHasCapability(activeRecipe, "roomsChannels");
+  return (
+    <div className="vs-sectionStack">
+      <section className="vs-block">
+        <div className="vs-blockHead">
+          <ShieldCheck size={17} />
+          <div>
+            <h3>Who can enter</h3>
+            <p>Access starts simple. More detailed member and moderation controls continue after creation.</p>
+          </div>
+        </div>
+        <div className="vs-choiceGrid">
+          {PRIVACY_OPTIONS.map((option) => {
+            const Icon = option.icon;
+            const disabled = option.key === "public" && !publicSupported;
+            return (
+              <button
+                type="button"
+                className={cx("vs-accessCard", privacy === option.key && "is-selected", disabled && "is-disabled")}
+                key={option.key}
+                onClick={() => !disabled && setPrivacy(option.key)}
+                disabled={disabled}
+                aria-pressed={privacy === option.key}
+              >
+                <span className="vs-accessIcon"><Icon size={16} /></span>
+                <strong>{option.label}</strong>
+                <span>{disabled ? "Not supported for this day-one shape." : option.consequence}</span>
+                <span className="vs-selectedMark">{privacy === option.key ? <Check size={14} /> : null}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="vs-block">
+        <h3>Safety level</h3>
+        <div className="vs-controlList">
+          <SegmentControl
+            label="Member permissions"
+            description="Day one starts with member-safe defaults; deeper roles continue in Command Panel."
+            value="members"
+            options={[
+              { key: "members", label: "Members" },
+              { key: "moderated", label: "Moderated" },
+            ]}
+            onChange={() => {}}
+          />
+          <SegmentControl
+            label="Moderation level"
+            description="Reporting and owner review are attached at launch."
+            value="standard"
+            options={[
+              { key: "standard", label: "Standard" },
+              { key: "stricter", label: "Stricter" },
+            ]}
+            onChange={() => {}}
+          />
+        </div>
+      </section>
+
+      <SupportSystemsPanel activeRecipe={activeRecipe} />
+    </div>
+  );
+}
+
+function ChangeLaterPanel({ activeRecipe }) {
+  const single = isSingleRoomRecipe(activeRecipe);
+  return (
+    <section className="vs-changePanel">
+      <div>
+        <h3>Can change later</h3>
+        <p>Design, prompts, mood, access, members, support visibility, and setup tasks continue in Command Panel.</p>
+      </div>
+      <div>
+        <h3>Structural choice</h3>
+        <p>{single ? "The single-room shape is the foundation of this place." : "The room-and-channel shape is the foundation of this place."}</p>
+      </div>
+    </section>
+  );
+}
+
+function CommandPanelHandoffCard() {
+  return (
+    <section className="vs-handoff" data-testid="command-panel-handoff-card">
+      <TerminalSquare size={18} />
+      <div>
+        <h3>After creation</h3>
+        <p>The new place opens at its compiled home and Command Panel Setup continues the launch checklist.</p>
+      </div>
+    </section>
+  );
+}
+
+function LaunchReview({
+  activeRecipe,
+  activeVariant,
+  activeStarter,
+  livePreview,
+  livePreviewError,
+  privacy,
+  create,
+  creating,
+  error,
+}) {
+  const progress = livePreview?.progressBuild || {};
+  const generated = progress.generated || {};
+  const explanation = progress.userExplanation || {};
+  const single = isSingleRoomRecipe(activeRecipe, livePreview);
+  const runtimeLine = explanation.launchState
+    || (single
+      ? "Launches as one shared room with the selected member loop and owner setup tasks."
+      : "Launches with a structured community shape and owner setup tasks.");
+  const tasks = generated.firstRunTasks || livePreview?.summary?.firstRunTasks || [];
+
+  return (
+    <div className="vs-sectionStack">
+      <section className="vs-launchHero">
+        <span className="vs-launchBadge">Day-one preview</span>
+        <h3>{getRecipeTitle(activeRecipe)} will open as {activeVariant?.userFacingName || activeVariant?.label || "the selected shape"}</h3>
+        <p>{runtimeLine}</p>
+      </section>
+
+      {livePreviewError ? <div className="vs-callout is-error">{livePreviewError}</div> : null}
+      {Array.isArray(livePreview?.warnings) && livePreview.warnings.length ? (
+        <div className="vs-callout is-warn">
+          {livePreview.warnings.map((warning) => String(warning).replace(/[_-]+/g, " ")).join(" · ")}
+        </div>
+      ) : null}
+      {Array.isArray(livePreview?.errors) && livePreview.errors.length ? (
+        <div className="vs-callout is-error">
+          {livePreview.errors.map((warning) => String(warning).replace(/[_-]+/g, " ")).join(" · ")}
+        </div>
+      ) : null}
+
+      <section className="vs-launchGrid">
+        <div className="vs-block">
+          <h3>Members see</h3>
+          <p>{explanation.memberExperience || getRecipeCopy(activeRecipe).memberBehavior.join(", ")}</p>
+        </div>
+        <div className="vs-block">
+          <h3>Owner controls</h3>
+          <p>{explanation.ownerExperience || getRecipeCopy(activeRecipe).ownerControls.join(", ")}</p>
+        </div>
+        <div className="vs-block">
+          <h3>Access</h3>
+          <p>{privacy === "invite_only" ? "Invite-only launch." : privacy === "public" ? "Public launch where supported." : "Unlisted launch with link-based entry."}</p>
+        </div>
+        <div className="vs-block">
+          <h3>Day-one setup</h3>
+          <p>{activeStarter?.userFacingName || activeStarter?.label || "Selected setup"} continues in Command Panel.</p>
+        </div>
+      </section>
+
+      {tasks.length ? (
+        <section className="vs-block">
+          <h3>Setup checklist</h3>
+          <div className="vs-taskList">
+            {tasks.slice(0, 6).map((task, index) => (
+              <div className="vs-task" key={task.key || task.id || index}>
+                <span className="vs-taskBox"><Check size={12} /></span>
+                <span>{task.label || task.title || formatKeyLabel(task.key || `Task ${index + 1}`)}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <SupportSystemsPanel activeRecipe={activeRecipe} compact />
+      <ChangeLaterPanel activeRecipe={activeRecipe} />
+      <CommandPanelHandoffCard />
+
+      {error ? <div className="vs-callout is-error">{error}</div> : null}
+      <button type="button" className="vs-createButton" onClick={create} disabled={creating} data-testid="verse-studio-create">
+        {creating ? "Creating…" : "Create my Verse"}
+      </button>
+    </div>
+  );
+}
+
+function LivePreviewPanel({
+  catalog,
+  activeRecipe,
+  activeVariant,
+  activeStarter,
+  activeMode,
+  name,
+  slug,
+  tagline,
+  description,
+  privacy,
+  livePreview,
+  livePreviewError,
+  previewRole,
+  setPreviewRole,
+  previewDevice,
+  setPreviewDevice,
+  behaviorProfile,
+  designProfile,
+  lookProfile,
+}) {
+  const recipeKey = activeRecipe?.key || "generic";
+  const hasRecipe = Boolean(activeRecipe);
+  const isPhone = previewDevice === "mobile";
+  const designState = getPreviewDesignState(catalog, activeRecipe, activeVariant, designProfile);
+  const previewStyle = {
+    "--vs-preview-accent": designState.accent,
+    "--vs-preview-accent-soft": designState.accentSoft,
+    "--vs-preview-accent-line": designState.accentLine,
+    "--vs-preview-accent-ink": designState.accentInk,
+    "--vs-card-accent": designState.accent,
+  };
+  const deviceClassName = cx(
+    "vs-device",
+    isPhone && "is-phone",
+    `is-surface-${designState.surface}`,
+    `is-density-${designState.density}`,
+    `is-type-${designState.typography}`,
+    `is-motion-${lookProfile.motion}`,
+    `is-empty-${lookProfile.emptyState}`,
+  );
+  return (
+    <aside className="vs-previewPane" data-testid="live-preview-panel">
+      <div className="vs-previewHead">
+        <div>
+          <span>Live Preview</span>
+          <strong>{hasRecipe ? getRecipeTitle(activeRecipe) : "Verse preview"}</strong>
+        </div>
+        <div className="vs-previewToggles">
+          <button type="button" className={cx(previewRole === "member" && "is-on")} onClick={() => setPreviewRole("member")} aria-label="Preview member view">
+            <Eye size={14} /> Member
+          </button>
+          <button type="button" className={cx(previewRole === "owner" && "is-on")} onClick={() => setPreviewRole("owner")} aria-label="Preview owner view">
+            <ShieldCheck size={14} /> Owner
+          </button>
+        </div>
+      </div>
+
+      <div className="vs-previewDeviceToggle">
+        <button type="button" className={cx(previewDevice === "desktop" && "is-on")} onClick={() => setPreviewDevice("desktop")} aria-label="Desktop preview">
+          <Monitor size={14} /> Desktop
+        </button>
+        <button type="button" className={cx(previewDevice === "mobile" && "is-on")} onClick={() => setPreviewDevice("mobile")} aria-label="Mobile preview">
+          <Smartphone size={14} /> Mobile
+        </button>
+      </div>
+
+      <div className="vs-previewScroll">
+        <div
+          className={deviceClassName}
+          style={previewStyle}
+          data-palette={designProfile?.palette || ""}
+          data-surface={designState.surface}
+          data-density={designState.density}
+          data-typography={designState.typography}
+          data-motion={lookProfile.motion}
+          data-empty-state={lookProfile.emptyState}
+        >
+          <div className="vs-deviceTop">
+            <span className="vs-deviceDot" />
+            <strong>{name || "Your Verse"}</strong>
+            <span>{privacy.replace("_", " ")}</span>
+          </div>
+          <div className="vs-deviceBody">
+            <div className="vs-previewIdentity">
+              {hasRecipe ? <RecipeThumbnail recipe={activeRecipe} /> : <DefaultVerseThumbnail />}
+              <div>
+                <h3>{name || "Your Verse"}</h3>
+                <p>{tagline || description || (hasRecipe ? getRecipeOutcome(activeRecipe) : "A place taking shape before you choose how it works.")}</p>
+                <small>rora.app/verse/{slug || "your-slug"}</small>
+              </div>
+            </div>
+
+            {!hasRecipe ? (
+              <DefaultVersePreview name={name} description={description} lookProfile={lookProfile} />
+            ) : recipeKey === "hearth" ? (
+              <HearthPreview role={previewRole} behaviorProfile={behaviorProfile} lookProfile={lookProfile} />
+            ) : recipeKey === "open_hours" ? (
+              <OpenHoursPreview role={previewRole} behaviorProfile={behaviorProfile} lookProfile={lookProfile} />
+            ) : recipeKey === "channel_hub" ? (
+              <ChannelHubPreview role={previewRole} activeStarter={activeStarter} activeMode={activeMode} lookProfile={lookProfile} />
+            ) : (
+              <GenericRecipePreview role={previewRole} activeRecipe={activeRecipe} lookProfile={lookProfile} />
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="vs-previewFoot">
+        {livePreviewError ? (
+          <span>{livePreviewError}</span>
+        ) : livePreview?.ok ? (
+          <span>{lookProfile.motion === "live" ? "Live motion" : "Preview synced"} · {designState.paletteLabel} · {formatKeyLabel(designState.surface)} · {formatKeyLabel(designState.typography)}</span>
+        ) : (
+          <span>Preview updates after naming the place.</span>
+        )}
+      </div>
+    </aside>
+  );
+}
+
+function HearthPreview({ role, behaviorProfile, lookProfile }) {
+  const active = behaviorProfile.energy === "active";
+  return (
+    <>
+      <div className="vs-moodBand">Tonight feels {active ? "bright and close" : "slow and golden"}</div>
+      <div className="vs-previewCard is-prompt">
+        <span>THE ROOM IS ASKING</span>
+        <strong>What is one small good thing today?</strong>
+        <div className="vs-previewChips">
+          <i>one tap</i><i>short note</i><i>wave</i>
+        </div>
+      </div>
+      <div className="vs-previewRows">
+        <div><span className="vs-avatarDot" /> Mina left a warm trace</div>
+        <div><span className="vs-avatarDot" /> Jae checked in quietly</div>
+        {active || lookProfile.emptyState === "active" ? <div><span className="vs-avatarDot" /> Three people are around</div> : null}
+      </div>
+      <div className="vs-previewCard">
+        <span>PINNED DROP</span>
+        <strong>Keep this note warm until tomorrow.</strong>
+      </div>
+      {role === "owner" ? (
+        <OwnerActionStrip actions={["Set mood", "Rotate prompt", "Pin drop", "Invite"]} />
+      ) : null}
+    </>
+  );
+}
+
+function DefaultVerseThumbnail() {
+  return (
+    <span className="vs-thumb is-neutral">
+      <span className="vs-thumbBand">preview</span>
+      <span className="vs-thumbPrompt">Name, description, and address</span>
+      <span className="vs-thumbPresence">kind not selected</span>
+    </span>
+  );
+}
+
+function DefaultVersePreview({ name, description, lookProfile }) {
+  return (
+    <>
+      <div className="vs-moodBand is-neutral">{name ? "Identity preview is live" : "Start with a name"}</div>
+      <div className="vs-previewCard is-prompt">
+        <span>PLACE SUMMARY</span>
+        <strong>{name || "Your Verse"}</strong>
+        <p>{description || "Add a description, then choose what kind of place this becomes."}</p>
+        <div className="vs-previewChips">
+          <i>name</i><i>description</i><i>address</i>
+        </div>
+      </div>
+      <div className="vs-previewRows">
+        <div><span className="vs-avatarDot" /> The entry card updates as you type</div>
+        {lookProfile.emptyState === "active" ? <div><span className="vs-avatarDot" /> Member loop unlocks after kind selection</div> : null}
+      </div>
+    </>
+  );
+}
+
+function OpenHoursPreview({ role, behaviorProfile, lookProfile }) {
+  return (
+    <>
+      <div className="vs-moodBand is-indigo">Live ritual · closes in 4h 12m</div>
+      <div className="vs-previewCard is-prompt">
+        <span>TODAY'S RITUAL</span>
+        <strong>Three words for today</strong>
+        <div className="vs-previewChips">
+          <i>12 replies</i><i>streak 3</i><i>archive on</i>
+        </div>
+      </div>
+      <div className="vs-previewRows">
+        <div><span className="vs-avatarDot" /> still, bright, building</div>
+        <div><span className="vs-avatarDot" /> slow / open / here</div>
+        {behaviorProfile.supportVisible ? <div><span className="vs-avatarDot" /> featured: "tiny but real"</div> : null}
+        {lookProfile.emptyState === "active" ? <div><span className="vs-avatarDot" /> host is gathering the room</div> : null}
+      </div>
+      <div className="vs-weekStrip"><span>Mon ●</span><span>Wed ○</span><span>Fri ○</span></div>
+      {role === "owner" ? (
+        <OwnerActionStrip actions={["Set cadence", "Start now", "Skip", "Feature response"]} />
+      ) : null}
+    </>
+  );
+}
+
+function ChannelHubPreview({ role, activeStarter, activeMode, lookProfile }) {
+  const rooms = activeStarter?.rooms?.length
+    ? activeStarter.rooms
+    : [
+      { name: "Welcome", channels: [{ name: "start-here" }, { name: "rules" }] },
+      { name: "Community", channels: [{ name: "general" }, { name: "drops" }] },
+    ];
+  return (
+    <>
+      <div className="vs-channelShell">
+        <div className="vs-channelRail">
+          {rooms.slice(0, 4).map((room) => <span key={room.slug || room.name}>{room.name}</span>)}
+        </div>
+        <div className="vs-channelCenter">
+          <strong>#general</strong>
+          <div className="vs-previewRows">
+            <div><span className="vs-avatarDot" /> Welcome in.</div>
+            <div><span className="vs-avatarDot" /> Drop your first note here.</div>
+            {lookProfile.emptyState === "active" ? <div><span className="vs-avatarDot" /> New member request waiting</div> : null}
+          </div>
+          <small>{activeMode?.label || "Member community"} · access checks on</small>
+        </div>
+      </div>
+      {role === "owner" ? (
+        <OwnerActionStrip actions={["Manage rooms", "Review access", "Open reports", "Invite"]} />
+      ) : null}
+    </>
+  );
+}
+
+function GenericRecipePreview({ role, activeRecipe, lookProfile }) {
+  const capabilities = activeRecipe?.capabilities?.length ? activeRecipe.capabilities : ["commandPanelSetup", "designControls"];
+  return (
+    <>
+      <div className="vs-previewCard is-prompt">
+        <span>MEMBER LOOP</span>
+        <strong>{getRecipeOutcome(activeRecipe)}</strong>
+      </div>
+      <div className="vs-capabilityGrid is-preview">
+        {capabilities.slice(0, 4).map((key) => {
+          const block = GENERIC_CAPABILITY_BLOCKS[key] || { title: formatKeyLabel(key), body: "Attached to this launch shape." };
+          return (
+            <div className="vs-capabilityCard" key={key}>
+              <strong>{block.title}</strong>
+              <span>{block.body}</span>
+            </div>
+          );
+        })}
+      </div>
+      {lookProfile.emptyState === "active" ? (
+        <div className="vs-previewRows">
+          <div><span className="vs-avatarDot" /> First member action is ready</div>
+        </div>
+      ) : null}
+      {role === "owner" ? <OwnerActionStrip actions={["Open setup", "Tune design", "Invite", "Review safety"]} /> : null}
+    </>
+  );
+}
+
+function OwnerActionStrip({ actions }) {
+  return (
+    <div className="vs-ownerStrip">
+      <span><TerminalSquare size={13} /> Owner actions</span>
+      <div>{actions.map((action) => <i key={action}>{action}</i>)}</div>
+    </div>
+  );
+}
+
+function MobilePreviewDrawer({ open, onClose, children }) {
+  if (!open) return null;
+  return (
+    <div className="vs-mobileDrawer" role="dialog" aria-modal="true" aria-label="Live preview">
+      <div className="vs-mobileDrawerBackdrop" onClick={onClose} />
+      <div className="vs-mobileDrawerPanel">
+        <button type="button" className="vs-mobileGrab" onClick={onClose} aria-label="Close preview drawer" />
+        {children}
+      </div>
+    </div>
+  );
 }
 
 export default function VerseCreatorFlow({ onClose }) {
   const navigate = useNavigate();
-  // This is a top-level modal: lock the page behind it so nothing in the
-  // background can be scrolled or interacted with until it's closed.
   useBodyScrollLock(true);
-  const [stage, setStage] = useState(1);
+
+  const [step, setStep] = useState(1);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
 
@@ -207,58 +1422,39 @@ export default function VerseCreatorFlow({ onClose }) {
   const [slug, setSlug] = useState("");
   const [slugManual, setSlugManual] = useState(false);
   const [slugStatus, setSlugStatus] = useState(null);
+  const slugCheckRef = useRef(null);
   const [tagline, setTagline] = useState("");
   const [description, setDescription] = useState("");
-  const [showcaseTitle, setShowcaseTitle] = useState("");
-  const [showcaseDescription, setShowcaseDescription] = useState("");
-  const [showcaseHeroImageUrl, setShowcaseHeroImageUrl] = useState("");
-  const [showcaseBackgroundImageUrl, setShowcaseBackgroundImageUrl] = useState("");
-  const [showcaseBrowseAnimationUrl, setShowcaseBrowseAnimationUrl] = useState("");
-  const [showcaseStats, setShowcaseStats] = useState(() => EMPTY_SHOWCASE_STATS.map((row) => ({ ...row })));
-  const slugCheckRef = useRef(null);
-
-  const [heroMode, setHeroMode] = useState("palette");
-  const [paletteKey, setPaletteKey] = useState("dusk");
-  const [heroImageUrl, setHeroImageUrl] = useState("");
-  const [accentColor, setAccentColor] = useState(PALETTE_ACCENT_DEFAULTS.dusk);
-  const [tone, setTone] = useState("expressive");
-  const [archetype, setArchetype] = useState("hybrid_club");
-  const [styleProfile, setStyleProfile] = useState("social_dark");
-
-  const [boards, setBoards] = useState(true);
-  const [discoveryRail, setDiscoveryRail] = useState(true);
-  const [feedFamily, setFeedFamily] = useState("text_image");
-  const [feedCompositionMode, setFeedCompositionMode] = useState("text_first");
-  const [feedSort, setFeedSort] = useState("trending");
-  const [layoutPreset, setLayoutPreset] = useState("three_region");
-  const [useDrawer, setUseDrawer] = useState(false);
-  const [navbarPreset, setNavbarPreset] = useState("standard");
-  const [defaultSurface, setDefaultSurface] = useState("feed");
-
-  const [roomsEnabled, setRoomsEnabled] = useState(true);
-  const [roomsText, setRoomsText] = useState("main | Main gathering room");
   const [privacy, setPrivacy] = useState("invite_only");
 
-  // PHASE 11UX — Recipe + starter selection. Only surfaced for archetypes
-  // that declare recipes in the diversity catalog (currently chat_community
-  // → channel_hub). When a recipe is set, the manifest.recipe.starterStructure
-  // replaces the manual chatRooms textarea entirely.
-  // Channel Hub v2 variant pass — variant and mode complete the recipe-first
-  // model (Archetype → Recipe → Mode → Variant → Starter → Design). Variant
-  // gates which modes apply; the dry-run preview endpoint coerces invalid
-  // pairs and reports a warning we surface inline.
-  const [recipe, setRecipe] = useState(null);
-  const [recipeStarter, setRecipeStarter] = useState(null);
-  const [variant, setVariant] = useState(null);
-  const [mode, setMode] = useState(null);
-  const [designProfile, setDesignProfile] = useState({});
-
-  // Channel Hub v2 variant pass — catalog fetch. The catalog is the single
-  // source of truth for archetypes, recipes, variants, modes, and starters.
-  // We fetch once on mount; the surface is small (a few KB) and never
-  // changes for the lifetime of this modal.
   const [catalog, setCatalog] = useState(null);
   const [catalogError, setCatalogError] = useState("");
+
+  const [archetype, setArchetype] = useState("hybrid_club");
+  const [recipe, setRecipe] = useState(null);
+  const [variant, setVariant] = useState(null);
+  const [mode, setMode] = useState(null);
+  const [recipeStarter, setRecipeStarter] = useState(null);
+  const [styleProfile, setStyleProfile] = useState("social_dark");
+  const [designProfile, setDesignProfile] = useState({});
+  const [behaviorProfile, setBehaviorProfile] = useState({
+    energy: "balanced",
+    response: "short",
+    supportVisible: true,
+  });
+  const [lookProfile, setLookProfile] = useState({
+    motion: "soft",
+    emptyState: "guided",
+  });
+
+  const [livePreview, setLivePreview] = useState(null);
+  const [livePreviewError, setLivePreviewError] = useState("");
+  const previewRef = useRef(null);
+
+  const [previewRole, setPreviewRole] = useState("member");
+  const [previewDevice, setPreviewDevice] = useState("desktop");
+  const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -266,37 +1462,41 @@ export default function VerseCreatorFlow({ onClose }) {
         const res = await axios.get("/verses/builder/catalog");
         if (!cancelled) setCatalog(res.data?.catalog || null);
       } catch (err) {
-        if (!cancelled) setCatalogError(err?.response?.data?.error || "Could not load recipe catalog.");
+        if (!cancelled) setCatalogError(err?.response?.data?.error || "Could not load the place catalog.");
       }
     })();
     return () => { cancelled = true; };
   }, []);
 
-  useEffect(() => {
-    if (!catalog || recipe) return;
-    const archCatalog = (catalog.archetypes || []).find((item) => item.key === archetype);
-    const firstRecipe = archCatalog?.recipes?.[0] || null;
-    if (!firstRecipe) return;
-    const defaultVariant = (firstRecipe.variants || []).find((item) => item.key === firstRecipe.defaultVariant)
-      || firstRecipe.variants?.[0]
-      || null;
-    setRecipe(firstRecipe.key);
-    setVariant(defaultVariant?.key || null);
-    setMode(defaultVariant?.defaultMode || firstRecipe.defaultMode || null);
-    setRecipeStarter(defaultVariant?.defaultStarter || firstRecipe.defaultStarter || firstRecipe.starters?.[0]?.key || null);
-    setDesignProfile(normalizeDesignProfile(defaultVariant?.designDefaults || firstRecipe.designPresets?.[0]?.designProfile));
-    setRoomsEnabled(true);
-    setDefaultSurface("messages");
-  }, [archetype, catalog, recipe]);
+  const recipes = useMemo(() => flattenRecipes(catalog), [catalog]);
+  const activeRecipe = useMemo(
+    () => recipes.find((item) => item.key === recipe) || null,
+    [recipe, recipes],
+  );
+  const activeVariant = useMemo(
+    () => (activeRecipe?.variants || []).find((item) => item.key === variant) || getDefaultVariant(activeRecipe),
+    [activeRecipe, variant],
+  );
+  const activeMode = useMemo(
+    () => (activeRecipe?.modes || []).find((item) => item.key === mode) || null,
+    [activeRecipe, mode],
+  );
+  const activeStarter = useMemo(
+    () => (activeRecipe?.starters || []).find((item) => item.key === recipeStarter) || null,
+    [activeRecipe, recipeStarter],
+  );
 
-  // Channel Hub v2 variant pass — live preview from the backend. Posts the
-  // current builder_config to /verses/builder/compile-preview after every
-  // meaningful change (debounced) and renders the resolved summary inline.
-  // The owner sees the real region/feature map the compiler will emit, not
-  // a hand-maintained React mirror.
-  const [livePreview, setLivePreview] = useState(null);
-  const [livePreviewError, setLivePreviewError] = useState("");
-  const previewRef = useRef(null);
+  const selectRecipe = useCallback((nextRecipe) => {
+    if (!nextRecipe) return;
+    const nextVariant = getDefaultVariant(nextRecipe);
+    setArchetype(nextRecipe.archetypeKey || "hybrid_club");
+    setRecipe(nextRecipe.key);
+    setStyleProfile(nextRecipe.archetypeDefaults?.styleProfile || "social_dark");
+    setVariant(nextVariant?.key || null);
+    setMode(getDefaultMode(nextRecipe, nextVariant));
+    setRecipeStarter(getDefaultStarter(nextRecipe, nextVariant));
+    setDesignProfile(getDefaultDesignProfile(nextRecipe, nextVariant));
+  }, []);
 
   useEffect(() => {
     if (!slugManual) setSlug(slugify(name));
@@ -322,97 +1522,9 @@ export default function VerseCreatorFlow({ onClose }) {
     };
   }, [slug]);
 
-  useEffect(() => {
-    if (heroMode === "palette") {
-      setAccentColor(PALETTE_ACCENT_DEFAULTS[paletteKey] || "#888888");
-    }
-  }, [paletteKey, heroMode]);
-
-  useEffect(() => {
-    if (defaultSurface === "messages" && !roomsEnabled) {
-      setDefaultSurface("feed");
-    }
-    if (defaultSurface === "board" && !boards) {
-      setDefaultSurface("feed");
-    }
-  }, [boards, defaultSurface, roomsEnabled]);
-
-  const parsedChatRooms = useMemo(
-    () => (roomsEnabled ? parseChatRooms(roomsText) : []),
-    [roomsEnabled, roomsText]
-  );
-
-  const normalizedShowcaseStats = useMemo(() => (
-    (showcaseStats || [])
-      .map((row) => ({
-        label: String(row?.label || "").trim().slice(0, 32),
-        value: String(row?.value || "").trim().slice(0, 48),
-      }))
-      .filter((row) => row.label && row.value)
-      .slice(0, 4)
-  ), [showcaseStats]);
-
-  const selectedArchetype = useMemo(
-    () => getArchetypeOption(archetype),
-    [archetype],
-  );
-  const selectedStyleProfile = useMemo(
-    () => getStyleProfileOption(styleProfile),
-    [styleProfile],
-  );
-  const defaultSurfaceAvailability = useMemo(() => ({
-    feed: true,
-    messages: roomsEnabled,
-    board: boards,
-    profile: true,
-    settings: true,
-  }), [boards, roomsEnabled]);
-  const feedSortLabel = useMemo(
-    () => FEED_SORT_OPTIONS.find((option) => option.key === feedSort)?.label || feedSort,
-    [feedSort],
-  );
-
-  const applyArchetypePreset = useCallback((nextKey) => {
-    const option = getArchetypeOption(nextKey);
-    const catalogOption = (catalog?.archetypes || []).find((item) => item.key === nextKey);
-    const defaults = catalogOption?.defaults || {};
-    const features = defaults.features || {};
-    const preset = option?.preset || {};
-    setArchetype(option.key);
-    setStyleProfile(defaults.styleProfile || option.styleProfile || "social_dark");
-    setTone(preset.tone || "expressive");
-    setFeedFamily(defaults.feedFamily || preset.feedFamily || "text_image");
-    setFeedCompositionMode(preset.feedCompositionMode ?? null);
-    setLayoutPreset(defaults.layoutPreset || preset.layoutPreset || "three_region");
-    setUseDrawer(defaults.useDrawer === true || preset.useDrawer === true);
-    setNavbarPreset(defaults.navbarPreset || preset.navbarPreset || "standard");
-    setBoards(features.boards ?? (preset.boards !== false));
-    setDiscoveryRail(features.discovery_rail ?? (preset.discoveryRail === true));
-    setRoomsEnabled(features.chat_room ?? (preset.roomsEnabled === true));
-    setDefaultSurface(defaults.surface || preset.defaultSurface || "feed");
-    setFeedSort(preset.feedSort || "trending");
-
-    // Channel Hub v2 variant pass — defaults flow from the live catalog
-    // when available so a new variant declared on the backend is reachable
-    // without a frontend release.
-    const archCatalog = (catalog?.archetypes || []).find((a) => a.key === option.key);
-    const firstRecipe = archCatalog?.recipes?.[0] || null;
-    if (firstRecipe) {
-      setRecipe(firstRecipe.key);
-      const defaultVariantKey = firstRecipe.defaultVariant || firstRecipe.variants?.[0]?.key || null;
-      const defaultVariant = (firstRecipe.variants || []).find((v) => v.key === defaultVariantKey) || firstRecipe.variants?.[0] || null;
-      setVariant(defaultVariant?.key || null);
-      setMode(defaultVariant?.defaultMode || firstRecipe.defaultMode || null);
-      setRecipeStarter(defaultVariant?.defaultStarter || firstRecipe.defaultStarter || firstRecipe.starters?.[0]?.key || null);
-      setDesignProfile(normalizeDesignProfile(defaultVariant?.designDefaults || firstRecipe.designPresets?.[0]?.designProfile));
-    } else {
-      setRecipe(null);
-      setVariant(null);
-      setMode(null);
-      setRecipeStarter(null);
-      setDesignProfile({});
-    }
-  }, [catalog]);
+  const singleRoom = activeRecipe ? isSingleRoomRecipe(activeRecipe, livePreview) : true;
+  const defaultSurface = activeRecipe?.defaultSurfaceKey || activeRecipe?.archetypeDefaults?.surface || "feed";
+  const accentColor = recipeAccent(activeRecipe, activeVariant, livePreview?.progressBuild?.visual?.designTokens);
 
   const builderConfig = useMemo(() => ({
     name: name.trim(),
@@ -422,101 +1534,64 @@ export default function VerseCreatorFlow({ onClose }) {
     archetype,
     styleProfile,
     showcase: {
-      title: showcaseTitle.trim() || name.trim(),
-      description: showcaseDescription.trim() || description.trim(),
-      heroImageUrl: showcaseHeroImageUrl.trim() || (heroMode === "image" ? heroImageUrl.trim() : ""),
-      backgroundImageUrl:
-        showcaseBackgroundImageUrl.trim()
-        || showcaseHeroImageUrl.trim()
-        || (heroMode === "image" ? heroImageUrl.trim() : ""),
-      browseAnimationUrl: showcaseBrowseAnimationUrl.trim(),
-      stats: normalizedShowcaseStats,
+      title: name.trim(),
+      description: description.trim() || tagline.trim(),
+      heroImageUrl: "",
+      backgroundImageUrl: "",
+      browseAnimationUrl: "",
+      stats: DEFAULT_SHOWCASE_STATS,
     },
-    tone,
+    tone: "expressive",
     privacy,
-    hero: { type: heroMode, value: heroMode === "palette" ? paletteKey : heroImageUrl },
+    hero: { type: "palette", value: designProfile.palette || "dusk" },
     accent_color: accentColor || null,
-    feedSort,
+    feedSort: "latest",
     features: {
-      boards,
-      chat_room: roomsEnabled,
-      discovery_rail: discoveryRail,
+      boards: recipeHasCapability(activeRecipe, "boards"),
+      chat_room: recipeHasCapability(activeRecipe, "roomsChannels"),
+      discovery_rail: false,
     },
-    feedFamily,
-    feedCompositionMode: feedFamily === "text_image" ? feedCompositionMode : null,
-    layoutPreset,
-    useDrawer,
-    navbarPreset,
+    feedFamily: "text_image",
+    feedCompositionMode: "text_first",
+    layoutPreset: singleRoom ? "one_region" : "three_region",
+    useDrawer: !singleRoom,
+    navbarPreset: singleRoom ? "quiet" : "control",
     defaultSurface,
-    navbar: {
-      slots: NAVBAR_PRESETS[navbarPreset]?.slots || NAVBAR_PRESETS.standard.slots,
-    },
-    // PHASE 11UX — When a recipe + starter are chosen, the compiler emits
-    // manifest.recipe.starterStructure (chatrooms + channels + restrictions)
-    // and the verse-create handler seeds verse_chat_channels accordingly.
-    // Manual chatRooms is suppressed in that path so the manifest is the
-    // single source of truth.
-    // Channel Hub v2 variant pass — variant + mode are now first-class
-    // builder inputs. The compiler coerces incompatible (variant, mode)
-    // pairs and emits a warning; the preview endpoint surfaces that
-    // warning inline so the owner sees it before publish.
-    ...(recipe ? { recipe } : {}),
-    ...(recipe && variant ? { variant } : {}),
-    ...(recipe && mode ? { mode } : {}),
-    ...(recipe && recipeStarter ? { recipeStarter } : {}),
+    navbar: { slots: { left: [{ type: "title" }], center: [], right: [{ type: "profile" }] } },
+    ...(activeRecipe ? { recipe: activeRecipe.key } : {}),
+    ...(activeVariant ? { variant: activeVariant.key } : {}),
+    ...(activeMode ? { mode: activeMode.key } : (mode ? { mode } : {})),
+    ...(activeStarter ? { recipeStarter: activeStarter.key } : {}),
     ...(Object.keys(designProfile || {}).length ? { designProfile } : {}),
-    chatRooms: recipe ? [] : parsedChatRooms,
+    chatRooms: [],
   }), [
     accentColor,
+    activeMode,
+    activeRecipe,
+    activeStarter,
+    activeVariant,
     archetype,
-    boards,
     defaultSurface,
     description,
     designProfile,
-    discoveryRail,
-    feedCompositionMode,
-    feedFamily,
-    feedSort,
-    heroImageUrl,
-    heroMode,
-    layoutPreset,
     mode,
     name,
-    navbarPreset,
-    normalizedShowcaseStats,
-    paletteKey,
-    parsedChatRooms,
     privacy,
-    recipe,
-    recipeStarter,
-    roomsEnabled,
-    showcaseBackgroundImageUrl,
-    showcaseBrowseAnimationUrl,
-    showcaseDescription,
-    showcaseHeroImageUrl,
-    showcaseTitle,
+    singleRoom,
     slug,
     styleProfile,
     tagline,
-    tone,
-    useDrawer,
-    variant,
   ]);
 
-  // Channel Hub v2 variant pass — debounced live compile preview. Runs
-  // once selections settle (300ms quiet) so the owner sees the resolved
-  // region/feature map, warnings, and design tokens without flooding the
-  // backend. The preview endpoint is rate-limited; the debounce keeps us
-  // well inside that envelope.
   useEffect(() => {
-    if (!name.trim() || !slug || slug.length < 2) return;
+    if (!name.trim() || !slug || slug.length < 2 || !activeRecipe) return;
     if (previewRef.current) clearTimeout(previewRef.current);
     previewRef.current = setTimeout(async () => {
       try {
         const res = await axios.post("/verses/builder/compile-preview", {
-          template_key: "aesthetic_club",
+          template_key: INTERNAL_TEMPLATE_KEY,
           builder_config: builderConfig,
-          currentStep: STEP_BY_STAGE[stage] || "review",
+          currentStep: PREVIEW_STEP[step] || "review",
         });
         setLivePreview(res.data || null);
         setLivePreviewError("");
@@ -528,1377 +1603,272 @@ export default function VerseCreatorFlow({ onClose }) {
     return () => {
       if (previewRef.current) clearTimeout(previewRef.current);
     };
-  }, [builderConfig, name, slug, stage]);
+  }, [activeRecipe, builderConfig, name, slug, step]);
+
+  const canAdvance = useMemo(() => {
+    if (step === 1) return name.trim().length >= 2 && slug.length >= 2 && slugStatus !== "taken";
+    if (step === 2) return !!activeRecipe;
+    return true;
+  }, [activeRecipe, name, slug, slugStatus, step]);
+
+  const goNext = useCallback(() => setStep((value) => Math.min(6, value + 1)), []);
+  const goBack = useCallback(() => setStep((value) => Math.max(1, value - 1)), []);
 
   const create = useCallback(async () => {
     setCreating(true);
     setError("");
     try {
-      // Phase 9 expands builder diversity through archetypes/style/runtime
-      // presets, while the backend compiler entry remains `aesthetic_club`.
       const res = await axios.post("/verses/create", {
-        template_key: "aesthetic_club",
+        template_key: INTERNAL_TEMPLATE_KEY,
         builder_config: builderConfig,
       });
-      const verseSlug = res.data?.verse?.slug;
+      const createdVerse = res.data?.verse || {};
+      const verseSlug = createdVerse.slug;
       onClose?.();
       if (verseSlug) {
-        navigate(`/verse/${verseSlug}/${builderConfig.defaultSurface || "feed"}`, { state: { freshCreation: true } });
+        const compiledSurface = createdVerse.defaultSurface || null;
+        navigate(compiledSurface ? `/verse/${verseSlug}/${compiledSurface}` : `/verse/${verseSlug}`, {
+          state: {
+            freshCreation: true,
+            openCommandPanelSetup: true,
+            recipeKey: createdVerse.recipeKey || activeRecipe?.key || null,
+          },
+        });
       }
     } catch (err) {
       const code = err?.response?.data?.code;
       if (code === "SLUG_TAKEN") {
-        setError("That slug is already taken. Go back and choose another.");
-        setStage(1);
+        setError("That address is already taken. Choose another address.");
+        setStep(1);
       } else {
         setError(err?.response?.data?.error || "Something went wrong. Try again.");
       }
       setCreating(false);
     }
-  }, [builderConfig, navigate, onClose]);
+  }, [activeRecipe?.key, builderConfig, navigate, onClose]);
 
-  const canAdvance = useMemo(() => {
-    if (stage === 1) {
-      return name.trim().length >= 2 && slug.length >= 2 && slugStatus !== "taken";
+  const renderStep = () => {
+    if (step === 1) {
+      return (
+        <div className="vs-stepPanel">
+          <h2>Name the place</h2>
+          <p>Start with the identity people will see when they enter.</p>
+          <label className="vs-field">
+            <span>Verse name</span>
+            <input
+              className="vs-input is-large"
+              value={name}
+              onChange={(event) => setName(event.target.value.slice(0, 40))}
+              placeholder="Ember House"
+              autoFocus
+            />
+            <small>{name.length}/40</small>
+          </label>
+          <label className="vs-field">
+            <span>Address</span>
+            <div className="vs-slugField">
+              <b>rora.app/verse/</b>
+              <input
+                value={slug}
+                onChange={(event) => {
+                  setSlugManual(true);
+                  setSlug(event.target.value.replace(/[^a-z0-9-]/g, "").slice(0, 40));
+                }}
+                placeholder="ember-house"
+              />
+            </div>
+            {slugStatus === "checking" ? <small>Checking address…</small> : null}
+            {slugStatus === "available" ? <small className="is-ok">✓ Available</small> : null}
+            {slugStatus === "taken" ? <small className="is-error">Address already taken</small> : null}
+          </label>
+          <label className="vs-field">
+            <span>Tagline <em>optional</em></span>
+            <input
+              className="vs-input"
+              value={tagline}
+              onChange={(event) => setTagline(event.target.value.slice(0, 100))}
+              placeholder="A warm room for daily check-ins"
+            />
+          </label>
+          <label className="vs-field">
+            <span>Description <em>optional</em></span>
+            <textarea
+              className="vs-textarea"
+              value={description}
+              onChange={(event) => setDescription(event.target.value.slice(0, 300))}
+              placeholder="Tell members what kind of place they are stepping into."
+              rows={4}
+            />
+            <small>{description.length}/300</small>
+          </label>
+        </div>
+      );
     }
-    return true;
-  }, [name, slug, slugStatus, stage]);
 
-  const heroPreviewStyle = heroMode === "image" && heroImageUrl
-    ? { backgroundImage: `url(${heroImageUrl})`, backgroundSize: "cover", backgroundPosition: "center" }
-    : { background: PALETTES[paletteKey]?.gradient || PALETTES.dusk.gradient };
+    if (step === 2) {
+      return (
+        <div className="vs-stepPanel">
+          <h2>Choose the kind of place</h2>
+          <p>Pick the member experience first. The catalog provides the structure, systems, and safe defaults.</p>
+          <DynamicRecipeGallery
+            recipes={recipes}
+            activeRecipe={activeRecipe}
+            onSelect={selectRecipe}
+            catalogError={catalogError}
+          />
+        </div>
+      );
+    }
 
-  const showcasePreviewTitle = showcaseTitle.trim() || name.trim() || "Your Verse";
-  const showcasePreviewDescription = showcaseDescription.trim()
-    || description.trim()
-    || "Set the carousel copy here so My Verses uses your own title, description, and right-rail story.";
-  const showcasePreviewHeroImage = showcaseHeroImageUrl.trim() || (heroMode === "image" ? heroImageUrl.trim() : "");
-  const showcasePreviewBackgroundImage = showcaseBackgroundImageUrl.trim() || showcasePreviewHeroImage;
-  const showcasePreviewShellStyle = showcasePreviewBackgroundImage
-    ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.54), rgba(0,0,0,0.82)), url(${showcasePreviewBackgroundImage})`, backgroundSize: "cover", backgroundPosition: "center" }
-    : { background: PALETTES[paletteKey]?.gradient || PALETTES.dusk.gradient };
-  const showcasePreviewHeroStyle = showcasePreviewHeroImage
-    ? { backgroundImage: `linear-gradient(180deg, rgba(8,10,16,0.12), rgba(8,10,16,0.74)), url(${showcasePreviewHeroImage})`, backgroundSize: "cover", backgroundPosition: "center" }
-    : heroPreviewStyle;
-  const showcasePreviewStats = normalizedShowcaseStats.length > 0
-    ? normalizedShowcaseStats
-    : [
-        { label: "Stats", value: "Add 1-4 showcase metrics" },
-        { label: "Background", value: showcasePreviewBackgroundImage ? "Configured" : "Optional" },
-      ];
+    if (step === 3) {
+      return (
+        <div className="vs-stepPanel">
+          <h2>Shape how it works</h2>
+          <p>Frame the day-one member loop without exposing internal build knobs.</p>
+          <BehaviorConfigurator
+            activeRecipe={activeRecipe}
+            activeVariant={activeVariant}
+            activeMode={activeMode}
+            activeStarter={activeStarter}
+            setVariant={setVariant}
+            setMode={setMode}
+            setRecipeStarter={setRecipeStarter}
+            setDesignProfile={setDesignProfile}
+            behaviorProfile={behaviorProfile}
+            setBehaviorProfile={setBehaviorProfile}
+          />
+        </div>
+      );
+    }
 
-  const reviewSummary = [
-    selectedArchetype.label,
-    selectedStyleProfile.label,
-    `${feedFamily.replaceAll("_", " ")} feed`,
-    `${DEFAULT_SURFACE_OPTIONS.find((option) => option.key === defaultSurface)?.label || "Feed"} home`,
-  ].join(" · ");
+    if (step === 4) {
+      return (
+        <div className="vs-stepPanel">
+          <h2>Set look & feel</h2>
+          <p>Use the safe design slice for this kind of place. The live preview updates as you tune it.</p>
+          <LookAndFeel
+            catalog={catalog}
+            activeRecipe={activeRecipe}
+            activeVariant={activeVariant}
+            designProfile={designProfile}
+            setDesignProfile={setDesignProfile}
+            lookProfile={lookProfile}
+            setLookProfile={setLookProfile}
+          />
+        </div>
+      );
+    }
 
-  const previewSlots = NAVBAR_PRESETS[navbarPreset]?.slots || NAVBAR_PRESETS.standard.slots;
-  const previewSurfaceBlueprint = useMemo(() => {
-    if (defaultSurface === "messages") {
-      return [
-        { title: "Room stack", desc: "Community entry stays anchored in live rooms.", kind: "command" },
-        { title: "Active conversation", desc: "Center lane privileges chat over browsing.", kind: "command" },
-      ];
+    if (step === 5) {
+      return (
+        <div className="vs-stepPanel">
+          <h2>Access & safety</h2>
+          <p>Set entry expectations and see the systems attached at launch.</p>
+          <AccessSafety activeRecipe={activeRecipe} privacy={privacy} setPrivacy={setPrivacy} />
+        </div>
+      );
     }
-    if (defaultSurface === "board") {
-      return [
-        { title: "Collections board", desc: "Pins, saves, and references lead the verse.", kind: "board" },
-        { title: "Recent drops", desc: "The feed becomes supporting context.", kind: "board" },
-      ];
-    }
-    if (selectedArchetype.key === "gallery_showcase") {
-      return [
-        { title: "Showcase wall", desc: "Larger media tiles with more room around each piece.", kind: "image" },
-        { title: "Gallery detail", desc: "The shell stays sparse and visual.", kind: "image" },
-      ];
-    }
-    if (selectedArchetype.key === "editorial_journal") {
-      return [
-        { title: "Lead essay", desc: "Reader-first publishing stays above social velocity.", kind: "reader" },
-        { title: "Notebook stack", desc: "Pieces land in an editorial rhythm.", kind: "reader" },
-      ];
-    }
-    if (feedFamily === "text_only") {
-      return [
-        { title: "Reader note", desc: "Longform, essay, or field memo.", kind: "reader" },
-        { title: "Archive piece", desc: "Dense text stays at the center.", kind: "reader" },
-      ];
-    }
-    if (feedFamily === "text_image") {
-      return [
-        { title: feedCompositionMode === "image_first" ? "Image-first dispatch" : "Text-first dispatch", desc: "Mixed visual + text story block.", kind: "split" },
-        { title: "Companion note", desc: "Secondary card keeps the essay rhythm alive.", kind: "split" },
-      ];
-    }
-    if (feedFamily === "video_long") {
-      return [
-        { title: "Watch page", desc: "Longform video programming.", kind: "watch" },
-        { title: "Queue", desc: "Contextual next watches.", kind: "watch" },
-      ];
-    }
-    if (feedFamily === "video_short") {
-      return [
-        { title: "Rail feed", desc: "Short clips stack in sequence.", kind: "rail" },
-        { title: "Clip detail", desc: "Fast looping discovery.", kind: "rail" },
-      ];
-    }
-    return [
-      { title: "Hero post", desc: "Visual-first masonry surface.", kind: "image" },
-      { title: "Gallery card", desc: "Image-led discovery stays dominant.", kind: "image" },
-    ];
-  }, [defaultSurface, feedCompositionMode, feedFamily, selectedArchetype.key]);
 
-  const previewHeroLabel = heroMode === "image" && heroImageUrl ? "Hero image live" : `${PALETTES[paletteKey]?.label || "Palette"} shell`;
-  const previewHomeSurfaceLabel = DEFAULT_SURFACE_OPTIONS.find((option) => option.key === defaultSurface)?.label || "Feed";
-  const catalogArchetypeOptions = catalog?.archetypes?.length
-    ? catalog.archetypes
-    : VERSE_ARCHETYPE_OPTIONS.map((item) => ({
-        ...item,
-        userFacingName: item.label,
-        shortDescription: item.purpose,
-        bestUse: item.bestUse,
-        defaults: {
-          styleProfile: item.styleProfile,
-          surface: item.defaultSurface,
-          feedFamily: item.preset?.feedFamily,
-          layoutPreset: item.preset?.layoutPreset,
-          navbarPreset: item.preset?.navbarPreset,
-          useDrawer: item.preset?.useDrawer,
-          features: {
-            boards: item.preset?.boards,
-            chat_room: item.preset?.roomsEnabled,
-            discovery_rail: item.preset?.discoveryRail,
-          },
-        },
-        recipes: [],
-        recipeRoadmap: { plannedCount: 0, planned: [] },
-      }));
-  const activeArchetypeCatalog = (catalog?.archetypes || []).find((item) => item.key === archetype) || null;
-  const recipeOptions = activeArchetypeCatalog?.recipes || [];
-  const hasRecipeModel = recipeOptions.length > 0 || selectedArchetype.key === "chat_community";
-  const activeRecipe = recipeOptions.find((item) => item.key === recipe) || recipeOptions[0] || null;
-  const variantOptions = activeRecipe?.variants || [];
-  const activeVariant = variantOptions.find((item) => item.key === variant) || null;
-  const allowedModeOptions = activeVariant?.modes?.length
-    ? (activeRecipe?.modes || []).filter((item) => activeVariant.modes.includes(item.key))
-    : (activeRecipe?.modes || []);
-  const starterOptions = activeRecipe?.starters || [];
-  const activeMode = allowedModeOptions.find((item) => item.key === mode)
-    || (activeRecipe?.modes || []).find((item) => item.key === mode)
-    || null;
-  const activeStarter = starterOptions.find((item) => item.key === recipeStarter) || null;
-  const activeProgress = livePreview?.progressBuild || null;
-  const activeDesignTokens = activeProgress?.visual?.designTokens || null;
-  const activePreviewCards = activeProgress?.visual?.previewCards || activeVariant?.visual?.previewCards || activeRecipe?.visual?.previewCards || activeArchetypeCatalog?.visual?.previewCards || [];
-  const activeLayoutSketch = activeProgress?.visual?.layoutSketch || activeVariant?.visual?.layoutSketch || activeRecipe?.visual?.layoutSketch || activeArchetypeCatalog?.visual?.layoutSketch || null;
-  const activeStarterRooms = activeProgress?.visual?.starterRooms || activeStarter?.rooms || [];
-  const activeDesignControls = visibleDesignControls(activeRecipe);
+    return (
+      <div className="vs-stepPanel">
+        <h2>Launch preview</h2>
+        <p>Review the member view, owner handoff, support systems, and what changes later.</p>
+        <LaunchReview
+          activeRecipe={activeRecipe}
+          activeVariant={activeVariant}
+          activeStarter={activeStarter}
+          livePreview={livePreview}
+          livePreviewError={livePreviewError}
+          privacy={privacy}
+          create={create}
+          creating={creating}
+          error={error}
+        />
+      </div>
+    );
+  };
 
-  const updateShowcaseStat = useCallback((index, field, value) => {
-    setShowcaseStats((prev) => prev.map((row, rowIndex) => (
-      rowIndex === index
-        ? { ...row, [field]: String(value || "") }
-        : row
-    )));
-  }, []);
+  const preview = (
+    <LivePreviewPanel
+      catalog={catalog}
+      activeRecipe={activeRecipe}
+      activeVariant={activeVariant}
+      activeStarter={activeStarter}
+      activeMode={activeMode}
+      name={name}
+      slug={slug}
+      tagline={tagline}
+      description={description}
+      privacy={privacy}
+      livePreview={livePreview}
+      livePreviewError={livePreviewError}
+      previewRole={previewRole}
+      setPreviewRole={setPreviewRole}
+      previewDevice={previewDevice}
+      setPreviewDevice={setPreviewDevice}
+      behaviorProfile={behaviorProfile}
+      designProfile={designProfile}
+      lookProfile={lookProfile}
+    />
+  );
 
-  // Portal to the shell root so the overlay escapes the verses section's
-  // stacking-context / `contain` trap and renders above all app chrome
-  // (topbar, dock, drawers). Falls back to body if the shell isn't mounted.
   const overlayMount = typeof document !== "undefined"
     ? (document.querySelector(".main-shell-root") || document.body)
     : null;
 
   const overlay = (
-    <div className="vc-root" role="dialog" aria-modal="true">
-      <div className="vc-backdrop" onClick={onClose} />
-
-      <div className="vc-panel">
-        <div className="vc-header">
-          <span className="vc-headerStage">Stage {stage} of 5</span>
-          <button className="vc-closeBtn" onClick={onClose} aria-label="Close">×</button>
-        </div>
-
-        <div className="vc-body">
-          <div className="vc-main">
-            {stage === 1 ? (
-              <div className="vc-stage">
-                <h2 className="vc-stageTitle">What is this place?</h2>
-
-                <div className="vc-field">
-                  <label className="vc-label">Verse name</label>
-                  <input
-                    className="vc-input vc-input--large"
-                    value={name}
-                    onChange={(event) => setName(event.target.value.slice(0, 40))}
-                    placeholder="Name your domain"
-                    autoFocus
-                  />
-                  <span className="vc-charCount">{name.length}/40</span>
-                </div>
-
-                <div className="vc-field">
-                  <label className="vc-label">rora.app/verse/{slug || "…"}</label>
-                  <input
-                    className="vc-input"
-                    value={slug}
-                    onChange={(event) => {
-                      setSlugManual(true);
-                      setSlug(event.target.value.replace(/[^a-z0-9-]/g, "").slice(0, 40));
-                    }}
-                    placeholder="your-slug"
-                  />
-                  {slugStatus === "checking" ? <span className="vc-slugHint">Checking…</span> : null}
-                  {slugStatus === "available" ? <span className="vc-slugHint vc-slugHint--ok">Available</span> : null}
-                  {slugStatus === "taken" ? <span className="vc-slugHint vc-slugHint--err">Already taken</span> : null}
-                </div>
-
-                <div className="vc-field">
-                  <label className="vc-label">Tagline <span className="vc-optional">optional</span></label>
-                  <input
-                    className="vc-input"
-                    value={tagline}
-                    onChange={(event) => setTagline(event.target.value.slice(0, 100))}
-                    placeholder="One line that tells people what this domain is."
-                  />
-                </div>
-
-                <div className="vc-field">
-                  <label className="vc-label">Description <span className="vc-optional">optional</span></label>
-                  <textarea
-                    className="vc-textarea"
-                    value={description}
-                    onChange={(event) => setDescription(event.target.value.slice(0, 300))}
-                    placeholder="What kind of world are people stepping into?"
-                    rows={4}
-                  />
-                  <span className="vc-charCount">{description.length}/300</span>
-                </div>
-              </div>
-            ) : null}
-
-            {stage === 2 ? (
-              <div className="vc-stage">
-                <h2 className="vc-stageTitle">Pick the kind of Verse</h2>
-
-                <div className="vc-field">
-                  <label className="vc-label">Archetype menu</label>
-                  {catalogError ? <div className="vc-error">{catalogError}</div> : null}
-                  <div className="vc-menuGrid">
-                    {catalogArchetypeOptions.map((option) => {
-                      const planned = option.recipeRoadmap?.planned || [];
-                      return (
-                      <button
-                        key={option.key}
-                        className={`vc-menuCard ${archetype === option.key ? "is-active" : ""}`}
-                        onClick={() => applyArchetypePreset(option.key)}
-                      >
-                        <span className="vc-menuCardTop">
-                          <span className="vc-menuSwatch" style={swatchStyleFromVisual(option.visual)} />
-                          <span>
-                            <span className="vc-menuEyebrow">{option.menu?.eyebrow || (option.hasRecipes ? "Recipe-ready" : "Archetype")}</span>
-                            <span className="vc-menuTitle">{optionTitle(option)}</span>
-                          </span>
-                        </span>
-                        <span className="vc-menuSubtitle">{optionSubtitle(option)}</span>
-                        <span className="vc-menuDesc">{optionDescription(option)}</span>
-                        <span className="vc-menuMeta">
-                          {option.hasRecipes ? `${option.recipes?.length || 0} recipe available` : planned.length ? `${planned.length} planned recipes` : "Base builder"}
-                        </span>
-                        {option.menu?.avoidIf ? <span className="vc-menuAvoid">Avoid if: {option.menu.avoidIf}</span> : null}
-                      </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="vc-field">
-                  <label className="vc-label">Style profile</label>
-                  <div className="vc-feedGrid">
-                    {STYLE_PROFILE_OPTIONS.map((option) => (
-                      <button
-                        key={option.key}
-                        className={`vc-feedCard ${styleProfile === option.key ? "is-active" : ""}`}
-                        onClick={() => setStyleProfile(option.key)}
-                      >
-                        <span className="vc-feedCardLabel">{option.label}</span>
-                        <span className="vc-feedCardDesc">{option.description}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="vc-field">
-                  <label className="vc-label">Hero visual</label>
-                  <div className="vc-toggleRow">
-                    <button className={`vc-toggleBtn ${heroMode === "palette" ? "is-active" : ""}`} onClick={() => setHeroMode("palette")}>Palette</button>
-                    <button className={`vc-toggleBtn ${heroMode === "image" ? "is-active" : ""}`} onClick={() => setHeroMode("image")}>Image</button>
-                  </div>
-
-                  {heroMode === "palette" ? (
-                    <div className="vc-paletteGrid">
-                      {Object.entries(PALETTES).map(([key, palette]) => (
-                        <button
-                          key={key}
-                          className={`vc-paletteSwatch ${paletteKey === key ? "is-active" : ""}`}
-                          style={{ background: palette.gradient }}
-                          onClick={() => setPaletteKey(key)}
-                          title={palette.label}
-                        >
-                          <span className="vc-paletteLabel">{palette.label}</span>
-                        </button>
-                      ))}
-                    </div>
-                  ) : (
-                    <input
-                      className="vc-input"
-                      value={heroImageUrl}
-                      onChange={(event) => setHeroImageUrl(event.target.value)}
-                      placeholder="Paste image URL"
-                    />
-                  )}
-                </div>
-
-                <div className="vc-field">
-                  <label className="vc-label">Accent color</label>
-                  <div className="vc-colorRow">
-                    <input type="color" className="vc-colorPicker" value={accentColor} onChange={(event) => setAccentColor(event.target.value)} />
-                    <span className="vc-colorValue">{accentColor}</span>
-                  </div>
-                </div>
-
-                <div className="vc-field">
-                  <label className="vc-label">Tone</label>
-                  <div className="vc-toneGrid">
-                    {TONES.map((item) => (
-                      <button key={item.key} className={`vc-toneCard ${tone === item.key ? "is-active" : ""}`} onClick={() => setTone(item.key)}>
-                        <span className="vc-toneCardLabel">{item.label}</span>
-                        <span className="vc-toneCardDesc">
-                          {item.descLines.map((line, index) => (
-                            <span key={`${item.key}-${index}`} className="vc-toneCardDescLine">{line}</span>
-                          ))}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="vc-choiceSection vc-showcaseSection">
-                  <div className="vc-showcaseSectionHead">
-                    <span className="vc-label">My Verse carousel setup</span>
-                    <p>These fields control the title above the hero, the hero image, the full-screen background, the library/search animation, the right-side description, and the stats shown in My Verses.</p>
-                  </div>
-
-                  <div className="vc-field">
-                    <label className="vc-label">Carousel title <span className="vc-optional">defaults to verse name</span></label>
-                    <input
-                      className="vc-input"
-                      value={showcaseTitle}
-                      onChange={(event) => setShowcaseTitle(event.target.value.slice(0, 80))}
-                      placeholder="Title shown above the hero image"
-                    />
-                  </div>
-
-                  <div className="vc-field">
-                    <label className="vc-label">Carousel description <span className="vc-optional">defaults to description</span></label>
-                    <textarea
-                      className="vc-textarea"
-                      value={showcaseDescription}
-                      onChange={(event) => setShowcaseDescription(event.target.value.slice(0, 360))}
-                      placeholder="Copy shown in the right-side description panel"
-                      rows={4}
-                    />
-                    <span className="vc-charCount">{showcaseDescription.length}/360</span>
-                  </div>
-
-                  <div className="vc-field">
-                    <label className="vc-label">Carousel hero image URL <span className="vc-optional">defaults to the verse hero image if present</span></label>
-                    <input
-                      className="vc-input"
-                      value={showcaseHeroImageUrl}
-                      onChange={(event) => setShowcaseHeroImageUrl(event.target.value)}
-                      placeholder="Image shown inside the hero rectangle"
-                    />
-                  </div>
-
-                  <div className="vc-field">
-                    <label className="vc-label">Carousel background image URL <span className="vc-optional">defaults to the carousel hero image</span></label>
-                    <input
-                      className="vc-input"
-                      value={showcaseBackgroundImageUrl}
-                      onChange={(event) => setShowcaseBackgroundImageUrl(event.target.value)}
-                      placeholder="Image shown behind the entire My Verses screen"
-                    />
-                  </div>
-
-                  <div className="vc-field">
-                    <label className="vc-label">Verse library animation URL <span className="vc-optional">used in search + library cards, falls back to the hero image</span></label>
-                    <input
-                      className="vc-input"
-                      value={showcaseBrowseAnimationUrl}
-                      onChange={(event) => setShowcaseBrowseAnimationUrl(event.target.value)}
-                      placeholder="Paste a GIF or animated image URL for library/search previews"
-                    />
-                  </div>
-
-                  <div className="vc-field">
-                    <label className="vc-label">Carousel stats <span className="vc-optional">up to 4 rows</span></label>
-                    <div className="vc-showcaseStatsGrid">
-                      {showcaseStats.map((row, index) => (
-                        <div key={`showcase-stat-${index}`} className="vc-showcaseStatRow">
-                          <input
-                            className="vc-input"
-                            value={row.label}
-                            onChange={(event) => updateShowcaseStat(index, "label", event.target.value.slice(0, 32))}
-                            placeholder={`Label ${index + 1}`}
-                          />
-                          <input
-                            className="vc-input"
-                            value={row.value}
-                            onChange={(event) => updateShowcaseStat(index, "value", event.target.value.slice(0, 48))}
-                            placeholder="Value"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ) : null}
-
-            {stage === 3 ? (
-              <div className="vc-stage">
-                <h2 className="vc-stageTitle">
-                  {hasRecipeModel ? "Choose the recipe and variant" : "What structure does the domain need?"}
-                </h2>
-
-                {hasRecipeModel ? (
-                  <>
-                    {catalogError ? <div className="vc-error">{catalogError}</div> : null}
-                    {!catalog ? <div className="vc-choiceNote">Loading recipe catalog…</div> : null}
-
-                    <div className="vc-choiceSection">
-                      <span className="vc-label">Recipe</span>
-                      <p className="vc-choiceNote">
-                        Recipes define the behavior and layout model. Pick the recipe first, then choose the variant that matches the kind of community you are launching.
-                      </p>
-                      <div className="vc-feedGrid">
-                        {recipeOptions.map((rec) => (
-                            <button
-                              key={rec.key}
-                              type="button"
-                              className={`vc-feedCard ${recipe === rec.key ? "is-active" : ""}`}
-                              onClick={() => {
-                                setRecipe(rec.key);
-                                const defVariant = (rec.variants || []).find((v) => v.key === rec.defaultVariant) || rec.variants?.[0] || null;
-                                setVariant(defVariant?.key || null);
-                                setMode(defVariant?.defaultMode || rec.defaultMode || null);
-                                setRecipeStarter(defVariant?.defaultStarter || rec.defaultStarter || rec.starters?.[0]?.key || null);
-                                setDesignProfile(normalizeDesignProfile(defVariant?.designDefaults || rec.designPresets?.[0]?.designProfile));
-                                setRoomsEnabled(true);
-                                setDefaultSurface("messages");
-                              }}
-                            >
-                              <span className="vc-menuCardTop">
-                                <span className="vc-menuSwatch" style={swatchStyleFromVisual(rec.visual)} />
-                                <span className="vc-feedCardLabel">{rec.userFacingName || rec.label}</span>
-                              </span>
-                              <span className="vc-feedCardDesc">{rec.shortDescription || `${rec.variants?.length || 0} variants · ${rec.starters?.length || 0} starters`}</span>
-                              <span className="vc-feedCardDesc" style={{ opacity: 0.72, marginTop: 6 }}>{rec.productPromise || rec.bestFor}</span>
-                              <span className="vc-feedCardDesc" style={{ opacity: 0.62 }}>
-                                {rec.variants?.length || 0} variants · {rec.starters?.length || 0} starters · {rec.designPresets?.length || 0} design presets
-                              </span>
-                            </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {activeRecipe && variantOptions.length ? (
-                      <div className="vc-field">
-                        <label className="vc-label">Variant</label>
-                        <p className="vc-choiceNote">
-                          A variant is the exact layout and use-case posture for this recipe. It decides whether the Verse feels like a public room network, private club, creator hub, friend group, or project workspace.
-                        </p>
-                        <div className="vc-feedGrid">
-                          {variantOptions.map((item) => {
-                            const visibilityHint = item.visibilityPosture === "public" ? "Public" : item.visibilityPosture === "invite_only" ? "Invite-only" : "Unlisted";
-                            return (
-                              <button
-                                key={item.key}
-                                type="button"
-                                className={`vc-feedCard ${variant === item.key ? "is-active" : ""}`}
-                                onClick={() => {
-                                  setVariant(item.key);
-                                  setMode(item.defaultMode || allowedModeOptions[0]?.key || null);
-                                  if (item.defaultStarter) setRecipeStarter(item.defaultStarter);
-                                  setDesignProfile(normalizeDesignProfile(item.designDefaults || activeRecipe?.designPresets?.[0]?.designProfile));
-                                }}
-                              >
-                                <span className="vc-feedCardLabel" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                                  <span className="vc-menuSwatch is-small" style={swatchStyleFromVisual(item.visual)} />
-                                  {item.userFacingName || item.label}
-                                </span>
-                                <span className="vc-feedCardDesc">{item.useCase || item.shortDescription || `${visibilityHint} community variant.`}</span>
-                                <span className="vc-feedCardDesc" style={{ opacity: 0.76, marginTop: 6 }}>
-                                  Best for: {item.bestFor || `${visibilityHint.toLowerCase()} communities.`}
-                                </span>
-                                <span className="vc-feedCardDesc" style={{ opacity: 0.7, marginTop: 6 }}>
-                                  {item.examples?.[0]?.description || `${formatKeyLabel(item.designDefaults?.navigationSkin || "rails")} navigation · ${formatKeyLabel(item.designDefaults?.density || "compact")} density`}
-                                </span>
-                                {item.suggestedCluster?.length ? (
-                                  <span className="vc-feedCardDesc" style={{ opacity: 0.68, marginTop: 6 }}>
-                                    Suggested: {item.suggestedCluster.map((s) => `#${s.slug}`).join(" · ")}
-                                  </span>
-                                ) : null}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ) : null}
-
-                    {activeVariant ? (
-                      <div className="vc-productTruthGrid">
-                        <div className="vc-productTruthCard">
-                          <span className="vc-label">Owner loop</span>
-                          <p>{activeVariant.ownerLoop || "Configure rooms, invite members, set rules, and guide the community."}</p>
-                        </div>
-                        <div className="vc-productTruthCard">
-                          <span className="vc-label">Member loop</span>
-                          <p>{activeVariant.memberLoop || "Join the Verse, pick a channel, read context, and participate."}</p>
-                        </div>
-                      </div>
-                    ) : null}
-
-                    {activeRecipe && allowedModeOptions.length > 1 ? (
-                      <div className="vc-choiceSection">
-                        <span className="vc-label">Scale mode</span>
-                        <p className="vc-choiceNote">Mode controls scale, density, and the navigation posture the variant is allowed to use.</p>
-                        <div className="vc-pillRow">
-                          {allowedModeOptions.map((item) => (
-                            <button
-                              key={item.key}
-                              type="button"
-                              className={`vc-pill ${mode === item.key ? "is-active" : ""}`}
-                              onClick={() => setMode(item.key)}
-                              title={`Up to ${item.maxStarterChannels || "many"} starter channels`}
-                            >
-                              {item.label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    ) : null}
-
-                    {activeRecipe && starterOptions.length ? (
-                      <div className="vc-field">
-                        <label className="vc-label">Starter structure</label>
-                        <p className="vc-choiceNote">The starter is the first room/channel package. You can edit the live rooms after creation, but this is what the Verse launches with.</p>
-                        <div className="vc-feedGrid">
-                          {starterOptions.map((starter) => (
-                            <button
-                              key={starter.key}
-                              type="button"
-                              className={`vc-feedCard ${recipeStarter === starter.key ? "is-active" : ""}`}
-                              onClick={() => setRecipeStarter(starter.key)}
-                            >
-                              <span className="vc-feedCardLabel">{starter.userFacingName || starter.label}</span>
-                              <span className="vc-feedCardDesc">{starter.shortDescription || starter.description}</span>
-                              {starter.bestFor ? <span className="vc-feedCardDesc" style={{ opacity: 0.72 }}>Best for: {starter.bestFor}</span> : null}
-                              <span className="vc-feedCardDesc" style={{ opacity: 0.72, marginTop: 6 }}>
-                                {starter.roomCount} room{starter.roomCount === 1 ? "" : "s"} · {starter.channelCount} channel{starter.channelCount === 1 ? "" : "s"}
-                              </span>
-                              {starter.rooms?.length ? (
-                                <span className="vc-feedCardDesc" style={{ opacity: 0.62 }}>
-                                  {starter.rooms.map((room) => room.name).join(" · ")}
-                                </span>
-                              ) : null}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    ) : null}
-
-                    <div className="vc-productTruthGrid">
-                      <div className="vc-productTruthCard">
-                        <span className="vc-label">Build so far</span>
-                        <p>
-                          {(activeRecipe?.userFacingName || activeRecipe?.label || "Recipe")} · {(activeVariant?.label || "Variant")} · {(activeMode?.label || mode || "Mode")} · {(activeStarter?.label || recipeStarter || "Starter")}
-                        </p>
-                      </div>
-                      <div className="vc-productTruthCard">
-                        <span className="vc-label">What will be generated</span>
-                        <p>
-                          {livePreview?.summary
-                            ? `${livePreview.summary.roomCount} rooms, ${livePreview.summary.channelCount} channels, ${livePreview.summary.navigationModel || "recipe"} navigation, ${livePreview.summary.accountStyle || "default"} member cards.`
-                            : "The live compiler preview will show rooms, channels, navigation, account style, suggestions, and setup tasks before publish."}
-                        </p>
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="vc-choiceSection">
-                      <span className="vc-label">Recipe menu</span>
-                      <div className="vc-productTruthGrid">
-                        <div className="vc-productTruthCard">
-                          <span className="vc-label">{activeArchetypeCatalog?.userFacingName || selectedArchetype.label}</span>
-                          <p>{activeArchetypeCatalog?.longDescription || selectedArchetype.purpose}</p>
-                        </div>
-                        <div className="vc-productTruthCard">
-                          <span className="vc-label">Recipes coming later</span>
-                          <p>
-                            {activeArchetypeCatalog?.recipeRoadmap?.planned?.length
-                              ? activeArchetypeCatalog.recipeRoadmap.planned.map((item) => item.userFacingName || item.name || item.key).join(" · ")
-                              : "This archetype currently uses its base builder defaults until recipe variants are added to the backend catalog."}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="vc-choiceSection">
-                      <span className="vc-label">Base layout default</span>
-                      <div className="vc-pillRow">
-                        <button className={`vc-pill ${layoutPreset === "three_region" ? "is-active" : ""}`} onClick={() => setLayoutPreset("three_region")}>Multi-panel workspace</button>
-                        <button className={`vc-pill ${layoutPreset === "one_region" ? "is-active" : ""}`} onClick={() => setLayoutPreset("one_region")}>Single-stage surface</button>
-                      </div>
-                    </div>
-
-                    <div className="vc-choiceSection">
-                      <span className="vc-label">Default home surface</span>
-                      <div className="vc-pillRow">
-                        {DEFAULT_SURFACE_OPTIONS.map((option) => (
-                          <button
-                            key={option.key}
-                            type="button"
-                            className={`vc-pill ${defaultSurface === option.key ? "is-active" : ""} ${defaultSurfaceAvailability[option.key] ? "" : "is-disabled"}`.trim()}
-                            onClick={() => setDefaultSurface(option.key)}
-                            disabled={!defaultSurfaceAvailability[option.key]}
-                            title={
-                              option.key === "messages" && !defaultSurfaceAvailability.messages
-                                ? "Enable rooms to make Messages the home surface."
-                                : option.key === "board" && !defaultSurfaceAvailability.board
-                                ? "Enable boards to make Board the home surface."
-                                : undefined
-                            }
-                          >
-                            {option.label}
-                          </button>
-                        ))}
-                      </div>
-                      <p className="vc-choiceNote">
-                        Messages requires rooms. Board requires boards. Feed, profile, and settings are always available.
-                      </p>
-                    </div>
-
-                    <label className="vc-toggleField">
-                      <div className="vc-toggleFieldText">
-                        <span className="vc-toggleFieldQ">Use a drawer for control links?</span>
-                        <span className="vc-toggleFieldSub">Keeps utility actions tucked behind a sharper owner-facing shell.</span>
-                      </div>
-                      <button className={`vc-switch ${useDrawer ? "is-on" : ""}`} onClick={() => setUseDrawer((value) => !value)}>
-                        <span className="vc-switchThumb" />
-                      </button>
-                    </label>
-
-                    <div className="vc-field">
-                      <label className="vc-label">Feed family</label>
-                      <div className="vc-feedGrid">
-                        {FEED_FAMILIES.map((family) => (
-                          <button key={family.key} className={`vc-feedCard ${feedFamily === family.key ? "is-active" : ""}`} onClick={() => setFeedFamily(family.key)}>
-                            <span className="vc-feedCardLabel">{family.label}</span>
-                            <span className="vc-feedCardDesc">{family.desc}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {feedFamily === "text_image" ? (
-                      <div className="vc-choiceSection">
-                        <span className="vc-label">Composition</span>
-                        <div className="vc-pillRow">
-                          <button className={`vc-pill ${feedCompositionMode === "text_first" ? "is-active" : ""}`} onClick={() => setFeedCompositionMode("text_first")}>Text first</button>
-                          <button className={`vc-pill ${feedCompositionMode === "image_first" ? "is-active" : ""}`} onClick={() => setFeedCompositionMode("image_first")}>Image first</button>
-                        </div>
-                      </div>
-                    ) : null}
-
-                    <div className="vc-field">
-                      <label className="vc-label">Feed posture</label>
-                      <div className="vc-feedGrid">
-                        {FEED_SORT_OPTIONS.map((option) => (
-                          <button
-                            key={option.key}
-                            className={`vc-feedCard ${feedSort === option.key ? "is-active" : ""}`}
-                            onClick={() => setFeedSort(option.key)}
-                          >
-                            <span className="vc-feedCardLabel">{option.label}</span>
-                            <span className="vc-feedCardDesc">{option.desc}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="vc-choiceSection">
-                      <span className="vc-label">Navbar posture</span>
-                      <div className="vc-pillRow">
-                        {Object.entries(NAVBAR_PRESETS).map(([key, preset]) => (
-                          <button key={key} className={`vc-pill ${navbarPreset === key ? "is-active" : ""}`} onClick={() => setNavbarPreset(key)}>
-                            {preset.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </>
-                )}
-              </div>
-            ) : null}
-
-            {stage === 4 ? (
-              <div className="vc-stage">
-                <h2 className="vc-stageTitle">Who can enter, and where do people gather?</h2>
-
-                <div className="vc-privacyGrid">
-                  {PRIVACY_OPTIONS.map((option) => (
-                    <button key={option.key} className={`vc-privacyCard ${privacy === option.key ? "is-active" : ""}`} onClick={() => setPrivacy(option.key)}>
-                      <span className="vc-privacyLabel">{option.label}</span>
-                      <span className="vc-privacyDesc">{option.desc}</span>
-                    </button>
-                  ))}
-                </div>
-
-                {hasRecipeModel && activeRecipe ? (
-                  <div className="vc-choiceSection">
-                    <span className="vc-label">Design defaults</span>
-                    <p className="vc-choiceNote">
-                      These options come from the recipe catalog. Pick a preset or tune the allowed controls; the live preview compiles the same design profile that will be sent at publish.
-                    </p>
-
-                    {activeRecipe.designPresets?.length ? (
-                      <div className="vc-feedGrid">
-                        {activeRecipe.designPresets.map((preset) => (
-                          <button
-                            key={preset.key}
-                            type="button"
-                            className={`vc-feedCard ${JSON.stringify(normalizeDesignProfile(designProfile)) === JSON.stringify(normalizeDesignProfile(preset.designProfile)) ? "is-active" : ""}`}
-                            onClick={() => setDesignProfile(normalizeDesignProfile(preset.designProfile))}
-                          >
-                            <span className="vc-menuCardTop">
-                              <span className="vc-menuSwatch" style={{ background: `linear-gradient(135deg, ${preset.previewTokens?.accent || "#3DD1B3"} 0%, ${preset.previewTokens?.bgBase || "#09090b"} 55%, ${preset.previewTokens?.bgRail || "#111"} 100%)` }} />
-                              <span className="vc-feedCardLabel">{preset.label}</span>
-                            </span>
-                            <span className="vc-feedCardDesc">{preset.description || preset.bestFor}</span>
-                            {preset.bestFor ? <span className="vc-feedCardDesc" style={{ opacity: 0.72 }}>Best for: {preset.bestFor}</span> : null}
-                          </button>
-                        ))}
-                      </div>
-                    ) : null}
-
-                    {activeDesignControls.map(([control, spec]) => {
-                      const allOptions = designOptionList(catalog, control);
-                      const allowed = Array.isArray(spec.allowed)
-                        ? allOptions.filter((item) => spec.allowed.includes(item.key))
-                        : allOptions;
-                      if (!allowed.length) return null;
-                      return (
-                        <div key={control} className="vc-choiceSection">
-                          <span className="vc-label">{formatKeyLabel(control)}</span>
-                          <div className="vc-pillRow">
-                            {allowed.map((item) => (
-                              <button
-                                key={item.key}
-                                type="button"
-                                className={`vc-pill ${designProfile?.[control] === item.key ? "is-active" : ""}`}
-                                onClick={() => setDesignProfile((prev) => normalizeDesignProfile({ ...prev, [control]: item.key }))}
-                                title={item.description || item.bestFor || item.label}
-                              >
-                                {item.label || formatKeyLabel(item.key)}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : null}
-
-                {!hasRecipeModel ? (
-                  <>
-                    <label className="vc-toggleField">
-                      <div className="vc-toggleFieldText">
-                        <span className="vc-toggleFieldQ">Will this domain collect boards?</span>
-                        <span className="vc-toggleFieldSub">Boards keep curation, saves, and archives inside the place.</span>
-                      </div>
-                      <button className={`vc-switch ${boards ? "is-on" : ""}`} onClick={() => setBoards((value) => !value)}>
-                        <span className="vc-switchThumb" />
-                      </button>
-                    </label>
-
-                    <label className="vc-toggleField">
-                      <div className="vc-toggleFieldText">
-                        <span className="vc-toggleFieldQ">Keep a discovery rail alive?</span>
-                        <span className="vc-toggleFieldSub">Useful for aesthetic and interest-led verses.</span>
-                      </div>
-                      <button className={`vc-switch ${discoveryRail ? "is-on" : ""}`} onClick={() => setDiscoveryRail((value) => !value)}>
-                        <span className="vc-switchThumb" />
-                      </button>
-                    </label>
-                  </>
-                ) : (
-                  <div className="vc-productTruthGrid">
-                    <div className="vc-productTruthCard">
-                      <span className="vc-label">Recipe controls structure</span>
-                      <p>{activeRecipe?.userFacingName || activeRecipe?.label || "This recipe"} owns rooms, channels, navigation, and member surfaces. You can tune the launch privacy here without falling back to legacy layout switches.</p>
-                    </div>
-                    <div className="vc-productTruthCard">
-                      <span className="vc-label">Selected variant</span>
-                      <p>{activeVariant?.label || "Variant"} launches as {activeMode?.label || mode || "its default mode"} with {activeStarter?.label || recipeStarter || "its default starter"}.</p>
-                    </div>
-                  </div>
-                )}
-
-                {(() => {
-                  if (hasRecipeModel) return null;
-                  // Channel Hub v2 variant pass — recipe-first selector.
-                  // Reads the live catalog so a new archetype/recipe/variant
-                  // declared on the backend appears here without a frontend
-                  // release. Falls back to a quiet inline error if the
-                  // catalog endpoint failed to load (network, auth, etc.).
-                  const archCatalog = (catalog?.archetypes || []).find((a) => a.key === archetype);
-                  const recipes = archCatalog?.recipes || [];
-                  if (catalogError) {
-                    return <div className="vc-error">{catalogError}</div>;
-                  }
-                  if (!catalog) {
-                    return <div className="vc-choiceNote">Loading recipe catalog…</div>;
-                  }
-                  if (!recipes.length) return null;
-                  const activeRecipe = recipes.find((r) => r.key === recipe) || null;
-                  const variants = activeRecipe?.variants || [];
-                  const activeVariant = variants.find((v) => v.key === variant) || null;
-                  const allowedModes = activeVariant?.modes?.length
-                    ? activeRecipe.modes.filter((m) => activeVariant.modes.includes(m.key))
-                    : (activeRecipe?.modes || []);
-                  const starters = activeRecipe?.starters || [];
-                  return (
-                    <div className="vc-choiceSection">
-                      <span className="vc-label">Room recipe</span>
-                      <p className="vc-choiceNote">
-                        Recipes pre-build a coherent room + channel layout for this archetype. Pick one to skip the manual room list, then pick a variant to lock in the layout and feel.
-                      </p>
-                      <div className="vc-feedGrid">
-                        <button
-                          type="button"
-                          className={`vc-feedCard ${recipe === null ? "is-active" : ""}`}
-                          onClick={() => {
-                            setRecipe(null);
-                            setVariant(null);
-                            setMode(null);
-                            setRecipeStarter(null);
-                          }}
-                        >
-                          <span className="vc-feedCardLabel">Manual rooms</span>
-                          <span className="vc-feedCardDesc">List the rooms yourself. No channels under each room.</span>
-                        </button>
-                        {recipes.map((rec) => (
-                          <button
-                            key={rec.key}
-                            type="button"
-                            className={`vc-feedCard ${recipe === rec.key ? "is-active" : ""}`}
-                            onClick={() => {
-                              setRecipe(rec.key);
-                              const defVariant = (rec.variants || []).find((v) => v.key === rec.defaultVariant) || rec.variants?.[0] || null;
-                              setVariant(defVariant?.key || null);
-                              setMode(defVariant?.defaultMode || rec.defaultMode || null);
-                              setRecipeStarter(defVariant?.defaultStarter || rec.defaultStarter || null);
-                              setDesignProfile(normalizeDesignProfile(defVariant?.designDefaults || rec.designPresets?.[0]?.designProfile));
-                              setRoomsEnabled(true);
-                            }}
-                          >
-                            <span className="vc-feedCardLabel">{rec.userFacingName || rec.label}</span>
-                            <span className="vc-feedCardDesc">
-                              {rec.variants?.length || 0} variants · {rec.starters?.length || 0} starters
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-
-                      {activeRecipe && variants.length ? (
-                        <div className="vc-field">
-                          <label className="vc-label">Variant</label>
-                          <p className="vc-choiceNote">
-                            Each variant ships with its own posture, layout, suggested channels, and visual identity. Pick the one that matches the kind of community you want.
-                          </p>
-                          <div className="vc-feedGrid">
-                            {variants.map((v) => {
-                              const visibilityHint = v.visibilityPosture === "public" ? "Public" : v.visibilityPosture === "invite_only" ? "Invite-only" : "Unlisted";
-                              return (
-                                <button
-                                  key={v.key}
-                                  type="button"
-                                  className={`vc-feedCard ${variant === v.key ? "is-active" : ""}`}
-                                  onClick={() => {
-                                    setVariant(v.key);
-                                    setMode(v.defaultMode || allowedModes[0]?.key || null);
-                                    if (v.defaultStarter) setRecipeStarter(v.defaultStarter);
-                                    setDesignProfile(normalizeDesignProfile(v.designDefaults || activeRecipe?.designPresets?.[0]?.designProfile));
-                                  }}
-                                >
-                                  <span
-                                    className="vc-feedCardLabel"
-                                    style={{ display: "flex", alignItems: "center", gap: 8 }}
-                                  >
-                                    <span className="vc-menuSwatch is-small" style={swatchStyleFromVisual(v.visual)} />
-                                    {v.label}
-                                  </span>
-                                  <span className="vc-feedCardDesc">
-                                    {visibilityHint} · {v.designDefaults?.density || "compact"} · {v.designDefaults?.navigationSkin || "rails"}
-                                  </span>
-                                  {v.suggestedCluster?.length ? (
-                                    <span className="vc-feedCardDesc" style={{ opacity: 0.7, marginTop: 6 }}>
-                                      Adds: {v.suggestedCluster.map((s) => `#${s.slug}`).join(" · ")}
-                                    </span>
-                                  ) : null}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ) : null}
-
-                      {activeRecipe && allowedModes.length > 1 ? (
-                        <div className="vc-choiceSection">
-                          <span className="vc-label">Scale mode</span>
-                          <div className="vc-pillRow">
-                            {allowedModes.map((m) => (
-                              <button
-                                key={m.key}
-                                type="button"
-                                className={`vc-pill ${mode === m.key ? "is-active" : ""}`}
-                                onClick={() => setMode(m.key)}
-                                title={`Up to ${m.maxStarterChannels || "many"} starter channels`}
-                              >
-                                {m.label}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      ) : null}
-
-                      {recipe && starters.length ? (
-                        <div className="vc-field">
-                          <label className="vc-label">Starter structure</label>
-                          <div className="vc-feedGrid">
-                            {starters.map((starter) => (
-                              <button
-                                key={starter.key}
-                                type="button"
-                                className={`vc-feedCard ${recipeStarter === starter.key ? "is-active" : ""}`}
-                                onClick={() => setRecipeStarter(starter.key)}
-                              >
-                                <span className="vc-feedCardLabel">{starter.label}</span>
-                                <span className="vc-feedCardDesc">{starter.description}</span>
-                                <span className="vc-feedCardDesc" style={{ opacity: 0.7, marginTop: 6 }}>
-                                  {starter.roomCount} room{starter.roomCount === 1 ? "" : "s"} · {starter.channelCount} channel{starter.channelCount === 1 ? "" : "s"}
-                                </span>
-                                {starter.rooms?.length ? (
-                                  <span className="vc-feedCardDesc" style={{ opacity: 0.6 }}>
-                                    {starter.rooms.map((r) => r.name).join(" · ")}
-                                  </span>
-                                ) : null}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      ) : null}
-                    </div>
-                  );
-                })()}
-
-                {!recipe ? (
-                  <>
-                    <label className="vc-toggleField">
-                      <div className="vc-toggleFieldText">
-                        <span className="vc-toggleFieldQ">Seed chat rooms now?</span>
-                        <span className="vc-toggleFieldSub">One room per line: <code>name | topic | private</code>. Use <code>private</code> only for private rooms.</span>
-                      </div>
-                      <button className={`vc-switch ${roomsEnabled ? "is-on" : ""}`} onClick={() => setRoomsEnabled((value) => !value)}>
-                        <span className="vc-switchThumb" />
-                      </button>
-                    </label>
-
-                    {roomsEnabled ? (
-                      <div className="vc-field">
-                        <label className="vc-label">Chat rooms</label>
-                        <textarea
-                          className="vc-textarea"
-                          value={roomsText}
-                          onChange={(event) => setRoomsText(event.target.value)}
-                          rows={5}
-                          placeholder={"main | Main gathering room\nradio | Slow room for soundtrack drops\nbackroom | Owners only | private"}
-                        />
-                      </div>
-                    ) : null}
-                  </>
-                ) : null}
-
-                <div className="vc-productTruthGrid">
-                  <div className="vc-productTruthCard">
-                    <span className="vc-label">Required support</span>
-                    <p>Platform safety, policy enforcement, and content delivery attach automatically and cannot be removed by the owner.</p>
-                  </div>
-                  <div className="vc-productTruthCard">
-                    <span className="vc-label">Requestable support</span>
-                    <p>Moderation assist can be toggled. Search and recommendation are request surfaces. Scale, federation, ads, and identity verification remain future or platform-managed.</p>
-                  </div>
-                </div>
-              </div>
-            ) : null}
-
-            {stage === 5 ? (
-              <div className="vc-stage vc-confirm">
-                <h2 className="vc-stageTitle">Review your domain</h2>
-
-                <div className="vc-confirmCard">
-                  <div className="vc-confirmRow"><span className="vc-confirmKey">Name</span><span className="vc-confirmVal">{name}</span></div>
-                  <div className="vc-confirmRow"><span className="vc-confirmKey">Slug</span><span className="vc-confirmVal">rora.app/verse/{slug}</span></div>
-                  {tagline ? <div className="vc-confirmRow"><span className="vc-confirmKey">Tagline</span><span className="vc-confirmVal">{tagline}</span></div> : null}
-                  <div className="vc-confirmRow"><span className="vc-confirmKey">Archetype</span><span className="vc-confirmVal">{selectedArchetype.label}</span></div>
-                  <div className="vc-confirmRow"><span className="vc-confirmKey">Style</span><span className="vc-confirmVal">{selectedStyleProfile.label}</span></div>
-                  <div className="vc-confirmRow"><span className="vc-confirmKey">Tone</span><span className="vc-confirmVal">{tone}</span></div>
-                  <div className="vc-confirmRow"><span className="vc-confirmKey">Structure</span><span className="vc-confirmVal">{reviewSummary}</span></div>
-                  <div className="vc-confirmRow"><span className="vc-confirmKey">Default surface</span><span className="vc-confirmVal">{previewHomeSurfaceLabel}</span></div>
-                  <div className="vc-confirmRow"><span className="vc-confirmKey">Feed posture</span><span className="vc-confirmVal">{feedSortLabel}</span></div>
-                  <div className="vc-confirmRow"><span className="vc-confirmKey">Privacy</span><span className="vc-confirmVal">{privacy.replace("_", " ")}</span></div>
-                {recipe ? (() => {
-                  // Channel Hub v2 variant pass — review rows read from the
-                  // live catalog (or fall back to keys if the catalog isn't
-                  // loaded yet). Variant + mode + starter all appear here so
-                  // owners see exactly what they picked.
-                  const archCatalog = (catalog?.archetypes || []).find((a) => a.key === archetype);
-                  const recDef = (archCatalog?.recipes || []).find((r) => r.key === recipe);
-                  const varDef = (recDef?.variants || []).find((v) => v.key === variant);
-                  const modeDef = (recDef?.modes || []).find((m) => m.key === mode);
-                  const starterDef = (recDef?.starters || []).find((s) => s.key === recipeStarter);
-                  return (
-                    <>
-                      <div className="vc-confirmRow">
-                        <span className="vc-confirmKey">Recipe</span>
-                        <span className="vc-confirmVal">{recDef?.userFacingName || recDef?.label || recipe}</span>
-                      </div>
-                      {varDef ? (
-                        <div className="vc-confirmRow">
-                          <span className="vc-confirmKey">Variant</span>
-                          <span className="vc-confirmVal">{varDef.label}</span>
-                        </div>
-                      ) : null}
-                      {modeDef ? (
-                        <div className="vc-confirmRow">
-                          <span className="vc-confirmKey">Scale</span>
-                          <span className="vc-confirmVal">{modeDef.label}</span>
-                        </div>
-                      ) : null}
-                      {starterDef ? (
-                        <div className="vc-confirmRow">
-                          <span className="vc-confirmKey">Starter</span>
-                          <span className="vc-confirmVal">{starterDef.label} · {starterDef.roomCount} rooms · {starterDef.channelCount} channels</span>
-                        </div>
-                      ) : null}
-                    </>
-                  );
-                })() : null}
-                </div>
-
-                {/* Channel Hub v2 variant pass — live compile preview panel.
-                    Surfaces the real resolved tuple, region/feature map, and
-                    any non-fatal warnings the compiler emitted. The owner
-                    sees what /verses/create will actually do before submit. */}
-                {livePreview ? (
-                  <div className="vc-confirmCard">
-                    <div className="vc-confirmRow">
-                      <span className="vc-confirmKey">Preview</span>
-                      <span className="vc-confirmVal">
-                        {livePreview.ok ? "Compile OK" : `Blocked at ${livePreview.stage}`}
-                      </span>
-                    </div>
-                    {livePreview.summary ? (
-                      <>
-                        <div className="vc-confirmRow">
-                          <span className="vc-confirmKey">Resolved</span>
-                          <span className="vc-confirmVal">
-                            {livePreview.summary.archetype} → {livePreview.summary.recipe || "(none)"} → {livePreview.summary.variant || "(none)"} · {livePreview.summary.mode || "—"} · {livePreview.summary.starter || "—"}
-                          </span>
-                        </div>
-                        <div className="vc-confirmRow">
-                          <span className="vc-confirmKey">Layout</span>
-                          <span className="vc-confirmVal">
-                            {livePreview.summary.regionPolicyShape || "—"} · {livePreview.summary.navigationModel || "—"} nav
-                          </span>
-                        </div>
-                        <div className="vc-confirmRow">
-                          <span className="vc-confirmKey">Rooms / channels</span>
-                          <span className="vc-confirmVal">{livePreview.summary.roomCount} rooms · {livePreview.summary.channelCount} channels</span>
-                        </div>
-                        {Array.isArray(livePreview.summary.suggestedChannels) && livePreview.summary.suggestedChannels.length ? (
-                          <div className="vc-confirmRow">
-                            <span className="vc-confirmKey">Suggested</span>
-                            <span className="vc-confirmVal">
-                              {livePreview.summary.suggestedChannels.map((s) => `#${s.slug}`).join(" · ")}
-                            </span>
-                          </div>
-                        ) : null}
-                      </>
-                    ) : null}
-                    {Array.isArray(livePreview.warnings) && livePreview.warnings.length ? (
-                      <div className="vc-confirmRow">
-                        <span className="vc-confirmKey">Warnings</span>
-                        <span className="vc-confirmVal" style={{ opacity: 0.85 }}>
-                          {livePreview.warnings.join(" · ")}
-                        </span>
-                      </div>
-                    ) : null}
-                    {Array.isArray(livePreview.errors) && livePreview.errors.length ? (
-                      <div className="vc-confirmRow">
-                        <span className="vc-confirmKey">Errors</span>
-                        <span className="vc-confirmVal" style={{ color: "#ff6b6b" }}>
-                          {livePreview.errors.join(" · ")}
-                        </span>
-                      </div>
-                    ) : null}
-                  </div>
-                ) : livePreviewError ? (
-                  <div className="vc-error">{livePreviewError}</div>
-                ) : null}
-
-                <div className="vc-productTruthGrid">
-                  <div className="vc-productTruthCard">
-                    <span className="vc-label">Generated world</span>
-                    <p>
-                      {hasRecipeModel
-                        ? `${selectedArchetype.label} using ${(activeRecipe?.userFacingName || activeRecipe?.label || recipe || "a recipe")} / ${(activeVariant?.label || variant || "variant")}. It launches with ${(activeStarter?.label || recipeStarter || "the selected starter")} and ${(activeMode?.label || mode || "the selected mode")}.`
-                        : `${selectedArchetype.label} with ${selectedStyleProfile.label} styling, ${layoutPreset.replace("_", " ")} structure, ${previewHomeSurfaceLabel} as home, and ${boards ? "boards enabled" : "boards disabled"}.`}
-                    </p>
-                  </div>
-                  <div className="vc-productTruthCard">
-                    <span className="vc-label">Support posture</span>
-                    <p>Required Rora protections attach at launch. Owner-requested and future services stay visible but do not become active unless the platform contract says they are active.</p>
-                  </div>
-                </div>
-
-                {error ? <div className="vc-error">{error}</div> : null}
-
-                <button className="vc-createBtn" onClick={create} disabled={creating} style={accentColor ? { background: accentColor } : undefined}>
-                  {creating ? "Creating…" : "Create my Verse"}
-                </button>
-              </div>
-            ) : null}
+    <div
+      className="vc-root vs-root"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Verse Studio"
+      data-recipe-key={activeRecipe?.key || "none"}
+      style={recipeThemeStyle(activeRecipe)}
+    >
+      <div className="vc-backdrop vs-backdrop" onClick={onClose} />
+      <section className="vs-panel" data-testid="verse-studio">
+        <header className="vs-topbar">
+          <div>
+            <span>Verse Studio</span>
+            <strong>{stepTitle(step)}</strong>
           </div>
+          <button type="button" className="vs-close" onClick={onClose} aria-label="Close Verse Studio">
+            <X size={18} />
+          </button>
+        </header>
+        <CreatorStepper step={step} onStep={setStep} />
+        <MobileStepBar step={step} />
 
-          <div className="vc-preview" style={showcasePreviewShellStyle}>
-            <div className="vc-previewBackdrop" />
-            <div className="vc-previewInner">
-              <div className="vc-previewShowcase">
-                <div className="vc-previewShowcaseHead">
-                  <div className="vc-previewEyebrow">My Verse carousel</div>
-                  <h3 className="vc-previewShowcaseTitle">{showcasePreviewTitle}</h3>
-                </div>
+        <main className="vs-body">
+          <section className="vs-workPane">
+            {renderStep()}
+          </section>
+          <div className="vs-previewDesktop">{preview}</div>
+        </main>
 
-                <div className="vc-previewShowcaseHero" style={showcasePreviewHeroStyle} />
+        <footer className="vs-footer">
+          <button type="button" className="vs-footerPreview" onClick={() => setMobilePreviewOpen(true)}>
+            <Eye size={15} /> Preview
+          </button>
+          <span className="vs-footerHint">
+            {activeRecipe ? `${getRecipeTitle(activeRecipe)} · ${singleRoom ? "single shared room" : "structured community"}` : "Choose a kind to continue"}
+          </span>
+          {step > 1 ? (
+            <button type="button" className="vs-footerButton" onClick={goBack}>
+              <ChevronLeft size={16} /> Back
+            </button>
+          ) : null}
+          {step < 6 ? (
+            <button type="button" className="vs-footerButton is-primary" onClick={goNext} disabled={!canAdvance}>
+              Next <ChevronRight size={16} />
+            </button>
+          ) : null}
+        </footer>
 
-                <div className="vc-previewShowcaseRail">
-                  <div className="vc-previewShowcaseCard">
-                    <h4>{showcasePreviewTitle}</h4>
-                    <p>{showcasePreviewDescription}</p>
-                  </div>
-
-                  <div className="vc-previewShowcaseCard vc-previewShowcaseCard--stats">
-                    {showcasePreviewStats.map((row, index) => (
-                      <div key={`preview-stat-${index}`} className="vc-previewShowcaseStat">
-                        <span>{row.label}</span>
-                        <strong>{row.value}</strong>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="vc-previewHero" style={heroPreviewStyle}>
-                <div className="vc-previewOverlay" />
-                <div className="vc-previewContent">
-                  <div className="vc-previewEyebrow">{previewHeroLabel}</div>
-                  <h3 className="vc-previewName" style={accentColor ? { color: accentColor } : undefined}>{name || "Your Verse"}</h3>
-                  {tagline ? <p className="vc-previewTagline">{tagline}</p> : null}
-                  <p className="vc-previewTone">{tone}</p>
-                  <div className="vc-previewMeta">
-                    <span>{selectedArchetype.label}</span>
-                    <span>{selectedStyleProfile.label}</span>
-                    {hasRecipeModel ? (
-                      <>
-                        <span>{activeRecipe?.userFacingName || activeRecipe?.label || "Recipe"}</span>
-                        <span>{activeVariant?.label || "Variant"}</span>
-                        <span>{activeMode?.label || mode || "Mode"}</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>{feedFamily.replace("_", " ")}</span>
-                        <span>{layoutPreset === "three_region" ? "multi-panel" : "single-stage"}</span>
-                        <span>{previewHomeSurfaceLabel} home</span>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div
-                className={`vc-previewBuild vc-previewBuild--${styleProfile} vc-previewBuild--${archetype}`}
-                style={tokenShellStyle(activeDesignTokens, undefined)}
-              >
-                {hasRecipeModel ? (
-                  <>
-                    <div className="vc-progressHeader">
-                      <span className="vc-previewEyebrow">Verse being built</span>
-                      <strong>{activeProgress?.userExplanation?.headline || `${activeVariant?.userFacingName || activeVariant?.label || "Variant"} - ${activeRecipe?.userFacingName || activeRecipe?.label || "Recipe"}`}</strong>
-                      <p>{activeProgress?.userExplanation?.whatYouAreMaking || activeVariant?.longDescription || activeRecipe?.longDescription || "Your selections compile into a live Verse preview as you move through the builder."}</p>
-                    </div>
-
-                    <div className="vc-previewNavShell">
-                      <div className="vc-previewNavRow">
-                        <div className="vc-previewSlotGroup">
-                          <span className="vc-previewSlot">{activeProgress?.selections?.recipe?.userFacingName || activeRecipe?.userFacingName || activeRecipe?.label || "Recipe"}</span>
-                        </div>
-                        <div className="vc-previewSlotGroup is-center">
-                          <span className="vc-previewSlot is-search">{activeProgress?.selections?.variant?.userFacingName || activeVariant?.label || "Variant"}</span>
-                        </div>
-                        <div className="vc-previewSlotGroup is-right">
-                          <span className="vc-previewSlot">{activeProgress?.selections?.mode?.label || activeMode?.label || mode || "Mode"}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="vc-previewLayout vc-previewLayout--three_region">
-                      <div className="vc-previewSideRail">
-                        <div className="vc-previewRailLabel">Rooms</div>
-                        {activeStarterRooms.slice(0, 4).map((room) => (
-                          <span key={room.slug || room.name} className={`vc-previewRailChip${room.isPrivate ? " is-private" : " is-live"}`}>
-                            {room.name}
-                          </span>
-                        ))}
-                      </div>
-
-                      <div className="vc-previewFeedShell">
-                        {(activePreviewCards.length ? activePreviewCards : [
-                          { title: activeVariant?.label || "Variant", body: activeProgress?.userExplanation?.summary || activeVariant?.useCase || "Recipe-specific community layout." },
-                          { title: "Launch shape", body: `${activeProgress?.generated?.roomCount || activeStarter?.roomCount || 0} rooms · ${activeProgress?.generated?.channelCount || activeStarter?.channelCount || 0} channels` },
-                          { title: "Example", body: activeVariant?.examples?.[0]?.description || activeRecipe?.examples?.[0]?.description || "The build preview updates as you choose a variant." },
-                        ]).slice(0, 3).map((card) => (
-                          <div key={`${card.title}-${card.body}`} className="vc-previewFeedCard is-command">
-                            <strong>{card.title}</strong>
-                            <span>{card.body}</span>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div className="vc-previewSideRail is-right">
-                        <div className="vc-previewRailLabel">Suggested</div>
-                        {(activeProgress?.generated?.suggestedChannels || activeVariant?.suggestedCluster || []).slice(0, 5).map((suggestion) => (
-                          <span key={suggestion.slug} className="vc-previewRailChip is-live">
-                            #{suggestion.slug}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    {activeLayoutSketch?.regions?.length ? (
-                      <div className="vc-regionSketch">
-                        {activeLayoutSketch.regions.map((region) => (
-                          <span key={region.id}>
-                            <strong>{region.label}</strong>
-                            <small>{region.role}</small>
-                          </span>
-                        ))}
-                      </div>
-                    ) : null}
-
-                    <div className="vc-previewStatus">
-                      <span>Privacy: {privacy.replace("_", " ")}</span>
-                      <span>{activeProgress?.selections?.starter?.userFacingName || activeStarter?.label || recipeStarter || "Starter"}</span>
-                      {activeProgress?.generated ? <span>{activeProgress.generated.roomCount} rooms / {activeProgress.generated.channelCount} channels</span> : null}
-                      <span>{livePreview?.ok ? "Compiler preview OK" : "Compiler preview pending"}</span>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="vc-previewNavShell">
-                      <div className="vc-previewNavRow">
-                        <div className="vc-previewSlotGroup">
-                          {previewSlots.left.map((item, index) => <span key={`left-${item.type}-${index}`} className="vc-previewSlot">{item.label || item.type}</span>)}
-                        </div>
-                        <div className="vc-previewSlotGroup is-center">
-                          {previewSlots.center.length > 0 ? previewSlots.center.map((item, index) => (
-                            <span key={`center-${item.type}-${index}`} className={`vc-previewSlot${item.type === "search" ? " is-search" : ""}`}>{item.label || item.type}</span>
-                          )) : <span className="vc-previewSlot is-muted">No center slot</span>}
-                        </div>
-                        <div className="vc-previewSlotGroup is-right">
-                          {previewSlots.right.map((item, index) => <span key={`right-${item.type}-${index}`} className="vc-previewSlot">{item.label || item.type}</span>)}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className={`vc-previewLayout vc-previewLayout--${layoutPreset}`}>
-                      {layoutPreset === "three_region" ? (
-                        <div className="vc-previewSideRail">
-                          <div className="vc-previewRailLabel">Left rail</div>
-                          <span className={`vc-previewRailChip${selectedArchetype.key === "chat_community" || boards ? " is-live" : ""}`}>
-                            {selectedArchetype.key === "chat_community" ? "Rooms" : "Boards"}
-                          </span>
-                          <span className={`vc-previewRailChip${discoveryRail ? " is-live" : ""}`}>
-                            {selectedArchetype.key === "editorial_journal" ? "Notebook" : "Discovery"}
-                          </span>
-                          {useDrawer ? <span className="vc-previewRailChip is-live">Drawer</span> : null}
-                        </div>
-                      ) : null}
-
-                      <div className="vc-previewFeedShell">
-                        {previewSurfaceBlueprint.map((card) => (
-                          <div key={card.title} className={`vc-previewFeedCard is-${card.kind}`}>
-                            <strong>{card.title}</strong>
-                            <span>{card.desc}</span>
-                          </div>
-                        ))}
-                      </div>
-
-                      {layoutPreset === "three_region" ? (
-                        <div className="vc-previewSideRail is-right">
-                          <div className="vc-previewRailLabel">Rooms</div>
-                          {parsedChatRooms.slice(0, 4).map((room) => (
-                            <span key={room.name} className={`vc-previewRailChip${room.is_private ? " is-private" : " is-live"}`}>
-                              {room.name}
-                            </span>
-                          ))}
-                        </div>
-                      ) : null}
-                    </div>
-
-                    <div className="vc-previewStatus">
-                      <span>Privacy: {privacy.replace("_", " ")}</span>
-                      <span>{navbarPreset} navbar</span>
-                      <span>{feedSort === "latest" ? "Latest-first" : "Trending-first"}</span>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="vc-footer">
-          {stage > 1 ? <button className="vc-navBtn" onClick={() => setStage((value) => value - 1)}>Back</button> : <span />}
-          {stage < 4 ? <button className="vc-navBtn vc-navBtn--next" onClick={() => setStage((value) => value + 1)} disabled={!canAdvance}>Next</button> : null}
-          {stage === 4 ? <button className="vc-navBtn vc-navBtn--next" onClick={() => setStage(5)}>Review</button> : null}
-        </div>
-      </div>
+        <MobilePreviewDrawer open={mobilePreviewOpen} onClose={() => setMobilePreviewOpen(false)}>
+          {preview}
+        </MobilePreviewDrawer>
+      </section>
     </div>
   );
 

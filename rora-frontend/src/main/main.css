@@ -189,7 +189,13 @@ body.main-shell-viewport-lock {
 }
 
 .main-shell-stage > .main-section {
-  animation: main-shell-section-enter .34s cubic-bezier(.2,.76,.24,1) both;
+  /* `backwards` (not `both`): apply the 0% frame before the run to avoid an
+     entry flash, but DO NOT forward-fill. Forward-filling a transform leaves
+     the section at the identity matrix (matrix(1,0,0,1,0,0)), which still
+     creates a containing block + backdrop root — that traps in-section fixed
+     overlays and kills backdrop-filter on in-section glass. Reverting to the
+     element's own `transform: none` at rest avoids both. */
+  animation: main-shell-section-enter .34s cubic-bezier(.2,.76,.24,1) backwards;
 }
 
 @keyframes main-shell-section-enter {
@@ -199,7 +205,13 @@ body.main-shell-viewport-lock {
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    /* Resolve to `none` (not an identity matrix) so the settled section does
+       not keep a transform. A retained transform turns .main-section into the
+       containing block + a backdrop root, which traps position:fixed overlays
+       inside the section AND defeats backdrop-filter on every in-section glass
+       panel (the wallpaper sits behind the section, outside its context, so the
+       blur had nothing to sample). Animating to `none` keeps the same visual. */
+    transform: none;
   }
 }
 
@@ -6030,8 +6042,12 @@ body.main-shell-viewport-lock {
   min-height: 126px;
   border-radius: 12px;
   border: 1px solid rgba(255,255,255,.14);
-  background:
-    linear-gradient(180deg, rgba(5,5,6,.84), rgba(5,5,6,.92)),
+  /* Solid black base (the "no image" fallback) under a light gradient so the
+     hero/banner image set via --vf-banner shines through; the gradient only
+     darkens the lower half enough to keep the title/handle legible. */
+  background-color: #06070a;
+  background-image:
+    linear-gradient(180deg, rgba(0,0,0,.20), rgba(0,0,0,.62)),
     var(--vf-banner, none);
   background-size: cover;
   background-position: center;
@@ -6151,9 +6167,12 @@ body.main-shell-viewport-lock {
 
 .vf-cockpit-slot-aesthetic {
   position: relative;
-  background:
-    linear-gradient(180deg, rgba(0,0,0,.1), rgba(0,0,0,.74)),
-    var(--vf-banner, radial-gradient(circle at 20% 20%, rgba(255,255,255,.12), rgba(0,0,0,.72)));
+  /* Black base + light gradient so the hero/banner shows through (the aesthetic
+     banner-shade overlay below handles the lower-half legibility). */
+  background-color: #06070a;
+  background-image:
+    linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.34)),
+    var(--vf-banner, radial-gradient(circle at 20% 20%, rgba(255,255,255,.06), rgba(0,0,0,.5)));
 }
 
 .vf-cockpit-aesthetic-banner-shade {
@@ -8471,6 +8490,7 @@ body.main-shell-viewport-lock {
 
 .main-myverses-showcaseGrid.is-preview-page {
   min-height: clamp(540px, 74vh, 820px);
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .main-myverses-showcaseGrid.is-empty,
@@ -8596,6 +8616,106 @@ body.main-shell-viewport-lock {
 
 .main-myverses-showcaseInfoCard.is-preview-page {
   box-shadow: none;
+}
+
+.main-verse-preview-railFrame {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.main-verse-preview-railSlide {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  animation: main-verse-preview-rail-in .24s cubic-bezier(.2,.76,.24,1) both;
+}
+
+.main-verse-preview-railSlide.is-product-page {
+  animation-name: main-verse-preview-rail-in-from-right;
+}
+
+@keyframes main-verse-preview-rail-in {
+  from { opacity: 0; transform: translateX(-14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes main-verse-preview-rail-in-from-right {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+.main-verse-preview-railProductPage {
+  height: 100%;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  padding: 20px 18px 72px;
+}
+
+.main-verse-preview-railProductHead {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 16px;
+  padding-right: 44px;
+}
+
+.main-verse-preview-railProductHead h3 {
+  color: rgba(255,255,255,.96);
+  font-size: 1.08rem;
+}
+
+.main-verse-preview-railProductHead p {
+  color: rgba(255,255,255,.52);
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+.main-verse-preview-productGrid.is-rail-slide {
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 0;
+}
+
+.main-verse-preview-productGrid.is-rail-slide .main-verse-preview-productCard {
+  padding: 14px;
+}
+
+.main-verse-preview-railNav {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 3;
+  width: 44px;
+  min-width: 44px;
+  max-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  aspect-ratio: 1 / 1;
+  flex: 0 0 44px;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 50%;
+  background: rgba(5,6,9,.92);
+  color: rgba(255,255,255,.92);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  box-shadow: 0 10px 26px rgba(0,0,0,.34);
+}
+
+.main-verse-preview-railNav:hover {
+  border-color: rgba(255,255,255,.32);
+  background: rgba(18,19,23,.96);
 }
 
 .main-verse-preview-standalone {
@@ -10109,23 +10229,23 @@ body.main-shell-viewport-lock {
 
 .main-cockpit-orbit .vf-cockpit-slot,
 .main-cockpit-orbit .vf-cockpit-slot.is-minimal {
-  width: min(325px, 100%);
+  width: min(320px, 100%) !important;
   min-height: 164px;
 }
 
 .main-cockpit-orbit .vf-cockpit-slot.is-empty {
-  width: min(325px, 100%);
+  width: min(300px, 100%);
   min-height: 164px;
   background: rgba(0,0,0,.96);
 }
 
 .main-overflow-btn {
   position: absolute;
-  left: 50%;
-  bottom: 10px;
+  left: 55%;
+  bottom: 100px;
   transform: translateX(-50%);
-  width: 54px;
-  height: 54px;
+  width: 55px;
+  height: 55px;
   min-height: 54px;
   border-radius: 50%;
   border: 1px solid var(--main-border-soft);
@@ -10251,6 +10371,23 @@ body.main-shell-viewport-lock {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  /* Re-keyed (by selected subaccount) so this fades in on every switch. */
+  animation: main-cockpit-fade .22s cubic-bezier(.2,.76,.24,1) both;
+}
+
+/* Surface is re-keyed by subaccount + panel, so panel switches cross-fade too. */
+.main-cockpit-viewer-surface {
+  animation: main-cockpit-surface-fade .2s ease both;
+}
+
+@keyframes main-cockpit-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes main-cockpit-surface-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 .main-cockpit-viewer-identity {
@@ -11154,6 +11291,93 @@ body.main-shell-viewport-lock {
   margin-top: 10px;
   max-height: 220px;
   overflow-y: auto;
+}
+
+/* Full-panel overflow browser: owns the whole detail panel rather than
+   squeezing in above the live viewer. */
+.main-overflow-fullpanel {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 12px;
+  overflow-y: auto;
+  padding-right: 4px;
+  animation: main-cockpit-fade .22s cubic-bezier(.2,.76,.24,1) both;
+}
+
+.main-overflow-empty {
+  padding: 18px 2px;
+}
+
+/* Subaccount search bar inside the All subaccounts browser. */
+.main-overflow-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--main-border-soft);
+  background: rgba(0,0,0,.4);
+  color: var(--main-muted);
+}
+
+.main-overflow-search svg { flex-shrink: 0; }
+
+.main-overflow-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--main-text);
+  font-size: .82rem;
+  outline: none;
+}
+
+.main-overflow-search input::placeholder { color: var(--main-muted); }
+
+.main-overflow-search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255,255,255,.08);
+  color: var(--main-muted);
+  cursor: pointer;
+}
+
+.main-overflow-search-clear:hover { color: var(--main-text); background: rgba(255,255,255,.14); }
+
+.main-overflow-fulltitle {
+  color: var(--main-muted);
+  font-size: .72rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.main-overflow-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-right: 10px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--main-border-soft);
+  background: rgba(255,255,255,.04);
+  color: var(--main-text);
+  font-size: .76rem;
+  cursor: pointer;
+  transition: border-color .2s, background-color .2s;
+}
+
+.main-overflow-back:hover {
+  border-color: rgba(255,255,255,.32);
+  background: rgba(255,255,255,.08);
 }
 
 .main-overflow-rows {
@@ -19753,12 +19977,15 @@ body.main-shell-viewport-lock {
     width: clamp(176px, 11vw, 240px);
     height: clamp(176px, 11vw, 240px);
   }
+  /* Reduced slot width so the left orbit slots line up with the top navbar's
+     left edge (center stays at 16%; the card fills the slot so its visible left
+     edge tracks the slot box). */
   .main-orbit-slot {
-    width: min(clamp(340px, 22vw, 480px), 58%);
+    width: min(400px, 58%);
   }
   .main-cockpit-orbit .vf-cockpit-slot,
   .main-cockpit-orbit .vf-cockpit-slot.is-minimal {
-    width: clamp(320px, 20vw, 460px);
+    width: 100%;
   }
   .main-profile-content-panel {
     width: 98%;
