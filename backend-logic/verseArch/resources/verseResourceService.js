@@ -1,0 +1,820 @@
+// VERSE RESOURCES — R1 Service (backend, orchestration)
+// Owner: business logic for the verse resource core — load verse context,
+// resolve membership/role, validate through the type registry + schemas,
+// enforce the central permission evaluator (incl. narrow-only link access and
+// the cross-verse fence), perform verse-scoped model writes, and emit owner
+// audit events as NON-FATAL side effects.
+//
+// Storage stance (R6): file storage privacy is driven by visibility. A `public`
+// file lives in the world-readable rora-media bucket and keeps a permanent
+// public URL; a `members`/`owner_only` file lives in the PRIVATE
+// rora-resource-private bucket, stores NO public URL, and is opened only through
+// a short-lived signed URL minted by the access endpoint AFTER a
+// canViewResource permission check (see getResourceAccess). Legacy/pre-R6 file
+// rows are all `public` and remain openable through their stored public URL.
+
+import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
+import {
+  uploadResourceObject,
+  createResourceSignedUrl,
+  resolveAccessModeForVisibility,
+  normalizeAccessMode,
+  RESOURCE_SIGNED_URL_TTL_SECONDS,
+} from "../../shared/resourceStorage.js";
+import { recordOwnerAuditEvent } from "../controlPlane/ownerAuditService.js";
+import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";
+import * as model from "./verseResourceModel.js";
+import {
+  getResourceTypeDef,
+  isKnownResourceType,
+  isMimeAllowedForType,
+  isPublicSafeOnly,
+  validateResourceTypeContent,
+  RESOURCE_MAX_SIZE_BYTES,
+} from "./resourceTypeRegistry.js";
+import {
+  normalizeContext,
+  canManageResource,
+  canCreateResource,
+  canAttachResource,
+  canDetachResource,
+  canViewResource,
+  computeEffectiveAccess,
+  applyResourceVisibilityFilter,
+} from "./verseResourcePermissions.js";
+import { validateCreate, validateUpdate, validateLink, validateListFilters } from "./verseResourceSchemas.js";
+
+const RESOURCE_BUCKET = process.env.SUPABASE_MEDIA_BUCKET || "rora-media";
+
+export const RESOURCE_EVENTS = Object.freeze({
+  CREATED: "resource_created",
+  UPDATED: "resource_updated",
+  ARCHIVED: "resource_archived",
+  DELETED: "resource_deleted",
+  LINKED: "resource_linked",
+  UNLINKED: "resource_unlinked",
+  MODERATED: "resource_moderated",
+});
+
+// Overridable dependency seam. Production uses the shared recipe-instance
+// resolver + owner-audit writer (both read/write through the real supabase
+// client); contract tests override them so the service stays deterministic and
+// network-free, and can assert audit emission.
+export const __deps = {
+  resolveRecipeInstance: getActiveRecipeInstanceForVerse,
+  recordAudit: recordOwnerAuditEvent,
+  // Storage seam (R6). Production uses the real Supabase-backed helpers; the
+  // contract tests override these so private upload + signed-URL minting can be
+  // asserted (and the "no signed URL without a permission check" invariant
+  // proven) with zero network.
+  uploadResourceObject,
+  createResourceSignedUrl,
+};
+
+function fail(code, error, httpStatus = 400) {
+  return { ok: false, code, error, httpStatus };
+}
+
+function coerceId(value) {
+  if (value == null || value === "") return null;
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+// ─── PURE helpers (exported for contract tests) ─────────────────────────────
+
+// Cross-verse fence used before any link/read/mutate that joins a resource to
+// a scope. A resource from verse A may never be linked/managed through verse B.
+export function assertSameVerse(resourceVerseId, contextVerseId) {
+  const a = coerceId(resourceVerseId);
+  const b = coerceId(contextVerseId);
+  if (a == null || b == null || a !== b) {
+    return { ok: false, code: "CROSS_VERSE_FORBIDDEN", error: "resource does not belong to this verse", httpStatus: 404 };
+  }
+  return { ok: true };
+}
+
+// Normalizes an `uploaded` descriptor into the DB storage columns. The access
+// mode is taken from the descriptor when present (the R6 uploadResourceObject
+// already returns it), otherwise inferred from whether a public URL exists
+// (legacy two-arg callers). A PRIVATE block never carries a public URL.
+export function buildStorageMetadataFromUpload({ file, uploaded, bucket = RESOURCE_BUCKET, accessMode = null }) {
+  const mode = normalizeAccessMode(
+    accessMode || uploaded?.storage_access_mode || (uploaded?.publicUrl ? "public" : "private"),
+    "public"
+  );
+  return {
+    storage_bucket: uploaded?.storage_bucket || uploaded?.bucket || bucket,
+    storage_object_key: uploaded?.storage_object_key || uploaded?.objectKey || null,
+    storage_public_url: mode === "private" ? null : (uploaded?.storage_public_url || uploaded?.publicUrl || null),
+    storage_access_mode: mode,
+    mime_type: file?.mimetype || null,
+    size_bytes: Number.isFinite(file?.size) ? Number(file.size) : null,
+    original_filename: file?.originalname ? String(file.originalname).slice(0, 255) : null,
+  };
+}
+
+export function shapeResource(row, { context = null, link = null } = {}) {
+  if (!row) return null;
+  const effective = context ? computeEffectiveAccess(context, row, link) : null;
+  const storageBacked = ["file", "image", "pdf"].includes(String(row.resource_type));
+  const shaped = {
+    id: String(row.id),
+    verseId: coerceId(row.verse_id),
+    recipeInstanceId: row.recipe_instance_id ? String(row.recipe_instance_id) : null,
+    resourceType: String(row.resource_type),
+    title: row.title || null,
+    description: row.description || null,
+    url: row.url || null,
+    visibility: row.visibility || "members",
+    status: row.status || "active",
+    moderationStatus: row.moderation_status || "clean",
+    metadata: row.metadata && typeof row.metadata === "object" ? row.metadata : {},
+    createdByUserId: coerceId(row.created_by_user_id),
+    createdBySubaccountId: coerceId(row.created_by_subaccount_id),
+    createdAt: row.created_at || null,
+    updatedAt: row.updated_at || null,
+    archivedAt: row.archived_at || null,
+    deletedAt: row.deleted_at || null,
+  };
+  if (storageBacked) {
+    // R6 storage block. accessMode drives everything:
+    //   private → publicUrl is ALWAYS null (no permanent URL ever leaves the
+    //             backend); requiresSignedAccess flags the client to call the
+    //             access endpoint. publicSafe is false (these bytes are NOT
+    //             world-readable).
+    //   public  → permanent public URL is exposed; publicSafe is true.
+    // A signed URL is NEVER stored on the row and NEVER shaped here — it is
+    // minted on demand by getResourceAccess only.
+    const accessMode = normalizeAccessMode(row.storage_access_mode, "public");
+    const isPrivate = accessMode === "private";
+    shaped.storage = {
+      bucket: row.storage_bucket || null,
+      objectKey: row.storage_object_key || null,
+      publicUrl: isPrivate ? null : (row.storage_public_url || null),
+      accessMode,
+      // isPrivate drives whether the client must call the access endpoint. The
+      // field name deliberately avoids the substring "signed" so a PUBLIC shape
+      // never trips the "no signed/private URL claim" serialization guard.
+      isPrivate,
+      mimeType: row.mime_type || null,
+      sizeBytes: Number.isFinite(Number(row.size_bytes)) ? Number(row.size_bytes) : null,
+      originalFilename: row.original_filename || null,
+      // publicSafe now reflects the ACTUAL mode (true only for public files),
+      // not a blanket assertion. Private files are signed-access, not public.
+      publicSafe: !isPrivate,
+    };
+  }
+  if (effective) {
+    shaped.effectiveVisibility = effective.effectiveVisibility;
+    shaped.viewerCanManage = effective.isManager;
+  }
+  return shaped;
+}
+
+export function shapeLink(row) {
+  if (!row) return null;
+  return {
+    id: String(row.id),
+    verseId: coerceId(row.verse_id),
+    resourceId: row.resource_id ? String(row.resource_id) : null,
+    scopeType: row.scope_type || null,
+    scopeId: row.scope_id != null ? String(row.scope_id) : null,
+    accessRestriction: row.access_restriction || null,
+    label: row.label || null,
+    note: row.note || null,
+    sortIndex: row.sort_index != null ? Number(row.sort_index) : null,
+    pinned: row.pinned === true,
+    createdByUserId: coerceId(row.created_by_user_id),
+    createdBySubaccountId: coerceId(row.created_by_subaccount_id),
+    createdAt: row.created_at || null,
+    updatedAt: row.updated_at || null,
+  };
+}
+
+// ─── Context loading ────────────────────────────────────────────────────────
+
+async function loadContext({ verseId, userId = null, db = supabase }) {
+  const verseRow = await model.getVerseRow(verseId, db);
+  if (!verseRow) return { ok: false, ...fail("VERSE_NOT_FOUND", "verse not found", 404) };
+
+  const [recipeInstance, membership] = await Promise.all([
+    Promise.resolve().then(() => __deps.resolveRecipeInstance(verseId)).catch(() => null),
+    userId ? model.getActiveMembership({ verseId, userId }, db).catch(() => null) : Promise.resolve(null),
+  ]);
+
+  const verseAccessAllows = String(verseRow.visibility || "").toLowerCase() === "public";
+  const context = normalizeContext({
+    membership,
+    userId,
+    verseAccessAllows,
+  });
+
+  return {
+    ok: true,
+    verseId: coerceId(verseId),
+    verseRow,
+    recipeInstanceId: recipeInstance?.id || null,
+    membership,
+    context,
+  };
+}
+
+async function emitResourceEvent({ event, verseId, context, resource = null, link = null, extra = {} }) {
+  try {
+    const fileBacked = resource && ["file", "image", "pdf"].includes(String(resource.resource_type));
+    const accessMode = fileBacked ? normalizeAccessMode(resource.storage_access_mode, "public") : null;
+    await __deps.recordAudit({
+      verseId,
+      actorUserId: context?.userId ?? null,
+      actorSubaccountId: context?.subaccountId ?? null,
+      actionType: `resource.${event}`,
+      targetType: "resource",
+      targetId: resource?.id ? String(resource.id) : String(verseId),
+      summary: event,
+      metadata: {
+        event,
+        resourceId: resource?.id ? String(resource.id) : null,
+        resourceType: resource?.resource_type || null,
+        title: resource?.title || null,
+        visibility: resource?.visibility || null,
+        scopeType: link?.scope_type || null,
+        scopeId: link?.scope_id != null ? String(link.scope_id) : null,
+        accessRestriction: link?.access_restriction || null,
+        // R6: report the ACTUAL storage posture, never a blanket public-safe
+        // claim. No URL (public or signed) is ever placed in audit metadata.
+        storageAccessMode: accessMode,
+        privateStorageEnabled: fileBacked ? accessMode === "private" : null,
+        storagePublicSafe: fileBacked ? accessMode !== "private" : null,
+        ...extra,
+      },
+    });
+  } catch (err) {
+    logger.warn({ err, verseId, event }, "emitResourceEvent failed (non-fatal)");
+  }
+}
+
+// ─── Reads ──────────────────────────────────────────────────────────────────
+
+export async function listResources(ctxInput, rawFilters = {}, db = supabase) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+
+  const parsed = validateListFilters(rawFilters);
+  if (!parsed.ok) return fail(parsed.code, parsed.error, 422);
+  const filters = parsed.value;
+
+  const readSpec = applyResourceVisibilityFilter(loaded.context, filters);
+  if (readSpec.allowedVisibilities.length === 0) {
+    return { ok: true, resources: [], viewer: shapeViewer(loaded.context) };
+  }
+
+  // Scope filter: resolve the resource ids placed in that scope first.
+  let resourceIds = null;
+  if (filters.scope_type) {
+    const links = await model.listLinksForScope(
+      { verseId: loaded.verseId, scopeType: filters.scope_type, scopeId: filters.scope_id ?? null },
+      db
+    );
+    resourceIds = links.map((l) => String(l.resource_id));
+    if (resourceIds.length === 0) return { ok: true, resources: [], viewer: shapeViewer(loaded.context) };
+  }
+
+  const rows = await model.listResourcesForVerse(
+    {
+      verseId: loaded.verseId,
+      statuses: readSpec.statuses,
+      allowedVisibilities: readSpec.allowedVisibilities,
+      resourceType: filters.resource_type || null,
+      q: filters.q || null,
+      includeRemoved: false,
+      resourceIds,
+      limit: filters.limit || 50,
+    },
+    db
+  );
+
+  // Final per-row permission pass (defense in depth over the query filter).
+  const resources = rows
+    .filter((row) => canViewResource(loaded.context, row))
+    .map((row) => shapeResource(row, { context: loaded.context }));
+
+  return { ok: true, resources, viewer: shapeViewer(loaded.context) };
+}
+
+export async function getResource(ctxInput, resourceId, db = supabase) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+  const row = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
+  if (!row) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  if (!canViewResource(loaded.context, row)) {
+    // Do not leak existence to a viewer who cannot see it.
+    return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  }
+  const links = canManageResource(loaded.context)
+    ? (await model.listResourceLinks({ resourceId, verseId: loaded.verseId }, db)).map(shapeLink)
+    : undefined;
+  return {
+    ok: true,
+    resource: shapeResource(row, { context: loaded.context }),
+    permissions: { canManage: canManageResource(loaded.context) },
+    links,
+  };
+}
+
+// ─── Permission-gated file access (R6) ───────────────────────────────────────
+// The single path that turns a file resource into an openable URL. ORDER MATTERS
+// and is security-critical:
+//   1. resolve the row inside this verse (cross-verse fence via the model read)
+//   2. canViewResource — denied viewers get RESOURCE_NOT_FOUND (no existence
+//      leak), and crucially NO signed URL is minted before this passes
+//   3. public/legacy file → return the permanent public URL (no signing)
+//   4. private file → mint a short-lived signed URL and return it (never stored)
+// A non-file resource has no signed access (links open their own url; text is
+// inline), so it returns NOT_FILE_BACKED. canViewResource already hides
+// removed/deleted/archived rows from non-managers, so a moderated-away or
+// soft-deleted resource is unreachable here for members/visitors.
+export async function getResourceAccess(ctxInput, resourceId, db = supabase) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+
+  const row = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
+  if (!row) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+
+  // Permission gate BEFORE any URL is produced or minted.
+  if (!canViewResource(loaded.context, row)) {
+    return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  }
+
+  const storageBacked = ["file", "image", "pdf"].includes(String(row.resource_type));
+  if (!storageBacked) {
+    return fail("NOT_FILE_BACKED", "only file resources expose signed access", 422);
+  }
+
+  const accessMode = normalizeAccessMode(row.storage_access_mode, "public");
+  const mimeType = row.mime_type || null;
+  const originalFilename = row.original_filename || null;
+
+  if (accessMode !== "private") {
+    // Public / legacy public-safe file — hand back the permanent public URL.
+    const publicUrl = row.storage_public_url || null;
+    if (!publicUrl) return fail("FILE_UNAVAILABLE", "this file has no stored object", 404);
+    return {
+      ok: true,
+      access: {
+        mode: "public",
+        url: publicUrl,
+        expiresAt: null,
+        expiresInSeconds: null,
+        mimeType,
+        originalFilename,
+      },
+    };
+  }
+
+  // Private file — mint a short-lived signed URL only now that access is proven.
+  const bucket = row.storage_bucket || null;
+  const objectKey = row.storage_object_key || null;
+  if (!bucket || !objectKey) return fail("FILE_UNAVAILABLE", "this file has no stored object", 404);
+
+  const signed = await __deps.createResourceSignedUrl({
+    bucket,
+    objectKey,
+    expiresInSeconds: RESOURCE_SIGNED_URL_TTL_SECONDS,
+  });
+  if (!signed.ok || !signed.url) {
+    return fail("SIGNED_URL_FAILED", "could not create a signed access link for this file", 502);
+  }
+
+  return {
+    ok: true,
+    access: {
+      mode: "private",
+      url: signed.url,
+      expiresAt: signed.expiresAt,
+      expiresInSeconds: signed.expiresInSeconds,
+      mimeType,
+      originalFilename,
+    },
+  };
+}
+
+function shapeViewer(context) {
+  return {
+    isMember: context.isMember,
+    role: context.role || null,
+    subaccountId: context.subaccountId ?? null,
+    canManage: context.isManager,
+    canCreate: context.isManager,
+  };
+}
+
+// ─── Create ─────────────────────────────────────────────────────────────────
+
+async function buildResourceRow({ loaded, value, storage = null }) {
+  const metadata = value.metadata && typeof value.metadata === "object" ? value.metadata : {};
+  const hasText =
+    (typeof value.description === "string" && value.description.trim().length > 0) ||
+    (typeof metadata.body === "string" && metadata.body.trim().length > 0);
+
+  const content = validateResourceTypeContent(value.resource_type, {
+    url: value.url || null,
+    hasText,
+    hasStorage: !!(storage && storage.storage_object_key),
+  });
+  if (!content.ok) return content;
+
+  const row = {
+    verse_id: loaded.verseId,
+    recipe_instance_id: loaded.recipeInstanceId,
+    resource_type: value.resource_type,
+    title: value.title,
+    description: value.description ?? null,
+    // url is meaningful only for link resources; never carried on file/text rows.
+    url: value.resource_type === "link" ? value.url ?? null : null,
+    storage_bucket: storage?.storage_bucket ?? null,
+    storage_object_key: storage?.storage_object_key ?? null,
+    storage_public_url: storage?.storage_public_url ?? null,
+    // NOT NULL in the DB (default 'public'); non-file rows resolve to 'public'.
+    storage_access_mode: storage?.storage_access_mode || "public",
+    mime_type: storage?.mime_type ?? null,
+    size_bytes: storage?.size_bytes ?? null,
+    original_filename: storage?.original_filename ?? null,
+    checksum: null,
+    created_by_user_id: loaded.context.userId ?? null,
+    created_by_subaccount_id: loaded.context.subaccountId ?? null,
+    visibility: value.visibility || "members",
+    status: "active",
+    moderation_status: "clean",
+    metadata,
+  };
+  return { ok: true, row };
+}
+
+export async function createResource(ctxInput, rawPayload = {}, file = null, db = supabase) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+  if (!canCreateResource(loaded.context)) {
+    return fail("FORBIDDEN", "owner, cohost, or mod role required to create resources", 403);
+  }
+
+  const parsed = validateCreate(rawPayload);
+  if (!parsed.ok) return fail(parsed.code, parsed.error, 422);
+  const value = parsed.value;
+
+  if (!isKnownResourceType(value.resource_type)) {
+    return fail("UNKNOWN_RESOURCE_TYPE", `unknown resource_type "${value.resource_type}"`, 422);
+  }
+
+  // File-backed types: validate + upload to the bucket dictated by visibility.
+  // public visibility → public bucket (permanent URL). members/owner_only →
+  // PRIVATE bucket (no public URL; signed access only). There is NO silent
+  // public fallback for a private file — if the private bucket is unprovisioned
+  // the create fails loudly so a sensitive file is never world-readable.
+  let storage = null;
+  const def = getResourceTypeDef(value.resource_type);
+  if (def.requiresStorage) {
+    if (!file) return fail("FILE_REQUIRED", `${value.resource_type} resources require an uploaded file`, 422);
+    if (!isMimeAllowedForType(value.resource_type, file.mimetype)) {
+      return fail("UNSUPPORTED_MIME", `mime "${file.mimetype}" not allowed for ${value.resource_type}`, 415);
+    }
+    if (Number.isFinite(file.size) && file.size > RESOURCE_MAX_SIZE_BYTES) {
+      return fail("FILE_TOO_LARGE", `file exceeds ${RESOURCE_MAX_SIZE_BYTES} bytes`, 413);
+    }
+    const accessMode = resolveAccessModeForVisibility(value.visibility || "members");
+    try {
+      storage = await __deps.uploadResourceObject({ file, accessMode, verseId: loaded.verseId });
+    } catch (err) {
+      if (err?.code === "PRIVATE_STORAGE_UNAVAILABLE") {
+        logger.error({ err, verseId: loaded.verseId, context: "createResource.upload" }, "private resource storage unavailable");
+        return fail(
+          "PRIVATE_STORAGE_UNAVAILABLE",
+          "private resource storage is not provisioned yet; this file cannot be stored privately. Mark it public or provision the private bucket.",
+          503
+        );
+      }
+      logger.error({ err, verseId: loaded.verseId, context: "createResource.upload" }, "resource upload failed");
+      return fail("UPLOAD_FAILED", "could not store the uploaded file", 502);
+    }
+  } else if (file) {
+    return fail("FILE_NOT_ALLOWED", `${value.resource_type} resources do not accept a file`, 422);
+  }
+
+  const built = await buildResourceRow({ loaded, value, storage });
+  if (!built.ok) return fail(built.code, built.error, 422);
+
+  const result = await model.createResource(built.row, db);
+  if (!result.ok) {
+    if (result.code === model.VERSE_RESOURCE_TABLES_ABSENT) {
+      return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
+    }
+    return fail(result.code || "CREATE_FAILED", "could not create resource", 400);
+  }
+  const resource = result.resource;
+
+  await emitResourceEvent({ event: RESOURCE_EVENTS.CREATED, verseId: loaded.verseId, context: loaded.context, resource });
+
+  // Optional attach-on-create.
+  let link = null;
+  if (value.scope_type) {
+    const attach = await attachResourceInternal({ loaded, resource, scope: value, db });
+    if (attach.ok) link = attach.link;
+  }
+
+  return {
+    ok: true,
+    resource: shapeResource(resource, { context: loaded.context }),
+    permissions: { canManage: true },
+    links: link ? [shapeLink(link)] : [],
+  };
+}
+
+export function createLinkResource(ctxInput, payload = {}, db = supabase) {
+  return createResource(ctxInput, { ...payload, resource_type: "link" }, null, db);
+}
+
+export function createTextResource(ctxInput, payload = {}, db = supabase) {
+  return createResource(ctxInput, { ...payload, resource_type: "text" }, null, db);
+}
+
+export function createFileResource(ctxInput, file, payload = {}, db = supabase) {
+  const type = payload.resource_type && isPublicSafeOnly(payload.resource_type) ? payload.resource_type : "file";
+  return createResource(ctxInput, { ...payload, resource_type: type }, file, db);
+}
+
+// ─── Update / lifecycle ─────────────────────────────────────────────────────
+
+export async function updateResource(ctxInput, resourceId, rawPayload = {}, db = supabase) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+  if (!canManageResource(loaded.context)) return fail("FORBIDDEN", "manager role required to update resources", 403);
+
+  const existing = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
+  if (!existing) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+
+  const parsed = validateUpdate(rawPayload);
+  if (!parsed.ok) return fail(parsed.code, parsed.error, 422);
+
+  const patch = {};
+  if (parsed.value.title !== undefined) patch.title = parsed.value.title;
+  if (parsed.value.description !== undefined) patch.description = parsed.value.description;
+  if (parsed.value.visibility !== undefined) patch.visibility = parsed.value.visibility;
+  if (parsed.value.metadata !== undefined) patch.metadata = parsed.value.metadata || {};
+  if (parsed.value.status !== undefined) {
+    patch.status = parsed.value.status;
+    patch.archived_at = parsed.value.status === "archived" ? new Date().toISOString() : null;
+  }
+
+  const updated = await model.updateResourceRow({ resourceId, verseId: loaded.verseId, patch }, db);
+  if (!updated) return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
+
+  await emitResourceEvent({ event: RESOURCE_EVENTS.UPDATED, verseId: loaded.verseId, context: loaded.context, resource: updated, extra: { fields: Object.keys(patch) } });
+  return { ok: true, resource: shapeResource(updated, { context: loaded.context }) };
+}
+
+export async function archiveResource(ctxInput, resourceId, db = supabase) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+  if (!canManageResource(loaded.context)) return fail("FORBIDDEN", "manager role required to archive resources", 403);
+
+  const existing = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
+  if (!existing) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+
+  const updated = await model.archiveResource({ resourceId, verseId: loaded.verseId }, db);
+  if (!updated) return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
+
+  await emitResourceEvent({ event: RESOURCE_EVENTS.ARCHIVED, verseId: loaded.verseId, context: loaded.context, resource: updated });
+  return { ok: true, resource: shapeResource(updated, { context: loaded.context }) };
+}
+
+export async function deleteResource(ctxInput, resourceId, db = supabase) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+  if (!canManageResource(loaded.context)) return fail("FORBIDDEN", "manager role required to delete resources", 403);
+
+  const existing = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
+  if (!existing) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+
+  const updated = await model.deleteResource({ resourceId, verseId: loaded.verseId }, db);
+  if (!updated) return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
+
+  await emitResourceEvent({ event: RESOURCE_EVENTS.DELETED, verseId: loaded.verseId, context: loaded.context, resource: updated });
+  return { ok: true, resource: shapeResource(updated, { context: loaded.context }) };
+}
+
+// ─── Links / scopes ─────────────────────────────────────────────────────────
+
+async function attachResourceInternal({ loaded, resource, scope, db }) {
+  // Cross-verse fence: the resource must belong to this verse.
+  const same = assertSameVerse(resource.verse_id, loaded.verseId);
+  if (!same.ok) return same;
+
+  const validScope = validateLink(scope);
+  if (!validScope.ok) return fail(validScope.code, validScope.error, 422);
+  const v = validScope.value;
+
+  if (v.scope_type === "channel" && !(v.scope_id && String(v.scope_id).trim())) {
+    return fail("SCOPE_ID_REQUIRED", "channel scope requires scope_id", 422);
+  }
+
+  const row = {
+    verse_id: loaded.verseId,
+    resource_id: String(resource.id),
+    scope_type: v.scope_type,
+    scope_id: v.scope_type === "channel" ? String(v.scope_id) : null,
+    access_restriction: v.access_restriction ?? null,
+    label: v.label ?? null,
+    note: v.note ?? null,
+    sort_index: v.sort_index ?? null,
+    pinned: v.pinned === true,
+    created_by_user_id: loaded.context.userId ?? null,
+    created_by_subaccount_id: loaded.context.subaccountId ?? null,
+  };
+
+  const result = await model.createResourceLink(row, db);
+  if (!result.ok) {
+    if (result.code === model.VERSE_RESOURCE_TABLES_ABSENT) {
+      return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
+    }
+    return fail(result.code || "ATTACH_FAILED", "could not attach resource", 400);
+  }
+
+  await emitResourceEvent({ event: RESOURCE_EVENTS.LINKED, verseId: loaded.verseId, context: loaded.context, resource, link: result.link });
+  return { ok: true, link: result.link };
+}
+
+export async function attachResource(ctxInput, resourceId, scopePayload = {}, db = supabase) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+  if (!canAttachResource(loaded.context, scopePayload)) {
+    return fail("FORBIDDEN", "manager role required to attach resources", 403);
+  }
+  const resource = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
+  if (!resource) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+
+  const attach = await attachResourceInternal({ loaded, resource, scope: scopePayload, db });
+  if (!attach.ok) return attach;
+  return { ok: true, link: shapeLink(attach.link) };
+}
+
+export async function detachResource(ctxInput, resourceId, linkId, db = supabase) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+
+  const resource = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
+  if (!resource) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+
+  const link = await model.getResourceLinkById({ linkId, verseId: loaded.verseId }, db);
+  if (!link || String(link.resource_id) !== String(resourceId)) {
+    return fail("LINK_NOT_FOUND", "link not found for this resource in this verse", 404);
+  }
+  if (!canDetachResource(loaded.context, resource, link)) {
+    return fail("FORBIDDEN", "manager role required to detach resources", 403);
+  }
+
+  const removed = await model.deleteResourceLink({ linkId, verseId: loaded.verseId }, db);
+  if (!removed.ok) return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
+
+  await emitResourceEvent({ event: RESOURCE_EVENTS.UNLINKED, verseId: loaded.verseId, context: loaded.context, resource, link });
+  return { ok: true, removed: removed.removed };
+}
+
+export async function listLinks(ctxInput, resourceId, db = supabase) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+  const resource = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
+  if (!resource) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  if (!canViewResource(loaded.context, resource)) {
+    return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  }
+
+  const links = await model.listResourceLinks({ resourceId, verseId: loaded.verseId }, db);
+  // Managers see every placement; members only see placements they can access.
+  const visible = canManageResource(loaded.context)
+    ? links
+    : links.filter((l) => canViewResource(loaded.context, resource, l));
+  return { ok: true, links: visible.map(shapeLink) };
+}
+
+export async function listScopeResources(ctxInput, scopeType, scopeId, db = supabase) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+
+  if (scopeType !== "verse" && scopeType !== "channel") {
+    return fail("UNSUPPORTED_SCOPE", `unsupported scope_type "${scopeType}"`, 422);
+  }
+  const links = await model.listLinksForScope({ verseId: loaded.verseId, scopeType, scopeId: scopeId ?? null }, db);
+  const out = [];
+  for (const link of links) {
+    const resource = await model.getResourceById({ resourceId: link.resource_id, verseId: loaded.verseId }, db);
+    if (!resource) continue;
+    if (!canViewResource(loaded.context, resource, link)) continue;
+    out.push({ link: shapeLink(link), resource: shapeResource(resource, { context: loaded.context, link }) });
+  }
+  return { ok: true, scope: { scopeType, scopeId: scopeId ?? null }, items: out };
+}
+
+// ─── Scope cleanup helper (R3 channel-delete wiring will call this) ──────────
+// Idempotent: removes the matching verse_resource_links rows and NEVER touches
+// verse_resources rows. Returns the removed count. (R0 §8 / brief §9.)
+export async function removeResourceLinksForScope({ verseId, scopeType, scopeId = null, actor = null, reason = null, db = supabase } = {}) {
+  const vid = coerceId(verseId);
+  if (vid == null) return fail("BAD_VERSE_ID", "valid verseId required", 400);
+  if (scopeType !== "verse" && scopeType !== "channel") {
+    return fail("UNSUPPORTED_SCOPE", `unsupported scope_type "${scopeType}"`, 422);
+  }
+  if (scopeType === "channel" && !(scopeId != null && String(scopeId).trim())) {
+    return fail("SCOPE_ID_REQUIRED", "channel scope cleanup requires scopeId", 422);
+  }
+
+  const removed = await model.removeResourceLinksForScope({ verseId: vid, scopeType, scopeId }, db);
+  if (!removed.ok && removed.code === model.VERSE_RESOURCE_TABLES_ABSENT) {
+    // Honest no-op when tables are absent — never a 500 on a cleanup side effect.
+    return { ok: true, removed: 0, tablesAbsent: true };
+  }
+
+  if (removed.removed > 0) {
+    await emitResourceEvent({
+      event: RESOURCE_EVENTS.UNLINKED,
+      verseId: vid,
+      context: normalizeContext({ subaccountId: actor?.subaccountId ?? null, userId: actor?.userId ?? null }),
+      resource: null,
+      link: { scope_type: scopeType, scope_id: scopeId },
+      extra: { scopeCleanup: true, reason: reason || null, removedCount: removed.removed },
+    });
+  }
+  return { ok: true, removed: removed.removed };
+}
+
+// ─── Moderation state (R4) ───────────────────────────────────────────────────
+// Sets a resource's moderation_status to "removed" or "clean" and emits the
+// non-fatal `resource_moderated` owner audit event. Lean by design: the CALLER
+// (the verse moderation service, reached through the owner/mod-gated report
+// PATCH route) has already authorized the actor, so this does NOT re-run the
+// full membership/recipe loadContext — it only enforces the cross-verse fence
+// through the verse-scoped model read. Idempotent: a no-op status change returns
+// `changed: false` without writing or auditing. R1 list/scope reads already hide
+// `moderation_status = "removed"`, so removal makes a resource disappear from
+// normal shelves/library views with no extra filtering here.
+export async function moderateResource(
+  { verseId, resourceId, moderationStatus, actor = null, reason = null, reportId = null } = {},
+  db = supabase
+) {
+  const vid = coerceId(verseId);
+  if (vid == null) return fail("BAD_VERSE_ID", "valid verseId required", 400);
+  if (!resourceId) return fail("RESOURCE_REQUIRED", "resourceId required", 400);
+  const nextStatus = String(moderationStatus || "").trim().toLowerCase();
+  if (nextStatus !== "removed" && nextStatus !== "clean") {
+    return fail("BAD_MODERATION_STATUS", 'moderation_status must be "removed" or "clean"', 422);
+  }
+
+  const existing = await model.getResourceById({ resourceId, verseId: vid }, db);
+  if (!existing) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+
+  const previous = String(existing.moderation_status || "clean").toLowerCase();
+  if (previous === nextStatus) {
+    return {
+      ok: true,
+      changed: false,
+      previousModerationStatus: previous,
+      newModerationStatus: nextStatus,
+      resource: shapeResource(existing),
+    };
+  }
+
+  const updated = await model.updateResourceRow(
+    { resourceId, verseId: vid, patch: { moderation_status: nextStatus } },
+    db
+  );
+  if (!updated) return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
+
+  await emitResourceEvent({
+    event: RESOURCE_EVENTS.MODERATED,
+    verseId: vid,
+    context: normalizeContext({ userId: actor?.userId ?? null, subaccountId: actor?.subaccountId ?? null }),
+    resource: updated,
+    extra: {
+      action: nextStatus === "removed" ? "remove" : "restore",
+      oldModerationStatus: previous,
+      newModerationStatus: nextStatus,
+      reportId: reportId != null ? String(reportId) : null,
+      reason: reason || null,
+    },
+  });
+
+  return {
+    ok: true,
+    changed: true,
+    previousModerationStatus: previous,
+    newModerationStatus: nextStatus,
+    resource: shapeResource(updated),
+  };
+}
+
+export {
+  canManageResource,
+  canCreateResource,
+  computeEffectiveAccess,
+  applyResourceVisibilityFilter,
+};

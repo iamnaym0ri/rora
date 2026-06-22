@@ -377,7 +377,7 @@ const RECIPE_PRESENTATION = Object.freeze({
     // the canonical support-system keys the recipe runs on; the catalog
     // materializer resolves them into user-facing supportSystems for the
     // Phase 5B Support Systems panel. Channel Hub is a room/channel product.
-    capabilities: ['roomsChannels', 'memberDirectory', 'moderation', 'analytics', 'designControls', 'commandPanelSetup'],
+    capabilities: ['roomsChannels', 'memberDirectory', 'sharedResources', 'moderation', 'analytics', 'designControls', 'commandPanelSetup'],
   },
   // PHASE 8A (Hybrid Club) — soft-presence recipes. A place you ENTER, not a
   // feed you scroll. Participation is one tap; an empty room still feels alive.
@@ -440,7 +440,7 @@ const RECIPE_PRESENTATION = Object.freeze({
     },
     // PHASE 5A — Hearth runs on mood + an always-on prompt + presence/traces +
     // drops/pins. No cadence, no scheduler, no rooms/channels.
-    capabilities: ['promptEngine', 'ambientMood', 'presenceTraces', 'dropsPins', 'moderation', 'analytics', 'designControls', 'commandPanelSetup'],
+    capabilities: ['promptEngine', 'ambientMood', 'presenceTraces', 'dropsPins', 'sharedResources', 'moderation', 'analytics', 'designControls', 'commandPanelSetup'],
   },
   open_hours: {
     userFacingName: 'Open Hours',
@@ -504,7 +504,7 @@ const RECIPE_PRESENTATION = Object.freeze({
     // PHASE 5A — Open Hours runs on a cadence/scheduler that opens recurring
     // rituals, gathers responses, archives closed rituals, and tracks streaks +
     // featured responses. Broadcast mode is a scale option. No rooms/channels.
-    capabilities: ['promptEngine', 'cadence', 'scheduler', 'archive', 'streaks', 'featuredResponses', 'broadcastMode', 'moderation', 'analytics', 'designControls', 'commandPanelSetup'],
+    capabilities: ['promptEngine', 'cadence', 'scheduler', 'archive', 'streaks', 'featuredResponses', 'broadcastMode', 'sharedResources', 'moderation', 'analytics', 'designControls', 'commandPanelSetup'],
   },
 });
 
@@ -537,6 +537,7 @@ const CAPABILITY_VOCABULARY = Object.freeze({
   broadcastMode:     { label: 'Broadcast Mode',      description: 'A scale posture where the host leads and members respond.',         category: 'scale' },
   roomsChannels:     { label: 'Rooms & Channels',    description: 'A network of rooms and channels members move between.',             category: 'structure' },
   memberDirectory:   { label: 'Members',             description: 'A member directory and presence rail.',                            category: 'community' },
+  sharedResources:   { label: 'Resource Library',    description: 'Shared links, notes, and public-safe files can be managed after creation from Command Panel.', category: 'owner' },
   moderation:        { label: 'Moderation',          description: 'Reports, access requests, and owner moderation tools.',             category: 'safety' },
   analytics:         { label: 'Analytics',           description: 'Activity and participation insight for the owner.',                 category: 'insight' },
   supportStatus:     { label: 'Support Status',      description: 'Which Rora platform services are attached to this Verse.',          category: 'insight' },

@@ -79,7 +79,20 @@ export function filterVisibleCommands(commands) {
 // Permission filter — when a command declares `requiredRole`, only the
 // listed role (or higher) keeps it. The backend remains the authority for
 // the actual intent execution. Hierarchy: owner > mod > member.
-const ROLE_RANK = { owner: 3, mod: 2, moderator: 2, member: 1, guest: 0 };
+const ROLE_RANK = {
+  owner: 3,
+  admin: 3,
+  cohost: 2,
+  co_host: 2,
+  "co-host": 2,
+  host: 2,
+  steward: 2,
+  mod: 2,
+  moderator: 2,
+  member: 1,
+  guest: 0,
+  visitor: 0,
+};
 
 export function filterByRole(commands, viewerRole) {
   const viewer = ROLE_RANK[String(viewerRole || "").toLowerCase()] ?? 1;

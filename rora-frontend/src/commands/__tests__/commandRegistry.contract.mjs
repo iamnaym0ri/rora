@@ -41,7 +41,7 @@ function ok(label, value) {
 // ── Input builders ───────────────────────────────────────────────────────────
 const ALL_CAPS = {
   navigation: true, communication: true, owner: true, moderation: true,
-  support: true, stats: true, design: true, setup: true, diagnostics: true,
+  resources: true, support: true, stats: true, design: true, setup: true, diagnostics: true,
 };
 
 function manifestFor(recipeKey, archetype, capabilities = ALL_CAPS) {
@@ -112,14 +112,52 @@ ok("registry: label never returns aesthetic_club", recipeUserFacingLabel("aesthe
   ok("channel_hub owner: verse stats (enabled)", hasEnabled(owner, "stats:verse-overview"));
   ok("channel_hub owner: support status (enabled)", hasEnabled(owner, "support:status"));
   ok("channel_hub owner: audit history (enabled)", hasEnabled(owner, "audit:history"));
+  ok("channel_hub owner: resource library (enabled)", hasEnabled(owner, "resources:open-library"));
+  ok("channel_hub owner: add link resource (enabled)", hasEnabled(owner, "resources:add-link"));
+  ok("channel_hub owner: upload public file (enabled)", hasEnabled(owner, "resources:upload-public-file"));
+  ok("channel_hub owner: resource diagnostics status (enabled)", hasEnabled(owner, "resources:status"));
+  ok("channel_hub owner: resource commands grouped under resources",
+    byId(owner, "resources:open-library")?.group === "resources"
+      && byId(owner, "resources:add-link")?.group === "resources");
   ok("channel_hub owner: archetype invite present (enabled)", hasEnabled(owner, "comms:invite"));
   ok("channel_hub owner: no duplicate ids", noDupIds(owner));
 
+  ok("channel_hub member: resource library remains enabled", hasEnabled(member, "resources:open-library"));
+  ok("channel_hub member: resource create command is disabled", hasDisabled(member, "resources:add-link"));
   ok("channel_hub member: create room is NOT enabled", !hasEnabled(member, "owner:create-room"));
   ok("channel_hub member: access requests NOT enabled", !hasEnabled(member, "owner:access-requests"));
   ok("channel_hub member: design customize NOT enabled", !hasEnabled(member, "design:customize"));
   ok("channel_hub member: no duplicate ids", noDupIds(member));
   ok("channel_hub member: can still report verse (enabled)", hasEnabled(member, "moderation:report-verse"));
+}
+
+// ── R2 Resources group/provider ─────────────────────────────────────────────
+{
+  const owner = commandsFor("hearth", "hybrid_club", "owner");
+  const cohost = commandsFor("hearth", "hybrid_club", "cohost");
+  const member = commandsFor("hearth", "hybrid_club", "member");
+  const visitor = commandsFor("hearth", "hybrid_club", "visitor");
+  const disabled = commandsFor("hearth", "hybrid_club", "owner", {
+    capabilities: { ...ALL_CAPS, resources: false },
+  });
+
+  ok("resources provider: owner can open library", hasEnabled(owner, "resources:open-library"));
+  ok("resources provider: owner can add text", hasEnabled(owner, "resources:add-text"));
+  ok("resources provider: cohost ranks as manager for resources", hasEnabled(cohost, "resources:add-link"));
+  ok("resources provider: member can open read-only library", hasEnabled(member, "resources:open-library"));
+  ok("resources provider: member cannot execute upload", hasDisabled(member, "resources:upload-public-file"));
+  ok("resources provider: visitor receives no resource commands", !byId(visitor, "resources:open-library"));
+  ok("resources provider: capability resources=false removes resources group",
+    !disabled.some((cmd) => cmd.group === "resources"));
+  ok("resources provider: capability resources=false removes resource diagnostics",
+    !byId(disabled, "resources:status"));
+  ok("resources provider: command payload opens resources section",
+    byId(owner, "resources:add-link")?.intent === "OPEN_COMMAND_PANEL"
+      && byId(owner, "resources:add-link")?.payload?.initialSection === "resources"
+      && byId(owner, "resources:add-link")?.payload?.resourceAction === "createLink");
+  ok("resources provider: diagnostics command opens storage note/status",
+    byId(owner, "resources:status")?.group === "diagnostics"
+      && byId(owner, "resources:status")?.payload?.resourceAction === "storageNote");
 }
 
 // ── 13.2 / 13.3 Hearth ───────────────────────────────────────────────────────

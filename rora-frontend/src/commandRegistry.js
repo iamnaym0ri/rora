@@ -20,6 +20,7 @@ export {
 export const COMMAND_GROUPS = Object.freeze({
   NAVIGATION:    "Navigation",
   COMMUNICATION: "Communication",
+  RESOURCES:     "Resources",
   OWNER:         "Owner controls",
   SETUP:         "Setup",
   DESIGN:        "Design",

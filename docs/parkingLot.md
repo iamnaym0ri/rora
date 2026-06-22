@@ -1,909 +1,1059 @@
-# RORA VERSE STUDIO
+# RORA VERSE RESOURCES
 
-# PHASE 5B.1 — THEME REALIGNMENT + PREMIUM DARK VISUAL CORRECTION
+# PHASE R0 — CONTEXT GATHERING + INTEGRATION MAP
 
-# Agent: Claude Code / Claude Opus
+# Agent: Codex
 
-# Mode: Surgical UI/theme correction
+# Mode: Deep repo audit, architecture discovery, reasoning report
 
 # Scope:
 
-# Verse Creator / Verse Studio visual styling only
+# Context gathering only
 
-# No product logic reconstruction
+# No implementation
 
-# No backend changes
+# No schema changes
 
-# No data-contract changes unless a visual bug reveals a real wiring bug
+# No migrations
 
-# Preserve Phase 5B layout/functionality
+# No production writes
 
-PHASE 5B CERTIFIED BASELINE
+# No UI rebuild
 
-The Verse Studio full rebuild is functionally approved.
+# Output:
 
-Preserve the Phase 5B certified structure:
-
-  - six-step flow:
-      Name
-      Kind
-      Behavior
-      Look
-      Access
-      Launch
-
-  - DynamicRecipeGallery
-  - OutcomeRecipeCard
-  - RecipeThumbnail
-  - BehaviorConfigurator
-  - LookAndFeel
-  - SupportSystemsPanel
-  - AccessSafety
-  - ChangeLaterPanel
-  - CommandPanelHandoffCard
-  - LaunchReview
-  - LivePreviewPanel
-  - HearthPreview
-  - OpenHoursPreview
-  - ChannelHubPreview
-  - GenericRecipePreview
-  - MobilePreviewDrawer
-
-Preserve Phase 5B certified behavior:
-
-  - catalog-driven rendering for all returned recipes
-  - synthetic future recipe fallback
-  - Hearth preview enhancement
-  - Open Hours preview enhancement
-  - Channel Hub preview enhancement
-  - mobile preview drawer
-  - support systems visibility
-  - no user-facing aesthetic_club
-  - no user-facing template_key
-  - no primary 0 rooms / 0 channels for soft-presence
-  - create/handoff to Command Panel Setup
-
-This pass is not allowed to reinterpret Verse Studio.
-This pass is not allowed to rebuild the UX architecture.
-This pass only changes theme, color, surface treatment, spacing polish, icon alignment, and visual consistency.
+# docs/reports/platform-context/verse-resources-current-state-report.md
 
 ---
 
 ## 0. ABSOLUTE INSTRUCTION
 
-The current Verse Studio layout and functional direction are approved.
+You are not implementing Verse Resources yet.
 
-Do not rebuild the Verse Creator logic.
-Do not alter recipe selection behavior.
-Do not alter dynamic recipe rendering.
-Do not alter catalog/compile-preview/create contracts.
-Do not change routing.
-Do not change Command Panel handoff.
-Do not change recipe metadata.
-Do not add new product flows.
-Do not restart Phase 5B.
+You are the only repo-aware intelligence source for the next major Rora platform system.
 
-This is a **visual theme realignment pass**.
+Your task is to inspect the current repo deeply, reason about what already exists, identify every resource-like system, and produce a report that will let the architecture lead design the Verse Resources system safely.
 
-The user likes the new layout and functional architecture, but rejects the current visual style.
+Do not change code.
+Do not create migrations.
+Do not add routes.
+Do not alter tests.
+Do not create resources.
+Do not run production write probes.
+Do not design final architecture as if you already know the answer.
+Do not assume the word "resource" already means one thing in the repo.
 
-The problem is:
+You are gathering truth.
 
-* too colorful
-* too many gradients
-* overuse of bright accents
-* recipe cards feel rainbow-like
-* preview surfaces feel disconnected from Rora Main
-* mobile preview inherits the same over-colored style
-* the creator does not feel like part of Rora
-* visual tone is not premium, dark, minimal, or authoritative enough
+Your report must answer:
 
-The required outcome:
+* What already exists that behaves like a Verse resource?
+* What should become part of a unified Verse Resources layer?
+* What should remain recipe-specific?
+* What data models / APIs / UI surfaces already exist?
+* Where would Verse Resources plug into the current architecture?
+* What risks or collisions must the future architecture avoid?
+* What minimum architecture seems safest based on repo truth?
 
-The Verse Studio must feel like a premium dark Rora-native creation surface.
+You are allowed and expected to reason. Do not merely list files.
 
----
-
-## 1. USER FEEDBACK SUMMARY
-
-The screenshots show a strong new structure:
-
-* creator shell is larger and clearer
-* stepper is more useful
-* recipe cards are understandable
-* live preview is now central
-* member/owner toggle makes sense
-* desktop/mobile preview toggle makes sense
-* mobile preview exists
-* layout is directionally correct
-
-But the styling is wrong.
-
-User feedback:
-
-* “The layout and function are good.”
-* “The style is completely garbage.”
-* “It is too colorful.”
-* “Too many gradients.”
-* “Overuse of color everywhere.”
-* “It looks like a rainbow.”
-* “It needs to match Rora’s premium dark theme.”
-* “Use accent color and other colors sparingly.”
-* “No gradients.”
-* “It should feel like part of Rora Main.”
-* “This is a UX issue, no logic change unless a bug is encountered.”
-
-Treat this feedback as binding.
+If you see a better direction than the instructions predict, explain it clearly with evidence.
 
 ---
 
-## 2. VISUAL TARGET
+## 1. CURRENT PLATFORM CONTEXT
 
-The Verse Studio should visually align with:
+Rora has recently completed several major reconstruction phases.
 
-* Rora Main
-* Rora dark premium theme
-* certified Command Panel visual language
-* Rora’s authoritative/minimal product surfaces
+Assume the current repo includes these newer systems:
 
-Target feeling:
+### Command Panel
 
-* premium
-* dark
-* restrained
-* calm
-* sharp
-* elegant
-* intentional
-* high-contrast where needed
-* minimal use of color
-* no rainbow effect
-* no decorative gradients
-* no loud recipe-card color blocks
+The Command Panel is now the certified global owner control brain for self-made verses.
 
-The builder should feel like:
+It includes sections such as:
 
-“A serious Rora-native creation studio.”
+* Overview
+* Recipe Controls
+* Analytics
+* Support
+* Members
+* Moderation
+* Design
+* Setup
+* Diagnostics
 
-Not:
+It has:
 
-“A colorful startup wizard.”
+* recipe-aware command providers
+* live recipe context
+* member/subaccount directory
+* role-aware controls
+* support truth
+* command panel setup handoff
+* global launcher
 
-Not:
+Verse Resources will likely need a Command Panel section or integration point.
 
-“A theme marketplace preview.”
+### Verse Studio / Verse Creator
 
-Not:
+The Verse Creator has been rebuilt into Verse Studio.
 
-“A gradient card gallery.”
+It is now:
 
----
+* catalog-driven
+* recipe-aware
+* preview-driven
+* dynamic for future recipes
+* connected to Command Panel Setup after create
+* visually aligned to Rora dark theme
 
-## 3. HARD VISUAL RULES
+Verse Resources should eventually be explainable inside Verse Studio, but the creator should not become a full resource manager.
 
-### 3.1 No gradients
+### Recipes
 
-Remove gradients from primary Verse Studio UI.
+Current important recipes:
 
-Do not use gradients for:
+* Channel Hub
+* Hearth
+* Open Hours
 
-* recipe cards
-* preview cards
-* headers
-* stepper
-* selected states
-* mobile preview
-* recipe thumbnails
-* support cards
-* buttons
-* panels
+Hearth and Open Hours are Hybrid Club soft-presence recipes.
 
-Allowed exception:
+Hearth includes:
 
-* If an existing user-uploaded image or recipe visual asset is itself gradient-like, do not mutate the asset.
-* But the UI chrome must not generate decorative gradients.
+* always-on prompt
+* ambient mood
+* presence traces
+* drops/pins
+* host stewardship
+* support/analytics/moderation hooks
 
-If a subtle lighting effect is absolutely necessary, use flat dark surfaces, borders, opacity, shadow, or blur instead.
+Open Hours includes:
 
-### 3.2 Restrained accent color
+* cadence-driven rituals
+* live prompt/ritual lifecycle
+* response stream
+* archive
+* streaks/rhythm
+* featured responses
+* broadcast sampling
+* scheduler/reminder truth
 
-Use one primary Rora accent color.
+Channel Hub includes:
 
-Use it sparingly for:
+* rooms/channels
+* member accounts
+* moderation/reporting
+* access/community management
 
-* selected state
-* primary CTA
-* active step
-* focused control
-* key status indicator
-* tiny icon/chip emphasis
-
-Do not use accent color everywhere.
-
-Avoid multiple competing accent colors.
-
-### 3.3 Secondary colors only for meaning
-
-Secondary colors are allowed only when they carry clear meaning:
-
-* success
-* warning
-* error
-* disabled
-* selected
-* live/active
-* privacy/status
-
-They should be muted, not neon.
-
-No rainbow palette.
-
-### 3.4 Premium dark surfaces
-
-Use a dark surface hierarchy:
-
-* app backdrop
-* creator shell
-* panel/surface
-* card
-* inset card
-* input/control
-
-Surfaces should differ by subtle contrast, border, and shadow, not loud color fills.
-
-### 3.5 Rora-native typography and spacing
-
-Align with Rora Main / Command Panel:
-
-* sober hierarchy
-* strong readable headings
-* restrained uppercase micro-labels
-* consistent card padding
-* consistent border radius
-* clean control sizing
-* no cramped text
-* no decorative chaos
+Verse Resources must fit all current recipes and future recipes.
 
 ---
 
-## 4. SPECIFIC SCREENSHOT ISSUES TO FIX
+## 2. WHAT VERSE RESOURCES MEANS, PROVISIONALLY
 
-### 4.1 Recipe cards are too colorful
+Do not treat this as final architecture. Treat this as the hypothesis to test against repo truth.
 
-Current cards use strong colored/gradient header blocks.
+A Verse Resource is likely a first-class object owned by a Verse.
 
-Fix:
+Possible examples:
 
-* remove gradient headers
-* use dark premium cards
-* use a small icon/status chip instead of a colored banner
-* use restrained selected border/accent
-* keep recipe identity readable without loud color
+* files
+* images
+* links
+* docs
+* guides
+* reference material
+* shared assets
+* pinned artifacts
+* room materials
+* ritual materials
+* archive resources
+* recipe assets
+* collections
+* boards
+* media
+* attachments
+* imported content
+* member-contributed artifacts
+* owner-managed launch materials
 
-Selected card should feel premium, not neon.
+Core idea:
 
-### 4.2 Preview panel is too colorful
+A resource belongs to a Verse, has a type, lifecycle, permissions, moderation state, routing/display rules, analytics, and possible recipe associations.
 
-Current preview uses large colored bands and strong bright elements.
-
-Fix:
-
-* convert preview surfaces to Rora dark layers
-* use accent only for selected/live state
-* avoid large bright fills
-* represent Hearth/Open Hours behavior through layout/content, not color flooding
-
-### 4.3 Stepper overuses accent
-
-Current stepper has bright pink/magenta accents.
-
-Fix:
-
-* active step may use accent
-* completed step may use subtle accent or neutral check
-* inactive steps should be low-contrast neutral
-* connecting lines should be muted
-
-### 4.4 CTAs too loud
-
-Current Next button uses strong saturated pink.
-
-Fix:
-
-* primary CTA can keep accent but should be premium and restrained
-* avoid glowing/neon feel
-* button should match Rora controls
-
-### 4.5 Mobile preview inherits bad palette
-
-Current mobile preview is structurally good but visually over-colored.
-
-Fix:
-
-* same premium dark treatment
-* same restrained accent rules
-* no gradients
-* improved contrast and spacing
-
-### 4.6 Recipe thumbnails must stop acting like hero art
-
-Current thumbnails read like colorful banners.
-
-Fix:
-
-* replace with compact dark preview miniatures
-* use flat dark UI mock shapes
-* use tiny accent details only
-* no decorative color block dominance
+But you must verify whether this concept already partially exists under other names.
 
 ---
 
-## 5. REQUIRED STYLE SYSTEM
+## 3. WHY THIS AUDIT MATTERS
 
-Create or refactor Verse Studio styling around a clear token model.
+Verse Resources is a major platform system.
 
-Use existing Rora tokens if available.
+It is not just "upload files."
 
-If existing tokens are insufficient, create local Verse Studio tokens that map to Rora’s visual language.
+If built badly, the platform may end up with duplicated concepts:
 
-Suggested token categories:
+* resources
+* assets
+* media
+* files
+* attachments
+* drops
+* pins
+* boards
+* archives
+* saved content
+* prompt materials
+* featured items
+* support artifacts
 
-```css
---vs-bg-root
---vs-bg-shell
---vs-bg-panel
---vs-bg-card
---vs-bg-card-hover
---vs-bg-card-selected
---vs-bg-inset
---vs-border-subtle
---vs-border-strong
---vs-text-primary
---vs-text-secondary
---vs-text-muted
---vs-accent
---vs-accent-soft
---vs-success
---vs-warning
---vs-danger
---vs-focus-ring
---vs-shadow-shell
-```
+all doing overlapping jobs.
 
-Rules:
+Your job is to prevent that.
 
-* no gradient tokens
-* no multi-accent decorative palette
-* no recipe-specific rainbow colors
-* recipe identity should be communicated by copy/icon/layout, not large color fields
+This audit must discover the existing terrain before architecture is designed.
 
 ---
 
-## 6. COMPONENTS TO REALIGN
+## 4. PRIMARY QUESTIONS TO ANSWER
 
-Audit and realign all Verse Studio components.
+Your final report must answer these questions clearly.
 
-### CreatorShell
+### 4.1 Existing resource-like objects
 
-Must feel premium and Rora-native.
+What already exists in the repo that behaves like a resource?
 
-Fix:
+Search for and inspect:
 
-* shell background
-* border
-* shadow
-* radius
-* backdrop
-* internal separators
+* posts
+* media
+* files
+* uploads
+* attachments
+* assets
+* saved content
+* bookmarks
+* boards
+* collections
+* drops
+* pins
+* prompts
+* prompt responses
+* traces
+* archive items
+* featured responses
+* links
+* docs
+* guides
+* rooms
+* channels
+* support artifacts
+* reports
+* moderation targets
+* analytics events
 
-### CreatorStepper
+For each, answer:
 
-Fix:
+* what table/model backs it?
+* what route/service manages it?
+* who owns it?
+* is it verse-scoped?
+* is it recipe-scoped?
+* is it user/subaccount-scoped?
+* does it have permissions?
+* does it have lifecycle states?
+* does it have moderation/reporting?
+* does it have analytics?
+* does it appear in runtime UI?
+* does it appear in Command Panel?
+* should it be unified under Verse Resources, linked to Verse Resources, or kept separate?
 
-* active state
-* completed state
-* inactive state
-* connecting lines
-* labels
-* icon alignment
+### 4.2 Current data model
 
-### DynamicRecipeGallery
+Find all tables/schema/migrations/models that may matter.
 
-Fix:
+Search:
 
-* recipe cards
-* selected state
-* card hover/focus
-* card thumbnail/miniature
-* chips
-* member/owner labels
-* support labels
+* resource
+* asset
+* media
+* file
+* upload
+* attachment
+* saved
+* board
+* collection
+* drop
+* pin
+* archive
+* featured
+* prompt
+* trace
+* moderation
+* report
+* analytics
+* event
+* support
 
-### OutcomeRecipeCard
+Map:
 
-Fix:
+* table names
+* key columns
+* foreign keys
+* indexes
+* status/lifecycle columns
+* ownership columns
+* verse_id usage
+* verse_type/verse_key legacy usage
+* recipe_instance_id usage
+* subaccount usage
+* soft-delete/archive fields
 
-* no gradients
-* no colorful top banners
-* better selected border
-* restrained icon use
-* less visual noise
-* readable hierarchy
+Flag anything still key-first instead of instance-native.
 
-### BehaviorConfigurator
+### 4.3 Existing APIs and services
 
-Fix:
+Find all routes/services that create, list, update, delete, archive, pin, feature, upload, save, report, or moderate resource-like objects.
 
-* cards
-* toggles
-* pills
-* chips
-* selected states
-* spacing
+For each route/service, capture:
 
-### LivePreviewPanel
+* path
+* method
+* auth/role gate
+* request shape
+* response shape
+* table/model touched
+* runtime consumer
+* owner/admin consumer
+* moderation/analytics side effects
 
-Fix:
+Especially inspect:
 
-* preview shell
-* member/owner toggle
-* desktop/mobile toggle
-* preview cards
-* live status indicators
-* recipe preview UI
-* mini feed/ritual/prompt surfaces
+* verseController
+* verseService
+* moderation services
+* analytics/event services
+* support catalog/services
+* prompt/hearth/open-hours services
+* channel hub services
+* upload/media services if present
 
-### SupportSystemsPanel
+### 4.4 Frontend surfaces
 
-Fix:
+Find where resource-like objects appear in the UI.
 
-* status cards
-* included/optional/deferred styling
-* icon alignment
-* chip color restraint
+Inspect:
 
-### ChangeLaterPanel
+* Verse runtime components
+* Channel Hub components
+* Hearth components
+* Open Hours components
+* Command Panel components
+* Action sheets
+* Verse Studio
+* Main / saved content / profile activity surfaces
 
-Fix:
+For each surface:
 
-* structural/change-later labels
-* warning/info surfaces
-* no loud colors unless semantically needed
+* what object type is displayed?
+* what actions exist?
+* is it owner-only, member-safe, or public?
+* is there routing/deep-linking?
+* does the UI assume a specific recipe?
+* could it become a generic resource surface?
 
-### LaunchReview
+### 4.5 Command Panel integration points
 
-Fix:
+The future system likely needs Command Panel integration.
 
-* review rows
-* summary cards
-* create CTA
-* setup/handoff card
+Inspect:
 
-### MobilePreviewDrawer
+* command panel sections
+* command providers
+* action sheets
+* support/status sheets
+* analytics sheets
+* member/moderation sheets
+* setup checklist
+* diagnostics
 
-Fix:
+Answer:
 
-* drawer shell
-* preview cards
-* sticky actions
-* touch target clarity
-* no colorful clutter
+* where should a Resources section fit?
+* are sections extensible already?
+* are command providers recipe-aware enough?
+* can resources be added as a default global section?
+* should recipes add resource-specific commands?
+* how should resource actions be role-gated?
+* what existing sheet patterns should be reused?
+
+### 4.6 Verse Studio integration points
+
+Verse Studio should eventually explain resource capabilities during creation.
+
+Inspect current builder catalog/capability system.
+
+Answer:
+
+* does catalog already expose resource-like capabilities?
+* where should a `resources` capability live?
+* how would recipe cards show resource support?
+* how would previews show resource use?
+* which choices should be launch-time vs later Command Panel setup?
+* should resources be created during verse creation, or only after creation?
+
+### 4.7 Recipe integration
+
+For each current recipe, answer how resources could fit.
+
+#### Hearth
+
+Potential resource roles:
+
+* pinned guide
+* room materials
+* shared drops
+* prompt context
+* soft archive artifacts
+* owner-curated links/docs
+
+Questions:
+
+* how do drops/pins currently work?
+* are Hearth drops already resources in spirit?
+* should drops become resources or stay separate?
+* should a resource be pinnable into Hearth?
+* should prompt materials attach to resources?
+
+#### Open Hours
+
+Potential resource roles:
+
+* ritual materials
+* weekly packet
+* archive resource
+* featured response artifact
+* cadence-related prep materials
+
+Questions:
+
+* how do archive/streak/featured systems currently work?
+* should featured responses become resources?
+* should ritual packets be resources?
+* should resources attach to cadence runs?
+
+#### Channel Hub
+
+Potential resource roles:
+
+* channel files
+* room guides
+* pinned docs
+* shared links
+* onboarding material
+
+Questions:
+
+* are rooms/channels already resource containers?
+* does Channel Hub have existing file/media/attachment behavior?
+* should resources attach to rooms/channels?
+
+### 4.8 Moderation and safety
+
+Resources must be moderatable.
+
+Inspect:
+
+* report schemas
+* moderation queues
+* abuse review
+* hidden/removed states
+* owner/mod tools
+* policy enforcement
+* safety floor
+* audit history
+
+Answer:
+
+* can existing moderation target arbitrary resource ids?
+* are target_type values extensible?
+* does report schema allow new target types?
+* what would be required to report/hide/remove a resource?
+* how should resource moderation appear in Command Panel?
+
+### 4.9 Analytics and events
+
+Resources should eventually have analytics.
+
+Inspect:
+
+* event services
+* analytics tables
+* user_verse_activity_events
+* verse_hub_events
+* support telemetry
+* command execution telemetry
+* activity/profile feeds
+
+Answer:
+
+* where should resource views/opens/downloads/pins be tracked?
+* are events instance-native or key-first?
+* does analytics currently support custom event types?
+* where would resource analytics appear in Command Panel?
+
+### 4.10 Search/indexing/discovery
+
+Resources may need search.
+
+Inspect:
+
+* search services
+* recommendation service
+* saved content
+* content delivery
+* index jobs
+* profile activity
+* explore/recommendation surfaces
+
+Answer:
+
+* is there existing search/indexing infrastructure?
+* can resources be searched within a verse?
+* should resources appear in global discovery?
+* should they be private to a verse by default?
+* how should saved content relate to resources?
+
+### 4.11 Upload/storage/media
+
+If repo has upload/media systems, inspect deeply.
+
+Search:
+
+* upload
+* storage
+* file
+* media
+* image
+* mime
+* signed url
+* thumbnail
+* avatar
+* banner
+* CDN
+* Supabase storage
+
+Answer:
+
+* is there an existing file upload pipeline?
+* how are images/media stored?
+* are uploads public or signed?
+* what validation exists?
+* what size/mime restrictions exist?
+* how should resource files use or avoid this system?
+
+If no upload system exists, say so plainly.
+
+### 4.12 Permissions and roles
+
+Resources need role-aware access.
+
+Inspect existing role systems:
+
+* owner
+* moderator
+* member
+* visitor
+* invite-only/unlisted/public verse settings
+* subaccount permissions
+* room/channel permissions
+* support/admin overrides
+
+Answer:
+
+* what permission model already exists?
+* should resources use verse-level roles only?
+* should some resources attach to room/channel permissions?
+* should resources have their own visibility?
+* how should private/internal owner resources work?
+* what should anonymous/visitor access be?
 
 ---
 
-## 7. COLOR USAGE RULES BY STATE
+## 5. SPECIFIC FILES AND DIRECTORIES TO INSPECT
 
-### Selected
+This list is not exhaustive. Search beyond it.
 
-Use:
+### Backend core
 
-* accent border
-* subtle dark selected background
-* tiny accent dot/check
-* optional low-opacity accent shadow
+backend-logic/verseArch/
+backend-logic/verseArch/verseController.js
+backend-logic/verseArch/verseService.js
+backend-logic/verseArch/verseModel.js
 
-Do not use:
+### Template/compiler/builder
 
-* gradient fill
-* full-color card fill
-* neon outline
-* multiple color badges
+backend-logic/verseArch/templateCompiler/
+backend-logic/verseArch/templateCompiler/builderCatalog.cjs
+backend-logic/verseArch/templateCompiler/builderPreview.cjs
+backend-logic/verseArch/templateCompiler/builderPresentationCatalog.cjs
+backend-logic/verseArch/templateCompiler/diversityCatalog.cjs
 
-### Hover
+### Command Panel / control plane
 
-Use:
+backend-logic/verseArch/controlPlane/
+rora-frontend/src/commands/
+rora-frontend/src/commands/providers/
+rora-frontend/src/blocks/features/commandPanelBlock.jsx
+rora-frontend/src/blocks/features/actionSheetBlock.jsx
+rora-frontend/src/blocks/features/commandPanelMembersSection.jsx
 
-* slightly lighter dark card background
-* border lift
-* subtle shadow
+### Recipe systems
 
-Do not use:
+backend-logic/verseArch/promptEngine/
+backend-logic/verseArch/hearthCore/
+backend-logic/verseArch/hearthGA/
+backend-logic/verseArch/openHoursCadence/
+backend-logic/verseArch/openHoursGA/
+rora-frontend/src/blocks/features/usePromptEngine.js
+rora-frontend/src/blocks/features/useHearthCore.js
+rora-frontend/src/blocks/features/useOpenHoursCadence.js
+rora-frontend/src/blocks/features/hybridClubLoungeBlock.jsx
 
-* color flood
-* gradient
-* major layout jump
+### Channel Hub / rooms / channels
 
-### Active/live
+search for:
+channel_hub
+room
+channel
+access
+membership
+moderation
 
-Use:
+### Main / saved / profile activity
 
-* small live dot
-* small status chip
-* one muted live color
+rora-frontend/src/main/
+search backend/frontend for:
+saved_content
+saved
+activity
+profile
+recommendation
+explore
+contentDelivery
 
-Do not use:
+### Database / migrations / schema
 
-* big bright bars
-* large color blocks
-* animated glow unless already part of Rora language
+migrations
+schema
+sql
+supabase
+db
+models
+seed files
 
-### Warning/error/success
-
-Use:
-
-* muted semantic colors
-* border/chip/icon
-* concise copy
-
-Do not use:
-
-* giant red/yellow surfaces unless critical
+Search for all table names that look resource-like.
 
 ---
 
-## 8. RECIPE IDENTITY WITHOUT RAINBOW COLOR
+## 6. REQUIRED SEARCH TERMS
 
-Recipes should still feel distinct.
+Run broad repo searches for:
 
-But distinction should come from:
+resource
+resources
+asset
+assets
+file
+files
+upload
+uploads
+media
+image
+attachment
+attachments
+link
+links
+doc
+docs
+guide
+guides
+board
+boards
+collection
+collections
+saved
+saved_content
+bookmark
+bookmarks
+drop
+drops
+pin
+pins
+prompt
+prompts
+response
+responses
+trace
+traces
+archive
+archives
+featured
+featured_response
+room
+rooms
+channel
+channels
+material
+packet
+handout
+library
+moderation target
+target_type
+report
+reports
+analytics
+event
+support
+storage
+signed
+mime
+thumbnail
 
-* icon
-* title
-* member behavior
-* owner controls
+Also search for route patterns:
+
+/resources
+/assets
+/media
+/uploads
+/files
+/saved
+/boards
+/archive
+/reports
+/moderation
+
+---
+
+## 7. REASONING REQUIREMENTS
+
+Do not only report "what exists."
+
+You must reason about what it means.
+
+For every major existing object family, classify it as one of:
+
+### A. Should become Verse Resource core
+
+Use if the object is general enough that it should be part of the universal resource registry.
+
+### B. Should attach/link to Verse Resources
+
+Use if the object should remain its own domain object but should reference or create resources.
+
+Example possible cases:
+
+* Open Hours cadence run stays a cadence run but can have resources attached.
+* Hearth prompt stays a prompt but may reference resource materials.
+
+### C. Should remain recipe-specific
+
+Use if the object is too behavior-specific to become a generic resource.
+
+Example possible cases:
+
+* presence traces may remain Hearth-specific.
+* streaks may remain Open Hours-specific.
+
+### D. Should remain separate platform system
+
+Use if the object belongs to another layer entirely.
+
+Example possible cases:
+
+* moderation reports
+* analytics events
+* membership
 * support systems
-* miniature layout
-* structure labels
-* copy
-* subtle accent detail
 
-Not from:
+### E. Unclear / needs architecture decision
 
-* unique colorful gradients
-* large recipe-specific color banners
-* rainbow cards
-* neon chips
+Use when evidence is mixed.
 
-For example:
-
-### Hearth
-
-Visual identity:
-
-* small warm dot or icon
-* soft prompt miniature
-* muted warm semantic chip only if necessary
-
-No golden gradient panel.
-
-### Open Hours
-
-Visual identity:
-
-* small clock/cadence icon
-* countdown/ritual miniature
-* subtle live status chip
-
-No blue/purple gradient panel.
-
-### Channel Hub
-
-Visual identity:
-
-* small rooms/channel icon
-* stacked channel miniature
-* neutral structure chips
-
-No bright channel banner.
+For each classification, explain why.
 
 ---
 
-## 9. NO LOGIC CHANGE RULE
-
-Do not alter:
-
-* recipe selection logic
-* catalog loading
-* compile preview behavior
-* create behavior
-* routing
-* Command Panel handoff
-* dynamic recipe fallback
-* support system logic
-* recipe capability mapping
-* tests from Phase 5A
-
-Exception:
-
-If a styling bug reveals a real UI bug, fix the smallest possible bug and document it.
-
-Example acceptable bug fix:
-
-* icon not centered because button structure is wrong
-* selected state class not applied
-* mobile overflow caused by CSS layout
-
-Example not acceptable:
-
-* changing how recipes are selected
-* changing backend contract fields
-* changing create payload
-* changing catalog schema
-
----
-
-## 10. RESPONSIVE REQUIREMENTS
-
-Apply the corrected theme on:
-
-* desktop
-* tablet
-* mobile
-
-Mobile must preserve:
-
-* preview drawer/tab
-* recipe selection readability
-* sticky actions
-* clear stepper
-* touch targets
-* no overflow traps
-
-The mobile screenshot must no longer show:
-
-* colorful banner-heavy preview
-* cramped card content
-* overuse of accent
-
----
-
-## 11. ACCESSIBILITY REQUIREMENTS
-
-Preserve or improve:
-
-* contrast
-* visible focus states
-* keyboard navigation
-* non-color-only selection indicators
-* tap targets
-* screen-reader labels
-* disabled states
-
-No gradients should be used as the only way to distinguish state. Obviously. Because humans keep inventing illegible beauty and then calling it UX.
-
----
-
-## 12. TESTING REQUIREMENTS
-
-Run existing Phase 5B/5A tests.
-
-At minimum:
-
-```bash
-npm --prefix rora-frontend run build
-node backend-logic/tests/builderSoftPresenceContract.mjs
-node backend-logic/tests/builderCatalogContract.mjs
-node backend-logic/tests/builderCatalogCompilerConsistency.mjs
-node backend-logic/tests/builderCompilePreviewContract.mjs
-node rora-frontend/src/commands/__tests__/commandRegistry.contract.mjs
-```
-
-Run Verse Studio browser tests if present:
-
-```bash
-cd rora-frontend && npx playwright test tests/visual/verse-studio*.spec.ts
-```
-
-If exact path differs, find and run the current Verse Creator / Verse Studio visual tests.
-
-Also run relevant regressions:
-
-```bash
-node scripts/audits/hybridClubFamilyCertificationContract.mjs
-node scripts/audits/hybridClubHearthGAContract.mjs
-node scripts/audits/hybridClubOpenHoursGAContract.mjs
-node scripts/audits/channelHubReferenceCertification.mjs
-```
-
-No production write probes.
-
----
-
-## 13. SCREENSHOT PROOF REQUIRED
-
-Generate updated screenshots for:
-
-* desktop recipe selection with Hearth selected
-* desktop recipe selection with Open Hours selected
-* desktop live preview member view
-* desktop live preview owner view
-* look and feel step
-* support systems step
-* launch preview step
-* mobile preview drawer
-* mobile recipe selection
-
-Screenshots must prove:
-
-* no gradients
-* premium dark Rora-native styling
-* restrained accent use
-* no rainbow effect
-* selected states still clear
-* preview still readable
-* mobile still usable
-* layout/functionality preserved
-
----
-
-## 14. REQUIRED REPORT
+## 8. EXPECTED REPORT STRUCTURE
 
 Create:
 
-docs/reports/platform-reconstruction/verse-studio-theme-realignment-report.md
+docs/reports/platform-context/verse-resources-current-state-report.md
 
-Report must include:
+The report must include:
 
-Verdict:
-GREEN / YELLOW / RED
+### 1. Verdict
 
-Executive Summary
+Use:
 
-Scope:
-visual/theme realignment only
-no logic reconstruction
+CONTEXT READY
+or
+CONTEXT INCOMPLETE
 
-User Feedback Addressed
+If incomplete, explain exactly what could not be inspected.
 
-Files Inspected
+### 2. Executive Summary
 
-Files Changed
+Summarize:
 
-Rora Theme Source Matched:
-Rora Main / Command Panel / shared tokens
+* what already exists
+* what resource-like systems are scattered
+* biggest integration risks
+* recommended architecture direction
 
-Color System Changes
+### 3. Repo Scope Inspected
 
-Gradient Removal Proof
+List files/directories searched and inspected.
 
-Accent Usage Rules Applied
+### 4. Current Resource-Like Inventory
 
-Component-by-Component Changes:
-CreatorShell
-CreatorStepper
-DynamicRecipeGallery
-OutcomeRecipeCard
-BehaviorConfigurator
-LivePreviewPanel
-SupportSystemsPanel
-ChangeLaterPanel
-LaunchReview
-MobilePreviewDrawer
+A table with:
 
-Desktop Proof
+* object/system name
+* table/model
+* API/service
+* frontend surface
+* scope
+* lifecycle
+* permissions
+* moderation
+* analytics
+* classification A/B/C/D/E
 
-Mobile Proof
+### 5. Database / Schema Map
 
-Logic Preservation Proof
+List all relevant tables/models and fields.
 
-Tests Run
+Include unknowns.
 
-Screenshots Generated
+### 6. API / Service Map
 
-Remaining Issues:
-P0/P1/P2/P3
+List all relevant routes/services.
 
-Recommendation
+### 7. Frontend Surface Map
+
+List all resource-like UI surfaces.
+
+### 8. Recipe Integration Map
+
+Separate sections for:
+
+* Hearth
+* Open Hours
+* Channel Hub
+* Future recipes
+
+### 9. Command Panel Integration Map
+
+Explain:
+
+* where Resources section would fit
+* existing reusable sheets
+* needed new sheets
+* role gates
+* command provider impact
+
+### 10. Verse Studio Integration Map
+
+Explain:
+
+* catalog capability additions needed
+* how resource support should show during creation
+* what should be launch-time vs later setup
+
+### 11. Moderation / Safety Map
+
+Explain current state and required resource target support.
+
+### 12. Analytics / Event Map
+
+Explain current state and required hooks.
+
+### 13. Search / Discovery Map
+
+Explain current state and resource search implications.
+
+### 14. Upload / Storage / Media Map
+
+Explain whether upload/storage exists and how resource files should integrate.
+
+### 15. Permissions Model Findings
+
+Explain current role/access model and resource implications.
+
+### 16. Naming / Concept Collision Risks
+
+List collisions such as:
+
+* resource vs asset
+* resource vs drop
+* resource vs saved content
+* resource vs board
+* resource vs archive
+* resource vs attachment
+
+Explain which terms should be avoided or unified.
+
+### 17. Architecture Options
+
+Provide at least three options:
+
+#### Option 1 — Minimal registry
+
+A lightweight `verse_resources` registry that links to existing objects.
+
+#### Option 2 — Full resource object model
+
+A first-class resource table with type metadata, lifecycle, permissions, moderation, analytics.
+
+#### Option 3 — Hybrid model
+
+A registry + typed adapters for existing systems.
+
+For each option:
+
+* benefits
+* risks
+* implementation cost
+* future flexibility
+* compatibility with existing recipes
+
+### 18. Recommended Direction
+
+Give your recommendation based on repo truth.
+
+Be decisive.
+
+### 19. Proposed Phase Plan
+
+Recommend phases after this audit.
+
+Example:
+
+* R1 architecture blueprint
+* R2 backend registry/API
+* R3 Command Panel management
+* R4 runtime recipe integration
+* R5 Creator awareness/certification
+
+Adjust based on findings.
+
+### 20. Open Questions
+
+List unresolved questions needing product/architecture decision.
+
+### 21. Files Most Important For Next Phase
+
+List the files the architecture lead must read first.
 
 ---
 
-## 15. SEVERITY DEFINITIONS
+## 9. SPECIAL WARNINGS
 
-### P0
+### 9.1 Do not duplicate existing systems
 
-Use P0 for:
+If saved content, drops, pins, boards, or archive already behave like resources, do not recommend blindly rebuilding them.
 
-* creator broken
-* recipe selection broken
-* preview broken
-* create broken
-* routing/handoff broken
-* build failure
+Explain how to unify or link them.
 
-### P1
+### 9.2 Do not collapse recipe behavior into generic resources
 
-Use P1 for:
+Not every object should become a resource.
 
-* gradients still present in Verse Studio chrome
-* builder still looks rainbow/color-heavy
-* creator does not match Rora premium dark theme
-* accent color is still overused
-* mobile still visually over-colored
-* selected states unclear after theme reduction
-* major visual inconsistency with Rora Main
+Presence traces, cadence runs, streaks, and prompts may need to remain domain-specific.
 
-### P2
+Be careful.
 
-Use P2 for:
+### 9.3 Do not ignore permissions
 
-* minor spacing issues
-* minor icon alignment issues
-* small contrast improvements
-* non-blocking chip polish
-* optional animation cleanup
+A resource system without role/visibility rules is unsafe.
 
-### P3
+### 9.4 Do not ignore moderation
 
-Use P3 for:
+A resource system without report/review/hide/remove support is incomplete.
 
-* future animation refinement
-* advanced theming controls
-* future recipe-specific custom art
-* future creator marketplace visuals
+### 9.5 Do not ignore analytics
 
----
+Owners need to know whether resources are used.
 
-## 16. ACCEPTANCE CRITERIA
+### 9.6 Do not ignore routing
 
-GREEN if:
+Resources need deep links, preview routes, or attachment surfaces.
 
-* Verse Studio visually matches Rora premium dark theme
-* gradients are removed from creator chrome/cards/previews/buttons
-* accent color is restrained and meaningful
-* secondary colors are sparse and semantic
-* recipe cards no longer look rainbow-like
-* live preview remains readable and useful
-* layout/functionality from Phase 5B remains intact
-* dynamic recipe rendering still works
-* Hearth/Open Hours/Channel Hub previews still work
-* mobile remains usable
-* tests/build pass
-* screenshots prove the theme correction
-* report is written
+### 9.7 Do not ignore future recipes
 
-YELLOW if:
+The system must be recipe-extensible.
 
-* theme is mostly corrected
-* minor visual polish remains
-* no logic regressions
+### 9.8 Do not overfit to Hearth/Open Hours
 
-RED if:
+They are current major recipes, not the entire future.
 
-* creator still looks colorful/gradient-heavy
-* Rora theme alignment fails
-* core creator behavior regresses
-* build/tests fail
+### 9.9 Do not overbuild from imagination
+
+Repo truth first. Architecture second.
 
 ---
 
-## 17. FINAL RESPONSE TO USER
+## 10. QUALITY BAR
+
+This report should be detailed enough that someone can write the Verse Resources architecture blueprint from it without redoing your repo audit.
+
+Do not handwave.
+
+Bad:
+
+"There are some files and resources. Add a resources table."
+
+Good:
+
+"Hearth drops are implemented in X table and Y endpoint, are verse-scoped, owner/mod gated for pinning, visible in Z component, have no moderation target today, and should likely be linked to Verse Resources rather than replaced because their behavior is recipe-specific."
+
+Bad:
+
+"Add moderation."
+
+Good:
+
+"ReportTargetSheet currently supports target_type values A/B/C. To support resources, add target_type='resource' or typed target_resource_id, update schema X, service Y, and Command Panel queue Z."
+
+Bad:
+
+"Use analytics."
+
+Good:
+
+"verseEventService is currently key-first/instance-native in these places; resource events should use verse_id/resource_id/subaccount_id and avoid legacy verseKey-only writes."
+
+Be precise.
+
+---
+
+## 11. FINAL RESPONSE TO USER
 
 When complete, respond with:
 
-1. Verdict
-2. What changed visually
-3. Confirmation no logic reconstruction was done
-4. Gradient removal status
-5. Accent usage status
-6. Rora theme alignment status
-7. Desktop/mobile proof
-8. Tests run
-9. Screenshots generated
-10. Remaining gaps
-11. Report path
+1. Verdict:
+   CONTEXT READY / CONTEXT INCOMPLETE
+2. Biggest discoveries
+3. Existing systems that look resource-like
+4. Biggest risks
+5. Recommended architecture option
+6. Recommended phase plan
+7. Open questions
+8. Report path
 
-Stop after this pass.
-
-Do not begin new feature work.
-Do not start Verse Resources.
-Do not start recipe implementation.
+Stop after the report.
+A
+Do not implement Verse Resources.

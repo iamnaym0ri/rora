@@ -35,6 +35,26 @@ const CHAT_ALLOWED_MIME = new Set([
   "text/plain",
 ]);
 
+// Verse Resources (R1) — dedicated upload config. Resources get their OWN
+// limit + MIME set; they do NOT silently reuse the post (`upload`) or chat
+// (`uploadChat`) middleware (brief §6.6). Public-safe file types only: images,
+// pdf, and a constrained safe text/data set. Kept in sync with
+// resourceTypeRegistry's allowed MIME union (the service re-checks per-type).
+const RESOURCE_ALLOWED_MIME = new Set([
+  // Images
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  // Documents / data
+  "application/pdf",
+  "text/plain",
+  "text/markdown",
+  "text/csv",
+  "application/json",
+]);
+
 function makeUnsupportedMimeError() {
   const error = new Error("Unsupported attachment type.");
   error.status = 400;
@@ -46,6 +66,12 @@ function isAllowedChatMime(mime) {
   const normalized = String(mime || "").toLowerCase().trim();
   if (!normalized) return false;
   return CHAT_ALLOWED_MIME.has(normalized);
+}
+
+function isAllowedResourceMime(mime) {
+  const normalized = String(mime || "").toLowerCase().trim();
+  if (!normalized) return false;
+  return RESOURCE_ALLOWED_MIME.has(normalized);
 }
 
 export const upload = multer({
@@ -74,6 +100,24 @@ export const uploadChat = multer({
   },
   fileFilter: (req, file, cb) => {
     if (!isAllowedChatMime(file?.mimetype)) {
+      return cb(makeUnsupportedMimeError());
+    }
+    cb(null, true);
+  },
+});
+
+// Verse Resources (R1) — single public-safe file per create. 12MB ceiling
+// mirrors resourceTypeRegistry.RESOURCE_MAX_SIZE_BYTES.
+export const uploadResource = multer({
+  storage,
+  limits: {
+    fileSize: 12 * 1024 * 1024, // 12MB
+    files: 1,
+    fields: 24,
+    parts: 26,
+  },
+  fileFilter: (req, file, cb) => {
+    if (!isAllowedResourceMime(file?.mimetype)) {
       return cb(makeUnsupportedMimeError());
     }
     cb(null, true);

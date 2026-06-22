@@ -40,6 +40,8 @@ import hearthCoreRoutes from "./hearthCore/hearthCoreRoutes.js";
 import cadenceRoutes from "./openHoursCadence/cadenceRoutes.js";
 // Hybrid Club Phase 6 — Open Hours GA sub-router (archive/streaks/featured).
 import openHoursGARoutes from "./openHoursGA/openHoursGARoutes.js";
+// Verse Resources R1 — core resource substrate sub-router (resources + links).
+import verseResourceRoutes from "./resources/verseResourceRoutes.js";
 
 function rateLimit(prefix, windowSec, limit) {
   return async (req, res, next) => {
@@ -78,6 +80,13 @@ router.use("/", cadenceRoutes);
 // Hybrid Club Phase 6 — Open Hours GA. Archive/streak/feature routes stay under
 // /:id/open-hours/* and remain verse-scoped + authed.
 router.use("/", openHoursGARoutes);
+
+// Verse Resources R1 — core resource substrate. Explicit /:id/resources/*
+// prefixes resolve before any catch-all below. Verse-scoped + authed; the
+// resource service owns the permission matrix (owner/cohost/mod manage;
+// members view permitted; visitors view public permitted). Backend substrate
+// only — no Command Panel UI / Channel Hub runtime shelf in R1.
+router.use("/", verseResourceRoutes);
 
 // Phase 4 endpoints
 router.post("/create", requireAuth, verseService.createVerseInstance);

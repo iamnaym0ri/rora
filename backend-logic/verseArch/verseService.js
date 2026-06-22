@@ -97,6 +97,11 @@ import { getVerseMetadata } from "../roraArch/contracts/verseMetadataRegistry.js
 import { deriveBackerBadgeDisplayState, normalizeBackerBadgeEntitlement } from "../roraArch/contracts/backerBadge.js";
 import { validateUsername } from "../roraArch/contracts/usernamePolicy.js";
 import { normalizeChannelHubAccountUrl } from "./schemas/channelHubAccountUrlPolicy.js";
+// Verse Resources R3 — Channel Hub runtime adapter. When a channel is
+// archived/deleted its channel-scoped resource links must be cleaned up
+// (resource rows are preserved). Imported as a NON-FATAL side effect, mirroring
+// how recipe services emit audit events on lifecycle changes.
+import { removeResourceLinksForScope } from "./resources/verseResourceService.js";
 
 const AESTHETIC_VERSE_TYPE = "aesthetics";
 const USERNAME_COOLDOWN_DAYS = 7;
@@ -17275,6 +17280,25 @@ export async function archiveVerseChannelHandler(req, res) {
       return sendError(res, traceId, 501, "Channel archive helper not present");
     }
     const archived = await verseModel.archiveVerseChannel({ channelId });
+    // Verse Resources R3 — clean up this channel's resource links. Channel
+    // placement lives ONLY in verse_resource_links; archiving the channel must
+    // remove those links while leaving the verse-owned resource rows intact.
+    // Non-fatal: a cleanup failure must not break the channel delete itself
+    // (mirrors recipe side-effect convention). The helper is idempotent and a
+    // no-op when the resource tables are absent.
+    let resourceLinksRemoved = 0;
+    try {
+      const cleanup = await removeResourceLinksForScope({
+        verseId,
+        scopeType: "channel",
+        scopeId: String(channelId),
+        actor: { userId },
+        reason: "channel_deleted",
+      });
+      resourceLinksRemoved = cleanup?.removed || 0;
+    } catch (cleanupErr) {
+      logError({ traceId, where: "archiveVerseChannelHandler.resourceCleanup", req, err: cleanupErr });
+    }
     await recordVerseAuditEvent({
       verseId,
       actorUserId: userId,
@@ -17282,7 +17306,7 @@ export async function archiveVerseChannelHandler(req, res) {
       entityType: "verse_chat_channel",
       entityId: String(channelId),
       summary: `Channel archived: #${channel?.slug || channelId}`,
-      metadata: { room_id: channel?.room_id || null },
+      metadata: { room_id: channel?.room_id || null, resource_links_removed: resourceLinksRemoved },
     });
     return res.json({ channel: _serializeChannel(archived), traceId });
   } catch (err) {

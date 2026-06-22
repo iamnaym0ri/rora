@@ -398,6 +398,17 @@ export const CONTROL_REGISTRY = Object.freeze([
     bounds:      { type: "boolean" },
     disableClass: SAFETY_CLASSES.MIGRATION_BOUND,
   },
+  {
+    id:          "capabilities.resources",
+    layer:       CONTROL_LAYERS.CAPABILITY,
+    role:        CONTROL_ROLES.PLATFORM_LOCKED,
+    expression:  CONTROL_EXPRESSIONS.VIEW,
+    safetyClass: SAFETY_CLASSES.LOCKED,
+    pathRoot:    "external",
+    path:        "verse_resources",
+    label:       "Resource Library",
+    description: "Shared Verse resources managed after creation from Command Panel; Channel Hub is the first runtime adapter.",
+  },
 
   // ── Behaviors ──────────────────────────────────────────────────────────
   // PHASE 10B-A2 Task 4 — behaviors.feedSort and behaviors.navigationDrawer

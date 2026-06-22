@@ -18,6 +18,7 @@
 import { buildCommands as buildGlobal }    from "./providers/globalCommands.js";
 import { buildCommands as buildArchetype } from "./providers/archetypeCommands.js";
 import { buildCommands as buildMembers }   from "./providers/memberCommands.js";
+import { buildCommands as buildResources } from "./providers/resourceCommands.js";
 import { buildCommands as buildManifest }  from "./providers/manifestCommands.js";
 import { buildCommands as buildRuntime }   from "./providers/runtimeCommands.js";
 import { getRecipeCommandProvider, recipeUserFacingLabel } from "./providers/recipeProviderRegistry.js";
@@ -153,6 +154,7 @@ function runProviders(ctx) {
     { name: "archetype", fn: buildArchetype,  enabled: !!ctx.archetype },
     { name: "recipe",    fn: recipeProvider,  enabled: !!recipeProvider },
     { name: "members",   fn: buildMembers,    enabled: memberProviderEnabled },
+    { name: "resources", fn: buildResources,  enabled: memberProviderEnabled },
     { name: "manifest",  fn: buildManifest,   enabled: true },
     { name: "runtime",   fn: buildRuntime,    enabled: true },
   ];

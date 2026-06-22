@@ -219,7 +219,7 @@ test("owner sees the launcher and it opens the command panel", async ({ page }) 
   expect(overlayBox!.width, "desktop command panel must be page-sized").toBeGreaterThan(1100);
   expect(overlayBox!.height, "desktop command panel must be tall").toBeGreaterThan(700);
   await expect(page.locator('[data-role="command-panel-section-nav"]')).toBeVisible();
-  await expect(page.locator('[data-role="command-panel-section-button"]')).toHaveCount(9);
+  await expect(page.locator('[data-role="command-panel-section-button"]')).toHaveCount(10);
 
   const panel = page.locator('[data-role="command-panel"]').first();
   const commandItems = panel.locator('[data-role="command-panel-item"]');

@@ -9,6 +9,7 @@
 export const DEFAULT_GROUPS = Object.freeze([
   { key: "navigation",    label: "Navigation",    priority: 10 },
   { key: "communication", label: "Communication", priority: 20 },
+  { key: "resources",     label: "Resources",     priority: 23 },
   // PHASE control-plane/command-provider-architecture — recipe-specific
   // controls (Hearth prompt/mood/traces/drops, Open Hours cadence/ritual…)
   // cluster here, between Communication and the generic Owner controls. The
@@ -32,6 +33,7 @@ export const DEFAULT_GROUPS = Object.freeze([
 export const LEGACY_GROUP_LABEL_TO_KEY = Object.freeze({
   "Navigation":     "navigation",
   "Communication":  "communication",
+  "Resources":      "resources",
   "Owner controls": "owner",
   "Moderation":     "moderation",
   "Support":        "support",
@@ -45,6 +47,7 @@ export const LEGACY_GROUP_LABEL_TO_KEY = Object.freeze({
 export const GROUP_KEYS = Object.freeze({
   NAVIGATION:    "navigation",
   COMMUNICATION: "communication",
+  RESOURCES:     "resources",
   RECIPE:        "recipe",
   OWNER:         "owner",
   MODERATION:    "moderation",

@@ -1,0 +1,159 @@
+// VERSE RESOURCES — R2 Command Panel provider.
+//
+// Resource management is a Command Panel section, not a recipe runtime shelf.
+// Every command routes back into the panel focused on the Resources section;
+// the section owns list/create/edit/archive/delete/association actions and the
+// backend remains the authority for final permissions.
+
+import { COMMAND_SOURCE, COMMAND_STATUS } from "../commandTypes.js";
+import { GROUP_KEYS } from "../commandGroups.js";
+
+const RESOURCE_PANEL_INTENT = "OPEN_COMMAND_PANEL";
+
+function lower(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
+function isManagerRole(role) {
+  return [
+    "owner",
+    "cohost",
+    "co_host",
+    "co-host",
+    "host",
+    "steward",
+    "mod",
+    "moderator",
+    "admin",
+  ].includes(lower(role));
+}
+
+function isVisitorRole(role) {
+  const r = lower(role);
+  return !r || r === "guest" || r === "visitor" || r === "anonymous";
+}
+
+const panelPayload = (resourceAction = null) => ({
+  initialSection: "resources",
+  ...(resourceAction ? { resourceAction } : {}),
+});
+
+export function buildCommands(ctx) {
+  if (ctx?.capabilities?.resources === false) return [];
+
+  const isSelfVerse = ctx?.isSelfVerse === true || !!ctx?.recipeKey;
+  if (!isSelfVerse || isVisitorRole(ctx?.role)) return [];
+
+  const manager = isManagerRole(ctx?.role);
+  const canOpenReadonly = manager || lower(ctx?.role) === "member";
+  if (!canOpenReadonly) return [];
+
+  const out = [
+    {
+      id: "resources:open-library",
+      label: "Open resource library",
+      description: "Manage shared Verse materials: links, text notes, and files (private signed-access or public).",
+      group: GROUP_KEYS.RESOURCES,
+      keywords: ["resources", "library", "materials", "files", "links", "notes"],
+      intent: RESOURCE_PANEL_INTENT,
+      payload: panelPayload(),
+      enabled: true,
+      source: COMMAND_SOURCE.GLOBAL,
+      priority: 10,
+      telemetryKey: "command.resources.open_library",
+    },
+    {
+      id: "resources:search",
+      label: "Search resources",
+      description: "Open the resource library with the search field ready.",
+      group: GROUP_KEYS.RESOURCES,
+      keywords: ["resources", "search", "find", "filter"],
+      intent: RESOURCE_PANEL_INTENT,
+      payload: panelPayload("search"),
+      enabled: true,
+      source: COMMAND_SOURCE.GLOBAL,
+      priority: 15,
+      telemetryKey: "command.resources.search",
+    },
+    {
+      id: "resources:storage-note",
+      label: "Review resource storage note",
+      description: "How file storage works: members/owners-only files are private signed-access; public files use a permanent URL.",
+      group: GROUP_KEYS.RESOURCES,
+      keywords: ["resources", "storage", "public", "private", "signed", "privacy", "warning"],
+      intent: RESOURCE_PANEL_INTENT,
+      payload: panelPayload("storageNote"),
+      enabled: true,
+      source: COMMAND_SOURCE.GLOBAL,
+      priority: 90,
+      telemetryKey: "command.resources.storage_note",
+    },
+    {
+      id: "resources:status",
+      label: "Open resource status",
+      description: "Resource Library is API-backed, supports private signed-access file storage plus legacy public files, and Channel Hub is the first runtime adapter.",
+      group: GROUP_KEYS.DIAGNOSTICS,
+      keywords: ["resources", "status", "diagnostics", "capability", "channel hub", "public storage"],
+      intent: RESOURCE_PANEL_INTENT,
+      payload: panelPayload("storageNote"),
+      enabled: true,
+      status: COMMAND_STATUS.LIVE,
+      source: COMMAND_SOURCE.GLOBAL,
+      priority: 30,
+      telemetryKey: "command.resources.status",
+    },
+  ];
+
+  const managementCommands = [
+    {
+      id: "resources:add",
+      label: "Add resource",
+      description: "Create a link, text note, or public-safe file resource.",
+      keywords: ["resources", "add", "create", "new"],
+      resourceAction: "create",
+      priority: 20,
+      telemetryKey: "command.resources.add",
+    },
+    {
+      id: "resources:add-link",
+      label: "Add link resource",
+      description: "Save a URL in this Verse's resource library.",
+      keywords: ["resources", "link", "url", "website", "add"],
+      resourceAction: "createLink",
+      priority: 30,
+      telemetryKey: "command.resources.add_link",
+    },
+    {
+      id: "resources:add-text",
+      label: "Add text note",
+      description: "Create a reusable text note for this Verse.",
+      keywords: ["resources", "text", "note", "document", "add"],
+      resourceAction: "createText",
+      priority: 40,
+      telemetryKey: "command.resources.add_text",
+    },
+    {
+      id: "resources:upload-public-file",
+      label: "Upload file",
+      description: "Upload a file, image, or PDF. Members/owners-only files are stored privately with signed access; public files use a permanent URL.",
+      keywords: ["resources", "upload", "file", "image", "pdf", "private", "public"],
+      resourceAction: "uploadPublicFile",
+      priority: 50,
+      telemetryKey: "command.resources.upload_public_file",
+    },
+  ];
+
+  for (const cmd of managementCommands) {
+    out.push({
+      ...cmd,
+      group: GROUP_KEYS.RESOURCES,
+      intent: RESOURCE_PANEL_INTENT,
+      payload: panelPayload(cmd.resourceAction),
+      enabled: true,
+      requiredRole: "mod",
+      source: COMMAND_SOURCE.GLOBAL,
+    });
+  }
+
+  return out;
+}

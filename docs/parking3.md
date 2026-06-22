@@ -1,830 +1,905 @@
-```txt
-# Rora Self-Verse MVP Audit Context Packet
-# For Powerful Audit Agent
+# RORA VERSE RESOURCES
 
-You are about to audit the attached Self-Verse Full MVP Completion Strategy against the live Rora codebase and platform behavior.
+# R6 — PRIVATE RESOURCE STORAGE + SIGNED URL ACCESS + LIVE E2E CERTIFICATION
 
-Your job is not to politely agree with the strategy.
+# Agent: Claude Code / Claude Opus
 
-Your job is to stress it against the actual system, find what is wrong, incomplete, risky, outdated, overcomplicated, under-specified, or strategically suboptimal, and return a hard verdict.
+# Mode: Storage security implementation + backend access gate + verification pass
 
-Assume the platform integration map and current-state reports are real-time and reflect the most recent known state.
+# Scope:
 
-You should read this context packet first, then read the full strategy document produced after it, then audit the strategy against the codebase and live platform realities.
+# Private resource file storage
 
----
+# Signed URL generation
 
-# 1. High-Level Product Context
+# Permission-gated file access
 
-Rora is evolving from a normal social app into a platform that can mint independent user-created social systems called Self-Verses.
+# Resource file visibility semantics
 
-A Self-Verse is not just a themed room or template.
+# Public-safe legacy compatibility
 
-A Self-Verse is intended to behave like its own small social product, with:
+# Live/dev multi-member E2E verification if safe environment exists
 
-- its own identity/membership layer,
-- its own owner/admin controls,
-- its own runtime features,
-- its own recipe-specific resources,
-- its own invite/share entry points,
-- its own moderation and support posture,
-- its own analytics/readiness state,
-- and its own place inside the wider Rora platform.
+# Output report:
 
-The current MVP completion goal is:
-
-Rora MVP is complete when a user can create one production-grade Self-Verse from each of the 6 archetypes, invite others, have members join, use the recipe-specific features, and have those Verses behave correctly across the entire Rora platform.
-
-This means the MVP is not complete just because the recipe compiles.
-
-It is not complete just because `/verse/:slug` opens.
-
-It is not complete just because starter resources appear.
-
-The MVP is complete only when Self-Verses are platform-real.
+# docs/reports/platform-reconstruction/verse-resources-r6-private-storage-live-e2e-report.md
 
 ---
 
-# 2. The 6 Archetypes And MVP Recipe Goal
+## 0. ABSOLUTE INSTRUCTION
 
-The platform has 6 compiler archetypes:
+You are implementing a storage hardening phase for Verse Resources.
 
-1. `chat_community`
-2. `hybrid_club`
-3. `media_social`
-4. `boards_collections`
-5. `editorial_journal`
-6. `gallery_showcase`
+This phase exists because R5 certified Verse Resources V1 with caveats:
 
-The original target was one production-grade recipe per archetype:
+* files are public-safe only
+* no signed/private file access exists
+* no live/dev multi-member E2E was run
 
-| Archetype | Target Recipe |
-| --- | --- |
-| `chat_community` | `channel_hub` |
-| `hybrid_club` | `living_room` |
-| `media_social` | `discovery_loop` |
-| `boards_collections` | `reference_library` |
-| `editorial_journal` | `reader` |
-| `gallery_showcase` | `showcase_wall` |
+Your job is to fix the storage privacy limitation and, if a safe non-production environment exists, run the missing live/dev E2E certification.
 
-However, live production data introduced an important correction:
+Do not build Hearth resources.
+Do not build Open Hours resources.
+Do not build boards integration.
+Do not build saved/share.
+Do not build analytics dashboards.
+Do not build semantic/global search.
+Do not build dedup/versioning.
+Do not build cross-verse clone/import/template resources.
+Do not build Verse Studio resource upload management.
+Do not run production write probes.
+Do not upload private files to production.
+Do not claim private storage is complete unless permission-gated signed URLs are actually implemented and tested.
 
-- `chat_community` has real recipe instances through `channel_hub`.
-- `hybrid_club` live data shows `aesthetic_club` recipe instances.
-- It is not yet clear whether `aesthetic_club` is a real recipe, a legacy recipe label, an undocumented recipe, a scaffold, or the correct MVP candidate for `hybrid_club`.
+This phase is about:
 
-You must audit `aesthetic_club` carefully.
-
-Do not assume `living_room` should be built from scratch unless the codebase and live data support that decision.
-
----
-
-# 3. Current Live State Summary
-
-Known live production state from the latest audit:
-
-## Verse Inventory
-
-- total `verses`: 18
-- predefined verses: 4
-- self-verses: 14
-- active self-verses: 14
-- self-verses with archetype `hybrid_club`: 8
-- self-verses with archetype `chat_community`: 6
-- self-verses with recipe `aesthetic_club`: 9
-- self-verses with recipe `channel_hub`: 5
-
-Important:
-
-One live user has 7 active `aesthetic_club` self-verse instances.
-
-This proves same-template/self-verse multiplicity is not hypothetical.
-
-Any platform logic that collapses self-verses by `versetype`, `verseKey`, or template key is unsafe.
+* private bucket / private storage path
+* signed expiring URLs
+* permission-gated file access
+* compatibility with existing public-safe files
+* live/dev certification if safe
 
 ---
 
-# 4. Current Recipe State
+## 1. CURRENT SYSTEM CONTEXT
 
-## `chat_community / channel_hub`
+Verse Resources completed:
 
-Channel Hub is the only clearly real and structurally developed recipe.
+### R1
 
-It has:
+Backend substrate:
 
-- catalog identity,
-- compiler overlay,
-- recipe instance persistence,
-- seeded rooms/channels,
-- origin stamping,
-- recipe-state hydration,
-- owner setup tasks,
-- read markers,
-- moderation routes,
-- analytics routes,
-- audit routes,
-- support visibility,
-- access request/pin/suggested-channel paths.
+* `verse_resources`
+* `verse_resource_links`
+* resource model/service/routes
+* public-safe upload
+* permission evaluator
+* audit
+* cleanup helper
 
-But live data still shows:
+### R2
 
-- `verse_chat_messages`: 26 total
-- messages with `channel_id`: 0
-- messages with `recipe_instance_id`: 0
-- messages joined to self-verse rooms: 0
+Command Panel resource library:
 
-So Channel Hub is structurally real but not fully live-proven as a production-grade channel-scoped recipe.
+* create link/text/file
+* edit/archive/delete
+* public-safe file warning
+* diagnostics/unavailable state
 
-The strategy proposes making Channel Hub the reference recipe only after full-platform hardening.
+### R3
 
-Audit whether this is correct.
+Channel Hub runtime adapter:
 
-## Other Recipes
+* channel resource shelf
+* attach/detach
+* channel delete cleanup
 
-The other recipe paths are not yet confirmed as production-grade.
+### R4
 
-The strategy assumes that missing recipes should be built only after the platform becomes instance-native.
+Moderation/reporting:
 
-Audit whether any existing implementation already changes this assumption.
+* `target_type = resource`
+* report from shelf/library
+* remove/restore resource moderation status
 
----
+### R5
 
-# 5. Platform Integration Reality
+Certification + platform awareness:
 
-Self-Verse now touches much more than `verseArch`.
+* local contracts/build/visual proof passed
+* platform awareness added
+* final verdict: V1 certified with caveats
+* blocker to GREEN: no live/dev multi-member DB E2E
+* main product caveat: public-safe-only file storage
 
-It connects to:
-
-- `/verses` runtime and builder routes,
-- `/rora/main`,
-- `/api/share`,
-- `/s` public share routes,
-- identity and subaccount creation,
-- memberships,
-- Main feed,
-- Main settings,
-- recommendation service,
-- event learning,
-- profile activity,
-- friend activity,
-- saved content,
-- Look Into messaging,
-- inbox/notifications,
-- moderation,
-- owner control room,
-- Rora support catalog,
-- analytics services,
-- privilege/admin portal.
-
-This is the reason the strategy argues that recipe expansion must wait until instance-native platform correctness is established.
-
-Your audit should specifically test whether that sequencing is correct.
+R6 addresses the storage caveat and then attempts the missing live/dev verification.
 
 ---
 
-# 6. Strongest Completed Foundation
+## 2. READ THIS CONTEXT FIRST
 
-The latest integration map says the strongest completed foundation is:
+Before implementation, read these reports if present:
 
-## Identity
+docs/reports/platform-reconstruction/verse-resources-r0-decision-lock-report.md
+docs/reports/platform-reconstruction/verse-resources-r1-core-backend-report.md
+docs/reports/platform-reconstruction/verse-resources-r2-command-panel-library-report.md
+docs/reports/platform-reconstruction/verse-resources-r3-channel-hub-runtime-report.md
+docs/reports/platform-reconstruction/verse-resources-r4-moderation-reporting-report.md
+docs/reports/platform-reconstruction/verse-resources-r5-certification-platform-awareness-report.md
+docs/reports/platform-context/verse-resources-current-state-report.md
 
-Self-verse identity is mostly instance-native.
+If any report is missing or malformed, continue by inspecting the actual source code and list the issue in the final report.
 
-Self-verse seats are keyed by:
-
-`(user_id, verse_id)`
-
-and memberships link through:
-
-`verse_memberships.subaccount_id`
-
-Known relevant behavior:
-
-- `identityModel.subAccCreation()` is dual-mode.
-- If `verseId` is supplied and the target is not predefined, it delegates to self-verse identity creation.
-- If `verseId` is absent or predefined, it preserves legacy `(user_id, versetype)` behavior.
-- `createSelfVerseIdentity()` inserts/restores `verse_sub_accounts` keyed by `(user_id, verse_id)` and upserts `verse_memberships`.
-- `verseModel.fetchSubAccountUser()` is dual-mode:
-  - without `verseId`, it performs legacy lookup by `(user_id, versetype)`;
-  - with `verseId`, it loads membership by `(user_id, verse_id)` and then loads `membership.subaccount_id`.
-
-This is a strong boundary, but live data has 3 active membership/subaccount mismatches.
-
-Those mismatches must be treated as important because many proposed platform improvements rely on membership/subaccount joins as truth.
+Treat R0-R5 as binding.
 
 ---
 
-# 7. Weakest Platform Dependencies
+## 3. REQUIRED CONTEXT RE-GATHERING
 
-The latest audit identified these weak points:
+Before modifying code, inspect storage, resource, and permission code.
 
-## 7.1 Main Feed / Content Delivery
-
-`contentDeliveryService.getJoinedVerseFeed()` still appears to start from `versetype`.
-
-It loads active subaccounts with:
-
-- `id`
-- `versetype`
-- `profiledata`
-- `acc_settings`
-
-It derives `verseKeys` from `subaccounts.map(sa => sa.versetype)`.
-
-It queries posts by `verse_type`.
-
-It builds routes like:
-
-`/verse/${verseKey}`
-
-This is a major key-collapse risk.
-
-Audit whether the strategy correctly prioritizes fixing this before recipe expansion.
-
-## 7.2 Main Settings
-
-Production settings are still mostly legacy-keyed.
-
-Known live counts:
-
-- `rora_main_settings` rows: 37
-- rows with `defaultVerseId`: 1
-- rows with non-empty `favouriteVerseIds`: 0
-- rows with non-empty `quickSwitchPinnedVerseIds`: 0
-- rows with legacy `defaultVerse`: 37
-- rows with legacy favourites: 1
-- rows with legacy pins: 1
-
-The strategy proposes making self-verse default/pinned/favourite behavior ID-based.
-
-Audit whether this is sufficient and what migrations/backfills are needed.
-
-## 7.3 Events / Learning / Activity
-
-`verseEventService.recordEvent()` is currently key-first.
-
-Live data shows:
-
-- `verse_hub_events`: 496 rows
-- 0 rows with `context.verseId` or slug
-- `user_verse_activity_events`: 307 rows
-- 0 rows with `context.verseId` or slug
-
-This means event learning and activity are not currently instance-native.
-
-The strategy proposes an event context primitive and instance-aware event payloads.
-
-Audit the proposed event shape and whether it fits current tables/services.
-
-## 7.4 Recommendations
-
-Recommendation service currently has some instance-aware enrichment, but scoring/candidates appear to remain key-first.
-
-The strategy proposes a hybrid model:
-
-- template-level learning,
-- recipe-level learning,
-- instance-level learning.
-
-Audit whether this is the correct recommendation strategy or whether a different model is safer.
-
-## 7.5 Look Into / Messaging
-
-Look Into summaries are partially instance-aware.
-
-But thread preview/send still appear to resolve the user’s subaccount by:
-
-`(user_id, versetype)`
-
-not by:
-
-`(user_id, verse_id)`
-
-This can misaddress users who belong to multiple self-verses sharing the same template.
-
-The strategy proposes making Look Into resolve identity by `verseId` where present.
-
-Audit whether this is sufficient and whether there are hidden DM/thread constraints.
-
-## 7.6 Analytics / Support Telemetry
-
-`verseAnalyticsService` reportedly counts `verse_chat_messages` by `verse_id`.
-
-But live `verse_chat_messages` storage appears room-scoped, not directly verse-scoped.
-
-This means support/analytics may not reflect live storage truth.
-
-The strategy proposes recipe-specific telemetry adapters.
-
-Audit whether telemetry adapters are the correct abstraction, and whether `verse_chat_messages` should instead gain `verse_id`, `channel_id`, and/or `recipe_instance_id` as required columns.
-
----
-
-# 8. Core Strategic Thesis To Stress-Test
-
-The strategy’s central thesis is:
-
-Self-Verse MVP completion requires platform-wide instance-native correctness before large-scale recipe expansion.
-
-In simpler terms:
-
-Do not build five more recipes until the platform stops collapsing self-verse instances into legacy keys.
-
-You must try to disprove this thesis.
-
-If the thesis is wrong, explain why.
-
-If it is right, identify the exact implementation blockers and missing details.
-
----
-
-# 9. Canonical Instance Reference Proposal
-
-The strategy proposes a canonical instance reference object:
-
-{
-  verseId,
-  verseKey,
-  slug,
-  isPredefined,
-  defaultSurface,
-  subaccountId,
-  membershipId,
-  recipeKey,
-  recipeInstanceId,
-  archetype,
-  ownerUserId
-}
-
-For predefined verses:
-
-- `verseId` may be nullable in legacy contexts.
-
-For self-verses:
-
-- `verseId` must be present.
-- slug should be present.
-- defaultSurface should be present.
-- subaccountId should be present when viewer identity matters.
-- recipeKey and recipeInstanceId should be present when recipe runtime exists.
-
-Audit this object.
-
-Questions:
-
-1. Is this the correct shape?
-2. Are fields missing?
-3. Are any fields unnecessary?
-4. Should `slug` or `subaccountId` ever be primary instead of `verseId`?
-5. Are there flows where a self-verse reference cannot safely provide `verseId`?
-6. Does this align with current backend/frontend data shapes?
-7. Where should this object be created?
-8. Which services should consume it first?
-
----
-
-# 10. Proposed New Primitive Classes
-
-The strategy separates primitives into two classes:
-
-## 10.1 Platform Instance Primitives
-
-These coordinate Self-Verse identity across the entire platform:
-
-- Instance Reference Primitive
-- Instance Resolver Primitive
-- Instance Routing Primitive
-- Membership Invariant Primitive
-- Main Settings Preference Primitive
-- Main Feed Aggregation Primitive
-- Event Context Primitive
-- Activity Projection Primitive
-- Saved/Share Target Primitive
-- Inbox Target Primitive
-- Look Into Identity Primitive
-
-Audit whether this primitive list is complete.
-
-Find missing platform consumers.
-
-Find places where this abstraction is overkill.
-
-Find places where the strategy should be more concrete.
-
-## 10.2 Recipe Runtime Primitives
-
-These coordinate reusable recipe/runtime systems:
-
-- Setup Checklist Primitive
-- Resource Origin Primitive
-- Recipe State Primitive
-- Permission / Visibility Primitive
-- Audit Primitive
-- Moderation Primitive
-- Moderation Subject Registry
-- Analytics Counter Primitive
-- Telemetry Adapter Primitive
-- Support Attachment Primitive
-- Collection / Resource Primitive
-- Media Object Primitive
-- Interaction Primitive
-- Search Index Hook Primitive
-- Recommendation Hook Primitive
-- Publishing Primitive
-- Feed Primitive
-
-Audit whether this list is complete and whether any primitive should be merged, split, deferred, or renamed.
-
----
-
-# 11. Rora Support Systems Context
-
-Rora support systems are intended to be Rora-owned services that attach to or support independent Self-Verses.
-
-They may include:
-
-- platform safety floor,
-- policy enforcement,
-- content delivery,
-- operational telemetry,
-- spec upgrades,
-- admin intervention,
-- identity verification,
-- moderation pipeline,
-- abuse review queue,
-- search index,
-- recommendation engine,
-- federation feed,
-- scale health support,
-- analytics insights,
-- media embedding,
-- monetization ads.
-
-Support attachment modes:
-
-- `auto`
-- `opt_in`
-- `requested`
-- `view_only`
-- `future`
-- `unavailable`
-
-The strategy says support systems must be honest.
-
-If a metric is unavailable, the owner UI must say unavailable.
-
-If telemetry is partial, the owner UI must say partial.
-
-If scale support is not real autoscaling, it must not pretend to be autoscaling.
-
-Audit whether the support strategy is sufficient for MVP.
-
----
-
-# 12. Updated Recipe Production Standard
-
-The strategy defines a production-grade recipe as one satisfying:
-
-1. Catalog contract
-2. Compiler contract
-3. Persistence contract
-4. Runtime contract
-5. Platform contract
-6. Owner contract
-7. Member contract
-8. Testing contract
-
-The most important correction is the Platform Contract.
-
-Each recipe must define:
-
-- Main feed artifacts,
-- share targets,
-- saved content targets,
-- inbox targets,
-- event payloads,
-- profile activity projections,
-- recommendation hooks,
-- Look Into behavior if applicable,
-- moderation subject registry,
-- support service requirements,
-- telemetry adapter.
-
-Audit whether this production standard is correct, too strict, too loose, or missing something.
-
----
-
-# 13. Expanded MVP Gate
-
-The strategy proposes this expanded universal MVP gate:
-
-create
-→ seed
-→ hydrate
-→ enter by slug/verseId
-→ invite
-→ inbox/notification target works
-→ join with correct subaccount
-→ use core recipe feature
-→ Main feed displays correct instance content
-→ settings/default/pin/favourite work by instance
-→ share route returns to correct instance
-→ saved content returns to correct instance
-→ event learning records instance context
-→ profile/friend activity carries instance context
-→ Look Into resolves correct instance identity when applicable
-→ owner controls work
-→ moderation validates resource ownership by verseId
-→ support telemetry is truthful
-→ analytics counts match live storage
-→ re-entry preserves state
-
-Audit this gate.
-
-Questions:
-
-1. Is anything missing?
-2. Is anything unnecessary for MVP?
-3. Should any gate be deferred?
-4. Which gate is most likely to fail first?
-5. Which gate requires schema migration?
-6. Which gate requires only service-layer refactor?
-7. Which gate requires frontend changes?
-
----
-
-# 14. Proposed Implementation Order
-
-The strategy recommends:
-
-1. Freeze audits as baseline.
-2. Repair identity/membership mismatches.
-3. Audit and classify `aesthetic_club`.
-4. Build canonical instance reference/resolver/normalizer.
-5. Make Main feed/settings instance-native.
-6. Make events/activity/recommendations instance-aware.
-7. Fix saved/share/inbox target consistency.
-8. Fix Look Into/message identity resolution.
-9. Fix analytics/support telemetry against live schema.
-10. Harden Channel Hub as full-platform reference.
-11. Resolve `hybrid_club` official recipe path.
-12. Build Showcase Wall.
-13. Build Reference Library.
-14. Build Reader.
-15. Build Discovery Loop.
-16. Run expanded MVP gate across all 6 archetypes.
-17. Declare Self-Verse MVP complete only after all gates pass.
-
-Stress-test this order.
-
-You should decide:
-
-- Is this the right order?
-- Should Channel Hub hardening happen earlier?
-- Should support telemetry happen before Main?
-- Should `aesthetic_club` audit happen before all platform work?
-- Should recipe scaffold be created earlier?
-- Should generic resource substrate be defined before platform refactors?
-- Are there dependency cycles hidden in this order?
-
-Return a better order if needed.
-
----
-
-# 15. Key Risk Matrix
-
-Audit these known risks:
-
-## High Risk
-
-1. Main aggregation collapses same-template self-verses.
-2. Event/recommendation layer learns template behavior instead of instance behavior.
-3. Support/analytics cannot prove readiness because counters do not match live storage.
-4. Adding more recipes before platform contracts are fixed multiplies repair work.
-
-## Medium-High Risk
-
-5. Membership/subaccount mismatches route users to the wrong instance.
-6. Look Into sends/previews through the wrong subaccount identity.
-7. Main settings cannot reliably pin/favourite/default individual self-verses.
-
-## Medium Risk
-
-8. Share routing is mostly strong but docs/comments are stale.
-9. Low live self-verse traffic hides runtime bugs.
-10. Saved content has the right shape in some rows but is not live-proven with self-verse content.
-11. Inbox invite flow has little or no live proof.
-12. Existing `aesthetic_club` live data may complicate recipe migration.
-
-Add risks that are missing.
-
-Correct severity if wrong.
-
----
-
-# 16. Areas You Must Inspect In Codebase
-
-Inspect at minimum:
-
-## Backend
-
-- `backend-logic/routes.js`
-- `backend-logic/verseArch/verseController.js`
-- `backend-logic/verseArch/verseService.js`
-- `backend-logic/verseArch/verseModel.js`
-- `backend-logic/verseArch/shared/verseRuntimeContext.js`
-- `backend-logic/verseArch/shared/verseContentSubstrate.js`
-- `backend-logic/verseArch/selfVerse/selfVerseIdentity.js`
-- `backend-logic/verseArch/templateCompiler/*`
-- `backend-logic/verseArch/controlPlane/controlOverviewService.js`
-- `backend-logic/verseArch/controlPlane/roraSupportCatalog.js`
-- `backend-logic/verseArch/services/verseAnalyticsService.js`
-- `backend-logic/roraArch/models/identityModel.js`
-- `backend-logic/roraArch/services/contentDeliveryService.js`
-- `backend-logic/roraArch/services/recommendationService.js`
-- `backend-logic/roraArch/services/verseEventService.js`
-- `backend-logic/roraArch/services/savedContentService.js`
-- `backend-logic/roraArch/services/lookIntoService.js`
-- `backend-logic/roraArch/contracts/subaccountCockpit.js`
-- `backend-logic/shareArch/shareModel.js`
-- `backend-logic/shareArch/shareService.js`
-
-## Frontend
-
-- `rora-frontend/src/verseNav.jsx`
-- `rora-frontend/src/main/MainShell.jsx`
-- `rora-frontend/src/main/utils/verseEntryPath.js`
-- `rora-frontend/src/main/verseSettings/hooks/useJoinedVerseList.js`
-- `rora-frontend/src/pages/ShareLandingPage.jsx`
-- Any recipe runtime components
-- Owner control room components
-- Main feed components
-- Saved content components
-- Inbox/notification components
-- Look Into UI components
-
-## Database / Live Data
+### 3.1 Storage helpers
 
 Inspect:
 
-- `verses`
-- `verse_recipe_instances`
-- `verse_sub_accounts`
-- `verse_memberships`
-- `verse_chat_rooms`
-- `verse_chat_channels`
-- `verse_chat_messages`
-- `rora_posts`
-- `verse_boards`
-- `saved_content`
-- `verse_hub_events`
-- `user_verse_activity_events`
-- `friend_activity_events`
-- `dm_threads`
-- `dm_members`
-- `dm_messages`
-- `inbox_events`
-- `rora_main_settings`
-- moderation tables
-- owner audit tables
-- support-related tables/config
+backend-logic/shared/mediaUpload.js
+backend-logic/shared/storageUrl.js
+backend-logic/shared/supabaseAdmin.js
+backend-logic/middlewares/multer.js
 
-Add any missing tables.
+Search for:
 
----
+uploadToBucket
+getPublicUrl
+createSignedUrl
+signedUrl
+signed_url
+private bucket
+rora-media
+storage_object_key
+storage_public_url
 
-# 17. Specific Findings To Confirm Or Refute
+Confirm:
 
-Confirm or refute each:
+* current bucket names
+* whether any signed URL helper exists
+* whether Supabase admin client can call signed URL methods
+* how object keys are generated
+* how upload MIME/size validation works
+* how existing public storage paths should remain compatible
 
-1. `channel_hub` is the only fully structured current recipe.
-2. `aesthetic_club` requires classification before `hybrid_club` recipe work.
-3. Main feed currently risks collapsing self-verses by template key.
-4. Main settings are not yet production-adopted for ID-based self-verse preferences.
-5. Events/activity are currently not instance-native.
-6. Recommendation scoring is still key-first.
-7. Look Into send/preview can resolve wrong subaccount for same-template self-verses.
-8. Share routing is mostly self-verse safe.
-9. Saved content is partly ready but not self-verse live-proven.
-10. Analytics/support telemetry currently does not match live chat storage.
-11. Channel Hub has not yet live-proven channel-scoped recipe-stamped messaging.
-12. Adding recipes before platform instance fixes would multiply future repair work.
+### 3.2 Resource backend
 
----
+Inspect:
 
-# 18. Output Format Required
+backend-logic/verseArch/resources/resourceTypeRegistry.js
+backend-logic/verseArch/resources/verseResourceModel.js
+backend-logic/verseArch/resources/verseResourceService.js
+backend-logic/verseArch/resources/verseResourceController.js
+backend-logic/verseArch/resources/verseResourceRoutes.js
+backend-logic/verseArch/resources/verseResourcePermissions.js
+backend-logic/verseArch/resources/verseResourceSchemas.js
 
-Return your audit in this structure:
+Confirm:
 
-Verdict:
-  GREEN / YELLOW / RED
+* file creation flow
+* shaped resource response
+* permission evaluator
+* `canViewResource`
+* `canManageResource`
+* visibility filtering
+* storage fields currently stored
+* public-safe warning fields
 
-One-line summary:
-  Short direct statement of whether the strategy is safe to implement.
+### 3.3 Frontend resource surfaces
 
-Critical Findings:
-  Numbered list. Include only findings that materially affect MVP strategy.
+Inspect:
 
-Incorrect Assumptions:
-  Numbered list. For each, include the corrected truth.
+rora-frontend/src/api/verseResources.js
+rora-frontend/src/api/verseResourcesCore.js
+rora-frontend/src/api/channelResourceShelf.js
+rora-frontend/src/blocks/features/commandPanelResourcesSection.jsx
+rora-frontend/src/blocks/features/channelResourceShelf.jsx
+rora-frontend/src/blocks/features/actionSheetBlock.jsx
+rora-frontend/src/commands/providers/resourceCommands.js
 
-Missing Areas:
-  Numbered list. Include code, data, frontend, platform, recipe, support, or testing areas missed.
+Confirm:
 
-Sequencing Critique:
-  State whether the proposed implementation order is correct.
-  If not, provide a corrected order.
+* how file URLs are opened
+* where public-safe warning appears
+* where storage status appears
+* how resource detail opens files
+* how Channel Hub opens files
+* how diagnostics describe storage
 
-Aesthetic Club Decision:
-  Explain what `aesthetic_club` is and how it should affect the `hybrid_club` MVP recipe path.
+### 3.4 Tests
 
-Instance-Native Platform Critique:
-  Evaluate the canonical instance reference object, resolver plan, and platform primitive strategy.
+Inspect:
 
-Main / Feed / Settings Critique:
-  Evaluate whether proposed Main changes are correct and sufficient.
+backend-logic/tests/verseResourcesContract.mjs
+backend-logic/tests/verseResourcesEndToEndContract.mjs
+backend-logic/tests/verseResourceModerationContract.mjs
+backend-logic/tests/verseChannelResourceCleanup.contract.mjs
+rora-frontend/src/commands/**tests**/verseResources.contract.mjs
+rora-frontend/src/commands/**tests**/channelResources.contract.mjs
+rora-frontend/src/commands/**tests**/verseResourceReporting.contract.mjs
+rora-frontend/tests/visual/verse-resources-command-panel.spec.ts
+rora-frontend/tests/visual/verse-resources-channel-hub.spec.ts
 
-Events / Recommendations / Activity Critique:
-  Evaluate whether proposed instance-aware event and recommendation model is correct.
-
-Support / Telemetry Critique:
-  Evaluate the telemetry adapter proposal and analytics/support readiness.
-
-Recipe Strategy Critique:
-  Evaluate recipe order, scaffold, shared resource substrate, and per-recipe production standards.
-
-Testing / MVP Gate Critique:
-  Evaluate whether the expanded universal MVP gate is complete and realistic.
-
-Data Migration Risks:
-  List all migrations/backfills/repairs needed and their risk.
-
-Final Recommended Plan:
-  Provide the best revised implementation order.
-
-Greenlight Conditions:
-  List exact conditions required before implementation should begin.
-
-Blocked Items:
-  List items that cannot safely proceed without more information or code changes.
+Extend rather than duplicate.
 
 ---
 
-# 19. Desired Audit Style
+## 4. STORAGE DESIGN REQUIREMENTS
 
-Be strict.
+R6 must move resource file access from “public-safe only” to “permission-gated signed URL” for private-capable file resources.
 
-Do not be diplomatic.
+### 4.1 Bucket strategy
 
-Do not rubber-stamp.
+Choose and implement one safe strategy.
 
-Do not assume the strategy is correct.
+Preferred:
 
-If the strategy is too broad, say so.
+* keep existing `rora-media` public bucket for legacy/public-safe media
+* add/use a private resource bucket, for example:
+  `rora-resource-private`
+  or repo-conventional equivalent
 
-If it misses code paths, identify them.
+Do not move existing public files automatically unless migration tooling is deliberately built.
 
-If the recipe order is wrong, replace it.
+### 4.2 Resource storage modes
 
-If the MVP standard is too strict, explain what can be deferred safely.
+Introduce explicit storage mode semantics.
 
-If the MVP standard is too loose, add the missing gates.
+Possible modes:
 
-If a proposed abstraction is overengineered, call it out.
+public
+private
 
-If a proposed abstraction is necessary, confirm it and explain why.
+or if existing code already has `storage_access_mode`, use:
 
-The final output should help decide whether Rora can safely begin the Self-Verse MVP completion push or whether platform corrections must happen first.
+public
+private
+
+Rules:
+
+* public resources may continue to use public URLs if intended
+* owner_only/members file resources should use private storage
+* private file resources should not expose permanent public URLs
+* private files must be accessed only through a signed URL endpoint
+* legacy/public-safe files remain supported
+
+If schema lacks a storage access field, add one through migration.
+
+Possible new/updated fields:
+
+storage_access_mode text DEFAULT 'public'
+signed_url_expires_in_seconds int optional config
+storage_public_url nullable for public files only
+
+Do not break existing rows.
+
+### 4.3 Signed URL helper
+
+Add a backend helper.
+
+Suggested file:
+
+backend-logic/shared/resourceStorage.js
+
+or repo-conventional equivalent.
+
+It should support:
+
+uploadResourceObject({ file, accessMode, resourceType, actor, verseId })
+createResourceSignedUrl({ bucket, objectKey, expiresInSeconds })
+deleteResourceObject if existing lifecycle supports deletion later
+normalizeStorageMetadata
+
+Signed URL helper must:
+
+* use Supabase storage signed URL API
+* return short-lived URLs
+* never produce signed URLs without a resource permission check upstream
+* be mockable/testable
+
+Recommended expiry:
+
+60 seconds to 5 minutes
+
+Choose a reasonable constant and document.
+
+### 4.4 Permission-gated access endpoint
+
+Add endpoint:
+
+GET /verses/:id/resources/:resourceId/access
+
+or:
+
+POST /verses/:id/resources/:resourceId/access
+
+Use existing route style.
+
+Behavior:
+
+* require auth
+* load resource by verse_id + resourceId
+* check `canViewResource`
+* check status/moderation_status
+* if resource is public:
+  return public URL/access info
+* if resource is private:
+  generate signed URL
+  return signed URL + expiry
+* do not leak existence if viewer cannot view
+
+Response:
+
+{
+ok: true,
+access: {
+mode: "public" | "private",
+url: "...",
+expiresAt: "...",
+expiresInSeconds: 120,
+mimeType,
+originalFilename
+}
+}
+
+For private files:
+
+* no permanent URL in normal resource list response
+* signed URL only through this endpoint
+
+### 4.5 Upload behavior
+
+Update resource file upload:
+
+* links/text unchanged
+* file/image/pdf upload chooses storage mode based on visibility or explicit request
+
+Recommended v1 rule after R6:
+
+* visibility = public:
+  public storage allowed
+* visibility = members or owner_only:
+  private bucket required
+* if private bucket unavailable:
+  fail clearly, do not fallback to public silently
+
+Alternative stricter rule:
+
+* all new file/image/pdf resources go to private bucket
+* public resources still use signed URLs or optionally public URLs
+
+Choose one and document.
+
+The safest product rule:
+
+all new resource file uploads use private storage,
+access endpoint handles all file opens,
+public visibility only controls who can request access.
+
+This is cleaner if feasible.
+
+### 4.6 Existing public-safe rows
+
+Do not break existing resources that already have public URLs.
+
+For old rows:
+
+* `storage_access_mode` may be missing/null/public
+* they remain openable through existing public URL or access endpoint
+* UI still labels them public-safe
+* migration/backfill can set them to public if needed
+
+Do not pretend old public files are private.
+
+### 4.7 Public-file warning update
+
+Update copy.
+
+Before R6:
+
+files use public storage; anyone with raw URL may open
+
+After R6:
+
+* private resources use expiring access links
+* older/public resources may still use public storage if marked public
+* do not upload sensitive files unless resource is marked private/signed-access enabled
+
+Copy should be precise.
+
+Example:
+
+Private resource files are opened through short-lived access links. Public or legacy public-safe files may still use public URLs.
+
+Do not claim all old files are private.
 
 ---
 
-# 20. Final Goal Reminder
+## 5. DATABASE / MIGRATION REQUIREMENTS
 
-The final goal is the user-defined Rora MVP completion standard:
+Inspect current schema before deciding if migration is required.
 
-Rora reaches full MVP completion when all 6 archetypes each have one production-grade recipe, users can create those Verses, invite friends or members, use each Verse’s core features without broken flows, and the Verse behaves correctly across the entire Rora platform.
+Likely migration needed:
 
-This includes:
+backend-logic/scripts/sql/<date>_verse_resource_private_storage.sql
 
-- creation,
-- recipe instance persistence,
-- live starter resources,
-- owner controls,
-- member flow,
-- invite/share,
-- Main routing,
-- feed/settings correctness,
-- saved/share/inbox routing,
-- events/activity/recommendations,
-- moderation,
-- support systems,
-- telemetry/analytics,
-- scale-readiness posture,
-- and re-entry persistence.
+Possible migration:
 
-Audit the attached strategy against that goal.
+ALTER TABLE verse_resources
+ADD COLUMN IF NOT EXISTS storage_access_mode text NOT NULL DEFAULT 'public';
 
-If the strategy gets Rora to this goal safely, greenlight it.
+ADD CHECK:
+storage_access_mode IN ('public','private')
 
-If not, return the corrected path.
+Optional:
+
+signed_url_required boolean generated? probably not needed
+storage_provider text default 'supabase'
+storage_bucket already exists
+storage_object_key already exists
+storage_public_url already exists
+
+Backfill:
+
+existing file/image/pdf rows default to `public`
+link/text rows can remain `public` or null depending model
+
+No destructive migration.
+
+If Supabase bucket creation cannot be represented in SQL safely, document required manual Supabase storage step:
+
+create private bucket `<bucket-name>`
+public access disabled
+service role can upload/read
+client cannot list/read directly
+
+Do not pretend the bucket exists if it must be manually created.
+
+---
+
+## 6. BACKEND IMPLEMENTATION REQUIREMENTS
+
+### 6.1 Resource model
+
+Update model to support:
+
+storage_access_mode
+private storage metadata
+safe shaping:
+public URL omitted for private files in list/detail
+signed URL never stored
+signed URL never persisted
+
+### 6.2 Resource service
+
+Update service to support:
+
+* upload to private bucket for private file resources
+* access endpoint permission check
+* signed URL generation
+* legacy public-safe fallback
+* no visibility widening
+* no raw private URL leakage
+* owner/member/visitor access rules
+
+### 6.3 Resource controller/routes
+
+Add:
+
+GET or POST /verses/:id/resources/:resourceId/access
+
+Wire to service.
+
+### 6.4 Resource schemas
+
+Validate:
+
+* optional storage_access_mode if user-facing
+* visibility/access rules
+* private files require file-backed types
+* no invalid mode
+
+### 6.5 Moderation snapshots
+
+Update if needed:
+
+* resource snapshots should include storage_access_mode
+* do not include signed URL
+* do not include raw private URL
+* public-safe flag should reflect actual access mode
+
+### 6.6 Audit
+
+Emit or update audit metadata for:
+
+resource_created
+resource_updated
+
+Include:
+
+storage_access_mode
+private_storage_enabled boolean
+
+Do not fail mutations if audit fails.
+
+---
+
+## 7. FRONTEND IMPLEMENTATION REQUIREMENTS
+
+### 7.1 Resource file opening
+
+Update file open behavior.
+
+Instead of opening `storage.publicUrl` directly for all files:
+
+* call resource access endpoint
+* receive URL
+* open URL
+* handle expiry/access denied/errors
+
+Use access endpoint for all file/image/pdf resources if possible.
+
+### 7.2 Command Panel
+
+Update:
+
+* upload form copy
+* storage status diagnostics
+* resource detail storage chip
+* public/private mode display
+* warnings
+
+If upload mode is user-selectable:
+
+* public
+* members/private
+* owner-only/private
+
+But avoid confusing UI. Visibility may be enough.
+
+### 7.3 Channel Hub shelf
+
+Update:
+
+* file-backed card open action calls access endpoint
+* show private/expiring access label for private files
+* legacy public files remain public-safe label
+
+### 7.4 Moderation queue
+
+Update snapshot display if storage_access_mode exists.
+
+Do not show signed URLs.
+
+### 7.5 Platform awareness
+
+Update R5 awareness/status:
+
+* private resource storage available if implemented
+* signed URL access available
+* public legacy files supported
+* private files no longer unavailable
+
+Do not falsely say private storage available unless bucket/helper/access endpoint all work.
+
+---
+
+## 8. LIVE/DEV E2E VERIFICATION REQUIREMENTS
+
+After implementation, attempt the R5 missing live/dev gate.
+
+Only run this if a safe non-production DB/storage environment is explicitly available.
+
+Do not write to production.
+
+Required live/dev steps:
+
+1. owner creates private members file resource
+2. owner creates owner_only private file resource
+3. owner attaches members resource to channel
+4. member sees members resource
+5. member opens file through signed URL
+6. member cannot see/open owner_only file
+7. visitor cannot open members/owner_only file
+8. member reports resource
+9. owner/mod removes resource through moderation
+10. member no longer sees/opens resource
+11. owner/mod restores resource
+12. member sees/opens resource again
+13. channel archive/delete removes channel link
+14. resource row remains
+15. signed URL expires or at least returns a short expiry
+
+If no safe environment exists, produce exact manual verification steps and keep verdict YELLOW.
+
+---
+
+## 9. TESTING REQUIREMENTS
+
+### 9.1 Backend tests
+
+Add/extend tests for:
+
+* private storage mode accepted
+* public storage mode preserved for legacy/public rows
+* private upload does not store public URL
+* access endpoint checks canViewResource
+* member gets signed URL for members resource
+* member denied owner_only resource
+* visitor denied members resource
+* removed/deleted resource denied
+* signed URL helper called only after permission passes
+* signed URL not persisted
+* moderation snapshot has no signed URL/raw private URL
+* existing R1-R5 contracts still pass
+
+### 9.2 Frontend tests
+
+Add/extend tests for:
+
+* file card calls access endpoint
+* private file open uses returned signed URL
+* access denied shows error
+* public/legacy file behavior still works
+* upload copy no longer says all files are public if private mode works
+* no private file copy appears unless backend says available
+* diagnostics show private storage available/deferred correctly
+
+### 9.3 Visual tests
+
+Add/extend:
+
+* private file upload/status copy
+* signed-access file card
+* access denied state
+* updated platform awareness storage status
+
+---
+
+## 10. VALIDATION COMMANDS
+
+Run existing resource tests:
+
+```bash
+node backend-logic/tests/verseResourcesContract.mjs
+node backend-logic/tests/verseChannelResourceCleanup.contract.mjs
+node backend-logic/tests/verseResourceModerationContract.mjs
+node backend-logic/tests/verseResourcesEndToEndContract.mjs
 ```
+
+Run new storage tests:
+
+```bash
+node backend-logic/tests/verseResourcePrivateStorageContract.mjs
+```
+
+Run frontend tests:
+
+```bash
+node rora-frontend/src/commands/__tests__/verseResources.contract.mjs
+node rora-frontend/src/commands/__tests__/channelResources.contract.mjs
+node rora-frontend/src/commands/__tests__/verseResourceReporting.contract.mjs
+node rora-frontend/src/commands/__tests__/commandRegistry.contract.mjs
+```
+
+Run new frontend storage tests if added.
+
+Run build:
+
+```bash
+npm --prefix rora-frontend run build
+```
+
+Run Playwright:
+
+```bash
+npx playwright test tests/visual/verse-resources-command-panel.spec.ts
+npx playwright test tests/visual/verse-resources-channel-hub.spec.ts
+```
+
+Run new storage visual test if added.
+
+No production write probes.
+
+---
+
+## 11. ACCEPTANCE CRITERIA
+
+R6 is GREEN only if:
+
+* private/signed resource file access is implemented
+* private files do not expose permanent public URLs
+* signed URLs are generated only after permission checks
+* signed URLs are short-lived
+* old public-safe rows remain supported
+* Command Panel file open uses access endpoint
+* Channel Hub file open uses access endpoint
+* moderation snapshots do not include signed/private raw URLs
+* platform diagnostics accurately report private storage status
+* tests/build/visual proof pass
+* live/dev multi-member E2E is run against a safe non-production environment
+
+R6 is YELLOW if:
+
+* private/signed storage implementation passes local tests but live/dev E2E could not be run
+* private bucket requires manual Supabase setup and was documented but not available
+* legacy public files supported but not migrated
+* visual proof partial but contracts/build pass
+
+R6 is RED if:
+
+* private files still expose public URLs
+* signed URLs are generated without permission check
+* member can access owner_only file
+* removed/deleted resource can be accessed
+* public/private copy is misleading
+* tests fail
+* report missing
+
+---
+
+## 12. REPORT REQUIRED STRUCTURE
+
+Create:
+
+docs/reports/platform-reconstruction/verse-resources-r6-private-storage-live-e2e-report.md
+
+Report must include:
+
+### 1. Verdict
+
+GREEN / YELLOW / RED
+
+### 2. Executive Summary
+
+What was built and what remains.
+
+### 3. Context Re-Gathered
+
+Reports/files inspected.
+
+### 4. Files Changed
+
+All files created/modified.
+
+### 5. Storage Architecture
+
+Explain:
+
+* bucket strategy
+* access modes
+* signed URL helper
+* access endpoint
+* legacy public file handling
+
+### 6. Migration / Manual Storage Setup
+
+Explain:
+
+* migration file path if any
+* whether applied
+* Supabase bucket manual setup if required
+* exact bucket policy needed
+
+### 7. Backend Permission Gate
+
+Explain:
+
+* access endpoint
+* permission checks
+* denied cases
+* removed/deleted behavior
+
+### 8. Frontend File Access
+
+Explain:
+
+* Command Panel
+* Channel Hub shelf
+* error handling
+* copy/warnings
+
+### 9. Public vs Private File Behavior
+
+Dedicated section.
+
+Explain:
+
+* new private behavior
+* legacy public behavior
+* what still remains public
+
+### 10. Moderation Snapshot Privacy
+
+Confirm:
+
+* no signed URL stored
+* no raw private URL leaked
+
+### 11. Live/Dev E2E Gate
+
+State:
+
+* run or not run
+* environment
+* steps
+* results
+* remaining manual verification
+
+### 12. Tests Run
+
+Commands/results.
+
+### 13. Screenshots / Visual Proof
+
+List screenshots.
+
+### 14. Deferred / Not Implemented
+
+Must include:
+
+* Hearth resources
+* Open Hours resources
+* boards
+* saved/share
+* analytics
+* semantic search
+* dedup/versioning
+* cross-verse reuse
+* Verse Studio resource manager
+
+### 15. Risks / Caveats
+
+Include:
+
+* bucket setup
+* legacy public rows
+* signed URL expiry
+* revocation limitations
+* live/prod verification status
+
+### 16. Final Certification Status
+
+Use:
+
+PRIVATE RESOURCE STORAGE CERTIFIED
+or
+PRIVATE RESOURCE STORAGE CERTIFIED WITH CAVEATS
+or
+PRIVATE RESOURCE STORAGE NOT CERTIFIED
+
+### 17. Recommended Next Phase
+
+Recommend one:
+
+* Hearth Resource Adapter
+* Open Hours Resource Materials
+* Full Hybrid Club Resource Adapter Pack
+* Saved/Share Resources
+* Cross-Verse Clone/Import/Templates
+
+Do not begin it.
+
+---
+
+## 13. FINAL RESPONSE TO USER
+
+When complete, respond with:
+
+1. Verdict
+2. Storage fix summary
+3. Migration/manual bucket status
+4. Signed URL/access endpoint status
+5. Live/dev E2E status
+6. Tests run
+7. Remaining caveats
+8. Recommended next phase
+9. Report path
+
+Stop after the report.

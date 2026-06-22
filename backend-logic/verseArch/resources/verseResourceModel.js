@@ -1,0 +1,402 @@
+// VERSE RESOURCES — R1 Model (backend, DB layer)
+// Owner: the single reader/writer for verse_resources and
+// verse_resource_links. Every read/write is scoped by verse_id and fails
+// closed; there is NO cross-verse read/write path. Degrades gracefully when
+// the tables are absent (PGRST205 / 42P01 → empty reads / honest "absent"),
+// mirroring hearthGAModel. Every function takes an injectable `db = supabase`
+// so the contract tests can run against a fake chainable client (mirroring
+// verseModerationService).
+
+import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
+import { privateResourceStorageStatus } from "../../shared/resourceStorage.js";
+
+const MISSING_TABLE_CODES = new Set(["42P01", "PGRST205", "PGRST204"]);
+
+export const VERSE_RESOURCE_TABLES_ABSENT = "VERSE_RESOURCE_TABLES_ABSENT";
+
+const RESOURCE_COLS =
+  "id, verse_id, recipe_instance_id, resource_type, title, description, url, " +
+  "storage_bucket, storage_object_key, storage_public_url, storage_access_mode, mime_type, size_bytes, " +
+  "original_filename, checksum, created_by_user_id, created_by_subaccount_id, " +
+  "visibility, status, moderation_status, metadata, created_at, updated_at, archived_at, deleted_at";
+
+const LINK_COLS =
+  "id, verse_id, resource_id, scope_type, scope_id, access_restriction, label, note, " +
+  "sort_index, pinned, created_by_user_id, created_by_subaccount_id, created_at, updated_at";
+
+function num(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+export function isMissingTableError(err) {
+  if (!err) return false;
+  const code = String(err.code || "").trim();
+  if (MISSING_TABLE_CODES.has(code)) return true;
+  const msg = String(err.message || "").toLowerCase();
+  return msg.includes("verse_resource") && (msg.includes("does not exist") || msg.includes("schema cache"));
+}
+
+// ─── Instance-native identity reads ─────────────────────────────────────────
+
+export async function getVerseRow(verseId, db = supabase) {
+  const vid = num(verseId);
+  if (vid == null) return null;
+  const { data, error } = await db
+    .from("verses")
+    .select("verse_id, slug, template_key, is_predefined, owner_user_id, visibility, compiled_payload")
+    .eq("verse_id", vid)
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+export async function getActiveMembership({ verseId, userId }, db = supabase) {
+  const vid = num(verseId);
+  const uid = num(userId);
+  if (vid == null || uid == null) return null;
+  const { data, error } = await db
+    .from("verse_memberships")
+    .select("id, verse_id, user_id, role, subaccount_id, status")
+    .eq("verse_id", vid)
+    .eq("user_id", uid)
+    .eq("status", "active")
+    .order("id", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+async function tableAvailable(table, db) {
+  const { error } = await db.from(table).select("id", { count: "exact", head: true }).limit(1);
+  if (error) {
+    if (isMissingTableError(error)) return false;
+    logger.warn({ err: error, table }, "verse resource table availability check failed");
+    return false;
+  }
+  return true;
+}
+
+export async function getTableAvailability(db = supabase) {
+  const [resources, links] = await Promise.all([
+    tableAvailable("verse_resources", db),
+    tableAvailable("verse_resource_links", db),
+  ]);
+  return { resources, links, available: resources && links };
+}
+
+// R5 platform-awareness summary. Read-only, verse-scoped, and honest when the
+// resource tables are absent. This intentionally reports storage capability
+// facts next to counts so owner/control surfaces do not imply private files.
+export async function getResourceStatusSummary({ verseId }, db = supabase) {
+  const vid = num(verseId);
+  const privateStorage = privateResourceStorageStatus();
+  const empty = {
+    available: false,
+    reason: "valid verse id required",
+    totalResources: null,
+    activeResources: null,
+    archivedResources: null,
+    removedResources: null,
+    channelLinkedResources: null,
+    privateFileResources: null,
+    publicFileResources: null,
+    tables: { resources: false, links: false },
+    apiAvailable: false,
+    // R6: signed/private storage is implemented. storageMode now describes the
+    // capability ("signed_private"), not a public-only limitation. Public/
+    // legacy files remain supported in parallel.
+    storageMode: "signed_private",
+    publicSafeStorage: true,
+    privateFilesAvailable: privateStorage.implemented,
+    privateStorageProvisioned: privateStorage.provisioned,
+    privateStorageBucket: privateStorage.privateBucket,
+    signedUrlTtlSeconds: privateStorage.signedUrlTtlSeconds,
+    firstRuntimeAdapter: "channel_hub",
+    moderationEnabled: true,
+  };
+  if (vid == null) return empty;
+
+  try {
+    const [
+      resourcesRead,
+      linksRead,
+    ] = await Promise.all([
+      db
+        .from("verse_resources")
+        .select("id, status, moderation_status, resource_type, storage_access_mode")
+        .eq("verse_id", vid),
+      db
+        .from("verse_resource_links")
+        .select("id, resource_id, scope_type")
+        .eq("verse_id", vid)
+        .eq("scope_type", "channel"),
+    ]);
+
+    if (resourcesRead.error || linksRead.error) {
+      const err = resourcesRead.error || linksRead.error;
+      if (isMissingTableError(err)) {
+        return {
+          ...empty,
+          reason: "verse resource tables are not applied yet",
+          tables: {
+            resources: !resourcesRead.error,
+            links: !linksRead.error,
+          },
+        };
+      }
+      throw err;
+    }
+
+    const resources = Array.isArray(resourcesRead.data) ? resourcesRead.data : [];
+    const channelLinks = Array.isArray(linksRead.data) ? linksRead.data : [];
+    const channelResourceIds = new Set(
+      channelLinks.map((row) => row?.resource_id).filter((id) => id != null).map(String)
+    );
+
+    const removedResources = resources.filter((row) =>
+      String(row?.moderation_status || "clean").toLowerCase() === "removed"
+    ).length;
+    const archivedResources = resources.filter((row) =>
+      String(row?.status || "").toLowerCase() === "archived"
+    ).length;
+    const activeResources = resources.filter((row) =>
+      String(row?.status || "active").toLowerCase() === "active"
+      && String(row?.moderation_status || "clean").toLowerCase() === "clean"
+    ).length;
+
+    const FILE_BACKED = new Set(["file", "image", "pdf"]);
+    const fileRows = resources.filter((row) => FILE_BACKED.has(String(row?.resource_type || "").toLowerCase()));
+    const privateFileResources = fileRows.filter((row) =>
+      String(row?.storage_access_mode || "public").toLowerCase() === "private"
+    ).length;
+    const publicFileResources = fileRows.length - privateFileResources;
+
+    return {
+      available: true,
+      reason: null,
+      totalResources: resources.length,
+      activeResources,
+      archivedResources,
+      removedResources,
+      channelLinkedResources: channelResourceIds.size,
+      privateFileResources,
+      publicFileResources,
+      tables: { resources: true, links: true },
+      apiAvailable: true,
+      storageMode: "signed_private",
+      publicSafeStorage: true,
+      privateFilesAvailable: privateStorage.implemented,
+      privateStorageProvisioned: privateStorage.provisioned,
+      privateStorageBucket: privateStorage.privateBucket,
+      signedUrlTtlSeconds: privateStorage.signedUrlTtlSeconds,
+      firstRuntimeAdapter: "channel_hub",
+      moderationEnabled: true,
+    };
+  } catch (err) {
+    logger.warn({ err, verseId: vid }, "verse resource status summary failed");
+    return {
+      ...empty,
+      reason: `resource status unavailable: ${err?.message || "unknown"}`,
+    };
+  }
+}
+
+// ─── Resource writes ────────────────────────────────────────────────────────
+
+export async function createResource(row, db = supabase) {
+  const { data, error } = await db.from("verse_resources").insert([row]).select(RESOURCE_COLS).single();
+  if (error) {
+    if (isMissingTableError(error)) {
+      logger.warn({ verseId: row?.verse_id }, "verse_resources table missing — resource not persisted");
+      return { ok: false, code: VERSE_RESOURCE_TABLES_ABSENT };
+    }
+    return { ok: false, code: error.code || "RESOURCE_INSERT_FAILED", error };
+  }
+  return { ok: true, resource: data };
+}
+
+export async function updateResourceRow({ resourceId, verseId, patch }, db = supabase) {
+  const vid = num(verseId);
+  if (!resourceId || vid == null) return null;
+  const { data, error } = await db
+    .from("verse_resources")
+    .update({ ...patch, updated_at: new Date().toISOString() })
+    .eq("id", String(resourceId))
+    .eq("verse_id", vid)
+    .select(RESOURCE_COLS)
+    .maybeSingle();
+  if (error) {
+    if (isMissingTableError(error)) return null;
+    throw error;
+  }
+  return data || null;
+}
+
+export async function archiveResource({ resourceId, verseId }, db = supabase) {
+  return updateResourceRow(
+    { resourceId, verseId, patch: { status: "archived", archived_at: new Date().toISOString() } },
+    db
+  );
+}
+
+export async function deleteResource({ resourceId, verseId }, db = supabase) {
+  return updateResourceRow(
+    { resourceId, verseId, patch: { status: "deleted", deleted_at: new Date().toISOString() } },
+    db
+  );
+}
+
+// ─── Resource reads (verse-scoped, fail closed) ─────────────────────────────
+
+export async function getResourceById({ resourceId, verseId }, db = supabase) {
+  const vid = num(verseId);
+  if (!resourceId || vid == null) return null;
+  const { data, error } = await db
+    .from("verse_resources")
+    .select(RESOURCE_COLS)
+    .eq("id", String(resourceId))
+    .eq("verse_id", vid) // cross-verse fence: id alone is never enough
+    .maybeSingle();
+  if (error) {
+    if (isMissingTableError(error)) return null;
+    throw error;
+  }
+  return data || null;
+}
+
+export async function listResourcesForVerse(
+  {
+    verseId,
+    statuses = ["active"],
+    allowedVisibilities = null,
+    resourceType = null,
+    q = null,
+    includeRemoved = false,
+    resourceIds = null,
+    limit = 50,
+  },
+  db = supabase
+) {
+  const vid = num(verseId);
+  if (vid == null) return [];
+  // An empty allowedVisibilities list means "viewer may see nothing".
+  if (Array.isArray(allowedVisibilities) && allowedVisibilities.length === 0) return [];
+  if (Array.isArray(resourceIds) && resourceIds.length === 0) return [];
+
+  let query = db.from("verse_resources").select(RESOURCE_COLS).eq("verse_id", vid);
+
+  if (Array.isArray(statuses) && statuses.length) query = query.in("status", statuses);
+  if (Array.isArray(allowedVisibilities)) query = query.in("visibility", allowedVisibilities);
+  if (!includeRemoved) query = query.eq("moderation_status", "clean");
+  if (resourceType) query = query.eq("resource_type", String(resourceType));
+  if (Array.isArray(resourceIds)) query = query.in("id", resourceIds.map(String));
+  if (q && String(q).trim()) {
+    const term = String(q).trim().replace(/[%,()]/g, " ");
+    query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%`);
+  }
+
+  query = query.order("created_at", { ascending: false }).limit(Math.min(Number(limit) || 50, 100));
+
+  const { data, error } = await query;
+  if (error) {
+    if (isMissingTableError(error)) return [];
+    throw error;
+  }
+  return data || [];
+}
+
+// ─── Links ──────────────────────────────────────────────────────────────────
+
+export async function createResourceLink(row, db = supabase) {
+  const { data, error } = await db.from("verse_resource_links").insert([row]).select(LINK_COLS).single();
+  if (error) {
+    if (isMissingTableError(error)) {
+      logger.warn({ verseId: row?.verse_id }, "verse_resource_links table missing — link not persisted");
+      return { ok: false, code: VERSE_RESOURCE_TABLES_ABSENT };
+    }
+    return { ok: false, code: error.code || "LINK_INSERT_FAILED", error };
+  }
+  return { ok: true, link: data };
+}
+
+export async function getResourceLinkById({ linkId, verseId }, db = supabase) {
+  const vid = num(verseId);
+  if (!linkId || vid == null) return null;
+  const { data, error } = await db
+    .from("verse_resource_links")
+    .select(LINK_COLS)
+    .eq("id", String(linkId))
+    .eq("verse_id", vid)
+    .maybeSingle();
+  if (error) {
+    if (isMissingTableError(error)) return null;
+    throw error;
+  }
+  return data || null;
+}
+
+export async function deleteResourceLink({ linkId, verseId }, db = supabase) {
+  const vid = num(verseId);
+  if (!linkId || vid == null) return { ok: false, removed: 0 };
+  const { data, error } = await db
+    .from("verse_resource_links")
+    .delete()
+    .eq("id", String(linkId))
+    .eq("verse_id", vid)
+    .select("id");
+  if (error) {
+    if (isMissingTableError(error)) return { ok: false, code: VERSE_RESOURCE_TABLES_ABSENT, removed: 0 };
+    throw error;
+  }
+  return { ok: true, removed: Array.isArray(data) ? data.length : 0 };
+}
+
+export async function listResourceLinks({ resourceId, verseId }, db = supabase) {
+  const vid = num(verseId);
+  if (!resourceId || vid == null) return [];
+  const { data, error } = await db
+    .from("verse_resource_links")
+    .select(LINK_COLS)
+    .eq("verse_id", vid)
+    .eq("resource_id", String(resourceId))
+    .order("created_at", { ascending: false });
+  if (error) {
+    if (isMissingTableError(error)) return [];
+    throw error;
+  }
+  return data || [];
+}
+
+export async function listLinksForScope({ verseId, scopeType, scopeId = null }, db = supabase) {
+  const vid = num(verseId);
+  if (vid == null) return [];
+  let query = db.from("verse_resource_links").select(LINK_COLS).eq("verse_id", vid).eq("scope_type", String(scopeType));
+  if (scopeType === "channel") query = query.eq("scope_id", String(scopeId));
+  else query = query.is("scope_id", null);
+  query = query.order("sort_index", { ascending: true }).order("created_at", { ascending: false });
+  const { data, error } = await query;
+  if (error) {
+    if (isMissingTableError(error)) return [];
+    throw error;
+  }
+  return data || [];
+}
+
+// Scope cleanup. Hard-deletes matching link rows; NEVER touches resource rows.
+// Idempotent — a clean scope returns { removed: 0 }. (R0 §8 / brief §9.)
+export async function removeResourceLinksForScope({ verseId, scopeType, scopeId = null }, db = supabase) {
+  const vid = num(verseId);
+  if (vid == null) return { ok: false, removed: 0 };
+  let query = db.from("verse_resource_links").delete().eq("verse_id", vid).eq("scope_type", String(scopeType));
+  if (scopeType === "channel") query = query.eq("scope_id", String(scopeId));
+  else query = query.is("scope_id", null);
+  const { data, error } = await query.select("id");
+  if (error) {
+    if (isMissingTableError(error)) return { ok: false, code: VERSE_RESOURCE_TABLES_ABSENT, removed: 0 };
+    throw error;
+  }
+  return { ok: true, removed: Array.isArray(data) ? data.length : 0 };
+}

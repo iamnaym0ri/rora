@@ -113,6 +113,13 @@ for (const arch of catalog.archetypes) {
     assert(`${label} defaultStarter valid`,      recipe.starters.some((s) => s.key === recipe.defaultStarter));
     assert(`${label} designControls present`,    recipe.designControls && typeof recipe.designControls === "object");
     assert(`${label} designPresets present`,     Array.isArray(recipe.designPresets) && recipe.designPresets.length >= 1);
+    assert(`${label} Resource Library support system present`,
+      Array.isArray(recipe.supportSystems)
+        && recipe.supportSystems.some((system) =>
+          system.key === "sharedResources"
+          && system.label === "Resource Library"
+          && /Command Panel/.test(system.description || "")
+        ));
   }
 }
 

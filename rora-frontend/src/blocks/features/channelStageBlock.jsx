@@ -6,6 +6,7 @@
 // trigger its useEffect deps to refetch.
 import { useMemo } from "react";
 import ChatBlock from "./chatBlock.jsx";
+import ChannelResourceShelf from "./channelResourceShelf.jsx";
 import { useVerse } from "../../verseContext.js";
 
 export default function ChannelStageBlock(props) {
@@ -130,6 +131,16 @@ export default function ChannelStageBlock(props) {
             </button>
           )}
         </div>
+      )}
+      {/* VERSE RESOURCES R3 — Channel Hub runtime resource shelf. Renders
+          "shared materials for this channel" above the chat. Self-hides for
+          non-managers when there is nothing to show, and for everyone when
+          there is no active channel. */}
+      {activeChannelId != null && (
+        <ChannelResourceShelf
+          channelId={activeChannelId}
+          channelName={activeChannel?.name || activeChannelSlug || null}
+        />
       )}
       <ChatBlock {...props} data={data} ui={ui} behavior={behavior} />
     </div>

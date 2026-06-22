@@ -23,6 +23,7 @@ import {
 import {
   Activity,
   BarChart3,
+  FolderOpen,
   LayoutDashboard,
   LifeBuoy,
   ListChecks,
@@ -40,10 +41,12 @@ import {
   resolveRecipeKeyFromRuntime,
 } from "../../commands/recipeLiveContext.js";
 import CommandPanelMembersSection from "./commandPanelMembersSection.jsx";
+import CommandPanelResourcesSection from "./commandPanelResourcesSection.jsx";
 import "../../verse.css";
 
 const COMMAND_SECTIONS = Object.freeze([
   { key: "overview", label: "Overview", Icon: LayoutDashboard, groups: ["navigation", "verse", "other"] },
+  { key: "resources", label: "Resources", Icon: FolderOpen, groups: ["resources"] },
   { key: "recipe", label: "Recipe Controls", Icon: SlidersHorizontal, groups: ["recipe", "owner"] },
   { key: "analytics", label: "Analytics", Icon: BarChart3, groups: ["stats"] },
   { key: "support", label: "Support", Icon: LifeBuoy, groups: ["support"] },
@@ -203,6 +206,7 @@ export default function CommandPanelBlock({ payload }) {
   // section and there's no global command query (global search still spans all
   // sections, including the member workflow commands).
   const showMembersDirectory = !query.trim() && activeSection === "members";
+  const showResourceLibrary = !query.trim() && activeSection === "resources";
 
   // Reset selection when filter changes.
   useEffect(() => { setActiveIndex(0); }, [query, activeSection]);
@@ -260,14 +264,14 @@ export default function CommandPanelBlock({ payload }) {
       event.preventDefault();
       // The Members directory owns its own interactions; the header input is
       // only a global command search there, so Enter must not run a hidden row.
-      if (showMembersDirectory) return;
+      if (showMembersDirectory || showResourceLibrary) return;
       const cmd = flat[activeIndex];
       if (cmd) runCommand(cmd);
     } else if (event.key === "Escape") {
       event.preventDefault();
       close();
     }
-  }, [flat, activeIndex, runCommand, close, showMembersDirectory]);
+  }, [flat, activeIndex, runCommand, close, showMembersDirectory, showResourceLibrary]);
 
   if (!panelEnabled) {
     return (
@@ -383,12 +387,15 @@ export default function CommandPanelBlock({ payload }) {
               : (COMMAND_SECTIONS.find((s) => s.key === activeSection)?.label || "Overview")}
           </div>
           {showMembersDirectory && <CommandPanelMembersSection />}
-          {!showMembersDirectory && flat.length === 0 && (
+          {showResourceLibrary && (
+            <CommandPanelResourcesSection initialAction={payload?.resourceAction || null} />
+          )}
+          {!showMembersDirectory && !showResourceLibrary && flat.length === 0 && (
             <div className="v-command-panel-empty" data-role="command-panel-empty">
               {query ? `No commands match "${query}".` : "No commands are available in this section yet."}
             </div>
           )}
-          {!showMembersDirectory && grouped.map((group) => (
+          {!showMembersDirectory && !showResourceLibrary && grouped.map((group) => (
             <div className="v-command-panel-group" key={group.key} data-group={group.key}>
               <div className="v-command-panel-group-label">{group.label}</div>
               {group.items.map((cmd) => {

@@ -5,11 +5,36 @@ import { z } from "zod";
 // Accepts authenticated member reports about a message, channel, user,
 // post, or the verse itself. Numeric ids may arrive as either number or
 // stringified int (the rest of the verse api accepts both shapes).
+//
+// VERSE RESOURCES R4 — adds `resource` as a report target. The resource id
+// rides in `message_id` (the overloaded object-id column, exactly like
+// `post`); the moderation service disambiguates by `target_type`. Channel
+// placement (where the resource was reported FROM) travels in `context`, never
+// as the moderation target — the target is always `resource` / resource_id.
+// `resource_link` is deliberately NOT a target type (R0 decision lock).
 
 const numericId = z.union([
   z.number().int().positive(),
   z.string().regex(/^\d+$/),
 ]);
+
+// String- or number-shaped id (resource ids are uuids, channel ids are ints).
+const looseId = z.union([numericId, z.string().trim().min(1).max(200)]);
+
+// R4 placement context — carried into the report snapshot as `reported_from`.
+// Unknown keys are stripped by zod; this is metadata, NOT the moderation target.
+const reportContextSchema = z
+  .object({
+    link_id: looseId.optional().nullable(),
+    scope_type: z.enum(["verse", "channel"]).optional().nullable(),
+    scope_id: looseId.optional().nullable(),
+    channel_id: numericId.optional().nullable(),
+    channel_slug: z.string().trim().max(200).optional().nullable(),
+    channel_name: z.string().trim().max(200).optional().nullable(),
+    surface: z.string().trim().max(80).optional().nullable(),
+  })
+  .optional()
+  .nullable();
 
 const REASONS = [
   "spam",
@@ -25,7 +50,7 @@ const REASONS = [
 const SEVERITIES = ["low", "normal", "high", "urgent"];
 
 export const verseModerationReportCreateSchema = z.object({
-  target_type: z.enum(["message", "channel", "user", "verse", "post"]),
+  target_type: z.enum(["message", "channel", "user", "verse", "post", "resource"]),
   channel_id: numericId.optional().nullable(),
   room_id: numericId.optional().nullable(),
   // Feed/profile post reports. Validated against the verse and persisted into
@@ -42,6 +67,10 @@ export const verseModerationReportCreateSchema = z.object({
   reason: z.enum(REASONS),
   details: z.string().trim().max(2000).optional().nullable(),
   severity: z.enum(SEVERITIES).optional(),
+  // R4 — resource report placement context (link/scope/channel + surface). The
+  // service merges this into the report snapshot's `reported_from`. Ignored for
+  // non-resource targets.
+  context: reportContextSchema,
 });
 
 export const VERSE_MODERATION_REASONS = REASONS;

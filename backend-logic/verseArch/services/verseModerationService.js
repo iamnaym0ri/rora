@@ -27,6 +27,13 @@ import { getCadenceById } from "../openHoursCadence/cadenceModel.js";
 // user text is still a prompt_response; this branch verifies the spotlight row
 // itself belongs to the same verse and exposes the wrapped response id.
 import { getFeaturedResponseById } from "../openHoursGA/openHoursGAModel.js";
+// VERSE RESOURCES R4 — resource moderation target. Resolve a resource to THIS
+// verse (cross-verse fence in the model), gate by reporter viewability (pure
+// evaluator), and snapshot public-safe metadata only. The remove/restore state
+// change goes through the resource service (reached from the report PATCH).
+import { getResourceById } from "../resources/verseResourceModel.js";
+import { canViewResource, normalizeContext as normalizeResourceContext } from "../resources/verseResourcePermissions.js";
+import { moderateResource as moderateResourceTargetDefault } from "../resources/verseResourceService.js";
 
 const MISSING_TABLE_CODES = new Set(["42P01", "PGRST205"]);
 
@@ -49,6 +56,77 @@ function clean(value, max = 2000) {
   const s = String(value).trim();
   if (!s) return null;
   return s.slice(0, max);
+}
+
+function urlDomain(url) {
+  if (!url) return null;
+  try { return new URL(String(url)).host || null; } catch { return null; }
+}
+
+// VERSE RESOURCES R4 — public-safe report snapshot for a resource target.
+// Captures the metadata a moderator needs to review what was reported and where
+// it appeared. PRIVACY: file-backed resources expose only mime/size/filename +
+// `storage_public_safe: true` — never a raw/signed/private URL, and never any
+// claim of byte privacy. Link resources expose only the URL domain. The
+// `reported_from` block carries the channel placement context (the report
+// ORIGIN), never the moderation target — the target stays resource/resource_id.
+export function buildResourceReportSnapshot({ resource, verseId, context = null }) {
+  const fileBacked = ["file", "image", "pdf"].includes(String(resource.resource_type));
+  const snapshot = {
+    kind: "resource",
+    resource_id: String(resource.id),
+    verse_id: Number(resource.verse_id ?? verseId),
+    title: resource.title || null,
+    description: resource.description || null,
+    resource_type: resource.resource_type || null,
+    visibility: resource.visibility || "members",
+    status: resource.status || "active",
+    moderation_status: resource.moderation_status || "clean",
+    created_by_user_id: resource.created_by_user_id != null ? Number(resource.created_by_user_id) : null,
+    created_by_subaccount_id: resource.created_by_subaccount_id != null ? Number(resource.created_by_subaccount_id) : null,
+    created_at: resource.created_at || null,
+  };
+  if (String(resource.resource_type) === "link") {
+    snapshot.url_domain = urlDomain(resource.url);
+  }
+  if (fileBacked) {
+    // R6: report the ACTUAL storage posture. NEVER a public_url, signed_url, or
+    // raw private URL — only bounded metadata + the access mode. A private file
+    // is storage_public_safe:false (the bytes are not world-readable); a
+    // public/legacy file remains storage_public_safe:true. No object key or
+    // bucket is included either.
+    const accessMode = String(resource.storage_access_mode || "public").toLowerCase() === "private"
+      ? "private"
+      : "public";
+    snapshot.storage = {
+      mime_type: resource.mime_type || null,
+      size_bytes: Number.isFinite(Number(resource.size_bytes)) ? Number(resource.size_bytes) : null,
+      original_filename: resource.original_filename || null,
+      // accessMode is "public" for legacy/public files and "private" for
+      // signed-access files. No boolean field is named with the words
+      // "private"/"signed"/"secure" so a public snapshot stays free of any
+      // privacy substring (the moderation contract asserts that). Private-ness
+      // is read from the accessMode value.
+      storage_access_mode: accessMode,
+      storage_public_safe: accessMode !== "private",
+    };
+  }
+  const ctx = context && typeof context === "object" ? context : null;
+  if (ctx) {
+    const reportedFrom = {
+      link_id: ctx.link_id != null ? String(ctx.link_id) : null,
+      scope_type: ctx.scope_type || null,
+      scope_id: ctx.scope_id != null ? String(ctx.scope_id) : null,
+      channel_id: ctx.channel_id != null ? Number(ctx.channel_id) : null,
+      channel_slug: ctx.channel_slug || ctx.channel_name || null,
+      surface: ctx.surface || null,
+    };
+    // Only attach when at least one field is meaningful.
+    if (Object.values(reportedFrom).some((v) => v != null)) {
+      snapshot.reported_from = reportedFrom;
+    }
+  }
+  return snapshot;
 }
 
 // ─── Validation helpers ─────────────────────────────────────────────
@@ -98,6 +176,11 @@ export async function ensureTargetBelongsToVerse({
   messageId,
   reportedUserId,
   postId,
+  // R4 — reporter identity/role + placement context, used only by the resource
+  // branch to gate viewability and snapshot the report origin.
+  reporterUserId = null,
+  reporterRole = null,
+  reportContext = null,
   db = supabase,
 }) {
   if (targetType === "verse") return { ok: true };
@@ -360,6 +443,46 @@ export async function ensureTargetBelongsToVerse({
       return { ok: false, code: 500, error: "open_hours_featured_response lookup failed" };
     }
   }
+  // VERSE RESOURCES R4 — resource target. The resource id rides in `message_id`
+  // (the overloaded object-id column, like post/prompt/hearth_drop). The model
+  // read is verse-scoped, so a resource from another verse fails closed (404),
+  // and a not-yet-applied resources table degrades to 404 (never a 500). The
+  // reporter must be able to SEE the resource (members never report owner_only/
+  // removed/deleted rows); managers may still resolve an already-removed one.
+  if (targetType === "resource") {
+    const id = messageId || postId;
+    if (!id) return { ok: false, code: 400, error: "resource id required" };
+    try {
+      const resource = await getResourceById({ resourceId: String(id), verseId: Number(verseId) }, db);
+      if (!resource) return { ok: false, code: 404, error: "resource not in this verse" };
+      // Build a viewer context from the reporter's resolved role. The report
+      // route only admits active members / the owner, so we synthesize an ACTIVE
+      // membership (the evaluator gates manager status on active membership);
+      // canViewResource then enforces visibility + lifecycle (owner_only/removed/
+      // deleted hidden from non-managers, visible to owner/mod managers).
+      const viewer = normalizeResourceContext({
+        userId: reporterUserId != null ? Number(reporterUserId) : null,
+        membership: { status: "active", role: reporterRole || "member" },
+        verseAccessAllows: true,
+      });
+      if (!canViewResource(viewer, resource)) {
+        // Fail closed without leaking existence to a reporter who can't see it.
+        return { ok: false, code: 404, error: "resource not in this verse" };
+      }
+      return {
+        ok: true,
+        target: {
+          kind: "resource",
+          resourceId: String(resource.id),
+          verseId: Number(verseId),
+          snapshot: buildResourceReportSnapshot({ resource, verseId, context: reportContext }),
+        },
+      };
+    } catch (err) {
+      logger.warn({ err, id, verseId }, "resource target lookup failed for report");
+      return { ok: false, code: 500, error: "resource lookup failed" };
+    }
+  }
   return { ok: false, code: 400, error: "unknown target_type" };
 }
 
@@ -466,6 +589,9 @@ async function recordModerationAudit({
 export async function createReport({
   verseId,
   reporterUserId,
+  // R4 — reporter's resolved role ("owner"/"mod"/membership role). Used by the
+  // resource branch to gate viewability; non-resource targets ignore it.
+  reporterRole = null,
   body,
   db = supabase,
   auditRecorder = recordVerseAuditEvent,
@@ -484,6 +610,8 @@ export async function createReport({
   const postId          = body?.post_id != null ? String(body.post_id) : null;
   const reportedUserId  = body?.reported_user_id ? Number(body.reported_user_id) : null;
   const severity        = body?.severity ? String(body.severity).toLowerCase() : "normal";
+  // R4 — resource placement context (link/scope/channel + surface).
+  const reportContext   = body?.context && typeof body.context === "object" ? body.context : null;
 
   const targetCheck = await ensureTargetBelongsToVerse({
     verseId,
@@ -493,9 +621,19 @@ export async function createReport({
     messageId,
     reportedUserId,
     postId,
+    reporterUserId,
+    reporterRole,
+    reportContext,
     db,
   });
   if (!targetCheck.ok) return targetCheck;
+
+  // R4 — resource report snapshot (public-safe metadata + placement context).
+  // Persisted into the "created" moderation-action metadata (the existing
+  // structure that carries per-report context) and echoed back to the caller.
+  const resourceSnapshot = targetCheck.target?.kind === "resource"
+    ? targetCheck.target.snapshot
+    : null;
 
   const row = {
     verse_id: Number(verseId),
@@ -538,7 +676,14 @@ export async function createReport({
       from_status: null,
       to_status: "open",
       note: null,
-      metadata: { target_type: targetType, reason: row.reason },
+      metadata: {
+        target_type: targetType,
+        reason: row.reason,
+        // R4 — resource snapshot rides in the created-action metadata so the
+        // report carries what was reported + where it appeared, without a new
+        // reports column. Null for every non-resource target.
+        ...(resourceSnapshot ? { resource_snapshot: resourceSnapshot } : {}),
+      },
     },
   });
   if (!actionResult.ok) {
@@ -560,7 +705,7 @@ export async function createReport({
     actionId: actionResult.action?.id || null,
   });
 
-  return { ok: true, report: data, available: true };
+  return { ok: true, report: data, snapshot: resourceSnapshot, available: true };
 }
 
 export async function listReports({
@@ -574,6 +719,41 @@ export async function listReports({
 }) {
   if (!verseId) return { available: true, reports: [], nextCursor: null };
   const cap = clampNumber(limit, 100) || 50;
+  async function hydrateResourceSnapshots(rows) {
+    const resourceReportIds = (Array.isArray(rows) ? rows : [])
+      .filter((row) => String(row?.target_type || "").toLowerCase() === "resource")
+      .map((row) => Number(row.id))
+      .filter((id) => Number.isFinite(id));
+    if (resourceReportIds.length === 0) return rows;
+    try {
+      const { data, error } = await db
+        .from("verse_moderation_actions")
+        .select("id, report_id, metadata")
+        .in("report_id", resourceReportIds)
+        .eq("action", "created")
+        .order("id", { ascending: true });
+      if (error) {
+        if (isMissingTable(error)) return rows;
+        logger.warn({ err: error, verseId }, "resource report snapshot hydration failed");
+        return rows;
+      }
+      const byReport = new Map();
+      for (const action of Array.isArray(data) ? data : []) {
+        const reportId = Number(action?.report_id);
+        const snapshot = action?.metadata?.resource_snapshot;
+        if (!Number.isFinite(reportId) || !snapshot || typeof snapshot !== "object") continue;
+        if (!byReport.has(reportId)) byReport.set(reportId, snapshot);
+      }
+      if (byReport.size === 0) return rows;
+      return rows.map((row) => {
+        const snapshot = byReport.get(Number(row.id));
+        return snapshot ? { ...row, resource_snapshot: snapshot } : row;
+      });
+    } catch (err) {
+      logger.warn({ err, verseId }, "resource report snapshot hydration threw");
+      return rows;
+    }
+  }
   try {
     let q = db
       .from("verse_moderation_reports")
@@ -593,7 +773,7 @@ export async function listReports({
     }
     const rows = Array.isArray(data) ? data : [];
     const nextCursor = rows.length === cap ? rows[rows.length - 1]?.id || null : null;
-    return { available: true, reports: rows, nextCursor };
+    return { available: true, reports: await hydrateResourceSnapshots(rows), nextCursor };
   } catch (err) {
     logger.error({ err, verseId }, "listReports threw");
     return { available: true, reports: [], nextCursor: null, error: "read_failed" };
@@ -616,6 +796,8 @@ export async function patchReport({
   body,
   db = supabase,
   auditRecorder = recordVerseAuditEvent,
+  // R4 — injectable so the contract test can stub the resource state change.
+  moderateResourceTarget = moderateResourceTargetDefault,
 }) {
   if (!verseId || !reportId || !actorUserId) {
     return { ok: false, code: 400, error: "missing verseId/reportId/actorUserId" };
@@ -639,6 +821,38 @@ export async function patchReport({
 
   const nextStatus = body?.status ? String(body.status).toLowerCase() : null;
   const note = clean(body?.resolution_note, 2000);
+  // R4 — optional target state change applied alongside the report transition.
+  // Honored only for resource targets; ignored (and reported) for others.
+  const rawResolutionAction = body?.resolution_action ? String(body.resolution_action).toLowerCase() : null;
+  const isResourceTarget = String(existing.target_type || "").toLowerCase() === "resource";
+  const resolutionAction = rawResolutionAction && isResourceTarget ? rawResolutionAction : null;
+
+  // R4 — apply remove/restore to the reported resource. Fail-soft: the report
+  // transition is the primary action, so a resource state-change failure is
+  // logged and surfaced in the result but never fails the patch. The resource
+  // id rides in `existing.message_id` (the object-id carrier used at create).
+  async function applyResourceResolution() {
+    if (!resolutionAction) return null;
+    const moderationStatus = resolutionAction === "remove_target" ? "removed" : "clean";
+    const resourceId = existing.message_id != null ? String(existing.message_id) : null;
+    if (!resourceId) {
+      logger.warn({ verseId, reportId }, "resource resolution requested but report has no resource id");
+      return { ok: false, error: "missing_resource_id" };
+    }
+    try {
+      const result = await moderateResourceTarget(
+        { verseId: Number(verseId), resourceId, moderationStatus, actor: { userId: Number(actorUserId) }, reason: existing.reason || null, reportId: Number(reportId) },
+        db,
+      );
+      if (!result?.ok) {
+        logger.warn({ verseId, reportId, resourceId, result }, "resource resolution state change failed (non-fatal)");
+      }
+      return result || { ok: false };
+    } catch (err) {
+      logger.error({ err, verseId, reportId, resourceId }, "resource resolution threw (non-fatal)");
+      return { ok: false, error: "resource_moderation_threw" };
+    }
+  }
 
   if (nextStatus && nextStatus !== existing.status) {
     const allowed = ALLOWED_TRANSITIONS[existing.status] || new Set();
@@ -661,6 +875,12 @@ export async function patchReport({
   if (note != null) updates.resolution_note = note;
 
   if (Object.keys(updates).length === 0) {
+    // No report-field change, but a resource state change may still be requested
+    // (e.g. "remove the resource" without transitioning the report).
+    if (resolutionAction) {
+      const resourceModeration = await applyResourceResolution();
+      return { ok: true, report: existing, resourceModeration, available: true };
+    }
     return { ok: true, report: existing, available: true };
   }
 
@@ -695,13 +915,16 @@ export async function patchReport({
       from_status: existing.status,
       to_status: nextStatus || existing.status,
       note,
-      metadata: {},
+      metadata: resolutionAction ? { resolution_action: resolutionAction } : {},
     },
   });
   if (!actionResult.ok) {
     await rollbackReportPatch({ db, existing, reportId, verseId, updateKeys });
     return actionResult;
   }
+
+  // R4 — apply the resource state change after the report transition is durable.
+  const resourceModeration = await applyResourceResolution();
 
   await recordModerationAudit({
     auditRecorder,
@@ -717,7 +940,7 @@ export async function patchReport({
     actionId: actionResult.action?.id || null,
   });
 
-  return { ok: true, report: updated, available: true };
+  return { ok: true, report: updated, resourceModeration, available: true };
 }
 
 // ─── Moderation summary (used by recipeState badge) ─────────────────

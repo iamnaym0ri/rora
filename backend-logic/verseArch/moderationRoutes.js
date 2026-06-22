@@ -88,6 +88,8 @@ router.post(
       const result = await moderationService.createReport({
         verseId,
         reporterUserId: userId,
+        // R4 — reporter role gates resource viewability in the service resolver.
+        reporterRole: access.role || (access.isOwner ? "owner" : "member"),
         body: req.body,
       });
       if (!result.ok) {

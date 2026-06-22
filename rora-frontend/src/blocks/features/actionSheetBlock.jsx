@@ -25,6 +25,7 @@ import {
   resolveRecipeKeyFromRuntime,
   rowValue,
 } from "../../commands/recipeLiveContext.js";
+import { resourceSnapshotDisplayRows } from "../../api/channelResourceShelf.js";
 import "../../verse.css";
 
 // ─── Sheet registry ────────────────────────────────────────────────────────
@@ -2192,6 +2193,9 @@ function ModerationQueueSheet({ ctx, close }) {
   const [available, setAvailable] = useState(true);
   const [reports, setReports]   = useState([]);
   const [actingId, setActingId] = useState(null);
+  const resourceSnapshotRows = useCallback((report) => (
+    resourceSnapshotDisplayRows(report?.resource_snapshot || report?.resourceSnapshot || report?.metadata?.resource_snapshot)
+  ), []);
 
   const reload = useCallback(async () => {
     if (!allowed || !ctx?.verseId) return;
@@ -2214,14 +2218,18 @@ function ModerationQueueSheet({ ctx, close }) {
 
   useEffect(() => { reload(); }, [reload]);
 
-  const act = useCallback(async (report, nextStatus) => {
+  // R4 — `resolutionAction` ("remove_target" | "restore_target") rides along
+  // when an owner/mod resolves a resource report; the backend applies the
+  // verse_resources.moderation_status change (ignored for non-resource targets).
+  const act = useCallback(async (report, nextStatus, resolutionAction = null) => {
     if (!ctx?.verseId || !report?.id || actingId) return;
     setActingId(report.id);
     setError("");
     try {
-      await axios.patch(`/verses/${ctx.verseId}/moderation/reports/${report.id}`, {
-        status: nextStatus,
-      });
+      const patch = {};
+      if (nextStatus) patch.status = nextStatus;
+      if (resolutionAction) patch.resolution_action = resolutionAction;
+      await axios.patch(`/verses/${ctx.verseId}/moderation/reports/${report.id}`, patch);
       await reload();
     } catch (e) {
       setError(e?.response?.data?.error || "Action failed");
@@ -2294,28 +2302,40 @@ function ModerationQueueSheet({ ctx, close }) {
       )}
       {available && reports.length > 0 && (
         <div className="v-sheet-row" data-role="moderation-queue-list">
-          {reports.map((r) => (
-            <div
-              key={`report-${r.id}`}
-              className="v-sheet-pin-body"
-              data-role="moderation-queue-row"
-              data-report-id={r.id}
-              data-status={r.status}
-              data-target-type={r.target_type}
-            >
-              <strong>
-                #{r.id} · {r.target_type} · {r.reason}
-              </strong>
-              <div data-role="moderation-queue-meta">
-                status: {r.status} · severity: {r.severity}
-                {r.target_type === "post" && r.message_id ? ` · post: ${r.message_id}` : ""}
-                {r.channel_id ? ` · channel: ${r.channel_id}` : ""}
-                {r.reported_user_id ? ` · user: ${r.reported_user_id}` : ""}
-                {r.reporter_user_id ? ` · by: ${r.reporter_user_id}` : ""}
-              </div>
-              {r.details && (
-                <div data-role="moderation-queue-details">{r.details}</div>
-              )}
+          {reports.map((r) => {
+            const snapshotRows = resourceSnapshotRows(r);
+            return (
+              <div
+                key={`report-${r.id}`}
+                className="v-sheet-pin-body"
+                data-role="moderation-queue-row"
+                data-report-id={r.id}
+                data-status={r.status}
+                data-target-type={r.target_type}
+              >
+                <strong>
+                  #{r.id} · {r.target_type} · {r.reason}
+                </strong>
+                <div data-role="moderation-queue-meta">
+                  status: {r.status} · severity: {r.severity}
+                  {r.target_type === "post" && r.message_id ? ` · post: ${r.message_id}` : ""}
+                  {r.target_type === "resource" && r.message_id ? ` · resource: ${r.message_id}` : ""}
+                  {r.channel_id ? ` · channel: ${r.channel_id}` : ""}
+                  {r.reported_user_id ? ` · user: ${r.reported_user_id}` : ""}
+                  {r.reporter_user_id ? ` · by: ${r.reporter_user_id}` : ""}
+                </div>
+                {snapshotRows.length > 0 ? (
+                  <div className="v-sheet-resourceSnapshot" data-role="moderation-resource-snapshot">
+                    {snapshotRows.map((row) => (
+                      <span key={row.key}>
+                        <strong>{row.label}</strong> {row.value}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+                {r.details && (
+                  <div data-role="moderation-queue-details">{r.details}</div>
+                )}
               <div data-role="moderation-queue-actions" className="v-sheet-foot">
                 {r.target_type === "post" && r.message_id ? (
                   <button
@@ -2379,7 +2399,32 @@ function ModerationQueueSheet({ ctx, close }) {
                     >
                       Resolve
                     </button>
+                    {r.target_type === "resource" && (
+                      <button
+                        type="button"
+                        className="v-sheet-btn danger"
+                        onClick={() => act(r, "resolved", "remove_target")}
+                        disabled={actingId === r.id}
+                        data-action="resolve-remove-resource"
+                        title="Resolve and remove this resource from the Verse"
+                      >
+                        Resolve &amp; remove resource
+                      </button>
+                    )}
                   </>
+                )}
+                {r.target_type === "resource"
+                  && (r.status === "resolved" || r.status === "dismissed") && (
+                  <button
+                    type="button"
+                    className="v-sheet-btn secondary"
+                    onClick={() => act(r, null, "restore_target")}
+                    disabled={actingId === r.id}
+                    data-action="restore-resource"
+                    title="Restore this resource (clear the moderation removal)"
+                  >
+                    Restore resource
+                  </button>
                 )}
                 {r.status === "escalated" && ctx?.isOwner && (
                   <>
@@ -2403,9 +2448,10 @@ function ModerationQueueSheet({ ctx, close }) {
                     </button>
                   </>
                 )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
       <div className="v-sheet-foot">
@@ -2455,6 +2501,10 @@ function ReportTargetSheet({ payload, close, ctx }) {
       if (payload?.message_id != null) body.message_id = payload.message_id;
       if (payload?.post_id != null) body.post_id = payload.post_id;
       if (payload?.reported_user_id) body.reported_user_id = payload.reported_user_id;
+      // R4 — resource reports carry placement context (link/scope/channel +
+      // surface). The backend merges it into the snapshot's reported_from; the
+      // moderation target stays the resource.
+      if (payload?.context && typeof payload.context === "object") body.context = payload.context;
       const res = await axios.post(`/verses/${ctx.verseId}/moderation/reports`, body);
       if (res.data?.available === false) {
         setError("Reporting backend is not available in this environment yet.");

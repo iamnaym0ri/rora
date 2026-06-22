@@ -1,0 +1,92 @@
+// VERSE RESOURCES — R1 Controller (HTTP boundary)
+// Mirrors the Open Hours GA controller guard pattern: resolve verseId + userId,
+// translate the service `{ ok, httpStatus, code, error }` envelope into JSON,
+// and convert thrown errors into a single 500. All routes are verse-scoped by
+// :id and authenticated.
+
+import { logger } from "../../shared/logger.js";
+import * as service from "./verseResourceService.js";
+
+function verseId(req) {
+  const n = Number(req.params.id);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+function userId(req) {
+  return req.session?.user?.id || req.user?.id || null;
+}
+
+function send(res, result) {
+  if (result && result.ok) return res.json(result);
+  const status = result?.httpStatus || 400;
+  return res.status(status).json({ error: result?.error || "request failed", code: result?.code || "ERROR" });
+}
+
+function guard(handler, label) {
+  return async (req, res) => {
+    const vid = verseId(req);
+    if (vid == null) return res.status(400).json({ error: "valid verse id required", code: "BAD_VERSE_ID" });
+    const uid = userId(req);
+    if (!uid) return res.status(401).json({ error: "Unauthorized", code: "UNAUTHENTICATED" });
+    try {
+      return await handler({ req, res, vid, uid });
+    } catch (err) {
+      logger.error({ err, context: `verseResources.${label}`, verseId: vid }, `Verse resources ${label} failed`);
+      return res.status(500).json({ error: "Verse resources request failed", code: "INTERNAL" });
+    }
+  };
+}
+
+export const listResources = guard(async ({ req, res, vid, uid }) => {
+  return send(res, await service.listResources({ verseId: vid, userId: uid }, req.query || {}));
+}, "listResources");
+
+// R3 — Channel Hub runtime adapter read. Returns the resources placed in a
+// channel scope as { link, resource } pairs so the runtime shelf gets the
+// link id it needs to detach. Permission/visibility/narrow-only access is
+// enforced by the service (listScopeResources → canViewResource), so this is
+// not a privileged shortcut around the R1 evaluator.
+export const listChannelResources = guard(async ({ req, res, vid, uid }) => {
+  return send(res, await service.listScopeResources({ verseId: vid, userId: uid }, "channel", String(req.params.channelId)));
+}, "listChannelResources");
+
+export const createResource = guard(async ({ req, res, vid, uid }) => {
+  const file = req.file || null;
+  return send(res, await service.createResource({ verseId: vid, userId: uid }, req.body || {}, file));
+}, "createResource");
+
+export const getResource = guard(async ({ req, res, vid, uid }) => {
+  return send(res, await service.getResource({ verseId: vid, userId: uid }, req.params.resourceId));
+}, "getResource");
+
+// R6 — permission-gated file access. Returns a public URL (public/legacy files)
+// or a short-lived signed URL (private files) ONLY after the service has run
+// canViewResource. No signed URL is ever produced for a viewer who cannot see
+// the resource, and the URL is never persisted.
+export const getResourceAccess = guard(async ({ req, res, vid, uid }) => {
+  return send(res, await service.getResourceAccess({ verseId: vid, userId: uid }, req.params.resourceId));
+}, "getResourceAccess");
+
+export const updateResource = guard(async ({ req, res, vid, uid }) => {
+  return send(res, await service.updateResource({ verseId: vid, userId: uid }, req.params.resourceId, req.body || {}));
+}, "updateResource");
+
+export const archiveResource = guard(async ({ req, res, vid, uid }) => {
+  return send(res, await service.archiveResource({ verseId: vid, userId: uid }, req.params.resourceId));
+}, "archiveResource");
+
+export const deleteResource = guard(async ({ req, res, vid, uid }) => {
+  return send(res, await service.deleteResource({ verseId: vid, userId: uid }, req.params.resourceId));
+}, "deleteResource");
+
+export const listLinks = guard(async ({ req, res, vid, uid }) => {
+  return send(res, await service.listLinks({ verseId: vid, userId: uid }, req.params.resourceId));
+}, "listLinks");
+
+export const attachResource = guard(async ({ req, res, vid, uid }) => {
+  return send(res, await service.attachResource({ verseId: vid, userId: uid }, req.params.resourceId, req.body || {}));
+}, "attachResource");
+
+export const detachResource = guard(async ({ req, res, vid, uid }) => {
+  return send(res, await service.detachResource({ verseId: vid, userId: uid }, req.params.resourceId, req.params.linkId));
+}, "detachResource");

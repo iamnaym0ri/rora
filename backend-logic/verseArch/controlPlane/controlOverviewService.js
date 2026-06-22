@@ -30,6 +30,7 @@ import { getVerseAnalyticsSummary } from "../services/verseAnalyticsService.js";
 import { getModerationSummary } from "../services/verseModerationService.js";
 import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";
 import { INSTANCE_TELEMETRY_CLASSIFICATION } from "../../roraArch/services/analyticsInstanceContext.js";
+import { getResourceStatusSummary } from "../resources/verseResourceModel.js";
 
 const require = createRequire(import.meta.url);
 const { getBehaviorPolicyDefaults } = require("../templateCompiler/behaviorContract.cjs");
@@ -101,6 +102,7 @@ function buildManifestSummary(manifest) {
       chatRoom:       manifest.capabilities?.chatRoom       === true,
       discoveryRail:  manifest.capabilities?.discoveryRail  === true,
       gathering:      manifest.capabilities?.gathering      === true,
+      resources:      true,
     },
     surfaces:         Array.isArray(manifest.surfaces) ? manifest.surfaces.slice() : [],
     behaviors:        summarizeBehaviors(manifest.behaviors),
@@ -163,10 +165,11 @@ function humanReadableBehavior(b) {
 
 async function buildCapabilitySummary({ verseId, manifest }) {
   const caps = manifest?.capabilities || {};
-  const [activeRooms, totalRooms, totalBoards] = await Promise.all([
+  const [activeRooms, totalRooms, totalBoards, resourceStatus] = await Promise.all([
     safeCount(() => verseModel.countActivePublicRooms({ verseId })),
     safeCount(() => verseModel.countVerseRooms({ verseId })),
     safeCount(() => verseModel.countVerseBoards(verseId)),
+    safeValue(() => getResourceStatusSummary({ verseId }), null),
   ]);
 
   return {
@@ -190,6 +193,37 @@ async function buildCapabilitySummary({ verseId, manifest }) {
       artifactCount: null,
       artifactCountAvailable: false,
       reason: "Gathering surface not implemented yet.",
+    },
+    resources: {
+      active: resourceStatus?.available === true,
+      artifactCount: resourceStatus?.totalResources ?? null,
+      activeArtifactCount: resourceStatus?.activeResources ?? null,
+      archivedArtifactCount: resourceStatus?.archivedResources ?? null,
+      removedArtifactCount: resourceStatus?.removedResources ?? null,
+      channelLinkedArtifactCount: resourceStatus?.channelLinkedResources ?? null,
+      privateFileCount: resourceStatus?.privateFileResources ?? null,
+      publicFileCount: resourceStatus?.publicFileResources ?? null,
+      artifactCountAvailable: resourceStatus?.available === true,
+      reason: resourceStatus?.available === true
+        ? null
+        : (resourceStatus?.reason || "Verse Resource tables/status are unavailable."),
+      status: {
+        tablesAvailable: resourceStatus?.tables?.resources === true && resourceStatus?.tables?.links === true,
+        resourceTableAvailable: resourceStatus?.tables?.resources === true,
+        linkTableAvailable: resourceStatus?.tables?.links === true,
+        apiAvailable: resourceStatus?.apiAvailable === true,
+        // R6: signed/private file storage is implemented (storageMode
+        // "signed_private"). publicSafeStorage stays true because legacy/public
+        // files remain supported in parallel.
+        storageMode: resourceStatus?.storageMode || "signed_private",
+        publicSafeStorage: resourceStatus?.publicSafeStorage !== false,
+        privateFilesAvailable: resourceStatus?.privateFilesAvailable === true,
+        privateStorageProvisioned: resourceStatus?.privateStorageProvisioned === true,
+        privateStorageBucket: resourceStatus?.privateStorageBucket || null,
+        signedUrlTtlSeconds: resourceStatus?.signedUrlTtlSeconds ?? null,
+        firstRuntimeAdapter: resourceStatus?.firstRuntimeAdapter || "channel_hub",
+        moderationEnabled: resourceStatus?.moderationEnabled !== false,
+      },
     },
   };
 }

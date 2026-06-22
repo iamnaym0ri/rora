@@ -1,0 +1,513 @@
+// VERSE RESOURCES — R1 Core Backend Contract Test
+// ----------------------------------------------------------------------------
+// Backend-only contract test for the R1 resource substrate. Covers brief §10:
+//   §10.1 type registry, §10.2 visibility/permissions, §10.3 narrow-only link
+//   access, §10.4 scope support, §10.5 cross-verse safety, §10.6 lifecycle,
+//   §10.7 cleanup helper, §10.8 storage stance.
+//
+// Strategy (no live Postgres available in this harness):
+//   * registry / permissions / schemas / service pure helpers → tested directly.
+//   * model + service orchestration → driven against an in-memory fake supabase
+//     client (chainable query builder) injected via the `db = supabase` seam
+//     (mirrors verseModerationService's injectable db convention). The recipe-
+//     instance resolver and owner-audit writer are overridden via the service's
+//     `__deps` seam so the run is deterministic and network-free.
+// What is mocked is called out explicitly in the R1 report §12 Tests Run.
+
+// Fake env so importing ../shared/db.js does not throw at module load.
+process.env.SUPABASE_URL ||= "https://example.invalid";
+process.env.SUPABASE_SERVICE_ROLE_KEY ||= "test-service-role-key";
+
+const registry = await import("../verseArch/resources/resourceTypeRegistry.js");
+const perms = await import("../verseArch/resources/verseResourcePermissions.js");
+const schemas = await import("../verseArch/resources/verseResourceSchemas.js");
+const model = await import("../verseArch/resources/verseResourceModel.js");
+const service = await import("../verseArch/resources/verseResourceService.js");
+
+let passed = 0;
+let failed = 0;
+const failures = [];
+
+function assert(label, value) {
+  if (value) { passed += 1; return; }
+  failed += 1;
+  failures.push(`✗ ${label}`);
+}
+
+async function assertAsync(label, fn) {
+  try {
+    assert(label, await fn());
+  } catch (err) {
+    failed += 1;
+    failures.push(`✗ ${label} — threw: ${err?.message || err}`);
+  }
+}
+
+// ─── In-memory fake supabase client ─────────────────────────────────────────
+function makeMemoryDb(seed = {}) {
+  const tables = {};
+  for (const [k, v] of Object.entries(seed)) tables[k] = v.map((r) => ({ ...r }));
+  const ensure = (t) => (tables[t] ||= []);
+  const calls = [];
+  let counter = 0;
+
+  class Query {
+    constructor(table) {
+      this.table = table;
+      this.filters = [];
+      this.orFilter = null;
+      this._action = "select";
+      this._payload = null;
+      this._head = false;
+      this._order = [];
+      this._limit = null;
+      this._range = null;
+    }
+    select(_cols, opts) {
+      if (opts && opts.head) this._head = true;
+      return this;
+    }
+    insert(rows) { this._action = "insert"; this._payload = Array.isArray(rows) ? rows : [rows]; return this; }
+    update(patch) { this._action = "update"; this._payload = patch; return this; }
+    delete() { this._action = "delete"; return this; }
+    eq(col, val) { this.filters.push({ type: "eq", col, val }); return this; }
+    in(col, vals) { this.filters.push({ type: "in", col, vals }); return this; }
+    is(col, val) { this.filters.push({ type: "is", col, val }); return this; }
+    or(str) { this.orFilter = str; return this; }
+    ilike() { return this; }
+    order(col, opts) { this._order.push({ col, asc: !opts || opts.ascending !== false }); return this; }
+    limit(n) { this._limit = n; return this; }
+    range(a, b) { this._range = [a, b]; return this; }
+
+    _match(row) {
+      for (const f of this.filters) {
+        if (f.type === "eq") { if (String(row[f.col]) !== String(f.val)) return false; }
+        else if (f.type === "in") { if (!f.vals.map(String).includes(String(row[f.col]))) return false; }
+        else if (f.type === "is") { if (f.val === null && row[f.col] != null) return false; }
+      }
+      if (this.orFilter) {
+        let any = false;
+        for (const clause of this.orFilter.split(",")) {
+          const m = clause.match(/^(\w+)\.ilike\.%(.*)%$/);
+          if (m && String(row[m[1]] || "").toLowerCase().includes(m[2].toLowerCase())) any = true;
+        }
+        if (!any) return false;
+      }
+      return true;
+    }
+    _run() {
+      const t = ensure(this.table);
+      calls.push({ table: this.table, action: this._action, filters: this.filters });
+      if (this._action === "insert") {
+        const nowIso = new Date().toISOString();
+        const inserted = this._payload.map((r) => ({
+          created_at: nowIso, updated_at: nowIso, metadata: {}, ...r,
+          id: r.id || `${this.table}-${++counter}`,
+        }));
+        t.push(...inserted.map((r) => ({ ...r })));
+        return { rows: inserted };
+      }
+      let matched = t.filter((r) => this._match(r));
+      if (this._action === "update") {
+        for (const r of matched) Object.assign(r, this._payload);
+        return { rows: matched.map((r) => ({ ...r })) };
+      }
+      if (this._action === "delete") {
+        const ids = new Set(matched.map((r) => r.id));
+        tables[this.table] = t.filter((r) => !ids.has(r.id));
+        return { rows: matched.map((r) => ({ ...r })) };
+      }
+      for (const o of [...this._order].reverse()) {
+        matched.sort((a, b) => {
+          const av = a[o.col], bv = b[o.col];
+          if (av === bv) return 0;
+          const cmp = av > bv ? 1 : -1;
+          return o.asc ? cmp : -cmp;
+        });
+      }
+      if (this._range) matched = matched.slice(this._range[0], this._range[1] + 1);
+      if (this._limit != null) matched = matched.slice(0, this._limit);
+      return { rows: matched.map((r) => ({ ...r })), count: matched.length };
+    }
+    maybeSingle() { const { rows } = this._run(); return Promise.resolve({ data: rows[0] ?? null, error: null }); }
+    single() {
+      const { rows } = this._run();
+      if (!rows[0]) return Promise.resolve({ data: null, error: { code: "PGRST116", message: "no rows" } });
+      return Promise.resolve({ data: rows[0], error: null });
+    }
+    then(resolve, reject) {
+      const { rows, count } = this._run();
+      const result = this._head ? { data: null, error: null, count: count ?? rows.length } : { data: rows, error: null, count };
+      return Promise.resolve(result).then(resolve, reject);
+    }
+  }
+  return { from: (t) => new Query(t), _tables: tables, _calls: calls };
+}
+
+function seedBaseWorld() {
+  return makeMemoryDb({
+    verses: [
+      { verse_id: 100, slug: "alpha", visibility: "private", owner_user_id: 10 },
+      { verse_id: 200, slug: "beta", visibility: "public", owner_user_id: 20 },
+    ],
+    verse_memberships: [
+      { id: 1, verse_id: 100, user_id: 10, role: "owner", subaccount_id: 1000, status: "active" },
+      { id: 2, verse_id: 100, user_id: 11, role: "member", subaccount_id: 1001, status: "active" },
+      { id: 3, verse_id: 200, user_id: 20, role: "owner", subaccount_id: 2000, status: "active" },
+    ],
+    verse_resources: [],
+    verse_resource_links: [],
+  });
+}
+
+// Deterministic, network-free deps for the service.
+service.__deps.resolveRecipeInstance = async () => null;
+const auditLog = [];
+service.__deps.recordAudit = async (ev) => { auditLog.push(ev); return { id: `audit-${auditLog.length}` }; };
+
+const OWNER = { verseId: 100, userId: 10 };
+const MEMBER = { verseId: 100, userId: 11 };
+const VISITOR = { verseId: 100, userId: 999 }; // authenticated, not a member of verse 100
+
+// ════════════════════════════════════════════════════════════════════════════
+// §10.1 — Type registry
+// ════════════════════════════════════════════════════════════════════════════
+for (const t of ["link", "text", "file", "image", "pdf"]) {
+  assert(`[registry] known type accepted: ${t}`, registry.isKnownResourceType(t));
+}
+assert("[registry] unknown type rejected", !registry.isKnownResourceType("video"));
+assert("[registry] unknown type rejected (channel_policy)", !registry.isKnownResourceType("channel_policy"));
+assert("[registry] file is publicSafeOnly", registry.isPublicSafeOnly("file"));
+assert("[registry] image is publicSafeOnly", registry.isPublicSafeOnly("image"));
+assert("[registry] pdf is publicSafeOnly", registry.isPublicSafeOnly("pdf"));
+assert("[registry] link is NOT publicSafeOnly", !registry.isPublicSafeOnly("link"));
+assert("[registry] file requires storage", registry.requiresStorage("file"));
+assert("[registry] link does not require storage", !registry.requiresStorage("link"));
+assert("[registry] pdf mime allow application/pdf", registry.isMimeAllowedForType("pdf", "application/pdf"));
+assert("[registry] pdf mime reject image/png", !registry.isMimeAllowedForType("pdf", "image/png"));
+assert("[registry] image mime allow image/png", registry.isMimeAllowedForType("image", "image/png"));
+assert("[registry] image mime reject application/x-msdownload", !registry.isMimeAllowedForType("image", "application/x-msdownload"));
+assert("[registry] no DB-backed type table (5 code-config types)", registry.RESOURCE_TYPES.length === 5);
+assert("[registry] content check: link requires url",
+  registry.validateResourceTypeContent("link", { url: null }).ok === false);
+assert("[registry] content check: text requires body",
+  registry.validateResourceTypeContent("text", { hasText: false }).ok === false);
+assert("[registry] content check: file requires storage",
+  registry.validateResourceTypeContent("file", { hasStorage: false }).ok === false);
+assert("[registry] content check: valid link passes",
+  registry.validateResourceTypeContent("link", { url: "https://x.test" }).ok === true);
+
+// ════════════════════════════════════════════════════════════════════════════
+// §10.2 — Visibility / permissions (pure evaluator)
+// ════════════════════════════════════════════════════════════════════════════
+const ownerCtx = perms.normalizeContext({ membership: { role: "owner", status: "active", subaccount_id: 1000 } });
+const cohostCtx = perms.normalizeContext({ membership: { role: "co_host", status: "active", subaccount_id: 1 } });
+const modCtx = perms.normalizeContext({ membership: { role: "moderator", status: "active", subaccount_id: 2 } });
+const memberCtx = perms.normalizeContext({ membership: { role: "member", status: "active", subaccount_id: 1001 } });
+const visitorCtx = perms.normalizeContext({ membership: null, verseAccessAllows: true });
+const visitorNoAccessCtx = perms.normalizeContext({ membership: null, verseAccessAllows: false });
+
+assert("[perms] owner can manage", perms.canManageResource(ownerCtx));
+assert("[perms] cohost can manage", perms.canManageResource(cohostCtx));
+assert("[perms] mod can manage", perms.canManageResource(modCtx));
+assert("[perms] member cannot manage", !perms.canManageResource(memberCtx));
+assert("[perms] visitor cannot manage", !perms.canManageResource(visitorCtx));
+assert("[perms] owner can create", perms.canCreateResource(ownerCtx));
+assert("[perms] member cannot create", !perms.canCreateResource(memberCtx));
+
+const membersRes = { visibility: "members", status: "active", moderation_status: "clean" };
+const publicRes = { visibility: "public", status: "active", moderation_status: "clean" };
+const ownerOnlyRes = { visibility: "owner_only", status: "active", moderation_status: "clean" };
+
+assert("[perms] member views members resource", perms.canViewResource(memberCtx, membersRes));
+assert("[perms] member views public resource", perms.canViewResource(memberCtx, publicRes));
+assert("[perms] member CANNOT view owner_only", !perms.canViewResource(memberCtx, ownerOnlyRes));
+assert("[perms] visitor views public (access allowed)", perms.canViewResource(visitorCtx, publicRes));
+assert("[perms] visitor CANNOT view members", !perms.canViewResource(visitorCtx, membersRes));
+assert("[perms] visitor CANNOT view public when verse access denied", !perms.canViewResource(visitorNoAccessCtx, publicRes));
+assert("[perms] owner views owner_only", perms.canViewResource(ownerCtx, ownerOnlyRes));
+
+const removedRes = { visibility: "members", status: "active", moderation_status: "removed" };
+const deletedRes = { visibility: "members", status: "deleted", moderation_status: "clean" };
+const archivedRes = { visibility: "members", status: "archived", moderation_status: "clean" };
+assert("[perms] removed hidden from member", !perms.canViewResource(memberCtx, removedRes));
+assert("[perms] deleted hidden from member", !perms.canViewResource(memberCtx, deletedRes));
+assert("[perms] archived hidden from member", !perms.canViewResource(memberCtx, archivedRes));
+assert("[perms] manager can still view deleted (detail/audit)", perms.canViewResource(ownerCtx, deletedRes));
+
+// default list filter: archived excluded unless manager opts in
+const memberFilter = perms.applyResourceVisibilityFilter(memberCtx, {});
+assert("[perms] member filter visibilities = members+public", memberFilter.allowedVisibilities.join(",") === "members,public");
+assert("[perms] member filter statuses = active only", memberFilter.statuses.join(",") === "active");
+const mgrFilter = perms.applyResourceVisibilityFilter(ownerCtx, { includeArchived: true });
+assert("[perms] manager filter includes all visibilities", mgrFilter.allowedVisibilities.length === 3);
+assert("[perms] manager includeArchived → active+archived", mgrFilter.statuses.join(",") === "active,archived");
+assert("[perms] manager never includes removed by default", mgrFilter.includeRemoved === false);
+const visitorEmpty = perms.applyResourceVisibilityFilter(visitorNoAccessCtx, {});
+assert("[perms] visitor without access sees nothing", visitorEmpty.allowedVisibilities.length === 0);
+
+// ════════════════════════════════════════════════════════════════════════════
+// §10.3 — Narrow-only link access
+// ════════════════════════════════════════════════════════════════════════════
+// public resource + members restriction → effective members
+{
+  const eff = perms.computeEffectiveAccess(memberCtx, publicRes, { access_restriction: "members" });
+  assert("[narrow] public + members restriction → members effective", eff.effectiveVisibility === "members");
+}
+// members resource + null restriction → members effective
+{
+  const eff = perms.computeEffectiveAccess(memberCtx, membersRes, { access_restriction: null });
+  assert("[narrow] members + null restriction → members effective", eff.effectiveVisibility === "members");
+}
+// members resource cannot be widened to public (no 'public' restriction exists; restriction only narrows)
+{
+  const eff = perms.computeEffectiveAccess(visitorCtx, membersRes, { access_restriction: "members" });
+  assert("[narrow] members resource never widened for visitor", eff.canView === false && eff.effectiveVisibility === "members");
+}
+// owner_only cannot be widened by any restriction
+{
+  const eff = perms.computeEffectiveAccess(memberCtx, ownerOnlyRes, { access_restriction: "members" });
+  assert("[narrow] owner_only stays owner_only (never widened)", eff.effectiveVisibility === "owner_only" && eff.canView === false);
+}
+// public resource in a public channel WITHOUT restriction stays public
+{
+  const eff = perms.computeEffectiveAccess(visitorCtx, publicRes, { access_restriction: null });
+  assert("[narrow] public + no restriction stays public", eff.effectiveVisibility === "public" && eff.canView === true);
+}
+// owner restriction narrows a members resource to owner_only
+{
+  const eff = perms.computeEffectiveAccess(memberCtx, membersRes, { access_restriction: "owner_only" });
+  assert("[narrow] members + owner_only restriction → owner_only effective", eff.effectiveVisibility === "owner_only" && eff.canView === false);
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// §10.4 — Scope support (schema validation)
+// ════════════════════════════════════════════════════════════════════════════
+assert("[scope] verse scope accepted", schemas.validateLink({ scope_type: "verse" }).ok === true);
+assert("[scope] channel scope accepted with scope_id",
+  schemas.validateLink({ scope_type: "channel", scope_id: "ch-1" }).ok === true);
+assert("[scope] future scope 'prompt' rejected", schemas.validateLink({ scope_type: "prompt", scope_id: "p" }).ok === false);
+assert("[scope] future scope 'board' rejected", schemas.validateLink({ scope_type: "board", scope_id: "b" }).ok === false);
+assert("[scope] future scope 'hearth_pin' rejected", schemas.validateLink({ scope_type: "hearth_pin" }).ok === false);
+assert("[schema] visibility channel_policy rejected",
+  schemas.validateCreate({ resource_type: "link", title: "x", url: "https://x.test", visibility: "channel_policy" }).ok === false);
+assert("[schema] visibility unlisted rejected",
+  schemas.validateCreate({ resource_type: "link", title: "x", url: "https://x.test", visibility: "unlisted" }).ok === false);
+assert("[schema] unknown resource_type rejected",
+  schemas.validateCreate({ resource_type: "video", title: "x" }).ok === false);
+assert("[schema] access_restriction 'public' rejected (narrow-only enum)",
+  schemas.validateLink({ scope_type: "verse", access_restriction: "public" }).ok === false);
+assert("[schema] update rejects moderation_status mutation",
+  schemas.validateUpdate({ moderation_status: "removed" }).ok === false ||
+  schemas.validateUpdate({ moderation_status: "removed" }).value?.moderation_status === undefined);
+assert("[schema] list filters reject future scope_type",
+  schemas.validateListFilters({ scope_type: "room" }).ok === false);
+
+// ════════════════════════════════════════════════════════════════════════════
+// §10.5 — Cross-verse safety
+// ════════════════════════════════════════════════════════════════════════════
+assert("[xverse] assertSameVerse rejects mismatch", service.assertSameVerse(100, 200).ok === false);
+assert("[xverse] assertSameVerse accepts match", service.assertSameVerse(100, 100).ok === true);
+
+await assertAsync("[xverse] resource from verse A not readable through verse B", async () => {
+  const db = seedBaseWorld();
+  const created = await service.createLinkResource(OWNER, { title: "A-only", url: "https://a.test" }, db);
+  if (!created.ok) return false;
+  const resourceId = created.resource.id;
+  // Try to read it as the owner of verse 200 (beta) — must 404.
+  const cross = await service.getResource({ verseId: 200, userId: 20 }, resourceId, db);
+  return cross.ok === false && cross.httpStatus === 404;
+});
+
+await assertAsync("[xverse] model.getResourceById fences by verse_id", async () => {
+  const db = seedBaseWorld();
+  const created = await service.createLinkResource(OWNER, { title: "fence", url: "https://a.test" }, db);
+  const wrongVerse = await model.getResourceById({ resourceId: created.resource.id, verseId: 200 }, db);
+  const rightVerse = await model.getResourceById({ resourceId: created.resource.id, verseId: 100 }, db);
+  return wrongVerse === null && rightVerse !== null;
+});
+
+await assertAsync("[xverse] cannot attach a verse-A resource through verse B", async () => {
+  const db = seedBaseWorld();
+  const created = await service.createLinkResource(OWNER, { title: "x", url: "https://a.test" }, db);
+  const attach = await service.attachResource({ verseId: 200, userId: 20 }, created.resource.id, { scope_type: "verse" }, db);
+  return attach.ok === false; // resource not found in verse 200
+});
+
+// ════════════════════════════════════════════════════════════════════════════
+// §10.6 — Lifecycle
+// ════════════════════════════════════════════════════════════════════════════
+await assertAsync("[lifecycle] archive sets status + archived_at", async () => {
+  const db = seedBaseWorld();
+  const created = await service.createTextResource(OWNER, { title: "note", description: "hello world" }, db);
+  const archived = await service.archiveResource(OWNER, created.resource.id, db);
+  const row = db._tables.verse_resources.find((r) => r.id === created.resource.id);
+  return archived.ok && archived.resource.status === "archived" && !!row.archived_at;
+});
+
+await assertAsync("[lifecycle] delete sets status + deleted_at (soft delete)", async () => {
+  const db = seedBaseWorld();
+  const created = await service.createTextResource(OWNER, { title: "note", description: "hello world" }, db);
+  const deleted = await service.deleteResource(OWNER, created.resource.id, db);
+  const row = db._tables.verse_resources.find((r) => r.id === created.resource.id);
+  return deleted.ok && deleted.resource.status === "deleted" && !!row.deleted_at;
+});
+
+await assertAsync("[lifecycle] deleted hidden from member list + detail", async () => {
+  const db = seedBaseWorld();
+  const created = await service.createTextResource(OWNER, { title: "secret", description: "body text" }, db);
+  await service.deleteResource(OWNER, created.resource.id, db);
+  const memberDetail = await service.getResource(MEMBER, created.resource.id, db);
+  const memberList = await service.listResources(MEMBER, {}, db);
+  const inList = memberList.resources.some((r) => r.id === created.resource.id);
+  return memberDetail.ok === false && memberDetail.httpStatus === 404 && inList === false;
+});
+
+await assertAsync("[lifecycle] member cannot create (403)", async () => {
+  const db = seedBaseWorld();
+  const res = await service.createLinkResource(MEMBER, { title: "x", url: "https://x.test" }, db);
+  return res.ok === false && res.httpStatus === 403;
+});
+
+await assertAsync("[lifecycle] member sees members+public, not owner_only", async () => {
+  const db = seedBaseWorld();
+  await service.createLinkResource(OWNER, { title: "pub", url: "https://p.test", visibility: "public" }, db);
+  await service.createLinkResource(OWNER, { title: "mem", url: "https://m.test", visibility: "members" }, db);
+  await service.createLinkResource(OWNER, { title: "own", url: "https://o.test", visibility: "owner_only" }, db);
+  const list = await service.listResources(MEMBER, {}, db);
+  const titles = list.resources.map((r) => r.title).sort();
+  return titles.join(",") === "mem,pub" && list.resources.length === 2;
+});
+
+await assertAsync("[lifecycle] visitor (non-member of private verse) sees nothing", async () => {
+  const db = seedBaseWorld();
+  await service.createLinkResource(OWNER, { title: "pub", url: "https://p.test", visibility: "public" }, db);
+  const list = await service.listResources(VISITOR, {}, db);
+  return list.ok === true && list.resources.length === 0;
+});
+
+// ════════════════════════════════════════════════════════════════════════════
+// §10.7 — Cleanup helper
+// ════════════════════════════════════════════════════════════════════════════
+await assertAsync("[cleanup] removeResourceLinksForScope removes channel links, keeps resource", async () => {
+  const db = seedBaseWorld();
+  const created = await service.createLinkResource(OWNER, { title: "x", url: "https://x.test" }, db);
+  await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "chan-7" }, db);
+  await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "chan-7" }, db);
+  const before = db._tables.verse_resource_links.length;
+  const cleanup = await service.removeResourceLinksForScope({ verseId: 100, scopeType: "channel", scopeId: "chan-7", db });
+  const afterLinks = db._tables.verse_resource_links.length;
+  const resourceStillThere = db._tables.verse_resources.some((r) => r.id === created.resource.id);
+  return before === 2 && cleanup.ok && cleanup.removed === 2 && afterLinks === 0 && resourceStillThere;
+});
+
+await assertAsync("[cleanup] idempotent — second call removes 0", async () => {
+  const db = seedBaseWorld();
+  const created = await service.createLinkResource(OWNER, { title: "x", url: "https://x.test" }, db);
+  await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "chan-9" }, db);
+  const first = await service.removeResourceLinksForScope({ verseId: 100, scopeType: "channel", scopeId: "chan-9", db });
+  const second = await service.removeResourceLinksForScope({ verseId: 100, scopeType: "channel", scopeId: "chan-9", db });
+  return first.removed === 1 && second.ok === true && second.removed === 0;
+});
+
+await assertAsync("[cleanup] only the targeted channel scope is removed", async () => {
+  const db = seedBaseWorld();
+  const created = await service.createLinkResource(OWNER, { title: "x", url: "https://x.test" }, db);
+  await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "keep" }, db);
+  await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "drop" }, db);
+  await service.attachResource(OWNER, created.resource.id, { scope_type: "verse" }, db);
+  await service.removeResourceLinksForScope({ verseId: 100, scopeType: "channel", scopeId: "drop", db });
+  const remaining = db._tables.verse_resource_links.map((l) => l.scope_id ?? "verse").sort();
+  return remaining.join(",") === "keep,verse";
+});
+
+await assertAsync("[cleanup] unsupported scope_type rejected", async () => {
+  const db = seedBaseWorld();
+  const res = await service.removeResourceLinksForScope({ verseId: 100, scopeType: "prompt", scopeId: "p", db });
+  return res.ok === false;
+});
+
+await assertAsync("[status] resource platform summary reports counts + public-safe storage mode", async () => {
+  const db = seedBaseWorld();
+  const active = await service.createLinkResource(OWNER, { title: "active", url: "https://a.test", visibility: "members" }, db);
+  const archived = await service.createTextResource(OWNER, { title: "archived", description: "body", visibility: "members" }, db);
+  const removed = await service.createLinkResource(OWNER, { title: "removed", url: "https://r.test", visibility: "members" }, db);
+  await service.archiveResource(OWNER, archived.resource.id, db);
+  await service.moderateResource({ verseId: 100, resourceId: removed.resource.id, moderationStatus: "removed" }, db);
+  await service.attachResource(OWNER, active.resource.id, { scope_type: "channel", scope_id: "status-channel" }, db);
+
+  const summary = await model.getResourceStatusSummary({ verseId: 100 }, db);
+  return summary.available === true
+    && summary.totalResources === 3
+    && summary.activeResources === 1
+    && summary.archivedResources === 1
+    && summary.removedResources === 1
+    && summary.channelLinkedResources === 1
+    // R6: signed/private storage is implemented; storageMode reflects the
+    // capability and legacy public files remain supported.
+    && summary.storageMode === "signed_private"
+    && summary.publicSafeStorage === true
+    && summary.privateFilesAvailable === true
+    && summary.firstRuntimeAdapter === "channel_hub"
+    && summary.moderationEnabled === true;
+});
+
+// ════════════════════════════════════════════════════════════════════════════
+// §10.8 — Storage stance
+// ════════════════════════════════════════════════════════════════════════════
+{
+  const fakeFile = { mimetype: "application/pdf", size: 1234, originalname: "doc.pdf" };
+  const uploaded = { objectKey: "verse/100/resources/123-abc.pdf", publicUrl: "https://cdn.test/storage/v1/object/public/rora-media/verse/100/resources/123-abc.pdf" };
+  const storage = service.buildStorageMetadataFromUpload({ file: fakeFile, uploaded });
+  assert("[storage] stores bucket", typeof storage.storage_bucket === "string" && storage.storage_bucket.length > 0);
+  assert("[storage] stores object key", storage.storage_object_key === uploaded.objectKey);
+  assert("[storage] stores public url", storage.storage_public_url === uploaded.publicUrl);
+  assert("[storage] stores mime", storage.mime_type === "application/pdf");
+  assert("[storage] stores size", storage.size_bytes === 1234);
+  assert("[storage] stores original filename", storage.original_filename === "doc.pdf");
+  assert("[storage] NO signed url field produced", !("signed_url" in storage) && !("signedUrl" in storage));
+
+  const shaped = service.shapeResource({
+    id: "r1", verse_id: 100, resource_type: "pdf", title: "Doc", visibility: "members", status: "active",
+    moderation_status: "clean", storage_bucket: storage.storage_bucket, storage_object_key: storage.storage_object_key,
+    storage_public_url: storage.storage_public_url, mime_type: storage.mime_type, size_bytes: storage.size_bytes,
+    original_filename: storage.original_filename, metadata: {},
+  });
+  assert("[storage] shaped resource exposes storage.publicUrl", shaped.storage.publicUrl === uploaded.publicUrl);
+  assert("[storage] shaped resource asserts publicSafe=true (no byte privacy claim)", shaped.storage.publicSafe === true);
+  assert("[storage] shaped resource has NO signedUrl", !("signedUrl" in shaped.storage) && !("signedUrl" in shaped));
+  const serialized = JSON.stringify(shaped);
+  assert("[storage] serialized shape never claims signed/private url", !/signed/i.test(serialized) && !/private[_-]?url/i.test(serialized));
+}
+
+// ── Audit events emitted (brief §8, non-fatal) ──────────────────────────────
+await assertAsync("[audit] create + archive + link emit owner audit events", async () => {
+  const db = seedBaseWorld();
+  auditLog.length = 0;
+  const created = await service.createLinkResource(OWNER, { title: "x", url: "https://x.test" }, db);
+  await service.attachResource(OWNER, created.resource.id, { scope_type: "verse" }, db);
+  await service.archiveResource(OWNER, created.resource.id, db);
+  const actions = auditLog.map((e) => e.actionType);
+  return actions.includes("resource.resource_created")
+    && actions.includes("resource.resource_linked")
+    && actions.includes("resource.resource_archived");
+});
+
+await assertAsync("[audit] mutation still succeeds when audit writer throws (non-fatal)", async () => {
+  const db = seedBaseWorld();
+  const original = service.__deps.recordAudit;
+  service.__deps.recordAudit = async () => { throw new Error("audit down"); };
+  const created = await service.createLinkResource(OWNER, { title: "resilient", url: "https://x.test" }, db);
+  service.__deps.recordAudit = original;
+  return created.ok === true;
+});
+
+// ─── Report ──────────────────────────────────────────────────────────────────
+const total = passed + failed;
+console.log(`Verse Resources R1 core-backend contract — ${passed}/${total} passed`);
+if (failed) {
+  console.error("");
+  failures.forEach((line) => console.error(`  ${line}`));
+  console.error("");
+  process.exit(1);
+}

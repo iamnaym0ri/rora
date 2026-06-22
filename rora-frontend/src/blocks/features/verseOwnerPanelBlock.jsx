@@ -131,6 +131,12 @@ const CAPABILITY_ITEMS = [
     capabilityKey: "gathering",
     builderKey: "gathering",
   },
+  {
+    id: "capabilities.resources",
+    capabilityKey: "resources",
+    builderKey: null,
+    readOnly: true,
+  },
 ];
 
 const BEHAVIOR_UI_GAPS = Object.freeze({
@@ -2263,9 +2269,15 @@ export default function VerseOwnerPanelBlock({ verseId: verseIdProp }) {
                         {!capability.artifactCountAvailable && capability.reason ? (
                           <p className="vop-note">{capability.reason}</p>
                         ) : null}
-                        <button className="vop-button vop-button--accent" type="button" onClick={() => toggleCapability(item)}>
-                          {isActive ? "Disable capability" : "Enable capability"}
-                        </button>
+                        {item.readOnly || control?.ownerMutable !== true || !item.builderKey ? (
+                          <button className="vop-button vop-button--secondary" type="button" disabled>
+                            View only
+                          </button>
+                        ) : (
+                          <button className="vop-button vop-button--accent" type="button" onClick={() => toggleCapability(item)}>
+                            {isActive ? "Disable capability" : "Enable capability"}
+                          </button>
+                        )}
                       </div>
                     );
                   })}
