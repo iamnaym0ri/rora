@@ -1,2222 +1,1203 @@
-# Rora Self-Verse Full MVP Completion Strategy
+# RORA CROSS-VERSE RESOURCE PACKS
 
-## Platform-Integrated Recipe System, Instance-Native Routing, Support Systems, and Production Readiness
+# PHASE XR-R2 — FILE-BACKED OFFICIAL PACKS + FULL LIVE E2E CERTIFICATION
 
-Date: 2026-06-11
-Status: Strategy v2 after Self-Verse Platform Integration Map
-Primary Objective: Define the correct implementation strategy for completing the Rora MVP by making Self-Verse production-grade across the entire Rora platform, not only inside the `/verse/:slug` runtime.
+# Agent: Claude Code / Claude Opus
+
+# Mode: context gathering, implementation, migration verification, tests, live E2E, final report
+
+# Depends on:
+
+# XR-R1 Official Link/Text Resource Pack Imports
+
+# HC-R2 Hybrid Club Resource Adapters GREEN
+
+# Output report:
+
+# docs/reports/platform-reconstruction/cross-verse-resource-packs-file-backed-implementation-report.md
 
 ---
 
-# 0. Executive Summary
+## 0. ABSOLUTE INSTRUCTION
 
-Rora’s Self-Verse system is no longer an isolated recipe/compiler feature. It now touches:
+You are implementing file-backed official Resource Packs.
 
-* Verse creation and builder catalog
-* Runtime entry and routing
-* Identity and subaccounts
-* Membership
-* Main feed
-* Main settings
-* Recommendations
-* Events and learning
-* Profile activity
-* Friend activity
-* Saved content
-* Public share routing
-* Inbox and invite routing
-* Look Into messaging
-* Moderation
-* Owner control room
-* Support service catalog
-* Analytics and scale readiness
-* Privilege/admin portal
-
-The previous recipe-focused strategy was directionally correct but incomplete. The new platform integration audit proves that building five more recipes before fixing instance-native platform contracts would multiply the repair surface.
-
-The most important correction:
+This phase must expand XR-R1 so official Resource Packs support all current Resource Core data types:
 
 ```txt
-Do not scale recipe count until Rora stops collapsing self-verse instances into legacy verse keys.
+link
+text
+file
+image
+pdf
 ```
 
-A Self-Verse is not production-grade merely because it compiles, creates starter resources, hydrates recipe state, and works inside its own Verse runtime.
+You must also run the previously skipped live E2E for XR-R1 plus the new file-backed XR-R2 behavior.
 
-A Self-Verse is production-grade only when the whole Rora platform treats it as a real independent instance.
+You have operator authorization to apply required SQL migrations directly to the production database if needed. Do not stop and ask the operator to manually apply SQL. If a schema migration is required, create a durable SQL artifact and apply it yourself using the repo's existing production migration practice.
 
-Final MVP definition:
+You do not have authorization to create new storage buckets automatically. If a new bucket is truly required, do not create it silently. State the required bucket name, public/private mode, size limits, and reason in the final report. Prefer an implementation that uses existing buckets.
+
+Do not implement:
 
 ```txt
-Rora MVP is complete when users can create an independent Verse from each of the 6 archetypes, invite others, use the recipe-specific features, and have that Verse behave correctly across Main, identity, feed, settings, share, saved content, inbox, messaging, events, recommendations, moderation, owner controls, support systems, analytics, and re-entry.
+user-authored packs
+community marketplace
+live shared resources
+existing Verse resource export/import
+pack sync/upgrades
+force reimport UI
+Verse creation integration
+Verse Studio resource manager
+semantic/global search
+analytics dashboards
+pack ratings/reviews
+billing/licensing
+pack-level moderation queues
 ```
 
----
-
-# 1. Current Verified State
-
-## 1.1 Archetypes
-
-Compiler archetypes:
-
-| Archetype            | Current Recipe Status                                               |
-| -------------------- | ------------------------------------------------------------------- |
-| `chat_community`     | Has real recipe: `channel_hub`                                      |
-| `hybrid_club`        | Live data shows `aesthetic_club`; must be audited/promoted/migrated |
-| `media_social`       | Missing production-grade recipe                                     |
-| `boards_collections` | Missing production-grade recipe                                     |
-| `editorial_journal`  | Missing production-grade recipe                                     |
-| `gallery_showcase`   | Missing production-grade recipe                                     |
-
-Original planned recipe set:
-
-| Archetype            | Planned Recipe      |
-| -------------------- | ------------------- |
-| `chat_community`     | `channel_hub`       |
-| `hybrid_club`        | `living_room`       |
-| `media_social`       | `discovery_loop`    |
-| `boards_collections` | `reference_library` |
-| `editorial_journal`  | `reader`            |
-| `gallery_showcase`   | `showcase_wall`     |
-
-Correction from latest audit:
-
-`hybrid_club` cannot blindly proceed as `living_room` until `aesthetic_club` is audited.
-
-`aesthetic_club` may be:
-
-1. a real but undocumented recipe,
-2. a legacy self-verse recipe,
-3. a recipe-like label without full runtime,
-4. the actual MVP candidate for `hybrid_club`,
-5. or a recipe that should be renamed/aliased/migrated into `living_room`.
-
-Decision required before hybrid recipe work begins.
+This phase is not a marketplace.
+This phase is not live cross-Verse sharing.
+This phase is not a user-authored pack system.
+This phase is official starter packs with file-backed items imported as local target-Verse resources.
 
 ---
 
-## 1.2 Live Verse Inventory
+## 1. CURRENT STATE
 
-Live production shows:
-
-* `verses` total: 18
-* predefined verses: 4
-* self-verses: 14
-* active self-verses: 14
-* self-verses with archetype `hybrid_club`: 8
-* self-verses with archetype `chat_community`: 6
-* self-verses with recipe `aesthetic_club`: 9
-* self-verses with recipe `channel_hub`: 5
-
-Important consequence:
-
-Rora already has multiple same-template/self-verse cases. One live user has 7 active `aesthetic_club` self-verse instances.
-
-Therefore, platform logic must not collapse by `versetype`, `verseKey`, or template key.
-
----
-
-## 1.3 Strongest Completed Foundation
-
-The strongest completed areas are:
-
-* Instance-native identity is mostly established.
-* Self-verse seats are keyed by `(user_id, verse_id)`.
-* `verse_memberships.subaccount_id` links membership to a specific subaccount.
-* `/verse/:slug` can resolve a numeric verse instance.
-* Frontend can pass `state.verseId`.
-* Runtime routes can consume `(userId, verseType, verseId, mode)` through `req.verseCtx`.
-* Builder/control plane is self-verse aware.
-* Share routing can carry `verseSlug`, `verseId`, and `defaultSurface`.
-* Owner control room and support catalog are conceptually strong.
-
----
-
-## 1.4 Weakest Platform Dependencies
-
-The weakest platform areas are:
-
-* Main feed/content delivery still begins from `versetype`.
-* Recommendation scoring is still largely key-first.
-* Event learning and activity are still key-first.
-* Main settings are mostly legacy-keyed in production.
-* Look Into summaries carry instance data, but thread read/send actions still resolve by `(user_id, versetype)`.
-* Analytics/support assumes columns that do not match live storage.
-* Live self-verse traffic is low, hiding runtime bugs.
-* Channel Hub has recipe infrastructure but not live-proofed channel-scoped, recipe-stamped chat traffic.
-
----
-
-# 2. Strategic Correction
-
-The strategy must shift from:
+XR-R1 implemented:
 
 ```txt
-Harden Channel Hub
-→ Extract primitives
-→ Build 5 recipes
+official static pack registry
+link/text pack items
+pack preview
+pack import into target Verse
+local verse_resources rows
+local verse_resource_links rows
+import run table
+idempotency
+provenance metadata
+Command Panel import UI
+backend/frontend/visual tests
 ```
 
-to:
+XR-R1 did not implement:
 
 ```txt
-Repair instance identity
-→ Establish canonical instance reference
-→ Make platform consumers instance-native
-→ Fix analytics/support telemetry
-→ Harden Channel Hub as full-platform reference
-→ Resolve aesthetic_club/living_room
-→ Build remaining recipes one at a time
+file/image/pdf pack items
+storage copy/import
+live production E2E
+Verse creation integration
+user-authored packs
+marketplace
 ```
 
-The recipe system should not expand until the platform can reliably distinguish two self-verses with the same template key.
-
----
-
-# 3. Non-Negotiable Architecture Principle
-
-Self-Verses are independent social systems.
-
-A self-verse instance must be identified primarily by `verseId`, not by `verseType`.
-
-For predefined legacy verses:
+XR-R1 also reported:
 
 ```txt
-verseKey / versetype fallback may remain acceptable.
+The import-run migration was not yet applied to prod at the time of that report.
+The live E2E was not run because it depended on that migration.
 ```
 
-For self-verses:
+The user now states the previous import-run migration has been run. Before implementation, confirm that.
+
+---
+
+## 2. MANDATORY PRE-IMPLEMENTATION INSPECTION
+
+Do not start coding until this inspection is complete.
+
+Create a clear "Context Re-Gathered / Preflight Decisions" section in the final report.
+
+Inspect and answer these questions before editing runtime logic.
+
+### 2.1 Confirm XR-R1 database state
+
+Verify in the target/prod database:
 
 ```txt
-verseId is required.
+verse_resource_import_runs exists
+verse_resource_import_runs status check exists
+verse_resource_import_runs completed unique index exists
+verse_resource_import_runs target index exists
+schema cache was reloaded or is already current
 ```
 
-If any subsystem receives only `verseType`, it is not fully self-verse safe.
+Run minimal read-only checks first.
 
----
-
-# 4. Canonical Instance Reference Object
-
-Rora needs one canonical instance reference object used across backend and frontend.
-
-Recommended shape:
-
-```js
-{
-  verseId,
-  verseKey,
-  slug,
-  isPredefined,
-  defaultSurface,
-  subaccountId,
-  membershipId,
-  recipeKey,
-  recipeInstanceId,
-  archetype,
-  ownerUserId
-}
-```
-
-For predefined verses:
+Then test the XR-R1 import-run table safely:
 
 ```txt
-verseId may be nullable in legacy contexts.
+confirm table can be read
+confirm duplicate index exists
+confirm no broken migration shape
 ```
 
-For self-verses:
+Do not create test rows unless needed, and if you do, use a rolled-back transaction or guaranteed cleanup.
+
+If the table is missing or wrong:
 
 ```txt
-verseId must be present.
-slug should be present.
-defaultSurface should be present.
-subaccountId should be present when viewer-specific identity is needed.
-recipeKey and recipeInstanceId should be present when recipe runtime exists.
+apply backend-logic/scripts/sql/2026-06-23_verse_resource_import_runs.sql
+run NOTIFY pgrst, 'reload schema' if repo practice uses PostgREST schema reload
+verify again
+document results
 ```
 
-This object should become the shared coordinate for:
+### 2.2 Inspect Resource Core storage truth
 
-* Main hub
-* Main feed
-* joined list
-* settings
-* recommendations
-* events
-* saved content
-* share payloads
-* inbox events
-* activity cards
-* Look Into
-* moderation
-* support/analytics
-* owner control
-* recipe runtime
-
----
-
-# 5. Updated Global Primitive Strategy
-
-The previous global primitive model was recipe/runtime-focused.
-
-The new architecture needs two primitive classes:
-
-1. Platform instance primitives
-2. Recipe/runtime primitives
-
----
-
-## 5.1 Platform Instance Primitives
-
-These primitives are mandatory before large-scale recipe expansion.
-
-### 5.1.1 Instance Reference Primitive
-
-Purpose:
-
-* Define canonical self-verse identity payload.
-* Prevent inconsistent field naming.
-* Ensure every platform payload can point to a specific instance.
-
-Used by:
-
-* Main
-* share
-* saved content
-* inbox
-* recommendations
-* profile activity
-* Look Into
-* support
-* owner control
-* recipe runtime
-
----
-
-### 5.1.2 Instance Resolver Primitive
-
-Purpose:
-
-Resolve canonical instance reference from:
-
-* `verseId`
-* slug
-* `subaccountId`
-* membership row
-* invite token
-* share payload
-* saved nav target
-* inbox action payload
-
-Rules:
-
-* If `verseId` exists, resolve by `verseId`.
-* If only slug exists, resolve slug to `verseId`.
-* If only `subaccountId` exists, resolve through subaccount.
-* If only `verseKey` exists and target is predefined, legacy fallback is allowed.
-* If only `verseKey` exists and target is self-verse, return unsafe/ambiguous rather than guessing.
-
----
-
-### 5.1.3 Instance Routing Primitive
-
-Purpose:
-
-Generate correct route targets.
-
-Self-verse target should prefer:
+Inspect:
 
 ```txt
-/verse/:slug with state.verseId
+backend-logic/shared/resourceStorage.js
+backend-logic/verseArch/resources/verseResourceService.js
+backend-logic/verseArch/resources/verseResourceModel.js
+backend-logic/verseArch/resources/resourceTypeRegistry.js
+backend-logic/verseArch/resources/verseResourceSchemas.js
+backend-logic/scripts/sql/2026-06-20_verse_resources.sql
+backend-logic/scripts/sql/2026-06-21_verse_resource_private_storage.sql
+scripts/probes/hybridClubResourceAdaptersLiveProof.mjs
 ```
 
-or equivalent platform-supported deep link.
-
-Should include:
-
-* slug
-* verseId
-* defaultSurface
-* optional focus target
-* optional resource target
-
-No self-verse route should depend only on `/verse/:verseKey`.
-
----
-
-### 5.1.4 Membership Invariant Primitive
-
-Purpose:
-
-Protect identity correctness.
-
-Required invariant:
+Answer:
 
 ```txt
-verse_memberships.verse_id === verse_sub_accounts.verse_id
+How manual file uploads create storage rows today
+How private files are stored today
+How public files are stored today
+What fields verse_resources expects for file/image/pdf
+How getResourceAccess determines signed access
+What bucket names are currently used
+What object path conventions are currently used
+What delete cleanup helper exists
+Whether storage helpers can upload from Buffer
+Whether storage helpers can copy same-bucket objects
+Whether storage helpers can delete imported objects on rollback
 ```
 
-For active self-verse memberships:
+### 2.3 Inspect XR-R1 pack import truth
 
-* membership must have `subaccount_id`
-* subaccount must exist
-* subaccount must be active
-* subaccount must point to the same `verse_id`
-* no fallback to `(user_id, versetype)` should occur once `verseId` is known
-
-Current live issue:
-
-* 3 active membership/subaccount mismatches exist.
-
-These must be repaired before scaling.
-
----
-
-### 5.1.5 Main Settings Preference Primitive
-
-Purpose:
-
-Make default, pinned, and favourite verses instance-native.
-
-Current issue:
-
-Production mostly stores legacy keys:
-
-* rows with `defaultVerseId`: 1
-* rows with non-empty `favouriteVerseIds`: 0
-* rows with non-empty `quickSwitchPinnedVerseIds`: 0
-* rows with legacy `defaultVerse`: 37
-
-Required behavior:
-
-For predefined verses:
+Inspect:
 
 ```txt
-legacy key settings may remain.
+backend-logic/verseArch/resourcePacks/resourcePackRegistry.js
+backend-logic/verseArch/resourcePacks/resourcePackSchemas.js
+backend-logic/verseArch/resourcePacks/resourcePackPlacementResolver.js
+backend-logic/verseArch/resourcePacks/resourcePackModel.js
+backend-logic/verseArch/resourcePacks/resourcePackService.js
+backend-logic/verseArch/resourcePacks/resourcePackController.js
+backend-logic/verseArch/resourcePacks/resourcePackRoutes.js
+backend-logic/tests/resourcePacksContract.mjs
+rora-frontend/src/api/resourcePacksCore.js
+rora-frontend/src/api/resourcePacks.js
+rora-frontend/src/blocks/features/commandPanelResourcePacksPanel.jsx
+rora-frontend/src/commands/__tests__/resourcePacks.contract.mjs
+rora-frontend/tests/visual/resource-packs-command-panel.spec.ts
 ```
 
-For self-verses:
+Answer:
 
 ```txt
-default/pinned/favourite must use verseId.
+Where item validation must be widened
+Where preview payload must include file asset metadata
+Where import service must branch on file/image/pdf
+Where rollback cleanup currently handles only rows/links
+Where frontend preview should show filename/mime/size
+Where Command Panel copy should mention file-backed packs
 ```
 
-Test:
+### 2.4 Decide official pack asset source strategy
 
-A user with two same-template self-verses can pin/favourite/default them independently.
+You must decide one implementation strategy before coding.
 
----
-
-### 5.1.6 Main Feed Aggregation Primitive
-
-Purpose:
-
-Deliver Main feed content by joined self-verse instances, not template keys.
-
-Current issue:
-
-`contentDeliveryService.getJoinedVerseFeed()` reads joined subaccounts by `versetype`, queries posts by `verse_type`, and builds `/verse/${verseKey}` URLs.
-
-Required behavior:
-
-For self-verses:
-
-* load joined memberships with `verse_id`
-* query posts by numeric `verse_id` or joined subaccount IDs
-* preserve subaccount identity
-* deep link by slug/defaultSurface/verseId
-* privacy/follow maps must include instance coordinates
-
-Test:
-
-A user joins two same-template self-verses. Each has different posts. Main feed must not merge them.
-
----
-
-### 5.1.7 Event Context Primitive
-
-Purpose:
-
-All platform events must carry instance context.
-
-Current issue:
-
-`verseEventService.recordEvent()` is key-first.
-
-Live data:
-
-* `verse_hub_events`: 496 rows, 0 with `verseId` or slug
-* `user_verse_activity_events`: 307 rows, 0 with `verseId` or slug
-
-Required event shape:
-
-```js
-{
-  verseKey,
-  verseId,
-  slug,
-  isPredefined,
-  defaultSurface,
-  recipeKey,
-  recipeInstanceId,
-  archetype,
-  subaccountId,
-  eventType,
-  surface,
-  context
-}
-```
-
-For predefined verses:
+Preferred strategy for XR-R2:
 
 ```txt
-verseKey-only events may remain valid.
+Use repo-local official pack asset files as the source of truth.
+At import time, read the official asset from the backend repo and upload/copy it into the target Verse's normal resource storage path.
 ```
-
-For self-verses:
-
-```txt
-verseId must be present.
-```
-
----
-
-### 5.1.8 Activity Projection Primitive
-
-Purpose:
-
-Profile activity and friend activity must route to the correct instance.
-
-Required behavior:
-
-Activity cards should carry:
-
-* verseId
-* slug
-* defaultSurface
-* verseKey/templateKey
-* recipeKey when available
-* resource/focus target when available
-
-Profile/friend activity must not collapse same-template self-verses.
-
----
-
-### 5.1.9 Saved/Share Target Primitive
-
-Purpose:
-
-Saved content and share payloads must deep link back to the exact instance.
-
-Share is already relatively strong.
-
-Saved content currently stores:
-
-* source_verse_key
-* source_subaccount_id
-* nav_target
-
-Live saved rows have `navTarget.params.verseId`, but no self-verse saved rows are live-proven.
-
-Required behavior:
-
-Saved content from self-verses must store:
-
-* source verseId
-* source slug
-* defaultSurface
-* source subaccountId
-* resource/focus target
-* recipe/resource type if available
-
----
-
-### 5.1.10 Inbox Target Primitive
-
-Purpose:
-
-Invite and notification events must route by self-verse instance.
-
-Required behavior:
-
-Inbox event payloads involving self-verses should carry:
-
-* verseId
-* slug
-* defaultSurface
-* invite token if applicable
-* action payload
-* focus target
-
-Live issue:
-
-* `verse_invite_received` inbox rows are currently 0.
-
-This flow must be proven before MVP.
-
----
-
-### 5.1.11 Look Into Identity Primitive
-
-Purpose:
-
-Look Into and DM actions must resolve identities by instance.
-
-Current issue:
-
-Look Into summaries are partially instance-aware, but thread preview/send still resolve current subaccount by `(user_id, versetype)`.
-
-Required behavior:
-
-If `verseId` exists:
-
-* preview resolves viewer subaccount by `(user_id, verse_id)`
-* send resolves sender subaccount by `(user_id, verse_id)`
-* thread member identity preserves instance coordinates
-
-Test:
-
-A user in two same-template self-verses can send/read from the correct identity in each.
-
----
-
-## 5.2 Recipe Runtime Primitives
-
-These remain necessary.
-
-### Setup Checklist Primitive
-
-Owner readiness tasks.
-
-### Resource Origin Primitive
-
-Tracks:
-
-* `recipe_instance_id`
-* `recipe_origin_key`
-* `recipe_origin_kind`
-* starter vs owner-created resource
-* drift detection
-
-### Recipe State Primitive
-
-Returns:
-
-* recipe identity
-* generated resources
-* drift
-* setup tasks
-* permissions
-* support state
-* moderation state
-* analytics summary
-* unavailable reasons
-
-### Permission / Visibility Primitive
-
-Controls:
-
-* view
-* join
-* post
-* edit
-* invite
-* moderate
-* owner actions
-
-### Audit Primitive
-
-Tracks:
-
-* owner changes
-* resource creation/deletion
-* setup completion
-* support attachment changes
-* moderation actions
-
-### Moderation Primitive
-
-Handles:
-
-* reports
-* actions
-* queue counts
-* owner visibility
-* Rora assist handoff
-
-### Moderation Subject Registry
-
-Every recipe must define valid moderation subjects.
-
-Examples:
-
-* channel message
-* post
-* board item
-* showcase item
-* article
-* media post
-* comment
-* resource card
-
-Each subject must validate ownership by `verseId`.
-
-### Analytics Counter Primitive
-
-Generic counters:
-
-* members
-* resources
-* activity
-* invites
-* posts/messages/items
-* last activity
-* unavailable reasons
-
-### Telemetry Adapter Primitive
-
-Recipe-specific telemetry layer.
-
-Every recipe must define how activity is counted for that recipe.
-
-Example:
-
-```js
-{
-  recipeKey,
-  activityCounters(),
-  resourceCounters(),
-  moderationCounters(),
-  memberCounters(),
-  scaleSignals(),
-  unavailableReasons()
-}
-```
-
-This is mandatory because different recipes store activity differently.
-
-### Support Attachment Primitive
-
-Controls:
-
-* support service registry
-* auto/opt-in/requested/view-only/future/unavailable modes
-* owner-visible support state
-* attach/detach/request action
-* audit events
-
-### Collection / Resource Primitive
-
-Shared resource model for:
-
-* boards
-* reference cards
-* showcase items
-* articles
-* media objects
-* featured/pinned resources
-
-### Media Object Primitive
-
-Handles:
-
-* images
-* videos
-* links
-* thumbnails
-* media metadata
-* content delivery hooks
-
-### Interaction Primitive
-
-Handles:
-
-* reactions
-* saves
-* comments
-* lightweight engagement counts
-
-### Search Index Hook Primitive
-
-Handles:
-
-* indexable objects
-* indexing eligibility
-* requested/active/unavailable state
-* support service integration
-
-### Recommendation Hook Primitive
-
-Handles:
-
-* recommendation eligibility
-* feed candidates
-* ranking inputs
-* unavailable/future state
-
-### Publishing Primitive
-
-Used by `editorial_journal / reader`.
-
-Handles:
-
-* drafts
-* published posts/articles
-* edits
-* featured articles
-* reader interactions
-
-### Feed Primitive
-
-Used by `media_social / discovery_loop`.
-
-Handles:
-
-* feed ordering
-* loops/categories
-* feed item serialization
-* pagination
-* interaction state
-
----
-
-# 6. Updated Support System Strategy
-
-Rora support systems are Rora-owned managed services lent to individual Verses.
-
-They are not owned by the Verse.
-
-They must be represented honestly.
-
-Support services include:
-
-* platform safety floor
-* policy enforcement
-* content delivery
-* operational telemetry
-* spec upgrades
-* admin intervention
-* identity verification
-* moderation pipeline
-* abuse review queue
-* search index
-* recommendation engine
-* federation feed
-* scale health support
-* analytics insights
-* media embedding
-* monetization ads
-
----
-
-## 6.1 Support Service Contract
-
-Each support service must define:
-
-```js
-{
-  serviceKey,
-  displayName,
-  implementationStatus,
-  attachmentMode,
-  eligibilityRules,
-  requiredCapabilities,
-  ownerDescription,
-  unavailableReason,
-  attachAction,
-  detachAction,
-  requestAction,
-  telemetryOutput,
-  auditEvents
-}
-```
-
----
-
-## 6.2 Attachment Modes
-
-Use these modes:
-
-### `auto`
-
-Automatically attached to eligible Verses.
-
-Examples:
-
-* platform safety floor
-* policy enforcement
-* content delivery
-* operational telemetry
-
-### `opt_in`
-
-Owner can enable.
-
-Examples:
-
-* moderation assist
-* analytics insights
-* media embedding
-
-### `requested`
-
-Owner can request, Rora may approve/provision.
-
-Examples:
-
-* search index
-* recommendation engine
-* federation feed
-* scale health support
-
-### `view_only`
-
-Visible but controlled by Rora.
-
-Examples:
-
-* admin intervention
-* spec upgrades
-
-### `future`
-
-Declared but not usable.
-
-Examples:
-
-* scale health support if not implemented
-* analytics insights if not implemented
-* media embedding if not implemented
-
-### `unavailable`
-
-Disabled or unsupported.
-
-Example:
-
-* monetization ads
-
----
-
-## 6.3 Telemetry Correction
-
-Current issue:
-
-`verseAnalyticsService` counts `verse_chat_messages` by `verse_id`, but live `verse_chat_messages` are room-scoped.
-
-Therefore, analytics must not assume one universal schema.
-
-Required fix:
-
-Analytics must use recipe telemetry adapters.
-
-Example Channel Hub counting:
-
-```txt
-messages:
-  verse_chat_messages
-  joined through room_id → verse_chat_rooms.verse_id
-
-channel-scoped messages:
-  verse_chat_messages.channel_id is not null
-
-recipe-stamped messages:
-  verse_chat_messages.recipe_instance_id is not null
-```
-
-For each recipe, telemetry must answer:
-
-* what counts as activity?
-* what counts as a resource?
-* what counts as member engagement?
-* what counts as moderation pressure?
-* what scale signals exist?
-* what metrics are unavailable and why?
-
----
-
-## 6.4 Scale Health Support
-
-Do not fake autoscaling.
-
-MVP scale health support should report posture, not claim autonomous scaling.
-
-Suggested scale posture states:
-
-```txt
-small_and_healthy
-growing_no_intervention
-watch_recommended
-support_recommended
-overloaded
-unknown_due_to_partial_telemetry
-```
-
-Inputs:
-
-* member count
-* active member count
-* invite growth
-* resource count
-* posts/messages/items per day
-* errors if available
-* latency if available
-* moderation queue size
-* storage/media pressure
-* suspicious activity flags
-* support eligibility
-
-Owner control should explain unknowns.
-
----
-
-# 7. Updated Recipe Maturity Standard
-
-A recipe is production-grade only if it satisfies all layers below.
-
----
-
-## 7.1 Catalog Contract
-
-Each recipe must have:
-
-* backend-owned catalog entry
-* archetype mapping
-* recipe key
-* name
-* description
-* supported modes
-* supported variants
-* supported starters
-* default mode/variant/starter
-* design controls
-* preview metadata
-* support requirements
-* no false warnings from its own defaults
-
----
-
-## 7.2 Compiler Contract
-
-Each recipe must compile into a manifest containing:
-
-* `manifest.recipe.key`
-* `manifest.recipe.archetype`
-* `manifest.recipe.variant`
-* `manifest.recipe.mode`
-* `manifest.recipe.starter`
-* default surface
-* route layout
-* region/block model
-* behavior policy
-* resource plan
-* support requirements
-* design tokens
-* validation result
-
----
-
-## 7.3 Persistence Contract
-
-Recipe creation must persist:
-
-* `verse_recipe_instances` row
-* recipe identity
-* archetype
-* mode
-* variant
-* starter
-* owner
-* starter resources
-* origin stamps
-* setup tasks
-* audit events
-
-Starter resources must be live rows, not just manifest decorations.
-
----
-
-## 7.4 Runtime Contract
-
-Recipe runtime must expose:
-
-* recipe state
-* generated resources
-* drift state
-* owner/member permissions
-* setup tasks
-* support attachment state
-* moderation summary
-* analytics summary
-* unavailable metric reasons
-* empty states
-* resource counts
-
----
-
-## 7.5 Platform Contract
-
-Each recipe must define:
-
-* Main feed artifacts
-* share targets
-* saved content targets
-* inbox targets
-* event payloads
-* profile activity projections
-* recommendation hooks
-* Look Into behavior, if applicable
-* moderation subject registry
-* support service requirements
-* telemetry adapter
-
----
-
-## 7.6 Owner Contract
-
-Owner must be able to:
-
-* complete setup
-* invite/share
-* manage resources
-* manage access policy
-* view members
-* see moderation state
-* see support system state
-* see analytics/readiness state
-* see audit events
-* understand unavailable metrics
-
----
-
-## 7.7 Member Contract
-
-Member must be able to:
-
-* enter the Verse
-* join or request access
-* receive/use invite
-* land on correct default surface
-* see starter resources
-* use core recipe feature
-* interact where allowed
-* return later with state preserved
-
----
-
-## 7.8 Testing Contract
-
-Each recipe must have:
-
-* compiler contract test
-* catalog contract test
-* persistence test
-* runtime serialization test
-* owner journey browser test
-* member journey browser test
-* invite/share test
-* Main feed instance test
-* saved/share route test
-* event instance-context test
-* moderation ownership test
-* support telemetry test
-* mobile/tablet/desktop smoke test
-
----
-
-# 8. Expanded Universal MVP Gate
-
-Old gate:
-
-```txt
-create → seed → hydrate → invite → join → use core feature → owner control → support visibility → moderation visibility → analytics visibility → re-entry
-```
-
-New gate:
-
-```txt
-create
-→ seed
-→ hydrate
-→ enter by slug/verseId
-→ invite
-→ inbox/notification target works
-→ join with correct subaccount
-→ use core recipe feature
-→ Main feed displays correct instance content
-→ settings/default/pin/favourite work by instance
-→ share route returns to correct instance
-→ saved content returns to correct instance
-→ event learning records instance context
-→ profile/friend activity carries instance context
-→ Look Into resolves correct instance identity when applicable
-→ owner controls work
-→ moderation validates resource ownership by verseId
-→ support telemetry is truthful
-→ analytics counts match live storage
-→ re-entry preserves state
-```
-
-A recipe cannot be considered MVP-ready until this gate passes.
-
----
-
-# 9. Implementation Plan
-
----
-
-## Phase 0: Freeze Truth, Repair Identity, and Audit `aesthetic_club`
-
-### Objective
-
-Create a clean baseline before adding more recipe complexity.
-
-### Tasks
-
-1. Mark latest audits as source-of-truth:
-
-   * Self-Verse Recipe MVP Current-State Audit
-   * Self-Verse Platform Integration Map
-
-2. Repair active membership/subaccount mismatches:
-
-   * find all active memberships with `subaccount_id`
-   * verify subaccount exists
-   * verify `membership.verse_id === subaccount.verse_id`
-   * repair or quarantine mismatches
-
-3. Add repeatable invariant script:
-
-   * active self-verse membership must have subaccount
-   * self-verse subaccount must have verse_id
-   * membership/subaccount verse_id must match
-   * no active self-verse membership should route through legacy fallback
-
-4. Audit `aesthetic_club`:
-
-   * where it is defined
-   * whether catalog exposes it
-   * whether compiler knows it
-   * whether runtime knows it
-   * whether recipe instance rows treat it as real
-   * whether live self-verses depend on it
-   * whether it has resources/setup/support/runtime state
-   * whether it should become official `hybrid_club` MVP recipe
-
-### Exit Criteria
-
-* No active membership/subaccount mismatches.
-* `aesthetic_club` decision is documented:
-
-  * promote,
-  * migrate,
-  * alias,
-  * rename,
-  * or freeze as legacy.
-
----
-
-## Phase 1: Canonical Instance Reference Layer
-
-### Objective
-
-Create one canonical object and resolver path for self-verse instance identity.
-
-### Backend Tasks
-
-1. Add canonical instance reference serializer.
-2. Add resolvers by:
-
-   * verseId
-   * slug
-   * subaccountId
-   * membership
-   * invite token
-   * share payload
-3. Ensure all self-verse references include:
-
-   * verseId
-   * slug
-   * defaultSurface
-   * archetype
-   * recipeKey when available
-   * recipeInstanceId when available
-4. For ambiguous self-verse key-only payloads, return unsafe/ambiguous instead of guessing.
-
-### Frontend Tasks
-
-Create shared normalizer for:
-
-* joined list
-* hub rows
-* share payloads
-* saved content
-* inbox events
-* activity cards
-* recommendation cards
-* Look Into summaries
-* owner control rows
-
-### Exit Criteria
-
-All platform payloads that point to a self-verse can be normalized into the canonical instance reference object.
-
----
-
-## Phase 2: Main Platform Instance-Native Pass
-
-### Objective
-
-Stop Main from collapsing self-verses into legacy keys.
-
-### 2.1 Main Feed
-
-Fix `contentDeliveryService.getJoinedVerseFeed()`.
-
-Required behavior:
-
-* load joined memberships with verse_id
-* load self-verse subaccounts by verse_id
-* query self-verse posts by numeric `verse_id` or `verse_subaccount_id`
-* keep predefined fallback by `verse_type`
-* build route using slug/defaultSurface/verseId
-* privacy maps must include instance identity
-
-Test:
-
-A user joins two self-verses with the same template key. Each has unique posts. Main feed separates and routes them correctly.
-
----
-
-### 2.2 Main Settings
-
-Fix default, pinned, favourite behavior.
-
-Required:
-
-* self-verses use `defaultVerseId`
-* self-verses use `favouriteVerseIds`
-* self-verses use `quickSwitchPinnedVerseIds`
-* legacy key fallback only for predefined verses
-* migrate/backfill where possible
-
-Test:
-
-A user can pin/favourite/default two same-template self-verses independently.
-
----
-
-### 2.3 Recommendations
-
-Current recommender is key-first.
-
-Required model:
-
-```txt
-template-level learning:
-  archetype/template affinity
-
-recipe-level learning:
-  recipe quality and preference
-
-instance-level learning:
-  actual user-created Verse engagement
-```
-
-Tasks:
-
-* preserve template stats for cold start
-* add instance-aware candidate identity
-* recommendations should not dedupe same-template self-verses
-* ranking should support verseId when present
-* recommendation cards should carry canonical instance reference
-
-Test:
-
-Two same-template self-verses can both appear as separate candidates when relevant.
-
----
-
-### 2.4 Events and Learning
-
-Upgrade `verseEventService.recordEvent()`.
-
-Required:
-
-* accept `verseId`
-* accept slug/defaultSurface
-* accept recipeKey/recipeInstanceId/archetype
-* write instance context into event rows
-* profile activity rows include instance context
-* friend activity rows include instance context
-* dwell cross-write uses Mode 2 subaccount lookup when `verseId` exists
-
-Test:
-
-Self-verse event produces `context.verseId` and routes back to the correct instance.
-
----
-
-### 2.5 Saved Content
-
-Required:
-
-Saved content from a self-verse must store:
-
-* source verseId
-* source slug
-* defaultSurface
-* source subaccountId
-* resource/focus target
-* recipe/resource type when available
-
-Test:
-
-Save content from two same-template self-verses. Each saved item returns to the correct instance.
-
----
-
-### 2.6 Inbox / Invite Events
-
-Required:
-
-Invite and notification payloads must carry:
-
-* verseId
-* slug
-* defaultSurface
-* invite token
-* action payload
-* focus target
-
-Test:
-
-A user receives an invite to a self-verse and enters the exact correct instance.
-
-### Exit Criteria For Phase 2
-
-A user with two same-template self-verses can use Main without any merge/misroute in:
-
-* feed
-* settings
-* recommendations
-* events
-* saved content
-* inbox/invites
-* activity
-
----
-
-## Phase 3: Look Into / Messaging Instance Pass
-
-### Objective
-
-Make Look Into and messaging actions resolve by instance, not template key.
-
-### Tasks
-
-1. Preserve current instance-aware summary behavior.
-2. Update thread preview to resolve viewer subaccount by `verseId` when present.
-3. Update send action to resolve sender subaccount by `verseId` when present.
-4. Ensure DM thread members preserve self-verse instance identity.
-5. Ensure same-template self-verses do not share or confuse messaging identity.
-
-### Exit Criteria
-
-A user who belongs to two same-template self-verses can preview/send messages from the correct self-verse identity.
-
----
-
-## Phase 4: Analytics, Support, and Scale Telemetry Pass
-
-### Objective
-
-Make support readiness truthful and aligned with live storage.
-
-### Tasks
-
-1. Fix `verseAnalyticsService` to stop assuming `verse_chat_messages.verse_id` if live schema is room-scoped.
-2. Add recipe telemetry adapter contract.
-3. Implement Channel Hub telemetry adapter.
-4. Add generic telemetry fallback for base/legacy self-verses.
-5. Expose unavailable metric reasons.
-6. Owner control should show:
-
-   * attached support services
-   * partial services
-   * unavailable services
-   * future services
-   * scale posture
-   * unknown telemetry reasons
-7. Support catalog should consume real telemetry adapters where available.
-
-### Exit Criteria
-
-Owner control room can truthfully answer:
-
-```txt
-Is this Verse ready to host users?
-What support systems are attached?
-What systems are partial?
-What systems are unavailable?
-What activity exists?
-What scale risks exist?
-What is unknown?
-```
-
-No fake readiness labels.
-
----
-
-## Phase 5: Harden Channel Hub As Full-Platform Reference Recipe
-
-### Objective
-
-Make `chat_community / channel_hub` the canonical production-grade recipe.
-
-### Tasks
-
-1. Prove HTTP send/fetch/re-entry through real runtime.
-2. Create real channel-scoped messages.
-3. Stamp messages with `recipe_instance_id` or document why not and implement migration plan.
-4. Fix navigation design-control warnings.
-5. Polish owner-facing channel CRUD.
-6. Prove read/unread UI quality.
-7. Prove pins/rules flow.
-8. Prove access request flow.
-9. Prove moderation report/action flow.
-10. Add recipe telemetry adapter.
-11. Verify Main feed/activity routing.
-12. Verify share/saved routing.
-13. Verify owner analytics/support state.
-14. Verify mobile/tablet/desktop.
-15. Update stale docs.
-
-### Exit Criteria
-
-Channel Hub passes the expanded universal MVP gate.
-
----
-
-## Phase 6: Resolve Hybrid Club MVP Recipe
-
-### Objective
-
-Decide whether the MVP recipe for `hybrid_club` is `aesthetic_club`, `living_room`, or a migration/alias between them.
-
-### Decision Rules
-
-If `aesthetic_club` is real and useful:
-
-```txt
-Promote it into the official hybrid_club MVP recipe.
-```
-
-If `aesthetic_club` is legacy but close:
-
-```txt
-Migrate, rename, or alias it into living_room.
-```
-
-If `aesthetic_club` is broken/scaffold-only:
-
-```txt
-Freeze as legacy and build living_room cleanly.
-```
-
-If live user data depends on it:
-
-```txt
-Do not delete or orphan it.
-Provide compatibility/migration.
-```
-
-### Exit Criteria
-
-`hybrid_club` has exactly one official MVP recipe path, and existing live self-verses are not abandoned.
-
----
-
-## Phase 7: Build Remaining Recipes One At A Time
-
-### Recommended Order
-
-1. `chat_community / channel_hub`
-2. `hybrid_club / aesthetic_club` or `living_room`
-3. `gallery_showcase / showcase_wall`
-4. `boards_collections / reference_library`
-5. `editorial_journal / reader`
-6. `media_social / discovery_loop`
 
 Reason:
 
-* Channel Hub is the reference recipe.
-* Hybrid Club already has live usage and must be resolved early.
-* Showcase Wall establishes media/resource primitives.
-* Reference Library establishes collection/search/resource depth.
-* Reader establishes publishing.
-* Discovery Loop comes last because media feed/recommendation complexity is highest.
-
----
-
-# 10. Recipe Definitions
-
----
-
-## 10.1 `chat_community / channel_hub`
-
-Purpose:
-
-Structured chat community with rooms, channels, member rail, setup tasks, moderation, pins, access controls, and owner controls.
-
-Core resources:
-
-* rooms
-* channels
-* channel messages
-* pins/rules
-* access requests
-* read markers
-* setup tasks
-
-MVP proof:
-
-A member joins, sends a channel-scoped message, re-enters, sees correct channel state, and owner sees correct activity/support/moderation state.
-
----
-
-## 10.2 `hybrid_club / aesthetic_club` or `living_room`
-
-Purpose:
-
-Flexible social club space combining lightweight posts, shared discussion, featured objects, member presence, and room-like gathering.
-
-Core resources:
-
-* club feed/posts
-* featured objects
-* comments/reactions
-* member rail
-* announcements/pins
-* optional zones/rooms
-
-MVP proof:
-
-Member joins, posts/replies/reacts, owner features/pins an item, Main/feed/share/activity route to the correct instance.
-
----
-
-## 10.3 `gallery_showcase / showcase_wall`
-
-Purpose:
-
-Visual showcase Verse for art, projects, products, builds, portfolios, or curated visual collections.
-
-Core resources:
-
-* showcase items
-* sections/collections
-* featured item/wall
-* item detail
-* comments/reactions/saves
-* owner curation
-
-MVP proof:
-
-Owner creates showcase item, member views/reacts/comments/saves, owner features/reorders, Main/share/saved route correctly.
-
----
-
-## 10.4 `boards_collections / reference_library`
-
-Purpose:
-
-Structured knowledge/resource library where members collect, organize, discuss, and retrieve resources.
-
-Core resources:
-
-* boards
-* collections
-* resource cards
-* tags
-* notes/comments
-* saves
-* optional search support
-
-MVP proof:
-
-Owner creates resource, member saves/comments, owner organizes/pins, search support state is visible and honest.
-
----
-
-## 10.5 `editorial_journal / reader`
-
-Purpose:
-
-Publishing-focused Verse for articles, essays, logs, journals, updates, or serialized writing.
-
-Core resources:
-
-* articles/posts
-* sections/issues
-* draft/published state if feasible
-* featured article
-* comments/reactions/saves
-
-MVP proof:
-
-Owner publishes article, member reads/interacts/saves, owner edits/features, activity/share/saved route to correct instance.
-
----
-
-## 10.6 `media_social / discovery_loop`
-
-Purpose:
-
-Media-first discovery Verse built around posts, clips/images/links, loops/categories, feed browsing, reactions, saves, and optional recommendations.
-
-Core resources:
-
-* media posts
-* discovery feed
-* loops/categories
-* comments/reactions/saves
-* moderation subjects
-* recommendation/search hooks
-
-MVP proof:
-
-Member views or creates media post, feed updates, interactions persist, recommendation/search support state is honest, moderation works.
-
----
-
-# 11. Recipe Scaffold
-
-Every recipe should follow a standard structure.
-
-Suggested structure:
-
 ```txt
-recipe/
-  catalog.cjs
-  compileOverlay.cjs
-  defaults.cjs
-  variants.cjs
-  starters.cjs
-  designControls.cjs
-  resourcePlan.cjs
-  seedResources.cjs
-  serializeRecipeState.cjs
-  setupTasks.cjs
-  supportRequirements.cjs
-  telemetryAdapter.cjs
-  moderationSubjects.cjs
-  platformTargets.cjs
-  analyticsSummary.cjs
-  tests/
-    catalogContract.test
-    compilerContract.test
-    instancePersistence.test
-    runtimeState.test
-    ownerJourney.test
-    memberJourney.test
-    platformRouting.test
-    supportTelemetry.test
+No new bucket required.
+No cross-Verse source storage dependency.
+No source Verse permission problem.
+No persistent source storage object that can vanish.
+Easy code review for official starter assets.
+Works for official/static packs.
 ```
 
-Every recipe must answer:
-
-* What does this Verse do?
-* What rows are created at creation?
-* What resources are starter-generated?
-* What runtime tables are read/written?
-* What can owner do?
-* What can member do?
-* What Main feed artifacts exist?
-* What share targets exist?
-* What saved targets exist?
-* What events are emitted?
-* What recommendation hooks exist?
-* What moderation subjects exist?
-* What support services attach?
-* What telemetry adapter counts activity?
-* What metrics are unavailable and why?
-
----
-
-# 12. Data Model Strategy
-
-Avoid creating separate tables for every recipe unless truly necessary.
-
-Preferred shared substrate for non-chat recipes:
+Acceptable fallback strategy:
 
 ```txt
-verse_resources
-  id
-  verse_id
-  recipe_instance_id
-  resource_type
-  origin_key
-  origin_kind
-  title
-  body
-  metadata_json
-  visibility
-  created_by
-  created_at
-  updated_at
-
-verse_resource_groups
-  id
-  verse_id
-  recipe_instance_id
-  group_type
-  title
-  metadata_json
-  order_index
-
-verse_resource_interactions
-  id
-  verse_id
-  resource_id
-  user_id
-  interaction_type
-  metadata_json
-  created_at
-
-verse_resource_comments
-  id
-  verse_id
-  resource_id
-  user_id
-  body
-  status
-  created_at
+Use existing rora-resource-private bucket with immutable official pack source paths:
+resource-packs/<packSlug>/<version>/<itemKey>/<filename>
 ```
 
-Channel Hub may continue using specialized chat tables because chat has special behavior.
+Only use this fallback if repo-local assets are not viable in the deployed runtime.
 
-Other recipes should reuse resource primitives unless unique behavior justifies specialized tables.
-
-This prevents Rora from becoming six different products stapled together by hope.
-
----
-
-# 13. Frontend Strategy
-
-Avoid six custom frontends.
-
-Use a shared recipe shell with recipe-specific blocks.
-
-Suggested model:
+Do not use:
 
 ```txt
-RecipeShell
-  ├── RecipeHeader
-  ├── RecipeNavigation
-  ├── RecipeHome
-  ├── RecipeResourceView
-  ├── RecipeActionPanel
-  ├── OwnerControls
-  ├── SupportStatusPanel
-  ├── EmptyState
-  ├── LoadingState
-  └── ErrorState
+source Verse resource rows
+source Verse private object paths
+live shared storage object references
+signed URLs as source assets
+frontend-uploaded pack files
+new storage bucket unless unavoidable
 ```
 
-Each recipe provides:
-
-* route model
-* default surface
-* resource card components
-* action definitions
-* owner controls
-* empty states
-* mobile layout behavior
-
-Required UI rules:
-
-* mobile must work
-* invite/share must work
-* empty states must be intentional
-* owner controls must not leak to members
-* unavailable support systems must not crash UI
-* unsupported metrics render as unavailable with explanation
-
----
-
-# 14. Owner Control Room Strategy
-
-Owner control room should become universal across recipes.
-
-It should show:
+If a new bucket is unavoidable:
 
 ```txt
-Verse readiness:
-- recipe resources seeded
-- setup tasks complete
-- invite link ready
-- members
-- activity
-- moderation assist state
-- support services attached/requested/unavailable
-- telemetry status
-- scale posture
-- unknowns
+do not create it
+write exact bucket requirements in the final report
+mark live file-backed certification YELLOW until user creates it
 ```
 
-Owner must always be able to answer:
+### 2.5 Decide public/private target behavior
 
-1. Is my Verse ready to invite people?
-2. What is missing?
-3. Who can access it?
-4. What resources exist?
-5. What happened recently?
-6. Is moderation active?
-7. What Rora systems support this Verse?
-8. Is this Verse healthy?
-9. What is unknown or unavailable?
+The system must support file/image/pdf data types.
+
+Preferred visibility behavior:
+
+```txt
+members and owner_only:
+  upload/copy into rora-resource-private
+  storage_access_mode = private
+  open through getResourceAccess signed URL
+
+public:
+  upload/copy into rora-media
+  storage_access_mode = public
+  public URL shaped like normal manual public resource uploads
+```
+
+If public file-backed pack imports are too risky in this phase, restrict official file-backed pack items to `members` and `owner_only`, document it, and do not claim public file pack imports are complete.
+
+The ideal XR-R2 GREEN supports all file-backed types and normal visibility behavior where practical.
 
 ---
 
-# 15. Verification Strategy
+## 3. TARGET OUTCOME
 
-Testing must be layered.
+After XR-R2, official Resource Packs must support:
+
+```txt
+link
+text
+file
+image
+pdf
+```
+
+Imported file-backed items must become normal local target-Verse resources.
+
+They must:
+
+```txt
+have verse_id = target Verse
+have created_by_user_id = importing manager
+have storage fields matching Resource Core expectations
+have provenance metadata
+have local verse_resource_links
+open through the same access behavior as manual uploads
+hide from members when owner_only
+report as target_type = resource
+remove/restore through existing moderation
+delete/cleanup imported storage objects during rollback and live E2E teardown
+```
+
+The import layer remains copy/import only.
+
+No live shared resource references.
 
 ---
 
-## 15.1 Invariant Tests
+## 4. PACK ITEM SCHEMA EXTENSION
+
+Extend pack item schema to support:
+
+```txt
+file
+image
+pdf
+```
+
+Add asset descriptor validation.
+
+Recommended item shape:
+
+```js
+{
+  key: "session-packet",
+  resourceType: "pdf",
+  title: "Session packet",
+  description: "A starter PDF packet for hosts.",
+  visibility: "members",
+  asset: {
+    source: "repo",
+    path: "assets/open-hours-host-kit/1.0.0/session-packet.pdf",
+    filename: "session-packet.pdf",
+    mimeType: "application/pdf",
+    sizeBytes: 12345,
+    checksumSha256: "optional-if-easy"
+  },
+  placements: [
+    { intent: "verse.library" },
+    { intent: "open_hours.main" }
+  ],
+  metadata: {
+    tags: ["packet", "host"]
+  }
+}
+```
+
+Required for file/image/pdf:
+
+```txt
+asset
+asset.source
+asset.path or asset.objectKey, depending on chosen strategy
+asset.filename
+asset.mimeType
+```
+
+Recommended if feasible:
+
+```txt
+asset.sizeBytes
+asset.checksumSha256
+```
+
+Validation:
+
+```txt
+file accepts broad safe mime types allowed by Resource Core
+image accepts image mime types
+pdf accepts application/pdf
+filename must be safe
+path must stay inside official pack assets directory if source = repo
+no absolute paths
+no path traversal
+no http URLs for file-backed source assets
+```
+
+Reject:
+
+```txt
+unknown asset source
+absolute filesystem paths
+../ path traversal
+file-backed items without asset
+mismatched resourceType/mimeType
+oversized asset beyond current Resource Core upload limit
+```
+
+---
+
+## 5. OFFICIAL PACK ASSETS
+
+Add small official assets to prove all file-backed data types.
+
+Suggested repo location if using repo-local assets:
+
+```txt
+backend-logic/verseArch/resourcePacks/assets/
+```
+
+Suggested assets:
+
+```txt
+generic:
+  owner-checklist.md or owner-checklist.txt as resourceType file
+
+open-hours-host-kit:
+  session-packet.pdf as resourceType pdf
+
+hearth-room-starter-kit:
+  warmth-card.svg or warmth-card.png as resourceType image
+
+channel-hub-starter-kit:
+  announcement-template.md or resource-guide.pdf if useful
+```
+
+Keep assets small.
+
+Do not include huge files.
+
+Do not include proprietary fonts or copyrighted media.
+
+Do not add real user data.
+
+The assets should be boring, official, and safe. Tragic for aesthetics, excellent for legal survival.
+
+If generating a PDF fixture in code or via script, keep it simple and deterministic.
+
+If using SVG for image, confirm Resource Core permits SVG. If SVG is not allowed or unsafe, use PNG.
+
+---
+
+## 6. STORAGE IMPORT SERVICE
+
+Add storage helper support for importing official pack assets into normal resource storage.
+
+Possible file:
+
+```txt
+backend-logic/verseArch/resourcePacks/resourcePackAssetService.js
+```
+
+or extend:
+
+```txt
+backend-logic/shared/resourceStorage.js
+```
+
+Preferred pattern:
+
+```txt
+resourcePackAssetService reads source asset
+resourceStorage uploads/copies it into target bucket/path
+resourcePackService creates resource row using the resulting storage metadata
+```
+
+Do not let pack-specific code invent a parallel storage model.
+
+Target object path should be target-Verse-specific and import-run-specific.
+
+Recommended path shape:
+
+```txt
+verse/<targetVerseId>/resources/imports/<importRunId>/<itemKey>/<safeFilename>
+```
+
+or match existing Resource Core object path conventions if they already define one.
+
+Required returned metadata:
+
+```txt
+storage_bucket
+storage_object_key
+storage_access_mode
+storage_public_url if public
+filename
+mime_type
+size_bytes
+checksumSha256 if available
+```
+
+If Resource Core expects other fields, match existing manual upload rows exactly.
+
+Important:
+
+```txt
+Private/member/owner_only imported files must not expose public URLs.
+Public imported files must not use private signed URL flow unless Resource Core public behavior already does that.
+All private/member/owner files must open through getResourceAccess.
+```
+
+---
+
+## 7. IMPORT SERVICE CHANGES
+
+Extend `resourcePackService.js`.
+
+Current XR-R1 flow:
+
+```txt
+create import run
+create local link/text resources
+create links
+complete run
+compensating cleanup on failure
+```
+
+XR-R2 flow:
+
+```txt
+create import run
+for each item:
+  if link/text:
+    existing behavior
+  if file/image/pdf:
+    validate asset
+    import/copy asset into target storage
+    create local file/image/pdf resource row
+    create resolved links
+track created storage objects
+complete run
+```
+
+Failure behavior:
+
+If any item fails:
+
+```txt
+detach created links
+soft-delete created resources
+delete copied storage objects
+mark run rolled_back if cleanup complete
+mark run failed if residue remains
+record sanitized error and inserted ids/object keys in error json
+return sanitized IMPORT_FAILED
+```
+
+No partial success silently.
+
+No imported storage objects left behind on failed import if cleanup can delete them.
+
+Duplicate behavior remains:
+
+```txt
+one completed import per target Verse + pack slug + version
+```
+
+If already imported:
+
+```txt
+return alreadyImported response
+do not copy files again
+do not create duplicate rows
+```
+
+---
+
+## 8. PROVENANCE METADATA EXTENSION
+
+Keep XR-R1 provenance.
+
+For file-backed imported resources, add asset provenance without exposing sensitive internals to frontend.
+
+Recommended metadata:
+
+```json
+{
+  "provenance": {
+    "source_type": "resource_pack",
+    "source_pack_slug": "open-hours-host-kit",
+    "source_pack_version": "1.0.0",
+    "source_pack_item_key": "session-packet",
+    "source_asset_type": "repo_asset",
+    "import_run_id": "uuid",
+    "imported_at": "2026-06-23T00:00:00.000Z",
+    "imported_by_user_id": 123
+  },
+  "asset": {
+    "filename": "session-packet.pdf",
+    "mimeType": "application/pdf",
+    "sizeBytes": 12345,
+    "checksumSha256": "optional"
+  },
+  "tags": ["packet"]
+}
+```
+
+Do not expose:
+
+```txt
+source filesystem absolute path
+source private object key
+signed URL
+service role details
+```
+
+---
+
+## 9. FRONTEND PREVIEW AND COMMAND PANEL
+
+Update:
+
+```txt
+rora-frontend/src/blocks/features/commandPanelResourcePacksPanel.jsx
+rora-frontend/src/api/resourcePacksCore.js
+rora-frontend/src/commands/__tests__/resourcePacks.contract.mjs
+rora-frontend/tests/visual/resource-packs-command-panel.spec.ts
+```
+
+Preview must show file-backed items clearly:
+
+```txt
+resource type: FILE / IMAGE / PDF
+filename
+mime type if useful
+size if available
+visibility
+placement badges
+unresolved warnings
+already imported state
+```
+
+Do not expose storage paths.
+
+Import success summary should count:
+
+```txt
+resources imported
+placements created
+file-backed resources imported
+warnings
+```
+
+After import:
+
+```txt
+Resource Library refreshes.
+Runtime shelves refresh or can refresh through existing mechanisms.
+Imported files behave like normal file resources.
+```
+
+If user-visible provenance polish is easy:
+
+```txt
+show "Imported from <Pack Title>" subtly in resource detail
+```
+
+If not easy, defer and document. Do not make this phase balloon for one label.
+
+---
+
+## 10. BACKEND ROUTE AND API EXPECTATIONS
+
+Existing XR-R1 routes remain:
+
+```txt
+GET  /verses/:id/resource-packs
+GET  /verses/:id/resource-packs/:packSlug/preview
+POST /verses/:id/resource-packs/:packSlug/import
+GET  /verses/:id/resource-imports
+```
+
+Do not add new routes unless required.
+
+The same preview/import endpoints should now support file-backed item previews/imports.
+
+Response additions:
+
+```txt
+item.resourceType can be file/image/pdf
+item.assetPreview:
+  filename
+  mimeType
+  sizeBytes
+  checksumSha256 if safe/useful
+summary.fileBackedCount
+warnings for missing source asset
+```
+
+If source asset is missing:
+
+```txt
+preview must show warning
+import must fail safely
+```
+
+---
+
+## 11. COMPATIBILITY AND PLACEMENT BEHAVIOR
+
+Keep XR-R1 placement behavior unchanged.
+
+Supported intents:
+
+```txt
+verse.library
+open_hours.main
+open_hours.active_cadence
+hearth.main
+channel.default
+channel.named:<slug>
+```
+
+File-backed items use the same placement resolver as link/text items.
+
+Do not create file-specific placement logic.
+
+Do not create new scopes.
+
+Do not create cross-archetype live sharing.
+
+Generic packs can import into any Verse when placements are compatible or library-only.
+
+Recipe-specific packs require compatibility in default mode.
+
+Library-only mode must work for file-backed items too.
+
+---
+
+## 12. SECURITY REQUIREMENTS
+
+File-backed imports must preserve Resource Core security.
 
 Required:
 
-* membership/subaccount integrity
-* same-template self-verse separation
-* no unsafe legacy fallback when verseId exists
+```txt
+manager-only import
+members cannot import
+visibility honored
+owner_only hidden from members
+members resources visible only to members
+public resources behave like normal public Resource Core resources
+private/member/owner file open goes through getResourceAccess
+no source asset paths returned to frontend
+no raw bucket/object keys exposed in public API responses beyond existing Resource Core shaping rules
+no signed URL stored in resource rows
+no source storage object shared across target Verses
+```
+
+Imported file resource rows must be target-Verse-local.
 
 ---
 
-## 15.2 Compiler Tests
+## 13. TEST REQUIREMENTS
 
-For each recipe:
+### 13.1 Backend contracts
 
-* catalog exposes recipe
-* compile preview succeeds
-* manifest includes recipe identity
-* default mode/variant/starter compile
-* defaults do not generate false warnings
-* resource plan is valid
-
----
-
-## 15.3 Persistence Tests
-
-For each recipe:
-
-* create Verse
-* recipe instance row exists
-* starter resources exist
-* resources are origin-stamped
-* setup tasks exist
-* audit events exist
-
----
-
-## 15.4 Runtime Tests
-
-For each recipe:
-
-* recipe-state endpoint works
-* generated resources serialize
-* support state serializes
-* moderation state serializes
-* analytics summary serializes
-* empty state works
-* drift state works
-
----
-
-## 15.5 Platform Tests
-
-For each recipe:
-
-* Main feed routes by instance
-* settings default/pin/favourite work by instance
-* share payload routes by slug/verseId
-* saved content routes by slug/verseId
-* inbox invite routes by slug/verseId
-* event learning records instance context
-* profile/friend activity carries instance context
-* recommendations do not collapse same-template instances
-
----
-
-## 15.6 Browser Tests
-
-For each recipe:
-
-* owner creates Verse
-* owner lands in usable recipe
-* owner sees setup
-* owner invites member
-* member joins
-* member uses core feature
-* owner sees activity
-* share/save works
-* moderation path works
-* mobile viewport works
-
----
-
-## 15.7 Live-Like Tests
-
-For each recipe:
-
-* real HTTP APIs
-* owner account
-* member account
-* create resources
-* verify database rows
-* verify re-entry persistence
-* verify correct instance routing
-
----
-
-# 16. Greenlight Criteria For Auditor Agent
-
-The strategy is greenlit only if all of the following are true or explicitly accepted as deferred with safe containment.
-
----
-
-## 16.1 Identity Greenlight
-
-* No active membership/subaccount mismatches.
-* Self-verse identity resolves by `verseId`.
-* Same-template self-verses do not collapse.
-* Legacy fallback is blocked when `verseId` exists.
-
----
-
-## 16.2 Routing Greenlight
-
-* `/verse/:slug` resolves correct instance.
-* Frontend passes/preserves `state.verseId`.
-* Share/saved/inbox/activity links route to correct instance.
-* Default surface is respected.
-
----
-
-## 16.3 Main Greenlight
-
-* Main feed queries self-verse content by instance.
-* Main settings store self-verse prefs by ID.
-* Recommendations can represent same-template self-verses separately.
-* Events and activity carry instance context.
-
----
-
-## 16.4 Support Greenlight
-
-* Analytics counts match live schema.
-* Channel Hub telemetry works.
-* Support catalog does not lie.
-* Owner control shows unknown/unavailable metrics honestly.
-* Scale readiness is posture-based unless real scaling exists.
-
----
-
-## 16.5 Recipe Greenlight
-
-* Channel Hub passes expanded universal MVP gate.
-* Hybrid Club recipe decision is resolved.
-* Each new recipe has:
-
-  * catalog
-  * compiler
-  * persistence
-  * runtime
-  * owner/member flow
-  * platform targets
-  * moderation subjects
-  * telemetry adapter
-  * support contract
-  * tests
-
----
-
-## 16.6 MVP Greenlight
-
-Rora MVP is greenlit only when all 6 archetypes pass:
+Extend or create:
 
 ```txt
-create
-→ seed
-→ hydrate
-→ enter by slug/verseId
-→ invite
-→ inbox target
-→ join with correct subaccount
-→ use core feature
-→ Main feed instance correctness
-→ settings instance correctness
-→ share/saved route correctness
-→ event/activity instance context
-→ Look Into correctness when applicable
-→ owner controls
-→ moderation ownership validation
-→ support telemetry truthfulness
-→ analytics live-schema correctness
-→ re-entry
+backend-logic/tests/resourcePacksContract.mjs
+backend-logic/tests/resourcePackFileBackedContract.mjs
+```
+
+Must cover:
+
+```txt
+file/image/pdf pack item schema validates
+unsupported file item type rejected
+file item without asset rejected
+path traversal rejected
+mismatched mime/resourceType rejected
+oversized asset rejected if size limits are known
+preview includes file asset metadata
+missing source asset warning/failure behavior
+manager imports file-backed pack
+member cannot import file-backed pack
+import creates local verse_resources rows for file/image/pdf
+import creates local links
+storage metadata is shaped correctly
+private imported file has storage_access_mode private
+public imported file, if supported, has storage_access_mode public
+provenance metadata stamped
+duplicate import blocks second file copy
+rollback deletes copied storage objects when failure occurs
+owner_only imported file hidden from member
+imported file resource reports as target_type resource
+remove/restore hides/restores imported file-backed resource
+library_only mode imports file-backed items into Verse Library only
+```
+
+### 13.2 Storage helper tests
+
+Add targeted storage tests if storage helper is extended.
+
+Cover:
+
+```txt
+repo asset can be read safely
+safe path enforcement
+asset upload/copy returns expected metadata
+delete cleanup runs idempotently
+```
+
+Use fake storage harness where available.
+
+Do not require live storage for contract tests unless existing project convention does.
+
+### 13.3 Frontend tests
+
+Extend:
+
+```txt
+rora-frontend/src/commands/__tests__/resourcePacks.contract.mjs
+```
+
+Must cover:
+
+```txt
+file/image/pdf preview normalization
+filename/mime/size display data
+import summary fileBackedCount
+missing asset warning rendering
+library_only payload still works
+already imported behavior unchanged
+manager-only import affordance unchanged
+```
+
+### 13.4 Visual tests
+
+Extend:
+
+```txt
+rora-frontend/tests/visual/resource-packs-command-panel.spec.ts
+```
+
+Must capture:
+
+```txt
+pack preview with file/pdf/image items
+asset metadata display
+import success with file-backed count
+already imported state still works
+mobile layout with file-backed preview
+```
+
+If fixtures can show runtime shelves after import:
+
+```txt
+Open Hours shelf with imported PDF
+Hearth shelf with imported image
+Channel Hub shelf with imported file
 ```
 
 ---
 
-# 17. Audit Instructions For Powerful Agent
+## 14. REQUIRED EXISTING REGRESSION TESTS
 
-The audit agent should evaluate this strategy against the live system and answer:
+Run these existing tests after implementation:
 
-## 17.1 Completeness Questions
+```bash
+node backend-logic/tests/resourcePacksContract.mjs
+node backend-logic/tests/verseResourcesContract.mjs
+node backend-logic/tests/verseResourcePrivateStorageContract.mjs
+node backend-logic/tests/verseResourceModerationContract.mjs
+node backend-logic/tests/hybridClubResourceAdaptersContract.mjs
+node backend-logic/tests/verseChannelResourceCleanup.contract.mjs
+node rora-frontend/src/commands/__tests__/resourcePacks.contract.mjs
+node rora-frontend/src/commands/__tests__/verseResources.contract.mjs
+node rora-frontend/src/commands/__tests__/channelResources.contract.mjs
+node rora-frontend/src/commands/__tests__/verseResourceReporting.contract.mjs
+node rora-frontend/src/commands/__tests__/commandRegistry.contract.mjs
+npm --prefix rora-frontend run build
+```
 
-1. Does this strategy cover every platform subsystem touched by Self-Verse?
-2. Are any platform consumers missing?
-3. Are any route domains missing?
-4. Are any database tables missing?
-5. Are any frontend surfaces missing?
-6. Are any support systems missing?
-7. Are any recipe runtime contracts missing?
+Run visual tests:
 
----
+```bash
+npx playwright test rora-frontend/tests/visual/resource-packs-command-panel.spec.ts
+npx playwright test rora-frontend/tests/visual/verse-resources-open-hours.spec.ts
+npx playwright test rora-frontend/tests/visual/verse-resources-hearth.spec.ts
+npx playwright test rora-frontend/tests/visual/verse-resources-channel-hub.spec.ts
+```
 
-## 17.2 Correctness Questions
-
-1. Is `verseId` truly the correct primary coordinate for self-verses?
-2. Are there any valid self-verse flows that cannot provide `verseId`?
-3. Are there places where slug is safer than verseId?
-4. Are there places where subaccountId should be primary?
-5. Does the proposed canonical instance reference object contain too much, too little, or the wrong fields?
-6. Does the proposed resolver strategy match the current codebase?
-
----
-
-## 17.3 Risk Questions
-
-1. What breaks if Main feed is converted to instance-first?
-2. What breaks if recommendations become instance-aware?
-3. What breaks if events require `verseId` for self-verses?
-4. What migration/backfill is required for settings?
-5. What migration/backfill is required for events/activity?
-6. What migration/backfill is required for saved content?
-7. What migration/backfill is required for chat messages?
-8. What live data is unsafe to mutate?
+Adjust command paths to repo conventions.
 
 ---
 
-## 17.4 Recipe Questions
+## 15. LIVE E2E REQUIREMENTS
 
-1. Is `channel_hub` the correct reference recipe?
-2. What exactly is `aesthetic_club`?
-3. Should `aesthetic_club` become the `hybrid_club` MVP recipe?
-4. Should `living_room` still be built?
-5. Which recipe should be built next after Channel Hub?
-6. Can non-chat recipes share a generic `verse_resources` substrate?
-7. Which recipe truly needs specialized tables?
-8. Which recipe has the highest integration risk?
+You must run a full combined live production E2E after implementation.
 
----
+The user has authorized production migrations. Use the same caution and zero-residue standards used by prior R6/HC-R2 live probes.
 
-## 17.5 Support/Telemetry Questions
-
-1. Does `verseAnalyticsService` currently match live schema?
-2. What is the correct way to count Channel Hub messages?
-3. Should `verse_chat_messages` gain `verse_id`, or should analytics always join through rooms/channels?
-4. What telemetry adapter interface is best?
-5. What support metrics can be truthful today?
-6. What support metrics must be marked partial/future/unavailable?
-
----
-
-## 17.6 Final Auditor Output Requested
-
-The audit agent should return:
+Create or update:
 
 ```txt
-Verdict:
-  GREEN / YELLOW / RED
+scripts/probes/resourcePacksLiveProof.mjs
+```
 
-If GREEN:
-  confirm this strategy is safe to implement.
+or create:
 
-If YELLOW:
-  list blockers and required edits.
+```txt
+scripts/probes/resourcePacksFileBackedLiveProof.mjs
+```
 
-If RED:
-  list critical incorrect assumptions and replacement strategy.
+The live probe must:
+
+```txt
+use isolated throwaway Verse(s)
+use synthetic slugs/names
+use known owner/member test accounts if repo convention provides them
+create guaranteed cleanup in finally
+delete all imported resource rows/links/reports/import runs/test Verse rows
+delete all copied target storage objects
+leave official source pack assets intact if they are permanent repo assets or official storage assets
+verify zero residue across relevant tables
+verify zero target storage residue under the throwaway verse path
+```
+
+### 15.1 Combined XR-R1 + XR-R2 live E2E checklist
+
+The live E2E must prove:
+
+```txt
+1. import-run table exists and works
+2. manager lists packs
+3. member cannot import
+4. preview works for generic pack
+5. preview works for Open Hours pack
+6. preview shows file/image/pdf items
+7. import generic pack with link/text/file item
+8. import Open Hours pack with pdf item
+9. import Hearth pack with image item
+10. imported resources are local verse_resources rows
+11. imported links are local verse_resource_links rows
+12. provenance metadata stamped
+13. duplicate completed import is blocked
+14. library_only import works on an incompatible or placement-limited pack
+15. Open Hours imported material appears in open_hours/main or cadence shelf
+16. Hearth imported material appears in hearth/main shelf
+17. Channel/default placement works or unresolved warning is proven
+18. private/member imported file opens through getResourceAccess signed URL
+19. owner_only imported file is hidden from member
+20. imported text/link/file/image/pdf resources report as target_type resource
+21. remove hides imported resource from member
+22. restore shows imported resource again
+23. failed import rollback deletes copied storage objects, if failure-path probe is safe
+24. cleanup removes all throwaway DB rows
+25. cleanup removes all throwaway target storage objects
+26. independent zero-residue verification passes
+```
+
+If a safe failure-path storage rollback test is too risky for live, run it in contract tests and explain why it was not run live.
+
+### 15.2 Live verdict rule
+
+Do not claim PROD GREEN unless:
+
+```txt
+migration/table state verified
+file-backed import succeeds live
+private signed access works live
+imported resources are reportable live
+remove/restore works live
+duplicate import blocked live
+zero residue confirmed live
+```
+
+If live E2E cannot run, verdict is at most YELLOW.
+
+---
+
+## 16. BUCKET POLICY
+
+Preferred outcome:
+
+```txt
+No new bucket.
+Use existing rora-resource-private and rora-media target buckets.
+Use repo-local assets as official pack sources.
+```
+
+If new bucket is required:
+
+```txt
+do not create it automatically
+document:
+  bucket name
+  public/private setting
+  allowed MIME types
+  file size limit
+  lifecycle expectations
+  whether source assets should be immutable
+  why existing buckets/assets cannot support the implementation
+mark file-backed live certification YELLOW
+```
+
+If existing buckets are missing:
+
+```txt
+report exact missing bucket and required configuration
+do not fake success
+```
+
+---
+
+## 17. ACCEPTANCE CRITERIA
+
+GREEN only if:
+
+```txt
+XR-R1 import-run migration is confirmed live or applied and verified
+official file/image/pdf pack items are supported
+all current Resource Core data types work in packs:
+  link
+  text
+  file
+  image
+  pdf
+pack preview shows file-backed metadata
+import creates local target-Verse file resources
+storage metadata matches manual upload expectations
+private/member file opens through signed access
+public file behavior works if supported
+owner_only visibility is honored
+provenance metadata is stamped
+duplicate import blocked
+rollback cleanup handles copied storage objects
+Command Panel import UI handles file-backed items
+backend/frontend tests pass
+build passes
+visual proof exists
+combined live E2E passes
+zero residue confirmed
+final report written
+```
+
+YELLOW if:
+
+```txt
+file-backed contract tests pass but live E2E cannot run
+new bucket is required and not created
+public file-backed imports are deferred but private/member/owner file-backed imports work
+frontend visual proof is partial
+failure-path storage rollback is contract-tested but not live-tested
+```
+
+RED if:
+
+```txt
+file-backed imports do not create normal local resources
+private files bypass getResourceAccess
+imported files share source object paths unsafely
+target visibility is wrong
+manager/member permissions fail
+duplicate imports create extra files/resources
+storage cleanup leaves target objects behind after rollback or E2E cleanup
+tests/build fail
+report missing
+```
+
+---
+
+## 18. FINAL REPORT
+
+Create:
+
+```txt
+docs/reports/platform-reconstruction/cross-verse-resource-packs-file-backed-implementation-report.md
+```
 
 Required sections:
-  - missed platform areas
-  - incorrect assumptions
-  - data migration risks
-  - recipe order critique
-  - support telemetry critique
-  - MVP gate critique
-  - exact implementation blockers
-  - recommended revised order if different
+
+### 1. Verdict
+
+GREEN / YELLOW / RED
+
+### 2. Executive Summary
+
+What was implemented.
+
+### 3. Context Re-Gathered / Preflight Decisions
+
+Must include:
+
+```txt
+XR-R1 migration confirmation
+storage strategy chosen
+bucket availability
+asset source strategy
+whether any new bucket is required
+whether public file-backed imports are supported
 ```
+
+### 4. Files Changed
+
+All created/modified files.
+
+### 5. Architecture Implemented
+
+How file-backed packs extend XR-R1 without live sharing.
+
+### 6. Pack Registry Changes
+
+Which packs/items were added.
+
+### 7. Pack Item Schema Changes
+
+file/image/pdf validation.
+
+### 8. Asset Source Strategy
+
+repo-local assets or existing-bucket official assets, with rationale.
+
+### 9. Storage Import Behavior
+
+Target bucket/path behavior, visibility mapping, metadata.
+
+### 10. Import Lifecycle
+
+How link/text/file/image/pdf import together.
+
+### 11. Rollback / Cleanup
+
+DB rows, links, and storage object cleanup.
+
+### 12. Command Panel UX
+
+Preview, metadata, warnings, success.
+
+### 13. Provenance
+
+Metadata shape and source asset privacy.
+
+### 14. Permissions / Security
+
+Manager-only, target Verse ownership, no source leaks.
+
+### 15. Moderation / Reporting
+
+Imported file-backed resources report as normal resources.
+
+### 16. Tests Run
+
+Commands and results.
+
+### 17. Visual Proof
+
+Screenshots/specs.
+
+### 18. Live E2E Verification
+
+Environment, steps, result, storage cleanup, zero residue.
+
+### 19. Deferred / Not Implemented
+
+Must include:
+
+```txt
+user-authored packs
+marketplace
+live shared resources
+Verse creation integration
+pack upgrades/sync
+analytics
+semantic/global search
+Verse Studio resource manager
+```
+
+### 20. Risks / Caveats
+
+Anything left.
+
+### 21. Final Recommendation
+
+Say whether resource-system work can stop for MVP.
 
 ---
 
-# 18. Final Recommended Implementation Order
+## 19. FINAL RESPONSE TO USER
 
-The final implementation order should be:
-
-```txt
-1. Freeze audits as baseline.
-2. Repair identity/membership mismatches.
-3. Audit and classify aesthetic_club.
-4. Build canonical instance reference/resolver/normalizer.
-5. Make Main feed/settings instance-native.
-6. Make events/activity/recommendations instance-aware.
-7. Fix saved/share/inbox target consistency.
-8. Fix Look Into/message identity resolution.
-9. Fix analytics/support telemetry against live schema.
-10. Harden Channel Hub as full-platform reference.
-11. Resolve hybrid_club official recipe path.
-12. Build Showcase Wall.
-13. Build Reference Library.
-14. Build Reader.
-15. Build Discovery Loop.
-16. Run expanded MVP gate across all 6 archetypes.
-17. Declare Self-Verse MVP complete only after all gates pass.
-```
-
----
-
-# 19. Final Strategic Position
-
-The Self-Verse MVP is not a recipe-count problem.
-
-It is an instance-native platform problem.
-
-The correct goal is not:
+When complete, respond with:
 
 ```txt
-Build six templates.
+1. Verdict
+2. Whether all data types now work in packs
+3. Which file-backed packs/items exist
+4. Storage strategy used
+5. Whether new buckets were needed
+6. Whether prod migration was confirmed/applied
+7. Whether combined live E2E passed
+8. Tests/build/visual results
+9. Zero-residue status
+10. Deferred items
+11. Whether resource-system work can stop for MVP
+12. Report path
 ```
 
-The correct goal is:
+Stop after reporting.
 
-```txt
-Make Rora capable of minting, routing, supporting, moderating, recommending, analyzing, and scaling independent user-created social systems.
-```
-
-Recipes are the visible product.
-
-Instance-native platform correctness is the foundation.
-
-Support systems are the safety net.
-
-Telemetry is the truth layer.
-
-Owner control is the command surface.
-
-Main is the distribution layer.
-
-If any of those collapse to legacy keys, the Self-Verse system is not production-grade.
-
-Therefore, do not scale recipe count until instance routing, Main aggregation, events, support telemetry, and owner readiness are strong enough to carry multiple same-template self-verses without confusion.
+Do not begin Verse creation integration.
+Do not begin marketplace/user-authored packs.
+Do not begin next recipe.

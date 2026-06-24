@@ -3,7 +3,8 @@
 // Route-level render proof for the shell-level floating launcher that replaces
 // the old identity "Manage" banner button. Network is MOCKED; this proves the
 // launcher (1) renders for an owner, (2) opens the role-aware Command Panel,
-// and (3) is hidden for an ordinary member. Uses the Hybrid Club (Hearth)
+// and (3) remains available to an ordinary member for universal panel chrome.
+// Uses the Hybrid Club (Hearth)
 // recipe as a concrete host, but the launcher itself is recipe-agnostic.
 
 import { expect, Page, Route, test } from "@playwright/test";
@@ -206,6 +207,12 @@ test("owner sees the launcher and it opens the command panel", async ({ page }) 
   const launcherRadius = await launcher.evaluate((el) => window.getComputedStyle(el).borderRadius);
   expect(parseFloat(launcherRadius), "launcher must use a circular radius").toBeGreaterThanOrEqual(22);
 
+  await page.evaluate(() => {
+    window.history.pushState({ usr: { attemptedBrowserExit: true } }, "", "/app");
+    window.dispatchEvent(new PopStateEvent("popstate", { state: window.history.state }));
+  });
+  await expect(page, "browser back/outside-verse attempts should snap back to the verse").toHaveURL(/\/verse\/command-launcher-proof\/feed$/);
+
   await stabilizeForScreenshot(page);
   await page.screenshot({ path: await shot("phase-06-command-launcher.png"), fullPage: false });
   await page.screenshot({ path: await shot("command-panel-admin-launcher-top-right.png"), fullPage: false });
@@ -220,6 +227,8 @@ test("owner sees the launcher and it opens the command panel", async ({ page }) 
   expect(overlayBox!.height, "desktop command panel must be tall").toBeGreaterThan(700);
   await expect(page.locator('[data-role="command-panel-section-nav"]')).toBeVisible();
   await expect(page.locator('[data-role="command-panel-section-button"]')).toHaveCount(10);
+  await expect(page.locator('[data-role="command-panel-exit-verse"]')).toBeVisible();
+  await expect(page.locator('[data-role="command-panel-exit-verse"]')).toContainText("Exit Verse");
 
   const panel = page.locator('[data-role="command-panel"]').first();
   const commandItems = panel.locator('[data-role="command-panel-item"]');
@@ -283,6 +292,7 @@ test("owner sees the launcher and it opens the command panel", async ({ page }) 
   await page.locator(".rora-cmd-launcher__button").click();
   await expect(page.locator('[data-role="command-panel-section-nav"]')).toBeVisible();
   await expect(page.locator('[data-role="command-panel-section-button"][data-section="support"]')).toBeVisible();
+  await expect(page.locator('[data-role="command-panel-exit-verse"]')).toBeVisible();
   const mobileOverlay = page.locator(".v-overlay-panel--command-panel").first();
   const mobileBox = await mobileOverlay.boundingBox();
   expect(mobileBox, "mobile command panel geometry must be measurable").not.toBeNull();
@@ -290,9 +300,12 @@ test("owner sees the launcher and it opens the command panel", async ({ page }) 
   expect(mobileBox!.height, "mobile command panel should be nearly full-height").toBeGreaterThanOrEqual(780);
   await stabilizeForScreenshot(page);
   await page.screenshot({ path: await shot("command-panel-admin-mobile.png"), fullPage: false });
+
+  await page.locator('[data-role="command-panel-exit-verse"]').click();
+  await expect(page, "Exit Verse must leave through the explicit command panel action").toHaveURL(/\/main\/feed$/);
 });
 
-test("ordinary member does not see the launcher", async ({ page }) => {
+test("ordinary member sees the launcher for universal command panel chrome", async ({ page }) => {
   await page.addInitScript(() => {
     try {
       localStorage.removeItem("rora:selfVerseCmdLauncher:pos");
@@ -308,7 +321,11 @@ test("ordinary member does not see the launcher", async ({ page }) => {
   await page.goto("/verse/command-launcher-proof/feed");
   await waitForAppReady(page, '[data-role="recipe-topbar"]');
 
-  await expect(page.locator(".rora-cmd-launcher")).toHaveCount(0);
+  await expect(page.locator(".rora-cmd-launcher__button")).toBeVisible();
+  await page.locator(".rora-cmd-launcher__button").click();
+  await expect(page.locator('[data-role="command-panel"]')).toBeVisible();
+  await expect(page.locator('[data-role="command-panel-exit-verse"]')).toBeVisible();
+  await expect(page.locator('[data-role="command-panel-exit-verse"]')).toContainText("Exit Verse");
 });
 
 test("channel hub keeps the global launcher on the top-right anchor", async ({ page }) => {

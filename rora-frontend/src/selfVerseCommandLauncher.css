@@ -18,10 +18,14 @@
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  animation: rora-cmd-launcher-drift 7.5s ease-in-out infinite;
+  transform-origin: center;
+  will-change: transform;
 }
 
 .rora-cmd-launcher[data-dragging="true"] {
   cursor: grabbing;
+  animation: none;
 }
 
 .rora-cmd-launcher__button {
@@ -76,6 +80,7 @@
   width: 22px;
   height: 22px;
   color: rgba(255, 255, 255, 0.92);
+  animation: rora-cmd-launcher-glyph 8.6s ease-in-out infinite;
 }
 
 .rora-cmd-launcher__label {
@@ -129,7 +134,37 @@
   top: calc(env(safe-area-inset-top, 0px) + 112px);
 }
 
+@keyframes rora-cmd-launcher-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  24% {
+    transform: translate3d(-1px, -3px, 0) rotate(-0.2deg);
+  }
+  52% {
+    transform: translate3d(1px, -1px, 0) rotate(0.18deg);
+  }
+  76% {
+    transform: translate3d(0, 2px, 0) rotate(-0.12deg);
+  }
+}
+
+@keyframes rora-cmd-launcher-glyph {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.92;
+  }
+  48% {
+    transform: translateY(-1px);
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .rora-cmd-launcher,
+  .rora-cmd-launcher__glyph {
+    animation: none;
+  }
   .rora-cmd-launcher__button { transition: none; }
 }
 

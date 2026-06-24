@@ -27,6 +27,7 @@ import {
   LayoutDashboard,
   LifeBuoy,
   ListChecks,
+  LogOut,
   Palette,
   Search,
   ShieldAlert,
@@ -223,6 +224,14 @@ export default function CommandPanelBlock({ payload }) {
     emitIntent({ type: "CLOSE_OVERLAY", from: "CommandPanelBlock" });
   }, [emitIntent]);
 
+  const exitVerse = useCallback(() => {
+    emitIntent({
+      type: "EXIT_VERSE",
+      from: "CommandPanelBlock",
+      payload: { verseId },
+    });
+  }, [emitIntent, verseId]);
+
   const runCommand = useCallback((cmd) => {
     if (!cmd || !cmd.enabled || !cmd.intent) return;
     // Close BEFORE firing so intents that set a new overlay (REQUEST_*,
@@ -292,6 +301,16 @@ export default function CommandPanelBlock({ payload }) {
           </span>
           <button
             type="button"
+            className="v-command-panel-exit"
+            onClick={exitVerse}
+            aria-label="Exit Verse"
+            data-role="command-panel-exit-verse"
+          >
+            <LogOut size={16} strokeWidth={2} aria-hidden="true" />
+            <span>Exit Verse</span>
+          </button>
+          <button
+            type="button"
             className="v-command-panel-close"
             onClick={close}
             aria-label="Close command panel"
@@ -338,6 +357,16 @@ export default function CommandPanelBlock({ payload }) {
           />
         </label>
         <span className="v-command-panel-head-hint" aria-hidden="true">Esc</span>
+        <button
+          type="button"
+          className="v-command-panel-exit"
+          onClick={exitVerse}
+          aria-label="Exit Verse"
+          data-role="command-panel-exit-verse"
+        >
+          <LogOut size={16} strokeWidth={2} aria-hidden="true" />
+          <span>Exit Verse</span>
+        </button>
         <button
           type="button"
           className="v-command-panel-close"
@@ -388,7 +417,11 @@ export default function CommandPanelBlock({ payload }) {
           </div>
           {showMembersDirectory && <CommandPanelMembersSection />}
           {showResourceLibrary && (
-            <CommandPanelResourcesSection initialAction={payload?.resourceAction || null} />
+            <CommandPanelResourcesSection
+              initialAction={payload?.resourceAction || null}
+              initialPlacement={payload?.resourcePlacement || null}
+              recipeKey={recipeKey}
+            />
           )}
           {!showMembersDirectory && !showResourceLibrary && flat.length === 0 && (
             <div className="v-command-panel-empty" data-role="command-panel-empty">

@@ -502,6 +502,161 @@ await assertAsync("[audit] mutation still succeeds when audit writer throws (non
   return created.ok === true;
 });
 
+// ════════════════════════════════════════════════════════════════════════════
+// Hybrid Club adapter scope widening — open_hours / open_hours_cadence / hearth
+// (Resource Core Scope Widening pass; adapters reuse the certified core.)
+// ════════════════════════════════════════════════════════════════════════════
+
+// Schema: the three new scopes are accepted (with scope_id); the verse-library
+// scope still needs none; unknown/deferred scopes stay rejected.
+assert("[adapter-scope] open_hours accepted with scope_id",
+  schemas.validateLink({ scope_type: "open_hours", scope_id: "main" }).ok === true);
+assert("[adapter-scope] hearth accepted with scope_id",
+  schemas.validateLink({ scope_type: "hearth", scope_id: "main" }).ok === true);
+assert("[adapter-scope] open_hours_cadence accepted with scope_id",
+  schemas.validateLink({ scope_type: "open_hours_cadence", scope_id: "cad-1" }).ok === true);
+assert("[adapter-scope] deferred scope open_hours_session rejected",
+  schemas.validateLink({ scope_type: "open_hours_session", scope_id: "x" }).ok === false);
+assert("[adapter-scope] deferred scope hearth_room rejected",
+  schemas.validateLink({ scope_type: "hearth_room", scope_id: "x" }).ok === false);
+assert("[adapter-scope] list filter accepts open_hours scope",
+  schemas.validateListFilters({ scope_type: "open_hours", scope_id: "main" }).ok === true);
+assert("[adapter-scope] list filter rejects deferred scope hearth_pin",
+  schemas.validateListFilters({ scope_type: "hearth_pin" }).ok === false);
+assert("[adapter-scope] RESOURCE_SCOPE_TYPES exports the 5 supported scopes",
+  Array.isArray(schemas.RESOURCE_SCOPE_TYPES)
+    && schemas.RESOURCE_SCOPE_TYPES.join(",") === "verse,channel,open_hours,open_hours_cadence,hearth");
+assert("[adapter-scope] scopeRequiresId: only verse omits scope_id",
+  schemas.scopeRequiresId("verse") === false
+    && schemas.scopeRequiresId("channel") === true
+    && schemas.scopeRequiresId("open_hours") === true
+    && schemas.scopeRequiresId("open_hours_cadence") === true
+    && schemas.scopeRequiresId("hearth") === true);
+
+await assertAsync("[adapter-scope] attach open_hours/main preserves scope_id", async () => {
+  const db = seedBaseWorld();
+  const r = await service.createLinkResource(OWNER, { title: "oh", url: "https://oh.test" }, db);
+  const a = await service.attachResource(OWNER, r.resource.id, { scope_type: "open_hours", scope_id: "main" }, db);
+  const row = db._tables.verse_resource_links.find((l) => l.resource_id === r.resource.id);
+  return a.ok && a.link.scopeType === "open_hours" && a.link.scopeId === "main" && row.scope_id === "main";
+});
+
+await assertAsync("[adapter-scope] attach hearth/main preserves scope_id", async () => {
+  const db = seedBaseWorld();
+  const r = await service.createLinkResource(OWNER, { title: "h", url: "https://h.test" }, db);
+  const a = await service.attachResource(OWNER, r.resource.id, { scope_type: "hearth", scope_id: "main" }, db);
+  return a.ok && a.link.scopeType === "hearth" && a.link.scopeId === "main";
+});
+
+await assertAsync("[adapter-scope] attach open_hours_cadence/<id> preserves cadence id", async () => {
+  const db = seedBaseWorld();
+  const r = await service.createLinkResource(OWNER, { title: "c", url: "https://c.test" }, db);
+  const a = await service.attachResource(OWNER, r.resource.id, { scope_type: "open_hours_cadence", scope_id: "cad-42" }, db);
+  return a.ok && a.link.scopeType === "open_hours_cadence" && a.link.scopeId === "cad-42";
+});
+
+await assertAsync("[adapter-scope] attach non-verse scope without scope_id → SCOPE_ID_REQUIRED", async () => {
+  const db = seedBaseWorld();
+  const r = await service.createLinkResource(OWNER, { title: "x", url: "https://x.test" }, db);
+  const a = await service.attachResource(OWNER, r.resource.id, { scope_type: "open_hours" }, db);
+  return a.ok === false && a.code === "SCOPE_ID_REQUIRED";
+});
+
+await assertAsync("[adapter-scope] member cannot attach a new-scope placement (403)", async () => {
+  const db = seedBaseWorld();
+  const r = await service.createLinkResource(OWNER, { title: "x", url: "https://x.test" }, db);
+  const a = await service.attachResource(MEMBER, r.resource.id, { scope_type: "hearth", scope_id: "main" }, db);
+  return a.ok === false && a.httpStatus === 403;
+});
+
+await assertAsync("[adapter-scope] listScopeResources returns open_hours/main items for member", async () => {
+  const db = seedBaseWorld();
+  const r = await service.createLinkResource(OWNER, { title: "oh", url: "https://oh.test", visibility: "members" }, db);
+  await service.attachResource(OWNER, r.resource.id, { scope_type: "open_hours", scope_id: "main" }, db);
+  const list = await service.listScopeResources(MEMBER, "open_hours", "main", db);
+  return list.ok && list.items.length === 1
+    && list.items[0].resource.id === r.resource.id
+    && list.items[0].link.scopeType === "open_hours"
+    && list.items[0].link.scopeId === "main";
+});
+
+await assertAsync("[adapter-scope] listScopeResources isolates cadence A from cadence B", async () => {
+  const db = seedBaseWorld();
+  const r = await service.createLinkResource(OWNER, { title: "x", url: "https://x.test", visibility: "members" }, db);
+  await service.attachResource(OWNER, r.resource.id, { scope_type: "open_hours_cadence", scope_id: "cadA" }, db);
+  const a = await service.listScopeResources(MEMBER, "open_hours_cadence", "cadA", db);
+  const b = await service.listScopeResources(MEMBER, "open_hours_cadence", "cadB", db);
+  return a.items.length === 1 && b.items.length === 0;
+});
+
+await assertAsync("[adapter-scope] listScopeResources isolates open_hours from hearth (shared 'main')", async () => {
+  const db = seedBaseWorld();
+  const r = await service.createLinkResource(OWNER, { title: "x", url: "https://x.test", visibility: "members" }, db);
+  await service.attachResource(OWNER, r.resource.id, { scope_type: "open_hours", scope_id: "main" }, db);
+  const oh = await service.listScopeResources(MEMBER, "open_hours", "main", db);
+  const he = await service.listScopeResources(MEMBER, "hearth", "main", db);
+  return oh.items.length === 1 && he.items.length === 0;
+});
+
+await assertAsync("[adapter-scope] listScopeResources rejects deferred scope (open_hours_session)", async () => {
+  const db = seedBaseWorld();
+  const res = await service.listScopeResources(OWNER, "open_hours_session", "x", db);
+  return res.ok === false && res.code === "UNSUPPORTED_SCOPE";
+});
+
+await assertAsync("[adapter-scope] listScopeResources requires scope_id for non-verse scope", async () => {
+  const db = seedBaseWorld();
+  const res = await service.listScopeResources(OWNER, "hearth", null, db);
+  return res.ok === false && res.code === "SCOPE_ID_REQUIRED";
+});
+
+await assertAsync("[adapter-scope] removed resource hidden from new-scope list (member)", async () => {
+  const db = seedBaseWorld();
+  const r = await service.createLinkResource(OWNER, { title: "x", url: "https://x.test", visibility: "members" }, db);
+  await service.attachResource(OWNER, r.resource.id, { scope_type: "open_hours", scope_id: "main" }, db);
+  await service.moderateResource({ verseId: 100, resourceId: r.resource.id, moderationStatus: "removed" }, db);
+  const list = await service.listScopeResources(MEMBER, "open_hours", "main", db);
+  return list.ok && list.items.length === 0;
+});
+
+await assertAsync("[adapter-scope] owner_only hidden from member but visible to manager in new-scope list", async () => {
+  const db = seedBaseWorld();
+  const r = await service.createLinkResource(OWNER, { title: "x", url: "https://x.test", visibility: "owner_only" }, db);
+  await service.attachResource(OWNER, r.resource.id, { scope_type: "hearth", scope_id: "main" }, db);
+  const member = await service.listScopeResources(MEMBER, "hearth", "main", db);
+  const owner = await service.listScopeResources(OWNER, "hearth", "main", db);
+  return member.items.length === 0 && owner.items.length === 1;
+});
+
+await assertAsync("[adapter-scope] cleanup removes open_hours_cadence links only, keeps resource + other scopes", async () => {
+  const db = seedBaseWorld();
+  const r = await service.createLinkResource(OWNER, { title: "x", url: "https://x.test" }, db);
+  await service.attachResource(OWNER, r.resource.id, { scope_type: "open_hours_cadence", scope_id: "cadX" }, db);
+  await service.attachResource(OWNER, r.resource.id, { scope_type: "open_hours", scope_id: "main" }, db);
+  await service.attachResource(OWNER, r.resource.id, { scope_type: "verse" }, db);
+  const cleanup = await service.removeResourceLinksForScope({ verseId: 100, scopeType: "open_hours_cadence", scopeId: "cadX", db });
+  const remaining = db._tables.verse_resource_links.map((l) => `${l.scope_type}:${l.scope_id ?? "null"}`).sort();
+  const resourceStill = db._tables.verse_resources.some((x) => x.id === r.resource.id);
+  return cleanup.ok && cleanup.removed === 1 && resourceStill
+    && remaining.join(",") === "open_hours:main,verse:null";
+});
+
+await assertAsync("[adapter-scope] cleanup isolates cadence 'drop' from cadence 'keep'", async () => {
+  const db = seedBaseWorld();
+  const r = await service.createLinkResource(OWNER, { title: "x", url: "https://x.test" }, db);
+  await service.attachResource(OWNER, r.resource.id, { scope_type: "open_hours_cadence", scope_id: "keep" }, db);
+  await service.attachResource(OWNER, r.resource.id, { scope_type: "open_hours_cadence", scope_id: "drop" }, db);
+  await service.removeResourceLinksForScope({ verseId: 100, scopeType: "open_hours_cadence", scopeId: "drop", db });
+  const remaining = db._tables.verse_resource_links.map((l) => l.scope_id).sort();
+  return remaining.join(",") === "keep";
+});
+
+await assertAsync("[adapter-scope] cleanup requires scope_id for non-verse scope", async () => {
+  const db = seedBaseWorld();
+  const res = await service.removeResourceLinksForScope({ verseId: 100, scopeType: "hearth", scopeId: null, db });
+  return res.ok === false && res.code === "SCOPE_ID_REQUIRED";
+});
+
 // ─── Report ──────────────────────────────────────────────────────────────────
 const total = passed + failed;
 console.log(`Verse Resources R1 core-backend contract — ${passed}/${total} passed`);

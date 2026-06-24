@@ -2,6 +2,27 @@ export const RESOURCE_TYPES = Object.freeze(["link", "text", "file", "image", "p
 export const RESOURCE_VISIBILITIES = Object.freeze(["owner_only", "members", "public"]);
 export const RESOURCE_STATUSES = Object.freeze(["active", "archived"]);
 
+// Resource placement scopes the client may forward. Mirrors the backend
+// RESOURCE_SCOPE_TYPES (verseResourceSchemas.js). `verse` is the only scope with
+// a null scope_id; every other scope requires a non-empty scope_id (channel id,
+// cadence id, or the literal "main" for the Open Hours / Hearth runtime scopes).
+export const RESOURCE_SCOPE_TYPES = Object.freeze([
+  "verse",
+  "channel",
+  "open_hours",
+  "open_hours_cadence",
+  "hearth",
+]);
+
+export function isAllowedResourceScope(scopeType) {
+  return RESOURCE_SCOPE_TYPES.includes(scopeType);
+}
+
+// Only the verse-library scope omits scope_id; everything else needs one.
+function scopeNeedsId(scopeType) {
+  return scopeType != null && scopeType !== "verse";
+}
+
 // R6 storage copy. File privacy is now driven by visibility:
 //   * Public files use a permanent public URL (warn before choosing it).
 //   * Members / Owners-only files are stored privately and opened through
@@ -66,7 +87,7 @@ export function buildListResourceParams(filters = {}) {
   if (RESOURCE_VISIBILITIES.includes(filters.visibility)) params.visibility = filters.visibility;
   if (RESOURCE_STATUSES.includes(filters.status)) params.status = filters.status;
   if (filters.includeArchived === true) params.includeArchived = true;
-  if (filters.scope_type === "verse" || filters.scope_type === "channel") {
+  if (isAllowedResourceScope(filters.scope_type)) {
     params.scope_type = filters.scope_type;
     if (filters.scope_id != null && String(filters.scope_id).trim()) params.scope_id = String(filters.scope_id);
   }
@@ -91,9 +112,9 @@ export function buildCreateResourcePayload(input = {}) {
     payload.metadata = input.metadata;
   }
 
-  if (input.scope_type === "verse" || input.scope_type === "channel") {
+  if (isAllowedResourceScope(input.scope_type)) {
     payload.scope_type = input.scope_type;
-    if (input.scope_type === "channel" && input.scope_id != null) payload.scope_id = String(input.scope_id);
+    if (scopeNeedsId(input.scope_type) && input.scope_id != null) payload.scope_id = String(input.scope_id);
     if (input.access_restriction === "owner_only" || input.access_restriction === "members") {
       payload.access_restriction = input.access_restriction;
     }
@@ -112,9 +133,9 @@ export function buildUploadResourceFormData(input = {}) {
   form.set("title", cleanString(input.title));
   form.set("visibility", normalizeVisibility(input.visibility));
   if (input.description != null) form.set("description", String(input.description).slice(0, 5000));
-  if (input.scope_type === "verse" || input.scope_type === "channel") {
+  if (isAllowedResourceScope(input.scope_type)) {
     form.set("scope_type", input.scope_type);
-    if (input.scope_type === "channel" && input.scope_id != null) form.set("scope_id", String(input.scope_id));
+    if (scopeNeedsId(input.scope_type) && input.scope_id != null) form.set("scope_id", String(input.scope_id));
     if (input.access_restriction === "owner_only" || input.access_restriction === "members") {
       form.set("access_restriction", input.access_restriction);
     }
@@ -221,6 +242,39 @@ export function createVerseResourcesClient(axiosClient) {
     // link id rides along so managers can detach).
     async listChannelResources(verseId, channelId) {
       const res = await axiosClient.get(`/verses/${enc(verseId)}/channels/${enc(channelId)}/resources`);
+      return res.data || {};
+    },
+
+    // HC-R2 — Open Hours runtime adapter. Recipe-wide materials live in the
+    // `open_hours/main` scope; same { items: [{ link, resource }] } shape as the
+    // channel read. Backend owns visibility/permission filtering.
+    async listOpenHoursResources(verseId) {
+      const res = await axiosClient.get(`/verses/${enc(verseId)}/open-hours/resources`);
+      return res.data || {};
+    },
+
+    // HC-R2 — Open Hours cadence materials (`open_hours_cadence/<cadenceId>`).
+    // The backend validates the cadence belongs to this verse (fail closed).
+    async listOpenHoursCadenceResources(verseId, cadenceId) {
+      const res = await axiosClient.get(`/verses/${enc(verseId)}/open-hours/cadences/${enc(cadenceId)}/resources`);
+      return res.data || {};
+    },
+
+    // HC-R2 — cadence attach adapter. Routes through the ownership-validating
+    // backend route (NOT the generic links endpoint) so an open_hours_cadence
+    // link can never be created for a foreign/nonexistent cadence.
+    async attachOpenHoursCadenceResource(verseId, cadenceId, resourceId, payload = {}) {
+      const res = await axiosClient.post(
+        `/verses/${enc(verseId)}/open-hours/cadences/${enc(cadenceId)}/resources/${enc(resourceId)}/links`,
+        payload,
+      );
+      return res.data || {};
+    },
+
+    // HC-R2 — Hearth runtime adapter. Recipe-wide host-curated room materials
+    // live in the `hearth/main` scope.
+    async listHearthResources(verseId) {
+      const res = await axiosClient.get(`/verses/${enc(verseId)}/hearth/resources`);
       return res.data || {};
     },
 

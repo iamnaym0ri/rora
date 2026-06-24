@@ -114,7 +114,10 @@ export async function getResourceStatusSummary({ verseId }, db = supabase) {
     privateStorageProvisioned: privateStorage.provisioned,
     privateStorageBucket: privateStorage.privateBucket,
     signedUrlTtlSeconds: privateStorage.signedUrlTtlSeconds,
+    // Channel Hub shipped first; Open Hours + Hearth runtime adapters (HC-R2)
+    // now reuse the same Resource Core. firstRuntimeAdapter stays factual.
     firstRuntimeAdapter: "channel_hub",
+    runtimeAdapters: ["channel_hub", "open_hours", "hearth"],
     moderationEnabled: true,
   };
   if (vid == null) return empty;
@@ -193,6 +196,7 @@ export async function getResourceStatusSummary({ verseId }, db = supabase) {
       privateStorageBucket: privateStorage.privateBucket,
       signedUrlTtlSeconds: privateStorage.signedUrlTtlSeconds,
       firstRuntimeAdapter: "channel_hub",
+      runtimeAdapters: ["channel_hub", "open_hours", "hearth"],
       moderationEnabled: true,
     };
   } catch (err) {
@@ -370,12 +374,38 @@ export async function listResourceLinks({ resourceId, verseId }, db = supabase) 
   return data || [];
 }
 
+// HC-R2 — Open Hours cadence ownership gate (adapter scope validation). A
+// verse-scoped read of verse_cadences so an `open_hours_cadence` link can NEVER
+// be created or listed for a cadence that does not belong to this verse. Returns
+// the row or null; null ALSO when the cadence tables are absent (PGRST/42P01) so
+// the adapter fails closed (treats it as "cadence not found") instead of 500ing.
+export async function getCadenceForVerse({ cadenceId, verseId }, db = supabase) {
+  const vid = num(verseId);
+  if (!cadenceId || vid == null) return null;
+  const { data, error } = await db
+    .from("verse_cadences")
+    .select("id, verse_id, status")
+    .eq("id", String(cadenceId))
+    .eq("verse_id", vid) // cross-verse fence: id alone is never enough
+    .maybeSingle();
+  if (error) {
+    const code = String(error.code || "").trim();
+    if (MISSING_TABLE_CODES.has(code)) return null;
+    const msg = String(error.message || "").toLowerCase();
+    if (msg.includes("verse_cadence") && (msg.includes("does not exist") || msg.includes("schema cache"))) return null;
+    throw error;
+  }
+  return data || null;
+}
+
 export async function listLinksForScope({ verseId, scopeType, scopeId = null }, db = supabase) {
   const vid = num(verseId);
   if (vid == null) return [];
   let query = db.from("verse_resource_links").select(LINK_COLS).eq("verse_id", vid).eq("scope_type", String(scopeType));
-  if (scopeType === "channel") query = query.eq("scope_id", String(scopeId));
-  else query = query.is("scope_id", null);
+  // `verse` is the only scope with a null scope_id; every other scope (channel /
+  // open_hours / open_hours_cadence / hearth) partitions links by scope_id.
+  if (String(scopeType) === "verse") query = query.is("scope_id", null);
+  else query = query.eq("scope_id", String(scopeId));
   query = query.order("sort_index", { ascending: true }).order("created_at", { ascending: false });
   const { data, error } = await query;
   if (error) {
@@ -391,8 +421,9 @@ export async function removeResourceLinksForScope({ verseId, scopeType, scopeId 
   const vid = num(verseId);
   if (vid == null) return { ok: false, removed: 0 };
   let query = db.from("verse_resource_links").delete().eq("verse_id", vid).eq("scope_type", String(scopeType));
-  if (scopeType === "channel") query = query.eq("scope_id", String(scopeId));
-  else query = query.is("scope_id", null);
+  // Mirror listLinksForScope: verse → null scope_id; all other scopes → scope_id.
+  if (String(scopeType) === "verse") query = query.is("scope_id", null);
+  else query = query.eq("scope_id", String(scopeId));
   const { data, error } = await query.select("id");
   if (error) {
     if (isMissingTableError(error)) return { ok: false, code: VERSE_RESOURCE_TABLES_ABSENT, removed: 0 };

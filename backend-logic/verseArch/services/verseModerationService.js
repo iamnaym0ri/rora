@@ -117,6 +117,9 @@ export function buildResourceReportSnapshot({ resource, verseId, context = null 
       link_id: ctx.link_id != null ? String(ctx.link_id) : null,
       scope_type: ctx.scope_type || null,
       scope_id: ctx.scope_id != null ? String(ctx.scope_id) : null,
+      // Open Hours cadence placements carry the cadence id so a moderator can
+      // see which ritual the material hung off (null for verse/channel/main).
+      cadence_id: ctx.cadence_id != null ? String(ctx.cadence_id) : null,
       channel_id: ctx.channel_id != null ? Number(ctx.channel_id) : null,
       channel_slug: ctx.channel_slug || ctx.channel_name || null,
       surface: ctx.surface || null,

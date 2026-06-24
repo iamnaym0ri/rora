@@ -91,9 +91,9 @@ export function buildCommands(ctx) {
     {
       id: "resources:status",
       label: "Open resource status",
-      description: "Resource Library is API-backed, supports private signed-access file storage plus legacy public files, and Channel Hub is the first runtime adapter.",
+      description: "Resource Library is API-backed, supports private signed-access file storage plus legacy public files, with runtime adapters in Channel Hub, Open Hours, and Hearth.",
       group: GROUP_KEYS.DIAGNOSTICS,
-      keywords: ["resources", "status", "diagnostics", "capability", "channel hub", "public storage"],
+      keywords: ["resources", "status", "diagnostics", "capability", "channel hub", "open hours", "hearth", "public storage"],
       intent: RESOURCE_PANEL_INTENT,
       payload: panelPayload("storageNote"),
       enabled: true,
@@ -140,6 +140,15 @@ export function buildCommands(ctx) {
       resourceAction: "uploadPublicFile",
       priority: 50,
       telemetryKey: "command.resources.upload_public_file",
+    },
+    {
+      id: "resources:import-pack",
+      label: "Import starter pack",
+      description: "Import an official starter pack (links + notes) into this Verse as local resources.",
+      keywords: ["resources", "import", "pack", "starter", "kit", "template", "official"],
+      resourceAction: "importPack",
+      priority: 25,
+      telemetryKey: "command.resources.import_pack",
     },
   ];
 

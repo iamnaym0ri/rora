@@ -6,6 +6,7 @@ import {
   Flag,
   FolderOpen,
   Link2,
+  Package,
   Paperclip,
   RefreshCw,
   Save,
@@ -14,6 +15,7 @@ import {
   Upload,
 } from "lucide-react";
 import { useVerse } from "../../verseContext.js";
+import CommandPanelResourcePacksPanel from "./commandPanelResourcePacksPanel.jsx";
 import verseResourcesClient, {
   PUBLIC_FILE_WARNING,
   PRIVATE_FILE_NOTE,
@@ -25,6 +27,7 @@ import verseResourcesClient, {
   resourceErrorInfo,
 } from "../../api/verseResources.js";
 import { buildResourceReportPayload } from "../../api/channelResourceShelf.js";
+import { placementLabel } from "../../api/resourceAdapterShared.js";
 
 const TYPE_LABELS = Object.freeze({
   link: "Link",
@@ -140,9 +143,18 @@ function newForm(mode) {
   };
 }
 
-export default function CommandPanelResourcesSection({ initialAction = null }) {
+export default function CommandPanelResourcesSection({ initialAction = null, initialPlacement = null, recipeKey = null }) {
   const { verseId, currentUserRole, routeState, emitIntent } = useVerse();
   const role = lower(currentUserRole);
+  // HC-R2 — recipe placement focus (from a runtime "Manage materials" button)
+  // and the resolved recipe key. Together they decide which recipe-scope attach
+  // affordances (Open Hours / Open Hours cadence / Hearth) appear; the single
+  // Resource Library is otherwise unchanged.
+  const focusScopeType = lower(initialPlacement?.scopeType);
+  const focusCadenceId = focusScopeType === "open_hours_cadence" && initialPlacement?.scopeId != null
+    ? String(initialPlacement.scopeId)
+    : null;
+  const recipe = lower(recipeKey);
   const roleCanManage = MANAGER_ROLES.has(role);
   const searchRef = useRef(null);
 
@@ -165,6 +177,10 @@ export default function CommandPanelResourcesSection({ initialAction = null }) {
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState("");
   const [showStorageNote, setShowStorageNote] = useState(initialAction === "storageNote");
+  // XR-R1 — official starter pack import surface, opened from the createbar or a
+  // command (resourceAction "importPack"). Imported items become normal local
+  // resources, so import success just refreshes the library.
+  const [showPacks, setShowPacks] = useState(initialAction === "importPack");
   // R6 — opening a file goes through the permission-gated access endpoint.
   const [fileBusy, setFileBusy] = useState(false);
   const [fileNotice, setFileNotice] = useState("");
@@ -208,6 +224,7 @@ export default function CommandPanelResourcesSection({ initialAction = null }) {
       setFormError("");
     }
     if (initialAction === "storageNote") setShowStorageNote(true);
+    if (initialAction === "importPack") setShowPacks(true);
     if (initialAction === "search") {
       setTimeout(() => {
         try { searchRef.current?.focus(); } catch { /* best effort */ }
@@ -295,6 +312,30 @@ export default function CommandPanelResourcesSection({ initialAction = null }) {
       && String(linkScopeId(link)) === String(currentChannelId)
     )) || null;
   }, [currentChannelId, links]);
+
+  // HC-R2 — recipe placement links. Open Hours / Hearth use the literal "main"
+  // scope id; the cadence link is matched against the focused cadence id.
+  const openHoursLink = useMemo(
+    () => links.find((link) => linkScopeType(link) === "open_hours" && String(linkScopeId(link)) === "main") || null,
+    [links],
+  );
+  const hearthLink = useMemo(
+    () => links.find((link) => linkScopeType(link) === "hearth" && String(linkScopeId(link)) === "main") || null,
+    [links],
+  );
+  const cadenceLink = useMemo(() => {
+    if (!focusCadenceId) return null;
+    return links.find((link) => (
+      linkScopeType(link) === "open_hours_cadence"
+      && String(linkScopeId(link)) === focusCadenceId
+    )) || null;
+  }, [focusCadenceId, links]);
+
+  // Which recipe-scope attach affordances to surface: the resolved recipe key
+  // OR an explicit runtime placement focus enables them (so a Channel-Hub-only
+  // verse never shows Open Hours / Hearth attach buttons).
+  const showOpenHoursAttach = recipe === "open_hours" || focusScopeType === "open_hours";
+  const showHearthAttach = recipe === "hearth" || focusScopeType === "hearth";
 
   const setFormField = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -414,15 +455,25 @@ export default function CommandPanelResourcesSection({ initialAction = null }) {
     }
   };
 
-  const attach = async (scopeType) => {
+  // Attach the selected resource to a placement scope. open_hours_cadence routes
+  // through the ownership-validating cadence endpoint; every other scope uses the
+  // generic Resource Core links endpoint. scope_id is required for every
+  // non-verse scope ("main" for the recipe-wide Open Hours / Hearth scopes).
+  const attach = async (scopeType, scopeId = null) => {
     if (!canManage || !selected || busy) return;
-    const payload = scopeType === "channel"
-      ? { scope_type: "channel", scope_id: String(currentChannelId) }
-      : { scope_type: "verse" };
     setBusy(true);
     setFormError("");
     try {
-      const result = await verseResourcesClient.attachLink(verseId, resourceId(selected), payload);
+      let result;
+      if (scopeType === "open_hours_cadence") {
+        if (!scopeId) { setFormError("No cadence is in focus to attach to."); return; }
+        result = await verseResourcesClient.attachOpenHoursCadenceResource(verseId, String(scopeId), resourceId(selected), {});
+      } else {
+        const payload = scopeType === "verse"
+          ? { scope_type: "verse" }
+          : { scope_type: scopeType, scope_id: String(scopeId) };
+        result = await verseResourcesClient.attachLink(verseId, resourceId(selected), payload);
+      }
       if (result?.link) setLinks((prev) => [result.link, ...prev]);
     } catch (error) {
       setFormError(resourceErrorInfo(error).message);
@@ -760,9 +811,7 @@ export default function CommandPanelResourcesSection({ initialAction = null }) {
             {links.map((link) => (
               <div className="v-command-panel-resource-linkrow" key={link.id} data-role="resource-link-row" data-scope={linkScopeType(link)}>
                 <span>
-                  {linkScopeType(link) === "verse"
-                    ? "Verse library"
-                    : `Channel ${linkScopeId(link) || ""}`}
+                  {placementLabel({ scopeType: linkScopeType(link), scopeId: linkScopeId(link) })}
                   {link.accessRestriction || link.access_restriction ? ` · ${link.accessRestriction || link.access_restriction}` : ""}
                 </span>
                 {canManage && (
@@ -784,6 +833,21 @@ export default function CommandPanelResourcesSection({ initialAction = null }) {
             {currentChannelId != null && !currentChannelLink && (
               <button type="button" className="v-command-panel-resource-btn" onClick={() => attach("channel")} disabled={busy} data-role="resource-attach-channel">
                 Attach Current Channel
+              </button>
+            )}
+            {showOpenHoursAttach && !openHoursLink && (
+              <button type="button" className="v-command-panel-resource-btn" onClick={() => attach("open_hours", "main")} disabled={busy} data-role="resource-attach-open-hours">
+                Attach to Open Hours
+              </button>
+            )}
+            {focusCadenceId && !cadenceLink && (
+              <button type="button" className="v-command-panel-resource-btn" onClick={() => attach("open_hours_cadence", focusCadenceId)} disabled={busy} data-role="resource-attach-open-hours-cadence">
+                Attach to Open Hours cadence
+              </button>
+            )}
+            {showHearthAttach && !hearthLink && (
+              <button type="button" className="v-command-panel-resource-btn" onClick={() => attach("hearth", "main")} disabled={busy} data-role="resource-attach-hearth">
+                Attach to Hearth
               </button>
             )}
             <button type="button" className="v-command-panel-resource-btn" onClick={() => setEditOpen(true)} disabled={busy} data-role="resource-edit-open">
@@ -859,12 +923,19 @@ export default function CommandPanelResourcesSection({ initialAction = null }) {
         </button>
       </div>
 
+      {initialPlacement?.scopeType && (
+        <div className="v-command-panel-resource-warning" data-role="resource-placement-focus" data-scope={focusScopeType}>
+          Managing materials for <strong>{initialPlacement.label || placementLabel({ scopeType: initialPlacement.scopeType, scopeId: initialPlacement.scopeId })}</strong>. Select a resource to attach or detach it from this placement.
+        </div>
+      )}
+
       <div className="v-command-panel-resource-createbar" data-role="resource-createbar">
         {canCreate ? (
           <>
             <button type="button" onClick={() => openCreate("link")} data-role="resource-create-link"><Link2 size={15} strokeWidth={2} aria-hidden="true" /> Link</button>
             <button type="button" onClick={() => openCreate("text")} data-role="resource-create-text"><FileText size={15} strokeWidth={2} aria-hidden="true" /> Text</button>
             <button type="button" onClick={() => openCreate("file")} data-role="resource-create-file"><Upload size={15} strokeWidth={2} aria-hidden="true" /> File</button>
+            <button type="button" onClick={() => setShowPacks(true)} data-role="resource-import-pack"><Package size={15} strokeWidth={2} aria-hidden="true" /> Import starter pack</button>
           </>
         ) : (
           <span data-role="resource-readonly-banner">Read-only resource library.</span>
@@ -873,6 +944,13 @@ export default function CommandPanelResourcesSection({ initialAction = null }) {
           Storage note
         </button>
       </div>
+
+      {showPacks && canCreate && (
+        <CommandPanelResourcePacksPanel
+          onClose={() => setShowPacks(false)}
+          onImported={loadResources}
+        />
+      )}
 
       {showStorageNote && (
         <div className="v-command-panel-resource-warning" data-role="resource-storage-note">

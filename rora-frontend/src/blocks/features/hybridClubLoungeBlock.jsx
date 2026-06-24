@@ -20,6 +20,8 @@ import { useVerse } from "../../verseContext.js";
 import { usePromptEngine } from "./usePromptEngine.js";
 import { useHearthCore } from "./useHearthCore.js";
 import { useOpenHoursCadence } from "./useOpenHoursCadence.js";
+import OpenHoursResourceMaterials from "./OpenHoursResourceMaterials.jsx";
+import HearthRoomMaterials from "./HearthRoomMaterials.jsx";
 import "../../verse-hybrid-club.css";
 
 const WEEKDAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -1262,6 +1264,9 @@ function OpenHoursToday({ oh, pe, canManage, suggestedRituals, cadenceTemplates,
       <aside className="v-hc-room-side">
         {sidePresence}
         <ThisWeekStrip entries={oh.data?.thisWeek} timezone={oh.data?.timezone} />
+        {/* HC-R2 — host-curated Open Hours materials (recipe-wide + active
+            cadence), placed in the side column near Today's ritual. */}
+        <OpenHoursResourceMaterials cadence={cadence} />
         <OpenHoursStreakPanel streak={streak} />
         <OpenHoursArchive archive={archive} />
         <OpenHoursSupportState supportState={oh.data?.supportState} />
@@ -1496,6 +1501,9 @@ export default function HybridClubLoungeBlock({ ui = {}, data = {} }) {
                 design-spec "Around now" rail. */}
             <PresenceTraces hc={hc} selfName={selfName} role={role} canManage={canManage} onPinTrace={pinTrace} />
             <HostSteward hc={hc} setupChecklist={setupChecklist} recipeLabel={recipeLabel} onInvite={openInvite} />
+            {/* HC-R2 — compact host-curated Hearth room materials, near Host
+                Steward; kept soft so it never competes with drops/pins. */}
+            <HearthRoomMaterials />
             {inviteSection}
             {setupSection}
           </aside>

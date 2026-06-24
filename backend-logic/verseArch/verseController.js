@@ -42,6 +42,8 @@ import cadenceRoutes from "./openHoursCadence/cadenceRoutes.js";
 import openHoursGARoutes from "./openHoursGA/openHoursGARoutes.js";
 // Verse Resources R1 — core resource substrate sub-router (resources + links).
 import verseResourceRoutes from "./resources/verseResourceRoutes.js";
+// Cross-Verse Resource Packs XR-R1 — official starter pack list/preview/import.
+import resourcePackRoutes from "./resourcePacks/resourcePackRoutes.js";
 
 function rateLimit(prefix, windowSec, limit) {
   return async (req, res, next) => {
@@ -87,6 +89,13 @@ router.use("/", openHoursGARoutes);
 // members view permitted; visitors view public permitted). Backend substrate
 // only — no Command Panel UI / Channel Hub runtime shelf in R1.
 router.use("/", verseResourceRoutes);
+
+// Cross-Verse Resource Packs XR-R1 — official starter pack import layer. The
+// /:id/resource-packs/* and /:id/resource-imports prefixes resolve before any
+// catch-all below and do NOT collide with the Resource Core /:id/resources/*
+// router. Verse-scoped + authed; the resource-pack service owns the manager-only
+// permission gate. Imported items become normal LOCAL verse_resources rows.
+router.use("/", resourcePackRoutes);
 
 // Phase 4 endpoints
 router.post("/create", requireAuth, verseService.createVerseInstance);

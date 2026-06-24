@@ -43,7 +43,14 @@ import {
   computeEffectiveAccess,
   applyResourceVisibilityFilter,
 } from "./verseResourcePermissions.js";
-import { validateCreate, validateUpdate, validateLink, validateListFilters } from "./verseResourceSchemas.js";
+import {
+  validateCreate,
+  validateUpdate,
+  validateLink,
+  validateListFilters,
+  RESOURCE_SCOPE_TYPES,
+  scopeRequiresId,
+} from "./verseResourceSchemas.js";
 
 const RESOURCE_BUCKET = process.env.SUPABASE_MEDIA_BUCKET || "rora-media";
 
@@ -614,15 +621,17 @@ async function attachResourceInternal({ loaded, resource, scope, db }) {
   if (!validScope.ok) return fail(validScope.code, validScope.error, 422);
   const v = validScope.value;
 
-  if (v.scope_type === "channel" && !(v.scope_id && String(v.scope_id).trim())) {
-    return fail("SCOPE_ID_REQUIRED", "channel scope requires scope_id", 422);
+  // Every non-verse scope (channel / open_hours / open_hours_cadence / hearth)
+  // requires a non-empty scope_id; only the verse-library scope stores null.
+  if (scopeRequiresId(v.scope_type) && !(v.scope_id != null && String(v.scope_id).trim())) {
+    return fail("SCOPE_ID_REQUIRED", `${v.scope_type} scope requires scope_id`, 422);
   }
 
   const row = {
     verse_id: loaded.verseId,
     resource_id: String(resource.id),
     scope_type: v.scope_type,
-    scope_id: v.scope_type === "channel" ? String(v.scope_id) : null,
+    scope_id: scopeRequiresId(v.scope_type) ? String(v.scope_id) : null,
     access_restriction: v.access_restriction ?? null,
     label: v.label ?? null,
     note: v.note ?? null,
@@ -700,9 +709,18 @@ export async function listLinks(ctxInput, resourceId, db = supabase) {
 export async function listScopeResources(ctxInput, scopeType, scopeId, db = supabase) {
   const loaded = await loadContext({ ...ctxInput, db });
   if (!loaded.ok) return loaded;
+  return listScopeResourcesWith(loaded, scopeType, scopeId, db);
+}
 
-  if (scopeType !== "verse" && scopeType !== "channel") {
+// Inner scope read over an already-loaded context. Split out so the Hybrid Club
+// adapters (Open Hours cadence) can run an ownership gate between context load
+// and the scope read without paying for a second loadContext.
+async function listScopeResourcesWith(loaded, scopeType, scopeId, db = supabase) {
+  if (!RESOURCE_SCOPE_TYPES.includes(scopeType)) {
     return fail("UNSUPPORTED_SCOPE", `unsupported scope_type "${scopeType}"`, 422);
+  }
+  if (scopeRequiresId(scopeType) && !(scopeId != null && String(scopeId).trim())) {
+    return fail("SCOPE_ID_REQUIRED", `${scopeType} scope requires scope_id`, 422);
   }
   const links = await model.listLinksForScope({ verseId: loaded.verseId, scopeType, scopeId: scopeId ?? null }, db);
   const out = [];
@@ -715,17 +733,85 @@ export async function listScopeResources(ctxInput, scopeType, scopeId, db = supa
   return { ok: true, scope: { scopeType, scopeId: scopeId ?? null }, items: out };
 }
 
+// ─── Hybrid Club recipe adapters (HC-R2) ─────────────────────────────────────
+// Thin readers/attachers over the certified Resource Core scope primitives.
+// They add ONLY recipe placement meaning + (for cadence) ownership validation;
+// storage, permissions, visibility, signed access, moderation, removal, and
+// cleanup all remain Resource Core's authority. scope_id is the literal "main"
+// for the recipe-wide Open Hours / Hearth materials, and the cadence id for
+// cadence-scoped materials.
+export const OPEN_HOURS_SCOPE_ID = "main";
+export const HEARTH_SCOPE_ID = "main";
+
+export function listOpenHoursResources(ctxInput, db = supabase) {
+  return listScopeResources(ctxInput, "open_hours", OPEN_HOURS_SCOPE_ID, db);
+}
+
+export function listHearthResources(ctxInput, db = supabase) {
+  return listScopeResources(ctxInput, "hearth", HEARTH_SCOPE_ID, db);
+}
+
+// Verse-scoped cadence ownership gate. Fails closed (CADENCE_NOT_FOUND) when the
+// cadence does not belong to this verse, so an `open_hours_cadence` link can
+// never dangle off a foreign / nonexistent cadence (HC-R1 risk §16).
+async function assertCadenceInVerse({ verseId, cadenceId, db }) {
+  if (!(cadenceId != null && String(cadenceId).trim())) {
+    return fail("CADENCE_REQUIRED", "cadence id required", 422);
+  }
+  const cadence = await model.getCadenceForVerse({ cadenceId, verseId }, db);
+  if (!cadence) return fail("CADENCE_NOT_FOUND", "cadence not found in this verse", 404);
+  return { ok: true, cadence };
+}
+
+export async function listOpenHoursCadenceResources(ctxInput, cadenceId, db = supabase) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+  const gate = await assertCadenceInVerse({ verseId: loaded.verseId, cadenceId, db });
+  if (!gate.ok) return gate;
+  return listScopeResourcesWith(loaded, "open_hours_cadence", String(cadenceId), db);
+}
+
+// Thin cadence attach adapter: validates cadence ownership BEFORE calling the
+// Resource Core attach, so the generic attach-on-create bypass can never create
+// a cadence link for a foreign cadence. Detach uses the generic Resource Core
+// endpoint (link ids are already verse-scoped, so no extra gate is needed).
+export async function attachOpenHoursCadenceResource(ctxInput, resourceId, cadenceId, extra = {}, db = supabase) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+
+  const scopePayload = { ...extra, scope_type: "open_hours_cadence", scope_id: String(cadenceId) };
+  if (!canAttachResource(loaded.context, scopePayload)) {
+    return fail("FORBIDDEN", "manager role required to attach resources", 403);
+  }
+  const gate = await assertCadenceInVerse({ verseId: loaded.verseId, cadenceId, db });
+  if (!gate.ok) return gate;
+
+  const resource = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
+  if (!resource) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+
+  const attach = await attachResourceInternal({ loaded, resource, scope: scopePayload, db });
+  if (!attach.ok) return attach;
+  return { ok: true, link: shapeLink(attach.link) };
+}
+
+// Cadence-archive cleanup hook (called from the cadence lifecycle when an active
+// cadence is archived/replaced). Removes only the cadence's placement links and
+// leaves the verse-owned resource rows intact. Non-fatal + idempotent.
+export function removeOpenHoursCadenceResourceLinks({ verseId, cadenceId, actor = null, reason = "open_hours_cadence_archived", db = supabase } = {}) {
+  return removeResourceLinksForScope({ verseId, scopeType: "open_hours_cadence", scopeId: String(cadenceId), actor, reason, db });
+}
+
 // ─── Scope cleanup helper (R3 channel-delete wiring will call this) ──────────
 // Idempotent: removes the matching verse_resource_links rows and NEVER touches
 // verse_resources rows. Returns the removed count. (R0 §8 / brief §9.)
 export async function removeResourceLinksForScope({ verseId, scopeType, scopeId = null, actor = null, reason = null, db = supabase } = {}) {
   const vid = coerceId(verseId);
   if (vid == null) return fail("BAD_VERSE_ID", "valid verseId required", 400);
-  if (scopeType !== "verse" && scopeType !== "channel") {
+  if (!RESOURCE_SCOPE_TYPES.includes(scopeType)) {
     return fail("UNSUPPORTED_SCOPE", `unsupported scope_type "${scopeType}"`, 422);
   }
-  if (scopeType === "channel" && !(scopeId != null && String(scopeId).trim())) {
-    return fail("SCOPE_ID_REQUIRED", "channel scope cleanup requires scopeId", 422);
+  if (scopeRequiresId(scopeType) && !(scopeId != null && String(scopeId).trim())) {
+    return fail("SCOPE_ID_REQUIRED", `${scopeType} scope cleanup requires scopeId`, 422);
   }
 
   const removed = await model.removeResourceLinksForScope({ verseId: vid, scopeType, scopeId }, db);

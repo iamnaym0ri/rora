@@ -26,8 +26,17 @@ const looseId = z.union([numericId, z.string().trim().min(1).max(200)]);
 const reportContextSchema = z
   .object({
     link_id: looseId.optional().nullable(),
-    scope_type: z.enum(["verse", "channel"]).optional().nullable(),
+    // Resource placement the report was raised FROM (never the moderation
+    // target). Mirrors the Resource Core RESOURCE_SCOPE_TYPES so Open Hours /
+    // Hearth runtime adapters can carry their scope into the report snapshot.
+    scope_type: z
+      .enum(["verse", "channel", "open_hours", "open_hours_cadence", "hearth"])
+      .optional()
+      .nullable(),
     scope_id: looseId.optional().nullable(),
+    // Open Hours cadence reports carry the cadence id alongside scope_id so the
+    // moderator sees which ritual the material was attached to.
+    cadence_id: looseId.optional().nullable(),
     channel_id: numericId.optional().nullable(),
     channel_slug: z.string().trim().max(200).optional().nullable(),
     channel_name: z.string().trim().max(200).optional().nullable(),

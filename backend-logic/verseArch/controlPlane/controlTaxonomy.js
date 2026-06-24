@@ -407,7 +407,7 @@ export const CONTROL_REGISTRY = Object.freeze([
     pathRoot:    "external",
     path:        "verse_resources",
     label:       "Resource Library",
-    description: "Shared Verse resources managed after creation from Command Panel; Channel Hub is the first runtime adapter.",
+    description: "Shared Verse resources managed after creation from Command Panel; runtime adapters: Channel Hub, Open Hours, and Hearth.",
   },
 
   // ── Behaviors ──────────────────────────────────────────────────────────

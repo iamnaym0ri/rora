@@ -7,6 +7,8 @@ export {
   RESOURCE_STATUSES,
   RESOURCE_TYPES,
   RESOURCE_VISIBILITIES,
+  RESOURCE_SCOPE_TYPES,
+  isAllowedResourceScope,
   buildCreateResourcePayload,
   buildListResourceParams,
   buildUploadResourceFormData,

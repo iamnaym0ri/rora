@@ -11,8 +11,8 @@
 //   • default top-right, inside the viewport safe area; draggable; snaps in-bounds
 //   • collapsible/minimizable; persists position + collapsed state per device
 //   • does NOT push layout down (position: fixed); never a banner
-//   • role-aware: owner / co-host / mod / admin / support only — ordinary
-//     members do not see it (and the panel itself still gates every command)
+//   • visible to every active self-verse user so the Command Panel can host
+//     universal chrome such as Exit Verse; command rows remain role-gated
 //   • respects mobile safe areas; keyboard/focus accessible; z-index safe
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Terminal, X } from "lucide-react";
@@ -23,12 +23,6 @@ const POS_KEY = "rora:selfVerseCmdLauncher:pos:v2";
 const COLLAPSED_KEY = "rora:selfVerseCmdLauncher:collapsed:v2";
 const EDGE = 12; // keep this far from the viewport edge
 const DRAG_THRESHOLD = 4; // px of movement before a press becomes a drag
-
-// Roles that may steward / control a self-verse. Ordinary members are excluded
-// so they never see owner analytics/moderation/design controls.
-const PRIVILEGED_ROLES = new Set([
-  "owner", "co-host", "cohost", "host", "mod", "moderator", "admin", "support", "steward",
-]);
 
 function readPos() {
   try {
@@ -51,10 +45,8 @@ function clampToViewport(pos, el) {
 }
 
 export default function SelfVerseCommandLauncher() {
-  const { emitIntent, currentUserRole, verseManifest } = useVerse();
+  const { emitIntent, verseManifest } = useVerse();
 
-  const role = String(currentUserRole || "").toLowerCase();
-  const allowedRole = PRIVILEGED_ROLES.has(role);
   // A manifest may opt out of the command panel entirely.
   const panelEnabled = verseManifest?.runtime?.commandPanel?.enabled !== false;
 
@@ -137,7 +129,7 @@ export default function SelfVerseCommandLauncher() {
     });
   }, []);
 
-  if (!allowedRole || !panelEnabled) return null;
+  if (!panelEnabled) return null;
 
   // Default anchor (top-right) when no persisted position exists. CSS provides
   // the safe-area-aware default via the `data-default-pos` attribute.

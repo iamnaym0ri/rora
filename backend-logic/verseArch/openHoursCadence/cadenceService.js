@@ -50,6 +50,7 @@ import { buildEventInstanceContext } from "../../roraArch/services/eventInstance
 import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";
 import { recordOwnerAuditEvent } from "../controlPlane/ownerAuditService.js";
 import { getOpenHoursGAState } from "../openHoursGA/openHoursGAService.js";
+import { removeOpenHoursCadenceResourceLinks } from "../resources/verseResourceService.js";
 
 function fail(code, error, httpStatus = 400) {
   return { ok: false, code, error, httpStatus };
@@ -209,6 +210,22 @@ export async function createCadence({ verseId, userId, recipeInstanceId = null, 
   const existing = await model.listCadencesForVerse({ verseId, status: "active" });
   for (const c of existing) {
     await model.updateCadenceRow({ cadenceId: c.id, verseId, patch: { status: "archived" } });
+    // HC-R2 — the Open Hours runtime only renders the ACTIVE cadence's
+    // materials, so archiving/replacing a cadence orphans its
+    // `open_hours_cadence/<id>` resource links. Clean those links up (the
+    // verse-owned resource rows stay in the library). Non-fatal + idempotent,
+    // mirroring the channel-archive cleanup convention — a cleanup failure must
+    // never break cadence replacement.
+    try {
+      await removeOpenHoursCadenceResourceLinks({
+        verseId,
+        cadenceId: c.id,
+        actor: { userId, subaccountId: instance.membership.subaccount_id ?? null },
+        reason: "open_hours_cadence_archived",
+      });
+    } catch (cleanupErr) {
+      logger.warn({ err: cleanupErr, verseId, cadenceId: c.id }, "open_hours_cadence resource cleanup failed (non-fatal)");
+    }
   }
 
   const nowMs = Date.now();

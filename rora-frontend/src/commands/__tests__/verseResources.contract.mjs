@@ -16,7 +16,11 @@ import {
   resourceAccessMode,
   resourceRequiresSignedAccess,
   RESOURCE_VISIBILITIES,
+  RESOURCE_SCOPE_TYPES,
+  isAllowedResourceScope,
   buildCreateResourcePayload,
+  buildListResourceParams,
+  buildUploadResourceFormData,
   createVerseResourcesClient,
   resourceErrorInfo,
 } from "../../api/verseResourcesCore.js";
@@ -211,6 +215,55 @@ ok("create text payload carries metadata.body",
   });
   ok("503 table-absent maps to unavailable state",
     info.unavailable === true && info.message.includes("not available"));
+}
+
+// ── Hybrid Club adapter scopes: client forwards the new scopes + scope_id ────
+ok("RESOURCE_SCOPE_TYPES mirrors backend (5 scopes)",
+  RESOURCE_SCOPE_TYPES.join(",") === "verse,channel,open_hours,open_hours_cadence,hearth");
+ok("isAllowedResourceScope accepts new scopes, rejects deferred ones",
+  isAllowedResourceScope("open_hours")
+    && isAllowedResourceScope("open_hours_cadence")
+    && isAllowedResourceScope("hearth")
+    && !isAllowedResourceScope("open_hours_session")
+    && !isAllowedResourceScope("hearth_room"));
+
+{
+  const oh = buildListResourceParams({ scope_type: "open_hours", scope_id: "main" });
+  ok("list params forward open_hours/main", oh.scope_type === "open_hours" && oh.scope_id === "main");
+  const cad = buildListResourceParams({ scope_type: "open_hours_cadence", scope_id: "cad-1" });
+  ok("list params forward open_hours_cadence/<id>", cad.scope_type === "open_hours_cadence" && cad.scope_id === "cad-1");
+  const he = buildListResourceParams({ scope_type: "hearth", scope_id: "main" });
+  ok("list params forward hearth/main", he.scope_type === "hearth" && he.scope_id === "main");
+  const bogus = buildListResourceParams({ scope_type: "open_hours_session", scope_id: "x" });
+  ok("list params drop a deferred/unknown scope", !("scope_type" in bogus) && !("scope_id" in bogus));
+}
+
+{
+  const oh = buildCreateResourcePayload({ resource_type: "link", title: "OH", url: "https://oh.test", scope_type: "open_hours", scope_id: "main" });
+  ok("create payload forwards open_hours/main", oh.scope_type === "open_hours" && oh.scope_id === "main");
+  const he = buildCreateResourcePayload({ resource_type: "link", title: "H", url: "https://h.test", scope_type: "hearth", scope_id: "main", label: "Room refs" });
+  ok("create payload forwards hearth/main + label", he.scope_type === "hearth" && he.scope_id === "main" && he.label === "Room refs");
+  const verse = buildCreateResourcePayload({ resource_type: "link", title: "V", url: "https://v.test", scope_type: "verse", scope_id: "main" });
+  ok("create payload keeps verse scope null (drops scope_id)", verse.scope_type === "verse" && !("scope_id" in verse));
+  const bogus = buildCreateResourcePayload({ resource_type: "link", title: "B", url: "https://b.test", scope_type: "hearth_room", scope_id: "x" });
+  ok("create payload rejects a deferred/unknown scope", !("scope_type" in bogus) && !("scope_id" in bogus));
+}
+
+{
+  const form = buildUploadResourceFormData({ resource_type: "file", title: "F", visibility: "members", scope_type: "open_hours", scope_id: "main", file: new Blob(["x"], { type: "text/plain" }) });
+  ok("upload FormData forwards open_hours/main scope",
+    form.get("scope_type") === "open_hours" && form.get("scope_id") === "main");
+}
+
+{
+  // attachLink forwards the adapter scope payload verbatim to POST /links.
+  const axios = makeAxiosMock();
+  const client = createVerseResourcesClient(axios);
+  await client.attachLink(601, "r1", { scope_type: "hearth", scope_id: "main" });
+  const call = axios.calls.at(-1);
+  ok("attachLink POSTs adapter scope to /links",
+    call.method === "POST" && call.url === "/verses/601/resources/r1/links"
+      && call.data.scope_type === "hearth" && call.data.scope_id === "main");
 }
 
 if (failed) {

@@ -410,6 +410,22 @@ function logVerseDebugWarn(...args) {
   }
 }
 
+function readVerseSlugFromPath(pathname) {
+  const match = String(pathname || "").match(/^\/verse\/([^/?#]+)/i);
+  if (!match) return "";
+  try {
+    return decodeURIComponent(match[1] || "");
+  } catch {
+    return match[1] || "";
+  }
+}
+
+function isSameVerseRoutePath(pathname, verseName) {
+  const pathSlug = normalizeVerseAvailabilityKey(readVerseSlugFromPath(pathname));
+  const activeSlug = normalizeVerseAvailabilityKey(verseName);
+  return Boolean(pathSlug && activeSlug && pathSlug === activeSlug);
+}
+
 export default function VerseNav() {
   const params = useParams(); 
   const verseName = normalizeVerseAvailabilityKey(params.verseName) || params.verseName;
@@ -427,6 +443,13 @@ export default function VerseNav() {
   const dmThreadIntentHandledRef = useRef("");
   const profileBoardsIntentHandledRef = useRef("");
   const prevTabletSectionRef = useRef(null);
+  const explicitVerseExitRef = useRef(false);
+  const latestVerseLocationRef = useRef({
+    pathname: "",
+    search: "",
+    hash: "",
+    state: {},
+  });
 
   // Keep local routeState in sync when navigation updates location.state
   useEffect(() => {
@@ -438,6 +461,16 @@ export default function VerseNav() {
   useEffect(() => {
     routeStateRef.current = routeState;
   }, [routeState]);
+
+  useEffect(() => {
+    if (!String(location.pathname || "").startsWith("/verse/")) return;
+    latestVerseLocationRef.current = {
+      pathname: location.pathname,
+      search: location.search || "",
+      hash: location.hash || "",
+      state: routeStateRef.current || {},
+    };
+  }, [location.hash, location.pathname, location.search, routeState]);
 
   const navigate = useNavigate();
   const [isTabletViewport, setIsTabletViewport] = useState(false);
@@ -695,6 +728,61 @@ export default function VerseNav() {
     if (canonicalVerseType) return canonicalVerseType;
     return resolvedVerseId && canonicalVerseMode === "self-verse" ? "self_verse" : "aesthetics";
   }, [canonicalVerseMode, canonicalVerseType, resolvedVerseId]);
+
+  const commandPanelRouteLockEnabled = useMemo(
+    () => (
+      Boolean(rawPayload) &&
+      canonicalVerseMode === "self-verse" &&
+      verseManifest?.runtime?.commandPanel?.enabled !== false &&
+      !verseRouteUnauthorized
+    ),
+    [canonicalVerseMode, rawPayload, verseManifest?.runtime?.commandPanel?.enabled, verseRouteUnauthorized],
+  );
+
+  useEffect(() => {
+    if (!commandPanelRouteLockEnabled) return undefined;
+    if (typeof window === "undefined") return undefined;
+
+    let active = true;
+    const restoreCurrentVerse = () => {
+      if (!active || explicitVerseExitRef.current) return;
+      const latest = latestVerseLocationRef.current || {};
+      const pathname = latest.pathname || location.pathname;
+      const target = `${pathname}${latest.search || ""}${latest.hash || ""}`;
+      const restoreState = latest.state && typeof latest.state === "object"
+        ? latest.state
+        : (routeStateRef.current || {});
+
+      routeStateRef.current = restoreState;
+      setRouteState(restoreState);
+      navigate(target, { replace: true, state: restoreState });
+    };
+
+    const onPopState = (event) => {
+      if (explicitVerseExitRef.current) return;
+      if (isSameVerseRoutePath(window.location.pathname, verseName)) return;
+
+      if (typeof event.preventDefault === "function") event.preventDefault();
+      if (typeof event.stopImmediatePropagation === "function") event.stopImmediatePropagation();
+      if (typeof event.stopPropagation === "function") event.stopPropagation();
+      restoreCurrentVerse();
+    };
+
+    const onBeforeUnload = (event) => {
+      if (explicitVerseExitRef.current) return undefined;
+      event.preventDefault();
+      event.returnValue = "";
+      return "";
+    };
+
+    window.addEventListener("popstate", onPopState, true);
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => {
+      active = false;
+      window.removeEventListener("popstate", onPopState, true);
+      window.removeEventListener("beforeunload", onBeforeUnload);
+    };
+  }, [commandPanelRouteLockEnabled, location.pathname, navigate, verseName]);
 
   // ── Verse settings (theme, accent, feed defaults, etc.) ──
   const [verseSettings, setVerseSettings] = useState({});
@@ -1770,7 +1858,43 @@ export default function VerseNav() {
         }
 
         case "EXIT_VERSE": {
-          navigate("/app");
+          if (
+            canonicalVerseMode === "self-verse" &&
+            verseManifest?.runtime?.commandPanel?.enabled !== false &&
+            intent.from !== "CommandPanelBlock"
+          ) {
+            patchState({
+              overlayOverride: {
+                type: "actionSheet",
+                shell: {
+                  variant: "modal",
+                  width: "min(92vw, 1380px)",
+                  maxWidth: "calc(100vw - 48px)",
+                  height: "min(88vh, 920px)",
+                  maxHeight: "calc(100dvh - 48px)",
+                  className: "v-overlay-panel--command-panel",
+                },
+                props: {
+                  sheet: "commandPanel",
+                  payload: { initialSection: "overview" },
+                  title: "Verse commands",
+                },
+              },
+            });
+            break;
+          }
+
+          explicitVerseExitRef.current = true;
+          routeStateRef.current = {};
+          setRouteState({});
+          navigate("/app", {
+            replace: true,
+            state: {
+              exitedVerse: true,
+              fromVerse: verseName,
+              fromVerseId: resolvedVerseId || null,
+            },
+          });
           break;
         }
 
@@ -4818,7 +4942,7 @@ export default function VerseNav() {
     } catch (e) {
       console.error("Intent handler failed:", intent, e);
     }
-  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, canonicalVerseType, canonicalWriteVerseType, navigate, stripLiveChatState, buildSettingsRouteState, location.pathname, location.search, location.hash, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, isAestheticPhone, navTabletSection, tabletSection, currentUserRole, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget]);
+  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, canonicalVerseMode, canonicalVerseType, canonicalWriteVerseType, navigate, stripLiveChatState, buildSettingsRouteState, location.pathname, location.search, location.hash, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, isAestheticPhone, navTabletSection, tabletSection, currentUserRole, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget]);
 
   useEffect(() => {
     if (focusPostIdFromQuery) return;

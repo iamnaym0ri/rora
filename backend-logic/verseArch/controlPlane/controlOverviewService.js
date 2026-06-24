@@ -222,6 +222,9 @@ async function buildCapabilitySummary({ verseId, manifest }) {
         privateStorageBucket: resourceStatus?.privateStorageBucket || null,
         signedUrlTtlSeconds: resourceStatus?.signedUrlTtlSeconds ?? null,
         firstRuntimeAdapter: resourceStatus?.firstRuntimeAdapter || "channel_hub",
+        // HC-R2 — Open Hours + Hearth now reuse the certified Resource Core, so
+        // the runtime is no longer Channel-Hub-only.
+        runtimeAdapters: resourceStatus?.runtimeAdapters || ["channel_hub", "open_hours", "hearth"],
         moderationEnabled: resourceStatus?.moderationEnabled !== false,
       },
     },

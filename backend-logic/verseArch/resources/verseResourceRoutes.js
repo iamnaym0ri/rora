@@ -32,4 +32,16 @@ router.delete("/:id/resources/:resourceId/links/:linkId", requireAuth, ctrl.deta
 // { link, resource } pairs filtered through the R1 permission evaluator.
 router.get("/:id/channels/:channelId/resources", requireAuth, ctrl.listChannelResources);
 
+// HC-R2 — Open Hours + Hearth runtime adapters (same pattern as Channel Hub:
+// thin scope reads over the Resource Core; attach/detach for the global scopes
+// reuse the generic /resources/:resourceId/links endpoints above). The cadence
+// attach route is the ONLY adapter write route — it validates cadence ownership
+// before the Resource Core attach. These paths are distinct from the cadence /
+// hearth sub-routers (they own /today, /cadences, /drops, /traces, … not the
+// /resources tail), so mount order does not collide.
+router.get("/:id/open-hours/resources", requireAuth, ctrl.listOpenHoursResources);
+router.get("/:id/open-hours/cadences/:cadenceId/resources", requireAuth, ctrl.listOpenHoursCadenceResources);
+router.post("/:id/open-hours/cadences/:cadenceId/resources/:resourceId/links", requireAuth, ctrl.attachOpenHoursCadenceResource);
+router.get("/:id/hearth/resources", requireAuth, ctrl.listHearthResources);
+
 export default router;

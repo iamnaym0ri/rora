@@ -50,6 +50,36 @@ export const listChannelResources = guard(async ({ req, res, vid, uid }) => {
   return send(res, await service.listScopeResources({ verseId: vid, userId: uid }, "channel", String(req.params.channelId)));
 }, "listChannelResources");
 
+// HC-R2 — Open Hours runtime adapter reads. The recipe-wide materials live in
+// the `open_hours/main` scope; cadence-tied materials live in
+// `open_hours_cadence/<cadenceId>` and the service validates the cadence belongs
+// to this verse (fail closed) before reading. Permission/visibility filtering is
+// Resource Core's, exactly like listChannelResources.
+export const listOpenHoursResources = guard(async ({ res, vid, uid }) => {
+  return send(res, await service.listOpenHoursResources({ verseId: vid, userId: uid }));
+}, "listOpenHoursResources");
+
+export const listOpenHoursCadenceResources = guard(async ({ req, res, vid, uid }) => {
+  return send(res, await service.listOpenHoursCadenceResources({ verseId: vid, userId: uid }, String(req.params.cadenceId)));
+}, "listOpenHoursCadenceResources");
+
+// Thin cadence attach adapter — validates cadence ownership before the Resource
+// Core attach so a foreign/nonexistent cadence can never get a dangling link.
+export const attachOpenHoursCadenceResource = guard(async ({ req, res, vid, uid }) => {
+  return send(res, await service.attachOpenHoursCadenceResource(
+    { verseId: vid, userId: uid },
+    req.params.resourceId,
+    String(req.params.cadenceId),
+    req.body || {},
+  ));
+}, "attachOpenHoursCadenceResource");
+
+// HC-R2 — Hearth runtime adapter read. Recipe-wide host-curated room materials
+// live in the `hearth/main` scope. No room id route in this phase.
+export const listHearthResources = guard(async ({ res, vid, uid }) => {
+  return send(res, await service.listHearthResources({ verseId: vid, userId: uid }));
+}, "listHearthResources");
+
 export const createResource = guard(async ({ req, res, vid, uid }) => {
   const file = req.file || null;
   return send(res, await service.createResource({ verseId: vid, userId: uid }, req.body || {}, file));

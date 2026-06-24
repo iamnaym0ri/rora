@@ -168,6 +168,44 @@ await test("create schema accepts target_type resource + strips context to known
   assert.equal("bogus" in parsed.data.context, false, "unknown context keys are stripped");
 });
 
+await test("create schema accepts Open Hours / Hearth placement scopes in context", () => {
+  const oh = verseModerationReportCreateSchema.safeParse({
+    target_type: "resource",
+    message_id: "res-link-1",
+    reason: "spam",
+    context: { scope_type: "open_hours", scope_id: "main", surface: "open_hours_resources", recipe_key: "open_hours" },
+  });
+  assert.equal(oh.success, true);
+  assert.equal(oh.data.context.scope_type, "open_hours");
+
+  const cadence = verseModerationReportCreateSchema.safeParse({
+    target_type: "resource",
+    message_id: "res-link-1",
+    reason: "spam",
+    context: { scope_type: "open_hours_cadence", scope_id: "cad-9", cadence_id: "cad-9", surface: "open_hours_cadence_resources" },
+  });
+  assert.equal(cadence.success, true);
+  assert.equal(cadence.data.context.scope_type, "open_hours_cadence");
+  assert.equal(cadence.data.context.cadence_id, "cad-9");
+
+  const hearth = verseModerationReportCreateSchema.safeParse({
+    target_type: "resource",
+    message_id: "res-link-1",
+    reason: "spam",
+    context: { scope_type: "hearth", scope_id: "main", surface: "hearth_resources" },
+  });
+  assert.equal(hearth.success, true);
+  assert.equal(hearth.data.context.scope_type, "hearth");
+
+  const deferred = verseModerationReportCreateSchema.safeParse({
+    target_type: "resource",
+    message_id: "res-link-1",
+    reason: "spam",
+    context: { scope_type: "open_hours_session", scope_id: "x" },
+  });
+  assert.equal(deferred.success, false, "deferred/unknown scope_type is rejected in context");
+});
+
 await test("create schema rejects resource_link as a target_type", () => {
   const parsed = verseModerationReportCreateSchema.safeParse({
     target_type: "resource_link",

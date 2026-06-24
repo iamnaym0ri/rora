@@ -3176,6 +3176,44 @@ select.v-sheet-input {
   background: rgba(255, 255, 255, 0.045);
   outline: none;
 }
+.v-command-panel-exit {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 7px;
+  height: 38px;
+  min-width: 0;
+  padding: 0 12px;
+  color: rgba(255, 255, 255, 0.84);
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--cmd-line);
+  border-radius: 2px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.075em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease, transform 120ms ease;
+}
+.v-command-panel-exit svg {
+  flex: 0 0 auto;
+  color: rgba(255, 185, 185, 0.86);
+}
+.v-command-panel-exit:hover,
+.v-command-panel-exit:focus-visible {
+  color: var(--cmd-text);
+  border-color: rgba(255, 160, 160, 0.38);
+  background: rgba(255, 120, 120, 0.105);
+  outline: none;
+}
+.v-command-panel-exit:active {
+  transform: translateY(1px);
+}
 .v-command-panel-body {
   flex: 1 1 auto;
   overflow: hidden;
@@ -4155,6 +4193,13 @@ select.v-sheet-input {
     width: 36px;
     height: 36px;
   }
+  .v-command-panel-exit {
+    height: 36px;
+    padding: 0 9px;
+    gap: 6px;
+    font-size: 0.64rem;
+    letter-spacing: 0.055em;
+  }
   .v-command-panel-search {
     height: 38px;
     padding: 0 10px;
@@ -4278,6 +4323,228 @@ select.v-sheet-input {
     justify-content: flex-start;
     flex-wrap: wrap;
   }
+}
+
+/* XR-R1 — Resource Pack import surface (inside the Resource Library) */
+.v-command-panel-resource-packs {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--cmd-line-strong);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.58);
+}
+.v-command-panel-resource-packs-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.v-command-panel-resource-packs-head strong {
+  flex: 1 1 auto;
+  color: var(--cmd-text);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+}
+.v-command-panel-resource-packs-head-actions {
+  display: inline-flex;
+  gap: 6px;
+}
+.v-command-panel-resource-packs-list,
+.v-command-panel-resource-pack-items {
+  display: grid;
+  gap: 8px;
+}
+.v-command-panel-resource-pack-row {
+  appearance: none;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 11px;
+  border: 1px solid var(--cmd-line);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--cmd-text);
+  cursor: pointer;
+}
+.v-command-panel-resource-pack-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.v-command-panel-resource-pack-row[data-compatible="false"] {
+  opacity: 0.74;
+}
+.v-command-panel-resource-pack-row .v-command-panel-resource-row-main strong {
+  display: block;
+  font-size: 0.82rem;
+}
+.v-command-panel-resource-pack-row .v-command-panel-resource-row-main span {
+  display: block;
+  color: var(--cmd-muted);
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+.v-command-panel-resource-pack-row .v-command-panel-resource-tags span[data-compatible="true"] {
+  color: rgba(150, 224, 168, 0.95);
+}
+.v-command-panel-resource-pack-row .v-command-panel-resource-tags span[data-compatible="false"] {
+  color: rgba(255, 184, 107, 0.95);
+}
+.v-command-panel-resource-pack-preview {
+  display: grid;
+  gap: 12px;
+}
+.v-command-panel-resource-pack-preview-title strong {
+  color: var(--cmd-text);
+  font-size: 0.92rem;
+}
+.v-command-panel-resource-pack-preview-title > span {
+  display: block;
+  color: var(--cmd-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  margin-top: 2px;
+}
+.v-command-panel-resource-pack-preview-title p {
+  margin: 6px 0 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.v-command-panel-resource-pack-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+.v-command-panel-resource-pack-tags span {
+  color: var(--cmd-muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+}
+.v-command-panel-resource-pack-mode {
+  display: grid;
+  gap: 7px;
+}
+.v-command-panel-resource-pack-mode-label {
+  color: var(--cmd-muted);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.v-command-panel-resource-pack-mode-options {
+  display: inline-flex;
+  gap: 7px;
+}
+.v-command-panel-resource-pack-mode-copy {
+  margin: 0;
+  color: var(--cmd-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+.v-command-panel-resource-pack-item {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 9px;
+  padding: 10px 11px;
+  border: 1px solid var(--cmd-line);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.018);
+}
+.v-command-panel-resource-pack-item-main strong {
+  font-size: 0.8rem;
+  color: var(--cmd-text);
+}
+.v-command-panel-resource-pack-item-main > span {
+  display: block;
+  color: var(--cmd-muted);
+  font-size: 0.72rem;
+  margin-top: 1px;
+}
+.v-command-panel-resource-pack-item-main p {
+  margin: 5px 0 0;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+/* XR-R2 file-backed asset metadata row (filename · mime · size). */
+.v-command-panel-resource-pack-asset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.v-command-panel-resource-pack-asset-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  border: 1px solid var(--cmd-line-strong);
+  color: var(--cmd-muted);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+.v-command-panel-resource-pack-asset-missing {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: rgba(255, 138, 138, 0.95);
+  font-size: 0.68rem;
+}
+.v-command-panel-resource-pack-asset-missing svg {
+  flex-shrink: 0;
+}
+.v-command-panel-resource-pack-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+.v-command-panel-resource-pack-badge {
+  padding: 2px 7px;
+  border-radius: 2px;
+  border: 1px solid var(--cmd-line-strong);
+  font-size: 0.64rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.v-command-panel-resource-pack-badge.is-resolved {
+  color: rgba(150, 224, 168, 0.95);
+  border-color: rgba(150, 224, 168, 0.4);
+  background: rgba(150, 224, 168, 0.07);
+}
+.v-command-panel-resource-pack-badge.is-skipped {
+  color: rgba(255, 184, 107, 0.92);
+  border-color: rgba(255, 184, 107, 0.36);
+  background: rgba(255, 184, 107, 0.06);
+}
+.v-command-panel-resource-warning[data-tone="info"] {
+  border-color: rgba(120, 184, 255, 0.36);
+  background: rgba(120, 184, 255, 0.07);
+  color: rgba(196, 222, 255, 0.95);
+}
+.v-command-panel-resource-warning ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.v-command-panel-resource-warning strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.v-command-panel-resource-pack-result {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 3px;
+  border: 1px solid rgba(150, 224, 168, 0.4);
+  background: rgba(150, 224, 168, 0.08);
+  color: rgba(186, 240, 200, 0.97);
+  font-size: 0.82rem;
 }
 
 /* Verse strip command + access trigger affordances */

@@ -13,7 +13,33 @@ import { RESOURCE_TYPES } from "./resourceTypeRegistry.js";
 
 const visibilityEnum = z.enum(["owner_only", "members", "public"]);
 const resourceTypeEnum = z.enum(RESOURCE_TYPES);
-const scopeTypeEnum = z.enum(["verse", "channel"]);
+
+// Resource placement scopes. `verse` is the verse-wide library scope and is the
+// ONLY scope whose links carry a null scope_id; every other (adapter/runtime)
+// scope REQUIRES a non-empty scope_id. Hybrid Club adapter pack widens this from
+// the original verse/channel pair to add the Open Hours + Hearth runtime scopes:
+//   verse              → scope_id = null
+//   channel            → scope_id = channel id
+//   open_hours         → scope_id = "main"
+//   open_hours_cadence → scope_id = cadence id
+//   hearth             → scope_id = "main"
+export const RESOURCE_SCOPE_TYPES = Object.freeze([
+  "verse",
+  "channel",
+  "open_hours",
+  "open_hours_cadence",
+  "hearth",
+]);
+
+// Only the verse-library scope omits scope_id. Every other scope partitions
+// links by a non-empty scope_id, so the service/model treat `scope_type !==
+// "verse"` uniformly (no per-scope special-casing). Future scopes that need a
+// null scope_id must be added here explicitly.
+export function scopeRequiresId(scopeType) {
+  return scopeType != null && String(scopeType) !== "verse";
+}
+
+const scopeTypeEnum = z.enum(RESOURCE_SCOPE_TYPES);
 const accessRestrictionEnum = z.enum(["owner_only", "members"]);
 // PATCH may move a resource between active/archived; `deleted` is reserved for
 // the DELETE endpoint, and `removed` (moderation) is never caller-settable.
