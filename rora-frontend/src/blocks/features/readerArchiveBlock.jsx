@@ -671,7 +671,7 @@ export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data
       <header className="rd-mast" data-role="references-head">
         <div className="lbl"><Library size={12} strokeWidth={1.9} /> Reference Shelf</div>
         <h1>References</h1>
-        <p className="desc">PDFs, source links, files, and notes that support this archive. Access stays gated by Resource Core.</p>
+        <p className="desc">PDFs, source links, files, and notes that support this archive. Private references stay limited to people with access.</p>
       </header>
       <ReaderReferenceShelf
         resources={resources}

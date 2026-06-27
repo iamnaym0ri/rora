@@ -512,20 +512,20 @@ const RECIPE_PRESENTATION = Object.freeze({
       'A quiet publishing archive for essays, papers, PDFs, references, and author-backed writing.',
     longDescription:
       'Reader turns an Editorial Verse into a durable reading room. Works ' +
-      'are text-first posts with Reader metadata, references live in the ' +
-      'Verse Library, and the archive avoids chat, boards, discovery, and ' +
-      'social-feed chrome so writing stays primary.',
+      'are text-first archive entries, references live in the Reference Shelf, ' +
+      'and the archive avoids chat, boards, discovery, and social-feed chrome ' +
+      'so writing stays primary.',
     primaryJob: 'Publish and preserve written work with a calm archive and reference shelf.',
     audience: 'Writers, researchers, independent editors, project leads, small publications.',
     productPromise:
-      'A one-region archive with topic presets, Reader work metadata, first-run ' +
-      'setup tasks, and a Resource Library-backed Reference Shelf.',
+      'A focused archive with topic presets, first-run setup tasks, and a ' +
+      'Reference Shelf for sources, files, PDFs, and notes.',
     coreBehaviors: [
-      'Works are existing text-only feed posts with metadata.reader fields.',
-      'Topics are starter presets and metadata labels, not a topic table.',
-      'References use verse.library resources with Resource Core permissions.',
-      'Featured works are metadata-backed through metadata.reader.featured.',
-      'The runtime emits readerArchive instead of the generic social feed.',
+      'Works are text-first archive entries.',
+      'Topics help readers browse related essays, papers, notes, and reports.',
+      'References collect supporting PDFs, files, links, and notes.',
+      'Featured works let the owner highlight important writing.',
+      'Reader opens as an archive instead of a generic social feed.',
     ],
     bestFor:
       'Personal writing archives, research paper shelves, independent journals, public reading rooms, project documentation archives, small publications.',
@@ -594,7 +594,7 @@ const CAPABILITY_VOCABULARY = Object.freeze({
   broadcastMode:     { label: 'Broadcast Mode',      description: 'A scale posture where the host leads and members respond.',         category: 'scale' },
   roomsChannels:     { label: 'Rooms & Channels',    description: 'A network of rooms and channels members move between.',             category: 'structure' },
   publishingArchive: { label: 'Publishing Archive',  description: 'A quiet archive shell for longform works and durable browsing.',    category: 'structure' },
-  readerWorks:       { label: 'Reader Works',        description: 'Text-first works projected from feed posts through metadata.reader.', category: 'core' },
+  readerWorks:       { label: 'Reader Works',        description: 'Text-first works presented as a calm archive instead of social posts.', category: 'core' },
   referenceShelf:    { label: 'Reference Shelf',     description: 'PDFs, links, notes, and files organized through the Verse Library.', category: 'core' },
   authorIdentity:    { label: 'Author Identity',     description: 'Curator and author context from existing Verse identity/profile data.', category: 'community' },
   memberDirectory:   { label: 'Members',             description: 'A member directory and presence rail.',                            category: 'community' },
@@ -628,7 +628,7 @@ const VARIANT_PRESENTATION = Object.freeze({
     longDescription:
       'Research Archive is for work that needs sources around it. It starts ' +
       'with topics for papers, source notes, literature, and reports, then ' +
-      'keeps supporting PDFs, links, and files in the Verse Library.',
+      'keeps supporting PDFs, links, and files in the Reference Shelf.',
     useCase: 'A public or member-facing shelf for papers, sources, and research notes.',
     bestFor: 'Research paper shelves, reading rooms, working-paper archives.',
     notFor: 'Live discussion rooms, peer review workflows, citation graphs, or annotation systems.',
@@ -671,7 +671,7 @@ const VARIANT_PRESENTATION = Object.freeze({
       previewCards: [
         { title: 'Topics', body: 'Papers · Sources · Notes · Literature · Reports' },
         { title: 'Latest work', body: 'A paper entry with source label and excerpt.' },
-        { title: 'References', body: 'PDFs and source links in verse.library.' },
+        { title: 'References', body: 'PDFs and source links in the Reference Shelf.' },
       ],
     },
   },
@@ -698,7 +698,7 @@ const VARIANT_PRESENTATION = Object.freeze({
     populatedStatePromise:
       'The journal reads as a publication: masthead, works index, featured writing, and references.',
     suggestedChannelsExplanation:
-      'No channels. Reader keeps publishing structure in metadata and topics.',
+      'No channels. Reader keeps publishing structure in works and topics.',
     visualIdentityExplanation:
       'A quiet editorial surface with brass accents and serif reading rhythm.',
     menu: {
@@ -723,7 +723,7 @@ const VARIANT_PRESENTATION = Object.freeze({
       },
       previewCards: [
         { title: 'Topics', body: 'Essays · Letters · Reviews · Field Notes · Updates' },
-        { title: 'Featured', body: 'A defining essay pinned by metadata.' },
+        { title: 'Featured', body: 'A defining essay highlighted for readers.' },
         { title: 'About', body: 'Author profile and archive context.' },
       ],
     },
@@ -734,7 +734,7 @@ const VARIANT_PRESENTATION = Object.freeze({
     longDescription:
       'Project Archive is Reader for durable project memory. It starts with ' +
       'documentation, decisions, references, reports, and changelog topics, ' +
-      'then keeps files and source notes in the Verse Library.',
+      'then keeps files and source notes in the Reference Shelf.',
     useCase: 'A readable archive for project documentation and source-backed updates.',
     bestFor: 'Project docs, decision logs, reference libraries, small publication archives.',
     notFor: 'Task management, issue lifecycles, chat, or advanced search.',
@@ -751,7 +751,7 @@ const VARIANT_PRESENTATION = Object.freeze({
     populatedStatePromise:
       'The archive becomes a source-backed project memory with latest, featured, topics, and references.',
     suggestedChannelsExplanation:
-      'No channels. Reader uses topics and Resource Core instead of chat structure.',
+      'No channels. Reader uses topics and references instead of chat structure.',
     visualIdentityExplanation:
       'A calmer documentation shelf with restrained brass accents on dark graphite.',
     menu: {
@@ -777,7 +777,7 @@ const VARIANT_PRESENTATION = Object.freeze({
       previewCards: [
         { title: 'Topics', body: 'Documentation · Decisions · References · Reports · Changelog' },
         { title: 'Works', body: 'Documentation entries with source labels.' },
-        { title: 'Shelf', body: 'Files and notes through verse.library.' },
+        { title: 'Shelf', body: 'Files and notes in the Reference Shelf.' },
       ],
     },
   },
