@@ -309,6 +309,69 @@ const PACK_DEFINITIONS = [
       },
     ],
   },
+
+  // Reader Reference Starter Kit (editorial_journal / reader). Reader uses the
+  // existing Verse Library only (`verse.library`); no recipe-specific resource
+  // scope is introduced here.
+  {
+    slug: "reader-reference-starter-kit",
+    version: "1.0.0",
+    title: "Reader Reference Starter Kit",
+    description: "Starter notes for a Reader archive — structure, source logging, citation placeholders, and a first publication checklist.",
+    status: "active",
+    sourceType: "official",
+    compatibleArchetypes: ["editorial_journal"],
+    compatibleRecipeKeys: ["reader"],
+    tags: ["starter", "reader", "references"],
+    sortIndex: 50,
+    createdByLabel: "Rora",
+    items: [
+      {
+        key: "archive-structure",
+        resourceType: "text",
+        title: "How to structure this archive",
+        description: "A short note for shaping topics, works, and references.",
+        body: "Start with a few topics, publish one defining work, attach sources through the Reference Shelf, and feature the work that best explains the archive.",
+        visibility: "owner_only",
+        placements: [{ intent: "verse.library" }],
+        metadata: { tags: ["reader", "archive", "structure"] },
+        sortIndex: 10,
+      },
+      {
+        key: "source-log-template",
+        resourceType: "text",
+        title: "Source log template",
+        description: "A simple template for tracking source links and PDFs.",
+        body: "Source title:\nURL or file:\nAuthor / publisher:\nDate accessed:\nUsed by work:\nNotes:",
+        visibility: "owner_only",
+        placements: [{ intent: "verse.library" }],
+        metadata: { tags: ["reader", "sources", "template"] },
+        sortIndex: 20,
+      },
+      {
+        key: "citation-placeholder",
+        resourceType: "text",
+        title: "Example citation/reference placeholder",
+        description: "A placeholder reference entry you can replace with a real source.",
+        body: "Author. \"Title of source.\" Publisher or archive, year. Link or file reference. Short note on why it matters.",
+        visibility: "owner_only",
+        placements: [{ intent: "verse.library" }],
+        metadata: { tags: ["reader", "citation", "reference"] },
+        sortIndex: 30,
+      },
+      {
+        key: "first-publication-checklist",
+        resourceType: "text",
+        title: "First publication checklist",
+        description: "A checklist for the first Reader work.",
+        body: "1. Add archive description. 2. Complete author bio. 3. Pick a topic. 4. Add title and excerpt. 5. Attach references. 6. Publish. 7. Feature or share the work.",
+        visibility: "owner_only",
+        placements: [{ intent: "verse.library" }],
+        metadata: { tags: ["reader", "checklist"] },
+        sortIndex: 40,
+      },
+    ],
+  },
 ];
 
 // Validate + freeze the registry once at module load. A malformed pack throws

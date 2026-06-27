@@ -144,6 +144,7 @@ function materializeVariant(recipeKey, variantKey, compilerVariant) {
     designDefaults:        compilerVariant.designDefaults ? clone(compilerVariant.designDefaults) : null,
     designPresets:         (pres.designPresets && Array.isArray(pres.designPresets)) ? pres.designPresets.slice() : [],
     suggestedCluster:      Array.isArray(compilerVariant.suggestedCluster) ? compilerVariant.suggestedCluster.map(clone) : [],
+    readerTopics:          Array.isArray(compilerVariant.readerTopics) ? compilerVariant.readerTopics.slice() : [],
     channelHubAccount:     compilerVariant.channelHubAccount ? clone(compilerVariant.channelHubAccount) : null,
     menu:                  pres.menu  ? clone(pres.menu)  : null,
     visual:                pres.visual ? clone(pres.visual) : null,
@@ -205,6 +206,9 @@ function materializeStarter(recipeKey, starterKey, compilerStarter) {
       ? compilerStarter.suggestedChannels.map(clone)
       : [],
     firstRunTasks,
+    readerTopics: Array.isArray(compilerStarter.readerTopics)
+      ? compilerStarter.readerTopics.slice()
+      : [],
     sampleContent,
     menu:             pres.menu   ? clone(pres.menu)   : null,
     visual:           pres.visual ? clone(pres.visual) : null,

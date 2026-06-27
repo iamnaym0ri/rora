@@ -506,6 +506,63 @@ const RECIPE_PRESENTATION = Object.freeze({
     // featured responses. Broadcast mode is a scale option. No rooms/channels.
     capabilities: ['promptEngine', 'cadence', 'scheduler', 'archive', 'streaks', 'featuredResponses', 'broadcastMode', 'sharedResources', 'moderation', 'analytics', 'designControls', 'commandPanelSetup'],
   },
+  reader: {
+    userFacingName: 'Reader',
+    shortDescription:
+      'A quiet publishing archive for essays, papers, PDFs, references, and author-backed writing.',
+    longDescription:
+      'Reader turns an Editorial Verse into a durable reading room. Works ' +
+      'are text-first posts with Reader metadata, references live in the ' +
+      'Verse Library, and the archive avoids chat, boards, discovery, and ' +
+      'social-feed chrome so writing stays primary.',
+    primaryJob: 'Publish and preserve written work with a calm archive and reference shelf.',
+    audience: 'Writers, researchers, independent editors, project leads, small publications.',
+    productPromise:
+      'A one-region archive with topic presets, Reader work metadata, first-run ' +
+      'setup tasks, and a Resource Library-backed Reference Shelf.',
+    coreBehaviors: [
+      'Works are existing text-only feed posts with metadata.reader fields.',
+      'Topics are starter presets and metadata labels, not a topic table.',
+      'References use verse.library resources with Resource Core permissions.',
+      'Featured works are metadata-backed through metadata.reader.featured.',
+      'The runtime emits readerArchive instead of the generic social feed.',
+    ],
+    bestFor:
+      'Personal writing archives, research paper shelves, independent journals, public reading rooms, project documentation archives, small publications.',
+    notFor: 'Chat rooms, boards, discovery feeds, peer review, citation graphs, or PDF annotation workflows.',
+    examples: [
+      { title: 'Research paper shelf', description: 'Papers, source notes, literature references, and reports in one quiet archive.' },
+      { title: 'Independent journal', description: 'Essays, letters, reviews, field notes, and updates without social clutter.' },
+      { title: 'Project documentation archive', description: 'Decisions, references, reports, documentation, and changelog entries.' },
+    ],
+    menu: {
+      eyebrow: 'Recipe',
+      title: 'Reader',
+      subtitle: 'Publishing archive',
+      badge: 'Live',
+      cardTone: 'muted',
+      recommendedFor: 'You want a durable archive for reading, references, and author-backed writing.',
+      avoidIf: 'You want members to gather in chat, build boards, or browse discovery rails.',
+    },
+    visual: {
+      thumbnailKind: 'reader',
+      icon: 'book-open',
+      accent: '#c2a35e',
+      swatch: { primary: '#c2a35e', surface: '#0a0908', rail: '#100e0c' },
+      layoutSketch: {
+        kind: 'one_region_reader',
+        regions: [
+          { id: 'center', label: 'Archive', role: 'Reader archive', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Masthead', body: 'Archive title, curator, topic line.' },
+        { title: 'Works', body: 'Latest and featured writing entries.' },
+        { title: 'References', body: 'PDFs, source links, notes, and files.' },
+      ],
+    },
+    capabilities: ['publishingArchive', 'readerWorks', 'referenceShelf', 'authorIdentity', 'sharedResources', 'moderation', 'analytics', 'designControls', 'commandPanelSetup'],
+  },
 });
 
 // ─── Capability vocabulary (dynamic recipe contract — parkingLot §4.7/§5) ───
@@ -536,6 +593,10 @@ const CAPABILITY_VOCABULARY = Object.freeze({
   featuredResponses: { label: 'Featured Responses',  description: 'The host highlights standout ritual answers.',                      category: 'engagement' },
   broadcastMode:     { label: 'Broadcast Mode',      description: 'A scale posture where the host leads and members respond.',         category: 'scale' },
   roomsChannels:     { label: 'Rooms & Channels',    description: 'A network of rooms and channels members move between.',             category: 'structure' },
+  publishingArchive: { label: 'Publishing Archive',  description: 'A quiet archive shell for longform works and durable browsing.',    category: 'structure' },
+  readerWorks:       { label: 'Reader Works',        description: 'Text-first works projected from feed posts through metadata.reader.', category: 'core' },
+  referenceShelf:    { label: 'Reference Shelf',     description: 'PDFs, links, notes, and files organized through the Verse Library.', category: 'core' },
+  authorIdentity:    { label: 'Author Identity',     description: 'Curator and author context from existing Verse identity/profile data.', category: 'community' },
   memberDirectory:   { label: 'Members',             description: 'A member directory and presence rail.',                            category: 'community' },
   sharedResources:   { label: 'Resource Library',    description: 'Shared links, notes, and public-safe files can be managed after creation from Command Panel.', category: 'owner' },
   moderation:        { label: 'Moderation',          description: 'Reports, access requests, and owner moderation tools.',             category: 'safety' },
@@ -560,6 +621,166 @@ const CAPABILITY_VOCABULARY = Object.freeze({
 // back to rooms/channels language (parkingLot §4.6).
 
 const VARIANT_PRESENTATION = Object.freeze({
+  // ── Reader variants (editorial archive — no chat, boards, or discovery) ────
+  research_archive: {
+    userFacingName: 'Research Archive',
+    shortDescription: 'A source-backed archive for papers, notes, literature, and reports.',
+    longDescription:
+      'Research Archive is for work that needs sources around it. It starts ' +
+      'with topics for papers, source notes, literature, and reports, then ' +
+      'keeps supporting PDFs, links, and files in the Verse Library.',
+    useCase: 'A public or member-facing shelf for papers, sources, and research notes.',
+    bestFor: 'Research paper shelves, reading rooms, working-paper archives.',
+    notFor: 'Live discussion rooms, peer review workflows, citation graphs, or annotation systems.',
+    audience: 'Researchers, writers, study groups, labs, and independent scholars.',
+    examples: [
+      { title: 'Working paper shelf', description: 'Papers and source notes grouped by topic.', suggestedName: 'Research Reader' },
+    ],
+    ownerLoop:
+      'Choose topics, publish work entries, attach references, and feature the defining work.',
+    memberLoop:
+      'Read the latest work, browse by topic, and open permitted source materials.',
+    emptyStatePromise:
+      'A fresh Research Archive opens with paper/source/report topics and setup tasks for the first work and reference.',
+    populatedStatePromise:
+      'The archive has a latest work, topic filters, featured entries, and a Reference Shelf.',
+    suggestedChannelsExplanation:
+      'No channels. Reader uses topic presets and the Verse Library instead of rooms or chat.',
+    visualIdentityExplanation:
+      'Ink Archive surfaces with restrained brass accents and reader-first typography.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Research Archive',
+      subtitle: 'Papers, sources, notes',
+      badge: 'Default',
+      cardTone: 'muted',
+      recommendedFor: 'You need a source-aware archive for research writing.',
+      avoidIf: 'You need peer review, annotations, or chat.',
+    },
+    visual: {
+      thumbnailKind: 'reader',
+      icon: 'book-open',
+      accent: '#c2a35e',
+      swatch: { primary: '#c2a35e', surface: '#0a0908', rail: '#100e0c' },
+      layoutSketch: {
+        kind: 'one_region_reader',
+        regions: [
+          { id: 'center', label: 'Archive', role: 'papers · sources · notes', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Topics', body: 'Papers · Sources · Notes · Literature · Reports' },
+        { title: 'Latest work', body: 'A paper entry with source label and excerpt.' },
+        { title: 'References', body: 'PDFs and source links in verse.library.' },
+      ],
+    },
+  },
+  independent_journal: {
+    userFacingName: 'Independent Journal',
+    shortDescription: 'A quiet publication for essays, letters, reviews, field notes, and updates.',
+    longDescription:
+      'Independent Journal is Reader for author-backed publishing. It starts ' +
+      'with essay and field-note topics, keeps works text-first, and gives ' +
+      'the owner a setup checklist for bio, topics, first work, references, and sharing.',
+    useCase: 'A small publication or personal writing archive.',
+    bestFor: 'Essay archives, independent journals, letters, reviews, field notes.',
+    notFor: 'Fast social feeds, comments-first spaces, chat rooms, or boards.',
+    audience: 'Writers, editors, curators, and small publications.',
+    examples: [
+      { title: 'Essay archive', description: 'Essays and letters grouped by topic with a calm Reference Shelf.', suggestedName: 'The Journal' },
+    ],
+    ownerLoop:
+      'Write entries, keep the author profile current, attach references, and share the archive.',
+    memberLoop:
+      'Browse latest and featured writing, read works, and open public references.',
+    emptyStatePromise:
+      'A fresh Independent Journal opens with essay/letter/review topics and a publish-first-work checklist.',
+    populatedStatePromise:
+      'The journal reads as a publication: masthead, works index, featured writing, and references.',
+    suggestedChannelsExplanation:
+      'No channels. Reader keeps publishing structure in metadata and topics.',
+    visualIdentityExplanation:
+      'A quiet editorial surface with brass accents and serif reading rhythm.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Independent Journal',
+      subtitle: 'Essays and field notes',
+      badge: 'Journal',
+      cardTone: 'muted',
+      recommendedFor: 'You want a small publication or personal archive.',
+      avoidIf: 'You want live community chat or visual boards.',
+    },
+    visual: {
+      thumbnailKind: 'reader',
+      icon: 'book-open',
+      accent: '#c2a35e',
+      swatch: { primary: '#c2a35e', surface: '#080911', rail: '#0e1019' },
+      layoutSketch: {
+        kind: 'one_region_reader',
+        regions: [
+          { id: 'center', label: 'Journal', role: 'essays · letters · field notes', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Topics', body: 'Essays · Letters · Reviews · Field Notes · Updates' },
+        { title: 'Featured', body: 'A defining essay pinned by metadata.' },
+        { title: 'About', body: 'Author profile and archive context.' },
+      ],
+    },
+  },
+  project_archive: {
+    userFacingName: 'Project Archive',
+    shortDescription: 'A documentation archive for decisions, references, reports, and changelog entries.',
+    longDescription:
+      'Project Archive is Reader for durable project memory. It starts with ' +
+      'documentation, decisions, references, reports, and changelog topics, ' +
+      'then keeps files and source notes in the Verse Library.',
+    useCase: 'A readable archive for project documentation and source-backed updates.',
+    bestFor: 'Project docs, decision logs, reference libraries, small publication archives.',
+    notFor: 'Task management, issue lifecycles, chat, or advanced search.',
+    audience: 'Project teams, maintainers, research groups, and documentation owners.',
+    examples: [
+      { title: 'Project record', description: 'Decisions and reports backed by references and source files.', suggestedName: 'Project Reader' },
+    ],
+    ownerLoop:
+      'Publish documentation entries, attach references, feature key decisions, and share the archive.',
+    memberLoop:
+      'Scan the works index, filter by topic, and open permitted source material.',
+    emptyStatePromise:
+      'A fresh Project Archive opens with documentation/decision topics and setup tasks for the first work and reference.',
+    populatedStatePromise:
+      'The archive becomes a source-backed project memory with latest, featured, topics, and references.',
+    suggestedChannelsExplanation:
+      'No channels. Reader uses topics and Resource Core instead of chat structure.',
+    visualIdentityExplanation:
+      'A calmer documentation shelf with restrained brass accents on dark graphite.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Project Archive',
+      subtitle: 'Docs, decisions, references',
+      badge: 'Project',
+      cardTone: 'cool',
+      recommendedFor: 'You need a durable documentation archive.',
+      avoidIf: 'You need task boards, issue states, or chat.',
+    },
+    visual: {
+      thumbnailKind: 'reader',
+      icon: 'book-open',
+      accent: '#c2a35e',
+      swatch: { primary: '#c2a35e', surface: '#11141b', rail: '#181c25' },
+      layoutSketch: {
+        kind: 'one_region_reader',
+        regions: [
+          { id: 'center', label: 'Archive', role: 'docs · decisions · reports', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Topics', body: 'Documentation · Decisions · References · Reports · Changelog' },
+        { title: 'Works', body: 'Documentation entries with source labels.' },
+        { title: 'Shelf', body: 'Files and notes through verse.library.' },
+      ],
+    },
+  },
   // ── Hearth variants (single-room soft presence — no channels) ──────────────
   cozy: {
     userFacingName: 'Cozy',
@@ -1251,6 +1472,106 @@ const VARIANT_PRESENTATION = Object.freeze({
 // ─── Starter menu copy + visual blueprint ───────────────────────────────────
 
 const STARTER_PRESENTATION = Object.freeze({
+  // ── Reader starters (topic presets only — no rooms/channels) ───────────────
+  research_archive: {
+    userFacingName: 'Research Archive',
+    shortDescription: 'Topic presets for a source-backed paper and research shelf.',
+    longDescription:
+      'Launches a Reader with paper/source/note/literature/report topic ' +
+      'presets and setup tasks for archive description, author bio, first work, first reference, feature, and share.',
+    bestFor: 'Research archives, paper shelves, literature notes, report libraries.',
+    menu: {
+      eyebrow: 'Starter',
+      title: 'Research Archive',
+      subtitle: 'Papers · Sources · Notes',
+      badge: 'Default',
+      cardTone: 'muted',
+      recommendedFor: 'You want a source-aware archive from the first screen.',
+      avoidIf: 'You need live chat or peer review workflow.',
+    },
+    visual: {
+      thumbnailKind: 'reader',
+      icon: 'book-open',
+      accent: '#c2a35e',
+      swatch: { primary: '#c2a35e', surface: '#0a0908', rail: '#100e0c' },
+      layoutSketch: {
+        kind: 'one_region_reader',
+        regions: [
+          { id: 'center', label: 'Archive', role: 'topic presets · works · references', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Topics', body: 'Papers · Sources · Notes · Literature · Reports' },
+        { title: 'Setup', body: 'Publish first work · Add first reference' },
+      ],
+    },
+  },
+  independent_journal: {
+    userFacingName: 'Independent Journal',
+    shortDescription: 'Topic presets for essays, letters, reviews, field notes, and updates.',
+    longDescription:
+      'Launches a Reader shaped like a small publication: essay and field-note ' +
+      'topics, author setup, first-work checklist, and Reference Shelf prompts.',
+    bestFor: 'Personal writing archives, independent journals, small publications.',
+    menu: {
+      eyebrow: 'Starter',
+      title: 'Independent Journal',
+      subtitle: 'Essays · Letters · Reviews',
+      badge: 'Journal',
+      cardTone: 'muted',
+      recommendedFor: 'You want a quiet author-backed publication.',
+      avoidIf: 'You want a fast social feed or chat rooms.',
+    },
+    visual: {
+      thumbnailKind: 'reader',
+      icon: 'book-open',
+      accent: '#c2a35e',
+      swatch: { primary: '#c2a35e', surface: '#080911', rail: '#0e1019' },
+      layoutSketch: {
+        kind: 'one_region_reader',
+        regions: [
+          { id: 'center', label: 'Journal', role: 'essays · featured · about', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Topics', body: 'Essays · Letters · Reviews · Field Notes · Updates' },
+        { title: 'Setup', body: 'Complete author bio · Share Reader' },
+      ],
+    },
+  },
+  project_archive: {
+    userFacingName: 'Project Archive',
+    shortDescription: 'Topic presets for documentation, decisions, references, reports, and changelog.',
+    longDescription:
+      'Launches a Reader for project memory: documentation and decision topics, ' +
+      'a first-reference task, and a quiet archive surface for durable records.',
+    bestFor: 'Project documentation archives, decision logs, reference shelves.',
+    menu: {
+      eyebrow: 'Starter',
+      title: 'Project Archive',
+      subtitle: 'Docs · Decisions · Changelog',
+      badge: 'Project',
+      cardTone: 'cool',
+      recommendedFor: 'You need a readable project archive.',
+      avoidIf: 'You need task boards, issue states, or advanced search.',
+    },
+    visual: {
+      thumbnailKind: 'reader',
+      icon: 'book-open',
+      accent: '#c2a35e',
+      swatch: { primary: '#c2a35e', surface: '#11141b', rail: '#181c25' },
+      layoutSketch: {
+        kind: 'one_region_reader',
+        regions: [
+          { id: 'center', label: 'Archive', role: 'docs · decisions · references', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Topics', body: 'Documentation · Decisions · References · Reports · Changelog' },
+        { title: 'Setup', body: 'Publish first work · Feature an important work' },
+      ],
+    },
+  },
   // ── Soft-presence starters (single room — no channels) ─────────────────────
   // PHASE 5A. These describe what a single-room Hybrid Club recipe launches
   // with in soft-presence terms (prompt · mood · presence · cadence) and never
@@ -1560,10 +1881,8 @@ const RECIPE_ROADMAP = Object.freeze({
     ],
   },
   editorial_journal: {
-    plannedCount: 1,
-    planned: [
-      { userFacingName: 'Reader',     status: 'planned', summary: 'A reading-first journal recipe with quiet rhythm.' },
-    ],
+    plannedCount: 0,
+    planned: [],
   },
   gallery_showcase: {
     plannedCount: 1,

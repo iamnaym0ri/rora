@@ -3246,6 +3246,23 @@ export default function VerseNav() {
           break;
         }
 
+        case "READER_RUNTIME_ACTION": {
+          // control-plane/command-provider-architecture — Reader recipe commands
+          // (editorial_journal.reader) act on inline archive views that live
+          // inside readerArchiveBlock (new work / references / topics / about /
+          // setup / share). There is no action sheet to open; this intent is an
+          // honest bridge that forwards the action to the mounted archive as a
+          // `rora:reader-action` window event. The block switches its own view.
+          // If the archive isn't mounted (wrong route), the event simply no-ops.
+          if (typeof window === "undefined") break;
+          const readerAction = String(payload?.action || "").trim();
+          if (!readerAction) break;
+          window.dispatchEvent(
+            new CustomEvent("rora:reader-action", { detail: { ...payload, action: readerAction } }),
+          );
+          break;
+        }
+
         case "JUMP_TO_CHANNEL": {
           // Resolve a slug → live channel under the active room and
           // dispatch SELECT_CHANNEL with the live numeric id so chat
@@ -4972,6 +4989,11 @@ export default function VerseNav() {
     }
 
     focusPostIntentHandledRef.current = handledKey;
+    // Reader (editorial_journal.reader) renders a full-surface archive that
+    // opens shared works in its OWN Reader View. Do not replace the archive
+    // center with the aesthetic post-focus block — readerArchiveBlock reads
+    // focusPostId from the URL and opens the Reader View (then clears the param).
+    if (String(verseManifest?.recipe?.key || "") === "reader") return;
     handleIntent({
       type: "OPEN_POST_FOCUS",
       payload: {
@@ -4979,7 +5001,7 @@ export default function VerseNav() {
         verseType: verseName,
       },
     });
-  }, [focusPostIdFromQuery, handleIntent, location.pathname, navigate, rawPayload, resolvedVerseId, verseName]);
+  }, [focusPostIdFromQuery, handleIntent, location.pathname, navigate, rawPayload, resolvedVerseId, verseName, verseManifest?.recipe?.key]);
 
   useEffect(() => {
     const postId = String(focusPostIdFromQuery || "").trim();

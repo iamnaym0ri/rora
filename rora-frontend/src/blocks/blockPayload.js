@@ -47,6 +47,9 @@ import BottomTabsBlock from "./features/bottomTabsBlock.jsx";
 // HYBRID CLUB (PHASE 8A recipe — single-room soft-presence shell)
 import HybridClubLoungeBlock from "./features/hybridClubLoungeBlock.jsx";
 
+// READER (editorial_journal.reader recipe — publishing archive shell)
+import ReaderArchiveBlock from "./features/readerArchiveBlock.jsx";
+
 // OVERLAYS
 import RoomRulesOverlay from "./features/overlays/roomConfirm.jsx";
 import UserDisplayOverlayBlock from "./features/overlays/userDisplayOverlayBlock.jsx";
@@ -133,6 +136,9 @@ const blockPayload = {
 
   // Hybrid Club recipe (PHASE 8A — Hearth / Open Hours single-room shell)
   hybridClubLounge:    HybridClubLoungeBlock,
+
+  // Reader recipe (editorial_journal.reader)
+  readerArchive:       ReaderArchiveBlock,
 
   // Overlays
   roomRulesOverlay: RoomRulesOverlay,

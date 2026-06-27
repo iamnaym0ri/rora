@@ -98,6 +98,7 @@ function compileVersePayload(templateKey, builderConfig, options) {
   // what keeps a hybrid_club Verse a single inhabited room rather than the
   // base archetype's three_region console.
   const isSoftPresenceRecipe = !!(recipe && recipe.shellKind === 'single-room');
+  const isReaderRecipe = !!(recipe && builderConfig.archetype === 'editorial_journal' && recipeKey === 'reader');
   // PHASE 11UX Phase 3 — Variant + Mode resolution. The compiler accepts
   // `builderConfig.variant` and `builderConfig.mode` and gates them to
   // values the recipe declares. The variant supplies starter/visibility
@@ -205,10 +206,12 @@ function compileVersePayload(templateKey, builderConfig, options) {
     }
   }
 
-  const features = isSoftPresenceRecipe
+  const features = isSoftPresenceRecipe || isReaderRecipe
     // Single-room soft-presence recipes own no feed/boards/chat/discovery
     // surfaces. Suppressing them here removes the messages/board routes and
     // every side-region block, so the only route is the single-room lounge.
+    // Reader also owns a one-region archive surface; stale builder configs
+    // must not re-enable chat, boards, discovery, or gathering.
     ? { boards: false, chat_room: false, discovery_rail: false, gathering: false }
     : {
         boards:         archetype.defaultFeatures.boards === true,
@@ -225,7 +228,9 @@ function compileVersePayload(templateKey, builderConfig, options) {
     : archetype.defaultTone;
   const tone = TONE_DEFAULTS[resolvedTone] || TONE_DEFAULTS.expressive;
 
-  const feedFamily = FEED_CONTENT_FAMILIES.includes(builderConfig.feedFamily)
+  const feedFamily = isReaderRecipe
+    ? 'text_only'
+    : FEED_CONTENT_FAMILIES.includes(builderConfig.feedFamily)
     ? builderConfig.feedFamily
     : archetype.defaultFeedFamily;
   const feedDefaults = FEED_FAMILY_DEFAULTS[feedFamily];
@@ -234,7 +239,9 @@ function compileVersePayload(templateKey, builderConfig, options) {
       ? builderConfig.feedCompositionMode
       : null;
 
-  const layoutPreset = LAYOUT_PRESETS.includes(builderConfig.layoutPreset)
+  const layoutPreset = isReaderRecipe
+    ? 'one_region'
+    : LAYOUT_PRESETS.includes(builderConfig.layoutPreset)
     ? builderConfig.layoutPreset
     : archetype.defaultLayoutPreset;
   const useDrawer =
@@ -243,17 +250,23 @@ function compileVersePayload(templateKey, builderConfig, options) {
       : builderConfig.useDrawer === false
       ? false
       : archetype.defaultUseDrawer === true;
-  const navbarPreset =
+  const navbarPreset = isReaderRecipe
+    ? 'quiet'
+    :
     typeof builderConfig.navbarPreset === 'string' && builderConfig.navbarPreset
       ? builderConfig.navbarPreset
       : archetype.defaultNavbarPreset;
-  const feedSort = builderConfig.feedSort === 'latest' || builderConfig.feedSort === 'trending'
+  const feedSort = isReaderRecipe
+    ? 'latest'
+    : builderConfig.feedSort === 'latest' || builderConfig.feedSort === 'trending'
     ? builderConfig.feedSort
     : archetype.defaultFeedSort;
   const defaultSurfaceCandidate = isSoftPresenceRecipe
     // The lounge (Hearth) / today (Open Hours) maps onto a repo-native,
     // route-safe surface key — never a template key, never an invented key.
     ? (DEFAULT_SURFACE_IDS.includes(recipe.defaultSurfaceKey) ? recipe.defaultSurfaceKey : 'feed')
+    : isReaderRecipe
+      ? (DEFAULT_SURFACE_IDS.includes(recipe.defaultSurfaceKey) ? recipe.defaultSurfaceKey : 'feed')
     : (DEFAULT_SURFACE_IDS.includes(builderConfig.defaultSurface)
         ? builderConfig.defaultSurface
         : archetype.defaultSurface);
@@ -602,6 +615,69 @@ function compileVersePayload(templateKey, builderConfig, options) {
       }
     : null;
 
+  const readerTopicPresets = isReaderRecipe
+    ? (
+        Array.isArray(recipeStarter?.readerTopics) && recipeStarter.readerTopics.length
+          ? recipeStarter.readerTopics
+          : (Array.isArray(variant?.readerTopics) ? variant.readerTopics : [])
+      ).map((topic) => String(topic || '')).filter(Boolean)
+    : [];
+
+  const ownerSetupFeature = isReaderRecipe
+    ? {
+        type:   'ownerSetup',
+        order:  1,
+        region: 'center',
+        props: {
+          ui: {
+            title: 'Start this Reader',
+          },
+          behavior: {
+            recipe: 'reader',
+          },
+        },
+      }
+    : null;
+
+  const readerArchiveFeature = isReaderRecipe
+    ? {
+        type:   'readerArchive',
+        order:  2,
+        region: 'center',
+        props: {
+          ui: withShellUi({
+            title:        builderConfig.name,
+            subtitle:     builderConfig.tagline || builderConfig.description || '',
+            recipeLabel:  recipe.userFacingName || recipe.label || 'Reader',
+            surfaceLabel: recipe.defaultSurfaceLabel || 'Archive',
+          }, shell, 'feed'),
+          data: {
+            recipeKey: 'reader',
+            verseType: verseTypeNs,
+            archetype: 'editorial_journal',
+            mode: modeKey || null,
+            variant: variantKey || null,
+            starter: recipeStarterKey || null,
+            topicPresets: readerTopicPresets,
+            suggestedObjects: recipe.suggestedObjects
+              ? JSON.parse(JSON.stringify(recipe.suggestedObjects))
+              : null,
+            resourceScope: { scopeType: 'verse', scopeId: null },
+            metadataPath: 'metadata.reader',
+          },
+          behavior: {
+            recipe: 'reader',
+            endpoint: '/verses/feed',
+            autoFetch: true,
+            contentFamily: feedFamily,
+            defaultLayoutFamily: feedDefaults.layoutFamily,
+            defaultFocusMode: feedDefaults.focusMode,
+            sort: feedSort,
+          },
+        },
+      }
+    : null;
+
   // ── Assemble the feed/lounge route by recipe + layout preset ────────────
   const feedRoute = isSoftPresenceRecipe
     ? {
@@ -615,6 +691,22 @@ function compileVersePayload(templateKey, builderConfig, options) {
           hybridClubLoungeFeature,
         ].filter(Boolean),
       }
+    : isReaderRecipe
+      ? {
+          // Reader archive is a single full-bleed recipe surface (Verse.jsx
+          // renders `readerArchive` chrome-less via SELF_VERSE_BLEED_BLOCKS).
+          // The block owns its own top chrome, masthead, owner setup strip
+          // (manifest.recipe.firstRunTasks), and every section — so the route
+          // emits ONLY the archive, with no generic navbar / identity hero /
+          // standalone owner-setup strip stacked above it. Owner setup data
+          // still rides on the manifest for the block to render.
+          id:      builderConfig.slug,
+          layout:  buildStackLayout(styleProfile?.route || {}),
+          regions: { center: {} },
+          features: [
+            readerArchiveFeature,
+          ].filter(Boolean),
+        }
     : assembleFeedRoute({
         routeMode: archetype.feedRouteMode,
         layoutPreset,
@@ -788,6 +880,7 @@ function buildManifest({
     recipe: recipe ? {
       key:             recipeKey,
       label:           recipe.label || recipeKey,
+      displayName:     recipe.displayName || recipe.userFacingName || recipe.label || recipeKey,
       userFacingName:  recipe.userFacingName || recipe.label || recipeKey,
       starter:         recipeStarterKey,
       // PHASE 11UX Phase 3 — Mode/Variant declarative carry. Each entry
@@ -814,6 +907,9 @@ function buildManifest({
               kind:   String(s.kind || 'text'),
               reason: String(s.reason || ''),
             }))
+          : [],
+        readerTopics: Array.isArray(variant && variant.readerTopics)
+          ? variant.readerTopics.map((t) => String(t || '')).filter(Boolean)
           : [],
       } : null,
       // PHASE 11UX Phase 3 — Cleaned designProfile (the inputs the
@@ -862,6 +958,7 @@ function buildManifest({
             label:  String(t.label || ''),
             hint:   String(t.hint || ''),
             intent: String(t.intent || ''),
+            done:   t.done === true,
             phase:  t.phase ? String(t.phase) : null,
           }))
         : null,
@@ -892,6 +989,9 @@ function buildManifest({
           kind:   String(s.kind || 'text'),
           reason: String(s.reason || ''),
         })),
+        readerTopics: Array.isArray(recipeStarter.readerTopics)
+          ? recipeStarter.readerTopics.map((t) => String(t || '')).filter(Boolean)
+          : [],
       } : null,
     } : null,
     runtime: {
@@ -972,6 +1072,8 @@ function buildManifest({
         groups: [
           { key: 'navigation',    label: 'Navigation',    priority: 10 },
           { key: 'communication', label: 'Communication', priority: 20 },
+          { key: 'resources',     label: 'Resources',     priority: 23 },
+          { key: 'recipe',        label: 'Recipe controls',priority: 25 },
           { key: 'owner',         label: 'Owner controls',priority: 30 },
           { key: 'moderation',    label: 'Moderation',    priority: 40 },
           { key: 'support',       label: 'Support',       priority: 50 },
@@ -981,21 +1083,7 @@ function buildManifest({
           { key: 'verse',         label: 'Verse',         priority: 90 },
           { key: 'diagnostics',   label: 'Diagnostics',   priority: 95 },
         ],
-        capabilities: {
-          navigation:    true,
-          communication: true,
-          owner:         true,
-          // FINAL UI REALIGNMENT — Hybrid Club (soft-presence) verses also
-          // expose the full owner control surface through the global command
-          // launcher, so the panel carries moderation / support / stats /
-          // design / setup / diagnostics groups (not just navigation).
-          moderation:    recipeKey === 'channel_hub' || recipe.shellKind === 'single-room',
-          support:       recipeKey === 'channel_hub' || recipe.shellKind === 'single-room',
-          stats:         recipeKey === 'channel_hub' || recipe.shellKind === 'single-room',
-          design:        recipeKey === 'channel_hub' || recipe.shellKind === 'single-room',
-          setup:         recipeKey === 'channel_hub' || recipe.shellKind === 'single-room',
-          diagnostics:   recipeKey === 'channel_hub' || recipe.shellKind === 'single-room',
-        },
+        capabilities: buildCommandPanelCapabilities(recipeKey, recipe),
       },
       // PHASE 11UX Phase 4 — Design Primitive preset list. The design
       // sheet uses this to render an "Apply preset" dropdown; each
@@ -1035,6 +1123,38 @@ function buildManifest({
     // behaviorContract.cjs and validated by the manifest validator.
     behaviors: buildBehaviors({ features, archetype, feedSort, behaviorOverrides, recipe }),
   };
+}
+
+function buildCommandPanelCapabilities(recipeKey, recipe) {
+  const fullOwnerSurface = recipeKey === 'channel_hub' || recipe?.shellKind === 'single-room';
+  const capabilities = {
+    navigation:    true,
+    communication: true,
+    resources:     true,
+    recipe:        !!recipeKey,
+    owner:         true,
+    // FINAL UI REALIGNMENT — Channel Hub and Hybrid Club soft-presence verses
+    // expose the full owner surface. Other recipes can opt in declaratively
+    // through `recipe.commandPanelCapabilities`.
+    moderation:    fullOwnerSurface,
+    support:       fullOwnerSurface,
+    stats:         fullOwnerSurface,
+    design:        fullOwnerSurface,
+    setup:         fullOwnerSurface,
+    verse:         true,
+    diagnostics:   fullOwnerSurface,
+  };
+
+  const declared = recipe && recipe.commandPanelCapabilities && typeof recipe.commandPanelCapabilities === 'object'
+    ? recipe.commandPanelCapabilities
+    : null;
+  if (declared) {
+    for (const [key, value] of Object.entries(declared)) {
+      if (typeof value === 'boolean') capabilities[key] = value;
+    }
+  }
+
+  return capabilities;
 }
 
 // PHASE-6: build the manifest's behaviors from the registry. Defaults
@@ -1670,6 +1790,7 @@ function buildFirstRunTasks(recipe, recipeStarter) {
       label:  String(t.label || ''),
       hint:   String(t.hint || ''),
       intent: String(t.intent || ''),
+      done:   t.done === true,
     }));
   }
   // Default tasks shared by every starter unless overridden.

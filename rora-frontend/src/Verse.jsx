@@ -37,6 +37,11 @@ const SELF_VERSE_FULL_SURFACE_BLOCKS = new Set([
 // one immersive room instead of a centered proof card.
 const SELF_VERSE_BLEED_BLOCKS = new Set([
   "hybridClubLounge",
+  // READER (editorial_journal.reader) — the archive is a complete, full-bleed
+  // recipe surface that owns its own top chrome, masthead, and sections; it
+  // must render with ZERO block chrome so it reads as one immersive reading
+  // room instead of a centered card.
+  "readerArchive",
 ]);
 
 function resolveBlockShell(feature, blockMode, shellOverride = null) {

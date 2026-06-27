@@ -14,6 +14,7 @@ import { ApiError } from "../shared/apiError.js";
 import { resolveProfilePicture } from "../roraArch/contracts/profileDefaults.js";
 import * as shareModel from "./shareModel.js";
 import { SHARE_TYPES, isValidShareType, buildSlug } from "./shareTypes.js";
+import { buildReaderShareFields } from "../verseArch/recipes/readerMetadata.js";
 
 // ──────────────────────────────────────────────────────────────────────
 // Helpers
@@ -464,8 +465,15 @@ async function buildVersePostPayload(row) {
   const verseSlug = routing?.verseSlug || null;
   const verseId   = Number.isFinite(routing?.verseId) ? routing.verseId : null;
 
+  // Reader recipe (editorial_journal.reader): a Reader work share prefers the
+  // work's own title/excerpt. Non-Reader posts return null here and keep the
+  // existing creator/text-derived fallback. Destination + visibility gate are
+  // unchanged.
+  const readerShare = buildReaderShareFields(row.metadata);
+
   const slug = buildSlug(
-    row.text_content || creator?.displayName || creator?.username || `${verseSlug || verseType}-post-${row.id}`
+    (readerShare && readerShare.title) ||
+      row.text_content || creator?.displayName || creator?.username || `${verseSlug || verseType}-post-${row.id}`
   );
   const canonicalUrl = buildCanonicalUrl({ type: SHARE_TYPES.VERSE_POST, id: row.id, slug });
   const destination = buildInAppDestination({
@@ -483,8 +491,12 @@ async function buildVersePostPayload(row) {
   const displayName = creator?.displayName || creator?.username || "A Rora aesthetic";
   const text = String(row.text_content || "").trim() || null;
   const titleVerse = verseSlug || verseType;
-  const title = `${displayName} · Rora ${titleVerse}`;
-  const description = truncate(text, 200) || `Aesthetic post on Rora`;
+  const title = readerShare && readerShare.title
+    ? readerShare.title
+    : `${displayName} · Rora ${titleVerse}`;
+  const description = readerShare
+    ? (truncate(readerShare.excerpt, 200) || truncate(text, 200) || `Reader work on Rora`)
+    : (truncate(text, 200) || `Aesthetic post on Rora`);
 
   return {
     type: SHARE_TYPES.VERSE_POST,

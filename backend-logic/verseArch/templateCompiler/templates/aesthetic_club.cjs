@@ -427,6 +427,10 @@ const BLOCK_ALLOWLIST = {
     configurable: ['ui.title', 'ui.subtitle', 'ui.recipeLabel', 'ui.surfaceLabel'],
     locked:       ['data.recipeKey', 'data.verseType', 'behavior.scaffold']
   },
+  readerArchive: {
+    configurable: ['ui.title', 'ui.subtitle', 'ui.recipeLabel', 'ui.surfaceLabel'],
+    locked:       ['data.recipeKey', 'data.verseType', 'behavior.recipe', 'behavior.endpoint']
+  },
   channelTopTabs: {
     configurable: ['ui.title', 'ui.subtitle'],
     locked:       ['behavior.recipe']

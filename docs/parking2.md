@@ -1,1203 +1,1019 @@
-# RORA CROSS-VERSE RESOURCE PACKS
+# Rora Recipe Definition: `editorial_journal.reader`
 
-# PHASE XR-R2 — FILE-BACKED OFFICIAL PACKS + FULL LIVE E2E CERTIFICATION
+## 0. Recipe Summary
 
-# Agent: Claude Code / Claude Opus
+`Reader` is the first production recipe for the `editorial_journal` archetype.
 
-# Mode: context gathering, implementation, migration verification, tests, live E2E, final report
+It is a quiet, official-feeling publishing and archival Verse for essays, papers, PDFs, text files, research notes, source links, and longform written work. It should feel like a stylish archive, small journal, research shelf, independent publication, or clean institutional reading room.
 
-# Depends on:
+The recipe is not a social feed, not a chat community, not a flashy media wall, and not a generic file dump. Its value is clarity, authorship, categorization, durable reading, and organized reference.
 
-# XR-R1 Official Link/Text Resource Pack Imports
+The user promise:
 
-# HC-R2 Hybrid Club Resource Adapters GREEN
+> Create a polished publishing archive where written works, papers, PDFs, sources, and author references can live in a structured, readable Verse.
 
-# Output report:
+## 1. Owning Archetype
 
-# docs/reports/platform-reconstruction/cross-verse-resource-packs-file-backed-implementation-report.md
+Archetype:
 
----
+```txt
+editorial_journal
+```
 
-## 0. ABSOLUTE INSTRUCTION
+Recipe key:
 
-You are implementing file-backed official Resource Packs.
+```txt
+reader
+```
 
-This phase must expand XR-R1 so official Resource Packs support all current Resource Core data types:
+Display name:
 
 ```txt
-link
-text
-file
-image
-pdf
+Reader
 ```
 
-You must also run the previously skipped live E2E for XR-R1 plus the new file-backed XR-R2 behavior.
+Possible user-facing subtitle:
 
-You have operator authorization to apply required SQL migrations directly to the production database if needed. Do not stop and ask the operator to manually apply SQL. If a schema migration is required, create a durable SQL artifact and apply it yourself using the repo's existing production migration practice.
-
-You do not have authorization to create new storage buckets automatically. If a new bucket is truly required, do not create it silently. State the required bucket name, public/private mode, size limits, and reason in the final report. Prefer an implementation that uses existing buckets.
+```txt
+A clean publishing archive for papers, essays, PDFs, notes, and references.
+```
 
-Do not implement:
+Primary posture:
 
 ```txt
-user-authored packs
-community marketplace
-live shared resources
-existing Verse resource export/import
-pack sync/upgrades
-force reimport UI
-Verse creation integration
-Verse Studio resource manager
-semantic/global search
-analytics dashboards
-pack ratings/reviews
-billing/licensing
-pack-level moderation queues
+publishing-first
+reader-first
+archive-first
+text-heavy
+official but still Verse-native
 ```
-
-This phase is not a marketplace.
-This phase is not live cross-Verse sharing.
-This phase is not a user-authored pack system.
-This phase is official starter packs with file-backed items imported as local target-Verse resources.
 
----
+## 2. Product Identity
 
-## 1. CURRENT STATE
+Reader is for people or groups who want to publish, preserve, organize, and share written material.
 
-XR-R1 implemented:
+It should support use cases like:
 
 ```txt
-official static pack registry
-link/text pack items
-pack preview
-pack import into target Verse
-local verse_resources rows
-local verse_resource_links rows
-import run table
-idempotency
-provenance metadata
-Command Panel import UI
-backend/frontend/visual tests
+- personal essay archive
+- research paper shelf
+- student/founder writing archive
+- small journal
+- independent magazine
+- public reading room
+- PDF/document collection
+- source-backed knowledge archive
+- author portfolio for written work
+- project documentation journal
+- manifesto / paper repository
 ```
 
-XR-R1 did not implement:
+The emotional feel should be:
 
 ```txt
-file/image/pdf pack items
-storage copy/import
-live production E2E
-Verse creation integration
-user-authored packs
-marketplace
+quiet
+serious
+textural
+official
+archival
+trustworthy
+minimal
+scholarly
+calm
+slightly mysterious
+still clearly part of Rora
 ```
 
-XR-R1 also reported:
+It should not feel:
 
 ```txt
-The import-run migration was not yet applied to prod at the time of that report.
-The live E2E was not run because it depended on that migration.
+flashy
+gamified
+trend-driven
+chatty
+meme-like
+social-media heavy
+dashboard-like
+corporate SaaS sterile
 ```
 
-The user now states the previous import-run migration has been run. Before implementation, confirm that.
+## 3. Core Concept
 
----
+A Reader Verse is a structured publishing room.
 
-## 2. MANDATORY PRE-IMPLEMENTATION INSPECTION
+The center of the experience is a readable archive of published works. Each work should feel like a document with authorship, topic, source/reference context, and optional file/resource attachments.
 
-Do not start coding until this inspection is complete.
+The recipe must make written content feel durable and intentional.
 
-Create a clear "Context Re-Gathered / Preflight Decisions" section in the final report.
+A Reader Verse should answer these questions instantly:
 
-Inspect and answer these questions before editing runtime logic.
-
-### 2.1 Confirm XR-R1 database state
-
-Verify in the target/prod database:
-
 ```txt
-verse_resource_import_runs exists
-verse_resource_import_runs status check exists
-verse_resource_import_runs completed unique index exists
-verse_resource_import_runs target index exists
-schema cache was reloaded or is already current
+What is this publication/archive about?
+Who writes or curates it?
+What are the major topics?
+What is the newest piece?
+What are the most important works?
+Where are the PDFs/files/sources?
+How do I read or share this?
 ```
+
+## 4. MVP Product Boundary
 
-Run minimal read-only checks first.
+Reader should remain lightweight for the first implementation.
 
-Then test the XR-R1 import-run table safely:
+MVP should include:
 
 ```txt
-confirm table can be read
-confirm duplicate index exists
-confirm no broken migration shape
+- Reader-first landing surface
+- Author/publication profile header
+- Works index
+- Topic/category organization
+- Text-heavy post/article cards
+- PDF/file/link resource attachment through verse.library
+- Source/reference section through Verse Resources
+- Owner setup checklist
+- Simple empty states
+- Shareable works/archive
+- Mobile-readable layout
 ```
 
-Do not create test rows unless needed, and if you do, use a rolled-back transaction or guaranteed cleanup.
+MVP should not include yet:
 
-If the table is missing or wrong:
-
 ```txt
-apply backend-logic/scripts/sql/2026-06-23_verse_resource_import_runs.sql
-run NOTIFY pgrst, 'reload schema' if repo practice uses PostgREST schema reload
-verify again
-document results
+- full issue lifecycle
+- peer review workflows
+- commenting threads
+- chat
+- complex editor roles
+- citation graph database
+- DOI-like identifiers
+- paid subscriptions
+- ranking algorithms
+- article-level resource scopes
+- issue/<issueId> resource scopes
+- article/<postId> resource scopes
+- custom PDF annotation system
+- advanced search engine
 ```
 
-### 2.2 Inspect Resource Core storage truth
+The first version should be powerful because it is clean, not because it is bloated.
 
-Inspect:
+## 5. Primary User Types
 
-```txt
-backend-logic/shared/resourceStorage.js
-backend-logic/verseArch/resources/verseResourceService.js
-backend-logic/verseArch/resources/verseResourceModel.js
-backend-logic/verseArch/resources/resourceTypeRegistry.js
-backend-logic/verseArch/resources/verseResourceSchemas.js
-backend-logic/scripts/sql/2026-06-20_verse_resources.sql
-backend-logic/scripts/sql/2026-06-21_verse_resource_private_storage.sql
-scripts/probes/hybridClubResourceAdaptersLiveProof.mjs
-```
+### 5.1 Owner / Curator
+
+The owner creates the Reader Verse and defines its identity.
 
-Answer:
+Owner needs to:
 
 ```txt
-How manual file uploads create storage rows today
-How private files are stored today
-How public files are stored today
-What fields verse_resources expects for file/image/pdf
-How getResourceAccess determines signed access
-What bucket names are currently used
-What object path conventions are currently used
-What delete cleanup helper exists
-Whether storage helpers can upload from Buffer
-Whether storage helpers can copy same-bucket objects
-Whether storage helpers can delete imported objects on rollback
+- name the archive/publication
+- write a short description
+- set author/curator profile details
+- publish or import first written works
+- organize topics/categories
+- attach useful resources
+- feature important works
+- share the Verse externally
 ```
 
-### 2.3 Inspect XR-R1 pack import truth
+### 5.2 Author
 
-Inspect:
+For MVP, owner and author can be the same person. Multi-author support can exist only if current platform identity/subaccount systems already support it cleanly.
 
-```txt
-backend-logic/verseArch/resourcePacks/resourcePackRegistry.js
-backend-logic/verseArch/resourcePacks/resourcePackSchemas.js
-backend-logic/verseArch/resourcePacks/resourcePackPlacementResolver.js
-backend-logic/verseArch/resourcePacks/resourcePackModel.js
-backend-logic/verseArch/resourcePacks/resourcePackService.js
-backend-logic/verseArch/resourcePacks/resourcePackController.js
-backend-logic/verseArch/resourcePacks/resourcePackRoutes.js
-backend-logic/tests/resourcePacksContract.mjs
-rora-frontend/src/api/resourcePacksCore.js
-rora-frontend/src/api/resourcePacks.js
-rora-frontend/src/blocks/features/commandPanelResourcePacksPanel.jsx
-rora-frontend/src/commands/__tests__/resourcePacks.contract.mjs
-rora-frontend/tests/visual/resource-packs-command-panel.spec.ts
-```
+Author identity should include:
 
-Answer:
-
 ```txt
-Where item validation must be widened
-Where preview payload must include file asset metadata
-Where import service must branch on file/image/pdf
-Where rollback cleanup currently handles only rows/links
-Where frontend preview should show filename/mime/size
-Where Command Panel copy should mention file-backed packs
+- display name
+- short bio
+- optional avatar
+- optional links
+- optional credentials/context
+- associated works
 ```
 
-### 2.4 Decide official pack asset source strategy
+Do not overbuild author roles unless already available.
 
-You must decide one implementation strategy before coding.
+### 5.3 Reader / Member / Visitor
 
-Preferred strategy for XR-R2:
+The reader needs to:
 
 ```txt
-Use repo-local official pack asset files as the source of truth.
-At import time, read the official asset from the backend repo and upload/copy it into the target Verse's normal resource storage path.
+- understand what the archive is about
+- browse latest works
+- browse by topic
+- open and read a work
+- access related PDFs/files/links
+- share the archive or a work
+- optionally save/bookmark if existing platform behavior supports it
 ```
 
-Reason:
+No chat should be required. Reader is intentionally quiet.
 
-```txt
-No new bucket required.
-No cross-Verse source storage dependency.
-No source Verse permission problem.
-No persistent source storage object that can vanish.
-Easy code review for official starter assets.
-Works for official/static packs.
-```
+## 6. Main Recipe Surfaces
 
-Acceptable fallback strategy:
+Reader should have a small number of strong surfaces.
 
-```txt
-Use existing rora-resource-private bucket with immutable official pack source paths:
-resource-packs/<packSlug>/<version>/<itemKey>/<filename>
-```
+### 6.1 Archive Home
 
-Only use this fallback if repo-local assets are not viable in the deployed runtime.
+The Archive Home is the main landing surface.
 
-Do not use:
+It should contain:
 
 ```txt
-source Verse resource rows
-source Verse private object paths
-live shared storage object references
-signed URLs as source assets
-frontend-uploaded pack files
-new storage bucket unless unavoidable
+- publication/archive title
+- short description
+- author/curator identity
+- latest work
+- featured works
+- topic/category navigation
+- resource/reference shelf entry
+- simple archive stats if available
 ```
 
-If a new bucket is unavoidable:
+Possible stats:
 
 ```txt
-do not create it
-write exact bucket requirements in the final report
-mark live file-backed certification YELLOW until user creates it
+- number of works
+- number of topics
+- number of resources
+- last updated date
 ```
-
-### 2.5 Decide public/private target behavior
 
-The system must support file/image/pdf data types.
+Stats should be subtle, not gamified.
 
-Preferred visibility behavior:
+### 6.2 Works Index
 
-```txt
-members and owner_only:
-  upload/copy into rora-resource-private
-  storage_access_mode = private
-  open through getResourceAccess signed URL
-
-public:
-  upload/copy into rora-media
-  storage_access_mode = public
-  public URL shaped like normal manual public resource uploads
-```
-
-If public file-backed pack imports are too risky in this phase, restrict official file-backed pack items to `members` and `owner_only`, document it, and do not claim public file pack imports are complete.
+The Works Index is the core browsing surface.
 
-The ideal XR-R2 GREEN supports all file-backed types and normal visibility behavior where practical.
+It should list published works as readable cards.
 
----
+Each work card should support:
 
-## 3. TARGET OUTCOME
+```txt
+- title
+- excerpt/summary
+- author
+- topic/category
+- published date
+- reading time if easy
+- attachment indicator if resources/files exist
+- visibility indicator if relevant
+- share/open action
+```
 
-After XR-R2, official Resource Packs must support:
+Sort for MVP:
 
 ```txt
-link
-text
-file
-image
-pdf
+latest only
 ```
 
-Imported file-backed items must become normal local target-Verse resources.
+Optional filters:
 
-They must:
-
 ```txt
-have verse_id = target Verse
-have created_by_user_id = importing manager
-have storage fields matching Resource Core expectations
-have provenance metadata
-have local verse_resource_links
-open through the same access behavior as manual uploads
-hide from members when owner_only
-report as target_type = resource
-remove/restore through existing moderation
-delete/cleanup imported storage objects during rollback and live E2E teardown
+- topic/category
+- author, only if multi-author support is already clean
+- attached resources/PDFs, only if easy
 ```
 
-The import layer remains copy/import only.
+Do not add complex search unless existing search can be reused safely.
 
-No live shared resource references.
+### 6.3 Reader View
 
----
+The Reader View is the single-piece reading surface.
 
-## 4. PACK ITEM SCHEMA EXTENSION
+It should prioritize typography and focus.
 
-Extend pack item schema to support:
+It should include:
 
 ```txt
-file
-image
-pdf
+- title
+- subtitle/deck if available
+- author block
+- publication date
+- topic/category
+- body text or embedded readable content
+- related resources
+- source links
+- attached PDFs/files
+- share action
+- back to archive/index
 ```
 
-Add asset descriptor validation.
+The Reader View should feel calm and official. Wide enough to read, narrow enough to feel intentional.
 
-Recommended item shape:
+No comment section for MVP unless the existing post system forces it. If comments exist globally, they should be visually minimized or intentionally hidden for Reader recipe MVP.
 
-```js
-{
-  key: "session-packet",
-  resourceType: "pdf",
-  title: "Session packet",
-  description: "A starter PDF packet for hosts.",
-  visibility: "members",
-  asset: {
-    source: "repo",
-    path: "assets/open-hours-host-kit/1.0.0/session-packet.pdf",
-    filename: "session-packet.pdf",
-    mimeType: "application/pdf",
-    sizeBytes: 12345,
-    checksumSha256: "optional-if-easy"
-  },
-  placements: [
-    { intent: "verse.library" },
-    { intent: "open_hours.main" }
-  ],
-  metadata: {
-    tags: ["packet", "host"]
-  }
-}
-```
+### 6.4 Author / Curator Profile
 
-Required for file/image/pdf:
+Reader needs a simple author/publication identity layer.
 
-```txt
-asset
-asset.source
-asset.path or asset.objectKey, depending on chosen strategy
-asset.filename
-asset.mimeType
-```
+This can be a profile panel or header section, not necessarily a new route.
 
-Recommended if feasible:
+It should include:
 
 ```txt
-asset.sizeBytes
-asset.checksumSha256
+- author or publication name
+- short bio
+- avatar or mark
+- external links
+- areas of focus
+- featured works
+- resource/reference link
 ```
 
-Validation:
+This profile should feel like:
 
 ```txt
-file accepts broad safe mime types allowed by Resource Core
-image accepts image mime types
-pdf accepts application/pdf
-filename must be safe
-path must stay inside official pack assets directory if source = repo
-no absolute paths
-no path traversal
-no http URLs for file-backed source assets
+front matter
+journal masthead
+researcher card
+archive identity block
 ```
 
-Reject:
-
-```txt
-unknown asset source
-absolute filesystem paths
-../ path traversal
-file-backed items without asset
-mismatched resourceType/mimeType
-oversized asset beyond current Resource Core upload limit
-```
+Not like a social media profile.
 
----
+### 6.5 Reference Shelf / Resource Library
 
-## 5. OFFICIAL PACK ASSETS
+Reader should integrate with Verse Resources through `verse.library` first.
 
-Add small official assets to prove all file-backed data types.
+The shelf should be visible as a supporting archive section, not the main content database.
 
-Suggested repo location if using repo-local assets:
+It can hold:
 
 ```txt
-backend-logic/verseArch/resourcePacks/assets/
+- PDF papers
+- source documents
+- external links
+- citations
+- text files
+- downloadable files
+- reading lists
+- editorial guidelines
+- author notes
+- datasets, if file support already allows
 ```
 
-Suggested assets:
+Resource visibility should follow existing resource visibility rules:
 
 ```txt
-generic:
-  owner-checklist.md or owner-checklist.txt as resourceType file
+owner_only
+members
+public
+```
 
-open-hours-host-kit:
-  session-packet.pdf as resourceType pdf
+The Reader recipe should not require new resource scopes for MVP.
 
-hearth-room-starter-kit:
-  warmth-card.svg or warmth-card.png as resourceType image
+## 7. Content Model Definition
 
-channel-hub-starter-kit:
-  announcement-template.md or resource-guide.pdf if useful
-```
+Reader content should be understood as “works.”
 
-Keep assets small.
+A work can be represented using existing post/feed substrate if that is the current system’s most stable content primitive.
 
-Do not include huge files.
+A work may be:
 
-Do not include proprietary fonts or copyrighted media.
+```txt
+- essay
+- paper
+- article
+- note
+- text file summary
+- PDF entry
+- publication update
+- archival entry
+```
 
-Do not add real user data.
+For MVP, avoid creating a separate `works` table unless Codex determines the current system cannot support the required behavior.
 
-The assets should be boring, official, and safe. Tragic for aesthetics, excellent for legal survival.
+Ideal work fields:
 
-If generating a PDF fixture in code or via script, keep it simple and deterministic.
+```txt
+- title
+- body or description
+- excerpt/summary
+- topic/category
+- author/subaccount
+- published date
+- visibility
+- attached resource references, if existing linking supports it
+- cover/thumbnail optional, not required
+```
 
-If using SVG for image, confirm Resource Core permits SVG. If SVG is not allowed or unsafe, use PNG.
+Reader should not depend on images.
 
----
+If a cover image exists, it should be subtle and optional.
 
-## 6. STORAGE IMPORT SERVICE
+## 8. Topic / Category System
 
-Add storage helper support for importing official pack assets into normal resource storage.
+Reader needs categorization. This is central to making it feel like an archive instead of a reverse-chronological dump.
 
-Possible file:
+MVP topic behavior:
 
 ```txt
-backend-logic/verseArch/resourcePacks/resourcePackAssetService.js
+- owner can define starter topics through setup/starter structure
+- works can be grouped visually by topic if existing metadata supports it
+- if no true metadata exists, topics can initially be represented through starter categories/tags in recipe configuration or post labels
 ```
 
-or extend:
+Suggested default topics for starter setup:
 
 ```txt
-backend-logic/shared/resourceStorage.js
+- Essays
+- Papers
+- Notes
+- References
+- Updates
 ```
 
-Preferred pattern:
+Alternative topic presets:
 
 ```txt
-resourcePackAssetService reads source asset
-resourceStorage uploads/copies it into target bucket/path
-resourcePackService creates resource row using the resulting storage metadata
+Research Archive:
+- Papers
+- Sources
+- Notes
+- Literature
+- Drafts
+
+Independent Journal:
+- Essays
+- Letters
+- Reviews
+- Field Notes
+- Announcements
+
+Project Archive:
+- Documentation
+- Decisions
+- References
+- Reports
+- Changelog
 ```
+
+Do not create an overbuilt taxonomy engine in MVP.
 
-Do not let pack-specific code invent a parallel storage model.
+The archive only needs enough topic structure to make the Reader Verse feel organized.
 
-Target object path should be target-Verse-specific and import-run-specific.
+## 9. Resource Integration Rules
 
-Recommended path shape:
+The resource rule for Reader MVP:
 
 ```txt
-verse/<targetVerseId>/resources/imports/<importRunId>/<itemKey>/<safeFilename>
+Use verse.library only.
 ```
 
-or match existing Resource Core object path conventions if they already define one.
+No new resource scope should be added unless Codex identifies a hard runtime need.
 
-Required returned metadata:
+Allowed MVP resource behavior:
 
 ```txt
-storage_bucket
-storage_object_key
-storage_access_mode
-storage_public_url if public
-filename
-mime_type
-size_bytes
-checksumSha256 if available
+- owner adds resources to Verse Library
+- resources are shown in a Reference Shelf / Archive Materials section
+- work cards can indicate that supporting resources exist only if the current system can map them safely
+- Reader View can show general archive resources or manually linked resources if existing content model supports links
 ```
 
-If Resource Core expects other fields, match existing manual upload rows exactly.
+Avoid for MVP:
 
-Important:
-
 ```txt
-Private/member/owner_only imported files must not expose public URLs.
-Public imported files must not use private signed URL flow unless Resource Core public behavior already does that.
-All private/member/owner files must open through getResourceAccess.
+article/<postId>
+publication_piece/<pieceId>
+issue/<issueId>
+reader/main
+source/<sourceId>
 ```
+
+These can be future upgrades only after entities and lifecycle rules exist.
 
----
+Resource Core must remain a library/materials system, not the primary content store.
 
-## 7. IMPORT SERVICE CHANGES
+Primary works should remain posts/articles/feed items or an existing stable content primitive.
 
-Extend `resourcePackService.js`.
+## 10. Creation Flow
 
-Current XR-R1 flow:
+When creating a Reader Verse, the owner should answer simple setup questions.
 
+Suggested setup fields:
+
 ```txt
-create import run
-create local link/text resources
-create links
-complete run
-compensating cleanup on failure
+- Archive/publication name
+- Short description
+- Author/curator name
+- Author bio
+- Primary use case
+- Topic preset
+- First work intention
+- Resource starter pack preference
 ```
 
-XR-R2 flow:
+Primary use case options:
 
 ```txt
-create import run
-for each item:
-  if link/text:
-    existing behavior
-  if file/image/pdf:
-    validate asset
-    import/copy asset into target storage
-    create local file/image/pdf resource row
-    create resolved links
-track created storage objects
-complete run
+- Personal writing archive
+- Research paper archive
+- Independent journal
+- Project documentation
+- Public reading room
+- Small publication
 ```
-
-Failure behavior:
 
-If any item fails:
+Starter structure should generate:
 
 ```txt
-detach created links
-soft-delete created resources
-delete copied storage objects
-mark run rolled_back if cleanup complete
-mark run failed if residue remains
-record sanitized error and inserted ids/object keys in error json
-return sanitized IMPORT_FAILED
+- empty archive home
+- default topics
+- author/profile section
+- first-work prompt
+- reference shelf
+- setup checklist
 ```
 
-No partial success silently.
+## 11. Setup Checklist
 
-No imported storage objects left behind on failed import if cleanup can delete them.
+Reader should have a very practical owner checklist.
 
-Duplicate behavior remains:
+Suggested checklist:
 
 ```txt
-one completed import per target Verse + pack slug + version
+1. Add archive description
+2. Complete author/curator bio
+3. Choose topics
+4. Publish first work
+5. Add first PDF/link/source to Reference Shelf
+6. Feature an important work
+7. Share the Reader Verse
 ```
 
-If already imported:
-
-```txt
-return alreadyImported response
-do not copy files again
-do not create duplicate rows
-```
+The checklist should be visible but not intrusive.
 
----
+It should help the owner turn an empty Verse into a credible archive fast.
 
-## 8. PROVENANCE METADATA EXTENSION
+## 12. Empty States
 
-Keep XR-R1 provenance.
+Empty states are crucial because a publishing archive can look dead if there is no content.
 
-For file-backed imported resources, add asset provenance without exposing sensitive internals to frontend.
+### Empty Archive Home
 
-Recommended metadata:
+Copy direction:
 
-```json
-{
-  "provenance": {
-    "source_type": "resource_pack",
-    "source_pack_slug": "open-hours-host-kit",
-    "source_pack_version": "1.0.0",
-    "source_pack_item_key": "session-packet",
-    "source_asset_type": "repo_asset",
-    "import_run_id": "uuid",
-    "imported_at": "2026-06-23T00:00:00.000Z",
-    "imported_by_user_id": 123
-  },
-  "asset": {
-    "filename": "session-packet.pdf",
-    "mimeType": "application/pdf",
-    "sizeBytes": 12345,
-    "checksumSha256": "optional"
-  },
-  "tags": ["packet"]
-}
+```txt
+This Reader Verse is ready for its first work.
+Add an essay, paper, PDF, or reference to begin building the archive.
 ```
 
-Do not expose:
+Primary actions:
 
 ```txt
-source filesystem absolute path
-source private object key
-signed URL
-service role details
+- Publish first work
+- Add resource
+- Edit archive profile
 ```
 
----
+### Empty Topic
 
-## 9. FRONTEND PREVIEW AND COMMAND PANEL
+Copy direction:
 
-Update:
-
 ```txt
-rora-frontend/src/blocks/features/commandPanelResourcePacksPanel.jsx
-rora-frontend/src/api/resourcePacksCore.js
-rora-frontend/src/commands/__tests__/resourcePacks.contract.mjs
-rora-frontend/tests/visual/resource-packs-command-panel.spec.ts
+No works filed here yet.
+Use this topic for related papers, notes, essays, or references.
 ```
 
-Preview must show file-backed items clearly:
+Primary action:
 
 ```txt
-resource type: FILE / IMAGE / PDF
-filename
-mime type if useful
-size if available
-visibility
-placement badges
-unresolved warnings
-already imported state
+Add work to this topic
 ```
-
-Do not expose storage paths.
 
-Import success summary should count:
+### Empty Reference Shelf
 
-```txt
-resources imported
-placements created
-file-backed resources imported
-warnings
-```
+Copy direction:
 
-After import:
-
 ```txt
-Resource Library refreshes.
-Runtime shelves refresh or can refresh through existing mechanisms.
-Imported files behave like normal file resources.
+No references yet.
+Add PDFs, links, source files, or reading materials that support this archive.
 ```
 
-If user-visible provenance polish is easy:
+Primary actions:
 
 ```txt
-show "Imported from <Pack Title>" subtly in resource detail
+Add PDF
+Add link
+Add text note
 ```
-
-If not easy, defer and document. Do not make this phase balloon for one label.
 
----
+## 13. Visual / UX Direction
 
-## 10. BACKEND ROUTE AND API EXPECTATIONS
+Reader should feel official, quiet, and archival.
 
-Existing XR-R1 routes remain:
+Design posture:
 
 ```txt
-GET  /verses/:id/resource-packs
-GET  /verses/:id/resource-packs/:packSlug/preview
-POST /verses/:id/resource-packs/:packSlug/import
-GET  /verses/:id/resource-imports
+- typography-led
+- restrained contrast
+- spacious margins
+- soft cards or paper-like panels
+- minimal icons
+- clear hierarchy
+- no flashy gradients as primary identity
+- subtle Verse atmosphere
 ```
 
-Do not add new routes unless required.
+Possible visual metaphors:
 
-The same preview/import endpoints should now support file-backed item previews/imports.
-
-Response additions:
-
 ```txt
-item.resourceType can be file/image/pdf
-item.assetPreview:
-  filename
-  mimeType
-  sizeBytes
-  checksumSha256 if safe/useful
-summary.fileBackedCount
-warnings for missing source asset
+reading room
+archive shelf
+journal masthead
+research dossier
+institutional note system
+small independent press
 ```
 
-If source asset is missing:
+Avoid:
 
 ```txt
-preview must show warning
-import must fail safely
+busy social feed cards
+neon creator dashboard
+heavy chat rails
+oversized reaction UI
+gamified badges
+trending-heavy language
 ```
-
----
-
-## 11. COMPATIBILITY AND PLACEMENT BEHAVIOR
 
-Keep XR-R1 placement behavior unchanged.
+## 14. Layout Policy
 
-Supported intents:
+Base archetype posture:
 
 ```txt
-verse.library
-open_hours.main
-open_hours.active_cadence
-hearth.main
-channel.default
-channel.named:<slug>
+one-region center reader
 ```
 
-File-backed items use the same placement resolver as link/text items.
+Reader should preserve this.
 
-Do not create file-specific placement logic.
+Desktop layout:
 
-Do not create new scopes.
+```txt
+centered archive column
+optional slim contextual side area only if existing region policy allows
+```
 
-Do not create cross-archetype live sharing.
+Mobile layout:
 
-Generic packs can import into any Verse when placements are compatible or library-only.
+```txt
+single-column
+archive header
+topic chips
+latest/featured works
+reference shelf
+```
 
-Recipe-specific packs require compatibility in default mode.
+Do not introduce a three-region layout for Reader. That would violate the quiet reading posture.
 
-Library-only mode must work for file-backed items too.
+## 15. Navigation Model
 
----
+Reader should keep navigation simple.
 
-## 12. SECURITY REQUIREMENTS
+Primary nav items:
 
-File-backed imports must preserve Resource Core security.
+```txt
+- Archive
+- Works
+- Topics
+- References
+- About
+```
 
-Required:
+If the platform expects fewer tabs, compress into:
 
 ```txt
-manager-only import
-members cannot import
-visibility honored
-owner_only hidden from members
-members resources visible only to members
-public resources behave like normal public Resource Core resources
-private/member/owner file open goes through getResourceAccess
-no source asset paths returned to frontend
-no raw bucket/object keys exposed in public API responses beyond existing Resource Core shaping rules
-no signed URL stored in resource rows
-no source storage object shared across target Verses
+- Archive
+- References
+- About
 ```
 
-Imported file resource rows must be target-Verse-local.
+Topic navigation can live inside Archive or Works.
 
----
+Do not add chat/community nav.
 
-## 13. TEST REQUIREMENTS
+## 16. Recipe Capabilities
 
-### 13.1 Backend contracts
+Suggested capabilities:
 
-Extend or create:
-
 ```txt
-backend-logic/tests/resourcePacksContract.mjs
-backend-logic/tests/resourcePackFileBackedContract.mjs
+- Longform publishing
+- PDF/file reference library
+- Topic organization
+- Author/curator profile
+- Featured works
+- Shareable archive
+- Resource-backed references
+- Minimal reader layout
 ```
 
-Must cover:
+Support-system capability language:
 
 ```txt
-file/image/pdf pack item schema validates
-unsupported file item type rejected
-file item without asset rejected
-path traversal rejected
-mismatched mime/resourceType rejected
-oversized asset rejected if size limits are known
-preview includes file asset metadata
-missing source asset warning/failure behavior
-manager imports file-backed pack
-member cannot import file-backed pack
-import creates local verse_resources rows for file/image/pdf
-import creates local links
-storage metadata is shaped correctly
-private imported file has storage_access_mode private
-public imported file, if supported, has storage_access_mode public
-provenance metadata stamped
-duplicate import blocks second file copy
-rollback deletes copied storage objects when failure occurs
-owner_only imported file hidden from member
-imported file resource reports as target_type resource
-remove/restore hides/restores imported file-backed resource
-library_only mode imports file-backed items into Verse Library only
+- Resource Library
+- Content visibility
+- Moderation/reporting
+- Owner setup checklist
+- Design controls
+- Share routing
 ```
 
-### 13.2 Storage helper tests
+Do not advertise capabilities that are not implemented.
 
-Add targeted storage tests if storage helper is extended.
+## 17. Primitive Bindings
 
-Cover:
+Possible primitive bindings, only if they already exist safely:
 
 ```txt
-repo asset can be read safely
-safe path enforcement
-asset upload/copy returns expected metadata
-delete cleanup runs idempotently
+- Resource Library
+- Design Primitive
+- Setup Checklist
+- Feed/Post substrate
+- Share routing
+- Profile/Subaccount identity
 ```
-
-Use fake storage harness where available.
 
-Do not require live storage for contract tests unless existing project convention does.
+Avoid binding:
 
-### 13.3 Frontend tests
-
-Extend:
-
 ```txt
-rora-frontend/src/commands/__tests__/resourcePacks.contract.mjs
+- Chat primitives
+- Prompt Engine, unless used only for owner writing prompts
+- Cadence systems
+- Gathering systems
+- Discovery rail
 ```
 
-Must cover:
+Reader should not become an engagement machine.
 
-```txt
-file/image/pdf preview normalization
-filename/mime/size display data
-import summary fileBackedCount
-missing asset warning rendering
-library_only payload still works
-already imported behavior unchanged
-manager-only import affordance unchanged
-```
+It is a publishing archive.
 
-### 13.4 Visual tests
+## 18. Starter Variants
 
-Extend:
+Reader can have a small number of variants.
 
-```txt
-rora-frontend/tests/visual/resource-packs-command-panel.spec.ts
-```
+### Variant A: `research_archive`
 
-Must capture:
+For academic, technical, or source-backed writing.
 
+Default topics:
+
 ```txt
-pack preview with file/pdf/image items
-asset metadata display
-import success with file-backed count
-already imported state still works
-mobile layout with file-backed preview
+- Papers
+- Sources
+- Notes
+- Literature
+- Reports
 ```
 
-If fixtures can show runtime shelves after import:
+Tone:
 
 ```txt
-Open Hours shelf with imported PDF
-Hearth shelf with imported image
-Channel Hub shelf with imported file
+formal
+structured
+reference-heavy
 ```
 
----
+### Variant B: `independent_journal`
 
-## 14. REQUIRED EXISTING REGRESSION TESTS
+For essays, reflections, and small publications.
 
-Run these existing tests after implementation:
+Default topics:
 
-```bash
-node backend-logic/tests/resourcePacksContract.mjs
-node backend-logic/tests/verseResourcesContract.mjs
-node backend-logic/tests/verseResourcePrivateStorageContract.mjs
-node backend-logic/tests/verseResourceModerationContract.mjs
-node backend-logic/tests/hybridClubResourceAdaptersContract.mjs
-node backend-logic/tests/verseChannelResourceCleanup.contract.mjs
-node rora-frontend/src/commands/__tests__/resourcePacks.contract.mjs
-node rora-frontend/src/commands/__tests__/verseResources.contract.mjs
-node rora-frontend/src/commands/__tests__/channelResources.contract.mjs
-node rora-frontend/src/commands/__tests__/verseResourceReporting.contract.mjs
-node rora-frontend/src/commands/__tests__/commandRegistry.contract.mjs
-npm --prefix rora-frontend run build
+```txt
+- Essays
+- Letters
+- Reviews
+- Field Notes
+- Updates
 ```
 
-Run visual tests:
+Tone:
 
-```bash
-npx playwright test rora-frontend/tests/visual/resource-packs-command-panel.spec.ts
-npx playwright test rora-frontend/tests/visual/verse-resources-open-hours.spec.ts
-npx playwright test rora-frontend/tests/visual/verse-resources-hearth.spec.ts
-npx playwright test rora-frontend/tests/visual/verse-resources-channel-hub.spec.ts
+```txt
+literary
+minimal
+publication-like
 ```
-
-Adjust command paths to repo conventions.
-
----
-
-## 15. LIVE E2E REQUIREMENTS
 
-You must run a full combined live production E2E after implementation.
+### Variant C: `project_archive`
 
-The user has authorized production migrations. Use the same caution and zero-residue standards used by prior R6/HC-R2 live probes.
+For documenting a project, build, or body of work.
 
-Create or update:
+Default topics:
 
 ```txt
-scripts/probes/resourcePacksLiveProof.mjs
+- Documentation
+- Decisions
+- References
+- Reports
+- Changelog
 ```
 
-or create:
+Tone:
 
 ```txt
-scripts/probes/resourcePacksFileBackedLiveProof.mjs
+practical
+clean
+organized
 ```
 
-The live probe must:
+These should be starter presets, not separate systems.
 
-```txt
-use isolated throwaway Verse(s)
-use synthetic slugs/names
-use known owner/member test accounts if repo convention provides them
-create guaranteed cleanup in finally
-delete all imported resource rows/links/reports/import runs/test Verse rows
-delete all copied target storage objects
-leave official source pack assets intact if they are permanent repo assets or official storage assets
-verify zero residue across relevant tables
-verify zero target storage residue under the throwaway verse path
-```
+## 19. Owner Controls
 
-### 15.1 Combined XR-R1 + XR-R2 live E2E checklist
+Reader owner controls should be simple.
 
-The live E2E must prove:
+Required controls:
 
 ```txt
-1. import-run table exists and works
-2. manager lists packs
-3. member cannot import
-4. preview works for generic pack
-5. preview works for Open Hours pack
-6. preview shows file/image/pdf items
-7. import generic pack with link/text/file item
-8. import Open Hours pack with pdf item
-9. import Hearth pack with image item
-10. imported resources are local verse_resources rows
-11. imported links are local verse_resource_links rows
-12. provenance metadata stamped
-13. duplicate completed import is blocked
-14. library_only import works on an incompatible or placement-limited pack
-15. Open Hours imported material appears in open_hours/main or cadence shelf
-16. Hearth imported material appears in hearth/main shelf
-17. Channel/default placement works or unresolved warning is proven
-18. private/member imported file opens through getResourceAccess signed URL
-19. owner_only imported file is hidden from member
-20. imported text/link/file/image/pdf resources report as target_type resource
-21. remove hides imported resource from member
-22. restore shows imported resource again
-23. failed import rollback deletes copied storage objects, if failure-path probe is safe
-24. cleanup removes all throwaway DB rows
-25. cleanup removes all throwaway target storage objects
-26. independent zero-residue verification passes
+- edit archive title/description
+- edit author/curator bio
+- manage topics, if supported
+- create/publish work
+- feature/unfeature work, if existing system supports featured content
+- add/manage resources
+- set visibility
 ```
-
-If a safe failure-path storage rollback test is too risky for live, run it in contract tests and explain why it was not run live.
-
-### 15.2 Live verdict rule
 
-Do not claim PROD GREEN unless:
+Optional later controls:
 
 ```txt
-migration/table state verified
-file-backed import succeeds live
-private signed access works live
-imported resources are reportable live
-remove/restore works live
-duplicate import blocked live
-zero residue confirmed live
+- issue grouping
+- multi-author role management
+- advanced topic taxonomy
+- article-level attachments
+- citation collections
 ```
 
-If live E2E cannot run, verdict is at most YELLOW.
+## 20. Member / Reader Actions
 
----
+Reader-side actions should be restrained.
 
-## 16. BUCKET POLICY
+Allowed actions:
 
-Preferred outcome:
-
-```txt
-No new bucket.
-Use existing rora-resource-private and rora-media target buckets.
-Use repo-local assets as official pack sources.
-```
-
-If new bucket is required:
-
 ```txt
-do not create it automatically
-document:
-  bucket name
-  public/private setting
-  allowed MIME types
-  file size limit
-  lifecycle expectations
-  whether source assets should be immutable
-  why existing buckets/assets cannot support the implementation
-mark file-backed live certification YELLOW
+- open/read work
+- browse topics
+- open resources
+- download/access public files when permitted
+- share work/archive
+- save/bookmark if existing platform behavior supports it
 ```
 
-If existing buckets are missing:
+Avoid for MVP:
 
 ```txt
-report exact missing bucket and required configuration
-do not fake success
+- chat
+- reactions as dominant UI
+- comment threads as primary behavior
+- leaderboards
+- trending competitions
 ```
 
----
+## 21. Data / Persistence Expectations
 
-## 17. ACCEPTANCE CRITERIA
+Codex should map this recipe onto existing systems first.
 
-GREEN only if:
+Preferred no-new-migration path:
 
 ```txt
-XR-R1 import-run migration is confirmed live or applied and verified
-official file/image/pdf pack items are supported
-all current Resource Core data types work in packs:
-  link
-  text
-  file
-  image
-  pdf
-pack preview shows file-backed metadata
-import creates local target-Verse file resources
-storage metadata matches manual upload expectations
-private/member file opens through signed access
-public file behavior works if supported
-owner_only visibility is honored
-provenance metadata is stamped
-duplicate import blocked
-rollback cleanup handles copied storage objects
-Command Panel import UI handles file-backed items
-backend/frontend tests pass
-build passes
-visual proof exists
-combined live E2E passes
-zero residue confirmed
-final report written
+- recipe catalog overlay
+- presentation metadata
+- compiler manifest output
+- recipe instance persistence
+- post/feed substrate for works
+- existing resource library
+- existing identity/subaccount profile behavior
 ```
 
-YELLOW if:
+Possible migration only if current system lacks a safe place for:
 
 ```txt
-file-backed contract tests pass but live E2E cannot run
-new bucket is required and not created
-public file-backed imports are deferred but private/member/owner file-backed imports work
-frontend visual proof is partial
-failure-path storage rollback is contract-tested but not live-tested
+- topic/category metadata
+- featured work metadata
+- recipe starter structure persistence
 ```
-
-RED if:
 
-```txt
-file-backed imports do not create normal local resources
-private files bypass getResourceAccess
-imported files share source object paths unsafely
-target visibility is wrong
-manager/member permissions fail
-duplicate imports create extra files/resources
-storage cleanup leaves target objects behind after rollback or E2E cleanup
-tests/build fail
-report missing
-```
+Migrations should be avoided unless necessary for a product-grade Reader experience.
 
----
+If topics can be represented in existing recipe config/starter structure or post metadata, use that first.
 
-## 18. FINAL REPORT
+## 22. Verification Requirements
 
-Create:
+Reader is not complete unless these flows work:
 
 ```txt
-docs/reports/platform-reconstruction/cross-verse-resource-packs-file-backed-implementation-report.md
+1. Owner creates Reader Verse.
+2. Owner sees archive setup checklist.
+3. Owner completes author/curator bio.
+4. Owner publishes first written work or archive entry.
+5. Owner adds at least one PDF/link/text resource to verse.library.
+6. Reader home shows archive identity and first work.
+7. Works index shows the work with topic/category if available.
+8. Reader View opens cleanly on desktop and mobile.
+9. Reference Shelf shows the attached/general resources with correct visibility.
+10. Share route opens the Reader Verse or work correctly.
+11. Removed/archived resources do not appear incorrectly.
+12. Non-authorized users cannot access private/member-only files.
 ```
 
-Required sections:
+## 23. Success Criteria
 
-### 1. Verdict
+Reader succeeds if a stranger can enter the Verse and immediately understand:
 
-GREEN / YELLOW / RED
-
-### 2. Executive Summary
-
-What was implemented.
-
-### 3. Context Re-Gathered / Preflight Decisions
-
-Must include:
-
 ```txt
-XR-R1 migration confirmation
-storage strategy chosen
-bucket availability
-asset source strategy
-whether any new bucket is required
-whether public file-backed imports are supported
+- this is a publishing/archive space
+- who or what it represents
+- what topics it covers
+- what to read first
+- where the PDFs/files/sources live
+- how to share it
 ```
-
-### 4. Files Changed
-
-All created/modified files.
-
-### 5. Architecture Implemented
-
-How file-backed packs extend XR-R1 without live sharing.
-
-### 6. Pack Registry Changes
-
-Which packs/items were added.
-
-### 7. Pack Item Schema Changes
-
-file/image/pdf validation.
-
-### 8. Asset Source Strategy
-
-repo-local assets or existing-bucket official assets, with rationale.
-
-### 9. Storage Import Behavior
 
-Target bucket/path behavior, visibility mapping, metadata.
+It should feel good even with only one or two works.
 
-### 10. Import Lifecycle
+That is important. A publishing archive starts empty. The design must make early-stage archives feel intentional, not dead.
 
-How link/text/file/image/pdf import together.
+## 24. Anti-Bloat Rules
 
-### 11. Rollback / Cleanup
+Do not add:
 
-DB rows, links, and storage object cleanup.
-
-### 12. Command Panel UX
-
-Preview, metadata, warnings, success.
-
-### 13. Provenance
-
-Metadata shape and source asset privacy.
-
-### 14. Permissions / Security
-
-Manager-only, target Verse ownership, no source leaks.
+```txt
+- article-level resource scopes in MVP
+- issue entities in MVP
+- peer review systems
+- chat rooms
+- discovery rails
+- scheduled publishing cadence unless already trivial
+- new resource type
+- new file access path
+- new social graph logic
+- new ranking system
+```
 
-### 15. Moderation / Reporting
+Reader must be deep through structure, clarity, typography, and resource integration, not through unnecessary mechanics.
 
-Imported file-backed resources report as normal resources.
+## 25. Future Upgrade Path
 
-### 16. Tests Run
+After MVP, possible upgrades:
 
-Commands and results.
+```txt
+- article-level resources
+- issue/grouping system
+- multi-author masthead
+- citations/source graph
+- public/private publication modes
+- PDF preview reader
+- import from markdown/PDF
+- advanced search
+- reading lists
+- version history
+- editorial review queue
+```
 
-### 17. Visual Proof
+These are explicitly future, not part of the first recipe build.
 
-Screenshots/specs.
+## 26. One-Sentence Definition
 
-### 18. Live E2E Verification
+`Reader` is a quiet, stylish publishing archive for text-heavy works, papers, PDFs, references, and author-backed writing, designed to make a Verse feel like a durable reading room rather than a social feed.
 
-Environment, steps, result, storage cleanup, zero residue.
+## 27. Codex Mapping Task
 
-### 19. Deferred / Not Implemented
+Codex should read this recipe definition and map it onto the current Rora system.
 
-Must include:
+Codex should identify:
 
 ```txt
-user-authored packs
-marketplace
-live shared resources
-Verse creation integration
-pack upgrades/sync
-analytics
-semantic/global search
-Verse Studio resource manager
+1. Which existing systems can implement this immediately.
+2. Which catalog/compiler files need recipe entries.
+3. Which frontend blocks can be reused.
+4. Whether existing post/feed substrate can represent Reader works.
+5. Whether existing profile/subaccount data can represent author/curator profile.
+6. Whether topics/categories can be supported without migration.
+7. Whether featured works can be supported without migration.
+8. How verse.library should appear inside Reader.
+9. Whether any backend route/service changes are needed.
+10. Whether any migrations are truly necessary.
+11. What tests/verification steps prove the recipe works.
 ```
-
-### 20. Risks / Caveats
-
-Anything left.
 
-### 21. Final Recommendation
+Codex should prefer reuse over new architecture.
 
-Say whether resource-system work can stop for MVP.
+Codex should not implement yet unless explicitly instructed.
 
----
+The output should be a mapping report that separates:
 
-## 19. FINAL RESPONSE TO USER
-
-When complete, respond with:
-
 ```txt
-1. Verdict
-2. Whether all data types now work in packs
-3. Which file-backed packs/items exist
-4. Storage strategy used
-5. Whether new buckets were needed
-6. Whether prod migration was confirmed/applied
-7. Whether combined live E2E passed
-8. Tests/build/visual results
-9. Zero-residue status
-10. Deferred items
-11. Whether resource-system work can stop for MVP
-12. Report path
+- reusable systems
+- required catalog changes
+- required compiler/manifest changes
+- required frontend components/blocks
+- required backend/service changes
+- possible migrations
+- resource integration plan
+- risks
+- recommended implementation order
 ```
-
-Stop after reporting.
-
-Do not begin Verse creation integration.
-Do not begin marketplace/user-authored packs.
-Do not begin next recipe.

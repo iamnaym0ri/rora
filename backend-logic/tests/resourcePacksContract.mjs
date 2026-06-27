@@ -102,6 +102,7 @@ const RECIPE_BY_VERSE = {
   300: { archetypeKey: "hybrid_club", recipeKey: "hearth" },
   400: { archetypeKey: null, recipeKey: "channel_hub" },
   500: { archetypeKey: null, recipeKey: null }, // generic verse
+  600: { archetypeKey: "editorial_journal", recipeKey: "reader" },
 };
 
 function seedWorld({ withCadence = true, withChannel = true } = {}) {
@@ -111,6 +112,7 @@ function seedWorld({ withCadence = true, withChannel = true } = {}) {
       { verse_id: 300, slug: "hearth", visibility: "private", owner_user_id: 30 },
       { verse_id: 400, slug: "channels", visibility: "private", owner_user_id: 40 },
       { verse_id: 500, slug: "generic", visibility: "private", owner_user_id: 50 },
+      { verse_id: 600, slug: "reader", visibility: "private", owner_user_id: 60 },
     ],
     verse_memberships: [
       { id: 1, verse_id: 100, user_id: 10, role: "owner", subaccount_id: 1000, status: "active" },
@@ -118,6 +120,7 @@ function seedWorld({ withCadence = true, withChannel = true } = {}) {
       { id: 3, verse_id: 300, user_id: 30, role: "owner", subaccount_id: 3000, status: "active" },
       { id: 4, verse_id: 400, user_id: 40, role: "owner", subaccount_id: 4000, status: "active" },
       { id: 5, verse_id: 500, user_id: 50, role: "owner", subaccount_id: 5000, status: "active" },
+      { id: 6, verse_id: 600, user_id: 60, role: "owner", subaccount_id: 6000, status: "active" },
     ],
     verse_cadences: withCadence ? [{ id: "cad-1", verse_id: 100, status: "active" }] : [],
     verse_chat_channels: withChannel ? [{ id: "ch-1", verse_id: 400, slug: "general", name: "General", status: "active", sort_index: 0, created_at: "2026-01-01" }] : [],
@@ -155,12 +158,14 @@ const MEMBER_OH = { verseId: 100, userId: 11 };
 const OWNER_HEARTH = { verseId: 300, userId: 30 };
 const OWNER_CHANNEL = { verseId: 400, userId: 40 };
 const OWNER_GENERIC = { verseId: 500, userId: 50 };
+const OWNER_READER = { verseId: 600, userId: 60 };
 
 // ════════════════════════════════════════════════════════════════════════════
 // Registry + schema validation
 // ════════════════════════════════════════════════════════════════════════════
-assert("[registry] loads + validates 4 official packs", registry.listPacks().length === 4);
+assert("[registry] loads + validates 5 official packs", registry.listPacks().length === 5);
 assert("[registry] getPack resolves an active pack by slug", registry.getPack("open-hours-host-kit")?.version === "1.0.0");
+assert("[registry] getPack resolves Reader starter kit", registry.getPack("reader-reference-starter-kit")?.version === "1.0.0");
 assert("[registry] getPack rejects a version mismatch", registry.getPack("open-hours-host-kit", "9.9.9") === null);
 assert("[registry] every pack has at least one item", registry.listPacks().every((p) => p.items.length >= 1));
 
@@ -232,6 +237,8 @@ assert("[schema] channel.named:<slug> is a recognized intent", schemas.isKnownPl
 assert("[compat] generic pack compatible with any verse", resolver.evaluatePackCompatibility(registry.getPack("verse-starter-kit"), { recipeKey: "channel_hub" }).compatible === true);
 assert("[compat] open_hours pack compatible with open_hours verse", resolver.evaluatePackCompatibility(registry.getPack("open-hours-host-kit"), { archetypeKey: "hybrid_club", recipeKey: "open_hours" }).compatible === true);
 assert("[compat] open_hours pack INCOMPATIBLE with hearth verse", resolver.evaluatePackCompatibility(registry.getPack("open-hours-host-kit"), { archetypeKey: "hybrid_club", recipeKey: "hearth" }).compatible === false);
+assert("[compat] reader pack compatible with editorial_journal.reader", resolver.evaluatePackCompatibility(registry.getPack("reader-reference-starter-kit"), { archetypeKey: "editorial_journal", recipeKey: "reader" }).compatible === true);
+assert("[compat] reader pack INCOMPATIBLE with open_hours", resolver.evaluatePackCompatibility(registry.getPack("reader-reference-starter-kit"), { archetypeKey: "hybrid_club", recipeKey: "open_hours" }).compatible === false);
 
 // ════════════════════════════════════════════════════════════════════════════
 // List
@@ -283,6 +290,13 @@ await assertAsync("[preview] resolves channel.default when a live channel exists
   const db = seedWorld({ withChannel: true });
   const r = await packService.previewResourcePack(OWNER_CHANNEL, "channel-hub-starter-kit", {}, db);
   return r.ok && r.resolvedPlacements.some((p) => p.scopeType === "channel" && p.scopeId === "ch-1");
+});
+await assertAsync("[preview] resolves Reader starter kit into verse.library only", async () => {
+  const db = seedWorld();
+  const r = await packService.previewResourcePack(OWNER_READER, "reader-reference-starter-kit", {}, db);
+  return r.ok && r.compatible === true
+    && r.resolvedPlacements.length === 4
+    && r.resolvedPlacements.every((p) => p.scopeType === "verse" && p.scopeId == null);
 });
 await assertAsync("[preview] WARNS for channel.default when no live channel", async () => {
   const db = seedWorld({ withChannel: false });

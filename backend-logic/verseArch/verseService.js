@@ -28,6 +28,14 @@ import {
   resolveSelfVersePostVerseId,
 } from "./shared/verseContentSubstrate.js";
 import { ensureSubaccount, ensureManifest, resolveBehavior } from "./shared/verseRuntimeContext.js";
+import * as verseResourceModel from "./resources/verseResourceModel.js";
+import {
+  normalizeReaderMetadata,
+  resolveReaderResourceIds,
+  projectReaderMetadata,
+  isReaderManifest,
+  READER_FEED_V2,
+} from "./recipes/readerMetadata.js";
 import { uploadToBucket } from "../shared/mediaUpload.js";
 import { TRACKER_CONFIG } from "./aestheticTrackerConfig.js";
 import {
@@ -3994,6 +4002,79 @@ function pickFeedV2Fields(src = {}) {
     out[camel] = v;
   }
   return out;
+}
+
+/**
+ * Reader recipe (editorial_journal.reader) server-side guard. A request is a
+ * Reader context only when the verse's compiled manifest declares the Reader
+ * recipe. This reads `verses.compiled_payload.manifest` (memoized on ctx) — it
+ * never trusts a client-submitted recipe key. Predefined verses (no verseId)
+ * resolve to a null manifest and are never Reader, so non-Reader post/feed
+ * behavior is unchanged.
+ */
+async function isReaderVerseContext(ctx) {
+  try {
+    const manifest = await ensureManifest(ctx);
+    return isReaderManifest(manifest);
+  } catch (err) {
+    logger.warn({ err, verseId: ctx?.verseId, context: "isReaderVerseContext" }, "reader guard manifest read failed");
+    return false;
+  }
+}
+
+/**
+ * Fetch the Reader-relevant columns for a post by id. Used by the Reader feed
+ * projections because the self-verse feed-pool RPC projects neither `metadata`
+ * nor `visibility`. Returns `{ metadata, visibility }`; null on any error so
+ * callers degrade gracefully.
+ */
+async function fetchPostMetadataById(postId) {
+  try {
+    const { data, error } = await supabase
+      .from("rora_posts")
+      .select("metadata, visibility")
+      .eq("id", postId)
+      .maybeSingle();
+    if (error) return null;
+    return { metadata: data?.metadata ?? null, visibility: data?.visibility ?? null };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * For a page of feed items belonging to a Reader verse, attach each post's
+ * metadata + a sanitized reader projection AND its visibility (all batch-
+ * fetched, since the feed-pool RPC omits `metadata` and `visibility`). Without
+ * the visibility projection the archive owner can never see which works are
+ * private/members — they all default to "public" client-side. Non-Reader
+ * verses never call this. Item ids are unchanged.
+ */
+async function enrichReaderFeedItemsMetadata(items) {
+  const ids = (items || []).map((i) => i?.id).filter((v) => v != null).map(String);
+  if (!ids.length) return items;
+  const byId = new Map();
+  try {
+    const { data, error } = await supabase
+      .from("rora_posts")
+      .select("id, metadata, visibility")
+      .in("id", ids);
+    if (error) return items;
+    for (const row of data || []) byId.set(String(row.id), row);
+  } catch {
+    return items;
+  }
+  return items.map((item) => {
+    const row = byId.get(String(item.id)) || null;
+    const md = row ? (row.metadata ?? null) : null;
+    const reader = projectReaderMetadata(md);
+    return {
+      ...item,
+      metadata: md,
+      ...(row && row.visibility != null ? { visibility: row.visibility } : {}),
+      ...(reader ? { reader } : {}),
+    };
+  });
 }
 
 /**
@@ -10104,8 +10185,17 @@ export async function getFeed(req, res) {
       }
     });
 
+    // Reader recipe: the self-verse feed-pool RPC does not project the metadata
+    // column, so Reader works ship without metadata.reader by default. For
+    // Reader verses (manifest already loaded above), enrich the page with each
+    // post's metadata + a sanitized reader projection. Non-Reader feeds are
+    // untouched — no extra query, identical payload.
+    const responseItems = isReaderManifest(manifest)
+      ? await enrichReaderFeedItemsMetadata(items)
+      : items;
+
     return res.json({
-      items,
+      items: responseItems,
       nextCursor,
       meta: {
         seedApplied: Boolean(seedVecNorm),
@@ -11373,6 +11463,23 @@ export async function getFeedItem(req, res) {
 
     const username = pickUserHandle(post);
 
+    // Reader recipe: the feed-pool RPC omits the metadata column, so a Reader
+    // work's metadata.reader would never reach Reader View. For Reader verses we
+    // fetch the post's metadata directly and expose both the raw metadata and a
+    // sanitized reader projection. Only ids/metadata are returned — no file URLs
+    // or resource contents; Resource Core still gates signed access.
+    let readerItemPatch = null;
+    if (await isReaderVerseContext(ctx)) {
+      const cols = await fetchPostMetadataById(post.id);
+      const md = cols?.metadata ?? null;
+      const readerProjection = projectReaderMetadata(md);
+      readerItemPatch = {
+        metadata: md,
+        ...(cols && cols.visibility != null ? { visibility: cols.visibility } : {}),
+        ...(readerProjection ? { reader: readerProjection } : {}),
+      };
+    }
+
     return res.json({
       traceId,
       post: withFeedV2Aliases({
@@ -11407,6 +11514,9 @@ export async function getFeedItem(req, res) {
         focus_mode:           post.focus_mode           ?? null,
         composition_mode:     post.composition_mode     ?? null,
         video_duration_class: post.video_duration_class ?? null,
+
+        // Reader metadata + sanitized projection (Reader verses only).
+        ...(readerItemPatch || {}),
       }),
       breakdown,
       related,
@@ -11826,14 +11936,38 @@ export async function createAestheticPost(req, res) {
     const caption = String(meta.caption || "").trim();
     const hashtags = normalizeHashtags(meta.hashtags);
 
-    if (!caption && media.length === 0) {
-      throw new Error("Post must include media or caption.");
-    }
-
     // Verse System V2 — Feed V2 semantic fields. All optional. The DB layer
     // defaults to image_dominant/masonry/gallery (matching the live Aesthetics
     // experience) so existing post-creation calls remain valid.
     const v2 = pickFeedV2Fields(meta);
+
+    // Reader recipe (editorial_journal.reader): preserve metadata.reader for
+    // Reader works behind the server-side manifest guard. Non-Reader posts skip
+    // this entirely and keep the legacy aesthetic-only metadata shape.
+    let readerMeta = null;
+    const rawReaderCreate =
+      meta && typeof meta.reader === "object" && !Array.isArray(meta.reader) ? meta.reader : null;
+    if (rawReaderCreate && (await isReaderVerseContext(ctx))) {
+      const { reader, errors } = normalizeReaderMetadata(rawReaderCreate, { mode: "create" });
+      if (errors.length) {
+        return res
+          .status(400)
+          .json({ ok: false, error: errors.join("; "), code: "READER_METADATA_INVALID" });
+      }
+      const resolved = await resolveReaderResourceIds(
+        { verseId: numericVerseId, resourceIds: reader.resourceIds, coverResourceId: reader.coverResourceId },
+        { listResourcesForVerse: verseResourceModel.listResourcesForVerse }
+      );
+      reader.resourceIds = resolved.resourceIds;
+      reader.coverResourceId = resolved.coverResourceId;
+      readerMeta = reader;
+    }
+
+    // A Reader work is text-first and needs no caption/media — its title and
+    // excerpt carry the archive entry. All other posts still require content.
+    if (!caption && media.length === 0 && !readerMeta) {
+      throw new Error("Post must include media or caption.");
+    }
 
     const post = await verseModel.createVersePost({
       userId,
@@ -11861,8 +11995,11 @@ export async function createAestheticPost(req, res) {
         allowRemix: meta.allowRemix ?? true,
         contentWarning: meta.contentWarning ?? false,
         seed: meta.seed || null,
+        ...(readerMeta ? { reader: readerMeta } : {}),
       },
       ...v2,
+      // Force the text-first archive semantics for Reader works.
+      ...(readerMeta ? READER_FEED_V2 : {}),
     });
     // Queue embeddings job + trigger worker (Option B: event-driven)
     try {
@@ -11935,6 +12072,47 @@ export async function updateAestheticPost(req, res) {
 
     const v2Update = pickFeedV2Fields(meta);
 
+    // Reader recipe update: merge metadata.reader onto the existing post so a
+    // partial edit never drops previously-saved Reader fields, and existing
+    // non-Reader metadata keys are preserved (the update RPC replaces the whole
+    // metadata column, so we resend the full merged object). Non-Reader updates
+    // are untouched and keep rebuilding the aesthetic-only metadata shape.
+    let readerUpdateMeta = null;
+    let existingMetadataForReader = null;
+    const rawReaderUpdate =
+      meta && typeof meta.reader === "object" && !Array.isArray(meta.reader) ? meta.reader : null;
+    if (rawReaderUpdate && (await isReaderVerseContext(ctx))) {
+      let existingRow = null;
+      try {
+        const fetched = await verseModel.getVersePost({ userId, postId });
+        existingRow = Array.isArray(fetched) ? fetched[0] : fetched;
+      } catch (err) {
+        logger.warn({ err, postId, context: "updateAestheticPost.reader" }, "failed to read existing reader post");
+      }
+      const existingMetadata =
+        existingRow && existingRow.metadata && typeof existingRow.metadata === "object"
+          ? existingRow.metadata
+          : {};
+      const existingReader =
+        existingMetadata.reader && typeof existingMetadata.reader === "object"
+          ? existingMetadata.reader
+          : null;
+      const { reader, errors } = normalizeReaderMetadata(rawReaderUpdate, { mode: "update", existingReader });
+      if (errors.length) {
+        return res
+          .status(400)
+          .json({ ok: false, error: errors.join("; "), code: "READER_METADATA_INVALID" });
+      }
+      const resolved = await resolveReaderResourceIds(
+        { verseId: numericVerseId, resourceIds: reader.resourceIds, coverResourceId: reader.coverResourceId },
+        { listResourcesForVerse: verseResourceModel.listResourcesForVerse }
+      );
+      reader.resourceIds = resolved.resourceIds;
+      reader.coverResourceId = resolved.coverResourceId;
+      readerUpdateMeta = reader;
+      existingMetadataForReader = existingMetadata;
+    }
+
     const post = await verseModel.updateVersePost({
       userId,
       postId,
@@ -11944,15 +12122,19 @@ export async function updateAestheticPost(req, res) {
       media,
       hashtags,
       visibility: meta.visibility || "public",
-      metadata: {
-        primaryAesthetic: meta.primaryAesthetic || null,
-        vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.slice(0, 24) : [],
-        style: meta.style || {},
-        allowComments: meta.allowComments ?? true,
-        allowRemix: meta.allowRemix ?? true,
-        contentWarning: meta.contentWarning ?? false,
-      },
+      metadata: readerUpdateMeta
+        ? { ...existingMetadataForReader, reader: readerUpdateMeta }
+        : {
+            primaryAesthetic: meta.primaryAesthetic || null,
+            vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.slice(0, 24) : [],
+            style: meta.style || {},
+            allowComments: meta.allowComments ?? true,
+            allowRemix: meta.allowRemix ?? true,
+            contentWarning: meta.contentWarning ?? false,
+          },
       ...v2Update,
+      // Keep Reader works text-first on every update.
+      ...(readerUpdateMeta ? READER_FEED_V2 : {}),
     });
 
     return res.json({ ok: true, postId: post.id, post });
