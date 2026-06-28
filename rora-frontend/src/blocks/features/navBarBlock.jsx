@@ -345,7 +345,7 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
       try {
         setLoading(true);
         const res = await axios.get("/verses/users/search", {
-          params: { verseType, q: query, limit: searchLimit },
+          params: { verseType, verseId, q: query, limit: searchLimit },
         });
 
         const users = Array.isArray(res.data?.users) ? res.data.users : [];

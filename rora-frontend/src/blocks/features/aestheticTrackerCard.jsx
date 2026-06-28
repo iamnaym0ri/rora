@@ -241,7 +241,7 @@ function pulseDirection(delta) {
 }
 
 export default function AestheticTrackerCard({ variant = "profile", className = "", onThemeChange = null }) {
-  const { emitIntent, userSubAccount, verseSettings, verseName } = useVerse();
+  const { emitIntent, userSubAccount, verseSettings, verseName, verseId } = useVerse();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [summary, setSummary] = useState(null);
@@ -380,6 +380,7 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
       const res = await axios.get("/verses/aesthetic/tracker", {
         params: {
           verseType,
+          verseId,
           detail: 0,
           forceRefresh: forceRefresh ? 1 : 0,
           timezone: getLocalTimeZone(),
@@ -397,7 +398,7 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
     } finally {
       setLoading(false);
     }
-  }, [verseType]);
+  }, [verseType, verseId]);
 
   useEffect(() => {
     fetchTracker(false);

@@ -24,6 +24,7 @@ import {
   Activity,
   BarChart3,
   FolderOpen,
+  Gauge,
   LayoutDashboard,
   LifeBuoy,
   ListChecks,
@@ -43,10 +44,16 @@ import {
 } from "../../commands/recipeLiveContext.js";
 import CommandPanelMembersSection from "./commandPanelMembersSection.jsx";
 import CommandPanelResourcesSection from "./commandPanelResourcesSection.jsx";
+import CommandPanelOverviewSection from "./commandPanelInsightsSection.jsx";
 import "../../verse.css";
 
+// `groups: []` marks a data-only section (rendered as its own surface, like
+// Members/Resources, not a command list). `ownerOnly` hides the section from
+// non-owners — the Insights overview is the owner control surface salvaged
+// from the retired legacy owner panel.
 const COMMAND_SECTIONS = Object.freeze([
   { key: "overview", label: "Overview", Icon: LayoutDashboard, groups: ["navigation", "verse", "other"] },
+  { key: "insights", label: "Insights", Icon: Gauge, groups: [], ownerOnly: true },
   { key: "resources", label: "Resources", Icon: FolderOpen, groups: ["resources"] },
   { key: "recipe", label: "Recipe Controls", Icon: SlidersHorizontal, groups: ["recipe", "owner"] },
   { key: "analytics", label: "Analytics", Icon: BarChart3, groups: ["stats"] },
@@ -208,6 +215,15 @@ export default function CommandPanelBlock({ payload }) {
   // sections, including the member workflow commands).
   const showMembersDirectory = !query.trim() && activeSection === "members";
   const showResourceLibrary = !query.trim() && activeSection === "resources";
+  // Owner-only Insights overview (salvaged owner-panel surface). Defensive
+  // role gate in addition to hiding the nav button for non-owners.
+  const showInsights = !query.trim() && activeSection === "insights" && role === "owner";
+  const showDataSection = showMembersDirectory || showResourceLibrary || showInsights;
+  // Sections the viewer can actually navigate to via the rail.
+  const visibleSections = useMemo(
+    () => COMMAND_SECTIONS.filter((section) => !(section.ownerOnly && role !== "owner")),
+    [role],
+  );
 
   // Reset selection when filter changes.
   useEffect(() => { setActiveIndex(0); }, [query, activeSection]);
@@ -271,16 +287,17 @@ export default function CommandPanelBlock({ payload }) {
       setActiveIndex((i) => Math.max(0, i - 1));
     } else if (event.key === "Enter") {
       event.preventDefault();
-      // The Members directory owns its own interactions; the header input is
-      // only a global command search there, so Enter must not run a hidden row.
-      if (showMembersDirectory || showResourceLibrary) return;
+      // Data sections (Members / Resources / Insights) own their own
+      // interactions; the header input is only a global command search there,
+      // so Enter must not run a hidden row.
+      if (showDataSection) return;
       const cmd = flat[activeIndex];
       if (cmd) runCommand(cmd);
     } else if (event.key === "Escape") {
       event.preventDefault();
       close();
     }
-  }, [flat, activeIndex, runCommand, close, showMembersDirectory, showResourceLibrary]);
+  }, [flat, activeIndex, runCommand, close, showDataSection]);
 
   if (!panelEnabled) {
     return (
@@ -379,7 +396,8 @@ export default function CommandPanelBlock({ payload }) {
       </div>
       <div className="v-command-panel-body" data-role="command-panel-body">
         <nav className="v-command-panel-section-nav" data-role="command-panel-section-nav" aria-label="Command sections">
-          {COMMAND_SECTIONS.map((section) => {
+          {visibleSections.map((section) => {
+            const isDataSection = !section.groups || section.groups.length === 0;
             const count = sectionCounts.get(section.key) || 0;
             const active = !query && activeSection === section.key;
             const SectionIcon = section.Icon;
@@ -399,7 +417,8 @@ export default function CommandPanelBlock({ payload }) {
                   </span>
                   <span className="v-command-panel-section-label">{section.label}</span>
                 </span>
-                <span className="v-command-panel-section-count">{count}</span>
+                {/* Data-only sections (Insights) carry no command count. */}
+                {!isDataSection && <span className="v-command-panel-section-count">{count}</span>}
               </button>
             );
           })}
@@ -416,6 +435,7 @@ export default function CommandPanelBlock({ payload }) {
               : (COMMAND_SECTIONS.find((s) => s.key === activeSection)?.label || "Overview")}
           </div>
           {showMembersDirectory && <CommandPanelMembersSection />}
+          {showInsights && <CommandPanelOverviewSection />}
           {showResourceLibrary && (
             <CommandPanelResourcesSection
               initialAction={payload?.resourceAction || null}
@@ -423,12 +443,12 @@ export default function CommandPanelBlock({ payload }) {
               recipeKey={recipeKey}
             />
           )}
-          {!showMembersDirectory && !showResourceLibrary && flat.length === 0 && (
+          {!showDataSection && flat.length === 0 && (
             <div className="v-command-panel-empty" data-role="command-panel-empty">
               {query ? `No commands match "${query}".` : "No commands are available in this section yet."}
             </div>
           )}
-          {!showMembersDirectory && !showResourceLibrary && grouped.map((group) => (
+          {!showDataSection && grouped.map((group) => (
             <div className="v-command-panel-group" key={group.key} data-group={group.key}>
               <div className="v-command-panel-group-label">{group.label}</div>
               {group.items.map((cmd) => {

@@ -877,7 +877,7 @@ function TrackerOverlaySkeleton() {
 }
 
 export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
-  const { emitIntent, userSubAccount, isAestheticTablet } = useVerse();
+  const { emitIntent, userSubAccount, isAestheticTablet, verseId } = useVerse();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
@@ -903,6 +903,7 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
       const res = await axios.get("/verses/aesthetic/tracker", {
         params: {
           verseType,
+          verseId,
           detail: 1,
           forceRefresh: force ? 1 : 0,
           timezone: getLocalTimeZone(),

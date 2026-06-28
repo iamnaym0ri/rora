@@ -2393,6 +2393,7 @@ async function refreshAestheticTrackerSnapshot({
   userId,
   subAcc = null,
   verseType = AESTHETIC_VERSE_TYPE,
+  verseId = null,
   traceId = null,
   reason = "manual",
   force = false,
@@ -2403,7 +2404,10 @@ async function refreshAestheticTrackerSnapshot({
 
     let resolvedSubAcc = subAcc;
     if (!resolvedSubAcc) {
-      resolvedSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+      // Pass verseId so self-verse instances (which share the base template
+      // versetype, e.g. "aesthetic_club") resolve the correct subaccount via
+      // Mode 2 instead of an ambiguous versetype-only Mode-1 lookup.
+      resolvedSubAcc = await verseModel.fetchSubAccountUser(userId, verseType, normalizeRuntimeVerseId(verseId));
       if (!resolvedSubAcc) return { subAcc: null, snapshot: null, source: "missing_subaccount" };
     }
 
@@ -2601,11 +2605,15 @@ async function refreshAestheticTrackerSnapshot({
 async function ensureTrackerSnapshot({
   userId,
   verseType = AESTHETIC_VERSE_TYPE,
+  verseId = null,
   traceId = null,
   forceRefresh = false,
   timezone = null,
 }) {
-  const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+  // verseId routes self-verse instances (shared base versetype) through the
+  // Mode-2 membership lookup so the correct per-instance subaccount resolves;
+  // predefined verses (verseId null) keep the legacy versetype-only Mode-1.
+  const subAcc = await verseModel.fetchSubAccountUser(userId, verseType, normalizeRuntimeVerseId(verseId));
   if (!subAcc) return { subAcc: null, snapshot: null, source: "missing_subaccount", stale: false };
 
   const cached = getTrackerFromAccSettings(subAcc.acc_settings || {});
@@ -7181,6 +7189,7 @@ export async function getAestheticTracker(req, res) {
 
     const userId = req.user?.id;
     const verseType = normalizeVerseType(req.query?.verseType);
+    const verseId = normalizeRuntimeVerseId(req.query?.verseId);
     const forceRefresh = String(req.query?.forceRefresh || "0").toLowerCase() === "1";
     const detail = String(req.query?.detail || "0").toLowerCase() === "1";
     const timezone = normalizeTrackerTimeZone(
@@ -7193,6 +7202,7 @@ export async function getAestheticTracker(req, res) {
     const ensured = await ensureTrackerSnapshot({
       userId,
       verseType,
+      verseId,
       traceId,
       forceRefresh,
       timezone,
@@ -7251,6 +7261,7 @@ export async function refreshAestheticTracker(req, res) {
 
     const userId = req.user?.id;
     const verseType = normalizeVerseType(req.body?.verseType || req.query?.verseType);
+    const verseId = normalizeRuntimeVerseId(req.body?.verseId || req.query?.verseId);
     const timezone = normalizeTrackerTimeZone(
       req.body?.timezone || req.query?.timezone || req.headers?.["x-timezone"] || null,
       TRACKER_CONFIG?.v2?.time?.defaultTimeZone || "UTC"
@@ -7262,6 +7273,7 @@ export async function refreshAestheticTracker(req, res) {
       userId,
       subAcc: null,
       verseType,
+      verseId,
       traceId,
       reason: "manual_refresh_endpoint",
       force: true,

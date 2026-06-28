@@ -1,7 +1,6 @@
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
 // Owner: mixed (self-verse and shared)
-// Policy: Verse-shell navigation/dispatch. Hosts the slug→numeric resolver and the OPEN_VERSE_ADMIN reducer. Self-verse instance routing is mixed with shell navigation.
-// Future-phase repair: Phase 8 (control-plane redesign) — canonicalize the dispatch contract for admin intents to numeric `verse_id`. The reducer below currently lets a slug payload win over the resolved numeric id (see PHASE-8 marker).
+// Policy: Verse-shell navigation/dispatch. Hosts the slug→numeric resolver and the verse intent reducer. Self-verse instance routing is mixed with shell navigation.
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 
 import { Routes, Route, Navigate, useNavigate, useLocation, useParams } from "react-router-dom";
@@ -44,14 +43,6 @@ const AESTHETIC_TABLET_CENTER_TYPE_SET = new Set([
   "aestheticProfile",
   "aestheticProfileExpanded",
 ]);
-const OWNER_PANEL_OVERLAY_SHELL = Object.freeze({
-  variant: "modal",
-  width: "min(1540px, calc(100vw - 48px))",
-  maxWidth: "calc(100vw - 48px)",
-  height: "min(94vh, 980px)",
-  maxHeight: "calc(100vh - 48px)",
-  className: "v-overlay-panel--verse-owner",
-});
 
 function isAestheticTabletCenterOverride(override) {
   if (!override || typeof override !== "object") return false;
@@ -69,6 +60,9 @@ function getAestheticTabletSection(pathname, enabled) {
   if (/\/board(?:[/?#]|$)/.test(path)) return "board";
   if (/\/profile(?:[/?#]|$)/.test(path)) return "profile";
   if (/\/feed(?:[/?#]|$)/.test(path)) return "feed";
+  // The bare verse root (no section segment) is the home/feed surface, so the
+  // tablet shell treats `/verse/<slug>` exactly like `/verse/<slug>/feed`.
+  if (/^\/verse\/[^/]+\/?$/.test(path)) return "feed";
   return null;
 }
 
@@ -410,22 +404,6 @@ function logVerseDebugWarn(...args) {
   }
 }
 
-function readVerseSlugFromPath(pathname) {
-  const match = String(pathname || "").match(/^\/verse\/([^/?#]+)/i);
-  if (!match) return "";
-  try {
-    return decodeURIComponent(match[1] || "");
-  } catch {
-    return match[1] || "";
-  }
-}
-
-function isSameVerseRoutePath(pathname, verseName) {
-  const pathSlug = normalizeVerseAvailabilityKey(readVerseSlugFromPath(pathname));
-  const activeSlug = normalizeVerseAvailabilityKey(verseName);
-  return Boolean(pathSlug && activeSlug && pathSlug === activeSlug);
-}
-
 export default function VerseNav() {
   const params = useParams(); 
   const verseName = normalizeVerseAvailabilityKey(params.verseName) || params.verseName;
@@ -444,12 +422,6 @@ export default function VerseNav() {
   const profileBoardsIntentHandledRef = useRef("");
   const prevTabletSectionRef = useRef(null);
   const explicitVerseExitRef = useRef(false);
-  const latestVerseLocationRef = useRef({
-    pathname: "",
-    search: "",
-    hash: "",
-    state: {},
-  });
 
   // Keep local routeState in sync when navigation updates location.state
   useEffect(() => {
@@ -461,16 +433,6 @@ export default function VerseNav() {
   useEffect(() => {
     routeStateRef.current = routeState;
   }, [routeState]);
-
-  useEffect(() => {
-    if (!String(location.pathname || "").startsWith("/verse/")) return;
-    latestVerseLocationRef.current = {
-      pathname: location.pathname,
-      search: location.search || "",
-      hash: location.hash || "",
-      state: routeStateRef.current || {},
-    };
-  }, [location.hash, location.pathname, location.search, routeState]);
 
   const navigate = useNavigate();
   const [isTabletViewport, setIsTabletViewport] = useState(false);
@@ -739,50 +701,45 @@ export default function VerseNav() {
     [canonicalVerseMode, rawPayload, verseManifest?.runtime?.commandPanel?.enabled, verseRouteUnauthorized],
   );
 
+  // Self-verses are a sealed surface: the ONLY way out is the Command Panel's
+  // "Exit Verse" action (EXIT_VERSE), which flips `explicitVerseExitRef` before
+  // it navigates. We seal the browser Back button by parking a guard entry on
+  // top of the history stack and re-parking it on every popstate. A Back press
+  // pops into the same-URL guard (or the verse's own home entry, which shares
+  // the URL after React Router's replace), so it is absorbed without ever
+  // dropping the user out to the hub/feed — it can only converge back toward
+  // the verse home. This is a pure history guard, so it enforces identically on
+  // desktop, tablet, and mobile. Predefined verses are unaffected because the
+  // lock is gated on `canonicalVerseMode === "self-verse"` (see
+  // commandPanelRouteLockEnabled).
   useEffect(() => {
     if (!commandPanelRouteLockEnabled) return undefined;
-    if (typeof window === "undefined") return undefined;
+    if (typeof window === "undefined" || !window.history?.pushState) return undefined;
 
-    let active = true;
-    const restoreCurrentVerse = () => {
-      if (!active || explicitVerseExitRef.current) return;
-      const latest = latestVerseLocationRef.current || {};
-      const pathname = latest.pathname || location.pathname;
-      const target = `${pathname}${latest.search || ""}${latest.hash || ""}`;
-      const restoreState = latest.state && typeof latest.state === "object"
-        ? latest.state
-        : (routeStateRef.current || {});
-
-      routeStateRef.current = restoreState;
-      setRouteState(restoreState);
-      navigate(target, { replace: true, state: restoreState });
+    const parkGuard = () => {
+      try {
+        // Empty URL keeps the current location — the guard never changes what
+        // the user sees, it only buffers the Back button.
+        window.history.pushState({ __verseGuard: true }, "");
+      } catch {
+        /* history API unavailable — nothing to seal */
+      }
     };
+    parkGuard();
 
-    const onPopState = (event) => {
+    const onPopState = () => {
+      // The explicit Command Panel exit is allowed straight through.
       if (explicitVerseExitRef.current) return;
-      if (isSameVerseRoutePath(window.location.pathname, verseName)) return;
-
-      if (typeof event.preventDefault === "function") event.preventDefault();
-      if (typeof event.stopImmediatePropagation === "function") event.stopImmediatePropagation();
-      if (typeof event.stopPropagation === "function") event.stopPropagation();
-      restoreCurrentVerse();
+      // Absorb the Back press by re-parking the guard. Because the guard URL is
+      // always the current in-verse URL, this can't bounce the user to the hub.
+      parkGuard();
     };
 
-    const onBeforeUnload = (event) => {
-      if (explicitVerseExitRef.current) return undefined;
-      event.preventDefault();
-      event.returnValue = "";
-      return "";
-    };
-
-    window.addEventListener("popstate", onPopState, true);
-    window.addEventListener("beforeunload", onBeforeUnload);
+    window.addEventListener("popstate", onPopState);
     return () => {
-      active = false;
-      window.removeEventListener("popstate", onPopState, true);
-      window.removeEventListener("beforeunload", onBeforeUnload);
+      window.removeEventListener("popstate", onPopState);
     };
-  }, [commandPanelRouteLockEnabled, location.pathname, navigate, verseName]);
+  }, [commandPanelRouteLockEnabled]);
 
   // ── Verse settings (theme, accent, feed defaults, etc.) ──
   const [verseSettings, setVerseSettings] = useState({});
@@ -1887,7 +1844,10 @@ export default function VerseNav() {
           explicitVerseExitRef.current = true;
           routeStateRef.current = {};
           setRouteState({});
-          navigate("/app", {
+          // Always exit to the Verse hub (never to the main feed) for every
+          // self-verse AND predefined verse — leaving a verse should land the
+          // user back among their verses, not in the global feed.
+          navigate("/main/verses", {
             replace: true,
             state: {
               exitedVerse: true,
@@ -1927,7 +1887,13 @@ export default function VerseNav() {
           routeStateRef.current = nextState;
           setRouteState(nextState);
 
-          navigate(`/verse/${verseName}/${homeTarget}`, {
+          // Home is the bare verse URL for surface-default recipes; only
+          // messages-default recipes keep an explicit `/messages` segment
+          // (their blocks key off `isMessagesPath`).
+          const homePath = homeTarget === "messages"
+            ? `/verse/${verseName}/messages`
+            : `/verse/${verseName}`;
+          navigate(homePath, {
             state: nextState,
           });
           break;
@@ -2530,24 +2496,9 @@ export default function VerseNav() {
           break;
         }
 
-        case "OPEN_VERSE_ADMIN": {
-          if (currentUserRole !== "owner") {
-            toast.error("Only the verse owner can manage this verse.");
-            break;
-          }
-          const requestedVerseId = Number(payload?.verseId);
-          const adminVerseId = Number.isFinite(requestedVerseId) && requestedVerseId > 0
-            ? requestedVerseId
-            : resolvedVerseId;
-          patchState({
-            overlayOverride: {
-              type: "verseOwnerPanel",
-              shell: OWNER_PANEL_OVERLAY_SHELL,
-              props: { verseId: adminVerseId },
-            },
-          });
-          break;
-        }
+        // OPEN_VERSE_ADMIN (legacy owner panel) retired — the verseIdentity
+        // "Manage" gear now fires OPEN_COMMAND_PANEL focused on the Insights
+        // section, the unified owner control surface.
 
         case "ENTER_CHAT_ROOM": {
           const resolvedRoom = resolveRoomPayload(payload.room || payload);
@@ -5232,7 +5183,20 @@ export default function VerseNav() {
         <AestheticPhoneShell verseName={verseName} />
       ) : (
       <Routes>
-        <Route path="/" element={<Navigate to={defaultSurface} />} />
+        {/* The verse home is the BARE verse URL (`/verse/:verseName`) — it
+            renders the default surface in place instead of redirecting to a
+            `/feed` subroute. This removes the blank-then-redirect flash on
+            entry and makes the base path the canonical home. Messages-default
+            recipes (e.g. channel_hub) still redirect, because their blocks key
+            off `isMessagesPath` and need the `/messages` segment. */}
+        <Route
+          path="/"
+          element={
+            defaultSurface === "messages"
+              ? <Navigate to="messages" replace />
+              : routeEl(hasRoute(defaultSurface) ? defaultSurface : "feed")
+          }
+        />
 
         {/* Base */}
         <Route path="feed" element={routeEl("feed")} />

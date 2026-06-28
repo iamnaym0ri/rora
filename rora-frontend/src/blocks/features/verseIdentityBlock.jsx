@@ -5,7 +5,10 @@
 //   `manifest.identity` from `useVerseManifest()` so its self-verse-only
 //   guard is sourced from declared truth, not from prop heuristics. Manifest
 //   absence falls back to legacy prop reads (preserves predefined behavior).
-// Future-phase repair: Phase 8 (control-plane redesign) — fix the slug/numeric admin dispatch contamination at the OPEN_VERSE_ADMIN payload site (see PHASE-8 marker below).
+// Manage button: opens the unified Command Panel (OPEN_COMMAND_PANEL) focused
+//   on the owner Insights overview. The legacy owner panel (OPEN_VERSE_ADMIN →
+//   verseOwnerPanelBlock) was retired; its only unique surface (the owner
+//   control overview) now lives as the Command Panel's Insights section.
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 //      docs/self-verse-rebuild/phase-5/PHASE_5_REPRESENTATIVE_CONSUMER_PLAN.md
 
@@ -78,14 +81,14 @@ export default function VerseIdentityBlock({ verseId: verseIdProp, ui = {}, data
           {memberCount != null ? <p className="v-identity-members">{memberCount} {memberCount === 1 ? "member" : "members"}</p> : null}
         </div>
 
-        {/* PHASE-8: prefer the runtime-resolved numeric `verse_id` from the
-            provider so owner admin intents do not inherit the compiler's
-            legacy slug-valued `payload.id`. */}
+        {/* Opens the unified Command Panel on the owner Insights overview.
+            The runtime-resolved numeric `verseId` is carried so the panel and
+            its admin reads target the canonical instance, not a legacy slug. */}
         {isOwner ? (
           <button
             type="button"
             className="v-identity-manage"
-            onClick={() => emitIntent?.({ type: "OPEN_VERSE_ADMIN", from: "VerseIdentityBlock", payload: { verseId } })}
+            onClick={() => emitIntent?.({ type: "OPEN_COMMAND_PANEL", from: "VerseIdentityBlock", payload: { verseId, initialSection: "insights" } })}
             aria-label="Manage verse"
             title="Manage"
           >

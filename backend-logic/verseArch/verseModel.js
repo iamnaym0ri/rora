@@ -362,17 +362,38 @@ export async function fetchSubAccountUser(userId, verseType, verseId) {
     ? "aesthetics"
     : rawVerseType;
 
-  // Mode 1: legacy — no verseId
+  // Mode 1: legacy — no verseId.
+  //
+  // This path is only safe for predefined verseTypes (aesthetics/anime/tech/
+  // car), where a user holds exactly one subaccount per type. Self-verses all
+  // share the base template versetype (e.g. "aesthetic_club"), so a single
+  // user accumulates one subaccount PER self-verse instance under the same
+  // versetype. A versetype-only lookup then matches many rows and the former
+  // `.maybeSingle()` threw PGRST116 ("multiple rows"), 500-ing every legacy
+  // caller. Worse, even if it picked one, it could resolve a *different*
+  // verse instance's subaccount (a strict-instance truth violation, same
+  // concern as the Phase 10B fence in Mode 2).
+  //
+  // So: return the row only when the lookup is unambiguous (one match, the
+  // predefined case). On multiple matches, refuse — the caller must pass a
+  // verseId and go through Mode 2. Never throw; never guess an instance.
   if (verseId == null) {
     const { data, error } = await supabase
       .from("verse_sub_accounts")
       .select("*")
       .eq("user_id", userId)
-      .eq("versetype", normalizedVerseType)
-      .maybeSingle();
+      .eq("versetype", normalizedVerseType);
 
     if (error) throw error;
-    return data; // null if none
+    const rows = Array.isArray(data) ? data : [];
+    if (rows.length === 1) return rows[0];
+    if (rows.length === 0) return null;
+
+    logger.warn(
+      { userId, versetype: normalizedVerseType, matches: rows.length },
+      "fetchSubAccountUser Mode-1: ambiguous versetype-only lookup (multiple self-verse subaccounts); refusing to guess an instance — caller must pass verseId (Mode 2)"
+    );
+    return null;
   }
 
   // Mode 2: membership-aware lookup

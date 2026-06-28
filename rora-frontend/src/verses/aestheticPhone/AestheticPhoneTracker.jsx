@@ -150,6 +150,7 @@ export default function AestheticPhoneTracker({ onClose }) {
   const runtime = useVerseRuntime();
   const { emitIntent, userSubAccount } = useVerse();
   const verseType = normalizeVerseAvailabilityKey(runtime.verseType) || "aesthetics";
+  const verseId = runtime.verseId ?? null;
   const trackerSubAccId = runtime.subaccountId || userSubAccount?.id || null;
   const [tracker, setTracker] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -165,7 +166,7 @@ export default function AestheticPhoneTracker({ onClose }) {
     else setLoading(true);
     try {
       const response = await axios.get("/verses/aesthetic/tracker", {
-        params: { verseType, detail: 1, forceRefresh: force ? 1 : 0, timezone: timezone() },
+        params: { verseType, verseId, detail: 1, forceRefresh: force ? 1 : 0, timezone: timezone() },
       });
       setTracker(response.data?.tracker || null);
     } catch (loadError) {
@@ -174,7 +175,7 @@ export default function AestheticPhoneTracker({ onClose }) {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [verseType]);
+  }, [verseType, verseId]);
 
   useEffect(() => {
     void load();
@@ -186,6 +187,7 @@ export default function AestheticPhoneTracker({ onClose }) {
     try {
       const response = await axios.post("/verses/aesthetic/tracker/refresh", {
         verseType,
+        verseId,
         timezone: timezone(),
       });
       setTracker(response.data?.tracker || null);
@@ -195,7 +197,7 @@ export default function AestheticPhoneTracker({ onClose }) {
       setRefreshing(false);
       setLoading(false);
     }
-  }, [verseType]);
+  }, [verseType, verseId]);
 
   // Owner-only entry point — this screen always renders the viewer's own
   // tracker, so the share sheet's external link + internal send are both safe.

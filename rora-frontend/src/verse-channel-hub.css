@@ -3755,6 +3755,148 @@ select.v-sheet-input {
 .v-command-panel-member-btn.ghost { background: transparent; color: rgba(255, 180, 180, 0.86); border-color: rgba(255, 150, 150, 0.32); }
 .v-command-panel-member-btn.ghost:hover { background: rgba(255, 120, 120, 0.12); }
 
+/* ── Insights overview (salvaged owner-panel surface) ───────────────────── */
+.v-command-panel-insights {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 18px 8px;
+}
+.v-command-panel-insights-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.v-command-panel-insights-count {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cmd-dim);
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+}
+.v-command-panel-insights-refresh,
+.v-command-panel-insights-retry {
+  flex: 0 0 auto;
+  appearance: none;
+  border: 1px solid var(--cmd-line-strong);
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--cmd-text);
+  border-radius: 2px;
+  padding: 7px 12px;
+  font-size: 0.66rem;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+  cursor: pointer;
+}
+.v-command-panel-insights-refresh:hover,
+.v-command-panel-insights-retry:hover { background: rgba(255, 255, 255, 0.08); }
+.v-command-panel-insights-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 28px 14px;
+  border: 1px dashed var(--cmd-line-strong);
+  background: rgba(255, 255, 255, 0.018);
+  font-size: 0.8rem;
+  color: var(--cmd-muted);
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+}
+.v-command-panel-insights-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+}
+.v-command-panel-insights-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--cmd-line);
+  background: rgba(0, 0, 0, 0.58);
+  border-radius: 3px;
+  padding: 12px 12px 11px;
+  min-height: 64px;
+}
+.v-command-panel-insights-metric.is-unavailable { opacity: 0.46; }
+.v-command-panel-insights-metric-value {
+  font-size: 1.32rem;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--cmd-text);
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+}
+.v-command-panel-insights-metric-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cmd-dim);
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+}
+.v-command-panel-insights-subhead {
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cmd-dim);
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+  margin-bottom: 8px;
+}
+.v-command-panel-insights-note {
+  font-size: 0.78rem;
+  color: var(--cmd-muted);
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+  padding: 8px 2px;
+}
+.v-command-panel-insights-audit {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v-command-panel-insights-audit-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--cmd-line);
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 3px;
+  padding: 9px 11px;
+}
+.v-command-panel-insights-audit-tag {
+  flex: 0 0 auto;
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+  padding: 3px 7px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--cmd-muted);
+}
+.v-command-panel-insights-audit-tag.tag-danger { background: rgba(255, 150, 150, 0.16); color: rgba(255, 178, 178, 0.92); }
+.v-command-panel-insights-audit-tag.tag-config { background: rgba(170, 210, 255, 0.16); color: rgba(180, 216, 255, 0.92); }
+.v-command-panel-insights-audit-tag.tag-member { background: rgba(255, 210, 150, 0.16); color: rgba(255, 214, 158, 0.92); }
+.v-command-panel-insights-audit-summary {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.82rem;
+  color: var(--cmd-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v-command-panel-insights-audit-time {
+  flex: 0 0 auto;
+  font-size: 0.68rem;
+  color: var(--cmd-dim);
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+}
+
 /* ── Resources library (Verse Resources R2) ─────────────────────────────── */
 .v-command-panel-resources {
   display: flex;

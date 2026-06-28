@@ -43,7 +43,7 @@ function resolveTabletFeedTitle(feedSeed) {
 }
 
 export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data, ui, behavior }) {
-  const { emitIntent, routeState, isAestheticTablet, tabletSection } = useVerse();
+  const { emitIntent, routeState, isAestheticTablet, tabletSection, verseId } = useVerse();
 
   const [hideMode, setHideMode] = useState(false);
   const [hiddenIds, setHiddenIds] = useState([]);
@@ -107,6 +107,7 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
       if (item?.contentOrigin === SEED_ASSET_CONTENT_ORIGIN) {
         await axios.post("/verses/feed/seed-event", {
           verseType,
+          verseId,
           assetId: item.seedAssetId,
           eventType: "hide",
           metadata: { surface: "feed_hide_mode" },
@@ -116,13 +117,14 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
 
       await axios.post("/verses/feed/event", {
         verseType,
+        verseId,
         postId: item.id,
         eventType: "hide",
       });
     } catch {
       // Hide analytics is best-effort; local hide state is already updated.
     }
-  }, [verseType]);
+  }, [verseType, verseId]);
 
   useEffect(() => {
     const onSuppressed = (event) => {

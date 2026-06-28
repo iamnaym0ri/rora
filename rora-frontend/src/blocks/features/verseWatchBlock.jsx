@@ -37,7 +37,7 @@ export default function VerseWatchBlock({
   initialIndex = 0,
   initialPost = null,
 }) {
-  const { emitIntent } = useVerse();
+  const { emitIntent, verseId } = useVerse();
   const apiBase = import.meta.env.VITE_API_BASE_URL || "";
   const orderedSeedItems = useMemo(
     () => (Array.isArray(seedItems) ? seedItems.filter((item) => item?.id != null) : []),
@@ -63,7 +63,7 @@ export default function VerseWatchBlock({
       setState((prev) => ({ ...prev, loading: true, error: "" }));
       try {
         const res = await axios.get(`/verses/posts/${currentPostId}/watch`, {
-          params: { verseType },
+          params: { verseType, verseId },
         });
         if (cancelled) return;
         setState({
@@ -92,7 +92,7 @@ export default function VerseWatchBlock({
     return () => {
       cancelled = true;
     };
-  }, [currentPostId, initialPost, postId, verseType]);
+  }, [currentPostId, initialPost, postId, verseType, verseId]);
 
   const currentIndex = useMemo(() => {
     const found = orderedSeedItems.findIndex((item) => String(item?.id) === String(currentPostId));
