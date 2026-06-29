@@ -58,7 +58,14 @@ export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data
   const manifest = useVerseManifest();
   const runtime = useVerseRuntime();
 
-  const verseId = verseIdProp ?? verse.verseId ?? runtime.verseId ?? null;
+  // Prefer the verse context's resolved NUMERIC verse_id. The block prop
+  // (payload.id) falls back to the verse SLUG for unpublished/preview routes
+  // (see Verse.jsx + verseNav withVerseId), and the slug breaks both the
+  // numeric-only /verses/:id/resources route (400 BAD_VERSE_ID) and the feed
+  // subaccount lookup (404 "No subaccount found for verseType"). Resolve it the
+  // same way every other resource caller does (commandPanelResourcesSection,
+  // channelResourceShelf): useVerse().verseId first.
+  const verseId = verse.verseId ?? runtime.verseId ?? verseIdProp ?? null;
   const verseType =
     data.verseType || behavior.verseType || runtime.verseType || manifest?.verseType || "";
 
