@@ -129,6 +129,15 @@ export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data
   useEffect(() => { void fetchWorks(); }, [fetchWorks]);
   useEffect(() => { void fetchResources(); }, [fetchResources]);
 
+  // The Reference Shelf is mutated from the Command Panel, which lives OUTSIDE
+  // this block, so a newly added reference would otherwise not appear until a
+  // full reload. Listen for the panel's resource-changed signal and re-fetch.
+  useEffect(() => {
+    const onResChange = () => { void fetchResources(); };
+    window.addEventListener("rora:resource-changed", onResChange);
+    return () => window.removeEventListener("rora:resource-changed", onResChange);
+  }, [fetchResources]);
+
   // ── Derived ────────────────────────────────────────────────────────────
   const topicPresets = useMemo(() => {
     const fromData = asTextList(data.topicPresets);

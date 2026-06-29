@@ -29,6 +29,15 @@ import verseResourcesClient, {
 import { buildResourceReportPayload } from "../../api/channelResourceShelf.js";
 import { placementLabel } from "../../api/resourceAdapterShared.js";
 
+// Broadcast a verse-resource mutation so recipe surfaces that render the
+// Reference Shelf outside this panel (e.g. the Reader archive) can re-fetch
+// live instead of waiting for a full reload.
+function notifyResourceChanged() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("rora:resource-changed"));
+  }
+}
+
 const TYPE_LABELS = Object.freeze({
   link: "Link",
   text: "Text note",
@@ -388,6 +397,7 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
         });
       const created = result?.resource;
       await loadResources();
+      notifyResourceChanged();
       if (created?.id) setSelectedId(String(created.id));
       setMode(null);
       setForm(newForm("link"));
@@ -411,6 +421,7 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
       const result = await verseResourcesClient.updateResource(verseId, resourceId(selected), editForm);
       if (result?.resource) setDetail(result.resource);
       await loadResources();
+      notifyResourceChanged();
       setEditOpen(false);
     } catch (error) {
       setFormError(resourceErrorInfo(error).message);
@@ -429,6 +440,7 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
       const result = await verseResourcesClient.archiveResource(verseId, resourceId(selected));
       if (result?.resource) setDetail(result.resource);
       await loadResources();
+      notifyResourceChanged();
     } catch (error) {
       setFormError(resourceErrorInfo(error).message);
     } finally {
@@ -448,6 +460,7 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
       setDetail(null);
       setLinks([]);
       await loadResources();
+      notifyResourceChanged();
     } catch (error) {
       setFormError(resourceErrorInfo(error).message);
     } finally {

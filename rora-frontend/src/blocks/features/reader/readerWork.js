@@ -65,6 +65,11 @@ function bodyText(post) {
   return String(
     post?.text ||
     post?.content ||
+    // Feed V2 / self-verse pool RPC + get_verse_post return the body-lite under
+    // `text_content` (snake_case). Without this the Reader View showed no body
+    // and fell back to repeating the abstract.
+    post?.text_content ||
+    post?.textContent ||
     post?.caption ||
     post?.caption_raw ||
     post?.captionRaw ||
