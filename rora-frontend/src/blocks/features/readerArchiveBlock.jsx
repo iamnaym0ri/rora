@@ -20,7 +20,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen, Library, Plus, Share2, Star, FileText, Layers, Quote,
-  PenLine, ListFilter, X, User, Lock, Users,
+  PenLine, ListFilter, X, User, Lock, Users, Link2,
 } from "lucide-react";
 import axios from "../../axios.jsx";
 import { useVerse, useVerseManifest, useVerseRuntime } from "../../verseContext.js";
@@ -540,24 +540,66 @@ export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data
         {renderSetupStrip()}
 
         {isEmptyArchive ? (
-          <div className="rd-empty" data-role="empty-archive">
-            <div className="ei"><BookOpen size={22} strokeWidth={1.6} /></div>
-            <h3>{canManage ? "This Reader is ready for its first work" : "Nothing published yet"}</h3>
-            <p>
-              {canManage
-                ? "Add an essay, paper, PDF, or reference to begin building the archive."
-                : "This archive has not published its first work yet."}
-            </p>
-            {canManage ? (
-              <div className="acts">
-                <button type="button" className="rd-btn primary" onClick={() => openCompose(null)}>
-                  <PenLine size={15} strokeWidth={1.9} /> Publish first work
-                </button>
-                <button type="button" className="rd-btn" onClick={openAddReference}>
-                  <Plus size={15} strokeWidth={1.9} /> Add reference
-                </button>
+          // Furnished empty state: a new archive still fills the page and reads
+          // as intentional — hero + a calm "what a Reader holds" guide in the
+          // main column, curator + reference shelf preview in the rail.
+          <div className="rd-grid" data-role="empty-archive">
+            <div className="rd-main">
+              <div className="rd-empty rd-empty-hero">
+                <div className="ei"><BookOpen size={22} strokeWidth={1.6} /></div>
+                <h3>{canManage ? "This Reader is ready for its first work" : "Nothing published yet"}</h3>
+                <p>
+                  {canManage
+                    ? "Add an essay, paper, PDF, or reference to begin building the archive."
+                    : "This archive has not published its first work yet."}
+                </p>
+                {canManage ? (
+                  <div className="acts">
+                    <button type="button" className="rd-btn primary" onClick={() => openCompose(null)}>
+                      <PenLine size={15} strokeWidth={1.9} /> Publish first work
+                    </button>
+                    <button type="button" className="rd-btn" onClick={openAddReference}>
+                      <Plus size={15} strokeWidth={1.9} /> Add reference
+                    </button>
+                  </div>
+                ) : null}
               </div>
-            ) : null}
+
+              <div className="rd-guide" data-role="reader-guide">
+                <div className="rd-sec"><h2>What lives in a Reader</h2></div>
+                <div className="rd-guide-grid">
+                  <div className="rd-guide-card">
+                    <span className="gi"><BookOpen size={15} strokeWidth={1.8} /></span>
+                    <b>Essays &amp; papers</b>
+                    <span>Written works, filed by topic and read like a page.</span>
+                  </div>
+                  <div className="rd-guide-card">
+                    <span className="gi"><FileText size={15} strokeWidth={1.8} /></span>
+                    <b>PDFs &amp; files</b>
+                    <span>Attach the full paper or document to a work.</span>
+                  </div>
+                  <div className="rd-guide-card">
+                    <span className="gi"><Link2 size={15} strokeWidth={1.8} /></span>
+                    <b>Source links</b>
+                    <span>Keep external sources on the reference shelf.</span>
+                  </div>
+                  <div className="rd-guide-card">
+                    <span className="gi"><Quote size={15} strokeWidth={1.8} /></span>
+                    <b>Notes</b>
+                    <span>Short text notes that support the archive.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <aside className="rd-rail">
+              {renderAuthorStrip()}
+              <ReferenceRailPreview
+                resources={resources}
+                onOpen={openResource}
+                onViewAll={() => { setView("archive"); setArchiveSection("references"); }}
+              />
+            </aside>
           </div>
         ) : (
           <div className="rd-grid">

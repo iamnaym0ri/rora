@@ -28,21 +28,37 @@
   gap: 0;
   min-height: 100%;
 }
+/* Paint the warm Ink Archive canvas on the route surface root itself, so the
+ * generic (cool/blue) --rora-bg-base token can never show through below the
+ * archive content if the height chain leaves any uncovered area. Scoped with
+ * :has(.rd) because `one_region` is NOT reader-exclusive (Gallery/Showcase uses
+ * it too) — only a surface that actually hosts the Reader block gets warmed. */
+.verse-surface[data-region-policy="one_region"]:has(.rd) {
+  background: #0a0908;
+}
 
 /* ── Root + local token layer ───────────────────────────────────────────── */
 .rd {
-  /* warm-tinted dark base — never flat black */
-  --rd-bg: var(--rora-bg-base, #0a0908);
-  --rd-panel: var(--rora-bg-rail, #100e0c);
-  --rd-elev: var(--rora-bg-elevated, #16130f);
+  /* "Ink Archive" is the Reader recipe's FIXED signature surface + typography
+   * (blueprint §5). The generic verse design tokens (--rora-bg-*/--rora-font-*)
+   * only express cool "midnight/inter"-family styles — there is no warm
+   * editorial surface or Cormorant/Spectral font option in the token tables — so
+   * deferring the canvas + type to them repaints the archive blue with a plain
+   * sans-serif title and erases the recipe identity. We therefore PIN the warm
+   * canvas + editorial typography here; only the ACCENT stays owner-overridable
+   * via --rora-accent. Palette skins (Graphite Journal / Midnight Paper) remain
+   * a deferred future feature. */
+  --rd-bg: #0a0908;          /* warm near-black — never flat #000, never blue */
+  --rd-panel: #100e0c;
+  --rd-elev: #16130f;
   --rd-elev2: #1e1a14;
-  --rd-line: var(--rora-hairline, rgba(241, 236, 224, 0.09));
+  --rd-line: rgba(241, 236, 224, 0.09);
   --rd-line-s: rgba(241, 236, 224, 0.17);
   --rd-line-xs: rgba(241, 236, 224, 0.045);
-  --rd-tx: var(--rora-text-base, #f1ece0);
-  --rd-dim: var(--rora-text-dim, rgba(241, 236, 224, 0.62));
-  --rd-faint: var(--rora-text-faint, rgba(241, 236, 224, 0.36));
-  /* recipe signature */
+  --rd-tx: #f1ece0;
+  --rd-dim: rgba(241, 236, 224, 0.62);
+  --rd-faint: rgba(241, 236, 224, 0.36);
+  /* recipe signature — accent stays owner-overridable, defaults to brass */
   --rd-brass: var(--rora-accent, #c2a35e);
   --rd-brass-soft: var(--rora-accent-soft, rgba(194, 163, 94, 0.13));
   --rd-brass-ink: #19140a;
@@ -53,10 +69,10 @@
   --rd-warn: #caa14e; --rd-warn-soft: rgba(202, 161, 78, 0.14);
   --rd-danger: #cc7a72; --rd-danger-soft: rgba(204, 122, 114, 0.13);
   --rd-indigo: #9aa6f5;
-  /* type families */
-  --rd-mono: var(--rora-font-mono, "JetBrains Mono", ui-monospace, monospace);
-  --rd-serif: var(--rora-font-body, "Spectral", Georgia, "Times New Roman", serif);
-  --rd-italic: var(--rora-font-display, "Cormorant Garamond", Georgia, serif);
+  /* type families — editorial identity, pinned (see note above) */
+  --rd-mono: "JetBrains Mono", ui-monospace, monospace;
+  --rd-serif: "Spectral", Georgia, "Times New Roman", serif;
+  --rd-italic: "Cormorant Garamond", Georgia, serif;
   --rd-ui: "Inter", system-ui, sans-serif;
 
   position: relative;
@@ -142,7 +158,7 @@
 
 /* ── Scroll body + page column ──────────────────────────────────────────── */
 .rd-scroll { flex: 1; min-height: 0; }
-.rd-page { padding: 30px 40px 90px; max-width: 1080px; margin: 0 auto; width: 100%; }
+.rd-page { padding: 34px 48px 96px; max-width: 1240px; margin: 0 auto; width: 100%; }
 
 /* ── Masthead ───────────────────────────────────────────────────────────── */
 .rd-mast { padding-bottom: 26px; border-bottom: 1px solid var(--rd-line); margin-bottom: 26px; }
@@ -370,7 +386,7 @@
 .rd-seg.sm button { padding: 4px 10px; font-size: 11px; }
 
 /* ── Buttons ────────────────────────────────────────────────────────────── */
-.rd-btn { font-family: var(--rd-ui); font-size: 14px; font-weight: 600; padding: 11px 22px; border-radius: 999px; cursor: pointer; border: 1px solid var(--rd-line); background: none; color: var(--rd-tx); transition: .14s; display: inline-flex; align-items: center; gap: 8px; width: auto; }
+.rd-btn { font-family: var(--rd-ui); font-size: 14px; font-weight: 600; padding: 11px 22px; border-radius: 999px; cursor: pointer; border: 1px solid var(--rd-line); background: none; color: var(--rd-tx); transition: .14s; display: inline-flex; align-items: center; gap: 8px; width: auto; white-space: nowrap; flex: none; }
 .rd-btn:hover { background: rgba(241, 236, 224, 0.05); }
 .rd-btn.primary { background: var(--rd-brass); color: var(--rd-brass-ink); border-color: var(--rd-brass); }
 .rd-btn.primary:hover { filter: brightness(1.07); }
@@ -385,6 +401,16 @@
 .rd-empty h3 { font-family: var(--rd-italic); font-style: italic; font-weight: 600; font-size: 24px; margin: 0 0 8px; }
 .rd-empty p { font-family: var(--rd-serif); font-size: 15px; color: var(--rd-dim); max-width: 46ch; margin: 0 auto 18px; line-height: 1.55; font-weight: 300; }
 .rd-empty .acts { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; }
+
+/* Furnished empty archive — the hero leads, a calm guide fills the column so a
+ * brand-new Reader reads as intentional rather than barren. */
+.rd-empty-hero { margin-bottom: 30px; }
+.rd-guide { margin-bottom: 8px; }
+.rd-guide-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.rd-guide-card { display: flex; flex-direction: column; gap: 4px; padding: 16px 17px; border: 1px solid var(--rd-line); border-radius: 13px; background: var(--rd-panel); }
+.rd-guide-card .gi { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: var(--rd-brass); background: var(--rd-brass-soft); margin-bottom: 6px; }
+.rd-guide-card b { font-size: 14px; font-weight: 600; color: var(--rd-tx); }
+.rd-guide-card span:last-child { font-family: var(--rd-serif); font-size: 13px; line-height: 1.5; color: var(--rd-dim); font-weight: 300; }
 
 /* ── Loading skeleton / state ───────────────────────────────────────────── */
 .rd-skel { border-radius: 9px; background: linear-gradient(100deg, rgba(241, 236, 224, 0.04), rgba(241, 236, 224, 0.09), rgba(241, 236, 224, 0.04)); background-size: 200% 100%; animation: rdshimmer 1.5s linear infinite; }
@@ -426,6 +452,14 @@
   .rd-feat { grid-template-columns: repeat(2, 1fr); }
 }
 
+/* ── Responsive — tablet portrait: collapse the side rail UNDER the works
+ *    column (blueprint §12) so a narrow rail never compresses the main content
+ *    at ~700–880px widths. ─────────────────────────────────────────────────── */
+@media (max-width: 880px) {
+  .rd-grid { grid-template-columns: 1fr; gap: 30px; }
+  .rd-rail { position: static; }
+}
+
 /* ── Responsive — phone ─────────────────────────────────────────────────── */
 @media (max-width: 680px) {
   .rd-chrome { padding: 10px 16px; gap: 10px; }
@@ -435,6 +469,7 @@
   .rd-grid { grid-template-columns: 1fr; gap: 30px; }
   .rd-rail { position: static; }
   .rd-feat { grid-template-columns: 1fr; }
+  .rd-guide-grid { grid-template-columns: 1fr; }
   .rd-latest { padding: 20px; }
   .rd-latest .excerpt { font-size: 15px; }
   .rd-work h3 { font-size: 21px; }
@@ -446,7 +481,15 @@
   /* topic chips become a horizontal scroller so they never wrap-explode */
   .rd-topics { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
   .rd-topics::-webkit-scrollbar { display: none; }
-  /* the chrome nav collapses to a scrollable strip on phone */
-  .rd-nav { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .rd-nav::-webkit-scrollbar { display: none; }
+  /* Chrome wraps to TWO rows on phone so nothing is hidden or clipped:
+   *   row 1 = mark + title (keeps its width) + New work + share
+   *   row 2 = full-width nav with all three tabs visible (no horizontal scroll,
+   *           so "About" can never be clipped off-screen).
+   * Previously the nav was a one-row scroller competing with the title +
+   * buttons, which pushed "About" out of view and over-truncated the title. */
+  .rd-chrome { flex-wrap: wrap; row-gap: 9px; }
+  .rd-chrome .nm { flex: 1 1 auto; min-width: 0; }
+  .rd-chrome .sp { display: none; }
+  .rd-nav { order: 5; flex-basis: 100%; width: 100%; margin-left: 0; gap: 4px; overflow: visible; }
+  .rd-nav button { flex: 1; justify-content: center; min-height: 40px; padding: 9px 8px; }
 }

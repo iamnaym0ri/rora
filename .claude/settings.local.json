@@ -207,7 +207,9 @@
       "Bash(sed -n '78,130p' src/blocks/features/exploreBlock.jsx)",
       "Bash(sed -n '39,70p' src/verses/aestheticPhone/AestheticPhoneExplore.jsx)",
       "Bash(rm -f /tmp/exp.html /tmp/exp.cjs /tmp/expshot.* 2>/dev/null; echo cleaned)",
-      "Bash(rm -f /tmp/trap.* /tmp/sheet.* 2>/dev/null; echo cleaned)"
+      "Bash(rm -f /tmp/trap.* /tmp/sheet.* 2>/dev/null; echo cleaned)",
+      "Bash(echo \"eslint exit: $?\")",
+      "Bash(sed -n '/export function ReferenceRailPreview/,/^}/p' src/blocks/features/reader/ReaderReferenceShelf.jsx)"
     ],
     "additionalDirectories": [
       "/tmp"

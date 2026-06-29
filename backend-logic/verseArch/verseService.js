@@ -6691,9 +6691,17 @@ async function filterPostsByPrivateAccess({
 
   if (!ownerIds.length) return source;
 
+  // The owner subaccount ids come from the feed pool's own posts, which are
+  // already verse-scoped, so the ids are authoritative unique keys. We must NOT
+  // re-filter by verseType here: every self-verse runs under the `self_verse`
+  // runtime namespace while its owner subaccount carries the template versetype
+  // (e.g. `aesthetic_club`). A versetype-filtered lookup therefore returns no
+  // rows for self-verses, so `ownerById` is empty and EVERY post is dropped as
+  // "owner unknown" below — hiding even the owner's own public works. Looking
+  // up strictly by id is correct for predefined verses too (their owner subs
+  // already match the verse type, so the result is unchanged).
   const ownerSubs = await verseModel.fetchSubAccountsByIds({
     subAccIds: ownerIds,
-    verseType: verseType || null,
   });
 
   const ownerById = new Map((ownerSubs || []).map((sub) => [String(sub.id), sub]));
