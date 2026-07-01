@@ -1,321 +1,354 @@
-# Reader (`editorial_journal.reader`) — Implementation Blueprint
+# Showcase Wall Recipe Implementation Blueprint
 
-**Recipe:** `editorial_journal.reader` · display name **Reader**
-**Agent:** Claude Design
-**Mode:** Recipe design blueprint (system + implementation contract) + standalone HTML design spec
-**Scope:** A Verse-native publishing archive for essays, papers, PDFs, references, and author-backed writing — an overlay on the `editorial_journal` archetype. No new archetype, no new tables.
-**Date:** 2026-06-26
-**Status:** v1 — full recipe UI (desktop / tablet / mobile) + reused/new component map + data contract + QA.
-**Companion design artifact:** `docs/design/reader/Reader Recipe Design Spec.html` (the authoritative UI source; this `.md` is the authoritative system + implementation contract).
-**Grounded in:** `iamnaym0ri/rora@main` — `verseReaderBlock.jsx`, `feedBlock.jsx` / `postBlock.jsx`, `channelResourceShelf.jsx`, `ownerSetupBlock.jsx`, `verseIdentityBlock.jsx`, `commandPanelBlock.jsx`, `actionSheetBlock.jsx`, `blockPayload.js`.
-
-> **Read order for implementers.** This `.md` is the contract. The `.html` spec is the visual truth. Build to both. Where they disagree, the `.html` wins on *look*, this `.md` wins on *behaviour, data, and sequencing*.
+> Companion to **designSpecs.html** (the authoritative *look*). This document is the authoritative *behaviour* and system contract. Build to both.
 
 ---
 
-## 1. Executive Summary
+## 0. Context Packet
 
-Reader makes a Verse feel like a **durable reading room** rather than a social feed. It lets an owner build a polished publishing archive where written works, PDFs, papers, source links, and references live inside a clean, shareable Verse.
+- **Archetype:** `gallery_showcase`
+- **Recipe key:** `showcase_wall`
+- **Full recipe key:** `gallery_showcase.showcase_wall`
+- **User-facing name:** Showcase Wall
+- **Source docs:** Showcase Wall Recon Report (recon packet); Claude Design Task brief; Reader recipe reports (Phase 0–5) as the process precedent.
+- **Repo assumptions:** `iamnaym0ri/rora@main`. Feed V2 posts, media storage, visibility, share, Resource Core (`verse.library`), boards, the builder catalog/compiler, and the command-panel provider registry all already ship. The `gallery_showcase` archetype exists with `routeMode: gallery` but **no recipe** today; the builder roadmap already names a planned **Showcase Wall**.
+- **Date:** 2026-06-29
+- **Author:** Design + system blueprint (definition-to-design handoff)
 
-The design challenge is one line: **make an archive feel alive without making it noisy.** Reader answers that through *structure, typography, organisation, source-awareness, author identity, strong empty states, and shareability* — not through feature creep.
-
-A visitor must instantly be able to answer six questions: *What is this archive about? Who keeps it? What should I read first? What topics does it cover? Where are the PDFs/files/sources? How do I share it?*
-
-**Three structural moves define the recipe:**
-
-1. **It is an overlay, not a new product.** Reader works are existing `rora_posts` on the Feed V2 substrate, projected through `metadata.reader`. The Reference Shelf is the existing Verse Resource Library (`verse.library`). Author identity is the existing subaccount profile. Setup, share, and command surfaces reuse existing systems. **No new archetype, works table, author table, topic table, or resource scope.**
-
-2. **The archive is text-first and source-aware.** A `ReaderArchiveBlock` shell replaces the generic social feed UI with a masthead → topics → latest → featured → works → reference-shelf → curator → stats composition. Works read as archive entries, not social cards. Reader View reads like a paper.
-
-3. **It feels intentional with one work in it.** Every surface has an owner empty state (with actions) and a calm visitor empty state. The recipe is "pre-furnished."
-
-The success test (and the bar): *"I entered a quiet archive. I understand what this publication is. I know who keeps it. I can see what to read first, browse by topic, open the sources, and share a work. Even with little content, it feels intentional."*
+**Scope of this blueprint:** define and sequence the recipe. It does **not** modify the repo. All file paths below are *likely-touched* targets for implementation agents, grounded in the recon packet's exact file:line citations.
 
 ---
 
-## 2. System Map Constraints (hard requirements)
+## 1. Executive Definition
 
-| # | Constraint | Implementation |
-|---|---|---|
-| 1 | Recipe is an **overlay on `editorial_journal`** | No new archetype. Reader is a presentation + capability layer. |
-| 2 | **No new works table** for MVP | Reader works are `rora_posts` / Feed V2 items, filtered to `contentFamily = text_only`. |
-| 3 | Reader metadata in **`metadata.reader`** | See §3. Visible fields exist only if create/update preserves them (§9.1). |
-| 4 | Reference Shelf uses **`verse.library`** | Resource Core scope only — `scope_type = verse`, `scope_id = null`. |
-| 5 | **No new resource scopes / routes** | No `article/<postId>`, `issue/<issueId>`, `reader/main`, `source/<sourceId>`. Reader View opens via existing `focusPostId`. |
-| 6 | Reuse identity, share, setup | Subaccount profile = author. Existing share = `verse-post`. Existing setup-task system = owner checklist. |
-| 7 | **Featured is metadata-backed** | `metadata.reader.featured = true`. No featured table. |
-| 8 | **Don't render as the generic social feed** | A Reader-specific archive block/presentation is required. |
-| 9 | No migrations unless absolutely necessary | Prefer projection over schema change. |
+**One-sentence definition.** Showcase Wall turns a creator's image-dominant posts into framed *works* — title, statement, medium, year, series, credits, featured placement, and supporting materials — arranged on a calm, full-bleed gallery wall with a dedicated work-detail view.
+
+**Product promise.** *A gallery wall for presenting visual work with context — not a feed for posting images.*
+
+**Distinctiveness thesis.** The recipe earns its name only if the work-level contract is real. The acceptance test: **remove likes and comments. If a meaningful presentation remains (titles, statements, credits, materials, featured work, sets), it is Showcase Wall. If it collapses into a grid of images, it is still just a feed.** Everything in this blueprint exists to keep that test passing.
+
+**Core user jobs.**
+- *Owner:* "Build a wall, not post into a feed." Add a work with context, feature a piece, group works into sets, keep a press kit nearby, share the wall or a single work.
+- *Visitor:* "Understand this wall." Know whose it is, what to open first, what each work is about, reach allowed materials, and share a single public piece — without social-feed noise.
+
+**MVP outcome.** A fresh `gallery_showcase.showcase_wall` verse where an owner publishes a visual work with metadata, features it, attaches a material, opens it in a dedicated Work View, and shares it — proven live across owner/member/visitor on desktop and mobile, with no new tables or resource scopes.
 
 ---
 
-## 3. Reader Metadata Shape
+## 2. What Showcase Wall Is Not
 
-The recommended per-work projection. The composer writes it; the archive and Reader View read it.
+- **Not a feed.** The current gallery route emits a generic feed (`compiler.cjs` `routeMode==='gallery'`). Showcase Wall must emit a dedicated `showcaseWall` surface with a work contract, not a renamed feed.
+- **Not Pinterest.** Boards collect/save *other people's* images. Showcase Wall presents the *owner's* work with context. Boards are optional Sets support only.
+- **Not Instagram.** No profile-grid engagement energy. Social metrics are secondary and quiet, or hidden.
+- **Not Reader with images.** Reader is text-first / archive-first (`metadata.reader`, `contentFamily: text_only`). Showcase Wall is visual-first / display-first (`metadata.showcase`, `contentFamily: image_dominant`).
+- **Not Reference Library.** `boards_collections.reference_library` is collection/resource-first. Showcase Wall is work/display-first; materials and sets are support.
+- **Not a marketplace.** No checkout, sales, commission intake, CRM, or discovery/trending race in MVP.
+
+---
+
+## 3. Product Surfaces
+
+All surfaces are drawn in `designSpecs.html` (interactive runtime + static frames). Copy uses gallery language (work, wall, statement, materials, set, series, featured); technical terms stay out of the product UI.
+
+1. **Wall Home** — full-bleed landing built on a different architecture than Reader's reading column. A left **gallery spine** carries navigation (wall name → The Wall / Works / Sets / Materials → artist + quiet stats → owner Add-work), the **stage** fills the rest: masthead statement (wall vinyl text) → owner setup strip → a **picture rail** the works hang from → a **full-bleed featured wall hero** → sets strip → the wall grid → Materials + artist paired beneath. A persistent **caption bar** (gallery wall-text) runs along the bottom. Must not read as a feed.
+2. **Featured Work** — one (or up to three) owner-*selected* works as a cinematic panel with the gallery red "Selected" dot. Featured ≠ trending.
+3. **Work Grid / Wall** — framed works in a loose masonry. Each card = matted frame + museum plaque (title · medium · year · series), a featured marker, an owner-only visibility tag, open action. Likes/comments never lead.
+4. **Showcase Work View** — dedicated detail. Large framed image on a lit stage + plaque: title, statement, medium, year, series, credits, client, location, dimensions, process note, attached materials, share (if public), owner edit/feature, back-to-wall. Replaces social post focus. Opens via `focusPostId`.
+5. **Materials / Press Kit Shelf** — `verse.library` resources with visual filters (All / Documents / Links / Notes). Per-variant label (Press Kit / Studio Materials / Exhibit Materials). Title, type, description, visibility cue, open action, owner add/manage. **Never** raw signed/private URLs.
+6. **Sets / Series** — light grouping: series chips + gallery-room lanes. MVP works on a `series` metadata label; existing boards can back richer sets later. Must function with series alone.
+7. **Composer** — image + title + statement + medium/year + visibility (primary); series + credits + attached materials + feature toggle (secondary); client + location + dimensions + process note + display order (advanced, folded). Forces `image_dominant`, writes `metadata.showcase`.
+8. **Owner Setup Strip** — checklist shown to owner/admin until complete. Tasks in §12.
+9. **Empty States** — owner (action) + visitor (calm) variants for wall / set / materials.
+10. **Share / Focus State** — public work shareable; private/member work not publicly shareable; shared link lands in the wall and opens the Work View via `focusPostId`; visitor sees the safe public version.
+
+---
+
+## 4. Roles And Permissions
+
+| Capability | Owner / admin | Member | Logged-in visitor | Anonymous (if permitted) |
+|---|---|---|---|---|
+| See public works & materials | ✓ | ✓ | ✓ | ✓ |
+| See member-only works & materials | ✓ | ✓ | — | — |
+| See private works & materials | ✓ | — | — | — |
+| Owner setup strip | ✓ | — | — | — |
+| Add / edit / delete work | ✓ | — | — | — |
+| Feature / unfeature, arrange wall | ✓ | — | — | — |
+| Add / manage materials | ✓ | — | — | — |
+| Edit wall statement / profile | ✓ | — | — | — |
+| Share wall / share public work | ✓ | ✓ | ✓ | ✓ |
+| Report content | — | ✓ | ✓ | ✓ |
+
+**Resource access behaviour.** All material access goes through Resource Core gated access (`verseResourceService` resolves a public/signed URL **only after** permission validation). The wall renders titles/types/descriptions from the list endpoint; it requests an access URL lazily on open. Private/member resources are filtered out for unauthorised viewers and never appear (no count leak beyond an optional "N more available to members" affordance). Signed URLs are never embedded in wall cards.
+
+---
+
+## 5. Variants And Starters
+
+Picked at verse creation. Same wall + work contract; different emphasis, starter tasks, and materials label.
+
+| Variant | Starter key | For | Emphasis | Materials label |
+|---|---|---|---|---|
+| **Artist Portfolio** | `starter_portfolio_wall` | Artists, photographers, illustrators, makers | Featured work, statement, medium/year, press kit | **Press Kit** |
+| **Studio Lookbook** | `starter_studio_lookbook` | Studios, agencies, fashion/product teams | Project series, client & credits, lookbook PDF, sets | **Studio Materials** |
+| **Exhibition Wall** | `starter_exhibit_wall` | Gallery shows, school showcases, curated archives | Exhibit statement, works in sequence, catalogue, featured piece | **Exhibit Materials** |
+
+**Starter first-run tasks** (per variant copy, same keys §12): add your first work · add a wall statement · feature one work · add a material · create a series (only if boards exposed) .
+
+**Starter resource pack** — `showcase-wall-starter-kit` (placements in `verse.library` **only**, mirroring the Reader Reference Starter Kit): wall-statement template · credits template · press/contact note · licensing/usage note · project-PDF placeholder · exhibit-statement template · process-note template.
+
+---
+
+## 6. Data Contract
+
+**Reuse existing post fields:** `contentFamily: image_dominant`, `layoutFamily: masonry|grid`, `focusMode: gallery`, `media`/`mediaUrls`, caption/`text_content` (fallback description), `hashtags`, `visibility`, author/subaccount, existing engagement counts (available but de-emphasised).
+
+**Add guarded showcase metadata:**
 
 ```js
-metadata.reader = {
-  kind: "work",          // marks the post as a Reader work
-  title,                 // work title (also used by share)
-  excerpt,               // abstract / summary — index + share + Reader View deck
-  topic,                 // human label, e.g. "Essays"
-  topicKey,              // slug, e.g. "essays" — used for grouping/filtering
-  featured,              // boolean — front-page featured placement
-  publishedAt,           // ISO date string
-  resourceIds,           // string[] — verse.library resource ids attached to this work
-  coverResourceId,       // optional cover resource id
-  sourceLabel            // optional, e.g. "Working Paper No. 4", "Preprint"
+metadata.showcase = {
+  kind: "work",
+  title:        "string, required, max 200",
+  statement:    "string, optional, max 1200",
+  medium:       "string, optional, max 120",
+  year:         "string, optional, max 20",
+  series:       "string, optional, max 120",
+  credits:      "string, optional, max 500",
+  featured:     false,            // boolean
+  displayOrder: null,             // finite number | null
+  publishedAt:  "ISO timestamp | null",
+  resourceIds:  [],               // same-verse Resource Core IDs
+  coverResourceId: null,          // same-verse Resource Core ID | null
+  // optional expansion (low-risk, ship if easy):
+  client:       "string, optional, max 120",
+  location:     "string, optional, max 120",
+  dimensions:   "string, optional, max 120",
+  processNote:  "string, optional, max 1200"
 }
 ```
 
-**Grouping fallback:** if `topic`/`topicKey` are absent, group by hashtags. **Resource fallback:** if `resourceIds` is empty, Reader View shows a link to the general Reference Shelf instead of a per-work resource block.
+**Validation.**
+- Allow `metadata.showcase` **only** when the active self-verse recipe is `gallery_showcase.showcase_wall` (mirror the Reader-only guard in `verseService.js` post create/update).
+- Strip unknown keys; clamp string lengths; coerce booleans; coerce `displayOrder` to finite number or null; validate `publishedAt` as ISO or null.
+- Validate `resourceIds` + `coverResourceId` against **same-verse** Resource Core resources (mirror Reader same-verse resource validation).
+- **Do not** confuse with `builder_config.showcase` (verse preview/showcase fields normalised in `verseService.js`) — that is verse-preview metadata, unrelated to work-level `metadata.showcase`.
+
+**Create / update preservation.** Post create persists `metadata.showcase` behind the recipe guard. Post update RPC replaces the metadata column, so update must **merge-preserve** `metadata.showcase` (and any sibling metadata) exactly as Reader does — otherwise work metadata drops on edit.
+
+**Projection (required).** Add a normalised `showcase` projection to **both** feed-list and feed-item responses so the frontend never depends on raw metadata. Reader's Phase-4 live E2E caught a self-verse feed pool that omitted metadata + visibility — Showcase must add the projection *and* verify list/item endpoints live.
+
+**Frontend adapter output** (`showcaseWork`): `{ id, title, statement, medium, year, series, credits, client, location, dimensions, processNote, featured, displayOrder, publishedAt, resourceIds, coverResourceId, coverUrl, mediaUrls, visibility, author, rawPost }`. Adapter prefers projection → raw metadata → generic post fields (Reader `readerWork.js` pattern).
+
+**Ordering.** featured first → `displayOrder` ascending (when present) → `publishedAt`/latest fallback.
+
+**Share enrichment (MVP-if-low-risk).** Public work share uses `metadata.showcase.title` + `statement` for title/description (mirror Reader's share fields in `shareService.js`). Private/member work is not publicly shareable.
+
+**Do not add yet:** `workId`/`exhibitId` entity IDs, `work`/`exhibit` resource scopes, commerce fields, inquiry/contact payloads.
 
 ---
 
-## 4. Repo Context Audit — verified findings (this pass, `iamnaym0ri/rora@main`)
+## 7. Resource Strategy
 
-Confirmed facts. Build to these, not to assumptions.
-
-1. **`verseReaderBlock.jsx` already exists and is the Reader View base.** It fetches `GET /verses/feed/item` with params `{ postId, verseType, verseId }`, reads `res.data.post`, and renders `post.title`, author (`author.displayName || name || username`), `createdAt`, media (`mediaUrls` / `media[].url` / `coverUrl`…), and body (splits `post.text|content|caption` on `/\n{2,}/` into `<p>`s). It emits `CLOSE_OVERLAY`. **It does *not* read `metadata.reader`.** → The `ReaderViewEnhancement` is precisely: read `post.metadata.reader` and render `topic`, deck/`excerpt`, `sourceLabel`, and resources from `resourceIds`. CSS hooks: `v-reader`, `v-reader-head`, `v-reader-article`, `v-reader-meta`, `v-reader-body`.
-
-2. **`ownerSetupBlock.jsx` is the setup checklist substrate.** Tasks come from `rawPayload.verse.firstRunTasks` or `verseManifest.recipe.firstRunTasks`, each shaped `{ key, label, hint, intent, done }`. Done-state authority is `recipeState.setup_tasks` rows (`{ task_key, completed_at }`). On click it emits the task's own `intent` (if any) **and** `COMPLETE_SETUP_TASK` with `{ taskKey }`. It auto-dismisses at all-done, renders only for `currentUserRole === "owner"`. → Reader reuses it verbatim; only the `firstRunTasks` list is Reader-specific (§10).
-
-3. **The block registry (`blockPayload.js`) already maps the reusable blocks:** `verseReader`, `ownerSetup`, `feed`, `posts`, `commandPanel`, `verseIdentity`, `actionSheet`, plus resource-shelf presentation in `channelResourceShelf.jsx` / `RecipeResourceMaterials.jsx`. → New Reader blocks are **additive entries** (`readerArchive`, etc.) behind the recipe; do not modify existing entries.
-
-4. **The feed/resources data layers are live.** Works fetch through the existing verse feed route; resources through the Verse Resource Library route (`/verses/:id/resources?scope_type=verse`). No new endpoints are required for v1.
-
-**Audit output required at Phase A kickoff:** confirm, against the live tree, (a) that post create/update preserves `metadata.reader` round-trip, (b) the exact resources route + response shape, and (c) whether `text_content` supports the longform body length you intend (drives Mode A vs Mode B, §9.2).
+- **MVP scope:** `verse.library` only (`scope_type=verse`, `scope_id=null`). No new Resource Core scopes — adding `work`/`exhibit` scope would require backend + frontend allowlists, check constraints, route validation, attach/list/ownership/cleanup behaviour, placement-resolver additions, commands, and tests. Reader proved a recipe feels complete on `verse.library` + metadata references.
+- **Materials shelf:** adapt `RecipeResourceMaterials` (already avoids private URLs). Variant-labelled. Filters are visual only (All / Documents / Links / Notes) — no new backend categories.
+- **Attached materials:** represented by validated `resourceIds` in `metadata.showcase`; surfaced in the Work View.
+- **Permission safety:** list endpoint feeds titles/types/descriptions; access URL is requested on open via gated access; no signed/private URL ever embedded in a card.
+- **Future (post-MVP):** work-scoped resources, exhibit-scoped resources, downloadable press package, public inquiry attachments.
 
 ---
 
-## 5. Visual Design Direction — "Ink Archive"
+## 8. Boards / Sets Strategy
 
-Reader has a distinct visual identity that is continuous with Rora but unmistakably editorial.
-
-- **Canvas:** warm near-black (`#0a0908`) — never flat `#000` everywhere. Paper-like graphite panels (`#100e0c` / `#16130f`). Thin dividers, subtle borders, generous spacing, minimal motion.
-- **Recipe accent (signature):** a single restrained **brass** `#c2a35e` — recipe label, active topic, featured marker, primary action. Distinct from owner-gold and the social/grunge accents.
-- **Functional, all muted:** sage `#7bb089` (public/included), slate `#8aa4c8` (links/platform), warn `#caa14e`, danger `#cc7a72`. **Owner controls** retain Rora gold `#f1b842`.
-- **Type roles:**
-  - *Cormorant Garamond italic* — archive/work titles, mastheads, decks (display).
-  - *Spectral* (new reading serif) — body reading text and abstracts. The one new font role, justified by text-first readability.
-  - *Inter* — metadata, navigation, controls.
-  - *JetBrains Mono* — labels, kickers, topics, dates-as-labels, status.
-  - *Pacifico* — Rora wordmark only (continuity).
-- **Reading mode:** Reader View offers **Ink** (default dark) and **Paper** (Ivory Dossier — `#efe9dc` surface, dark ink) — proving the readability commitment across both Rora dark and a near-paper surface.
-- **Avoid:** bright neon accents, busy gradients, glassy surfaces, large hero images, social engagement clutter, gamified counters, animation.
-
-Palette names in play: **Ink Archive** (default), **Ivory Dossier** (paper mode). Graphite Journal / Midnight Paper are reserved as future skins.
+- **MVP:** Sets = `metadata.showcase.series` label. Series chips filter the wall; series lanes group it. Functions with zero boards.
+- **Optional (low-risk):** surface existing boards as Sets when present (boards APIs exist: list/get/create/add-item/remove-item). Board creation is **not** required for first-run success.
+- **Post-MVP:** deep board-backed sets, board cover curation, board↔resource integration. Defer until the work contract + wall surface are proven; avoid drifting into `boards_collections.reference_library` territory (board-first), which Showcase Wall is explicitly not.
 
 ---
 
-## 6. Recipe Surfaces, IA & Navigation
+## 9. Catalog / Compiler Plan
 
-All surfaces live inside one cohesive `readerArchive` shell — not many disconnected routes.
-
-**Surfaces:** Archive Home · Works Index · Reader View · Topic browsing · Reference Shelf · Author/Curator strip · Owner Setup · Empty states · Work Composer.
-
-**Navigation (minimal):** `Archive · Works · References · About`. Topic browsing lives inside Archive/Works. **Never add** Chat, Rooms, Boards, Discovery, or Gathering. If global nav forces platform items, Reader visually down-ranks anything unrelated to publishing.
-
-**Mobile nav:** the same four destinations as a quiet bottom tab bar; topic chips become a horizontally scrollable row.
-
----
-
-## 7. Surface-by-Surface Requirements
-
-### 7.1 Archive Home (landing)
-Composition (top → bottom; rail on desktop): **Owner setup** (owner only, until complete) · **Masthead** · **Topic chips** · **Latest work** (front-page editorial placement) · **Featured** (1–3, metadata-backed, degrades to owner prompt) · **Works** preview · and a sticky rail of **Curator strip · Stats · Reference Shelf preview**.
-
-- **Masthead:** recipe label ("Reader Archive"), title (Cormorant), one-line description, calm stat line — *Curated by [name] · N works · N topics · Updated [date]*. Official, calm, not corporate, not social-loud.
-- **Latest work card:** title, excerpt, topic, author, date, reading time, resource indicator, Read action. Front-page placement, not a social post.
-- **Featured:** 1–3 selected works; owner-empty → "Feature an important work"; visitor-empty → hide / show Latest.
-- **Topic chips:** filter/group, active state, counts, empty-topic + owner "add first work to topic."
-- **Stats:** works · topics · references · updated. Small, textual, calm. No gamification.
-
-### 7.2 Works Index (durable browsing)
-Works as archive entries, not social cards. Each row: title · excerpt · topic · author · date · resource indicator · visibility (owner) · open · share. Text-first, clear hierarchy, easy scanning, strong empties, topic filtering, mobile single-column. **Avoid** like/comment/repost emphasis, large media thumbnails, masonry, trend badges, engagement counters.
-
-### 7.3 Reader View (focused work)
-Reads like a paper inside the Verse. Elements: title · optional deck/subtitle · topic · author block · date · abstract/excerpt · body · related resources/files/links · source label · share · back. Typography: comfortable line length (≤ ~720px column), strong title hierarchy, readable body (Spectral, ≥ 17px mobile), generous spacing, no cramped mobile margins, no over-decorated chrome. Desktop = centered column (optional slim resource list below, not a competing rail). Mobile = single column, metadata above body, resources below. **Compatible with `focusPostId`** opening from share routes.
-
-### 7.4 Reference Shelf
-Verse Resource Library via `scope_type = verse`, `scope_id = null`. Resource types: `link · text · file · image · pdf` (Reader emphasises pdf/file/link/text). Visual filters only: **All · PDFs & Files · Source Links · Notes** — no new backend categories. Each row: title · type icon · visibility · short description · open/download · owner controls. **Resources are supporting materials, not the primary content feed.** Primary works remain posts.
-
-### 7.5 Author / Curator strip
-From subaccount/profile data. Masthead/curator card, not a social profile: display name · avatar/mark · short bio · links · work count. Owner: edit profile / complete bio / add links. **Avoid** followers/following emphasis, social badges, DM-first actions.
-
-### 7.6 Owner Setup
-Reuses `ownerSetupBlock`. Compact, owner/admin-only, dismissible, not louder than the archive. Tasks in §10.
-
-### 7.7 Work Composer
-Hierarchy: **Title → Excerpt/Abstract → Body → Topic → Visibility → Source label → References → Publish**. Not a status box. Forces `contentFamily: text_only`; normalises topic to hashtags + metadata; validates `resourceIds` belong to the same verse. Two body modes (§9.2). Label: "Publish work."
+- **Recipe overlay** — add `gallery_showcase.recipes.showcase_wall` to `diversityCatalog.cjs` (mirror the Reader / Hearth / Open Hours overlay shape): recipe meta, region policy, primitive bindings, command capabilities, setup checklist, variants/starters. Bind: `shellKind: showcaseWall`, `contentFamily: image_dominant`, `resourceScope: verse`, `metadataPath: metadata.showcase`, facets (featured / set / latest), materials shelf, **no social-engagement chrome by default**.
+- **Presentation defaults** — explicitly define Showcase presentation so it doesn't inherit the archetype's `minimal` (list/stack) default. Force masonry/roomy gallery presentation (the `gallery` style profile already defines masonry + quiet chrome).
+- **Builder presentation** (`builderPresentationCatalog.cjs`) — work-first copy ("show your work as a wall, not a feed"; "turn image posts into framed works with statements, credits, materials"; "feature a piece, group works into sets, keep a press kit nearby"). Add capabilities analogous to Reader's `readerWorks`/`referenceShelf` (e.g. `showcaseWorks`, `materialsShelf`) alongside `mediaFeed`, `boards`, `sharedResources`, `designControls`, `commandPanelSetup`. **Flip the roadmap entry** for Showcase Wall from planned → implemented. Audit the static frontend fallback (`verseBuilderCatalog.js`) so its copy doesn't contradict the backend.
+- **Allowed design controls** — palette/typography within the Atrium dialect, a **light “white-cube” mode** toggle (bright limestone-plaster wall, mat-white frames) vs the default graphite gallery, wall density (comfortable/tight), featured on/off, social-chrome quiet/hidden. No structural drag/drop in MVP.
+- **Compiler route emission** (`compiler.cjs`) — for `routeMode: gallery` + recipe `showcase_wall`, emit `showcaseWall` (verseIdentity + navbar + the wall feature) instead of the generic cloned `feed` feature.
+- **Block registration** (`blockPayload.js`) — register `ShowcaseWallBlock` + the Work View block behind the recipe.
 
 ---
 
-## 8. Component Inventory
+## 10. Frontend Plan
 
-### 8.1 Reused (already in the repo)
-| Component / system | Role in Reader |
-|---|---|
-| `verseReaderBlock.jsx` | Reader View base — enhance to read `metadata.reader`. |
-| `feedBlock.jsx` / `postBlock.jsx` | Works data layer — fetch/cursor; filter `text_only`. |
-| `channelResourceShelf.jsx` / `RecipeResourceMaterials.jsx` | Resource Library presentation pattern → Reference Shelf. |
-| `ownerSetupBlock.jsx` | Owner checklist — supply Reader `firstRunTasks`. |
-| `verseIdentityBlock.jsx` | Verse header / identity primitives. |
-| `commandPanelBlock.jsx` | Owner command provider shell — add Reader command set. |
-| `actionSheetBlock.jsx` | Share controls + sheets (share archive / share work). |
-| subaccount profile data | Author / curator identity — no new author table. |
-| Resource add/upload commands | Add PDF / link / file / note via existing Resource provider. |
-
-### 8.2 New or heavily adapted (presentation + projection only)
-| Component | Role |
-|---|---|
-| `ReaderArchiveBlock` | The archive shell — masthead, latest, featured, topics, works, shelf preview, stats, setup. |
-| `ReaderWorkCard` | Quiet article/archive card — `latest`, `index-row`, `featured` variants. |
-| `ReaderMasthead` | Publication identity header. |
-| `ReaderTopicChips` | Topic filter/grouping with counts + active state. |
-| `ReaderReferenceShelf` | Reader-specific resource presentation (All / Files / Links / Notes). |
-| `ReaderAuthorProfileStrip` | Curator card from subaccount data. |
-| `ReaderWorkComposer` | Publishing UI (or adapter over existing composer). |
-| `ReaderViewEnhancement` | `verseReaderBlock` reading `metadata.reader`. |
-| `ReaderFeaturedWorksSection` | Metadata-backed featured + graceful empty. |
-| `ReaderEmptyStates` | Owner + visitor empties for home / works / topic / shelf. |
-
-Register new blocks as **additive** entries in `blockPayload.js` behind the Reader recipe; do not change existing entries.
+- **`ShowcaseWallBlock`** — full-bleed self-contained surface (Reader `readerArchiveBlock` pattern, but its own spatial model): a left **gallery spine** for navigation (not top tabs), a stage holding the masthead + **picture rail** + **full-bleed featured hero** + sets strip + wall grid + paired Materials/artist, and a bottom **caption bar**. Fetches works from `/verses/feed` (filtered `image_dominant`, read `showcase` projection), materials from Resource Core (`verse.library`), recipe state for setup. Avoids social chrome + signed-URL leaks. Supports a light/white-cube design-control mode.
+- **`showcaseWork` adapter** — Feed V2 post → work (projection → metadata → post fields).
+- **`ShowcaseWorkView`** — dedicated detail (Reader `verseReaderBlock` pattern): fetch `/verses/feed/item`, render lit stage + plaque + specs + materials; hydrate `resourceIds` via gated Resource Core; share/`focusPostId` aware.
+- **`ShowcaseComposer`** — create/edit via existing post endpoints with `metadata.showcase`; forces `image_dominant`; progressive disclosure; same-verse `resourceIds`.
+- **`ShowcaseMaterialsShelf`** — adapt `RecipeResourceMaterials`; variant label; visibility-gated.
+- **`SetsStrip` / `SetsLanes`** — series filter + lanes; board-optional.
+- **States** — owner/member/visitor; empties for wall/set/materials; skeletons; permission-denied; broken-media keeps the work openable.
+- **Mobile** — the spine collapses to a quiet bottom tab bar (The Wall / Works / Sets / Kit) and the caption bar hides; single column: masthead → scrollable sets → featured → two-up framed grid → materials; Work View full-screen; targets ≥ 44px; no horizontal overflow; lazy/windowed media decode.
 
 ---
 
-## 9. Data / API Mapping & Backend-Aware Design
+## 11. Command Provider Plan
 
-Existing contracts only. No new endpoints for v1.
+- **Add a provider** `showcaseCommands.js` + a line in the recipe provider registry + a display label (mirror Reader). Recipe commands are skipped when no recipe key resolves; role-gate to self-verse/recipe + non-visitor for owner actions.
+- **Runtime bridge** — `SHOWCASE_RUNTIME_ACTION` event bridged in `verseNav.jsx` (mirror Reader's runtime-action bridge) so command-panel intents drive local wall UI.
+- **Commands:** `showcase:new-work`, `showcase:feature-work`, `showcase:manage-wall`, `showcase:open-sets`, `showcase:open-materials`, `showcase:add-material`, `showcase:edit-statement`, `showcase:share-wall`, `showcase:share-work`, `showcase:design-wall`, `showcase:view-setup`, `showcase:report-wall`.
+- **Resource commands** stay generic (open/search/add link/add text/upload/import pack), but Showcase setup copy points owners at add-work / feature / add-material.
+- **Avoid:** chat-room, channel-management, discovery-rail, scheduler/cadence, prompt/gathering, marketplace commands.
 
-| Endpoint / system | Feeds | Rule |
+---
+
+## 12. Setup Journey
+
+Setup tasks reuse the existing `setup_tasks` / `COMPLETE_SETUP_TASK` system. Keys → labels:
+
+| Task key | Owner-facing label | Intent |
 |---|---|---|
-| `GET /verses/feed` | works list | Filter `contentFamily = text_only`; read `metadata.reader`; group by `topic`/`topicKey` or hashtags. |
-| `GET /verses/feed/item` | Reader View | Requires metadata included; render `metadata.reader.*` + body; fetch referenced resources by `resourceIds`. |
-| `GET /verses/:id/resources?scope_type=verse` | Reference Shelf | `scope_id = null`. Visual filters only. |
-| `POST /verses/.../posts/create` · `/update` | Composer | Send `metadata.reader`; force `text_only`; normalise topic → hashtags + metadata; validate `resourceIds` same-verse. |
-| `GET /verses/:id/recipeState` | owner setup | `setup_tasks` rows drive done-state. |
-| `POST /verses/:id/setupTasks/:taskKey/done` | setup task | Reader task keys (§10). |
-| share system (`verse-post`) | share archive / work | Work share uses `metadata.reader.title` + `excerpt`. Destination unchanged. |
+| `add-wall-statement` | Add a wall statement | `SHOWCASE_EDIT_STATEMENT` |
+| `publish-first-work` | Publish your first work | `SHOWCASE_NEW_WORK` |
+| `add-work-details` | Add work details | `SHOWCASE_EDIT_WORK` |
+| `feature-first-work` | Feature one work | `SHOWCASE_FEATURE_WORK` |
+| `add-first-material` | Add a material | `SHOWCASE_ADD_MATERIAL` |
+| `create-first-series` | Create a series | `SHOWCASE_MANAGE_SETS` |
+| `share-showcase` | Share the wall | `SHOWCASE_SHARE_WALL` |
 
-### 9.1 Metadata preservation (risk)
-Reader depends on `metadata.reader` surviving create/update round-trips. **Surface a visible metadata field only if the backend preserves it.** Confirm at audit. If a field is not yet preserved, hide its UI rather than faking it.
-
-### 9.2 Longform body — two modes (don't block MVP)
-- **Mode A:** body stored directly as post `text_content`.
-- **Mode B:** excerpt/summary in the post; full paper/PDF stored as a resource via `resourceIds`. Reader View renders the excerpt + the attached PDF.
-
-The composer is designed to work either way. **Do not** design PDF annotation or rich document editing.
-
-### 9.3 Per-work resources
-Represented through `metadata.reader.resourceIds`. No new resource scopes. If absent, Reader View falls back to the general Reference Shelf.
-
-### 9.4 Featured works
-`metadata.reader.featured = true`. No featured table. Empty featured degrades gracefully (owner prompt / hide).
+**Completion behaviour.** The strip shows for owner/admin until all tasks complete (or dismissed), then collapses. `create-first-series` appears only when boards are exposed (otherwise series is satisfied by a work carrying a series label). Copy stays plain — no jargon.
 
 ---
 
-## 10. Owner Setup Tasks
+## 13. Share / Focus Plan
 
-Supplied as `firstRunTasks` to the reused `ownerSetupBlock`. Each `{ key, label, hint, intent }`; done-state via `recipeState.setup_tasks`.
+- **Share wall** — verse-level share, unchanged destination; title/description from wall name + statement.
+- **Share public work** — verse-post share; title/description from `metadata.showcase.title` + `statement`.
+- **Block private share** — private/member works expose no public share affordance; Work View shows a safe "not shareable" / "members only" state.
+- **focusPostId** — a shared work link lands inside the wall and opens the **Showcase Work View** (not social post focus). Visitor sees only the public version; gated materials stay gated.
 
-| Task key | Action / intent |
+---
+
+## 14. Testing And QA Plan
+
+- **Backend contract tests** — `metadata.showcase` validation (allow only under recipe; strip/clamp/coerce); create persistence; update merge-preserve; same-verse `resourceIds`/`coverResourceId` validation; feed-list + feed-item `showcase` projection; visibility projection; share enrichment.
+- **Catalog/compiler tests** — recipe materialises (variants, setup, command capabilities, primitive bindings); compiler emits `showcaseWall` for the gallery route under the recipe; roadmap flips to implemented; builder copy consistent (backend vs `verseBuilderCatalog.js`).
+- **Frontend build/unit** — adapter normalisation; shelf visibility gating; composer writes `metadata.showcase`; ordering (featured → displayOrder → latest).
+- **Resource privacy** — no signed/private URLs in DOM/cards; gated access only; unauthorised viewers never receive private/member resources.
+- **Browser acceptance** — desktop/tablet/phone; owner/member/visitor; empties; Work View; focusPostId landing; share wall + share public work; private-not-shareable.
+- **Live proof** — see §15 Phase 5.
+- **Fresh-user UX pass** — see §15 Phase 6.
+
+---
+
+## 15. Implementation Phases
+
+> Mergeable, ordered. Each phase ships its own report under `docs/recipes/showcase-wall/reports/`. Do not bundle phases.
+
+### Phase 0 — Preflight Audit
+- **Purpose:** verify current `gallery_showcase`, feed, media, share, resource, board, command contracts before writing code.
+- **Answer:** Can image posts preserve showcase metadata today? (No — create/update only handle Reader metadata.) Which feed endpoints omit metadata/visibility? Does Resource Core support Materials with `verse.library` only? (Yes.) Does the generic gallery route need replacement? (Yes.) Are boards safe for MVP Sets? (Optional only.) What live proof is required?
+- **Executor:** backend-leaning recon agent. **Files (read-only):** `diversityCatalog.cjs`, `compiler.cjs`, `verseService.js`, `verseResourceSchemas.js`, `verseResourceService.js`, `resourcePackRegistry.js`, boards model/service, command registry.
+- **Acceptance gate:** a written audit confirming no new tables/scopes needed and listing exact insertion points. **Report:** `phase0_preflight_audit.md`.
+
+### Phase 1 — Backend / Data Contract
+- **Purpose:** add guarded `metadata.showcase` support.
+- **Includes:** showcase metadata helper (validate/strip/clamp/coerce under recipe guard); create preservation; update merge-preserve; same-verse `resourceIds`/`coverResourceId` validation; feed-list projection; feed-item projection; visibility projection; share title/statement enrichment (if low-risk); backend contract tests; live data proof if credentials available.
+- **Executor:** backend agent. **Files:** `verseService.js` (post create/update, feed list/item, projection), `schemas/versePostUpdateSchema.js`, `shareArch/shareService.js`, `sharedModels.js`.
+- **Acceptance gate:** metadata survives create + update; projection present on list + item; resource validation rejects cross-verse IDs; tests green. **Report:** `phase1_backend_data_contract_report.md`.
+
+### Phase 2 — Catalog / Compiler Foundation
+- **Purpose:** make Showcase Wall a real recipe in catalog/compiler/builder.
+- **Includes:** add `gallery_showcase.recipes.showcase_wall` (variants/starters/setup/primitive bindings/command capabilities); builder presentation copy; roadmap planned→implemented; presentation defaults force masonry; compiler emits `showcaseWall`; frontend block-registration scaffold; resource pack metadata (`showcase-wall-starter-kit`); contract tests.
+- **Executor:** catalog/compiler agent. **Files:** `diversityCatalog.cjs`, `builderPresentationCatalog.cjs`, `builderCatalog.cjs`, `compiler.cjs`, `resourcePackRegistry.js`, `resourcePackPlacementResolver.js`, `blockPayload.js`, `verseBuilderCatalog.js`, `recipeInstanceService.js`.
+- **Acceptance gate:** recipe selectable in builder; compiler route emits `showcaseWall`; copy consistent. **Report:** `phase2_catalog_compiler_report.md`.
+
+### Phase 3 — Frontend Product Surface
+- **Purpose:** build the real Showcase Wall UI (to `designSpecs.html`).
+- **Includes:** `ShowcaseWallBlock` (left gallery spine nav, picture rail, full-bleed featured hero, bottom caption bar); `showcaseWork` adapter; wall grid of hung framed works; sets strip/lanes; Materials/Press Kit shelf; `ShowcaseWorkView`; composer; owner/member/visitor states; empties; light/white-cube mode; mobile (spine → bottom tabs); share/`focusPostId`.
+- **Executor:** frontend agent. **Files (new):** `blocks/features/showcaseWallBlock.jsx`, `blocks/features/showcase/showcaseWork.js`, `ShowcaseComposer.jsx`, `ShowcaseMaterialsShelf.jsx`, `verseShowcaseWorkBlock.jsx`. **Files (touched):** `feedBlock.jsx` (route open → Work View for showcase posts), `Verse.jsx`, layout/region.
+- **Acceptance gate:** matches the design spec across breakpoints + roles; no social-feed UI reused unchanged; no signed-URL leaks. **Report:** `phase3_frontend_surface_report.md`.
+
+### Phase 4 — Commands / Setup / Resource Pack
+- **Purpose:** wire owner workflows + starter supports. (May merge into Phase 3 if small, but must be accounted for.)
+- **Includes:** `showcaseCommands.js` provider + registry line + label; `SHOWCASE_RUNTIME_ACTION` bridge in `verseNav.jsx`; setup task actions; materials/resource commands; starter resource pack import; design/stats/report commands.
+- **Executor:** frontend/commands agent. **Files:** `commands/providers/recipes/showcaseCommands.js`, `recipeProviderRegistry.js`, `commandRegistry.js`, `verseNav.jsx`.
+- **Acceptance gate:** every command is honest (no unhandled intent); role-gated; setup advances correctly. **Report:** `phase4_commands_setup_report.md`.
+
+### Phase 5 — Live E2E QA + Hardening
+- **Purpose:** prove the recipe works live and patch bugs.
+- **Includes:** create a fresh Showcase Wall verse; enter runtime; publish a visual work; edit it; feature it; attach a material; open Work View; share work/wall; `focusPostId` landing; owner/member/visitor tests; resource-privacy test; mobile/browser acceptance; zero-residue cleanup.
+- **Executor:** QA agent with live credentials. **Acceptance gate:** all flows pass live; the Phase-1-style feed metadata/visibility omission is specifically re-checked on the live self-verse feed pool. **Report:** `phase5_live_e2e_report.md`.
+
+### Phase 6 — Fresh-User UX Acceptance
+- **Purpose:** prove a normal user understands and uses the recipe. (May merge with Phase 5.)
+- **Includes:** creator-option clarity; first owner screen; no jargon; not over-explained; composer friendliness; materials-shelf clarity; visitor comprehension; mobile first-use; copy cleanup.
+- **Executor:** UX-acceptance agent. **Acceptance gate:** the §1 "I walked into a quiet gallery…" bar is met with three works. **Report:** `phase6_fresh_user_ux_report.md`.
+
+---
+
+## 16. MVP Boundary
+
+**Must include.** Catalog recipe entry; builder copy + roadmap flip; compiler `showcaseWall` emission; `ShowcaseWallBlock`; work adapter; Work View; guarded `metadata.showcase` create/update preservation; feed-list + feed-item projection; image-dominant works on existing posts; featured behaviour; base fields (title, statement, medium, year, series, credits); materials via `verse.library`; materials/press-kit shelf with permission-gated access; owner setup checklist; Showcase command provider; safe public share + focus; owner/member/visitor states; empties (wall/materials); mobile; fresh-verse acceptance proof; browser visual proof.
+
+**Should include if low-risk.** Optional board-backed Sets display; `displayOrder`; `coverResourceId`/cover selection if media helpers make it easy; showcase-specific share title/description; starter resource pack; basic stats via existing analytics.
+
+**Post-MVP.** Work-scoped resources; exhibit-scoped resources; drag-and-drop wall ordering; advanced wall sections; downloadable press package; public inquiry/commission CTA; work-view analytics; first-class Work/Exhibit tables; deep board/resource integration; rich curator tools.
+
+**Must not include in MVP.** New DB tables; new Resource Core scopes; marketplace/sales; chat rooms/channels; discovery rails; scheduler/cadence/prompt/gathering; generic feed-only surface; hardcoded production starter posts; any private/signed URL leak; internal implementation terminology in product copy.
+
+---
+
+## 17. Risks And Mitigations
+
+| Risk | Severity | Evidence | Mitigation |
+|---|---|---|---|
+| Shipping a renamed feed | High | Gallery route emits generic feed today | Dedicated `showcaseWall` block + `ShowcaseWorkView`; enforce the §1 distinctiveness test in QA |
+| Showcase metadata not preserved | High | Create/update handle Reader metadata only | Guarded `metadata.showcase` helper + update merge-preserve (Phase 1) |
+| Feed responses omit metadata/visibility | High | Reader Phase-4 live bug | Add `showcase` projection on list + item; re-verify live (Phase 5) |
+| Private resource leak | High | Resource access is permission-gated; shelves must not expose signed URLs | Use Resource Core gated access only; never embed signed/private URLs |
+| Boards pull toward Reference Library | Medium | `boards_collections` is board-first | Boards are optional Sets, not the MVP backbone |
+| Style defaults don't guarantee masonry | Medium | Archetype defaults to `minimal` (list/stack) | Recipe explicitly sets gallery/masonry presentation defaults |
+| Share copy stays generic | Medium | Reader-only share fields today | Add showcase title/statement enrichment (MVP-if-easy) |
+| Product copy overpromises | Medium | Roadmap only says planned | Keep MVP copy to works/wall/materials/featured/sets |
+| Naming collision with `builder_config.showcase` | Low–Med | Verse-preview showcase normalisation exists | Keep work-level `metadata.showcase` distinct from verse-preview showcase |
+
+**Open questions for product** (decide before Phase 1): exact required `metadata.showcase` fields; Sets in MVP or post-MVP; hide vs quietly show social engagement; share enrichment in MVP; which starter variant ships first.
+
+---
+
+## 18. Design Spec Mapping
+
+How `designSpecs.html` maps to implementation:
+
+| Design spec element | Implementation component |
 |---|---|
-| `add-archive-description` | open archive/profile settings |
-| `complete-author-bio` | open profile editor |
-| `choose-topics` | open topic preset/config |
-| `publish-first-work` | open Reader work composer |
-| `add-first-reference` | open Resource add flow |
-| `feature-work` | open work picker / feature action |
-| `share-reader` | open share flow |
-
-If a task can't be wired yet, render it as a passive checklist item — never fake functionality.
-
----
-
-## 11. Command Panel & Share
-
-**Reader command provider (no chat-first actions):** New work · Manage topics · Feature work · Edit author profile · Open references · Share archive. Existing resource commands stay under the Resource provider (Add link / Add text / Upload file/PDF / Import resource pack).
-
-**Share:** entire Reader Verse and individual work, both via the existing `verse-post` route. Work share pulls `metadata.reader.title` + `excerpt`. Subtle but accessible: *Share archive · Share work · Copy link*.
+| Wall Home runtime (spine, masthead, picture rail, featured hero, grid, caption) | `ShowcaseWallBlock` |
+| Left gallery spine navigation (rooms, not top tabs) | `ShowcaseWallBlock` nav region + recipe route |
+| Picture rail + hung framed work + plaque, red "Selected" dot | `FramedWork` / `FeaturedPanel` (within the block) |
+| Full-bleed featured wall hero | `FeaturedPanel` |
+| Bottom caption bar (gallery wall-text, updates per screen) | `ShowcaseWallBlock` caption region |
+| Work View (lit stage, plaque, specs, materials) | `ShowcaseWorkView` (`verseShowcaseWorkBlock.jsx`), opened via `focusPostId` |
+| Materials / Press Kit shelf (All / Documents / Links / Notes) | `ShowcaseMaterialsShelf` over `verse.library` (adapt `RecipeResourceMaterials`) |
+| Sets strip + gallery-room lanes | `SetsStrip` / `SetsLanes` on `metadata.showcase.series` |
+| Composer (primary/secondary/advanced) | `ShowcaseComposer` writing `metadata.showcase` |
+| Owner setup strip | existing setup-task system + §12 keys |
+| Empty states (owner/visitor) | `ShowcaseEmptyStates` |
+| Visibility tags, red dot, status chips (icon + label) | shared atoms; never colour-only |
+| Atrium graphite palette (+ optional light white-cube mode) / type roles | recipe design-control defaults; quiet chrome so works carry colour |
+| Audience / device / content toggles | runtime role + breakpoint + populated/empty states |
 
 ---
 
-## 12. Responsive / Mobile
+## 19. Handoff Packet
 
-Mobile is first-class. **Desktop:** main column + sticky rail (curator · stats · shelf). **Tablet:** rail collapses under works; two-column featured. **Phone:** single column — masthead → scrollable topic chips → latest → works list → reference shelf → about — with a quiet bottom tab bar. Reader View on phone: comfortable typography, metadata above body, resources below, subtle sticky back/share only. **No horizontal overflow, no compressed cards, no desktop-only side rails. Tap targets ≥ 44px.**
+**For the first implementation agent (start at Phase 0 → Phase 1):**
 
----
+Build `gallery_showcase.showcase_wall` as a *real recipe surface*, not a prettier feed. The platform reuses almost all plumbing — Feed V2 posts, media, visibility, Resource Core (`verse.library`), share, command panel, optional boards. The value is the **work-level contract** (`metadata.showcase`) plus the **wall/work presentation layer**. Apply Reader's implementation discipline to a visual portfolio product.
 
-## 13. Accessibility / Readability
+1. **Phase 0:** confirm insertion points; confirm no new tables/scopes.
+2. **Phase 1:** add guarded `metadata.showcase` create/update preservation, same-verse resource validation, feed list + item projection, share enrichment if low-risk. This is the foundation everything else reads.
+3. **Phase 2:** add the recipe overlay + variants/starters/setup/commands; emit `showcaseWall`; flip the roadmap; force gallery presentation defaults.
+4. **Phase 3:** build `ShowcaseWallBlock`, the `showcaseWork` adapter, the Work View, materials shelf, composer, empties, mobile — to `designSpecs.html`.
+5. **Phase 4:** wire the Showcase command provider + runtime bridge + starter pack.
+6. **Phase 5–6:** prove live across owner/member/visitor on desktop + mobile; resource-privacy + `focusPostId` proofs; fresh-user clarity pass.
 
-Text-first → readability is not optional. Strong contrast (AA on the dark canvas; verify brass/slate on panels), readable sizes (body ≥ 17px mobile), clear focus rings, semantic headings, visible link states, large tap targets, no tiny unreadable metadata. Selection and status are **never color-only** (icon + label + ring). Respect `prefers-reduced-motion` (render content, not pre-animation hidden states). Body reading must be pleasant for long sessions.
+**Keep resources at `verse.library`. No new tables. No new scopes. No social-feed dominance. No signed-URL leaks. Gallery language in all product copy.**
 
----
-
-## 14. States To Design (all covered in the HTML spec)
-
-1. New empty Verse · owner · 2. New empty Verse · visitor · 3. One work + one reference · 4. Multiple topics · 5. Featured works · 6. Empty topic · 7. Empty reference shelf · 8. Reader View · no resources · 9. Reader View · attached PDF/link · 10. Member-only resource visibility · 11. Archived/removed resource hidden · 12. Mobile archive home · 13. Mobile Reader View · 14. Share / `focusPostId` landing.
-
----
-
-## 15. Empty-State Copy (canonical)
-
-**Empty Archive Home — owner:** *"This Reader Verse is ready for its first work. Add an essay, paper, PDF, or reference to begin building the archive."* Actions: Publish first work · Add reference · Edit archive profile.
-**— visitor:** *"This archive has not published its first work yet."*
-
-**Empty Works — owner:** *"No works have been published yet. Start with an essay, paper entry, research note, or PDF-backed archive record."* Actions: Publish first work · Add PDF reference.
-
-**Empty Topic — owner:** *"No works filed here yet. Use this topic for related papers, notes, essays, or references."* Action: Add work to this topic. **— visitor:** *"No public works are filed under this topic yet."*
-
-**Empty Reference Shelf — owner:** *"No references yet. Add PDFs, links, source files, or notes that support this archive."* Actions: Add PDF · Add link · Add text note. **— visitor:** *"No public references have been added yet."*
-
----
-
-## 16. Implementation Order
-
-1. Add the Reader recipe to the catalog/presentation.
-2. Emit the `readerArchive` feature from the compiler.
-3. Build `ReaderArchiveBlock` using the existing feed + resources.
-4. Add the Reader metadata-preserving work adapter (composer write path).
-5. Enhance `verseReaderBlock` for `metadata.reader`.
-6. Add the Reference Shelf presentation over `verse.library`.
-7. Add setup tasks + the Reader command provider.
-8. Polish share metadata.
-9. Verify desktop / tablet / mobile.
-
----
-
-## 17. Anti-Bloat Rules
-
-**Do not design or require:** issue lifecycle · peer review · comments-as-primary · chat rooms · boards · discovery rail · citation graph · DOI · advanced search · annotation system · new resource scopes · new works/author/topic tables · ranking/trending. Reader is deep through *structure, typography, organisation, source support, author identity, empty states, shareability, clarity* — not features.
-
----
-
-## 18. Definition of Done / QA Checklist
-
-**Design is complete only if it defines** (all present here + in the HTML spec): Archive Home · Works Index · Reader View · Reference Shelf · Author/Profile strip · Topic chips · Owner setup · Empty states · Work composer · Mobile versions · Reused components · New components · Required data fields · Interaction flows · Implementation blueprint · QA checklist.
-
-**QA (GREEN):**
-- [ ] Archive feels intentional with a single work.
-- [ ] Reader View opens from `focusPostId` (share landing).
-- [ ] `metadata.reader` survives create/update.
-- [ ] No social-feed UI reused unchanged.
-- [ ] PDFs / links / files / notes filter correctly in the shelf.
-- [ ] Owner empties show actions; visitor empties stay calm.
-- [ ] No horizontal overflow on phone; tap targets ≥ 44px; AA contrast.
-- [ ] No new tables, scopes, or routes introduced.
-- [ ] Share archive **and** share work both work via `verse-post`.
-- [ ] Member-only / removed resources hide correctly per viewer.
-- [ ] Reader command provider exposes no chat-first actions.
-- [ ] `metadata.reader.featured` drives featured; empty featured degrades.
-
----
-
-## 19. Risks & Deferrals
-
-**Risks:** metadata round-trip not preserved (gate visible fields on it); longform `text_content` length limits (fall back to Mode B); resource visibility leakage across viewers (enforce per-viewer filtering); accidental social-feed reuse (the archive block is mandatory).
-
-**Deferred (out of v1):** longform rich editing, PDF annotation, advanced search, citation graph, peer review, comments, new skins beyond Ink/Paper. Future placeholders must not distract from the core archive.
-
-*End of blueprint. This document is the system + implementation contract; `Reader Recipe Design Spec.html` is the authoritative visual source. Build to both.*
+The bar: *a visitor walks into a quiet gallery, knows whose wall it is and what it shows, knows which piece to open first, understands each work, can reach the press materials, and can share a single piece — and it feels intentional with only three works.*

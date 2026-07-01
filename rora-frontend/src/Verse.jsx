@@ -42,6 +42,8 @@ const SELF_VERSE_BLEED_BLOCKS = new Set([
   // must render with ZERO block chrome so it reads as one immersive reading
   // room instead of a centered card.
   "readerArchive",
+  // Showcase Wall owns the wall shell and should not render inside card chrome.
+  "showcaseWall",
 ]);
 
 function resolveBlockShell(feature, blockMode, shellOverride = null) {

@@ -563,6 +563,62 @@ const RECIPE_PRESENTATION = Object.freeze({
     },
     capabilities: ['publishingArchive', 'readerWorks', 'referenceShelf', 'authorIdentity', 'sharedResources', 'moderation', 'analytics', 'designControls', 'commandPanelSetup'],
   },
+  showcase_wall: {
+    userFacingName: 'Showcase Wall',
+    shortDescription:
+      'A gallery wall for presenting visual work with statements, credits, series, and nearby materials.',
+    longDescription:
+      'Showcase Wall turns a Gallery Verse into a calm wall for visual work. ' +
+      'Owners publish image works with titles, statements, medium, year, credits, and series; feature a piece; and keep press or studio materials close by. ' +
+      'It opens as a wall instead of a generic image feed.',
+    primaryJob: 'Show visual work as a wall, not a feed.',
+    audience: 'Artists, photographers, designers, studios, curators, and visual archives.',
+    productPromise:
+      'A work-first wall with featured pieces, series labels, setup tasks, and a materials shelf.',
+    coreBehaviors: [
+      'Image works are presented as framed pieces with context.',
+      'A featured work gives visitors a clear first piece to open.',
+      'Series labels group related works without requiring boards.',
+      'Materials collect press notes, lookbooks, links, files, and credits.',
+      'Showcase Wall opens as a dedicated wall surface instead of a generic feed.',
+    ],
+    bestFor:
+      'Artist portfolios, photography walls, studio lookbooks, exhibition pages, visual archives, and curated bodies of work.',
+    notFor:
+      'Sales funnels, commissions, drag-and-drop exhibition design, chat rooms, discovery feeds, or social image posting.',
+    examples: [
+      { title: 'Artist portfolio', description: 'Featured pieces, a wall statement, press notes, and series.' },
+      { title: 'Studio lookbook', description: 'Projects, client credits, lookbook files, and grouped sets.' },
+      { title: 'Exhibition wall', description: 'A show statement, sequenced works, catalogue material, and featured piece.' },
+    ],
+    menu: {
+      eyebrow: 'Recipe',
+      title: 'Showcase Wall',
+      subtitle: 'Gallery wall for visual work',
+      badge: 'Live',
+      cardTone: 'minimal',
+      recommendedFor: 'You want work to feel framed with statements, credits, series, and materials.',
+      avoidIf: 'You need chat, marketplace flows, drag-and-drop wall design, or a fast social feed.',
+    },
+    visual: {
+      thumbnailKind: 'gallery',
+      icon: 'frame',
+      accent: '#cf4a3a',
+      swatch: { primary: '#cf4a3a', surface: '#0b0b0d', rail: '#111115' },
+      layoutSketch: {
+        kind: 'one_region_gallery_wall',
+        regions: [
+          { id: 'center', label: 'Wall', role: 'Showcase wall', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Wall', body: 'Framed works with plaques and statements.' },
+        { title: 'Featured', body: 'One selected piece leads the wall.' },
+        { title: 'Materials', body: 'Press notes, links, files, and credits.' },
+      ],
+    },
+    capabilities: ['showcaseWorks', 'materialsShelf', 'mediaFeed', 'boards', 'sharedResources', 'designControls', 'commandPanelSetup'],
+  },
 });
 
 // ─── Capability vocabulary (dynamic recipe contract — parkingLot §4.7/§5) ───
@@ -596,6 +652,8 @@ const CAPABILITY_VOCABULARY = Object.freeze({
   publishingArchive: { label: 'Publishing Archive',  description: 'A quiet archive shell for longform works and durable browsing.',    category: 'structure' },
   readerWorks:       { label: 'Reader Works',        description: 'Text-first works presented as a calm archive instead of social posts.', category: 'core' },
   referenceShelf:    { label: 'Reference Shelf',     description: 'PDFs, links, notes, and files organized through the Verse Library.', category: 'core' },
+  showcaseWorks:     { label: 'Showcase Works',      description: 'Image works presented as framed pieces with titles, statements, and credits.', category: 'core' },
+  materialsShelf:    { label: 'Materials Shelf',     description: 'Press notes, studio files, links, and credits kept near the wall.', category: 'core' },
   authorIdentity:    { label: 'Author Identity',     description: 'Curator and author context from existing Verse identity/profile data.', category: 'community' },
   memberDirectory:   { label: 'Members',             description: 'A member directory and presence rail.',                            category: 'community' },
   sharedResources:   { label: 'Resource Library',    description: 'Shared links, notes, and public-safe files can be managed after creation from Command Panel.', category: 'owner' },
@@ -778,6 +836,163 @@ const VARIANT_PRESENTATION = Object.freeze({
         { title: 'Topics', body: 'Documentation · Decisions · References · Reports · Changelog' },
         { title: 'Works', body: 'Documentation entries with source labels.' },
         { title: 'Shelf', body: 'Files and notes in the Reference Shelf.' },
+      ],
+    },
+  },
+  // ── Showcase Wall variants (visual wall — no chat or marketplace) ─────────
+  artist_portfolio: {
+    userFacingName: 'Artist Portfolio',
+    shortDescription: 'A portfolio wall for featured works, statements, series, and a press kit.',
+    longDescription:
+      'Artist Portfolio is for artists, photographers, illustrators, and makers who want their work to read as a wall. ' +
+      'It emphasizes featured pieces, title/statement context, medium and year, series labels, and a nearby press kit.',
+    useCase: 'A public portfolio wall for a body of visual work.',
+    bestFor: 'Artists, photographers, illustrators, makers, and small visual archives.',
+    notFor: 'Fast posting, chat, sales checkout, commissions, or drag-and-drop exhibition design.',
+    audience: 'Creators and curators presenting image-dominant work.',
+    examples: [
+      { title: 'Portfolio wall', description: 'Featured pieces, series labels, and a press kit.', suggestedName: 'Studio Wall' },
+    ],
+    ownerLoop:
+      'Add works, write statements, feature a piece, group works into series, and keep press materials nearby.',
+    memberLoop:
+      'Browse the wall, open works for context, and access permitted materials.',
+    emptyStatePromise:
+      'A fresh Artist Portfolio opens with setup tasks for the wall statement, first work, featured piece, material, series, and share link.',
+    populatedStatePromise:
+      'The wall carries featured work, framed entries, series labels, and a Press Kit shelf.',
+    suggestedChannelsExplanation:
+      'No channels. Showcase Wall uses works, series, and materials instead of chat structure.',
+    visualIdentityExplanation:
+      'Graphite gallery surface with a selected-work accent and quiet museum-wall spacing.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Artist Portfolio',
+      subtitle: 'Featured work and press kit',
+      badge: 'Default',
+      cardTone: 'minimal',
+      recommendedFor: 'You want a portfolio that feels like a gallery wall.',
+      avoidIf: 'You want a social image grid or sales flow.',
+    },
+    visual: {
+      thumbnailKind: 'gallery',
+      icon: 'frame',
+      accent: '#cf4a3a',
+      swatch: { primary: '#cf4a3a', surface: '#0b0b0d', rail: '#111115' },
+      layoutSketch: {
+        kind: 'one_region_gallery_wall',
+        regions: [
+          { id: 'center', label: 'Wall', role: 'featured · works · series · materials', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Featured', body: 'A selected piece leads the wall.' },
+        { title: 'Series', body: 'Works grouped by portfolio series.' },
+        { title: 'Press Kit', body: 'Notes, links, files, and credits.' },
+      ],
+    },
+  },
+  studio_lookbook: {
+    userFacingName: 'Studio Lookbook',
+    shortDescription: 'A studio wall for projects, client credits, sets, and lookbook materials.',
+    longDescription:
+      'Studio Lookbook is for studios, agencies, fashion teams, and product teams. ' +
+      'It presents image works as projects with client or credit context, project series, and studio materials nearby.',
+    useCase: 'A polished wall for project images, campaign sets, and lookbook files.',
+    bestFor: 'Studios, agencies, fashion/product teams, art directors, and design archives.',
+    notFor: 'Chat rooms, live project management, sales CRM, or marketplace listings.',
+    audience: 'Creative teams presenting visual project work.',
+    examples: [
+      { title: 'Studio lookbook', description: 'Project series, credits, and a lookbook file shelf.', suggestedName: 'Lookbook Wall' },
+    ],
+    ownerLoop:
+      'Publish project works, add credits, group them into sets, feature a project, and keep studio materials nearby.',
+    memberLoop:
+      'Scan project sets, open work details, and access permitted lookbook materials.',
+    emptyStatePromise:
+      'A fresh Studio Lookbook opens with setup tasks for statement, first work, details, featured project, material, series, and share link.',
+    populatedStatePromise:
+      'The wall reads as project sets with credits, featured work, and Studio Materials.',
+    suggestedChannelsExplanation:
+      'No channels. Sets are series labels first; boards can support richer grouping later.',
+    visualIdentityExplanation:
+      'Cool graphite and studio spacing with image-first masonry rhythm.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Studio Lookbook',
+      subtitle: 'Projects, credits, materials',
+      badge: 'Studio',
+      cardTone: 'cool',
+      recommendedFor: 'You present project imagery and supporting studio materials.',
+      avoidIf: 'You need a task board, CRM, or chat-led workspace.',
+    },
+    visual: {
+      thumbnailKind: 'gallery',
+      icon: 'images',
+      accent: '#9fb2c9',
+      swatch: { primary: '#9fb2c9', surface: '#11141b', rail: '#181c25' },
+      layoutSketch: {
+        kind: 'one_region_gallery_wall',
+        regions: [
+          { id: 'center', label: 'Lookbook', role: 'projects · sets · credits · materials', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Projects', body: 'Campaign and studio work entries.' },
+        { title: 'Credits', body: 'Client, location, and collaborator notes.' },
+        { title: 'Materials', body: 'Lookbook files and supporting links.' },
+      ],
+    },
+  },
+  exhibition_wall: {
+    userFacingName: 'Exhibition Wall',
+    shortDescription: 'An exhibition wall for a show statement, featured piece, sequence, and catalogue materials.',
+    longDescription:
+      'Exhibition Wall is for gallery shows, student showcases, curated archives, and temporary exhibitions. ' +
+      'It emphasizes a wall statement, works in sequence, a selected piece, and exhibit materials.',
+    useCase: 'A calm exhibition page with sequenced works and support materials.',
+    bestFor: 'Gallery shows, school showcases, curated visual archives, and exhibition records.',
+    notFor: 'Marketplace sales, event scheduling, ticketing, or drag-and-drop floor plans.',
+    audience: 'Curators, artists, galleries, schools, and visual archive owners.',
+    examples: [
+      { title: 'Exhibit wall', description: 'Statement, selected piece, sequenced works, and catalogue links.', suggestedName: 'Exhibition Wall' },
+    ],
+    ownerLoop:
+      'Write the statement, publish works, feature one piece, sequence series labels, and add exhibit materials.',
+    memberLoop:
+      'Read the statement, move through works, and open permitted catalogue materials.',
+    emptyStatePromise:
+      'A fresh Exhibition Wall opens with tasks for statement, first work, details, featured piece, material, series, and share link.',
+    populatedStatePromise:
+      'The wall feels like an exhibition with selected work, sequenced entries, and Exhibit Materials.',
+    suggestedChannelsExplanation:
+      'No channels. Showcase Wall keeps structure in works, series, and materials.',
+    visualIdentityExplanation:
+      'Museum-wall rhythm with a warm selected-work accent and restrained gallery chrome.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Exhibition Wall',
+      subtitle: 'Statement, sequence, catalogue',
+      badge: 'Exhibit',
+      cardTone: 'muted',
+      recommendedFor: 'You need an exhibition-like presentation of works.',
+      avoidIf: 'You need ticketing, commerce, or event scheduling.',
+    },
+    visual: {
+      thumbnailKind: 'gallery',
+      icon: 'gallery-horizontal',
+      accent: '#c2a35e',
+      swatch: { primary: '#c2a35e', surface: '#0b0b0d', rail: '#111115' },
+      layoutSketch: {
+        kind: 'one_region_gallery_wall',
+        regions: [
+          { id: 'center', label: 'Exhibit', role: 'statement · sequence · materials', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Statement', body: 'A wall statement introduces the show.' },
+        { title: 'Sequence', body: 'Works can be grouped by series.' },
+        { title: 'Catalogue', body: 'Exhibit materials stay nearby.' },
       ],
     },
   },
@@ -1572,6 +1787,103 @@ const STARTER_PRESENTATION = Object.freeze({
       ],
     },
   },
+  // ── Showcase Wall starters (setup tasks only — no rooms/channels) ──────────
+  starter_portfolio_wall: {
+    userFacingName: 'Portfolio Wall',
+    shortDescription: 'A portfolio starter for wall statement, first work, featured piece, series, and press kit.',
+    longDescription:
+      'Launches a Showcase Wall for an artist portfolio with setup tasks for the wall statement, first work, work details, featured piece, material, series, and share link.',
+    bestFor: 'Artists, photographers, illustrators, makers, and personal portfolios.',
+    menu: {
+      eyebrow: 'Starter',
+      title: 'Portfolio Wall',
+      subtitle: 'Statement · Works · Press Kit',
+      badge: 'Default',
+      cardTone: 'minimal',
+      recommendedFor: 'You want a portfolio wall with supporting press materials.',
+      avoidIf: 'You need chat, commerce, or a generic image feed.',
+    },
+    visual: {
+      thumbnailKind: 'gallery',
+      icon: 'frame',
+      accent: '#cf4a3a',
+      swatch: { primary: '#cf4a3a', surface: '#0b0b0d', rail: '#111115' },
+      layoutSketch: {
+        kind: 'one_region_gallery_wall',
+        regions: [
+          { id: 'center', label: 'Wall', role: 'statement · works · press kit', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Setup', body: 'Add wall statement · Publish first work' },
+        { title: 'Materials', body: 'Press kit notes, links, and files.' },
+      ],
+    },
+  },
+  starter_studio_lookbook: {
+    userFacingName: 'Studio Lookbook',
+    shortDescription: 'A lookbook starter for projects, credits, sets, and studio materials.',
+    longDescription:
+      'Launches a Showcase Wall for a studio lookbook with setup tasks for statement, first project, work details, featured project, material, series, and sharing.',
+    bestFor: 'Studios, agencies, fashion/product teams, and design archives.',
+    menu: {
+      eyebrow: 'Starter',
+      title: 'Studio Lookbook',
+      subtitle: 'Projects · Credits · Materials',
+      badge: 'Studio',
+      cardTone: 'cool',
+      recommendedFor: 'You need a visual project wall with supporting lookbook materials.',
+      avoidIf: 'You need task management, CRM, or chat.',
+    },
+    visual: {
+      thumbnailKind: 'gallery',
+      icon: 'images',
+      accent: '#9fb2c9',
+      swatch: { primary: '#9fb2c9', surface: '#11141b', rail: '#181c25' },
+      layoutSketch: {
+        kind: 'one_region_gallery_wall',
+        regions: [
+          { id: 'center', label: 'Lookbook', role: 'projects · credits · studio materials', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Projects', body: 'Publish visual project entries.' },
+        { title: 'Materials', body: 'Lookbook links, files, and notes.' },
+      ],
+    },
+  },
+  starter_exhibit_wall: {
+    userFacingName: 'Exhibition Wall',
+    shortDescription: 'An exhibition starter for statement, sequence, featured work, and exhibit materials.',
+    longDescription:
+      'Launches a Showcase Wall for an exhibition with setup tasks for statement, first work, work details, selected piece, catalogue material, series, and sharing.',
+    bestFor: 'Gallery shows, school showcases, curated archives, and exhibition records.',
+    menu: {
+      eyebrow: 'Starter',
+      title: 'Exhibition Wall',
+      subtitle: 'Statement · Sequence · Catalogue',
+      badge: 'Exhibit',
+      cardTone: 'muted',
+      recommendedFor: 'You want a show-like wall with catalogue materials nearby.',
+      avoidIf: 'You need ticketing, sales, or drag-and-drop floor plans.',
+    },
+    visual: {
+      thumbnailKind: 'gallery',
+      icon: 'gallery-horizontal',
+      accent: '#c2a35e',
+      swatch: { primary: '#c2a35e', surface: '#0b0b0d', rail: '#111115' },
+      layoutSketch: {
+        kind: 'one_region_gallery_wall',
+        regions: [
+          { id: 'center', label: 'Exhibit', role: 'statement · sequence · exhibit materials', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Statement', body: 'Open with wall context.' },
+        { title: 'Catalogue', body: 'Exhibit materials and credits nearby.' },
+      ],
+    },
+  },
   // ── Soft-presence starters (single room — no channels) ─────────────────────
   // PHASE 5A. These describe what a single-room Hybrid Club recipe launches
   // with in soft-presence terms (prompt · mood · presence · cadence) and never
@@ -1885,10 +2197,8 @@ const RECIPE_ROADMAP = Object.freeze({
     planned: [],
   },
   gallery_showcase: {
-    plannedCount: 1,
-    planned: [
-      { userFacingName: 'Showcase Wall', status: 'planned', summary: 'A spacious showcase recipe for portfolios.' },
-    ],
+    plannedCount: 0,
+    planned: [],
   },
   chat_community: {
     plannedCount: 0,

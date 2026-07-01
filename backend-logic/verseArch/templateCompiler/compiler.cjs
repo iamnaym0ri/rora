@@ -99,6 +99,7 @@ function compileVersePayload(templateKey, builderConfig, options) {
   // base archetype's three_region console.
   const isSoftPresenceRecipe = !!(recipe && recipe.shellKind === 'single-room');
   const isReaderRecipe = !!(recipe && builderConfig.archetype === 'editorial_journal' && recipeKey === 'reader');
+  const isShowcaseRecipe = !!(recipe && builderConfig.archetype === 'gallery_showcase' && recipeKey === 'showcase_wall');
   // PHASE 11UX Phase 3 — Variant + Mode resolution. The compiler accepts
   // `builderConfig.variant` and `builderConfig.mode` and gates them to
   // values the recipe declares. The variant supplies starter/visibility
@@ -206,12 +207,13 @@ function compileVersePayload(templateKey, builderConfig, options) {
     }
   }
 
-  const features = isSoftPresenceRecipe || isReaderRecipe
+  const features = isSoftPresenceRecipe || isReaderRecipe || isShowcaseRecipe
     // Single-room soft-presence recipes own no feed/boards/chat/discovery
     // surfaces. Suppressing them here removes the messages/board routes and
     // every side-region block, so the only route is the single-room lounge.
-    // Reader also owns a one-region archive surface; stale builder configs
-    // must not re-enable chat, boards, discovery, or gathering.
+    // Reader and Showcase Wall own one-region recipe surfaces; stale builder
+    // configs must not re-enable generic feed, boards, chat, discovery, or
+    // gathering around those recipe shells.
     ? { boards: false, chat_room: false, discovery_rail: false, gathering: false }
     : {
         boards:         archetype.defaultFeatures.boards === true,
@@ -230,6 +232,8 @@ function compileVersePayload(templateKey, builderConfig, options) {
 
   const feedFamily = isReaderRecipe
     ? 'text_only'
+    : isShowcaseRecipe
+      ? 'image_dominant'
     : FEED_CONTENT_FAMILIES.includes(builderConfig.feedFamily)
     ? builderConfig.feedFamily
     : archetype.defaultFeedFamily;
@@ -239,7 +243,7 @@ function compileVersePayload(templateKey, builderConfig, options) {
       ? builderConfig.feedCompositionMode
       : null;
 
-  const layoutPreset = isReaderRecipe
+  const layoutPreset = isReaderRecipe || isShowcaseRecipe
     ? 'one_region'
     : LAYOUT_PRESETS.includes(builderConfig.layoutPreset)
     ? builderConfig.layoutPreset
@@ -250,13 +254,13 @@ function compileVersePayload(templateKey, builderConfig, options) {
       : builderConfig.useDrawer === false
       ? false
       : archetype.defaultUseDrawer === true;
-  const navbarPreset = isReaderRecipe
+  const navbarPreset = isReaderRecipe || isShowcaseRecipe
     ? 'quiet'
     :
     typeof builderConfig.navbarPreset === 'string' && builderConfig.navbarPreset
       ? builderConfig.navbarPreset
       : archetype.defaultNavbarPreset;
-  const feedSort = isReaderRecipe
+  const feedSort = isReaderRecipe || isShowcaseRecipe
     ? 'latest'
     : builderConfig.feedSort === 'latest' || builderConfig.feedSort === 'trending'
     ? builderConfig.feedSort
@@ -266,6 +270,8 @@ function compileVersePayload(templateKey, builderConfig, options) {
     // route-safe surface key — never a template key, never an invented key.
     ? (DEFAULT_SURFACE_IDS.includes(recipe.defaultSurfaceKey) ? recipe.defaultSurfaceKey : 'feed')
     : isReaderRecipe
+      ? (DEFAULT_SURFACE_IDS.includes(recipe.defaultSurfaceKey) ? recipe.defaultSurfaceKey : 'feed')
+    : isShowcaseRecipe
       ? (DEFAULT_SURFACE_IDS.includes(recipe.defaultSurfaceKey) ? recipe.defaultSurfaceKey : 'feed')
     : (DEFAULT_SURFACE_IDS.includes(builderConfig.defaultSurface)
         ? builderConfig.defaultSurface
@@ -623,6 +629,17 @@ function compileVersePayload(templateKey, builderConfig, options) {
       ).map((topic) => String(topic || '')).filter(Boolean)
     : [];
 
+  const showcaseTopicPresets = isShowcaseRecipe
+    ? (
+        Array.isArray(recipeStarter?.showcaseTopics) && recipeStarter.showcaseTopics.length
+          ? recipeStarter.showcaseTopics
+          : (Array.isArray(variant?.showcaseTopics) ? variant.showcaseTopics : [])
+      ).map((topic) => String(topic || '')).filter(Boolean)
+    : [];
+  const showcaseMaterialsLabel = isShowcaseRecipe
+    ? String(recipeStarter?.materialsLabel || variant?.materialsLabel || 'Materials')
+    : null;
+
   const ownerSetupFeature = isReaderRecipe
     ? {
         type:   'ownerSetup',
@@ -678,6 +695,51 @@ function compileVersePayload(templateKey, builderConfig, options) {
       }
     : null;
 
+  const showcaseWallFeature = isShowcaseRecipe
+    ? {
+        type:   'showcaseWall',
+        order:  2,
+        region: 'center',
+        props: {
+          ui: withShellUi({
+            title:        builderConfig.name,
+            subtitle:     builderConfig.tagline || builderConfig.description || '',
+            recipeLabel:  recipe.userFacingName || recipe.label || 'Showcase Wall',
+            surfaceLabel: recipe.defaultSurfaceLabel || 'The Wall',
+            materialsLabel: showcaseMaterialsLabel,
+          }, shell, 'feed'),
+          data: {
+            recipeKey: 'showcase_wall',
+            verseType: verseTypeNs,
+            archetype: 'gallery_showcase',
+            mode: modeKey || null,
+            variant: variantKey || null,
+            starter: recipeStarterKey || null,
+            topicPresets: showcaseTopicPresets,
+            materialsLabel: showcaseMaterialsLabel,
+            suggestedObjects: recipe.suggestedObjects
+              ? JSON.parse(JSON.stringify(recipe.suggestedObjects))
+              : null,
+            resourceScope: { scopeType: 'verse', scopeId: null },
+            metadataPath: 'metadata.showcase',
+          },
+          behavior: {
+            recipe: 'showcase_wall',
+            endpoint: '/verses/feed',
+            autoFetch: true,
+            contentFamily: feedFamily,
+            defaultLayoutFamily: feedDefaults.layoutFamily,
+            defaultFocusMode: feedDefaults.focusMode,
+            sort: feedSort,
+            featuredWorks: true,
+            seriesFilters: true,
+            materialsShelf: true,
+            socialEngagementChrome: false,
+          },
+        },
+      }
+    : null;
+
   // ── Assemble the feed/lounge route by recipe + layout preset ────────────
   const feedRoute = isSoftPresenceRecipe
     ? {
@@ -705,6 +767,18 @@ function compileVersePayload(templateKey, builderConfig, options) {
           regions: { center: {} },
           features: [
             readerArchiveFeature,
+          ].filter(Boolean),
+        }
+    : isShowcaseRecipe
+      ? {
+          // Showcase Wall is a single full-bleed recipe surface. Phase 2
+          // emits the dedicated runtime shell only; the finished wall UI
+          // belongs to Phase 3.
+          id:      builderConfig.slug,
+          layout:  buildStackLayout(styleProfile?.route || {}),
+          regions: { center: {} },
+          features: [
+            showcaseWallFeature,
           ].filter(Boolean),
         }
     : assembleFeedRoute({
@@ -911,6 +985,10 @@ function buildManifest({
         readerTopics: Array.isArray(variant && variant.readerTopics)
           ? variant.readerTopics.map((t) => String(t || '')).filter(Boolean)
           : [],
+        showcaseTopics: Array.isArray(variant && variant.showcaseTopics)
+          ? variant.showcaseTopics.map((t) => String(t || '')).filter(Boolean)
+          : [],
+        materialsLabel: variant && variant.materialsLabel ? String(variant.materialsLabel) : null,
       } : null,
       // PHASE 11UX Phase 3 — Cleaned designProfile (the inputs the
       // builder accepted) and the resolved designTokens (the CSS vars
@@ -992,6 +1070,10 @@ function buildManifest({
         readerTopics: Array.isArray(recipeStarter.readerTopics)
           ? recipeStarter.readerTopics.map((t) => String(t || '')).filter(Boolean)
           : [],
+        showcaseTopics: Array.isArray(recipeStarter.showcaseTopics)
+          ? recipeStarter.showcaseTopics.map((t) => String(t || '')).filter(Boolean)
+          : [],
+        materialsLabel: recipeStarter.materialsLabel ? String(recipeStarter.materialsLabel) : null,
       } : null,
     } : null,
     runtime: {

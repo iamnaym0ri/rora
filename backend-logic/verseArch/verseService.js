@@ -36,6 +36,13 @@ import {
   isReaderManifest,
   READER_FEED_V2,
 } from "./recipes/readerMetadata.js";
+import {
+  normalizeShowcaseMetadata,
+  resolveShowcaseResourceIds,
+  projectShowcaseMetadata,
+  isShowcaseManifest,
+  SHOWCASE_FEED_V2,
+} from "./recipes/showcaseMetadata.js";
 import { uploadToBucket } from "../shared/mediaUpload.js";
 import { TRACKER_CONFIG } from "./aestheticTrackerConfig.js";
 import {
@@ -4081,6 +4088,61 @@ async function enrichReaderFeedItemsMetadata(items) {
       metadata: md,
       ...(row && row.visibility != null ? { visibility: row.visibility } : {}),
       ...(reader ? { reader } : {}),
+    };
+  });
+}
+
+/**
+ * Showcase Wall recipe (gallery_showcase.showcase_wall) server-side guard. A
+ * request is a Showcase context only when the verse's compiled manifest
+ * declares the Showcase recipe. This reads `verses.compiled_payload.manifest`
+ * (memoized on ctx) — it never trusts a client-submitted recipe key.
+ * Predefined verses (no verseId) resolve to a null manifest and are never
+ * Showcase, so non-Showcase post/feed behavior is unchanged.
+ */
+async function isShowcaseVerseContext(ctx) {
+  try {
+    const manifest = await ensureManifest(ctx);
+    return isShowcaseManifest(manifest);
+  } catch (err) {
+    logger.warn({ err, verseId: ctx?.verseId, context: "isShowcaseVerseContext" }, "showcase guard manifest read failed");
+    return false;
+  }
+}
+
+/**
+ * For a page of feed items belonging to a Showcase verse, attach each post's
+ * metadata + a sanitized showcase projection AND its visibility (all batch-
+ * fetched, since the feed-pool RPC omits `metadata` and `visibility`). Without
+ * the visibility projection the wall owner can never see which works are
+ * private/members — they all default to "public" client-side. Non-Showcase
+ * verses never call this. Item ids are unchanged. No file URLs / signed links
+ * are returned — only metadata + resource ids; Resource Core still gates
+ * signed access.
+ */
+async function enrichShowcaseFeedItemsMetadata(items) {
+  const ids = (items || []).map((i) => i?.id).filter((v) => v != null).map(String);
+  if (!ids.length) return items;
+  const byId = new Map();
+  try {
+    const { data, error } = await supabase
+      .from("rora_posts")
+      .select("id, metadata, visibility")
+      .in("id", ids);
+    if (error) return items;
+    for (const row of data || []) byId.set(String(row.id), row);
+  } catch {
+    return items;
+  }
+  return items.map((item) => {
+    const row = byId.get(String(item.id)) || null;
+    const md = row ? (row.metadata ?? null) : null;
+    const showcase = projectShowcaseMetadata(md);
+    return {
+      ...item,
+      metadata: md,
+      ...(row && row.visibility != null ? { visibility: row.visibility } : {}),
+      ...(showcase ? { showcase } : {}),
     };
   });
 }
@@ -10205,14 +10267,18 @@ export async function getFeed(req, res) {
       }
     });
 
-    // Reader recipe: the self-verse feed-pool RPC does not project the metadata
-    // column, so Reader works ship without metadata.reader by default. For
-    // Reader verses (manifest already loaded above), enrich the page with each
-    // post's metadata + a sanitized reader projection. Non-Reader feeds are
-    // untouched — no extra query, identical payload.
+    // Reader / Showcase recipes: the self-verse feed-pool RPC does not project
+    // the metadata or visibility columns, so recipe works ship without their
+    // metadata by default. For Reader verses enrich with metadata.reader; for
+    // Showcase verses enrich with metadata.showcase. Both attach a sanitized
+    // top-level projection + visibility (batch-fetched). Recipes are mutually
+    // exclusive. Non-recipe feeds are untouched — no extra query, identical
+    // payload.
     const responseItems = isReaderManifest(manifest)
       ? await enrichReaderFeedItemsMetadata(items)
-      : items;
+      : isShowcaseManifest(manifest)
+        ? await enrichShowcaseFeedItemsMetadata(items)
+        : items;
 
     return res.json({
       items: responseItems,
@@ -11500,6 +11566,24 @@ export async function getFeedItem(req, res) {
       };
     }
 
+    // Showcase Wall recipe: same feed-pool gap as Reader. For Showcase verses
+    // expose the raw metadata + a sanitized showcase projection + visibility so
+    // the future Showcase Work View (focusPostId) and the public/private share
+    // guard have what they need. Only ids/metadata are returned — no file URLs
+    // or resource contents; Resource Core still gates signed access. Recipes
+    // are mutually exclusive, so at most one of these patches is non-null.
+    let showcaseItemPatch = null;
+    if (await isShowcaseVerseContext(ctx)) {
+      const cols = await fetchPostMetadataById(post.id);
+      const md = cols?.metadata ?? null;
+      const showcaseProjection = projectShowcaseMetadata(md);
+      showcaseItemPatch = {
+        metadata: md,
+        ...(cols && cols.visibility != null ? { visibility: cols.visibility } : {}),
+        ...(showcaseProjection ? { showcase: showcaseProjection } : {}),
+      };
+    }
+
     return res.json({
       traceId,
       post: withFeedV2Aliases({
@@ -11537,6 +11621,8 @@ export async function getFeedItem(req, res) {
 
         // Reader metadata + sanitized projection (Reader verses only).
         ...(readerItemPatch || {}),
+        // Showcase metadata + sanitized projection (Showcase verses only).
+        ...(showcaseItemPatch || {}),
       }),
       breakdown,
       related,
@@ -11983,8 +12069,33 @@ export async function createAestheticPost(req, res) {
       readerMeta = reader;
     }
 
+    // Showcase Wall recipe (gallery_showcase.showcase_wall): preserve
+    // metadata.showcase for visual works behind the server-side manifest guard.
+    // Non-Showcase posts skip this entirely and keep the legacy aesthetic-only
+    // metadata shape. Showcase works are image-first, so they still go through
+    // the media/caption requirement below (unlike text-first Reader works).
+    let showcaseMeta = null;
+    const rawShowcaseCreate =
+      meta && typeof meta.showcase === "object" && !Array.isArray(meta.showcase) ? meta.showcase : null;
+    if (rawShowcaseCreate && (await isShowcaseVerseContext(ctx))) {
+      const { showcase, errors } = normalizeShowcaseMetadata(rawShowcaseCreate, { mode: "create" });
+      if (errors.length) {
+        return res
+          .status(400)
+          .json({ ok: false, error: errors.join("; "), code: "SHOWCASE_METADATA_INVALID" });
+      }
+      const resolved = await resolveShowcaseResourceIds(
+        { verseId: numericVerseId, resourceIds: showcase.resourceIds, coverResourceId: showcase.coverResourceId },
+        { listResourcesForVerse: verseResourceModel.listResourcesForVerse }
+      );
+      showcase.resourceIds = resolved.resourceIds;
+      showcase.coverResourceId = resolved.coverResourceId;
+      showcaseMeta = showcase;
+    }
+
     // A Reader work is text-first and needs no caption/media — its title and
-    // excerpt carry the archive entry. All other posts still require content.
+    // excerpt carry the archive entry. All other posts (including image-first
+    // Showcase works) still require content.
     if (!caption && media.length === 0 && !readerMeta) {
       throw new Error("Post must include media or caption.");
     }
@@ -12016,10 +12127,13 @@ export async function createAestheticPost(req, res) {
         contentWarning: meta.contentWarning ?? false,
         seed: meta.seed || null,
         ...(readerMeta ? { reader: readerMeta } : {}),
+        ...(showcaseMeta ? { showcase: showcaseMeta } : {}),
       },
       ...v2,
       // Force the text-first archive semantics for Reader works.
       ...(readerMeta ? READER_FEED_V2 : {}),
+      // Force the image-dominant/masonry/gallery semantics for Showcase works.
+      ...(showcaseMeta ? SHOWCASE_FEED_V2 : {}),
     });
     // Queue embeddings job + trigger worker (Option B: event-driven)
     try {
@@ -12133,6 +12247,48 @@ export async function updateAestheticPost(req, res) {
       existingMetadataForReader = existingMetadata;
     }
 
+    // Showcase Wall recipe update: merge metadata.showcase onto the existing
+    // post so a partial edit never drops previously-saved work fields, and
+    // existing sibling metadata keys are preserved (the update RPC replaces the
+    // whole metadata column, so we resend the full merged object). An update
+    // that omits meta.showcase leaves the existing metadata.showcase intact.
+    // Non-Showcase updates are untouched and keep the aesthetic-only shape.
+    let showcaseUpdateMeta = null;
+    let existingMetadataForShowcase = null;
+    const rawShowcaseUpdate =
+      meta && typeof meta.showcase === "object" && !Array.isArray(meta.showcase) ? meta.showcase : null;
+    if (rawShowcaseUpdate && (await isShowcaseVerseContext(ctx))) {
+      let existingRow = null;
+      try {
+        const fetched = await verseModel.getVersePost({ userId, postId });
+        existingRow = Array.isArray(fetched) ? fetched[0] : fetched;
+      } catch (err) {
+        logger.warn({ err, postId, context: "updateAestheticPost.showcase" }, "failed to read existing showcase post");
+      }
+      const existingMetadata =
+        existingRow && existingRow.metadata && typeof existingRow.metadata === "object"
+          ? existingRow.metadata
+          : {};
+      const existingShowcase =
+        existingMetadata.showcase && typeof existingMetadata.showcase === "object"
+          ? existingMetadata.showcase
+          : null;
+      const { showcase, errors } = normalizeShowcaseMetadata(rawShowcaseUpdate, { mode: "update", existingShowcase });
+      if (errors.length) {
+        return res
+          .status(400)
+          .json({ ok: false, error: errors.join("; "), code: "SHOWCASE_METADATA_INVALID" });
+      }
+      const resolved = await resolveShowcaseResourceIds(
+        { verseId: numericVerseId, resourceIds: showcase.resourceIds, coverResourceId: showcase.coverResourceId },
+        { listResourcesForVerse: verseResourceModel.listResourcesForVerse }
+      );
+      showcase.resourceIds = resolved.resourceIds;
+      showcase.coverResourceId = resolved.coverResourceId;
+      showcaseUpdateMeta = showcase;
+      existingMetadataForShowcase = existingMetadata;
+    }
+
     const post = await verseModel.updateVersePost({
       userId,
       postId,
@@ -12144,17 +12300,21 @@ export async function updateAestheticPost(req, res) {
       visibility: meta.visibility || "public",
       metadata: readerUpdateMeta
         ? { ...existingMetadataForReader, reader: readerUpdateMeta }
-        : {
-            primaryAesthetic: meta.primaryAesthetic || null,
-            vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.slice(0, 24) : [],
-            style: meta.style || {},
-            allowComments: meta.allowComments ?? true,
-            allowRemix: meta.allowRemix ?? true,
-            contentWarning: meta.contentWarning ?? false,
-          },
+        : showcaseUpdateMeta
+          ? { ...existingMetadataForShowcase, showcase: showcaseUpdateMeta }
+          : {
+              primaryAesthetic: meta.primaryAesthetic || null,
+              vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.slice(0, 24) : [],
+              style: meta.style || {},
+              allowComments: meta.allowComments ?? true,
+              allowRemix: meta.allowRemix ?? true,
+              contentWarning: meta.contentWarning ?? false,
+            },
       ...v2Update,
       // Keep Reader works text-first on every update.
       ...(readerUpdateMeta ? READER_FEED_V2 : {}),
+      // Keep Showcase works image-dominant/masonry/gallery on every update.
+      ...(showcaseUpdateMeta ? SHOWCASE_FEED_V2 : {}),
     });
 
     return res.json({ ok: true, postId: post.id, post });

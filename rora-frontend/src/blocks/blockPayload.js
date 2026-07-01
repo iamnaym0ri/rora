@@ -49,6 +49,9 @@ import HybridClubLoungeBlock from "./features/hybridClubLoungeBlock.jsx";
 // READER (editorial_journal.reader recipe — publishing archive shell)
 import ReaderArchiveBlock from "./features/readerArchiveBlock.jsx";
 
+// SHOWCASE WALL (gallery_showcase.showcase_wall recipe — Phase 2 shell)
+import ShowcaseWallBlock from "./features/showcaseWallBlock.jsx";
+
 // OVERLAYS
 import RoomRulesOverlay from "./features/overlays/roomConfirm.jsx";
 import UserDisplayOverlayBlock from "./features/overlays/userDisplayOverlayBlock.jsx";
@@ -137,6 +140,9 @@ const blockPayload = {
 
   // Reader recipe (editorial_journal.reader)
   readerArchive:       ReaderArchiveBlock,
+
+  // Showcase Wall recipe (gallery_showcase.showcase_wall)
+  showcaseWall:        ShowcaseWallBlock,
 
   // Overlays
   roomRulesOverlay: RoomRulesOverlay,

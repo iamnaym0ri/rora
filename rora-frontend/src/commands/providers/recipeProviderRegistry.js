@@ -16,14 +16,16 @@ import { buildCommands as channelHubCommands } from "./channelHubCommands.js";
 import { buildCommands as hearthCommands }     from "./hearthCommands.js";
 import { buildCommands as openHoursCommands }  from "./openHoursCommands.js";
 import { buildCommands as readerCommands }     from "./readerCommands.js";
+import { buildCommands as showcaseCommands }   from "./showcaseCommands.js";
 
 // recipeKey → provider. Keys match the compiler's `manifest.recipe.key` /
 // `manifest.runtime.commandPanel.recipeKey` values (see compiler.cjs).
 export const RECIPE_COMMAND_PROVIDERS = Object.freeze({
-  channel_hub: channelHubCommands,
-  hearth:      hearthCommands,
-  open_hours:  openHoursCommands,
-  reader:      readerCommands,
+  channel_hub:   channelHubCommands,
+  hearth:        hearthCommands,
+  open_hours:    openHoursCommands,
+  reader:        readerCommands,
+  showcase_wall: showcaseCommands,
 });
 
 // User-facing recipe names. Providers MUST use these (never the internal
@@ -34,6 +36,7 @@ export const RECIPE_LABELS = Object.freeze({
   hearth:      "Hearth",
   open_hours:  "Open Hours",
   reader:      "Reader",
+  showcase_wall: "Showcase Wall",
 });
 
 function normalizeKey(recipeKey) {

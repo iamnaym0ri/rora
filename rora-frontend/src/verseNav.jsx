@@ -3214,6 +3214,24 @@ export default function VerseNav() {
           break;
         }
 
+        case "SHOWCASE_RUNTIME_ACTION": {
+          // PHASE 4 commands/setup/resource-pack — Showcase Wall recipe commands
+          // (gallery_showcase.showcase_wall) act on inline wall views that live
+          // inside showcaseWallBlock (add work / works / sets / materials /
+          // add material / share / setup). There is no action sheet to open;
+          // this intent is an honest bridge that forwards the action to the
+          // mounted wall as a `rora:showcase-action` window event. The block
+          // switches its own view (and `add-material` reuses the Resource Core
+          // Command Panel flow). If the wall isn't mounted, the event no-ops.
+          if (typeof window === "undefined") break;
+          const showcaseAction = String(payload?.action || "").trim();
+          if (!showcaseAction) break;
+          window.dispatchEvent(
+            new CustomEvent("rora:showcase-action", { detail: { ...payload, action: showcaseAction } }),
+          );
+          break;
+        }
+
         case "JUMP_TO_CHANNEL": {
           // Resolve a slug → live channel under the active room and
           // dispatch SELECT_CHANNEL with the live numeric id so chat
@@ -4940,11 +4958,14 @@ export default function VerseNav() {
     }
 
     focusPostIntentHandledRef.current = handledKey;
-    // Reader (editorial_journal.reader) renders a full-surface archive that
-    // opens shared works in its OWN Reader View. Do not replace the archive
-    // center with the aesthetic post-focus block — readerArchiveBlock reads
-    // focusPostId from the URL and opens the Reader View (then clears the param).
-    if (String(verseManifest?.recipe?.key || "") === "reader") return;
+    // Reader (editorial_journal.reader) and Showcase Wall
+    // (gallery_showcase.showcase_wall) render full-surface recipes that open a
+    // shared work in their OWN focused view (Reader View / Showcase Work View).
+    // Both read focusPostId from the URL themselves and clear the param, so do
+    // NOT replace their surface with the generic aesthetic post-focus block —
+    // that would drop the visitor onto a feed card instead of the framed work.
+    const focusRecipeKey = String(verseManifest?.recipe?.key || "");
+    if (focusRecipeKey === "reader" || focusRecipeKey === "showcase_wall") return;
     handleIntent({
       type: "OPEN_POST_FOCUS",
       payload: {

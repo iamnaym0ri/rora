@@ -15,6 +15,7 @@ import { resolveProfilePicture } from "../roraArch/contracts/profileDefaults.js"
 import * as shareModel from "./shareModel.js";
 import { SHARE_TYPES, isValidShareType, buildSlug } from "./shareTypes.js";
 import { buildReaderShareFields } from "../verseArch/recipes/readerMetadata.js";
+import { buildShowcaseShareFields } from "../verseArch/recipes/showcaseMetadata.js";
 
 // ──────────────────────────────────────────────────────────────────────
 // Helpers
@@ -465,14 +466,23 @@ async function buildVersePostPayload(row) {
   const verseSlug = routing?.verseSlug || null;
   const verseId   = Number.isFinite(routing?.verseId) ? routing.verseId : null;
 
-  // Reader recipe (editorial_journal.reader): a Reader work share prefers the
-  // work's own title/excerpt. Non-Reader posts return null here and keep the
-  // existing creator/text-derived fallback. Destination + visibility gate are
-  // unchanged.
+  // Recipe-aware share enrichment. A Reader work prefers its own title/excerpt;
+  // a Showcase work prefers its own title/statement. Reader and Showcase are
+  // mutually-exclusive recipes, so at most one is non-null. Non-recipe posts
+  // return null and keep the existing creator/text-derived fallback. Only
+  // public posts reach this builder (isVersePostShareable gates upstream), so
+  // private/member works are never publicly enriched. Destination + visibility
+  // gate are unchanged.
   const readerShare = buildReaderShareFields(row.metadata);
+  const showcaseShare = buildShowcaseShareFields(row.metadata);
+  const recipeShare = readerShare
+    ? { title: readerShare.title, summary: readerShare.excerpt, fallback: "Reader work on Rora" }
+    : showcaseShare
+      ? { title: showcaseShare.title, summary: showcaseShare.statement, fallback: "Showcase work on Rora" }
+      : null;
 
   const slug = buildSlug(
-    (readerShare && readerShare.title) ||
+    (recipeShare && recipeShare.title) ||
       row.text_content || creator?.displayName || creator?.username || `${verseSlug || verseType}-post-${row.id}`
   );
   const canonicalUrl = buildCanonicalUrl({ type: SHARE_TYPES.VERSE_POST, id: row.id, slug });
@@ -491,11 +501,11 @@ async function buildVersePostPayload(row) {
   const displayName = creator?.displayName || creator?.username || "A Rora aesthetic";
   const text = String(row.text_content || "").trim() || null;
   const titleVerse = verseSlug || verseType;
-  const title = readerShare && readerShare.title
-    ? readerShare.title
+  const title = recipeShare && recipeShare.title
+    ? recipeShare.title
     : `${displayName} · Rora ${titleVerse}`;
-  const description = readerShare
-    ? (truncate(readerShare.excerpt, 200) || truncate(text, 200) || `Reader work on Rora`)
+  const description = recipeShare
+    ? (truncate(recipeShare.summary, 200) || truncate(text, 200) || recipeShare.fallback)
     : (truncate(text, 200) || `Aesthetic post on Rora`);
 
   return {

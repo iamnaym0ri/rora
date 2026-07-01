@@ -431,6 +431,10 @@ const BLOCK_ALLOWLIST = {
     configurable: ['ui.title', 'ui.subtitle', 'ui.recipeLabel', 'ui.surfaceLabel'],
     locked:       ['data.recipeKey', 'data.verseType', 'behavior.recipe', 'behavior.endpoint']
   },
+  showcaseWall: {
+    configurable: ['ui.title', 'ui.subtitle', 'ui.recipeLabel', 'ui.surfaceLabel', 'ui.materialsLabel'],
+    locked:       ['data.recipeKey', 'data.verseType', 'data.metadataPath', 'behavior.recipe', 'behavior.endpoint']
+  },
   channelTopTabs: {
     configurable: ['ui.title', 'ui.subtitle'],
     locked:       ['behavior.recipe']
