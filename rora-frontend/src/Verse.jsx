@@ -44,6 +44,8 @@ const SELF_VERSE_BLEED_BLOCKS = new Set([
   "readerArchive",
   // Showcase Wall owns the wall shell and should not render inside card chrome.
   "showcaseWall",
+  // Collection Atlas owns the board/atlas surface and should not render inside card chrome.
+  "collectionAtlas",
 ]);
 
 function resolveBlockShell(feature, blockMode, shellOverride = null) {

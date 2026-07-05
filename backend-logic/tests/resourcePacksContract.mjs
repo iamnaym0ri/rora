@@ -163,7 +163,7 @@ const OWNER_READER = { verseId: 600, userId: 60 };
 // ════════════════════════════════════════════════════════════════════════════
 // Registry + schema validation
 // ════════════════════════════════════════════════════════════════════════════
-assert("[registry] loads + validates 6 official packs", registry.listPacks().length === 6);
+assert("[registry] loads + validates 7 official packs", registry.listPacks().length === 7);
 assert("[registry] getPack resolves an active pack by slug", registry.getPack("open-hours-host-kit")?.version === "1.0.0");
 assert("[registry] getPack resolves Reader starter kit", registry.getPack("reader-reference-starter-kit")?.version === "1.0.0");
 assert("[registry] getPack resolves Showcase Wall starter kit", registry.getPack("showcase-wall-starter-kit")?.version === "1.0.0");
@@ -173,6 +173,26 @@ assert("[registry] Showcase Wall starter kit is text-only + verse.library-only",
   return pack.items.every((it) => it.resourceType === "text"
     && Array.isArray(it.placements) && it.placements.length === 1
     && it.placements[0].intent === "verse.library");
+})());
+assert("[registry] getPack resolves Collection Atlas starter kit", registry.getPack("collection-atlas-starter-kit")?.version === "1.0.0");
+assert("[registry] Collection Atlas starter kit is text-only + verse.library-only + owner_only", (() => {
+  const pack = registry.getPack("collection-atlas-starter-kit");
+  if (!pack || pack.items.length !== 7) return false;
+  return pack.items.every((it) => it.resourceType === "text"
+    && it.visibility === "owner_only"
+    && Array.isArray(it.placements) && it.placements.length === 1
+    && it.placements[0].intent === "verse.library");
+})());
+assert("[registry] Collection Atlas starter kit targets boards_collections / collection_atlas", (() => {
+  const pack = registry.getPack("collection-atlas-starter-kit");
+  return pack?.compatibleArchetypes?.includes("boards_collections")
+    && pack?.compatibleRecipeKeys?.includes("collection_atlas");
+})());
+assert("[registry] Collection Atlas starter kit carries the required item keys", (() => {
+  const pack = registry.getPack("collection-atlas-starter-kit");
+  const keys = new Set((pack?.items || []).map((it) => it.key));
+  return ["atlas-brief-template", "section-plan-template", "source-log-template",
+    "credit-rights-checklist", "first-entry-checklist", "saved-import-notes"].every((k) => keys.has(k));
 })());
 assert("[registry] getPack rejects a version mismatch", registry.getPack("open-hours-host-kit", "9.9.9") === null);
 assert("[registry] every pack has at least one item", registry.listPacks().every((p) => p.items.length >= 1));
@@ -249,6 +269,8 @@ assert("[compat] reader pack compatible with editorial_journal.reader", resolver
 assert("[compat] reader pack INCOMPATIBLE with open_hours", resolver.evaluatePackCompatibility(registry.getPack("reader-reference-starter-kit"), { archetypeKey: "hybrid_club", recipeKey: "open_hours" }).compatible === false);
 assert("[compat] showcase pack compatible with gallery_showcase.showcase_wall", resolver.evaluatePackCompatibility(registry.getPack("showcase-wall-starter-kit"), { archetypeKey: "gallery_showcase", recipeKey: "showcase_wall" }).compatible === true);
 assert("[compat] showcase pack INCOMPATIBLE with reader", resolver.evaluatePackCompatibility(registry.getPack("showcase-wall-starter-kit"), { archetypeKey: "editorial_journal", recipeKey: "reader" }).compatible === false);
+assert("[compat] collection atlas pack compatible with boards_collections.collection_atlas", resolver.evaluatePackCompatibility(registry.getPack("collection-atlas-starter-kit"), { archetypeKey: "boards_collections", recipeKey: "collection_atlas" }).compatible === true);
+assert("[compat] collection atlas pack INCOMPATIBLE with showcase_wall", resolver.evaluatePackCompatibility(registry.getPack("collection-atlas-starter-kit"), { archetypeKey: "gallery_showcase", recipeKey: "showcase_wall" }).compatible === false);
 
 // ════════════════════════════════════════════════════════════════════════════
 // List

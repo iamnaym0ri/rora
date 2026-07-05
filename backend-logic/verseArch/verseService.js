@@ -43,6 +43,13 @@ import {
   isShowcaseManifest,
   SHOWCASE_FEED_V2,
 } from "./recipes/showcaseMetadata.js";
+import {
+  normalizeCollectionAtlasMetadata,
+  resolveCollectionAtlasResourceIds,
+  projectCollectionAtlasMetadata,
+  isCollectionAtlasManifest,
+  COLLECTION_ATLAS_FEED_V2,
+} from "./recipes/collectionAtlasMetadata.js";
 import { uploadToBucket } from "../shared/mediaUpload.js";
 import { TRACKER_CONFIG } from "./aestheticTrackerConfig.js";
 import {
@@ -4143,6 +4150,61 @@ async function enrichShowcaseFeedItemsMetadata(items) {
       metadata: md,
       ...(row && row.visibility != null ? { visibility: row.visibility } : {}),
       ...(showcase ? { showcase } : {}),
+    };
+  });
+}
+
+/**
+ * Collection Atlas recipe (boards_collections.collection_atlas) server-side
+ * guard. A request is a Collection Atlas context only when the verse's compiled
+ * manifest declares the recipe. This reads `verses.compiled_payload.manifest`
+ * (memoized on ctx) — it never trusts a client-submitted recipe key. Predefined
+ * verses (no verseId) resolve to a null manifest and are never Collection
+ * Atlas, so non-Atlas post/feed behavior is unchanged.
+ */
+async function isCollectionAtlasVerseContext(ctx) {
+  try {
+    const manifest = await ensureManifest(ctx);
+    return isCollectionAtlasManifest(manifest);
+  } catch (err) {
+    logger.warn({ err, verseId: ctx?.verseId, context: "isCollectionAtlasVerseContext" }, "collection atlas guard manifest read failed");
+    return false;
+  }
+}
+
+/**
+ * For a page of feed items belonging to a Collection Atlas verse, attach each
+ * post's metadata + a sanitized collectionAtlas projection AND its visibility
+ * (all batch-fetched, since the feed-pool RPC omits `metadata` and
+ * `visibility`). Without the visibility projection the atlas owner can never see
+ * which entries are private/members — they all default to "public" client-side.
+ * Non-Atlas verses never call this. Item ids are unchanged. No file URLs /
+ * signed links are returned — only metadata + resource ids; Resource Core still
+ * gates signed access.
+ */
+async function enrichCollectionAtlasFeedItemsMetadata(items) {
+  const ids = (items || []).map((i) => i?.id).filter((v) => v != null).map(String);
+  if (!ids.length) return items;
+  const byId = new Map();
+  try {
+    const { data, error } = await supabase
+      .from("rora_posts")
+      .select("id, metadata, visibility")
+      .in("id", ids);
+    if (error) return items;
+    for (const row of data || []) byId.set(String(row.id), row);
+  } catch {
+    return items;
+  }
+  return items.map((item) => {
+    const row = byId.get(String(item.id)) || null;
+    const md = row ? (row.metadata ?? null) : null;
+    const collectionAtlas = projectCollectionAtlasMetadata(md);
+    return {
+      ...item,
+      metadata: md,
+      ...(row && row.visibility != null ? { visibility: row.visibility } : {}),
+      ...(collectionAtlas ? { collectionAtlas } : {}),
     };
   });
 }
@@ -10267,18 +10329,21 @@ export async function getFeed(req, res) {
       }
     });
 
-    // Reader / Showcase recipes: the self-verse feed-pool RPC does not project
-    // the metadata or visibility columns, so recipe works ship without their
-    // metadata by default. For Reader verses enrich with metadata.reader; for
-    // Showcase verses enrich with metadata.showcase. Both attach a sanitized
-    // top-level projection + visibility (batch-fetched). Recipes are mutually
-    // exclusive. Non-recipe feeds are untouched — no extra query, identical
-    // payload.
+    // Reader / Showcase / Collection Atlas recipes: the self-verse feed-pool
+    // RPC does not project the metadata or visibility columns, so recipe works
+    // ship without their metadata by default. For Reader verses enrich with
+    // metadata.reader; for Showcase verses with metadata.showcase; for
+    // Collection Atlas verses with metadata.collectionAtlas. Each attaches a
+    // sanitized top-level projection + visibility (batch-fetched). Recipes are
+    // mutually exclusive. Non-recipe feeds are untouched — no extra query,
+    // identical payload.
     const responseItems = isReaderManifest(manifest)
       ? await enrichReaderFeedItemsMetadata(items)
       : isShowcaseManifest(manifest)
         ? await enrichShowcaseFeedItemsMetadata(items)
-        : items;
+        : isCollectionAtlasManifest(manifest)
+          ? await enrichCollectionAtlasFeedItemsMetadata(items)
+          : items;
 
     return res.json({
       items: responseItems,
@@ -11584,6 +11649,25 @@ export async function getFeedItem(req, res) {
       };
     }
 
+    // Collection Atlas recipe: same feed-pool gap as Reader/Showcase. For
+    // Collection Atlas verses expose the raw metadata + a sanitized
+    // collectionAtlas projection + visibility so the Entry Ledger (focusPostId)
+    // and the public/private share guard have what they need. Only ids/metadata
+    // are returned — no file URLs or resource contents; Resource Core still
+    // gates signed access. Recipes are mutually exclusive, so at most one of
+    // these patches is non-null.
+    let collectionAtlasItemPatch = null;
+    if (await isCollectionAtlasVerseContext(ctx)) {
+      const cols = await fetchPostMetadataById(post.id);
+      const md = cols?.metadata ?? null;
+      const atlasProjection = projectCollectionAtlasMetadata(md);
+      collectionAtlasItemPatch = {
+        metadata: md,
+        ...(cols && cols.visibility != null ? { visibility: cols.visibility } : {}),
+        ...(atlasProjection ? { collectionAtlas: atlasProjection } : {}),
+      };
+    }
+
     return res.json({
       traceId,
       post: withFeedV2Aliases({
@@ -11623,6 +11707,8 @@ export async function getFeedItem(req, res) {
         ...(readerItemPatch || {}),
         // Showcase metadata + sanitized projection (Showcase verses only).
         ...(showcaseItemPatch || {}),
+        // Collection Atlas metadata + sanitized projection (Atlas verses only).
+        ...(collectionAtlasItemPatch || {}),
       }),
       breakdown,
       related,
@@ -12093,10 +12179,48 @@ export async function createAestheticPost(req, res) {
       showcaseMeta = showcase;
     }
 
-    // A Reader work is text-first and needs no caption/media — its title and
-    // excerpt carry the archive entry. All other posts (including image-first
-    // Showcase works) still require content.
-    if (!caption && media.length === 0 && !readerMeta) {
+    // Collection Atlas recipe (boards_collections.collection_atlas): preserve
+    // metadata.collectionAtlas for atlas entries behind the server-side
+    // manifest guard. Non-Atlas posts skip this entirely and keep the legacy
+    // aesthetic-only metadata shape. Atlas entries are sourced reference cards
+    // and may be text/title/note-first (like Reader), so they can be created
+    // without media/caption below.
+    let collectionAtlasMeta = null;
+    const rawAtlasCreate =
+      meta && typeof meta.collectionAtlas === "object" && !Array.isArray(meta.collectionAtlas) ? meta.collectionAtlas : null;
+    if (rawAtlasCreate && (await isCollectionAtlasVerseContext(ctx))) {
+      const { collectionAtlas, errors } = normalizeCollectionAtlasMetadata(rawAtlasCreate, { mode: "create" });
+      if (errors.length) {
+        return res
+          .status(400)
+          .json({ ok: false, error: errors.join("; "), code: "COLLECTION_ATLAS_METADATA_INVALID" });
+      }
+      const resolved = await resolveCollectionAtlasResourceIds(
+        { verseId: numericVerseId, resourceIds: collectionAtlas.resourceIds, coverResourceId: collectionAtlas.coverResourceId },
+        { listResourcesForVerse: verseResourceModel.listResourcesForVerse }
+      );
+      // Fail closed: Collection Atlas rejects any foreign/missing/archived/
+      // unverifiable resource reference rather than silently persisting the safe
+      // subset (blueprint §3 invalid cases). Reader/Showcase silently drop; this
+      // recipe is stricter.
+      if (resolved.droppedResourceIds.length || resolved.coverDropped) {
+        return res.status(400).json({
+          ok: false,
+          error: "One or more attached resources are invalid or not part of this verse.",
+          code: "COLLECTION_ATLAS_RESOURCE_INVALID",
+        });
+      }
+      collectionAtlas.resourceIds = resolved.resourceIds;
+      collectionAtlas.coverResourceId = resolved.coverResourceId;
+      collectionAtlasMeta = collectionAtlas;
+    }
+
+    // A Reader work — and a Collection Atlas entry — is text-first and needs no
+    // caption/media: the title/excerpt (Reader) or title/note (Atlas) carries
+    // the entry. The composer sends `caption = note || title` for Atlas, so this
+    // exception is a backend safety net, not the primary path. All other posts
+    // (including image-first Showcase works) still require content.
+    if (!caption && media.length === 0 && !readerMeta && !collectionAtlasMeta) {
       throw new Error("Post must include media or caption.");
     }
 
@@ -12128,12 +12252,15 @@ export async function createAestheticPost(req, res) {
         seed: meta.seed || null,
         ...(readerMeta ? { reader: readerMeta } : {}),
         ...(showcaseMeta ? { showcase: showcaseMeta } : {}),
+        ...(collectionAtlasMeta ? { collectionAtlas: collectionAtlasMeta } : {}),
       },
       ...v2,
       // Force the text-first archive semantics for Reader works.
       ...(readerMeta ? READER_FEED_V2 : {}),
       // Force the image-dominant/masonry/gallery semantics for Showcase works.
       ...(showcaseMeta ? SHOWCASE_FEED_V2 : {}),
+      // Force the text_image/masonry/contextual semantics for Atlas entries.
+      ...(collectionAtlasMeta ? COLLECTION_ATLAS_FEED_V2 : {}),
     });
     // Queue embeddings job + trigger worker (Option B: event-driven)
     try {
@@ -12289,6 +12416,57 @@ export async function updateAestheticPost(req, res) {
       existingMetadataForShowcase = existingMetadata;
     }
 
+    // Collection Atlas recipe update: merge metadata.collectionAtlas onto the
+    // existing post so a partial edit never drops previously-saved entry fields
+    // (title/capturedAt/resourceIds/section/tags), and existing sibling metadata
+    // keys are preserved (the update RPC replaces the whole metadata column, so
+    // we resend the full merged object). An update that omits meta.collectionAtlas
+    // leaves the existing metadata.collectionAtlas intact. Non-Atlas updates are
+    // untouched and keep rebuilding the aesthetic-only metadata shape.
+    let collectionAtlasUpdateMeta = null;
+    let existingMetadataForAtlas = null;
+    const rawAtlasUpdate =
+      meta && typeof meta.collectionAtlas === "object" && !Array.isArray(meta.collectionAtlas) ? meta.collectionAtlas : null;
+    if (rawAtlasUpdate && (await isCollectionAtlasVerseContext(ctx))) {
+      let existingRow = null;
+      try {
+        const fetched = await verseModel.getVersePost({ userId, postId });
+        existingRow = Array.isArray(fetched) ? fetched[0] : fetched;
+      } catch (err) {
+        logger.warn({ err, postId, context: "updateAestheticPost.collectionAtlas" }, "failed to read existing collection atlas post");
+      }
+      const existingMetadata =
+        existingRow && existingRow.metadata && typeof existingRow.metadata === "object"
+          ? existingRow.metadata
+          : {};
+      const existingAtlas =
+        existingMetadata.collectionAtlas && typeof existingMetadata.collectionAtlas === "object"
+          ? existingMetadata.collectionAtlas
+          : null;
+      const { collectionAtlas, errors } = normalizeCollectionAtlasMetadata(rawAtlasUpdate, { mode: "update", existingCollectionAtlas: existingAtlas });
+      if (errors.length) {
+        return res
+          .status(400)
+          .json({ ok: false, error: errors.join("; "), code: "COLLECTION_ATLAS_METADATA_INVALID" });
+      }
+      const resolved = await resolveCollectionAtlasResourceIds(
+        { verseId: numericVerseId, resourceIds: collectionAtlas.resourceIds, coverResourceId: collectionAtlas.coverResourceId },
+        { listResourcesForVerse: verseResourceModel.listResourcesForVerse }
+      );
+      // Fail closed on any invalid resource reference (see create path).
+      if (resolved.droppedResourceIds.length || resolved.coverDropped) {
+        return res.status(400).json({
+          ok: false,
+          error: "One or more attached resources are invalid or not part of this verse.",
+          code: "COLLECTION_ATLAS_RESOURCE_INVALID",
+        });
+      }
+      collectionAtlas.resourceIds = resolved.resourceIds;
+      collectionAtlas.coverResourceId = resolved.coverResourceId;
+      collectionAtlasUpdateMeta = collectionAtlas;
+      existingMetadataForAtlas = existingMetadata;
+    }
+
     const post = await verseModel.updateVersePost({
       userId,
       postId,
@@ -12302,19 +12480,23 @@ export async function updateAestheticPost(req, res) {
         ? { ...existingMetadataForReader, reader: readerUpdateMeta }
         : showcaseUpdateMeta
           ? { ...existingMetadataForShowcase, showcase: showcaseUpdateMeta }
-          : {
-              primaryAesthetic: meta.primaryAesthetic || null,
-              vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.slice(0, 24) : [],
-              style: meta.style || {},
-              allowComments: meta.allowComments ?? true,
-              allowRemix: meta.allowRemix ?? true,
-              contentWarning: meta.contentWarning ?? false,
-            },
+          : collectionAtlasUpdateMeta
+            ? { ...existingMetadataForAtlas, collectionAtlas: collectionAtlasUpdateMeta }
+            : {
+                primaryAesthetic: meta.primaryAesthetic || null,
+                vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.slice(0, 24) : [],
+                style: meta.style || {},
+                allowComments: meta.allowComments ?? true,
+                allowRemix: meta.allowRemix ?? true,
+                contentWarning: meta.contentWarning ?? false,
+              },
       ...v2Update,
       // Keep Reader works text-first on every update.
       ...(readerUpdateMeta ? READER_FEED_V2 : {}),
       // Keep Showcase works image-dominant/masonry/gallery on every update.
       ...(showcaseUpdateMeta ? SHOWCASE_FEED_V2 : {}),
+      // Keep Atlas entries text_image/masonry/contextual on every update.
+      ...(collectionAtlasUpdateMeta ? COLLECTION_ATLAS_FEED_V2 : {}),
     });
 
     return res.json({ ok: true, postId: post.id, post });

@@ -471,6 +471,107 @@ const PACK_DEFINITIONS = [
       },
     ],
   },
+
+  // Collection Atlas Starter Kit (boards_collections / collection_atlas — "The
+  // Field Table"). Text-only authoring templates that land in the existing Verse
+  // Library only (`verse.library`) — no new resource scope, no file/signed-URL
+  // items, no external URLs. These are private owner drafts the curator edits
+  // into a brief, a section plan, a source log, credit/rights notes, a first-
+  // entry checklist, and collection-method guidance that back the atlas's source
+  // cabinet. Saved import is deferred (parking3), so `saved-import-notes`
+  // documents that honestly rather than shipping a broken affordance.
+  {
+    slug: "collection-atlas-starter-kit",
+    version: "1.0.0",
+    title: "Collection Atlas Starter Kit",
+    description: "Starter authoring templates for a Collection Atlas — an atlas brief, a section plan, a source log, a credit & rights checklist, a first-entry checklist, and collection-method notes.",
+    status: "active",
+    sourceType: "official",
+    compatibleArchetypes: ["boards_collections"],
+    compatibleRecipeKeys: ["collection_atlas"],
+    tags: ["starter", "collection", "atlas", "boards", "sources"],
+    sortIndex: 70,
+    createdByLabel: "Rora",
+    items: [
+      {
+        key: "atlas-brief-template",
+        resourceType: "text",
+        title: "Atlas Brief Template",
+        description: "Define what this atlas is collecting and why.",
+        body: "What this atlas collects: [subject / theme]\nWhy it matters: [purpose]\nWho it's for: [audience]\nWhat belongs here: [inclusion rules]\nWhat doesn't: [exclusions]\nHow entries should be captured: [note vs reference vs image]",
+        visibility: "owner_only",
+        placements: [{ intent: "verse.library" }],
+        metadata: { tags: ["brief", "atlas"] },
+        sortIndex: 10,
+      },
+      {
+        key: "section-plan-template",
+        resourceType: "text",
+        title: "Section Plan Template",
+        description: "Plan the atlas's regions / sections before you fill them.",
+        body: "Section: [label] — what goes here: [scope]\nSection: [label] — what goes here: [scope]\nSection: [label] — what goes here: [scope]\nUncategorized: entries still waiting for a home.\nTip: a section is just the Section label on an entry — name a few up front so the map reads clearly.",
+        visibility: "owner_only",
+        placements: [{ intent: "verse.library" }],
+        metadata: { tags: ["sections", "plan"] },
+        sortIndex: 20,
+      },
+      {
+        key: "source-log-template",
+        resourceType: "text",
+        title: "Source Log Template",
+        description: "Track where each reference came from.",
+        body: "Entry: [title]\nSource: [where it came from]\nURL or file: [link / filename]\nAuthor / creator: [credit]\nDate captured: [date]\nRights / usage: [note]\nWhy it's here: [short note]",
+        visibility: "owner_only",
+        placements: [{ intent: "verse.library" }],
+        metadata: { tags: ["sources", "log", "template"] },
+        sortIndex: 30,
+      },
+      {
+        key: "credit-rights-checklist",
+        resourceType: "text",
+        title: "Credit & Rights Checklist",
+        description: "Track credit and source use across the atlas.",
+        body: "[ ] Every borrowed reference names its creator.\n[ ] Sources link back to their origin where possible.\n[ ] Usage / licensing is noted for anything reused.\n[ ] Nothing here is passed off as your own without credit.\n[ ] Sensitive or private material is set to the right visibility.",
+        visibility: "owner_only",
+        placements: [{ intent: "verse.library" }],
+        metadata: { tags: ["credit", "rights", "checklist"] },
+        sortIndex: 40,
+      },
+      {
+        key: "first-entry-checklist",
+        resourceType: "text",
+        title: "First Entry Checklist",
+        description: "Create your first complete atlas entry.",
+        body: "1. Add a title and a short note.\n2. Give it a Section label so it charts a region.\n3. Attach a source (link, note, or file) from the cabinet.\n4. Add a couple of tags.\n5. Pin or feature it if it defines the atlas.\n6. Set its visibility.",
+        visibility: "owner_only",
+        placements: [{ intent: "verse.library" }],
+        metadata: { tags: ["first-entry", "checklist"] },
+        sortIndex: 50,
+      },
+      {
+        key: "saved-import-notes",
+        resourceType: "text",
+        title: "Saved Import Notes",
+        description: "How importing saved items into this atlas will work later.",
+        body: "Importing your existing saved items / boards into this atlas is not available yet — it's planned for a later release. For now, log entries by hand and attach sources through the source cabinet. This note is a placeholder so you know the feature is coming, not missing by mistake.",
+        visibility: "owner_only",
+        placements: [{ intent: "verse.library" }],
+        metadata: { tags: ["saved-import", "deferred"] },
+        sortIndex: 60,
+      },
+      {
+        key: "collection-method-note",
+        resourceType: "text",
+        title: "Collection Method Note",
+        description: "A lightweight guide for collecting references consistently.",
+        body: "Collect in one pass, sort in another. When something catches your eye, log it fast with a title and where it came from — don't stop to file it. Come back later to add a Section label, tags, and a note on why it matters. The atlas gets its shape from revisiting, not from getting every entry perfect the first time.",
+        visibility: "owner_only",
+        placements: [{ intent: "verse.library" }],
+        metadata: { tags: ["method", "guide"] },
+        sortIndex: 70,
+      },
+    ],
+  },
 ];
 
 // Validate + freeze the registry once at module load. A malformed pack throws

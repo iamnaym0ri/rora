@@ -1,1012 +1,1218 @@
-# Claude Code Task: Showcase Wall Phase 6 Fresh-User UX Acceptance + Visual Polish
+# Claude Code Task: Collection Atlas Phase 6 — Fresh-User UX Acceptance + Visual Polish
+
+# Collection Atlas Phase 6 — Self-Contained Context Packet
+
+## What This Recipe Is
+
+Collection Atlas is the first true `boards_collections` recipe.
+
+Recipe identity:
+
+- Archetype: `boards_collections`
+- Recipe key: `collection_atlas`
+- Product name: Collection Atlas
+- Default surface: `/board`
+- Runtime block: `collectionAtlas`
+- Metadata path: `metadata.collectionAtlas`
+- Projection key: `collectionAtlas`
+- Resource scope: `verse.library`
+- Storage model: post-backed entries in `rora_posts`
+- Resource model: Resource Core resources referenced by ID only
+- Share model: existing `verse-post` share + `focusPostId`
+- New tables: none
+- New Resource Core scopes: none
+- New routes: none
+- New share types: none
+
+Collection Atlas is a curated, sectioned, source-aware atlas of collected entries: notes, links, files, images, references, and source material.
+
+The product loop is:
+
+collect → group → annotate → source → revisit → share meaning
+
+The key product promise:
+
+A user can build a meaningful source-aware atlas of references and notes, even if every image is removed.
+
+This must not become:
+
+- a Pinterest clone
+- a Showcase Wall clone
+- a Reader clone
+- a grungeBoard reskin
+- a generic feed
+- a basic file library
+
+---
+
+## Visual Identity
+
+The design spec’s world is:
+
+- cartographer’s field table
+- dark felted plane
+- faint graticule
+- cream index plates
+- section map / legend
+- grid references
+- source stamps
+- card-catalogue source drawer
+- entry ledger / dossier
+- viridian and amber provenance accents
+
+Required class/system identity:
+
+- root `.ca`
+- atlas bar / legend
+- section map
+- subfilters
+- worktable
+- atlas plates
+- keystone
+- pinned lane
+- entry ledger
+- source cabinet
+- composer
+- setup strip
+- mobile tab bar / FAB
+
+Do not use Showcase `.sw-*` language.
+
+Do not use Reader archive layout language.
+
+Do not use grungeBoard.
+
+Do not make image masonry the core product identity.
+
+---
+
+## Completed Phase Summary
+
+### Phase 1 — Backend / Data Contract
+
+Status: GREEN.
+
+Implemented:
+
+- `backend-logic/verseArch/recipes/collectionAtlasMetadata.js`
+- `metadata.collectionAtlas`
+- create path support
+- update merge-preservation
+- feed list projection
+- feed item projection
+- same-verse resource validation
+- shareService enrichment
+
+Final metadata shape:
+
+metadata.collectionAtlas = {
+  kind,
+  title,
+  note,
+  sectionKey,
+  sectionLabel,
+  tags,
+  sourceType,
+  sourceLabel,
+  sourceUrl,
+  credit,
+  capturedAt,
+  featured,
+  pinned,
+  sortIndex,
+  resourceIds,
+  coverResourceId
+}
+
+Feed V2:
+
+{
+  contentFamily: "text_image",
+  layoutFamily: "masonry",
+  focusMode: "contextual"
+}
+
+Resource rule:
+
+Store resource IDs only. Never signed URLs, storage keys, bucket names, private file URLs, or private resource bodies.
+
+---
+
+### Phase 2 — Catalog / Compiler Foundation
+
+Status: GREEN.
+
+Implemented:
+
+- `boards_collections.recipes.collection_atlas`
+- `/board` emits `collectionAtlas`
+- `/board` does not emit `grungeBoard` for Collection Atlas
+- base recipe-less `boards_collections` still emits `grungeBoard`
+- recipe variants:
+  - `moodboard_studio`
+  - `reference_library`
+  - `research_collection`
+- setup task metadata
+- command panel capabilities
+- frontend scaffold registration
+- full-bleed allowlist
+
+Important compiler contract:
+
+`manifest.recipe.key` must be exactly:
+
+collection_atlas
+
+That activates the Phase 1 backend guard.
+
+---
+
+### Phase 3 — Frontend Product Surface
+
+Status: GREEN.
+
+Implemented:
+
+- real `CollectionAtlasBlock`
+- pure adapter `collectionAtlasEntry.js`
+- atlas home
+- section map
+- worktable
+- entry plates
+- keystone / featured area
+- pinned lane
+- Entry Ledger
+- composer
+- source cabinet
+- setup strip
+- empty/loading/error states
+- owner/member/visitor role states
+- mobile layout
+- `focusPostId` guard/capture
+- Resource Core-safe opening
+
+The block listens for:
+
+rora:collection-atlas-action
+
+Handled actions:
+
+- `new-entry`
+- `open-atlas`
+- `open-sections`
+- `open-sources`
+- `add-source`
+- `manage-sections`
+- `share-atlas`
+- `view-setup`
+
+---
+
+### Phase 4 — Commands / Setup / Resource Pack
+
+Status: GREEN.
+
+Implemented:
+
+- `collectionAtlasCommands.js`
+- `collection_atlas` provider registration
+- recipe label registration
+- `COLLECTION_ATLAS_RUNTIME_ACTION`
+- runtime bridge to `rora:collection-atlas-action`
+- setup completion hardening
+- `collection-atlas-starter-kit`
+- Resource Pack registry entry
+- Resource commands reused, not duplicated
+
+Commands:
+
+- `collection-atlas:new-entry`
+- `collection-atlas:open-atlas`
+- `collection-atlas:open-sections`
+- `collection-atlas:open-sources`
+- `collection-atlas:add-source`
+- `collection-atlas:manage-sections`
+- `collection-atlas:share-atlas`
+- `collection-atlas:view-setup`
+
+Setup tasks:
+
+- `add-atlas-description`
+- `add-first-entry`
+- `create-first-section`
+- `add-first-source`
+- `pin-or-feature-entry`
+- `import-starter-kit`
+- `share-atlas`
+
+Starter pack:
+
+- key: `collection-atlas-starter-kit`
+- placement: `verse.library`
+- visibility: `owner_only`
+- item types: text only
+- item count: 7
+- provenance: `metadata.provenance.source_pack_slug === "collection-atlas-starter-kit"`
+
+---
+
+### Phase 5 — Live E2E QA + Hardening
+
+Status: GREEN.
+
+Phase 5 ran a real live E2E probe against Supabase and passed 78/78 checks with zero residue.
+
+It proved:
+
+- real Collection Atlas verse creation
+- real compiled manifest
+- `/board` renders `collectionAtlas`
+- `grungeBoard` suppressed for Atlas
+- base `boards_collections` still keeps `grungeBoard`
+- note-only entry creation
+- link/source entry creation
+- member/private/resource-attached entries
+- metadata round trip
+- update merge-preservation
+- Feed V2 forcing
+- feed list/item projection
+- Resource Core `verse.library`
+- resource privacy through real evaluator
+- starter pack import
+- setup completion
+- commands
+- share/focus route
+- owner/member/visitor privacy
+- zero DB residue
+
+No product-source bugs were found.
+
+One probe-only bug was fixed: the probe read `caption` instead of `text_content`.
+
+Phase 5 deliberately deferred final screenshot/device visual QA to Phase 6.
+
+---
+
+## Known Remaining Phase 6 Work
+
+Phase 6 must now prove:
+
+- fresh-user clarity
+- final visual polish
+- device matrix
+- screenshot/viewport pass
+- composer usability
+- source cabinet usability
+- setup UX
+- command UX
+- owner/member/visitor UX
+- long-content stress
+- accessibility sanity
+- final MVP verdict
+
+Phase 6 should polish, not rediscover foundational backend failures.
+
+---
+
+## Known Deferrals Beyond MVP
+
+Do not implement these in Phase 6:
+
+- saved import
+- legacy board import
+- section-level share
+- drag/drop ordering
+- Variant Layer
+- full Command Panel evolution
+- user-authored resource packs / marketplace
+
+These are not Phase 6 blockers unless the blueprint has changed.
+
+---
+
+## Critical Phase 6 Watch Items
+
+1. Device screenshots were not completed in Phase 5.
+2. `text` / `pdf` sourceType are backend-allowed but not exposed by MVP frontend UI.
+   - They degrade safely to Note plate.
+   - Optional Phase 6 polish: add exact text/pdf source stamps.
+3. `add-atlas-description` and `share-atlas` are acknowledgement-backed.
+   - This is accepted by the blueprint because no analytics table exists.
+4. One cosmetic dead-code item exists in EntryLedger:
+   - redundant ternary
+   - unused prop
+   - fix only if already touching that file for polish.
+5. Do not weaken resource privacy to improve visuals.
+6. Do not hide private resource titles/bodies/filenames from unauthorized users.
+7. Do not bring back `grungeBoard` on Collection Atlas `/board`.
+8. Do not use `?board=` for Collection Atlas.
 
 ## Operating Rule
 
-This phase is **self-contained**.
+This is Phase 6 for:
 
-Do not rely on chat history, prior model memory, screenshots, assumptions, or “Phase 5 said it works.”
+boards_collections.collection_atlas
 
-Before touching code, gather context directly from:
+This is the final fresh-user UX acceptance, visual polish, device-matrix, and MVP verdict phase.
 
-```txt id="713caj"
-1. The current repo
-2. docs/blueprint.md
-3. docs/designSpecs.html
-4. Showcase Wall Phase -1 recon report
-5. Showcase Wall Phase 0 preflight report
-6. Showcase Wall Phase 1 backend/data contract report
-7. Showcase Wall Phase 2 catalog/compiler report
-8. Showcase Wall Phase 3 frontend product surface report
-9. Showcase Wall Phase 4 commands/setup/resource-pack report
-10. Showcase Wall Phase 5 live E2E QA + hardening report
-11. Reader fresh-user acceptance precedent
-12. Current Showcase Wall frontend/runtime/command/resource code
-```
+Phase 5 already proved the backend/runtime path live:
+- real Collection Atlas verse
+- real compiled manifest
+- create/edit entries
+- metadata round trip
+- feed projection
+- Resource Core gating
+- starter pack import
+- command provider
+- setup completion
+- share/focus
+- owner/member/visitor privacy
+- zero residue
 
-This is a **fresh-user UX acceptance + visual polish phase**.
+Phase 6 should polish, validate, and harden the actual user experience.
 
-The goal is to prove that Showcase Wall is not only technically working, but understandable, polished, visually stable, and ready to declare MVP complete.
+Do not re-architect.
 
-This phase must specifically test for:
+Do not rewrite the recipe.
 
-```txt id="2vnbau"
-clipping
-button/icon misalignment
-text overlap
-layout overlap
-bad spacing
-wrong z-index stacking
-bad responsive behavior
-broken tap targets
-unstyled or partially styled areas
-generic feed regressions
-missing empty/loading/error guidance
-confusing first-use flow
-```
+Do not change backend metadata contract unless a true blocking UX bug exposes a real implementation defect.
 
-across desktop, laptop, tablet, and phone surfaces.
+Do not change catalog/compiler unless Phase 6 finds a real route/manifest blocker.
 
-Do not add new major product features.
-
-Do not add new tables.
+Do not add SQL.
 
 Do not add migrations.
 
+Do not add new tables.
+
 Do not add new Resource Core scopes.
 
-Do not rebuild the recipe.
+Do not add new backend routes.
 
-Do not rewrite the wall.
+Do not add new share types.
 
-Do not expand into marketplace, discovery, chat, drag/drop wall ordering, board-backed sets, or new resource entity models.
+Do not implement saved import.
 
-Every change must be either:
+Do not implement legacy board import.
 
-```txt id="4xjfe9"
-1. a fresh-user clarity fix
-2. a visual polish fix
-3. a responsive/layout bug fix
-4. a Command Panel click-through proof/fix
-5. a small acceptance blocker fix
-```
+Do not implement section-level share.
 
-Anything larger must be documented and deferred.
+Do not implement drag/drop ordering.
+
+Do not implement Variant Layer.
+
+Do not implement full Command Panel evolution.
+
+Phase 6 is about:
+- fresh-user clarity
+- visual fidelity
+- device responsiveness
+- layout polish
+- copy polish
+- interaction polish
+- final acceptance
+
+If a bug is found, fix it surgically, test it, document it.
+
+If a visual issue is found, fix it without damaging the Field Table identity.
+
+The final result should be a Collection Atlas verse that a fresh user can create, understand, populate, navigate, and share without confusion or visual embarrassment. Apparently that is a lot to ask of pixels, but here we are.
 
 ---
 
 ## Phase Identity
 
+Recipe:
+
+boards_collections.collection_atlas
+
+Product name:
+
+Collection Atlas
+
 Archetype:
 
-```txt id="mxihd8"
-gallery_showcase
-```
-
-Recipe key:
-
-```txt id="s4euct"
-showcase_wall
-```
-
-Full recipe key:
-
-```txt id="6fg8jm"
-gallery_showcase.showcase_wall
-```
-
-User-facing name:
-
-```txt id="3vj2yv"
-Showcase Wall
-```
+boards_collections
 
 Current phase:
 
-```txt id="p4e8ml"
 Phase 6 — Fresh-User UX Acceptance + Visual Polish
-```
 
 Executor:
 
-```txt id="ojjfpx"
 Claude Code
-```
 
-Executor rationale:
+Previous phase:
 
-```txt id="p9fql5"
-Phase 6 requires precise UI inspection, responsive polish, tiny CSS/JS fixes, and careful browser evidence. This is surgical product work. Claude Code is preferred over Codex for this phase because the risk is not broad repo discovery; the risk is small visual and interaction regressions that need exact fixes without damaging the green runtime.
-```
+Phase 5 — Full Blueprint Compliance, Live E2E Stress Test + Hardening
 
-Phase purpose:
+Previous executor:
 
-```txt id="wdxbvp"
-Validate that a fresh user can create, understand, and operate Showcase Wall, and that the UI is visually polished across all major device surfaces.
-```
+Claude Code
 
-Primary question:
+Expected result after this phase:
 
-```txt id="ecxbav"
-Can a new user create a fresh Showcase Wall, understand what to do, publish a first work, use materials/setup/commands/share, and experience a polished wall with no clipping, overlaps, misaligned icons, or responsive breakage?
-```
+Collection Atlas MVP verdict
 
 ---
 
-## Required Source Docs To Read First
+## Required Inputs To Read First
 
-Read these before testing or coding:
+Read these before touching source:
 
-```txt id="kzfn14"
 docs/blueprint.md
 docs/designSpecs.html
-docs/recipes/showcase_wall/reports/phase_minus1_recipe_definition_recon.md
-docs/recipes/showcase-wall/reports/phase0_preflight_audit.md
-docs/recipes/showcase-wall/reports/phase1_backend_data_contract_report.md
-docs/recipes/showcase-wall/reports/phase3_frontend_product_surface_report.md
-docs/recipes/showcase-wall/reports/phase4_commands_setup_resource_pack_report.md
+docs/parking3.md
+
+Read all Collection Atlas reports:
+
+docs/recipes/boards-collections/reports/phase0_preflight_audit.md
+docs/recipes/boards-collections/reports/phase1_backend_data_contract_report.md
+docs/recipes/boards-collections/reports/phase2_catalog_compiler_foundation_report.md
+docs/recipes/boards-collections/reports/phase3_frontend_product_surface_report.md
+docs/recipes/boards-collections/reports/phase4_commands_setup_resource_pack_report.md
+docs/recipes/boards-collections/reports/phase5_live_e2e_qa_hardening_report.md
+docs/recipes/boards-collections/reports/phase_minus1a_archetype_systems_recon.md
+docs/recipes/boards-collections/reports/phase_minus1b_collection_atlas_deep_fit_audit.md
+
+Read precedent reports:
+
+docs/recipes/showcase-wall/reports/phase6_fresh_user_ux_acceptance_report.md
 docs/recipes/showcase-wall/reports/phase5_live_e2e_qa_hardening_report.md
-```
 
-Read the Phase 2 report from:
-
-```txt id="r9a4xj"
-docs/recipes/showcase-wall/reports/
-```
-
-It may be named:
-
-```txt id="yrjjb0"
-phase2_catalog_compiler_foundation_report.md
-showcase-wall-phase2-catalog-compiler-foundation-report-2026-06-30.md
-```
-
-If unsure, search the reports folder for:
-
-```txt id="2q95ik"
-Showcase Wall Phase 2 Catalog/Compiler Foundation Report
-manifest.recipe.key === "showcase_wall"
-showcaseWall
-```
-
-Read Reader fresh-user precedent if present:
-
-```txt id="wg2s89"
 docs/recipes/reader/reports/phase5_fresh_verse_ux_acceptance_report.md
-```
+docs/recipes/reader/reports/phase4_live_e2e_qa_hardening_report.md
 
-If Reader paths use `reader_archive`, search for:
+If paths differ, search:
 
-```txt id="m08cst"
-Reader Phase 5 Fresh
-Fresh Verse UX Acceptance
-fresh-user acceptance
-```
-
-Important authoritative product/design paths:
-
-```txt id="ed6h84"
-docs/blueprint.md
-docs/designSpecs.html
-```
-
-Do not assume the blueprint/spec live under `docs/recipes/showcase-wall/`.
+Collection Atlas Phase 5
+Showcase Phase 6 fresh user
+Reader Phase 5 fresh user
+fresh-user UX
+device matrix
+visual polish
+overflow
+screenshot
+CollectionAtlasBlock
+verse-collection-atlas.css
+AtlasComposer
+AtlasSourceCabinet
+AtlasEntryLedger
+AtlasSetupStrip
 
 ---
 
 ## Authority Order
 
-Use this order when sources disagree:
+Use this authority order:
 
-```txt id="klwpun"
-1. Current repo code for factual implementation state.
-2. Live browser/fresh-user evidence from this phase.
-3. docs/blueprint.md for intended product behavior.
-4. docs/designSpecs.html for intended visual language.
-5. Phase 5 report for runtime-complete proof and remaining partial evidence.
-6. Phase 4 report for command/setup/resource-pack contract.
-7. Phase 3 report for frontend contract.
-8. Phase 2 report for catalog/compiler/manifest contract.
-9. Phase 1 report for backend contract.
-10. Reader fresh-user acceptance precedent.
-```
+1. Current repo source and live UI behavior.
+2. Collection Atlas design spec.
+3. Collection Atlas blueprint.
+4. Phase 5 report.
+5. Phase 4 report.
+6. Phase 3 report.
+7. Phase 2 report.
+8. Phase 1 report.
+9. Phase 0 report.
+10. Showcase/Reader fresh-user precedent.
+11. Older planning notes.
 
-If live UX evidence contradicts prior optimism, trust the UX evidence.
+Important:
 
----
-
-## Phase 5 Contract To Build On
-
-Phase 5 declared Showcase Wall:
-
-```txt id="dkh8hk"
-runtime-complete
-MVP-functionally complete
-live-backend verified
-browser-surface verified
-zero-residue verified
-ready for Phase 6 fresh-user acceptance
-```
-
-Phase 5 also left these specific partial evidence areas for Phase 6:
-
-```txt id="m5pck0"
-1. full Command Panel in-browser click-through
-2. tablet screenshot evidence
-3. phone Composer screenshot evidence
-4. phone Materials screenshot evidence
-5. fuller empty/loading/error state visual evidence
-```
-
-Phase 6 must close those gaps.
+- The design spec wins on visual fidelity.
+- The blueprint wins on behavior.
+- Current source/live UI wins on what is actually happening.
+- Phase 5 is the runtime proof baseline.
+- Phase 6 should not reopen already-green backend architecture unless the UI proves a real bug.
 
 ---
 
-## What Showcase Wall Must Feel Like
+## Current Proven State From Phase 5
 
-Showcase Wall is a gallery surface, not a feed.
+Phase 5 proved:
 
-A fresh user should understand:
+- Live Collection Atlas verse creation works.
+- `manifest.recipe.key === "collection_atlas"` activates backend guard.
+- `/board` renders Collection Atlas, not `grungeBoard`.
+- Base `boards_collections` still keeps `grungeBoard`.
+- Note-only, link, member, private, and resource-attached entries create.
+- Metadata merge-preserves on update.
+- Feed list/item projection recovers `collectionAtlas`, `metadata`, and `visibility`.
+- Resource Core `verse.library` is used safely.
+- Owner/member/visitor privacy gates work.
+- Starter pack imports 7 owner-only text resources with provenance.
+- Commands are wired.
+- Setup tasks complete honestly.
+- Public share + `focusPostId` opens Entry Ledger.
+- Cleanup had zero residue.
+- No product-source bugs were found.
+- Device screenshots and final visual polish were intentionally deferred to Phase 6.
 
-```txt id="7v92t1"
-this is a wall for visual work
-a work needs an image, title, and statement/details
-featured work is owner-selected
-series/sets group works
-materials/press kit holds supporting resources
-setup tasks are guidance, not random chores
-commands help operate the wall
-```
-
-The UI should feel like:
-
-```txt id="vw7uz8"
-gallery wall
-studio portfolio
-private showing
-exhibit room
-visual archive with context
-```
-
-It must not feel like:
-
-```txt id="639dni"
-generic image feed
-Instagram grid
-Pinterest board
-Reader with images
-Reference Library copy
-random builder template
-```
+Treat this as the baseline.
 
 ---
 
-## Phase 6 Mission
+## Phase 6 Goal
 
-Validate fresh-user acceptance and polish the interface.
+Produce the final MVP verdict for Collection Atlas.
 
-Required outcome:
+Phase 6 must prove:
 
-```txt id="v7zmd6"
-1. A fresh Showcase Wall can be created through the real builder.
-2. The first-use empty state is clear.
-3. The owner understands how to add the first work.
-4. The owner can publish a first work without hidden knowledge.
-5. The owner can edit, feature, add series, add/import materials, share, and use setup tasks.
-6. The Command Panel works through real in-panel clicks.
-7. The UI has no meaningful clipping, icon misalignment, text overlap, button overlap, or responsive breakage across target surfaces.
-8. Tablet and phone evidence is captured.
-9. Visitor/member experience is understandable and visually clean.
-10. The recipe earns a final MVP verdict.
-```
-
----
-
-## Hard Non-Goals
-
-Do not do these in Phase 6:
-
-```txt id="0ere77"
-- do not add new database tables
-- do not add migrations
-- do not add new Resource Core scopes
-- do not build marketplace/commissions/inquiries
-- do not implement drag/drop wall ordering
-- do not build discovery/trending/social loops
-- do not build chat/channel behavior
-- do not add board-backed sets
-- do not add a new resource entity system
-- do not redesign the entire wall
-- do not rewrite Feed V2
-- do not rewrite Command Panel
-- do not add commands without runtime handlers
-- do not use fake success states
-```
-
-Allowed:
-
-```txt id="81ezx1"
-- small CSS fixes
-- small layout fixes
-- small copy fixes
-- small icon alignment fixes
-- small z-index/focus fixes
-- small responsive fixes
-- small empty/loading/error state improvements
-- small Command Panel click-through fixes
-- small first-use flow improvements
-- tests/screenshots for acceptance evidence
-```
-
-If a larger issue appears, document it and recommend a future polish phase, but do not blow up this phase unless it blocks MVP acceptance.
+1. A fresh user can create a Collection Atlas verse.
+2. A fresh owner understands what to do next.
+3. Empty state is clear.
+4. First entry flow is clear.
+5. Section flow is clear.
+6. Source flow is clear.
+7. Setup strip is helpful, not noisy.
+8. Composer is usable.
+9. Entry Ledger is readable.
+10. Source Cabinet is understandable.
+11. Command Panel actions are discoverable and functional.
+12. Owner/member/visitor UX is clean.
+13. Mobile UX is usable.
+14. The design spec identity holds across devices.
+15. No clipping, overflow, collapsed buttons, broken icons, or hostile layouts.
+16. The MVP can be declared complete, or blockers are named honestly.
 
 ---
 
-## Files To Inspect Before Testing / Coding
+## Test Data / Cleanup Rules
 
-Showcase frontend:
+Use fresh test data with a unique prefix:
 
-```txt id="a65bt1"
-rora-frontend/src/blocks/features/showcaseWallBlock.jsx
-rora-frontend/src/blocks/features/showcase/ShowcaseComposer.jsx
-rora-frontend/src/blocks/features/showcase/ShowcaseWorkView.jsx
-rora-frontend/src/blocks/features/showcase/ShowcaseMaterialsShelf.jsx
-rora-frontend/src/blocks/features/showcase/showcaseWork.js
-rora-frontend/src/blocks/features/showcase/showcaseMedia.js
-rora-frontend/src/verse-showcase.css
-rora-frontend/index.html
-```
+ca_phase6_
 
-Command Panel:
+If using live DB or browser probes, track every created object:
 
-```txt id="k2q9b8"
-rora-frontend/src/commands/providers/showcaseCommands.js
-rora-frontend/src/commands/providers/recipeProviderRegistry.js
-rora-frontend/src/verseNav.jsx
-rora-frontend/src/commands/commandRegistry.js
-rora-frontend/src/commands/commandNormalize.js
-rora-frontend/src/commands/providers/resourceCommands.js
-```
+- verse id
+- verse slug
+- recipe instance
+- subaccounts
+- memberships
+- posts
+- resources
+- resource links
+- import runs
+- setup rows
+- share tokens
+- storage uploads
 
-Builder / catalog:
+Cleanup must remove test objects.
 
-```txt id="9xhjtn"
-backend-logic/verseArch/templateCompiler/diversityCatalog.cjs
-backend-logic/verseArch/templateCompiler/builderPresentationCatalog.cjs
-backend-logic/verseArch/templateCompiler/builderCatalog.cjs
-backend-logic/verseArch/templateCompiler/compiler.cjs
-rora-frontend/src/verseBuilderCatalog.js
-```
+If Phase 6 uses only local/browser UI over an existing throwaway verse, document the verse and cleanup decision.
 
-Resources:
+Do not touch unrelated user data.
 
-```txt id="sw83vu"
-backend-logic/verseArch/resourcePacks/resourcePackRegistry.js
-rora-frontend/src/api/verseResourcesCore.js
-rora-frontend/src/blocks/features/showcase/ShowcaseMaterialsShelf.jsx
-```
+Do not run broad destructive SQL.
 
-Tests / visual proofs:
+Expected final state:
 
-```txt id="gzo8y8"
-backend-logic/scripts/showcasePhase5RuntimeLiveProof.mjs
-rora-frontend/tests/visual/showcase-phase5.spec.ts
-rora-frontend/tests/visual/helpers.ts
-backend-logic/tests/showcaseMetadataContract.mjs
-backend-logic/tests/showcaseBackendWiringContract.mjs
-backend-logic/tests/showcaseCatalogCompilerContract.mjs
-backend-logic/tests/showcaseWorkAdapterContract.mjs
-backend-logic/tests/showcaseCommandsContract.mjs
-backend-logic/tests/resourcePacksContract.mjs
-```
+zero residue
+
+If residue remains, document why.
 
 ---
 
-## Required Implementation Area 1: Fresh Builder Creation Proof
+# A. Fresh Builder Creation Acceptance
 
-Test the recipe from the real builder/catalog path.
+Create a new Collection Atlas verse from the actual user-facing creator/builder flow.
 
-Required checks:
+Minimum:
 
-```txt id="f4g72u"
-1. Showcase Wall appears in Builder as an implemented recipe.
-2. Card/name/copy clearly explain the recipe.
-3. The recipe is not still marked planned.
-4. Variants are visible and understandable:
-   - Artist Portfolio
-   - Studio Lookbook
-   - Exhibition Wall
-5. Starters are visible and understandable.
-6. Creating a fresh Showcase Wall succeeds.
-7. The fresh verse opens to the correct wall route.
-8. The compiled manifest has recipe.key === showcase_wall.
-9. The runtime feature is showcaseWall.
-10. The first screen is not a generic feed.
-```
+- create one fresh verse with `research_collection`
+- verify `moodboard_studio` and `reference_library` appear as selectable variants
+- if feasible, create or preview all three variants
 
-Fresh-user UX judgment:
+Prove:
 
-```txt id="9b7v8f"
-Would a new creator know what they are creating?
-Would they understand this is for visual works, not posts?
-Would they know what to do next after creation?
-```
+- Collection Atlas appears under `boards_collections`
+- recipe copy is understandable to a normal user
+- variant labels are clear
+- variant summaries are useful
+- section presets make sense
+- starter metadata is visible/understandable where expected
+- default surface routes to `/board`
+- created verse opens cleanly
+- no old roadmap placeholder appears
+- no Showcase/Reader copy leaks
+- no internal metadata jargon appears to users
 
-If copy is confusing, make small copy fixes.
+Fix copy/UX issues if found.
 
 ---
 
-## Required Implementation Area 2: First-Use Empty State Acceptance
+# B. First-Load Fresh Owner UX
 
-Test a brand-new empty Showcase Wall before any work exists.
+Open a fresh empty Collection Atlas as owner.
 
-Required checks:
+Verify:
 
-```txt id="bd4ff5"
-1. Empty wall is visually intentional, not broken.
-2. Owner sees clear Add/New Work affordance.
-3. Setup strip appears and makes sense.
-4. Empty materials message is clear.
-5. Empty series/sets message is clear.
-6. Empty visitor wall does not expose owner setup.
-7. Empty visitor wall does not look broken.
-8. Empty states avoid implementation jargon.
-```
+- the owner immediately understands what this verse is for
+- empty state is not dead/blank
+- setup strip appears
+- setup tasks are ordered sensibly
+- primary action is obvious
+- source cabinet empty state is understandable
+- section map/legend does not feel broken when empty
+- no scary internal error/copy appears
+- no generic feed language appears
+- no "Phase 3 pending" or scaffold text remains
+- no grungeBoard elements appear
+- Command Panel access is discoverable
 
-Forbidden jargon in user-facing empty/setup copy:
+Fresh-owner first-use success path:
 
-```txt id="6eehgv"
-metadata
-manifest
-runtime
-Feed V2
-resourceIds
-scope_id
-compiled
-showcaseWall
-self-verse kernel
-```
+1. Read empty state.
+2. Add first entry.
+3. Choose/create section.
+4. Add or import first source.
+5. Pin or feature entry.
+6. Share/open atlas.
 
-Small copy improvements are allowed.
+This flow must feel intentional.
 
 ---
 
-## Required Implementation Area 3: Fresh User First Work Flow
+# C. First Entry / Composer UX
 
-Walk a fresh owner through:
+Test composer from empty state, FAB, Command Panel, and edit flow.
 
-```txt id="e2mqg0"
-empty wall
-open composer
-add image
-add title
-add statement
-add medium/year
-publish
-see work on wall
-open Work View
-go back
-feature work
-see featured hero update
-```
+Verify fields:
 
-Acceptance checks:
+- title
+- note
+- section
+- tags
+- source type
+- source label
+- source URL
+- credit
+- visibility
+- pinned
+- featured
+- resource attachments
+- media/cover if available
+- capturedAt/sortIndex if advanced UI exposes them
 
-```txt id="jqyfbq"
-1. User can find Add/New Work without guessing.
-2. Composer fields are understandable.
-3. Required fields are obvious before error.
-4. Validation errors are helpful.
-5. Publish action is clear.
-6. Created work appears without awkward delay or reload confusion.
-7. Work card looks framed, not like a feed card.
-8. Work View feels like an artwork detail view, not social post detail.
-9. Feature action is understandable.
-10. Featured hero update is visible.
-```
+Check usability:
 
-Make small UX/copy fixes if the flow feels confusing.
+- required title clearly indicated
+- invalid URL shows friendly error
+- long title wraps/behaves
+- long note does not break layout
+- many tags do not overflow
+- section selection is clear
+- source type labels are understandable
+- resource attachment picker is understandable
+- save/cancel states are clear
+- loading/saving state is clear
+- create success visibly updates the atlas
+- edit success visibly updates the card/ledger
+- failed create/update shows useful error copy
+- keyboard/tab order is not terrible
+- mobile composer is usable
 
----
+Do not create fake upload behavior.
 
-## Required Implementation Area 4: Visual Clipping / Misalignment / Overlap Audit
-
-This is mandatory.
-
-Audit every major Showcase surface for:
-
-```txt id="e0ww7x"
-clipped text
-clipped buttons
-clipped icons
-misaligned button icons
-overlapping text
-overlapping buttons
-overlapping cards
-bad z-index layering
-hidden controls
-awkward scroll traps
-horizontal overflow
-inconsistent padding
-icon not centered in button
-button label not vertically centered
-floating controls covering content
-caption bar covering content
-tab bar covering content
-composer footer covering fields
-Work View controls covering image/text
-materials rows overflowing
-setup task rows wrapping badly
-```
-
-Use browser measurements where practical:
-
-```txt id="d77jnr"
-bounding boxes
-computed styles
-screenshot review
-scrollWidth > clientWidth checks
-element visibility checks
-click target size checks
-```
-
-Do not only eyeball desktop.
-
-This must be checked across all target surfaces.
+If media upload is present, verify it does not dominate or break text-first entries.
 
 ---
 
-## Required Implementation Area 5: Device Surface Matrix
+# D. Atlas Home Visual / UX Polish
 
-Test at minimum these viewports:
+Using a populated atlas, verify:
 
-```txt id="v127xt"
-Desktop large: 1440x900
-Desktop/laptop: 1280x800
-Tablet landscape: 1024x768
-Tablet portrait: 820x1180
-Phone large: 430x932
-Phone standard: 390x844
-Phone small: 360x740
-```
+- `.ca` field-table identity holds
+- dark felt plane + graticule visible
+- cream index plates readable
+- section map feels like a map/legend, not random chips
+- keystone area is visually distinct
+- pinned lane is readable
+- worktable masonry/grid is balanced
+- text-only cards look intentional
+- link cards look intentional
+- file/reference cards look intentional
+- image cards do not make text cards feel broken
+- grid references are visible but not noisy
+- source stamps are visible but not obnoxious
+- tags wrap/clamp gracefully
+- visibility tags are understandable for owner
+- no icons collapse
+- no clipped source stamps
+- no overlapping pins/ribbons
+- no horizontal scroll
+- no generic feed / Pinterest / Showcase feel
 
-For each viewport, inspect:
+Distinctiveness test:
 
-```txt id="ptxhjy"
-wall home
-empty wall
-work grid
-featured hero
-Work View
-Composer
-Materials shelf
-Setup strip
-Command Panel overlay
-series/sets strip
-share/focus state if relevant
-```
+Temporarily use mostly text-only entries or mentally ignore images.
 
-For each viewport, record:
+The atlas must still read as a navigable collection through:
 
-```txt id="98r4kx"
-pass/fail
-screenshots
-clipping/overlap findings
-fixes made
-remaining risks
-```
+- title
+- note
+- section
+- tags
+- source
+- credit
+- grid reference
+- ledger
 
----
-
-## Required Implementation Area 6: Style Rendering Proof
-
-Verify `.sw-*` styles truly render.
-
-Required DOM/style checks:
-
-```txt id="r5nqbk"
-.sw root exists
-.sw-spine visible on desktop/tablet where intended
-.sw-tabbar visible on phone
-.sw-caption visible on desktop, hidden on phone
-.sw-grid uses intended layout
-.sw-frame looks framed
-.sw-plaque text readable
-.sw-feat hero renders with image/scrim/text
-.sw-matcols renders without overflow
-.sw-artist renders correctly
-composer styles apply
-Work View styles apply
-Command Panel overlay does not break wall layout
-```
-
-Also verify:
-
-```txt id="cfmvev"
-Space Grotesk loads or falls back acceptably
-Spectral/statement styling is readable
-button/icon alignment is stable
-no global CSS leak breaks Showcase
-Showcase CSS does not break Reader or generic feed
-```
+If it collapses into "just cards," fix the visual hierarchy.
 
 ---
 
-## Required Implementation Area 7: Command Panel Real Click-Through
+# E. Sections / Filtering UX
 
-Phase 5 proved provider/bridge/source behavior, but did not drive every command through the real Command Panel UI.
+Verify:
 
-Phase 6 must do this.
+- all section presets display correctly
+- custom/non-preset sections behave well
+- uncategorized section behaves well
+- section counts are correct
+- selected section is obvious
+- All/Pinned/Featured filters are obvious
+- tag filters are usable
+- long section labels do not break layout
+- many sections do not overflow
+- empty section state is helpful
+- mobile section band works
+- switching sections does not reset unrelated state badly
+- pinned/featured count updates after edits
 
-Open the actual Command Panel on a mounted Showcase Wall and click:
-
-```txt id="x5cdde"
-showcase:new-work
-showcase:open-works
-showcase:open-sets
-showcase:open-materials
-showcase:add-material
-showcase:share-wall
-showcase:view-setup
-```
-
-For each, verify:
-
-```txt id="qjmqc8"
-command is visible in correct section
-label/icon alignment is correct
-button row does not clip or overlap
-enabled/disabled state is correct
-click dispatches the action
-wall visibly responds
-no console error
-no fake success
-```
-
-Role checks:
-
-```txt id="d1wofi"
-owner sees owner commands enabled
-member sees owner commands disabled or hidden according to platform convention
-visitor sees owner commands disabled or hidden according to platform convention
-viewer-safe commands remain usable
-```
-
-If Command Panel has icon issues, fix or document.
+Fix confusing or broken behavior.
 
 ---
 
-## Required Implementation Area 8: Materials / Resource UX Acceptance
+# F. Entry Ledger UX
 
-Test as a fresh owner:
+Open multiple entries.
 
-```txt id="qet8dt"
-open materials section
-understand what Materials / Press Kit means
-add material
-import showcase-wall-starter-kit
-see materials appear
-open material safely
-attach material to work if UI supports it
-open Work View and see attached material if present
-```
+Verify:
 
-UX checks:
+- ledger feels like a dossier/detail view
+- title/note/source/credit/captured date are readable
+- long source URL wraps or truncates safely
+- attached source list is understandable
+- neutral hidden-source count is clear and not creepy
+- related entries are useful or harmless
+- edit/pin/feature/share controls are clear for owner
+- member/visitor do not see owner controls
+- close/back behavior is obvious
+- direct focus link opens ledger
+- invalid focus link falls back with friendly copy
+- ledger does not trap scroll on mobile
+- ledger is readable on small screens
 
-```txt id="g8wdxm"
-1. Materials label matches variant.
-2. Empty materials state is helpful.
-3. Add material action is discoverable.
-4. Starter pack import is understandable.
-5. Material rows do not overflow.
-6. Resource type icons align.
-7. Visibility tags align.
-8. Long resource titles/descriptions wrap gracefully.
-9. Owner-only resources do not appear for visitor.
-10. No signed URL appears pre-access.
-```
-
-Device checks:
-
-```txt id="pfaw1z"
-desktop materials
-tablet materials
-phone materials
-Command Panel resources overlay from phone
-```
+Fix any blocking issue.
 
 ---
 
-## Required Implementation Area 9: Setup Strip UX Acceptance
+# G. Source Cabinet UX
 
-Test setup strip as a fresh owner.
+Verify source cabinet across states:
 
-Tasks:
+- empty
+- after manual resource creation
+- after starter pack import
+- many sources
+- mixed visibility
+- text resource
+- link resource
+- file/image/pdf if available
+- access denied
+- resource open error
 
-```txt id="hh0dfg"
-add-wall-statement
-publish-first-work
-add-work-details
-feature-first-work
-add-first-material
-create-first-series
-share-showcase
-```
+Check:
 
-UX checks:
+- it feels like a card-catalogue drawer, not a generic file manager
+- type labels are clear
+- visibility labels are clear
+- owner-only resources are clear to owner
+- unauthorized viewers do not see private titles/bodies
+- add source routes to existing Resource Core flow
+- import starter pack is discoverable
+- source list does not overflow badly
+- mobile source view/sheet works
+- opening resources is explicit, not automatic
+- errors are helpful
 
-```txt id="4iofrd"
-1. Tasks are understandable.
-2. Tasks are not too technical.
-3. Task icons/checks align.
-4. Task rows do not overlap or clip.
-5. Completed states are clear.
-6. Incomplete states are clear.
-7. Clicking a task leads somewhere useful.
-8. Data-backed tasks do not fake completion.
-9. Setup strip can be dismissed or does not dominate forever.
-10. Setup strip behaves on phone without covering content.
-```
-
-Test setup before and after:
-
-```txt id="a7x2gs"
-no works
-first work
-details added
-featured work
-material added
-series created
-share done
-reload
-```
+Do not duplicate Resource Core management.
 
 ---
 
-## Required Implementation Area 10: Work View UX Acceptance
+# H. Setup UX
 
-Test Work View deeply.
+Verify all seven tasks:
 
-Required checks:
+add-atlas-description
+add-first-entry
+create-first-section
+add-first-source
+pin-or-feature-entry
+import-starter-kit
+share-atlas
 
-```txt id="7yemsf"
-1. Opens from card click.
-2. Opens from focusPostId.
-3. Image is not clipped awkwardly.
-4. Title does not overlap image.
-5. Statement is readable.
-6. Plaque/details align.
-7. Materials list fits.
-8. Back/close action is obvious.
-9. Share action only appears when safe.
-10. Edit/Feature controls only appear for owner.
-11. Controls are not floating over unreadable content.
-12. Works on phone.
-13. Works on tablet.
-14. Long title/statement do not destroy layout.
-15. Missing optional fields do not leave ugly gaps.
-```
+Check:
 
-Test long content:
+- labels are user-friendly
+- task order makes sense
+- task descriptions are helpful if present
+- completed state is visually clear
+- incomplete state is not noisy
+- setup strip does not dominate the atlas
+- setup panel/view is useful
+- actions route to the right place
+- setup completion survives refresh
+- repeated actions do not create confusing duplicates
+- member/visitor never see owner setup
+- import-starter-kit completes only after real import
+- share-atlas completion does not lie
 
-```txt id="c8wmzs"
-long title
-long statement
-long credits
-long client/location/dimensions
-long material title
-```
-
-Fix clipping/wrapping issues.
+Fix confusing copy or broken routing.
 
 ---
 
-## Required Implementation Area 11: Composer UX Acceptance
+# I. Command Panel UX
 
-Test Composer deeply.
+Test all commands from actual Command Panel:
 
-Required checks:
+collection-atlas:new-entry
+collection-atlas:open-atlas
+collection-atlas:open-sections
+collection-atlas:open-sources
+collection-atlas:add-source
+collection-atlas:manage-sections
+collection-atlas:share-atlas
+collection-atlas:view-setup
 
-```txt id="5yejq1"
-1. Create mode is clear.
-2. Edit mode is clear.
-3. Image upload area is understandable.
-4. Title field required state is clear.
-5. Missing image error is clear.
-6. Fields are grouped logically.
-7. Advanced fields do not overwhelm.
-8. Buttons/icons align.
-9. Footer/actions do not cover fields.
-10. Edit without new image clearly preserves image.
-11. Visibility control is understandable.
-12. Attached materials UI does not overflow.
-13. Composer works on phone.
-14. Composer works on tablet.
-15. Keyboard/tab navigation does not trap user.
-```
+For each:
 
-Test:
+- command appears in right context
+- command label is clear
+- command group is sensible
+- icon is present/sensible if command system supports icons
+- role gate is correct
+- command does what label says
+- command works from atlas route
+- command handles wrong route/unmounted state safely
+- add-source opens global Resource Core create flow
+- view-setup opens setup view/panel
+- share-atlas copies/opens correct route
+- no duplicate resource commands created
+- no fake success
 
-```txt id="aa5d08"
-create
-edit
-metadata-only edit
-feature toggle
-long text
-phone keyboard-sized viewport if practical
-```
+Check owner/member/visitor command lists.
+
+Fix any confusing label/action mismatch.
 
 ---
 
-## Required Implementation Area 12: Visitor / Member UX Acceptance
+# J. Share / Focus UX
 
-Test lower-role experiences for clarity and polish.
+Test public entry share and whole-atlas share.
+
+Entry share:
+
+- public entry share opens:
+  /verse/<slug>/board?focusPostId=<postId>
+- Entry Ledger opens directly
+- title/note/source in share preview are sane
+- private/member entries cannot be publicly shared
+- invalid focusPostId fallback is friendly
+- inaccessible focusPostId fallback is friendly
+- URL param cleanup does not break refresh/back
+
+Whole atlas:
+
+- share/copy opens:
+  /verse/<slug>/board
+- opens atlas home
+
+Verify no accidental use of `?board=` for Collection Atlas.
+
+---
+
+# K. Owner / Member / Visitor UX
+
+Test at least owner and visitor.
+
+Test member if harness supports it.
+
+Owner:
+
+- sees setup
+- sees add/edit/pin/feature
+- sees source management
+- sees owner-only resource labels
+- can import starter kit
+- can use commands
 
 Member:
 
-```txt id="aakub8"
-can view allowed works
-can open Work View
-can view allowed materials
-does not see owner setup
-does not see New Work
-does not see Edit/Feature
-commands role-gated cleanly
-```
+- sees public/member entries
+- sees allowed resources
+- no owner controls
+- no setup strip
+- commands gated correctly
 
 Visitor:
 
-```txt id="0jx869"
-public wall looks intentional
-public empty wall looks intentional
-public Work View works
-private/member content hidden
-no owner controls
-share/open commands only where safe
-```
+- sees public entries only
+- sees public resources only
+- no owner/member private hints
+- no setup/edit controls
+- commands gated correctly
+- empty visitor copy is clear
 
-UX checks:
-
-```txt id="42nb22"
-no confusing disabled owner controls visible unless platform convention requires them
-no leaked private titles/material names
-no broken empty slots where hidden content used to be
-no "you do not have permission" spam on normal browsing
-```
+Fix any privacy wording or chrome leak.
 
 ---
 
-## Required Implementation Area 13: Loading / Error / Empty State Visuals
+# L. Device Matrix / Screenshot Pass
 
-Phase 5 only partially screenshotted these. Phase 6 must capture them.
+Test these viewports:
 
-Test or mock:
+1. 1440x900
+2. 1280x800
+3. 1024x768
+4. 820x1180
+5. 430x932
+6. 390x844
+7. 360x740
 
-```txt id="xk4yls"
-loading wall
-feed load error
-empty owner wall
-empty visitor wall
-empty materials
-materials load error
-composer validation error
-failed publish
-failed edit
-failed resource access
-invalid focusPostId
-```
+For each viewport, check at minimum:
 
-For each, verify:
+- empty owner state
+- populated atlas home
+- sections view
+- entry ledger
+- composer
+- source cabinet
+- setup panel/strip
+- command-triggered view if feasible
 
-```txt id="9vje0w"
-copy is understandable
-layout is not broken
-no clipping
-retry/back action exists where useful
-no implementation jargon
-mobile layout works
-```
+Check:
 
----
+- no horizontal overflow
+- no clipped cards
+- no clipped buttons
+- no clipped bottom tab bar
+- no unusable FAB
+- no section-map overflow trap
+- no source cabinet offscreen trap
+- no ledger scroll trap
+- no composer scroll trap
+- no overlapping pins/stamps/ribbons
+- no collapsed icons
+- no tag overflow
+- no long URL overflow
+- tap targets usable
+- important text readable
+- spacing feels deliberate
 
-## Required Implementation Area 14: Visual Regression Screenshots
+If screenshot tooling exists, save screenshots under an appropriate reports/artifacts folder and reference paths in the report.
 
-Capture screenshots and save them in a stable test-results folder.
+If screenshots are not stored, document the viewport checks manually.
 
-Required screenshots:
-
-```txt id="82e04y"
-desktop fresh empty wall
-desktop first work wall
-desktop Work View
-desktop Composer
-desktop Materials
-desktop Command Panel Showcase commands
-tablet landscape wall
-tablet portrait Work View
-tablet portrait Composer
-phone wall
-phone Work View
-phone Composer
-phone Materials
-phone Command Panel
-visitor wall
-member wall
-error or empty state
-```
-
-Suggested folder:
-
-```txt id="2ey6wd"
-rora-frontend/test-results/showcase-phase6/
-```
-
-Include screenshot paths in the report.
+Do not skip the small screens. Humans keep buying phones, so apparently we must care.
 
 ---
 
-## Required Implementation Area 15: Tests / Proof Artifacts
+# M. Long Content / Edge Case Visual Stress
 
-Add or update browser acceptance proof.
+Create or simulate entries with:
 
-Suggested file:
+- very long title
+- very long note
+- many tags
+- long tag
+- long section label
+- long source label
+- long source URL
+- no note
+- no source
+- no tags
+- no media
+- pinned + featured
+- many resources
+- hidden resources
+- many entries
+- one entry
+- zero entries
 
-```txt id="ylrwqj"
-rora-frontend/tests/visual/showcase-phase6.spec.ts
-```
+Verify:
 
-It should include:
+- clamps/wraps work
+- cards remain readable
+- ledger remains usable
+- composer remains usable
+- mobile remains usable
+- no layout explosions
 
-```txt id="shfmxb"
-fresh-user builder/create flow if harness supports it
-visual clipping/overflow assertions
-device matrix screenshots
-Command Panel click-through
-empty/loading/error screenshots
-phone composer/materials screenshots
-tablet screenshots
-member/visitor clean UX checks
-```
-
-If true builder creation is hard in browser, use the closest existing builder/backend harness and document limitation.
-
-Keep Phase 5 proof green:
-
-```txt id="7g6r7m"
-backend-logic/scripts/showcasePhase5RuntimeLiveProof.mjs
-rora-frontend/tests/visual/showcase-phase5.spec.ts
-```
-
-Add targeted regression tests for any bugs fixed.
+Fix obvious issues.
 
 ---
 
-## Required Commands To Run
+# N. Accessibility / Usability Sanity Pass
 
-At minimum:
+This is not a full accessibility audit, but do a sane pass:
 
-```bash id="9a14xt"
-cd rora-frontend && npm run build
-cd rora-frontend && npx playwright test showcase-phase5
-cd rora-frontend && npx playwright test showcase-phase6
-cd backend-logic && node scripts/showcasePhase5RuntimeLiveProof.mjs
-cd backend-logic && node tests/showcaseMetadataContract.mjs
-cd backend-logic && node tests/showcaseBackendWiringContract.mjs
-cd backend-logic && node tests/showcaseCatalogCompilerContract.mjs
-cd backend-logic && node tests/showcaseWorkAdapterContract.mjs
-cd backend-logic && node tests/showcaseCommandsContract.mjs
-cd backend-logic && node tests/resourcePacksContract.mjs
-cd backend-logic && node tests/readerMetadataContract.mjs
-cd backend-logic && node tests/readerCatalogCompilerContract.mjs
-cd backend-logic && node tests/readerWorkAdapterContract.mjs
-cd backend-logic && npm run check:syntax
+- buttons have accessible labels or clear text
+- icon-only buttons have labels/titles/aria where project style supports
+- focus states are not invisible
+- color contrast is not obviously awful
+- keyboard tab order is not catastrophic
+- modal/sheet close controls are obvious
+- loading/error messages are readable
+- actions are not color-only
+- tap targets are reasonable on mobile
+
+Fix low-risk obvious issues.
+
+---
+
+# O. Regression Tests
+
+After fixes, run:
+
+Collection Atlas:
+
+node backend-logic/tests/collectionAtlasMetadataContract.mjs
+node backend-logic/tests/collectionAtlasBackendWiringContract.mjs
+node backend-logic/tests/collectionAtlasCatalogCompilerContract.mjs
+node backend-logic/tests/collectionAtlasFrontendSourceContract.mjs
+node backend-logic/tests/collectionAtlasCommandsContract.mjs
+node backend-logic/tests/collectionAtlasResourcePackContract.mjs
+
+Live probe:
+
+node backend-logic/scripts/collectionAtlasPhase5RuntimeLiveProof.mjs
+
+Resource packs:
+
+node backend-logic/tests/resourcePacksContract.mjs
+
+Reader/Showcase:
+
+node backend-logic/tests/readerMetadataContract.mjs
+node backend-logic/tests/showcaseMetadataContract.mjs
+node backend-logic/tests/showcaseBackendWiringContract.mjs
+node backend-logic/tests/readerCatalogCompilerContract.mjs
+node backend-logic/tests/showcaseCatalogCompilerContract.mjs
+node backend-logic/tests/showcaseCommandsContract.mjs
+
+Builder/compiler:
+
+node backend-logic/tests/builderCatalogContract.mjs
+node backend-logic/tests/builderCatalogCompilerConsistency.mjs
+node backend-logic/tests/builderCompilePreviewContract.mjs
+
+Frontend build:
+
+cd rora-frontend
+npm run build
+
+Also run:
+
 git diff --check
-```
 
-If command names differ, run the repo-equivalent commands and document the substitution.
+Run syntax checks on changed JS/MJS/CJS files.
 
-If Playwright must run by file path, use the actual file path.
+If screenshots/playwright tests are added, run them and document commands.
 
-Record every command, result, and limitation.
+---
+
+## Bug / Polish Fix Rules
+
+Every fix must be documented.
+
+For each issue fixed:
+
+- Area:
+- Requirement:
+- Symptom:
+- Repro:
+- Root cause:
+- Files changed:
+- Fix:
+- Test/verification:
+- Residual risk:
+
+Do not do broad refactors.
+
+Do not weaken the design identity.
+
+Do not use generic UI because it is easier.
+
+Do not hide serious UX problems as "polish" if they block a fresh user.
+
+---
+
+## Phase 6 Acceptance Gates
+
+Mark each passed / failed / partial:
+
+1. Required docs/reports read.
+2. Current source/live UI inspected before edits.
+3. Fresh Collection Atlas verse created from user-facing flow.
+4. All three variants visible/selectable or previewed.
+5. Created verse opens `/board`.
+6. No scaffold/pending text remains.
+7. No grungeBoard appears.
+8. Fresh owner empty state is clear.
+9. Setup strip is useful and not overpowering.
+10. First-entry flow works.
+11. First-section flow works.
+12. First-source flow works.
+13. Pin/feature flow works.
+14. Starter-kit import flow is discoverable.
+15. Share flow works.
+16. Composer create UX is usable.
+17. Composer edit UX is usable.
+18. Composer validation copy is helpful.
+19. Atlas home visual identity matches design spec.
+20. Section map/legend is usable.
+21. Cards/plates are readable.
+22. Text-only cards look intentional.
+23. Keystone/pinned treatment is clear.
+24. Entry Ledger is readable/useful.
+25. Source Cabinet is understandable.
+26. Setup panel/tasks are understandable.
+27. Command Panel actions work and labels are clear.
+28. Owner/member/visitor UX is clean.
+29. No private-resource chrome/title/body leak.
+30. Share/focus UX is clean.
+31. Device matrix checked:
+    - 1440x900
+    - 1280x800
+    - 1024x768
+    - 820x1180
+    - 430x932
+    - 390x844
+    - 360x740
+32. No blocking horizontal overflow.
+33. No blocking clipping/overlap.
+34. Mobile bottom tab/FAB usable.
+35. Mobile composer usable.
+36. Mobile ledger usable.
+37. Mobile source view/sheet usable.
+38. Long content stress checked.
+39. Accessibility sanity pass completed.
+40. Visual distinctiveness test passed.
+41. Collection Atlas contracts pass.
+42. Live probe passes.
+43. Resource pack contracts pass.
+44. Reader/Showcase regressions pass.
+45. Builder/compiler regressions pass.
+46. Frontend build passes.
+47. git diff --check passes.
+48. Cleanup/residue documented.
+49. No SQL/migration/new table/new scope/new route/new share type added.
+50. Phase 6 report written.
+51. Final MVP verdict given.
 
 ---
 
@@ -1014,405 +1220,113 @@ Record every command, result, and limitation.
 
 Create:
 
-```txt id="i6y0kh"
-docs/recipes/showcase-wall/reports/phase6_fresh_user_ux_acceptance_report.md
-```
+docs/recipes/boards-collections/reports/phase6_fresh_user_ux_acceptance_report.md
 
-This report is mandatory.
+Use this structure:
 
-It must explain whether Showcase Wall is final-MVP complete.
+# Collection Atlas Recipe Phase 6 Fresh-User UX Acceptance + Visual Polish Report
 
----
-
-## Required Report Structure
-
-Use this exact structure:
-
-```md id="zr5kht"
-# Showcase Wall Recipe Phase 6 Fresh-User UX Acceptance + Visual Polish Report
-
-## 0. Phase Context Packet
+## 0. Phase Context
 - Recipe:
-- Current phase:
-- Previous reports read:
-- Source docs read:
-- Repo branch / commit:
+- Phase:
 - Date:
 - Executor:
-- Environment:
-- Test users/roles:
-- Implementation writes made:
+- Branch / commit:
+- Source docs read:
+- Files changed:
+- Tests run:
+- Fresh test verse:
+- Screenshot/device artifacts:
+- Cleanup status:
 
 ## 1. Executive Verdict
-- Overall result:
-- Final MVP completion status:
-- Fresh builder creation status:
-- First-use clarity status:
-- Visual polish status:
-- Clipping/overlap status:
-- Device coverage status:
-- Command Panel click-through status:
-- Materials UX status:
-- Setup UX status:
-- Work View UX status:
-- Composer UX status:
-- Member/visitor UX status:
-- Runtime regression status:
-- Cleanup status:
+- Overall status:
+- Fresh-user UX:
+- Visual fidelity:
+- Device matrix:
+- Composer UX:
+- Source cabinet UX:
+- Setup UX:
+- Command Panel UX:
+- Role/privacy UX:
+- Accessibility sanity:
+- Regressions:
+- Cleanup/residue:
+- New tables/scopes:
 - Biggest blocker:
-- Final recommendation:
+- Final MVP verdict:
 
-## 2. What Showcase Wall Is
-Summarize the recipe in 10-15 lines.
+## 2. Fresh Builder Creation Proof
+Document builder flow, variant visibility, created verse, first route.
 
-## 3. Phase 1-5 Contract Summary
-Summarize backend, compiler, frontend, commands, live proof status.
+## 3. First-Use Owner UX
+Document empty state, setup strip, first action clarity.
 
-## 4. Fresh-User Test Plan
-Document:
-- fresh verse strategy
-- owner/member/visitor strategy
-- device matrix
-- screenshot plan
-- cleanup strategy
-- automated vs manual coverage
+## 4. Composer UX
+Document create/edit validation, media/text/resource flows.
 
-## 5. Fresh Builder Creation Proof
-Document:
-- builder card
-- recipe copy
-- variants/starters
-- creation flow
-- manifest
-- first landing
+## 5. Atlas Home / Sections / Cards
+Document visual identity, section map, cards/plates, keystone/pinned.
 
-## 6. First-Use / Empty State Acceptance
-Document:
-- owner empty wall
-- visitor empty wall
-- setup strip
-- first action clarity
-- jargon audit
-- improvements made
+## 6. Entry Ledger UX
+Document detail view, share/focus, long content, mobile behavior.
 
-## 7. First Work Flow Acceptance
-Document:
-- composer discovery
-- create work
-- validation
-- wall render
-- Work View
-- feature
-- series
-- share
+## 7. Source Cabinet UX
+Document empty/imported/manual resource states and safe access.
 
-## 8. Visual Polish Audit
-Document:
-- clipping
-- misaligned icons
-- overlaps
-- button alignment
-- z-index
-- scroll/overflow
-- fixes made
-- remaining risks
+## 8. Setup UX
+Document all seven tasks and user clarity.
 
-## 9. Device Surface Matrix
-For each viewport:
-- wall
-- Work View
-- Composer
-- Materials
-- Command Panel
-- pass/fail
-- screenshots
+## 9. Command Panel UX
+Document command labels/actions/role gates.
 
-## 10. Command Panel Click-Through
-Document:
-- each command clicked
-- result
-- role gating
-- icon/label alignment
-- issues/fixes
+## 10. Role / Privacy UX
+Document owner/member/visitor behavior.
 
-## 11. Materials / Resource UX
-Document:
-- materials meaning
-- add/import flow
-- starter pack clarity
-- visibility behavior
-- device behavior
-- long text behavior
+## 11. Device Matrix / Screenshot Pass
+Table:
+- viewport
+- views checked
+- status
+- issues found
+- fix/deferral
 
-## 12. Setup UX
-Document:
-- task clarity
-- task action behavior
-- task completion behavior
-- phone/tablet behavior
-- copy improvements
+## 12. Long Content / Edge Case Stress
+Document stress cases and outcomes.
 
-## 13. Work View UX
-Document:
-- card open
-- focusPostId
-- image/title/statement/details
-- long content
-- materials
-- owner controls
-- member/visitor controls
-- device behavior
+## 13. Accessibility / Usability Sanity
+Document labels, focus, tap targets, contrast, close controls.
 
-## 14. Composer UX
-Document:
-- create/edit clarity
-- validation
-- required fields
-- media preservation communication
-- advanced fields
-- phone/tablet behavior
-
-## 15. Member / Visitor UX
-Document:
-- public wall
-- member wall
-- hidden controls
-- hidden private content
-- commands
-- empty states
-
-## 16. Loading / Error / Empty States
-Document:
-- states tested/mocked
-- screenshots
-- copy
-- layout
-- fixes
-
-## 17. Bugs / Polish Issues Found And Fixed
+## 14. Bugs / Polish Fixes
 For each:
-- symptom
-- reproduction
-- root cause
-- files changed
-- fix
-- proof after fix
+- Area:
+- Requirement:
+- Symptom:
+- Root cause:
+- Files changed:
+- Fix:
+- Verification:
 
-## 18. Deferred / Not Fixed
-For each:
-- severity
-- why deferred
-- impact
-- recommended future phase
+## 15. Regression Tests
+List all commands/results.
 
-## 19. Tests / Commands Run
-For each command:
-- command
-- result
-- what it proves
-- failures/limitations
+## 16. Cleanup / Residue
+Document cleanup and residue status.
 
-## 20. Screenshots / Artifacts
-List all screenshots, videos, logs, and visual evidence paths.
+## 17. Acceptance Gates
+Mark all Phase 6 gates passed/failed/partial.
 
-## 21. Exact Files Changed
-List every file changed and why.
+## 18. Known Deferrals
+Saved import, legacy board import, section-level share, drag/drop ordering, Variant Layer, full Command Panel evolution, user-authored packs.
 
-## 22. Cleanup / Residue Audit
-Document cleanup status and residue if any.
+## 19. Final MVP Verdict
+Choose one:
 
-## 23. Acceptance Gate Status
-Mark every gate:
-- passed
-- failed
-- partial
-- not tested
+GREEN — Collection Atlas MVP complete.
+YELLOW — Collection Atlas usable but has named blockers before MVP.
+RED — Collection Atlas not MVP-ready.
 
-## 24. Final MVP Verdict
-State clearly:
-- Is Showcase Wall complete?
-- Is it ready to count as one finished recipe?
-- What risks remain?
-- What should the next Rora phase be?
-```
-
----
-
-## Phase 6 Acceptance Gates
-
-Mark every gate in the report.
-
-### Source / Planning Gates
-
-```txt id="w98cxu"
-1. Required docs/reports read.
-2. Phase 5 report read.
-3. Fresh-user plan written before testing.
-4. Device matrix planned before testing.
-5. Screenshot plan defined.
-```
-
-### Fresh Builder Gates
-
-```txt id="xmz6xt"
-6. Showcase Wall appears in Builder.
-7. Recipe card/copy is understandable.
-8. Recipe is not marked planned.
-9. Variants are understandable.
-10. Starters are understandable.
-11. Fresh Showcase verse can be created.
-12. Fresh verse opens correct wall route.
-13. Fresh manifest has recipe.key === showcase_wall.
-14. First landing is not generic feed.
-```
-
-### First-Use Gates
-
-```txt id="za080e"
-15. Owner empty wall looks intentional.
-16. Owner sees clear first action.
-17. Setup strip is understandable.
-18. Empty materials state is clear.
-19. Empty series state is clear.
-20. Visitor empty wall is safe and intentional.
-21. No implementation jargon leaks.
-```
-
-### First Work Gates
-
-```txt id="50m6mp"
-22. Add/New Work is discoverable.
-23. Composer opens.
-24. Required title/image are clear.
-25. Validation messages are helpful.
-26. First work can be published.
-27. Work appears on wall.
-28. Work card looks framed, not feed-like.
-29. Work View opens.
-30. Feature action works.
-31. Series can be created.
-32. Share action is understandable.
-```
-
-### Visual Polish Gates
-
-```txt id="g3xtl8"
-33. No meaningful text clipping.
-34. No meaningful button clipping.
-35. No meaningful icon clipping.
-36. No misaligned button icons.
-37. No overlapping text.
-38. No overlapping buttons.
-39. No work-card overlap.
-40. No setup-row overlap.
-41. No Command Panel row/icon overlap.
-42. No composer footer covering fields.
-43. No Work View controls covering content.
-44. No materials row overflow.
-45. No bad z-index layering.
-46. No horizontal overflow.
-47. Scroll behavior is sane.
-```
-
-### Device Gates
-
-```txt id="1wv5wb"
-48. 1440x900 desktop passes.
-49. 1280x800 laptop passes.
-50. 1024x768 tablet landscape passes.
-51. 820x1180 tablet portrait passes.
-52. 430x932 phone passes.
-53. 390x844 phone passes.
-54. 360x740 phone passes.
-55. Phone bottom tab bar works.
-56. Phone composer usable.
-57. Phone materials usable.
-58. Tablet composer usable.
-59. Tablet Work View usable.
-60. Tablet materials usable.
-```
-
-### Command Panel Gates
-
-```txt id="eskhvp"
-61. Real Command Panel opens.
-62. Showcase Wall command group/provider visible.
-63. Command labels/icons align.
-64. new-work clicked through panel opens composer.
-65. open-works clicked through panel focuses works.
-66. open-sets clicked through panel focuses sets.
-67. open-materials clicked through panel focuses materials.
-68. add-material clicked through panel opens Resource flow.
-69. share-wall clicked through panel performs safe share/copy.
-70. view-setup clicked through panel reveals setup.
-71. Member/visitor command gating visually clear.
-72. No command silently no-ops.
-```
-
-### Materials / Setup / Work View / Composer Gates
-
-```txt id="pqezzm"
-73. Materials label makes sense for variant.
-74. Materials empty state clear.
-75. Starter pack import understandable.
-76. Material rows align on all devices.
-77. Visibility tags align.
-78. Long material text wraps cleanly.
-79. Setup tasks are understandable.
-80. Setup task icons/checks align.
-81. Setup task completed/incomplete states clear.
-82. Data-backed tasks do not fake completion.
-83. Work View handles long title/statement.
-84. Work View details align.
-85. Work View controls align.
-86. Composer create/edit modes clear.
-87. Composer advanced fields do not overwhelm.
-88. Composer long inputs do not break layout.
-89. Composer keyboard/tap behavior acceptable.
-```
-
-### Member / Visitor / State Gates
-
-```txt id="172c7x"
-90. Member view is clean.
-91. Visitor view is clean.
-92. Owner controls hidden/disabled for lower roles.
-93. Private content does not leak.
-94. Empty visitor wall looks intentional.
-95. Loading state looks intentional.
-96. Error state looks intentional.
-97. Invalid focusPostId fails safely.
-```
-
-### Regression / Completion Gates
-
-```txt id="efxkry"
-98. Frontend build passes.
-99. Phase 5 live proof still passes.
-100. Phase 5 browser proof still passes.
-101. Showcase metadata tests pass.
-102. Showcase backend wiring tests pass.
-103. Showcase catalog/compiler tests pass.
-104. Showcase work adapter tests pass.
-105. Showcase commands tests pass.
-106. Resource pack tests pass.
-107. Reader tests still pass.
-108. No SQL/migration used.
-109. No new table added.
-110. No new Resource Core scope added.
-111. Screenshots captured.
-112. Cleanup/zero residue confirmed.
-113. Phase 6 report written.
-114. Final MVP verdict stated.
-```
-
-If any gate is failed, partial, or not tested, explain exactly why.
-
-No vague “looks fine.”
-
-No “probably okay.”
-
-No “covered by previous phase” unless explicitly justified with a current rerun.
+Include rationale.
 
 ---
 
@@ -1420,25 +1334,18 @@ No “covered by previous phase” unless explicitly justified with a current re
 
 When done, reply with:
 
-```txt id="nmrdb4"
 - Phase 6 status:
 - Report path:
+- Fresh UX:
+- Visual fidelity:
+- Device matrix:
+- Composer:
+- Source cabinet:
+- Setup:
+- Commands:
+- Role/privacy:
+- Bugs fixed:
+- Tests:
+- Cleanup/residue:
+- New tables/scopes:
 - Final MVP verdict:
-- Fresh builder status:
-- First-use UX status:
-- Visual polish status:
-- Clipping/overlap status:
-- Device coverage:
-- Command Panel click-through:
-- Materials UX:
-- Setup UX:
-- Work View UX:
-- Composer UX:
-- Member/visitor UX:
-- Bugs/polish issues fixed:
-- Deferred issues:
-- Tests run:
-- Screenshots/artifacts:
-- Cleanup status:
-- Recommended next Rora phase:
-```

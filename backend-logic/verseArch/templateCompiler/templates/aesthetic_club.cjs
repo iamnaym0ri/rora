@@ -435,6 +435,10 @@ const BLOCK_ALLOWLIST = {
     configurable: ['ui.title', 'ui.subtitle', 'ui.recipeLabel', 'ui.surfaceLabel', 'ui.materialsLabel'],
     locked:       ['data.recipeKey', 'data.verseType', 'data.metadataPath', 'behavior.recipe', 'behavior.endpoint']
   },
+  collectionAtlas: {
+    configurable: ['ui.title', 'ui.subtitle', 'ui.recipeLabel', 'ui.surfaceLabel', 'ui.variantLabel', 'ui.libraryLabel'],
+    locked:       ['data.recipeKey', 'data.verseType', 'data.metadataPath', 'data.projectionKey', 'data.resourceScope', 'behavior.recipe']
+  },
   channelTopTabs: {
     configurable: ['ui.title', 'ui.subtitle'],
     locked:       ['behavior.recipe']

@@ -619,6 +619,61 @@ const RECIPE_PRESENTATION = Object.freeze({
     },
     capabilities: ['showcaseWorks', 'materialsShelf', 'mediaFeed', 'boards', 'sharedResources', 'designControls', 'commandPanelSetup'],
   },
+  collection_atlas: {
+    userFacingName: 'Collection Atlas',
+    shortDescription:
+      'A source-aware atlas for references, notes, links, files, and visual material.',
+    longDescription:
+      'Collection Atlas turns a Collection Verse into a curated source map. ' +
+      'Entries can be notes, links, files, images, references, or sourced posts; sections give the atlas structure; and the Verse Library keeps supporting material nearby.',
+    primaryJob: 'Build a source-aware atlas of references, notes, links, files, and visual material.',
+    audience: 'Researchers, designers, artists, collectors, students, writers, teams, and curators.',
+    productPromise:
+      'A full-bleed atlas surface with section presets, source-library labels, setup tasks, and metadata-backed collection entries.',
+    coreBehaviors: [
+      'Entries carry source-aware metadata instead of social-feed chrome.',
+      'Sections organize the atlas into named regions.',
+      'Sources and supporting files stay in the existing Verse Library.',
+      'Pinned and featured entries are declared for the future product surface.',
+      'Collection Atlas opens from the board surface instead of the legacy board placeholder.',
+    ],
+    bestFor:
+      'Moodboards, reference libraries, research collections, source maps, inspiration tables, and curated archives.',
+    notFor:
+      'Generic image feeds, chat rooms, legacy board storage, saved-content drawers, or final resource-pack import flows.',
+    examples: [
+      { title: 'Studio source table', description: 'Palette, texture, shape, scene, and reference sections for a design project.' },
+      { title: 'Reference library', description: 'People, places, terms, PDFs, links, and open questions in one atlas.' },
+      { title: 'Research collection', description: 'Evidence, notes, papers, leads, and decisions gathered around a project.' },
+    ],
+    menu: {
+      eyebrow: 'Recipe',
+      title: 'Collection Atlas',
+      subtitle: 'Source-aware collection map',
+      badge: 'Live',
+      cardTone: 'cool',
+      recommendedFor: 'You want references, notes, files, and links organized into a durable atlas.',
+      avoidIf: 'You need chat, a generic image feed, legacy boards, or a file manager.',
+    },
+    visual: {
+      thumbnailKind: 'board_canvas',
+      icon: 'map',
+      accent: '#5aa87a',
+      swatch: { primary: '#5aa87a', surface: '#0f1512', rail: '#141b17' },
+      layoutSketch: {
+        kind: 'one_region_collection_atlas',
+        regions: [
+          { id: 'center', label: 'Atlas', role: 'sections · entries · sources', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Sections', body: 'Palette · Texture · Shape · Scenes · References' },
+        { title: 'Entries', body: 'Sourced cards with notes, tags, and attachments.' },
+        { title: 'Sources', body: 'Verse Library material kept near the atlas.' },
+      ],
+    },
+    capabilities: ['collectionAtlasEntries', 'sectionMap', 'sourceAtlas', 'sharedResources', 'moderation', 'analytics', 'designControls', 'commandPanelSetup'],
+  },
 });
 
 // ─── Capability vocabulary (dynamic recipe contract — parkingLot §4.7/§5) ───
@@ -654,6 +709,9 @@ const CAPABILITY_VOCABULARY = Object.freeze({
   referenceShelf:    { label: 'Reference Shelf',     description: 'PDFs, links, notes, and files organized through the Verse Library.', category: 'core' },
   showcaseWorks:     { label: 'Showcase Works',      description: 'Image works presented as framed pieces with titles, statements, and credits.', category: 'core' },
   materialsShelf:    { label: 'Materials Shelf',     description: 'Press notes, studio files, links, and credits kept near the wall.', category: 'core' },
+  collectionAtlasEntries: { label: 'Atlas Entries',  description: 'Source-aware collection entries backed by existing posts and recipe metadata.', category: 'core' },
+  sectionMap:        { label: 'Section Map',         description: 'Named atlas sections that organize entries without a new table.', category: 'structure' },
+  sourceAtlas:       { label: 'Source Cabinet',      description: 'Source labels and Verse Library references kept alongside atlas entries.', category: 'core' },
   authorIdentity:    { label: 'Author Identity',     description: 'Curator and author context from existing Verse identity/profile data.', category: 'community' },
   memberDirectory:   { label: 'Members',             description: 'A member directory and presence rail.',                            category: 'community' },
   sharedResources:   { label: 'Resource Library',    description: 'Shared links, notes, and public-safe files can be managed after creation from Command Panel.', category: 'owner' },
@@ -679,6 +737,160 @@ const CAPABILITY_VOCABULARY = Object.freeze({
 // back to rooms/channels language (parkingLot §4.6).
 
 const VARIANT_PRESENTATION = Object.freeze({
+  // ── Collection Atlas variants (boards_collections.collection_atlas) ───────
+  moodboard_studio: {
+    userFacingName: 'Moodboard Studio',
+    shortDescription: 'A visual source atlas for palettes, textures, shapes, scenes, and references.',
+    longDescription:
+      'Moodboard Studio is Collection Atlas for visual inspiration. It starts ' +
+      'with sections for palettes, textures, shapes, scenes, and references, plus a Studio Sources label for supporting material.',
+    useCase: 'A source-aware moodboard and visual reference table.',
+    bestFor: 'Design projects, visual research, art direction, spatial references, and material studies.',
+    notFor: 'Fast social posting, chat rooms, commerce, or final gallery presentation.',
+    audience: 'Designers, artists, stylists, builders, curators, and visual researchers.',
+    examples: [
+      { title: 'Studio source board', description: 'Palettes, textures, shapes, scenes, and references for one project.', suggestedName: 'Studio Atlas' },
+    ],
+    ownerLoop:
+      'Add visual entries, group them into sections, attach source material, and feature the defining reference.',
+    memberLoop:
+      'Browse sections, open entries for context, and access permitted source material.',
+    emptyStatePromise:
+      'A fresh Moodboard Studio opens with visual section presets and setup tasks for the first entry, source, section, feature, and share link.',
+    populatedStatePromise:
+      'The atlas reads as a source table of visual entries, section regions, pinned references, and Studio Sources.',
+    suggestedChannelsExplanation:
+      'No channels. Collection Atlas uses sections and the Verse Library instead of rooms or chat.',
+    visualIdentityExplanation:
+      'A dark field-table surface with quiet atlas cards and a source-aware accent.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Moodboard Studio',
+      subtitle: 'Palette · Texture · Shape',
+      badge: 'Default',
+      cardTone: 'cool',
+      recommendedFor: 'You collect visual inspiration and material references.',
+      avoidIf: 'You need chat, a public media feed, or a finished gallery wall.',
+    },
+    visual: {
+      thumbnailKind: 'board_canvas',
+      icon: 'map',
+      accent: '#5aa87a',
+      swatch: { primary: '#5aa87a', surface: '#0f1512', rail: '#141b17' },
+      layoutSketch: {
+        kind: 'one_region_collection_atlas',
+        regions: [
+          { id: 'center', label: 'Atlas', role: 'palette · texture · shape · scenes · references', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Sections', body: 'Palette · Texture · Shape · Scenes · References' },
+        { title: 'Sources', body: 'Studio Sources' },
+      ],
+    },
+  },
+  reference_library: {
+    userFacingName: 'Reference Library',
+    shortDescription: 'A durable source atlas for sources, people, places, terms, and open questions.',
+    longDescription:
+      'Reference Library is Collection Atlas for durable source work. It starts ' +
+      'with sections for sources, people, places, terms, and open questions, plus a Reference Library label for supporting material.',
+    useCase: 'A navigable library of references, links, PDFs, people, places, and terms.',
+    bestFor: 'Reference collections, study libraries, field guides, source lists, and project glossaries.',
+    notFor: 'Citation graphs, PDF annotation, chat rooms, or a pure file manager.',
+    audience: 'Researchers, students, writers, curators, collectors, and project teams.',
+    examples: [
+      { title: 'Field reference shelf', description: 'Sources, people, places, terms, and questions around one topic.', suggestedName: 'Reference Atlas' },
+    ],
+    ownerLoop:
+      'Add source entries, keep people and terms organized, attach files or links, and share the atlas.',
+    memberLoop:
+      'Scan sections, open entries for source context, and revisit open questions.',
+    emptyStatePromise:
+      'A fresh Reference Library opens with source/person/place/term sections and setup tasks for entries and sources.',
+    populatedStatePromise:
+      'The atlas becomes a durable reference shelf with named sections, sourced entries, and attached library material.',
+    suggestedChannelsExplanation:
+      'No channels. Collection Atlas keeps structure in sections and source entries.',
+    visualIdentityExplanation:
+      'A quiet catalogue surface tuned for source labels, references, and durable browsing.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Reference Library',
+      subtitle: 'Sources · People · Places',
+      badge: 'Library',
+      cardTone: 'muted',
+      recommendedFor: 'You want a durable source collection people can revisit.',
+      avoidIf: 'You need chat, PDF annotation, or a generic file library.',
+    },
+    visual: {
+      thumbnailKind: 'board_canvas',
+      icon: 'library',
+      accent: '#c08b45',
+      swatch: { primary: '#c08b45', surface: '#0c0d11', rail: '#13141a' },
+      layoutSketch: {
+        kind: 'one_region_collection_atlas',
+        regions: [
+          { id: 'center', label: 'Atlas', role: 'sources · people · places · terms · questions', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Sections', body: 'Sources · People · Places · Terms · Open Questions' },
+        { title: 'Sources', body: 'Reference Library' },
+      ],
+    },
+  },
+  research_collection: {
+    userFacingName: 'Research Collection',
+    shortDescription: 'A research atlas for evidence, notes, papers, leads, and decisions.',
+    longDescription:
+      'Research Collection is Collection Atlas for active inquiry. It starts ' +
+      'with sections for evidence, notes, papers, leads, and decisions, plus a Research Sources label for supporting material.',
+    useCase: 'A source-backed research collection around a project or question.',
+    bestFor: 'Evidence logs, project research, decision records, paper collections, and field captures.',
+    notFor: 'Task management, live chat, issue tracking, or citation-network software.',
+    audience: 'Researchers, project teams, writers, investigators, students, and curators.',
+    examples: [
+      { title: 'Project research map', description: 'Evidence, notes, papers, leads, and decisions gathered over time.', suggestedName: 'Research Atlas' },
+    ],
+    ownerLoop:
+      'Add evidence and notes, attach source material, feature key decisions, and keep leads organized.',
+    memberLoop:
+      'Browse the research sections, inspect entries, and follow the current decision trail.',
+    emptyStatePromise:
+      'A fresh Research Collection opens with research section presets and setup tasks for entries, sources, sections, and sharing.',
+    populatedStatePromise:
+      'The atlas reads as a project memory with evidence, notes, papers, leads, decisions, and Research Sources.',
+    suggestedChannelsExplanation:
+      'No channels. Research Collection uses atlas entries and sections instead of chat structure.',
+    visualIdentityExplanation:
+      'A compact research table with source marks, section labels, and restrained atlas chrome.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Research Collection',
+      subtitle: 'Evidence · Notes · Decisions',
+      badge: 'Research',
+      cardTone: 'cool',
+      recommendedFor: 'You are collecting evidence, decisions, notes, examples, and leads.',
+      avoidIf: 'You need task boards, issue states, or live chat.',
+    },
+    visual: {
+      thumbnailKind: 'board_canvas',
+      icon: 'map',
+      accent: '#4e8c73',
+      swatch: { primary: '#4e8c73', surface: '#080911', rail: '#0e1019' },
+      layoutSketch: {
+        kind: 'one_region_collection_atlas',
+        regions: [
+          { id: 'center', label: 'Atlas', role: 'evidence · notes · papers · leads · decisions', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Sections', body: 'Evidence · Notes · Papers · Leads · Decisions' },
+        { title: 'Sources', body: 'Research Sources' },
+      ],
+    },
+  },
   // ── Reader variants (editorial archive — no chat, boards, or discovery) ────
   research_archive: {
     userFacingName: 'Research Archive',
@@ -1687,6 +1899,103 @@ const VARIANT_PRESENTATION = Object.freeze({
 // ─── Starter menu copy + visual blueprint ───────────────────────────────────
 
 const STARTER_PRESENTATION = Object.freeze({
+  // ── Collection Atlas starters (section presets only, no rooms/channels) ───
+  moodboard_studio: {
+    userFacingName: 'Moodboard Studio',
+    shortDescription: 'Section presets for palettes, textures, shapes, scenes, and references.',
+    longDescription:
+      'Launches a Collection Atlas for visual research with Palette, Texture, Shape, Scenes, and References sections plus setup tasks for first entry, first section, first source, feature, import, and share.',
+    bestFor: 'Moodboards, design references, material studies, visual research, and art direction.',
+    menu: {
+      eyebrow: 'Starter',
+      title: 'Moodboard Studio',
+      subtitle: 'Palette · Texture · Shape',
+      badge: 'Default',
+      cardTone: 'cool',
+      recommendedFor: 'You want a visual source table from the first screen.',
+      avoidIf: 'You need chat, commerce, or a finished portfolio wall.',
+    },
+    visual: {
+      thumbnailKind: 'board_canvas',
+      icon: 'map',
+      accent: '#5aa87a',
+      swatch: { primary: '#5aa87a', surface: '#0f1512', rail: '#141b17' },
+      layoutSketch: {
+        kind: 'one_region_collection_atlas',
+        regions: [
+          { id: 'center', label: 'Atlas', role: 'visual sections · entries · sources', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Sections', body: 'Palette · Texture · Shape · Scenes · References' },
+        { title: 'Setup', body: 'Add first entry · Add first source' },
+      ],
+    },
+  },
+  reference_library: {
+    userFacingName: 'Reference Library',
+    shortDescription: 'Section presets for sources, people, places, terms, and open questions.',
+    longDescription:
+      'Launches a Collection Atlas for durable references with Sources, People, Places, Terms, and Open Questions sections plus source-library setup tasks.',
+    bestFor: 'Reference shelves, study libraries, source lists, glossaries, and field guides.',
+    menu: {
+      eyebrow: 'Starter',
+      title: 'Reference Library',
+      subtitle: 'Sources · People · Places',
+      badge: 'Library',
+      cardTone: 'muted',
+      recommendedFor: 'You want a durable source collection people can revisit.',
+      avoidIf: 'You need a pure file manager or citation graph.',
+    },
+    visual: {
+      thumbnailKind: 'board_canvas',
+      icon: 'library',
+      accent: '#c08b45',
+      swatch: { primary: '#c08b45', surface: '#0c0d11', rail: '#13141a' },
+      layoutSketch: {
+        kind: 'one_region_collection_atlas',
+        regions: [
+          { id: 'center', label: 'Atlas', role: 'reference sections · entries · sources', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Sections', body: 'Sources · People · Places · Terms · Open Questions' },
+        { title: 'Setup', body: 'Add first entry · Create first section' },
+      ],
+    },
+  },
+  research_collection: {
+    userFacingName: 'Research Collection',
+    shortDescription: 'Section presets for evidence, notes, papers, leads, and decisions.',
+    longDescription:
+      'Launches a Collection Atlas for research work with Evidence, Notes, Papers, Leads, and Decisions sections plus setup tasks for first entry, first source, feature, import, and share.',
+    bestFor: 'Evidence logs, project memory, research notes, paper shelves, and decision records.',
+    menu: {
+      eyebrow: 'Starter',
+      title: 'Research Collection',
+      subtitle: 'Evidence · Notes · Decisions',
+      badge: 'Research',
+      cardTone: 'cool',
+      recommendedFor: 'You collect evidence, notes, leads, and decisions around a project.',
+      avoidIf: 'You need task management, issue tracking, or live chat.',
+    },
+    visual: {
+      thumbnailKind: 'board_canvas',
+      icon: 'map',
+      accent: '#4e8c73',
+      swatch: { primary: '#4e8c73', surface: '#080911', rail: '#0e1019' },
+      layoutSketch: {
+        kind: 'one_region_collection_atlas',
+        regions: [
+          { id: 'center', label: 'Atlas', role: 'research sections · entries · sources', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Sections', body: 'Evidence · Notes · Papers · Leads · Decisions' },
+        { title: 'Setup', body: 'Add first source · Pin or feature an entry' },
+      ],
+    },
+  },
   // ── Reader starters (topic presets only — no rooms/channels) ───────────────
   research_archive: {
     userFacingName: 'Research Archive',
@@ -2187,10 +2496,8 @@ const RECIPE_ROADMAP = Object.freeze({
     ],
   },
   boards_collections: {
-    plannedCount: 1,
-    planned: [
-      { userFacingName: 'Reference Library', status: 'planned', summary: 'A collection-first archive with tagged boards.' },
-    ],
+    plannedCount: 0,
+    planned: [],
   },
   editorial_journal: {
     plannedCount: 0,

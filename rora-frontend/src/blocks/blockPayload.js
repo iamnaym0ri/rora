@@ -52,6 +52,9 @@ import ReaderArchiveBlock from "./features/readerArchiveBlock.jsx";
 // SHOWCASE WALL (gallery_showcase.showcase_wall recipe — Phase 2 shell)
 import ShowcaseWallBlock from "./features/showcaseWallBlock.jsx";
 
+// COLLECTION ATLAS (boards_collections.collection_atlas recipe - Phase 2 shell)
+import CollectionAtlasBlock from "./features/collectionAtlasBlock.jsx";
+
 // OVERLAYS
 import RoomRulesOverlay from "./features/overlays/roomConfirm.jsx";
 import UserDisplayOverlayBlock from "./features/overlays/userDisplayOverlayBlock.jsx";
@@ -143,6 +146,9 @@ const blockPayload = {
 
   // Showcase Wall recipe (gallery_showcase.showcase_wall)
   showcaseWall:        ShowcaseWallBlock,
+
+  // Collection Atlas recipe (boards_collections.collection_atlas)
+  collectionAtlas:     CollectionAtlasBlock,
 
   // Overlays
   roomRulesOverlay: RoomRulesOverlay,

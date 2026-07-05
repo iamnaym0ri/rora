@@ -100,6 +100,7 @@ function compileVersePayload(templateKey, builderConfig, options) {
   const isSoftPresenceRecipe = !!(recipe && recipe.shellKind === 'single-room');
   const isReaderRecipe = !!(recipe && builderConfig.archetype === 'editorial_journal' && recipeKey === 'reader');
   const isShowcaseRecipe = !!(recipe && builderConfig.archetype === 'gallery_showcase' && recipeKey === 'showcase_wall');
+  const isCollectionAtlasRecipe = !!(recipe && builderConfig.archetype === 'boards_collections' && recipeKey === 'collection_atlas');
   // PHASE 11UX Phase 3 — Variant + Mode resolution. The compiler accepts
   // `builderConfig.variant` and `builderConfig.mode` and gates them to
   // values the recipe declares. The variant supplies starter/visibility
@@ -207,13 +208,13 @@ function compileVersePayload(templateKey, builderConfig, options) {
     }
   }
 
-  const features = isSoftPresenceRecipe || isReaderRecipe || isShowcaseRecipe
+  const features = isSoftPresenceRecipe || isReaderRecipe || isShowcaseRecipe || isCollectionAtlasRecipe
     // Single-room soft-presence recipes own no feed/boards/chat/discovery
     // surfaces. Suppressing them here removes the messages/board routes and
     // every side-region block, so the only route is the single-room lounge.
-    // Reader and Showcase Wall own one-region recipe surfaces; stale builder
-    // configs must not re-enable generic feed, boards, chat, discovery, or
-    // gathering around those recipe shells.
+    // Reader, Showcase Wall, and Collection Atlas own one-region recipe
+    // surfaces; stale builder configs must not re-enable generic feed, boards,
+    // chat, discovery, or gathering around those recipe shells.
     ? { boards: false, chat_room: false, discovery_rail: false, gathering: false }
     : {
         boards:         archetype.defaultFeatures.boards === true,
@@ -234,16 +235,20 @@ function compileVersePayload(templateKey, builderConfig, options) {
     ? 'text_only'
     : isShowcaseRecipe
       ? 'image_dominant'
+    : isCollectionAtlasRecipe
+      ? 'text_image'
     : FEED_CONTENT_FAMILIES.includes(builderConfig.feedFamily)
     ? builderConfig.feedFamily
     : archetype.defaultFeedFamily;
-  const feedDefaults = FEED_FAMILY_DEFAULTS[feedFamily];
+  const feedDefaults = isCollectionAtlasRecipe
+    ? { ...FEED_FAMILY_DEFAULTS[feedFamily], layoutFamily: 'masonry', focusMode: 'contextual' }
+    : FEED_FAMILY_DEFAULTS[feedFamily];
   const feedCompositionMode =
     feedFamily === 'text_image' && (builderConfig.feedCompositionMode === 'text_first' || builderConfig.feedCompositionMode === 'image_first')
       ? builderConfig.feedCompositionMode
       : null;
 
-  const layoutPreset = isReaderRecipe || isShowcaseRecipe
+  const layoutPreset = isReaderRecipe || isShowcaseRecipe || isCollectionAtlasRecipe
     ? 'one_region'
     : LAYOUT_PRESETS.includes(builderConfig.layoutPreset)
     ? builderConfig.layoutPreset
@@ -254,13 +259,13 @@ function compileVersePayload(templateKey, builderConfig, options) {
       : builderConfig.useDrawer === false
       ? false
       : archetype.defaultUseDrawer === true;
-  const navbarPreset = isReaderRecipe || isShowcaseRecipe
+  const navbarPreset = isReaderRecipe || isShowcaseRecipe || isCollectionAtlasRecipe
     ? 'quiet'
     :
     typeof builderConfig.navbarPreset === 'string' && builderConfig.navbarPreset
       ? builderConfig.navbarPreset
       : archetype.defaultNavbarPreset;
-  const feedSort = isReaderRecipe || isShowcaseRecipe
+  const feedSort = isReaderRecipe || isShowcaseRecipe || isCollectionAtlasRecipe
     ? 'latest'
     : builderConfig.feedSort === 'latest' || builderConfig.feedSort === 'trending'
     ? builderConfig.feedSort
@@ -273,6 +278,8 @@ function compileVersePayload(templateKey, builderConfig, options) {
       ? (DEFAULT_SURFACE_IDS.includes(recipe.defaultSurfaceKey) ? recipe.defaultSurfaceKey : 'feed')
     : isShowcaseRecipe
       ? (DEFAULT_SURFACE_IDS.includes(recipe.defaultSurfaceKey) ? recipe.defaultSurfaceKey : 'feed')
+    : isCollectionAtlasRecipe
+      ? (DEFAULT_SURFACE_IDS.includes(recipe.defaultSurfaceKey) ? recipe.defaultSurfaceKey : 'board')
     : (DEFAULT_SURFACE_IDS.includes(builderConfig.defaultSurface)
         ? builderConfig.defaultSurface
         : archetype.defaultSurface);
@@ -639,6 +646,16 @@ function compileVersePayload(templateKey, builderConfig, options) {
   const showcaseMaterialsLabel = isShowcaseRecipe
     ? String(recipeStarter?.materialsLabel || variant?.materialsLabel || 'Materials')
     : null;
+  const collectionAtlasSectionPresets = isCollectionAtlasRecipe
+    ? (
+        Array.isArray(recipeStarter?.sectionPresets) && recipeStarter.sectionPresets.length
+          ? recipeStarter.sectionPresets
+          : (Array.isArray(variant?.sectionPresets) ? variant.sectionPresets : [])
+      ).map((section) => String(section || '')).filter(Boolean)
+    : [];
+  const collectionAtlasLibraryLabel = isCollectionAtlasRecipe
+    ? String(recipeStarter?.libraryLabel || variant?.libraryLabel || 'Source Library')
+    : null;
 
   const ownerSetupFeature = isReaderRecipe
     ? {
@@ -740,6 +757,77 @@ function compileVersePayload(templateKey, builderConfig, options) {
       }
     : null;
 
+  const collectionAtlasFeature = isCollectionAtlasRecipe
+    ? {
+        type:   'collectionAtlas',
+        order:  2,
+        region: 'center',
+        props: {
+          ui: withShellUi({
+            title:        builderConfig.name,
+            subtitle:     builderConfig.tagline || builderConfig.description || '',
+            recipeLabel:  recipe.userFacingName || recipe.label || 'Collection Atlas',
+            surfaceLabel: recipe.defaultSurfaceLabel || 'Atlas',
+            variantLabel: variant?.label || null,
+            libraryLabel: collectionAtlasLibraryLabel,
+          }, shell, 'feed'),
+          data: {
+            recipeKey: 'collection_atlas',
+            verseType: verseTypeNs,
+            archetype: 'boards_collections',
+            archetypeKey: 'boards_collections',
+            mode: modeKey || null,
+            variant: variantKey ? {
+              key: variantKey,
+              label: variant?.label || variantKey,
+            } : null,
+            starter: recipeStarterKey || null,
+            starterLabel: recipeStarter?.label || null,
+            sectionPresets: collectionAtlasSectionPresets,
+            libraryLabel: collectionAtlasLibraryLabel,
+            suggestedObjects: recipe.suggestedObjects
+              ? JSON.parse(JSON.stringify(recipe.suggestedObjects))
+              : null,
+            setupTasks: Array.isArray(manifest.recipe?.firstRunTasks)
+              ? manifest.recipe.firstRunTasks.map((t) => ({ ...t }))
+              : [],
+            resourceScope: { scopeType: 'verse', scopeId: null },
+            metadataPath: 'metadata.collectionAtlas',
+            projectionKey: 'collectionAtlas',
+            feedV2: {
+              contentFamily: 'text_image',
+              layoutFamily: 'masonry',
+              focusMode: 'contextual',
+            },
+            defaultSurface: 'board',
+            sourceLibraryEnabled: true,
+            sectionFiltersEnabled: true,
+            tagFiltersEnabled: true,
+            featuredEntriesEnabled: true,
+            pinnedEntriesEnabled: true,
+            savedImport: false,
+            socialEngagementChrome: false,
+          },
+          behavior: {
+            recipe: 'collection_atlas',
+            endpoint: '/verses/feed',
+            autoFetch: false,
+            contentFamily: feedFamily,
+            defaultLayoutFamily: feedDefaults.layoutFamily,
+            defaultFocusMode: feedDefaults.focusMode,
+            sort: feedSort,
+            sourceShelf: true,
+            sectionFilters: true,
+            tagFilters: true,
+            featuredEntries: true,
+            pinnedEntries: true,
+            savedImport: false,
+            socialEngagementChrome: false,
+          },
+        },
+      }
+    : null;
+
   // ── Assemble the feed/lounge route by recipe + layout preset ────────────
   const feedRoute = isSoftPresenceRecipe
     ? {
@@ -779,6 +867,18 @@ function compileVersePayload(templateKey, builderConfig, options) {
           regions: { center: {} },
           features: [
             showcaseWallFeature,
+          ].filter(Boolean),
+        }
+    : isCollectionAtlasRecipe
+      ? {
+          // Collection Atlas is surfaced primarily at /board, but the feed
+          // route remains a non-generic alias so stale/default navigation never
+          // lands on grungeBoard or recent-post rails for this recipe.
+          id:      builderConfig.slug,
+          layout:  buildStackLayout(styleProfile?.route || {}),
+          regions: { center: {} },
+          features: [
+            collectionAtlasFeature,
           ].filter(Boolean),
         }
     : assembleFeedRoute({
@@ -840,8 +940,17 @@ function compileVersePayload(templateKey, builderConfig, options) {
       })
     : null;
 
-  const boardRoute = features.boards
-    ? buildBoardRoute({
+  const boardRoute = isCollectionAtlasRecipe
+    ? {
+        id:      builderConfig.slug,
+        layout:  buildStackLayout(styleProfile?.route || {}),
+        regions: { center: {} },
+        features: [
+          cloneFeature(collectionAtlasFeature, { region: 'center', order: 2 }),
+        ].filter(Boolean),
+      }
+    : features.boards
+      ? buildBoardRoute({
         routeMode: archetype.boardRouteMode,
         layoutPreset,
         styleProfile,
@@ -853,7 +962,7 @@ function compileVersePayload(templateKey, builderConfig, options) {
         aestheticDiscoveryFeature,
         chatLobbyFeature,
       })
-    : null;
+      : null;
 
   const routes = {
     feed:     feedRoute,
@@ -988,7 +1097,11 @@ function buildManifest({
         showcaseTopics: Array.isArray(variant && variant.showcaseTopics)
           ? variant.showcaseTopics.map((t) => String(t || '')).filter(Boolean)
           : [],
+        sectionPresets: Array.isArray(variant && variant.sectionPresets)
+          ? variant.sectionPresets.map((t) => String(t || '')).filter(Boolean)
+          : [],
         materialsLabel: variant && variant.materialsLabel ? String(variant.materialsLabel) : null,
+        libraryLabel: variant && variant.libraryLabel ? String(variant.libraryLabel) : null,
       } : null,
       // PHASE 11UX Phase 3 — Cleaned designProfile (the inputs the
       // builder accepted) and the resolved designTokens (the CSS vars
@@ -1073,7 +1186,11 @@ function buildManifest({
         showcaseTopics: Array.isArray(recipeStarter.showcaseTopics)
           ? recipeStarter.showcaseTopics.map((t) => String(t || '')).filter(Boolean)
           : [],
+        sectionPresets: Array.isArray(recipeStarter.sectionPresets)
+          ? recipeStarter.sectionPresets.map((t) => String(t || '')).filter(Boolean)
+          : [],
         materialsLabel: recipeStarter.materialsLabel ? String(recipeStarter.materialsLabel) : null,
+        libraryLabel: recipeStarter.libraryLabel ? String(recipeStarter.libraryLabel) : null,
       } : null,
     } : null,
     runtime: {

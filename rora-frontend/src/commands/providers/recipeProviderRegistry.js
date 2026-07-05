@@ -12,31 +12,34 @@
 // `channelHubCommands.buildCommands(ctx)` → array of loose command objects that
 // `commandNormalize.normalizeCommand` finishes.
 
-import { buildCommands as channelHubCommands } from "./channelHubCommands.js";
-import { buildCommands as hearthCommands }     from "./hearthCommands.js";
-import { buildCommands as openHoursCommands }  from "./openHoursCommands.js";
-import { buildCommands as readerCommands }     from "./readerCommands.js";
-import { buildCommands as showcaseCommands }   from "./showcaseCommands.js";
+import { buildCommands as channelHubCommands }     from "./channelHubCommands.js";
+import { buildCommands as hearthCommands }         from "./hearthCommands.js";
+import { buildCommands as openHoursCommands }      from "./openHoursCommands.js";
+import { buildCommands as readerCommands }         from "./readerCommands.js";
+import { buildCommands as showcaseCommands }       from "./showcaseCommands.js";
+import { buildCommands as collectionAtlasCommands } from "./collectionAtlasCommands.js";
 
 // recipeKey → provider. Keys match the compiler's `manifest.recipe.key` /
 // `manifest.runtime.commandPanel.recipeKey` values (see compiler.cjs).
 export const RECIPE_COMMAND_PROVIDERS = Object.freeze({
-  channel_hub:   channelHubCommands,
-  hearth:        hearthCommands,
-  open_hours:    openHoursCommands,
-  reader:        readerCommands,
-  showcase_wall: showcaseCommands,
+  channel_hub:      channelHubCommands,
+  hearth:           hearthCommands,
+  open_hours:       openHoursCommands,
+  reader:           readerCommands,
+  showcase_wall:    showcaseCommands,
+  collection_atlas: collectionAtlasCommands,
 });
 
 // User-facing recipe names. Providers MUST use these (never the internal
 // `aesthetic_club` template key, never the raw recipeKey slug) so command
 // titles/subtitles read as product language. See the §13.7 identity contract.
 export const RECIPE_LABELS = Object.freeze({
-  channel_hub: "Channel Hub",
-  hearth:      "Hearth",
-  open_hours:  "Open Hours",
-  reader:      "Reader",
-  showcase_wall: "Showcase Wall",
+  channel_hub:      "Channel Hub",
+  hearth:           "Hearth",
+  open_hours:       "Open Hours",
+  reader:           "Reader",
+  showcase_wall:    "Showcase Wall",
+  collection_atlas: "Collection Atlas",
 });
 
 function normalizeKey(recipeKey) {

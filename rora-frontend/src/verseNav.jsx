@@ -3232,6 +3232,25 @@ export default function VerseNav() {
           break;
         }
 
+        case "COLLECTION_ATLAS_RUNTIME_ACTION": {
+          // PHASE 4 commands/setup/resource-pack — Collection Atlas recipe
+          // commands (boards_collections.collection_atlas) act on inline atlas
+          // views that live inside collectionAtlasBlock (new entry / open atlas /
+          // sections / sources / add source / manage sections / share / setup).
+          // There is no action sheet to open; this intent is an honest bridge
+          // that forwards the action to the mounted atlas as a
+          // `rora:collection-atlas-action` window event. The block switches its
+          // own view (and `add-source` reuses the Resource Core Command Panel
+          // flow). If the atlas isn't mounted (wrong route), the event no-ops.
+          if (typeof window === "undefined") break;
+          const atlasAction = String(payload?.action || "").trim();
+          if (!atlasAction) break;
+          window.dispatchEvent(
+            new CustomEvent("rora:collection-atlas-action", { detail: { ...payload, action: atlasAction } }),
+          );
+          break;
+        }
+
         case "JUMP_TO_CHANNEL": {
           // Resolve a slug → live channel under the active room and
           // dispatch SELECT_CHANNEL with the live numeric id so chat
@@ -4958,14 +4977,16 @@ export default function VerseNav() {
     }
 
     focusPostIntentHandledRef.current = handledKey;
-    // Reader (editorial_journal.reader) and Showcase Wall
-    // (gallery_showcase.showcase_wall) render full-surface recipes that open a
-    // shared work in their OWN focused view (Reader View / Showcase Work View).
-    // Both read focusPostId from the URL themselves and clear the param, so do
-    // NOT replace their surface with the generic aesthetic post-focus block —
-    // that would drop the visitor onto a feed card instead of the framed work.
+    // Reader (editorial_journal.reader), Showcase Wall
+    // (gallery_showcase.showcase_wall) and Collection Atlas
+    // (boards_collections.collection_atlas) render full-surface recipes that open
+    // a shared entry in their OWN focused view (Reader View / Showcase Work View /
+    // Entry Ledger). Each reads focusPostId from the URL itself and clears the
+    // param, so do NOT replace their surface with the generic aesthetic
+    // post-focus block — that would drop the visitor onto a feed card instead of
+    // the framed work / dossier.
     const focusRecipeKey = String(verseManifest?.recipe?.key || "");
-    if (focusRecipeKey === "reader" || focusRecipeKey === "showcase_wall") return;
+    if (focusRecipeKey === "reader" || focusRecipeKey === "showcase_wall" || focusRecipeKey === "collection_atlas") return;
     handleIntent({
       type: "OPEN_POST_FOCUS",
       payload: {
