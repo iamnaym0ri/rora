@@ -572,6 +572,76 @@ const PACK_DEFINITIONS = [
       },
     ],
   },
+
+  // Discovery Loop Starter Kit (media_social / discovery_loop — "The Signal
+  // Room"). A lightweight member-visible starter set that lands in the existing
+  // Verse Library only (`verse.library`) — NO new resource scope, NO video type,
+  // NO signed-URL/file bytes, NO copyrighted sample media. Three text guides plus
+  // one placeholder guidance link (rora.example, like the Open Hours / Hearth
+  // kits) give a new loop its posting guide, prompt ideas, a source-and-credit
+  // checklist, and Signal Room community rules. Visibility is `members` (not
+  // owner_only) so the guidance is visible to the people posting into the loop —
+  // "no private resources by default" (parking3). The loop stays transparent: no
+  // adaptive/personalization copy anywhere in the pack.
+  {
+    slug: "discovery-loop-starter-kit",
+    version: "1.0.0",
+    title: "Discovery Loop Starter Kit",
+    description: "Starter materials for a Discovery Loop — a loop posting guide, prompt ideas, a source and credit checklist, and Signal Room rules.",
+    status: "active",
+    sourceType: "official",
+    compatibleArchetypes: ["media_social"],
+    compatibleRecipeKeys: ["discovery_loop"],
+    tags: ["starter", "discovery", "prompts", "sources", "rules"],
+    sortIndex: 80,
+    createdByLabel: "Rora",
+    items: [
+      {
+        key: "loop-posting-guide",
+        resourceType: "text",
+        title: "Loop posting guide",
+        description: "How to post media, prompts, tags, and sources to the loop.",
+        body: "Posting to the loop:\n1. Add media (image, video, or a captioned text post) — media or a caption is required.\n2. Write a short caption that says what it is.\n3. Add a few interest tags so members can browse the loop by tag.\n4. Tie the post to a prompt or drop label if it belongs to one.\n5. Credit your source in the source / credit field.\n6. Owners can Feature or Pin a post that should define the loop.",
+        visibility: "members",
+        placements: [{ intent: "verse.library" }],
+        metadata: { tags: ["discovery", "posting", "guide"] },
+        sortIndex: 10,
+      },
+      {
+        key: "prompt-ideas",
+        resourceType: "text",
+        title: "Prompt ideas",
+        description: "A handful of reusable prompt and drop examples to seed the loop.",
+        body: "Reusable prompts & drops:\n- Weekly drop: one piece of media that stuck with you this week.\n- Prompt: a color you can't stop noticing.\n- Prompt: something you made vs. something you found.\n- Drop: the source behind a piece you love (with credit).\n- Prompt: a texture, a sound, a place.\nRename these to fit your loop — a prompt is just the label members post into.",
+        visibility: "members",
+        placements: [{ intent: "verse.library" }],
+        metadata: { tags: ["prompts", "drops"] },
+        sortIndex: 20,
+      },
+      {
+        key: "source-credit-checklist",
+        resourceType: "link",
+        title: "Source and credit checklist",
+        description: "A reminder to credit references and sources for everything you post.",
+        url: "https://rora.example/discovery-loop/source-credit-checklist",
+        visibility: "members",
+        placements: [{ intent: "verse.library" }],
+        metadata: { tags: ["sources", "credit", "checklist"] },
+        sortIndex: 30,
+      },
+      {
+        key: "signal-room-rules",
+        resourceType: "text",
+        title: "Signal Room rules",
+        description: "Community tone and safety guidance for the loop.",
+        body: "Signal Room rules:\n- Post what you'd be glad to sign your name to.\n- Credit the source of anything you didn't make.\n- Keep it safe for work unless the loop is clearly marked otherwise.\n- No harassment, hate, or spam — report anything that doesn't belong.\n- The loop ranks on visible signals and tags only — nothing hidden, nothing reshuffled behind the scenes.",
+        visibility: "members",
+        placements: [{ intent: "verse.library" }],
+        metadata: { tags: ["rules", "safety", "tone"] },
+        sortIndex: 40,
+      },
+    ],
+  },
 ];
 
 // Validate + freeze the registry once at module load. A malformed pack throws

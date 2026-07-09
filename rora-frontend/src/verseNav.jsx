@@ -3251,6 +3251,26 @@ export default function VerseNav() {
           break;
         }
 
+        case "DISCOVERY_LOOP_RUNTIME_ACTION": {
+          // PHASE 4 commands/setup/resource-pack — Discovery Loop recipe commands
+          // (media_social.discovery_loop) act on inline loop views that live
+          // inside discoveryLoopBlock (new media post / open discover-featured-
+          // fresh-prompts-signals lanes / feature media / open media library /
+          // view setup / share loop / import starter kit). There is no action
+          // sheet to open; this intent is an honest bridge that forwards the
+          // action to the mounted loop as a `rora:discovery-loop-action` window
+          // event. The block switches its own lane/view (and open-media-library /
+          // import-starter-kit reuse the Resource Core Command Panel flow). If the
+          // loop isn't mounted (wrong route), the event no-ops.
+          if (typeof window === "undefined") break;
+          const loopAction = String(payload?.action || "").trim();
+          if (!loopAction) break;
+          window.dispatchEvent(
+            new CustomEvent("rora:discovery-loop-action", { detail: { ...payload, action: loopAction } }),
+          );
+          break;
+        }
+
         case "JUMP_TO_CHANNEL": {
           // Resolve a slug → live channel under the active room and
           // dispatch SELECT_CHANNEL with the live numeric id so chat
@@ -4978,15 +4998,16 @@ export default function VerseNav() {
 
     focusPostIntentHandledRef.current = handledKey;
     // Reader (editorial_journal.reader), Showcase Wall
-    // (gallery_showcase.showcase_wall) and Collection Atlas
-    // (boards_collections.collection_atlas) render full-surface recipes that open
-    // a shared entry in their OWN focused view (Reader View / Showcase Work View /
-    // Entry Ledger). Each reads focusPostId from the URL itself and clears the
-    // param, so do NOT replace their surface with the generic aesthetic
-    // post-focus block — that would drop the visitor onto a feed card instead of
-    // the framed work / dossier.
+    // (gallery_showcase.showcase_wall), Collection Atlas
+    // (boards_collections.collection_atlas) and Discovery Loop
+    // (media_social.discovery_loop) render full-surface recipes that open a shared
+    // entry in their OWN focused view (Reader View / Showcase Work View / Entry
+    // Ledger / Media Detail). Each reads focusPostId from the URL itself and
+    // clears the param, so do NOT replace their surface with the generic
+    // aesthetic post-focus block — that would drop the visitor onto a feed card
+    // instead of the framed work / dossier / media detail.
     const focusRecipeKey = String(verseManifest?.recipe?.key || "");
-    if (focusRecipeKey === "reader" || focusRecipeKey === "showcase_wall" || focusRecipeKey === "collection_atlas") return;
+    if (focusRecipeKey === "reader" || focusRecipeKey === "showcase_wall" || focusRecipeKey === "collection_atlas" || focusRecipeKey === "discovery_loop") return;
     handleIntent({
       type: "OPEN_POST_FOCUS",
       payload: {

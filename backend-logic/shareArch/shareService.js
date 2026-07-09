@@ -17,6 +17,7 @@ import { SHARE_TYPES, isValidShareType, buildSlug } from "./shareTypes.js";
 import { buildReaderShareFields } from "../verseArch/recipes/readerMetadata.js";
 import { buildShowcaseShareFields } from "../verseArch/recipes/showcaseMetadata.js";
 import { buildCollectionAtlasShareFields } from "../verseArch/recipes/collectionAtlasMetadata.js";
+import { buildDiscoveryLoopShareFields } from "../verseArch/recipes/discoveryLoopMetadata.js";
 
 // ──────────────────────────────────────────────────────────────────────
 // Helpers
@@ -469,22 +470,26 @@ async function buildVersePostPayload(row) {
 
   // Recipe-aware share enrichment. A Reader work prefers its own title/excerpt;
   // a Showcase work prefers its own title/statement; a Collection Atlas entry
-  // prefers its own title, then note, then source label. These recipes are
-  // mutually-exclusive, so at most one is non-null. Non-recipe posts return null
-  // and keep the existing creator/text-derived fallback. Only public posts reach
-  // this builder (isVersePostShareable gates upstream), so private/member works
-  // are never publicly enriched, and never any resource/signed-URL/storage data.
-  // Destination + visibility gate are unchanged.
+  // prefers its own title, then note, then source label; a Discovery Loop post
+  // prefers its own title, then caption, then prompt/drop label. These recipes
+  // are mutually-exclusive, so at most one is non-null. Non-recipe posts return
+  // null and keep the existing creator/text-derived fallback. Only public posts
+  // reach this builder (isVersePostShareable gates upstream), so private/member
+  // works are never publicly enriched, and never any resource/signed-URL/storage
+  // data. Destination + visibility gate are unchanged.
   const readerShare = buildReaderShareFields(row.metadata);
   const showcaseShare = buildShowcaseShareFields(row.metadata);
   const atlasShare = buildCollectionAtlasShareFields(row.metadata);
+  const discoveryLoopShare = buildDiscoveryLoopShareFields(row.metadata);
   const recipeShare = readerShare
     ? { title: readerShare.title, summary: readerShare.excerpt, fallback: "Reader work on Rora" }
     : showcaseShare
       ? { title: showcaseShare.title, summary: showcaseShare.statement, fallback: "Showcase work on Rora" }
       : atlasShare
         ? { title: atlasShare.title, summary: atlasShare.note || atlasShare.sourceLabel, fallback: "Collection Atlas entry on Rora" }
-        : null;
+        : discoveryLoopShare
+          ? { title: discoveryLoopShare.title, summary: discoveryLoopShare.summary || discoveryLoopShare.promptLabel || discoveryLoopShare.dropLabel, fallback: "Discovery Loop post on Rora" }
+          : null;
 
   const slug = buildSlug(
     (recipeShare && recipeShare.title) ||

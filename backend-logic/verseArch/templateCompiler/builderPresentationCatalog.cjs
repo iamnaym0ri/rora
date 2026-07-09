@@ -506,6 +506,61 @@ const RECIPE_PRESENTATION = Object.freeze({
     // featured responses. Broadcast mode is a scale option. No rooms/channels.
     capabilities: ['promptEngine', 'cadence', 'scheduler', 'archive', 'streaks', 'featuredResponses', 'broadcastMode', 'sharedResources', 'moderation', 'analytics', 'designControls', 'commandPanelSetup'],
   },
+  discovery_loop: {
+    userFacingName: 'Discovery Loop',
+    shortDescription:
+      'Media-first social loop with prompt-led posts, visible signal lanes, and a full-bleed discovery surface.',
+    longDescription:
+      'Discovery Loop turns a Media Community into a full-bleed media surface. ' +
+      'Posts carry prompt labels, featured and pinned state, tags, resource references, and visible community signals so members can browse the loop with clear lane context.',
+    primaryJob: 'Build a transparent media loop around posts, prompts, tags, and visible community activity.',
+    audience: 'Visual communities, creators running drops, public media societies, and prompt-led hobby groups.',
+    productPromise:
+      'A full-bleed media loop with Discover, Featured, Fresh, Prompt, Signals, and Tags lanes plus setup tasks and Verse Library support.',
+    coreBehaviors: [
+      'Media posts carry Discovery Loop metadata for prompt labels, tags, credits, and resources.',
+      'Featured and pinned posts give owners a clear way to shape the loop.',
+      'Fresh and signal lanes keep recent and active posts easy to scan.',
+      'Tags and prompt labels help members browse without adding new tables.',
+      'The Verse Library stays nearby for guides, references, and source material.',
+    ],
+    bestFor:
+      'Image-led communities, creator drops, fan art loops, style prompts, daily media challenges, and public visual worlds.',
+    notFor:
+      'Longform publishing, private room networks, static portfolios, file libraries, or hidden black-box feeds.',
+    examples: [
+      { title: 'Daily photo loop', description: 'Members post to a daily prompt, browse fresh posts, and open featured media.' },
+      { title: 'Creator drop world', description: 'A creator features drops while members respond with tagged media posts.' },
+      { title: 'Visual trend society', description: 'A public media world with tag filters and visible signal readouts.' },
+    ],
+    menu: {
+      eyebrow: 'Recipe',
+      title: 'Discovery Loop',
+      subtitle: 'Media lanes and visible signals',
+      badge: 'Live',
+      cardTone: 'vibrant',
+      recommendedFor: 'You want a media-first Verse organized by prompts, tags, and activity lanes.',
+      avoidIf: 'You need channels, longform reading, or a static gallery wall.',
+    },
+    visual: {
+      thumbnailKind: 'media_feed',
+      icon: 'radar',
+      accent: '#3fe0c8',
+      swatch: { primary: '#3fe0c8', surface: '#0a0a0f', rail: '#0f1118' },
+      layoutSketch: {
+        kind: 'one_region_discovery_loop',
+        regions: [
+          { id: 'center', label: 'Discover', role: 'lanes · media · signals · resources', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Lanes', body: 'Discover · Featured · Fresh · Prompt · Signals · Tags' },
+        { title: 'Signals', body: 'Visible activity readouts on media posts.' },
+        { title: 'Library', body: 'Guides and references in the Verse Library.' },
+      ],
+    },
+    capabilities: ['discoveryLoopMedia', 'promptLanes', 'visibleSignals', 'tagFilters', 'sharedResources', 'moderation', 'analytics', 'designControls', 'commandPanelSetup'],
+  },
   reader: {
     userFacingName: 'Reader',
     shortDescription:
@@ -712,6 +767,10 @@ const CAPABILITY_VOCABULARY = Object.freeze({
   collectionAtlasEntries: { label: 'Atlas Entries',  description: 'Source-aware collection entries backed by existing posts and recipe metadata.', category: 'core' },
   sectionMap:        { label: 'Section Map',         description: 'Named atlas sections that organize entries without a new table.', category: 'structure' },
   sourceAtlas:       { label: 'Source Cabinet',      description: 'Source labels and Verse Library references kept alongside atlas entries.', category: 'core' },
+  discoveryLoopMedia:{ label: 'Media Loop',          description: 'A full-bleed media surface backed by existing posts and Discovery Loop metadata.', category: 'core' },
+  promptLanes:       { label: 'Prompt Lanes',        description: 'Prompt and drop labels group media posts into clear lane context.', category: 'core' },
+  visibleSignals:    { label: 'Visible Signals',     description: 'Likes, comments, saves, shares, views, and owner features can be shown as clear activity readouts.', category: 'engagement' },
+  tagFilters:        { label: 'Tag Filters',         description: 'Tags and interest tags help members browse the media loop.', category: 'structure' },
   authorIdentity:    { label: 'Author Identity',     description: 'Curator and author context from existing Verse identity/profile data.', category: 'community' },
   memberDirectory:   { label: 'Members',             description: 'A member directory and presence rail.',                            category: 'community' },
   sharedResources:   { label: 'Resource Library',    description: 'Shared links, notes, and public-safe files can be managed after creation from Command Panel.', category: 'owner' },
@@ -737,6 +796,157 @@ const CAPABILITY_VOCABULARY = Object.freeze({
 // back to rooms/channels language (parkingLot §4.6).
 
 const VARIANT_PRESENTATION = Object.freeze({
+  // ── Discovery Loop variants (same visual world, different lane emphasis) ──
+  feed_society: {
+    userFacingName: 'Feed Society',
+    shortDescription: 'A Discover-led public media world with tags and community signals.',
+    longDescription:
+      'Feed Society is the default Discovery Loop variant. It opens on the Discover lane and keeps the emphasis on public media rhythm, tag browsing, and visible community activity.',
+    useCase: 'A public media community where the loop itself is the main surface.',
+    bestFor: 'Daily photo groups, fan art loops, style worlds, visual trend communities.',
+    notFor: 'Longform archives, private room networks, static portfolios, or file libraries.',
+    audience: 'Creators and communities running a public, post-backed media world.',
+    examples: [
+      { title: 'Daily photo loop', description: 'A public loop where fresh posts, featured media, and tags drive browsing.', suggestedName: 'The Loop' },
+    ],
+    ownerLoop:
+      'Set the loop context, post the first media, choose tags, feature a defining post, and share the surface.',
+    memberLoop:
+      'Browse Discover, switch lanes, post to prompts, open media detail, and follow visible activity.',
+    emptyStatePromise:
+      'A fresh Feed Society opens with lane metadata and setup tasks for the first media post, prompt label, tags, resource, feature, and share link.',
+    populatedStatePromise:
+      'The loop reads as a live media world with Discover, Featured, Fresh, Prompt, Signals, and Tags lanes.',
+    suggestedChannelsExplanation:
+      'No channels. Discovery Loop uses lanes, tags, prompt labels, and the Verse Library.',
+    visualIdentityExplanation:
+      'The same signal-room surface as every Discovery Loop variant, with Discover as the first lane.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Feed Society',
+      subtitle: 'Discover-led media world',
+      badge: 'Default',
+      cardTone: 'vibrant',
+      recommendedFor: 'You want a public media loop organized around browsing and tags.',
+      avoidIf: 'You need owner-led drops to dominate the first screen.',
+    },
+    visual: {
+      thumbnailKind: 'media_feed',
+      icon: 'radar',
+      accent: '#3fe0c8',
+      swatch: { primary: '#3fe0c8', surface: '#0a0a0f', rail: '#0f1118' },
+      layoutSketch: {
+        kind: 'one_region_discovery_loop',
+        regions: [
+          { id: 'center', label: 'Discover', role: 'media lanes · tags · signals', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Discover', body: 'Featured, fresh, prompt, signal, and tag facets.' },
+        { title: 'Tags', body: 'Interest tags shape browsing.' },
+      ],
+    },
+  },
+  creator_drop: {
+    userFacingName: 'Creator Drop',
+    shortDescription: 'An owner-curated drop loop with featured media and prompt labels.',
+    longDescription:
+      'Creator Drop keeps the same Discovery Loop surface but leads with owner-curated featured media and prompt or drop labels. It is built for creators who want the loop to start from a strong hosted rhythm.',
+    useCase: 'A creator-led media drop world where featured posts and prompt labels shape attention.',
+    bestFor: 'Creators, artists, fan hubs, challenge hosts, and communities with recurring media drops.',
+    notFor: 'Unstructured public posting, longform archives, or channel-first communities.',
+    audience: 'Owners who want to host a media rhythm and invite member responses.',
+    examples: [
+      { title: 'Weekly creator drop', description: 'The owner features a drop and members post responses into the prompt lane.', suggestedName: 'Drop Loop' },
+    ],
+    ownerLoop:
+      'Name the drop label, publish or feature media, add source material, and share the loop.',
+    memberLoop:
+      'Open Featured or Prompt, respond with media, and browse visible activity around the drop.',
+    emptyStatePromise:
+      'A fresh Creator Drop opens with setup tasks for description, first media, first prompt label, feature, resource, tags, and sharing.',
+    populatedStatePromise:
+      'The loop reads as a hosted drop surface with featured posts, prompt-labeled responses, and clear activity readouts.',
+    suggestedChannelsExplanation:
+      'No channels. Creator Drop uses lanes and prompt/drop labels instead of rooms.',
+    visualIdentityExplanation:
+      'The same signal-room surface as every Discovery Loop variant, with Featured or Prompt as the primary owner rhythm.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Creator Drop',
+      subtitle: 'Featured media and prompts',
+      badge: 'Drop',
+      cardTone: 'vibrant',
+      recommendedFor: 'You host media drops and want member responses in one surface.',
+      avoidIf: 'You want the loop to feel mostly member-led from the start.',
+    },
+    visual: {
+      thumbnailKind: 'media_feed',
+      icon: 'radio',
+      accent: '#3fe0c8',
+      swatch: { primary: '#3fe0c8', surface: '#0a0a0f', rail: '#0f1118' },
+      layoutSketch: {
+        kind: 'one_region_discovery_loop',
+        regions: [
+          { id: 'center', label: 'Featured', role: 'featured drops · prompts · media', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Featured', body: 'Owner-chosen media leads the loop.' },
+        { title: 'Prompt', body: 'Members post into a named prompt or drop.' },
+      ],
+    },
+  },
+  signal_room: {
+    userFacingName: 'Signal Room',
+    shortDescription: 'A high-tempo media loop focused on visible activity lanes.',
+    longDescription:
+      'Signal Room keeps the same Discovery Loop surface but emphasizes the Signals lane, visible activity readouts, and recent public media rhythm.',
+    useCase: 'A fast-moving media society where visible activity helps members decide what to open next.',
+    bestFor: 'Trend-led communities, lively visual groups, drop nights, and public media societies.',
+    notFor: 'Quiet reading, static showcase walls, private clubs, or room-and-channel networks.',
+    audience: 'Communities that want a high-tempo media surface with clear activity context.',
+    examples: [
+      { title: 'Launch night loop', description: 'Fresh posts and visible signals guide members through a busy media drop.', suggestedName: 'Signal Room' },
+    ],
+    ownerLoop:
+      'Seed the loop, choose tags, feature a post, add a resource, and keep the visible lanes honest.',
+    memberLoop:
+      'Browse Signals or Fresh, open media detail, react, comment, save, and share public posts.',
+    emptyStatePromise:
+      'A fresh Signal Room opens with setup tasks for the first media post, tags, prompt label, resource, feature, and share link.',
+    populatedStatePromise:
+      'The loop reads as an active media society with visible signals, fresh posts, tags, and featured anchors.',
+    suggestedChannelsExplanation:
+      'No channels. Signal Room uses lanes and activity readouts instead of chat rails.',
+    visualIdentityExplanation:
+      'The same signal-room surface as every Discovery Loop variant, with Signals as the emphasized lane.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Signal Room',
+      subtitle: 'Activity-led media loop',
+      badge: 'Signals',
+      cardTone: 'electric',
+      recommendedFor: 'You expect steady media activity and want it visible.',
+      avoidIf: 'You want a quiet, slow, gallery-like surface.',
+    },
+    visual: {
+      thumbnailKind: 'media_feed',
+      icon: 'activity',
+      accent: '#3fe0c8',
+      swatch: { primary: '#3fe0c8', surface: '#0a0a0f', rail: '#0f1118' },
+      layoutSketch: {
+        kind: 'one_region_discovery_loop',
+        regions: [
+          { id: 'center', label: 'Signals', role: 'activity readouts · fresh media', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Signals', body: 'Visible community activity.' },
+        { title: 'Fresh', body: 'Recent posts stay close.' },
+      ],
+    },
+  },
   // ── Collection Atlas variants (boards_collections.collection_atlas) ───────
   moodboard_studio: {
     userFacingName: 'Moodboard Studio',
@@ -1899,6 +2109,39 @@ const VARIANT_PRESENTATION = Object.freeze({
 // ─── Starter menu copy + visual blueprint ───────────────────────────────────
 
 const STARTER_PRESENTATION = Object.freeze({
+  // ── Discovery Loop starter (setup tasks only, no rooms/channels) ───────────
+  starter_loop_foundation: {
+    userFacingName: 'Loop Foundation',
+    shortDescription: 'Setup tasks for a transparent media loop with lanes, tags, resources, and sharing.',
+    longDescription:
+      'Launches a Discovery Loop with six lane descriptors and setup tasks for the loop description, first media post, interest tags, first prompt label, featured post, first resource, and share link. Resource Pack import is planned separately.',
+    bestFor: 'Discovery Loop Verses starting from posts, prompt labels, tags, and Verse Library material.',
+    menu: {
+      eyebrow: 'Starter',
+      title: 'Loop Foundation',
+      subtitle: 'Lanes · tags · resources',
+      badge: 'Default',
+      cardTone: 'vibrant',
+      recommendedFor: 'You want the core media loop setup without channel structure.',
+      avoidIf: 'You need rooms, channels, or a finished Resource Pack import.',
+    },
+    visual: {
+      thumbnailKind: 'media_feed',
+      icon: 'radar',
+      accent: '#3fe0c8',
+      swatch: { primary: '#3fe0c8', surface: '#0a0a0f', rail: '#0f1118' },
+      layoutSketch: {
+        kind: 'one_region_discovery_loop',
+        regions: [
+          { id: 'center', label: 'Discover', role: 'setup tasks · media lanes · resources', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Setup', body: 'Description · first media · tags · prompt label' },
+        { title: 'Library', body: 'First resource task, pack import later.' },
+      ],
+    },
+  },
   // ── Collection Atlas starters (section presets only, no rooms/channels) ───
   moodboard_studio: {
     userFacingName: 'Moodboard Studio',
@@ -2490,10 +2733,8 @@ const RECIPE_ROADMAP = Object.freeze({
     planned: [],
   },
   media_social: {
-    plannedCount: 1,
-    planned: [
-      { userFacingName: 'Discovery Loop', status: 'planned', summary: 'A media-first feed with a built-in discovery rail.' },
-    ],
+    plannedCount: 0,
+    planned: [],
   },
   boards_collections: {
     plannedCount: 0,

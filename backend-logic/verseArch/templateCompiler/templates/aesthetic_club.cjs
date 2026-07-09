@@ -439,6 +439,10 @@ const BLOCK_ALLOWLIST = {
     configurable: ['ui.title', 'ui.subtitle', 'ui.recipeLabel', 'ui.surfaceLabel', 'ui.variantLabel', 'ui.libraryLabel'],
     locked:       ['data.recipeKey', 'data.verseType', 'data.metadataPath', 'data.projectionKey', 'data.resourceScope', 'behavior.recipe']
   },
+  discoveryLoop: {
+    configurable: ['ui.title', 'ui.subtitle', 'ui.recipeLabel', 'ui.surfaceLabel', 'ui.variantLabel'],
+    locked:       ['data.recipeKey', 'data.verseType', 'data.metadataPath', 'data.projectionKey', 'data.resourceScope', 'behavior.recipe', 'behavior.endpoint']
+  },
   channelTopTabs: {
     configurable: ['ui.title', 'ui.subtitle'],
     locked:       ['behavior.recipe']

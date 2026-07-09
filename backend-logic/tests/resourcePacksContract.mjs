@@ -163,8 +163,9 @@ const OWNER_READER = { verseId: 600, userId: 60 };
 // ════════════════════════════════════════════════════════════════════════════
 // Registry + schema validation
 // ════════════════════════════════════════════════════════════════════════════
-assert("[registry] loads + validates 7 official packs", registry.listPacks().length === 7);
+assert("[registry] loads + validates 8 official packs", registry.listPacks().length === 8);
 assert("[registry] getPack resolves an active pack by slug", registry.getPack("open-hours-host-kit")?.version === "1.0.0");
+assert("[registry] getPack resolves Discovery Loop starter kit", registry.getPack("discovery-loop-starter-kit")?.version === "1.0.0");
 assert("[registry] getPack resolves Reader starter kit", registry.getPack("reader-reference-starter-kit")?.version === "1.0.0");
 assert("[registry] getPack resolves Showcase Wall starter kit", registry.getPack("showcase-wall-starter-kit")?.version === "1.0.0");
 assert("[registry] Showcase Wall starter kit is text-only + verse.library-only", (() => {

@@ -18,6 +18,7 @@ import { buildCommands as openHoursCommands }      from "./openHoursCommands.js"
 import { buildCommands as readerCommands }         from "./readerCommands.js";
 import { buildCommands as showcaseCommands }       from "./showcaseCommands.js";
 import { buildCommands as collectionAtlasCommands } from "./collectionAtlasCommands.js";
+import { buildCommands as discoveryLoopCommands }   from "./discoveryLoopCommands.js";
 
 // recipeKey → provider. Keys match the compiler's `manifest.recipe.key` /
 // `manifest.runtime.commandPanel.recipeKey` values (see compiler.cjs).
@@ -28,6 +29,7 @@ export const RECIPE_COMMAND_PROVIDERS = Object.freeze({
   reader:           readerCommands,
   showcase_wall:    showcaseCommands,
   collection_atlas: collectionAtlasCommands,
+  discovery_loop:   discoveryLoopCommands,
 });
 
 // User-facing recipe names. Providers MUST use these (never the internal
@@ -40,6 +42,7 @@ export const RECIPE_LABELS = Object.freeze({
   reader:           "Reader",
   showcase_wall:    "Showcase Wall",
   collection_atlas: "Collection Atlas",
+  discovery_loop:   "Discovery Loop",
 });
 
 function normalizeKey(recipeKey) {

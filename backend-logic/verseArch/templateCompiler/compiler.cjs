@@ -101,6 +101,7 @@ function compileVersePayload(templateKey, builderConfig, options) {
   const isReaderRecipe = !!(recipe && builderConfig.archetype === 'editorial_journal' && recipeKey === 'reader');
   const isShowcaseRecipe = !!(recipe && builderConfig.archetype === 'gallery_showcase' && recipeKey === 'showcase_wall');
   const isCollectionAtlasRecipe = !!(recipe && builderConfig.archetype === 'boards_collections' && recipeKey === 'collection_atlas');
+  const isDiscoveryLoopRecipe = !!(recipe && builderConfig.archetype === 'media_social' && recipeKey === 'discovery_loop');
   // PHASE 11UX Phase 3 — Variant + Mode resolution. The compiler accepts
   // `builderConfig.variant` and `builderConfig.mode` and gates them to
   // values the recipe declares. The variant supplies starter/visibility
@@ -208,11 +209,11 @@ function compileVersePayload(templateKey, builderConfig, options) {
     }
   }
 
-  const features = isSoftPresenceRecipe || isReaderRecipe || isShowcaseRecipe || isCollectionAtlasRecipe
+  const features = isSoftPresenceRecipe || isReaderRecipe || isShowcaseRecipe || isCollectionAtlasRecipe || isDiscoveryLoopRecipe
     // Single-room soft-presence recipes own no feed/boards/chat/discovery
     // surfaces. Suppressing them here removes the messages/board routes and
     // every side-region block, so the only route is the single-room lounge.
-    // Reader, Showcase Wall, and Collection Atlas own one-region recipe
+    // Reader, Showcase Wall, Collection Atlas, and Discovery Loop own one-region recipe
     // surfaces; stale builder configs must not re-enable generic feed, boards,
     // chat, discovery, or gathering around those recipe shells.
     ? { boards: false, chat_room: false, discovery_rail: false, gathering: false }
@@ -237,6 +238,8 @@ function compileVersePayload(templateKey, builderConfig, options) {
       ? 'image_dominant'
     : isCollectionAtlasRecipe
       ? 'text_image'
+    : isDiscoveryLoopRecipe
+      ? 'image_dominant'
     : FEED_CONTENT_FAMILIES.includes(builderConfig.feedFamily)
     ? builderConfig.feedFamily
     : archetype.defaultFeedFamily;
@@ -248,7 +251,7 @@ function compileVersePayload(templateKey, builderConfig, options) {
       ? builderConfig.feedCompositionMode
       : null;
 
-  const layoutPreset = isReaderRecipe || isShowcaseRecipe || isCollectionAtlasRecipe
+  const layoutPreset = isReaderRecipe || isShowcaseRecipe || isCollectionAtlasRecipe || isDiscoveryLoopRecipe
     ? 'one_region'
     : LAYOUT_PRESETS.includes(builderConfig.layoutPreset)
     ? builderConfig.layoutPreset
@@ -259,13 +262,13 @@ function compileVersePayload(templateKey, builderConfig, options) {
       : builderConfig.useDrawer === false
       ? false
       : archetype.defaultUseDrawer === true;
-  const navbarPreset = isReaderRecipe || isShowcaseRecipe || isCollectionAtlasRecipe
+  const navbarPreset = isReaderRecipe || isShowcaseRecipe || isCollectionAtlasRecipe || isDiscoveryLoopRecipe
     ? 'quiet'
     :
     typeof builderConfig.navbarPreset === 'string' && builderConfig.navbarPreset
       ? builderConfig.navbarPreset
       : archetype.defaultNavbarPreset;
-  const feedSort = isReaderRecipe || isShowcaseRecipe || isCollectionAtlasRecipe
+  const feedSort = isReaderRecipe || isShowcaseRecipe || isCollectionAtlasRecipe || isDiscoveryLoopRecipe
     ? 'latest'
     : builderConfig.feedSort === 'latest' || builderConfig.feedSort === 'trending'
     ? builderConfig.feedSort
@@ -280,6 +283,8 @@ function compileVersePayload(templateKey, builderConfig, options) {
       ? (DEFAULT_SURFACE_IDS.includes(recipe.defaultSurfaceKey) ? recipe.defaultSurfaceKey : 'feed')
     : isCollectionAtlasRecipe
       ? (DEFAULT_SURFACE_IDS.includes(recipe.defaultSurfaceKey) ? recipe.defaultSurfaceKey : 'board')
+    : isDiscoveryLoopRecipe
+      ? (DEFAULT_SURFACE_IDS.includes(recipe.defaultSurfaceKey) ? recipe.defaultSurfaceKey : 'feed')
     : (DEFAULT_SURFACE_IDS.includes(builderConfig.defaultSurface)
         ? builderConfig.defaultSurface
         : archetype.defaultSurface);
@@ -656,6 +661,23 @@ function compileVersePayload(templateKey, builderConfig, options) {
   const collectionAtlasLibraryLabel = isCollectionAtlasRecipe
     ? String(recipeStarter?.libraryLabel || variant?.libraryLabel || 'Source Library')
     : null;
+  const discoveryLoopBinding = isDiscoveryLoopRecipe && recipe.primitiveBindings && recipe.primitiveBindings.discoveryLoop
+    ? recipe.primitiveBindings.discoveryLoop
+    : null;
+  const discoveryLoopLanes = discoveryLoopBinding && Array.isArray(discoveryLoopBinding.lanes)
+    ? discoveryLoopBinding.lanes.map((lane) => ({
+        key: String(lane.key || ''),
+        label: String(lane.label || lane.key || ''),
+        reason: String(lane.reason || ''),
+      })).filter((lane) => lane.key && lane.label)
+    : [];
+  const discoveryLoopFeatures = discoveryLoopBinding && discoveryLoopBinding.features
+    ? JSON.parse(JSON.stringify(discoveryLoopBinding.features))
+    : {
+        personalization: false,
+        adaptiveSignals: false,
+        mediaVectorFeatures: false,
+      };
 
   const ownerSetupFeature = isReaderRecipe
     ? {
@@ -828,6 +850,95 @@ function compileVersePayload(templateKey, builderConfig, options) {
       }
     : null;
 
+  const discoveryLoopFeature = isDiscoveryLoopRecipe
+    ? {
+        type:   'discoveryLoop',
+        order:  2,
+        region: 'center',
+        props: {
+          ui: withShellUi({
+            title:        builderConfig.name,
+            subtitle:     builderConfig.tagline || builderConfig.description || '',
+            recipeLabel:  recipe.userFacingName || recipe.label || 'Discovery Loop',
+            surfaceLabel: recipe.defaultSurfaceLabel || 'Discover',
+            variantLabel: variant?.label || null,
+          }, shell, 'feed'),
+          data: {
+            recipeKey: 'discovery_loop',
+            verseType: verseTypeNs,
+            archetype: 'media_social',
+            archetypeKey: 'media_social',
+            mode: modeKey || null,
+            variant: variantKey ? {
+              key: variantKey,
+              label: variant?.label || variantKey,
+              defaultLane: variant?.defaultLane || null,
+              emphasis: variant?.emphasis || null,
+            } : null,
+            starter: recipeStarterKey || null,
+            starterLabel: recipeStarter?.label || null,
+            starterPackSlug: recipe.starterPackSlug || recipeStarter?.starterPackSlug || null,
+            setupTasks: Array.isArray(manifest.recipe?.firstRunTasks)
+              ? manifest.recipe.firstRunTasks.map((t) => ({ ...t }))
+              : [],
+            resourceScope: { scopeType: 'verse', scopeId: null },
+            metadataPath: 'metadata.discoveryLoop',
+            projectionKey: 'discoveryLoop',
+            feedV2: {
+              contentFamily: 'image_dominant',
+              layoutFamily: 'masonry',
+              focusMode: 'gallery',
+            },
+            defaultSurface: 'feed',
+            defaultSurfaceLabel: recipe.defaultSurfaceLabel || 'Discover',
+            lanes: discoveryLoopLanes,
+            facets: Array.isArray(discoveryLoopBinding?.facets)
+              ? discoveryLoopBinding.facets.slice()
+              : [],
+            safeCopyLabels: discoveryLoopBinding?.safeCopyLabels
+              ? JSON.parse(JSON.stringify(discoveryLoopBinding.safeCopyLabels))
+              : null,
+            endpoints: discoveryLoopBinding?.endpoints
+              ? JSON.parse(JSON.stringify(discoveryLoopBinding.endpoints))
+              : { feed: '/verses/feed' },
+            features: discoveryLoopFeatures,
+            commandPanelCapabilities: recipe.commandPanelCapabilities
+              ? JSON.parse(JSON.stringify(recipe.commandPanelCapabilities))
+              : null,
+            suggestedObjects: recipe.suggestedObjects
+              ? JSON.parse(JSON.stringify(recipe.suggestedObjects))
+              : null,
+            socialEngagementChrome: true,
+            transparentRanking: true,
+            personalization: false,
+            adaptiveSignals: false,
+            mediaVectorFeatures: false,
+          },
+          behavior: {
+            recipe: 'discovery_loop',
+            endpoint: '/verses/feed',
+            autoFetch: false,
+            contentFamily: feedFamily,
+            defaultLayoutFamily: feedDefaults.layoutFamily,
+            defaultFocusMode: feedDefaults.focusMode,
+            sort: feedSort,
+            lanes: discoveryLoopLanes.map((lane) => lane.key),
+            resourceShelf: true,
+            promptLabels: true,
+            tagFilters: true,
+            featuredPosts: true,
+            pinnedPosts: true,
+            socialSignals: true,
+            socialEngagementChrome: true,
+            transparentRanking: true,
+            personalization: false,
+            adaptiveSignals: false,
+            mediaVectorFeatures: false,
+          },
+        },
+      }
+    : null;
+
   // ── Assemble the feed/lounge route by recipe + layout preset ────────────
   const feedRoute = isSoftPresenceRecipe
     ? {
@@ -879,6 +990,18 @@ function compileVersePayload(templateKey, builderConfig, options) {
           regions: { center: {} },
           features: [
             collectionAtlasFeature,
+          ].filter(Boolean),
+        }
+    : isDiscoveryLoopRecipe
+      ? {
+          // Discovery Loop owns the media_social /feed surface. It must never
+          // inherit the base generic feed, aesthetic discovery rail, boards, or
+          // chat lobby when the recipe is active.
+          id:      builderConfig.slug,
+          layout:  buildStackLayout(styleProfile?.route || {}),
+          regions: { center: {} },
+          features: [
+            discoveryLoopFeature,
           ].filter(Boolean),
         }
     : assembleFeedRoute({

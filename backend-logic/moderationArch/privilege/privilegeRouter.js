@@ -32,6 +32,10 @@ import {
   isSeedAssetSubjectType,
   restoreSeedAssetModerationAction,
 } from "./seedAssetModerationService.js";
+import {
+  cleanupSelfVerseTargetOnModeration,
+  resolveVerseRecipeKeyLazy,
+} from "../../verseArch/discoveryLoop/discoveryLoopModerationCleanup.js";
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
@@ -548,6 +552,19 @@ function buildModerationAuditState(modState, note = null) {
   };
 }
 
+// Fire-and-forget: neutralize a self-verse post's adaptive footprint (Phase 5
+// Discovery Loop). A no-op for non-post / non-self-verse subjects. NEVER blocks
+// or fails a moderation action — the ranker/KNN already exclude moderated
+// targets at read time; this is write-time defense in depth.
+function neutralizeSelfVerseAdaptiveFootprint(subjectType, subjectId, action) {
+  cleanupSelfVerseTargetOnModeration(
+    { subjectType, subjectId, action },
+    { resolveRecipeKey: resolveVerseRecipeKeyLazy }
+  ).catch((err) =>
+    logger.warn({ err, subjectType, subjectId, action, context: "privilegeRouter" }, "self-verse adaptive cleanup failed (non-blocking)")
+  );
+}
+
 function buildPrivilegeContentPayload({
   subjectType,
   previousState,
@@ -708,6 +725,8 @@ router.post("/actions/clear", async (req, res) => {
       newState = buildModerationAuditState(updated, note);
     }
 
+    neutralizeSelfVerseAdaptiveFootprint(subjectType, subjectId, "clear");
+
     recordPrivilegedEvent({
       subjectType, subjectId,
       eventType: MOD_EVENT_TYPES.CLEARED,
@@ -757,6 +776,8 @@ router.post("/actions/soft-hide", async (req, res) => {
       reason_codes: reasonCodes.length ? reasonCodes : prev.reason_codes,
       actioned_by: req.privilegedActor.id,
     });
+
+    neutralizeSelfVerseAdaptiveFootprint(subjectType, subjectId, "soft_hide");
 
     recordPrivilegedEvent({
       subjectType, subjectId,
@@ -835,6 +856,8 @@ router.post("/actions/quarantine", async (req, res) => {
       newState = buildModerationAuditState(updated, note);
     }
 
+    neutralizeSelfVerseAdaptiveFootprint(subjectType, subjectId, "quarantine");
+
     recordPrivilegedEvent({
       subjectType, subjectId,
       eventType: MOD_EVENT_TYPES.QUARANTINED,
@@ -911,6 +934,8 @@ router.post("/actions/remove", async (req, res) => {
       previousState = buildModerationAuditState(prev, note);
       newState = buildModerationAuditState(updated, note);
     }
+
+    neutralizeSelfVerseAdaptiveFootprint(subjectType, subjectId, "remove");
 
     recordPrivilegedEvent({
       subjectType, subjectId,
@@ -2912,6 +2937,8 @@ router.post("/actions/batch", async (req, res) => {
           });
           previousState = buildModerationAuditState(prev, note);
           newState = buildModerationAuditState(updated, note);
+
+          neutralizeSelfVerseAdaptiveFootprint(item.subjectType, item.subjectId, action === "soft-hide" ? "soft_hide" : action);
         }
 
         // Individual audit entry per item (per brief requirement)

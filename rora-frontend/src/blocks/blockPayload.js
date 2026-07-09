@@ -55,6 +55,9 @@ import ShowcaseWallBlock from "./features/showcaseWallBlock.jsx";
 // COLLECTION ATLAS (boards_collections.collection_atlas recipe - Phase 2 shell)
 import CollectionAtlasBlock from "./features/collectionAtlasBlock.jsx";
 
+// DISCOVERY LOOP (media_social.discovery_loop recipe — Phase 3 Signal Room shell)
+import DiscoveryLoopBlock from "./features/discoveryLoopBlock.jsx";
+
 // OVERLAYS
 import RoomRulesOverlay from "./features/overlays/roomConfirm.jsx";
 import UserDisplayOverlayBlock from "./features/overlays/userDisplayOverlayBlock.jsx";
@@ -149,6 +152,9 @@ const blockPayload = {
 
   // Collection Atlas recipe (boards_collections.collection_atlas)
   collectionAtlas:     CollectionAtlasBlock,
+
+  // Discovery Loop recipe (media_social.discovery_loop)
+  discoveryLoop:       DiscoveryLoopBlock,
 
   // Overlays
   roomRulesOverlay: RoomRulesOverlay,

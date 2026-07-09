@@ -44,6 +44,15 @@ import openHoursGARoutes from "./openHoursGA/openHoursGARoutes.js";
 import verseResourceRoutes from "./resources/verseResourceRoutes.js";
 // Cross-Verse Resource Packs XR-R1 — official starter pack list/preview/import.
 import resourcePackRoutes from "./resourcePacks/resourcePackRoutes.js";
+// Self-Verse Signals Phase 4A — generic instance-native behavioral signals
+// (Discovery Loop first consumer). Sits BESIDE the legacy /feed/event path;
+// never touches the Aesthetic Verse taste pipeline.
+import selfVerseSignalRoutes from "./selfVerseSignals/selfVerseSignalRoutes.js";
+// Self-Verse Media Features Phase 4B — generic instance-native media/vector
+// feature layer (Discovery Loop first consumer). Backend adapter to the embed
+// worker's /embed endpoints; never touches the legacy Aesthetic Verse vector
+// tables or the worker's /process queue.
+import selfVerseMediaFeatureRoutes from "./selfVerseMediaFeatures/selfVerseMediaFeatureRoutes.js";
 
 function rateLimit(prefix, windowSec, limit) {
   return async (req, res, next) => {
@@ -96,6 +105,23 @@ router.use("/", verseResourceRoutes);
 // router. Verse-scoped + authed; the resource-pack service owns the manager-only
 // permission gate. Imported items become normal LOCAL verse_resources rows.
 router.use("/", resourcePackRoutes);
+
+// Self-Verse Signals Phase 4A — the explicit /:id/self-verse/signals prefixes
+// resolve before any catch-all below and collide with nothing (no other router
+// owns a /self-verse tail). Verse-scoped + authed; the controller owns the
+// trust chain (server-resolved recipe key from the compiled manifest, Mode-2
+// membership identity, fail-closed target access). The legacy POST /feed/event
+// below is unchanged and keeps serving the predefined Aesthetic Verse.
+router.use("/", selfVerseSignalRoutes);
+
+// Self-Verse Media Features Phase 4B — the explicit
+// /:id/self-verse/media-features/* prefixes resolve before any catch-all
+// below and collide with nothing. MANAGER-ONLY operational endpoints (feature
+// job processing + cluster recompute); no viewer-facing similarity/vector
+// surface exists in this phase. The legacy Aesthetic Verse embedding pipeline
+// (verse_embedding_jobs → worker /process → verse_feed_post_features) is
+// untouched — the generic layer runs beside it.
+router.use("/", selfVerseMediaFeatureRoutes);
 
 // Phase 4 endpoints
 router.post("/create", requireAuth, verseService.createVerseInstance);

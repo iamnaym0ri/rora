@@ -46,6 +46,9 @@ const SELF_VERSE_BLEED_BLOCKS = new Set([
   "showcaseWall",
   // Collection Atlas owns the board/atlas surface and should not render inside card chrome.
   "collectionAtlas",
+  // Discovery Loop owns the full-bleed Signal Room (top console + tuner + mosaic
+  // + rails) and must render with ZERO block chrome, edge-to-edge.
+  "discoveryLoop",
 ]);
 
 function resolveBlockShell(feature, blockMode, shellOverride = null) {

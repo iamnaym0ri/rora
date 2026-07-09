@@ -50,6 +50,19 @@ import {
   isCollectionAtlasManifest,
   COLLECTION_ATLAS_FEED_V2,
 } from "./recipes/collectionAtlasMetadata.js";
+import {
+  normalizeDiscoveryLoopMetadata,
+  resolveDiscoveryLoopResourceIds,
+  projectDiscoveryLoopMetadata,
+  deriveDiscoveryLoopMediaType,
+  isDiscoveryLoopManifest,
+  DISCOVERY_LOOP_FEED_V2,
+  DISCOVERY_LOOP_RECIPE_KEY,
+} from "./recipes/discoveryLoopMetadata.js";
+// Phase 4B — generic self-verse media feature jobs (Discovery Loop first
+// consumer). Enqueue-only from this file: user writes NEVER block on the
+// embedding worker, and a missing feature table degrades to a no-op.
+import { enqueueSelfVerseTargetFeatureJobsForPost } from "./selfVerseMediaFeatures/selfVerseMediaFeatureService.js";
 import { uploadToBucket } from "../shared/mediaUpload.js";
 import { TRACKER_CONFIG } from "./aestheticTrackerConfig.js";
 import {
@@ -4205,6 +4218,61 @@ async function enrichCollectionAtlasFeedItemsMetadata(items) {
       metadata: md,
       ...(row && row.visibility != null ? { visibility: row.visibility } : {}),
       ...(collectionAtlas ? { collectionAtlas } : {}),
+    };
+  });
+}
+
+/**
+ * Discovery Loop recipe (media_social.discovery_loop) server-side guard. A
+ * request is a Discovery Loop context only when the verse's compiled manifest
+ * declares the recipe. This reads `verses.compiled_payload.manifest` (memoized
+ * on ctx) — it never trusts a client-submitted recipe key. Predefined verses
+ * (no verseId) resolve to a null manifest and are never Discovery Loop, so
+ * non-Discovery-Loop post/feed behavior is unchanged.
+ */
+async function isDiscoveryLoopVerseContext(ctx) {
+  try {
+    const manifest = await ensureManifest(ctx);
+    return isDiscoveryLoopManifest(manifest);
+  } catch (err) {
+    logger.warn({ err, verseId: ctx?.verseId, context: "isDiscoveryLoopVerseContext" }, "discovery loop guard manifest read failed");
+    return false;
+  }
+}
+
+/**
+ * For a page of feed items belonging to a Discovery Loop verse, attach each
+ * post's metadata + a sanitized discoveryLoop projection AND its visibility
+ * (all batch-fetched, since the feed-pool RPC omits `metadata` and
+ * `visibility`). Without the visibility projection the loop owner can never see
+ * which posts are private/members — they all default to "public" client-side.
+ * Non-Discovery-Loop verses never call this. Item ids are unchanged. No file
+ * URLs / signed links are returned — only metadata + resource ids; Resource Core
+ * still gates signed access.
+ */
+async function enrichDiscoveryLoopFeedItemsMetadata(items) {
+  const ids = (items || []).map((i) => i?.id).filter((v) => v != null).map(String);
+  if (!ids.length) return items;
+  const byId = new Map();
+  try {
+    const { data, error } = await supabase
+      .from("rora_posts")
+      .select("id, metadata, visibility")
+      .in("id", ids);
+    if (error) return items;
+    for (const row of data || []) byId.set(String(row.id), row);
+  } catch {
+    return items;
+  }
+  return items.map((item) => {
+    const row = byId.get(String(item.id)) || null;
+    const md = row ? (row.metadata ?? null) : null;
+    const discoveryLoop = projectDiscoveryLoopMetadata(md);
+    return {
+      ...item,
+      metadata: md,
+      ...(row && row.visibility != null ? { visibility: row.visibility } : {}),
+      ...(discoveryLoop ? { discoveryLoop } : {}),
     };
   });
 }
@@ -10329,21 +10397,24 @@ export async function getFeed(req, res) {
       }
     });
 
-    // Reader / Showcase / Collection Atlas recipes: the self-verse feed-pool
-    // RPC does not project the metadata or visibility columns, so recipe works
-    // ship without their metadata by default. For Reader verses enrich with
-    // metadata.reader; for Showcase verses with metadata.showcase; for
-    // Collection Atlas verses with metadata.collectionAtlas. Each attaches a
-    // sanitized top-level projection + visibility (batch-fetched). Recipes are
-    // mutually exclusive. Non-recipe feeds are untouched — no extra query,
-    // identical payload.
+    // Reader / Showcase / Collection Atlas / Discovery Loop recipes: the
+    // self-verse feed-pool RPC does not project the metadata or visibility
+    // columns, so recipe works ship without their metadata by default. For
+    // Reader verses enrich with metadata.reader; for Showcase verses with
+    // metadata.showcase; for Collection Atlas verses with
+    // metadata.collectionAtlas; for Discovery Loop verses with
+    // metadata.discoveryLoop. Each attaches a sanitized top-level projection +
+    // visibility (batch-fetched). Recipes are mutually exclusive. Non-recipe
+    // feeds are untouched — no extra query, identical payload.
     const responseItems = isReaderManifest(manifest)
       ? await enrichReaderFeedItemsMetadata(items)
       : isShowcaseManifest(manifest)
         ? await enrichShowcaseFeedItemsMetadata(items)
         : isCollectionAtlasManifest(manifest)
           ? await enrichCollectionAtlasFeedItemsMetadata(items)
-          : items;
+          : isDiscoveryLoopManifest(manifest)
+            ? await enrichDiscoveryLoopFeedItemsMetadata(items)
+            : items;
 
     return res.json({
       items: responseItems,
@@ -11668,6 +11739,25 @@ export async function getFeedItem(req, res) {
       };
     }
 
+    // Discovery Loop recipe: same feed-pool gap as Reader/Showcase/Atlas. For
+    // Discovery Loop verses expose the raw metadata + a sanitized discoveryLoop
+    // projection + visibility so the future Discovery Loop detail view
+    // (focusPostId) and the public/private share guard have what they need. Only
+    // ids/metadata are returned — no file URLs or resource contents; Resource
+    // Core still gates signed access. Recipes are mutually exclusive, so at most
+    // one of these patches is non-null.
+    let discoveryLoopItemPatch = null;
+    if (await isDiscoveryLoopVerseContext(ctx)) {
+      const cols = await fetchPostMetadataById(post.id);
+      const md = cols?.metadata ?? null;
+      const discoveryLoopProjection = projectDiscoveryLoopMetadata(md);
+      discoveryLoopItemPatch = {
+        metadata: md,
+        ...(cols && cols.visibility != null ? { visibility: cols.visibility } : {}),
+        ...(discoveryLoopProjection ? { discoveryLoop: discoveryLoopProjection } : {}),
+      };
+    }
+
     return res.json({
       traceId,
       post: withFeedV2Aliases({
@@ -11709,6 +11799,8 @@ export async function getFeedItem(req, res) {
         ...(showcaseItemPatch || {}),
         // Collection Atlas metadata + sanitized projection (Atlas verses only).
         ...(collectionAtlasItemPatch || {}),
+        // Discovery Loop metadata + sanitized projection (Discovery Loop only).
+        ...(discoveryLoopItemPatch || {}),
       }),
       breakdown,
       related,
@@ -12215,12 +12307,64 @@ export async function createAestheticPost(req, res) {
       collectionAtlasMeta = collectionAtlas;
     }
 
+    // Discovery Loop recipe (media_social.discovery_loop): preserve
+    // metadata.discoveryLoop for media posts behind the server-side manifest
+    // guard. Non-Discovery-Loop posts skip this entirely and keep the legacy
+    // aesthetic-only metadata shape. Discovery Loop posts are media-first (not
+    // text-first like Reader/Atlas): they still require media or a caption below
+    // and a title-only post is rejected.
+    let discoveryLoopMeta = null;
+    const rawDiscoveryLoopCreate =
+      meta && typeof meta.discoveryLoop === "object" && !Array.isArray(meta.discoveryLoop) ? meta.discoveryLoop : null;
+    if (rawDiscoveryLoopCreate && (await isDiscoveryLoopVerseContext(ctx))) {
+      // featured / pinned / sortIndex are manager-owned. Resolve the caller's
+      // role so a member can never self-feature or self-pin.
+      const { role, isOwner } = await resolveVerseRoleForUser({ userId, verseId: numericVerseId, verseType });
+      const isManager = isOwner || ["owner", "mod", "moderator", "admin"].includes(String(role || "").toLowerCase());
+      const { discoveryLoop, errors } = normalizeDiscoveryLoopMetadata(rawDiscoveryLoopCreate, { mode: "create", isManager });
+      if (errors.length) {
+        return res
+          .status(400)
+          .json({ ok: false, error: errors.join("; "), code: "DISCOVERY_LOOP_METADATA_INVALID" });
+      }
+      const resolved = await resolveDiscoveryLoopResourceIds(
+        { verseId: numericVerseId, resourceIds: discoveryLoop.resourceIds, coverResourceId: discoveryLoop.coverResourceId },
+        { listResourcesForVerse: verseResourceModel.listResourcesForVerse }
+      );
+      // Fail closed: reject any foreign/missing/archived/unverifiable resource
+      // reference rather than silently persisting the safe subset (same posture
+      // as Collection Atlas).
+      if (resolved.droppedResourceIds.length || resolved.coverDropped) {
+        return res.status(400).json({
+          ok: false,
+          error: "One or more attached resources are invalid or not part of this verse.",
+          code: "DISCOVERY_LOOP_RESOURCE_INVALID",
+        });
+      }
+      discoveryLoop.resourceIds = resolved.resourceIds;
+      discoveryLoop.coverResourceId = resolved.coverResourceId;
+      // Server-derived mediaType from the actual uploaded media / content. The
+      // client-supplied value is treated as a hint only.
+      discoveryLoop.mediaType = deriveDiscoveryLoopMediaType({
+        media,
+        sourceUrl: discoveryLoop.sourceUrl,
+        hasText: !!(caption || discoveryLoop.caption || discoveryLoop.title),
+        hint: discoveryLoop.mediaType,
+      });
+      discoveryLoopMeta = discoveryLoop;
+    }
+
     // A Reader work — and a Collection Atlas entry — is text-first and needs no
     // caption/media: the title/excerpt (Reader) or title/note (Atlas) carries
     // the entry. The composer sends `caption = note || title` for Atlas, so this
-    // exception is a backend safety net, not the primary path. All other posts
-    // (including image-first Showcase works) still require content.
-    if (!caption && media.length === 0 && !readerMeta && !collectionAtlasMeta) {
+    // exception is a backend safety net, not the primary path. Discovery Loop is
+    // media-first: it is NOT exempt, but a discoveryLoop.caption counts as
+    // content so a caption-only media post is allowed while a title-only /
+    // metadata-only post is rejected. All other posts (including image-first
+    // Showcase works) still require content.
+    const discoveryLoopHasCaption =
+      !!discoveryLoopMeta && String(discoveryLoopMeta.caption || "").trim().length > 0;
+    if (!caption && media.length === 0 && !readerMeta && !collectionAtlasMeta && !discoveryLoopHasCaption) {
       throw new Error("Post must include media or caption.");
     }
 
@@ -12253,6 +12397,7 @@ export async function createAestheticPost(req, res) {
         ...(readerMeta ? { reader: readerMeta } : {}),
         ...(showcaseMeta ? { showcase: showcaseMeta } : {}),
         ...(collectionAtlasMeta ? { collectionAtlas: collectionAtlasMeta } : {}),
+        ...(discoveryLoopMeta ? { discoveryLoop: discoveryLoopMeta } : {}),
       },
       ...v2,
       // Force the text-first archive semantics for Reader works.
@@ -12261,6 +12406,8 @@ export async function createAestheticPost(req, res) {
       ...(showcaseMeta ? SHOWCASE_FEED_V2 : {}),
       // Force the text_image/masonry/contextual semantics for Atlas entries.
       ...(collectionAtlasMeta ? COLLECTION_ATLAS_FEED_V2 : {}),
+      // Force the image-dominant/masonry/gallery semantics for Discovery Loop.
+      ...(discoveryLoopMeta ? DISCOVERY_LOOP_FEED_V2 : {}),
     });
     // Queue embeddings job + trigger worker (Option B: event-driven)
     try {
@@ -12280,6 +12427,23 @@ export async function createAestheticPost(req, res) {
 
     } catch (err) {
       logger.warn({ err, context: 'createAestheticPost' }, 'Enqueue embeddings failed');
+    }
+    // Phase 4B — Discovery Loop generic self-verse media feature jobs.
+    // Additive + non-blocking: plans honest feature kinds (image / video
+    // thumbnail / text) from the post's media + metadata.discoveryLoop and
+    // arms durable self_verse_target_feature_jobs rows, keyed by
+    // verse_id + recipe_key (never verse_type). The legacy embedding enqueue
+    // above is untouched; a missing feature table degrades to a no-op.
+    if (discoveryLoopMeta && numericVerseId) {
+      try {
+        await enqueueSelfVerseTargetFeatureJobsForPost({
+          verseId: numericVerseId,
+          recipeKey: DISCOVERY_LOOP_RECIPE_KEY,
+          post: { id: post.id, caption, media, metadata: { discoveryLoop: discoveryLoopMeta } },
+        });
+      } catch (err) {
+        logger.warn({ err, context: 'createAestheticPost' }, 'Discovery Loop feature enqueue failed (non-blocking)');
+      }
     }
     res.json({ ok: true, postId: post.id, post });
   } catch (e) {
@@ -12467,6 +12631,69 @@ export async function updateAestheticPost(req, res) {
       existingMetadataForAtlas = existingMetadata;
     }
 
+    // Discovery Loop recipe update: merge metadata.discoveryLoop onto the
+    // existing post so a partial edit never drops previously-saved fields
+    // (title/caption/prompt/drop/tags/capturedAt/resourceIds/manager fields),
+    // and existing sibling metadata keys are preserved (the update RPC replaces
+    // the whole metadata column, so we resend the full merged object). An update
+    // that omits meta.discoveryLoop leaves the existing metadata.discoveryLoop
+    // intact. Non-Discovery-Loop updates are untouched.
+    let discoveryLoopUpdateMeta = null;
+    let existingMetadataForDiscoveryLoop = null;
+    const rawDiscoveryLoopUpdate =
+      meta && typeof meta.discoveryLoop === "object" && !Array.isArray(meta.discoveryLoop) ? meta.discoveryLoop : null;
+    if (rawDiscoveryLoopUpdate && (await isDiscoveryLoopVerseContext(ctx))) {
+      let existingRow = null;
+      try {
+        const fetched = await verseModel.getVersePost({ userId, postId });
+        existingRow = Array.isArray(fetched) ? fetched[0] : fetched;
+      } catch (err) {
+        logger.warn({ err, postId, context: "updateAestheticPost.discoveryLoop" }, "failed to read existing discovery loop post");
+      }
+      const existingMetadata =
+        existingRow && existingRow.metadata && typeof existingRow.metadata === "object"
+          ? existingRow.metadata
+          : {};
+      const existingDiscoveryLoop =
+        existingMetadata.discoveryLoop && typeof existingMetadata.discoveryLoop === "object"
+          ? existingMetadata.discoveryLoop
+          : null;
+      // Manager-owned fields: a member update can never overwrite the existing
+      // featured/pinned/sortIndex (normalize inherits them when !isManager).
+      const { role, isOwner } = await resolveVerseRoleForUser({ userId, verseId: numericVerseId, verseType });
+      const isManager = isOwner || ["owner", "mod", "moderator", "admin"].includes(String(role || "").toLowerCase());
+      const { discoveryLoop, errors } = normalizeDiscoveryLoopMetadata(rawDiscoveryLoopUpdate, { mode: "update", existingDiscoveryLoop, isManager });
+      if (errors.length) {
+        return res
+          .status(400)
+          .json({ ok: false, error: errors.join("; "), code: "DISCOVERY_LOOP_METADATA_INVALID" });
+      }
+      const resolved = await resolveDiscoveryLoopResourceIds(
+        { verseId: numericVerseId, resourceIds: discoveryLoop.resourceIds, coverResourceId: discoveryLoop.coverResourceId },
+        { listResourcesForVerse: verseResourceModel.listResourcesForVerse }
+      );
+      // Fail closed on any invalid resource reference (see create path).
+      if (resolved.droppedResourceIds.length || resolved.coverDropped) {
+        return res.status(400).json({
+          ok: false,
+          error: "One or more attached resources are invalid or not part of this verse.",
+          code: "DISCOVERY_LOOP_RESOURCE_INVALID",
+        });
+      }
+      discoveryLoop.resourceIds = resolved.resourceIds;
+      discoveryLoop.coverResourceId = resolved.coverResourceId;
+      // Re-derive mediaType from the update's media / content; the existing
+      // value is preserved as the hint when media is not resent.
+      discoveryLoop.mediaType = deriveDiscoveryLoopMediaType({
+        media,
+        sourceUrl: discoveryLoop.sourceUrl,
+        hasText: !!(caption || discoveryLoop.caption || discoveryLoop.title),
+        hint: discoveryLoop.mediaType,
+      });
+      discoveryLoopUpdateMeta = discoveryLoop;
+      existingMetadataForDiscoveryLoop = existingMetadata;
+    }
+
     const post = await verseModel.updateVersePost({
       userId,
       postId,
@@ -12482,14 +12709,16 @@ export async function updateAestheticPost(req, res) {
           ? { ...existingMetadataForShowcase, showcase: showcaseUpdateMeta }
           : collectionAtlasUpdateMeta
             ? { ...existingMetadataForAtlas, collectionAtlas: collectionAtlasUpdateMeta }
-            : {
-                primaryAesthetic: meta.primaryAesthetic || null,
-                vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.slice(0, 24) : [],
-                style: meta.style || {},
-                allowComments: meta.allowComments ?? true,
-                allowRemix: meta.allowRemix ?? true,
-                contentWarning: meta.contentWarning ?? false,
-              },
+            : discoveryLoopUpdateMeta
+              ? { ...existingMetadataForDiscoveryLoop, discoveryLoop: discoveryLoopUpdateMeta }
+              : {
+                  primaryAesthetic: meta.primaryAesthetic || null,
+                  vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.slice(0, 24) : [],
+                  style: meta.style || {},
+                  allowComments: meta.allowComments ?? true,
+                  allowRemix: meta.allowRemix ?? true,
+                  contentWarning: meta.contentWarning ?? false,
+                },
       ...v2Update,
       // Keep Reader works text-first on every update.
       ...(readerUpdateMeta ? READER_FEED_V2 : {}),
@@ -12497,7 +12726,26 @@ export async function updateAestheticPost(req, res) {
       ...(showcaseUpdateMeta ? SHOWCASE_FEED_V2 : {}),
       // Keep Atlas entries text_image/masonry/contextual on every update.
       ...(collectionAtlasUpdateMeta ? COLLECTION_ATLAS_FEED_V2 : {}),
+      // Keep Discovery Loop posts image-dominant/masonry/gallery on every update.
+      ...(discoveryLoopUpdateMeta ? DISCOVERY_LOOP_FEED_V2 : {}),
     });
+
+    // Phase 4B — regenerate Discovery Loop media features after an update:
+    // existing feature rows for this post are marked stale, then fresh jobs
+    // are armed for the kinds the updated media/caption honestly support
+    // (source_hash keeps unchanged inputs cheap). Non-blocking + additive.
+    if (discoveryLoopUpdateMeta && numericVerseId) {
+      try {
+        await enqueueSelfVerseTargetFeatureJobsForPost({
+          verseId: numericVerseId,
+          recipeKey: DISCOVERY_LOOP_RECIPE_KEY,
+          post: { id: post.id, caption, media, metadata: { discoveryLoop: discoveryLoopUpdateMeta } },
+          stale: true,
+        });
+      } catch (err) {
+        logger.warn({ err, context: 'updateAestheticPost' }, 'Discovery Loop feature enqueue failed (non-blocking)');
+      }
+    }
 
     return res.json({ ok: true, postId: post.id, post });
   } catch (e) {
