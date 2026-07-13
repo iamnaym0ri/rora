@@ -18,6 +18,11 @@ import { fileURLToPath } from "url";
 import { randomUUID } from "crypto";
 import { logger } from "./shared/logger.js";
 import { supabase } from "./shared/db.js";
+// Variant Layer — observable rollout-flag state (no secrets). Lets an operator
+// verify which Config Core rollout flags are live AFTER a Railway deploy / env
+// change, so the Gate F cutover is never run against a backend whose flags are
+// not what we think they are. Pure function; no DB, no side effects.
+import { rolloutFlagsSnapshot } from "./verseArch/configCore/rolloutFlags.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -143,6 +148,10 @@ app.get("/health", async (req, res) => {
   res.status(allHealthy ? 200 : 503).json({
     status: allHealthy ? "ok" : "degraded",
     checks,
+    // Variant Layer rollout-flag snapshot (booleans only; never secrets). Used
+    // to confirm the live authority-aware backend + which flags are enabled
+    // before/after the Gate F cutover.
+    variantLayer: rolloutFlagsSnapshot(),
   });
 });
 

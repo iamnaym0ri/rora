@@ -1,0 +1,175 @@
+// =====================================================================
+// Variant Layer — Config Core — Model (supabase RPC + reads) (Phase 2)
+// =====================================================================
+//
+// The ONLY place the Node backend touches Config Core storage. It never writes
+// the tables directly — every write goes through a SECURITY DEFINER RPC
+// (apply_verse_config_mutation / _rollback / _init). Reads use the service-role
+// client (which bypasses RLS) for owner/authority/revision resolution.
+//
+// The parameter object keys MUST match the SQL function parameter names
+// (p_verse_id, …). PostgREST maps named args; arrays -> text[]/jsonb.
+
+import { supabase } from "../../shared/db.js";
+
+function firstRow(data) {
+  if (Array.isArray(data)) return data[0] || null;
+  return data || null;
+}
+
+export async function rpcApplyMutation(p) {
+  const { data, error } = await supabase.rpc("apply_verse_config_mutation", {
+    p_verse_id: p.verseId,
+    p_expected_revision: p.expectedRevision,
+    p_actor_type: p.actorType,
+    p_actor_id: p.actorId,
+    p_mutation_class: p.mutationClass,
+    p_patch: p.patch,
+    p_after_config: p.afterConfig,
+    p_after_config_hash: p.afterConfigHash,
+    p_effective_hash: p.effectiveHash,
+    p_touched_paths: p.touchedPaths,
+    p_impact: p.impact,
+    p_side_effect_class: p.sideEffectClass,
+    p_idempotency_key: p.idempotencyKey,
+    p_idempotency_fingerprint: p.idempotencyFingerprint,
+    p_rollback_of: p.rollbackOf ?? null,
+    p_events: p.events || [],
+    p_compiled_payload: p.compiledPayload ?? null,
+    p_payload_version: p.payloadVersion ?? null,
+  });
+  if (error) throw error;
+  return firstRow(data);
+}
+
+export async function rpcApplyRollback(p) {
+  const { data, error } = await supabase.rpc("apply_verse_config_rollback", {
+    p_verse_id: p.verseId,
+    p_expected_revision: p.expectedRevision,
+    p_actor_type: p.actorType,
+    p_actor_id: p.actorId,
+    p_target_revision: p.targetRevision,
+    p_side_effect_class: p.sideEffectClass,
+    p_idempotency_key: p.idempotencyKey,
+    p_impact: p.impact,
+    p_idempotency_fingerprint: p.idempotencyFingerprint,
+    p_events: p.events || [],
+  });
+  if (error) throw error;
+  return firstRow(data);
+}
+
+export async function rpcApplyInit(p) {
+  const { data, error } = await supabase.rpc("apply_verse_config_init", {
+    p_verse_id: p.verseId,
+    p_actor_type: p.actorType,
+    p_actor_id: p.actorId,
+    p_config: p.config,
+    p_config_hash: p.configHash,
+    p_effective_hash: p.effectiveHash,
+    p_impact: p.impact,
+    p_idempotency_key: p.idempotencyKey,
+    p_idempotency_fingerprint: p.idempotencyFingerprint,
+    p_events: p.events || [],
+    p_expected_builder_config: p.expectedBuilderConfig ?? null,
+    p_compiled_payload: p.compiledPayload ?? null,
+    p_payload_version: p.payloadVersion ?? null,
+  });
+  if (error) throw error;
+  return firstRow(data);
+}
+
+// Advance a durable event-consumer cursor (the ONLY writer path — service_role
+// has SELECT-only on the cursor table; brief §22.1).
+export async function rpcAdvanceEventCursor(p) {
+  const { data, error } = await supabase.rpc("advance_event_consumer_cursor", {
+    p_consumer_name: p.consumerName,
+    p_expected_last_event_id: p.expectedLastEventId ?? 0,
+    p_new_last_event_id: p.newLastEventId,
+  });
+  if (error) throw error;
+  return firstRow(data);
+}
+
+// Read the verse ownership row (service-role bypasses RLS on `verses`).
+export async function readVerseOwnership(verseId) {
+  const { data, error } = await supabase
+    .from("verses")
+    .select("verse_id, owner_user_id, is_predefined, status")
+    .eq("verse_id", verseId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return { exists: false };
+  return {
+    exists: true,
+    verseId: data.verse_id,
+    ownerUserId: data.owner_user_id,
+    isPredefined: data.is_predefined === true || data.owner_user_id == null,
+    status: data.status,
+  };
+}
+
+// Read the current canonical config row (authority + revision).
+export async function readVerseConfig(verseId) {
+  const { data, error } = await supabase
+    .from("verse_configs")
+    .select("verse_id, config_revision, config_authority, config_hash, schema_version, effective_hash")
+    .eq("verse_id", verseId)
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+// Read the full canonical config (config JSON included) for the provider's
+// canonical lane. Reads ONLY canonical config — never falls through to
+// builder_config (brief §11).
+export async function readVerseConfigFull(verseId) {
+  const { data, error } = await supabase
+    .from("verse_configs")
+    .select("verse_id, config_authority, config_revision, config, config_hash, effective_hash, compiled_config_revision")
+    .eq("verse_id", verseId)
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+// Read the legacy builder state (builder_config, active recipe instance, and
+// whether the verse is pinned-legacy) for the provider's legacy lanes.
+export async function readVerseBuilderState(verseId) {
+  const { data: verseRow, error: verseErr } = await supabase
+    .from("verses")
+    .select("verse_id, template_key, builder_config, compiled_payload")
+    .eq("verse_id", verseId)
+    .maybeSingle();
+  if (verseErr) throw verseErr;
+  const { data: ri, error: riErr } = await supabase
+    .from("verse_recipe_instances")
+    .select("id, verse_id, archetype_key, recipe_key, variant_key, mode_key, starter_key, recipe_version, catalog_version")
+    .eq("verse_id", verseId)
+    .eq("status", "active")
+    .maybeSingle();
+  if (riErr && riErr.code !== "PGRST116") throw riErr;
+  const builderConfig = verseRow?.builder_config || null;
+  const manifest = verseRow?.compiled_payload?.manifest || null;
+  // pinned-legacy = an eligible self-verse with NO usable recipe identity.
+  const pinnedLegacy = !ri || !ri.recipe_key || !ri.archetype_key;
+  return {
+    builderConfig,
+    recipeInstance: ri || null,
+    manifest,
+    storedCompiledPayload: verseRow?.compiled_payload || null,
+    templateKey: verseRow?.template_key || null,
+    pinnedLegacy,
+  };
+}
+
+export const configCoreModel = {
+  rpcApplyMutation,
+  rpcApplyRollback,
+  rpcApplyInit,
+  rpcAdvanceEventCursor,
+  readVerseOwnership,
+  readVerseConfig,
+  readVerseConfigFull,
+  readVerseBuilderState,
+};

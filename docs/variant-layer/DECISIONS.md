@@ -1,0 +1,368 @@
+# Rora Variant Layer — Decision Log (DECISIONS.md)
+
+**Status:** Authoritative decision log referenced by `docs/blueprint.md` §0.2.
+**Format:** `D-nnn | date | decision | reason | supersedes`. Entries are recorded as
+prose to preserve the exact wording of their source; the header fields are given per entry.
+**Provenance:**
+- **D-001 … D-014** are copied **verbatim** from the governing blueprint (`docs/blueprint.md`
+  v3, 2026-07-11, §0.2 "Decision log (pre-seeded)"). They are reproduced here without
+  reinterpretation or shortening. Where this file and the blueprint ever disagree, the
+  blueprint governs and this file is corrected.
+- **D-015 … D-017** are the captain-/owner-approved clarifications introduced by the Phase 1
+  Closure Pass brief (`docs/parking3.md` §3), recorded here on 2026-07-12 as instructed.
+- This file was created during the **Phase 1 closure pass** to resolve the Phase 0 gap
+  (the decision log was referenced by §0.2 but never created). It changes only through
+  versioned entries; drift without an entry is a RED condition (blueprint §0.1).
+
+> **Directory note:** the blueprint and the Phase 1 closure brief both name this file
+> `docs/variant-layer/DECISIONS.md`, so it is created at exactly that path. The persistent
+> orientation packet (`variantContext.md`) currently lives under the sibling directory
+> `docs/variant-layer-docs/`; that naming split is recorded in the closure report and is not
+> a blocker.
+
+---
+
+## Pre-seeded entries (verbatim from blueprint §0.2 — dated 2026-07-11)
+
+- **D-001** — Phase 4A/4B produce contracts + polish only; layout registry, adapter
+  registration, and compiler disposition rejection live in Phase 6. (Resolves the 4A↔6
+  dependency inversion.)
+
+- **D-002** — All existing Verses backfill to relationship contract `legacy_open` (permissive
+  superset; never selectable in Creator; migration away is one-way). New Verses created before
+  Creator v2 also stamp `legacy_open`. (Resolves resolver's missing input.)
+
+- **D-003** — Per-Verse single-writer rule: a Verse's `config_authority` is `legacy` or
+  `canonical`, never both writable. Cutover of the existing admin-config PATCH happens in
+  Phase 3; eager canonical backfill of all Verses closes Phase 3.
+
+- **D-004** — Production release gate is **Phase 11**, not Phase 16. Pilots go live to real
+  users on Phase 11 GREEN; Phases 12–16 run against a live product.
+
+- **D-005** — The two known auth gaps (Channel Hub `markChannelRead` membership/read-policy;
+  delete-pin ownership scoping) are fixed in Phase 4A.
+
+- **D-006** — Phase 7 ships a minimal owner layout switcher (thin slice of the Phase 9 Layout
+  section) so its exit criterion is owner-facing and honest.
+
+- **D-007** — Each Phase 12 recipe subphase splits into gate **i (Variant-compatible)** and
+  gate **ii (Variant-expressive)**. The per-recipe alternative layout is required-by-default
+  and deferrable per recipe only by explicit decision-log entry.
+
+- **D-008** — Phase 14 is an audit/certification pass. Resource-slot construction is owned by
+  12x-i via each recipe's Shape Contract `resourceSlots`.
+
+- **D-009** — Purge/visibility: implement minimal real purge in Phase 9 (discovery/search
+  cache removal + share-preview invalidation) and expose the visibility control through it.
+  Exposure-*increasing* transitions (private→public) require an explicit confirmation summary
+  but are not purge-gated.
+
+- **D-010** — Layout Profile registry is **code-first** (like the existing resource-pack
+  registry: static definitions validated at module load, one certified version active per
+  key). No DB admin surface for profiles in MVP. Certification status changes are code deploys
+  recorded in the decision log.
+
+- **D-011** — Idempotency: client-generated UUID per user intent; stored on the revision;
+  unique per (verse, key); duplicate calls return the existing revision with `replayed=true`.
+
+- **D-012** — Canonical config materialization is **eager** for all Verses at Phase 3 close,
+  after parity verification. The `builder_config` translation shim survives only as backfill
+  generator and drift checker until sunset.
+
+- **D-013** — Disposition inheritance precedence and `baseProfileKey` cycle rules are as
+  pinned in §4.4; role filtering may only hide/limit, never move.
+
+- **D-014** — Config Core validation activates in layers: L0 schema (Phase 2) → L1
+  resolver/relationship envelope (Phase 3) → L2 recipe contract (per recipe, as contracts
+  freeze) → L3 capability enforcement (Phase 8). Phase exit criteria state active layers
+  explicitly.
+
+---
+
+## Closure-pass clarifications (approved by product owner + implementation captain — 2026-07-12)
+
+These entries were approved in the Phase 1 closure brief (`docs/parking3.md` §3). D-016
+and D-017 must be carried into the Phase 2 and Phase 3 execution briefs.
+
+### D-015 — Pinned Legacy Self-Verse Rule
+
+*Date:* 2026-07-12 · *Supersedes:* clarifies the §22.1 / "all Verses canonical" wording;
+strengthens the blueprint's rule that unknown identity must never be guessed.
+
+The nine identity-less Self-Verses are intentionally classified as **PINNED_LEGACY**.
+
+Rules:
+
+- Do not infer or guess a recipe identity.
+- Do not automatically canonicalize them in Phase 3.
+- They remain `configAuthority='legacy'`.
+- Their rollout state remains `pinned_legacy`.
+- They remain on the protected legacy runtime lane.
+- They do not receive a recipe-aware canonical config, Shape Contract, or Layout Profile
+  until a valid recipe identity is explicitly established.
+- Recovery requires a future explicit migration flow with preview, parity verification, and
+  owner/captain authorization.
+- They are not blockers to canonicalizing identified Self-Verses.
+- Phase 3's canonicalization exit means: "Every eligible, recipe-identified Self-Verse is
+  canonical; every PINNED_LEGACY Self-Verse remains safely isolated and accounted for."
+- The legacy runtime lane and any data it still depends upon may not be physically removed
+  while a pinned Verse requires it.
+- The post-Phase-11 `builder_config` drop is evidence-gated, not unconditional.
+
+This is a deliberate safety exception to the "all Verses canonical" wording. It preserves the
+blueprint's stronger rule that unknown identity must never be guessed.
+
+### D-016 — Complete builder_config Writer Cutover
+
+*Date:* 2026-07-12 · *Supersedes:* corrects the blueprint's single-writer assumption (§9.3–9.4)
+after Phase 1 discovered three active writer classes rather than one. Must be carried into the
+Phase 2 and Phase 3 execution briefs.
+
+Phase 1 discovered three active writer classes rather than the one assumed by the blueprint:
+
+1. Owner/admin configuration PATCH.
+2. Existing Verse creation.
+3. Recipe migration.
+
+Rules:
+
+- Phase 2 builds the database/RPC foundation and ID-first creation plumbing.
+- Phase 3 routes the existing admin-config PATCH through Config Core.
+- Phase 3 must also ensure the existing creation path cannot create a canonical-authority
+  Verse while continuing to write configuration only through `builder_config`.
+- Existing pre-Creator-v2 Verse creation must initialize canonical configuration safely once
+  the resolver and canonical translation path exist.
+- Recipe migration must use the Config Core migration mutation class or be rejected for
+  canonical-authority Verses until that path is implemented.
+- No Verse may have legacy and canonical writers active simultaneously.
+- Direct `builder_config` write prohibition cannot activate until all applicable writers are
+  cut over or explicitly isolated to PINNED_LEGACY Verses.
+- Phase 10 replaces the user-facing Creator experience but is not the first phase responsible
+  for protecting the underlying creation writer.
+
+### D-017 — Predefined Verse Isolation
+
+*Date:* 2026-07-12 · *Supersedes:* pins the treatment of predefined Verses for the Variant
+Layer MVP (consistent with §0.3.13 and the regression strategy).
+
+Predefined Verses remain outside Config Core mutation authority for the Variant Layer MVP.
+
+Rules:
+
+- They remain **PREDEFINED_REGRESSION_ONLY**.
+- Their behavior, configuration authority, compilation, routing, and runtime must not change.
+- They remain mandatory regression surfaces throughout the program.
+- Config Core may support a future read-only mirror or compatibility representation only
+  through a separate explicit decision and semantic-parity proof.
+- A read-only representation must not make predefined Verses Self-Verses or permit Variant
+  mutations.
+- No current phase should add predefined Verse configuration rows merely for completeness.
+
+---
+
+## Phase 2 clarifications (approved by product owner + implementation captain — 2026-07-12)
+
+These entries were approved in the Phase 2 execution brief (`docs/parking3.md` §4) and recorded
+here on 2026-07-12 **before** implementation, exactly as instructed. They do not modify
+D-001 … D-017.
+
+### D-018 — Stored Config Hash and Effective Hash Are Distinct
+
+*Date:* 2026-07-12 · *Supersedes:* clarifies the blueprint §9.2 field `effective_hash NOT NULL`
+and the generic `before_hash`/`after_hash` revision fields; separates stored owner intent from
+resolved runtime state.
+
+Config Core must not confuse the hash of stored canonical intent with the hash of resolved
+runtime state.
+
+Definitions:
+
+- **`config_hash`** — SHA-256 over deterministic canonical JSON representing
+  `verse_configs.config`. It proves the identity of stored owner intent.
+- **`effective_hash`** — SHA-256 over deterministic canonical JSON produced by the Phase 3
+  resolver. It represents configuration after contracts, profiles, clamps, availability, policy,
+  entitlements, and platform constraints have been resolved.
+
+Rules:
+
+1. Phase 2 creates and maintains `config_hash`.
+2. `effective_hash` is nullable or otherwise explicitly unavailable during Phase 2.
+3. Phase 2 must never populate `effective_hash` with `config_hash` merely to satisfy a NOT NULL
+   constraint.
+4. Phase 3 populates `effective_hash` when Resolver v1 becomes real.
+5. Revision hash fields must explicitly represent configuration hashes: `before_config_hash` and
+   `after_config_hash`.
+6. Any older blueprint field named generically `before_hash`, `after_hash` is interpreted through
+   this decision as a config hash during mutation storage.
+7. Resolver output and `effective_hash` must never become writable owner input.
+8. Hash serialization must be deterministic and cross-runtime tested.
+
+Expected Phase 2 table adjustment:
+
+- `verse_configs.config_hash`: required.
+- `verse_configs.effective_hash`: nullable until Phase 3.
+- `verse_config_revisions.before_config_hash`: nullable only where no previous config exists.
+- `verse_config_revisions.after_config_hash`: required.
+
+### D-019 — RPC Truth, Idempotency Ordering, and Replay Integrity
+
+*Date:* 2026-07-12 · *Supersedes:* refines the blueprint §11.2 RPC signature (removes
+`p_before_config`, replaces `p_after_hash` with `p_after_config_hash`) and pins the mutation
+transaction ordering so revision truth is database-sourced, not caller-supplied.
+
+The mutation RPC must derive transactional truth from the database.
+
+Rules:
+
+1. Authorization occurs before mutation processing.
+2. The RPC must never trust a caller-supplied `before_config` as revision truth.
+3. It reads and locks the current `verse_configs` row itself.
+4. It records `before_config` and `before_config_hash` from the locked database row.
+5. Idempotency lookup occurs before stale-revision rejection.
+6. A retry of a previously committed identical request returns: the original revision;
+   `replayed=true`; no new config write; no new revision; no new events.
+7. Each revision stores an idempotency fingerprint derived from the immutable semantic request.
+8. Reuse of the same idempotency key with a different fingerprint, actor identity, or semantic
+   intent returns a typed `idempotency_conflict` error.
+9. A retry using the original expected revision must still replay successfully even though the
+   Verse has since advanced.
+10. After idempotency lookup, a new request performs the expected-revision CAS check.
+11. The database-sourced before configuration is used for the revision record.
+12. The after configuration, patch, touched paths, mutation class, side-effect class, rollback
+    target, and event request must form one fingerprinted intent.
+13. Events are inserted only for a newly committed mutation.
+14. Event `verse_id` and `config_revision` are assigned by the transaction, not trusted from
+    caller payloads.
+15. The complete mutation remains one database transaction.
+
+The RPC signature may be refined from the blueprint to remove `p_before_config` and replace
+ambiguous `p_after_hash` with `p_after_config_hash`. The Phase 2 report documents the final exact
+signature.
+
+### D-018/D-019 implementation note — verse identity type (repository-truth deviation)
+
+Recorded here for durability because Phase 3 keys off the same identity; **it is a repository-truth
+adaptation, not a new architectural decision**, and remains subject to captain ratification (see the
+Phase 2 report §Deviations). The blueprint (§9.2) and this brief describe `verse_configs.verse_id`
+as `uuid PK REFERENCES verses`. Live repository truth is that **`verses` has no uuid at all**: its
+PK is `id integer` and the universal verse-scoped foreign-key target is `verses.verse_id integer`
+(UNIQUE). Keying Config Core by uuid would require inventing a brand-new verse-uuid identity — a
+forbidden second source of truth (§0.3, blueprint). Config Core therefore keys by
+`verse_id bigint` with a real `REFERENCES verses(verse_id)` foreign key, matching the newest
+verse-scoped convention (`verse_owner_audit_events`, `self_verse_*`). Actor/updated-by ids are
+`bigint` (users are `rora.id integer`); `recipe_instance_id` is `uuid`
+(`verse_recipe_instances.id`). No architecture semantic changes; only column types adapt to the
+live schema.
+
+---
+
+## Phase 2B closure additions (approved by product owner + implementation captain — 2026-07-12)
+
+These entries were approved in the Phase 2B production-migration closure brief
+(`docs/parking3.md` §4) and recorded here on 2026-07-12 as instructed. They do not modify
+D-001 … D-019. D-020 ratifies the Phase 2 deviations DEV-1 and DEV-4; D-021 establishes the
+standing production-migration authorization for the remaining Variant Layer program.
+
+### D-020 — Canonical Verse Identity Type
+
+*Date:* 2026-07-12 · *Supersedes:* ratifies Phase 2 deviation DEV-1 and ID-first adaptation
+DEV-4; reconciles the blueprint §9.2 `verse_id uuid PK` wording with live repository truth.
+
+Repository truth establishes:
+
+- `verses.id` is an integer primary key;
+- `verses.verse_id` is the unique Verse-scoped identity used by current Rora systems;
+- Verse rows do not have a UUID identity;
+- `verse_recipe_instances.id` is UUID, but it is recipe-instance identity, not Verse identity.
+
+Config Core therefore:
+
+- references the existing `verses.verse_id` identity;
+- uses the repository-compatible integer/bigint database type;
+- does not introduce a parallel Verse UUID;
+- does not create a second source of Verse identity;
+- interprets "ID-first" as stable Verse identity before configuration and compilation,
+  not specifically client-generated UUID;
+- uses the same existing Verse identity through creation, configuration, compilation,
+  routing, Resources, and future Variant operations.
+
+Any future universal Verse UUID would require a separate approved architecture and migration
+program. It is not part of the Variant Layer MVP.
+
+This ratifies Phase 2 deviation DEV-1 and ID-first adaptation DEV-4.
+
+### D-021 — Standing Live-Migration Authorization
+
+*Date:* 2026-07-12 · *Supersedes:* establishes standing authorization for phase-owned
+production migrations and backfills for the remaining Variant Layer program.
+
+For the remaining Variant Layer program, the product owner authorizes executors to apply
+production database migrations and phase-assigned production backfills during the same execution
+that implements them.
+
+A separate second run or routine approval pause is not required when all of the following hold:
+
+1. The migration or backfill is explicitly owned by the current approved phase.
+2. It follows the governing blueprint and decision log.
+3. It has been tested locally, ephemerally, or in a confirmed non-production environment first.
+4. Production schema truth has been inspected before application.
+5. The operation is backward-compatible or follows the phase's approved transition protocol.
+6. Rollout, fallback, parity, and verification requirements are satisfied.
+7. The executor records every production operation in the phase report.
+
+This standing authorization includes:
+
+- additive tables, columns, indexes, constraints, functions, triggers, and policies;
+- in-scope grants and revocations;
+- phase-assigned backfills;
+- phase-assigned authority transitions;
+- phase-assigned data translations;
+- phase-assigned drift jobs and event foundations;
+- production verification required by the phase.
+
+The executor must still stop before applying work that introduces:
+
+- destructive data deletion;
+- an unplanned table or column drop;
+- irreversible loss of legacy data;
+- a backfill not assigned to the current phase;
+- unexpected production schema drift;
+- an unreviewed identity remapping;
+- a new source of truth;
+- prolonged or unsafe locking;
+- material downtime not anticipated by the phase;
+- security or privacy weakening;
+- credential or ownership changes outside the phase;
+- an architectural decision not already approved;
+- scope belonging to a later phase.
+
+A stop caused by one of these conditions is a safety requirement, not a routine permission
+request.
+
+---
+
+## Phase 2C closure additions (approved by product owner + implementation captain — 2026-07-13)
+
+This entry was approved in the Phase 2C internal helper privilege closure brief
+(`docs/parking3.md` §3) and recorded here on 2026-07-13 as instructed. It does not modify
+D-001 … D-021.
+
+### D-022 — Config Core Internal Function Isolation
+
+*Date:* 2026-07-13 · *Supersedes:* closes the remaining public Config Core helper-function execution
+surface left by the Phase 2B production closure report.
+
+Every Config Core function not intentionally defined as a backend API RPC must have execution
+revoked from PUBLIC, anon, authenticated, and service_role.
+
+Only the three approved SECURITY DEFINER wrappers may be executable by service_role:
+
+- apply_verse_config_mutation
+- apply_verse_config_rollback
+- apply_verse_config_init
+
+The private transaction core and all canonicalization, hashing, rate-backstop, escaping, and trigger
+helpers remain executable only through their owning/internal execution context.
+
+Pure behavior does not justify public API exposure. Internal helpers must not become unauthenticated
+computation surfaces.

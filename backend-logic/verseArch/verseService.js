@@ -137,6 +137,56 @@ import { normalizeChannelHubAccountUrl } from "./schemas/channelHubAccountUrlPol
 // (resource rows are preserved). Imported as a NON-FATAL side effect, mirroring
 // how recipe services emit audit events on lifecycle changes.
 import { removeResourceLinksForScope } from "./resources/verseResourceService.js";
+// =====================================================================
+// Variant Layer — Config Core authority-aware writer cutover (Phase 3)
+// =====================================================================
+// The three builder_config writer classes (D-016) consult these ONLY behind the
+// VARIANT_AUTHORITY_AWARE_WRITERS_ENABLED rollout flag. When the flag is OFF
+// (default, and the state at deploy time) every writer keeps EXACTLY its legacy
+// behavior — none of the canonical branches below execute. When ON, a Verse
+// that already holds a canonical config row (config_authority='canonical') is
+// routed through Config Core instead of a raw builder_config write; the DB
+// write-guard (VL018) is the independent safety net if any path is missed.
+import { getRolloutFlags } from "./configCore/rolloutFlags.js";
+import { configCoreService } from "./configCore/configCoreService.js";
+import { configCoreModel } from "./configCore/configCoreModel.js";
+import { canonicalToCompilerInput, translateLegacyToCanonical } from "./configCore/legacyTranslator.js";
+import { buildCanonicalAdminMutation } from "./configCore/adminPatchCanonical.js";
+import { canonicalizeVerse, CANON_RESULT } from "./configCore/canonicalizeVerse.js";
+import {
+  routeRecipeMigration,
+  WRITER_ROUTE,
+  PINNED_LEGACY_RECOVERY_REASON,
+} from "./configCore/writerCutover.js";
+import { ConfigCoreError } from "./configCore/configCoreErrors.js";
+
+// Read a Verse's canonical authority state through the Config Core model.
+// Returns { canonical:boolean, config, configRevision } — `canonical` is true
+// only when a verse_configs row exists with config_authority='canonical'. On
+// any read error it FAILS CLOSED to legacy=false so the caller keeps legacy
+// behavior (the DB guard still blocks an illegal builder_config write). Only
+// consulted when the authority-aware flag is ON.
+async function readVerseAuthorityState(verseId) {
+  try {
+    const full = await configCoreModel.readVerseConfigFull(verseId);
+    if (full && full.config_authority === "canonical") {
+      return { canonical: true, config: full.config, configRevision: full.config_revision };
+    }
+  } catch (err) {
+    logger.warn({ err, verseId, where: "readVerseAuthorityState" }, "config authority read failed — treating as legacy");
+  }
+  return { canonical: false, config: null, configRevision: null };
+}
+
+// Map a ConfigCoreError to a stable HTTP response for the owner-facing writers.
+// Public payload carries only { error, code } (never SQL/internal detail).
+function sendConfigCoreError(res, traceId, err) {
+  if (err instanceof ConfigCoreError) {
+    return res.status(err.httpStatus || 400).json({ error: err.message || err.code, code: err.code, traceId });
+  }
+  logError({ traceId, where: "configCore.writer", err });
+  return sendError(res, traceId, 500, "Configuration update failed");
+}
 
 const AESTHETIC_VERSE_TYPE = "aesthetics";
 const USERNAME_COOLDOWN_DAYS = 7;
@@ -15511,6 +15561,36 @@ export async function createVerseInstance(req, res) {
         "Open Hours Cadence seed threw — verse created without a seeded cadence");
     }
 
+    // Variant Layer W-2 cutover. When authority-aware creation is enabled and
+    // this new Verse has recipe identity, upgrade it from legacy to canonical
+    // config IN THIS REQUEST (create-then-canonicalize) before returning, so no
+    // eligible Verse is left born on split/legacy authority (§17). The Verse was
+    // just created legacy-COMPLETE (fully functional); canonicalizeVerse is
+    // idempotent, atomic, and shadow-parity-gated. Best-effort by design: any
+    // non-success leaves the Verse on the complete, working legacy lane — never
+    // a partial state — and is logged. New verses without recipe identity stay
+    // legacy (never guessed). Flag OFF (default) => this block is skipped.
+    try {
+      const vlFlags = getRolloutFlags();
+      const hasRecipeIdentity = identityFromCompile?.hasRecipe === true || !!recipeInstance;
+      if (vlFlags.authorityAwareWriters && hasRecipeIdentity && newVerse?.verse_id) {
+        const canonResult = await canonicalizeVerse({
+          service: configCoreService,
+          model: configCoreModel,
+          verseId: newVerse.verse_id,
+          actorId: userId,
+          payloadVersion: newVerse.payload_version || 1,
+        });
+        if (canonResult.result !== CANON_RESULT.CANONICALIZED && canonResult.result !== CANON_RESULT.ALREADY_CANONICAL) {
+          logger.warn({ verseId: newVerse.verse_id, traceId, canonResult: { result: canonResult.result, reason: canonResult.reason || null } },
+            "W-2 create-then-canonicalize did not canonicalize — verse remains on the legacy lane");
+        }
+      }
+    } catch (canonErr) {
+      logger.warn({ err: canonErr, verseId: newVerse?.verse_id, traceId, where: "createVerseInstance.canonicalize" },
+        "W-2 canonicalize threw — verse remains on the legacy lane");
+    }
+
     return res.status(201).json({
       message: "Verse created",
       verse: {
@@ -15845,6 +15925,27 @@ export async function updateVerseAdminConfig(req, res) {
       });
     }
 
+    // Variant Layer W-1 cutover. When the authority-aware writers flag is ON and
+    // this Verse already holds a canonical config row, the owner PATCH is routed
+    // through Config Core at the write step below (not a raw builder_config
+    // write). The merge base then MUST be the CURRENT canonical builderSurface —
+    // verses.builder_config is frozen at cutover, so merging onto it would
+    // silently revert prior canonical edits. Flag OFF (default) => vlAuthority
+    // stays legacy and every reference below is byte-identical to before.
+    const vlFlags = getRolloutFlags();
+    let vlAuthority = { canonical: false, config: null, configRevision: null };
+    if (vlFlags.authorityAwareWriters) {
+      vlAuthority = await readVerseAuthorityState(verseId);
+    }
+    const baseBuilderConfig = vlAuthority.canonical
+      ? canonicalToCompilerInput(vlAuthority.config)
+      : (verse.builder_config || {});
+    // A verse view whose builder_config reflects the ACTIVE config source, used
+    // for patch classification + merges below (=== `verse` on the legacy lane).
+    const effectiveVerse = vlAuthority.canonical
+      ? { ...verse, builder_config: baseBuilderConfig }
+      : verse;
+
     // PHASE-8: dry-run support. When the owner panel wants to preview the
     // safety classification of a candidate change before applying, it
     // sends `dryRun: true` (or `?dryRun=1`). The handler classifies the
@@ -15876,7 +15977,7 @@ export async function updateVerseAdminConfig(req, res) {
     // on every response (apply or dry-run) so the UI can surface impact
     // chips, member-warn lines, and confirmation states honestly.
     const impact = classifyAdminConfigPatch({
-      currentVerse: verse,
+      currentVerse: effectiveVerse,
       builderConfigPatch: incomingConfig,
       governancePatch: governancePatchResult.provided ? governancePatchResult.governance : null,
       behaviorsPatch: behaviorsPatchProvided ? incomingBehaviors : null,
@@ -15892,23 +15993,24 @@ export async function updateVerseAdminConfig(req, res) {
     }
 
     // If slug is changing, check uniqueness
-    if (incomingConfig.slug && incomingConfig.slug !== verse.builder_config?.slug) {
+    if (incomingConfig.slug && incomingConfig.slug !== baseBuilderConfig?.slug) {
       const slugCheck = await verseModel.fetchVerseBySlug(incomingConfig.slug);
       if (slugCheck && slugCheck.verse_id !== verseId) {
         return res.status(409).json({ error: "Slug already taken", code: "SLUG_TAKEN", impact, traceId });
       }
     }
 
-    // Merge config
-    const mergedConfig = { ...verse.builder_config, ...incomingConfig };
+    // Merge config onto the active base (canonical builderSurface when the
+    // Verse is canonical + flag on; verses.builder_config otherwise).
+    const mergedConfig = { ...baseBuilderConfig, ...incomingConfig };
 
     // PHASE 10B-A2 Task 4 — fold behavior overrides into the persisted
     // builder_config. The compiler reads `builder_config.behaviorOverrides`
     // on every recompile and merges it on top of archetype defaults.
     if (behaviorsPatchProvided) {
       const existingOverrides =
-        (verse.builder_config && verse.builder_config.behaviorOverrides && typeof verse.builder_config.behaviorOverrides === "object")
-          ? verse.builder_config.behaviorOverrides
+        (baseBuilderConfig && baseBuilderConfig.behaviorOverrides && typeof baseBuilderConfig.behaviorOverrides === "object")
+          ? baseBuilderConfig.behaviorOverrides
           : {};
       const nextOverrides = { ...existingOverrides };
       for (const [behaviorId, patchVal] of Object.entries(incomingBehaviors)) {
@@ -16015,15 +16117,75 @@ export async function updateVerseAdminConfig(req, res) {
       });
     }
 
-    // Patch
-    const updated = await verseModel.patchVerseAdminConfig(verseId, {
-      builder_config: mergedConfig,
-      compiled_payload,
-      slug: mergedConfig.slug,
-      visibility: mergedConfig.privacy || verse.visibility,
-      payload_version: (verse.payload_version || 1) + 1,
-      ...(governancePatchResult.provided ? { governance: nextGovernance } : {}),
-    });
+    // Patch. Canonical verses (flag ON) persist through Config Core — the
+    // mutation RPC writes verse_configs (config + effective_hash) AND stamps
+    // verses.compiled_payload + payload_version co-transactionally; the frozen
+    // builder_config is never touched. Legacy verses keep the raw write path.
+    const nextPayloadVersion = (verse.payload_version || 1) + 1;
+    let updated;
+    if (vlAuthority.canonical) {
+      const builderState = await configCoreModel.readVerseBuilderState(verseId).catch(() => null);
+      let mutationBuild;
+      try {
+        mutationBuild = buildCanonicalAdminMutation({
+          mergedSurface: mergedConfig,
+          recipeInstance: builderState?.recipeInstance || null,
+          manifest: builderState?.manifest || null,
+          changedKeys: Object.keys(incomingConfig || {}),
+          behaviorsProvided: behaviorsPatchProvided,
+        });
+      } catch (buildErr) {
+        const code = buildErr && buildErr.code === "unsupported_builder_value" ? "unsupported_builder_value"
+          : buildErr && buildErr.code === "identity_conflict" ? "invalid_recipe_identity"
+          : "invalid_config";
+        return sendConfigCoreError(res, traceId, new ConfigCoreError(code, buildErr?.message));
+      }
+      // One idempotency key per user intent. Old clients omit it; we derive a
+      // per-request key (traceId) so a normal apply is never falsely replayed —
+      // the documented limit is that an automatic transport retry (new traceId)
+      // may create a second, benign revision with the identical config.
+      const idempotencyKey = (req.body && typeof req.body.idempotencyKey === "string" && req.body.idempotencyKey.trim())
+        ? req.body.idempotencyKey.trim()
+        : `w1:${verseId}:${traceId}`;
+      try {
+        await configCoreService.applyMutation({
+          verseId,
+          actorUserId: userId,
+          expectedRevision: vlAuthority.configRevision,
+          mutationClass: mutationBuild.mutationClass,
+          sideEffectClass: mutationBuild.sideEffectClass,
+          patch: mutationBuild.patch,
+          afterConfig: mutationBuild.afterConfig,
+          touchedPaths: mutationBuild.touchedPaths,
+          idempotencyKey,
+          compiledPayload: compiled_payload,
+          payloadVersion: nextPayloadVersion,
+          events: [{ eventType: "config.applied", subjectType: "verse", subjectId: String(verseId), privacyClass: "internal", payload: {} }],
+        });
+      } catch (mutErr) {
+        return sendConfigCoreError(res, traceId, mutErr);
+      }
+      // Governance lives on verses.governance (a separate column, NOT
+      // builder_config and NOT guarded) — persist it out of band when provided.
+      if (governancePatchResult.provided) {
+        await verseModel.patchVerseAdminConfig(verseId, { governance: nextGovernance })
+          .catch((govErr) => logger.warn({ err: govErr, verseId, where: "updateVerseAdminConfig.canonical.governance" }));
+      }
+      // Re-read for a response row identical in shape to the legacy path.
+      updated = await verseModel.fetchVerseById(verseId);
+      if (!updated) {
+        updated = { ...verse, builder_config: baseBuilderConfig, compiled_payload, payload_version: nextPayloadVersion, slug: mergedConfig.slug, visibility: mergedConfig.privacy || verse.visibility, governance: governancePatchResult.provided ? nextGovernance : verse.governance };
+      }
+    } else {
+      updated = await verseModel.patchVerseAdminConfig(verseId, {
+        builder_config: mergedConfig,
+        compiled_payload,
+        slug: mergedConfig.slug,
+        visibility: mergedConfig.privacy || verse.visibility,
+        payload_version: nextPayloadVersion,
+        ...(governancePatchResult.provided ? { governance: nextGovernance } : {}),
+      });
+    }
 
     if (governancePatchResult.provided) {
       invalidateVerseInternalModerationCache(verseId);
@@ -16085,14 +16247,18 @@ export async function updateVerseAdminConfig(req, res) {
         behaviorsProvided: behaviorsPatchProvided,
       }),
       beforeState: {
-        builder_config: verse.builder_config || null,
+        // baseBuilderConfig is the ACTIVE prior surface (canonical builderSurface
+        // when canonical + flag on; verses.builder_config otherwise).
+        builder_config: baseBuilderConfig || null,
         governance:     verse.governance || null,
         slug:           verse.slug || null,
         visibility:     verse.visibility || null,
         payload_version: verse.payload_version || 1,
       },
       afterState: {
-        builder_config:  updated.builder_config || mergedConfig,
+        // mergedConfig is the new effective surface for BOTH lanes (for canonical
+        // the frozen updated.builder_config would be stale, so prefer mergedConfig).
+        builder_config:  mergedConfig,
         governance:      governancePatchResult.provided ? nextGovernance : (updated.governance || verse.governance),
         slug:            updated.slug || mergedConfig.slug,
         visibility:      updated.visibility,
@@ -17417,6 +17583,31 @@ export async function migrateVerseRecipeHandler(req, res) {
       });
     }
 
+    // Variant Layer W-3 cutover. Decide the recipe-migration route from the
+    // Verse's config authority (flag ON only). Canonical => Config Core migration
+    // mutation class (below); pinned-legacy => rejected with an explicit recovery
+    // reason (ordinary migration must never implicitly recover pinned identity,
+    // §18); eligible legacy => unchanged. Flag OFF (default) => pure legacy path.
+    const vlFlags = getRolloutFlags();
+    let vlAuthority = { canonical: false, config: null, configRevision: null };
+    let vlBuilderState = null;
+    let migrationRoute = WRITER_ROUTE.LEGACY;
+    if (vlFlags.authorityAwareWriters) {
+      vlAuthority = await readVerseAuthorityState(verseId);
+      vlBuilderState = await configCoreModel.readVerseBuilderState(verseId).catch(() => null);
+      migrationRoute = routeRecipeMigration({
+        authority: vlAuthority.canonical ? "canonical" : "legacy",
+        isPinnedLegacy: vlBuilderState?.pinnedLegacy === true,
+      });
+      if (migrationRoute === WRITER_ROUTE.REJECT_PINNED_RECOVERY) {
+        return res.status(409).json({
+          error: "This Verse must complete an explicit pinned-legacy recovery before its recipe can be migrated.",
+          code:  PINNED_LEGACY_RECOVERY_REASON,
+          traceId,
+        });
+      }
+    }
+
     const body = req.body || {};
     const incomingConfig = body.builder_config && typeof body.builder_config === "object"
       ? body.builder_config
@@ -17430,10 +17621,14 @@ export async function migrateVerseRecipeHandler(req, res) {
     }
     const seedStarter = body.seedStarter === true;
 
-    // Shallow-merge the incoming config onto the stored one — same merge
+    // Shallow-merge the incoming config onto the ACTIVE base — same merge
     // semantics as updateVerseAdminConfig — so callers can supply just the
-    // identity fields they're changing.
-    const mergedConfig = { ...(verse.builder_config || {}), ...incomingConfig };
+    // identity fields they're changing. For a canonical Verse the base is the
+    // current canonical builderSurface (verses.builder_config is frozen).
+    const baseBuilderConfig = vlAuthority.canonical
+      ? canonicalToCompilerInput(vlAuthority.config)
+      : (verse.builder_config || {});
+    const mergedConfig = { ...baseBuilderConfig, ...incomingConfig };
 
     let compiled_payload;
     try {
@@ -17461,13 +17656,63 @@ export async function migrateVerseRecipeHandler(req, res) {
 
     const oldInstance = await getActiveRecipeInstanceForVerse(verseId);
 
-    // Persist the new builder_config + compiled_payload first so the new
-    // recipe instance reflects the patched verse state, not the old one.
-    await verseModel.patchVerseAdminConfig(verseId, {
-      builder_config:  mergedConfig,
-      compiled_payload,
-      payload_version: (verse.payload_version || 1) + 1,
-    });
+    // Persist the new config + compiled_payload first so the new recipe instance
+    // reflects the patched verse state, not the old one. Canonical verses (flag
+    // ON) migrate through Config Core (migration mutation class: identity change
+    // + effective_hash + projection stamped atomically; builder_config stays
+    // frozen). Legacy verses keep the raw write path.
+    if (migrationRoute === WRITER_ROUTE.CONFIG_CORE_MIGRATION) {
+      // Build the NEW canonical config from a synthetic instance carrying the
+      // migration target identity (the real new instance is inserted below).
+      const syntheticNewInstance = {
+        archetype_key: newIdentity.archetypeKey,
+        recipe_key:    newIdentity.recipeKey,
+        variant_key:   newIdentity.variantKey || null,
+        mode_key:      newIdentity.modeKey || null,
+        starter_key:   newIdentity.starterKey || null,
+        recipe_version: "1",
+      };
+      let afterConfig;
+      try {
+        ({ config: afterConfig } = translateLegacyToCanonical({
+          builderConfig: mergedConfig,
+          recipeInstance: syntheticNewInstance,
+          manifest: vlBuilderState?.manifest || null,
+        }));
+      } catch (buildErr) {
+        const code = buildErr && buildErr.code === "unsupported_builder_value" ? "unsupported_builder_value"
+          : buildErr && buildErr.code === "identity_conflict" ? "invalid_recipe_identity"
+          : "invalid_config";
+        return sendConfigCoreError(res, traceId, new ConfigCoreError(code, buildErr?.message));
+      }
+      const idempotencyKey = (body && typeof body.idempotencyKey === "string" && body.idempotencyKey.trim())
+        ? body.idempotencyKey.trim()
+        : `w3:${verseId}:${traceId}`;
+      try {
+        await configCoreService.applyMutation({
+          verseId,
+          actorUserId: userId,
+          expectedRevision: vlAuthority.configRevision,
+          mutationClass: "migration",
+          sideEffectClass: "compensable",
+          patch: { migrateToRecipe: String(newIdentity.recipeKey || "") },
+          afterConfig,
+          touchedPaths: [""],
+          idempotencyKey,
+          compiledPayload: compiled_payload,
+          payloadVersion: (verse.payload_version || 1) + 1,
+          events: [{ eventType: "config.applied", subjectType: "verse", subjectId: String(verseId), privacyClass: "internal", payload: {} }],
+        });
+      } catch (mutErr) {
+        return sendConfigCoreError(res, traceId, mutErr);
+      }
+    } else {
+      await verseModel.patchVerseAdminConfig(verseId, {
+        builder_config:  mergedConfig,
+        compiled_payload,
+        payload_version: (verse.payload_version || 1) + 1,
+      });
+    }
 
     // Archive the old instance (releases the partial-unique 'active' slot).
     if (oldInstance) {

@@ -53,6 +53,12 @@ import selfVerseSignalRoutes from "./selfVerseSignals/selfVerseSignalRoutes.js";
 // worker's /embed endpoints; never touches the legacy Aesthetic Verse vector
 // tables or the worker's /process queue.
 import selfVerseMediaFeatureRoutes from "./selfVerseMediaFeatures/selfVerseMediaFeatureRoutes.js";
+// Variant Layer Phase 2 — Config Core owner-only mutation/rollback routes.
+// Behaviorally DORMANT: mounted only behind the OFF-by-default rollout flag
+// VARIANT_CONFIG_CORE_ROUTES_ENABLED, and even when mounted they act only on
+// canonical-authority verses (none exist until Phase 3 backfill). No UI calls
+// them. See docs/reports/self-verse-variant-layer/phase-02-*.
+import configCoreRoutes from "./configCore/configCoreRoutes.js";
 
 function rateLimit(prefix, windowSec, limit) {
   return async (req, res, next) => {
@@ -122,6 +128,15 @@ router.use("/", selfVerseSignalRoutes);
 // (verse_embedding_jobs → worker /process → verse_feed_post_features) is
 // untouched — the generic layer runs beside it.
 router.use("/", selfVerseMediaFeatureRoutes);
+
+// Variant Layer Phase 2 — Config Core (owner-only mutation/rollback). Mounted
+// ONLY behind an OFF-by-default rollout flag so it is unreachable in production
+// during Phase 2 (blueprint §16 "keep rollout flags off / routes unconsumed").
+// The routes are registered in the route–capability registry regardless (via
+// module import above), so the CI registration check always sees them.
+if (process.env.VARIANT_CONFIG_CORE_ROUTES_ENABLED === "1") {
+  router.use("/", configCoreRoutes);
+}
 
 // Phase 4 endpoints
 router.post("/create", requireAuth, verseService.createVerseInstance);
