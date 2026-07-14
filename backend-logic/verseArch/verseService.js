@@ -153,6 +153,7 @@ import { configCoreModel } from "./configCore/configCoreModel.js";
 import { canonicalToCompilerInput, translateLegacyToCanonical } from "./configCore/legacyTranslator.js";
 import { buildCanonicalAdminMutation } from "./configCore/adminPatchCanonical.js";
 import { canonicalizeVerse, CANON_RESULT } from "./configCore/canonicalizeVerse.js";
+import { broadcastVerseConfigInvalidation } from "./configCore/invalidationBroadcast.js";
 import {
   routeRecipeMigration,
   WRITER_ROUTE,
@@ -16148,7 +16149,7 @@ export async function updateVerseAdminConfig(req, res) {
         ? req.body.idempotencyKey.trim()
         : `w1:${verseId}:${traceId}`;
       try {
-        await configCoreService.applyMutation({
+        const mutationResult = await configCoreService.applyMutation({
           verseId,
           actorUserId: userId,
           expectedRevision: vlAuthority.configRevision,
@@ -16162,6 +16163,10 @@ export async function updateVerseAdminConfig(req, res) {
           payloadVersion: nextPayloadVersion,
           events: [{ eventType: "config.applied", subjectType: "verse", subjectId: String(verseId), privacyClass: "internal", payload: {} }],
         });
+        // Best-effort Realtime stale-signal (gated; never blocks the response).
+        if (vlFlags.realtimeInvalidationEnabled) {
+          broadcastVerseConfigInvalidation({ verseId, configRevision: mutationResult.revision, effectiveHash: mutationResult.effectiveHash, eventType: "config.applied" }).catch(() => {});
+        }
       } catch (mutErr) {
         return sendConfigCoreError(res, traceId, mutErr);
       }
@@ -17689,7 +17694,7 @@ export async function migrateVerseRecipeHandler(req, res) {
         ? body.idempotencyKey.trim()
         : `w3:${verseId}:${traceId}`;
       try {
-        await configCoreService.applyMutation({
+        const migrationResult = await configCoreService.applyMutation({
           verseId,
           actorUserId: userId,
           expectedRevision: vlAuthority.configRevision,
@@ -17703,6 +17708,9 @@ export async function migrateVerseRecipeHandler(req, res) {
           payloadVersion: (verse.payload_version || 1) + 1,
           events: [{ eventType: "config.applied", subjectType: "verse", subjectId: String(verseId), privacyClass: "internal", payload: {} }],
         });
+        if (vlFlags.realtimeInvalidationEnabled) {
+          broadcastVerseConfigInvalidation({ verseId, configRevision: migrationResult.revision, effectiveHash: migrationResult.effectiveHash, eventType: "config.applied" }).catch(() => {});
+        }
       } catch (mutErr) {
         return sendConfigCoreError(res, traceId, mutErr);
       }

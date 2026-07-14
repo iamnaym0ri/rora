@@ -23,6 +23,9 @@ import { supabase } from "./shared/db.js";
 // change, so the Gate F cutover is never run against a backend whose flags are
 // not what we think they are. Pure function; no DB, no side effects.
 import { rolloutFlagsSnapshot } from "./verseArch/configCore/rolloutFlags.js";
+// Variant Layer background workers (durable event poller + recurring drift scan);
+// gated by their rollout flags, started after listen. See backgroundWorkers.js.
+import { startVariantLayerWorkers } from "./verseArch/configCore/backgroundWorkers.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -344,4 +347,14 @@ setInterval(async () => {
 
 app.listen(PORT, "0.0.0.0", () => {
   logger.info({ port: PORT }, "Server listening");
+  // Variant Layer background workers (durable event poller + recurring drift
+  // scan). Started unconditionally but each tick is GATED on its rollout flag
+  // (VARIANT_EVENT_POLLER_ENABLED / VARIANT_DRIFT_JOB_ENABLED), so this is
+  // dormant until an operator opts in — no restart needed to flip. Wrapped so a
+  // worker failure can never affect request serving.
+  try {
+    startVariantLayerWorkers();
+  } catch (err) {
+    logger.warn({ err: String(err && err.message), context: "vl.workers" }, "Variant Layer workers failed to start (non-fatal)");
+  }
 });

@@ -81,12 +81,28 @@ the in-`verseService` writer wiring (Gate E) and the live authority flip (Gate F
 | predefined (4) canonical rows | **0 (untouched)** |
 | driver checks | **35 / 35, 0 failed** |
 
-**Remaining follow-ups (operational hardening; built + proven; none a regression, none blocking P4):**
-- Realtime invalidation **emit** wired into the commit path + deployed client refetch (module proven).
-- Durable event-poller **worker start** in the running backend (replay-safe poller proven on real PG).
-- Drift-job **recurring schedule** (drift job proven + run live once, clean).
-- Live owner-edit **smoke through the deployed backend** (`applyMutation` proven on ephemeral PG; the
-  RPC signature + grants are prod-verified; recommend the owner confirm one Command-Panel edit saves).
+**Operational hardening — NOW WIRED + DEPLOYED (behind their OFF-by-default flags):**
+- **Realtime invalidation emit** — a stateless Supabase Realtime **broadcast REST** transport
+  (`configCore/invalidationBroadcast.js`, no persistent websocket; **verified live: HTTP 202**) is
+  emitted best-effort from W-1 + W-3 after a canonical mutation, gated on
+  `VARIANT_REALTIME_INVALIDATION_ENABLED`. Payload is the bounded non-enumerable-channel signal
+  (forbidden-field guarded). No client LISTENS yet (client refetch remains Phase 8/9), so enabling it
+  is a no-op-safe forward step.
+- **Durable event poller + recurring drift scan** — `configCore/backgroundWorkers.js` starts two
+  gated interval workers from `server.js` after listen (each tick short-circuits when its flag is OFF,
+  so flags flip at runtime without a restart; each tick wrapped so a worker fault never affects request
+  serving): the poller drains the `invalidation` logical consumer over `verse_events` (durable cursor
+  via the SECURITY DEFINER advance RPC, poison-halt, separate consumer name so future
+  member.notice/purge start independently); the drift scan runs the §20.3 audit and logs alerts.
+- New `configCoreModel.readConsumerCursor` / `readEventsAfter`; new
+  `tests/variantLayerOperationalHardeningContract.mjs` (5). To activate: set
+  `VARIANT_REALTIME_INVALIDATION_ENABLED=1`, `VARIANT_EVENT_POLLER_ENABLED=1`,
+  `VARIANT_DRIFT_JOB_ENABLED=1` in Railway.
+
+**Remaining (genuinely deferred, not a regression, not blocking P4):**
+- **Deployed owner-CLIENT refetch** on the invalidation channel (frontend work; Phase 8/9 hardening).
+- Live owner-edit **smoke through the deployed backend** (`applyMutation` proven on ephemeral PG; RPC
+  signature + grants prod-verified; recommend the owner confirm one Command-Panel edit saves).
 
 ---
 

@@ -91,6 +91,29 @@ export async function rpcAdvanceEventCursor(p) {
   return firstRow(data);
 }
 
+// Durable poller reads (Phase 3, §22). service_role has SELECT on these tables;
+// the cursor is ONLY writable through rpcAdvanceEventCursor (SECURITY DEFINER).
+export async function readConsumerCursor(consumerName) {
+  const { data, error } = await supabase
+    .from("event_consumer_cursors")
+    .select("last_event_id")
+    .eq("consumer_name", consumerName)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? Number(data.last_event_id) : 0;
+}
+
+export async function readEventsAfter(afterId, batchSize = 100) {
+  const { data, error } = await supabase
+    .from("verse_events")
+    .select("id, verse_id, event_type, subject_type, config_revision")
+    .gt("id", Number(afterId) || 0)
+    .order("id", { ascending: true })
+    .limit(batchSize);
+  if (error) throw error;
+  return data || [];
+}
+
 // Read the verse ownership row (service-role bypasses RLS on `verses`).
 export async function readVerseOwnership(verseId) {
   const { data, error } = await supabase
@@ -172,4 +195,6 @@ export const configCoreModel = {
   readVerseConfig,
   readVerseConfigFull,
   readVerseBuilderState,
+  readConsumerCursor,
+  readEventsAfter,
 };
