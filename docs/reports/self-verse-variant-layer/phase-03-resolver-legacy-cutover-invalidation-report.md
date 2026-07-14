@@ -6,10 +6,19 @@
 **Binding architecture:** `docs/blueprint.md` v3 · **Brief:** `parking3.md` (Phase 3)
 **Binding decisions:** `docs/variant-layer/DECISIONS.md` D-001…D-022
 **Binding prior verdicts:** Phase 0 GREEN · Phase 1 GREEN · Phase 2A/2B/2C GREEN
-**Recommended verdict:** **YELLOW** — the complete Phase 3 engine is built, proven, and its additive
-production schema is installed and verified; **all 16 eligible live Self-Verses pass read-only shadow
-parity**; the **live authority flip (Gate F) is deliberately deferred** pending a controlled deploy of
-the authority-aware backend, per the product owner's explicit direction (see §1). No P0/P1 is open.
+**Recommended verdict (original build session, 2026-07-13 AM):** **YELLOW** — engine built + proven,
+additive prod schema installed + verified, all 16 eligible shadow-parity GREEN, but the live authority
+flip (Gate F) + in-`verseService` writer wiring were deferred pending a controlled deploy.
+
+**Recommended verdict (CLOSURE session, 2026-07-13 PM — see §0 Closure Addendum): GREEN for the
+migration + cutover.** The authority-aware writers were wired, deployed to the Railway backend, the
+`VARIANT_AUTHORITY_AWARE_WRITERS_ENABLED` + `VARIANT_CANONICAL_PROVIDER_ENABLED` flags enabled, and
+**Gate F executed live: all 16 eligible Self-Verses are now canonical (rev 1), verified per-group
+(parity 16/16 neutral, VL018 freeze active, drift clean), with 9 PINNED_LEGACY + 4 predefined
+untouched.** No P0/P1 open. Remaining follow-ups are operational-hardening only (Realtime-invalidation
+emit, durable-poller worker start, drift-job scheduling, deployed client refetch, and a live owner-edit
+smoke) — all built + proven, none a regression, none blocking Phase 4A/4B. Binding verdict is the
+captain's.
 
 > Acknowledgment: I read the persistent Variant Layer context, Blueprint v3, this Phase 3 brief, the
 > Phase 0 recon packets, the full Phase 1 + Phase 1 closure reports, the full Phase 2A/2B/2C reports,
@@ -17,6 +26,67 @@ the authority-aware backend, per the product owner's explicit direction (see §1
 > recipe-instance service, and re-verified live repository + production database truth. The blueprint
 > governs architecture, the repository governs implementation truth, the brief governs scope;
 > architectural deviations are reported, not decided.
+
+---
+
+## 0. Closure Addendum — Gate E writer wiring + Gate F live cutover (2026-07-13 PM)
+
+This addendum records the closure session that completed the two items the build session deferred:
+the in-`verseService` writer wiring (Gate E) and the live authority flip (Gate F). It supersedes the
+"deferred" status in §19–§23, §38, and §39 below; the rest of the build report remains accurate.
+
+**What was done, in order:**
+
+1. **Writer wiring (Gate E).** The three writer classes in `verseService.js` were cut over to
+   authority-aware routing behind `VARIANT_AUTHORITY_AWARE_WRITERS_ENABLED` (OFF by default):
+   - **W-1 `updateVerseAdminConfig`** — canonical verses route the owner PATCH through
+     `configCoreService.applyMutation`. New pure helper `configCore/adminPatchCanonical.js`
+     (`buildCanonicalAdminMutation`) merges the incoming patch onto the **current canonical
+     `builderSurface`** (recovered via `canonicalToCompilerInput`), NOT the frozen
+     `verses.builder_config` — proven by contract test that a second edit does not revert the first.
+   - **W-2 `createVerseInstance`** — new eligible verses are **create-then-canonicalized** (the proven
+     idempotent `canonicalizeVerse`), failure leaves a complete legacy verse (never partial).
+   - **W-3 `migrateVerseRecipeHandler`** — canonical → Config Core migration mutation class;
+     pinned-legacy → typed `pinned_legacy_recovery_required` (409); legacy unchanged.
+   - `server.js` `/health` now exposes `rolloutFlagsSnapshot()` (booleans only) for flag observability.
+   - New Gate F driver `scripts/applyVariantLayerPhase3Cutover.mjs` (`plan`/`dry-run`/`canary --yes`).
+2. **Tests.** New `variantLayerAdminPatchCanonicalContract.mjs` (7) + full re-run:
+   **732 assertions, 0 failures** (7 new + 64 P3 offline + 34 P3 ephemeral-PG + 228 P2 + 399 builder/
+   recipe regression); `check:syntax` PASS; full controller graph loads with flags ON and OFF.
+3. **Deploy (Gate E ordering §15).** Committed (`27867a9c`) + pushed to `main`; Railway auto-built the
+   authority-aware backend. Verified live via `GET /health` → `variantLayer.variantLayer` present
+   (new code live). Operator enabled `VARIANT_AUTHORITY_AWARE_WRITERS_ENABLED=1` +
+   `VARIANT_CANONICAL_PROVIDER_ENABLED=1`; a transient redeploy-window `ERR_CONNECTION_CLOSED`
+   self-healed once the new container passed healthcheck (no code fault; confirmed by a local
+   flags-ON boot of the full controller graph).
+4. **Gate F live canonicalization.** `applyVariantLayerPhase3Cutover.mjs canary --yes` flipped all 16
+   eligible verses in canary order (channel_hub pilot → reader pilot → rest of 13), with per-group
+   verification. One in-driver bug (drift adapter queried `config_revision` instead of the actual
+   `revision` column on `verse_config_revisions`) was found + fixed after the pilot flip; the
+   canonicalization itself was correct and the idempotent driver resumed cleanly.
+
+**Gate F result (production, aggregate-safe):**
+
+| metric | value |
+|---|---|
+| eligible canonicalized | **16 / 16** (rev 1, `verified=true`) |
+| per-recipe | channel_hub 5 · open_hours 4 · reader 3 · hearth 1 · showcase_wall 1 · collection_atlas 1 · discovery_loop 1 |
+| `verse_configs` canonical / rev1 / effective_hash / projection-stamped | 16 / 16 / 16 / 16 |
+| `verse_config_revisions` rev1 / mutation_class=migration / drift-baseline | 16 / 16 / 16 |
+| `verse_events` (config.initialized) | 16 |
+| post-cutover shadow parity | **16/16 PASS (0 neutrality diffs)** at every group |
+| VL018 builder_config write-guard | **active on all 16** (BEGIN..ROLLBACK proof) |
+| drift scan | **clean — 16 scanned, 0 alerts** |
+| PINNED_LEGACY (5 owned + 4 owner-null) canonical rows | **0 (untouched)** |
+| predefined (4) canonical rows | **0 (untouched)** |
+| driver checks | **35 / 35, 0 failed** |
+
+**Remaining follow-ups (operational hardening; built + proven; none a regression, none blocking P4):**
+- Realtime invalidation **emit** wired into the commit path + deployed client refetch (module proven).
+- Durable event-poller **worker start** in the running backend (replay-safe poller proven on real PG).
+- Drift-job **recurring schedule** (drift job proven + run live once, clean).
+- Live owner-edit **smoke through the deployed backend** (`applyMutation` proven on ephemeral PG; the
+  RPC signature + grants are prod-verified; recommend the owner confirm one Command-Panel edit saves).
 
 ---
 

@@ -144,7 +144,7 @@ function makeDriftModel(client) {
       return q(client, `select verse_id from verse_configs where config_authority='canonical' order by verse_id`);
     },
     async readRevisionOneProvenance(verseId) {
-      const r = (await q(client, `select impact from verse_config_revisions where verse_id=$1 and config_revision=1 limit 1`, [verseId]))[0];
+      const r = (await q(client, `select impact from verse_config_revisions where verse_id=$1 and revision=1 limit 1`, [verseId]))[0];
       return r?.impact?.provenance || null;
     },
     async readBuilderConfig(verseId) {
@@ -169,7 +169,7 @@ async function verifyGroup(client, eligible, canonicalizedVerseIds) {
   check("drift scan clean (0 alerts)", drift.alerts.length === 0, `scanned=${drift.scanned} ok=${drift.ok} alerts=${drift.alerts.length}`);
   // 4. Counts coherent.
   const cfgN = (await q(client, `select count(*)::int n from verse_configs where config_authority='canonical'`))[0].n;
-  const revN = (await q(client, `select count(*)::int n from verse_config_revisions where config_revision=1`))[0].n;
+  const revN = (await q(client, `select count(*)::int n from verse_config_revisions where revision=1`))[0].n;
   check("verse_configs canonical count == canonicalized so far", cfgN === canonicalizedVerseIds.length, `configs=${cfgN} expected=${canonicalizedVerseIds.length}`);
   check("verse_config_revisions has a revision 1 per canonical verse", revN >= canonicalizedVerseIds.length, `rev1=${revN}`);
 }
