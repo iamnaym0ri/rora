@@ -144,6 +144,23 @@ export async function mutate(req, res) {
   }
 }
 
+// Gate K (§16) — the owner-only client-invalidation capability. Read-only; the
+// route guard (requireCapability) already enforced owner-only, and the service
+// re-checks the owner. Returns the opaque channel token + current config revision
+// + protocol version, or a fail-closed 503 when invalidation is enabled without a
+// securely configured secret. Never leaks config / numeric id / owner / secret.
+export async function invalidationCapability(req, res) {
+  const verseId = coerceVerseId(req, res);
+  if (verseId == null) return undefined;
+  const actorUserId = req.user.id; // authenticated server context — never the body
+  try {
+    const capability = await activeService.getInvalidationCapability({ verseId, actorUserId });
+    return res.json(capability);
+  } catch (err) {
+    return handleError(res, err, "configCore.invalidationCapability", req);
+  }
+}
+
 export async function rollback(req, res) {
   if (sendMaintenanceIfActive(res)) return undefined;
   const verseId = coerceVerseId(req, res);

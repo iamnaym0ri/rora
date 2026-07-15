@@ -40,6 +40,12 @@ import { compilePersistedProjection, ProjectionError } from "./runtimeProjection
 import { canonicalToCompilerInput, TranslationError } from "./legacyTranslator.js";
 import { validateOwnerBuilderPatch } from "./mutationCommandRegistry.js";
 import { buildCanonicalAdminMutation } from "./adminPatchCanonical.js";
+import { getRolloutFlags } from "./rolloutFlags.js";
+import {
+  hasConfiguredInvalidationSecret,
+  invalidationChannel,
+  INVALIDATION_PROTOCOL_VERSION,
+} from "./verseEventInvalidation.js";
 
 // Node primary rate-limit windows (the DB backstop sits behind these).
 const RATE = Object.freeze({
@@ -359,6 +365,51 @@ export function makeConfigCoreService(deps = {}) {
   }
 
   /**
+   * Gate K (§16 / D-030) — the OWNER-ONLY client-invalidation capability. Returns
+   * the opaque, non-enumerable channel token + the current config revision + the
+   * protocol version an authenticated owner client needs to subscribe and detect
+   * a stale cached revision. It NEVER returns config, the numeric verse id inside
+   * the channel, owner identity, or the HMAC secret.
+   *
+   *   - realtime invalidation OFF        -> { enabled:false, reason:'disabled' }
+   *   - ON but no securely configured secret -> THROWS invalidation_unavailable
+   *     (503) — fail closed; a public fallback salt is not permitted;
+   *   - non-canonical verse (nothing to invalidate) -> { enabled:false,
+   *     reason:'not_canonical' };
+   *   - canonical + secret               -> { enabled:true, channel, configRevision }.
+   *
+   * Owner authorization is enforced at the route (requireCapability) AND here
+   * (requireOwner) for defense in depth + offline testability.
+   */
+  async function getInvalidationCapability({ verseId, actorUserId }) {
+    try {
+      await requireOwner(verseId, actorUserId);
+      const flags = getRolloutFlags();
+      if (!flags.realtimeInvalidationEnabled) {
+        return { protocolVersion: INVALIDATION_PROTOCOL_VERSION, enabled: false, reason: "disabled" };
+      }
+      // Enabled without a securely configured secret -> fail closed (D-030).
+      if (!hasConfiguredInvalidationSecret()) {
+        throw new ConfigCoreError("invalidation_unavailable");
+      }
+      const cfg = await model.readVerseConfigFull(verseId);
+      if (!cfg || cfg.config_authority !== "canonical") {
+        return { protocolVersion: INVALIDATION_PROTOCOL_VERSION, enabled: false, reason: "not_canonical" };
+      }
+      return {
+        protocolVersion: INVALIDATION_PROTOCOL_VERSION,
+        enabled: true,
+        channel: invalidationChannel(verseId), // opaque HMAC token; no numeric id inside
+        configRevision: Number(cfg.config_revision),
+      };
+    } catch (err) {
+      const mapped = asConfigCoreError(err);
+      if (mapped) throw mapped;
+      throw err;
+    }
+  }
+
+  /**
    * D-024 rollback — a NEW forward revision that restores historical configured
    * INTENT, not historical effective OUTPUT. The service loads the target
    * revision's configured state, re-validates it under CURRENT L0, resolves it
@@ -638,7 +689,7 @@ export function makeConfigCoreService(deps = {}) {
     }
   }
 
-  return { applyMutation, applyStructuredOwnerMutation, applyRollback, applyRecipeMigration, initializeConfig, applySystemProjectionRepair, requireOwner, buildImpactScaffold };
+  return { applyMutation, applyStructuredOwnerMutation, applyRollback, applyRecipeMigration, initializeConfig, applySystemProjectionRepair, getInvalidationCapability, requireOwner, buildImpactScaffold };
 }
 
 // Production singleton (real model + real rate limiter).

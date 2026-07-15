@@ -36,10 +36,13 @@ function rateLimit(prefix, windowSec, limit) {
 
 const MUTATE_PATH = "/:id/config-core/mutations";
 const ROLLBACK_PATH = "/:id/config-core/rollbacks";
+// Gate K (§16) — owner-only client-invalidation capability (GET, read-only).
+const INVALIDATION_CAPABILITY_PATH = "/:id/config-core/invalidation-capability";
 
 // Register BEFORE mounting so the declaration exists for the CI check.
 declareRoute({ method: "POST", path: MUTATE_PATH, capability: CONFIG_CORE_CAPABILITY, ownerOnly: true });
 declareRoute({ method: "POST", path: ROLLBACK_PATH, capability: CONFIG_CORE_CAPABILITY, ownerOnly: true });
+declareRoute({ method: "GET", path: INVALIDATION_CAPABILITY_PATH, capability: CONFIG_CORE_CAPABILITY, ownerOnly: true });
 
 const router = express.Router();
 
@@ -59,5 +62,13 @@ router.post(
   ctrl.rollback
 );
 
+router.get(
+  INVALIDATION_CAPABILITY_PATH,
+  requireAuth,
+  rateLimit("cfgcore-inv", 60, 120),
+  requireCapability(CONFIG_CORE_CAPABILITY),
+  ctrl.invalidationCapability
+);
+
 export default router;
-export { MUTATE_PATH, ROLLBACK_PATH };
+export { MUTATE_PATH, ROLLBACK_PATH, INVALIDATION_CAPABILITY_PATH };

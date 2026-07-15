@@ -81,6 +81,10 @@ export const CONFIG_CORE_MESSAGES = Object.freeze({
   full_document_injection: "This request may not carry configuration documents, compiled projections, hashes, resolver output, or a mutation class. Send structured operations instead.",
   invalid_idempotency_key: "A stable idempotency key (UUID) is required for this operation.",
   invalid_operations: "The request must contain a non-empty list of structured operations.",
+  // Gate K (§16 / D-030) — config invalidation is enabled but the server secret
+  // is not securely configured, so the owner-only capability path FAILS CLOSED
+  // (a public fallback salt is not permitted). Node-level; not a SQLSTATE.
+  invalidation_unavailable: "Live configuration updates are temporarily unavailable.",
 });
 
 export class ConfigCoreError extends Error {
@@ -126,6 +130,7 @@ export const DEFAULT_HTTP_STATUS = Object.freeze({
   full_document_injection: 400,
   invalid_idempotency_key: 400,
   invalid_operations: 400,
+  invalidation_unavailable: 503,
 });
 
 /**

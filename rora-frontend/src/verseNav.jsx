@@ -29,6 +29,12 @@ import useKeyboardInset from "./main/mobile/useKeyboardInset.js";
 // untouched and continue to take precedence at their own viewports.
 import AestheticPhoneShell from "./verses/aestheticPhone/AestheticPhoneShell.jsx";
 import { useTrackerChangeIndicator } from "./verses/aestheticTrackerSignal.js";
+// Variant Layer Gate K (§16) — owner-only end-to-end config invalidation. The
+// hook subscribes ONLY when the current viewer OWNS this verse and the frontend
+// flag is set; the server capability endpoint gates the rest (canonical + realtime
+// + secret). A stale signal triggers an authoritative refetchVerse — the broadcast
+// is never applied as configuration.
+import { useVerseConfigInvalidation } from "./verses/configInvalidation/useVerseConfigInvalidation.js";
 import "./verses/aestheticPhone/verse-aesthetic-phone.css";
 import "./verseNav.css";
 
@@ -5151,6 +5157,24 @@ export default function VerseNav() {
       mode: canonicalVerseMode,
     };
   }, [canonicalVerseMode, canonicalVerseType, subAccnt, resolvedVerseId, verseName]);
+
+  // Variant Layer Gate K (§16 / D-030) — subscribe to owner-scoped config
+  // invalidation ONLY while THIS viewer owns the verse (predefined verses have a
+  // null owner and never match). A higher revision triggers refetchVerse (the
+  // authoritative reload); the broadcast payload is never applied as config.
+  // Dormant until VITE_VARIANT_CONFIG_INVALIDATION=1 (and the server capability
+  // endpoint reports enabled). Flags flip together at Gate O.
+  const configInvalidationEnabled =
+    String(import.meta.env.VITE_VARIANT_CONFIG_INVALIDATION || "").trim() === "1";
+  const isVerseOwner =
+    verseRuntime.userId != null && ownerUserId != null &&
+    Number(verseRuntime.userId) === Number(ownerUserId);
+  useVerseConfigInvalidation({
+    verseId: resolvedVerseId,
+    isOwner: isVerseOwner,
+    enabled: configInvalidationEnabled,
+    reload: async () => { if (typeof refetchVerse === "function") await refetchVerse(); },
+  });
 
   const ctxValue = useMemo(() => ({
     verseName,
