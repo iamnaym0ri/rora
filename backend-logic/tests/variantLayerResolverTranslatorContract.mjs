@@ -339,6 +339,21 @@ ok("C2 round-trip stable across translate->restore->translate", () => {
   assert.equal(configHash(c1), configHash(c2));
 });
 
+ok("C3 D-023 structured identity WINS over a divergent envelope", () => {
+  const bc = sampleBuilderConfig();
+  const { config } = translateLegacyToCanonical({ builderConfig: bc, recipeInstance: sampleRecipeInstance() });
+  // Corrupt the compatibility envelope so it disagrees with structured identity.
+  const tampered = {
+    ...config,
+    builderSurface: { ...config.builderSurface, archetype: "hijacked_archetype", recipe: "hijacked_recipe" },
+  };
+  const restored = canonicalToCompilerInput(tampered);
+  // Structured identity must overlay the tampered surface (structured wins).
+  assert.equal(restored.archetype, config.identity.archetypeKey);
+  assert.equal(restored.recipe, config.identity.recipeKey);
+  assert.notEqual(restored.archetype, "hijacked_archetype");
+});
+
 // ─────────────────────────────────────────────────────────────────────
 console.log("D. Authority-aware provider lanes");
 

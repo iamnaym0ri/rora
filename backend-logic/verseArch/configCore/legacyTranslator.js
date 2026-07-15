@@ -301,10 +301,15 @@ export function canonicalToCompilerInput(config) {
   const identity = isPlainObject(config.identity) ? config.identity : {};
 
   const out = { ...surface };
-  // Defensive identity backfill only when the verbatim surface is missing it.
-  if (!nonEmptyString(out.archetype) && nonEmptyString(identity.archetypeKey)) out.archetype = identity.archetypeKey;
-  if (!nonEmptyString(out.recipe) && nonEmptyString(identity.recipeKey)) out.recipe = identity.recipeKey;
-  if (out.mode === undefined && config.recipeModeKey !== undefined) out.mode = config.recipeModeKey;
+  // D-023: structured recipe identity/mode is AUTHORITATIVE and forcibly
+  // OVERLAYS the compatibility surface — structured wins on any disagreement.
+  // On coherent data these equal the surface values (the surface is the source
+  // the structured view was derived from), so this remains a faithful
+  // round-trip; it only bites if the immutable envelope ever diverges from
+  // structured identity, where D-023 requires structured to win.
+  if (nonEmptyString(identity.archetypeKey)) out.archetype = identity.archetypeKey;
+  if (nonEmptyString(identity.recipeKey)) out.recipe = identity.recipeKey;
+  if (config.recipeModeKey !== undefined) out.mode = config.recipeModeKey;
   return out;
 }
 
