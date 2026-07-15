@@ -366,3 +366,149 @@ helpers remain executable only through their owning/internal execution context.
 
 Pure behavior does not justify public API exposure. Internal helpers must not become unauthenticated
 computation surfaces.
+
+---
+
+## Phase 3 Recovery & Finalization additions (approved by product owner + implementation captain — 2026-07-14)
+
+These entries were approved in the Phase 3 Recovery & Finalization brief
+(`docs/parking3.md` §4) and recorded here on 2026-07-14 as instructed. They do **not** modify
+D-001 … D-022, except that **D-033 supersedes the fixed count of three wrappers in D-022** (D-022's
+isolation principle remains binding).
+
+### D-023 — Builder Surface Compatibility Boundary
+
+*Date:* 2026-07-14
+
+`builderSurface` is a temporary, internal, immutable compatibility envelope. It is not a public
+configuration domain and cannot become a second source of authority. Required properties: structured
+canonical fields are authoritative; owner/public requests cannot directly patch `builderSurface`;
+arbitrary legacy builder keys are rejected; one deterministic adapter produces compiler-compatible
+input; the adapter starts from the immutable envelope and forcibly overlays authoritative structured
+values; populated compatibility values cannot override disagreeing structured values; instant and
+transactional mutations cannot replace the envelope; only a dedicated validated migration may replace
+it; current Command Panel controls map through an explicit allowlisted canonical command registry;
+Phase 4 recipe contracts progressively extract remaining compatibility fields without changing this
+authority direction. The `builderSurface` field name may remain temporarily to avoid data churn, but
+its semantics follow this decision.
+
+### D-024 — Rollback Under Current Rules
+
+*Date:* 2026-07-14
+
+Rollback selects historical configured **intent**, not historical effective output. A rollback must:
+(1) load the selected historical canonical configuration; (2) validate it under current L0/L1 rules;
+(3) resolve it using the current resolver and platform constraints; (4) compile a fresh validated
+runtime projection using the real numeric Verse ID; (5) calculate a fresh effective hash; (6) commit a
+new monotonic rollback revision with the fresh projection atomically; (7) retain the historical
+effective hash only as audit metadata; (8) emit invalidation after commit. If historical intent is
+invalid under current rules, rollback fails without committing.
+
+### D-025 — Three-Way Served-State Parity
+
+*Date:* 2026-07-14
+
+Canonical migration and projection replacement must distinguish: **A** the currently stored/served
+runtime projection; **B** a fresh validated projection from the legacy source; **C** a fresh validated
+projection from the canonical source. Classification: `A=B=C` neutral & current; `A` differs while
+`B=C` → translation coherent but served state will change; `B` differs from `C` → not neutral, mutation
+must stop; any invalid A/B/C shape → explicitly invalid, never treated as a normal stale refresh.
+Comparisons use the real numeric Verse ID, `previewMode=false`, and the validated compiler payload —
+not the wrapper. Volatile exclusions must be explicit and minimal.
+
+### D-026 — Runtime Projection Persistence Contract
+
+*Date:* 2026-07-14
+
+Only a validated runtime payload may be persisted to `verses.compiled_payload`. It must be the
+validated compiler `.payload` (never `{valid,payload,warnings}`); carry the real numeric Verse ID
+matching the row; have `previewMode=false`; carry the expected top-level manifest/runtime fields; pass
+payload schema validation; be stamped atomically to the Config Core revision that produced it.
+Canonical read paths must never serve an invalid wrapper or silently fall back to frozen
+`builder_config`. An invalid canonical stored projection may be recomputed from canonical authority in
+memory, raising an operational alert and refusing unsafe legacy fallback.
+
+### D-027 — Historical Parity Evidence Exception
+
+*Date:* 2026-07-14
+
+The original pre-cutover stored projections were overwritten without retaining their payloads/hashes.
+The executor must attempt safe recovery from an already-available pre-cutover backup/PITR source
+(temporary isolated restore only when it cannot affect production, is already available, adds no
+unapproved cost, is used only to extract aggregate-safe parity evidence, and is removed afterward). If
+exact historical A cannot be recovered, Phase 3 may still close only after: the permanent gap is
+recorded honestly; current `B=C` is proven across every recipe; repaired current `A=B=C` is proven; all
+seven recipes pass runtime/API/UI regression; protected lanes remain untouched; owner/captain-approved
+compensation is cited. The report must never claim original served-state neutrality was proven when it
+was not.
+
+### D-028 — ID-First, Fail-Closed Eligible Verse Birth
+
+*Date:* 2026-07-14
+
+Every new recipe-identified eligible Self-Verse must receive its stable numeric Verse ID before final
+compilation and Config Core initialization. It must not become active or return HTTP 201 until:
+numeric-ID compilation succeeds; the recipe instance exists; canonical config/revision/effective hash
+exist; the validated projection is stamped; required birth resources/seeds complete; final
+parity/invariants pass. A failure may leave a hidden provisioning/failed record for safe cleanup, but
+may not return or expose an eligible legacy Verse. Non-recipe/pinned compatibility creation remains
+explicitly separate.
+
+### D-029 — Atomic Canonical Recipe Migration
+
+*Date:* 2026-07-14
+
+For a canonical Verse, canonical config identity, compiled projection, revision/event state, old
+recipe-instance archival, and new recipe-instance activation must transition atomically (preferred:
+one DB transaction/RPC under row locks). A failure at any point leaves the previous canonical
+configuration and previous active recipe instance fully authoritative. Pinned legacy migration remains
+a typed 409 requiring an explicit recovery migration. Predefined Verses remain isolated.
+
+### D-030 — End-to-End Invalidation
+
+*Date:* 2026-07-14
+
+A canonical mutation is not operationally complete until the owner client can detect its cached
+revision is stale and refetch. The protocol must: keep broadcasts bounded and content-free; use an
+unguessable owner-scoped channel capability exposed only through authenticated owner-authorized access;
+never expose the server HMAC secret; compare incoming revision with the client's retained revision;
+refetch only for a higher revision or reconnect uncertainty; ignore stale/duplicate broadcasts;
+unsubscribe on Verse/account change and unmount; remain correct under at-least-once delivery. If
+invalidation is enabled without a securely configured secret, the capability path must fail closed — a
+public fallback salt is not permitted in production.
+
+### D-031 — Operational Worker Delivery Semantics
+
+*Date:* 2026-07-14
+
+The event poller is at-least-once. Duplicate broadcasts are permitted and must be harmless because
+clients deduplicate by revision. Cursor monotonicity, poison-event halt, restart replay, and consumer
+isolation remain mandatory. Phase 3 does not require exactly-once delivery or a distributed singleton
+if duplicate work is proven safe. Drift and poller execution must nonetheless expose durable or
+independently verifiable last-success evidence. Two distinct production drift executions are required
+for closure.
+
+### D-032 — Authority Fallback Is a State Transition, Not a Flag Flip
+
+*Date:* 2026-07-14
+
+Disabling authority-aware writers is not an authority fallback. A fallback must: pause affected
+mutations; lock the Verse; verify protected-lane classification; verify current canonical state against
+its recoverable baseline; refuse unresolved canonical edits that cannot be represented safely; produce
+a valid runtime projection; transition exactly one authority lane; preserve all Config Core revision
+history; append an audit event; avoid simultaneous builder/canonical writability; support a tested
+return-to-canonical path. The fallback tool must provide plan, dry-run, explicit apply confirmation,
+and post-transition verification. Production execution during Phase 3 certification is limited to an
+isolated private test Verse; existing real user Verses receive plan-only proof.
+
+### D-033 — Config Core Security-Definer Wrapper Registry
+
+*Date:* 2026-07-14 · *Supersedes:* D-022's fixed count of three service-role wrappers (D-022's isolation
+principle remains binding).
+
+Every service-role-executable wrapper must be explicitly listed, narrowly scoped, search-path pinned,
+and covered by a privilege test. PUBLIC, anon, and authenticated receive no direct execution. Private
+core/helpers remain inaccessible to all API roles. The decision log and final report must list the
+exact approved signatures, including the cursor wrapper and any new Phase 3 transactional wrappers. The
+currently approved service-role-executable wrappers are: `apply_verse_config_mutation`,
+`apply_verse_config_rollback`, `apply_verse_config_init`, and `advance_event_consumer_cursor`.
