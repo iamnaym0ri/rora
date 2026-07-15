@@ -23,6 +23,10 @@
 
 import { resolveEffectiveConfig } from "./resolverV1.js";
 import { translateLegacyToCanonical, canonicalToCompilerInput } from "./legacyTranslator.js";
+import {
+  compilePersistedProjection,
+  classifyStoredProjection,
+} from "./runtimeProjection.js";
 
 export const CONFIG_LANES = Object.freeze({
   CANONICAL: "canonical",
@@ -143,7 +147,130 @@ export function decideConfigLane({
  *   readVerseConfigFull(verseId) -> { config_authority, config, config_revision } | null
  *   readVerseBuilderState(verseId) -> { builderConfig, recipeInstance, manifest, pinnedLegacy }
  */
-export function makeConfigProvider(model) {
+// Where a served runtime projection came from (observability; never a secret).
+export const PROJECTION_SOURCE = Object.freeze({
+  STORED: "stored",           // the persisted verses.compiled_payload, validated
+  RECOMPUTED: "recomputed",   // recomputed in-memory from canonical config (D-026)
+  LEGACY_STORED: "legacy_stored", // legacy/pinned/predefined stored payload, unchanged
+});
+
+export function makeConfigProvider(model, { compileProjection = compilePersistedProjection, onAlert } = {}) {
+  const raiseAlert = typeof onAlert === "function" ? onAlert : () => {};
+
+  /**
+   * Gate I (§14) — the authority-aware RUNTIME PROJECTION reader. Returns the
+   * validated runtime projection a reader should serve for `verseId`, deciding
+   * ONE lane and NEVER falling through to builder_config for a canonical row:
+   *
+   *   canonical + provider ON:
+   *     - stored compiled_payload valid AND revision-matched -> serve it (STORED);
+   *       this IS the last-known-good.
+   *     - otherwise recompute in-memory from canonical config (RECOMPUTED),
+   *       raise an operational alert, and serve that. The read NEVER mutates
+   *       production and NEVER reads builder_config.
+   *     - if the recompute itself fails, throw a typed canonical_runtime_error
+   *       (there is no valid revision-matched last-known-good in that case).
+   *   canonical + provider OFF:
+   *     - serve the stored compiled_payload as-is (unchanged legacy read). The
+   *       flag ONLY toggles recompute-on-read; it never reactivates
+   *       builder_config authority (a canonical row is served from its own
+   *       stored projection, not builder_config).
+   *   legacy / pinned / predefined:
+   *     - serve the stored compiled_payload unchanged (permitted lanes).
+   *
+   * @returns {{ lane, source, projection, revision, providerActive, alerted }}
+   */
+  async function getVerseRuntimeProjection(verseId, { flags } = {}) {
+    const providerEnabled = flags?.canonicalProviderEnabled === true;
+    const ownership = await model.readVerseOwnership(verseId);
+    if (!ownership || !ownership.exists) {
+      throw new ConfigProviderError("not_found", "verse not found");
+    }
+
+    // Predefined — isolated from Config Core; serve its stored payload unchanged.
+    if (ownership.isPredefined) {
+      const legacy = await model.readVerseBuilderState(verseId);
+      return {
+        lane: CONFIG_LANES.PREDEFINED, source: PROJECTION_SOURCE.LEGACY_STORED,
+        projection: legacy?.storedCompiledPayload ?? null, revision: null,
+        providerActive: providerEnabled, alerted: false,
+      };
+    }
+
+    const cfg = await model.readVerseConfigFull(verseId);
+    const isCanonical = cfg && cfg.config_authority === "canonical";
+
+    if (!isCanonical) {
+      // Legacy authority (no canonical row / authority=legacy) or pinned-legacy —
+      // serve the stored projection unchanged. Never recomputed.
+      const legacy = await model.readVerseBuilderState(verseId);
+      return {
+        lane: legacy?.pinnedLegacy === true ? CONFIG_LANES.PINNED_LEGACY : CONFIG_LANES.TRANSLATED_LEGACY,
+        source: PROJECTION_SOURCE.LEGACY_STORED,
+        projection: legacy?.storedCompiledPayload ?? null, revision: null,
+        providerActive: providerEnabled, alerted: false,
+      };
+    }
+
+    // ── Canonical row ──────────────────────────────────────────────────
+    // Read the stored projection + template key ONLY (NOT builder_config as an
+    // authority — it is never consulted for a canonical config/projection decision).
+    const legacy = await model.readVerseBuilderState(verseId);
+    const stored = legacy?.storedCompiledPayload ?? null;
+    const templateKey = legacy?.templateKey || null;
+    const revisionMatched =
+      cfg.compiled_config_revision != null &&
+      Number(cfg.compiled_config_revision) === Number(cfg.config_revision);
+    const cls = classifyStoredProjection(stored, verseId);
+    const storedIsLastKnownGood = cls.valid && revisionMatched;
+
+    // Provider OFF: unchanged legacy read of the stored projection (no recompute).
+    if (!providerEnabled) {
+      return {
+        lane: CONFIG_LANES.CANONICAL, source: PROJECTION_SOURCE.STORED,
+        projection: stored, revision: cfg.config_revision,
+        providerActive: false, alerted: false,
+      };
+    }
+
+    // Provider ON + a valid, revision-matched stored projection is the
+    // authoritative last-known-good — serve it directly.
+    if (storedIsLastKnownGood) {
+      return {
+        lane: CONFIG_LANES.CANONICAL, source: PROJECTION_SOURCE.STORED,
+        projection: stored, revision: cfg.config_revision,
+        providerActive: true, alerted: false,
+      };
+    }
+
+    // Invalid or stale stored projection on a canonical row — recompute in-memory
+    // from canonical config (NEVER builder_config, NEVER a write) + alert.
+    try {
+      const compilerInput = canonicalToCompilerInput(cfg.config);
+      const projection = compileProjection({ templateKey, compilerInput, verseId });
+      raiseAlert({
+        verseId,
+        reason: cls.present ? (cls.valid ? "stale_projection" : "invalid_projection") : "missing_projection",
+        storedShape: cls.shape,
+        configRevision: cfg.config_revision,
+        compiledConfigRevision: cfg.compiled_config_revision ?? null,
+      });
+      return {
+        lane: CONFIG_LANES.CANONICAL, source: PROJECTION_SOURCE.RECOMPUTED,
+        projection, revision: cfg.config_revision,
+        providerActive: true, alerted: true,
+      };
+    } catch (recomputeErr) {
+      // No valid revision-matched last-known-good (we'd have served it above) and
+      // recompute failed — refuse unsafe fallback with a typed runtime error.
+      throw new ConfigProviderError(
+        "canonical_runtime_error",
+        "canonical runtime projection could not be produced",
+        { verseId, cause: recomputeErr && recomputeErr.code }
+      );
+    }
+  }
+
   async function getVerseConfigView(verseId, { platformConstraints } = {}) {
     const ownership = await model.readVerseOwnership(verseId);
     if (!ownership || !ownership.exists) {
@@ -183,5 +310,33 @@ export function makeConfigProvider(model) {
     });
   }
 
-  return { getVerseConfigView };
+  return { getVerseConfigView, getVerseRuntimeProjection };
 }
+
+// ── Production singleton ────────────────────────────────────────────────
+// Real Config Core model + a logger-backed operational alert for the D-026
+// recompute-on-read path. The alert is a durable WARN with a stable code so a
+// canonical row served from a recomputed (not stored) projection is visible to
+// operators without leaking any config/private content.
+import { configCoreModel } from "./configCoreModel.js";
+import { logger } from "../../shared/logger.js";
+
+export const configProvider = makeConfigProvider(configCoreModel, {
+  compileProjection: compilePersistedProjection,
+  onAlert: (info) => {
+    try {
+      logger.warn(
+        {
+          where: "configProvider.recomputeOnRead",
+          code: "variant_canonical_projection_recomputed",
+          verseId: info?.verseId ?? null,
+          reason: info?.reason ?? null,
+          storedShape: info?.storedShape ?? null,
+          configRevision: info?.configRevision ?? null,
+          compiledConfigRevision: info?.compiledConfigRevision ?? null,
+        },
+        "canonical runtime projection recomputed in-memory (stored projection invalid/stale) — investigate"
+      );
+    } catch { /* alerting must never throw into a read path */ }
+  },
+});

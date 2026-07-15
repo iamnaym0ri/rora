@@ -31,6 +31,9 @@ import { getModerationSummary } from "../services/verseModerationService.js";
 import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";
 import { INSTANCE_TELEMETRY_CLASSIFICATION } from "../../roraArch/services/analyticsInstanceContext.js";
 import { getResourceStatusSummary } from "../resources/verseResourceModel.js";
+import { configCoreModel } from "../configCore/configCoreModel.js";
+import { canonicalToCompilerInput } from "../configCore/legacyTranslator.js";
+import { getRolloutFlags } from "../configCore/rolloutFlags.js";
 
 const require = createRequire(import.meta.url);
 const { getBehaviorPolicyDefaults } = require("../templateCompiler/behaviorContract.cjs");
@@ -341,8 +344,12 @@ function readGovernanceValue(governance, path) {
   return readBuilderValue(governance, path);
 }
 
-function buildControlsView({ verse, manifest, governance }) {
-  const builder = verse?.builder_config || {};
+function buildControlsView({ verse, manifest, governance, effectiveBuilder }) {
+  // Gate I (§14): for a canonical Verse the control "current values" are the
+  // EFFECTIVE canonical values (canonicalToCompilerInput(config)), NEVER the
+  // frozen verses.builder_config. `effectiveBuilder` is supplied by the caller
+  // for canonical rows; legacy/pinned/predefined fall back to builder_config.
+  const builder = effectiveBuilder || verse?.builder_config || {};
   const out = [];
 
   for (const ctrl of CONTROL_REGISTRY) {
@@ -532,7 +539,20 @@ export async function buildOwnerControlOverview({ verseId, userId }) {
 
   const manifestSummary = buildManifestSummary(manifest);
   const limits          = buildLimits();
-  const controls        = buildControlsView({ verse, manifest, governance });
+  // Gate I (§14): a canonical Verse's owner-control "current values" must reflect
+  // canonical config (the effective authority), NOT the frozen builder_config.
+  // Read canonical authority ONLY (never merges/falls through) and derive the
+  // effective compiler-input. Provider-flag-gated; legacy rows keep builder_config.
+  let effectiveBuilder = null;
+  if (getRolloutFlags().canonicalProviderEnabled) {
+    try {
+      const cfg = await configCoreModel.readVerseConfigFull(verseId);
+      if (cfg && cfg.config_authority === "canonical" && cfg.config) {
+        effectiveBuilder = canonicalToCompilerInput(cfg.config);
+      }
+    } catch { /* read-only; on failure fall back to stored builder_config below */ }
+  }
+  const controls        = buildControlsView({ verse, manifest, governance, effectiveBuilder });
   const permissions     = summarizeControlPermissions();
   const audit           = await listOwnerAuditEvents({ verseId, limit: 25 });
   // PHASE 10B-A2 Task 5 — Verse Support Attachment Contract. The owner

@@ -154,8 +154,9 @@ import { canonicalToCompilerInput, translateLegacyToCanonical } from "./configCo
 import { buildCanonicalAdminMutation } from "./configCore/adminPatchCanonical.js";
 import { validateOwnerBuilderPatch } from "./configCore/mutationCommandRegistry.js";
 import { canonicalizeVerse, CANON_RESULT } from "./configCore/canonicalizeVerse.js";
-import { finalizeIdFirstEligibleVerse, ID_FIRST_STATUS } from "./configCore/idFirstFinalize.js";
+import { finalizeIdFirstEligibleVerse, ID_FIRST_STATUS, ID_FIRST_HIDDEN_STATUSES } from "./configCore/idFirstFinalize.js";
 import { broadcastVerseConfigInvalidation } from "./configCore/invalidationBroadcast.js";
+import { configProvider, ConfigProviderError } from "./configCore/configProvider.js";
 import {
   routeRecipeMigration,
   WRITER_ROUTE,
@@ -7288,12 +7289,39 @@ export async function verse(req, res) {
       });
     }
 
+    // Gate I (§14): the canonical RUNTIME PROJECTION reader. When the provider is
+    // enabled, canonical rows are served from the authority-aware runtime
+    // projection (validated stored projection, or an in-memory recompute from
+    // canonical config with an operational alert) — NEVER falling through to
+    // frozen builder_config. When the provider is OFF (or the row is
+    // legacy/pinned/predefined), this returns the stored projection unchanged, so
+    // behavior is byte-identical to before. A canonical row whose projection
+    // cannot be produced fails closed (503) rather than serving a legacy fallback.
+    let entryProjection = verseRow.compiled_payload;
+    if (getRolloutFlags().canonicalProviderEnabled) {
+      try {
+        const view = await configProvider.getVerseRuntimeProjection(verseId, { flags: getRolloutFlags() });
+        if (view && view.projection && typeof view.projection === "object") {
+          entryProjection = view.projection;
+        }
+      } catch (projErr) {
+        if (projErr instanceof ConfigProviderError && projErr.code === "canonical_runtime_error") {
+          logError({ traceId, where: "verse.canonicalRuntimeProjection", req, extra: { verseId }, err: projErr });
+          return sendError(res, traceId, 503, "Verse configuration temporarily unavailable");
+        }
+        // Any other provider error (e.g. transient read) — fall back to the row's
+        // already-loaded stored projection (still the canonical stored payload,
+        // never builder_config) so entry stays available.
+        logError({ traceId, where: "verse.canonicalRuntimeProjectionSoft", req, extra: { verseId }, err: projErr });
+      }
+    }
+
     // STEP 9: Return response (same shape as before for frontend compat)
     return res.status(200).json({
       message: "Verse Payload Acquired!",
       subAcc,
       verse: {
-        ...verseRow.compiled_payload,
+        ...entryProjection,
         owner_user_id: verseRow.owner_user_id ?? null,
         member_count: memberCount,
         governance: isPredefinedVerse ? null : normalizeVerseGovernance(verseRow.governance),
@@ -15890,10 +15918,19 @@ export async function getMyVerses(req, res) {
     const scope = rawScope === "owned" ? "owned" : "all";
 
     const result = await verseModel.fetchMyVerses(userId);
-    const owned  = await enrichOwnedRowsWithManifestSurface(result.owned || []);
+    // Gate I / Gate G (D-028): the ID-first hidden lifecycle statuses
+    // (provisioning/failed) must NEVER surface in a normal user-facing list —
+    // including the owner's own "My Verses". The get_my_verses RPC filters JOINED
+    // rows to active but returns the OWNER's own rows regardless of status, so an
+    // owner would briefly see their own provisioning/failed row. Drop them here.
+    const isHiddenStatus = (row) =>
+      ID_FIRST_HIDDEN_STATUSES.includes(String(row?.status || "").trim().toLowerCase());
+    const ownedVisible  = (result.owned  || []).filter((r) => !isHiddenStatus(r));
+    const joinedVisible = (result.joined || []).filter((r) => !isHiddenStatus(r));
+    const owned  = await enrichOwnedRowsWithManifestSurface(ownedVisible);
     const joined = scope === "owned"
       ? []
-      : await enrichOwnedRowsWithManifestSurface(result.joined || []);
+      : await enrichOwnedRowsWithManifestSurface(joinedVisible);
 
     if (scope === "owned") {
       return res.json({
