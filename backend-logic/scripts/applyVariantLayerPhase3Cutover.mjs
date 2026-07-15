@@ -113,7 +113,8 @@ function runShadowParity(eligible) {
   for (const e of eligible) {
     const r = computeVerseParity({
       templateKey: e.templateKey, builderConfig: e.builderConfig, recipeInstance: e.recipeInstance,
-      manifest: e.manifest, storedCompiledPayload: e.storedCompiledPayload, opaqueId: opaque(e.verseId),
+      manifest: e.manifest, storedCompiledPayload: e.storedCompiledPayload,
+      verseId: e.verseId, opaqueId: opaque(e.verseId),
     });
     status[r.status] = (status[r.status] || 0) + 1;
   }

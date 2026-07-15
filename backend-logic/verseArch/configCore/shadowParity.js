@@ -1,25 +1,32 @@
 // =====================================================================
-// Variant Layer — Config Core — Shadow parity harness (Phase 3, §14)
+// Variant Layer — Config Core — Shadow / three-way parity (Phase 3, §14, D-025)
 // =====================================================================
 //
-// PURE, read-only parity computation for one Verse. Proves that cutting a Verse
-// to canonical authority is BEHAVIOR-NEUTRAL by compiling the runtime projection
-// two ways and comparing the frozen semantic contract:
+// PURE, read-only parity for one Verse. Proves that cutting a Verse to canonical
+// authority is BEHAVIOR-NEUTRAL by compiling the runtime projection two ways and
+// comparing, AND classifies the served-state transition three ways (D-025):
 //
-//   legacyProjection    = compile(templateKey, builder_config)
-//   canonicalProjection = compile(templateKey, canonicalToCompilerInput(translate(builder_config)))
+//   A = the currently STORED compiled_payload (what users are actually served)
+//   B = a fresh VALIDATED projection from the legacy builder_config
+//   C = a fresh VALIDATED projection from the canonical config
 //
-// Because `builderSurface` preserves builder_config verbatim, the canonical
-// compiler input is byte-identical, so a PASS demonstrates the translation +
-// resolver round-trip changes nothing the runtime serves. The harness also
-// compares the fresh canonical projection to the STORED compiled_payload — a
-// difference there is not a cutover risk (it is pre-existing recompile drift the
-// cutover will refresh by stamping the fresh projection), but it is reported.
+// CRITICAL (Phase 3 recovery): B and C are compiled through the shared
+// `compilePersistedProjection` boundary with the REAL numeric verse_id and
+// previewMode:false, and are the validated compiler `.payload` — NEVER the
+// `{valid,payload,warnings}` wrapper and NEVER preview-shaped. The original
+// cutover compiled in preview mode with an opaque string id and stored the
+// wrapper; that is exactly what this module no longer does.
+//
+// Classification:
+//   B != C                      -> STOP: canonical translation is not neutral.
+//   B or C invalid              -> STOP: fresh compile is not a valid projection.
+//   A = B = C                   -> NEUTRAL.
+//   A valid, B=C, A != B        -> SERVED_WILL_CHANGE (coherent, served refresh).
+//   A invalid/malformed, B=C    -> SERVED_INVALID_REFRESH (the incident shape).
 //
 // Results are AGGREGATE-SAFE: only hashes, booleans, counts, and structural
 // field PATHS (never values) are returned. No private config/content leaves.
 
-import { createRequire } from "node:module";
 import { validateConfigL0 } from "./configCoreSchema.js";
 import { configHash } from "./canonicalJson.js";
 import { resolveEffectiveConfig, ResolverError } from "./resolverV1.js";
@@ -31,14 +38,22 @@ import {
   PARITY_CONTRACT_VERSION,
   TRANSLATOR_VERSION,
 } from "./legacyTranslator.js";
-
-const requireCjs = createRequire(import.meta.url);
-const templateCompiler = requireCjs("../templateCompiler/index.cjs");
+import { compilePersistedProjection, classifyStoredProjection, ProjectionError } from "./runtimeProjection.js";
 
 export const PARITY_STATUS = Object.freeze({
-  PASS: "pass",
-  MISMATCH: "mismatch",
+  PASS: "pass",                       // B = C (behavior-neutral, both valid)
+  MISMATCH: "mismatch",               // B != C
   NOT_CANONICALIZABLE: "not_canonicalizable",
+});
+
+// Three-way served-state classification (D-025).
+export const PARITY_CLASS = Object.freeze({
+  NEUTRAL: "neutral",
+  SERVED_WILL_CHANGE: "served_will_change",
+  SERVED_INVALID_REFRESH: "served_invalid_refresh",
+  NO_STORED: "no_stored",
+  STOP_NOT_NEUTRAL: "stop_not_neutral",
+  STOP_FRESH_INVALID: "stop_fresh_invalid",
 });
 
 // Keys whose values are legitimately volatile between two compiles / a stored
@@ -74,24 +89,27 @@ export function semanticDiffPaths(a, b, path = "", out = []) {
   return out;
 }
 
-function compile(templateKey, input, verseId) {
-  return templateCompiler.compileVersePayload(templateKey, input, {
-    previewMode: true,
-    verseId: verseId ?? null,
-  });
+function classifyThreeWay({ bValid, cValid, bEqualsC, storedPresent, storedValid, aEqualsC }) {
+  if (!bValid || !cValid) return PARITY_CLASS.STOP_FRESH_INVALID;
+  if (!bEqualsC) return PARITY_CLASS.STOP_NOT_NEUTRAL;
+  if (!storedPresent) return PARITY_CLASS.NO_STORED;
+  if (storedValid && aEqualsC) return PARITY_CLASS.NEUTRAL;
+  if (storedValid && !aEqualsC) return PARITY_CLASS.SERVED_WILL_CHANGE;
+  return PARITY_CLASS.SERVED_INVALID_REFRESH;
 }
 
 /**
  * Compute the parity result for one Verse. PURE (no DB, no writes).
  *
  * @param {object} params
- * @param {string} params.templateKey        verses.template_key (e.g. aesthetic_club)
- * @param {object} params.builderConfig      verses.builder_config
- * @param {object} [params.recipeInstance]   active recipe instance row
- * @param {object} [params.manifest]         compiled_payload.manifest (tertiary)
- * @param {object} [params.storedCompiledPayload] verses.compiled_payload (informational)
- * @param {string|number} [params.opaqueId]  aggregate-safe id for the report (NOT the verse slug/name)
- * @returns {object} aggregate-safe parity result
+ * @param {string} params.templateKey
+ * @param {object} params.builderConfig
+ * @param {object} [params.recipeInstance]
+ * @param {object} [params.manifest]
+ * @param {object} [params.storedCompiledPayload]  verses.compiled_payload (A)
+ * @param {string|number} params.verseId           REAL numeric verse_id (required for a valid compile)
+ * @param {string|number} [params.opaqueId]        aggregate-safe id for the report
+ * @returns {object} aggregate-safe parity result (+ internal _canonicalProjection)
  */
 export function computeVerseParity({
   templateKey,
@@ -99,6 +117,7 @@ export function computeVerseParity({
   recipeInstance,
   manifest,
   storedCompiledPayload,
+  verseId,
   opaqueId = null,
 }) {
   const base = {
@@ -141,34 +160,59 @@ export function computeVerseParity({
 
   const cfgHash = configHash(config);
 
-  // 4) Compile both lanes and compare (behavior neutrality).
-  let legacyProjection;
-  let canonicalProjection;
+  // 4) Compile B (legacy) and C (canonical) as VALIDATED persisted projections
+  //    with the REAL numeric verse_id. Any invalid shape is a hard failure.
+  let legacyProjection; // B
+  let canonicalProjection; // C
   try {
-    legacyProjection = compile(templateKey, builderConfig, opaqueId);
-    canonicalProjection = compile(templateKey, canonicalToCompilerInput(config), opaqueId);
+    legacyProjection = compilePersistedProjection({ templateKey, compilerInput: builderConfig, verseId });
+    canonicalProjection = compilePersistedProjection({ templateKey, compilerInput: canonicalToCompilerInput(config), verseId });
   } catch (err) {
-    return { ...base, status: PARITY_STATUS.NOT_CANONICALIZABLE, reason: `compile_error:${err.message}` };
+    if (err instanceof ProjectionError) {
+      return {
+        ...base,
+        status: PARITY_STATUS.NOT_CANONICALIZABLE,
+        reason: `projection_invalid:${err.code}`,
+        threeWayClass: PARITY_CLASS.STOP_FRESH_INVALID,
+      };
+    }
+    throw err;
   }
 
-  const neutralityDiff = semanticDiffPaths(legacyProjection, canonicalProjection);
-  const storedDiff = storedCompiledPayload
-    ? semanticDiffPaths(canonicalProjection, storedCompiledPayload)
-    : null;
+  const neutralityDiff = semanticDiffPaths(legacyProjection, canonicalProjection); // B vs C
+  const bEqualsC = neutralityDiff.length === 0;
+
+  // 5) Three-way with the STORED projection (A).
+  const storedClass = classifyStoredProjection(storedCompiledPayload, verseId);
+  const aEqualsB = storedClass.present ? semanticDiffPaths(storedCompiledPayload, legacyProjection).length === 0 : false;
+  const aEqualsC = storedClass.present ? semanticDiffPaths(storedCompiledPayload, canonicalProjection).length === 0 : false;
+  const threeWayClass = classifyThreeWay({
+    bValid: true, cValid: true, bEqualsC,
+    storedPresent: storedClass.present, storedValid: storedClass.valid, aEqualsC,
+  });
 
   return {
     ...base,
-    status: neutralityDiff.length === 0 ? PARITY_STATUS.PASS : PARITY_STATUS.MISMATCH,
+    status: bEqualsC ? PARITY_STATUS.PASS : PARITY_STATUS.MISMATCH,
     configHash: cfgHash,
     effectiveHash,
     identitySource: provenance.originalRecipeIdentitySource,
     neutralityDiffCount: neutralityDiff.length,
     neutralityDiffPaths: neutralityDiff.slice(0, 25), // bounded, structural only
-    storedProjectionStale: storedDiff ? storedDiff.length > 0 : null,
-    storedDiffCount: storedDiff ? storedDiff.length : null,
-    // The fresh canonical projection + version, to be stamped at cutover so the
+    // Three-way (D-025) — aggregate-safe booleans + class.
+    storedPresent: storedClass.present,
+    storedValid: storedClass.valid,
+    storedShape: storedClass.shape,
+    aEqualsB,
+    aEqualsC,
+    bEqualsC,
+    threeWayClass,
+    // Back-compat: "stale" == stored A differs from the correct canonical C.
+    storedProjectionStale: storedClass.present ? !aEqualsC : null,
+    // The fresh VALIDATED canonical projection, stamped at cutover/repair so the
     // runtime is refreshed coherently (returned to the caller, NOT logged).
     _canonicalProjection: canonicalProjection,
+    _legacyProjection: legacyProjection,
     _config: config,
     _configHash: cfgHash,
     _effectiveHash: effectiveHash,
@@ -177,6 +221,6 @@ export function computeVerseParity({
 
 // Strip the non-aggregate-safe internal fields for reporting/logging.
 export function toAggregateSafe(result) {
-  const { _canonicalProjection, _config, _configHash, _effectiveHash, ...safe } = result;
+  const { _canonicalProjection, _legacyProjection, _config, _configHash, _effectiveHash, ...safe } = result;
   return safe;
 }

@@ -35,6 +35,15 @@ export const ROLLOUT_FLAG_KEYS = Object.freeze({
   eventPollerEnabled: "VARIANT_EVENT_POLLER_ENABLED",
   // Drift job.
   driftJobEnabled: "VARIANT_DRIFT_JOB_ENABLED",
+  // Phase 3 RECOVERY — incident maintenance. When ON, the config WRITERS
+  // (W-1 owner PATCH, W-2 eligible create, W-3 recipe migration) and the
+  // generic Config Core mutation/rollback routes return a typed temporary-
+  // maintenance response BEFORE any DB mutation, so the audited projection
+  // repair (run via the service-role RPC path) cannot race a live writer.
+  // Reads/browse are unaffected; repair tooling is unaffected (it does not
+  // go through the HTTP writers). NEVER use authorityAwareWriters=OFF as
+  // containment — that would collide W-1 with VL018 and let W-2 create legacy.
+  phase3Maintenance: "VARIANT_PHASE3_MAINTENANCE_ENABLED",
 });
 
 export function getRolloutFlags() {
@@ -46,14 +55,27 @@ export function getRolloutFlags() {
     realtimeInvalidationEnabled: envOn(ROLLOUT_FLAG_KEYS.realtimeInvalidationEnabled),
     eventPollerEnabled: envOn(ROLLOUT_FLAG_KEYS.eventPollerEnabled),
     driftJobEnabled: envOn(ROLLOUT_FLAG_KEYS.driftJobEnabled),
+    phase3Maintenance: envOn(ROLLOUT_FLAG_KEYS.phase3Maintenance),
   };
 }
+
+// Convenience predicate for the writer guards (Phase 3 recovery containment).
+export function phase3MaintenanceActive() {
+  return envOn(ROLLOUT_FLAG_KEYS.phase3Maintenance);
+}
+
+// Typed temporary-maintenance response body (no internal state leaked).
+export const PHASE3_MAINTENANCE_RESPONSE = Object.freeze({
+  error: "Configuration changes are temporarily paused for scheduled maintenance. Please try again shortly.",
+  code: "phase3_maintenance",
+});
 
 // Observable snapshot for /health-style introspection (never logs secrets).
 export function rolloutFlagsSnapshot() {
   const f = getRolloutFlags();
   return {
     ...f,
+    // Phase 3 recovery containment flag (booleans only, safe to expose).
     // Invariant reminder: no flag makes builder_config writable on a canonical
     // Verse — that is enforced by the DB trigger regardless of flag state.
     canonicalBuilderConfigFrozenByDb: true,

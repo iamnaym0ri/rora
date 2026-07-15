@@ -19,7 +19,8 @@ async function ok(name, fn) {
 function builderConfig(overrides = {}) {
   return {
     archetype: "editorial_journal", recipe: "reader", name: "Journal",
-    hero: { type: "color", value: "#111" }, designProfile: { accent: "sepia" }, behaviorOverrides: {},
+    slug: "journal", tone: "expressive", privacy: "public",
+    hero: { type: "palette", value: "#7c5cff" }, designProfile: { accent: "sepia" }, behaviorOverrides: {},
     ...overrides,
   };
 }

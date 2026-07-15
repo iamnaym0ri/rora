@@ -290,6 +290,7 @@ async function shadowParity(client) {
       recipeInstance: ri,
       manifest: v.compiled_payload?.manifest || null,
       storedCompiledPayload: v.compiled_payload || null,
+      verseId: v.verse_id,
       opaqueId: opaque(v.verse_id),
     });
     const safe = toAggregateSafe(result);

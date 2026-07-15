@@ -20,11 +20,11 @@
 
 import { createRequire } from "node:module";
 import { computeVerseParity, PARITY_STATUS } from "./shadowParity.js";
-import { translateLegacyToCanonical } from "./legacyTranslator.js";
+import { translateLegacyToCanonical, canonicalToCompilerInput } from "./legacyTranslator.js";
+import { compilePersistedProjection } from "./runtimeProjection.js";
 import { ConfigCoreError } from "./configCoreErrors.js";
 
 const requireCjs = createRequire(import.meta.url);
-const templateCompiler = requireCjs("../templateCompiler/index.cjs");
 
 export const CANON_RESULT = Object.freeze({
   CANONICALIZED: "canonicalized",
@@ -73,12 +73,14 @@ export async function canonicalizeVerse({ service, model, verseId, actorId = nul
     const templateKey = legacy.templateKey || ownership.templateKey || "aesthetic_club";
 
     // Shadow-parity gate (§19.3 step 5): behavior neutrality is mandatory.
+    // verseId is the REAL numeric id so B/C compile as valid persisted projections.
     const parity = computeVerseParity({
       templateKey,
       builderConfig: legacy.builderConfig,
       recipeInstance: legacy.recipeInstance,
       manifest: legacy.manifest,
       storedCompiledPayload: legacy.storedCompiledPayload,
+      verseId,
       opaqueId: entry.opaqueId,
     });
     if (parity.status !== PARITY_STATUS.PASS) {
@@ -91,10 +93,12 @@ export async function canonicalizeVerse({ service, model, verseId, actorId = nul
       recipeInstance: legacy.recipeInstance,
       manifest: legacy.manifest,
     });
-    // Fresh compiled projection (reuse the one shadow parity already produced;
-    // it is compiled from the canonical compiler input) — stamped at init.
+    // Fresh VALIDATED compiled projection (reuse the one shadow parity already
+    // produced — the validated .payload compiled from the canonical compiler
+    // input with the real numeric verseId) — stamped at init via the D-026
+    // boundary so a wrapper/preview payload can never be persisted.
     const compiledPayload = parity._canonicalProjection
-      || templateCompiler.compileVersePayload(templateKey, legacy.builderConfig, { previewMode: true, verseId });
+      || compilePersistedProjection({ templateKey, compilerInput: canonicalToCompilerInput(config), verseId });
 
     if (dryRun) {
       return {

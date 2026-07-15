@@ -275,7 +275,57 @@ export function makeConfigCoreService(deps = {}) {
     }
   }
 
-  return { applyMutation, applyRollback, initializeConfig, requireOwner, buildImpactScaffold };
+  /**
+   * Phase 3 RECOVERY — audited SYSTEM projection repair (D-026). Re-stamps the
+   * VALIDATED runtime projection for an already-canonical Verse as a
+   * no-intent-change `migration` revision (actor 'system', not owner-gated). The
+   * canonical config is passed UNCHANGED so its config_hash is preserved (the DB
+   * recomputes + verifies it, VL015); only the compiled projection is corrected
+   * and a fresh effective hash is derived, both committed atomically with a new
+   * monotonic revision. It NEVER touches builder_config. The compiledPayload MUST
+   * already be a validated persisted projection (compilePersistedProjection).
+   */
+  async function applySystemProjectionRepair(input) {
+    const {
+      verseId, expectedRevision, config, compiledPayload, payloadVersion = null,
+      idempotencyKey, impact: extraImpact = {}, events = [],
+    } = input;
+    try {
+      validateConfigL0(config);
+      const normEvents = validateEventDescriptors(events);
+      if (!Number.isInteger(expectedRevision) || expectedRevision < 1) {
+        throw new ConfigCoreValidationError("stale_revision", "expectedRevision must be a positive integer");
+      }
+      if (!compiledPayload || typeof compiledPayload !== "object" || Array.isArray(compiledPayload)) {
+        throw new ConfigCoreError("invalid_config", "projection repair requires a validated compiled payload");
+      }
+      const afterConfigHash = configHash(config);
+      const effectiveHash = deriveEffectiveHash(config);
+      const idempotencyFingerprint = computeIdempotencyFingerprint({
+        verseId, actorType: "system", actorId: null, mutationClass: "migration",
+        patch: {}, afterConfigHash, afterEffectiveHash: effectiveHash,
+        touchedPaths: [""], sideEffectClass: "none", rollbackOf: null, events: normEvents,
+      });
+      const impact = {
+        ...buildImpactScaffold({ mutationClass: "migration", sideEffectClass: "none", touchedPaths: [""], expectedRevision }),
+        ...extraImpact,
+      };
+      const row = await model.rpcApplyMutation({
+        verseId, expectedRevision, actorType: "system", actorId: null,
+        mutationClass: "migration", patch: {}, afterConfig: config, afterConfigHash, effectiveHash,
+        touchedPaths: [""], impact, sideEffectClass: "none",
+        idempotencyKey, idempotencyFingerprint, rollbackOf: null,
+        events: normEvents, compiledPayload, payloadVersion,
+      });
+      return { revision: Number(row.revision), replayed: row.replayed === true, effectiveHash, configHash: afterConfigHash };
+    } catch (err) {
+      const mapped = asConfigCoreError(err);
+      if (mapped) throw mapped;
+      throw err;
+    }
+  }
+
+  return { applyMutation, applyRollback, initializeConfig, applySystemProjectionRepair, requireOwner, buildImpactScaffold };
 }
 
 // Production singleton (real model + real rate limiter).

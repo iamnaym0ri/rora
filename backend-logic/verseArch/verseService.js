@@ -147,7 +147,7 @@ import { removeResourceLinksForScope } from "./resources/verseResourceService.js
 // that already holds a canonical config row (config_authority='canonical') is
 // routed through Config Core instead of a raw builder_config write; the DB
 // write-guard (VL018) is the independent safety net if any path is missed.
-import { getRolloutFlags } from "./configCore/rolloutFlags.js";
+import { getRolloutFlags, phase3MaintenanceActive, PHASE3_MAINTENANCE_RESPONSE } from "./configCore/rolloutFlags.js";
 import { configCoreService } from "./configCore/configCoreService.js";
 import { configCoreModel } from "./configCore/configCoreModel.js";
 import { canonicalToCompilerInput, translateLegacyToCanonical } from "./configCore/legacyTranslator.js";
@@ -177,6 +177,17 @@ async function readVerseAuthorityState(verseId) {
     logger.warn({ err, verseId, where: "readVerseAuthorityState" }, "config authority read failed — treating as legacy");
   }
   return { canonical: false, config: null, configRevision: null };
+}
+
+// Phase 3 RECOVERY containment: when VARIANT_PHASE3_MAINTENANCE_ENABLED is ON,
+// the three builder_config writers (W-1/W-2/W-3) short-circuit BEFORE any DB
+// mutation with a typed temporary-maintenance response, so the audited
+// projection repair (run through the service-role RPC path) cannot race a live
+// owner write. Returns true when it has sent the response (caller must return).
+function sendPhase3MaintenanceIfActive(res, traceId) {
+  if (!phase3MaintenanceActive()) return false;
+  res.status(503).json({ ...PHASE3_MAINTENANCE_RESPONSE, traceId });
+  return true;
 }
 
 // Map a ConfigCoreError to a stable HTTP response for the owner-facing writers.
@@ -15214,6 +15225,10 @@ export async function createVerseInstance(req, res) {
     const userId = user?.id;
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
 
+    // Phase 3 RECOVERY containment (W-2): stop eligible creation BEFORE any Verse
+    // creation / ID allocation during the audited projection repair window.
+    if (sendPhase3MaintenanceIfActive(res, traceId)) return;
+
     const { template_key, builder_config } = req.body || {};
     const governancePatchResult = normalizeIncomingGovernancePatch(req.body?.governance);
     if (!template_key || typeof template_key !== "string") {
@@ -15925,6 +15940,11 @@ export async function updateVerseAdminConfig(req, res) {
         traceId,
       });
     }
+
+    // Phase 3 RECOVERY containment (W-1): pause owner config mutations during the
+    // audited projection repair window. Placed after auth/ownership so an
+    // unauthorized caller still gets 401/403, before any mutation work.
+    if (sendPhase3MaintenanceIfActive(res, traceId)) return;
 
     // Variant Layer W-1 cutover. When the authority-aware writers flag is ON and
     // this Verse already holds a canonical config row, the owner PATCH is routed
@@ -17587,6 +17607,10 @@ export async function migrateVerseRecipeHandler(req, res) {
         traceId,
       });
     }
+
+    // Phase 3 RECOVERY containment (W-3): stop recipe migration BEFORE any
+    // mutation during the audited projection repair window.
+    if (sendPhase3MaintenanceIfActive(res, traceId)) return;
 
     // Variant Layer W-3 cutover. Decide the recipe-migration route from the
     // Verse's config authority (flag ON only). Canonical => Config Core migration

@@ -10,6 +10,15 @@
 import { logger } from "../../shared/logger.js";
 import { configCoreService as defaultService } from "./configCoreService.js";
 import { ConfigCoreError } from "./configCoreErrors.js";
+import { phase3MaintenanceActive, PHASE3_MAINTENANCE_RESPONSE } from "./rolloutFlags.js";
+
+// Phase 3 RECOVERY containment: the generic owner mutation/rollback routes also
+// pause during the projection-repair window. Returns true when it responded.
+function sendMaintenanceIfActive(res) {
+  if (!phase3MaintenanceActive()) return false;
+  res.status(503).json({ ...PHASE3_MAINTENANCE_RESPONSE });
+  return true;
+}
 
 // Test seam: swap the service (with an injected fake model) without touching
 // the production singleton or live Supabase.
@@ -37,6 +46,7 @@ function handleError(res, err, where, req) {
 }
 
 export async function mutate(req, res) {
+  if (sendMaintenanceIfActive(res)) return undefined;
   const verseId = coerceVerseId(req, res);
   if (verseId == null) return undefined;
   const actorUserId = req.user.id;
@@ -62,6 +72,7 @@ export async function mutate(req, res) {
 }
 
 export async function rollback(req, res) {
+  if (sendMaintenanceIfActive(res)) return undefined;
   const verseId = coerceVerseId(req, res);
   if (verseId == null) return undefined;
   const actorUserId = req.user.id;
