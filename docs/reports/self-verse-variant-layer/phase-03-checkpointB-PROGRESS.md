@@ -3,10 +3,11 @@
 **Purpose:** running handoff so any next iteration can resume without re-deriving.
 **Update discipline:** the executor MUST update this file before stopping each turn.
 
-- **Last updated:** 2026-07-14 (session: Gate E core + Gate F complete)
-- **Branch:** `main` · **HEAD:** `c904a204`
-- **Production:** SAFE. `/health` → `phase3Maintenance:true` (containment ON, writes paused / reads OK), `authorityAwareWriters:true`, `canonicalProviderEnabled:true` (behaviorally inert until Gate I), `routesEnabled:false`, `idFirstEnabled:false`, realtime/poller/drift ON, `canonicalBuilderConfigFrozenByDb:true`, `sessionStore:unhealthy` (the false-503 P2, fix in Gate L).
-- **Nothing deployed this session.** All work is offline development (brief's Gate O sequencing: build+test everything with maintenance ON, then ONE production deploy+migration+live-cert at the end).
+- **Last updated:** 2026-07-14 (session: Gate G complete+proven + Gate E relational-twin complete+proven)
+- **Branch:** `main` · **HEAD:** `7c73a7e0` (committed, NOT pushed — no prod deploy in Gate G)
+- **Production:** SAFE + UNCHANGED. `/health` → `phase3Maintenance:true` (containment ON, writes paused / reads OK), `authorityAwareWriters:true`, `canonicalProviderEnabled:true` (behaviorally inert until Gate I), `routesEnabled:false`, `idFirstEnabled:false`, realtime/poller/drift ON, `canonicalBuilderConfigFrozenByDb:true`, `sessionStore:unhealthy` (the false-503 P2, fix in Gate L). No prod mutation/deploy/flag change this session.
+- **Nothing deployed this session.** All work is offline development + read-only prod schema preflight (brief's Gate O sequencing: build+test everything with maintenance ON, then ONE production deploy+migration+live-cert at the end).
+- **Read-only prod preflight this session (aggregate-safe, BEGIN READ ONLY):** `verses.status` is `text DEFAULT 'active'` with **NO CHECK constraint** (so `provisioning`/`failed` are freely insertable — **no verses-table migration needed for ID-first**); `verses.verse_id` is DB-assigned and returned by `create_verse_with_recipe_instance` (which INSERTs `p_status` verbatim — verified from `pg_get_functiondef`), so "allocate ID first" = insert the hidden provisioning row and read back `verse_id`; `verses.visibility` values in use = invite_only/public/unlisted (no CHECK). 29 verses all `status='active'`.
 
 ## Governing docs (read these first)
 - Brief: `docs/parking3.md` (the recovery+finalization brief; Gates A–P, §-numbered contracts).
@@ -23,14 +24,15 @@
 | `27ea795c` | E | D-023 owner-patch command registry (allowlist + validator, wired into W-1) |
 | `48b22f42` | E | D-023 structured-identity overlay in canonicalToCompilerInput |
 | `c904a204` | F | D-024 current-rule rollback (service + model + SQL migration, offline+PG proven) |
+| `7c73a7e0` | G + E-twin | ID-first W-2 (idFirstFinalize + createVerseInstance wiring + setVerseStatus + discovery hide) **and** W-1 relational-twin slug/visibility (plpgsql mutation wrapper + VL020 + model/service/W-1 threading). offline 15/15 + PG 8/8, full regression green. |
 
 ## Gate status
 | # | Gate | Status |
 |---|---|---|
-| 1 | E — D-023 structured authority + registry | **CORE DONE**, remainder open (see below) |
+| 1 | E — D-023 structured authority + registry | **CORE DONE**; relational-twin (remainder #1) **DONE + PROVEN**; remainder #2–5 open (see below) |
 | 2 | F — D-024 current-rule rollback | **CORE DONE + PROVEN**, wiring deferred to J/K, migration applies at O |
-| 3 | G — true ID-first W-2 creation | NOT STARTED |
-| 4 | H — atomic W-3 recipe migration | NOT STARTED |
+| 3 | G — true ID-first W-2 creation | **DONE + PROVEN** (offline §12 matrix 15/15 + relational passthrough; PG twin 8/8; migration NOT needed for status, applies-at-O for the relational wrapper) |
+| 4 | H — atomic W-3 recipe migration | NOT STARTED (unblocked — Gate G complete+proven) |
 | 5 | I — actual provider & reader cutover | NOT STARTED |
 | 6 | J — safe Config Core owner routes | NOT STARTED |
 | 7 | K — end-to-end client invalidation | NOT STARTED |
@@ -54,18 +56,32 @@ Harness Task list mirrors this (#1–#12) with per-task `done`/`remaining` metad
 - `scripts/sql/2026-07-14_variant_layer_phase3_d024_rollback.sql` — evolved `apply_verse_config_rollback` (fidelity VL015 → delegate to core, stamps FRESH projection, service_role-only).
 - Proven: offline contract +9, `variantLayerD024RollbackPgProof.mjs` +12 vs REAL Postgres.
 
+### Gate G (D-028) — ID-first, fail-closed W-2  ✅ DONE + PROVEN
+- **`configCore/idFirstFinalize.js`** (NEW): injectable, fail-closed `finalizeIdFirstEligibleVerse` — canonicalize FAIL-CLOSED → D-026 invariants (canonical authority + revision≥1 + a VALID top-level runtime projection: real numeric id, previewMode:false, manifest+routes) → ACTIVATE. Any failure → hidden, cleanable record (`failed`, or `provisioning` if the status write itself fails) and returns `{activated:false}` (never rethrows for an expected failure). Exports `ID_FIRST_HIDDEN_STATUSES=['provisioning','failed']`, `ID_FIRST_STATUS`, `FINALIZE_STAGE`.
+- **`verseService.createVerseInstance`** wired: `const idFirstEligible = getRolloutFlags().idFirstEnabled && identityFromCompile.hasRecipe`; `initialStatus = idFirstEligible ? 'provisioning' : 'active'` used in BOTH the create RPC and the fallback insert; the tail canonicalize block now branches: ID-first → mandatory finalize+activate (503 `verse_provisioning_failed` on non-activation, **no 201**), else → existing best-effort legacy path UNCHANGED.
+- **`verseModel.setVerseStatus`** (NEW) flips provisioning→active / →failed (never touches builder_config, so VL018 unaffected). **`fetchDiscoverUserVerses`** exclusion widened to also hide `provisioning`,`failed` (the one confirmed non-active-filtered browse read; entry already requires status='active').
+- **`verseIdentityAllocation.js`** header updated: `VARIANT_ID_FIRST_ENABLED` is no longer a no-op — it's consumed per-request by createVerseInstance. The live path reuses the existing atomic create machinery + canonicalizeVerse (NOT the standalone `createIdFirstInitializer`, which stays a documented contract primitive).
+- **No verses-table migration needed** (status has no CHECK). Proven: `variantLayerIdFirstW2Contract.mjs` §12 matrix 15/15 (success, canon-fail, authority-fail, wrapper/preview/WRONG-id projection fail, idempotent already-canonical, cleanup-when-status-write-throws, never-writes-'active'-on-failure).
+
+### Gate E remainder #1 — W-1 relational-twin slug/visibility  ✅ DONE + PROVEN
+- **`scripts/sql/2026-07-14_variant_layer_phase3_w1_relational_twin.sql`** (NEW): `apply_verse_config_mutation` sql→plpgsql, +`p_relational_slug`/`p_relational_visibility` (18→20 args). After the shared committer, mirrors slug/visibility onto `verses` in the SAME txn (SKIPPED on replay); slug collision → **VL020** rolls the WHOLE mutation back; service_role-only grant. Applies at Gate O.
+- Threaded `relationalSlug`/`relationalVisibility` through `rpcApplyMutation` (model) → `applyMutation` (service) → `updateVerseAdminConfig` (W-1, computed from `mergedConfig` ONLY when the owner patch touched slug/privacy via `validateOwnerBuilderPatch().relationalTwins`). `configCoreErrors` adds **VL020 slug_taken (409)**.
+- Ephemeral harness `verses` stub gains a `visibility` column (mirrors prod; the wrapper mirrors it). Proven: `variantLayerW1RelationalTwinPgProof.mjs` 8/8 (atomic mirror, replay-skip, VL020 full-rollback, VL018-freeze-not-blocking, null-twin no-op) + offline passthrough 2/2.
+
 ## What's LEFT (actionable)
 ### Gate E remainder
-1. **Relational-twin slug/visibility atomicity** — canonical W-1 branch does NOT update `verses.slug`/`verses.visibility` (legacy branch does). Recon P1. Fix atomically: add `p_relational_slug`/`p_relational_visibility` to the mutation wrapper (plpgsql, UPDATE verses after core, skip on replay), thread through model+service+W-1 handler. Same file/migration family as Gate F.
+1. ✅ **DONE + PROVEN** — Relational-twin slug/visibility atomicity (see "What's DONE" above). Migration `2026-07-14_variant_layer_phase3_w1_relational_twin.sql` applies at Gate O.
 2. **Client idempotency UUID** — W-1 fallback `w1:${verseId}:${traceId}` creates benign 2nd revisions on retry (D-011). Frontend must generate + reuse a UUID; backend already accepts `req.body.idempotencyKey`. Overlaps Gate K.
 3. **Frontend structured senders** — verseNav.jsx L3034 + actionSheetBlock.jsx L1371 send `builder_config:{designProfile}`; move to structured ops + stable UUID.
 4. **Owner routes reject full afterConfig** — overlaps Gate J.
 5. **Remaining §10 tests** — surface-immutable-under-instant/transactional, migration-only baseline replacement, retry idempotency, CAS conflict, relational-twin consistency, no-swallowed-partial-governance.
 
-### Gate G — ID-first W-2 (`verseService.createVerseInstance` ~L15221)
-Current = create-then-canonicalize (returns 201 with eligible legacy Verse on canonicalization failure). Wire `VARIANT_ID_FIRST_ENABLED` (uses `configCore/verseIdentityAllocation.js`, currently unused): allocate numeric id first → hidden provisioning → compile real-id previewMode:false → recipe instance → canonical config/rev1/event → stamp projection → seeds → parity → activate atomically → 201 only after all complete. Failure = hidden recoverable record. Tests brief §12.
+### Gate G — ID-first W-2  ✅ DONE + PROVEN (see "What's DONE"). Two recorded implementation notes for the closure report:
+- **"one DB transaction" scope:** the birth reuses the existing JS-orchestrated create machinery (create-hidden RPC/fallback → recipe instance/rooms → subaccount → seeds → `finalizeIdFirstEligibleVerse`), NOT a single umbrella RPC. Each authority-critical step is individually atomic (the create RPC is one txn; `apply_verse_config_init` is one txn; the status flip is one statement) and **activation is the single fail-closed gate** — matches the brief's "external side effects ordered so an incomplete Verse never becomes active." Deviation recorded (bounded, matches existing creation architecture).
+- **"required seeds":** the activation gate requires canonical authority + a valid projection (+ subaccount/seeds attempted). Recipe live-content seeds (prompts/ambient/cadence) remain **best-effort** exactly as legacy (a Hearth without a seed prompt is still valid) — they run before finalize but do not block activation. Recorded as a clarification, not a new decision.
+- **Gate O verification item:** confirm the prod `create_verse_with_recipe_instance` still INSERTs `p_status` verbatim (verified read-only this session) so `provisioning` is honored; and re-confirm no `verses.status` CHECK was added.
 
-### Gate H — atomic W-3 (`verseService.migrateVerseRecipeHandler` ~L17592)
+### Gate H — atomic W-3 (`verseService.migrateVerseRecipeHandler` ~L17592)  ← NEXT
 Current = Config Core commit precedes non-atomic archive/insert of recipe instance. Make one transaction: authz → lock → validate target identity → build/resolve/compile target → verify parity → archive prev instance → activate target → Config Core migration revision → stamp projection → event → commit together. Pinned legacy → 409 no writes. Authority flag OFF → typed authority-unavailable (not accidental legacy write). Failure-injection tests each boundary (§13). Likely a transactional RPC in the migration family.
 
 ### Gate I — provider/reader cutover
@@ -98,14 +114,19 @@ D-025 three-way A/B/C parity + historical-A recovery attempt (backup/PITR aggreg
 - D-033 service-role wrappers: `apply_verse_config_mutation`, `apply_verse_config_rollback`, `apply_verse_config_init`, `advance_event_consumer_cursor`. Private core + helpers NOT executable by service_role.
 - Compiler tolerates unknown builder_config keys (no input allowlist) → D-023 needs its own allowlist.
 - ONLY live `/admin/config` sender = `builder_config:{designProfile}` (not in CONTROL_REGISTRY) → allowlist MUST include it.
-- `verses` has NO uuid (`verse_id` integer); Config Core keys bigint.
+- `verses` has NO uuid (`verse_id` integer); Config Core keys bigint. `verse_id` is DB-assigned (a trigger/RPC sets it = `id`); `create_verse_with_recipe_instance(...p_status...)` INSERTs `p_status` verbatim + `returning verse_id` → true ID-first via the existing insert.
+- `verses.status` has **NO CHECK constraint** in prod (`text DEFAULT 'active'`) → `provisioning`/`failed` insertable with no migration. Hidden = entry requires status='active' (verseService ~L7113) + discovery now excludes provisioning/failed. **Audit remaining verse-list reads for the provisioning window as part of Gate I** (name-resolution → entry gate catches it; owner "my verses" briefly shows own provisioning row — acceptable, flips within the request).
+- Mutation wrapper is now **20-arg** after `2026-07-14_variant_layer_phase3_w1_relational_twin.sql` (adds `p_relational_slug`,`p_relational_visibility`). Grant/D-033 registry + `variantLayerConfigCorePgProof` WRAPPER_FUNCTIONS list must be updated to the 20-arg mut sig at Gate M/N (currently the existing PG proofs do NOT apply the twin migration, so they stay on the 18-arg sig and pass — reconcile when folding into the shared harness chain).
+- VL020 = slug_taken (relational-twin collision, 409). VL018 freeze only blocks builder_config changes → slug/visibility/status/compiled_payload updates are allowed.
 - `verse_config_revisions`/`verse_events` are APPEND-ONLY (trigger VL099 rejects UPDATE/DELETE) — can't corrupt stored hashes in tests.
-- Ephemeral-PG harness: `tests/support/configCoreEphemeralPg.mjs` `startConfigCorePg({applyPhase3:true})` applies base→helper→resolver_cutover. Add new migrations via `H.admin.query(readFileSync(...))`. embedded-postgres devDep, real PG.
+- Ephemeral-PG harness: `tests/support/configCoreEphemeralPg.mjs` `startConfigCorePg({applyPhase3:true})` applies base→helper→resolver_cutover. Add new migrations via `H.admin.query(readFileSync(...))`. Stub `verses` now has `visibility` (mirrors prod). embedded-postgres devDep, real PG.
 
 ## Test commands (run from `backend-logic/`)
-- Offline suites: `node tests/<name>.mjs` (registry, resolver/translator, shadowParity, canonicalize, writerCutover, projectionRepair, ConfigCoreOffline, operationalHardening, adminPatch).
-- PG proofs: `node tests/variantLayerD024RollbackPgProof.mjs`, `variantLayerConfigCorePgProof.mjs`, `variantLayerPhase3PgProof.mjs`.
+- Offline suites: `node tests/<name>.mjs` (registry, resolver/translator, shadowParity, canonicalize, writerCutover, projectionRepair, ConfigCoreOffline, operationalHardening, adminPatch, **idFirstW2**).
+- PG proofs: `node tests/variantLayerD024RollbackPgProof.mjs`, `variantLayerConfigCorePgProof.mjs`, `variantLayerPhase3PgProof.mjs`, **`variantLayerW1RelationalTwinPgProof.mjs`**.
 - Syntax: `npm run check:syntax`. Live health: `curl -s https://api.rorasocial.com/health`.
+- This session's green: idFirstW2 15/15, W1RelationalTwinPg 8/8, ConfigCorePg 134, Phase3Pg 18, D024 12, resolver/translator 31, shadowParity 17, canonicalize 6, phase3Ops 16, writerCutover 14, adminPatch 7, opHardening 5, ConfigCoreOffline 103, mutationRegistry 17, projectionRepair 4, builder 99/56/209, recipeInstance 35, check:syntax PASS.
 
 ## NEXT ACTION
-Start Gate G (ID-first W-2) or Gate H (atomic W-3) — both migration-bearing; develop offline + PG-prove. Also close Gate E relational-twin (fold into a mutation-wrapper migration alongside the same file family). Keep maintenance ON. Do NOT touch production until Gate O.
+Start **Gate H — atomic W-3 recipe migration** (`verseService.migrateVerseRecipeHandler`). Current = Config Core commit precedes non-atomic archive/insert of recipe instance (recon P1, D-029). Make it one transaction (likely a new transactional RPC in the migration family): authz → lock verse/config/active recipe instance → validate target identity → build/resolve/compile target real-id projection → verify parity → archive prev instance → activate target → Config Core migration revision → stamp projection → event → commit together. Pinned legacy → 409 no writes. Authority flag OFF → typed authority-unavailable (not accidental legacy write). Failure-injection tests each boundary (§13). Develop offline + PG-prove.
+Also still open in Gate E: remainder #2–5 (client idempotency UUID [K], frontend structured senders, owner routes reject full afterConfig [J], §10 tests). Keep maintenance ON. Do NOT touch production until Gate O.
