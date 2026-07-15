@@ -14,13 +14,23 @@
 // allocate-then-atomically-initialize flow WITHOUT touching the live creation
 // path (W-2) and WITHOUT creating a second creation authority.
 //
-// DORMANCY: this primitive is disabled in production. It runs only when a
-// caller explicitly injects an `allocateIdentity` function (tests/fixtures) or
-// the VARIANT_ID_FIRST_ENABLED flag is set at an assigned cutover. Integration
-// into live creation is Phase 3; Creator v2 is Phase 10.
+// LIVE WIRING (Phase 3 CP-B, Gate G): `VARIANT_ID_FIRST_ENABLED` is no longer a
+// no-op. It is consumed per-request by the real creation path
+// (verseService.createVerseInstance via getRolloutFlags().idFirstEnabled): when
+// ON, an eligible (recipe-identified) Self-Verse is created in a HIDDEN
+// `provisioning` status (its stable numeric verse_id allocated first), then
+// canonicalized FAIL-CLOSED and activated only after canonical authority + a
+// valid runtime projection exist (see configCore/idFirstFinalize.js). That live
+// path reuses the existing atomic create machinery + canonicalizeVerse rather
+// than this standalone initializer, which remains a documented, contract-tested
+// primitive for the allocate-then-atomically-initialize flow. Flag OFF (default)
+// keeps the legacy create-then-canonicalize behavior byte-identical.
 
 import { configCoreService } from "./configCoreService.js";
 
+// Prefer getRolloutFlags().idFirstEnabled at call sites (dynamic, per-request).
+// This module-load constant is retained for the standalone initializer's dormant
+// guard and for documentation/tests.
 export const VARIANT_ID_FIRST_ENABLED = process.env.VARIANT_ID_FIRST_ENABLED === "1";
 
 // The ID-first contract, exposed for documentation + contract tests.

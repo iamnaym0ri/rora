@@ -37,6 +37,11 @@ export async function rpcApplyMutation(p) {
     p_events: p.events || [],
     p_compiled_payload: p.compiledPayload ?? null,
     p_payload_version: p.payloadVersion ?? null,
+    // Gate E relational-twin: mirror slug/visibility onto `verses` atomically with
+    // the canonical mutation. NULL (the default) leaves the columns untouched;
+    // supplied only when a W-1 owner patch changed a relational-twin control.
+    p_relational_slug: p.relationalSlug ?? null,
+    p_relational_visibility: p.relationalVisibility ?? null,
   });
   if (error) throw error;
   return firstRow(data);

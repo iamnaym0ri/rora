@@ -31,6 +31,10 @@ export const CONFIG_CORE_SQLSTATE = Object.freeze({
   stale_legacy_source: "VL017",
   builder_config_frozen: "VL018",
   cursor_conflict: "VL019",
+  // Gate E — W-1 relational-twin slug collision (verses.slug UNIQUE). Raised by
+  // apply_verse_config_mutation when the mirrored slug is already taken; the
+  // whole canonical mutation rolls back (no partial commit).
+  slug_taken: "VL020",
 });
 
 // Reverse map SQLSTATE -> code
@@ -59,6 +63,7 @@ export const CONFIG_CORE_MESSAGES = Object.freeze({
   stale_legacy_source: "The legacy configuration changed during migration. Retry.",
   builder_config_frozen: "This Verse is under canonical configuration; its legacy config is frozen.",
   cursor_conflict: "The event consumer cursor could not be advanced (conflict or regression).",
+  slug_taken: "That address is already taken. Choose a different slug.",
   // Node-level authorization code (owner-only enforcement; not a SQLSTATE).
   forbidden: "You are not permitted to change this Verse's configuration.",
   // Node-level D-023 owner-patch boundary codes (not SQLSTATEs).
@@ -101,6 +106,7 @@ export const DEFAULT_HTTP_STATUS = Object.freeze({
   stale_legacy_source: 409,
   builder_config_frozen: 409,
   cursor_conflict: 409,
+  slug_taken: 409,
   forbidden: 403,
   forbidden_owner_patch_key: 400,
   unknown_owner_patch_key: 400,

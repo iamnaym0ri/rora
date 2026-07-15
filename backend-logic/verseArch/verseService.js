@@ -154,6 +154,7 @@ import { canonicalToCompilerInput, translateLegacyToCanonical } from "./configCo
 import { buildCanonicalAdminMutation } from "./configCore/adminPatchCanonical.js";
 import { validateOwnerBuilderPatch } from "./configCore/mutationCommandRegistry.js";
 import { canonicalizeVerse, CANON_RESULT } from "./configCore/canonicalizeVerse.js";
+import { finalizeIdFirstEligibleVerse, ID_FIRST_STATUS } from "./configCore/idFirstFinalize.js";
 import { broadcastVerseConfigInvalidation } from "./configCore/invalidationBroadcast.js";
 import {
   routeRecipeMigration,
@@ -15280,6 +15281,19 @@ export async function createVerseInstance(req, res) {
       compiledPayload: compiled_payload,
     });
 
+    // Variant Layer W-2. Gate G (D-028): ID-FIRST birth for eligible
+    // (recipe-identified) Self-Verses. The Verse is created HIDDEN
+    // (status='provisioning'), so its real numeric verse_id is allocated before
+    // canonical compilation; it is canonicalized FAIL-CLOSED and ACTIVATED only
+    // after canonical authority + a valid runtime projection exist. A failure
+    // leaves a hidden, cleanable record and returns a typed error — never an
+    // active eligible LEGACY Verse and never a 201 for an incomplete Verse.
+    // Flag OFF (default) or a non-recipe Verse => `initialStatus` is 'active' and
+    // the legacy create-then-canonicalize path below is byte-identical to before.
+    const vlFlags = getRolloutFlags();
+    const idFirstEligible = vlFlags.idFirstEnabled && identityFromCompile?.hasRecipe === true;
+    const initialStatus = idFirstEligible ? ID_FIRST_STATUS.PROVISIONING : "active";
+
     // Build the room seed array for the RPC. Mirrors the legacy seeding
     // loop: walk declared chatRooms, match each against the manifest's
     // starterStructure by lowercased slug/name, attach the manifest's
@@ -15322,7 +15336,7 @@ export async function createVerseInstance(req, res) {
         slug:           builder_config.slug,
         templateKey:    template_key,
         visibility:     builder_config.privacy || "invite_only",
-        status:         "active",
+        status:         initialStatus,
         isPredefined:   false,
         builderConfig:  builder_config,
         compiledPayload: compiled_payload,
@@ -15367,7 +15381,7 @@ export async function createVerseInstance(req, res) {
         slug: builder_config.slug,
         template_key,
         visibility: builder_config.privacy || "invite_only",
-        status: "active",
+        status: initialStatus,
         builder_config,
         compiled_payload,
         payload_version: 1,
@@ -15578,34 +15592,68 @@ export async function createVerseInstance(req, res) {
         "Open Hours Cadence seed threw — verse created without a seeded cadence");
     }
 
-    // Variant Layer W-2 cutover. When authority-aware creation is enabled and
-    // this new Verse has recipe identity, upgrade it from legacy to canonical
-    // config IN THIS REQUEST (create-then-canonicalize) before returning, so no
-    // eligible Verse is left born on split/legacy authority (§17). The Verse was
-    // just created legacy-COMPLETE (fully functional); canonicalizeVerse is
-    // idempotent, atomic, and shadow-parity-gated. Best-effort by design: any
-    // non-success leaves the Verse on the complete, working legacy lane — never
-    // a partial state — and is logged. New verses without recipe identity stay
-    // legacy (never guessed). Flag OFF (default) => this block is skipped.
-    try {
-      const vlFlags = getRolloutFlags();
-      const hasRecipeIdentity = identityFromCompile?.hasRecipe === true || !!recipeInstance;
-      if (vlFlags.authorityAwareWriters && hasRecipeIdentity && newVerse?.verse_id) {
-        const canonResult = await canonicalizeVerse({
-          service: configCoreService,
-          model: configCoreModel,
-          verseId: newVerse.verse_id,
-          actorId: userId,
-          payloadVersion: newVerse.payload_version || 1,
+    // Variant Layer W-2 authority. Two mutually-exclusive paths:
+    //
+    //  ID-FIRST (Gate G, D-028): the Verse was created HIDDEN. Canonicalize
+    //  FAIL-CLOSED, verify the D-026 invariants (canonical authority + a valid
+    //  top-level runtime projection), and ACTIVATE only when complete. Any failure
+    //  leaves a hidden, cleanable record (status='failed'/'provisioning') and
+    //  returns a typed error — NEVER a 201 for an incomplete Verse and NEVER an
+    //  active eligible LEGACY Verse.
+    //
+    //  LEGACY (flag OFF / non-recipe Verse): create-then-canonicalize, best-effort,
+    //  exactly as before. The Verse is already active + fully functional; a
+    //  non-success leaves it on the working legacy lane and is logged. New Verses
+    //  without recipe identity stay legacy (never guessed).
+    if (idFirstEligible && newVerse?.verse_id) {
+      const finalizeOutcome = await finalizeIdFirstEligibleVerse({
+        verseId: newVerse.verse_id,
+        deps: {
+          canonicalize: () => canonicalizeVerse({
+            service: configCoreService,
+            model: configCoreModel,
+            verseId: newVerse.verse_id,
+            actorId: userId,
+            payloadVersion: newVerse.payload_version || 1,
+          }),
+          readConfigFull: (id) => configCoreModel.readVerseConfigFull(id),
+          readStoredProjection: (id) => verseModel.fetchVersePayload(id),
+          setVerseStatus: (id, status) => verseModel.setVerseStatus(id, status),
+          logger,
+        },
+      });
+      if (!finalizeOutcome.activated) {
+        logger.warn(
+          { verseId: newVerse.verse_id, traceId, finalizeOutcome: { stage: finalizeOutcome.stage, canonResult: finalizeOutcome.canonResult || null, reason: finalizeOutcome.reason || null } },
+          "W-2 ID-first finalization did not activate — Verse left in a hidden, cleanable state (no 201)"
+        );
+        return res.status(503).json({
+          error: "Verse creation could not be completed. No partial Verse was published; please retry.",
+          code: "verse_provisioning_failed",
+          traceId,
         });
-        if (canonResult.result !== CANON_RESULT.CANONICALIZED && canonResult.result !== CANON_RESULT.ALREADY_CANONICAL) {
-          logger.warn({ verseId: newVerse.verse_id, traceId, canonResult: { result: canonResult.result, reason: canonResult.reason || null } },
-            "W-2 create-then-canonicalize did not canonicalize — verse remains on the legacy lane");
-        }
       }
-    } catch (canonErr) {
-      logger.warn({ err: canonErr, verseId: newVerse?.verse_id, traceId, where: "createVerseInstance.canonicalize" },
-        "W-2 canonicalize threw — verse remains on the legacy lane");
+      newVerse.status = ID_FIRST_STATUS.ACTIVE;
+    } else {
+      try {
+        const hasRecipeIdentity = identityFromCompile?.hasRecipe === true || !!recipeInstance;
+        if (vlFlags.authorityAwareWriters && hasRecipeIdentity && newVerse?.verse_id) {
+          const canonResult = await canonicalizeVerse({
+            service: configCoreService,
+            model: configCoreModel,
+            verseId: newVerse.verse_id,
+            actorId: userId,
+            payloadVersion: newVerse.payload_version || 1,
+          });
+          if (canonResult.result !== CANON_RESULT.CANONICALIZED && canonResult.result !== CANON_RESULT.ALREADY_CANONICAL) {
+            logger.warn({ verseId: newVerse.verse_id, traceId, canonResult: { result: canonResult.result, reason: canonResult.reason || null } },
+              "W-2 create-then-canonicalize did not canonicalize — verse remains on the legacy lane");
+          }
+        }
+      } catch (canonErr) {
+        logger.warn({ err: canonErr, verseId: newVerse?.verse_id, traceId, where: "createVerseInstance.canonicalize" },
+          "W-2 canonicalize threw — verse remains on the legacy lane");
+      }
     }
 
     return res.status(201).json({
@@ -15985,6 +16033,9 @@ export async function updateVerseAdminConfig(req, res) {
     // projection, or any hash. Unknown/forbidden keys are rejected HERE, before
     // any merge, so an arbitrary legacy builder key can never enter canonical
     // config. The legacy lane (flag off / non-canonical) is unchanged.
+    // Gate E: which incoming keys carry a relational twin (slug/privacy) that must
+    // be mirrored onto verses.slug/visibility atomically with the canonical write.
+    let ownerPatchRelationalTwins = [];
     if (vlAuthority.canonical) {
       const patchCheck = validateOwnerBuilderPatch(incomingConfig);
       if (!patchCheck.ok) {
@@ -15997,6 +16048,7 @@ export async function updateVerseAdminConfig(req, res) {
           }),
         );
       }
+      ownerPatchRelationalTwins = patchCheck.relationalTwins || [];
     }
 
     const governancePatchResult = normalizeIncomingGovernancePatch(req.body?.governance);
@@ -16190,6 +16242,16 @@ export async function updateVerseAdminConfig(req, res) {
       const idempotencyKey = (req.body && typeof req.body.idempotencyKey === "string" && req.body.idempotencyKey.trim())
         ? req.body.idempotencyKey.trim()
         : `w1:${verseId}:${traceId}`;
+      // Gate E relational-twin: when the owner patch changed slug or privacy,
+      // mirror them onto verses.slug/visibility ATOMICALLY inside the mutation
+      // wrapper (else canonical routing/access columns diverge from the config).
+      // Server-derived from the merged surface; passed only for the changed twins.
+      const relationalSlug = ownerPatchRelationalTwins.includes("slug")
+        ? (typeof mergedConfig.slug === "string" ? mergedConfig.slug : null)
+        : null;
+      const relationalVisibility = ownerPatchRelationalTwins.includes("privacy")
+        ? (typeof mergedConfig.privacy === "string" ? mergedConfig.privacy : null)
+        : null;
       try {
         const mutationResult = await configCoreService.applyMutation({
           verseId,
@@ -16203,6 +16265,8 @@ export async function updateVerseAdminConfig(req, res) {
           idempotencyKey,
           compiledPayload: compiled_payload,
           payloadVersion: nextPayloadVersion,
+          relationalSlug,
+          relationalVisibility,
           events: [{ eventType: "config.applied", subjectType: "verse", subjectId: String(verseId), privacyClass: "internal", payload: {} }],
         });
         // Best-effort Realtime stale-signal (gated; never blocks the response).

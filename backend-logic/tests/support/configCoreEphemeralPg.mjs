@@ -93,6 +93,9 @@ export async function startConfigCorePg({ applyPhase3 = false } = {}) {
   // Minimal `verses` stub so the migration FKs + init predefined-checks resolve.
   // Phase 3 also needs builder_config + compiled_payload + payload_version
   // (the write-guard trigger and co-transactional projection stamp touch them).
+  // `visibility` mirrors production (the Gate E relational-twin wrapper mirrors
+  // slug/visibility onto this table); `status` supports the ID-first hidden
+  // provisioning lifecycle (Gate G). Neither column has a CHECK in production.
   await admin.query(`
     CREATE TABLE verses (
       id              integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -101,6 +104,7 @@ export async function startConfigCorePg({ applyPhase3 = false } = {}) {
       slug            text NOT NULL DEFAULT 'stub',
       template_key    text NOT NULL DEFAULT 'aesthetic_club',
       status          text NOT NULL DEFAULT 'active',
+      visibility      text NOT NULL DEFAULT 'invite_only',
       is_predefined   boolean NOT NULL DEFAULT false,
       builder_config  jsonb,
       compiled_payload jsonb,

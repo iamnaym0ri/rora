@@ -154,6 +154,12 @@ export function makeConfigCoreService(deps = {}) {
       events = [],
       compiledPayload = null,
       payloadVersion = null,
+      // Gate E relational-twin (W-1): server-derived slug/visibility mirrored onto
+      // `verses` atomically with the canonical mutation. Passed by the W-1 handler
+      // ONLY when the owner patch changed a relational-twin control (slug/privacy);
+      // null otherwise (the columns are left untouched).
+      relationalSlug = null,
+      relationalVisibility = null,
     } = input;
 
     try {
@@ -186,6 +192,7 @@ export function makeConfigCoreService(deps = {}) {
         mutationClass, patch, afterConfig, afterConfigHash, effectiveHash, touchedPaths: normTouched,
         impact, sideEffectClass, idempotencyKey, idempotencyFingerprint, rollbackOf,
         events: normEvents, compiledPayload, payloadVersion,
+        relationalSlug, relationalVisibility,
       });
       return { revision: Number(row.revision), replayed: row.replayed === true, impact, effectiveHash };
     } catch (err) {

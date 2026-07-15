@@ -3093,6 +3093,9 @@ export async function fetchMyVerses(userId) {
 // Returns browsable library verses. Inclusion rule:
 //   - exclude visibility='private'
 //   - exclude terminal statuses when they exist (archived/deleted/removed)
+//   - exclude ID-first HIDDEN birth statuses (provisioning/failed) so an eligible
+//     Verse being born (Gate G, D-028) never leaks before it is activated, and a
+//     failed provisioning record is never discoverable
 //   - include predefined verses and user-created verses
 // Supports an optional ilike search on name/slug/tagline and an exact
 // template_key filter. Ranking is intentionally not implemented here.
@@ -3101,7 +3104,7 @@ export async function fetchDiscoverUserVerses({ query, templateKey, limit = 30 }
     .from("verses")
     .select("verse_id, slug, template_key, visibility, status, builder_config, compiled_payload, is_predefined")
     .not("visibility", "eq", "private")
-    .not("status", "in", '("archived","deleted","removed")')
+    .not("status", "in", '("archived","deleted","removed","provisioning","failed")')
     .order("verse_id", { ascending: false })
     .limit(Math.max(1, Math.min(Number(limit) || 30, 60)));
 
@@ -3150,6 +3153,21 @@ export async function patchVerseAdminConfig(verseId, patch) {
     .update(patch)
     .eq("verse_id", verseId)
     .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+// Gate G (ID-first W-2): flip a Verse lifecycle status. Used to activate a hidden
+// `provisioning` eligible Verse only after canonical authority + a valid runtime
+// projection exist, and to mark a failed birth as a hidden, cleanable `failed`
+// record. Never touches builder_config, so the VL018 freeze trigger is unaffected.
+export async function setVerseStatus(verseId, status) {
+  const { data, error } = await supabase
+    .from("verses")
+    .update({ status })
+    .eq("verse_id", verseId)
+    .select("verse_id, status")
     .single();
   if (error) throw error;
   return data;
