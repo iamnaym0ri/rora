@@ -39,6 +39,7 @@ import {
   ConfigProviderError,
   PROJECTION_SOURCE,
   CONFIG_LANES,
+  classifyEntryFallback,
 } from "../verseArch/configCore/configProvider.js";
 import { translateLegacyToCanonical, canonicalToCompilerInput } from "../verseArch/configCore/legacyTranslator.js";
 
@@ -250,8 +251,12 @@ await ok("B1 verse entry consults the provider in BOTH flag states; canonical ru
   assert.ok(svcSrc.includes("getVerseRuntimeProjection(verseId, { flags: getRolloutFlags() })"), "entry passes flags to the provider");
   assert.ok(svcSrc.includes("...entryProjection,"), "response spreads the provider-derived projection");
   assert.ok(/canonical_runtime_error/.test(svcSrc), "canonical runtime error fails closed (503), not a legacy/builder fallback");
-  // The soft-fall only ever touches verseRow.compiled_payload — never builder_config.
-  assert.ok(svcSrc.includes("canonicalRuntimeProjectionSoft"), "transient provider error soft-falls to the stored column, never builder_config");
+  // Carried item #2: an UNEXPECTED provider error no longer blindly serves the
+  // stored column — it classifies authority+revision (classifyEntryFallback) and
+  // fails closed for an unsafe canonical projection / unknown authority.
+  assert.ok(svcSrc.includes("classifyEntryFallback("), "unexpected provider error classifies the entry fallback");
+  assert.ok(svcSrc.includes("canonicalRuntimeProjectionFailClosed"), "unsafe canonical fallback / unknown authority fails closed (503)");
+  assert.ok(svcSrc.includes("verse.canonicalRuntimeProjectionSoftClassified"), "classified soft-fall serves the stored column only when safe, never builder_config");
 });
 
 await ok("B2 controlOverview uses effective canonical values (not frozen builder_config) for canonical rows", () => {
@@ -263,6 +268,132 @@ await ok("B2 controlOverview uses effective canonical values (not frozen builder
 await ok("B3 getMyVerses excludes provisioning/failed hidden-status rows from the owner list", () => {
   assert.ok(svcSrc.includes("ID_FIRST_HIDDEN_STATUSES"), "imports the hidden-status set");
   assert.ok(/isHiddenStatus/.test(svcSrc), "filters owned/joined by hidden status");
+});
+
+console.log("\nC. classifyEntryFallback — transient-provider-error entry fallback (carried item #2)");
+// The entry path calls this ONLY after an UNEXPECTED provider error (not
+// canonical_runtime_error). It decides whether the row's already-loaded stored
+// compiled_payload may be served, from authority + revision — never builder_config.
+
+const canonRowFull = (rev = 2, compiledRev = 2) => ({ config_authority: "canonical", config_revision: rev, compiled_config_revision: compiledRev });
+
+await ok("C1 predefined -> serve stored (isolated, deliberate)", () => {
+  const d = classifyEntryFallback({ isPredefined: true, configRow: undefined, storedPayload: wrapperStored, verseId: VID });
+  assert.equal(d.serveStored, true);
+  assert.equal(d.reason, "predefined");
+});
+
+await ok("C2 legacy authority (configRow=null, no canonical row) -> serve stored", () => {
+  const d = classifyEntryFallback({ isPredefined: false, configRow: null, storedPayload: validStored, verseId: VID });
+  assert.equal(d.serveStored, true);
+  assert.equal(d.reason, "legacy_authority");
+});
+
+await ok("C2b explicit legacy authority (config_authority='legacy') -> serve stored", () => {
+  const d = classifyEntryFallback({ isPredefined: false, configRow: { config_authority: "legacy" }, storedPayload: wrapperStored, verseId: VID });
+  assert.equal(d.serveStored, true);
+  assert.equal(d.reason, "legacy_authority");
+});
+
+await ok("C3 canonical + VALID revision-matched stored -> serve stored (last-known-good)", () => {
+  const d = classifyEntryFallback({ isPredefined: false, configRow: canonRowFull(2, 2), storedPayload: validStored, verseId: VID });
+  assert.equal(d.serveStored, true);
+  assert.equal(d.reason, "canonical_last_known_good");
+});
+
+await ok("C4 canonical + INVALID (wrapper) stored -> FAIL CLOSED", () => {
+  const d = classifyEntryFallback({ isPredefined: false, configRow: canonRowFull(2, 2), storedPayload: wrapperStored, verseId: VID });
+  assert.equal(d.serveStored, false);
+  assert.equal(d.reason, "canonical_invalid_projection");
+});
+
+await ok("C5 canonical + STALE (compiled_config_revision mismatch) stored -> FAIL CLOSED", () => {
+  const d = classifyEntryFallback({ isPredefined: false, configRow: canonRowFull(3, 2), storedPayload: validStored, verseId: VID });
+  assert.equal(d.serveStored, false);
+  assert.equal(d.reason, "canonical_stale_projection");
+});
+
+await ok("C5b canonical + WRONG numeric id stored -> FAIL CLOSED (invalid projection)", () => {
+  const wrongId = { ...validStored, id: VID + 1 };
+  const d = classifyEntryFallback({ isPredefined: false, configRow: canonRowFull(2, 2), storedPayload: wrongId, verseId: VID });
+  assert.equal(d.serveStored, false);
+  assert.equal(d.reason, "canonical_invalid_projection");
+});
+
+await ok("C6 canonical + MISSING stored payload (null) -> FAIL CLOSED (missing)", () => {
+  const d = classifyEntryFallback({ isPredefined: false, configRow: canonRowFull(2, 2), storedPayload: null, verseId: VID });
+  assert.equal(d.serveStored, false);
+  assert.equal(d.reason, "canonical_missing_projection");
+});
+
+await ok("C7 unknown authority (configRow=undefined, read failed) -> FAIL CLOSED", () => {
+  // Even with a shape-valid stored projection, an unresolved authority cannot
+  // prove the row is legacy, so it must not be served.
+  const d = classifyEntryFallback({ isPredefined: false, configRow: undefined, storedPayload: validStored, verseId: VID });
+  assert.equal(d.serveStored, false);
+  assert.equal(d.reason, "unknown_authority");
+});
+
+await ok("C8 fail-closed decisions never leak config content in the reason", () => {
+  const d = classifyEntryFallback({ isPredefined: false, configRow: canonRowFull(2, 2), storedPayload: wrapperStored, verseId: VID });
+  const blob = JSON.stringify(d);
+  assert.ok(!blob.includes("CANON") && !blob.includes("POISON"), "reason is a stable classification, not config content");
+});
+
+console.log("\nD. Runtime fallback (Gate L §17) — consolidated last-known-good invariants");
+// The three §17 runtime-fallback bullets, asserted directly over the provider +
+// the entry classifier so the closure report can cite ONE runtime-fallback proof.
+
+await ok("D1 a VALID revision-matched canonical projection MAY serve as last-known-good (both flag states)", async () => {
+  for (const flag of [true, false]) {
+    const provider = makeConfigProvider(fakeModel({ ownership: canonicalOwnership, configFull: canonicalRow(2, 2), stored: validStored }),
+      { compileProjection: recordingCompiler({ calls: [] }), onAlert: () => {} });
+    const v = await provider.getVerseRuntimeProjection(VID, { flags: { canonicalProviderEnabled: flag } });
+    assert.equal(v.source, PROJECTION_SOURCE.STORED, `flag=${flag} serves the validated last-known-good`);
+    assert.equal(v.projection, validStored);
+  }
+  // The entry classifier agrees: a validated revision-matched canonical row is safe.
+  const d = classifyEntryFallback({ isPredefined: false, configRow: canonRowFull(2, 2), storedPayload: validStored, verseId: VID });
+  assert.equal(d.serveStored, true);
+});
+
+await ok("D2 a MALFORMED or STALE canonical projection may NOT be served as last-known-good", async () => {
+  // provider ON: recomputed (never the stored malformed/stale value).
+  for (const stored of [wrapperStored /*malformed*/]) {
+    const provider = makeConfigProvider(fakeModel({ ownership: canonicalOwnership, configFull: canonicalRow(2, 2), stored }),
+      { compileProjection: recordingCompiler({ calls: [] }), onAlert: () => {} });
+    const v = await provider.getVerseRuntimeProjection(VID, { flags: { canonicalProviderEnabled: true } });
+    assert.notEqual(v.source, PROJECTION_SOURCE.STORED, "malformed stored is NOT served");
+  }
+  // provider OFF: no recompute -> fail closed (never serve the malformed/stale value).
+  const providerOff = makeConfigProvider(fakeModel({ ownership: canonicalOwnership, configFull: canonicalRow(3, 2), stored: validStored /*stale stamp*/ }),
+    { compileProjection: recordingCompiler({ calls: [] }), onAlert: () => {} });
+  await assert.rejects(() => providerOff.getVerseRuntimeProjection(VID, { flags: { canonicalProviderEnabled: false } }), (e) => e && e.code === "canonical_runtime_error");
+  // The entry classifier likewise refuses malformed + stale canonical fallbacks.
+  assert.equal(classifyEntryFallback({ isPredefined: false, configRow: canonRowFull(2, 2), storedPayload: wrapperStored, verseId: VID }).serveStored, false);
+  assert.equal(classifyEntryFallback({ isPredefined: false, configRow: canonRowFull(3, 2), storedPayload: validStored, verseId: VID }).serveStored, false);
+});
+
+await ok("D3 canonical provider failure NEVER reactivates builder_config authority", async () => {
+  // Recompute path uses CANONICAL config, never the POISON builder_config.
+  const rec = { calls: [] };
+  const provider = makeConfigProvider(fakeModel({ ownership: canonicalOwnership, configFull: canonicalRow(2, 2), stored: wrapperStored }),
+    { compileProjection: recordingCompiler(rec), onAlert: () => {} });
+  const v = await provider.getVerseRuntimeProjection(VID, { flags: { canonicalProviderEnabled: true } });
+  assert.equal(v.projection.__compiledFromName, "CANON");
+  assert.notEqual(v.projection.__compiledFromName, "POISON_LEGACY");
+  // OFF + malformed fails closed rather than reading builder_config.
+  const providerOff = makeConfigProvider(fakeModel({ ownership: canonicalOwnership, configFull: canonicalRow(2, 2), stored: wrapperStored }),
+    { compileProjection: recordingCompiler({ calls: [] }), onAlert: () => {} });
+  await assert.rejects(() => providerOff.getVerseRuntimeProjection(VID, { flags: { canonicalProviderEnabled: false } }), (e) => e && e.code === "canonical_runtime_error");
+  // Source-gate: the entry soft-fall classifies AUTHORITY (readVerseConfigFull,
+  // which selects the canonical config — not builder_config) and serves the
+  // verses.compiled_payload column. It NEVER calls readVerseBuilderState (the only
+  // reader that would surface builder_config), so builder authority cannot reactivate.
+  const softFallRegion = svcSrc.slice(svcSrc.indexOf("canonicalRuntimeProjectionFallbackAuthority") - 500, svcSrc.indexOf("canonicalRuntimeProjectionSoftClassified") + 260);
+  assert.ok(softFallRegion.includes("configCoreModel.readVerseConfigFull"), "entry fallback classifies authority via readVerseConfigFull");
+  assert.ok(softFallRegion.includes("storedPayload: verseRow.compiled_payload"), "fallback classifies the verses.compiled_payload column");
+  assert.ok(!softFallRegion.includes("readVerseBuilderState"), "entry fallback NEVER reads builder state (no builder_config reactivation)");
 });
 
 console.log(`\nGATE I CANONICAL PROVIDER CONTRACT: ${pass} passed, ${fail} failed`);

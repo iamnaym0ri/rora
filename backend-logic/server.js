@@ -26,6 +26,10 @@ import { rolloutFlagsSnapshot } from "./verseArch/configCore/rolloutFlags.js";
 // Variant Layer background workers (durable event poller + recurring drift scan);
 // gated by their rollout flags, started after listen. See backgroundWorkers.js.
 import { startVariantLayerWorkers } from "./verseArch/configCore/backgroundWorkers.js";
+// Gate L (§17) — safe worker last-success summaries + exact deployed backend SHA
+// for /health. Aggregate-safe (counts/timestamps only; no ids/secrets/config).
+import { getPublicWorkerHealth } from "./verseArch/configCore/workerObservability.js";
+import { getDeployedVersion } from "./shared/deploymentVersion.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -125,40 +129,12 @@ app.use(express.json({ limit: "2mb" }));
 app.use(cookieParser());
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-// ─── Health check (before auth middleware) ───────────────────────────
-app.get("/health", async (req, res) => {
-  const checks = {};
-
-  // Supabase check
-  try {
-    const { error } = await supabase.from("rora").select("id").limit(1);
-    checks.supabase = error ? "unhealthy" : "healthy";
-  } catch { checks.supabase = "unhealthy"; }
-
-  // Session store check
-  try {
-    checks.sessionStore = req.sessionStore ? "healthy" : "unhealthy";
-  } catch { checks.sessionStore = "unhealthy"; }
-
-  // Redis check (skip if not configured)
-  if (process.env.REDIS_URL) {
-    try {
-      checks.redis = "healthy";
-    } catch { checks.redis = "unhealthy"; }
-  }
-
-  const allHealthy = Object.values(checks).every((v) => v === "healthy");
-  res.status(allHealthy ? 200 : 503).json({
-    status: allHealthy ? "ok" : "degraded",
-    checks,
-    // Variant Layer rollout-flag snapshot (booleans only; never secrets). Used
-    // to confirm the live authority-aware backend + which flags are enabled
-    // before/after the Gate F cutover.
-    variantLayer: rolloutFlagsSnapshot(),
-  });
-});
-
 // ─── Session store: Postgres in production, MemoryStore for local dev ────
+// Constructed BEFORE the /health route so the health check can probe the ACTUAL
+// configured store instance. The previous /health checked `req.sessionStore`,
+// which the session middleware only populates on requests it RUNS — and /health
+// is registered before app.use(session(...)), so it was always undefined => a
+// permanent false 503 (Gate L §17 P2). We now reference the store directly.
 const sessionConfig = {
   secret: SESSION_SECRET,
   resave: false,
@@ -171,7 +147,8 @@ const sessionConfig = {
   },
 };
 
-if (process.env.DATABASE_URL) {
+const expectsPgSessionStore = !!process.env.DATABASE_URL;
+if (expectsPgSessionStore) {
   const PgStore = connectPgSimple(session);
   sessionConfig.store = new PgStore({
     conString: process.env.DATABASE_URL,
@@ -183,6 +160,67 @@ if (process.env.DATABASE_URL) {
 } else {
   logger.warn("[session] No DATABASE_URL — using in-memory session store (dev only)");
 }
+const configuredSessionStore = sessionConfig.store || null;
+
+// Accurately check the CONFIGURED session store (Gate L §17):
+//   - Postgres store configured -> probe a store.get() to prove reachability;
+//   - production expected a Pg store but it is missing -> unhealthy (misconfig);
+//   - dev (no DATABASE_URL, express-session's built-in MemoryStore) -> healthy.
+async function sessionStoreHealthy() {
+  if (!configuredSessionStore) return !expectsPgSessionStore; // dev memory ok; missing-in-prod not ok
+  if (typeof configuredSessionStore.get !== "function") return true;
+  return await new Promise((resolve) => {
+    let settled = false;
+    const done = (ok) => { if (!settled) { settled = true; resolve(ok); } };
+    // Cap the probe so a hung store never hangs /health.
+    const timer = setTimeout(() => done(false), 2000);
+    if (typeof timer.unref === "function") timer.unref();
+    try {
+      configuredSessionStore.get("__vl_health_probe__", (err) => { clearTimeout(timer); done(!err); });
+    } catch { clearTimeout(timer); done(false); }
+  });
+}
+
+// ─── Health check (before auth middleware) ───────────────────────────
+app.get("/health", async (req, res) => {
+  const checks = {};
+
+  // Supabase check
+  try {
+    const { error } = await supabase.from("rora").select("id").limit(1);
+    checks.supabase = error ? "unhealthy" : "healthy";
+  } catch { checks.supabase = "unhealthy"; }
+
+  // Session store check — probes the CONFIGURED store, independent of middleware
+  // request order (fixes the permanent false 503).
+  try {
+    checks.sessionStore = (await sessionStoreHealthy()) ? "healthy" : "unhealthy";
+  } catch { checks.sessionStore = "unhealthy"; }
+
+  // Redis check (skip if not configured)
+  if (process.env.REDIS_URL) {
+    try {
+      checks.redis = "healthy";
+    } catch { checks.redis = "unhealthy"; }
+  }
+
+  const allHealthy = Object.values(checks).every((v) => v === "healthy");
+  const version = getDeployedVersion();
+  res.status(allHealthy ? 200 : 503).json({
+    status: allHealthy ? "ok" : "degraded",
+    checks,
+    // Exact deployed backend version so an operator can distinguish deployments
+    // (§17). A commit SHA is not a secret; never claimed from a local commit.
+    version: version.short,
+    deployedSha: version.sha,
+    // Variant Layer rollout-flag snapshot (booleans only; never secrets). Used
+    // to confirm the live authority-aware backend + which flags are enabled.
+    variantLayer: rolloutFlagsSnapshot(),
+    // Safe worker last-success summaries (§17): coarse status + timestamps +
+    // COUNTS + halted only — no cursor ids, verse ids, secrets, or config.
+    workers: getPublicWorkerHealth(),
+  });
+});
 
 app.use(session(sessionConfig));
 

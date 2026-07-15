@@ -335,6 +335,62 @@ export function makeConfigProvider(model, { compileProjection = compilePersisted
   return { getVerseConfigView, getVerseRuntimeProjection };
 }
 
+/**
+ * Entry-path fallback classifier (Phase 3 CP-B, carried item #2).
+ *
+ * When the runtime-projection provider throws an UNEXPECTED error at verse entry
+ * (i.e. NOT the deterministic `canonical_runtime_error`, which already fails
+ * closed) — for example a transient DB read failure that fired before the row
+ * could even be classified — the entry path must NOT blindly serve the row's
+ * already-loaded stored `compiled_payload`. It must decide, from the row's
+ * AUTHORITY + REVISION information, whether that stored projection is a safe
+ * value to serve:
+ *
+ *   - predefined            -> serve stored (isolated, deliberate);
+ *   - legacy / pinned       -> serve stored (deliberate legacy behavior);
+ *   - canonical             -> serve stored ONLY when it is a VALID,
+ *                              revision-matched last-known-good (the exact same
+ *                              rule the provider enforces on its own read path);
+ *                              anything else fails closed;
+ *   - unknown authority     -> fail closed (the authority read itself failed, so
+ *                              we cannot prove the stored projection is safe).
+ *
+ * `configRow` semantics (mirrors model.readVerseConfigFull):
+ *   - a canonical/legacy config object = the row's authority + revision state;
+ *   - null      = NO canonical config row exists (legacy / pinned authority);
+ *   - undefined = authority could NOT be determined (the read failed) -> unknown.
+ *
+ * This NEVER consults builder_config — a canonical row is only ever served from
+ * its own `verses.compiled_payload` when that column passes validation. PURE.
+ *
+ * @returns {{ serveStored: boolean, reason: string }}
+ */
+export function classifyEntryFallback({ isPredefined, configRow, storedPayload, verseId } = {}) {
+  if (isPredefined === true) return { serveStored: true, reason: "predefined" };
+  // The authority read itself failed — we cannot prove the stored projection is
+  // safe for a possibly-canonical row, so fail closed.
+  if (configRow === undefined) return { serveStored: false, reason: "unknown_authority" };
+  // No canonical config row (null) or explicit legacy authority -> deliberate
+  // legacy/pinned stored behavior is preserved.
+  if (configRow === null || configRow.config_authority !== "canonical") {
+    return { serveStored: true, reason: "legacy_authority" };
+  }
+  // Canonical row: only a validated, revision-matched last-known-good may serve.
+  const cls = classifyStoredProjection(storedPayload, verseId);
+  const revisionMatched =
+    configRow.compiled_config_revision != null &&
+    Number(configRow.compiled_config_revision) === Number(configRow.config_revision);
+  if (cls.valid && revisionMatched) {
+    return { serveStored: true, reason: "canonical_last_known_good" };
+  }
+  return {
+    serveStored: false,
+    reason: !cls.present
+      ? "canonical_missing_projection"
+      : (cls.valid ? "canonical_stale_projection" : "canonical_invalid_projection"),
+  };
+}
+
 // ── Production singleton ────────────────────────────────────────────────
 // Real Config Core model + a logger-backed operational alert for the D-026
 // recompute-on-read path. The alert is a durable WARN with a stable code so a

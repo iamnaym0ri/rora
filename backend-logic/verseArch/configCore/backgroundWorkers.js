@@ -29,6 +29,15 @@ import { drainConsumer, KNOWN_CONSUMERS as POLLER_CONSUMERS } from "./verseEvent
 import { runDriftScan } from "./configDriftJob.js";
 import { broadcastVerseConfigInvalidation } from "./invalidationBroadcast.js";
 import { TRANSLATOR_VERSION } from "./legacyTranslator.js";
+import {
+  recordWorkerStarted,
+  recordWorkerSucceeded,
+  recordWorkerFailed,
+} from "./workerObservability.js";
+import { getDeployedVersion } from "../../shared/deploymentVersion.js";
+
+// Observability worker keys (also the keys surfaced on /health).
+export const WORKER_KEYS = Object.freeze({ POLLER: "poller", DRIFT: "drift" });
 
 // Poller model over the durable cursor + events (service_role SELECT + the
 // SECURITY DEFINER advance RPC — no direct cursor DML).
@@ -80,28 +89,42 @@ let driftTimer = null;
 
 async function pollerTick() {
   if (!getRolloutFlags().eventPollerEnabled) return;
+  const version = getDeployedVersion().short;
+  recordWorkerStarted(WORKER_KEYS.POLLER, { deploymentVersion: version });
   try {
     const r = await drainConsumer({ model: pollerModel, consumerName: POLLER_CONSUMERS.INVALIDATION, handler: invalidationHandler, batchSize: 100, maxBatches: 20 });
+    // Durable last-success evidence: the cursor persists in event_consumer_cursors;
+    // the registry records the queryable timestamp + counts (no event contents).
+    recordWorkerSucceeded(WORKER_KEYS.POLLER, {
+      processed: r.totalProcessed, cursor: r.cursor, halted: r.halted, poisonEventId: r.poisonEventId,
+    });
     if (r.halted) {
-      logger.error({ context: "vl.poller", consumer: POLLER_CONSUMERS.INVALIDATION, poisonEventId: r.poisonEventId, cursor: r.cursor }, "Variant Layer poller HALTED on a poison event");
+      logger.error({ context: "vl.poller", consumer: POLLER_CONSUMERS.INVALIDATION, poisonEventId: r.poisonEventId, cursor: r.cursor, deploymentVersion: version }, "Variant Layer poller HALTED on a poison event");
     } else if (r.totalProcessed > 0) {
-      logger.info({ context: "vl.poller", consumer: POLLER_CONSUMERS.INVALIDATION, processed: r.totalProcessed, cursor: r.cursor }, "Variant Layer poller processed events");
+      logger.info({ context: "vl.poller", consumer: POLLER_CONSUMERS.INVALIDATION, processed: r.totalProcessed, cursor: r.cursor, deploymentVersion: version }, "Variant Layer poller processed events");
     }
   } catch (err) {
+    recordWorkerFailed(WORKER_KEYS.POLLER, { error: err });
     logger.warn({ context: "vl.poller", err: String(err && err.message) }, "Variant Layer poller tick failed (will retry next interval)");
   }
 }
 
 async function driftTick() {
   if (!getRolloutFlags().driftJobEnabled) return;
+  const version = getDeployedVersion().short;
+  recordWorkerStarted(WORKER_KEYS.DRIFT, { deploymentVersion: version });
   try {
     const r = await runDriftScan({ model: driftModel, expectedTranslatorVersion: TRANSLATOR_VERSION });
+    // Durable, timestamped evidence of a distinct scheduled run (the log line);
+    // the registry records the queryable last-started/succeeded + scanned/alerts.
+    recordWorkerSucceeded(WORKER_KEYS.DRIFT, { scanned: r.scanned, alertCount: r.alerts.length });
     if (r.alerts.length > 0) {
-      logger.error({ context: "vl.drift", scanned: r.scanned, alerts: r.alerts.map((a) => ({ verseId: a.verseId, status: a.status })), classified: r.classified }, "Variant Layer drift scan RAISED alerts (unexpected legacy-source change)");
+      logger.error({ context: "vl.drift", scanned: r.scanned, alerts: r.alerts.map((a) => ({ verseId: a.verseId, status: a.status })), classified: r.classified, deploymentVersion: version }, "Variant Layer drift scan RAISED alerts (unexpected legacy-source change)");
     } else {
-      logger.info({ context: "vl.drift", scanned: r.scanned, ok: r.ok, classified: r.classified }, "Variant Layer drift scan clean");
+      logger.info({ context: "vl.drift", scanned: r.scanned, ok: r.ok, classified: r.classified, deploymentVersion: version }, "Variant Layer drift scan clean");
     }
   } catch (err) {
+    recordWorkerFailed(WORKER_KEYS.DRIFT, { error: err });
     logger.warn({ context: "vl.drift", err: String(err && err.message) }, "Variant Layer drift scan tick failed (will retry next interval)");
   }
 }

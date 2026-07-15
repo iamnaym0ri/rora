@@ -26,6 +26,11 @@ import {
   rowValue,
 } from "../../commands/recipeLiveContext.js";
 import { resourceSnapshotDisplayRows } from "../../api/channelResourceShelf.js";
+import {
+  structuredConfigRoutesEnabled,
+  submitOwnerConfigMutation,
+  generateIdempotencyKey,
+} from "../../verses/configCore/ownerConfigMutationAdapter.js";
 import "../../verse.css";
 
 // ─── Sheet registry ────────────────────────────────────────────────────────
@@ -1310,6 +1315,10 @@ function DesignCustomizeSheet({ ctx, close }) {
   const [done, setDone] = useState(false);
   const [preset, setPreset] = useState("");
   const [customAccent, setCustomAccent] = useState(false);
+  // Variant Layer Gate J (§15) — one stable client idempotency UUID per SAVE
+  // action, reused on retry (cleared on success so the next distinct edit mints a
+  // fresh one). D-011: a retry of the same action never mints a second revision.
+  const idempotencyRef = useRef(null);
   const accentSwatches = [
     { key: "amber", label: "Amber", value: "#f1b842" },
     { key: "blue", label: "Blue", value: "#5aa9ff" },
@@ -1363,25 +1372,39 @@ function DesignCustomizeSheet({ ctx, close }) {
     setBusy(true);
     setError("");
     try {
-      // Attempt to PATCH the verse with the new designProfile. This
-      // requires the verse-update endpoint to accept builder_config
-      // partials; if it 404s/501s, we surface a preview-only message
-      // (the tokens still preview live via verseManifest after refetch).
       const submitProfile = preset ? { preset, ...profile } : { ...profile };
-      await axios.patch(`/verses/${ctx.verseId}/admin/config`, {
-        builder_config: { designProfile: submitProfile },
-      });
+      if (structuredConfigRoutesEnabled()) {
+        // Variant Layer Gate J (§15) — send the design change as a structured
+        // owner operation to the SAFE Config Core route (server derives all
+        // authority). Reuse a ref-stable idempotency UUID so a retry after a
+        // transient failure never mints a second revision.
+        if (!idempotencyRef.current) idempotencyRef.current = generateIdempotencyKey();
+        await submitOwnerConfigMutation({
+          verseId: ctx.verseId,
+          operations: [{ key: "designProfile", value: submitProfile }],
+          idempotencyKey: idempotencyRef.current,
+        });
+      } else {
+        // Legacy /admin/config edge (still authoritative until Gate O flips
+        // VITE_VARIANT_CONFIG_CORE_ROUTES). If it 404s/501s, we surface a
+        // preview-only message (tokens still preview live after refetch).
+        await axios.patch(`/verses/${ctx.verseId}/admin/config`, {
+          builder_config: { designProfile: submitProfile },
+        });
+      }
+      idempotencyRef.current = null; // success -> next distinct edit gets a fresh UUID
       if (typeof refetchVerse === "function") {
         await refetchVerse().catch(() => {});
       }
       ctx.completeSetupTask?.("customize-design");
       setDone(true);
     } catch (e) {
-      const code = e?.response?.status;
+      // Keep idempotencyRef so a manual retry of THIS save reuses the same UUID.
+      const code = e?.status || e?.response?.status;
       if (code === 501 || code === 404) {
         setError("Design preview saved locally. Server persistence for design changes lands in the next build.");
       } else {
-        setError(e?.response?.data?.error || "Couldn't save design.");
+        setError(e?.message || e?.response?.data?.error || "Couldn't save design.");
       }
     } finally {
       setBusy(false);

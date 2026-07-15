@@ -35,6 +35,11 @@ import { useTrackerChangeIndicator } from "./verses/aestheticTrackerSignal.js";
 // + secret). A stale signal triggers an authoritative refetchVerse — the broadcast
 // is never applied as configuration.
 import { useVerseConfigInvalidation } from "./verses/configInvalidation/useVerseConfigInvalidation.js";
+import {
+  structuredConfigRoutesEnabled,
+  submitOwnerConfigMutation,
+  generateIdempotencyKey,
+} from "./verses/configCore/ownerConfigMutationAdapter.js";
 import "./verses/aestheticPhone/verse-aesthetic-phone.css";
 import "./verseNav.css";
 
@@ -3027,19 +3032,29 @@ export default function VerseNav() {
         }
 
         case "RESET_DESIGN_TO_DEFAULT": {
-          // PHASE 11UX Phase 4 — Owner-only. Sends an empty designProfile
-          // to admin/config which makes the compiler fall back to the
-          // variant's designDefaults. refetchVerse pulls the recompiled
-          // tokens so the verse re-renders with the variant baseline.
+          // PHASE 11UX Phase 4 — Owner-only. Sends an empty designProfile so the
+          // compiler falls back to the variant's designDefaults. refetchVerse
+          // pulls the recompiled tokens so the verse re-renders with the baseline.
           if (currentUserRole !== "owner") {
             toast.error("Only the owner can reset the design.");
             break;
           }
           if (!resolvedVerseId) break;
-          axios
-            .patch(`/verses/${resolvedVerseId}/admin/config`, {
-              builder_config: { designProfile: {} },
-            })
+          // Variant Layer Gate J (§15) — send the reset as a structured owner
+          // operation to the SAFE Config Core route when enabled (server derives
+          // all authority); one idempotency UUID per dispatch (reset is idempotent
+          // and the client retries once on stale with the same UUID). Falls back
+          // to the legacy /admin/config edge until VITE_VARIANT_CONFIG_CORE_ROUTES.
+          const resetReq = structuredConfigRoutesEnabled()
+            ? submitOwnerConfigMutation({
+                verseId: resolvedVerseId,
+                operations: [{ key: "designProfile", value: {} }],
+                idempotencyKey: generateIdempotencyKey(),
+              })
+            : axios.patch(`/verses/${resolvedVerseId}/admin/config`, {
+                builder_config: { designProfile: {} },
+              });
+          Promise.resolve(resetReq)
             .then(() => {
               if (typeof refetchVerse === "function") void refetchVerse();
               toast.success("Design reset to variant default.");

@@ -128,6 +128,69 @@ export async function rpcApplyInit(p) {
   return firstRow(data);
 }
 
+// D-032 authority fallback (Gate L §17) — atomic canonical -> legacy authority
+// transition. The Node service has already verified protected-lane classification,
+// baseline/representability, and compiled a valid legacy projection; this SECURITY
+// DEFINER wrapper flips config_authority to 'legacy' (which lifts the VL018 freeze
+// for this verse), writes the derived legacy builder_config + projection in the
+// SAME txn (never dual-writable), appends an audit event, and preserves all
+// revision history. Service-role only.
+export async function rpcAuthorityFallback(p) {
+  const { data, error } = await supabase.rpc("apply_verse_authority_fallback", {
+    p_verse_id: p.verseId,
+    p_expected_revision: p.expectedRevision,
+    p_actor_id: p.actorId,
+    p_builder_config: p.builderConfig,
+    p_compiled_payload: p.compiledPayload,
+    p_payload_version: p.payloadVersion ?? null,
+    p_idempotency_key: p.idempotencyKey ?? null,
+    p_audit: p.audit ?? {},
+  });
+  if (error) throw error;
+  return firstRow(data);
+}
+
+// D-032 return-to-canonical (Gate L §17) — atomic legacy -> canonical transition
+// (reverse of the fallback). Re-freezes builder_config, stamps the recompiled
+// canonical projection, appends an audit event, preserves history. Service-role only.
+export async function rpcReturnToCanonical(p) {
+  const { data, error } = await supabase.rpc("apply_verse_return_to_canonical", {
+    p_verse_id: p.verseId,
+    p_expected_revision: p.expectedRevision,
+    p_actor_id: p.actorId,
+    p_compiled_payload: p.compiledPayload,
+    p_payload_version: p.payloadVersion ?? null,
+    p_idempotency_key: p.idempotencyKey ?? null,
+    p_audit: p.audit ?? {},
+  });
+  if (error) throw error;
+  return firstRow(data);
+}
+
+// Verify support: count preserved config-revision history + read the latest
+// authority audit event (post-transition verification, §17). Read-only.
+export async function countVerseConfigRevisions(verseId) {
+  const { count, error } = await supabase
+    .from("verse_config_revisions")
+    .select("revision", { count: "exact", head: true })
+    .eq("verse_id", verseId);
+  if (error) throw error;
+  return Number(count || 0);
+}
+
+export async function readLatestVerseEvent(verseId, eventType) {
+  let q = supabase
+    .from("verse_events")
+    .select("id, verse_id, event_type, config_revision, created_at")
+    .eq("verse_id", verseId)
+    .order("id", { ascending: false })
+    .limit(1);
+  if (eventType) q = q.eq("event_type", eventType);
+  const { data, error } = await q;
+  if (error) throw error;
+  return (data && data[0]) || null;
+}
+
 // Advance a durable event-consumer cursor (the ONLY writer path — service_role
 // has SELECT-only on the cursor table; brief §22.1).
 export async function rpcAdvanceEventCursor(p) {
@@ -255,12 +318,16 @@ export const configCoreModel = {
   rpcApplyRollback,
   rpcApplyRecipeMigration,
   rpcApplyInit,
+  rpcAuthorityFallback,
+  rpcReturnToCanonical,
   rpcAdvanceEventCursor,
   readVerseOwnership,
   readVerseConfig,
   readVerseConfigFull,
   readVerseConfigRevision,
   readVerseBuilderState,
+  countVerseConfigRevisions,
+  readLatestVerseEvent,
   readConsumerCursor,
   readEventsAfter,
 };

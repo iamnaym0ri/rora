@@ -156,7 +156,7 @@ import { validateOwnerBuilderPatch } from "./configCore/mutationCommandRegistry.
 import { canonicalizeVerse, CANON_RESULT } from "./configCore/canonicalizeVerse.js";
 import { finalizeIdFirstEligibleVerse, ID_FIRST_STATUS, ID_FIRST_HIDDEN_STATUSES } from "./configCore/idFirstFinalize.js";
 import { broadcastVerseConfigInvalidation } from "./configCore/invalidationBroadcast.js";
-import { configProvider, ConfigProviderError } from "./configCore/configProvider.js";
+import { configProvider, ConfigProviderError, classifyEntryFallback } from "./configCore/configProvider.js";
 import {
   routeRecipeMigration,
   WRITER_ROUTE,
@@ -7318,13 +7318,36 @@ export async function verse(req, res) {
         logError({ traceId, where: "verse.canonicalRuntimeProjection", req, extra: { verseId }, err: projErr });
         return sendError(res, traceId, 503, "Verse configuration temporarily unavailable");
       }
-      // Any OTHER provider error (e.g. a transient DB read failure that fired
-      // before the row could even be classified) — serve the row's already-loaded
-      // stored projection. That is the `verses.compiled_payload` column, NEVER
-      // builder_config, so this transient-availability net can never fall through
-      // to frozen builder authority. The deterministic canonical validation above
-      // (canonical_runtime_error) already covers "canonical projection is invalid".
-      logError({ traceId, where: "verse.canonicalRuntimeProjectionSoft", req, extra: { verseId }, err: projErr });
+      // Any OTHER (unexpected/transient) provider error — e.g. a DB read failure
+      // that fired before the row could be classified. We must NOT blindly serve
+      // the row's stored compiled_payload: for a CANONICAL row that column may be
+      // the invalid/stale incident shape. Classify the row's AUTHORITY + REVISION
+      // first (carried item #2): canonical rows may fall back ONLY to a validated,
+      // revision-matched last-known-good; legacy/pinned/predefined retain their
+      // deliberate stored behavior; unknown authority fails closed. This never
+      // consults builder_config — only the verses.compiled_payload column.
+      let fallbackConfigRow; // undefined => authority unknown (read failed) => fail closed
+      try {
+        fallbackConfigRow = await configCoreModel.readVerseConfigFull(verseId); // null when no canonical row
+      } catch (authErr) {
+        logError({ traceId, where: "verse.canonicalRuntimeProjectionFallbackAuthority", req, extra: { verseId }, err: authErr });
+        fallbackConfigRow = undefined;
+      }
+      const fallbackDecision = classifyEntryFallback({
+        isPredefined: isPredefinedVerse,
+        configRow: fallbackConfigRow,
+        storedPayload: verseRow.compiled_payload,
+        verseId,
+      });
+      if (!fallbackDecision.serveStored) {
+        logError({ traceId, where: "verse.canonicalRuntimeProjectionFailClosed", req, extra: { verseId, reason: fallbackDecision.reason }, err: projErr });
+        return sendError(res, traceId, 503, "Verse configuration temporarily unavailable");
+      }
+      // Safe to serve the stored projection (verses.compiled_payload only, never
+      // builder_config): predefined/legacy/pinned deliberate behavior OR a
+      // canonical validated revision-matched last-known-good. entryProjection is
+      // already the stored payload; leave it.
+      logError({ traceId, where: "verse.canonicalRuntimeProjectionSoftClassified", req, extra: { verseId, reason: fallbackDecision.reason }, err: projErr });
     }
 
     // STEP 9: Return response (same shape as before for frontend compat)

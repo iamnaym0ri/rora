@@ -5,6 +5,15 @@
 // (real PostgreSQL), and drift job (offline).
 // Run: node backend-logic/tests/variantLayerPhase3OperationsContract.mjs
 
+// D-030 update (brief §19): Gate K removed the public invalidation fallback salt —
+// buildInvalidationPayload / freshnessToken / emitInvalidation now FAIL CLOSED
+// without a securely configured (>=16-char) SESSION_SECRET. This older ops-contract
+// predates D-030 and encoded the pre-D-030 "buildable without a secret" behavior;
+// configure a secure secret so the bounded/no-leak/best-effort assertions exercise
+// the CURRENT (secure) payload path. The no-secret fail-closed path is proven in
+// variantLayerClientInvalidationContract.mjs (Gate K server contract).
+process.env.SESSION_SECRET ||= "test-session-secret-0123456789abcdef";
+
 import assert from "node:assert/strict";
 import { startConfigCorePg } from "./support/configCoreEphemeralPg.mjs";
 import { getRolloutFlags, rolloutFlagsSnapshot } from "../verseArch/configCore/rolloutFlags.js";

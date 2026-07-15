@@ -389,6 +389,48 @@ await ok("D2 the controller forbids the full-document envelope fields for BOTH r
   assert.ok(ctrlSrc.includes("emitInvalidationAfterCommit"), "invalidation emitted after commit");
 });
 
+console.log("\nE. Frontend design-sender payload contract (carried item #1)");
+// Locks the EXACT structured payloads the deployed Command Panel senders emit
+// (verseNav RESET_DESIGN_TO_DEFAULT + DesignCustomizeSheet.onSubmit) so the
+// frontend cutover from the legacy /admin/config edge stays compatible with the
+// Gate J route: a single `designProfile` operation, server-derived everything,
+// one atomic write, the client idempotency UUID threaded to the writer.
+
+await ok("E1 RESET_DESIGN_TO_DEFAULT payload {designProfile:{}} -> accepted, one atomic write, UUID threaded", async () => {
+  const { svc, rpcCalls } = makeService({ compileRec: { calls: [] } });
+  const r = await svc.applyStructuredOwnerMutation({
+    verseId: VID, actorUserId: OWNER, expectedRevision: 3,
+    operations: [op("designProfile", {})], idempotencyKey: UUID, dryRun: false,
+  });
+  assert.equal(r.dryRun, false);
+  assert.deepEqual(r.appliedOperations, ["designProfile"]);
+  assert.equal(rpcCalls.length, 1, "exactly ONE atomic write");
+  assert.equal(rpcCalls[0].idempotencyKey, UUID, "client idempotency UUID threaded to the writer");
+});
+
+await ok("E2 DesignCustomizeSheet payload {designProfile:{preset,...tokens}} -> accepted, projection compiled from CANONICAL", async () => {
+  const compileRec = { calls: [] };
+  const { svc, rpcCalls } = makeService({ compileRec });
+  const r = await svc.applyStructuredOwnerMutation({
+    verseId: VID, actorUserId: OWNER, expectedRevision: 3,
+    operations: [op("designProfile", { preset: "midnight_lounge", palette: "noir", accent: "#5aa9ff" })],
+    idempotencyKey: UUID, dryRun: false,
+  });
+  assert.deepEqual(r.appliedOperations, ["designProfile"]);
+  assert.equal(rpcCalls.length, 1);
+  assert.ok(compileRec.calls.length >= 1 && compileRec.calls[0].verseId === VID, "projection compiled with the REAL numeric verse id");
+});
+
+await ok("E3 dry-run of the same design payload writes NOTHING (frontend preview safety)", async () => {
+  const { svc, rpcCalls } = makeService({ compileRec: { calls: [] } });
+  const r = await svc.applyStructuredOwnerMutation({
+    verseId: VID, actorUserId: OWNER, expectedRevision: 3,
+    operations: [op("designProfile", { accent: "gold" })], idempotencyKey: null, dryRun: true,
+  });
+  assert.equal(r.dryRun, true);
+  assert.equal(rpcCalls.length, 0, "dry-run performs zero writes");
+});
+
 console.log(`\nGATE J OWNER-ROUTES CONTRACT: ${pass} passed, ${fail} failed`);
 if (failures.length) console.error("FAILURES:\n - " + failures.join("\n - "));
 if (fail > 0) process.exit(1);
