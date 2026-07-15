@@ -66,6 +66,10 @@ export const CONFIG_CORE_MESSAGES = Object.freeze({
   slug_taken: "That address is already taken. Choose a different slug.",
   // Node-level authorization code (owner-only enforcement; not a SQLSTATE).
   forbidden: "You are not permitted to change this Verse's configuration.",
+  // Gate H (§13) — a canonical Verse whose authority-aware writers flag is OFF
+  // must NOT fall back to a legacy builder_config write (which would trip VL018);
+  // it returns this typed temporarily-unavailable response instead (not a SQLSTATE).
+  authority_unavailable: "Configuration changes for this Verse are temporarily unavailable. Please try again shortly.",
   // Node-level D-023 owner-patch boundary codes (not SQLSTATEs).
   forbidden_owner_patch_key: "This change is not permitted: configuration authority, identity, projection, or hashes cannot be set directly.",
   unknown_owner_patch_key: "This change contains a control the server does not recognize.",
@@ -108,6 +112,7 @@ export const DEFAULT_HTTP_STATUS = Object.freeze({
   cursor_conflict: 409,
   slug_taken: 409,
   forbidden: 403,
+  authority_unavailable: 503,
   forbidden_owner_patch_key: 400,
   unknown_owner_patch_key: 400,
 });

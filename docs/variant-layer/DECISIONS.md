@@ -511,4 +511,15 @@ and covered by a privilege test. PUBLIC, anon, and authenticated receive no dire
 core/helpers remain inaccessible to all API roles. The decision log and final report must list the
 exact approved signatures, including the cursor wrapper and any new Phase 3 transactional wrappers. The
 currently approved service-role-executable wrappers are: `apply_verse_config_mutation`,
-`apply_verse_config_rollback`, `apply_verse_config_init`, and `advance_event_consumer_cursor`.
+`apply_verse_config_rollback`, `apply_verse_config_init`, `advance_event_consumer_cursor`, and
+`apply_verse_config_recipe_migration`.
+
+*Registry update (2026-07-15, Gate H):* the atomic W-3 recipe-migration wrapper
+`apply_verse_config_recipe_migration(bigint,bigint,text,bigint,jsonb,jsonb,text,text,text[],jsonb,text,text,text,jsonb,jsonb,integer,jsonb)`
+is the fifth approved service-role wrapper (migration `2026-07-15_variant_layer_phase3_gate_h_recipe_migration.sql`).
+It delegates the config commit to the private core `variant_config_apply_core` and, in the SAME
+transaction, archives the previous recipe instance + activates the target instance (D-029). It is
+SECURITY DEFINER, search-path pinned, service_role-only (PUBLIC/anon/authenticated revoked), and the
+private core stays inaccessible to service_role. Grants are proven in
+`variantLayerGateHRecipeMigrationPgProof.mjs`. Applied to production at Gate O (not during Gate H
+development).

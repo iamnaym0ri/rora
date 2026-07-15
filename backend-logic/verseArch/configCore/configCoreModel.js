@@ -74,6 +74,40 @@ export async function rpcApplyRollback(p) {
   return firstRow(data);
 }
 
+// Gate H (D-029): ATOMIC W-3 recipe migration. One SECURITY DEFINER transaction
+// commits the canonical migration revision + stamped projection + events AND
+// archives the previous recipe instance + activates the target instance. A
+// failure in the recipe-instance transition rolls the config commit back too, so
+// a committed migration revision can never lack its matching active instance. The
+// Node service pre-derives every field (config/hashes/effective/projection and
+// the new instance's server-owned fields); the RPC verifies fidelity and commits.
+// Returns { revision, replayed, recipe_instance_id, archived_instance_id }.
+export async function rpcApplyRecipeMigration(p) {
+  const { data, error } = await supabase.rpc("apply_verse_config_recipe_migration", {
+    p_verse_id: p.verseId,
+    p_expected_revision: p.expectedRevision,
+    p_actor_type: p.actorType,
+    p_actor_id: p.actorId,
+    p_patch: p.patch,
+    p_after_config: p.afterConfig,
+    p_after_config_hash: p.afterConfigHash,
+    p_effective_hash: p.effectiveHash,
+    p_touched_paths: p.touchedPaths,
+    p_impact: p.impact,
+    p_side_effect_class: p.sideEffectClass,
+    p_idempotency_key: p.idempotencyKey,
+    p_idempotency_fingerprint: p.idempotencyFingerprint,
+    p_events: p.events || [],
+    p_compiled_payload: p.compiledPayload ?? null,
+    p_payload_version: p.payloadVersion ?? null,
+    // Server-derived target recipe-instance fields (same set insertRecipeInstance
+    // builds). Archived + activated atomically with the config commit.
+    p_recipe_instance: p.recipeInstance,
+  });
+  if (error) throw error;
+  return firstRow(data);
+}
+
 export async function rpcApplyInit(p) {
   const { data, error } = await supabase.rpc("apply_verse_config_init", {
     p_verse_id: p.verseId,
@@ -219,6 +253,7 @@ export async function readVerseBuilderState(verseId) {
 export const configCoreModel = {
   rpcApplyMutation,
   rpcApplyRollback,
+  rpcApplyRecipeMigration,
   rpcApplyInit,
   rpcAdvanceEventCursor,
   readVerseOwnership,

@@ -296,6 +296,95 @@ export function makeConfigCoreService(deps = {}) {
   }
 
   /**
+   * Gate H (D-029) — ATOMIC W-3 recipe migration. Commits the canonical
+   * migration revision (identity change), the freshly compiled real-ID
+   * projection, and the config event, AND archives the previous recipe instance
+   * + activates the target recipe instance — all in one SECURITY DEFINER
+   * transaction. If ANY step fails, the previous canonical configuration AND the
+   * previous active recipe instance remain fully authoritative (nothing commits).
+   *
+   * The caller (W-3 handler) has already: authorized the owner (also re-checked
+   * here), validated the target recipe identity, built the target canonical
+   * config via the translator, resolved+compiled the target projection with the
+   * real numeric Verse ID (via compilePersistedProjection), and built the target
+   * instance's server-owned fields. This method derives the hashes/effective/
+   * fingerprint/impact and calls the atomic wrapper. Invalidation is emitted by
+   * the handler after commit.
+   */
+  async function applyRecipeMigration(input) {
+    const {
+      verseId,
+      actorUserId,
+      expectedRevision,
+      afterConfig,
+      patch = {},
+      touchedPaths = [""],
+      // Recipe migration is an identity change → migration class; the identity
+      // move is "compensable" (the old instance is archived, not destroyed).
+      sideEffectClass = "compensable",
+      idempotencyKey,
+      events = [],
+      compiledPayload = null,
+      payloadVersion = null,
+      // Server-owned target recipe-instance fields (archetype/recipe/variant/mode/
+      // starter keys + recipe_version/catalog_version/compiled_recipe_hash/
+      // created_by/source_builder_config/compiled_recipe_snapshot/design_profile/
+      // runtime_flags). Archived+activated atomically with the config commit.
+      recipeInstance,
+    } = input;
+
+    try {
+      validateSideEffectClass(sideEffectClass);
+      if (!Number.isInteger(expectedRevision) || expectedRevision < 1) {
+        throw new ConfigCoreValidationError("stale_revision", "expectedRevision must be a positive integer");
+      }
+      validateConfigL0(afterConfig);
+      const normTouched = normalizeTouchedPaths(touchedPaths);
+      validatePatchTouchedPaths(patch, normTouched);
+      const normEvents = validateEventDescriptors(events);
+      // Fail closed BEFORE any DB call if the target identity is missing — the
+      // wrapper would otherwise trip the recipe_key CHECK and roll back anyway,
+      // but a typed 400 is clearer than a generic 500.
+      if (!recipeInstance || typeof recipeInstance !== "object" || Array.isArray(recipeInstance)
+          || !recipeInstance.recipe_key || !recipeInstance.archetype_key) {
+        throw new ConfigCoreError("invalid_recipe_identity", "recipe migration requires a valid target recipe instance");
+      }
+
+      await requireOwner(verseId, actorUserId);
+
+      const afterConfigHash = configHash(afterConfig);
+      const effectiveHash = deriveEffectiveHash(afterConfig);
+      const idempotencyFingerprint = computeIdempotencyFingerprint({
+        verseId, actorType: "owner", actorId: actorUserId, mutationClass: "migration",
+        patch, afterConfigHash, afterEffectiveHash: effectiveHash, touchedPaths: normTouched,
+        sideEffectClass, rollbackOf: null, events: normEvents,
+      });
+      const impact = buildImpactScaffold({ mutationClass: "migration", sideEffectClass, touchedPaths: normTouched, expectedRevision });
+
+      await enforceRateLimits({ verseId, actorUserId, mutationClass: "migration" });
+
+      const row = await model.rpcApplyRecipeMigration({
+        verseId, expectedRevision, actorType: "owner", actorId: actorUserId,
+        patch, afterConfig, afterConfigHash, effectiveHash, touchedPaths: normTouched,
+        impact, sideEffectClass, idempotencyKey, idempotencyFingerprint,
+        events: normEvents, compiledPayload, payloadVersion, recipeInstance,
+      });
+      return {
+        revision: Number(row.revision),
+        replayed: row.replayed === true,
+        impact,
+        effectiveHash,
+        recipeInstanceId: row.recipe_instance_id || null,
+        archivedInstanceId: row.archived_instance_id || null,
+      };
+    } catch (err) {
+      const mapped = asConfigCoreError(err);
+      if (mapped) throw mapped;
+      throw err;
+    }
+  }
+
+  /**
    * Atomic revision-1 initialization (dormant Phase 2 primitive — used by
    * fixtures/ID-first plumbing only; not wired to live creation). The verse
    * UUID/identity must already exist; predefined verses are rejected in the DB.
@@ -393,7 +482,7 @@ export function makeConfigCoreService(deps = {}) {
     }
   }
 
-  return { applyMutation, applyRollback, initializeConfig, applySystemProjectionRepair, requireOwner, buildImpactScaffold };
+  return { applyMutation, applyRollback, applyRecipeMigration, initializeConfig, applySystemProjectionRepair, requireOwner, buildImpactScaffold };
 }
 
 // Production singleton (real model + real rate limiter).

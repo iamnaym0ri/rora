@@ -17721,6 +17721,17 @@ export async function migrateVerseRecipeHandler(req, res) {
           traceId,
         });
       }
+    } else {
+      // Gate H (§13): authority-aware writers OFF. A CANONICAL Verse must NOT fall
+      // through to a legacy builder_config write — the DB write-guard (VL018)
+      // would reject it and surface an opaque 500 (an "accidental" failed legacy
+      // write). Detect canonical authority and return a typed authority-unavailable
+      // (503) response instead. A non-canonical (eligible legacy) Verse keeps its
+      // unchanged legacy migration path below.
+      const offAuthority = await readVerseAuthorityState(verseId);
+      if (offAuthority.canonical) {
+        return sendConfigCoreError(res, traceId, new ConfigCoreError("authority_unavailable"));
+      }
     }
 
     const body = req.body || {};
@@ -17771,14 +17782,20 @@ export async function migrateVerseRecipeHandler(req, res) {
 
     const oldInstance = await getActiveRecipeInstanceForVerse(verseId);
 
-    // Persist the new config + compiled_payload first so the new recipe instance
-    // reflects the patched verse state, not the old one. Canonical verses (flag
-    // ON) migrate through Config Core (migration mutation class: identity change
-    // + effective_hash + projection stamped atomically; builder_config stays
-    // frozen). Legacy verses keep the raw write path.
+    let newInstance = null;
+    let archivedInstanceId = oldInstance?.id || null;
+    let migrationReplayed = false;
+
+    // Canonical verses (flag ON) migrate through the Gate H ATOMIC W-3 wrapper
+    // (D-029): the Config Core migration revision + real-ID projection + event
+    // AND the old-instance archival + new-instance activation all commit in ONE
+    // transaction — a failure anywhere leaves the previous config AND the previous
+    // active recipe instance fully authoritative. Eligible legacy verses keep the
+    // unchanged non-atomic write + archive + insert path.
     if (migrationRoute === WRITER_ROUTE.CONFIG_CORE_MIGRATION) {
       // Build the NEW canonical config from a synthetic instance carrying the
-      // migration target identity (the real new instance is inserted below).
+      // migration target identity (the real new instance is activated by the
+      // wrapper atomically with the config commit).
       const syntheticNewInstance = {
         archetype_key: newIdentity.archetypeKey,
         recipe_key:    newIdentity.recipeKey,
@@ -17800,52 +17817,104 @@ export async function migrateVerseRecipeHandler(req, res) {
           : "invalid_config";
         return sendConfigCoreError(res, traceId, new ConfigCoreError(code, buildErr?.message));
       }
+
+      // Server-owned target recipe-instance fields (the SAME set
+      // insertRecipeInstance builds). Archived + activated ATOMICALLY with the
+      // config migration by the D-029 wrapper — never a separate write.
+      const recipeInstancePayload = {
+        archetype_key:            newIdentity.archetypeKey,
+        recipe_key:               newIdentity.recipeKey,
+        variant_key:              newIdentity.variantKey || null,
+        mode_key:                 newIdentity.modeKey || null,
+        starter_key:              newIdentity.starterKey || null,
+        recipe_version:           "1",
+        catalog_version:          templateCompiler.CATALOG_VERSION || null,
+        compiled_recipe_hash:     (() => {
+          try { return computeCompiledRecipeHashHelper(compiled_payload); } catch (_e) { return null; }
+        })(),
+        created_by:               userId != null ? Number(userId) : null,
+        source_builder_config:    mergedConfig,
+        compiled_recipe_snapshot: compiled_payload?.manifest?.recipe || {},
+        design_profile:           newIdentity.designProfile || {},
+        runtime_flags:            {},
+      };
+
       const idempotencyKey = (body && typeof body.idempotencyKey === "string" && body.idempotencyKey.trim())
         ? body.idempotencyKey.trim()
         : `w3:${verseId}:${traceId}`;
+      let migrationResult;
       try {
-        const migrationResult = await configCoreService.applyMutation({
+        migrationResult = await configCoreService.applyRecipeMigration({
           verseId,
           actorUserId: userId,
           expectedRevision: vlAuthority.configRevision,
-          mutationClass: "migration",
-          sideEffectClass: "compensable",
-          patch: { migrateToRecipe: String(newIdentity.recipeKey || "") },
           afterConfig,
+          patch: { migrateToRecipe: String(newIdentity.recipeKey || "") },
           touchedPaths: [""],
+          sideEffectClass: "compensable",
           idempotencyKey,
           compiledPayload: compiled_payload,
           payloadVersion: (verse.payload_version || 1) + 1,
           events: [{ eventType: "config.applied", subjectType: "verse", subjectId: String(verseId), privacyClass: "internal", payload: {} }],
+          recipeInstance: recipeInstancePayload,
         });
-        if (vlFlags.realtimeInvalidationEnabled) {
-          broadcastVerseConfigInvalidation({ verseId, configRevision: migrationResult.revision, effectiveHash: migrationResult.effectiveHash, eventType: "config.applied" }).catch(() => {});
-        }
       } catch (mutErr) {
         return sendConfigCoreError(res, traceId, mutErr);
       }
+      migrationReplayed = migrationResult.replayed === true;
+      archivedInstanceId = migrationResult.archivedInstanceId || archivedInstanceId;
+      if (vlFlags.realtimeInvalidationEnabled) {
+        broadcastVerseConfigInvalidation({ verseId, configRevision: migrationResult.revision, effectiveHash: migrationResult.effectiveHash, eventType: "config.applied" }).catch(() => {});
+      }
+
+      // The wrapper archived the old + activated the new instance in ONE
+      // transaction, so the active row IS the new one. Load it for the response +
+      // seeding. If the read degrades AFTER a successful commit, synthesize a
+      // minimal summary from the committed identity so a successful atomic
+      // migration never returns a false 500.
+      newInstance = await getActiveRecipeInstanceForVerse(verseId).catch(() => null);
+      if (!newInstance && migrationResult.recipeInstanceId) {
+        newInstance = {
+          id:                   migrationResult.recipeInstanceId,
+          verse_id:             verseId,
+          archetype_key:        newIdentity.archetypeKey,
+          recipe_key:           newIdentity.recipeKey,
+          variant_key:          newIdentity.variantKey || null,
+          mode_key:             newIdentity.modeKey || null,
+          starter_key:          newIdentity.starterKey || null,
+          recipe_version:       "1",
+          catalog_version:      recipeInstancePayload.catalog_version,
+          compiled_recipe_hash: recipeInstancePayload.compiled_recipe_hash,
+          status:               "active",
+          design_profile:       recipeInstancePayload.design_profile,
+          runtime_flags:        {},
+          drift_state:          {},
+        };
+      }
     } else {
+      // Eligible legacy verses only (canonical + pinned handled above). Unchanged
+      // non-atomic raw write + archive + insert.
       await verseModel.patchVerseAdminConfig(verseId, {
         builder_config:  mergedConfig,
         compiled_payload,
         payload_version: (verse.payload_version || 1) + 1,
       });
-    }
 
-    // Archive the old instance (releases the partial-unique 'active' slot).
-    if (oldInstance) {
-      await archiveRecipeInstance(oldInstance.id).catch((err) => {
-        logger.warn({ err, verseId, oldInstance: oldInstance.id, where: "migrate.archive" });
+      // Archive the old instance (releases the partial-unique 'active' slot).
+      if (oldInstance) {
+        await archiveRecipeInstance(oldInstance.id).catch((err) => {
+          logger.warn({ err, verseId, oldInstance: oldInstance.id, where: "migrate.archive" });
+        });
+      }
+
+      newInstance = await insertRecipeInstance({
+        verseId,
+        identity:        newIdentity,
+        builderConfig:   mergedConfig,
+        compiledPayload: compiled_payload,
+        createdBy:       userId,
       });
     }
-
-    const newInstance = await insertRecipeInstance({
-      verseId,
-      identity:        newIdentity,
-      builderConfig:   mergedConfig,
-      compiledPayload: compiled_payload,
-      createdBy:       userId,
-    });
 
     if (!newInstance) {
       return res.status(500).json({
@@ -17860,7 +17929,9 @@ export async function migrateVerseRecipeHandler(req, res) {
     // channels declared in the new manifest that aren't already live.
     let seededRoomCount = 0;
     let seededChannelCount = 0;
-    if (seedStarter) {
+    // Skip re-seeding on an idempotent replay: the first (non-replayed) call
+    // already archived/activated the instance and seeded any new starter rows.
+    if (seedStarter && !migrationReplayed) {
       try {
         const starterRooms = Array.isArray(
           compiled_payload?.manifest?.recipe?.starterStructure?.chatrooms
@@ -17988,7 +18059,7 @@ export async function migrateVerseRecipeHandler(req, res) {
         seededRoomCount,
         seededChannelCount,
       }),
-      archived_instance_id: oldInstance?.id || null,
+      archived_instance_id: archivedInstanceId,
       traceId,
     });
   } catch (err) {
