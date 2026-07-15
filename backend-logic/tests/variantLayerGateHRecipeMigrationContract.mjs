@@ -208,9 +208,25 @@ await ok("B4 re-seeding is skipped on idempotent replay", () => {
   assert.ok(/seedStarter\s*&&\s*!migrationReplayed/.test(handler), "seeding guarded by !migrationReplayed");
 });
 
-await ok("B5 pinned-legacy recovery 409 preserved; predefined isolated by ownership gate", () => {
+await ok("B5 pinned-legacy recovery 409 preserved", () => {
   assert.ok(handler.includes("PINNED_LEGACY_RECOVERY_REASON"), "pinned-legacy still returns the typed 409");
-  assert.ok(handler.includes("NOT_VERSE_OWNER"), "ownership gate (predefined verses have null owner -> 403) preserved");
+});
+
+// Carried invariant #2: predefined isolation must be an EXPLICIT classification,
+// not a coincidental owner_id-null owner-gate. The explicit predefined rejection
+// must appear BEFORE the owner-gate (NOT_VERSE_OWNER) so the rejection is
+// truthfully "predefined isolated" and no migration read/write is ever reached.
+await ok("B6 predefined verses are rejected by EXPLICIT is_predefined classification, before the owner-gate", () => {
+  assert.ok(/verse\.is_predefined === true/.test(handler), "explicit is_predefined check present");
+  assert.ok(handler.includes('new ConfigCoreError("predefined_not_allowed")'), "typed predefined_not_allowed rejection");
+  const predefinedIdx = handler.indexOf("verse.is_predefined === true");
+  const ownerGateIdx = handler.indexOf("NOT_VERSE_OWNER");
+  const maintenanceIdx = handler.indexOf("sendPhase3MaintenanceIfActive");
+  const applyIdx = handler.indexOf("applyRecipeMigration(");
+  assert.ok(predefinedIdx > 0, "found the explicit predefined check");
+  assert.ok(predefinedIdx < ownerGateIdx, "explicit predefined rejection precedes the owner-gate (truthful reason)");
+  assert.ok(predefinedIdx < maintenanceIdx, "explicit predefined rejection precedes the maintenance gate");
+  assert.ok(predefinedIdx < applyIdx, "explicit predefined rejection precedes ANY migration write (zero writes on the app path)");
 });
 
 console.log(`\nGATE H OFFLINE CONTRACT: ${pass} passed, ${fail} failed`);

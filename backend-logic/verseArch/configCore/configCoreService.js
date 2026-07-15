@@ -38,6 +38,8 @@ import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { resolveEffectiveConfig, ResolverError } from "./resolverV1.js";
 import { compilePersistedProjection, ProjectionError } from "./runtimeProjection.js";
 import { canonicalToCompilerInput, TranslationError } from "./legacyTranslator.js";
+import { validateOwnerBuilderPatch } from "./mutationCommandRegistry.js";
+import { buildCanonicalAdminMutation } from "./adminPatchCanonical.js";
 
 // Node primary rate-limit windows (the DB backstop sits behind these).
 const RATE = Object.freeze({
@@ -195,6 +197,160 @@ export function makeConfigCoreService(deps = {}) {
         relationalSlug, relationalVisibility,
       });
       return { revision: Number(row.revision), replayed: row.replayed === true, impact, effectiveHash };
+    } catch (err) {
+      const mapped = asConfigCoreError(err);
+      if (mapped) throw mapped;
+      throw err;
+    }
+  }
+
+  // Gate J (§15) — assemble the owner PATCH from a structured `operations` list.
+  // Each operation is a single { key, value } targeting an allowlisted owner
+  // command key. The list is the ONLY configuration input the owner route accepts;
+  // the server derives everything downstream. Duplicate/blank keys are refused
+  // here; forbidden/unknown command keys are refused by validateOwnerBuilderPatch.
+  function assembleOwnerPatchFromOperations(operations) {
+    if (!Array.isArray(operations) || operations.length === 0) {
+      throw new ConfigCoreError("invalid_operations");
+    }
+    const patch = {};
+    const seen = new Set();
+    for (const op of operations) {
+      if (!op || typeof op !== "object" || Array.isArray(op)) {
+        throw new ConfigCoreError("invalid_operations", "Each operation must be an object with a string key and a value.");
+      }
+      const key = op.key;
+      if (typeof key !== "string" || key.length === 0) {
+        throw new ConfigCoreError("invalid_operations", "Each operation requires a non-empty string key.");
+      }
+      if (!Object.prototype.hasOwnProperty.call(op, "value")) {
+        throw new ConfigCoreError("invalid_operations", `Operation '${key}' is missing a value.`);
+      }
+      if (seen.has(key)) {
+        throw new ConfigCoreError("invalid_operations", `Duplicate operation key: ${key}`);
+      }
+      seen.add(key);
+      patch[key] = op.value;
+    }
+    return patch;
+  }
+
+  /**
+   * Gate J (§15) — the SAFE Config Core owner mutation. The route accepts ONLY a
+   * structured `operations` list + expectedRevision + a stable client idempotency
+   * UUID + an optional dry-run. The SERVER derives the complete next canonical
+   * config, mutation class, impact, resolved effective state, hashes, compiled
+   * projection, and payload version. The client NEVER supplies a full afterConfig,
+   * builderSurface, builder_config, compiled payload, hash, resolver output, or
+   * mutation-class/impact authority (those are rejected at the route envelope AND
+   * by validateOwnerBuilderPatch on the assembled patch).
+   *
+   *   - operations   -> owner PATCH (allowlisted command keys only);
+   *   - merge base    = the CURRENT canonical builderSurface (verses.builder_config
+   *                     is frozen), so a second edit never reverts the first;
+   *   - buildCanonicalAdminMutation derives afterConfig/class/side-effect/patch;
+   *   - the validated real-ID projection is compiled from the CANONICAL config;
+   *   - dryRun        -> derive everything, WRITE NOTHING (zero DB mutation);
+   *   - apply          -> the single-writer applyMutation lane stamps the revision
+   *                      + projection co-transactionally; controller invalidates.
+   */
+  async function applyStructuredOwnerMutation(input) {
+    const {
+      verseId, actorUserId, expectedRevision,
+      operations, idempotencyKey, dryRun = false,
+    } = input;
+    try {
+      if (!Number.isInteger(expectedRevision) || expectedRevision < 1) {
+        throw new ConfigCoreValidationError("stale_revision", "expectedRevision must be a positive integer");
+      }
+      // (0) structured ops -> owner patch; D-023 allowlist rejects forbidden/unknown.
+      const incomingConfig = assembleOwnerPatchFromOperations(operations);
+      const patchCheck = validateOwnerBuilderPatch(incomingConfig);
+      if (!patchCheck.ok) {
+        throw new ConfigCoreError(patchCheck.code, patchCheck.message, {
+          httpStatus: 400,
+          detail: { forbiddenKeys: patchCheck.forbiddenKeys, unknownKeys: patchCheck.unknownKeys },
+        });
+      }
+
+      // (1) authorize owner (also rejects predefined + non-owner + missing owner).
+      await requireOwner(verseId, actorUserId);
+
+      // (2) load current canonical config: merge base + CAS + authority.
+      const current = await model.readVerseConfigFull(verseId);
+      if (!current) throw new ConfigCoreError("not_found");
+      if (current.config_authority !== "canonical") throw new ConfigCoreError("authority_violation");
+      if (Number(current.config_revision) !== Number(expectedRevision)) {
+        throw new ConfigCoreError("stale_revision");
+      }
+
+      // (3) merge the owner ops onto the CURRENT canonical builderSurface.
+      const baseSurface = canonicalToCompilerInput(current.config);
+      const mergedSurface = { ...baseSurface, ...incomingConfig };
+
+      // (4) server-derive the full canonical mutation (afterConfig/class/patch).
+      const builderState = await model.readVerseBuilderState(verseId);
+      const templateKey = builderState && builderState.templateKey;
+      const mutationBuild = buildCanonicalAdminMutation({
+        mergedSurface,
+        recipeInstance: builderState?.recipeInstance || null,
+        manifest: builderState?.manifest || null,
+        changedKeys: patchCheck.keys,
+        behaviorsProvided: patchCheck.keys.includes("behaviorOverrides"),
+      });
+
+      // (5) compile the validated real-ID projection FROM the canonical config.
+      const compiledPayload = compileProjection({
+        templateKey,
+        compilerInput: canonicalToCompilerInput(mutationBuild.afterConfig),
+        verseId,
+      });
+      const nextPayloadVersion = ((builderState && builderState.payloadVersion) || 1) + 1;
+
+      // (6) server-owned relational twins (slug/visibility) mirrored atomically.
+      const relationalSlug = patchCheck.relationalTwins.includes("slug")
+        ? (typeof mergedSurface.slug === "string" ? mergedSurface.slug : null) : null;
+      const relationalVisibility = patchCheck.relationalTwins.includes("privacy")
+        ? (typeof mergedSurface.privacy === "string" ? mergedSurface.privacy : null) : null;
+
+      // (7) DRY-RUN: derive everything, WRITE NOTHING (no rpcApplyMutation call).
+      if (dryRun === true) {
+        const impact = buildImpactScaffold({
+          mutationClass: mutationBuild.mutationClass,
+          sideEffectClass: mutationBuild.sideEffectClass,
+          touchedPaths: mutationBuild.touchedPaths,
+          expectedRevision,
+        });
+        return {
+          dryRun: true,
+          revision: expectedRevision,          // unchanged (nothing committed)
+          nextRevision: expectedRevision + 1,
+          replayed: false,
+          mutationClass: mutationBuild.mutationClass,
+          appliedOperations: patchCheck.keys,
+          projectionValid: true,               // compileProjection validated D-026
+          effectiveHash: deriveEffectiveHash(mutationBuild.afterConfig),
+          configHash: configHash(mutationBuild.afterConfig),
+          impact,
+        };
+      }
+
+      // (8) APPLY atomically through the single-writer lane (hashes/fingerprint/
+      //     impact derived there; projection + revision stamped co-transactionally).
+      const result = await applyMutation({
+        verseId, actorUserId, expectedRevision,
+        mutationClass: mutationBuild.mutationClass,
+        sideEffectClass: mutationBuild.sideEffectClass,
+        patch: mutationBuild.patch,
+        afterConfig: mutationBuild.afterConfig,
+        touchedPaths: mutationBuild.touchedPaths,
+        idempotencyKey,
+        compiledPayload,
+        payloadVersion: nextPayloadVersion,
+        relationalSlug, relationalVisibility,
+        events: [{ eventType: "config.applied", subjectType: "verse", subjectId: String(verseId), privacyClass: "internal", payload: {} }],
+      });
+      return { dryRun: false, appliedOperations: patchCheck.keys, ...result };
     } catch (err) {
       const mapped = asConfigCoreError(err);
       if (mapped) throw mapped;
@@ -482,7 +638,7 @@ export function makeConfigCoreService(deps = {}) {
     }
   }
 
-  return { applyMutation, applyRollback, applyRecipeMigration, initializeConfig, applySystemProjectionRepair, requireOwner, buildImpactScaffold };
+  return { applyMutation, applyStructuredOwnerMutation, applyRollback, applyRecipeMigration, initializeConfig, applySystemProjectionRepair, requireOwner, buildImpactScaffold };
 }
 
 // Production singleton (real model + real rate limiter).

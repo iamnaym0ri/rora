@@ -261,6 +261,34 @@ try {
     assert.equal(inst.n, 0, "no partial instance write on a refused verse");
   });
 
+  // ── ISOLATION (predefined): a predefined verse commits ZERO writes at the DB
+  //    path too. Carried invariant #2: the W-3 handler rejects predefined by an
+  //    EXPLICIT is_predefined classification before any DB call, but the DB path
+  //    is ALSO isolated — a predefined verse has no canonical config row, so the
+  //    atomic wrapper (delegating to the canonical-authority core) refuses it
+  //    (VL010) with no revision, no instance, and no projection write.
+  await ok("F2 predefined verse (is_predefined, null owner, no config row) is refused (VL010); ZERO writes at the DB path", async () => {
+    const PD = 8204;
+    await H.seedVerse({ verseId: PD, ownerUserId: null, isPredefined: true });
+    // Confirm the row is truly predefined + owner-less (mirrors prod predefined).
+    const pdRow = (await H.admin.query("SELECT is_predefined, owner_user_id, compiled_payload FROM verses WHERE verse_id=$1", [PD])).rows[0];
+    assert.equal(pdRow.is_predefined, true);
+    assert.equal(pdRow.owner_user_id, null);
+    const args = migArgs({ verseId: PD, expectedRevision: 1, recipe: "discovery_loop", archetype: "media_social", idem: "idem-predef", marker: "should-not-persist", instance: instancePayload("discovery_loop", "media_social"), payloadVersion: 2 });
+    await expectErr("F2 raises VL010", H.admin.query(MIG_SQL, args), "VL010");
+    // Zero writes: no config row, no revision, no instance, no projection stamp.
+    const cfgRow = (await H.admin.query("SELECT count(*)::int n FROM verse_configs WHERE verse_id=$1", [PD])).rows[0];
+    const revRow = (await H.admin.query("SELECT count(*)::int n FROM verse_config_revisions WHERE verse_id=$1", [PD])).rows[0];
+    const instRow = (await H.admin.query("SELECT count(*)::int n FROM verse_recipe_instances WHERE verse_id=$1", [PD])).rows[0];
+    const evRow = (await H.admin.query("SELECT count(*)::int n FROM verse_events WHERE verse_id=$1", [PD])).rows[0];
+    const projRow = (await H.admin.query("SELECT compiled_payload FROM verses WHERE verse_id=$1", [PD])).rows[0];
+    assert.equal(cfgRow.n, 0, "no canonical config row created");
+    assert.equal(revRow.n, 0, "no revision row");
+    assert.equal(instRow.n, 0, "no recipe instance row");
+    assert.equal(evRow.n, 0, "no event row");
+    assert.equal(projRow.compiled_payload, null, "no projection stamped");
+  });
+
   // ── EDGE: canonical verse with NO prior active instance migrates clean ─
   await ok("G1 migration with no prior active instance: archived_instance_id NULL, new activated", async () => {
     const V2 = 8203;

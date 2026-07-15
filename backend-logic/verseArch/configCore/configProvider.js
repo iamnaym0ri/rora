@@ -224,8 +224,30 @@ export function makeConfigProvider(model, { compileProjection = compilePersisted
     const cls = classifyStoredProjection(stored, verseId);
     const storedIsLastKnownGood = cls.valid && revisionMatched;
 
-    // Provider OFF: unchanged legacy read of the stored projection (no recompute).
+    // Provider OFF: a canonical row is served from its OWN stored projection, but
+    // ONLY when that projection is a VALID, revision-matched last-known-good
+    // (persisted-payload validation + numeric id + previewMode=false + a current
+    // revision stamp). The flag ONLY gates recompute-on-read; it never authorizes
+    // serving an invalid/stale/wrapper projection, and it NEVER reactivates
+    // builder_config authority for a canonical row. With recompute disabled an
+    // invalid/stale canonical projection has NO safe source, so we fail closed
+    // with a typed canonical_runtime_error rather than serve the malformed
+    // projection or silently fall through to builder_config (D-026 / carried
+    // invariant #1). This applies whether the flag is OFF here or the caller
+    // hits a provider error — a canonical stored projection is only ever used as
+    // the served value when it passes validation.
     if (!providerEnabled) {
+      if (!storedIsLastKnownGood) {
+        throw new ConfigProviderError(
+          "canonical_runtime_error",
+          "canonical stored projection is invalid or stale and recompute-on-read is disabled",
+          {
+            verseId,
+            providerActive: false,
+            reason: cls.present ? (cls.valid ? "stale_projection" : "invalid_projection") : "missing_projection",
+          }
+        );
+      }
       return {
         lane: CONFIG_LANES.CANONICAL, source: PROJECTION_SOURCE.STORED,
         projection: stored, revision: cfg.config_revision,

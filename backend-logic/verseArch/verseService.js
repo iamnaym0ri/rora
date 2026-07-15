@@ -7289,31 +7289,42 @@ export async function verse(req, res) {
       });
     }
 
-    // Gate I (§14): the canonical RUNTIME PROJECTION reader. When the provider is
-    // enabled, canonical rows are served from the authority-aware runtime
-    // projection (validated stored projection, or an in-memory recompute from
-    // canonical config with an operational alert) — NEVER falling through to
-    // frozen builder_config. When the provider is OFF (or the row is
-    // legacy/pinned/predefined), this returns the stored projection unchanged, so
-    // behavior is byte-identical to before. A canonical row whose projection
-    // cannot be produced fails closed (503) rather than serving a legacy fallback.
+    // Gate I (§14) + carried invariant #1: the canonical RUNTIME PROJECTION
+    // reader is the SINGLE authority-aware gate for what entry serves. It is
+    // consulted in BOTH flag states because ONLY the provider knows whether a row
+    // is canonical (the entry select does not load config_authority, and
+    // legacy/predefined payloads legitimately carry id=slug + previewMode=true, so
+    // a canonical shape check cannot be applied blindly here). The provider:
+    //   - canonical + provider ON:  serves the validated stored projection, or an
+    //     in-memory recompute from canonical config (operational alert) — never a
+    //     wrapper, never builder_config;
+    //   - canonical + provider OFF: serves the stored projection ONLY when it is a
+    //     VALID, revision-matched last-known-good; an invalid/stale canonical
+    //     projection has no safe source with recompute disabled, so it throws
+    //     canonical_runtime_error (we fail closed 503, never a legacy/builder
+    //     fallback);
+    //   - legacy / pinned / predefined: returns the stored projection unchanged in
+    //     both flag states (behavior byte-identical to before for these lanes).
+    // A canonical row whose projection cannot be safely produced ALWAYS fails
+    // closed (503) rather than serving a malformed projection or builder_config.
     let entryProjection = verseRow.compiled_payload;
-    if (getRolloutFlags().canonicalProviderEnabled) {
-      try {
-        const view = await configProvider.getVerseRuntimeProjection(verseId, { flags: getRolloutFlags() });
-        if (view && view.projection && typeof view.projection === "object") {
-          entryProjection = view.projection;
-        }
-      } catch (projErr) {
-        if (projErr instanceof ConfigProviderError && projErr.code === "canonical_runtime_error") {
-          logError({ traceId, where: "verse.canonicalRuntimeProjection", req, extra: { verseId }, err: projErr });
-          return sendError(res, traceId, 503, "Verse configuration temporarily unavailable");
-        }
-        // Any other provider error (e.g. transient read) — fall back to the row's
-        // already-loaded stored projection (still the canonical stored payload,
-        // never builder_config) so entry stays available.
-        logError({ traceId, where: "verse.canonicalRuntimeProjectionSoft", req, extra: { verseId }, err: projErr });
+    try {
+      const view = await configProvider.getVerseRuntimeProjection(verseId, { flags: getRolloutFlags() });
+      if (view && view.projection && typeof view.projection === "object") {
+        entryProjection = view.projection;
       }
+    } catch (projErr) {
+      if (projErr instanceof ConfigProviderError && projErr.code === "canonical_runtime_error") {
+        logError({ traceId, where: "verse.canonicalRuntimeProjection", req, extra: { verseId }, err: projErr });
+        return sendError(res, traceId, 503, "Verse configuration temporarily unavailable");
+      }
+      // Any OTHER provider error (e.g. a transient DB read failure that fired
+      // before the row could even be classified) — serve the row's already-loaded
+      // stored projection. That is the `verses.compiled_payload` column, NEVER
+      // builder_config, so this transient-availability net can never fall through
+      // to frozen builder authority. The deterministic canonical validation above
+      // (canonical_runtime_error) already covers "canonical projection is invalid".
+      logError({ traceId, where: "verse.canonicalRuntimeProjectionSoft", req, extra: { verseId }, err: projErr });
     }
 
     // STEP 9: Return response (same shape as before for frontend compat)
@@ -17723,6 +17734,21 @@ export async function migrateVerseRecipeHandler(req, res) {
 
     const verse = await verseModel.fetchVerseById(verseId);
     if (!verse) return sendError(res, traceId, 404, "Verse not found");
+
+    // D-029 / carried invariant #2: predefined Verses are ISOLATED from Config
+    // Core recipe migration and are rejected by an EXPLICIT classification
+    // (`is_predefined`), NOT by coincidental owner_id-null owner-gating. A
+    // predefined Verse has no recipe instance and no canonical authority; it can
+    // never migrate a recipe. Reject it HERE — before the owner-gate, the
+    // maintenance gate, and every migration read/write — so a predefined
+    // migration attempt commits ZERO writes on both the application path and the
+    // DB path (the atomic wrapper's authority check would also refuse it, but no
+    // DB call is ever reached). Kept ahead of the owner-gate so the rejection is
+    // truthfully "predefined isolated", not an accidental "not owner".
+    if (verse.is_predefined === true) {
+      return sendConfigCoreError(res, traceId, new ConfigCoreError("predefined_not_allowed"));
+    }
+
     if (Number(verse.owner_user_id) !== Number(userId)) {
       return res.status(403).json({
         error: "Only the verse owner can migrate the recipe",

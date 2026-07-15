@@ -73,6 +73,14 @@ export const CONFIG_CORE_MESSAGES = Object.freeze({
   // Node-level D-023 owner-patch boundary codes (not SQLSTATEs).
   forbidden_owner_patch_key: "This change is not permitted: configuration authority, identity, projection, or hashes cannot be set directly.",
   unknown_owner_patch_key: "This change contains a control the server does not recognize.",
+  // Gate J (§15) — safe Config Core owner routes. The owner routes accept ONLY
+  // structured server-recognized operations + expectedRevision + a stable client
+  // idempotency UUID + dry-run; a trusted full afterConfig / builderSurface /
+  // builder_config / compiled payload / hash / resolver output / mutation-class /
+  // impact is refused at the route envelope. (Node-level; not SQLSTATEs.)
+  full_document_injection: "This request may not carry configuration documents, compiled projections, hashes, resolver output, or a mutation class. Send structured operations instead.",
+  invalid_idempotency_key: "A stable idempotency key (UUID) is required for this operation.",
+  invalid_operations: "The request must contain a non-empty list of structured operations.",
 });
 
 export class ConfigCoreError extends Error {
@@ -115,6 +123,9 @@ export const DEFAULT_HTTP_STATUS = Object.freeze({
   authority_unavailable: 503,
   forbidden_owner_patch_key: 400,
   unknown_owner_patch_key: 400,
+  full_document_injection: 400,
+  invalid_idempotency_key: 400,
+  invalid_operations: 400,
 });
 
 /**

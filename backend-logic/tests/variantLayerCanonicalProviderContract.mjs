@@ -146,19 +146,54 @@ await expectCode("A4 canonical + ON + recompute THROWS + no valid last-known-goo
   await provider.getVerseRuntimeProjection(VID, { flags: { canonicalProviderEnabled: true } });
 }, "canonical_runtime_error");
 
-await ok("A5 canonical + OFF -> stored as-is, NO recompute, and NEVER builder_config", async () => {
+await ok("A5 canonical + OFF + VALID & revision-matched stored -> STORED (no recompute, never builder_config)", async () => {
   const rec = { calls: [] };
-  // Even with an INVALID stored payload, provider OFF serves it verbatim (legacy
-  // read). It must NEVER substitute builder_config.
-  const provider = makeConfigProvider(fakeModel({ ownership: canonicalOwnership, configFull: canonicalRow(2, 2), stored: wrapperStored }),
+  const provider = makeConfigProvider(fakeModel({ ownership: canonicalOwnership, configFull: canonicalRow(2, 2), stored: validStored }),
     { compileProjection: recordingCompiler(rec), onAlert: () => {} });
   const v = await provider.getVerseRuntimeProjection(VID, { flags: { canonicalProviderEnabled: false } });
   assert.equal(v.source, PROJECTION_SOURCE.STORED);
   assert.equal(v.providerActive, false);
-  assert.equal(v.projection, wrapperStored);         // stored, unchanged
+  assert.equal(v.projection, validStored);           // valid stored, served as-is
   assert.equal(rec.calls.length, 0, "OFF never recompiles");
   // The served projection is NOT the builder_config under any circumstances.
   assert.notDeepEqual(v.projection, POISON_BUILDER);
+});
+
+// Carried invariant #1: a canonical stored projection used as fallback (flag OFF
+// OR provider error) is served ONLY when it passes persisted-payload validation,
+// carries the numeric verse id, previewMode=false, AND a current revision stamp.
+// With recompute-on-read disabled, an INVALID canonical projection has no safe
+// source, so the provider fails closed with canonical_runtime_error — it MUST NOT
+// serve the wrapper and MUST NOT fall through to builder_config.
+await expectCode("A5b canonical + OFF + INVALID (wrapper) stored -> canonical_runtime_error (never served, never builder_config)", async () => {
+  const rec = { calls: [] };
+  const provider = makeConfigProvider(fakeModel({ ownership: canonicalOwnership, configFull: canonicalRow(2, 2), stored: wrapperStored }),
+    { compileProjection: recordingCompiler(rec), onAlert: () => {} });
+  await provider.getVerseRuntimeProjection(VID, { flags: { canonicalProviderEnabled: false } });
+}, "canonical_runtime_error");
+
+// STALE (compiled_config_revision != config_revision) is likewise refused when
+// the flag is OFF — a stale-but-shape-valid stored projection is not a current
+// last-known-good, so it cannot be served without the recompute path.
+await expectCode("A5c canonical + OFF + STALE stored -> canonical_runtime_error", async () => {
+  const provider = makeConfigProvider(fakeModel({ ownership: canonicalOwnership, configFull: canonicalRow(3, 2), stored: validStored }),
+    { compileProjection: recordingCompiler({ calls: [] }), onAlert: () => {} });
+  await provider.getVerseRuntimeProjection(VID, { flags: { canonicalProviderEnabled: false } });
+}, "canonical_runtime_error");
+
+// The OFF fail-closed path never recomputes and never touches builder_config: the
+// throw carries only safe metadata (a reason), no config/name content.
+await ok("A5d canonical + OFF + INVALID stored -> the thrown error leaks no config content and never compiled", async () => {
+  const rec = { calls: [] };
+  const provider = makeConfigProvider(fakeModel({ ownership: canonicalOwnership, configFull: canonicalRow(2, 2), stored: wrapperStored }),
+    { compileProjection: recordingCompiler(rec), onAlert: () => {} });
+  let threw = null;
+  try { await provider.getVerseRuntimeProjection(VID, { flags: { canonicalProviderEnabled: false } }); }
+  catch (e) { threw = e; }
+  assert.ok(threw instanceof ConfigProviderError && threw.code === "canonical_runtime_error");
+  assert.equal(rec.calls.length, 0, "OFF fail-closed never recompiles");
+  const blob = JSON.stringify({ m: threw.message, d: threw.detail });
+  assert.ok(!blob.includes("CANON") && !blob.includes("POISON"), "no config/name content in the thrown error");
 });
 
 await ok("A6 legacy authority -> LEGACY_STORED stored payload (unchanged)", async () => {
@@ -207,11 +242,16 @@ console.log("\nB. Reader-cutover source-gates");
 const svcSrc = fs.readFileSync(new URL("../verseArch/verseService.js", import.meta.url), "utf8");
 const covSrc = fs.readFileSync(new URL("../verseArch/controlPlane/controlOverviewService.js", import.meta.url), "utf8");
 
-await ok("B1 verse entry serves the provider projection, flag-gated, never a false 500", () => {
+await ok("B1 verse entry consults the provider in BOTH flag states; canonical runtime error fails closed (503)", () => {
   assert.ok(svcSrc.includes("configProvider.getVerseRuntimeProjection("), "entry calls the provider");
-  assert.ok(/canonicalProviderEnabled/.test(svcSrc), "gated on the provider flag");
+  // Carried invariant #1: entry passes the live flags to the provider (which
+  // decides recompute-on-read vs strict-validate-only) rather than gating the
+  // provider call itself on the flag — the provider is the single canonical gate.
+  assert.ok(svcSrc.includes("getVerseRuntimeProjection(verseId, { flags: getRolloutFlags() })"), "entry passes flags to the provider");
   assert.ok(svcSrc.includes("...entryProjection,"), "response spreads the provider-derived projection");
-  assert.ok(/canonical_runtime_error/.test(svcSrc), "canonical runtime error fails closed (503), not a legacy fallback");
+  assert.ok(/canonical_runtime_error/.test(svcSrc), "canonical runtime error fails closed (503), not a legacy/builder fallback");
+  // The soft-fall only ever touches verseRow.compiled_payload — never builder_config.
+  assert.ok(svcSrc.includes("canonicalRuntimeProjectionSoft"), "transient provider error soft-falls to the stored column, never builder_config");
 });
 
 await ok("B2 controlOverview uses effective canonical values (not frozen builder_config) for canonical rows", () => {

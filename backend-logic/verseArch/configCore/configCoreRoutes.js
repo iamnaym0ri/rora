@@ -1,15 +1,17 @@
 // =====================================================================
-// Variant Layer — Config Core — Owner-only routes (Phase 2)
+// Variant Layer — Config Core — Owner-only routes (Phase 3, Gate J §15)
 // =====================================================================
 //
-// The minimum new Config Core routes to exercise mutation + rollback through
-// real backend boundaries. Every route is DECLARED in the route–capability
-// registry as it is mounted (so the CI check can catch an unregistered route)
-// and is HARD-CODED OWNER-ONLY via requireCapability (Phase 2 skeleton — no
-// delegation). These routes are wired into the app behind an OFF-by-default
-// rollout flag (see verseController.js) so they are unreachable in production
-// until an assigned cutover; the SQL they drive is also dormant because no live
-// Verse is canonical yet.
+// The SAFE Config Core owner mutation + rollback routes. Every route is DECLARED
+// in the route–capability registry as it is mounted (so the CI check can catch an
+// unregistered route) and is HARD-CODED OWNER-ONLY via requireCapability (no
+// delegation until Phase 8). Gate J (§15): the mutation route accepts ONLY a
+// structured `operations` list + expectedRevision + a stable client idempotency
+// UUID + an optional dry-run — a trusted full afterConfig / builderSurface /
+// builder_config / compiled payload / hash / resolver output / mutation class /
+// impact is refused at the controller envelope; the SERVER derives everything.
+// Wired into the app behind the OFF-by-default rollout flag
+// VARIANT_CONFIG_CORE_ROUTES_ENABLED (see verseController.js); enabled at Gate O.
 //
 // Mounted under /verses (verse-scoped by :id), same pattern as the resource /
 // signal sub-routers.
