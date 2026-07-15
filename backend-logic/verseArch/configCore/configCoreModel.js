@@ -42,6 +42,11 @@ export async function rpcApplyMutation(p) {
   return firstRow(data);
 }
 
+// D-024: rollback selects historical configured INTENT and commits a FRESH,
+// current-rule-resolved effective hash + freshly compiled runtime projection.
+// The Node service loads/validates/resolves/compiles the target intent and
+// passes the fresh values here; the RPC verifies target fidelity then delegates
+// to the shared committer. The historical effective hash is audit-only (impact).
 export async function rpcApplyRollback(p) {
   const { data, error } = await supabase.rpc("apply_verse_config_rollback", {
     p_verse_id: p.verseId,
@@ -49,11 +54,16 @@ export async function rpcApplyRollback(p) {
     p_actor_type: p.actorType,
     p_actor_id: p.actorId,
     p_target_revision: p.targetRevision,
+    p_after_config: p.afterConfig,
+    p_after_config_hash: p.afterConfigHash,
+    p_effective_hash: p.effectiveHash,
     p_side_effect_class: p.sideEffectClass,
     p_idempotency_key: p.idempotencyKey,
     p_impact: p.impact,
     p_idempotency_fingerprint: p.idempotencyFingerprint,
     p_events: p.events || [],
+    p_compiled_payload: p.compiledPayload ?? null,
+    p_payload_version: p.payloadVersion ?? null,
   });
   if (error) throw error;
   return firstRow(data);
@@ -156,12 +166,26 @@ export async function readVerseConfigFull(verseId) {
   return data || null;
 }
 
+// Read a single historical config revision's configured intent (D-024 rollback:
+// the SERVICE loads the target intent here, then validates/resolves/compiles it
+// under CURRENT rules). Returns the stored after_config + its hashes, or null.
+export async function readVerseConfigRevision(verseId, targetRevision) {
+  const { data, error } = await supabase
+    .from("verse_config_revisions")
+    .select("verse_id, revision, after_config, after_config_hash, after_effective_hash, mutation_class")
+    .eq("verse_id", verseId)
+    .eq("revision", targetRevision)
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
 // Read the legacy builder state (builder_config, active recipe instance, and
 // whether the verse is pinned-legacy) for the provider's legacy lanes.
 export async function readVerseBuilderState(verseId) {
   const { data: verseRow, error: verseErr } = await supabase
     .from("verses")
-    .select("verse_id, template_key, builder_config, compiled_payload")
+    .select("verse_id, template_key, builder_config, compiled_payload, payload_version")
     .eq("verse_id", verseId)
     .maybeSingle();
   if (verseErr) throw verseErr;
@@ -182,6 +206,7 @@ export async function readVerseBuilderState(verseId) {
     manifest,
     storedCompiledPayload: verseRow?.compiled_payload || null,
     templateKey: verseRow?.template_key || null,
+    payloadVersion: verseRow?.payload_version || null,
     pinnedLegacy,
   };
 }
@@ -194,6 +219,7 @@ export const configCoreModel = {
   readVerseOwnership,
   readVerseConfig,
   readVerseConfigFull,
+  readVerseConfigRevision,
   readVerseBuilderState,
   readConsumerCursor,
   readEventsAfter,

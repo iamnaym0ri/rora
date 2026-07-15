@@ -36,6 +36,8 @@ import { ConfigCoreError, mapDbErrorToConfigCore } from "./configCoreErrors.js";
 import { configCoreModel } from "./configCoreModel.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { resolveEffectiveConfig, ResolverError } from "./resolverV1.js";
+import { compilePersistedProjection, ProjectionError } from "./runtimeProjection.js";
+import { canonicalToCompilerInput, TranslationError } from "./legacyTranslator.js";
 
 // Node primary rate-limit windows (the DB backstop sits behind these).
 const RATE = Object.freeze({
@@ -62,6 +64,15 @@ function asConfigCoreError(err) {
           err.code === "invalid_relationship_contract"
         ? "invalid_config"
         : "invalid_config";
+    return new ConfigCoreError(code, err.message, { detail: err.detail });
+  }
+  if (err instanceof ProjectionError) {
+    // A rollback/mutation whose target intent cannot produce a valid runtime
+    // projection under current rules must fail WITHOUT committing (D-024/D-026).
+    return new ConfigCoreError("invalid_config", err.message, { detail: err.detail });
+  }
+  if (err instanceof TranslationError) {
+    const code = err.code === "identity_conflict" ? "invalid_recipe_identity" : "invalid_config";
     return new ConfigCoreError(code, err.message, { detail: err.detail });
   }
   const mapped = mapDbErrorToConfigCore(err);
@@ -99,6 +110,9 @@ export function buildImpactScaffold({ mutationClass, sideEffectClass, touchedPat
 export function makeConfigCoreService(deps = {}) {
   const model = deps.model || configCoreModel;
   const rateLimit = deps.rateLimit || rateLimitKeyed;
+  // Injectable so the D-024 rollback orchestration is unit-testable offline
+  // without the heavy template compiler; production uses the validated boundary.
+  const compileProjection = deps.compileProjection || compilePersistedProjection;
 
   // Owner-only authorization from current repository truth. Phase 2 is
   // hard-coded owner-only; no delegation of any kind (D-014 / §7.3).
@@ -182,10 +196,16 @@ export function makeConfigCoreService(deps = {}) {
   }
 
   /**
-   * Rollback to a target revision — a NEW forward revision. The restored config
-   * is server-derived in the DB from the target revision; Node only supplies the
-   * target + intent. The fingerprint is deterministic from the request (no DB
-   * read needed) so retries replay.
+   * D-024 rollback — a NEW forward revision that restores historical configured
+   * INTENT, not historical effective OUTPUT. The service loads the target
+   * revision's configured state, re-validates it under CURRENT L0, resolves it
+   * under CURRENT L1 (fresh effective hash), compiles a fresh validated runtime
+   * projection with the real numeric Verse ID, computes fresh config/effective
+   * hashes, and commits atomically via the rollback wrapper with `rollback_of`
+   * set. The historical effective hash is preserved ONLY as audit metadata in
+   * the impact. If the historical intent is invalid under current rules, the
+   * rollback fails WITHOUT committing. Invalidation is emitted by the controller
+   * after commit.
    */
   async function applyRollback(input) {
     const {
@@ -202,24 +222,65 @@ export function makeConfigCoreService(deps = {}) {
       }
       const normEvents = validateEventDescriptors(events);
 
+      // (1) authorize owner.
       await requireOwner(verseId, actorUserId);
 
+      // (2) load the target revision's configured INTENT.
+      const target = await model.readVerseConfigRevision(verseId, targetRevision);
+      if (!target || !target.after_config) {
+        throw new ConfigCoreError("invalid_rollback_target");
+      }
+      const targetConfig = target.after_config;
+
+      // (3) load current revision/authority for CAS.
+      const current = await model.readVerseConfigFull(verseId);
+      if (!current) throw new ConfigCoreError("not_found");
+      if (current.config_authority !== "canonical") throw new ConfigCoreError("authority_violation");
+      if (Number(current.config_revision) !== Number(expectedRevision)) {
+        throw new ConfigCoreError("stale_revision");
+      }
+
+      // (4) re-validate historical intent under CURRENT L0.
+      validateConfigL0(targetConfig);
+      // (5) resolve under CURRENT L1 — fresh effective hash (never the historical one).
+      const effectiveHash = deriveEffectiveHash(targetConfig);
+      // (6) compile a fresh validated projection using the REAL numeric Verse ID.
+      const builderState = await model.readVerseBuilderState(verseId);
+      const templateKey = builderState && builderState.templateKey;
+      const compilerInput = canonicalToCompilerInput(targetConfig);
+      const compiledPayload = compileProjection({ templateKey, compilerInput, verseId });
+      const nextPayloadVersion = ((builderState && builderState.payloadVersion) || 1) + 1;
+      // (7) fresh config hash (equals the target's stored hash when intent is unchanged).
+      const afterConfigHash = configHash(targetConfig);
+
+      // (8) server-owned impact — historical effective hash is AUDIT-ONLY.
+      const impact = {
+        ...buildImpactScaffold({ mutationClass: "migration", sideEffectClass, touchedPaths: [""], expectedRevision }),
+        rollbackOf: targetRevision,
+        historicalEffectiveHash: target.after_effective_hash || null,
+        reason: "d024_current_rule_rollback",
+      };
+
       const idempotencyFingerprint = computeIdempotencyFingerprint({
-        verseId, actorType: "owner", actorId: actorUserId, mutationClass: "transactional",
-        patch: { rollbackTo: targetRevision }, afterConfigHash: `rollback:${targetRevision}`,
-        afterEffectiveHash: `rollback:${targetRevision}`,
+        verseId, actorType: "owner", actorId: actorUserId, mutationClass: "migration",
+        patch: { rollbackTo: targetRevision }, afterConfigHash, afterEffectiveHash: effectiveHash,
         touchedPaths: [""], sideEffectClass, rollbackOf: targetRevision, events: normEvents,
       });
-      const impact = buildImpactScaffold({ mutationClass: "transactional", sideEffectClass, touchedPaths: [""], expectedRevision });
 
       await enforceRateLimits({ verseId, actorUserId, mutationClass: "transactional" });
 
+      // (9) commit via the rollback wrapper (verifies target fidelity, then
+      //     delegates to the shared committer with the fresh projection).
       const row = await model.rpcApplyRollback({
         verseId, expectedRevision, actorType: "owner", actorId: actorUserId,
-        targetRevision, sideEffectClass, idempotencyKey, impact, idempotencyFingerprint,
-        events: normEvents,
+        targetRevision, afterConfig: targetConfig, afterConfigHash, effectiveHash,
+        sideEffectClass, idempotencyKey, impact, idempotencyFingerprint,
+        events: normEvents, compiledPayload, payloadVersion: nextPayloadVersion,
       });
-      return { revision: Number(row.revision), replayed: row.replayed === true, impact };
+      return {
+        revision: Number(row.revision), replayed: row.replayed === true,
+        impact, effectiveHash, configHash: afterConfigHash,
+      };
     } catch (err) {
       const mapped = asConfigCoreError(err);
       if (mapped) throw mapped;
