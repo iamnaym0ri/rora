@@ -152,6 +152,7 @@ import { configCoreService } from "./configCore/configCoreService.js";
 import { configCoreModel } from "./configCore/configCoreModel.js";
 import { canonicalToCompilerInput, translateLegacyToCanonical } from "./configCore/legacyTranslator.js";
 import { buildCanonicalAdminMutation } from "./configCore/adminPatchCanonical.js";
+import { validateOwnerBuilderPatch } from "./configCore/mutationCommandRegistry.js";
 import { canonicalizeVerse, CANON_RESULT } from "./configCore/canonicalizeVerse.js";
 import { broadcastVerseConfigInvalidation } from "./configCore/invalidationBroadcast.js";
 import {
@@ -15977,6 +15978,27 @@ export async function updateVerseAdminConfig(req, res) {
       || String(req.query?.dryRun || "").toLowerCase() === "true";
 
     const incomingConfig = req.body.builder_config || {};
+
+    // D-023: the canonical compatibility envelope (builderSurface) is IMMUTABLE.
+    // For a canonical Verse the owner PATCH may carry ONLY allowlisted structured
+    // commands — never the surface/whole document, recipe identity, the compiled
+    // projection, or any hash. Unknown/forbidden keys are rejected HERE, before
+    // any merge, so an arbitrary legacy builder key can never enter canonical
+    // config. The legacy lane (flag off / non-canonical) is unchanged.
+    if (vlAuthority.canonical) {
+      const patchCheck = validateOwnerBuilderPatch(incomingConfig);
+      if (!patchCheck.ok) {
+        return sendConfigCoreError(
+          res,
+          traceId,
+          new ConfigCoreError(patchCheck.code, patchCheck.message, {
+            httpStatus: 400,
+            detail: { forbiddenKeys: patchCheck.forbiddenKeys, unknownKeys: patchCheck.unknownKeys },
+          }),
+        );
+      }
+    }
+
     const governancePatchResult = normalizeIncomingGovernancePatch(req.body?.governance);
     if (governancePatchResult.error) {
       return res.status(400).json({ error: governancePatchResult.error, traceId });

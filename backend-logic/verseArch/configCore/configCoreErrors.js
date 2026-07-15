@@ -61,6 +61,9 @@ export const CONFIG_CORE_MESSAGES = Object.freeze({
   cursor_conflict: "The event consumer cursor could not be advanced (conflict or regression).",
   // Node-level authorization code (owner-only enforcement; not a SQLSTATE).
   forbidden: "You are not permitted to change this Verse's configuration.",
+  // Node-level D-023 owner-patch boundary codes (not SQLSTATEs).
+  forbidden_owner_patch_key: "This change is not permitted: configuration authority, identity, projection, or hashes cannot be set directly.",
+  unknown_owner_patch_key: "This change contains a control the server does not recognize.",
 });
 
 export class ConfigCoreError extends Error {
@@ -99,6 +102,8 @@ export const DEFAULT_HTTP_STATUS = Object.freeze({
   builder_config_frozen: 409,
   cursor_conflict: 409,
   forbidden: 403,
+  forbidden_owner_patch_key: 400,
+  unknown_owner_patch_key: 400,
 });
 
 /**
