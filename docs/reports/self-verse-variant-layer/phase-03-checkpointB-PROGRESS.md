@@ -72,6 +72,16 @@ Harness Task list mirrors this (#1–#12) with per-task `done`/`remaining` metad
 
 **Before maintenance OFF I will verify:** routes/id-first now ON in `/health`; FE bundle carries the protocol; all 16 canonical serve via provider source=stored with zero recompute alerts; PINNED_LEGACY/predefined reads unchanged; owner routes refuse while maintenance ON; SESSION_SECRET configured (boolean). **⚠ deployed backend now calls the FINAL signatures (matches applied migrations); writers still paused by maintenance ON until the cert window.**
 
+**Steps 7–19 — DONE + VERIFIED (2026-07-16, operator set env vars + redeployed FE):**
+- `/health`: `routesEnabled:true` + `idFirstEnabled:true` at same `deployedSha 1812c82a`, status:ok, sessionStore healthy, maintenance STILL ON, provider/writers/realtime/poller/drift ON.
+- FE bundle `index-DacixvYJ.js` carries `config-core/mutations` + `config-core/invalidation-capability` + `config.invalidated` (+ idempotencyKey/expectedRevision/configRevision wiring). Frontend deploy verified.
+- DB re-confirmed unchanged post-flip: 16 canonical all rev2, compiled==config 16/16, wrapper=0, predefined_with_config=0, counts rev32/ev32/cur32.
+- Owner routes MOUNTED+gated live: anon GET invalidation-capability → 401; POST mutations CSRF-protected (403). (Maintenance-gating for an authenticated owner = first Gate P proof.)
+- SESSION_SECRET operator-confirmed ≥16 chars.
+
+### Gate P — BLOCKED on operator decision (auth + browser)
+Live cert (§21) needs (a) an authenticated **private test owner** — deployed auth requires existing creds (`POST /login`) or signup+**email verification** (`/auth/signup/verify-email`); I cannot self-serve a prod session — and (b) a **browser** for the owner-client realtime-refetch proof (curl can't hold a Supabase Realtime subscription). Maintenance STAYS ON until the chosen approach is ready, then flip OFF only for the bounded window. Read-only fallback plan/dry-run on the 16 canonical (D-032) can run via the service-role node path without auth or maintenance-off.
+
 ## What's DONE (verified)
 ### Gate E core
 - `backend-logic/verseArch/configCore/mutationCommandRegistry.js` — `FORBIDDEN_OWNER_PATCH_KEYS` (envelope/identity/projection/hash roots), `OWNER_COMMAND_MAP` (allowlist grounded on the real live surface = designProfile+showcase+taxonomy owner controls), `validateOwnerBuilderPatch`, `summarizeMutationCommandRegistry`. PURE.
