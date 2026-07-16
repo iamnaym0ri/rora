@@ -34,6 +34,7 @@ import {
 } from "./legacyTranslator.js";
 import { compilePersistedProjection, classifyStoredProjection } from "./runtimeProjection.js";
 import { configHash } from "./canonicalJson.js";
+import { semanticDiffPaths } from "./shadowParity.js";
 
 export class AuthorityFallbackError extends Error {
   constructor(code, message, detail) {
@@ -93,10 +94,16 @@ export function makeConfigAuthorityFallbackService({
     } catch { projectionValid = false; }
     // matchesBaseline: the derived legacy projection equals the CURRENT stored
     // canonical projection (served state does not change across the fallback).
+    // Compare with the float-tolerant, volatile-excluding structural diff used by
+    // the D-025 three-way parity (semanticDiffPaths) — NOT configHash. Compiled
+    // runtime projections legitimately carry non-integer numbers (e.g. manifest
+    // policy weights like /manifest/behaviors/*/policy/mediaWeight); configHash is
+    // the integer-only CONFIG hash and THROWS on those, which would (via the catch)
+    // force a spurious matchesBaseline=false on every real recipe verse.
     let matchesBaseline = false;
     try {
-      matchesBaseline = !!cls.storedCompiledPayload &&
-        configHash(projection) === configHash(cls.storedCompiledPayload);
+      matchesBaseline = !!cls.storedCompiledPayload && !!projection &&
+        semanticDiffPaths(projection, cls.storedCompiledPayload).length === 0;
     } catch { matchesBaseline = false; }
     return { compilerInput, representable, matchesBaseline, projection, projectionValid, projectionId };
   }

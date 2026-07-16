@@ -174,6 +174,24 @@ await ok("B1 plan() on a clean canonical row -> allowed, ZERO rpc writes", async
   assert.equal(calls.ret.length, 0);
 });
 
+await ok("B1-float plan() with a FLOAT-carrying projection -> matchesBaseline via float-tolerant compare (configHash would throw on manifest policy weights)", async () => {
+  // Regression for the real-prod bug: compiled runtime projections legitimately
+  // carry non-integer numbers (e.g. /manifest/behaviors/*/policy/mediaWeight).
+  // configHash is integer-only and THROWS on those; the old matchesBaseline used
+  // configHash inside a try/catch and therefore forced a spurious baseline_mismatch
+  // on EVERY real recipe verse. The fix compares with semanticDiffPaths (float-tolerant).
+  const floatProj = {
+    id: VID, previewMode: false, routes: { feed: {} },
+    manifest: { recipe: { key: "reader" }, behaviors: [{ policy: { mediaWeight: 0.2 } }] },
+  };
+  const { model, calls } = makeModel({ builder: { builderConfig: baseBc, recipeInstance: ri, manifest: null, storedCompiledPayload: floatProj, templateKey: "aesthetic_club", payloadVersion: 5, pinnedLegacy: false } });
+  const svc = makeConfigAuthorityFallbackService({ model, compileProjection: () => floatProj });
+  const p = await svc.plan({ verseId: VID });
+  assert.equal(p.evidence.matchesBaseline, true, "float in projection must NOT force a baseline mismatch");
+  assert.equal(p.allowed, true, "clean canonical row with a float-carrying projection must be an allowed plan");
+  assert.equal(calls.fallback.length, 0, "plan writes nothing");
+});
+
 await ok("B2 dryRun() -> allowed + dryRun flag, ZERO rpc writes", async () => {
   const { model, calls } = makeModel();
   const svc = makeConfigAuthorityFallbackService({ model, compileProjection: detCompiler });
