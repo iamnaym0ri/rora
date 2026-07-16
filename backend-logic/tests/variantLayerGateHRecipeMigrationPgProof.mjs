@@ -110,35 +110,10 @@ async function counts(H, verseId) {
 
 const H = await startConfigCorePg({ applyPhase3: true });
 try {
-  // verse_recipe_instances stub that mirrors production (introspected read-only).
-  await H.admin.query(`
-    CREATE TABLE verse_recipe_instances (
-      id                        uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-      verse_id                  bigint NOT NULL REFERENCES verses(verse_id) ON DELETE CASCADE,
-      archetype_key             text NOT NULL,
-      recipe_key                text NOT NULL,
-      variant_key               text,
-      mode_key                  text,
-      starter_key               text,
-      recipe_version            text NOT NULL DEFAULT '1',
-      catalog_version           text,
-      compiled_recipe_hash      text,
-      status                    text NOT NULL DEFAULT 'active',
-      created_by                bigint,
-      created_at                timestamptz NOT NULL DEFAULT now(),
-      updated_at                timestamptz NOT NULL DEFAULT now(),
-      source_builder_config     jsonb NOT NULL DEFAULT '{}'::jsonb,
-      compiled_recipe_snapshot  jsonb NOT NULL DEFAULT '{}'::jsonb,
-      design_profile            jsonb NOT NULL DEFAULT '{}'::jsonb,
-      runtime_flags             jsonb NOT NULL DEFAULT '{}'::jsonb,
-      drift_state               jsonb NOT NULL DEFAULT '{}'::jsonb,
-      CONSTRAINT verse_recipe_instances_recipe_key_nonempty CHECK (char_length(recipe_key) > 0),
-      CONSTRAINT verse_recipe_instances_status_chk CHECK (status = ANY (ARRAY['active','archived','migrating','failed']))
-    )`);
-  await H.admin.query(`CREATE UNIQUE INDEX verse_recipe_instances_one_active ON verse_recipe_instances (verse_id) WHERE status='active'`);
-
-  // Apply the Gate H delta on top of the full Phase 3 chain.
-  await H.admin.query(fs.readFileSync(GATE_H_PATH, "utf8"));
+  // verse_recipe_instances + the Gate H wrapper are now created by the combined
+  // applyPhase3 chain (the repo schema source precedes the Gate H migration), so
+  // the table matches production exactly and the wrapper body validates. A1
+  // re-applies the Gate H migration to prove repeat-idempotency.
 
   await ok("A1 Gate H migration applies + repeat-idempotent; wrapper is the new 17-arg signature", async () => {
     await H.admin.query(fs.readFileSync(GATE_H_PATH, "utf8"));

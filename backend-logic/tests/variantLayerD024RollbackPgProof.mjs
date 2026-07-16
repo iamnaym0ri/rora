@@ -2,8 +2,10 @@
 // Variant Layer — Phase 3 CP-B — D-024 rollback EPHEMERAL-POSTGRES proof
 // =====================================================================
 //
-// Proves the D-024 rollback wrapper against a REAL ephemeral PostgreSQL (the
-// full prod chain: base -> helper -> resolver_cutover -> d024_rollback delta).
+// Proves the D-024 rollback wrapper against a REAL ephemeral PostgreSQL running
+// the FULL combined prod chain (base -> helper -> resolver_cutover -> d024 ->
+// w1_twin -> recipe-instances schema source -> gate_h -> gate_l); mutation is
+// therefore the final 20-arg signature and rollback the final 15-arg D-024 one.
 // The Node service's load/validate/resolve/compile orchestration is proven in
 // the OFFLINE contract (variantLayerConfigCoreOfflineContract.mjs, which can
 // inject a divergent historical hash to prove "fresh, not historical"); this
@@ -56,7 +58,9 @@ function projection(verseId, marker) {
 }
 
 const INIT_SQL = `SELECT * FROM apply_verse_config_init($1,$2,$3,$4::jsonb,$5,$6,$7::jsonb,$8,$9,$10::jsonb,$11::jsonb,$12::jsonb,$13)`;
-const MUT_SQL = `SELECT * FROM apply_verse_config_mutation($1,$2,$3,$4,$5,$6::jsonb,$7::jsonb,$8,$9,$10,$11::jsonb,$12,$13,$14,$15,$16::jsonb,$17::jsonb,$18)`;
+// Combined-chain final signature: mutation is 20-arg (w1-twin adds the two
+// trailing relational-twin params); this proof passes NULL for both.
+const MUT_SQL = `SELECT * FROM apply_verse_config_mutation($1,$2,$3,$4,$5,$6::jsonb,$7::jsonb,$8,$9,$10,$11::jsonb,$12,$13,$14,$15,$16::jsonb,$17::jsonb,$18,$19,$20)`;
 const RB_SQL = `SELECT * FROM apply_verse_config_rollback($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10,$11::jsonb,$12,$13::jsonb,$14::jsonb,$15)`;
 
 const H = await startConfigCorePg({ applyPhase3: true });
@@ -95,7 +99,7 @@ try {
   const cfg2 = translateLegacyToCanonical({ builderConfig: builderConfig({ name: "Loop v2", designProfile: { accent: "red" } }), recipeInstance: recipeInstance() }).config;
   const h2 = configHash(cfg2), e2 = computeEffectiveHash(cfg2);
   const fp2 = computeIdempotencyFingerprint({ verseId: V, actorType: "owner", actorId: 4242, mutationClass: "instant", patch: { designProfile: {} }, afterConfigHash: h2, afterEffectiveHash: e2, touchedPaths: ["/designProfile"], sideEffectClass: "none", rollbackOf: null, events: [] });
-  await H.admin.query(MUT_SQL, [V, 1, "owner", 4242, "instant", JSON.stringify({ designProfile: {} }), JSON.stringify(cfg2), h2, e2, ["/designProfile"], JSON.stringify({}), "none", "idem-mut", fp2, null, JSON.stringify([]), JSON.stringify(projection(V, "rev2")), 4]);
+  await H.admin.query(MUT_SQL, [V, 1, "owner", 4242, "instant", JSON.stringify({ designProfile: {} }), JSON.stringify(cfg2), h2, e2, ["/designProfile"], JSON.stringify({}), "none", "idem-mut", fp2, null, JSON.stringify([]), JSON.stringify(projection(V, "rev2")), 4, null, null]);
 
   await ok("B1 baseline: at revision 2, config == cfg2, projection == rev2", async () => {
     const c = (await H.admin.query("SELECT config_revision, config, config_hash, effective_hash FROM verse_configs WHERE verse_id=$1", [V])).rows[0];

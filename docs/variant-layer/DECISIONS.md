@@ -523,3 +523,37 @@ SECURITY DEFINER, search-path pinned, service_role-only (PUBLIC/anon/authenticat
 private core stays inaccessible to service_role. Grants are proven in
 `variantLayerGateHRecipeMigrationPgProof.mjs`. Applied to production at Gate O (not during Gate H
 development).
+
+*Registry update (2026-07-15, Gate L):* the two D-032 authority-transition wrappers are the sixth and
+seventh approved service-role wrappers (migration
+`2026-07-15_variant_layer_phase3_gate_l_authority_fallback.sql`):
+`apply_verse_authority_fallback(bigint,bigint,bigint,jsonb,jsonb,integer,text,jsonb)` (canonical→legacy)
+and `apply_verse_return_to_canonical(bigint,bigint,bigint,jsonb,integer,text,jsonb)` (legacy→canonical).
+Both are SECURITY DEFINER, search-path pinned, service_role-only; the private core stays inaccessible to
+service_role. Grants are proven in `variantLayerGateLAuthorityFallbackPgProof.mjs`. Applied at Gate O.
+
+*Registry finalization (2026-07-15, Gate M/N):* the D-033 registry is now CLOSED at **seven**
+service-role-executable wrappers, with these exact final identity signatures (all SECURITY DEFINER,
+`SET search_path = pg_catalog, public`, service_role-only, PUBLIC/anon/authenticated revoked):
+
+1. `apply_verse_config_mutation(bigint,bigint,text,bigint,text,jsonb,jsonb,text,text,text[],jsonb,text,text,text,bigint,jsonb,jsonb,integer,text,text)` — **20-arg** (w1-twin adds `p_relational_slug`,`p_relational_visibility`);
+2. `apply_verse_config_rollback(bigint,bigint,text,bigint,bigint,jsonb,text,text,text,text,jsonb,text,jsonb,jsonb,integer)` — **15-arg** (D-024 current-rule);
+3. `apply_verse_config_init(bigint,text,bigint,jsonb,text,text,jsonb,text,text,jsonb,jsonb,jsonb,integer)` — 13-arg;
+4. `apply_verse_config_recipe_migration(bigint,bigint,text,bigint,jsonb,jsonb,text,text,text[],jsonb,text,text,text,jsonb,jsonb,integer,jsonb)` — 17-arg;
+5. `advance_event_consumer_cursor(text,bigint,bigint)` — 3-arg;
+6. `apply_verse_authority_fallback(bigint,bigint,bigint,jsonb,jsonb,integer,text,jsonb)` — 8-arg;
+7. `apply_verse_return_to_canonical(bigint,bigint,bigint,jsonb,integer,text,jsonb)` — 7-arg.
+
+The private core `variant_config_apply_core(...,18-arg)` and every helper/trigger function
+(`variant_config_escape_string`, `variant_config_canonical_json`, `variant_config_hash`,
+`variant_config_rate_backstop_per_minute`, `variant_config_reject_mutation`,
+`variant_config_guard_builder_config`) remain inaccessible to service_role and all API roles. Every
+superseded signature is proven ABSENT after the combined chain — the 15-arg + 18-arg mutation, the
+10-arg rollback, the 9-arg init, and the 15-arg core. The full seven-wrapper matrix, obsolete-overload
+absence, private-core sealing (including that Supabase default grants cannot reopen it), search_path
+pinning, RLS, append-only history, no-direct-service-role-DML, builder freeze, and protected-lane
+isolation are proven end to end over the FULL combined migration chain in
+`variantLayerGateMSecurityMatrixPgProof.mjs` (19/19). Read-only production introspection (2026-07-15,
+`scripts/phase3MigrationStateIntrospect.mjs`) confirms production currently carries the pre-Gate-O
+signatures (mutation 18-arg, rollback 10-arg, no recipe-migration/fallback/return wrappers), i.e. all
+four pending migrations remain PENDING and apply together at Gate O.

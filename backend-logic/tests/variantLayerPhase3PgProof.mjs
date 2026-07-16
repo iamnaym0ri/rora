@@ -1,11 +1,15 @@
 // =====================================================================
-// Variant Layer — Phase 3 — ephemeral PostgreSQL proof (base + helper + delta)
+// Variant Layer — Phase 3 — ephemeral PostgreSQL proof (FULL combined chain)
 // =====================================================================
-// Proves the Phase 3 RPC evolution against a REAL PostgreSQL: effective_hash
-// atomicity + distinctness, co-transactional projection stamp, builder_config
-// write-guard, stale-legacy-source guard, event cursor RPC, and the grant
-// matrix (incl. Supabase default-privilege parity). Node's Resolver v1 feeds
-// the real effective_hash into the real RPCs (end-to-end, not a stub).
+// Proves the Phase 3 RPC evolution against a REAL PostgreSQL running the FULL
+// combined prod chain (base -> helper -> resolver_cutover -> d024 -> w1_twin ->
+// recipe-instances schema source -> gate_h -> gate_l): effective_hash atomicity
+// + distinctness, co-transactional projection stamp, builder_config write-guard,
+// stale-legacy-source guard, event cursor RPC, D-024 current-rule rollback, the
+// full-chain repeat-idempotency (no obsolete overload resurrected), and the grant
+// matrix (incl. Supabase default-privilege parity). Node's Resolver v1 feeds the
+// real effective_hash into the real RPCs (end-to-end, not a stub). Mutation is
+// the final 20-arg signature; rollback the final 15-arg D-024 one.
 //
 // Run: node backend-logic/tests/variantLayerPhase3PgProof.mjs
 // (needs a localhost socket for embedded-postgres.)
@@ -108,12 +112,18 @@ try {
     assert.equal(rev.rows.length, 1);
   });
 
-  await ok("delta migration is idempotent (re-apply)", async () => {
-    const sql = (await import("node:fs")).readFileSync(H.migrationPath.replace(
-      "2026-07-12_variant_layer_config_core.sql",
-      "2026-07-13_variant_layer_phase3_resolver_cutover.sql"
-    ), "utf8");
-    await H.admin.query(sql);
+  await ok("pending migrations are repeat-idempotent (re-apply leaves exactly one signature per wrapper — no obsolete overload resurrected)", async () => {
+    await H.reapplyPendingMigrations();
+    const sigCount = async (name) => (await H.admin.query(
+      `SELECT count(*)::int n FROM pg_proc p JOIN pg_namespace nsp ON nsp.oid=p.pronamespace WHERE nsp.nspname='public' AND p.proname=$1`, [name]
+    )).rows[0].n;
+    for (const name of [
+      "apply_verse_config_mutation", "apply_verse_config_rollback", "apply_verse_config_init",
+      "apply_verse_config_recipe_migration", "apply_verse_authority_fallback",
+      "apply_verse_return_to_canonical", "variant_config_apply_core",
+    ]) {
+      assert.equal(await sigCount(name), 1, `${name} has exactly one signature after chain re-apply`);
+    }
   });
 
   const v1 = 900301;
@@ -175,10 +185,10 @@ try {
     });
     const row = (await H.asRole(svc, "service_role", () =>
       svc.query(
-        `SELECT * FROM apply_verse_config_mutation($1,$2,$3,$4,$5,$6::jsonb,$7::jsonb,$8,$9,$10,$11::jsonb,$12,$13,$14,$15,$16::jsonb,$17::jsonb,$18)`,
+        `SELECT * FROM apply_verse_config_mutation($1,$2,$3,$4,$5,$6::jsonb,$7::jsonb,$8,$9,$10,$11::jsonb,$12,$13,$14,$15,$16::jsonb,$17::jsonb,$18,$19,$20)`,
         [v1, 1, "owner", 5000, "instant", JSON.stringify({ recipeModeKey: "premium" }),
          JSON.stringify(after), afterCfgHash, afterEff, ["/recipeModeKey"], JSON.stringify({}),
-         "none", "idem-mut-1", fp, null, JSON.stringify([]), null, null]
+         "none", "idem-mut-1", fp, null, JSON.stringify([]), null, null, null, null]
       )
     )).rows[0];
     assert.equal(Number(row.revision), 2);
@@ -186,23 +196,38 @@ try {
     assert.equal(cfg.effective_hash, afterEff);
   });
 
-  // ── rollback reuses target's effective hash ──────────────────────────
-  await ok("rollback restores config + target effective_hash (revision 3)", async () => {
+  // ── D-024 rollback commits a FRESH current-rule effective hash ───────
+  // (Supersedes the pre-D-024 historical-effective-hash rollback, whose 10-arg
+  // wrapper no longer exists in the combined chain. Under D-024 the service loads
+  // the target's configured INTENT — fidelity by config hash — but re-resolves it
+  // under CURRENT rules and passes a FRESH effective hash + FRESH projection; the
+  // historical effective hash survives ONLY as audit metadata in impact.)
+  await ok("D-024 rollback restores target intent but stamps a FRESH current-rule effective hash (rev 3)", async () => {
+    const freshEff = "f".repeat(64);            // current-rule resolution differs from a1.effHash
+    assert.notEqual(freshEff, a1.effHash);
+    const freshProj = { id: v1, previewMode: false, manifest: { recipe: { key: "discovery_loop" } }, routes: {}, __marker: "rb-fresh" };
+    const impact = { historicalEffectiveHash: a1.effHash, reason: "d024_current_rule_rollback" };
     const fp = computeIdempotencyFingerprint({
-      verseId: v1, actorType: "owner", actorId: 5000, mutationClass: "transactional",
-      patch: { rollbackTo: 1 }, afterConfigHash: "rollback:1", afterEffectiveHash: "rollback:1",
+      verseId: v1, actorType: "owner", actorId: 5000, mutationClass: "migration",
+      patch: { rollbackTo: 1 }, afterConfigHash: a1.cfgHash, afterEffectiveHash: freshEff,
       touchedPaths: [""], sideEffectClass: "none", rollbackOf: 1, events: [],
     });
     const row = (await H.asRole(svc, "service_role", () =>
       svc.query(
-        `SELECT * FROM apply_verse_config_rollback($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9,$10::jsonb)`,
-        [v1, 2, "owner", 5000, 1, "none", "idem-roll-1", JSON.stringify({}), fp, JSON.stringify([])]
+        `SELECT * FROM apply_verse_config_rollback($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10,$11::jsonb,$12,$13::jsonb,$14::jsonb,$15)`,
+        [v1, 2, "owner", 5000, 1, JSON.stringify(a1.config), a1.cfgHash, freshEff, "none", "idem-roll-1", JSON.stringify(impact), fp, JSON.stringify([]), JSON.stringify(freshProj), 4]
       )
     )).rows[0];
     assert.equal(Number(row.revision), 3);
     const cfg = (await H.admin.query(`SELECT config_hash, effective_hash FROM verse_configs WHERE verse_id=$1`, [v1])).rows[0];
-    assert.equal(cfg.config_hash, a1.cfgHash);       // restored config
-    assert.equal(cfg.effective_hash, a1.effHash);    // restored effective
+    assert.equal(cfg.config_hash, a1.cfgHash);       // restored configured intent
+    assert.equal(cfg.effective_hash, freshEff);      // FRESH current-rule effective (NOT a1.effHash)
+    const rev = (await H.admin.query(`SELECT rollback_of, after_effective_hash, impact FROM verse_config_revisions WHERE verse_id=$1 AND revision=3`, [v1])).rows[0];
+    assert.equal(Number(rev.rollback_of), 1);
+    assert.equal(rev.after_effective_hash, freshEff);
+    assert.equal(rev.impact.historicalEffectiveHash, a1.effHash);   // historical survives ONLY as audit
+    const v = (await H.admin.query(`SELECT compiled_payload FROM verses WHERE verse_id=$1`, [v1])).rows[0];
+    assert.equal(v.compiled_payload.__marker, "rb-fresh");          // fresh projection stamped
   });
 
   // ── builder_config write-guard trigger ───────────────────────────────

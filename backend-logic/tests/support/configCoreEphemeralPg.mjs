@@ -21,18 +21,53 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const MIGRATION_PATH = path.resolve(
-  __dirname,
-  "../../scripts/sql/2026-07-12_variant_layer_config_core.sql"
-);
-const MIGRATION_PATH_HELPER = path.resolve(
-  __dirname,
-  "../../scripts/sql/2026-07-13_variant_layer_config_core_helper_privileges.sql"
-);
-const MIGRATION_PATH_PHASE3 = path.resolve(
-  __dirname,
-  "../../scripts/sql/2026-07-13_variant_layer_phase3_resolver_cutover.sql"
-);
+const sql = (f) => path.resolve(__dirname, "../../scripts/sql/", f);
+
+const MIGRATION_PATH = sql("2026-07-12_variant_layer_config_core.sql");
+const MIGRATION_PATH_HELPER = sql("2026-07-13_variant_layer_config_core_helper_privileges.sql");
+const MIGRATION_PATH_PHASE3 = sql("2026-07-13_variant_layer_phase3_resolver_cutover.sql");
+
+// ── Full Phase 3 migration chain, in EXACT production apply order ────────
+// base (config_core) is applied first by startConfigCorePg; PHASE3_CHAIN is
+// everything layered on top of it. This is the single source of truth for the
+// combined-chain proofs and the Gate O apply order. `prod` records the confirmed
+// live-production install state (read-only introspection 2026-07-15):
+//   installed = already in prod;  pending = applies at Gate O.
+export const MIGRATION_MANIFEST = [
+  { name: "base_config_core",              path: MIGRATION_PATH,                                                              prod: "installed" },
+  { name: "helper_privileges",             path: MIGRATION_PATH_HELPER,                                                       prod: "installed" },
+  { name: "phase3_resolver_cutover",       path: MIGRATION_PATH_PHASE3,                                                       prod: "installed" },
+  { name: "phase3_d024_rollback",          path: sql("2026-07-14_variant_layer_phase3_d024_rollback.sql"),                    prod: "pending" },
+  { name: "phase3_w1_relational_twin",     path: sql("2026-07-14_variant_layer_phase3_w1_relational_twin.sql"),               prod: "pending" },
+  { name: "gate_h_prereq_recipe_instances", path: sql("2026-07-15_variant_layer_phase3_gate_h_prereq_verse_recipe_instances_schema_source.sql"), prod: "pending_noop" },
+  { name: "phase3_gate_h_recipe_migration", path: sql("2026-07-15_variant_layer_phase3_gate_h_recipe_migration.sql"),         prod: "pending" },
+  { name: "phase3_gate_l_authority_fallback", path: sql("2026-07-15_variant_layer_phase3_gate_l_authority_fallback.sql"),     prod: "pending" },
+];
+
+// The ordered chain applied on top of the base migration when applyPhase3=true.
+export const PHASE3_CHAIN = MIGRATION_MANIFEST.slice(1); // drop base
+
+// The migrations still PENDING for production (apply at Gate O, in this order).
+// These are the "new/evolved" migrations whose repeat-idempotency Gate M
+// requires. The already-installed base/helper/resolver_cutover are historical
+// and never re-run in production (and the Phase-2C helper corrective is bound to
+// the 15-arg core that resolver_cutover later evolves, so re-running it on top of
+// a Phase-3 state is not a valid scenario).
+export const PENDING_MIGRATIONS = MIGRATION_MANIFEST.filter((m) => m.prod !== "installed");
+
+// Apply the full Phase 3 chain in order (clean install; base already applied).
+export async function applyPhase3Chain(client) {
+  for (const m of PHASE3_CHAIN) {
+    await client.query(fs.readFileSync(m.path, "utf8"));
+  }
+}
+
+// Re-apply ONLY the pending migrations in order (repeat-idempotency proof).
+export async function reapplyPendingMigrations(client) {
+  for (const m of PENDING_MIGRATIONS) {
+    await client.query(fs.readFileSync(m.path, "utf8"));
+  }
+}
 
 function pickPort() {
   // Deterministic-ish ephemeral port in a high range to avoid collisions.
@@ -116,12 +151,18 @@ export async function startConfigCorePg({ applyPhase3 = false } = {}) {
   const migrationSql = fs.readFileSync(MIGRATION_PATH, "utf8");
   await admin.query(migrationSql);
 
-  // Phase 3 reproduces the full prod chain: base -> helper corrective -> delta.
-  // (The Phase 2 proof applies the helper corrective itself, so the base-only
-  // path here stays byte-identical to what that proof expects.)
+  // Phase 3 reproduces the FULL prod chain in exact production order:
+  //   base -> helper -> resolver_cutover -> d024 -> w1_twin ->
+  //   verse_recipe_instances schema source -> gate_h -> gate_l.
+  // (The Phase 2 proof calls startConfigCorePg() WITHOUT applyPhase3, so the
+  // base-only path stays byte-identical to what that proof expects.) Folding the
+  // four pending migrations into the chain means every applyPhase3 proof runs
+  // against the exact prod-after-Gate-O function set — final signatures:
+  // mutation 20-arg, rollback 15-arg (D-024), recipe-migration + fallback/return
+  // wrappers present. The schema source (IF NOT EXISTS) creates
+  // verse_recipe_instances so the Gate H wrapper body validates on clean install.
   if (applyPhase3) {
-    await admin.query(fs.readFileSync(MIGRATION_PATH_HELPER, "utf8"));
-    await admin.query(fs.readFileSync(MIGRATION_PATH_PHASE3, "utf8"));
+    await applyPhase3Chain(admin);
   }
 
   const harness = {
@@ -130,6 +171,11 @@ export async function startConfigCorePg({ applyPhase3 = false } = {}) {
     connConfig,
     admin,
     migrationPath: MIGRATION_PATH,
+    manifest: MIGRATION_MANIFEST,
+    phase3Chain: PHASE3_CHAIN,
+    pendingMigrations: PENDING_MIGRATIONS,
+    // Re-apply ONLY the pending migrations in order (repeat-idempotency proofs).
+    reapplyPendingMigrations: () => reapplyPendingMigrations(admin),
 
     async newClient() {
       const c = new pg.Client(connConfig);
