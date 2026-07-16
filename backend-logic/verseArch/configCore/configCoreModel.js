@@ -181,7 +181,7 @@ export async function countVerseConfigRevisions(verseId) {
 export async function readLatestVerseEvent(verseId, eventType) {
   let q = supabase
     .from("verse_events")
-    .select("id, verse_id, event_type, config_revision, created_at")
+    .select("id, verse_id, event_type, config_revision, occurred_at")
     .eq("verse_id", verseId)
     .order("id", { ascending: false })
     .limit(1);
