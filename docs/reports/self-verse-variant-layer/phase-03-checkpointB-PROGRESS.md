@@ -3,7 +3,7 @@
 **Purpose:** running handoff so any next iteration can resume without re-deriving.
 **Update discipline:** the executor MUST update this file before stopping each turn.
 
-- **Last updated:** 2026-07-15 (session: **Gate M + N** SQL security matrix + full combined-chain test matrix complete+proven. **STOPPED for captain review before Gate O per the binding instruction.**)
+- **Last updated:** 2026-07-15 (session: **GATE O IN PROGRESS** — captain authorized Gate O. Read-only preflight CLEAN (no drift), **migrations 4–8 APPLIED to prod + verified zero-change + final signatures/privileges**, now deploying backend+FE. See "### Gate O — LIVE EXECUTION LOG" below.)
 - **Branch:** `main`. Latest CODE commit = `0ca5619f` (Gate M+N); Gate L = `9dd8938f`; Gate K = `73f949d0`; Gate J + inv#1/#2 = `31fb2b1c`; Gate I = `e31f0185`; Gate H = `e45a96da`; handoff/doc commits follow at the `main` tip. Committed, NOT pushed — no prod deploy this session. **START HERE:** `git log --oneline -14` to see the tip; nothing is pushed to `origin`. Pre-existing UNRELATED working-tree changes (`docs/parking2.md`, `docs/parking3.md`, deleted root `parking3.md`, untracked `phase-03-post-cutover-confirmation-recon.md`) were preserved untouched per brief §5 (not mine, not committed).
 - **Production:** SAFE + UNCHANGED. `/health` → `phase3Maintenance:true` (containment ON, writes paused / reads OK), `authorityAwareWriters:true`, `canonicalProviderEnabled:true` (flag ON in prod but **still behaviorally inert until this code deploys at O** — the provider HAS a real caller in the committed code, but nothing is deployed this session), `routesEnabled:false`, `idFirstEnabled:false`, realtime/poller/drift ON, `canonicalBuilderConfigFrozenByDb:true`, `sessionStore:unhealthy` (the false-503 P2 — **FIX committed this session in server.js; goes live at the Gate O deploy**). No prod mutation/deploy/flag change this session. **Deploy note for O:** when the Gate-I code deploys with `canonicalProviderEnabled` already ON, the provider activates for verse entry — but all 16 canonical rows are valid+revision-matched, so it returns byte-identical stored projections (recompute is a safety net only). After deploy `/health` also gains `version`/`deployedSha` + `workers` summaries and returns a CORRECT healthy status (session-store probe fixed).
 - **Nothing deployed this session.** All work is offline development + read-only prod schema preflight (brief's Gate O sequencing: build+test everything with maintenance ON, then ONE production deploy+migration+live-cert at the end).
@@ -47,11 +47,22 @@
 | — | Carried #2 — classified entry fallback (invariant #1 refinement) | **CLOSED + PROVEN** (`9dd8938f`): `classifyEntryFallback` — canonical falls back only to a validated revision-matched last-known-good; unknown authority fails closed; never builder_config. provider 29/29. |
 | 8 | L — poller/drift/fallback/health/version | **DONE + PROVEN offline+PG** (`9dd8938f`): worker observability + session-store 503 fix + version/worker health + D-032 fallback tool (offline 26/26 + PG 13/13) + worker/health 8/8 + runtime-fallback §17. Gate O/P: apply the fallback migration; two scheduled drift runs; live plan/dry-run on canonical + full apply/return cycle on the private test verse. |
 | 9 | M+N — SQL security + full test matrix | **DONE + PROVEN** (`0ca5619f`): Gate M security matrix 19/19 + Gate N full combined-chain matrix (24 offline + 8 PG, 0 failures). **STOPPED for captain review before Gate O.** |
-| 10 | O — final migration & deploy sequence | NOT STARTED (autonomous per owner) ← **NEXT after captain review** |
-| 11 | P — bounded live production cert | NOT STARTED (autonomous per owner) |
+| 10 | O — final migration & deploy sequence | **IN PROGRESS** — preflight CLEAN, migrations 4–8 APPLIED+verified (zero-change), deploy+flag-flip remaining (operator env vars) |
+| 11 | P — bounded live production cert | NOT STARTED (blocked on Gate O deploy + operator flag flips) |
 | 12 | Final report + D-025 historical-A branch | NOT STARTED |
 
 Harness Task list mirrors this (#1–#12) with per-task `done`/`remaining` metadata.
+
+### Gate O — LIVE EXECUTION LOG (2026-07-15)
+**Step 1–3 (preflight, read-only, CLEAN — no unexpected drift):**
+- Maintenance ON confirmed via prod `/health` (`phase3Maintenance:true`; deployed flags = pre-Gate-O baseline: routes/id-first OFF, writers/provider/realtime/poller/drift ON).
+- `phase3MigrationStateIntrospect.mjs` (read-only): mutation **18-arg**, rollback **10-arg**, init 13-arg, core 18-arg; recipe-migration/fallback/return **ABSENT** → all 4 pending PENDING. `verse_recipe_instances` schema matches source. RLS on 4 tables. census canonical=16 maxRev=2 cursor=32 events=32.
+- Supplementary probe: verses_total=29, predefined=4, config_rows=16 (all canonical, distinct=16, all rev2), **predefined_with_config=0**, 13 protected verses config-free (9 pinned + 4 predefined). Stored projection shape **wrapper=0, valid_runtime=16/16** (CP-A repair intact). `verses.status` no CHECK (text default 'active'). `create_verse_with_recipe_instance` honors `p_status` verbatim. `verse_recipe_instances` 16 rows/16 active.
+- **5 checksums verified byte-identical to M/N manifest.**
+
+**Step 4–5 (apply migrations 4–8 in exact order + verify):** applied via `scratchpad/gateO_apply.mjs` with before/after snapshot. All 5 OK. **Zero unintended change:** 16 config/effective hashes unchanged, counts unchanged (rev=32/ev=32/cur=32/canon=16), valid projections 16/16, `verse_recipe_instances` schema hash identical (schema-source = true no-op), 16 rows preserved. **Final signatures (one overload each):** mutation 20-arg, rollback 15-arg, init 13-arg, recipe-migration 17-arg, cursor 3-arg, fallback 8-arg, return 7-arg, core 18-arg. **Privileges:** 7 wrappers svc=EXECUTE / anon=auth=NONE; private core+6 helpers svc=NONE; RLS on 4 tables; append-only + VL018 freeze triggers present. Sanctioned introspect re-run → all 4 INSTALLED.
+
+**Step 6+ (deploy — REMAINING):** push scoped VL commit chain to `main` (deployed SHA recorded post-push) → Railway backend rebuild + Vercel FE build. Then **OPERATOR env vars** (I cannot set Railway/Vercel vars): Vercel FE `VITE_VARIANT_CONFIG_INVALIDATION=1` + `VITE_VARIANT_CONFIG_CORE_ROUTES=1` (+ redeploy FE); Railway backend enable order provider(ON)→`VARIANT_CONFIG_CORE_ROUTES_ENABLED=1`→writers(ON)→`VARIANT_ID_FIRST_ENABLED=1`→realtime(ON)→poller(ON)→drift(ON); maintenance stays ON until the bounded Gate P cert window. **⚠ Migrations are applied but the deployed backend (CP-A) still calls the OLD signatures — SAFE only because maintenance ON pauses all writers; deploy the new backend before lifting maintenance.**
 
 ## What's DONE (verified)
 ### Gate E core
