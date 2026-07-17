@@ -19,6 +19,7 @@
 
 import { useEffect, useRef } from "react";
 import { createConfigInvalidationController } from "./configInvalidationController.js";
+import { makeConfigReloadRefetch } from "./configReloadAdapter.js";
 import {
   fetchInvalidationCapability,
   subscribeToInvalidationChannel,
@@ -38,27 +39,17 @@ export function useVerseConfigInvalidation({ verseId, isOwner, enabled = true, r
     const controller = createConfigInvalidationController({
       fetchCapability: () => fetchInvalidationCapability(verseId),
       subscribe: (channel, onMessage, onStatus) => subscribeToInvalidationChannel(channel, onMessage, onStatus),
-      refetch: async ({ reason }) => {
-        // (1) reload authoritative owner/config/overview state. The broadcast
-        //     payload is NEVER passed here — only the reason. A failed reload
-        //     returns not-ok so the retained revision does NOT advance (retry).
-        try {
-          if (typeof reloadRef.current === "function") await reloadRef.current({ reason, verseId });
-        } catch {
-          return { ok: false };
-        }
-        // (2) read the authoritative current config revision from the OWNER
-        //     capability endpoint (never the broadcast) to keep dedup precise.
-        //     Best-effort: the reload already succeeded, so a revision-refresh
-        //     failure still reports ok (retained simply stays put).
-        try {
-          const capNow = await fetchInvalidationCapability(verseId);
-          const rev = capNow && Number.isFinite(Number(capNow.configRevision)) ? Number(capNow.configRevision) : null;
-          return rev == null ? { ok: true } : { ok: true, configRevision: rev };
-        } catch {
-          return { ok: true };
-        }
-      },
+      // The reload adapter is FACTORED into a pure, unit-tested unit
+      // (makeConfigReloadRefetch) so the F-01 success/failure contract is proven
+      // against the real semantics. A failed authoritative reload (refetchVerse
+      // returns null WITHOUT throwing) now reports { ok:false } so the retained
+      // revision does NOT advance while the UI is stale — the same higher-revision
+      // signal (or a reconnect) retries. See configReloadAdapter.js (D-030 / F-01).
+      refetch: makeConfigReloadRefetch({
+        reload: (args) => (typeof reloadRef.current === "function" ? reloadRef.current(args) : undefined),
+        fetchCapability: fetchInvalidationCapability,
+        verseId,
+      }),
       onRefetched: (res) => { if (typeof onRefetchedRef.current === "function") onRefetchedRef.current(res); },
     });
 

@@ -5188,7 +5188,12 @@ export default function VerseNav() {
     verseId: resolvedVerseId,
     isOwner: isVerseOwner,
     enabled: configInvalidationEnabled,
-    reload: async () => { if (typeof refetchVerse === "function") await refetchVerse(); },
+    // RETURN the authoritative entry payload (truthy) on success or null on
+    // failure — do NOT discard it. refetchVerse() catches its /verses/enter/:id
+    // failure and returns null WITHOUT throwing; propagating that result lets the
+    // invalidation controller advance its retained revision ONLY after the reload
+    // actually applied (D-030 / F-01), and retry the same signal otherwise.
+    reload: async () => (typeof refetchVerse === "function" ? refetchVerse() : null),
   });
 
   const ctxValue = useMemo(() => ({
