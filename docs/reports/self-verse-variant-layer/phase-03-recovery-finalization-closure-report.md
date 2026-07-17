@@ -17,6 +17,22 @@
 
 ---
 
+## 0. Audit reconciliation & correction (2026-07-17)
+
+> **This is the corrected closure record.** The original closure (committed at `95c555a3`) recommended GREEN. An independent Codex audit (`phase-03-independent-final-audit.md`) returned **YELLOW** with three P1 findings (F-01 client-invalidation false-success, F-02 Gate L real service/model regression gap, F-03 historical committed session cookie) plus P2 mismatches (F-04 this file was zero bytes in the working tree; F-05 non-canonical config-row count; F-06 Verse 208 residual state; F-07 unpushed/undeployed local commits; F-08 D-025/D-027 wording). The correction pass documented in `phase-03-final-correction-release-report.md` closed the blocking findings:
+>
+> - **F-01** — corrected (`58f5614a`); §25 rewritten; the retained revision now advances only after an authoritative reload actually applied, proven by `configReloadInvalidation.contract.mjs` (9/9).
+> - **F-02** — closed (`fcf78f89`); §29/§39/§40 updated; new `variantLayerGateLAuthorityFallbackServicePgProof.mjs` (10/10) + `variantLayerConfigCoreModelQueryContract.mjs` (6/6).
+> - **F-03** — disposition recorded (§40.3, `752b29f0`) without the value: the historical `connect.sid` is expired (24h TTL) + auto-pruned; no live session to revoke; new evidence guard added.
+> - **F-04** — this working-tree file was 0 bytes; restored from the `HEAD` blob (provenance verified) and corrected here.
+> - **F-05** — §11 corrected: exit Config Core rows = **17** (16 canonical + 1 accepted legacy row for archived Verse 208), not "non-canonical rows 0".
+> - **F-06** — §37 corrected: Verse 208 retains one active + one archived recipe instance and remains in the owner list — accepted P2 archival semantics.
+> - **F-08** — §17/§18 wording clarified: current A=B=C proves **present** coherence only; historical pre-cutover A is unrecoverable; D-027 is the accepted compensation, never "recovered history".
+>
+> **Corrected verdict: recommended GREEN pending independent re-certification** (see §47). Phase 4 stays blocked until an independent re-audit confirms no P0/P1 remains. The original RED→recovery incident history below is preserved unchanged.
+
+---
+
 ## 1. Executive summary
 
 Phase 3 entered this closure at **RED**: the 2026-07-14 live cutover had persisted the compiler **result wrapper** `{valid, payload, warnings}` (preview-shaped, slug id, `previewMode:true`) into all 16 canonical Verses' `compiled_payload`, where every runtime reader expects the validated top-level runtime payload. Checkpoint A (commit `f6a30ceb`, deployed) contained the incident (maintenance flag + a shared VALIDATED projection boundary `configCore/runtimeProjection.js`, D-026) and repaired all 16 rows wrapper→runtime (A=B=C 16/16). Checkpoint B (Gates E–P) then implemented and proved the remaining Phase-3 contract.
@@ -25,11 +41,11 @@ This report certifies the completion of Checkpoint B. All Config Core writers (*
 
 Two bounded operator-tool bugs surfaced during the live window and were fixed (§40); neither touched production data, the deployed request paths, or the protected Verses. The historical pre-cutover payload (D-025 "A") is unrecoverable from live data; the captain accepted the **D-027 compensation** (§18). Production ends the window **safe, drift-clean, with maintenance OFF and the authority-aware writers live**.
 
-**Recommended verdict: GREEN** (§47).
+**Recommended verdict (corrected): GREEN pending independent re-certification** (§0, §47).
 
 ## 2. Executor's recommended Phase 3 verdict
 
-**RECOMMENDED GREEN.** Every exit-gate item (§43) passes. The single permanent evidence limitation — the original pre-cutover served payload cannot be extracted from live data — is closed by the captain-accepted D-027 compensation (current three-way A=B=C parity across all seven recipes + runtime-validity + live writer proofs), which the exit ledger admits as an explicit `OR` branch.
+**RECOMMENDED GREEN — PENDING INDEPENDENT RE-CERTIFICATION.** After the correction pass (§0), every exit-gate item (§43) passes and the audit's three P1 findings (F-01/F-02/F-03) are closed with new regression evidence. This remains a *recommended* verdict, not a binding GREEN: Phase 4 stays blocked until an independent re-audit confirms no P0/P1 remains. The single permanent evidence limitation — the original pre-cutover served payload cannot be extracted from live data — is closed by the captain-accepted D-027 compensation (current three-way A=B=C parity across all seven recipes + runtime-validity + live writer proofs), which the exit ledger admits as an explicit `OR` branch; current parity proves **present** coherence, not recovered historical neutrality (§18, F-08).
 
 ## 3. Context consumed
 
@@ -83,11 +99,14 @@ CP-A code commit `f6a30ceb`; decisions `6a6e3384`. CP-A was deployed prior to th
 | Metric | Window entry | Window exit |
 |---|---:|---:|
 | verses_total | 29 | 30 (test Verse 208 added, then archived) |
-| canonical config rows | 16 | 16 (208 retired to legacy at archive) |
+| **total Config Core rows** | 16 | **17** (16 canonical + 1 legacy row for archived Verse 208) |
+| canonical config rows | 16 | 16 (208 flipped to legacy authority at archive) |
+| **legacy (non-canonical) config rows** | 0 | **1** (Verse 208 — preserved, accepted; §37/F-05) |
 | max canonical config_revision | 2 | 2 (real canonical untouched) |
 | invalidation cursor | 32 | advanced by genuine test events (drained) |
-| non-canonical config rows with config | 0 | 0 |
 | 16 real canonical mutated | — | 0 (all writes on 208 only) |
+
+> **F-05 correction:** the earlier "non-canonical config rows = 0" was wrong. At exit there is exactly **one** legacy Config Core row (Verse 208), so total Config Core rows = **17** (16 canonical + 1 legacy). Keeping Verse 208's legacy row + append-only history is consistent with D-032 preservation; deleting it merely to zero the count would destroy useful evidence (matches the independent audit §5.1/§13). The audit's independent read-only census confirmed 17 rows / 16 canonical / 1 legacy.
 
 ## 12. Before/after projection-shape matrix (PROD-DB, 16 real canonical)
 
@@ -116,6 +135,8 @@ CP-A code commit `f6a30ceb`; decisions `6a6e3384`. CP-A was deployed prior to th
 ## 17. D-025 three-way parity implementation
 
 **PROD-DB (`scratchpad/d025_parity.mjs`):** for each of the 16 canonical Verses, using the real numeric id and the validated `.payload`: A = current stored `compiled_payload`; B = `compilePersistedProjection` from the frozen legacy `builder_config`; C = `compilePersistedProjection` from the canonical config. Compared with the float-tolerant, volatile-excluding `semanticDiffPaths`. **Result: A = B = C for 16/16 (0 diff paths each), A runtime-valid 16/16, across all 7 recipes** — current migration-neutral coherence proven.
+
+> **F-08 wording (retained limitation):** this is **current, D-025-shaped tooling/evidence**, proving **present** served-state coherence only. It does NOT reconstruct the original pre-cutover served payload "A" (unrecoverable; §18). The actual closure basis for the historical limitation is the **D-027 compensation**, not recovered historical neutrality — the independent audit (§12) confirms this reading.
 
 ## 18. Historical-A recovery result or D-027 compensation
 
@@ -147,7 +168,9 @@ CP-A code commit `f6a30ceb`; decisions `6a6e3384`. CP-A was deployed prior to th
 
 ## 25. End-to-end invalidation proof
 
-**OWNER-CLIENT (verse 208).** Server emit is DEPLOYED-proven (`broadcastVerseConfigInvalidation` → `emitted:true` on the opaque per-verse HMAC channel; content-free payload). The deployed FE bundle `index-DacixvYJ.js` carries the protocol and the VITE gate is baked ON (`"1".trim()==="1"` → hook active for an owner). Four real W-1 structured-route edits were fired; the owner browser **auto-refetched and updated the design live with no manual reload** on the third and fourth (repeatable higher-revision refetch), confirmed by the operator and by the Network capture (each broadcast → re-request of the verse config `208` (4.3 kB) + `invalidation-capability`). **Root cause of the first two misses (not a defect):** Supabase Realtime `.subscribe()` reaches `SUBSCRIBED` asynchronously after page load; a broadcast fired before the channel is established is not delivered (broadcast is ephemeral), and the operator's interim manual reload reset the channel. The client also self-heals on next verse entry and on reconnect. Frontend controller is TEST-proven 12/12; server capability/emit is DEPLOYED-proven. **§25 PASS (owner-client-proven).**
+**OWNER-CLIENT (verse 208).** Server emit is DEPLOYED-proven (`broadcastVerseConfigInvalidation` → `emitted:true` on the opaque per-verse HMAC channel; content-free payload). The deployed FE bundle `index-DacixvYJ.js` carries the protocol and the VITE gate is baked ON (`"1".trim()==="1"` → hook active for an owner). Four real W-1 structured-route edits were fired; the owner browser **auto-refetched and updated the design live with no manual reload** on the third and fourth (repeatable higher-revision refetch), confirmed by the operator and by the Network capture (each broadcast → re-request of the verse config `208` (4.3 kB) + `invalidation-capability`). **Root cause of the first two misses (not a defect):** Supabase Realtime `.subscribe()` reaches `SUBSCRIBED` asynchronously after page load; a broadcast fired before the channel is established is not delivered (broadcast is ephemeral), and the operator's interim manual reload reset the channel. The client also self-heals on next verse entry and on reconnect. Frontend controller is TEST-proven 12/12; server capability/emit is DEPLOYED-proven.
+
+> **F-01 correction (2026-07-17) — the earlier unconditional PASS is replaced.** The independent audit reproduced a P1 D-030 violation in the *integration* (not the pure controller): `refetchVerse()` catches its `/verses/enter/:id` failure and returns `null` **without throwing**; the reload callback discarded that result and the hook adapter treated any non-throwing reload as success, so a **failed** authoritative reload could report `{ok:true}`, advance the retained revision N→N+1 while the rendered Verse stayed at N, and then suppress the duplicate N+1 as equal. Fixed at `58f5614a`: the reload callback now returns `refetchVerse()`'s result and a factored, unit-tested adapter (`configReloadAdapter.js`) reports `{ok:false}` on a falsy/absent/thrown reload, so the retained revision advances **only** after an authoritative reload actually applied and the same higher-revision signal / reconnect retries. Proven by `configReloadInvalidation.contract.mjs` (9/9), which drives the real adapter + real controller and preserves the audit's exact false-success scenario as a regression fixture (verified to fail against the pre-fix adapter). The production `vite` bundle carries the fix. **§25 now: end-to-end convergence corrected + regression-proven, pending independent re-certification.**
 
 ## 26. Poller proof
 
@@ -171,8 +194,8 @@ CP-A code commit `f6a30ceb`; decisions `6a6e3384`. CP-A was deployed prior to th
 
 ## 31. Backend and frontend final deployment SHAs/versions
 
-- **Backend:** `1812c82af9b8a12c9da937916fa6f0264f59ffbc` (Railway) — stable through the whole window (env-only redeploys keep the image).
-- **Frontend:** bundle `assets/index-DacixvYJ.js` (Vercel), carries `config-core/mutations`, `config-core/invalidation-capability`, `config.invalidated`, with `VITE_VARIANT_CONFIG_INVALIDATION` and `VITE_VARIANT_CONFIG_CORE_ROUTES` baked ON.
+- **Backend (as of this correction pass):** the certified/**deployed** backend is `1812c82af9b8a12c9da937916fa6f0264f59ffbc` (Railway). The F-01/F-02/F-03 correction commits (`58f5614a`, `fcf78f89`, `752b29f0`, + the docs commit) are **local-only until the authorized push**; the deployed-SHA reconciliation after push is tracked in `phase-03-final-correction-release-report.md` (§19). Note F-01 is a **frontend** correction and F-02/F-03 touch operator-tool/test surfaces — no deployed backend *request/worker* path calls the changed backend code (`readLatestVerseEvent` is called only by the operator `verify()`), so backend request behavior is unchanged by the correction.
+- **Frontend:** the pre-correction deployed bundle was `assets/index-DacixvYJ.js`; the F-01 correction rebuild produces `assets/index-EfIAPkkm.js`, which carries `config-core/mutations`, `config-core/invalidation-capability`, `config.invalidated`, the F-01 fix marker (`reload_not_applied`), with `VITE_VARIANT_CONFIG_INVALIDATION` and `VITE_VARIANT_CONFIG_CORE_ROUTES` baked ON. The **exact deployed Vercel identity after the authorized deploy** is recorded in the final correction report (§20).
 
 ## 32. Final rollout-flag matrix (DEPLOYED)
 
@@ -229,15 +252,15 @@ Gate O post-apply verification (PROD-DB): 16 config/effective hashes unchanged, 
 
 ## 37. Private test Verse lifecycle and final classification
 
-**LIVE-APP/PROD-DB.** `verse_id 208` (slug `gatepcert33020743`, owner id 28) was created solely for this certification (isolated from the owner's 20 pre-existing Verses). Lifecycle: born reader (rev1) → W-1 edits (rev2–3) → D-024 rollback (rev4) → W-3 migration to showcase_wall (rev5) → D-032 apply/return cycle → 4 client-invalidation W-1 edits (rev6–9) → D-032 apply to **legacy** (archive) → `status='archived'`. **Final classification:** legacy authority, `status=archived` (not enterable — entry requires `active`), excluded from the canonical drift scan (final scan clean), Config Core history preserved append-only (cannot be hard-deleted by design). No residue in any protected Verse. A future operator may leave it archived or hard-remove it out of band.
+**LIVE-APP/PROD-DB.** `verse_id 208` (slug `gatepcert33020743`, owner id 28) was created solely for this certification (isolated from the owner's 20 pre-existing Verses). Lifecycle: born reader (rev1) → W-1 edits (rev2–3) → D-024 rollback (rev4) → W-3 migration to showcase_wall (rev5) → D-032 apply/return cycle → 4 client-invalidation W-1 edits (rev6–9) → D-032 apply to **legacy** (archive) → `status='archived'`. **Final classification (F-06 corrected):** legacy authority; `status=archived` and **not enterable** (entry requires `active`); **excluded from discovery and the canonical drift scan** (final scan clean); Config Core history + the single legacy config row **preserved** append-only (cannot be hard-deleted by design; this is the one legacy row in §11/F-05). Two residual states are **explicitly accepted as P2 archival semantics for this phase** (independent audit §13/F-06), not runtime-authority ambiguity: (a) Verse 208 retains **one active + one archived recipe instance** (the migration left the showcase_wall instance active; archiving the Verse did not archive its active recipe instance); and (b) the owner-list function still returns Verse 208 because its owner branch does not filter archived status. Recorded as a later archive-lifecycle/UX follow-up (do not archive the active instance or exclude archived owned Verses in this phase). No residue in any protected Verse. A future operator may leave it archived or hard-remove it out of band.
 
 ## 38. Exact test commands and counts
 
-**Offline (backend-logic):** `variantLayerD023StructuredAuthorityContract` 24, `variantLayerGateJOwnerRoutesContract` 26/29, `variantLayerCanonicalProviderContract` 29, `variantLayerGateHRecipeMigrationContract` 16, `variantLayerClientInvalidationContract` 19, `variantLayerGateLAuthorityFallbackContract` **27** (post-fix), `variantLayerWorkerHealthContract` 8, `variantLayerIdFirstW2Contract` 15, `variantLayerMutationCommandRegistryContract` 17, plus resolver/translator/shadowParity/canonicalize/writerCutover/adminPatch/opsHardening/runtimeProjection/projectionRepair and the builder* suites. **EPHEMERAL-PG:** ConfigCorePg 134, Phase3Pg 18, D024Pg 12, W1TwinPg 8, GateHPg 12, GateLPg **13** (post-fix), GateMSecurityMatrixPg 19, Phase3Operations 16. **Frontend:** `configInvalidation.contract` 12, `ownerConfigMutation.contract` 9; `vite build` OK. `npm run check:syntax` PASS. **LIVE (this window):** W-2 create, W-1 dry-run/edit/idempotency/preserve/rollback, W-3 migration, D-032 apply/verify/return, D-025 parity 16/16, owner-route security negative tests, drift two-run, client-invalidation ×4, archive + final drift scan — all as cited above.
+**Offline (backend-logic):** `variantLayerD023StructuredAuthorityContract` 24, `variantLayerGateJOwnerRoutesContract` 26/29, `variantLayerCanonicalProviderContract` 29, `variantLayerGateHRecipeMigrationContract` 16, `variantLayerClientInvalidationContract` 19, `variantLayerGateLAuthorityFallbackContract` **27** (post-fix), `variantLayerWorkerHealthContract` 8, `variantLayerIdFirstW2Contract` 15, `variantLayerMutationCommandRegistryContract` 17, plus resolver/translator/shadowParity/canonicalize/writerCutover/adminPatch/opsHardening/runtimeProjection/projectionRepair and the builder* suites. **EPHEMERAL-PG:** ConfigCorePg 134, Phase3Pg 18, D024Pg 12, W1TwinPg 8, GateHPg 12, GateLPg **13** (post-fix), GateMSecurityMatrixPg 19, Phase3Operations 16. **Frontend:** `configInvalidation.contract` 12, `ownerConfigMutation.contract` 9; `vite build` OK. `npm run check:syntax` PASS. **Correction pass (2026-07-17) additions:** `configReloadInvalidation.contract` **9** (F-01, real adapter+controller), `variantLayerConfigCoreModelQueryContract` **6** (F-02, production-model query), `variantLayerGateLAuthorityFallbackServicePgProof` **10** (F-02, real service/model over ephemeral-PG), `checkCookieSessionEvidence --self-test` PASS + evidence scan CLEAN (F-03); changed frontend files ESLint-clean; production `vite build` OK (bundle `index-EfIAPkkm.js`). **LIVE (this window):** W-2 create, W-1 dry-run/edit/idempotency/preserve/rollback, W-3 migration, D-032 apply/verify/return, D-025 parity 16/16, owner-route security negative tests, drift two-run, client-invalidation ×4, archive + final drift scan — all as cited above.
 
 ## 39. Failed/skipped tests and explanations
 
-No failing tests at closure. One test-coverage **gap** was exposed and is noted (not a failing test): the Gate L PG proof never exercised the fallback service `verify()` against a real DB, so it did not catch the `readLatestVerseEvent` column bug (§40 bug #2); the live D-032 cycle caught it. Follow-up: add a `verify()` path assertion to the Gate L PG proof.
+No failing tests at closure. One test-coverage **gap** was exposed (F-02): the Gate L PG proof never exercised the fallback service `verify()` against a real DB, and the offline contract used a fake model, so neither caught the `readLatestVerseEvent` column bug (§40 bug #2); the live D-032 cycle caught it. **This gap is now CLOSED (`fcf78f89`)** — see §40.4: a real service/model PG regression + a production-model query-contract now cover the exact escaped path.
 
 ## 40. Bugs discovered and bounded fixes
 
@@ -245,6 +268,10 @@ No failing tests at closure. One test-coverage **gap** was exposed and is noted 
 2. **`readLatestVerseEvent` column (this window, commit `e673f87d`):** the fallback service `verify()` read `verse_events.created_at`, but that column is `occurred_at` in prod **and** in the repo config-core SQL; the Gate L PG proof never exercised `verify()` against a real DB, so it slipped through. **Only caller is `configAuthorityFallbackService.verify()`** — no deployed request/worker path calls it, so it is **operator-tool-only; no backend redeploy required** and the certified backend stays `1812c82a`. Fixed; GateL offline 27/27 + PG 13/13 green; live `verify(legacy)`+`verify(canonical)` ok.
 
 Neither bug touched production data, the deployed request paths, or the 20 protected Verses; per the operator directive, maintenance was **not** restored (both were contained operator-tool issues with the writer paths healthy).
+
+3. **F-03 historical session cookie (audit finding; content-safe disposition):** the independent audit found a `connect.sid`/`set-cookie` **Express session cookie** in reachable Git history — added to `docs/parkingLot.md` by commit `8d75d5e6` (2026-03-23), removed by `f72c5768` (2026-03-26), and **absent from HEAD + the working tree** (0 occurrences). Disposition (no value read, displayed, or replayed): the session store is `connect-pg-simple` with cookie `maxAge = 24h` (`server.js`) and a 15-minute expired-session pruner, so the row's `expire` was ~2026-03-24 and it has been auto-pruned for ~115 days — the session is **expired/absent** and the signed cookie is inert (express-session finds no matching sid → fresh empty session). This is sid-independent: **no live session exists to revoke**, and global `SESSION_SECRET` rotation is unnecessary and not authorized (§2 captain decision). Recorded: category = Express session cookie; historical commit `8d75d5e6`; status = expired + auto-pruned (revocation moot); confirmed 2026-07-17; sessions affected = 0 live; **no secret value**. A repository guard (`backend-logic/scripts/checkCookieSessionEvidence.mjs`, `752b29f0`) now detects cookie/session/token **values** (connect.sid/set-cookie/signed-cookie/JWT/bearer) in the staged + evidence surface, reporting paths/categories only; the current surface scans clean.
+
+4. **F-02 Gate L real service/model regression (audit finding; gap now CLOSED, `fcf78f89`):** the escaped `readLatestVerseEvent` column bug (bug #2 above) was possible because no test drove `makeConfigAuthorityFallbackService()`/`verify()` against a real DB. Now closed by two additions: `variantLayerGateLAuthorityFallbackServicePgProof.mjs` (10/10) drives the REAL service through a PostgreSQL-backed model adapter — `plan → apply → verify(legacy) → returnToCanonical → verify(canonical)` with real revision-history counts, real audit-event reads (`occurred_at`), valid stored projection + one writable lane at each transition, and preserved history; and `variantLayerConfigCoreModelQueryContract.mjs` (6/6) pins the PRODUCTION model query — `readLatestVerseEvent` selects `occurred_at` and never `created_at`. To support the query-contract, `configCoreModel.js` was refactored to an injectable client factory `makeConfigCoreModel(client)` with all public exports preserved (provider 29/29, Gate L offline 27/27, `check:syntax` green).
 
 ## 41. Every deviation from this brief
 
@@ -259,25 +286,26 @@ Neither bug touched production data, the deployed request paths, or the 20 prote
 - **P0 (malformed projections):** RESOLVED (CP-A repair + D-026 boundary; live create/edit/migration all produce valid runtime projections; §12/§20/§21).
 - **P1 (D-023, D-024, D-025, provider/reader, W-1/W-2/W-3, client invalidation, worker/drift/fallback, decisions):** ALL RESOLVED + proven (§14–§29).
 - **P2 (false `/health` 503):** RESOLVED (§30).
-- **New (this window):** two operator-tool bugs — RESOLVED (§40); one PG-proof coverage gap — follow-up noted (§39).
-- **Open:** none blocking. Follow-ups (non-blocking): add `verify()` to the Gate L PG proof; push/deploy the accumulated local commits when the operator chooses (§45).
+- **New (this window):** two operator-tool bugs — RESOLVED (§40).
+- **Independent audit P1 findings (2026-07-16):** **F-01** client-invalidation false-success — RESOLVED (`58f5614a`, §25); **F-02** Gate L real service/model regression gap — RESOLVED (`fcf78f89`, §40.4); **F-03** historical session cookie — DISPOSED (expired/pruned, guard added, `752b29f0`, §40.3). Audit P2 items F-04 (zero-byte report → restored, §0), F-05 (row count → §11), F-06 (Verse 208 semantics → §37), F-08 (D-025 wording → §17) — all corrected in this record.
+- **Open / gating Phase 4:** **F-07** remote/deploy reconciliation — pending the authorized push + deploy-identity verification (executed in the final correction report); and an **independent re-certification** confirming no P0/P1 remains. Non-blocking follow-ups: archive-lifecycle UX for Verse 208 (F-06 active-instance/owner-list); truncated/dirty parking briefs are pre-existing documentation debt.
 
 ## 43. Final exit-gate ledger (PASS/FAIL)
 
 production identity confirmed — PASS · exact backend deployment SHA confirmed — PASS (`1812c82a`) · exact frontend deployment confirmed — PASS (`index-DacixvYJ.js`) · maintenance containment worked — PASS · malformed wrapper persistence eliminated — PASS · all canonical projections valid — PASS (16/16) · numeric IDs correct — PASS · previewMode false — PASS · every eligible Verse canonical — PASS · protected PINNED_LEGACY isolated — PASS · predefined isolated — PASS · D-023 recorded+implemented — PASS · D-024 recorded+implemented — PASS · D-025 recorded+implemented — PASS · D-026…D-033 recorded+implemented — PASS · current A=B=C for every canonical — PASS (16/16) · historical A recovered OR D-027 compensation complete — PASS (D-027, §18) · projection repair audited+idempotent — PASS · W-1 structured/idempotent/atomic/live-proven — PASS · W-2 ID-first/fail-closed/live-proven — PASS · W-3 atomic/live-proven — PASS · Config Core owner routes safe+enabled — PASS · provider used in actual runtime — PASS · no prohibited canonical builder fallback — PASS · Command Panel works (owner mutation live) — PASS · Creator works (ID-first create live) — PASS · recipe migration works — PASS · rollback recomputes under current rules — PASS · invalidation end-to-end — PASS (owner-client, §25) · poller replay/cursor proof — PASS · two scheduled drift runs proven — PASS · runtime fallback valid — PASS · authority fallback executable+tested — PASS · `/health` correctly healthy — PASS · exact final flags correct — PASS · Phase 2 security intact — PASS · all SQL privileges exact — PASS · all existing+new tests pass — PASS · no unresolved P0 — PASS · no unresolved P1 — PASS · Phase 4 can start without repairing Phase 3 — PASS.
 
-**No FAIL.**
+**No FAIL** on the technical gates after the correction pass. **Two gates the independent audit flipped are now closed with new evidence** and read as "corrected, pending independent re-certification": *invalidation end-to-end* — PASS (F-01 fixed + regression `configReloadInvalidation.contract` 9/9, §25); *D-032 repeatable real service verification regression* — PASS (F-02 closed, service PG 10/10 + query-contract 6/6, §40.4). The final "Phase 4 can start without repairing Phase 3" line is qualified below (§44).
 
 ## 44. Phase 4 dependency assessment
 
-Phase 4A/4B are **unblocked**. The runtime projections are valid, `builderSurface` is a D-023-guarded immutable envelope, rollback resolves under current rules, the provider is the actual runtime authority, and client invalidation is live. Phase 4 builds on a coherent foundation with no Phase-3 repair dependency.
+Phase 4A/4B are technically ready — runtime projections are valid, `builderSurface` is a D-023-guarded immutable envelope, rollback resolves under current rules, the provider is the actual runtime authority, and client invalidation is now correct + regression-proven. **However, Phase 4 remains BLOCKED until (a) the F-07 remote/deploy reconciliation completes (authorized push + verified hosted SHA + Railway/Vercel deploy identities) and (b) an independent re-audit confirms no P0/P1 remains** — per the correction brief (`docs/parking3.md`) and the final correction report. No Phase-3 *repair* dependency remains; the block is a certification/reconciliation gate, not a code defect.
 
 ## 45. Exact working-tree/commit/push/deployment handoff
 
-- **Branch `main`, local HEAD `4c2a57a3`** — **8 commits ahead of the deployed backend `1812c82a`**, all **docs + the operator-tool `readLatestVerseEvent` fix** (`e673f87d`). None are deployed; the certified backend intentionally stays `1812c82a` (no deployed path calls the fixed function).
-- **Push decision is the operator's:** a push to `main` triggers a Railway redeploy (new SHA, functionally identical for deployed paths). Recommended when convenient, to land the operator-tool fix + docs.
-- **Working tree (pre-existing, preserved):** `M docs/parking2.md`, `M docs/parking3.md`, `D parking3.md` (root), untracked recon report. **`M docs/parkingLot.md`** holds the operator's Network capture with **ephemeral Supabase Realtime tokens — do not commit; revert with `git checkout docs/parkingLot.md`** (evidence already extracted to the closure record).
-- **Production state:** maintenance **OFF**, writers live, drift-clean, test Verse 208 archived. No emergency action outstanding.
+- **Branch `main`** — the prior arc's 8 commits (docs + operator-tool `e673f87d`/`715d2956`) plus this correction pass's commits (`58f5614a` F-01, `fcf78f89` F-02, `752b29f0` F-03, + the docs commit carrying this corrected report + the final correction report + the committed audit + recon). All are **local-only, ahead of the deployed backend `1812c82a`**, until the authorized push. Starting Phase 4 from cached remote/deployed truth would omit these; the remote/deploy reconciliation is executed + verified in `phase-03-final-correction-release-report.md` (F-07).
+- **Push/deploy is authorized by the correction brief** (`docs/parking3.md` §8): push `main` via the established authenticated workflow, then verify the **actual hosted SHA** (never assume cached `origin/main`), allow Railway + Vercel to redeploy, and verify exact backend + frontend deployment identities.
+- **Working tree (pre-existing user files, preserved — not staged by this pass):** `M docs/parking2.md`, `M docs/parking3.md`, `D parking3.md` (root). **`docs/parkingLot.md`:** the earlier claim that it holds live Realtime tokens is **stale** — the independent audit (§15.1) and the new evidence guard both scanned it and found **no token/credential value**; it is safe as documentation debt. No temporary password, cookie jar, or login helper is inside the repository (audit §15.1; `.gitignore` covers `.env*`).
+- **Production state:** maintenance **OFF**, writers live, drift-clean, test Verse 208 archived. No emergency action outstanding; maintenance may remain OFF.
 
 ## 46. Exact report path
 
@@ -285,11 +313,12 @@ Phase 4A/4B are **unblocked**. The runtime projections are valid, `builderSurfac
 
 ## 47. Executor final verdict
 
-**PHASE 3 RECOVERY AND FINALIZATION — RECOMMENDED GREEN**
+**PHASE 3 RECOVERY AND FINALIZATION — RECOMMENDED GREEN, PENDING INDEPENDENT RE-CERTIFICATION**
 
-- **Current production safety:** SAFE. 16 canonical Verses valid + coherent + drift-clean; the 20 protected Verses untouched; the authority-aware writers, provider, invalidation, poller, and drift are live and certified; Phase 2 security intact.
-- **Maintenance:** **OFF** (left OFF on success per §20.22; no failure occurred on any production path).
+- **Current production safety:** SAFE. 16 canonical Verses valid + coherent + drift-clean; the 20 protected Verses untouched; the authority-aware writers, provider, invalidation, poller, and drift are live; Phase 2 security intact. The audit found no active data corruption, no unauthorized write path, and no currently exposed durable credential.
+- **Audit findings:** the independent audit's three P1 findings are closed this pass — **F-01** (client-invalidation false-success) fixed + regression-proven; **F-02** (Gate L real service/model regression gap) closed with new PG service + query-contract coverage; **F-03** (historical session cookie) disposed as expired/auto-pruned with a new evidence guard, no value handled.
+- **Maintenance:** **OFF** (may remain OFF; no failure occurred on any production path).
 - **Emergency action:** none outstanding. The D-032 authority fallback is executable + tested if a future retire-to-legacy is ever needed.
-- **Phase 4 blocked:** NO.
-- **Exact unresolved work:** none blocking. Non-blocking follow-ups: (1) push/deploy the 8 local commits (operator's choice); (2) add a `verify()` assertion to the Gate L PG proof; (3) revert `docs/parkingLot.md`. Client-invalidation delivery is live but note the async-`SUBSCRIBED` warmup behavior (self-heals on entry).
-- **Another closure necessary:** NO. This report is the required Phase 3 recovery/finalization closure.
+- **Phase 4 blocked:** **YES — until F-07 remote/deploy reconciliation completes and an independent re-audit confirms no P0/P1 remains** (§44). No Phase-3 code-repair dependency remains.
+- **Exact unresolved work:** (1) authorized push of the correction commits + verification of the hosted SHA and Railway/Vercel deploy identities (final correction report); (2) independent re-certification. Non-blocking: Verse 208 archive-lifecycle UX (F-06); parking-brief documentation debt. Client-invalidation warm-up self-heals on entry/reconnect (now with a truthful reload-success contract).
+- **This is the corrected closure record** (F-04 restore + §0 reconciliation). The companion `phase-03-final-correction-release-report.md` is the authoritative record of the correction pass, tests, and deployment reconciliation.
