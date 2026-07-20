@@ -529,6 +529,8 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
           verseType,
           verseId,
           channelKey,
+          room_id: Number.isFinite(roomId) ? roomId : undefined,
+          channel_id: channelId || undefined,
         });
       } catch {
         // Presence heartbeat is best-effort.
@@ -541,7 +543,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
       alive = false;
       clearInterval(timer);
     };
-  }, [channelKey, heartbeatMs, kind, verseId, verseType]);
+  }, [channelId, channelKey, heartbeatMs, kind, roomId, verseId, verseType]);
 
   useEffect(() => {
     if (kind !== "dm" || !behavior?.markReadOnOpen || !threadId || !verseType) return;
@@ -630,6 +632,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     handleIntent("SEND_CHAT_MESSAGE", {
       kind,
       room_id: kind === "room" && Number.isFinite(roomId) ? roomId : undefined,
+      channel_id: kind === "room" ? channelId || undefined : undefined,
       channelKey: kind === "room" ? channelKey : undefined,
       threadId: kind === "dm" ? threadId : undefined,
       content,

@@ -51,10 +51,10 @@ assert("owner: member denied",      !policyAllows("owner", "member", false));
 // Unknown policy → deny non-owners (current behavior — explicit allow-list).
 assert("unknown policy: owner allowed",   policyAllows("???",   "owner",  true));
 assert("unknown policy: member denied",  !policyAllows("???",   "member", false));
-assert("missing policy → members default: member allowed",
-  policyAllows(undefined, "member", false));
-assert("missing policy → members default: mod allowed",
-  policyAllows(undefined, "mod",    false));
+assert("missing policy fails closed: member denied",
+  !policyAllows(undefined, "member", false));
+assert("missing policy fails closed: mod denied",
+  !policyAllows(undefined, "mod",    false));
 
 // ─── isOwner short-circuits any policy ────────────────────────────────
 // (Owners can always post/read by contract — the isOwner flag wins.)

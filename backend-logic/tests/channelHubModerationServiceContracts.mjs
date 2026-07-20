@@ -97,10 +97,13 @@ await test("message target validates string/uuid ids through verse binding", asy
   assert.equal(eqValue(messageLookup.ops, "id"), "msg-uuid-1");
 });
 
-await test("message target rejects cross-verse rows before channel fallback", async () => {
+await test("message target rejects cross-verse rows through channel binding", async () => {
   const db = makeDb(({ table }) => {
     if (table === "verse_chat_messages") {
-      return { data: { id: "msg-1", verse_id: 10, channel_id: 21 }, error: null };
+      return { data: { id: "msg-1", channel_id: 21, room_id: 31 }, error: null };
+    }
+    if (table === "verse_chat_channels") {
+      return { data: { id: 21, verse_id: 10, room_id: 31 }, error: null };
     }
     throw new Error(`unexpected table ${table}`);
   });
@@ -114,7 +117,7 @@ await test("message target rejects cross-verse rows before channel fallback", as
 
   assert.equal(result.ok, false);
   assert.equal(result.code, 403);
-  assert.equal(db.calls.some((c) => c.table === "verse_chat_channels"), false);
+  assert.equal(db.calls.some((c) => c.table === "verse_chat_channels"), true);
 });
 
 await test("message target rejects rows with no verse/channel/room binding", async () => {

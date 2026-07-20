@@ -1042,6 +1042,7 @@ function AestheticPhoneChatDetail({
           verseType,
           verseId,
           channelKey,
+          room_id: Number.isFinite(roomId) ? roomId : undefined,
         });
         if (alive && mountedRef.current) setPresenceStatus("online");
       } catch {
@@ -1054,7 +1055,7 @@ function AestheticPhoneChatDetail({
       alive = false;
       clearInterval(timer);
     };
-  }, [kind, channelKey, verseType, verseId]);
+  }, [kind, channelKey, roomId, verseType, verseId]);
 
   // Mark DM read on open. Best-effort, swallow failures.
   useEffect(() => {

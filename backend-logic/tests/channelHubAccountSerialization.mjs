@@ -320,9 +320,14 @@ check("deactivated read scope helper rejects cross-verse subaccounts", () => {
   }) === false, "different verse_id should fail");
   assert(isChannelHubSubaccountScopedToVerse({
     verseId: 7,
-    subaccount: { id: 42, verse_id: 8 },
-    membership: { verse_id: 7, subaccount_id: 42 },
-  }) === true, "historical membership should pass");
+    subaccount: { id: 42, user_id: 9000, verse_id: 7 },
+    membership: { verse_id: 7, user_id: 9000, subaccount_id: 42 },
+  }) === true, "consistent historical membership should pass");
+  assert(isChannelHubSubaccountScopedToVerse({
+    verseId: 7,
+    subaccount: { id: 42, user_id: 9000, verse_id: 8 },
+    membership: { verse_id: 7, user_id: 9000, subaccount_id: 42 },
+  }) === false, "historical membership cannot override a foreign subaccount Verse");
 });
 
 // ── Moderation redaction (§7.8) ─────────────────────────────────────────

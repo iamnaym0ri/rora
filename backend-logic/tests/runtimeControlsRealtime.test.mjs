@@ -35,6 +35,17 @@ const mocks = vi.hoisted(() => {
       return this;
     }
 
+    order() {
+      return this;
+    }
+
+    limit() {
+      return Promise.resolve({
+        data: state.accountModeration ? [state.accountModeration] : [],
+        error: null,
+      });
+    }
+
     update(payload) {
       state.accountModeration = {
         ...(state.accountModeration || {}),

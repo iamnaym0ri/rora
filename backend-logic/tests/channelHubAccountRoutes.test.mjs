@@ -80,15 +80,25 @@ const mocks = vi.hoisted(() => {
     return rows[0] || null;
   }
 
-  async function updateProfileDataForSubAccId(subAccId, patch) {
+  async function updateProfileDataForSubAccId(subAccId, patch, scope = {}) {
     const row = state.subaccounts.get(Number(subAccId));
     if (!row) throw new Error("subaccount not found");
+    if (scope.verseId != null && Number(row.verse_id) !== Number(scope.verseId)) return null;
+    if (scope.userId != null && Number(row.user_id) !== Number(scope.userId)) return null;
     const prev =
       row.profiledata && typeof row.profiledata === "object"
         ? row.profiledata
         : {};
     const next = mergeProfileData(prev, patch);
     row.profiledata = next;
+    state.subaccounts.set(Number(subAccId), row);
+    return row;
+  }
+
+  async function updateAccSettingsForSubAccId(subAccId, accSettings) {
+    const row = state.subaccounts.get(Number(subAccId));
+    if (!row) throw new Error("subaccount not found");
+    row.acc_settings = accSettings;
     state.subaccounts.set(Number(subAccId), row);
     return row;
   }
@@ -117,12 +127,15 @@ const mocks = vi.hoisted(() => {
   return {
     state,
     verseModel: {
+      DEFAULTS_BY_VERSE_TYPE: {},
       fetchVerseById: vi.fn(fetchVerseById),
       fetchSubAccountById: vi.fn(fetchSubAccountById),
       fetchActiveMembership: vi.fn(fetchActiveMembership),
       fetchActiveMembershipBySubAccId: vi.fn(fetchActiveMembershipBySubAccId),
       fetchMembershipBySubAccId: vi.fn(fetchMembershipBySubAccId),
       updateProfileDataForSubAccId: vi.fn(updateProfileDataForSubAccId),
+      updateAccSettingsForSubAccId: vi.fn(updateAccSettingsForSubAccId),
+      extractVerseSettingsFromSubAccRow: vi.fn((row) => row?.acc_settings?.verse_settings || {}),
     },
     rateLimit: {
       rateLimitKeyed: vi.fn(async ({ key }) => ({
@@ -157,6 +170,16 @@ vi.mock("../moderationArch/moderationHooks.js", () => ({
 }));
 
 const verseService = await import("../verseArch/verseService.js");
+
+// The production handlers resolve recipe identity from the sanctioned Phase 3
+// runtime projection provider, never from template_key/versetype.  Keep this
+// HTTP fixture on that same authority seam.
+verseService.__channelHubProjectionDeps.getRuntimeProjection = async (verseId) => {
+  const verse = mocks.state.verses.get(Number(verseId));
+  return verse
+    ? { lane: "canonical", projection: verse.compiled_payload }
+    : { lane: "missing", projection: null };
+};
 
 function rateLimit(prefix, windowSec, limit) {
   return async (req, res, next) => {
@@ -208,6 +231,23 @@ function attachVerseRuntimeContext(req, _res, next) {
   next();
 }
 
+function attachSettingsRuntimeContext(req, _res, next) {
+  const verseId = Number(req.body?.verseId) || null;
+  const membership = mocks.state.memberships.find(
+    (row) => Number(row.verse_id) === verseId && Number(row.user_id) === Number(req.user?.id) && row.status === "active",
+  );
+  req.verseCtx = {
+    userId: req.user?.id || null,
+    verseType: String(req.body?.verseType || "self-verse"),
+    verseId,
+    mode: "self-verse",
+    source: {},
+    subaccount: membership ? mocks.state.subaccounts.get(Number(membership.subaccount_id)) || null : null,
+    manifest: null,
+  };
+  next();
+}
+
 function buildApp(userId) {
   const app = express();
   app.use(express.json());
@@ -228,6 +268,11 @@ function buildApp(userId) {
     attachVerseRuntimeContext,
     verseService.getChannelHubAccountHandler,
   );
+  router.patch("/settings", attachAuth(userId), requireAuthShim, attachSettingsRuntimeContext, verseService.patchVerseSettings);
+  router.put("/settings", attachAuth(userId), requireAuthShim, attachSettingsRuntimeContext, verseService.replaceVerseSettings);
+  router.post("/settings/reset", attachAuth(userId), requireAuthShim, attachSettingsRuntimeContext, verseService.resetVerseSettings);
+  router.post("/settings/path/delete", attachAuth(userId), requireAuthShim, attachSettingsRuntimeContext, verseService.deleteVerseSettingPath);
+  router.post("/settings/path", attachAuth(userId), requireAuthShim, attachSettingsRuntimeContext, verseService.setVerseSettingPath);
   app.use("/verses", router);
   return app;
 }
@@ -256,6 +301,7 @@ function buildVerseRow({
     status: "active",
     compiled_payload: {
       manifest: {
+        recipe: { key: "channel_hub" },
         runtime: {
           channelHubAccount: {
             style,
@@ -284,6 +330,7 @@ function buildSubAcc({
   userId = 9000,
   verseId = 7,
   profiledata = {},
+  accSettings = {},
 } = {}) {
   return {
     id,
@@ -302,6 +349,7 @@ function buildSubAcc({
       },
       ...profiledata,
     },
+    acc_settings: accSettings,
   };
 }
 
@@ -433,6 +481,43 @@ describe("GET /verses/:verseId/accounts/:subaccountId", () => {
     const res = await request(buildApp(200)).get("/verses/7/accounts/99");
     expect(res.status).toBe(404);
     expect(res.body.error).toMatch(/Subaccount not found for this verse/);
+  });
+
+  test("inconsistent active membership cannot project a foreign subaccount", async () => {
+    const verse = buildVerseRow({ verseId: 7 });
+    const viewerSub = buildSubAcc({ id: 41, userId: 200, verseId: 7 });
+    const foreignSub = buildSubAcc({ id: 99, userId: 400, verseId: 8 });
+    mocks.state.verses.set(7, verse);
+    mocks.state.subaccounts.set(41, viewerSub);
+    mocks.state.subaccounts.set(99, foreignSub);
+    mocks.state.memberships.push(
+      { id: 1, verse_id: 7, user_id: 200, subaccount_id: 41, role: "member", status: "active", joined_at: "2026-01-01" },
+      // Deliberately inconsistent fixture: the Verse A membership points at
+      // a Verse B subaccount. The profile boundary must reject both facts.
+      { id: 2, verse_id: 7, user_id: 400, subaccount_id: 99, role: "member", status: "active", joined_at: "2026-01-02" },
+    );
+
+    const res = await request(buildApp(200)).get("/verses/7/accounts/99");
+    expect(res.status).toBe(404);
+    expect(res.body.error).toMatch(/Subaccount not found for this verse/);
+  });
+
+  test("shared template with a non-Channel-Hub recipe cannot use the Channel Hub projection", async () => {
+    const verse = buildVerseRow();
+    verse.compiled_payload.manifest.recipe.key = "reader";
+    const viewerSub = buildSubAcc({ id: 41, userId: 200 });
+    const targetSub = buildSubAcc({ id: 42, userId: 300 });
+    mocks.state.verses.set(7, verse);
+    mocks.state.subaccounts.set(41, viewerSub);
+    mocks.state.subaccounts.set(42, targetSub);
+    mocks.state.memberships.push(
+      { id: 1, verse_id: 7, user_id: 200, subaccount_id: 41, role: "member", status: "active", joined_at: "2026-01-01" },
+      { id: 2, verse_id: 7, user_id: 300, subaccount_id: 42, role: "member", status: "active", joined_at: "2026-01-02" },
+    );
+
+    const res = await request(buildApp(200)).get("/verses/7/accounts/42");
+    expect(res.status).toBe(409);
+    expect(res.body.error).toMatch(/recipe identity unavailable/i);
   });
 
   test("same-verse inactive target returns deactivated card with empty badges", async () => {
@@ -733,6 +818,52 @@ describe("PATCH /verses/:verseId/accounts/me", () => {
     expect(res.body.ok).toBe(true);
     expect(res.body.changedFields).toContain("displayName");
     expect(res.body.account.displayName).toBe("Renamed");
+    expect(mocks.verseModel.updateProfileDataForSubAccId).toHaveBeenCalledWith(
+      41,
+      expect.objectContaining({ displayName: "Renamed" }),
+      { verseId: 7, userId: 200 },
+    );
+  });
+
+  test("inconsistent membership cannot mutate a foreign subaccount", async () => {
+    const { viewerSub } = seed();
+    viewerSub.verse_id = 8;
+
+    const res = await request(buildApp(200))
+      .patch("/verses/7/accounts/me")
+      .send({ displayName: "Must not persist" });
+
+    expect(res.status).toBe(404);
+    expect(res.body.error).toMatch(/Subaccount not found for this verse/);
+    expect(mocks.verseModel.updateProfileDataForSubAccId).not.toHaveBeenCalled();
+  });
+
+  test("non-Channel-Hub authoritative recipe is rejected before profile persistence", async () => {
+    const { verse } = seed();
+    verse.compiled_payload.manifest.recipe.key = "reader";
+    const res = await request(buildApp(200))
+      .patch("/verses/7/accounts/me")
+      .send({ displayName: "Must not persist" });
+    expect(res.status).toBe(409);
+    expect(mocks.verseModel.updateProfileDataForSubAccId).not.toHaveBeenCalled();
+  });
+
+  test("projection-provider failure is a typed fail-closed 503 with no write", async () => {
+    seed();
+    const original = verseService.__channelHubProjectionDeps.getRuntimeProjection;
+    verseService.__channelHubProjectionDeps.getRuntimeProjection = async () => {
+      throw new Error("provider unavailable");
+    };
+    try {
+      const res = await request(buildApp(200))
+        .patch("/verses/7/accounts/me")
+        .send({ displayName: "Must not persist" });
+      expect(res.status).toBe(503);
+      expect(res.body.error).toMatch(/policy unavailable/i);
+      expect(mocks.verseModel.updateProfileDataForSubAccId).not.toHaveBeenCalled();
+    } finally {
+      verseService.__channelHubProjectionDeps.getRuntimeProjection = original;
+    }
   });
 
   test("forbidden top-level field returns structured 400", async () => {
@@ -862,5 +993,168 @@ describe("PATCH /verses/:verseId/accounts/me", () => {
       .patch("/verses/not-a-number/accounts/me")
       .send({ displayName: "Foo" });
     expect(res.status).toBe(400);
+  });
+});
+
+describe("legacy Channel Hub profile settings siblings", () => {
+  beforeEach(reset);
+
+  function seedCompactPolicy() {
+    const verse = buildVerseRow({
+      style: "discord_compact",
+      optionalFields: [],
+      editableFields: ["displayName", "pfp"],
+      publicFields: ["displayName", "pfp", "metadata.identifier"],
+    });
+    const profile = {
+      displayName: "Naym",
+      name: "Naym",
+      pfp: "https://example.com/a.png",
+      bio: "private-before",
+      banner: "https://example.com/private-banner.png",
+      links: [{ label: "private", url: "https://example.com/private" }],
+      metadata: {
+        identifier: "ch-7-200",
+        accountKind: "channel_hub_member",
+        recipe: "channel_hub",
+      },
+    };
+    const viewerSub = buildSubAcc({
+      id: 41,
+      userId: 200,
+      profiledata: profile,
+      accSettings: { verse_settings: { profile: { ...profile } } },
+    });
+    mocks.state.verses.set(7, verse);
+    mocks.state.subaccounts.set(41, viewerSub);
+    mocks.state.memberships.push({
+      id: 1,
+      verse_id: 7,
+      user_id: 200,
+      subaccount_id: 41,
+      role: "member",
+      status: "active",
+      joined_at: "2026-01-01",
+    });
+    return viewerSub;
+  }
+
+  function settingsBody(extra) {
+    return { verseType: "self-verse", verseId: 7, ...extra };
+  }
+
+  function expectDisallowedProfilePreserved() {
+    const stored = mocks.state.subaccounts.get(41);
+    expect(stored.profiledata.bio).toBe("private-before");
+    expect(stored.profiledata.banner).toBe("https://example.com/private-banner.png");
+    expect(stored.profiledata.links).toEqual([
+      { label: "private", url: "https://example.com/private" },
+    ]);
+    expect(stored.acc_settings.verse_settings.profile.bio).toBe("private-before");
+    expect(stored.acc_settings.verse_settings.profile.banner).toBe(
+      "https://example.com/private-banner.png",
+    );
+  }
+
+  test("PATCH delegates profile fields to the active policy and persists only the authoritative result", async () => {
+    seedCompactPolicy();
+    const res = await request(buildApp(200))
+      .patch("/verses/settings")
+      .send(settingsBody({
+        patch: {
+          profile: {
+            displayName: "Allowed Rename",
+            bio: "must-not-write",
+            banner: "https://example.com/must-not-write.png",
+          },
+        },
+      }));
+
+    expect(res.status).toBe(200);
+    expect(res.headers.deprecation).toBe("true");
+    expect(mocks.state.subaccounts.get(41).profiledata.displayName).toBe("Allowed Rename");
+    expect(mocks.state.subaccounts.get(41).acc_settings.verse_settings.profile.displayName).toBe(
+      "Allowed Rename",
+    );
+    expectDisallowedProfilePreserved();
+  });
+
+  test("PUT cannot replace policy-disallowed Channel Hub profile fields", async () => {
+    seedCompactPolicy();
+    const res = await request(buildApp(200))
+      .put("/verses/settings")
+      .send(settingsBody({
+        settings: {
+          ui: { compactMode: true },
+          profile: {
+            displayName: "PUT Rename",
+            bio: "must-not-write",
+            banner: "https://example.com/must-not-write.png",
+            links: [{ label: "bad", url: "https://example.com/bad" }],
+          },
+        },
+      }));
+
+    expect(res.status).toBe(200);
+    expect(mocks.state.subaccounts.get(41).profiledata.displayName).toBe("PUT Rename");
+    expectDisallowedProfilePreserved();
+  });
+
+  test("path set cannot bypass policy through profile.bio", async () => {
+    seedCompactPolicy();
+    const res = await request(buildApp(200))
+      .post("/verses/settings/path")
+      .send(settingsBody({ path: "profile.bio", value: "must-not-write" }));
+
+    expect(res.status).toBe(200);
+    expectDisallowedProfilePreserved();
+  });
+
+  test("reset does not clear policy-disallowed profile fields", async () => {
+    seedCompactPolicy();
+    const res = await request(buildApp(200))
+      .post("/verses/settings/reset")
+      .send(settingsBody({}));
+
+    expect(res.status).toBe(200);
+    expectDisallowedProfilePreserved();
+  });
+
+  test("path delete cannot clear a policy-disallowed profile field", async () => {
+    seedCompactPolicy();
+    const res = await request(buildApp(200))
+      .post("/verses/settings/path/delete")
+      .send(settingsBody({ path: "profile.bio" }));
+
+    expect(res.status).toBe(200);
+    expectDisallowedProfilePreserved();
+  });
+
+  test("provider failure is a typed fail-closed response with no profile or settings write", async () => {
+    const originalSub = seedCompactPolicy();
+    const originalProfile = structuredClone(originalSub.profiledata);
+    const originalSettings = structuredClone(originalSub.acc_settings);
+    const originalProvider = verseService.__channelHubProjectionDeps.getRuntimeProjection;
+    verseService.__channelHubProjectionDeps.getRuntimeProjection = async () => {
+      throw new Error("provider unavailable");
+    };
+    try {
+      const res = await request(buildApp(200))
+        .put("/verses/settings")
+        .send(settingsBody({
+          settings: {
+            profile: { displayName: "Must Not Persist", bio: "must-not-write" },
+          },
+        }));
+
+      expect(res.status).toBe(503);
+      expect(res.body.code).toBe("CHANNEL_HUB_POLICY_UNAVAILABLE");
+      expect(mocks.state.subaccounts.get(41).profiledata).toEqual(originalProfile);
+      expect(mocks.state.subaccounts.get(41).acc_settings).toEqual(originalSettings);
+      expect(mocks.verseModel.updateProfileDataForSubAccId).not.toHaveBeenCalled();
+      expect(mocks.verseModel.updateAccSettingsForSubAccId).not.toHaveBeenCalled();
+    } finally {
+      verseService.__channelHubProjectionDeps.getRuntimeProjection = originalProvider;
+    }
   });
 });

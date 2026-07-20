@@ -8,6 +8,7 @@ import { supabase } from "../shared/db.js";
 import * as sharedModels from "../shared/sharedModels.js";
 import { moderateVerseProfile } from "../moderationArch/moderationHooks.js";
 import { logger } from "../shared/logger.js";
+import { selectVerseBoundSubaccountIds } from "./services/channelHubChatAuthority.js";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -532,21 +533,34 @@ export async function updateAccSettingsForSubAccId(subAccId, accSettings) {
   return data;
 }
 
-export async function updateProfileDataForSubAccId(subAccId, profileDataPatch = {}) {
+export async function updateProfileDataForSubAccId(
+  subAccId,
+  profileDataPatch = {},
+  { verseId = null, userId = null } = {},
+) {
   const existing = await fetchSubAccountById({ subAccId });
   assertOk(!!existing, "updateProfileDataForSubAccId: subaccount not found");
+
+  const hasAuthorityScope = verseId != null || userId != null;
+  if (verseId != null && Number(existing.verse_id) !== Number(verseId)) return null;
+  if (userId != null && Number(existing.user_id) !== Number(userId)) return null;
 
   const currentProfileData = _safeJson(existing.profiledata) || {};
   const nextProfileData = deepMerge(currentProfileData, _safeJson(profileDataPatch) || {});
 
-  const { data, error } = await supabase
+  let query = supabase
     .from("verse_sub_accounts")
     .update({ profiledata: nextProfileData })
-    .eq("id", subAccId)
-    .select("*")
-    .single();
+    .eq("id", subAccId);
+  if (verseId != null) query = query.eq("verse_id", verseId);
+  if (userId != null) query = query.eq("user_id", userId);
+  query = query.select("*");
+  const { data, error } = hasAuthorityScope
+    ? await query.maybeSingle()
+    : await query.single();
 
   if (error) throw error;
+  if (!data) return null;
 
   // Fire-and-forget: moderation check on verse profile content. blueprint
   // §7 + §13.1 — text moderation covers displayName + bio + link labels +
@@ -932,8 +946,16 @@ export async function getChatPresenceRow({ verseType, channelKey, subAccId }) {
   return data || null;
 }
 
-export async function getLatestRoomMessage({ verseType, channelKey }) {
-  const { data, error } = await supabase
+export async function getLatestRoomMessage({
+  verseType,
+  channelKey,
+  roomId = null,
+  channelId = null,
+  roomOnly = false,
+  senderSubaccountIds = null,
+}) {
+  if (Array.isArray(senderSubaccountIds) && senderSubaccountIds.length === 0) return null;
+  let query = supabase
     .from("verse_chat_messages")
     .select(`
       id,
@@ -951,7 +973,14 @@ export async function getLatestRoomMessage({ verseType, channelKey }) {
       )
     `)
     .eq("verse_type", verseType)
-    .eq("channel_key", channelKey)
+    .eq("channel_key", channelKey);
+
+  if (roomId != null) query = query.eq("room_id", roomId);
+  if (channelId != null) query = query.eq("channel_id", channelId);
+  else if (roomOnly) query = query.is("channel_id", null);
+  if (Array.isArray(senderSubaccountIds)) query = query.in("sender_subaccount_id", senderSubaccountIds);
+
+  const { data, error } = await query
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -965,7 +994,12 @@ export async function countUnreadRoomMessages({
   channelKey,
   selfSubAccId,
   after = null,
+  roomId = null,
+  channelId = null,
+  roomOnly = false,
+  senderSubaccountIds = null,
 }) {
+  if (Array.isArray(senderSubaccountIds) && senderSubaccountIds.length === 0) return 0;
   let q = supabase
     .from("verse_chat_messages")
     .select("id", { count: "exact", head: true })
@@ -973,6 +1007,10 @@ export async function countUnreadRoomMessages({
     .eq("channel_key", channelKey)
     .neq("sender_subaccount_id", selfSubAccId);
 
+  if (roomId != null) q = q.eq("room_id", roomId);
+  if (channelId != null) q = q.eq("channel_id", channelId);
+  else if (roomOnly) q = q.is("channel_id", null);
+  if (Array.isArray(senderSubaccountIds)) q = q.in("sender_subaccount_id", senderSubaccountIds);
   if (after) q = q.gt("created_at", after);
 
   const { count, error } = await q;
@@ -3269,14 +3307,38 @@ export async function updateMembershipById({ membershipId, patch }) {
 export async function listActiveMembershipSubAccIds({ verseId }) {
   const { data, error } = await supabase
     .from("verse_memberships")
-    .select("subaccount_id")
+    .select("subaccount_id, user_id")
     .eq("verse_id", verseId)
     .eq("status", "active")
     .not("subaccount_id", "is", null);
   if (error) throw error;
-  return Array.from(
-    new Set((data || []).map((row) => row?.subaccount_id).filter((id) => id != null))
+  const memberships = data || [];
+  const subaccountIds = Array.from(
+    new Set(memberships.map((row) => row?.subaccount_id).filter((id) => id != null))
   );
+  if (subaccountIds.length === 0) return [];
+
+  const { data: subaccounts, error: subaccountError } = await supabase
+    .from("verse_sub_accounts")
+    .select("id, user_id, verse_id")
+    .in("id", subaccountIds);
+  if (subaccountError) throw subaccountError;
+  return selectVerseBoundSubaccountIds({ verseId, memberships, subaccounts });
+}
+
+// Canonical chat reads may include messages from members who have since left,
+// but they must never project a sender profile from another Verse. Return every
+// subaccount historically owned by this Verse; callers use the ids as both a
+// query fence and a defense-in-depth response filter.
+export async function listVerseSubAccountIds({ verseId }) {
+  const numericVerseId = Number(verseId);
+  if (!Number.isSafeInteger(numericVerseId) || numericVerseId <= 0) return [];
+  const { data, error } = await supabase
+    .from("verse_sub_accounts")
+    .select("id, verse_id")
+    .eq("verse_id", numericVerseId);
+  if (error) throw error;
+  return selectVerseBoundSubaccountIds({ verseId: numericVerseId, subaccounts: data || [] });
 }
 
 export async function countRecentMembershipJoins(userId) {
@@ -3791,7 +3853,15 @@ export async function fetchEligibleRoomMembers({ verseId, roomId, query, limit =
   return out;
 }
 
-export async function getRoomMessagesByRoomId({ roomId, limit = 50, before = null, channelId = null }) {
+export async function getRoomMessagesByRoomId({
+  roomId,
+  limit = 50,
+  before = null,
+  channelId = null,
+  roomOnly = false,
+  senderSubaccountIds = null,
+}) {
+  if (Array.isArray(senderSubaccountIds) && senderSubaccountIds.length === 0) return [];
   let q = supabase
     .from("verse_chat_messages")
     .select(`
@@ -3818,11 +3888,27 @@ export async function getRoomMessagesByRoomId({ roomId, limit = 50, before = nul
   // results to that specific channel under the room. Legacy callers omit it
   // and continue to see all messages for the room.
   if (channelId != null) q = q.eq("channel_id", channelId);
+  else if (roomOnly === true) q = q.is("channel_id", null);
+  if (Array.isArray(senderSubaccountIds)) q = q.in("sender_subaccount_id", senderSubaccountIds);
   if (before) q = q.lt("created_at", before);
 
   const { data, error } = await q;
   if (error) throw error;
   return data || [];
+}
+
+// Minimal reply-target lookup for the authoritative chat boundary.  Content
+// and sender/profile fields are intentionally excluded: a rejected reply must
+// not disclose anything about a foreign message.
+export async function getVerseChatMessageById({ messageId }) {
+  if (messageId == null || String(messageId).trim() === "") return null;
+  const { data, error } = await supabase
+    .from("verse_chat_messages")
+    .select("id, verse_type, channel_key, room_id, channel_id")
+    .eq("id", String(messageId))
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
 }
 
 // PHASE 11UX v2 — Channel Hub recipe completion pass.
@@ -3978,12 +4064,13 @@ export async function insertVerseChannelPin({ channelId, verseId, messageId, kin
   return data;
 }
 
-export async function deleteVerseChannelPin({ pinId }) {
+export async function deleteVerseChannelPin({ pinId, verseId }) {
   const { data, error } = await supabase
     .from("verse_channel_pins")
     .delete()
     .eq("id", pinId)
-    .select("id")
+    .eq("verse_id", verseId)
+    .select("id, channel_id, verse_id")
     .maybeSingle();
   if (error) throw error;
   return data || null;
@@ -4047,8 +4134,19 @@ export async function insertVerseChannelAccessRequest({ verseId, channelId, user
   return data;
 }
 
-export async function resolveVerseChannelAccessRequest({ requestId, resolverUserId, status }) {
-  if (status !== "approved" && status !== "denied" && status !== "cancelled") {
+export async function getVerseChannelAccessRequest({ requestId, verseId }) {
+  const { data, error } = await supabase
+    .from("verse_channel_access_requests")
+    .select("id, verse_id, channel_id, user_id, note, status, requested_at, resolved_at, resolved_by")
+    .eq("id", requestId)
+    .eq("verse_id", verseId)
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+export async function resolveVerseChannelAccessRequest({ requestId, verseId, resolverUserId, status }) {
+  if (status !== "denied" && status !== "cancelled") {
     throw new Error("Invalid request resolution status");
   }
   const patch = {
@@ -4060,10 +4158,12 @@ export async function resolveVerseChannelAccessRequest({ requestId, resolverUser
     .from("verse_channel_access_requests")
     .update(patch)
     .eq("id", requestId)
+    .eq("verse_id", verseId)
+    .eq("status", "pending")
     .select("id, verse_id, channel_id, user_id, note, status, requested_at, resolved_at, resolved_by")
-    .single();
+    .maybeSingle();
   if (error) throw error;
-  return data;
+  return data || null;
 }
 
 // PHASE 11UX Phase 3 — Channel soft-archive (flips verse_chat_channels.status).
@@ -4097,19 +4197,22 @@ export async function listVerseMembershipsForRail({ verseId }) {
 
   const { data: subRows, error: subErr } = await supabase
     .from("verse_sub_accounts")
-    .select("id, user_id, profiledata")
+    .select("id, user_id, verse_id, profiledata")
     .in("id", subaccountIds);
   if (subErr) throw subErr;
 
   const profileBySubaccount = new Map();
   for (const s of subRows || []) {
-    profileBySubaccount.set(Number(s.id), s.profiledata || {});
+    if (Number(s.verse_id) !== Number(verseId)) continue;
+    profileBySubaccount.set(Number(s.id), s);
   }
 
-  return rows.map((r) => {
-    const pd = profileBySubaccount.get(Number(r.subaccount_id)) || {};
+  return rows.flatMap((r) => {
+    const subaccount = profileBySubaccount.get(Number(r.subaccount_id));
+    if (!subaccount || Number(subaccount.user_id) !== Number(r.user_id)) return [];
+    const pd = subaccount.profiledata || {};
     const metadata = _safeJson(pd.metadata) || {};
-    return {
+    return [{
       id:           Number(r.user_id),
       membership_id: Number(r.id),
       subaccount_id: r.subaccount_id != null ? Number(r.subaccount_id) : null,
@@ -4125,7 +4228,7 @@ export async function listVerseMembershipsForRail({ verseId }) {
         ...metadata,
         identifier: metadata.identifier || `ch-${verseId}-${r.user_id}`,
       },
-    };
+    }];
   });
 }
 

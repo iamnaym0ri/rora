@@ -38,6 +38,11 @@ export default function ChatRoomMembersBlock({ data, behavior, ui }) {
     return null;
   }, [accessibleRooms, data?.room, requestedChannelKey, requestedRoomId, runtime.mode]);
   const presenceKey = String(room?.name || requestedChannelKey || "").trim();
+  const roomId = Number.isFinite(Number(room?.id)) ? Number(room.id) : null;
+  const requestedChannelId = Number(behavior?.channel_id ?? data?.channel_id ?? data?.channel?.id);
+  const channelId = Number.isFinite(requestedChannelId) && requestedChannelId > 0
+    ? requestedChannelId
+    : null;
   const pollMs = behavior?.pollMs ?? chatPresencePolicy?.pollMs ?? 3000;
   const heartbeatMs = behavior?.heartbeatMs ?? chatPresencePolicy?.heartbeatMs ?? 20000;
   const windowSec = behavior?.windowSec ?? 60;
@@ -64,7 +69,13 @@ export default function ChatRoomMembersBlock({ data, behavior, ui }) {
     const beat = async () => {
       try {
         if (!alive || document.visibilityState !== "visible") return;
-        await axios.post("/verses/chat/presence/heartbeat", { verseType, verseId, channelKey: presenceKey });
+        await axios.post("/verses/chat/presence/heartbeat", {
+          verseType,
+          verseId,
+          channelKey: presenceKey,
+          room_id: roomId || undefined,
+          channel_id: channelId || undefined,
+        });
       } catch {
         // Presence is best-effort.
       }
@@ -76,7 +87,7 @@ export default function ChatRoomMembersBlock({ data, behavior, ui }) {
       alive = false;
       clearInterval(timer);
     };
-  }, [canRun, heartbeatMs, presenceKey, verseId, verseType]);
+  }, [canRun, channelId, heartbeatMs, presenceKey, roomId, verseId, verseType]);
 
   useEffect(() => {
     if (!canRun) return undefined;
@@ -88,7 +99,15 @@ export default function ChatRoomMembersBlock({ data, behavior, ui }) {
         if (!alive || document.visibilityState !== "visible") return;
         setLoading(true);
         const res = await axios.get("/verses/chat/active", {
-          params: { verseType, verseId, channelKey: presenceKey, windowSec, limit },
+          params: {
+            verseType,
+            verseId,
+            channelKey: presenceKey,
+            room_id: roomId || undefined,
+            channel_id: channelId || undefined,
+            windowSec,
+            limit,
+          },
         });
         if (!alive) return;
         setUsers(Array.isArray(res.data?.users) ? res.data.users : []);
@@ -105,7 +124,7 @@ export default function ChatRoomMembersBlock({ data, behavior, ui }) {
       alive = false;
       clearInterval(timer);
     };
-  }, [canRun, limit, pollMs, presenceKey, verseId, verseType, windowSec]);
+  }, [canRun, channelId, limit, pollMs, presenceKey, roomId, verseId, verseType, windowSec]);
 
   const title = ui?.title || "Active";
   const subtitle = ui?.subtitle || `#${room?.name || presenceKey || "room"}`;

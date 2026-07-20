@@ -163,6 +163,14 @@ import {
   PINNED_LEGACY_RECOVERY_REASON,
 } from "./configCore/writerCutover.js";
 import { ConfigCoreError } from "./configCore/configCoreErrors.js";
+import {
+  ChannelHubChatAuthorityError,
+  channelPolicyAllows,
+  createChannelHubChatAuthority,
+  normalizeChatNumericId,
+} from "./services/channelHubChatAuthority.js";
+
+const resolveChannelHubChatAuthority = createChannelHubChatAuthority({ model: verseModel });
 
 // Read a Verse's canonical authority state through the Config Core model.
 // Returns { canonical:boolean, config, configRevision } — `canonical` is true
@@ -4347,11 +4355,16 @@ async function enrichDiscoveryLoopFeedItemsMetadata(items) {
  * Predefined verses (no verseId or owner_user_id IS NULL) keep their existing key.
  */
 function scopeChatChannelKey({ verseId, channelKey, isPredefined }) {
+  const raw = String(channelKey || "").trim();
   const isUserCreatedVerse = isPredefined === false;
   if (isUserCreatedVerse && verseId != null) {
-    return `${verseId}:${channelKey}`;
+    const unscoped = /^\d+:/.test(raw) ? raw.slice(raw.indexOf(":") + 1) : raw;
+    return `${verseId}:${unscoped}`;
   }
-  return channelKey;
+  // Canonical self-Verse keys begin with their numeric Verse id.  A legacy or
+  // predefined caller must not be able to forge that shape and collide with
+  // canonical summary/presence rows that share the base template verse_type.
+  return /^\d+:/.test(raw) ? `legacy:${raw}` : raw;
 }
 
 function getAuthIds(req) {
@@ -5681,9 +5694,9 @@ async function syncProfileSettingsToSubAccount({
 // ──────────────────────────────────────────────────────────────────────────
 // Channel Hub subaccount production contract (blueprint: docs/parking2.md
 // §§5,12,13,14,16). The legacy `/verses/settings` patch path stays live for
-// one release cycle and routes through `patchMyChannelHubAccount` whenever
-// it sees `verseType === "channel_hub"`, so caps/moderation/audit/policy
-// behave identically across the legacy and dedicated endpoints.
+// one release cycle and routes every profile mutation through authoritative
+// recipe identity plus `patchMyChannelHubAccount`, so caps/audit/policy behave
+// identically across the legacy and dedicated endpoints.
 // ──────────────────────────────────────────────────────────────────────────
 
 const CHANNEL_HUB_DEFAULT_POLICY = Object.freeze({
@@ -5701,9 +5714,15 @@ const CHANNEL_HUB_DEFAULT_POLICY = Object.freeze({
 
 const CHANNEL_HUB_DEPRECATED_SETTINGS_PATH_ACTORS = new Set();
 
-function readChannelHubPolicyFromVerse(verse) {
-  if (!verse) return CHANNEL_HUB_DEFAULT_POLICY;
-  const payload = isObj(verse.compiled_payload) ? verse.compiled_payload : safeJson(verse.compiled_payload);
+// Test seam for the sanctioned Phase 3 projection provider. Production callers
+// always use Config Core; tests may replace this one function with an in-memory
+// projection reader without introducing a second identity authority.
+export const __channelHubProjectionDeps = {
+  getRuntimeProjection: (verseId) => configProvider.getVerseRuntimeProjection(verseId, { flags: getRolloutFlags() }),
+};
+
+export function readChannelHubPolicyFromProjection(projection) {
+  const payload = isObj(projection) ? projection : safeJson(projection);
   const runtimePolicy = payload && isObj(payload.manifest)
     ? payload.manifest.runtime && payload.manifest.runtime.channelHubAccount
     : null;
@@ -5756,11 +5775,105 @@ function readChannelHubPolicyFromVerse(verse) {
   };
 }
 
+export async function resolveChannelHubRuntimeIdentity(verseId) {
+  const runtime = await __channelHubProjectionDeps.getRuntimeProjection(Number(verseId));
+  const projection = runtime?.projection || null;
+  const recipeKey = String(projection?.manifest?.recipe?.key || "").trim().toLowerCase() || null;
+  return {
+    known: recipeKey != null,
+    isChannelHub: recipeKey === "channel_hub",
+    recipeKey,
+    lane: runtime?.lane || null,
+    projection,
+    policy: recipeKey === "channel_hub"
+      ? readChannelHubPolicyFromProjection(projection)
+      : CHANNEL_HUB_DEFAULT_POLICY,
+  };
+}
+
+async function requireChannelHubRuntimeIdentity(verseId) {
+  try {
+    const identity = await resolveChannelHubRuntimeIdentity(verseId);
+    if (!identity.known || !identity.isChannelHub) {
+      return { ok: false, code: 409, error: "Channel Hub recipe identity unavailable", errorCode: "CHANNEL_HUB_RECIPE_REQUIRED" };
+    }
+    return { ok: true, ...identity };
+  } catch (err) {
+    logger.warn({ err, verseId, where: "requireChannelHubRuntimeIdentity" }, "Channel Hub projection authority unavailable");
+    return { ok: false, code: 503, error: "Channel Hub policy unavailable", errorCode: "CHANNEL_HUB_POLICY_UNAVAILABLE" };
+  }
+}
+
+async function applyChannelHubLegacyProfileMutation({ verseId, userId, patch, traceId }) {
+  const numericVerseId = normalizeRuntimeVerseId(verseId);
+  if (numericVerseId == null) return { ok: true, handled: false };
+  let verse;
+  try {
+    verse = await verseModel.fetchVerseById(numericVerseId);
+  } catch (err) {
+    logger.warn({ err, verseId: numericVerseId, where: "applyChannelHubLegacyProfileMutation.verse" }, "Legacy profile Verse lookup unavailable");
+    return {
+      ok: false,
+      code: 503,
+      error: "Profile policy unavailable",
+      errorCode: "CHANNEL_HUB_POLICY_UNAVAILABLE",
+    };
+  }
+  const isSelfVerse = !!verse && verse.is_predefined !== true && verse.owner_user_id != null;
+  if (!isSelfVerse) return { ok: true, handled: false };
+
+  let identity;
+  try {
+    identity = await resolveChannelHubRuntimeIdentity(numericVerseId);
+  } catch (err) {
+    logger.warn({ err, verseId: numericVerseId, where: "applyChannelHubLegacyProfileMutation.recipeIdentity" }, "Legacy profile mutation identity unavailable");
+    return {
+      ok: false,
+      code: 503,
+      error: "Profile policy unavailable",
+      errorCode: "CHANNEL_HUB_POLICY_UNAVAILABLE",
+    };
+  }
+  if (!identity.known) {
+    return {
+      ok: false,
+      code: 503,
+      error: "Profile policy unavailable",
+      errorCode: "CHANNEL_HUB_POLICY_UNAVAILABLE",
+    };
+  }
+  if (!identity.isChannelHub) return { ok: true, handled: false };
+
+  const result = await patchMyChannelHubAccount({ verseId: numericVerseId, userId, patch, traceId });
+  if (!result.ok) {
+    return {
+      ok: false,
+      code: result.code || 500,
+      error: result.error || "Failed to patch profile",
+      errorCode: result.errorCode || "CHANNEL_HUB_PROFILE_UPDATE_FAILED",
+    };
+  }
+  const profile = isObj(result.subAccount?.profiledata)
+    ? sanitizeAny(result.subAccount.profiledata) || {}
+    : safeJson(result.subAccount?.profiledata) || {};
+  return { ok: true, handled: true, subAccount: result.subAccount, profile };
+}
+
+function sendChannelHubLegacyProfileMutationError(res, traceId, result) {
+  return res.status(result.code || 500).json({
+    error: result.error || "Failed to patch profile",
+    code: result.errorCode || "CHANNEL_HUB_PROFILE_UPDATE_FAILED",
+    traceId,
+  });
+}
+
 export async function getChannelHubAccountPolicy({ verseId } = {}) {
   if (!verseId) return { ok: false, code: 400, error: "Missing verseId" };
   const verse = await verseModel.fetchVerseById(verseId);
   if (!verse) return { ok: false, code: 404, error: "Verse not found" };
-  return { ok: true, verse, policy: readChannelHubPolicyFromVerse(verse) };
+  const identity = await requireChannelHubRuntimeIdentity(verseId);
+  if (!identity.ok) return identity;
+  return { ok: true, verse, policy: identity.policy, recipeIdentity: identity };
 }
 
 // Pure deep-merge. The caller passes already-parsed `profile`/`patch`
@@ -6085,21 +6198,33 @@ export function serializeChannelHubAccount({ verse, subaccount, membership, poli
 
 export function isChannelHubSubaccountScopedToVerse({ verseId, subaccount, membership }) {
   const numericVerseId = Number(verseId);
-  if (!Number.isFinite(numericVerseId)) return false;
+  if (!Number.isSafeInteger(numericVerseId) || numericVerseId <= 0 || !subaccount) return false;
 
   const subAccountId = Number(subaccount?.id);
+  if (!Number.isSafeInteger(subAccountId) || subAccountId <= 0) return false;
+
+  const subAccountVerseId = subaccount?.verse_id == null || subaccount?.verse_id === ""
+    ? null
+    : Number(subaccount.verse_id);
+  if (subAccountVerseId != null && subAccountVerseId !== numericVerseId) return false;
+
   const membershipVerseId = Number(membership?.verse_id);
   const membershipSubAccountId = Number(membership?.subaccount_id);
-  if (
-    Number.isFinite(membershipVerseId)
-    && membershipVerseId === numericVerseId
-    && (!Number.isFinite(subAccountId) || membershipSubAccountId === subAccountId)
-  ) {
+  if (membership) {
+    if (membershipVerseId !== numericVerseId || membershipSubAccountId !== subAccountId) return false;
+    const membershipUserId = Number(membership?.user_id);
+    const subAccountUserId = Number(subaccount?.user_id);
+    if (
+      Number.isFinite(membershipUserId)
+      && Number.isFinite(subAccountUserId)
+      && membershipUserId !== subAccountUserId
+    ) {
+      return false;
+    }
     return true;
   }
 
-  const subAccountVerseId = Number(subaccount?.verse_id);
-  return Number.isFinite(subAccountVerseId) && subAccountVerseId === numericVerseId;
+  return subAccountVerseId === numericVerseId;
 }
 
 export async function patchMyChannelHubAccount({ verseId, userId, patch, traceId = null }) {
@@ -6109,7 +6234,9 @@ export async function patchMyChannelHubAccount({ verseId, userId, patch, traceId
   const access = await _userCanReadVerse({ verseId, userId });
   if (!access.ok) return access;
 
-  const policy = readChannelHubPolicyFromVerse(access.verse);
+  const identity = await requireChannelHubRuntimeIdentity(verseId);
+  if (!identity.ok) return identity;
+  const policy = identity.policy;
   const membership = await verseModel.fetchActiveMembership(verseId, userId);
   if (!membership || !membership.subaccount_id) {
     return { ok: false, code: 404, error: "No active membership for this verse" };
@@ -6117,6 +6244,9 @@ export async function patchMyChannelHubAccount({ verseId, userId, patch, traceId
 
   const subAcc = await verseModel.fetchSubAccountById({ subAccId: membership.subaccount_id });
   if (!subAcc) return { ok: false, code: 404, error: "Subaccount not found" };
+  if (!isChannelHubSubaccountScopedToVerse({ verseId, subaccount: subAcc, membership })) {
+    return { ok: false, code: 404, error: "Subaccount not found for this verse" };
+  }
 
   const currentProfile = isObj(subAcc.profiledata) ? subAcc.profiledata : safeJson(subAcc.profiledata) || {};
   const normalized = normalizeChannelHubAccountProfile({ currentProfile, patch, policy });
@@ -6141,7 +6271,14 @@ export async function patchMyChannelHubAccount({ verseId, userId, patch, traceId
 
   let updatedSubAcc;
   try {
-    updatedSubAcc = await verseModel.updateProfileDataForSubAccId(subAcc.id, normalized.nextProfile);
+    updatedSubAcc = await verseModel.updateProfileDataForSubAccId(
+      subAcc.id,
+      normalized.nextProfile,
+      { verseId, userId },
+    );
+    if (!updatedSubAcc) {
+      return { ok: false, code: 404, error: "Subaccount not found for this verse" };
+    }
   } catch (err) {
     logError({
       traceId,
@@ -6200,10 +6337,20 @@ export async function getChannelHubAccountForViewer({ verseId, viewerUserId, sub
   const access = await _userCanReadVerse({ verseId, userId: viewerUserId });
   if (!access.ok) return access;
 
+  const identity = await requireChannelHubRuntimeIdentity(verseId);
+  if (!identity.ok) return identity;
+  const policy = identity.policy;
+
   const subAcc = await verseModel.fetchSubAccountById({ subAccId: subaccountId });
   if (!subAcc) return { ok: false, code: 404, error: "Subaccount not found" };
 
   const targetMembership = await verseModel.fetchActiveMembershipBySubAccId({ verseId, subAccId: subaccountId });
+  if (
+    targetMembership
+    && !isChannelHubSubaccountScopedToVerse({ verseId, subaccount: subAcc, membership: targetMembership })
+  ) {
+    return { ok: false, code: 404, error: "Subaccount not found for this verse" };
+  }
   if (!targetMembership) {
     const historicalMembership = typeof verseModel.fetchMembershipBySubAccId === "function"
       ? await verseModel.fetchMembershipBySubAccId({ verseId, subAccId: subaccountId })
@@ -6215,7 +6362,6 @@ export async function getChannelHubAccountForViewer({ verseId, viewerUserId, sub
 
     // Subaccount is scoped to this verse but no longer active — the overlay
     // should render the "left this verse" state, not expose unrelated rows.
-    const policy = readChannelHubPolicyFromVerse(access.verse);
     return {
       ok: true,
       code: 200,
@@ -6233,7 +6379,6 @@ export async function getChannelHubAccountForViewer({ verseId, viewerUserId, sub
     };
   }
 
-  const policy = readChannelHubPolicyFromVerse(access.verse);
   const isSelf = Number(subAcc.user_id) === Number(viewerUserId);
 
   return {
@@ -7190,11 +7335,24 @@ export async function verse(req, res) {
       subAcc = (await ensureAestheticTrackerInitialized(userId, traceId, req)) || subAcc;
     }
 
+    // Resolve recipe identity through the same Phase 3 projection authority
+    // used by entry. The shared template key (`aesthetic_club`) is not recipe
+    // identity. Unknown identity stays narrow and never enables optional
+    // Channel Hub fields.
+    let entryChannelHubIdentity = { known: false, isChannelHub: false, policy: CHANNEL_HUB_DEFAULT_POLICY };
+    if (!isPredefinedVerse) {
+      try {
+        entryChannelHubIdentity = await resolveChannelHubRuntimeIdentity(Number(verseId));
+      } catch (identityErr) {
+        logger.warn({ err: identityErr, verseId, where: "verse.entry.recipeIdentity" }, "Entry recipe identity unavailable; using narrow account projection");
+      }
+    }
+
     // Channel Hub uses a Discord-inspired lightweight account overlay. Its
     // required identity is intentionally small: displayName, pfp, and a
     // stable recipe-scoped metadata identifier. Older rows may predate that
     // shape, so fill only required gaps and leave optional fields untouched.
-    if (!isPredefinedVerse && verseType === "channel_hub" && subAcc?.id) {
+    if (!isPredefinedVerse && entryChannelHubIdentity.isChannelHub && subAcc?.id) {
       const pd = safeJson(subAcc.profiledata) || {};
       const metadata = isObj(pd.metadata) ? pd.metadata : {};
       const profilePatch = {};
@@ -7275,8 +7433,15 @@ export async function verse(req, res) {
     // to the rail rows so optional fields (banner/bio/links) are only
     // shipped when the variant policy allows them. Self-row keeps full
     // fields so the FE can render the user's own card without a refetch.
-    if (verseType === "channel_hub" && Array.isArray(presenceMembers) && presenceMembers.length) {
-      const railPolicy = readChannelHubPolicyFromVerse(verseRow);
+    if (
+      !isPredefinedVerse
+      && (!entryChannelHubIdentity.known || entryChannelHubIdentity.isChannelHub)
+      && Array.isArray(presenceMembers)
+      && presenceMembers.length
+    ) {
+      const railPolicy = entryChannelHubIdentity.isChannelHub
+        ? entryChannelHubIdentity.policy
+        : CHANNEL_HUB_DEFAULT_POLICY;
       const publicSet = new Set(railPolicy.publicFields || []);
       presenceMembers = presenceMembers.map((m) => {
         const isSelf = Number(m.id) === Number(userId);
@@ -9077,75 +9242,119 @@ export async function respondFollowRequest(req, res) {
   }
 }
 
-// PHASE 11UX — Channel Hub recipe restriction enforcement.
-// Resolves the requester's role in a verse (owner / mod / member) and
-// matches it against a channel row's read_policy / write_policy. Used
-// by getChatMessages and sendChatMessage to gate first-class channel
-// access for the Channel Hub recipe; legacy room-only callers are not
-// affected because they never pass a channel_id.
-async function resolveVerseRoleForUser({ userId, verseId, verseType }) {
-  if (!userId || !verseId) return { role: "member", isOwner: false };
-  let isOwner = false;
-  try {
-    const { data: vRow } = await supabase
-      .from("verses")
-      .select("owner_user_id")
-      .eq("verse_id", verseId)
-      .maybeSingle();
-    isOwner = vRow?.owner_user_id != null && Number(vRow.owner_user_id) === Number(userId);
-  } catch (_err) {
-    isOwner = false;
+function sendChannelHubChatAuthorityError(res, traceId, error) {
+  if (!(error instanceof ChannelHubChatAuthorityError)) return false;
+  return res.status(error.httpStatus).json({
+    error: error.message,
+    code: error.code,
+    traceId,
+  });
+}
+
+function canonicalChatChannelKey({ verseId, room, channel }) {
+  const roomKey = String(room?.name || room?.id || "room").trim().toLowerCase();
+  if (!channel) return scopeChatChannelKey({ verseId, channelKey: roomKey, isPredefined: false });
+  const channelKey = `${roomKey}:${String(channel.slug || channel.id).trim().toLowerCase()}`;
+  return scopeChatChannelKey({ verseId, channelKey, isPredefined: false });
+}
+
+// Backward-compatible pure test surface with fail-closed policy semantics.
+// Production authorization uses the full resolver above, not this helper in
+// isolation.
+function policyAllows(policy, role, isOwner) {
+  return channelPolicyAllows({
+    policy,
+    role: isOwner ? "owner" : String(role || "").trim().toLowerCase(),
+    action: "read",
+  });
+}
+
+async function resolveAuthorizedPresenceLane({
+  actorUserId,
+  verseId,
+  verseType,
+  channelKey,
+  roomId = null,
+  channelId = null,
+  traceId,
+}) {
+  const hasRoomCoordinate = roomId != null && roomId !== "";
+  const hasChannelCoordinate = channelId != null && channelId !== "";
+  if (hasRoomCoordinate || hasChannelCoordinate) {
+    const channelSlug = !hasChannelCoordinate && String(channelKey || "").includes(":")
+      ? channelSlugFromChannelKey(channelKey)
+      : null;
+    const target = await resolveChannelHubChatAuthority({
+      requestVerseId: verseId,
+      actorUserId,
+      roomId: hasRoomCoordinate ? roomId : null,
+      channelId: hasChannelCoordinate ? channelId : null,
+      channelSlug,
+      action: "presence",
+      requireChannel: hasChannelCoordinate || !!channelSlug,
+    });
+    return {
+      subAcc: target.senderSubaccount,
+      effectiveVerseType: String(target.verse.template_key || verseType),
+      resolvedChannelKey: canonicalChatChannelKey({ verseId: target.verseId, room: target.room, channel: target.channel }),
+      routing: { source: target.channel ? "channel_id" : "room_id", reason: "authoritative_target" },
+      target,
+    };
   }
 
-  let role = "member";
-  if (isOwner) {
-    role = "owner";
-  } else if (verseType) {
-    try {
-      const sub = await fetchSubAccountUserForRequest({
-        userId,
-        verseType,
-        verseId,
-        modeOverride: "self-verse",
-      });
-      const candidate = String(sub?.membership?.role || "").trim().toLowerCase();
-      if (candidate) role = candidate;
-    } catch (_err) {
-      // Default to 'member' on lookup failure.
+  let isPredefined = true;
+  if (verseId != null) {
+    const verse = await verseModel.fetchVerseById(verseId);
+    if (!verse || String(verse.status || "").trim().toLowerCase() !== "active") {
+      throw new ChannelHubChatAuthorityError("CHAT_TARGET_UNAVAILABLE", 404, "Chat target unavailable");
+    }
+    isPredefined = verse.is_predefined === true || verse.owner_user_id == null;
+    if (!isPredefined) {
+      let identity;
+      try {
+        identity = await resolveChannelHubRuntimeIdentity(verseId);
+      } catch (err) {
+        logger.warn({ err, verseId, where: "resolveAuthorizedPresenceLane.legacyRecipeIdentity" }, "Chat recipe identity unavailable");
+        throw new ChannelHubChatAuthorityError("CHAT_AUTHORITY_UNAVAILABLE", 503, "Chat authority unavailable");
+      }
+      if (!identity.known || identity.isChannelHub) {
+        throw new ChannelHubChatAuthorityError(
+          "CHANNEL_TARGET_REQUIRED",
+          400,
+          "Channel Hub presence requires live room and channel coordinates"
+        );
+      }
     }
   }
-  return { role, isOwner };
-}
 
-function policyAllows(policy, role, isOwner) {
-  if (isOwner) return true;
-  const p = String(policy || "members").toLowerCase();
-  if (p === "members") return true;
-  if (p === "mod")     return role === "mod" || role === "owner";
-  if (p === "owner")   return false; // isOwner already short-circuited
-  return false;
-}
-
-async function isReadAllowedForChannel({ channel, userId, verseId, verseType }) {
-  if (!channel) return false;
-  const { role, isOwner } = await resolveVerseRoleForUser({ userId, verseId, verseType });
-  return policyAllows(channel.read_policy, role, isOwner);
-}
-
-async function checkChannelWriteAllowed({ channel, userId, verseId, verseType }) {
-  if (!channel) return { allowed: false, reason: "Channel not found", code: "CHANNEL_NOT_FOUND" };
-  const { role, isOwner } = await resolveVerseRoleForUser({ userId, verseId, verseType });
-  // posting_mode 'announcements' folds to owner-only, regardless of write_policy.
-  const effectivePolicy = String(channel.posting_mode || "free").toLowerCase() === "announcements"
-    ? "owner"
-    : channel.write_policy;
-  if (policyAllows(effectivePolicy, role, isOwner)) return { allowed: true };
+  let subAcc = await fetchSubAccountUserForRequest({
+    userId: actorUserId,
+    verseType,
+    verseId,
+    modeOverride: isPredefined ? "predefined" : "self-verse",
+  });
+  if (!subAcc) {
+    throw new ChannelHubChatAuthorityError("CHAT_ACCESS_DENIED", 403, "Chat access denied");
+  }
+  let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
+  if (isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
+    const ensured = await ensureTrackerSnapshot({ userId: actorUserId, verseType, traceId, forceRefresh: false });
+    if (ensured?.subAcc) subAcc = ensured.subAcc;
+    if (ensured?.snapshot) snapshot = ensured.snapshot;
+  }
+  const routing = isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE
+    ? resolveChatChannelForSnapshot({ verseType, requestedChannelKey: channelKey, snapshot })
+    : { channelKey: String(channelKey), source: "requested", reason: isPredefined ? null : "self_verse_runtime" };
   return {
-    allowed: false,
-    reason: effectivePolicy === "owner"
-      ? "Only the verse owner can post in this channel."
-      : "Your role can't post in this channel.",
-    code: effectivePolicy === "owner" ? "CHANNEL_OWNER_ONLY" : "CHANNEL_WRITE_DENIED",
+    subAcc,
+    effectiveVerseType: verseType,
+    resolvedChannelKey: scopeChatChannelKey({
+      verseId,
+      channelKey: routing?.channelKey || String(channelKey),
+      isPredefined,
+    }),
+    routing,
+    target: null,
   };
 }
 
@@ -9160,8 +9369,8 @@ function channelSlugFromChannelKey(channelKey) {
 }
 
 export async function getChatMessages(req, res) {
+  const traceId = getTraceId(req, res);
   try {
-    const traceId = getTraceId(req, res);
     const ctx = req.verseCtx;
     const userId = ctx?.userId ?? req.user?.id;
     const {
@@ -9180,89 +9389,90 @@ export async function getChatMessages(req, res) {
     } = req.query;
     const verseType = normalizeOptionalVerseType(ctx?.verseType || rawVerseType);
     const channelKey = String(rawChannelKey || "").trim();
-    const chatVerseId = rawVerseId != null ? (ctx?.verseId ?? Number(rawVerseId)) : (ctx?.verseId ?? null);
-    const requestedRoomId = rawRoomId != null && rawRoomId !== ""
-      ? Number(rawRoomId)
-      : null;
-    const requestedChannelId = rawChannelId != null && rawChannelId !== ""
-      ? Number(rawChannelId)
-      : null;
+    const effectiveChatVerseId = ctx?.verseId ?? rawVerseId ?? null;
+    const chatVerseId = effectiveChatVerseId == null
+      ? null
+      : normalizeChatNumericId(effectiveChatVerseId);
+    const hasRoomCoordinate = rawRoomId != null && rawRoomId !== "";
+    const hasChannelCoordinate = rawChannelId != null && rawChannelId !== "";
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
-    if (!channelKey && !Number.isFinite(requestedRoomId)) {
-      return res.status(400).json({ error: "Missing channelKey or room_id" });
+    if (!channelKey && !hasRoomCoordinate && !hasChannelCoordinate) {
+      return res.status(400).json({ error: "Missing channelKey, room_id, or channel_id" });
     }
 
-    // V2 fast path: explicit room_id → fetch by room_id directly.
-    if (Number.isFinite(requestedRoomId)) {
-      // PHASE 11UX — When channel_id is supplied, enforce read_policy
-      // before returning rows. Owners always pass; mods pass if read_policy
-      // is 'mod' or 'members'; everyone else needs 'members'.
-      let resolvedChannel = null;
-      let effectiveChannelId = Number.isFinite(requestedChannelId) ? requestedChannelId : null;
-      if (effectiveChannelId == null && channelKey) {
-        const slug = channelSlugFromChannelKey(channelKey);
-        if (slug) {
-          try {
-            resolvedChannel = await verseModel.getVerseChannelByRoomAndSlug({
-              roomId: requestedRoomId,
-              slug,
-            });
-            if (resolvedChannel?.id != null) effectiveChannelId = Number(resolvedChannel.id);
-          } catch (_err) {
-            resolvedChannel = null;
-          }
-        }
-      }
+    // Every explicit live coordinate uses the shared authority resolver. A
+    // room-only read is intentionally restricted to channel_id IS NULL so it
+    // cannot become a policy bypass over child-channel messages.
+    if (hasRoomCoordinate || hasChannelCoordinate) {
+      const channelSlug = !hasChannelCoordinate && channelKey.includes(":")
+        ? channelSlugFromChannelKey(channelKey)
+        : null;
+      const target = await resolveChannelHubChatAuthority({
+        requestVerseId: chatVerseId,
+        actorUserId: userId,
+        roomId: hasRoomCoordinate ? rawRoomId : null,
+        channelId: hasChannelCoordinate ? rawChannelId : null,
+        channelSlug,
+        action: "read",
+        requireChannel: hasChannelCoordinate || !!channelSlug,
+      });
 
-      if (Number.isFinite(effectiveChannelId)) {
-        try {
-          resolvedChannel = resolvedChannel || await verseModel.getVerseChannelById({ channelId: effectiveChannelId });
-        } catch (_err) { resolvedChannel = null; }
-        if (!resolvedChannel) return res.status(404).json({ error: "Channel not found" });
-        if (Number(resolvedChannel.room_id) !== Number(requestedRoomId)) {
-          return res.status(400).json({ error: "channel_id does not belong to room_id" });
-        }
-        const allowed = await isReadAllowedForChannel({
-          channel:    resolvedChannel,
-          userId,
-          verseId:    Number(resolvedChannel.verse_id),
-          verseType,
-        });
-        if (!allowed) {
-          return res.status(403).json({
-            error: "You don't have access to this channel.",
-            code:  "CHANNEL_READ_DENIED",
-          });
-        }
-      }
+      const senderSubaccountIds = await verseModel.listVerseSubAccountIds({ verseId: target.verseId });
+      const senderSubaccountSet = new Set(senderSubaccountIds.map((id) => String(id)));
 
       const messages = await verseModel.getRoomMessagesByRoomId({
-        roomId:    requestedRoomId,
-        channelId: Number.isFinite(effectiveChannelId) ? effectiveChannelId : null,
+        roomId:    target.room.id,
+        channelId: target.channel?.id ?? null,
+        roomOnly:  !target.channel,
+        senderSubaccountIds,
         limit:     Math.min(Number(limit || 50), 100),
         before:    before || null,
       });
-      const filteredChat = await filterVerseChatMessages(messages.slice().reverse(), userId);
+      const verseBoundMessages = messages.filter((message) => (
+        message?.sender_subaccount_id == null
+        || senderSubaccountSet.has(String(message.sender_subaccount_id))
+      ));
+      const filteredChat = await filterVerseChatMessages(verseBoundMessages.slice().reverse(), userId);
       return res.json({
         messages: filteredChat,
         routing: {
-          room_id: requestedRoomId,
-          channel_id: Number.isFinite(effectiveChannelId) ? effectiveChannelId : null,
-          source: Number.isFinite(effectiveChannelId) ? "channel_id" : "room_id",
+          room_id: target.room.id,
+          channel_id: target.channel?.id ?? null,
+          source: target.channel ? "channel_id" : "room_id",
         },
       });
     }
 
     let isPredefined = true;
     if (chatVerseId != null) {
-      const { data: vRow } = await supabase
-        .from("verses")
-        .select("is_predefined")
-        .eq("verse_id", chatVerseId)
-        .maybeSingle();
-      isPredefined = vRow?.is_predefined ?? true;
+      const verseRow = await verseModel.fetchVerseById(chatVerseId);
+      if (!verseRow || String(verseRow.status || "").trim().toLowerCase() !== "active") {
+        return res.status(404).json({ error: "Chat target unavailable", code: "CHAT_TARGET_UNAVAILABLE", traceId });
+      }
+      isPredefined = verseRow.is_predefined === true || verseRow.owner_user_id == null;
+    }
+
+    // Canonical Channel Hub callers may not fall back to the legacy
+    // caller-supplied channel_key lane; doing so would bypass hierarchy and
+    // channel policy checks. Other established legacy/predefined recipes keep
+    // their existing isolated path.
+    if (!isPredefined && chatVerseId != null) {
+      let identity;
+      try {
+        identity = await resolveChannelHubRuntimeIdentity(chatVerseId);
+      } catch (err) {
+        logger.warn({ err, verseId: chatVerseId, where: "getChatMessages.recipeIdentity" }, "Chat recipe identity unavailable");
+        return res.status(503).json({ error: "Chat authority unavailable", code: "CHAT_AUTHORITY_UNAVAILABLE", traceId });
+      }
+      if (!identity.known || identity.isChannelHub) {
+        return res.status(400).json({
+          error: "Channel Hub chat requires live room and channel coordinates",
+          code: "CHANNEL_TARGET_REQUIRED",
+          traceId,
+        });
+      }
     }
 
     let subAcc = await fetchSubAccountUserForRequest({
@@ -9326,14 +9536,16 @@ export async function getChatMessages(req, res) {
       },
     });
   } catch (err) {
+    const authorityResponse = sendChannelHubChatAuthorityError(res, traceId, err);
+    if (authorityResponse) return authorityResponse;
     logger.error({ err, context: 'getChatMessages' }, 'Failed to load chat messages');
     return res.status(500).json({ error: "Failed to load messages" });
   }
 }
 
 export async function sendChatMessage(req, res) {
+  const traceId = getTraceId(req, res);
   try {
-    const traceId = getTraceId(req, res);
     const ctx = req.verseCtx;
     const userId = ctx?.userId ?? req.user?.id;
     const {
@@ -9358,160 +9570,159 @@ export async function sendChatMessage(req, res) {
     const replyToId = String(rawReplyToId || "").trim() || null;
     const mediaUrl = String(rawMediaUrl || "").trim() || null;
     const mediaType = String(rawMediaType || "").trim() || null;
-    const sendVerseId = rawSendVerseId != null ? (ctx?.verseId ?? Number(rawSendVerseId)) : (ctx?.verseId ?? null);
-    const requestedRoomId = rawRoomId != null && rawRoomId !== ""
-      ? Number(rawRoomId)
-      : null;
-    const requestedChannelId = rawSendChannelId != null && rawSendChannelId !== ""
-      ? Number(rawSendChannelId)
-      : null;
+    const effectiveSendVerseId = ctx?.verseId ?? rawSendVerseId ?? null;
+    const sendVerseId = effectiveSendVerseId == null
+      ? null
+      : normalizeChatNumericId(effectiveSendVerseId);
+    const hasRoomCoordinate = rawRoomId != null && rawRoomId !== "";
+    const hasChannelCoordinate = rawSendChannelId != null && rawSendChannelId !== "";
     const uploadedFiles = Array.isArray(req.files) ? req.files : [];
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
-    if (!channelKey && !Number.isFinite(requestedRoomId)) {
-      return res.status(400).json({ error: "Missing channelKey or room_id" });
+    if (!channelKey && !hasRoomCoordinate && !hasChannelCoordinate) {
+      return res.status(400).json({ error: "Missing channelKey, room_id, or channel_id" });
     }
 
     const text = String(content || "").trim();
-    let uploadedMediaUrl = null;
-    let uploadedMediaType = null;
-
-    if (uploadedFiles.length > 0) {
-      const primary = uploadedFiles[0];
-      const channelFolderKey = channelKey.replace(/[^a-zA-Z0-9_-]/g, "_");
-      const folder = `verse/${verseType}/chat/${channelFolderKey}`;
-      const uploaded = await uploadChatAttachmentWithFallback({ req, file: primary, folder });
-      uploadedMediaUrl = uploaded?.publicUrl || null;
-      uploadedMediaType = normalizeStoredChatMediaType(uploaded?.mediaType || primary?.mimetype);
-    }
-
-    const finalMediaUrl = uploadedMediaUrl || mediaUrl || null;
-    const finalMediaType = uploadedMediaType || normalizeStoredChatMediaType(mediaType) || null;
-    if (!text && !finalMediaUrl) {
+    if (!text && !mediaUrl && uploadedFiles.length === 0) {
       return res.status(400).json({ error: "Missing content" });
     }
-    const storedContent = text || (finalMediaUrl ? "[attachment]" : null);
 
     let sendIsPredefined = true;
     let sendVerseRow = null;
-    if (sendVerseId != null) {
-      const { data: svRow } = await supabase
-        .from("verses")
-        .select("is_predefined, owner_user_id, compiled_payload")
-        .eq("verse_id", sendVerseId)
-        .maybeSingle();
-      sendVerseRow = svRow || null;
-      sendIsPredefined = svRow?.is_predefined ?? true;
-    }
-
-    let subAcc = await fetchSubAccountUserForRequest({
-      userId,
-      verseType,
-      verseId: sendVerseId,
-      modeOverride: sendIsPredefined ? "predefined" : "self-verse",
-    });
-    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
-
-    let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
-    if (sendIsPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
-      const ensured = await ensureTrackerSnapshot({ userId, verseType, traceId, forceRefresh: false });
-      if (ensured?.subAcc) subAcc = ensured.subAcc;
-      if (ensured?.snapshot) snapshot = ensured.snapshot;
-    }
-
-    if (sendVerseId != null) {
-      const announcementAtmosphere =
-        sendVerseRow?.compiled_payload?.routes?.messages?.features?.[0]?.props?.ui?.atmosphere || null;
-      const currentRole = String(subAcc?.membership?.role || "").trim().toLowerCase();
-      const isOwner = sendVerseRow?.owner_user_id != null && Number(sendVerseRow.owner_user_id) === Number(userId);
-      if (announcementAtmosphere === "announcement" && !sendIsPredefined && !isOwner && currentRole !== "owner") {
-        return res.status(403).json({
-          error: "Only the verse owner can post in announcement mode.",
-          code: "ANNOUNCEMENT_OWNER_ONLY",
-          traceId,
-        });
-      }
-    }
-
-    // V2 — resolve target room. Explicit room_id wins; otherwise we try to
-    // look up the verse's default 'main' room when verseId is known; the
-    // legacy (verseType, channelKey) routing is always computed and used as
-    // the fallback so existing callers keep working unchanged.
-    const routing = sendIsPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE
-      ? resolveChatChannelForSnapshot({
-          verseType,
-          requestedChannelKey: channelKey,
-          snapshot,
-        })
-      : {
-          channelKey: String(channelKey),
-          source: "requested",
-          reason: sendIsPredefined ? null : "self_verse_runtime",
-        };
-
-    const resolvedChannelKey = scopeChatChannelKey({
-      verseId: sendVerseId,
-      channelKey: routing?.channelKey || String(channelKey),
-      isPredefined: sendIsPredefined,
-    });
-
-    let resolvedRoomId = Number.isFinite(requestedRoomId) ? requestedRoomId : null;
-    if (resolvedRoomId == null && sendVerseId != null) {
-      try {
-        const def = await verseModel.getDefaultVerseRoom({ verseId: sendVerseId });
-        if (def?.id) resolvedRoomId = Number(def.id);
-      } catch (lookupErr) {
-        logger.warn({ err: lookupErr, sendVerseId, context: "sendChatMessage.defaultRoomLookup" }, "Default room lookup failed");
-      }
-    }
-
-    // PHASE 11UX — Channel-id write enforcement. When the caller supplies
-    // a first-class channel_id (Channel Hub recipe), look up the channel
-    // and reject the write if write_policy / posting_mode forbid the
-    // requester's role. Owners always pass.
-    let resolvedChannelId = Number.isFinite(requestedChannelId) ? requestedChannelId : null;
+    let subAcc = null;
+    let snapshot = null;
+    let resolvedRoomId = null;
+    let resolvedChannelId = null;
     let resolvedChannelRow = null;
-    if (resolvedChannelId == null && resolvedRoomId != null && channelKey) {
-      const slug = channelSlugFromChannelKey(channelKey);
-      if (slug) {
+    let resolvedChannelKey = null;
+    let effectiveVerseType = verseType;
+    let routing = null;
+
+    if (hasRoomCoordinate || hasChannelCoordinate) {
+      const channelSlug = !hasChannelCoordinate && channelKey.includes(":")
+        ? channelSlugFromChannelKey(channelKey)
+        : null;
+      const target = await resolveChannelHubChatAuthority({
+        requestVerseId: sendVerseId,
+        actorUserId: userId,
+        roomId: hasRoomCoordinate ? rawRoomId : null,
+        channelId: hasChannelCoordinate ? rawSendChannelId : null,
+        channelSlug,
+        action: "write",
+        requireChannel: hasChannelCoordinate || !!channelSlug,
+        replyToMessageId: replyToId,
+      });
+      sendVerseRow = target.verse;
+      sendIsPredefined = target.verse.is_predefined === true || target.verse.owner_user_id == null;
+      subAcc = target.senderSubaccount;
+      resolvedRoomId = Number(target.room.id);
+      resolvedChannelId = target.channel ? Number(target.channel.id) : null;
+      resolvedChannelRow = target.channel;
+      effectiveVerseType = String(target.verse.template_key || verseType);
+      resolvedChannelKey = canonicalChatChannelKey({
+        verseId: target.verseId,
+        room: target.room,
+        channel: target.channel,
+      });
+      routing = { channelKey: resolvedChannelKey, source: target.channel ? "channel_id" : "room_id", reason: "authoritative_target" };
+
+      if (!sendIsPredefined && !target.channel) {
+        let identity;
         try {
-          resolvedChannelRow = await verseModel.getVerseChannelByRoomAndSlug({
-            roomId: resolvedRoomId,
-            slug,
+          identity = await resolveChannelHubRuntimeIdentity(target.verseId);
+        } catch (err) {
+          logger.warn({ err, verseId: target.verseId, where: "sendChatMessage.recipeIdentity" }, "Chat recipe identity unavailable");
+          return res.status(503).json({ error: "Chat authority unavailable", code: "CHAT_AUTHORITY_UNAVAILABLE", traceId });
+        }
+        if (!identity.known || identity.isChannelHub) {
+          return res.status(400).json({
+            error: "Channel Hub chat requires a live channel target",
+            code: "CHANNEL_TARGET_REQUIRED",
+            traceId,
           });
-          if (resolvedChannelRow?.id != null) resolvedChannelId = Number(resolvedChannelRow.id);
-        } catch (_lookupErr) {
-          resolvedChannelRow = null;
         }
       }
-    }
-    if (resolvedChannelId != null) {
-      try {
-        resolvedChannelRow = resolvedChannelRow || await verseModel.getVerseChannelById({ channelId: resolvedChannelId });
-      } catch (_lookupErr) {
-        resolvedChannelRow = null;
+    } else {
+      if (sendVerseId != null) {
+        sendVerseRow = await verseModel.fetchVerseById(sendVerseId);
+        if (!sendVerseRow || String(sendVerseRow.status || "").toLowerCase() !== "active") {
+          return res.status(404).json({ error: "Chat target unavailable", code: "CHAT_TARGET_UNAVAILABLE", traceId });
+        }
+        sendIsPredefined = sendVerseRow.is_predefined === true || sendVerseRow.owner_user_id == null;
+        effectiveVerseType = String(sendVerseRow.template_key || verseType);
       }
-      if (!resolvedChannelRow) {
-        return res.status(404).json({ error: "Channel not found", code: "CHANNEL_NOT_FOUND", traceId });
-      }
-      if (resolvedRoomId != null && Number(resolvedChannelRow.room_id) !== Number(resolvedRoomId)) {
-        return res.status(400).json({ error: "channel_id does not belong to room_id", code: "CHANNEL_ROOM_MISMATCH", traceId });
-      }
-      if (resolvedRoomId == null) resolvedRoomId = Number(resolvedChannelRow.room_id);
 
-      const writeCheck = await checkChannelWriteAllowed({
-        channel:   resolvedChannelRow,
+      if (!sendIsPredefined && sendVerseId != null) {
+        let identity;
+        try {
+          identity = await resolveChannelHubRuntimeIdentity(sendVerseId);
+        } catch (err) {
+          logger.warn({ err, verseId: sendVerseId, where: "sendChatMessage.legacyRecipeIdentity" }, "Chat recipe identity unavailable");
+          return res.status(503).json({ error: "Chat authority unavailable", code: "CHAT_AUTHORITY_UNAVAILABLE", traceId });
+        }
+        if (!identity.known || identity.isChannelHub) {
+          return res.status(400).json({
+            error: "Channel Hub chat requires live room and channel coordinates",
+            code: "CHANNEL_TARGET_REQUIRED",
+            traceId,
+          });
+        }
+      }
+
+      subAcc = await fetchSubAccountUserForRequest({
         userId,
-        verseId:   Number(resolvedChannelRow.verse_id),
         verseType,
+        verseId: sendVerseId,
+        modeOverride: sendIsPredefined ? "predefined" : "self-verse",
       });
-      if (!writeCheck.allowed) {
-        return res.status(403).json({
-          error: writeCheck.reason,
-          code:  writeCheck.code,
-          traceId,
-        });
+      if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+      snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
+      if (sendIsPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
+        const ensured = await ensureTrackerSnapshot({ userId, verseType, traceId, forceRefresh: false });
+        if (ensured?.subAcc) subAcc = ensured.subAcc;
+        if (ensured?.snapshot) snapshot = ensured.snapshot;
+      }
+
+      if (sendVerseId != null) {
+        const announcementAtmosphere =
+          sendVerseRow?.compiled_payload?.routes?.messages?.features?.[0]?.props?.ui?.atmosphere || null;
+        const currentRole = String(subAcc?.membership?.role || "").trim().toLowerCase();
+        const isOwner = sendVerseRow?.owner_user_id != null && Number(sendVerseRow.owner_user_id) === Number(userId);
+        if (announcementAtmosphere === "announcement" && !sendIsPredefined && !isOwner && currentRole !== "owner") {
+          return res.status(403).json({
+            error: "Only the verse owner can post in announcement mode.",
+            code: "ANNOUNCEMENT_OWNER_ONLY",
+            traceId,
+          });
+        }
+      }
+
+      routing = sendIsPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE
+        ? resolveChatChannelForSnapshot({ verseType, requestedChannelKey: channelKey, snapshot })
+        : { channelKey: String(channelKey), source: "requested", reason: sendIsPredefined ? null : "self_verse_runtime" };
+      resolvedChannelKey = scopeChatChannelKey({
+        verseId: sendVerseId,
+        channelKey: routing?.channelKey || String(channelKey),
+        isPredefined: sendIsPredefined,
+      });
+
+      if (!sendIsPredefined && sendVerseId != null) {
+        const defaultRoom = await verseModel.getDefaultVerseRoom({ verseId: sendVerseId });
+        resolvedRoomId = defaultRoom?.id != null ? Number(defaultRoom.id) : null;
+      }
+
+      if (replyToId) {
+        const replyTarget = await verseModel.getVerseChatMessageById({ messageId: replyToId });
+        const wrongLegacyTarget = !replyTarget
+          || String(replyTarget.verse_type || "") !== String(effectiveVerseType)
+          || String(replyTarget.channel_key || "") !== String(resolvedChannelKey)
+          || (resolvedRoomId != null && Number(replyTarget.room_id) !== resolvedRoomId);
+        if (wrongLegacyTarget) {
+          return res.status(404).json({ error: "Chat target unavailable", code: "CHAT_TARGET_UNAVAILABLE", traceId });
+        }
       }
     }
 
@@ -9526,40 +9737,32 @@ export async function sendChatMessage(req, res) {
       reason: routing?.reason || null,
     });
 
-    // Suggestion #6 — require channel_id for chat_community recipe sends.
-    // Predefined/legacy chats keep working (they never get a recipe
-    // instance). For Channel Hub verses, a send without a resolved
-    // channel_id was the failure class that caused messages to vanish
-    // after re-entry. We now reject it upfront with a clear error rather
-    // than persist a channel_id=null row.
-    if (!sendIsPredefined && sendVerseId != null && resolvedChannelId == null) {
-      try {
-        const activeInstance = await getActiveRecipeInstanceForVerse(sendVerseId);
-        if (activeInstance && activeInstance.archetype_key === "chat_community") {
-          return res.status(400).json({
-            error: "Chat sends in Channel Hub recipes must target a specific channel.",
-            code:  "CHANNEL_ID_REQUIRED",
-            traceId,
-          });
-        }
-      } catch (lookupErr) {
-        logger.warn(
-          { err: lookupErr, sendVerseId, context: "sendChatMessage.channelIdRequiredCheck" },
-          "Failed to resolve recipe instance for channel_id-required gate; allowing send"
-        );
-      }
-    }
-
     // If the resolved channel belongs to a recipe instance, stamp the
     // message with its id so future drift / disappearance debugging can
     // trace any message back to the recipe it lived inside, even if the
     // channel is later renamed or archived.
     const resolvedRecipeInstanceId = resolvedChannelRow?.recipe_instance_id || null;
 
+    // Attachment persistence is deliberately after the complete authority
+    // boundary so a denied caller cannot create an orphaned storage object.
+    let uploadedMediaUrl = null;
+    let uploadedMediaType = null;
+    if (uploadedFiles.length > 0) {
+      const primary = uploadedFiles[0];
+      const channelFolderKey = String(resolvedChannelKey || channelKey).replace(/[^a-zA-Z0-9_-]/g, "_");
+      const folder = `verse/${effectiveVerseType}/chat/${channelFolderKey}`;
+      const uploaded = await uploadChatAttachmentWithFallback({ req, file: primary, folder });
+      uploadedMediaUrl = uploaded?.publicUrl || null;
+      uploadedMediaType = normalizeStoredChatMediaType(uploaded?.mediaType || primary?.mimetype);
+    }
+    const finalMediaUrl = uploadedMediaUrl || mediaUrl || null;
+    const finalMediaType = uploadedMediaType || normalizeStoredChatMediaType(mediaType) || null;
+    const storedContent = text || (finalMediaUrl ? "[attachment]" : null);
+
     const msg = resolvedRoomId != null
       ? await verseModel.sendRoomMessageByRoomId({
           roomId:         resolvedRoomId,
-          verseType,
+          verseType:      effectiveVerseType,
           channelKey:     resolvedChannelKey,
           senderSubAccId: subAcc.id,
           content:        storedContent,
@@ -9570,7 +9773,7 @@ export async function sendChatMessage(req, res) {
           recipeInstanceId: resolvedRecipeInstanceId,
         })
       : await verseModel.sendRoomMessage({
-          verseType,
+          verseType:      effectiveVerseType,
           channelKey:     resolvedChannelKey,
           senderSubAccId: subAcc.id,
           content:        storedContent,
@@ -9587,7 +9790,7 @@ export async function sendChatMessage(req, res) {
       content: storedContent,
       chat_id: resolvedChannelKey,
     }, {
-      verseType,
+      verseType: effectiveVerseType,
       verseId: sendVerseId,
     }).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
 
@@ -9603,155 +9806,138 @@ export async function sendChatMessage(req, res) {
       },
     });
   } catch (err) {
+    const authorityResponse = sendChannelHubChatAuthorityError(res, traceId, err);
+    if (authorityResponse) return authorityResponse;
     logger.error({ err, context: 'sendChatMessage' }, 'Failed to send chat message');
-    return res.status(500).json({ error: "Failed to send message", detail: err?.message || null });
+    return res.status(500).json({ error: "Failed to send message" });
   }
 }
 
 export async function heartbeatChatPresence(req, res) {
+  const traceId = getTraceId(req, res);
   try {
-    const traceId = getTraceId(req, res);
     const ctx = req.verseCtx;
     const userId = ctx?.userId ?? req.user?.id;
     const verseType = normalizeOptionalVerseType(ctx?.verseType || req.body?.verseType);
     const channelKey = String(req.body?.channelKey || "").trim();
-    const heartbeatVerseId = ctx?.verseId ?? (req.body?.verseId != null ? Number(req.body.verseId) : null);
+    const rawHeartbeatVerseId = ctx?.verseId ?? req.body?.verseId ?? null;
+    const heartbeatVerseId = rawHeartbeatVerseId == null
+      ? null
+      : normalizeChatNumericId(rawHeartbeatVerseId);
+    const roomId = req.body?.room_id ?? null;
+    const channelId = req.body?.channel_id ?? null;
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
-    if (!channelKey) return res.status(400).json({ error: "Missing channelKey" });
-
-    let isPredefined = true;
-    if (heartbeatVerseId != null) {
-      const { data: vRow } = await supabase
-        .from("verses")
-        .select("is_predefined")
-        .eq("verse_id", heartbeatVerseId)
-        .maybeSingle();
-      isPredefined = vRow?.is_predefined ?? true;
+    if (!channelKey && roomId == null && channelId == null) {
+      return res.status(400).json({ error: "Missing chat target" });
     }
 
-    let subAcc = await fetchSubAccountUserForRequest({
-      userId,
+    const lane = await resolveAuthorizedPresenceLane({
+      actorUserId: userId,
+      verseId: heartbeatVerseId,
       verseType,
-      verseId: heartbeatVerseId,
-      modeOverride: isPredefined ? "predefined" : "self-verse",
-    });
-    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
-
-    let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
-    if (isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
-      const ensured = await ensureTrackerSnapshot({ userId, verseType, traceId, forceRefresh: false });
-      if (ensured?.subAcc) subAcc = ensured.subAcc;
-      if (ensured?.snapshot) snapshot = ensured.snapshot;
-    }
-
-    const routing = isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE
-      ? resolveChatChannelForSnapshot({
-          verseType,
-          requestedChannelKey: channelKey,
-          snapshot,
-        })
-      : {
-          channelKey: String(channelKey),
-          source: "requested",
-          reason: isPredefined ? null : "self_verse_runtime",
-        };
-    const resolvedChannelKey = scopeChatChannelKey({
-      verseId: heartbeatVerseId,
-      channelKey: routing?.channelKey || String(channelKey),
-      isPredefined,
+      channelKey,
+      roomId,
+      channelId,
+      traceId,
     });
 
-    await verseModel.upsertChatPresence({ verseType, channelKey: resolvedChannelKey, subAccId: subAcc.id });
+    await verseModel.upsertChatPresence({
+      verseType: lane.effectiveVerseType,
+      channelKey: lane.resolvedChannelKey,
+      subAccId: lane.subAcc.id,
+    });
     return res.json({
       ok: true,
       routing: {
         requestedChannelKey: String(channelKey),
-        resolvedChannelKey,
-        source: routing?.source || "requested",
-        reason: routing?.reason || null,
+        resolvedChannelKey: lane.resolvedChannelKey,
+        room_id: lane.target?.room?.id ?? null,
+        channel_id: lane.target?.channel?.id ?? null,
+        source: lane.routing?.source || "requested",
+        reason: lane.routing?.reason || null,
       },
     });
   } catch (err) {
+    const authorityResponse = sendChannelHubChatAuthorityError(res, traceId, err);
+    if (authorityResponse) return authorityResponse;
     logger.error({ err, context: 'heartbeatChatPresence' }, 'Failed to heartbeat chat presence');
     return res.status(500).json({ error: "Failed to heartbeat presence" });
   }
 }
 
 export async function getChatSummary(req, res) {
+  const traceId = getTraceId(req, res);
   try {
-    const traceId = getTraceId(req, res);
     const ctx = req.verseCtx;
     const userId = ctx?.userId ?? req.user?.id;
     const verseType = normalizeOptionalVerseType(ctx?.verseType || req.query?.verseType);
     const channelKey = String(req.query?.channelKey || "").trim();
-    const summaryVerseId = ctx?.verseId ?? (req.query?.verseId != null ? Number(req.query.verseId) : null);
+    const rawSummaryVerseId = ctx?.verseId ?? req.query?.verseId ?? null;
+    const summaryVerseId = rawSummaryVerseId == null
+      ? null
+      : normalizeChatNumericId(rawSummaryVerseId);
+    const roomId = req.query?.room_id ?? null;
+    const channelId = req.query?.channel_id ?? null;
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
-    if (!channelKey) return res.status(400).json({ error: "Missing channelKey" });
-
-    let isPredefined = true;
-    if (summaryVerseId != null) {
-      const { data: vRow } = await supabase
-        .from("verses")
-        .select("is_predefined")
-        .eq("verse_id", summaryVerseId)
-        .maybeSingle();
-      isPredefined = vRow?.is_predefined ?? true;
+    if (!channelKey && roomId == null && channelId == null) {
+      return res.status(400).json({ error: "Missing chat target" });
     }
 
-    let subAcc = await fetchSubAccountUserForRequest({
-      userId,
+    const lane = await resolveAuthorizedPresenceLane({
+      actorUserId: userId,
+      verseId: summaryVerseId,
       verseType,
-      verseId: summaryVerseId,
-      modeOverride: isPredefined ? "predefined" : "self-verse",
-    });
-    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
-
-    let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
-    if (isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
-      const ensured = await ensureTrackerSnapshot({ userId, verseType, traceId, forceRefresh: false });
-      if (ensured?.subAcc) subAcc = ensured.subAcc;
-      if (ensured?.snapshot) snapshot = ensured.snapshot;
-    }
-
-    const routing = isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE
-      ? resolveChatChannelForSnapshot({
-          verseType,
-          requestedChannelKey: channelKey,
-          snapshot,
-        })
-      : {
-          channelKey: String(channelKey),
-          source: "requested",
-          reason: isPredefined ? null : "self_verse_runtime",
-        };
-    const resolvedChannelKey = scopeChatChannelKey({
-      verseId: summaryVerseId,
-      channelKey: routing?.channelKey || String(channelKey),
-      isPredefined,
+      channelKey,
+      roomId,
+      channelId,
+      traceId,
     });
 
-    const [latestMessage, presence] = await Promise.all([
+    const senderSubaccountIds = lane.target
+      ? await verseModel.listVerseSubAccountIds({ verseId: lane.target.verseId })
+      : null;
+    const senderSubaccountSet = senderSubaccountIds
+      ? new Set(senderSubaccountIds.map((id) => String(id)))
+      : null;
+
+    let [latestMessage, presence] = await Promise.all([
       verseModel.getLatestRoomMessage({
-        verseType,
-        channelKey: resolvedChannelKey,
+        verseType: lane.effectiveVerseType,
+        channelKey: lane.resolvedChannelKey,
+        roomId: lane.target?.room?.id ?? null,
+        channelId: lane.target?.channel?.id ?? null,
+        roomOnly: !!lane.target && !lane.target.channel,
+        senderSubaccountIds,
       }),
       verseModel.getChatPresenceRow({
-        verseType,
-        channelKey: resolvedChannelKey,
-        subAccId: subAcc.id,
+        verseType: lane.effectiveVerseType,
+        channelKey: lane.resolvedChannelKey,
+        subAccId: lane.subAcc.id,
       }),
     ]);
 
     const unreadCount = await verseModel.countUnreadRoomMessages({
-      verseType,
-      channelKey: resolvedChannelKey,
-      selfSubAccId: subAcc.id,
+      verseType: lane.effectiveVerseType,
+      channelKey: lane.resolvedChannelKey,
+      selfSubAccId: lane.subAcc.id,
       after: presence?.last_seen_at || null,
+      roomId: lane.target?.room?.id ?? null,
+      channelId: lane.target?.channel?.id ?? null,
+      roomOnly: !!lane.target && !lane.target.channel,
+      senderSubaccountIds,
     });
+
+    if (
+      senderSubaccountSet
+      && latestMessage?.sender_subaccount_id != null
+      && !senderSubaccountSet.has(String(latestMessage.sender_subaccount_id))
+    ) {
+      latestMessage = null;
+    }
 
     return res.json({
       ok: true,
@@ -9764,79 +9950,70 @@ export async function getChatSummary(req, res) {
       },
       routing: {
         requestedChannelKey: String(channelKey),
-        resolvedChannelKey,
-        source: routing?.source || "requested",
-        reason: routing?.reason || null,
+        resolvedChannelKey: lane.resolvedChannelKey,
+        room_id: lane.target?.room?.id ?? null,
+        channel_id: lane.target?.channel?.id ?? null,
+        source: lane.routing?.source || "requested",
+        reason: lane.routing?.reason || null,
       },
     });
   } catch (err) {
+    const authorityResponse = sendChannelHubChatAuthorityError(res, traceId, err);
+    if (authorityResponse) return authorityResponse;
     logger.error({ err, context: "getChatSummary" }, "Failed to load chat summary");
     return res.status(500).json({ error: "Failed to load chat summary" });
   }
 }
 
 export async function getActiveChatMembers(req, res) {
+  const traceId = getTraceId(req, res);
   try {
-    const traceId = getTraceId(req, res);
     const ctx = req.verseCtx;
     const userId = ctx?.userId ?? req.user?.id;
     const verseType = normalizeOptionalVerseType(ctx?.verseType || req.query?.verseType);
     const channelKey = String(req.query?.channelKey || "").trim();
     const { windowSec, limit } = req.query;
-    const membersVerseId = ctx?.verseId ?? (req.query?.verseId != null ? Number(req.query.verseId) : null);
+    const rawMembersVerseId = ctx?.verseId ?? req.query?.verseId ?? null;
+    const membersVerseId = rawMembersVerseId == null
+      ? null
+      : normalizeChatNumericId(rawMembersVerseId);
+    const roomId = req.query?.room_id ?? null;
+    const channelId = req.query?.channel_id ?? null;
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
-    if (!channelKey) return res.status(400).json({ error: "Missing channelKey" });
-
-    let isPredefined = true;
-    if (membersVerseId != null) {
-      const { data: vRow } = await supabase
-        .from("verses")
-        .select("is_predefined")
-        .eq("verse_id", membersVerseId)
-        .maybeSingle();
-      isPredefined = vRow?.is_predefined ?? true;
+    if (!channelKey && roomId == null && channelId == null) {
+      return res.status(400).json({ error: "Missing chat target" });
     }
 
-    let subAcc = await fetchSubAccountUserForRequest({
-      userId,
+    const lane = await resolveAuthorizedPresenceLane({
+      actorUserId: userId,
+      verseId: membersVerseId,
       verseType,
-      verseId: membersVerseId,
-      modeOverride: isPredefined ? "predefined" : "self-verse",
-    });
-    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
-
-    let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
-    if (isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
-      const ensured = await ensureTrackerSnapshot({ userId, verseType, traceId, forceRefresh: false });
-      if (ensured?.subAcc) subAcc = ensured.subAcc;
-      if (ensured?.snapshot) snapshot = ensured.snapshot;
-    }
-
-    const routing = isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE
-      ? resolveChatChannelForSnapshot({
-          verseType,
-          requestedChannelKey: channelKey,
-          snapshot,
-        })
-      : {
-          channelKey: String(channelKey),
-          source: "requested",
-          reason: isPredefined ? null : "self_verse_runtime",
-        };
-    const resolvedChannelKey = scopeChatChannelKey({
-      verseId: membersVerseId,
-      channelKey: routing?.channelKey || String(channelKey),
-      isPredefined,
+      channelKey,
+      roomId,
+      channelId,
+      traceId,
     });
 
-    const rows = await verseModel.getActiveChatMembers({
-      verseType,
-      channelKey: resolvedChannelKey,
+    let rows = await verseModel.getActiveChatMembers({
+      verseType: lane.effectiveVerseType,
+      channelKey: lane.resolvedChannelKey,
       windowSec: Math.min(Math.max(Number(windowSec || 60), 10), 300),
       limit: Math.min(Number(limit || 50), 200),
     });
+
+    // Presence storage predates relational room/channel columns.  Even with a
+    // collision-resistant canonical key, filter every returned identity back
+    // through current target-Verse membership so historical/legacy rows cannot
+    // expose a foreign subaccount profile.
+    if (lane.target) {
+      const activeSubaccountIds = new Set(
+        (await verseModel.listActiveMembershipSubAccIds({ verseId: lane.target.verseId }))
+          .map((id) => String(id)),
+      );
+      rows = rows.filter((row) => activeSubaccountIds.has(String(row?.id)));
+    }
 
     const users = rows.map((u) => ({
       id: u.id,
@@ -9849,12 +10026,16 @@ export async function getActiveChatMembers(req, res) {
       users,
       routing: {
         requestedChannelKey: String(channelKey),
-        resolvedChannelKey,
-        source: routing?.source || "requested",
-        reason: routing?.reason || null,
+        resolvedChannelKey: lane.resolvedChannelKey,
+        room_id: lane.target?.room?.id ?? null,
+        channel_id: lane.target?.channel?.id ?? null,
+        source: lane.routing?.source || "requested",
+        reason: lane.routing?.reason || null,
       },
     });
   } catch (err) {
+    const authorityResponse = sendChannelHubChatAuthorityError(res, traceId, err);
+    if (authorityResponse) return authorityResponse;
     logger.error({ err, context: 'getActiveChatMembers' }, 'Failed to load active chat members');
     return res.status(500).json({ error: "Failed to load active members" });
   }
@@ -12445,8 +12626,10 @@ export async function createAestheticPost(req, res) {
     if (rawDiscoveryLoopCreate && (await isDiscoveryLoopVerseContext(ctx))) {
       // featured / pinned / sortIndex are manager-owned. Resolve the caller's
       // role so a member can never self-feature or self-pin.
-      const { role, isOwner } = await resolveVerseRoleForUser({ userId, verseId: numericVerseId, verseType });
-      const isManager = isOwner || ["owner", "mod", "moderator", "admin"].includes(String(role || "").toLowerCase());
+      const actorAccess = await _userCanReadVerse({ verseId: numericVerseId, userId });
+      const isManager = actorAccess.ok && (
+        actorAccess.isOwner || ["owner", "mod", "moderator", "admin"].includes(String(actorAccess.role || "").toLowerCase())
+      );
       const { discoveryLoop, errors } = normalizeDiscoveryLoopMetadata(rawDiscoveryLoopCreate, { mode: "create", isManager });
       if (errors.length) {
         return res
@@ -12786,8 +12969,10 @@ export async function updateAestheticPost(req, res) {
           : null;
       // Manager-owned fields: a member update can never overwrite the existing
       // featured/pinned/sortIndex (normalize inherits them when !isManager).
-      const { role, isOwner } = await resolveVerseRoleForUser({ userId, verseId: numericVerseId, verseType });
-      const isManager = isOwner || ["owner", "mod", "moderator", "admin"].includes(String(role || "").toLowerCase());
+      const actorAccess = await _userCanReadVerse({ verseId: numericVerseId, userId });
+      const isManager = actorAccess.ok && (
+        actorAccess.isOwner || ["owner", "mod", "moderator", "admin"].includes(String(actorAccess.role || "").toLowerCase())
+      );
       const { discoveryLoop, errors } = normalizeDiscoveryLoopMetadata(rawDiscoveryLoopUpdate, { mode: "update", existingDiscoveryLoop, isManager });
       if (errors.length) {
         return res
@@ -14045,19 +14230,47 @@ export async function patchVerseSettings(req, res) {
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!isPlainObj(patch)) return sendError(res, traceId, 400, "patch must be an object");
 
+    const cleanPatch = sanitizeAny(patch);
+
     let subAcc = ctx
       ? await ensureSubaccount(ctx)
       : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
-    const cleanPatch = sanitizeAny(patch);
     const currentSettings = await getRuntimeViewerSettings({
       subAcc,
       userId,
       verseType,
       verseId: numericVerseId,
     });
-    const nextSettings = deepMerge(currentSettings, cleanPatch);
+    let nextSettings = deepMerge(currentSettings, cleanPatch);
+    let channelHubProfileHandled = false;
+    if (isPlainObj(cleanPatch.profile)) {
+      const profileResult = await applyChannelHubLegacyProfileMutation({
+        verseType,
+        verseId: numericVerseId,
+        userId,
+        patch: cleanPatch.profile,
+        traceId,
+      });
+      if (!profileResult.ok) {
+        return sendChannelHubLegacyProfileMutationError(res, traceId, profileResult);
+      }
+      channelHubProfileHandled = profileResult.handled === true;
+      if (channelHubProfileHandled) {
+        subAcc = profileResult.subAccount || subAcc;
+        nextSettings = { ...nextSettings, profile: profileResult.profile };
+        res.setHeader("Deprecation", "true");
+        res.setHeader("Warning", "299 - \"Channel Hub profile settings PATCH is deprecated; use PATCH /verses/:id/accounts/me\"");
+        if (!CHANNEL_HUB_DEPRECATED_SETTINGS_PATH_ACTORS.has(userId)) {
+          CHANNEL_HUB_DEPRECATED_SETTINGS_PATH_ACTORS.add(userId);
+          logger.info(
+            { deprecated: "patch_verses_settings_profile_channel_hub", userId, verseId: numericVerseId },
+            "Channel Hub profile patch via legacy /verses/settings — clients should migrate to PATCH /verses/:id/accounts/me",
+          );
+        }
+      }
+    }
     const persisted = await persistRuntimeViewerSettings({
       subAcc,
       userId,
@@ -14068,33 +14281,7 @@ export async function patchVerseSettings(req, res) {
     subAcc = persisted.subAcc || subAcc;
 
     if (isPlainObj(cleanPatch.profile)) {
-      // For Channel Hub, route legacy `/verses/settings` profile patches
-      // through the dedicated account service so caps, moderation, and
-      // audit fire identically to the new `/accounts/me` endpoint. The
-      // legacy contract stays accepted for one release cycle (blueprint
-      // §18.1) — clients are nudged via a single deprecation log line
-      // per actor per process so on-call sees the migration progress.
-      if (verseType === "channel_hub" && numericVerseId) {
-        res.setHeader("Deprecation", "true");
-        res.setHeader("Warning", "299 - \"Channel Hub profile settings PATCH is deprecated; use PATCH /verses/:id/accounts/me\"");
-        if (!CHANNEL_HUB_DEPRECATED_SETTINGS_PATH_ACTORS.has(userId)) {
-          CHANNEL_HUB_DEPRECATED_SETTINGS_PATH_ACTORS.add(userId);
-          logger.info(
-            { deprecated: "patch_verses_settings_profile_channel_hub", userId, verseId: numericVerseId },
-            "Channel Hub profile patch via legacy /verses/settings — clients should migrate to PATCH /verses/:id/accounts/me",
-          );
-        }
-        const result = await patchMyChannelHubAccount({
-          verseId: numericVerseId,
-          userId,
-          patch: cleanPatch.profile,
-          traceId,
-        });
-        if (!result.ok) {
-          return sendError(res, traceId, result.code || 500, result.error || "Failed to patch profile");
-        }
-        subAcc = result.subAccount || subAcc;
-      } else {
+      if (!channelHubProfileHandled) {
         subAcc = await syncProfileSettingsToSubAccount({
           subAcc,
           profileSettings: cleanPatch.profile,
@@ -14144,16 +14331,35 @@ export async function replaceVerseSettings(req, res) {
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const clean = sanitizeAny(settings);
+    let nextSettings = clean;
+    let channelHubProfileHandled = false;
+    if (isPlainObj(clean.profile)) {
+      const profileResult = await applyChannelHubLegacyProfileMutation({
+        verseType,
+        verseId: numericVerseId,
+        userId,
+        patch: clean.profile,
+        traceId,
+      });
+      if (!profileResult.ok) {
+        return sendChannelHubLegacyProfileMutationError(res, traceId, profileResult);
+      }
+      channelHubProfileHandled = profileResult.handled === true;
+      if (channelHubProfileHandled) {
+        subAcc = profileResult.subAccount || subAcc;
+        nextSettings = { ...clean, profile: profileResult.profile };
+      }
+    }
     const persisted = await persistRuntimeViewerSettings({
       subAcc,
       userId,
       verseType,
       verseId: numericVerseId,
-      settings: clean,
+      settings: nextSettings,
     });
     subAcc = persisted.subAcc || subAcc;
 
-    if (isPlainObj(clean.profile)) {
+    if (isPlainObj(clean.profile) && !channelHubProfileHandled) {
       subAcc = await syncProfileSettingsToSubAccount({
         subAcc,
         profileSettings: clean.profile,
@@ -14166,7 +14372,7 @@ export async function replaceVerseSettings(req, res) {
     return res.json({
       ok: true,
       verseType,
-      settings: persisted.settings ?? clean,
+      settings: persisted.settings ?? nextSettings,
       subAccount: subAcc ?? null,
       updatedAt: persisted.updatedAt ?? null,
       traceId,
@@ -14200,7 +14406,25 @@ export async function resetVerseSettings(req, res) {
       : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
-    const defaults = getVerseSettingsDefaults(verseType);
+    let defaults = getVerseSettingsDefaults(verseType);
+    let channelHubProfileHandled = false;
+    if (isPlainObj(defaults.profile)) {
+      const profileResult = await applyChannelHubLegacyProfileMutation({
+        verseType,
+        verseId: numericVerseId,
+        userId,
+        patch: { ...defaults.profile, links: [] },
+        traceId,
+      });
+      if (!profileResult.ok) {
+        return sendChannelHubLegacyProfileMutationError(res, traceId, profileResult);
+      }
+      channelHubProfileHandled = profileResult.handled === true;
+      if (channelHubProfileHandled) {
+        subAcc = profileResult.subAccount || subAcc;
+        defaults = { ...defaults, profile: profileResult.profile };
+      }
+    }
     const persisted = await persistRuntimeViewerSettings({
       subAcc,
       userId,
@@ -14210,7 +14434,7 @@ export async function resetVerseSettings(req, res) {
     });
     subAcc = persisted.subAcc || subAcc;
 
-    if (isPlainObj(defaults.profile)) {
+    if (isPlainObj(defaults.profile) && !channelHubProfileHandled) {
       subAcc = await syncProfileSettingsToSubAccount({
         subAcc,
         profileSettings: defaults.profile,
@@ -14265,7 +14489,31 @@ export async function setVerseSettingPath(req, res) {
       verseType,
       verseId: numericVerseId,
     });
-    const nextSettings = setNestedSettingValue(currentSettings, path, cleanValue);
+    let nextSettings = setNestedSettingValue(currentSettings, path, cleanValue);
+    let profileSettings = null;
+    let channelHubProfileHandled = false;
+    if (String(path).startsWith("profile")) {
+      profileSettings = String(path) === "profile" && isPlainObj(cleanValue)
+        ? cleanValue
+        : (isPlainObj(nextSettings.profile) ? nextSettings.profile : null);
+      if (isPlainObj(profileSettings)) {
+        const profileResult = await applyChannelHubLegacyProfileMutation({
+          verseType,
+          verseId: numericVerseId,
+          userId,
+          patch: profileSettings,
+          traceId,
+        });
+        if (!profileResult.ok) {
+          return sendChannelHubLegacyProfileMutationError(res, traceId, profileResult);
+        }
+        channelHubProfileHandled = profileResult.handled === true;
+        if (channelHubProfileHandled) {
+          subAcc = profileResult.subAccount || subAcc;
+          nextSettings = { ...nextSettings, profile: profileResult.profile };
+        }
+      }
+    }
     const persisted = await persistRuntimeViewerSettings({
       subAcc,
       userId,
@@ -14275,15 +14523,9 @@ export async function setVerseSettingPath(req, res) {
     });
     subAcc = persisted.subAcc || subAcc;
 
-    if (String(path).startsWith("profile")) {
-      let profileSettings = null;
-      if (String(path) === "profile" && isPlainObj(cleanValue)) {
-        profileSettings = cleanValue;
-      } else {
-        const settingsFromRow = persisted.settings && isPlainObj(persisted.settings) ? persisted.settings : {};
-        profileSettings = isPlainObj(settingsFromRow.profile) ? settingsFromRow.profile : null;
-      }
-
+    if (String(path).startsWith("profile") && !channelHubProfileHandled) {
+      const settingsFromRow = persisted.settings && isPlainObj(persisted.settings) ? persisted.settings : {};
+      profileSettings = isPlainObj(settingsFromRow.profile) ? settingsFromRow.profile : profileSettings;
       if (isPlainObj(profileSettings)) {
         subAcc = await syncProfileSettingsToSubAccount({
           subAcc,
@@ -14339,7 +14581,37 @@ export async function deleteVerseSettingPath(req, res) {
       verseType,
       verseId: numericVerseId,
     });
-    const nextSettings = deleteNestedSettingPath(currentSettings, path);
+    let nextSettings = deleteNestedSettingPath(currentSettings, path);
+    let channelHubProfileHandled = false;
+    if (String(path).startsWith("profile")) {
+      const remainingProfile = isPlainObj(nextSettings.profile) ? nextSettings.profile : {};
+      const profilePath = String(path).split(".").filter(Boolean).slice(1);
+      let profilePatch = remainingProfile;
+      if (profilePath.length === 0) {
+        profilePatch = { pfp: null, banner: null, bio: "", links: [] };
+      } else if (profilePath.length === 1) {
+        const field = profilePath[0];
+        const cleared = field === "links" ? [] : (["pfp", "banner"].includes(field) ? null : "");
+        profilePatch = { ...remainingProfile, [field]: cleared };
+      } else if (profilePath[0] === "metadata") {
+        profilePatch = { metadata: { [profilePath[1]]: null } };
+      }
+      const profileResult = await applyChannelHubLegacyProfileMutation({
+        verseType,
+        verseId: numericVerseId,
+        userId,
+        patch: profilePatch,
+        traceId,
+      });
+      if (!profileResult.ok) {
+        return sendChannelHubLegacyProfileMutationError(res, traceId, profileResult);
+      }
+      channelHubProfileHandled = profileResult.handled === true;
+      if (channelHubProfileHandled) {
+        subAcc = profileResult.subAccount || subAcc;
+        nextSettings = { ...nextSettings, profile: profileResult.profile };
+      }
+    }
     const persisted = await persistRuntimeViewerSettings({
       subAcc,
       userId,
@@ -14349,7 +14621,7 @@ export async function deleteVerseSettingPath(req, res) {
     });
     subAcc = persisted.subAcc || subAcc;
 
-    if (String(path).startsWith("profile")) {
+    if (String(path).startsWith("profile") && !channelHubProfileHandled) {
       const settingsFromRow = persisted.settings && isPlainObj(persisted.settings) ? persisted.settings : {};
       const profileSettings = isPlainObj(settingsFromRow.profile) ? settingsFromRow.profile : {};
       subAcc = await syncProfileSettingsToSubAccount({
@@ -16969,7 +17241,7 @@ function _serializeRoom(row) {
 }
 
 // Exported for tests under backend-logic/tests/channelHubRuntimeContract.mjs.
-export const __test = { _serializeRoom, _serializeChannel, policyAllows };
+export const __test = { _serializeRoom, _serializeChannel, policyAllows, scopeChatChannelKey };
 
 async function _requireVerseOwner({ res, traceId, verseId, userId }) {
   const verse = await verseModel.fetchVerseById(verseId);
@@ -17546,9 +17818,18 @@ export async function markVerseChannelReadHandler(req, res) {
       return sendError(res, traceId, 400, "Invalid id");
     }
 
-    const channel = await verseModel.getVerseChannelById({ channelId });
-    if (!channel || Number(channel.verse_id) !== verseId) {
-      return sendError(res, traceId, 404, "Channel not found");
+    try {
+      await resolveChannelHubChatAuthority({
+        requestVerseId: verseId,
+        actorUserId: userId,
+        channelId,
+        action: "read_marker",
+        requireChannel: true,
+      });
+    } catch (authorityError) {
+      const sent = sendChannelHubChatAuthorityError(res, traceId, authorityError);
+      if (sent) return sent;
+      throw authorityError;
     }
 
     if (typeof verseModel.upsertVerseChannelRead !== "function") {
@@ -18279,42 +18560,31 @@ export async function getVerseRecipeStateHandler(req, res) {
     if (typeof verseModel.listVerseChannelPinsForVerse === "function") {
       try {
         const rawPins = await verseModel.listVerseChannelPinsForVerse({ verseId });
-        // PHASE 11UX Phase 4 — filter pins by per-channel read policy so
-        // restricted-channel pins do not leak to members through the
-        // verse-wide recipeState slice. Owner sees everything; everyone
-        // else must clear the channel's read_policy individually.
-        if (access.isOwner) {
-          out.pins = Array.isArray(rawPins) ? rawPins : [];
-        } else {
-          // Resolve the user's role once (it's constant across the verse)
-          // and check each pin's channel against its read_policy inline
-          // so we don't pay an N+1 owner-lookup per pin.
-          const { role: userRole } = await resolveVerseRoleForUser({
-            userId, verseId, verseType: null,
-          });
-          const allows = (policy) => {
-            const p = String(policy || "members").toLowerCase();
-            if (p === "members") return true;
-            if (p === "mod")     return userRole === "mod" || userRole === "owner";
-            return false; // 'owner' and anything tighter — non-owner can't read
-          };
-          const filtered = [];
-          const channelCache = new Map();
-          for (const pin of (rawPins || [])) {
-            const cid = Number(pin?.channel_id);
-            if (!Number.isFinite(cid)) continue;
-            let chan = channelCache.get(cid);
-            if (chan === undefined) {
-              try {
-                chan = await verseModel.getVerseChannelById({ channelId: cid });
-              } catch (_e) { chan = null; }
-              channelCache.set(cid, chan || null);
+        // Reuse the canonical target/actor boundary so recipe-state pin reads
+        // also enforce Verse hierarchy, active membership, private-room access,
+        // and channel policy. Denials are omitted without exposing why.
+        const filtered = [];
+        const readableByChannel = new Map();
+        for (const pin of (rawPins || [])) {
+          const cid = Number(pin?.channel_id);
+          if (!Number.isSafeInteger(cid) || cid <= 0) continue;
+          if (!readableByChannel.has(cid)) {
+            try {
+              await resolveChannelHubChatAuthority({
+                requestVerseId: verseId,
+                actorUserId: userId,
+                channelId: cid,
+                action: "read",
+                requireChannel: true,
+              });
+              readableByChannel.set(cid, true);
+            } catch (_err) {
+              readableByChannel.set(cid, false);
             }
-            if (!chan) continue;
-            if (allows(chan.read_policy)) filtered.push(pin);
           }
-          out.pins = filtered;
+          if (readableByChannel.get(cid)) filtered.push(pin);
         }
+        out.pins = filtered;
       } catch (e) { logger.warn({ err: e, verseId, where: "recipeState.pins" }); }
     }
     if (typeof verseModel.listVerseDismissedSuggestions === "function") {
@@ -18359,23 +18629,18 @@ export async function listVerseChannelPinsHandler(req, res) {
     if (!Number.isFinite(verseId) || !Number.isFinite(channelId)) {
       return sendError(res, traceId, 400, "Invalid id");
     }
-    const access = await _userCanReadVerse({ verseId, userId });
-    if (!access.ok) return sendError(res, traceId, access.code, access.error);
-
-    const channel = await verseModel.getVerseChannelById({ channelId });
-    if (!channel || Number(channel.verse_id) !== verseId) {
-      return sendError(res, traceId, 404, "Channel not found");
-    }
-    // PHASE 11UX Phase 4 — Pin reads must clear channel-level read policy
-    // not just verse-level membership; otherwise an owner-only/mod-only
-    // channel's pins leak to ordinary members through this endpoint.
-    const verse = await verseModel.fetchVerseById(verseId);
-    const verseType = verse?.builder_config?.verseType || null;
-    const channelReadOk = await isReadAllowedForChannel({
-      channel, userId, verseId, verseType,
-    });
-    if (!channelReadOk) {
-      return sendError(res, traceId, 403, "Channel pins are not visible to your role.");
+    try {
+      await resolveChannelHubChatAuthority({
+        requestVerseId: verseId,
+        actorUserId: userId,
+        channelId,
+        action: "read",
+        requireChannel: true,
+      });
+    } catch (authorityError) {
+      const sent = sendChannelHubChatAuthorityError(res, traceId, authorityError);
+      if (sent) return sent;
+      throw authorityError;
     }
     if (typeof verseModel.listVerseChannelPins !== "function") {
       return res.json({ pins: [], traceId });
@@ -18401,11 +18666,6 @@ export async function createVerseChannelPinHandler(req, res) {
     }
     const verse = await _requireVerseOwner({ res, traceId, verseId, userId });
     if (!verse) return;
-
-    const channel = await verseModel.getVerseChannelById({ channelId });
-    if (!channel || Number(channel.verse_id) !== verseId) {
-      return sendError(res, traceId, 404, "Channel not found");
-    }
     if (typeof verseModel.insertVerseChannelPin !== "function") {
       return sendError(res, traceId, 501, "Pin write helper not present");
     }
@@ -18421,6 +18681,21 @@ export async function createVerseChannelPinHandler(req, res) {
     if (kind === "message" && !messageId && !text) {
       return res.status(400).json({ error: "Pin requires either message_id or body", code: "PIN_EMPTY", traceId });
     }
+    let target;
+    try {
+      target = await resolveChannelHubChatAuthority({
+        requestVerseId: verseId,
+        actorUserId: userId,
+        channelId,
+        action: "read",
+        requireChannel: true,
+        replyToMessageId: messageId,
+      });
+    } catch (authorityError) {
+      const sent = sendChannelHubChatAuthorityError(res, traceId, authorityError);
+      if (sent) return sent;
+      throw authorityError;
+    }
     const pin = await verseModel.insertVerseChannelPin({
       channelId, verseId, messageId, kind, title, body: text, pinnedBy: userId,
       sortIndex: Number.isFinite(Number(body.sort_index)) ? Number(body.sort_index) : 0,
@@ -18431,7 +18706,7 @@ export async function createVerseChannelPinHandler(req, res) {
       eventType: "pin.created",
       entityType: "verse_channel_pin",
       entityId: String(pin?.id || ""),
-      summary: `Pin created in channel ${channel?.slug || channelId}`,
+      summary: `Pin created in channel ${target.channel?.slug || channelId}`,
       metadata: { channel_id: channelId, kind, has_message: !!messageId },
     });
     return res.status(201).json({ pin, traceId });
@@ -18457,7 +18732,7 @@ export async function deleteVerseChannelPinHandler(req, res) {
     if (typeof verseModel.deleteVerseChannelPin !== "function") {
       return sendError(res, traceId, 501, "Pin delete helper not present");
     }
-    const removed = await verseModel.deleteVerseChannelPin({ pinId });
+    const removed = await verseModel.deleteVerseChannelPin({ pinId, verseId });
     if (removed) {
       await recordVerseAuditEvent({
         verseId,
@@ -18513,8 +18788,19 @@ export async function createVerseChannelAccessRequestHandler(req, res) {
     if (!Number.isFinite(verseId) || !Number.isFinite(channelId)) {
       return sendError(res, traceId, 400, "Invalid id");
     }
-    const access = await _userCanReadVerse({ verseId, userId });
-    if (!access.ok) return sendError(res, traceId, access.code, access.error);
+    try {
+      await resolveChannelHubChatAuthority({
+        requestVerseId: verseId,
+        actorUserId: userId,
+        channelId,
+        action: "access_request",
+        requireChannel: true,
+      });
+    } catch (authorityError) {
+      const sent = sendChannelHubChatAuthorityError(res, traceId, authorityError);
+      if (sent) return sent;
+      throw authorityError;
+    }
     if (typeof verseModel.insertVerseChannelAccessRequest !== "function") {
       return sendError(res, traceId, 501, "Access request helper not present");
     }
@@ -18545,16 +18831,73 @@ export async function resolveVerseChannelAccessRequestHandler(req, res) {
     }
     const verse = await _requireVerseOwner({ res, traceId, verseId, userId });
     if (!verse) return;
-    if (typeof verseModel.resolveVerseChannelAccessRequest !== "function") {
+    if (
+      typeof verseModel.getVerseChannelAccessRequest !== "function"
+      || typeof verseModel.resolveVerseChannelAccessRequest !== "function"
+    ) {
       return sendError(res, traceId, 501, "Access request resolver not present");
     }
     const status = String(req.body?.status || "").trim().toLowerCase();
     if (!["approved", "denied", "cancelled"].includes(status)) {
       return sendError(res, traceId, 400, "Invalid status");
     }
+
+    const existing = await verseModel.getVerseChannelAccessRequest({ requestId, verseId });
+    if (!existing || String(existing.status || "").toLowerCase() !== "pending") {
+      return res.status(404).json({ error: "Access request unavailable", code: "ACCESS_REQUEST_UNAVAILABLE", traceId });
+    }
+    const channel = await verseModel.getVerseChannelById({ channelId: existing.channel_id });
+    if (
+      !channel
+      || String(channel.status || "").toLowerCase() !== "active"
+      || Number(channel.verse_id) !== verseId
+    ) {
+      return res.status(404).json({ error: "Access request unavailable", code: "ACCESS_REQUEST_UNAVAILABLE", traceId });
+    }
+    const room = await verseModel.getVerseRoomById({ roomId: channel.room_id });
+    if (
+      !room
+      || String(room.status || "").toLowerCase() !== "active"
+      || Number(room.verse_id) !== verseId
+      || Number(channel.room_id) !== Number(room.id)
+    ) {
+      return res.status(404).json({ error: "Access request unavailable", code: "ACCESS_REQUEST_UNAVAILABLE", traceId });
+    }
+
+    try {
+      await resolveChannelHubChatAuthority({
+        requestVerseId: verseId,
+        actorUserId: userId,
+        channelId: existing.channel_id,
+        action: "access_request",
+        requireChannel: true,
+      });
+      await resolveChannelHubChatAuthority({
+        requestVerseId: verseId,
+        actorUserId: existing.user_id,
+        channelId: existing.channel_id,
+        action: "access_request",
+        requireChannel: true,
+      });
+    } catch (_authorityError) {
+      return res.status(404).json({ error: "Access request unavailable", code: "ACCESS_REQUEST_UNAVAILABLE", traceId });
+    }
+
+    // No authoritative grant/capability row is defined for Channel Hub yet.
+    // Never claim approval when only a status field would change.
+    if (status === "approved") {
+      return res.status(409).json({
+        error: "Access approval is unavailable until grant semantics are defined",
+        code: "ACCESS_APPROVAL_UNSUPPORTED",
+        traceId,
+      });
+    }
     const row = await verseModel.resolveVerseChannelAccessRequest({
-      requestId, resolverUserId: userId, status,
+      requestId, verseId, resolverUserId: userId, status,
     });
+    if (!row) {
+      return res.status(404).json({ error: "Access request unavailable", code: "ACCESS_REQUEST_UNAVAILABLE", traceId });
+    }
     await recordVerseAuditEvent({
       verseId,
       actorUserId: userId,
@@ -18652,9 +18995,15 @@ export async function listVerseMembershipsHandler(req, res) {
     // through `publicFields` for any row that isn't the requester's own
     // membership. The self-row keeps its full surface so the overlay can
     // open in self-edit mode without an extra fetch.
-    const railPolicy = access.verse?.template_key === "channel_hub"
-      ? readChannelHubPolicyFromVerse(access.verse)
-      : null;
+    let railPolicy = null;
+    try {
+      const identity = await resolveChannelHubRuntimeIdentity(verseId);
+      if (identity.isChannelHub) railPolicy = identity.policy;
+      else if (!identity.known) railPolicy = CHANNEL_HUB_DEFAULT_POLICY;
+    } catch (identityErr) {
+      logger.warn({ err: identityErr, verseId, where: "listVerseMembershipsHandler.recipeIdentity" }, "Member projection identity unavailable; using narrow policy");
+      railPolicy = CHANNEL_HUB_DEFAULT_POLICY;
+    }
     const publicSet = railPolicy ? new Set(railPolicy.publicFields || []) : null;
 
     const members = (rows || []).map((m) => {
