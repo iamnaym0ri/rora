@@ -155,6 +155,19 @@ function seedBaseWorld() {
       { id: 2, verse_id: 100, user_id: 11, role: "member", subaccount_id: 1001, status: "active" },
       { id: 3, verse_id: 200, user_id: 20, role: "owner", subaccount_id: 2000, status: "active" },
     ],
+    verse_chat_rooms: [
+      { id: 50, verse_id: 100, status: "active" },
+      { id: 250, verse_id: 200, status: "active" },
+    ],
+    verse_chat_channels: [
+      { id: 55, room_id: 50, verse_id: 100, status: "active" },
+      { id: 57, room_id: 50, verse_id: 100, status: "active" },
+      { id: 59, room_id: 50, verse_id: 100, status: "active" },
+      { id: 60, room_id: 50, verse_id: 100, status: "active" },
+      { id: 61, room_id: 50, verse_id: 100, status: "active" },
+      { id: 62, room_id: 50, verse_id: 100, status: "archived" },
+      { id: 255, room_id: 250, verse_id: 200, status: "active" },
+    ],
     verse_resources: [],
     verse_resource_links: [],
   });
@@ -389,36 +402,97 @@ await assertAsync("[lifecycle] visitor (non-member of private verse) sees nothin
 // ════════════════════════════════════════════════════════════════════════════
 // §10.7 — Cleanup helper
 // ════════════════════════════════════════════════════════════════════════════
+await assertAsync("[channel-scope] valid placement is idempotent", async () => {
+  const db = seedBaseWorld();
+  const created = await service.createLinkResource(OWNER, { title: "x", url: "https://x.test" }, db);
+  const first = await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "55" }, db);
+  const second = await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "55" }, db);
+  return first.ok && second.ok
+    && first.link.id === second.link.id
+    && db._tables.verse_resource_links.length === 1;
+});
+
+for (const [label, scopeId] of [["foreign", "255"], ["unknown", "999"], ["archived", "62"], ["mixed numeric", "5.5e1"]]) {
+  await assertAsync(`[channel-scope] ${label} channel denied`, async () => {
+    const db = seedBaseWorld();
+    const created = await service.createLinkResource(OWNER, { title: label, url: "https://x.test" }, db);
+    const result = await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: scopeId }, db);
+    return result.ok === false && result.code === "CHANNEL_SCOPE_NOT_FOUND" && db._tables.verse_resource_links.length === 0;
+  });
+}
+
+await assertAsync("[channel-scope] ordinary member cannot attach", async () => {
+  const db = seedBaseWorld();
+  const created = await service.createLinkResource(OWNER, { title: "x", url: "https://x.test" }, db);
+  const result = await service.attachResource(MEMBER, created.resource.id, { scope_type: "channel", scope_id: "55" }, db);
+  return result.ok === false && result.code === "FORBIDDEN" && db._tables.verse_resource_links.length === 0;
+});
+
+await assertAsync("[channel-scope] direct model insertion rejects an unbound resource", async () => {
+  const db = seedBaseWorld();
+  const result = await model.createResourceLink({
+    verse_id: 100,
+    resource_id: "resource-x",
+    scope_type: "channel",
+    scope_id: "55",
+  }, db);
+  return result.ok === false && result.code === "RESOURCE_SCOPE_NOT_BOUND" && db._tables.verse_resource_links.length === 0;
+});
+
+await assertAsync("[channel-scope] direct model insertion rejects a foreign channel", async () => {
+  const db = seedBaseWorld();
+  const created = await service.createLinkResource(OWNER, { title: "x", url: "https://x.test" }, db);
+  const result = await model.createResourceLink({
+    verse_id: 100,
+    resource_id: created.resource.id,
+    scope_type: "channel",
+    scope_id: "255",
+  }, db);
+  return result.ok === false && result.code === "CHANNEL_SCOPE_NOT_BOUND" && db._tables.verse_resource_links.length === 0;
+});
+
+await assertAsync("[channel-scope] direct model insertion self-binds a valid target", async () => {
+  const db = seedBaseWorld();
+  const created = await service.createLinkResource(OWNER, { title: "x", url: "https://x.test" }, db);
+  const result = await model.createResourceLink({
+    verse_id: 100,
+    resource_id: created.resource.id,
+    scope_type: "channel",
+    scope_id: "55",
+  }, db);
+  return result.ok === true && db._tables.verse_resource_links.length === 1;
+});
+
 await assertAsync("[cleanup] removeResourceLinksForScope removes channel links, keeps resource", async () => {
   const db = seedBaseWorld();
   const created = await service.createLinkResource(OWNER, { title: "x", url: "https://x.test" }, db);
-  await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "chan-7" }, db);
-  await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "chan-7" }, db);
+  await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "55" }, db);
+  await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "55" }, db);
   const before = db._tables.verse_resource_links.length;
-  const cleanup = await service.removeResourceLinksForScope({ verseId: 100, scopeType: "channel", scopeId: "chan-7", db });
+  const cleanup = await service.removeResourceLinksForScope({ verseId: 100, scopeType: "channel", scopeId: "55", db });
   const afterLinks = db._tables.verse_resource_links.length;
   const resourceStillThere = db._tables.verse_resources.some((r) => r.id === created.resource.id);
-  return before === 2 && cleanup.ok && cleanup.removed === 2 && afterLinks === 0 && resourceStillThere;
+  return before === 1 && cleanup.ok && cleanup.removed === 1 && afterLinks === 0 && resourceStillThere;
 });
 
 await assertAsync("[cleanup] idempotent — second call removes 0", async () => {
   const db = seedBaseWorld();
   const created = await service.createLinkResource(OWNER, { title: "x", url: "https://x.test" }, db);
-  await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "chan-9" }, db);
-  const first = await service.removeResourceLinksForScope({ verseId: 100, scopeType: "channel", scopeId: "chan-9", db });
-  const second = await service.removeResourceLinksForScope({ verseId: 100, scopeType: "channel", scopeId: "chan-9", db });
+  await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "59" }, db);
+  const first = await service.removeResourceLinksForScope({ verseId: 100, scopeType: "channel", scopeId: "59", db });
+  const second = await service.removeResourceLinksForScope({ verseId: 100, scopeType: "channel", scopeId: "59", db });
   return first.removed === 1 && second.ok === true && second.removed === 0;
 });
 
 await assertAsync("[cleanup] only the targeted channel scope is removed", async () => {
   const db = seedBaseWorld();
   const created = await service.createLinkResource(OWNER, { title: "x", url: "https://x.test" }, db);
-  await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "keep" }, db);
-  await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "drop" }, db);
+  await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "60" }, db);
+  await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "61" }, db);
   await service.attachResource(OWNER, created.resource.id, { scope_type: "verse" }, db);
-  await service.removeResourceLinksForScope({ verseId: 100, scopeType: "channel", scopeId: "drop", db });
+  await service.removeResourceLinksForScope({ verseId: 100, scopeType: "channel", scopeId: "61", db });
   const remaining = db._tables.verse_resource_links.map((l) => l.scope_id ?? "verse").sort();
-  return remaining.join(",") === "keep,verse";
+  return remaining.join(",") === "60,verse";
 });
 
 await assertAsync("[cleanup] unsupported scope_type rejected", async () => {
@@ -434,7 +508,7 @@ await assertAsync("[status] resource platform summary reports counts + public-sa
   const removed = await service.createLinkResource(OWNER, { title: "removed", url: "https://r.test", visibility: "members" }, db);
   await service.archiveResource(OWNER, archived.resource.id, db);
   await service.moderateResource({ verseId: 100, resourceId: removed.resource.id, moderationStatus: "removed" }, db);
-  await service.attachResource(OWNER, active.resource.id, { scope_type: "channel", scope_id: "status-channel" }, db);
+  await service.attachResource(OWNER, active.resource.id, { scope_type: "channel", scope_id: "57" }, db);
 
   const summary = await model.getResourceStatusSummary({ verseId: 100 }, db);
   return summary.available === true

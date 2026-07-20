@@ -190,6 +190,8 @@ function seedWorld() {
       { id: 2, verse_id: 100, user_id: 11, role: "member", subaccount_id: 1001, status: "active" },
       { id: 3, verse_id: 100, user_id: 12, role: "mod", subaccount_id: 1002, status: "active" },
     ],
+    verse_chat_rooms: [{ id: 50, verse_id: 100, status: "active" }],
+    verse_chat_channels: [{ id: 55, room_id: 50, verse_id: 100, status: "active" }],
     verse_resources: [],
     verse_resource_links: [],
     verse_moderation_reports: [],

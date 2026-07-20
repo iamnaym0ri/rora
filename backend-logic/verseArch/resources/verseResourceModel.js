@@ -30,6 +30,13 @@ function num(value) {
   return Number.isFinite(n) ? n : null;
 }
 
+function positiveInteger(value) {
+  const raw = typeof value === "string" ? value.trim() : value;
+  if (typeof raw === "string" && !/^\d+$/.test(raw)) return null;
+  const n = Number(raw);
+  return Number.isSafeInteger(n) && n > 0 ? n : null;
+}
+
 export function isMissingTableError(err) {
   if (!err) return false;
   const code = String(err.code || "").trim();
@@ -314,12 +321,87 @@ export async function listResourcesForVerse(
 
 // ─── Links ──────────────────────────────────────────────────────────────────
 
+export async function getActiveChannelScopeTarget({ verseId, channelId }, db = supabase) {
+  const vid = positiveInteger(verseId);
+  const cid = positiveInteger(channelId);
+  if (vid == null || cid == null) return null;
+  const { data: channel, error: channelError } = await db
+    .from("verse_chat_channels")
+    .select("id, room_id, verse_id, status")
+    .eq("id", cid)
+    .eq("verse_id", vid)
+    .eq("status", "active")
+    .maybeSingle();
+  if (channelError) throw channelError;
+  if (!channel) return null;
+
+  const { data: room, error: roomError } = await db
+    .from("verse_chat_rooms")
+    .select("id, verse_id, status")
+    .eq("id", channel.room_id)
+    .eq("verse_id", vid)
+    .eq("status", "active")
+    .maybeSingle();
+  if (roomError) throw roomError;
+  if (!room || Number(channel.room_id) !== Number(room.id)) return null;
+  return { channel, room };
+}
+
+export async function getResourceLinkForPlacement(
+  { verseId, resourceId, scopeType, scopeId = null },
+  db = supabase
+) {
+  const vid = num(verseId);
+  if (vid == null || !resourceId || !scopeType) return null;
+  let query = db
+    .from("verse_resource_links")
+    .select(LINK_COLS)
+    .eq("verse_id", vid)
+    .eq("resource_id", String(resourceId))
+    .eq("scope_type", String(scopeType));
+  query = String(scopeType) === "verse"
+    ? query.is("scope_id", null)
+    : query.eq("scope_id", String(scopeId));
+  const { data, error } = await query.limit(1).maybeSingle();
+  if (error) {
+    if (isMissingTableError(error)) return null;
+    throw error;
+  }
+  return data || null;
+}
+
 export async function createResourceLink(row, db = supabase) {
+  // Re-resolve ownership at the final model boundary. The service performs the
+  // same checks earlier for typed user-facing errors; repeating them here means
+  // a direct model caller cannot manufacture the old unbound insert. The SQL
+  // authority trigger is the atomic last line against check/insert races.
+  const resource = await getResourceById({
+    resourceId: row?.resource_id,
+    verseId: row?.verse_id,
+  }, db);
+  if (!resource) return { ok: false, code: "RESOURCE_SCOPE_NOT_BOUND" };
+
+  if (String(row?.scope_type) === "channel") {
+    const target = await getActiveChannelScopeTarget({
+      verseId: row?.verse_id,
+      channelId: row?.scope_id,
+    }, db);
+    if (!target) return { ok: false, code: "CHANNEL_SCOPE_NOT_BOUND" };
+  }
   const { data, error } = await db.from("verse_resource_links").insert([row]).select(LINK_COLS).single();
   if (error) {
     if (isMissingTableError(error)) {
       logger.warn({ verseId: row?.verse_id }, "verse_resource_links table missing — link not persisted");
       return { ok: false, code: VERSE_RESOURCE_TABLES_ABSENT };
+    }
+    if (String(error.code || "") === "23505") {
+      const existing = await getResourceLinkForPlacement({
+        verseId: row?.verse_id,
+        resourceId: row?.resource_id,
+        scopeType: row?.scope_type,
+        scopeId: row?.scope_id,
+      }, db);
+      if (existing) return { ok: true, link: existing, idempotent: true };
     }
     return { ok: false, code: error.code || "LINK_INSERT_FAILED", error };
   }

@@ -627,6 +627,20 @@ async function attachResourceInternal({ loaded, resource, scope, db }) {
     return fail("SCOPE_ID_REQUIRED", `${v.scope_type} scope requires scope_id`, 422);
   }
 
+  if (v.scope_type === "channel") {
+    let target;
+    try {
+      target = await model.getActiveChannelScopeTarget({
+        verseId: loaded.verseId,
+        channelId: v.scope_id,
+      }, db);
+    } catch (err) {
+      logger.warn({ err, verseId: loaded.verseId }, "resource channel scope resolution failed");
+      return fail("CHANNEL_SCOPE_UNAVAILABLE", "channel scope is temporarily unavailable", 503);
+    }
+    if (!target) return fail("CHANNEL_SCOPE_NOT_FOUND", "channel scope not found in this verse", 404);
+  }
+
   const row = {
     verse_id: loaded.verseId,
     resource_id: String(resource.id),
@@ -641,15 +655,31 @@ async function attachResourceInternal({ loaded, resource, scope, db }) {
     created_by_subaccount_id: loaded.context.subaccountId ?? null,
   };
 
+  const existing = await model.getResourceLinkForPlacement({
+    verseId: loaded.verseId,
+    resourceId: resource.id,
+    scopeType: v.scope_type,
+    scopeId: row.scope_id,
+  }, db);
+  if (existing) return { ok: true, link: existing, idempotent: true };
+
   const result = await model.createResourceLink(row, db);
   if (!result.ok) {
     if (result.code === model.VERSE_RESOURCE_TABLES_ABSENT) {
       return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
     }
+    if (result.code === "CHANNEL_SCOPE_NOT_BOUND") {
+      return fail("CHANNEL_SCOPE_NOT_FOUND", "channel scope not found in this verse", 404);
+    }
+    if (result.code === "RESOURCE_SCOPE_NOT_BOUND") {
+      return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+    }
     return fail(result.code || "ATTACH_FAILED", "could not attach resource", 400);
   }
 
-  await emitResourceEvent({ event: RESOURCE_EVENTS.LINKED, verseId: loaded.verseId, context: loaded.context, resource, link: result.link });
+  if (!result.idempotent) {
+    await emitResourceEvent({ event: RESOURCE_EVENTS.LINKED, verseId: loaded.verseId, context: loaded.context, resource, link: result.link });
+  }
   return { ok: true, link: result.link };
 }
 
@@ -721,6 +751,19 @@ async function listScopeResourcesWith(loaded, scopeType, scopeId, db = supabase)
   }
   if (scopeRequiresId(scopeType) && !(scopeId != null && String(scopeId).trim())) {
     return fail("SCOPE_ID_REQUIRED", `${scopeType} scope requires scope_id`, 422);
+  }
+  if (scopeType === "channel") {
+    let target;
+    try {
+      target = await model.getActiveChannelScopeTarget({
+        verseId: loaded.verseId,
+        channelId: scopeId,
+      }, db);
+    } catch (err) {
+      logger.warn({ err, verseId: loaded.verseId }, "resource channel scope read resolution failed");
+      return fail("CHANNEL_SCOPE_UNAVAILABLE", "channel scope is temporarily unavailable", 503);
+    }
+    if (!target) return fail("CHANNEL_SCOPE_NOT_FOUND", "channel scope not found in this verse", 404);
   }
   const links = await model.listLinksForScope({ verseId: loaded.verseId, scopeType, scopeId: scopeId ?? null }, db);
   const out = [];

@@ -147,6 +147,13 @@ function seedWorld() {
     verse_memberships: [
       { id: 1, verse_id: 100, user_id: 10, role: "owner", subaccount_id: 1000, status: "active" },
     ],
+    verse_chat_rooms: [{ id: 50, verse_id: 100, status: "active" }],
+    verse_chat_channels: [55, 777, 778, 779, 780].map((id) => ({
+      id,
+      room_id: 50,
+      verse_id: 100,
+      status: "active",
+    })),
     verse_resources: [],
     verse_resource_links: [],
   });
@@ -178,28 +185,28 @@ await assertAsync("[delete] removes the deleted channel's links + preserves reso
 
   const afterLinks = db._tables.verse_resource_links.filter((l) => String(l.scope_id) === "777").length;
   const resourceStillThere = db._tables.verse_resources.some((r) => r.id === created.resource.id && r.status === "active");
-  return beforeLinks === 2 && cleanup.ok && cleanup.removed === 2 && afterLinks === 0 && resourceStillThere;
+  return beforeLinks === 1 && cleanup.ok && cleanup.removed === 1 && afterLinks === 0 && resourceStillThere;
 });
 
 await assertAsync("[delete] only the deleted channel is cleaned; other channel + verse links remain", async () => {
   const db = seedWorld();
   const created = await service.createLinkResource(OWNER, { title: "deck", url: "https://x.test" }, db);
-  await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "gone" }, db);
-  await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "keep" }, db);
+  await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "778" }, db);
+  await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "779" }, db);
   await service.attachResource(OWNER, created.resource.id, { scope_type: "verse" }, db);
 
-  await cleanupAsHandlerWould(100, "gone", db);
+  await cleanupAsHandlerWould(100, "778", db);
 
   const remaining = db._tables.verse_resource_links.map((l) => l.scope_id ?? "verse").sort();
-  return remaining.join(",") === "keep,verse";
+  return remaining.join(",") === "779,verse";
 });
 
 await assertAsync("[delete] cleanup is idempotent (re-archiving an already-clean channel removes 0)", async () => {
   const db = seedWorld();
   const created = await service.createLinkResource(OWNER, { title: "deck", url: "https://x.test" }, db);
-  await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "dup" }, db);
-  const first = await cleanupAsHandlerWould(100, "dup", db);
-  const second = await cleanupAsHandlerWould(100, "dup", db);
+  await service.attachResource(OWNER, created.resource.id, { scope_type: "channel", scope_id: "780" }, db);
+  const first = await cleanupAsHandlerWould(100, "780", db);
+  const second = await cleanupAsHandlerWould(100, "780", db);
   return first.removed === 1 && second.ok === true && second.removed === 0;
 });
 
