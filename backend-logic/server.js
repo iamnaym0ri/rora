@@ -23,6 +23,7 @@ import { supabase } from "./shared/db.js";
 // change, so the Gate F cutover is never run against a backend whose flags are
 // not what we think they are. Pure function; no DB, no side effects.
 import { rolloutFlagsSnapshot } from "./verseArch/configCore/rolloutFlags.js";
+import { channelHubPresentationFlagsSnapshot } from "./verseArch/channelHub/presentationSelection.js";
 // Variant Layer background workers (durable event poller + recurring drift scan);
 // gated by their rollout flags, started after listen. See backgroundWorkers.js.
 import { startVariantLayerWorkers } from "./verseArch/configCore/backgroundWorkers.js";
@@ -216,6 +217,7 @@ app.get("/health", async (req, res) => {
     // Variant Layer rollout-flag snapshot (booleans only; never secrets). Used
     // to confirm the live authority-aware backend + which flags are enabled.
     variantLayer: rolloutFlagsSnapshot(),
+    channelHubPresentation: channelHubPresentationFlagsSnapshot(),
     // Safe worker last-success summaries (§17): coarse status + timestamps +
     // COUNTS + halted only — no cursor ids, verse ids, secrets, or config.
     workers: getPublicWorkerHealth(),

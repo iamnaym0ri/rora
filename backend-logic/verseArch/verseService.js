@@ -169,6 +169,10 @@ import {
   createChannelHubChatAuthority,
   normalizeChatNumericId,
 } from "./services/channelHubChatAuthority.js";
+import {
+  projectRecipeStatePresentation,
+  summarizeRecipeInstanceForPublic,
+} from "./channelHub/presentationSelection.js";
 
 const resolveChannelHubChatAuthority = createChannelHubChatAuthority({ model: verseModel });
 
@@ -16011,7 +16015,7 @@ export async function createVerseInstance(req, res) {
         governance: normalizeVerseGovernance(newVerse.governance),
       },
       recipe_instance: recipeInstance
-        ? summarizeRecipeInstance(recipeInstance, {
+        ? summarizeRecipeInstanceForPublic(recipeInstance, {
             seededRoomCount,
             seededChannelCount,
           })
@@ -16121,34 +16125,6 @@ function buildRoomSeedsForRpc({ compiled_payload }) {
       channels,
     };
   }).filter(Boolean);
-}
-
-// Public projection of verse_recipe_instances for create / recipeState
-// responses. Keeps internal columns (catalog_version, runtime_flags) inside
-// the response object but omits the large source_builder_config /
-// compiled_recipe_snapshot blobs unless explicitly requested.
-function summarizeRecipeInstance(instance, extras = {}) {
-  if (!instance) return null;
-  return {
-    id:                    instance.id,
-    verse_id:              instance.verse_id,
-    archetype_key:         instance.archetype_key,
-    recipe_key:            instance.recipe_key,
-    variant_key:           instance.variant_key || null,
-    mode_key:              instance.mode_key    || null,
-    starter_key:           instance.starter_key || null,
-    recipe_version:        instance.recipe_version || "1",
-    catalog_version:       instance.catalog_version || null,
-    compiled_recipe_hash:  instance.compiled_recipe_hash || null,
-    status:                instance.status || "active",
-    created_at:            instance.created_at || null,
-    updated_at:            instance.updated_at || null,
-    design_profile:        instance.design_profile || {},
-    runtime_flags:         instance.runtime_flags  || {},
-    drift_state:           instance.drift_state    || {},
-    rooms_seeded:          Number.isFinite(extras?.seededRoomCount)    ? extras.seededRoomCount    : null,
-    channels_seeded:       Number.isFinite(extras?.seededChannelCount) ? extras.seededChannelCount : null,
-  };
 }
 
 // 4B — GET /verses/mine
@@ -18422,7 +18398,7 @@ export async function migrateVerseRecipeHandler(req, res) {
 
     return res.status(200).json({
       message: "Recipe migration applied",
-      recipe_instance: summarizeRecipeInstance(newInstance, {
+      recipe_instance: summarizeRecipeInstanceForPublic(newInstance, {
         seededRoomCount,
         seededChannelCount,
       }),
@@ -18461,6 +18437,7 @@ export async function getVerseRecipeStateHandler(req, res) {
       dismissed_suggestions: [],
       access_requests: [],
       recipe_instance: null,
+      presentationKey: null,
       rooms_live_count: 0,
       channels_live_count: 0,
       starter_expected_count: { rooms: 0, channels: 0 },
@@ -18498,7 +18475,8 @@ export async function getVerseRecipeStateHandler(req, res) {
           liveChannels,
           storedRecipeHash: instance.compiled_recipe_hash || null,
         });
-        out.recipe_instance      = summarizeRecipeInstance(instance);
+        out.recipe_instance      = summarizeRecipeInstanceForPublic(instance);
+        out.presentationKey      = projectRecipeStatePresentation(instance).presentationKey;
         out.rooms_live_count     = liveRooms.length;
         out.channels_live_count  = liveChannels.length;
         out.starter_expected_count = drift.starter_expected;

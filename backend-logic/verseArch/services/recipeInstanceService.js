@@ -8,9 +8,10 @@
 //   * is the live state drifting from the starter manifest?
 //
 // This module is the single writer of recipe instances. The verse-create
-// handler calls `createRecipeInstanceForNewVerse`; the recipeState handler
-// and the backfill script call the read helpers. No other code path should
-// insert verse_recipe_instances rows.
+// handler calls `createRecipeInstanceForNewVerse`; the operational presentation
+// seam updates only its bounded runtime flag; the recipeState handler and the
+// backfill script call the read helpers. No other code path should write
+// verse_recipe_instances rows.
 //
 // Audit:
 //   Every mutation emits a `verse_owner_audit_events` row via the existing
@@ -25,6 +26,13 @@ import { createRequire } from "module";
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import { recordOwnerAuditEvent } from "../controlPlane/ownerAuditService.js";
+import {
+  CHANNEL_HUB_PERSISTED_PRESENTATION,
+  CHANNEL_HUB_PRESENTATION,
+  CHANNEL_HUB_PRESENTATION_OPERATOR,
+  CHANNEL_HUB_RECIPE_KEY,
+  nextChannelHubPresentationRuntimeFlags,
+} from "../channelHub/presentationSelection.js";
 
 const requireCjs = createRequire(import.meta.url);
 const templateCompiler = requireCjs("../templateCompiler/index.cjs");
@@ -225,6 +233,237 @@ export async function getActiveRecipeInstanceForVerse(verseId) {
   return data || null;
 }
 
+// Exact JSONB compare-and-swap for operational runtime flags. The equality
+// predicate is evaluated by PostgreSQL against the jsonb column, so a concurrent
+// runtime_flags writer wins or loses as a whole; callers retry from fresh state
+// instead of overwriting unrelated keys with a stale read/merge/write.
+export function makeRecipeInstancePresentationModel(client = supabase) {
+  async function compareAndSwapRuntimeFlags({
+    instanceId,
+    verseId,
+    expectedRuntimeFlags,
+    nextRuntimeFlags,
+  }) {
+    const { data, error } = await client
+      .from("verse_recipe_instances")
+      .update({ runtime_flags: nextRuntimeFlags })
+      .eq("id", instanceId)
+      .eq("verse_id", Number(verseId))
+      .eq("recipe_key", CHANNEL_HUB_RECIPE_KEY)
+      .eq("status", "active")
+      .filter("runtime_flags", "eq", JSON.stringify(expectedRuntimeFlags))
+      .select(RECIPE_INSTANCE_SELECT_COLS)
+      .maybeSingle();
+    if (error) throw error;
+    return data || null;
+  }
+
+  return { compareAndSwapRuntimeFlags };
+}
+
+export class RecipeInstancePresentationError extends Error {
+  constructor(code, message, { httpStatus = 409, detail = null } = {}) {
+    super(message || code);
+    this.name = "RecipeInstancePresentationError";
+    this.code = code;
+    this.httpStatus = httpStatus;
+    this.detail = detail;
+  }
+}
+
+function requirePresentationOperator(operator) {
+  if (
+    operator?.type !== CHANNEL_HUB_PRESENTATION_OPERATOR.type
+    || operator?.purpose !== CHANNEL_HUB_PRESENTATION_OPERATOR.purpose
+  ) {
+    throw new RecipeInstancePresentationError(
+      "presentation_operator_forbidden",
+      "Channel Hub presentation selection is restricted to the operational writer.",
+      { httpStatus: 403 }
+    );
+  }
+}
+
+function publicPresentationForPersistedValue(value) {
+  return value === CHANNEL_HUB_PERSISTED_PRESENTATION.SWITCHBOARD_V2
+    ? CHANNEL_HUB_PRESENTATION.SWITCHBOARD_V2
+    : CHANNEL_HUB_PRESENTATION.LEGACY;
+}
+
+export function makeRecipeInstancePresentationWriter({
+  readActiveInstance = getActiveRecipeInstanceForVerse,
+  model = makeRecipeInstancePresentationModel(),
+  audit = recordRecipeAuditEvent,
+  log = logger,
+  maxAttempts = 4,
+} = {}) {
+  async function mutate({
+    verseId,
+    operation,
+    value = null,
+    operator,
+    confirm = false,
+    traceId = null,
+  } = {}) {
+    requirePresentationOperator(operator);
+    if (confirm !== true) {
+      throw new RecipeInstancePresentationError(
+        "presentation_confirmation_required",
+        "Presentation rollout changes require confirm:true."
+      );
+    }
+
+    const numericVerseId = Number(verseId);
+    if (!Number.isSafeInteger(numericVerseId) || numericVerseId <= 0) {
+      throw new RecipeInstancePresentationError(
+        "presentation_verse_invalid",
+        "verseId must be a positive safe integer.",
+        { httpStatus: 400 }
+      );
+    }
+    if (operation === "set" && value !== CHANNEL_HUB_PERSISTED_PRESENTATION.SWITCHBOARD_V2) {
+      throw new RecipeInstancePresentationError(
+        "presentation_value_invalid",
+        "Unsupported Channel Hub presentation value.",
+        { httpStatus: 400 }
+      );
+    }
+    if (operation !== "set" && operation !== "clear") {
+      throw new RecipeInstancePresentationError(
+        "presentation_operation_invalid",
+        "Operation must be set or clear.",
+        { httpStatus: 400 }
+      );
+    }
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      const instance = await readActiveInstance(numericVerseId);
+      if (!instance) {
+        throw new RecipeInstancePresentationError(
+          "presentation_instance_not_found",
+          "No active recipe instance exists for this Verse.",
+          { httpStatus: 404 }
+        );
+      }
+      if (
+        String(instance.status || "") !== "active"
+        || String(instance.recipe_key || "") !== CHANNEL_HUB_RECIPE_KEY
+      ) {
+        throw new RecipeInstancePresentationError(
+          "presentation_recipe_mismatch",
+          "The active recipe instance is not Channel Hub."
+        );
+      }
+      if (!safeObject(instance.runtime_flags)) {
+        throw new RecipeInstancePresentationError(
+          "runtime_flags_malformed",
+          "The active recipe instance has malformed runtime_flags."
+        );
+      }
+
+      let nextRuntimeFlags;
+      try {
+        nextRuntimeFlags = nextChannelHubPresentationRuntimeFlags({
+          runtimeFlags: instance.runtime_flags,
+          operation,
+          value,
+        });
+      } catch (error) {
+        throw new RecipeInstancePresentationError(
+          error?.code || "presentation_operation_invalid",
+          error?.message || "Invalid presentation operation.",
+          { httpStatus: 400 }
+        );
+      }
+
+      if (stableStringify(nextRuntimeFlags) === stableStringify(instance.runtime_flags)) {
+        return {
+          changed: false,
+          operation,
+          instanceId: instance.id,
+          verseId: numericVerseId,
+          presentationKey: publicPresentationForPersistedValue(
+            operation === "set" ? value : null
+          ),
+        };
+      }
+
+      const updated = await model.compareAndSwapRuntimeFlags({
+        instanceId: instance.id,
+        verseId: numericVerseId,
+        expectedRuntimeFlags: instance.runtime_flags,
+        nextRuntimeFlags,
+      });
+      if (!updated) continue;
+
+      const presentationKey = publicPresentationForPersistedValue(
+        operation === "set" ? value : null
+      );
+      log.info(
+        {
+          verseId: numericVerseId,
+          recipeInstanceId: instance.id,
+          operation,
+          presentationKey,
+        },
+        "Channel Hub presentation selection updated"
+      );
+      await audit({
+        verseId: numericVerseId,
+        actorUserId: null,
+        actionType: RECIPE_AUDIT_ACTIONS.RECIPE_PRESENTATION_CHANGED,
+        summary: operation === "set"
+          ? "Channel Hub Switchboard presentation selected"
+          : "Channel Hub presentation reset to legacy",
+        beforeState: {
+          presentation_key: publicPresentationForPersistedValue(
+            instance.runtime_flags?.presentation?.channel_hub
+          ),
+        },
+        afterState: { presentation_key: presentationKey },
+        metadata: {
+          recipe_instance_id: instance.id,
+          operation,
+        },
+        traceId,
+      });
+
+      return {
+        changed: true,
+        operation,
+        instanceId: updated.id || instance.id,
+        verseId: numericVerseId,
+        presentationKey,
+      };
+    }
+
+    throw new RecipeInstancePresentationError(
+      "presentation_concurrent_update",
+      "The recipe instance changed concurrently; retry the operation.",
+      { httpStatus: 409 }
+    );
+  }
+
+  return {
+    set(input = {}) {
+      return mutate({ ...input, operation: "set" });
+    },
+    clear(input = {}) {
+      return mutate({ ...input, operation: "clear", value: null });
+    },
+  };
+}
+
+const recipeInstancePresentationWriter = makeRecipeInstancePresentationWriter();
+
+export function setChannelHubPresentationForVerse(input) {
+  return recipeInstancePresentationWriter.set(input);
+}
+
+export function clearChannelHubPresentationForVerse(input) {
+  return recipeInstancePresentationWriter.clear(input);
+}
+
 export async function listRecipeInstancesForVerse(verseId) {
   const { data, error } = await supabase
     .from("verse_recipe_instances")
@@ -422,6 +661,7 @@ export const RECIPE_AUDIT_ACTIONS = Object.freeze({
   RECIPE_DRIFT_DETECTED:      "owner.recipe.drift.detected",
   GENERATED_CHANNEL_ACCEPTED: "owner.recipe.suggested_channel.accepted",
   RECIPE_OWNED_ARCHIVED:      "owner.recipe.resource.archived",
+  RECIPE_PRESENTATION_CHANGED: "system.recipe.presentation.changed",
 });
 
 export async function recordRecipeAuditEvent({
