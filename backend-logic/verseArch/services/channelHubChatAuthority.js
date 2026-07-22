@@ -102,8 +102,74 @@ function accessDenied() {
   return fail(CHAT_AUTHORITY_CODES.ACCESS_DENIED, 403, "Chat access denied");
 }
 
-function isActive(row) {
+export function isActiveChannelHubRow(row) {
   return String(row?.status || "").trim().toLowerCase() === "active";
+}
+
+// Pure batch evaluator for aggregate reads. It deliberately shares the direct
+// resolver's role/policy primitives, but accepts already-loaded candidates so
+// a wall page never calls the database-backed resolver once per channel.
+export function evaluateChannelHubReadCandidates({
+  verse,
+  verseId,
+  actorUserId,
+  membership,
+  rooms = [],
+  channels = [],
+  privateRoomMemberIds = [],
+} = {}) {
+  const numericVerseId = normalizeChatNumericId(verseId);
+  const numericUserId = normalizeChatNumericId(actorUserId);
+  if (!verse || !isActiveChannelHubRow(verse) || Number(verse.verse_id) !== numericVerseId) {
+    targetUnavailable();
+  }
+  if (
+    !membership
+    || !isActiveChannelHubRow(membership)
+    || Number(membership.verse_id) !== numericVerseId
+    || Number(membership.user_id) !== numericUserId
+  ) accessDenied();
+
+  const isOwner = Number(verse.owner_user_id) === numericUserId;
+  const role = normalizeChannelHubRole({ membershipRole: membership.role, isOwner });
+  if (!role) accessDenied();
+
+  const admittedPrivateRooms = new Set(
+    (privateRoomMemberIds || []).map(Number).filter(Number.isSafeInteger),
+  );
+  const roomById = new Map();
+  for (const room of rooms || []) {
+    const roomId = normalizeChatNumericId(room?.id, { required: false });
+    if (
+      roomId == null
+      || Number(room?.verse_id) !== numericVerseId
+      || !isActiveChannelHubRow(room)
+    ) continue;
+    roomById.set(roomId, room);
+  }
+
+  const readable = [];
+  const omitted = [];
+  for (const channel of channels || []) {
+    const channelId = normalizeChatNumericId(channel?.id, { required: false });
+    const roomId = normalizeChatNumericId(channel?.room_id, { required: false });
+    const room = roomId == null ? null : roomById.get(roomId);
+    const hierarchyValid = channelId != null
+      && !!room
+      && Number(channel?.verse_id) === numericVerseId
+      && isActiveChannelHubRow(channel);
+    const privateAllowed = hierarchyValid
+      && (room.is_private !== true || isOwner || admittedPrivateRooms.has(roomId));
+    const policyAllowed = privateAllowed && channelPolicyAllows({
+      action: "read",
+      policy: channel?.read_policy,
+      role,
+    });
+    if (policyAllowed) readable.push({ room, channel });
+    else omitted.push({ channelId, roomId });
+  }
+
+  return { verse, membership, role, isOwner, readable, omitted };
 }
 
 /**
@@ -140,7 +206,7 @@ export function createChannelHubChatAuthority({ model }) {
       }
 
       const verse = await model.fetchVerseById(verseId);
-      if (!verse || !isActive(verse)) targetUnavailable();
+      if (!verse || !isActiveChannelHubRow(verse)) targetUnavailable();
 
       let channel = null;
       if (requestedChannelId != null) {
@@ -153,11 +219,11 @@ export function createChannelHubChatAuthority({ model }) {
       }
       if ((requestedChannelId != null || String(channelSlug || "").trim()) && !channel) targetUnavailable();
       if (requireChannel && !channel) targetUnavailable();
-      if (channel && !isActive(channel)) targetUnavailable();
+      if (channel && !isActiveChannelHubRow(channel)) targetUnavailable();
 
       const authoritativeRoomId = requestedRoomId ?? normalizeChatNumericId(channel?.room_id);
       const room = await model.getVerseRoomById({ roomId: authoritativeRoomId });
-      if (!room || !isActive(room)) targetUnavailable();
+      if (!room || !isActiveChannelHubRow(room)) targetUnavailable();
 
       if (Number(room.verse_id) !== verseId) targetUnavailable();
       if (channel) {

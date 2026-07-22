@@ -59,6 +59,8 @@ import selfVerseMediaFeatureRoutes from "./selfVerseMediaFeatures/selfVerseMedia
 // canonical-authority verses (none exist until Phase 3 backfill). No UI calls
 // them. See docs/reports/self-verse-variant-layer/phase-02-*.
 import configCoreRoutes from "./configCore/configCoreRoutes.js";
+// Channel Hub Phase 4A-R2 — authenticated aggregate Switchboard wall read.
+import channelHubWallSummaryRoutes from "./channelHub/wall/wallSummaryRoutes.js";
 
 function rateLimit(prefix, windowSec, limit) {
   return async (req, res, next) => {
@@ -71,6 +73,11 @@ function rateLimit(prefix, windowSec, limit) {
 }
 
 const router = express.Router();
+
+// R2 wall projection is isolated behind its explicit recipe-scoped path. The
+// controller/service own recipe and actor authorization; no frontend consumes
+// this route in R2.
+router.use("/", channelHubWallSummaryRoutes);
 
 // parking2 — verse moderation queue, audit events, analytics summary.
 // Mounted at the top so the explicit /:id/moderation/*, /:id/audit/*,

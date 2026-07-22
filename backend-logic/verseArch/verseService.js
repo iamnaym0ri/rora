@@ -170,6 +170,10 @@ import {
   normalizeChatNumericId,
 } from "./services/channelHubChatAuthority.js";
 import {
+  canonicalChatChannelKey,
+  scopeChatChannelKey,
+} from "./services/channelHubChatLane.js";
+import {
   projectRecipeStatePresentation,
   summarizeRecipeInstanceForPublic,
 } from "./channelHub/presentationSelection.js";
@@ -4358,19 +4362,6 @@ async function enrichDiscoveryLoopFeedItemsMetadata(items) {
  * Scope a chat channel key by verseId for user-created verses.
  * Predefined verses (no verseId or owner_user_id IS NULL) keep their existing key.
  */
-function scopeChatChannelKey({ verseId, channelKey, isPredefined }) {
-  const raw = String(channelKey || "").trim();
-  const isUserCreatedVerse = isPredefined === false;
-  if (isUserCreatedVerse && verseId != null) {
-    const unscoped = /^\d+:/.test(raw) ? raw.slice(raw.indexOf(":") + 1) : raw;
-    return `${verseId}:${unscoped}`;
-  }
-  // Canonical self-Verse keys begin with their numeric Verse id.  A legacy or
-  // predefined caller must not be able to forge that shape and collide with
-  // canonical summary/presence rows that share the base template verse_type.
-  return /^\d+:/.test(raw) ? `legacy:${raw}` : raw;
-}
-
 function getAuthIds(req) {
   // adjust to your auth shape
   const userId = req.user?.id || req.user?.user_id;
@@ -9253,13 +9244,6 @@ function sendChannelHubChatAuthorityError(res, traceId, error) {
     code: error.code,
     traceId,
   });
-}
-
-function canonicalChatChannelKey({ verseId, room, channel }) {
-  const roomKey = String(room?.name || room?.id || "room").trim().toLowerCase();
-  if (!channel) return scopeChatChannelKey({ verseId, channelKey: roomKey, isPredefined: false });
-  const channelKey = `${roomKey}:${String(channel.slug || channel.id).trim().toLowerCase()}`;
-  return scopeChatChannelKey({ verseId, channelKey, isPredefined: false });
 }
 
 // Backward-compatible pure test surface with fail-closed policy semantics.
