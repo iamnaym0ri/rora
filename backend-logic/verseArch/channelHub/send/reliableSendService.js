@@ -1,0 +1,239 @@
+import crypto from "node:crypto";
+import {
+  CHANNEL_HUB_RELIABLE_SEND_ERROR_CODE,
+  CHANNEL_HUB_SEND_RECEIPT_STATUS,
+  channelHubReliableSendReceiptSchema,
+  channelHubSendIdempotencyRequestSchema,
+} from "../contracts/sendIdempotencySchemas.js";
+import {
+  ChannelHubChatAuthorityError,
+  normalizeChatNumericId,
+} from "../../services/channelHubChatAuthority.js";
+import { RELIABLE_SEND_DB_CODE } from "./reliableSendDbCodes.js";
+
+export class ReliableSendError extends Error {
+  constructor(code, httpStatus, publicMessage) {
+    super(publicMessage || code);
+    this.name = "ReliableSendError";
+    this.code = code;
+    this.httpStatus = httpStatus;
+    this.publicMessage = publicMessage || "Unable to send message";
+  }
+}
+
+function stableIntentJson(value) {
+  return JSON.stringify({
+    version: value.version,
+    actorUserId: value.actorUserId,
+    target: {
+      verseId: value.target.verseId,
+      roomId: value.target.roomId,
+      channelId: value.target.channelId,
+    },
+    senderSubaccountId: value.senderSubaccountId,
+    messageKind: value.attachments.length > 0 ? "channel_attachment_v1" : "channel_text_v1",
+    body: value.body,
+    replyToMessageId: value.replyToMessageId,
+    // Stage metadata is server-owned and immutable. The locked request's name
+    // and mediaType fields are hints only; only the stage id belongs in the
+    // semantic send identity.
+    attachments: value.attachments.map((attachment) => ({
+      clientAttachmentId: attachment.clientAttachmentId,
+    })),
+  });
+}
+
+export function computeReliableSendFingerprint(value) {
+  return crypto.createHash("sha256").update(stableIntentJson(value), "utf8").digest("hex");
+}
+
+function mapCommitError(error) {
+  if (error instanceof ReliableSendError || error instanceof ChannelHubChatAuthorityError) {
+    return error;
+  }
+  if (error?.code === RELIABLE_SEND_DB_CODE.IDEMPOTENCY_CONFLICT) {
+    return new ReliableSendError(
+      CHANNEL_HUB_RELIABLE_SEND_ERROR_CODE.IDEMPOTENCY_CONFLICT,
+      409,
+      "This send action conflicts with its original content",
+    );
+  }
+  if (error?.code === RELIABLE_SEND_DB_CODE.AUTHORITY_DENIED) {
+    return new ReliableSendError("CHAT_TARGET_UNAVAILABLE", 404, "Chat target unavailable");
+  }
+  if (error?.code === RELIABLE_SEND_DB_CODE.INVALID) {
+    return new ReliableSendError(
+      CHANNEL_HUB_RELIABLE_SEND_ERROR_CODE.INVALID,
+      400,
+      "Invalid send action",
+    );
+  }
+  if (error?.code === "R4B04") {
+    return new ReliableSendError(
+      CHANNEL_HUB_RELIABLE_SEND_ERROR_CODE.ATTACHMENT_UNAVAILABLE,
+      409,
+      "Attachment stage is unavailable",
+    );
+  }
+  return new ReliableSendError(
+    CHANNEL_HUB_RELIABLE_SEND_ERROR_CODE.TEMPORARY_FAILURE,
+    503,
+    "Message service temporarily unavailable",
+  );
+}
+
+export function createReliableSendService({
+  resolveAuthority,
+  getActiveRecipeInstance,
+  model,
+  onCreated = async () => {},
+  onPostCommitFailure = () => {},
+} = {}) {
+  if (typeof resolveAuthority !== "function") throw new TypeError("Reliable send requires chat authority");
+  if (typeof getActiveRecipeInstance !== "function") throw new TypeError("Reliable send requires recipe identity");
+  if (!model || typeof model.commitTextMessage !== "function") throw new TypeError("Reliable send requires a commit model");
+
+  return {
+    async send({ actorUserId, pathVerseId, request } = {}) {
+      let actorId;
+      let routeVerseId;
+      let parsed;
+      try {
+        actorId = normalizeChatNumericId(actorUserId);
+        routeVerseId = normalizeChatNumericId(pathVerseId);
+        parsed = channelHubSendIdempotencyRequestSchema.parse(request);
+      } catch (error) {
+        if (error instanceof ChannelHubChatAuthorityError) throw error;
+        throw new ReliableSendError(
+          CHANNEL_HUB_RELIABLE_SEND_ERROR_CODE.INVALID,
+          400,
+          "Invalid send action",
+        );
+      }
+
+      if (parsed.target.verseId !== routeVerseId) {
+        throw new ReliableSendError("CHAT_TARGET_UNAVAILABLE", 404, "Chat target unavailable");
+      }
+
+      // The existing shared resolver remains the first target-aware boundary.
+      // No database/storage/audit mutation occurs before it returns exact rows.
+      const authority = await resolveAuthority({
+        requestVerseId: routeVerseId,
+        actorUserId: actorId,
+        roomId: parsed.target.roomId,
+        channelId: parsed.target.channelId,
+        action: "write",
+        requireChannel: true,
+        replyToMessageId: parsed.replyToMessageId,
+      });
+
+      const instance = await getActiveRecipeInstance(routeVerseId);
+      if (!instance || instance.status !== "active" || instance.recipe_key !== "channel_hub") {
+        throw new ReliableSendError("CHAT_TARGET_UNAVAILABLE", 404, "Chat target unavailable");
+      }
+      if (
+        authority.channel?.recipe_instance_id != null
+        && String(authority.channel.recipe_instance_id) !== String(instance.id)
+      ) {
+        throw new ReliableSendError("CHAT_TARGET_UNAVAILABLE", 404, "Chat target unavailable");
+      }
+
+      const normalizedBody = parsed.body.trim();
+      if (!normalizedBody && parsed.attachments.length === 0) {
+        throw new ReliableSendError(
+          CHANNEL_HUB_RELIABLE_SEND_ERROR_CODE.INVALID,
+          400,
+          "Invalid send action",
+        );
+      }
+
+      const semanticIntent = {
+        version: parsed.version,
+        actorUserId: actorId,
+        target: parsed.target,
+        senderSubaccountId: Number(authority.senderSubaccount.id),
+        body: normalizedBody,
+        replyToMessageId: parsed.replyToMessageId,
+        attachments: parsed.attachments.map((attachment) => ({
+          clientAttachmentId: attachment.clientAttachmentId,
+        })),
+      };
+      const requestFingerprint = computeReliableSendFingerprint(semanticIntent);
+
+      let committed;
+      try {
+        committed = await model.commitTextMessage({
+          actorUserId: actorId,
+          verseId: routeVerseId,
+          roomId: parsed.target.roomId,
+          channelId: parsed.target.channelId,
+          senderSubaccountId: semanticIntent.senderSubaccountId,
+          actionKey: parsed.actionKey,
+          requestFingerprint,
+          content: normalizedBody,
+          replyToMessageId: parsed.replyToMessageId,
+          attachmentStageId: semanticIntent.attachments[0]?.clientAttachmentId || null,
+        });
+      } catch (error) {
+        throw mapCommitError(error);
+      }
+
+      if (
+        Number(committed.roomId) !== parsed.target.roomId
+        || Number(committed.channelId) !== parsed.target.channelId
+      ) {
+        throw new ReliableSendError(
+          CHANNEL_HUB_RELIABLE_SEND_ERROR_CODE.TEMPORARY_FAILURE,
+          503,
+          "Message service temporarily unavailable",
+        );
+      }
+
+      const receiptInput = {
+        version: parsed.version,
+        actionKey: parsed.actionKey,
+        status: committed.replayed
+          ? CHANNEL_HUB_SEND_RECEIPT_STATUS.DUPLICATE
+          : CHANNEL_HUB_SEND_RECEIPT_STATUS.CREATED,
+        messageId: committed.messageId,
+        createdAt: committed.createdAt,
+        replayed: committed.replayed,
+        retryable: false,
+        target: {
+          verseId: routeVerseId,
+          roomId: committed.roomId,
+          channelId: committed.channelId,
+        },
+      };
+      if (committed.attachment) receiptInput.attachments = [committed.attachment];
+      const receipt = channelHubReliableSendReceiptSchema.parse(receiptInput);
+
+      if (!committed.replayed) {
+        try {
+          await onCreated({
+            messageId: receipt.messageId,
+            actorUserId: actorId,
+            senderSubaccountId: semanticIntent.senderSubaccountId,
+            verseId: routeVerseId,
+            verseType: String(authority.verse.template_key || ""),
+            roomId: receipt.target.roomId,
+            channelId: receipt.target.channelId,
+            channelKey: `${routeVerseId}:${String(authority.room.name || "").trim().toLowerCase()}:${String(authority.channel.slug || authority.channel.id).trim().toLowerCase()}`,
+            content: normalizedBody,
+            replyToMessageId: parsed.replyToMessageId,
+            createdAt: receipt.createdAt,
+          });
+        } catch {
+          try {
+            onPostCommitFailure();
+          } catch {
+            // A diagnostic hook must never turn a committed message into a
+            // false failure visible to the client.
+          }
+        }
+      }
+
+      return receipt;
+    },
+  };
+}

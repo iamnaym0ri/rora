@@ -2,7 +2,7 @@
 // Variant Layer — Config Core — Background workers (Phase 3, §20.3 + §22)
 // =====================================================================
 //
-// Two in-process interval workers, each GATED on its rollout flag (checked every
+// Three in-process interval workers, each gated before work (checked every
 // tick, so toggling the flag OFF stops the work without a restart) and each tick
 // fully wrapped so a failure can NEVER crash the server:
 //
@@ -17,6 +17,10 @@
 //      Verse's current legacy source against its revision-1 cutover baseline;
 //      alerts on an unexpected raw legacy-source change (the DB guard already
 //      blocks canonical builder_config writes, so this is the independent check).
+//   3. Channel Hub attachment cleanup — claims at most 100 expired,
+//      uncommitted private stages under a lease, rechecks relational commit
+//      truth immediately before deletion, and retries without deleting any
+//      committed object. Its dedicated environment flag defaults OFF.
 //
 // Flags default OFF, so importing/starting this is dormant until an operator opts
 // in. Aggregate-safe logs only (verse ids + counts; never config/private data).
@@ -35,9 +39,18 @@ import {
   recordWorkerFailed,
 } from "./workerObservability.js";
 import { getDeployedVersion } from "../../shared/deploymentVersion.js";
+import {
+  isAttachmentCleanupEnabled,
+  drainAttachmentCleanupWorker,
+  runAttachmentCleanupTick,
+} from "../channelHub/attachments/attachmentCleanupWorker.js";
 
 // Observability worker keys (also the keys surfaced on /health).
-export const WORKER_KEYS = Object.freeze({ POLLER: "poller", DRIFT: "drift" });
+export const WORKER_KEYS = Object.freeze({
+  POLLER: "poller",
+  DRIFT: "drift",
+  ATTACHMENT_CLEANUP: "channel_hub_attachment_cleanup",
+});
 
 // Poller model over the durable cursor + events (service_role SELECT + the
 // SECURITY DEFINER advance RPC — no direct cursor DML).
@@ -86,6 +99,7 @@ const driftModel = {
 let started = false;
 let pollerTimer = null;
 let driftTimer = null;
+let attachmentCleanupTimer = null;
 
 async function pollerTick() {
   if (!getRolloutFlags().eventPollerEnabled) return;
@@ -129,27 +143,57 @@ async function driftTick() {
   }
 }
 
+async function attachmentCleanupTick() {
+  if (!isAttachmentCleanupEnabled()) return;
+  const version = getDeployedVersion().short;
+  recordWorkerStarted(WORKER_KEYS.ATTACHMENT_CLEANUP, { deploymentVersion: version });
+  try {
+    const result = await runAttachmentCleanupTick();
+    if (!result.enabled) return;
+    recordWorkerSucceeded(WORKER_KEYS.ATTACHMENT_CLEANUP, {
+      scanned: result.claimed,
+      processed: result.cleaned,
+      alertCount: result.failed,
+    });
+  } catch (err) {
+    recordWorkerFailed(WORKER_KEYS.ATTACHMENT_CLEANUP, { error: err });
+  }
+}
+
 /**
  * Start the Variant Layer background workers. Idempotent (safe to call once at
  * boot). Intervals are created unconditionally but each tick short-circuits when
  * its flag is OFF, so flags can be flipped at runtime without a restart.
  */
-export function startVariantLayerWorkers({ pollerIntervalMs = 30_000, driftIntervalMs = 15 * 60_000 } = {}) {
+export function startVariantLayerWorkers({
+  pollerIntervalMs = 30_000,
+  driftIntervalMs = 15 * 60_000,
+  attachmentCleanupIntervalMs = 5 * 60_000,
+} = {}) {
   if (started) return { started: false, reason: "already_started" };
   started = true;
   pollerTimer = setInterval(() => { pollerTick(); }, pollerIntervalMs);
   driftTimer = setInterval(() => { driftTick(); }, driftIntervalMs);
+  attachmentCleanupTimer = setInterval(() => { attachmentCleanupTick(); }, attachmentCleanupIntervalMs);
   if (typeof pollerTimer.unref === "function") pollerTimer.unref();
   if (typeof driftTimer.unref === "function") driftTimer.unref();
-  logger.info({ context: "vl.workers", pollerIntervalMs, driftIntervalMs }, "Variant Layer background workers started (gated by flags)");
+  if (typeof attachmentCleanupTimer.unref === "function") attachmentCleanupTimer.unref();
+  logger.info({
+    context: "vl.workers",
+    pollerIntervalMs,
+    driftIntervalMs,
+    attachmentCleanupIntervalMs,
+  }, "Variant Layer background workers started (gated by flags)");
   return { started: true };
 }
 
-export function stopVariantLayerWorkers() {
+export async function stopVariantLayerWorkers() {
   if (pollerTimer) clearInterval(pollerTimer);
   if (driftTimer) clearInterval(driftTimer);
-  pollerTimer = driftTimer = null;
+  if (attachmentCleanupTimer) clearInterval(attachmentCleanupTimer);
+  pollerTimer = driftTimer = attachmentCleanupTimer = null;
   started = false;
+  await drainAttachmentCleanupWorker();
 }
 
 // Re-export for callers/tests.

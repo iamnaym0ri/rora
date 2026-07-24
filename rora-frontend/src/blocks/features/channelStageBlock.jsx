@@ -79,6 +79,22 @@ export default function ChannelStageBlock(props) {
   const variantKey = verseManifest?.recipe?.variantKey || verseManifest?.recipe?.variant?.key || null;
   const showPinnedStrip = variantKey === "study_project_group" && pinsForChannel.length > 0;
 
+  // Phase 4A-R3B — Switchboard reuses ChatBlock as the single selected-stage
+  // message/poll/presence owner, but maps its state into the accepted shell.
+  // The normal legacy render below is byte-for-byte unchanged.
+  if (props.headless === true) {
+    return (
+      <ChatBlock
+        {...props}
+        data={data}
+        ui={ui}
+        behavior={behavior}
+        headless
+        runtimeObserver={props.runtimeObserver}
+      />
+    );
+  }
+
   return (
     <div className="v-channel-stage" data-role="channel-stage">
       {showPinnedStrip && (

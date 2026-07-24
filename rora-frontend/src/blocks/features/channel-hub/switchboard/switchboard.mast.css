@@ -1,0 +1,115 @@
+/* Channel Hub Switchboard — domain mast (Phase 4A-R3A). ISOLATED under `.sbw`. */
+
+.sbw-mast {
+  flex: 0 0 auto;
+  min-height: var(--sbw-mast-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 18px;
+  background: linear-gradient(180deg, #101319, #0b0d12);
+  border-bottom: 1px solid var(--sbw-line);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+
+.sbw-mast-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* ── Crest ─────────────────────────────────────────────────────────────── */
+.sbw-crest {
+  flex: 0 0 auto;
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  border-radius: var(--sbw-r-md);
+  background: radial-gradient(120% 120% at 30% 20%, #201a15, #14110d);
+  border: 1px solid var(--sbw-ember-dim);
+  box-shadow: inset 0 0 0 1px rgba(240, 122, 75, 0.08);
+}
+.sbw-crest-mark {
+  font-family: var(--sbw-font-identity);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  color: var(--sbw-ember);
+}
+.sbw-crest[data-hue="1"] { border-color: #4a6b58; }
+.sbw-crest[data-hue="1"] .sbw-crest-mark { color: var(--sbw-live); }
+.sbw-crest[data-hue="2"] { border-color: #6a5a37; }
+.sbw-crest[data-hue="2"] .sbw-crest-mark { color: var(--sbw-gold); }
+.sbw-crest[data-hue="3"] { border-color: #5a4655; }
+.sbw-crest[data-hue="3"] .sbw-crest-mark { color: var(--sbw-rose); }
+.sbw-crest[data-hue="4"] { border-color: #45496e; }
+.sbw-crest[data-hue="4"] .sbw-crest-mark { color: var(--sbw-iris); }
+
+.sbw-mast-titles { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.sbw-mast-name {
+  font-family: var(--sbw-font-identity);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.15;
+  color: var(--sbw-text);
+  margin: 0;
+  max-width: 34ch;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sbw-mast-descriptor {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--sbw-text-mute);
+  max-width: 46ch;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.sbw-mast-context {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-left: 6px;
+  color: var(--sbw-text-mute);
+  font-size: 12px;
+  min-width: 0;
+}
+.sbw-mast-context-sep { color: var(--sbw-text-faint); }
+.sbw-mast-context-label {
+  color: var(--sbw-text-dim);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 22ch;
+}
+
+/* ── Actions ───────────────────────────────────────────────────────────── */
+.sbw-mast-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+
+.sbw-mast-presence {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 9px;
+  border-radius: var(--sbw-r-pill);
+  background: var(--sbw-live-wash);
+  border: 1px solid rgba(132, 214, 164, 0.24);
+  font-size: 11.5px; color: var(--sbw-text-dim);
+}
+.sbw-presence-live { color: var(--sbw-live); fill: var(--sbw-live); }
+.sbw-mast-presence-count { font-weight: 700; color: var(--sbw-live); }
+.sbw-mast-presence-word { color: var(--sbw-text-mute); }
+
+.sbw-mast-command,
+.sbw-mast-exit,
+.sbw-mast-invite {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 34px; padding: 0 12px;
+  border-radius: var(--sbw-r-sm);
+  border: 1px solid var(--sbw-line-strong);
+  background: var(--sbw-elevated);
+  color: var(--sbw-text-dim);
+  font-family: var(--sbw-font-body); font-size: 12.5px; font-weight: 500;
+  cursor: pointer;
+  transition: background var(--sbw-motion) var(--sbw-ease), color var(--sbw-motion) var(--sbw-ease), border-color var(--sbw-motion) var(--sbw-ease);
+}
+.sbw-mast-command:hover:not(:disabled),
+.sbw-mast-exit:hover,
+.sbw-mast-invite:hover { color: var(--sbw-text); border-color: var(--sbw-ember-dim); background: #1d222b; }
+.sbw-mast-command { color: var(--sbw-ember); border-color: var(--sbw-ember-dim); background: var(--sbw-ember-wash); }
+.sbw-mast-command:hover:not(:disabled) { background: rgba(240, 122, 75, 0.18); color: var(--sbw-ember); }
+.sbw-mast-command:disabled { opacity: 0.5; cursor: not-allowed; }
+.sbw-mast-exit:hover { color: var(--sbw-danger); border-color: rgba(224, 97, 110, 0.4); }

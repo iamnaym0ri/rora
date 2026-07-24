@@ -13,6 +13,11 @@ import { useEffect, useMemo } from "react";
 import blockPayload from "./blocks/blockPayload.js";
 import BlockShell from "./blocks/blockShell.jsx";
 import SelfVerseCommandLauncher from "./blocks/features/selfVerseCommandLauncher.jsx";
+import { SwitchboardRuntime } from "./blocks/features/channel-hub/runtime/index.js";
+import {
+  CHANNEL_HUB_PRESENTATION_FAMILY,
+  selectChannelHubPresentation,
+} from "./blocks/features/channel-hub/runtime/presentationSelection.js";
 import { useVerse, useVerseManifest, useVerseBlockMode } from "./verseContext.js";
 import { GridLayout, ChatLayout, ChatHubLayout, PanelLayout, FreeformLayout, StackLayout, MasonryLayout } from "./layout.jsx";
 import "./verse-channel-hub.css";
@@ -77,7 +82,7 @@ function resolveBlockShell(feature, blockMode, shellOverride = null) {
 }
 
 export default function Verse({ payload }) {
-  const { routeState, emitIntent, verseSettings, isAestheticTablet } = useVerse();
+  const { routeState, emitIntent, verseSettings, isAestheticTablet, recipeState } = useVerse();
   const manifest = useVerseManifest();
   const blockMode = useVerseBlockMode();
 
@@ -146,6 +151,13 @@ export default function Verse({ payload }) {
     if (t.banner)            style["--rora-banner-url"]          = `url(${t.banner})`;
     return Object.keys(style).length ? style : undefined;
   }, [blockMode, compiledTheme]);
+
+  const switchboardDesignStyle = useMemo(() => ({
+    ...(designStyle || {}),
+    "--sbw-runtime-accent": compiledTheme.designTokens?.accent
+      || compiledTheme.accentColor
+      || "#f07a4b",
+  }), [compiledTheme.accentColor, compiledTheme.designTokens?.accent, designStyle]);
 
   // creates region buckets to hold blocks
   const regionBuckets = {};
@@ -393,6 +405,44 @@ export default function Verse({ payload }) {
 
   const layoutType = layout?.type || "grid";
 
+  const channelHubPresentation = selectChannelHubPresentation({
+    blockMode,
+    recipeKey: manifest?.recipe?.key,
+    presentationKey: recipeState?.presentationKey,
+  });
+
+  // Phase 4A-R3B — the one public presentation branch. Every non-exact value
+  // falls through to the existing legacy render path below.
+  if (channelHubPresentation.family === CHANNEL_HUB_PRESENTATION_FAMILY.SWITCHBOARD) {
+    return (
+      <>
+        {OverlayNode}
+        <div
+          className={[
+            "verse-surface",
+            isAestheticTablet ? "is-aesthetic-tablet" : "",
+            verseSettings?.ui?.reduceMotion ? "reduce-motion" : "",
+            verseSettings?.ui?.compactMode ? "compact-mode" : "",
+          ].filter(Boolean).join(" ")}
+          data-theme={verseSettings?.ui?.theme || "dark"}
+          data-accent={verseSettings?.ui?.accent || "pink"}
+          data-block-mode={blockMode}
+          data-tone={compiledTheme.tone || undefined}
+          data-archetype={compiledTheme.archetype || undefined}
+          data-style-profile={compiledTheme.styleProfile || undefined}
+          data-default-surface={compiledTheme.defaultSurface || undefined}
+          data-region-policy={compiledTheme.regionPolicyShape || undefined}
+          data-navigation-skin={compiledTheme.navigationSkin || undefined}
+          data-member-rail-layout={compiledTheme.designTokens?.memberRailLayout || undefined}
+          data-channel-hub-presentation="switchboard"
+          style={switchboardDesignStyle}
+        >
+          <SwitchboardRuntime payload={payload} />
+        </div>
+      </>
+    );
+  }
+
   function renderLayout() {
     switch (layoutType) {
       case "stack":
@@ -434,6 +484,7 @@ export default function Verse({ payload }) {
        data-region-policy={blockMode === "self_verse" ? (compiledTheme.regionPolicyShape || undefined) : undefined}
        data-navigation-skin={blockMode === "self_verse" ? (compiledTheme.navigationSkin || undefined) : undefined}
        data-member-rail-layout={blockMode === "self_verse" ? (compiledTheme.designTokens?.memberRailLayout || undefined) : undefined}
+       data-channel-hub-presentation-fallback={channelHubPresentation.diagnostic || undefined}
        style={designStyle}
      >
         {renderLayout()}

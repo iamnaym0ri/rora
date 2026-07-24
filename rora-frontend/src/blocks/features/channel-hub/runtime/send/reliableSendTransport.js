@@ -1,0 +1,183 @@
+import {
+  parseHubAttachmentStageReceipt,
+  parseHubReliableSendReceipt,
+  validateHubSendAction,
+} from "../../contracts/sendRetryContract.js";
+
+const MAX_RETRY_AFTER_MS = 60_000;
+
+export class ReliableSendTransportError extends Error {
+  constructor(category, {
+    status = 0,
+    retryable = false,
+    ambiguous = false,
+    retryAfterMs = null,
+  } = {}) {
+    super(category);
+    this.name = "ReliableSendTransportError";
+    this.code = "reliable_send_transport_error";
+    this.category = category;
+    this.status = status;
+    this.retryable = retryable;
+    this.ambiguous = ambiguous;
+    this.retryAfterMs = retryAfterMs;
+  }
+}
+
+function retryAfterMs(value, now = Date.now()) {
+  const raw = String(value || "").trim();
+  if (!raw) return null;
+  if (/^\d+$/.test(raw)) return Math.min(Number(raw) * 1000, MAX_RETRY_AFTER_MS);
+  const date = Date.parse(raw);
+  if (!Number.isFinite(date)) return null;
+  return Math.max(0, Math.min(date - now, MAX_RETRY_AFTER_MS));
+}
+
+function classifyFailure(error) {
+  const status = Number(error?.response?.status || 0);
+  const code = String(error?.response?.data?.code || "").trim().toUpperCase();
+  const cancelled = error?.code === "ERR_CANCELED" || error?.name === "CanceledError";
+  if (cancelled) {
+    return new ReliableSendTransportError("cancelled_ambiguous", {
+      retryable: true,
+      ambiguous: true,
+    });
+  }
+  if (!status) {
+    return new ReliableSendTransportError("network_ambiguous", {
+      retryable: true,
+      ambiguous: true,
+    });
+  }
+  if (status === 429) {
+    return new ReliableSendTransportError("rate_limited", {
+      status,
+      retryable: true,
+      ambiguous: false,
+      retryAfterMs: retryAfterMs(error?.response?.headers?.["retry-after"]),
+    });
+  }
+  if (status >= 500) {
+    return new ReliableSendTransportError("temporary_unavailable", {
+      status,
+      retryable: true,
+      ambiguous: true,
+    });
+  }
+  if (code === "CHANNEL_HUB_IDEMPOTENCY_CONFLICT") {
+    return new ReliableSendTransportError("idempotency_conflict", { status });
+  }
+  if (code === "CHANNEL_HUB_ATTACHMENT_UNAVAILABLE") {
+    return new ReliableSendTransportError("attachment_unavailable", { status });
+  }
+  if (code === "CSRF_INVALID") {
+    return new ReliableSendTransportError("csrf_rejected", { status });
+  }
+  if (status === 401) return new ReliableSendTransportError("unauthenticated", { status });
+  if (status === 403) return new ReliableSendTransportError("access_denied", { status });
+  if (status === 404) return new ReliableSendTransportError("target_unavailable", { status });
+  return new ReliableSendTransportError("invalid_or_rejected", { status });
+}
+
+function classifyAttachmentFailure(error) {
+  const status = Number(error?.response?.status || 0);
+  const code = String(error?.response?.data?.code || "").trim().toUpperCase();
+  const cancelled = error?.code === "ERR_CANCELED" || error?.name === "CanceledError";
+  if (cancelled) return new ReliableSendTransportError("attachment_cancelled", { retryable: false });
+  if (!status) return new ReliableSendTransportError("attachment_network_ambiguous", { retryable: true, ambiguous: true });
+  if (status === 429) {
+    return new ReliableSendTransportError("attachment_rate_limited", {
+      status,
+      retryable: true,
+      retryAfterMs: retryAfterMs(error?.response?.headers?.["retry-after"]),
+    });
+  }
+  if (status >= 500 || error?.response?.data?.retryable === true) {
+    return new ReliableSendTransportError("attachment_storage_unavailable", { status, retryable: true, ambiguous: true });
+  }
+  if (code === "CHANNEL_HUB_ATTACHMENT_ACTION_CONFLICT") {
+    return new ReliableSendTransportError("attachment_action_conflict", { status });
+  }
+  if (status === 401) return new ReliableSendTransportError("unauthenticated", { status });
+  if (status === 403) return new ReliableSendTransportError("access_denied", { status });
+  if (status === 404) return new ReliableSendTransportError("target_unavailable", { status });
+  return new ReliableSendTransportError("attachment_rejected", { status });
+}
+
+export function createReliableSendTransport({ client, formDataFactory = () => new FormData() } = {}) {
+  if (!client || typeof client.post !== "function") {
+    throw new TypeError("Reliable send transport requires an HTTP client");
+  }
+  return Object.freeze({
+    async send(action, { signal } = {}) {
+      const validation = validateHubSendAction(action);
+      if (!validation.ok) throw new ReliableSendTransportError("invalid_action");
+      try {
+        const response = await client.post(
+          `/verses/${action.target.verseId}/channel-hub/messages/send`,
+          action,
+          { signal },
+        );
+        try {
+          return parseHubReliableSendReceipt(response?.data, action);
+        } catch {
+          throw new ReliableSendTransportError("receipt_invalid", {
+            status: Number(response?.status || 200),
+            retryable: true,
+            ambiguous: true,
+          });
+        }
+      } catch (error) {
+        if (error instanceof ReliableSendTransportError) throw error;
+        throw classifyFailure(error);
+      }
+    },
+    async stageAttachment({ actionKey, target, ordinal = 0, file }, { signal, onProgress } = {}) {
+      const expected = {
+        actionKey,
+        verseId: Number(target?.verseId),
+        roomId: Number(target?.roomId),
+        channelId: Number(target?.channelId),
+      };
+      if (!/^[0-9a-f-]{36}$/i.test(String(actionKey || "")) || !file || ordinal !== 0) {
+        throw new ReliableSendTransportError("attachment_invalid");
+      }
+      const form = formDataFactory();
+      form.append("version", "1");
+      form.append("actionKey", actionKey);
+      form.append("roomId", String(expected.roomId));
+      form.append("channelId", String(expected.channelId));
+      form.append("ordinal", "0");
+      form.append("attachment", file, file.name);
+      try {
+        const response = await client.post(
+          `/verses/${expected.verseId}/channel-hub/attachments/stage`,
+          form,
+          {
+            signal,
+            onUploadProgress(event) {
+              if (typeof onProgress !== "function" || !Number.isFinite(event?.loaded)) return;
+              const total = Number(event.total);
+              onProgress(total > 0 ? Math.min(0.99, event.loaded / total) : null);
+            },
+          },
+        );
+        try {
+          const receipt = parseHubAttachmentStageReceipt(response?.data, expected);
+          if (typeof onProgress === "function") onProgress(1);
+          return receipt;
+        } catch {
+          throw new ReliableSendTransportError("attachment_receipt_invalid", {
+            status: Number(response?.status || 200),
+            retryable: true,
+            ambiguous: true,
+          });
+        }
+      } catch (error) {
+        if (error instanceof ReliableSendTransportError) throw error;
+        throw classifyAttachmentFailure(error);
+      }
+    },
+  });
+}
+export const __test = Object.freeze({ retryAfterMs, classifyFailure, classifyAttachmentFailure });

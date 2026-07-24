@@ -1,0 +1,165 @@
+import { supabase } from "../../../shared/db.js";
+
+function firstRow(data) {
+  return Array.isArray(data) ? data[0] || null : data || null;
+}
+
+function stageRow(row) {
+  if (!row) return null;
+  return {
+    stageId: row.stage_id,
+    actorUserId: Number(row.actor_user_id),
+    verseId: Number(row.verse_id),
+    roomId: Number(row.room_id),
+    channelId: Number(row.channel_id),
+    actionKey: row.action_id,
+    ordinal: Number(row.ordinal),
+    bucket: row.storage_bucket,
+    objectKey: row.storage_object_key,
+    displayName: row.display_name,
+    mediaClass: row.media_class,
+    mimeType: row.mime_type,
+    sizeBytes: Number(row.size_bytes),
+    sha256: row.sha256,
+    status: row.stage_status,
+    expiresAt: row.expires_at,
+    committedMessageId: row.committed_message_id || null,
+    replayed: row.replayed === true,
+  };
+}
+
+async function rpc(client, name, args) {
+  const { data, error } = await client.rpc(name, args);
+  if (error) throw error;
+  return data;
+}
+
+export function makeAttachmentModel(client = supabase) {
+  return Object.freeze({
+    async allocateStage(args) {
+      return stageRow(firstRow(await rpc(client, "allocate_channel_hub_attachment_stage", {
+        p_stage_id: args.stageId,
+        p_actor_user_id: args.actorUserId,
+        p_verse_id: args.verseId,
+        p_room_id: args.roomId,
+        p_channel_id: args.channelId,
+        p_sender_subaccount_id: args.senderSubaccountId,
+        p_action_id: args.actionKey,
+        p_ordinal: args.ordinal,
+        p_storage_bucket: args.bucket,
+        p_storage_object_key: args.objectKey,
+        p_display_name: args.displayName,
+        p_media_class: args.mediaClass,
+        p_mime_type: args.mimeType,
+        p_size_bytes: args.sizeBytes,
+        p_sha256: args.sha256,
+      })));
+    },
+
+    async markUploaded({ stageId, actorUserId, actionKey }) {
+      return stageRow(firstRow(await rpc(client, "mark_channel_hub_attachment_uploaded", {
+        p_stage_id: stageId,
+        p_actor_user_id: actorUserId,
+        p_action_id: actionKey,
+      })));
+    },
+
+    async markVerified({ stageId, actorUserId, actionKey, sha256, sizeBytes, mimeType }) {
+      return stageRow(firstRow(await rpc(client, "mark_channel_hub_attachment_verified", {
+        p_stage_id: stageId,
+        p_actor_user_id: actorUserId,
+        p_action_id: actionKey,
+        p_sha256: sha256,
+        p_size_bytes: sizeBytes,
+        p_mime_type: mimeType,
+      })));
+    },
+
+    async recordFailure({ stageId, actorUserId, actionKey, category, terminal }) {
+      return stageRow(firstRow(await rpc(client, "record_channel_hub_attachment_failure", {
+        p_stage_id: stageId,
+        p_actor_user_id: actorUserId,
+        p_action_id: actionKey,
+        p_failure_category: category,
+        p_terminal: terminal === true,
+      })));
+    },
+
+    async listMessageAttachments(messageIds) {
+      if (!Array.isArray(messageIds) || messageIds.length === 0) return [];
+      const data = await rpc(client, "list_channel_hub_message_attachments", { p_message_ids: messageIds });
+      return (data || []).map((row) => ({
+        messageId: row.message_id,
+        attachmentId: row.attachment_id,
+        ordinal: Number(row.ordinal),
+        displayName: row.display_name,
+        mediaClass: row.media_class,
+        mimeType: row.mime_type,
+        sizeBytes: Number(row.size_bytes),
+      }));
+    },
+
+    async getAccessTarget({ messageId, attachmentId }) {
+      const row = firstRow(await rpc(client, "get_channel_hub_attachment_access_target", {
+        p_message_id: messageId,
+        p_attachment_id: attachmentId,
+      }));
+      if (!row) return null;
+      return {
+        messageId: row.message_id,
+        attachmentId: row.attachment_id,
+        verseId: Number(row.verse_id),
+        roomId: Number(row.room_id),
+        channelId: Number(row.channel_id),
+        bucket: row.storage_bucket,
+        objectKey: row.storage_object_key,
+        message: {
+          id: row.message_id,
+          user_id: row.actor_user_id == null ? null : Number(row.actor_user_id),
+          sender_subaccount_id: Number(row.sender_subaccount_id),
+          content: row.content,
+          room_id: Number(row.room_id),
+          channel_id: Number(row.channel_id),
+          created_at: row.message_created_at,
+        },
+      };
+    },
+
+    async claimCleanupBatch({ limit = 100, leaseSeconds = 120 } = {}) {
+      const data = await rpc(client, "claim_channel_hub_attachment_cleanup", {
+        p_limit: Math.min(100, Math.max(1, Number(limit) || 100)),
+        p_lease_seconds: Math.min(600, Math.max(30, Number(leaseSeconds) || 120)),
+      });
+      return (data || []).map((row) => ({
+        stageId: row.stage_id,
+        leaseToken: row.lease_token,
+        bucket: row.storage_bucket,
+        objectKey: row.storage_object_key,
+      }));
+    },
+
+    async authorizeCleanup({ stageId, leaseToken }) {
+      return firstRow(await rpc(client, "authorize_channel_hub_attachment_cleanup", {
+        p_stage_id: stageId,
+        p_lease_token: leaseToken,
+      }));
+    },
+
+    async completeCleanup({ stageId, leaseToken }) {
+      return firstRow(await rpc(client, "complete_channel_hub_attachment_cleanup", {
+        p_stage_id: stageId,
+        p_lease_token: leaseToken,
+      }));
+    },
+
+    async retryCleanup({ stageId, leaseToken, category }) {
+      return firstRow(await rpc(client, "retry_channel_hub_attachment_cleanup", {
+        p_stage_id: stageId,
+        p_lease_token: leaseToken,
+        p_failure_category: category,
+      }));
+    },
+  });
+}
+
+export const attachmentModel = makeAttachmentModel();

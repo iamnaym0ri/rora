@@ -86,6 +86,7 @@ import {
   filterSinglePost,
 } from "../moderationArch/moderationHooks.js";
 import { logger } from "../shared/logger.js";
+import { attachSafeChannelHubAttachmentDescriptors } from "./channelHub/attachments/attachmentProjection.js";
 // parking2 §7 — opportunistic verse audit emission for Channel Hub
 // mutations. The helper is best-effort and itself swallows missing-table
 // errors, so it is safe to call unconditionally from a happy-path return.
@@ -177,6 +178,7 @@ import {
   projectRecipeStatePresentation,
   summarizeRecipeInstanceForPublic,
 } from "./channelHub/presentationSelection.js";
+import { buildChannelHubSetupControl } from "./channelHub/context/setupControl.js";
 
 const resolveChannelHubChatAuthority = createChannelHubChatAuthority({ model: verseModel });
 
@@ -9423,8 +9425,11 @@ export async function getChatMessages(req, res) {
         || senderSubaccountSet.has(String(message.sender_subaccount_id))
       ));
       const filteredChat = await filterVerseChatMessages(verseBoundMessages.slice().reverse(), userId);
+      const serializedChat = target.channel
+        ? await attachSafeChannelHubAttachmentDescriptors(filteredChat)
+        : filteredChat;
       return res.json({
-        messages: filteredChat,
+        messages: serializedChat,
         routing: {
           room_id: target.room.id,
           channel_id: target.channel?.id ?? null,
@@ -18429,6 +18434,8 @@ export async function getVerseRecipeStateHandler(req, res) {
       generated_resources: { rooms: [], channels: [] },
       user_activity_summary: null,
     };
+    const setupControl = buildChannelHubSetupControl({ isOwner: access.isOwner });
+    if (setupControl) out.setup_control = setupControl;
 
     // Recipe-instance identity + drift summary. Pulls the active
     // verse_recipe_instances row and the recipe-origin metadata stamped on
@@ -18515,7 +18522,7 @@ export async function getVerseRecipeStateHandler(req, res) {
       try { out.latest_message_at = await verseModel.listLatestChannelMessageAt({ verseId }); }
       catch (e) { logger.warn({ err: e, verseId, where: "recipeState.latest" }); }
     }
-    if (typeof verseModel.listVerseSetupTasksForUser === "function") {
+    if (access.isOwner && typeof verseModel.listVerseSetupTasksForUser === "function") {
       try { out.setup_tasks = await verseModel.listVerseSetupTasksForUser({ verseId, userId }); }
       catch (e) { logger.warn({ err: e, verseId, userId, where: "recipeState.setup" }); }
     }

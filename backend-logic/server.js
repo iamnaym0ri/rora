@@ -31,6 +31,7 @@ import { startVariantLayerWorkers } from "./verseArch/configCore/backgroundWorke
 // for /health. Aggregate-safe (counts/timestamps only; no ids/secrets/config).
 import { getPublicWorkerHealth } from "./verseArch/configCore/workerObservability.js";
 import { getDeployedVersion } from "./shared/deploymentVersion.js";
+import { mapUploadError } from "./middlewares/multer.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -121,7 +122,8 @@ app.use(cors({
 
     return cb(null, false);
   },
-  credentials: true
+  credentials: true,
+  exposedHeaders: ["Retry-After"],
 }));
 
 app.use("/rora/main/calls/webhook", express.raw({ type: "application/json", limit: "2mb" }));
@@ -267,31 +269,8 @@ app.use((err, _req, res, next) => {
     return res.status(err.status || 500).json(err.toJSON());
   }
 
-  if (err.code === "unsupported_media_type") {
-    return res.status(400).json({
-      code: "unsupported_media_type",
-      message: "Unsupported attachment type.",
-    });
-  }
-
-  if (err.name === "MulterError") {
-    if (err.code === "LIMIT_FILE_SIZE") {
-      return res.status(400).json({
-        code: "file_too_large",
-        message: "Attachment exceeds upload size limit.",
-      });
-    }
-    if (err.code === "LIMIT_FILE_COUNT") {
-      return res.status(400).json({
-        code: "too_many_files",
-        message: "Too many attachments uploaded.",
-      });
-    }
-    return res.status(400).json({
-      code: "upload_error",
-      message: "Invalid upload payload.",
-    });
-  }
+  const uploadError = mapUploadError(err);
+  if (uploadError) return res.status(uploadError.status).json(uploadError.body);
 
   const status = Number(err.status || 500);
   if (status >= 400 && status < 600) {

@@ -55,11 +55,64 @@ const RESOURCE_ALLOWED_MIME = new Set([
   "application/json",
 ]);
 
+// Channel Hub R4A2 — intentionally narrower than the legacy chat uploader.
+// A second byte-level verifier runs after parsing and again after private
+// storage upload; this header check only bounds what multer retains in memory.
+const CHANNEL_HUB_ATTACHMENT_ALLOWED_MIME = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "application/pdf",
+  "text/plain",
+]);
+
 function makeUnsupportedMimeError() {
   const error = new Error("Unsupported attachment type.");
   error.status = 400;
   error.code = "unsupported_media_type";
   return error;
+}
+
+// Keep parser-specific error details at the middleware boundary. Callers get a
+// stable public contract and never receive Busboy/Multer internals, field names,
+// multipart boundaries, or raw error messages.
+export function mapUploadError(error) {
+  if (error?.code === "unsupported_media_type") {
+    return {
+      status: 400,
+      body: {
+        code: "unsupported_media_type",
+        message: "Unsupported attachment type.",
+      },
+    };
+  }
+  if (error?.name !== "MulterError") return null;
+  if (error.code === "LIMIT_FILE_SIZE") {
+    return {
+      status: 400,
+      body: {
+        code: "file_too_large",
+        message: "Attachment exceeds upload size limit.",
+      },
+    };
+  }
+  if (error.code === "LIMIT_FILE_COUNT") {
+    return {
+      status: 400,
+      body: {
+        code: "too_many_files",
+        message: "Too many attachments uploaded.",
+      },
+    };
+  }
+  return {
+    status: 400,
+    body: {
+      code: "upload_error",
+      message: "Invalid upload payload.",
+    },
+  };
 }
 
 function isAllowedChatMime(mime) {
@@ -81,6 +134,7 @@ export const upload = multer({
     files: 6,
     fields: 32,
     parts: 38,
+    fieldNestingDepth: 0,
   },
   fileFilter: (req, file, cb) => {
     if (!ALLOWED.has(file.mimetype)) {
@@ -97,6 +151,7 @@ export const uploadChat = multer({
     files: 3,
     fields: 24,
     parts: 30,
+    fieldNestingDepth: 0,
   },
   fileFilter: (req, file, cb) => {
     if (!isAllowedChatMime(file?.mimetype)) {
@@ -115,9 +170,30 @@ export const uploadResource = multer({
     files: 1,
     fields: 24,
     parts: 26,
+    fieldNestingDepth: 0,
   },
   fileFilter: (req, file, cb) => {
     if (!isAllowedResourceMime(file?.mimetype)) {
+      return cb(makeUnsupportedMimeError());
+    }
+    cb(null, true);
+  },
+});
+
+export const uploadReliableAttachment = multer({
+  storage,
+  limits: {
+    fileSize: 10 * 1024 * 1024,
+    files: 1,
+    fields: 5,
+    // Five schema fields plus one file; Busboy's parts-limit event fires at the
+    // configured boundary, so retain one slot of headroom for the valid maximum.
+    parts: 7,
+    fieldNestingDepth: 0,
+  },
+  fileFilter: (req, file, cb) => {
+    const mime = String(file?.mimetype || "").trim().toLowerCase();
+    if (!CHANNEL_HUB_ATTACHMENT_ALLOWED_MIME.has(mime)) {
       return cb(makeUnsupportedMimeError());
     }
     cb(null, true);

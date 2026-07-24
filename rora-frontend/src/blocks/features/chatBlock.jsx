@@ -107,7 +107,14 @@ function safeLower(value) {
   return String(value || "").trim().toLowerCase();
 }
 
-export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) {
+export default function ChatBlock({
+  verseId: verseIdProp,
+  data,
+  ui,
+  behavior,
+  headless = false,
+  runtimeObserver = null,
+}) {
   const { emitIntent, currentUserRole, verseRooms, rawPayload, verseManifest } = useVerse();
   const runtime = useVerseRuntime();
   const chatPresencePolicy = useVerseBehavior("chat.presence");
@@ -156,12 +163,17 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
   const [groupSearching, setGroupSearching] = useState(false);
   const [groupBusy, setGroupBusy] = useState(false);
   const [groupError, setGroupError] = useState("");
+  const [messageStatus, setMessageStatus] = useState("initial");
+  const [messageSourceKey, setMessageSourceKey] = useState(null);
 
   const listRef = useRef(null);
   const fileInputRef = useRef(null);
   const fileDraftsRef = useRef([]);
   const headerMenuRef = useRef(null);
   const mountedRef = useRef(true);
+  const loadGenerationRef = useRef(0);
+  const activeLoadAbortRef = useRef(null);
+  const messageSourceKeyRef = useRef(null);
 
   const verseId = verseIdProp ?? runtime.verseId;
   const kind = behavior?.kind || data?.kind || "room";
@@ -215,14 +227,22 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
   const autoFetch = behavior?.autoFetch ?? true;
   const pollMs = behavior?.pollMs ?? chatPresencePolicy?.pollMs ?? 2500;
   const heartbeatMs = behavior?.heartbeatMs ?? chatPresencePolicy?.heartbeatMs ?? 0;
+  const currentMessageSourceKey = kind === "room" && channelId
+    ? `${verseId}:${Number.isFinite(roomId) ? roomId : "room"}:${channelId}`
+    : kind === "dm" && threadId
+      ? `${verseId}:dm:${threadId}`
+      : null;
 
   useEffect(() => {
     fileDraftsRef.current = files;
   }, [files]);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      loadGenerationRef.current += 1;
+      activeLoadAbortRef.current?.abort();
       fileDraftsRef.current.forEach(revokeDraftPreview);
     };
   }, []);
@@ -279,6 +299,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
           a?.mimetype ||
           a?.mediaType ||
           a?.media_type ||
+          a?.mimeType ||
           a?.fileType ||
           a?.file_type ||
           mediaType ||
@@ -292,7 +313,19 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
           (url ? attachmentNameFromUrl(url) : "") ||
           (type ? `attachment-${index + 1}` : "");
         if (!name && !url) return null;
-        return { name: name || "attachment", type, url };
+        // Additive (R4B §9.4): preserve the Channel Hub committed-attachment
+        // descriptor fields when present so the Switchboard can offer an
+        // authorized Open. Legacy rendering only reads name/type/url and is
+        // unaffected; these are null/absent for legacy attachments.
+        return {
+          name: name || "attachment",
+          type,
+          url,
+          ...(a?.id ? { id: a.id } : {}),
+          ...(a?.mediaClass ? { mediaClass: a.mediaClass } : {}),
+          ...(Number.isFinite(a?.sizeBytes) ? { sizeBytes: a.sizeBytes } : {}),
+          ...(a?.access ? { access: a.access } : {}),
+        };
       })
       .filter(Boolean);
 
@@ -442,41 +475,63 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
 
   const loadMessages = useCallback(async () => {
     if (!autoFetch) return;
+    if (kind === "dm" && (!threadId || !verseType)) return;
+    if (kind === "room" && ((!channelKey && !Number.isFinite(roomId)) || !verseType)) return;
 
-    if (kind === "dm") {
-      if (!threadId || !verseType) return;
-      const res = await axios.get("/verses/dm/messages", {
-        params: { verseType, verseId, threadId, limit: 50 },
-      });
+    const generation = ++loadGenerationRef.current;
+    activeLoadAbortRef.current?.abort();
+    const abortController = new AbortController();
+    activeLoadAbortRef.current = abortController;
+    if (messageSourceKeyRef.current !== currentMessageSourceKey) setMessageStatus("loading");
+
+    try {
+      const res = kind === "dm"
+        ? await axios.get("/verses/dm/messages", {
+            params: { verseType, verseId, threadId, limit: 50 },
+            signal: abortController.signal,
+          })
+        : await axios.get("/verses/chat/messages", {
+            params: {
+              verseType,
+              verseId,
+              channelKey: channelKey || undefined,
+              room_id: Number.isFinite(roomId) ? roomId : undefined,
+              channel_id: channelId || undefined,
+              limit: 50,
+            },
+            signal: abortController.signal,
+          });
       const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
       const normalized = rows.map(normalizeMessage);
       const withReplies = enrichReplies(normalized);
-      if (!mountedRef.current) return;
+      if (
+        !mountedRef.current
+        || generation !== loadGenerationRef.current
+        || abortController.signal.aborted
+      ) return;
       setMessages(withReplies);
-      setThreadMeta(res.data?.thread || null);
-      return;
+      messageSourceKeyRef.current = currentMessageSourceKey;
+      setMessageSourceKey(currentMessageSourceKey);
+      setMessageStatus("ready");
+      if (kind === "dm") setThreadMeta(res.data?.thread || null);
+    } catch (error) {
+      const cancelled = abortController.signal.aborted
+        || error?.code === "ERR_CANCELED"
+        || error?.name === "CanceledError";
+      if (cancelled || generation !== loadGenerationRef.current || !mountedRef.current) return;
+      if (messageSourceKeyRef.current !== currentMessageSourceKey) setMessages([]);
+      messageSourceKeyRef.current = currentMessageSourceKey;
+      setMessageSourceKey(currentMessageSourceKey);
+      setMessageStatus("error");
+    } finally {
+      if (activeLoadAbortRef.current === abortController) activeLoadAbortRef.current = null;
     }
-
-    if (!channelKey && !Number.isFinite(roomId)) return;
-    if (!verseType) return;
-    const res = await axios.get("/verses/chat/messages", {
-      params: {
-        verseType,
-        verseId,
-        channelKey: channelKey || undefined,
-        room_id: Number.isFinite(roomId) ? roomId : undefined,
-        channel_id: channelId || undefined,
-        limit: 50,
-      },
-    });
-    const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
-    const normalized = rows.map(normalizeMessage);
-    const withReplies = enrichReplies(normalized);
-    if (!mountedRef.current) return;
-    setMessages(withReplies);
-  }, [autoFetch, channelKey, channelId, enrichReplies, kind, normalizeMessage, roomId, threadId, verseId, verseType]);
+  }, [autoFetch, channelKey, channelId, currentMessageSourceKey, enrichReplies, kind, normalizeMessage, roomId, threadId, verseId, verseType]);
 
   useEffect(() => {
+    loadGenerationRef.current += 1;
+    activeLoadAbortRef.current?.abort();
+    activeLoadAbortRef.current = null;
     setFiles((prev) => {
       prev.forEach(revokeDraftPreview);
       return [];
@@ -492,7 +547,10 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     setGroupResults([]);
     setGroupSelectedIds([]);
     setGroupError("");
-  }, [channelKey, channelId, data?.thread, kind, roomId, threadId, verseType]);
+    messageSourceKeyRef.current = null;
+    setMessageSourceKey(null);
+    setMessageStatus(autoFetch ? "loading" : "ready");
+  }, [autoFetch, channelKey, channelId, data?.thread, kind, roomId, threadId, verseType]);
 
   useEffect(() => {
     void loadMessages();
@@ -903,6 +961,25 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
       return username.includes(query) || name.includes(query);
     });
   }, [groupQuery, removableMembers]);
+
+  useEffect(() => {
+    if (typeof runtimeObserver !== "function") return;
+    const sourceMatches = messageSourceKey === currentMessageSourceKey;
+    runtimeObserver({
+      sourceKey: sourceMatches
+        ? messageSourceKey
+        : messageStatus === "loading"
+          ? currentMessageSourceKey
+          : null,
+      status: messageStatus,
+      verseId,
+      roomId: Number.isFinite(roomId) ? roomId : null,
+      channelId,
+      messages: sourceMatches ? messages : [],
+    });
+  }, [channelId, currentMessageSourceKey, messageSourceKey, messageStatus, messages, roomId, runtimeObserver, verseId]);
+
+  if (headless) return null;
 
   return (
     <div className={`v-chat atmosphere-${atmosphere}`}>

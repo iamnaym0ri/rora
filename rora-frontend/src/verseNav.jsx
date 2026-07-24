@@ -35,6 +35,7 @@ import { useTrackerChangeIndicator } from "./verses/aestheticTrackerSignal.js";
 // + secret). A stale signal triggers an authoritative refetchVerse — the broadcast
 // is never applied as configuration.
 import { useVerseConfigInvalidation } from "./verses/configInvalidation/useVerseConfigInvalidation.js";
+import { HUB_HISTORY_STATE_KEY } from "./blocks/features/channel-hub/runtime/semanticNavigation.js";
 import {
   structuredConfigRoutesEnabled,
   submitOwnerConfigMutation,
@@ -738,9 +739,13 @@ export default function VerseNav() {
     };
     parkGuard();
 
-    const onPopState = () => {
+    const onPopState = (event) => {
       // The explicit Command Panel exit is allowed straight through.
       if (explicitVerseExitRef.current) return;
+      // Phase 4A-R3B — semantic Channel Hub entries are real in-Verse
+      // floor/channel history. Let the scoped owner reproduce them; only an
+      // unstamped Back remains subject to the Verse-global exit guard.
+      if (event?.state?.[HUB_HISTORY_STATE_KEY] === true) return;
       // Absorb the Back press by re-parking the guard. Because the guard URL is
       // always the current in-verse URL, this can't bounce the user to the hub.
       parkGuard();
@@ -1829,7 +1834,8 @@ export default function VerseNav() {
           if (
             canonicalVerseMode === "self-verse" &&
             verseManifest?.runtime?.commandPanel?.enabled !== false &&
-            intent.from !== "CommandPanelBlock"
+            intent.from !== "CommandPanelBlock" &&
+            intent.from !== "SwitchboardRuntime"
           ) {
             patchState({
               overlayOverride: {
@@ -2674,14 +2680,31 @@ export default function VerseNav() {
         }
 
         case "SELECT_CHANNEL": {
-          setRouteState((s) => ({
-            ...s,
-            activeChannelId:    payload?.channelId != null ? Number(payload.channelId) : (s.activeChannelId ?? null),
-            activeChannelKey:   payload?.channelKey   || s.activeChannelKey   || null,
-            activeChannelSlug:  payload?.channelSlug  || s.activeChannelSlug  || null,
-            activeChatroomSlug: payload?.chatroomSlug || s.activeChatroomSlug || null,
-            activeChannel:      payload?.channel      || s.activeChannel      || null,
-          }));
+          setRouteState((s) => payload?.clear === true
+            ? {
+                ...s,
+                activeRoomId: null,
+                activeRoomKey: null,
+                activeRoomLabel: null,
+                activeRoom: null,
+                activeChatroomSlug: null,
+                activeChannelId: null,
+                activeChannelKey: null,
+                activeChannelSlug: null,
+                activeChannel: null,
+              }
+            : {
+                ...s,
+                activeRoomId:       payload?.roomId != null ? Number(payload.roomId) : (s.activeRoomId ?? null),
+                activeRoomKey:      payload?.roomKey      || s.activeRoomKey      || null,
+                activeRoomLabel:    payload?.roomLabel    || s.activeRoomLabel    || null,
+                activeRoom:         payload?.room         || s.activeRoom         || null,
+                activeChannelId:    payload?.channelId != null ? Number(payload.channelId) : (s.activeChannelId ?? null),
+                activeChannelKey:   payload?.channelKey   || s.activeChannelKey   || null,
+                activeChannelSlug:  payload?.channelSlug  || s.activeChannelSlug  || null,
+                activeChatroomSlug: payload?.chatroomSlug || s.activeChatroomSlug || null,
+                activeChannel:      payload?.channel      || s.activeChannel      || null,
+              });
           // PHASE 11UX Phase 3 — viewing a live channel clears its unread.
           if (payload?.channelId != null) {
             void markChannelRead(Number(payload.channelId));

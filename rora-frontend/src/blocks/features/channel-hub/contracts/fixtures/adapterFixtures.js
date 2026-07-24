@@ -473,6 +473,7 @@ export function frontendIntent(ctx, roomIndex, channelIndex, intent = HUB_ACTION
   const target = { verseId: ctx.verseId };
   const channelScoped = new Set([
     HUB_ACTION_INTENT.OPEN_CHANNEL,
+    HUB_ACTION_INTENT.DOCK_CHANNEL,
     HUB_ACTION_INTENT.SEND_MESSAGE,
     HUB_ACTION_INTENT.MARK_READ,
     HUB_ACTION_INTENT.OPEN_REFERENCE,
@@ -491,6 +492,7 @@ export function backendIntent(ctx, roomIndex, channelIndex, type = BACKEND_ACTIO
   const target = { verseId: ctx.verseId };
   const channelScoped = new Set([
     BACKEND_ACTION_INTENT.OPEN_CHANNEL,
+    BACKEND_ACTION_INTENT.DOCK_CHANNEL,
     BACKEND_ACTION_INTENT.JUMP_MESSAGE,
     BACKEND_ACTION_INTENT.SEND_MESSAGE,
     BACKEND_ACTION_INTENT.MARK_READ,

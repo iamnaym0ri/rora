@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <!-- FIXTURE_ONLY / TEST-ONLY page (R4B §23 composer preview). NOT a `vite
+         build` input (the default single build input is index.html), so it and
+         everything it imports never enter the production bundle. Served only by
+         the Vite dev server for R4B composer visual review + Playwright evidence. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <title>Switchboard R4B — composer FIXTURE_ONLY viewer</title>
+    <style>
+      html, body { margin: 0; padding: 0; background: #06070a; }
+    </style>
+  </head>
+  <body>
+    <div id="sbw-composer-harness-root"></div>
+    <script type="module" src="/src/blocks/features/channel-hub/switchboard/__harness__/composerHarnessEntry.jsx"></script>
+  </body>
+</html>

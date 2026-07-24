@@ -9,3 +9,4 @@ export * from "./fixtureFactory.js";
 export * from "./adapterFixtures.js";
 export * from "./switchboardScenes.js";
 export * from "./acceptanceMatrix.js";
+export * from "./dockScenes.js";

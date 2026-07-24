@@ -16,6 +16,7 @@ export const HUB_ADAPTER_KIND = Object.freeze({
 export const HUB_ACTION_INTENT = Object.freeze({
   OPEN_FLOOR: "open_floor",
   OPEN_CHANNEL: "open_channel",
+  DOCK_CHANNEL: "dock_channel",
   SEND_MESSAGE: "send_message",
   MARK_READ: "mark_read",
   OPEN_PROFILE: "open_profile",
@@ -77,6 +78,12 @@ function positiveId(value) {
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 }
 
+function resourceId(value) {
+  return positiveId(value)
+    || (typeof value === "string"
+      && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value));
+}
+
 function inspectBoundedValue(value, path, depth, issues) {
   if (depth > MAX_DEPTH) {
     issues.push(`${path}:depth_exceeded`);
@@ -112,12 +119,16 @@ export function validateHubActionIntent(value) {
     issues.push("target_required");
   } else {
     for (const key of ["verseId", "roomId", "channelId", "subaccountId", "resourceId"]) {
-      if (value.target[key] != null && !positiveId(value.target[key])) issues.push(`invalid_${key}`);
+      if (
+        value.target[key] != null
+        && !(key === "resourceId" ? resourceId(value.target[key]) : positiveId(value.target[key]))
+      ) issues.push(`invalid_${key}`);
     }
     if (!positiveId(value.target.verseId)) issues.push("invalid_verseId");
     if (
       [
         HUB_ACTION_INTENT.OPEN_CHANNEL,
+        HUB_ACTION_INTENT.DOCK_CHANNEL,
         HUB_ACTION_INTENT.SEND_MESSAGE,
         HUB_ACTION_INTENT.MARK_READ,
         HUB_ACTION_INTENT.OPEN_REFERENCE,
@@ -130,7 +141,7 @@ export function validateHubActionIntent(value) {
     if (value?.intent === HUB_ACTION_INTENT.OPEN_PROFILE && !positiveId(value.target.subaccountId)) {
       issues.push("subaccount_target_required");
     }
-    if (value?.intent === HUB_ACTION_INTENT.OPEN_RESOURCE && !positiveId(value.target.resourceId)) {
+    if (value?.intent === HUB_ACTION_INTENT.OPEN_RESOURCE && !resourceId(value.target.resourceId)) {
       issues.push("resource_target_required");
     }
   }

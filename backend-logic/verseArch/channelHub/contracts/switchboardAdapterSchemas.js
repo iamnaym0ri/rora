@@ -28,6 +28,7 @@ export const SWITCHBOARD_CONTROL_TRUTH = Object.freeze({
 export const SWITCHBOARD_ACTION_INTENT = Object.freeze({
   OPEN_FLOOR: "open_floor",
   OPEN_CHANNEL: "open_channel",
+  DOCK_CHANNEL: "dock_channel",
   JUMP_MESSAGE: "jump_message",
   SEND_MESSAGE: "send_message",
   MARK_READ: "mark_read",
@@ -69,6 +70,7 @@ export const switchboardActionIntentSchema = z.object({
 }).strict().superRefine((value, ctx) => {
   const channelScoped = new Set([
     SWITCHBOARD_ACTION_INTENT.OPEN_CHANNEL,
+    SWITCHBOARD_ACTION_INTENT.DOCK_CHANNEL,
     SWITCHBOARD_ACTION_INTENT.JUMP_MESSAGE,
     SWITCHBOARD_ACTION_INTENT.SEND_MESSAGE,
     SWITCHBOARD_ACTION_INTENT.MARK_READ,

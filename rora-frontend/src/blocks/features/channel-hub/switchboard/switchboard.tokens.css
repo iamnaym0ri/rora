@@ -1,0 +1,103 @@
+/* Channel Hub Switchboard — design tokens (Phase 4A-R3A).
+ *
+ * ISOLATED. Every token lives under the `.sbw` root so the Switchboard visual
+ * vocabulary can NEVER leak into the legacy Channel Hub, another recipe, the
+ * Command Panel, or the global app shell. Nothing here uses a bare/global
+ * selector.
+ *
+ * Palette + typography are the fused V2 spec (master packet §5.12 /
+ * docs/designSpecs.html): a near-black dark-neutral base with a restrained
+ * ember accent and semantic status hues. Values are expressed as
+ * `var(--rora-*, <spec fallback>)` where a sanctioned owner design-profile
+ * token exists, so R3B integration inherits an owner's accent/surface warmth
+ * with no edits here, while the isolated harness falls back to the canonical
+ * spec values. R3A never writes a design token — it only reads sanctioned ones.
+ */
+
+.sbw {
+  /* ── Surfaces (dark-neutral, layered depth; not flat pure black) ─────── */
+  --sbw-bg: var(--rora-bg-base, #0a0b0e);
+  --sbw-wall: #0c0d12;
+  --sbw-stage: #0e1014;
+  --sbw-panel: #13161c;
+  --sbw-elevated: #181c24;
+  --sbw-sunken: #08090c;
+
+  /* ── Hairlines / borders ────────────────────────────────────────────── */
+  --sbw-line: #20242e;
+  --sbw-line-soft: #191d26;
+  --sbw-line-strong: #2c313d;
+
+  /* ── Accent + semantic status hues (never color-only in components) ──── */
+  --sbw-ember: var(--sbw-runtime-accent, var(--rora-accent, #f07a4b)); /* accent / unread / focus */
+  --sbw-ember-dim: #7a4433;
+  --sbw-ember-wash: rgba(240, 122, 75, 0.12);
+  --sbw-live: #84d6a4; /* real presence / activity */
+  --sbw-live-wash: rgba(132, 214, 164, 0.12);
+  --sbw-gold: #dcab5e; /* owner / broadcast */
+  --sbw-rose: #d0708a; /* current moderator trust distinction */
+  --sbw-iris: #9aa0ec; /* media / reuse / shared-system indication */
+  --sbw-danger: #e0616e;
+  --sbw-danger-wash: rgba(224, 97, 110, 0.12);
+
+  /* ── Text ───────────────────────────────────────────────────────────── */
+  /* R6A: `mute` and `faint` were nudged up (from #6c7486 / #4b5262) so every
+   * quiet label / mono signage / timestamp / tombstone clears WCAG AA 4.5:1 on
+   * the lightest surface it renders on (#181c24 elevated): mute >= 5.9:1,
+   * faint >= 5.2:1. Hue and the dim>mute>faint hierarchy are preserved; this is
+   * a bounded contrast correction, not a restyle. Verified by the R6A axe pass. */
+  --sbw-text: #eaedf3;
+  --sbw-text-dim: #a3abba;
+  --sbw-text-mute: #9298ab;
+  --sbw-text-faint: #878ea1;
+
+  /* ── Type families (repository-supported; loaded in index.html) ─────── */
+  --sbw-font-identity: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --sbw-font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sbw-font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", "Menlo", monospace;
+
+  /* ── Radii (crisp, small; spec uses 5–14px, 99px pills) ─────────────── */
+  --sbw-r-xs: 5px;
+  --sbw-r-sm: 8px;
+  --sbw-r-md: 11px;
+  --sbw-r-lg: 14px;
+  --sbw-r-pill: 999px;
+
+  /* ── Elevation ──────────────────────────────────────────────────────── */
+  --sbw-shadow: 0 1px 0 rgba(255, 255, 255, 0.02) inset,
+    0 8px 24px -12px rgba(0, 0, 0, 0.7);
+  --sbw-shadow-lift: 0 18px 48px -18px rgba(0, 0, 0, 0.8);
+
+  /* ── Focus ring (protected token; visible on dark) ──────────────────── */
+  --sbw-focus: 0 0 0 2px var(--sbw-bg), 0 0 0 4px var(--sbw-ember);
+
+  /* ── Reference geometry (spec §5.2 @1440) ───────────────────────────── */
+  --sbw-mast-h: 60px;
+  --sbw-wall-w: 332px;
+  --sbw-context-w: 288px;
+  --sbw-dock-w: 300px;
+  --sbw-stage-measure: 780px;
+
+  /* ── Motion (spec §5.12; capped, honest) ────────────────────────────── */
+  --sbw-motion-fast: 150ms;
+  --sbw-motion: 200ms;
+  --sbw-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  color: var(--sbw-text);
+  font-family: var(--sbw-font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Reduced motion is immediate/static (spec §5.12 / a11y contract). */
+@media (prefers-reduced-motion: reduce) {
+  .sbw,
+  .sbw * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

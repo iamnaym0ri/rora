@@ -61,6 +61,10 @@ import selfVerseMediaFeatureRoutes from "./selfVerseMediaFeatures/selfVerseMedia
 import configCoreRoutes from "./configCore/configCoreRoutes.js";
 // Channel Hub Phase 4A-R2 — authenticated aggregate Switchboard wall read.
 import channelHubWallSummaryRoutes from "./channelHub/wall/wallSummaryRoutes.js";
+import channelHubReliableSendRoutes from "./channelHub/send/reliableSendRoutes.js";
+import channelHubAttachmentRoutes from "./channelHub/attachments/attachmentRoutes.js";
+import channelHubContextRoutes from "./channelHub/context/contextRoutes.js";
+import channelHubDockRoutes from "./channelHub/dock/dockRoutes.js";
 
 function rateLimit(prefix, windowSec, limit) {
   return async (req, res, next) => {
@@ -78,6 +82,24 @@ const router = express.Router();
 // controller/service own recipe and actor authorization; no frontend consumes
 // this route in R2.
 router.use("/", channelHubWallSummaryRoutes);
+// Phase 4A-R4A — additive JSON-only reliable text send. The legacy multipart
+// /chat/send route below remains unchanged; Switchboard is not mounted here.
+// Global CSRF, authenticated actor context, rate limit, strict body parsing,
+// the shared chat authority resolver, and the atomic database wrapper form the
+// ordered trust chain.
+router.use("/", channelHubReliableSendRoutes);
+// Phase 4A-R4A2 — private, actor/action-bound attachment staging and signed
+// access. The API is mounted for controller/test integration, while the
+// Switchboard attach control remains unavailable until R4B.
+router.use("/", channelHubAttachmentRoutes);
+// Phase 4A-R5A — lazy, bounded People/Material/Reference projections. The
+// services reuse Config Provider, chat authority, Resource Core, and pins; R5A
+// does not mount their frontend controller or pane presentation.
+router.use("/", channelHubContextRoutes);
+// Phase 4A-R7 — bounded read-only Secondary Live Channel Dock projection.
+// It shares canonical Channel Hub authority and never marks read or joins
+// presence; the Switchboard wall scheduler is its only refresh trigger.
+router.use("/", channelHubDockRoutes);
 
 // parking2 — verse moderation queue, audit events, analytics summary.
 // Mounted at the top so the explicit /:id/moderation/*, /:id/audit/*,

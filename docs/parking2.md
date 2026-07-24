@@ -1,322 +1,783 @@
-# Rora Variant Layer — Phase 3 Independent Final Certification Audit
+# Variant Layer Phase 4A-S — Channel Hub Security and Authority Closure Brief
 
-## 0. Assignment
-
-You are the independent certification auditor for Rora Variant Layer Phase 3.
-
-Phase 3 has already been implemented, migrated, deployed and live-certified by a different executor. That executor produced a final closure report recommending GREEN. Your job is not to repeat its implementation or assume its conclusions are correct.
-
-Your job is to attempt to disprove the GREEN recommendation by comparing:
-
-1. the binding architecture and decisions;
-2. the current repository and Git state;
-3. the actual deployed backend and frontend;
-4. current production database truth;
-5. the final closure report’s claims;
-6. the available test and operational evidence.
-
-This is an adversarial, evidence-based audit. Treat every important conclusion in the closure report as a claim requiring independent verification.
-
-Do not make architectural decisions. Do not fix discovered problems. Classify and report them so the implementation captain and product owner can decide what happens next.
+**doc_key:** variant_layer_phase_04a_channel_hub_security_authority_closure  
+**Date:** 2026-07-18  
+**Executor:** Codex GPT-5.6 Sol  
+**Reasoning:** max  
+**Mode:** narrow defensive authorization, data-boundary, and database-privilege correction  
+**Binding evidence:** Phase 4A Channel Hub total recon packet and evidence appendices  
+**Goal:** close every P0 and security-relevant P1 discovered by the Channel Hub recon without redesigning Channel Hub, widening permissions, changing recipe identity, or beginning the visual implementation  
+**Production posture:** local/ephemeral/staging implementation and proof authorized; production mutation/deployment requires a separate explicit owner/captain approval after the pre-production report is reviewed  
+**Expected verdict:** GREEN/YELLOW/RED for Channel Hub security/authority readiness to begin canonical redesign implementation  
 
 ---
 
-# 1. Execution Mode and Authority
+## 0. Mission
 
-## 1.1 Mode
+Repair and prove the Channel Hub's instance isolation, membership/policy enforcement, Resource/moderation/audit database exposure, and the bounded security-relevant P1 findings discovered by the total recon.
 
-Repository/runtime/deployment/production: **STRICTLY READ-ONLY**.
+The result must establish:
 
-The only authorized repository write is exactly one audit report:
+1. Every room, channel, message, read marker, pin, Resource placement, access request, profile projection, and sender identity used by a Channel Hub request is bound to the same authoritative Verse instance.
+2. Missing, inactive, foreign, or unprovable membership fails closed.
+3. Read/write policy is evaluated only after authoritative target resolution and actor resolution.
+4. No request can combine valid coordinates from different Verses.
+5. Direct anon/authenticated access to protected Resource/moderation/audit tables is denied at PostgreSQL/PostgREST level.
+6. Legitimate owner/member/moderator/backend behavior remains intact.
+7. Existing canonical, pinned-legacy, and predefined lanes remain isolated and behaviorally correct.
+8. Every accepted finding has a focused reproducer or strongest safe proof, minimal correction, negative regression coverage, and final verification evidence.
 
-`docs/reports/self-verse-variant-layer/phase-03-independent-final-audit.md`
-
-Do not create, modify, delete, rename, format, revert or commit any other file.
-
-Temporary investigation output may be written under `/tmp` only and must not contain credentials, session cookies, private configuration, Supabase tokens or production payloads.
-
-## 1.2 Explicitly forbidden
-
-Do not:
-
-- apply migrations;
-- modify production data;
-- call production mutation, creation, rollback, migration or fallback routes;
-- run a “dry-run” production POST unless it is conclusively impossible to write and absolutely necessary—in preference, do not call it;
-- toggle Railway, Vercel or Variant Layer flags;
-- enable or disable maintenance;
-- deploy backend or frontend code;
-- push, pull, fetch, merge, rebase or commit;
-- modify Git refs;
-- archive, restore or delete any Verse;
-- alter the test Verse;
-- repair repository files;
-- revert `docs/parkingLot.md`;
-- create a new authenticated owner session;
-- ask the user for a password;
-- read, print or reproduce any credential, session cookie, token or secret;
-- execute the temporary `rora_login.sh` helper;
-- recreate `~/rora_pw.txt`;
-- print `.env` contents;
-- expose private Verse content or owner data in the report.
-
-If a credential or token-bearing file is found, record only:
-
-- its path;
-- whether it is tracked, untracked or modified;
-- the category of secret;
-- whether it appears in Git history.
-
-Never record the secret value.
-
-## 1.3 Emergency rule
-
-If read-only evidence reveals an active P0—ongoing data corruption, public unauthorized write access, exposed durable credentials or active mutation of protected Verses—stop normal auditing and report the finding immediately.
-
-Do not change production yourself. Recommend restoring maintenance, but leave that decision/action to the product owner.
+Do not redesign the UI. Do not implement the future relationship/capability system. Do not hide unsafe actions as a substitute for backend enforcement.
 
 ---
 
-# 2. Binding Context — Read Before Investigating
+## 1. Required reading and authority
 
-Read these in order:
+Read in order:
 
-1. `docs/variant-layer-docs/variantContext.md`
-2. `docs/blueprint.md`
-3. `docs/variant-layer/DECISIONS.md`
-4. `docs/parking3.md`
-5. `docs/reports/self-verse-variant-layer/phase-03-post-cutover-confirmation-recon.md`
-6. `docs/reports/self-verse-variant-layer/phase-03-checkpointB-PROGRESS.md`
-7. `docs/reports/self-verse-variant-layer/phase-03-recovery-finalization-closure-report.md`
-8. Phase 1 closure report.
-9. Phase 2A, 2B and 2C reports.
-10. Any Gate M/N security report, migration manifest or Phase 3 inventory referenced by the closure report.
-
-If a nominated path differs from repository truth, locate the file with `rg --files`, record the discrepancy and continue.
+1. docs/reports/self-verse-variant-layer/phase-04a-channel-hub-total-recon-packet.md
+2. Every recon evidence appendix, especially:
+   - production schema/aggregate probe;
+   - source inventory;
+   - data dictionary;
+   - control-interaction matrix;
+   - state/role/breakpoint matrix;
+   - verification ledger;
+   - search ledger.
+3. docs/variant-layer-docs/variantContext.md
+4. docs/blueprint.md — Part 0; §§5–7, 9–13, 20, 22–23; Phase 4A
+5. docs/variant-layer/DECISIONS.md
+6. Final Phase 3 closure, correction, and post-deployment confirmation reports
+7. Current Channel Hub backend routes/services/models/schemas/tests
+8. Current Resource Core, moderation, audit, membership/subaccount, and database migration sources
 
 Authority order:
 
-1. Binding architecture/recorded decisions.
-2. Current repository truth.
-3. Current production/deployment truth.
-4. Execution briefs.
-5. Executor reports and handoffs.
+1. this brief;
+2. governing decisions;
+3. blueprint;
+4. verified current source/database/runtime truth;
+5. historical prose.
 
-Reports are evidence indexes, not unquestionable authority.
-
----
-
-# 3. Phase 3 Closure Claims to Independently Test
-
-The closure executor recommends GREEN and claims:
-
-- all 16 eligible Self-Verses are canonical;
-- all 16 have valid top-level runtime projections;
-- all 16 are revision-matched;
-- the original 16 canonical Verses were untouched during Gate P;
-- all nine PINNED_LEGACY Verses remain isolated;
-- all four predefined Verses remain isolated;
-- W-1 structured owner mutation works;
-- W-2 ID-first creation works and fails closed;
-- W-3 recipe migration is atomic;
-- D-024 rollback recomputes under current rules;
-- D-023 prevents full-document and unknown-path injection;
-- the canonical provider is the actual runtime reader;
-- canonical rows never fall back to `builder_config`;
-- realtime client invalidation works end-to-end;
-- poller and drift systems operate correctly;
-- two genuine scheduled drift runs occurred at least 30 minutes apart;
-- the D-032 authority fallback preserves single-authority semantics;
-- all seven service-role wrappers have exact privileges;
-- private core/helper functions remain inaccessible;
-- Config Core history is append-only;
-- test Verse 208 was isolated and archived;
-- production ended drift-clean;
-- maintenance is OFF;
-- Phase 4 is unblocked;
-- no unresolved P0 or P1 remains.
-
-Attempt to verify or falsify every material claim.
+If product policy remains ambiguous, choose the narrowest fail-closed behavior and report the blocked decision. Do not widen access by inference.
 
 ---
 
-# 4. Known Areas Requiring Special Skepticism
+## 2. Findings in scope
 
-Do not assume these are defects. Investigate them carefully.
+### 2.1 P0 — CH-P0-01: cross-instance chat read boundary
 
-## 4.1 Client invalidation subscription warm-up race
+Current explicit room/channel chat reads:
 
-The closure report says the first two live invalidation broadcasts were missed because Supabase Realtime had not yet reached `SUBSCRIBED`. Later broadcasts succeeded.
+- accept caller-supplied room/channel coordinates;
+- prove at most that channel belongs to supplied room;
+- do not bind the room/channel to the request Verse;
+- may evaluate policy using the target channel's Verse;
+- may treat missing membership as member.
 
-Determine from actual frontend source and tests:
+Impact: horizontal authorization/BOLA exposure across Verse instances, including private or policy-restricted content when IDs become known.
 
-1. What is the exact sequence among:
-   - capability/revision fetch;
-   - channel creation;
-   - subscription request;
-   - `SUBSCRIBED`;
-   - post-subscription reconciliation;
-   - mutation broadcasts?
-2. If a mutation occurs after the initial capability fetch but before `SUBSCRIBED`, can its broadcast be permanently missed?
-3. Does the client re-fetch the authoritative revision immediately after the initial `SUBSCRIBED`, or only on reconnect/higher-revision events?
-4. Could the owner remain on a stale Command Panel until navigation or reconnect?
-5. Is the first `SUBSCRIBED` treated differently from a reconnect?
-6. Do existing frontend contract tests cover this exact race?
-7. Does the implementation coalesce and order revision updates correctly?
-8. Does it ever apply broadcast payload data directly rather than refetching?
+### 2.2 P0 — CH-P0-02: cross-instance chat write boundary
 
-Produce a precise event timeline from source.
+Current send path can validate a sender subaccount against one Verse while targeting room/channel IDs from another Verse. Missing membership on the target side can default to member before policy evaluation.
 
-Verdict guidance:
+Impact: cross-instance content injection, identity misattribution, policy bypass, and audit/integrity corruption.
 
-- If the initial subscription performs authoritative revision reconciliation and closes the gap, record PASS.
-- If an event can be lost during warm-up and leave the current page stale without an automatic reconciliation, classify it as at least P1 unless the binding architecture explicitly accepts that behavior.
-- Do not dismiss it merely because ephemeral broadcast loss is normal. Audit the application-level recovery contract.
+### 2.3 P0 — CH-P0-03: direct table exposure
 
-You may build a temporary `/tmp`-only harness using the existing pure controller to demonstrate the behavior. Do not edit repository tests.
+The recon found RLS disabled while anon/authenticated retain direct privileges on:
 
-## 4.2 Repository, remote and deployment divergence
+- verse_resources;
+- verse_resource_links;
+- verse_moderation_reports;
+- verse_moderation_actions;
+- verse_audit_events.
 
-The closure report states:
+Impact: the application service boundary may be bypassable through direct public-schema/PostgREST access.
 
-- deployed backend SHA:
-  `1812c82af9b8a12c9da937916fa6f0264f59ffbc`
-- local `main` HEAD at closure:
-  `4c2a57a3`
-- local `main` was eight commits ahead;
-- commits include documentation and two operator-tool fixes:
-  - `715d2956`
-  - `e673f87d`
+### 2.4 P1 — D-005-A: mark-channel-read authorization
 
-Independently determine:
+Current read-marker path binds channel to Verse but does not prove active membership, private-room membership, or channel read policy before upsert.
 
-1. Current local HEAD.
-2. Current `origin/main` using non-mutating inspection only.
-3. Current deployed backend SHA from `/health`.
-4. Exact commits between deployed SHA, `origin/main` and local HEAD.
-5. Exact files changed in those commits.
-6. Whether any change affects:
-   - server routes;
-   - workers;
-   - startup imports;
-   - runtime provider;
-   - Config Core writes;
-   - operator-only tooling;
-   - migrations or security.
-7. Whether the two fixed functions are genuinely unreachable from deployed request/worker paths.
-8. Whether beginning Phase 4 from the current remote/deployed state could lose or bypass the fixes.
-9. Whether the final closure report itself exists only locally.
+### 2.5 P1 — D-005-B: pin deletion scope
 
-Do not push or fetch. If remote truth cannot be determined without changing refs, use a non-mutating remote query such as `git ls-remote` if available and record the limitation.
+Current delete-pin path proves ownership of the path Verse but deletes by global pin ID without binding the pin/channel to that Verse.
 
-## 4.3 Sensitive working-tree evidence
+### 2.6 P1 — CH-ID-01: profile/subaccount projection identity
 
-The closure report states `docs/parkingLot.md` contains temporary Supabase Realtime tokens and must not be committed.
+Current live instances use the shared template aesthetic_club while profile projection branches compare template/verse type to channel_hub, so intended Channel Hub field policy may not run.
 
-Independently determine, without printing values:
+### 2.7 P1 — CH-RES-01: Resource channel-scope binding
 
-1. Whether the file is currently modified.
-2. Whether token-shaped material remains.
-3. Whether the file is tracked.
-4. Whether any token-bearing version entered any commit or reachable Git history.
-5. Whether `~/rora_pw.txt` still exists—check presence only; never read it.
-6. Whether password files, session cookie jars or authentication outputs exist inside the repository.
-7. Whether any `.env`, cookie or token material appears in Phase 3 commits.
+Channel Resource placement validates a nonempty scope ID and Resource Verse, but does not authoritatively prove that the target channel exists and belongs to the same Verse.
 
-Use content-safe reporting. Never include matching secret strings.
+### 2.8 P1 — CH-ACC-01: access-request target scoping
 
-Treat:
+Access request creation/resolution may not bind channel/request robustly to the path Verse. Approval changes status but does not necessarily grant access.
 
-- durable secret committed to Git as P0/P1 depending on exposure;
-- ephemeral token only in an uncommitted working-tree file as cleanup-required;
-- absence from history as an important containment proof.
+Required security closure:
 
-Do not revert or delete anything.
+- fix target/request scoping;
+- do not invent grant semantics;
+- if safe grant semantics are not already established, return an honest typed unsupported/unavailable result or keep the action unavailable;
+- record the owner/product decision still required.
 
-## 4.4 Missing Gate L PostgreSQL regression path
+---
 
-The report says a production-column bug escaped because the Gate L PG proof did not exercise:
+## 3. Explicit non-goals
 
-`configAuthorityFallbackService.verify()`
+- No canonical visual redesign.
+- No CSS/layout/component restyling.
+- No alternative layouts or Layout Profile work.
+- No Runtime Model extraction or action-registry migration.
+- No full relationship-contract/participation implementation.
+- No new role taxonomy or capability resolver.
+- No Command Panel v2.
+- No notification system.
+- No general Resource Core redesign.
+- No message reactions, editing, deletion, slow mode, mute, or unrelated content features.
+- No opportunistic cleanup.
+- No production exploit attempt.
+- No production data repair unless a separate finding proves corrupted data and the owner explicitly authorizes it.
+- No deployment or production migration before the review gate.
 
-Determine:
+---
 
-1. Whether current tests now exercise the real service `verify()` path against PostgreSQL.
-2. Whether `readLatestVerseEvent` uses the correct `occurred_at` column.
-3. Whether the operator tool’s full:
-   - plan;
-   - apply;
-   - verify legacy;
-   - return to canonical;
-   - verify canonical
-   path is covered against real disposable PostgreSQL.
-4. Whether the live proof alone is sufficient under the binding brief.
-5. Whether the missing regression test should block Phase 3 closure.
+## 4. Execution doctrine
 
-Do not add the test. State the exact smallest test addition needed if coverage remains absent.
+Use a finding-family workflow:
 
-## 4.5 Test Verse 208 final classification
+1. Validate the finding from source and the safest available local/ephemeral reproducer.
+2. State the intended invariant.
+3. Identify all sibling/bypass paths.
+4. Propose the smallest coherent correction.
+5. Add focused positive and negative tests.
+6. Apply the correction.
+7. Rerun the original reproducer.
+8. Test nearby bypasses and legitimate behavior.
+9. Review the diff for permission widening, legacy regression, and unrelated changes.
+10. Commit only after the family is green.
 
-The report makes several potentially overlapping claims:
+Treat CH-P0-01 and CH-P0-02 as one shared identity/authorization boundary family because they likely require the same authoritative target resolver and fail-closed actor policy. Keep CH-P0-03 as a separate database-security family.
 
-- Verse 208 was archived.
-- It ended with legacy authority.
-- its Config Core history remains preserved;
-- canonical row count returned to 16;
-- non-canonical config-row count is reported as zero.
+Do not process unrelated findings in parallel if they modify the same service/model/migration harness.
 
-Reconcile actual production truth:
+---
 
-1. Does Verse 208 exist?
-2. Is its status exactly `archived`?
-3. Is it enterable through runtime routes?
-4. What is its current authority?
-5. Does a current `verse_configs` row remain?
-6. How many revision and event history rows remain?
-7. Does it have an active or archived recipe instance?
-8. Can it appear in discovery, owner lists or normal runtime entry?
-9. Does it participate in canonical drift scans?
-10. Is its residual state consistent with D-032 and the brief?
-11. Do report §§11 and 37 agree with actual data?
+## 5. Gate A — Baseline, threat model, and safe reproducer plan
 
-Do not modify or remove it.
+Before editing:
 
-## 4.6 D-025 versus D-027 evidence semantics
+1. Record branch, HEAD, worktree status, runtime versions, and current production deployed SHA/flags read-only.
+2. Preserve unrelated user changes.
+3. Reconfirm each finding against current source.
+4. Build a target graph:
+   - request Verse;
+   - room;
+   - channel;
+   - message/read/pin/Resource/request;
+   - sender subaccount;
+   - actor user;
+   - active Verse membership;
+   - private-room membership;
+   - channel read/write policy.
+5. Inventory every caller-supplied coordinate accepted by:
+   - /verses/chat/*;
+   - room/channel/message/read/pin routes;
+   - Resource channel-scope routes;
+   - access-request routes;
+   - profile/subaccount serialization.
+6. Identify all model functions that can bypass service-level authorization.
+7. Create a local/ephemeral fixture with at least:
+   - Verse A and Verse B;
+   - owner A/owner B;
+   - member A/member B;
+   - nonmember;
+   - public and private rooms;
+   - member/mod/owner read/write policies;
+   - sender subaccounts for both Verses;
+   - messages, read markers, pins, Resources, and access requests.
+8. Define safe exploit assertions without touching production.
 
-The report uses “A” in two ways:
+Stop if the current code no longer matches the recon materially; update the finding map before patching.
 
-- current stored projection in its present A=B=C calculation;
-- true historical pre-cutover served state, which it says is unrecoverable.
+---
 
-Determine:
+## 6. Gate B — Authoritative chat target and actor boundary
 
-1. What D-025 originally defined as A, B and C.
-2. Whether current parity genuinely satisfies D-025 or only D-027 compensation.
-3. Whether D-027 was recorded before/after the evidence loss.
-4. Whether the product owner/captain explicitly accepted D-027 compensation.
-5. Whether the final report clearly preserves the permanent limitation.
-6. Whether any report wording incorrectly implies historical neutrality was proven.
+### 6.1 Required invariant
 
-Do not attempt backup restoration or PITR access.
+For every canonical explicit-ID chat request:
 
-## 4.7 Original protected-Verse isolation
+request Verse = room Verse = channel Verse = message Verse-by-hierarchy = sender subaccount Verse.
 
-Independently verify:
+The actor must have:
 
-- the 16 original canonical Verses;
-- all nine PINNED_LEGACY Verses;
-- all four predefined Verses.
+- active Verse membership unless a separately proven public-preview read lane applies;
+- private-room membership when required;
+- a real current role derived from the target Verse;
+- channel read or write policy permission;
+- sender subaccount owned by the actor and bound to the target Verse for writes.
 
-Determine whether Gate P altered any original Verse’s:
+Missing evidence fails closed.
 
-- `builder_config`;
-- canonical config;
-- config revision;
-- compiled projection;
-- authority;
-- status;
-- recipe instance;
-- revision history;
-- event history.
+### 6.2 Resolver design
 
-Use timestamps, revision/event ownership, IDs and available pre-window baselines. Report aggregate-safe
+Create or consolidate one authoritative resolver/service boundary that:
+
+1. normalizes numeric/string identifiers safely;
+2. loads room and channel through relational ownership;
+3. verifies channel.room_id = room.id;
+4. verifies room.verse_id = request verse_id;
+5. derives target Verse only from authoritative rows, never caller assertion;
+6. resolves active membership for actor + target Verse;
+7. never defaults missing membership to member;
+8. resolves private-room membership;
+9. evaluates read/write/posting policy after identity binding;
+10. validates sender subaccount belongs to actor + target Verse;
+11. returns a typed, content-minimizing denial;
+12. exposes no target existence distinction to unauthorized callers where that would leak private structure.
+
+Reuse existing helpers where their contracts are correct. Do not create competing authorization logic.
+
+### 6.3 Apply to every sibling path
+
+Audit and update as necessary:
+
+- explicit room-only reads;
+- explicit channel reads;
+- message send;
+- presence heartbeat/active presence;
+- summary endpoints;
+- read/unread calculations;
+- message lookup/reply/report if caller coordinates can diverge;
+- any legacy bridge that reaches the same model methods.
+
+Do not alter predefined/pinned-legacy behavior unless the same vulnerability exists there. If legacy identity lacks numeric live targets, keep it in an explicit isolated lane rather than weakening canonical checks.
+
+### 6.4 Required negative matrix
+
+At minimum prove:
+
+- owner A cannot read/write Verse B with Verse A request path;
+- member A cannot read/write Verse B;
+- nonmember cannot read/write known public or private target IDs unless an explicitly allowed public-preview read contract exists;
+- inactive membership denied;
+- private-room nonmember denied;
+- channel/room mismatch denied;
+- room/Verse mismatch denied;
+- sender subaccount/Verse mismatch denied;
+- sender subaccount/user mismatch denied;
+- missing membership denied;
+- unknown role denied;
+- member denied by mod/owner policy;
+- mod denied by owner policy;
+- reply/message target mismatch denied;
+- presence cannot be written cross-instance;
+- denial leaks no content.
+
+Positive matrix:
+
+- owner target Verse;
+- active member in member-open channel;
+- moderator in mod-open channel;
+- owner announcement;
+- valid private-room member;
+- valid sender subaccount;
+- legitimate predefined/legacy lane.
+
+---
+
+## 7. Gate C — D-005 read-marker and pin scope closure
+
+### 7.1 Mark read
+
+The mark-read service boundary must:
+
+- resolve channel -> room -> Verse authoritatively;
+- bind path Verse;
+- require active readable Verse membership;
+- require private-room access;
+- require channel read-policy permission;
+- upsert only actor + target channel;
+- remain idempotent;
+- fail closed on role lookup errors.
+
+Tests:
+
+- owner/member/mod positive where readable;
+- inactive/nonmember/private-room outsider negative;
+- member denied by mod/owner read policy;
+- mismatched Verse/channel;
+- missing channel;
+- repeated update;
+- no row created on denial.
+
+### 7.2 Delete pin
+
+Delete must be scoped by pin + Verse, and preferably channel hierarchy, in one authoritative operation.
+
+Tests:
+
+- same-Verse owner positive;
+- explicitly supported manager positive only if current product policy proves it;
+- ordinary member negative;
+- foreign Verse owner negative;
+- mismatched pin/channel/Verse negative;
+- repeated delete idempotent/not-found;
+- concurrent delete safe;
+- audit emitted exactly once only after confirmed delete.
+
+Do not authorize broader manager roles by assuming future Phase 8 capabilities.
+
+---
+
+## 8. Gate D — Resource/moderation/audit PostgreSQL privilege closure
+
+### 8.1 Pre-migration source audit
+
+For each of the five tables:
+
+1. Inventory every frontend direct Supabase access.
+2. Inventory backend service/model access.
+3. Inventory RPCs/triggers/functions.
+4. Determine whether any legitimate client flow currently depends on direct anon/authenticated table access.
+5. Determine required service-role SELECT/INSERT/UPDATE/DELETE.
+6. Inspect ownership, grants, default privileges, RLS policies, indexes, triggers, and foreign keys.
+
+If a legitimate direct client path exists, route it through the established backend service boundary or define a narrowly proven RLS policy. Never preserve broad grants merely for compatibility.
+
+### 8.2 Migration requirements
+
+Create one forward-only SQL migration with:
+
+- BEGIN/COMMIT;
+- SET LOCAL lock_timeout;
+- SET LOCAL statement_timeout;
+- explicit ALTER TABLE ENABLE ROW LEVEL SECURITY;
+- FORCE ROW LEVEL SECURITY where consistent with repository posture and owner/function behavior;
+- REVOKE ALL or the exact unsafe privileges from PUBLIC, anon, and authenticated;
+- exact service_role grants only as required;
+- explicit policy posture;
+- append-only/audit protections preserved or strengthened;
+- default-privilege hardening so later table/function creation cannot silently reopen the surface;
+- idempotency;
+- comments explaining security intent;
+- no DML against production rows.
+
+Do not accidentally revoke backend function-owner access or break SECURITY DEFINER functions. Pin search_path on any new/evolved functions.
+
+### 8.3 Real PostgreSQL proof
+
+Using the final migration chain in ephemeral PostgreSQL, prove:
+
+- anon cannot SELECT/INSERT/UPDATE/DELETE protected rows;
+- authenticated cannot SELECT/INSERT/UPDATE/DELETE protected rows;
+- PUBLIC has no unsafe table privileges;
+- service_role can perform only the operations required by current backend paths;
+- owner/function execution remains correct;
+- RLS is enabled/forced as intended;
+- no broad policy exposes private rows;
+- default grants cannot reopen the tables;
+- repeat migration is idempotent;
+- clean install and upgrade-from-current both succeed;
+- table counts/data hashes remain unchanged by the migration;
+- moderation/report/audit/Resource backend positives pass;
+- private Resource signed access remains unchanged;
+- no Config Core privilege regression.
+
+### 8.4 PostgREST/direct-client proof
+
+In local/staging or another non-production safe environment, use anon and authenticated clients to prove direct table access is denied. Do not test the live production exposure adversarially before the migration is approved and applied.
+
+After an approved production apply, run only bounded negative probes that do not read/write row content, then verify legitimate application paths.
+
+---
+
+## 9. Gate E — Profile/subaccount identity projection
+
+### 9.1 Invariant
+
+Channel Hub profile/public-field policy must be selected from authoritative active recipe identity, not the shared template key aesthetic_club or an unreachable verseType comparison.
+
+### 9.2 Required correction
+
+- resolve recipe identity from verse_recipe_instances/current compiled manifest through the sanctioned provider;
+- preserve predefined/legacy profile behavior;
+- apply Channel Hub account/public-field policy consistently on entry, member list, profile view, and serialization;
+- never expose fields merely because policy resolution failed;
+- fail closed or use the narrow base projection on unknown identity;
+- avoid creating a second recipe-identity resolver.
+
+### 9.3 Tests
+
+- real live-coordinate shape: template aesthetic_club + active recipe channel_hub;
+- owner self-view;
+- member self-view;
+- member viewing another member;
+- nonmember/public preview;
+- private fields omitted;
+- allowed fields included;
+- unknown recipe fails narrow;
+- predefined/legacy behavior preserved;
+- account serialization/patch contract suites remain green.
+
+---
+
+## 10. Gate F — Resource channel-scope binding
+
+### 10.1 Invariant
+
+A Resource owned by Verse A may be placed at channel scope only when the target channel exists in Verse A and the actor has the current Resource-management capability recognized by existing backend policy.
+
+### 10.2 Correction
+
+- replace nonempty text scope validation with authoritative channel resolution;
+- bind channel -> room -> Verse;
+- reject foreign/missing/archived targets;
+- preserve Verse-wide placement;
+- preserve Resource ownership and signed/private visibility;
+- prevent direct model calls from bypassing the service check where feasible;
+- no cross-Verse Resource Core expansion.
+
+### 10.3 Tests
+
+- valid owner/manager same-Verse attach/detach;
+- member without manage permission denied;
+- foreign channel denied;
+- unknown channel denied;
+- archived channel denied or handled by explicit current policy;
+- Resource/Verse mismatch denied;
+- duplicate placement idempotent;
+- channel archive cleanup remains bounded;
+- signed private Resource access unchanged;
+- direct table/RLS negatives.
+
+---
+
+## 11. Gate G — Access-request scoping and honest semantics
+
+### 11.1 Mandatory security repair
+
+- bind request path Verse, target room/channel, request row, requester membership/subaccount, and resolver actor to one Verse;
+- reject foreign request IDs;
+- reject foreign channel IDs;
+- prevent duplicate open requests using current uniqueness;
+- expose no target content on denial;
+- ensure owner/mod review reads only scoped requests.
+
+### 11.2 Product-semantic boundary
+
+Do not assume that setting status=approved grants access.
+
+Choose one:
+
+1. If existing authoritative product docs/schema/tests prove the intended grant row/capability:
+   - implement the grant atomically with approval;
+   - test access before/after;
+   - audit exactly once.
+2. If not proven:
+   - keep request creation/review data safe;
+   - make approve unavailable/unsupported with an honest typed reason;
+   - remove misleading success semantics from backend/controller contract if necessary;
+   - record the owner decision required for later implementation.
+
+Never return success for an approval that does not change access.
+
+---
+
+## 12. Gate H — Security test architecture
+
+Create focused suites rather than only source-text assertions.
+
+### 12.1 Offline/service contracts
+
+Cover:
+
+- resolver call order;
+- fail-closed defaults;
+- typed errors;
+- no handler reaches a model write before authorization;
+- legacy/canonical branch separation;
+- profile identity projection;
+- access unsupported behavior where applicable.
+
+### 12.2 Ephemeral PostgreSQL proof
+
+Model the real production schema and final migration chain. Include:
+
+- two Verses;
+- cross-instance ID permutations;
+- membership/room/policy matrix;
+- Resource scope;
+- pin/read marker;
+- access request;
+- five-table grant/RLS matrix;
+- legitimate backend positives;
+- rollback/no-partial-write assertions.
+
+### 12.3 Application/API proof
+
+In non-production:
+
+- authenticated cross-instance requests denied;
+- same-instance positives succeed;
+- anon/auth direct table operations denied;
+- CSRF/session/auth middleware remains enforced;
+- errors do not leak target existence/content;
+- retries are safe.
+
+### 12.4 Required regression suites
+
+Run all existing:
+
+- Channel Hub runtime/serialization/policy/design/variant/account/moderation suites;
+- Resource Core contracts;
+- Command provider contracts;
+- Config Core/Phase 2 privilege proofs;
+- Phase 3 provider/writer/invalidation/security proofs;
+- compiler/catalog consistency;
+- backend syntax;
+- targeted frontend lint/build where relevant.
+
+Record exact commands and counts.
+
+---
+
+## 13. Gate I — Bypass and adversarial review
+
+After implementation, perform a fresh read-only adversarial review:
+
+1. Search for every route/model call that still accepts room/channel/message/pin/Resource/request IDs without Verse binding.
+2. Search for every role helper that defaults missing identity to member/guest/allowed.
+3. Search for service-role model methods callable without a service guard.
+4. Search for direct frontend Supabase access to protected tables.
+5. Enumerate identifier swaps across two Verses.
+6. Check archived/deleted/inactive targets.
+7. Check mixed numeric/string/UUID coercion.
+8. Check error-message information leakage.
+9. Check race windows and TOCTOU between authorization and mutation.
+10. Check policies/grants/default privileges after migration reapply.
+11. Review the complete diff for access widening.
+12. Confirm no UI hiding is counted as a security control.
+
+Every remaining bypass must be fixed or explicitly block GREEN.
+
+---
+
+## 14. Gate J — Pre-production review checkpoint
+
+Before any production mutation:
+
+1. Commit the bounded source/test/migration changes.
+2. Produce a pre-production report.
+3. Record migration checksums.
+4. Record exact final function/table/grant/RLS inventory.
+5. Record clean-install, upgrade, repeat-idempotency, and zero-data-change proofs.
+6. Record all test results.
+7. Record working-tree status.
+8. Obtain implementation-captain review.
+9. Obtain explicit owner approval to apply/deploy.
+
+Stop here if approval is absent.
+
+---
+
+## 15. Optional Gate K — Production apply and bounded certification
+
+Execute only after explicit approval.
+
+Sequence:
+
+1. Confirm deployed SHA and maintenance/rollout posture.
+2. Record aggregate counts and grants read-only.
+3. Apply the exact reviewed migration with timeouts.
+4. Verify counts/hashes unchanged.
+5. Verify RLS/grants/default privileges.
+6. Deploy the exact reviewed backend SHA.
+7. Verify /health deployedSha and flags.
+8. Run bounded non-mutating negative direct-access checks.
+9. Use one isolated private test Verse for legitimate read/write/member/mod/owner flows.
+10. Prove cross-instance attempts fail without touching protected existing Verses.
+11. Verify Resource/moderation/audit legitimate flows.
+12. Verify profile field projection with sanitized assertions.
+13. Verify no new drift/alerts.
+14. Archive/remove test data through the approved lifecycle.
+15. Produce final closure report.
+
+Do not probe private production content or reuse known vulnerable coordinates from real Verses.
+
+---
+
+## 16. Files and architecture likely in scope
+
+Discover exact current paths before editing. Expected areas:
+
+- backend-logic/verseArch/verseService.js
+- backend-logic/verseArch/verseModel.js
+- backend runtime-context/controller/routes
+- membership/subaccount/account policy and serialization
+- Resource controller/service/model/permissions
+- moderation/report/audit service/model/routes
+- Channel Hub and Resource schemas
+- backend-logic/scripts/sql/
+- ephemeral PostgreSQL support harness
+- Channel Hub policy/runtime/account/moderation/Resource tests
+- Phase 2/3 privilege/security proofs
+- route-capability registry only if a route's declaration is incorrect
+
+Do not touch frontend presentation except where an unsafe/misleading access-approval success response must be made honest. Prefer backend typed errors and defer visual treatment to the active Claude Design work.
+
+---
+
+## 17. Required error semantics
+
+Use existing typed-error conventions.
+
+Requirements:
+
+- unauthorized foreign/missing targets do not disclose sensitive existence;
+- invalid target hierarchy is not silently corrected;
+- missing membership never becomes member;
+- unsupported access approval says unsupported/unavailable, not approved;
+- database permission denial is expected and testable;
+- application errors contain no private content, tokens, or raw SQL;
+- legitimate stale/not-found distinctions remain only where safe.
+
+Document any new error code and every consumer.
+
+---
+
+## 18. Production data and privacy
+
+- No production row contents in logs/reports.
+- Aggregate counts and catalog metadata only before approval.
+- No live exploit reproduction.
+- No temporary weakening of RLS/grants.
+- No service-role key or session token output.
+- No direct table write tests in production.
+- No migration that rewrites Resource, moderation, audit, chat, membership, or config data.
+- If historical unauthorized access cannot be ruled out, record an incident-review recommendation; do not claim compromise without evidence.
+
+---
+
+## 19. Commit discipline
+
+Recommended bounded commits:
+
+1. chat target/actor boundary + tests;
+2. D-005 read/pin scope + tests;
+3. database privilege/RLS migration + PG proof;
+4. profile identity + Resource scope + tests;
+5. access-request scope/honesty + tests;
+6. combined adversarial matrix and documentation.
+
+Keep each commit reviewable. Do not mix formatting or unrelated refactors.
+
+---
+
+## 20. Required reports
+
+### 20.1 Pre-production report
+
+Write:
+
+docs/reports/self-verse-variant-layer/phase-04a-channel-hub-security-authority-preproduction-report.md
+
+Required sections:
+
+1. Executive verdict
+2. Scope and non-actions
+3. Context consumed
+4. Baseline and worktree
+5. Threat model
+6. Finding-by-finding root cause
+7. Chat boundary design
+8. D-005 closure
+9. PostgreSQL RLS/grant closure
+10. Profile identity closure
+11. Resource scope closure
+12. Access-request disposition
+13. Files/migrations changed
+14. Error semantics
+15. Offline/service tests
+16. Ephemeral PostgreSQL tests
+17. Application/API tests
+18. Full regressions
+19. Bypass review
+20. Migration checksums
+21. Clean install/upgrade/idempotency
+22. Zero-data-change proof
+23. Remaining risks/decisions
+24. Production apply plan
+25. Working-tree/commit state
+26. Exit ledger
+27. Recommended verdict
+
+### 20.2 Final report, only if production authorized
+
+Write:
+
+docs/reports/self-verse-variant-layer/phase-04a-channel-hub-security-authority-closure-report.md
+
+Add deployed SHA, migration apply evidence, production grant/RLS proof, bounded live certification, final counts, exact flags, no-private-data statement, and final GREEN/YELLOW/RED recommendation.
+
+---
+
+## 21. Exit criteria
+
+### GREEN
+
+- CH-P0-01 closed with authoritative Verse/room/channel/membership binding;
+- CH-P0-02 closed with sender/target Verse identity binding;
+- CH-P0-03 closed in migration/proof, and in production if final closure is requested;
+- missing membership fails closed everywhere in scope;
+- all sibling/bypass chat paths audited;
+- D-005-A closed;
+- D-005-B closed;
+- profile/subaccount projection uses authoritative recipe identity;
+- Resource channel placement is instance-scoped;
+- access-request rows/actions are instance-scoped;
+- approval never falsely claims access;
+- anon/authenticated direct table access denied;
+- legitimate backend owner/member/mod/Resource/moderation flows pass;
+- canonical/legacy/predefined isolation preserved;
+- clean install, upgrade, repeat-idempotency, and zero-data-change pass;
+- focused and full regressions pass;
+- no unresolved P0/P1 authorization finding remains in scope;
+- no production/private-data violation occurred.
+
+### YELLOW
+
+All P0s are closed, but a named P1 or product-semantic access-request decision remains. State exactly whether canonical visual implementation may begin and which functionality must remain disabled.
+
+### RED
+
+Any P0 remains, the migration weakens another boundary, legitimate isolation cannot be proven, production was probed/mutated outside authorization, private data leaked, or tests cannot establish the intended invariants.
+
+---
+
+## 22. Stop conditions
+
+Stop and report before continuing if:
+
+- a fix requires widening access;
+- a current direct-client flow depends on unsafe table grants and no safe backend path exists;
+- recipe identity is ambiguous enough to alter live instance behavior;
+- access approval requires an unmade product decision;
+- the same service method serves canonical and legacy lanes in a way that cannot be separated safely;
+- a migration would rewrite data;
+- a test needs real private production content;
+- unrelated worktree changes overlap the same code;
+- an unexpected P0 is found;
+- the production apply gate lacks explicit approval.
+
+---
+
+## 23. Final executor instruction
+
+Plan before editing. Treat this as an authorization-system correction, not a collection of conditionals.
+
+Bind every target to one Verse, derive every actor from authoritative membership, fail closed, seal direct database exposure, preserve legitimate behavior, test cross-instance permutations, and review every bypass.
+
+Use the smallest coherent patches that make the invariant obvious. Run the complete proof matrix. Produce the pre-production report and stop for review unless production application has been explicitly authorized after that report.

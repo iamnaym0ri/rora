@@ -1,0 +1,85 @@
+/* Channel Hub Switchboard — controls + status + skeleton (Phase 4A-R3A).
+ * ISOLATED under `.sbw`. */
+
+/* ── Control-truth affordances ─────────────────────────────────────────── */
+.sbw-control {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--sbw-font-body); font-size: 12px; line-height: 1.2;
+}
+.sbw-control-button {
+  height: 34px; padding: 0 13px; border-radius: var(--sbw-r-sm);
+  border: 1px solid var(--sbw-ember-dim); background: var(--sbw-ember-wash);
+  color: var(--sbw-ember); font-weight: 600; cursor: pointer;
+}
+.sbw-control-button:hover { background: rgba(240, 122, 75, 0.18); }
+.sbw-control-chip {
+  height: 28px; padding: 0 10px; border-radius: var(--sbw-r-pill);
+  border: 1px solid var(--sbw-line-strong); background: var(--sbw-elevated);
+  color: var(--sbw-text-dim); cursor: pointer;
+}
+.sbw-control-chip:hover { color: var(--sbw-text); border-color: var(--sbw-ember-dim); }
+
+/* Inert truths: visible, explained, never a clickable success. */
+.sbw-control-inert { cursor: default; }
+.sbw-control-unavailable {
+  padding: 4px 10px; border-radius: var(--sbw-r-sm);
+  border: 1px dashed var(--sbw-line-strong); background: var(--sbw-sunken);
+  color: var(--sbw-text-mute); flex-wrap: wrap;
+}
+.sbw-control-error {
+  padding: 4px 10px; border-radius: var(--sbw-r-sm);
+  border: 1px solid rgba(224, 97, 110, 0.3); background: var(--sbw-danger-wash);
+  color: var(--sbw-danger); flex-wrap: wrap;
+}
+.sbw-control-reason { flex-basis: 100%; font-size: 11px; color: var(--sbw-text-mute); font-weight: 400; }
+
+/* ── Status (banner + full panel) ──────────────────────────────────────── */
+.sbw-status { display: flex; gap: 12px; align-items: flex-start; }
+.sbw-status-banner {
+  flex: 0 0 auto;
+  margin: 10px 14px 0; padding: 10px 14px;
+  border-radius: var(--sbw-r-md); border: 1px solid var(--sbw-line-strong);
+  background: var(--sbw-panel);
+}
+.sbw-status-panel {
+  flex: 1 1 auto; margin: 0; align-items: center; justify-content: center;
+  flex-direction: column; text-align: center; gap: 14px; padding: 48px 32px;
+}
+.sbw-status-icon { flex: 0 0 auto; margin-top: 1px; color: var(--sbw-text-mute); }
+.sbw-status-text { min-width: 0; }
+.sbw-status-title { margin: 0; font-family: var(--sbw-font-identity); font-weight: 600; font-size: 14px; color: var(--sbw-text); }
+.sbw-status-panel .sbw-status-title { font-size: 19px; }
+.sbw-status-body { margin: 3px 0 0; font-size: 12.5px; color: var(--sbw-text-mute); line-height: 1.5; }
+.sbw-status-panel .sbw-status-body { font-size: 13.5px; max-width: 44ch; }
+
+.sbw-status-stale .sbw-status-icon { color: var(--sbw-gold); }
+.sbw-status-offline .sbw-status-icon { color: var(--sbw-text-dim); }
+.sbw-status-error .sbw-status-icon, .sbw-status-unavailable .sbw-status-icon { color: var(--sbw-danger); }
+.sbw-status-denied .sbw-status-icon, .sbw-status-recipe .sbw-status-icon { color: var(--sbw-rose); }
+.sbw-status-retry .sbw-status-icon, .sbw-status-auth .sbw-status-icon { color: var(--sbw-ember); }
+.sbw-status-reset .sbw-status-icon { color: var(--sbw-iris); }
+
+/* ── Skeleton (single coherent startup; no content flash) ──────────────── */
+.sbw-skeleton { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: var(--sbw-wall-w) minmax(0, 1fr); overflow: hidden; }
+.sbw-skel-wall { border-right: 1px solid var(--sbw-line); background: var(--sbw-wall); padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+.sbw-skel-stage { background: var(--sbw-stage); padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+.sbw-skel-room { display: flex; flex-direction: column; gap: 8px; }
+.sbw-skel-node { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: var(--sbw-r-md); border: 1px solid var(--sbw-line-soft); }
+.sbw-skel-msg { display: flex; gap: 11px; }
+.sbw-skel-avatar { width: 32px; height: 32px; border-radius: 99px; flex: 0 0 auto; }
+.sbw-skel-msg-lines { flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; }
+.sbw-skel-line, .sbw-skel-avatar {
+  background: linear-gradient(90deg, var(--sbw-panel) 25%, var(--sbw-elevated) 37%, var(--sbw-panel) 63%);
+  background-size: 400% 100%; border-radius: 6px;
+  animation: sbw-shimmer 1.4s ease infinite;
+}
+.sbw-skel-title { width: 40%; height: 10px; }
+.sbw-skel-roomname { width: 55%; height: 9px; }
+.sbw-skel-node-name { width: 70%; height: 12px; }
+.sbw-skel-node-preview { width: 90%; height: 10px; }
+.sbw-skel-mast { width: 45%; height: 16px; }
+.sbw-skel-msg-a { width: 30%; height: 11px; }
+.sbw-skel-msg-b { width: 82%; height: 11px; }
+.sbw-skel-composer { width: 100%; height: 42px; margin-top: auto; }
+@keyframes sbw-shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .sbw-skel-line, .sbw-skel-avatar { animation: none; } }

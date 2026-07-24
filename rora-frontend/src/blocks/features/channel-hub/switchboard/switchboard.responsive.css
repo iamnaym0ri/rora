@@ -1,0 +1,146 @@
+/* Channel Hub Switchboard — responsive recomposition (Phase 4A-R3A).
+ *
+ * Owned by the shell's OWN inline size via container queries — not a JS viewport
+ * check — so the RESPONSIVE_MATRIX holds wherever the shell is embedded and at
+ * 200% zoom (which halves the effective CSS px width and adopts the phone
+ * composition). Component state only sets [data-phone-view] + [data-context].
+ *
+ * Bands (shell inline-size):
+ *   >= 1300   full desktop; context pane docks as a third column when open.
+ *   1000–1299 wall + stage; context OVERLAYS the stage; compact header.
+ *   620–999   wall → live ribbon; stage primary; context = bottom sheet.
+ *   < 620     phone: bar + chip strip + floor/stage sequential + sheets + Exit.
+ */
+
+/* Context pane default = contextual overlay (never a permanent rail). */
+.sbw-context {
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: min(360px, 88%);
+  z-index: 20;
+  box-shadow: var(--sbw-shadow-lift);
+}
+
+/* ── >= 1300: dock the context pane as a real third column when open ────── */
+@container sbw (min-width: 1300px) {
+  .sbw-body {
+    --sbw-dock-capable: 1;
+    --sbw-dock-context-coexist: 0;
+  }
+  .sbw-node-dock { display: inline-flex; }
+  .sbw-shell[data-dock="active"][data-context="none"] .sbw-body {
+    grid-template-columns: var(--sbw-wall-w) minmax(0, 1fr) var(--sbw-dock-w);
+    grid-template-areas: "wall stage dock";
+  }
+  .sbw-shell[data-dock="active"][data-context="none"] .sbw-dock {
+    display: flex;
+  }
+  .sbw-shell[data-context]:not([data-context="none"]) .sbw-body {
+    grid-template-columns: var(--sbw-wall-w) minmax(0, 1fr) var(--sbw-context-w);
+    grid-template-areas: "wall stage context";
+  }
+  .sbw-shell[data-context]:not([data-context="none"]) .sbw-context {
+    position: relative;
+    grid-area: context;
+    width: auto;
+    box-shadow: none;
+  }
+}
+
+/* Standard desktop has room for either contextual side surface, not both. */
+@container sbw (min-width: 1300px) and (max-width: 1599.98px) {
+  .sbw-shell[data-context]:not([data-context="none"]) .sbw-dock { display: none; }
+  .sbw-shell[data-context]:not([data-context="none"]) .sbw-node-dock { display: none; }
+}
+
+/* Truly wide: Stage, live dock, and Context can coexist without crushing Stage. */
+@container sbw (min-width: 1600px) {
+  .sbw-body { --sbw-dock-context-coexist: 1; }
+  .sbw-shell[data-dock="active"][data-context]:not([data-context="none"]) .sbw-body {
+    grid-template-columns:
+      var(--sbw-wall-w)
+      minmax(0, 1fr)
+      var(--sbw-dock-w)
+      var(--sbw-context-w);
+    grid-template-areas: "wall stage dock context";
+  }
+  .sbw-shell[data-dock="active"][data-context]:not([data-context="none"]) .sbw-dock {
+    display: flex;
+  }
+  .sbw-shell[data-context]:not([data-context="none"]) .sbw-node-dock {
+    display: inline-flex;
+  }
+}
+
+/* ── 1000–1299: compact header; context stays an overlay ───────────────── */
+@container sbw (max-width: 1299.98px) {
+  .sbw-mast-descriptor { display: none; }
+}
+
+/* ── 620–999: tablet — wall becomes the live ribbon, stage primary ─────── */
+@container sbw (max-width: 999.98px) {
+  .sbw-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr); /* auto ribbon + filling stage; no stretch gap */
+    grid-template-areas: "ribbon" "stage";
+  }
+  .sbw-ribbon { display: flex; grid-area: ribbon; }
+  .sbw-wall { display: none; }
+  .sbw-stagewrap { grid-area: stage; }
+  .sbw-context { width: min(420px, 92%); }
+}
+
+/* ── < 620: phone — sequential floor/stage, chip strip, bottom sheets ──── */
+@container sbw (max-width: 619.98px) {
+  .sbw-mast { padding: 0 12px; gap: 10px; }
+  .sbw-mast-context { display: none; }
+  .sbw-mast-presence-word { display: none; }
+  .sbw-mast-invite .sbw-control-label,
+  .sbw-mast-command-label,
+  .sbw-mast-exit-label { display: none; }
+  /* 44px critical targets on phone (a11y touch minimum). */
+  .sbw-mast-command, .sbw-mast-exit { height: 44px; min-width: 44px; padding: 0 11px; justify-content: center; }
+
+  .sbw-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr); /* auto ribbon + filling main; no stretch gap */
+    grid-template-areas: "ribbon" "main";
+  }
+  .sbw-ribbon { display: flex; grid-area: ribbon; }
+  .sbw-ribbon-floor, .sbw-ribbon-chip { min-height: 40px; }
+
+  /* Both floor (wall) and stage occupy the single main cell; [data-phone-view]
+     picks which one shows. Never a squeezed desktop rail. */
+  .sbw-wall, .sbw-stagewrap { grid-area: main; min-width: 0; }
+  .sbw-wall { border-right: none; }
+
+  .sbw-shell[data-phone-view="floor"] .sbw-wall { display: flex; }
+  .sbw-shell[data-phone-view="floor"] .sbw-stagewrap { display: none; }
+  .sbw-shell[data-phone-view="channel"] .sbw-wall { display: none; }
+  .sbw-shell[data-phone-view="channel"] .sbw-stagewrap { display: flex; }
+
+  /* Context surfaces become bottom sheets. */
+  .sbw-context {
+    position: fixed;
+    inset: auto 0 0 0;
+    top: auto;
+    width: auto;
+    max-height: 82%;
+    border-left: none;
+    border-top: 1px solid var(--sbw-line-strong);
+    border-radius: 16px 16px 0 0;
+    z-index: 40;
+  }
+
+  .sbw-stage-mast { padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+  .sbw-msglist { padding: 12px; }
+  .sbw-stage-foot { padding: 10px 12px 14px; }
+}
+
+/* ── <= 360: smallest phone — protect against horizontal overflow ──────── */
+@container sbw (max-width: 360px) {
+  .sbw-mast-presence { display: none; }
+  .sbw-stage-mast-tools { gap: 4px; }
+  .sbw-stage-ctxtoggle-label { display: none; }
+  .sbw-stage-ctxtoggle { padding: 0 9px; min-width: 40px; justify-content: center; }
+}
