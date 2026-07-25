@@ -43,7 +43,6 @@ import {
 import {
   resolveChannelHubPresentation,
   CHANNEL_HUB_PRESENTATION,
-  CHANNEL_HUB_PERSISTED_PRESENTATION,
 } from "../verseArch/channelHub/presentationSelection.js";
 
 let pass = 0;
@@ -151,22 +150,22 @@ test("a leaky locked placeholder is rejected by strict Zod", () => {
   assert.throws(() => switchboardWallSummarySchema.parse(wall));
 });
 
-test("presentation axis resolves to the exact key via the REAL resolver", () => {
+test("presentation axis resolves canonically via the REAL resolver", () => {
   const instance = (persisted) => ({
     status: "active",
     recipe_key: "channel_hub",
     runtime_flags: persisted ? { presentation: { channel_hub: persisted } } : {},
   });
   const cases = [
-    ["legacy_off", resolveChannelHubPresentation({ instance: instance(null), switchboardEnabled: false }), CHANNEL_HUB_PRESENTATION.LEGACY],
-    ["switchboard_on", resolveChannelHubPresentation({ instance: instance(CHANNEL_HUB_PERSISTED_PRESENTATION.SWITCHBOARD_V2), switchboardEnabled: true }), CHANNEL_HUB_PRESENTATION.SWITCHBOARD_V2],
-    ["unknown_value", resolveChannelHubPresentation({ instance: instance("bogus"), switchboardEnabled: true }), CHANNEL_HUB_PRESENTATION.LEGACY],
-    ["global_kill", resolveChannelHubPresentation({ instance: instance(CHANNEL_HUB_PERSISTED_PRESENTATION.SWITCHBOARD_V2), switchboardEnabled: false }), CHANNEL_HUB_PRESENTATION.LEGACY],
+    ["no_metadata", resolveChannelHubPresentation({ instance: instance(null) }), CHANNEL_HUB_PRESENTATION.SWITCHBOARD_V2],
+    ["canonical_metadata", resolveChannelHubPresentation({ instance: instance("switchboard_v2") }), CHANNEL_HUB_PRESENTATION.SWITCHBOARD_V2],
+    ["unknown_metadata", resolveChannelHubPresentation({ instance: instance("bogus") }), CHANNEL_HUB_PRESENTATION.SWITCHBOARD_V2],
+    ["obsolete_env_value", resolveChannelHubPresentation({ instance: instance("channel_hub_legacy"), switchboardEnabled: false }), CHANNEL_HUB_PRESENTATION.SWITCHBOARD_V2],
   ];
   for (const [name, got, want] of cases) assert.equal(got, want, `${name}: ${got} != ${want}`);
   // Non-Channel-Hub / inactive lanes resolve to null (unchanged behavior).
-  assert.equal(resolveChannelHubPresentation({ instance: { status: "active", recipe_key: "reader" }, switchboardEnabled: true }), null);
-  assert.equal(resolveChannelHubPresentation({ instance: { status: "archived", recipe_key: "channel_hub" }, switchboardEnabled: true }), null);
+  assert.equal(resolveChannelHubPresentation({ instance: { status: "active", recipe_key: "reader" } }), null);
+  assert.equal(resolveChannelHubPresentation({ instance: { status: "archived", recipe_key: "channel_hub" } }), null);
 });
 
 test("presentation scene metadata matches the real resolver output", () => {
@@ -176,10 +175,10 @@ test("presentation scene metadata matches the real resolver output", () => {
     runtime_flags: persisted ? { presentation: { channel_hub: persisted } } : {},
   });
   const axisToInstance = {
-    legacy_off: { instance: instance(null), switchboardEnabled: false },
-    switchboard_on: { instance: instance(CHANNEL_HUB_PERSISTED_PRESENTATION.SWITCHBOARD_V2), switchboardEnabled: true },
-    unknown_value: { instance: instance("bogus"), switchboardEnabled: true },
-    global_kill: { instance: instance(CHANNEL_HUB_PERSISTED_PRESENTATION.SWITCHBOARD_V2), switchboardEnabled: false },
+    no_metadata: { instance: instance(null) },
+    canonical_metadata: { instance: instance("switchboard_v2") },
+    unknown_metadata: { instance: instance("bogus") },
+    obsolete_env_value: { instance: instance("channel_hub_legacy"), switchboardEnabled: false },
   };
   for (const scene of catalog) {
     if (!scene.presentation) continue;

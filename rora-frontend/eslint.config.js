@@ -23,7 +23,15 @@ export default [
     },
     rules: {
       ...js.configs.recommended.rules,
-      ...reactHooks.configs.recommended.rules,
+      // ESLint 10 adds this rule to `recommended`. Keep the established lint
+      // floor stable; adopting it and repairing unrelated legacy assignments
+      // belongs to a separate cleanup.
+      'no-useless-assignment': 'off',
+      // Preserve the pre-v7 repository lint contract. Hooks 7 expands its
+      // `recommended` preset with React Compiler rules; adopting those rules
+      // is a separate codebase-wide migration, not dependency remediation.
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'warn',
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
       'react-refresh/only-export-components': [
         'warn',

@@ -6,7 +6,7 @@
 
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router";
 import toast from "react-hot-toast";
 import { BookOpen, ChevronLeft, ChevronRight, Settings, Settings2, SquarePen, X } from "lucide-react";
 import axios from "../axios.jsx";

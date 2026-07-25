@@ -218,10 +218,10 @@ export const REQUIRED_CANONICAL_SCENES = Object.freeze([
   "SB-CTX-REFERENCE",
   "SB-CTX-COMMAND-HANDOFF",
   "SB-CTX-OWNER-CONTRAST",
-  "SB-PRES-LEGACY-OFF",
-  "SB-PRES-UNKNOWN-VALUE",
-  "SB-PRES-GLOBAL-KILL",
-  "SB-PRES-SWITCHBOARD-ON",
+  "SB-PRES-NO-METADATA",
+  "SB-PRES-UNKNOWN-METADATA",
+  "SB-PRES-OBSOLETE-ENV",
+  "SB-PRES-CANONICAL",
   "SB-DEFERRED-R7-DOCK-REFERENCE",
 ]);
 
@@ -261,7 +261,7 @@ export const R3_HANDOFF = Object.freeze({
     "all VISUAL_ACCEPTANCE_RULES; reject all §9.2 design-language failures.",
     "control-truth per CONTROL_TRUTH_LEDGER; no fixture role/control label acts as authority.",
     "semantic-state precedence: authorized deep link → authorized resume → first-entry floor; global Exit without Back trap; dock inactive.",
-    "presentation resolution: consume server presentationKey at exactly one branch; legacy/unknown/global-kill → legacy.",
+    "presentation resolution: consume server presentationKey at exactly one branch; eligible Channel Hubs mount Switchboard only for the exact canonical key and show honest unavailable truth while the public key is unresolved or malformed.",
     "ACCESSIBILITY_CONTRACT (certified in R3/R6, not R1B).",
   ],
   pixelBaselineBinding: "When R3 builds production components, bind Playwright/visual baselines per scene×viewport using this catalog's scene IDs and REQUIRED_VIEWPORTS. R1B does not create pixel baselines because no production shell exists yet.",
@@ -296,7 +296,7 @@ export function axisCoverageDescriptors() {
     navigation: "first",
     controlTruth: "real",
     responsive: "1440",
-    presentation: "legacy_off",
+    presentation: "no_metadata",
     scale: { channels: 8, messages: 80, members: 24 },
   };
   const out = [];

@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Compass, LibraryBig, MoreHorizontal, Plus, Settings, Settings2, SquarePen, Star, Users } from "lucide-react";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
 import { HeartI } from "../../assets/svg.jsx";

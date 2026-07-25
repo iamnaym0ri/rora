@@ -20,7 +20,7 @@ import {
   X,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router";
 import axios from "../axios.jsx";
 import starIcon from "../assets/star.png";
 import MainProvider from "./MainContext.jsx";

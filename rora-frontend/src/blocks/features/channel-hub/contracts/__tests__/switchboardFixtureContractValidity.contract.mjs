@@ -192,14 +192,14 @@ await test("malformed authority-bearing, unbounded, and unknown fields are rejec
   assert.equal(wrongVersion.ok, false);
 });
 
-await test("presentation scene metadata resolves unknown/global-kill/legacy to legacy", () => {
+await test("presentation scene metadata is canonical for every eligible input", () => {
   // Backend proof binds this to the real resolver; here we assert the fixture
-  // metadata is internally consistent with the locked semantics.
+  // metadata is internally consistent with the canonical semantics.
   const expected = {
-    "SB-PRES-LEGACY-OFF": "channel_hub_legacy",
-    "SB-PRES-UNKNOWN-VALUE": "channel_hub_legacy",
-    "SB-PRES-GLOBAL-KILL": "channel_hub_legacy",
-    "SB-PRES-SWITCHBOARD-ON": "channel_hub_switchboard_v2",
+    "SB-PRES-NO-METADATA": "channel_hub_switchboard_v2",
+    "SB-PRES-UNKNOWN-METADATA": "channel_hub_switchboard_v2",
+    "SB-PRES-OBSOLETE-ENV": "channel_hub_switchboard_v2",
+    "SB-PRES-CANONICAL": "channel_hub_switchboard_v2",
   };
   for (const [id, key] of Object.entries(expected)) {
     const scene = catalog.find((s) => s.id === id);

@@ -16,7 +16,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
 import MentionRichText from "../components/MentionRichText.jsx";

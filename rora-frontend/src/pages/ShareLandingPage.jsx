@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router";
 import axios from "../axios.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";

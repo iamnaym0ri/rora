@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router";
 import LoadingState from "../components/LoadingState.jsx";
 import MainShell from "../main/MainShell.jsx";
 import ProfileSection from "../main/sections/ProfileSection.jsx";

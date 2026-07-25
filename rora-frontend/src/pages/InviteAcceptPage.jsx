@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router";
 import axios from "../axios.jsx";
 import { useAuth } from "../useAuth.js";
 import { resolveVerseEntryPath } from "../main/utils/verseEntryPath.js";

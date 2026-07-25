@@ -288,7 +288,7 @@ test.describe("R6A modal focus containment", () => {
     expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false);
   });
 
-  test("presentation fallback while context is open leaves no trapped focus", async ({ page }) => {
+  test("presentation authority failure while context is open leaves no trapped focus or historical UI", async ({ page }) => {
     await mockIntegration(page);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(integrationUrl({ target: { roomId: 501, channelId: 9001 } }));
@@ -300,6 +300,8 @@ test.describe("R6A modal focus containment", () => {
     await expect(page.locator(".sbw-context")).toHaveCount(0);
     // The whole Switchboard unmounted cleanly; nothing throws, no modal remains.
     await expect(page.locator("[data-channel-hub-presentation='switchboard']")).toHaveCount(0);
+    await expect(page.locator(".layout-chat-hub")).toHaveCount(0);
+    await expect(page.locator("[data-channel-hub-presentation-state='unavailable']")).toHaveCount(1);
   });
 });
 

@@ -90,11 +90,12 @@ function transportError(status, extras = {}) {
   });
 }
 
-await test("the one selector accepts only the exact public Switchboard key", () => {
+await test("eligible Channel Hubs use Switchboard or honest unavailable truth", () => {
   const selected = selectChannelHubPresentation({
     blockMode: "self_verse",
     recipeKey: "channel_hub",
     presentationKey: CHANNEL_HUB_PUBLIC_PRESENTATION.SWITCHBOARD_V2,
+    presentationStatus: "ready",
   });
   assert.equal(selected.family, CHANNEL_HUB_PRESENTATION_FAMILY.SWITCHBOARD);
   assert.equal(selected.diagnostic, null);
@@ -103,20 +104,30 @@ await test("the one selector accepts only the exact public Switchboard key", () 
       blockMode: "self_verse",
       recipeKey: "channel_hub",
       presentationKey,
+      presentationStatus: "ready",
     });
-    assert.equal(result.family, CHANNEL_HUB_PRESENTATION_FAMILY.LEGACY);
+    assert.equal(result.family, CHANNEL_HUB_PRESENTATION_FAMILY.UNAVAILABLE);
     assert.ok(result.diagnostic);
   }
+  assert.deepEqual(selectChannelHubPresentation({
+    blockMode: "self_verse",
+    recipeKey: "channel_hub",
+    presentationKey: null,
+    presentationStatus: "loading",
+  }), {
+    family: CHANNEL_HUB_PRESENTATION_FAMILY.UNAVAILABLE,
+    diagnostic: "canonical_presentation_loading",
+  });
   assert.deepEqual(selectChannelHubPresentation({
     blockMode: "predefined",
     recipeKey: "channel_hub",
     presentationKey: CHANNEL_HUB_PUBLIC_PRESENTATION.SWITCHBOARD_V2,
-  }), { family: CHANNEL_HUB_PRESENTATION_FAMILY.LEGACY, diagnostic: null });
+  }), { family: CHANNEL_HUB_PRESENTATION_FAMILY.EXISTING, diagnostic: null });
   assert.deepEqual(selectChannelHubPresentation({
     blockMode: "self_verse",
     recipeKey: "reader",
     presentationKey: CHANNEL_HUB_PUBLIC_PRESENTATION.SWITCHBOARD_V2,
-  }), { family: CHANNEL_HUB_PRESENTATION_FAMILY.LEGACY, diagnostic: null });
+  }), { family: CHANNEL_HUB_PRESENTATION_FAMILY.EXISTING, diagnostic: null });
 });
 
 await test("locked wall parser accepts a bounded R2 page and clones it", () => {

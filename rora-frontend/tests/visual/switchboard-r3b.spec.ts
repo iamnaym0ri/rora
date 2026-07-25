@@ -126,15 +126,18 @@ async function mockLiveApi(page: Page, options: {
 
 function harnessUrl({
   presentation = SWITCHBOARD_KEY,
+  presentationStatus = "ready",
   target = null,
   role = "owner",
 }: {
   presentation?: string | null;
+  presentationStatus?: string;
   target?: { roomId: number; channelId: number } | null;
   role?: "owner" | "member";
 } = {}) {
   const params = new URLSearchParams();
   if (presentation != null) params.set("presentation", presentation);
+  params.set("presentationStatus", presentationStatus);
   if (role === "member") params.set("role", role);
   if (target) {
     params.set("room", String(target.roomId));
@@ -172,20 +175,33 @@ test.describe("R3B production branch and owner bridges", () => {
     expect(stageUrl.searchParams.get("channel_id")).toBe("9001");
   });
 
-  test("legacy/default/missing/unknown/global-kill public values never mount Switchboard or call R2", async ({ page }) => {
-    for (const [value, diagnostic] of [
-      [null, "public_value_unavailable"],
-      ["channel_hub_legacy", "legacy_selected"],
-      ["switchboard_v2", "unknown_public_value"],
-      ["unknown", "unknown_public_value"],
-    ] as const) {
+  test("missing or malformed public values render unavailable, never either Channel Hub renderer", async ({ page }) => {
+    for (const value of [null, "channel_hub_legacy", "switchboard_v2", "unknown"] as const) {
       const requests = await mockLiveApi(page);
       await page.goto(harnessUrl({ presentation: value }));
-      await expect(page.locator(".layout-chat-hub")).toHaveCount(1);
+      await expect(page.locator(".layout-chat-hub")).toHaveCount(0);
       await expect(page.locator(".sbw-shell")).toHaveCount(0);
-      await expect(page.locator(".verse-surface")).toHaveAttribute("data-channel-hub-presentation-fallback", diagnostic);
+      await expect(page.locator("[data-channel-hub-presentation-state='unavailable']")).toHaveCount(1);
+      await expect(page.getByText("No historical interface has been loaded.")).toHaveCount(1);
       expect(requests.filter((url) => url.includes("channel-hub/wall-summary"))).toHaveLength(0);
     }
+  });
+
+  test("delayed recipe state shows loading truth with zero historical flash, then mounts Switchboard once", async ({ page }) => {
+    await mockLiveApi(page);
+    await page.goto(harnessUrl({ presentation: null, presentationStatus: "loading" }));
+    await expect(page.locator("[data-channel-hub-presentation-state='loading']")).toHaveCount(1);
+    await expect(page.locator(".layout-chat-hub")).toHaveCount(0);
+    await expect(page.locator(".sbw-shell")).toHaveCount(0);
+
+    await page.evaluate((key) => {
+      (window as typeof window & { __R3B_SET_PRESENTATION__: (value: string) => void })
+        .__R3B_SET_PRESENTATION__(key);
+    }, SWITCHBOARD_KEY);
+    await waitForReady(page);
+    await expect(page.locator("[data-channel-hub-presentation='switchboard']")).toHaveCount(1);
+    await expect(page.locator(".layout-chat-hub")).toHaveCount(0);
+    await expect(page.locator("[data-channel-hub-presentation-state]")).toHaveCount(0);
   });
 
   test("one Command click and explicit Exit reach their existing owner intents once", async ({ page }) => {
@@ -267,7 +283,7 @@ test.describe("R3B production branch and owner bridges", () => {
     await expect(page.locator(".sbw-node")).toHaveCount(0);
   });
 
-  test("an in-flight Switchboard request is isolated when presentation/global-kill resolves to legacy", async ({ page }) => {
+  test("an in-flight Switchboard request is isolated when public presentation authority becomes invalid", async ({ page }) => {
     let markStarted!: () => void;
     let release!: () => void;
     const started = new Promise<void>((resolve) => { markStarted = resolve; });
@@ -287,7 +303,8 @@ test.describe("R3B production branch and owner bridges", () => {
       (window as typeof window & { __R3B_SET_PRESENTATION__: (value: string) => void })
         .__R3B_SET_PRESENTATION__("channel_hub_legacy");
     });
-    await expect(page.locator(".layout-chat-hub")).toHaveCount(1);
+    await expect(page.locator(".layout-chat-hub")).toHaveCount(0);
+    await expect(page.locator("[data-channel-hub-presentation-state='unavailable']")).toHaveCount(1);
     await expect(page.locator(".sbw-shell")).toHaveCount(0);
     release();
     await expect(page.getByText("must-not-flash")).toHaveCount(0);

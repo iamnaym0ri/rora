@@ -133,7 +133,7 @@ const SCENES = [
   { id: "27_dense_wall_active_composer", title: "30-channel dense wall with active composer", kind: "stage", channelCount: 30, composer: mapComposerViewModel(textReady("Talking in a busy Verse.")) },
   { id: "28_long_content_wrapping", title: "Long filename / text / error wrapping", kind: "composer", composer: mapComposerViewModel(rawVm({ draft: { text: longString("supercalifragilistic ", 30), replyToMessageId: null, attachments: [draftAttachment(ATTACHMENT_STAGE_PHASE.READY, { name: `${longString("really-long-filename-segment-", 6)}.png` })] } })) },
   { id: "29_phone_keyboard_focus", title: "Phone keyboard / focus composition", kind: "flow", viewport: { width: 390, height: 780 }, composer: mapComposerViewModel(textReady("Typing on a phone.")) },
-  { id: "30_legacy_fallback_unchanged_sender", title: "Legacy fallback with unchanged sender", kind: "flow", note: "The legacy Channel Hub presentation continues using /verses/chat/send; the Switchboard composer is not mounted there." },
+  { id: "30_presentation_unavailable_no_sender", title: "Presentation unavailable / no sender mounted", kind: "flow", note: "When canonical presentation authority is unavailable, neither Switchboard nor a historical Channel Hub sender is mounted." },
 ];
 
 export const composerScenes = Object.freeze(SCENES.map((s) => Object.freeze(s)));

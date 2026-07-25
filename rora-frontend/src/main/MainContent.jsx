@@ -1,4 +1,4 @@
-import { Outlet, useOutletContext } from "react-router-dom";
+import { Outlet, useOutletContext } from "react-router";
 import FeedSection from "./sections/FeedSection.jsx";
 import MessagesSection from "./sections/MessagesSection.jsx";
 import OverviewSection from "./sections/OverviewSection.jsx";

@@ -7,7 +7,8 @@ import path from "node:path";
 //   • standalone context harness — real controller + fixture transport (no
 //     network): lazy lifecycle, one surface, states, a11y, request counting.
 //   • integration harness — REAL SwitchboardRuntime + Axios (route-mocked):
-//     the production mount edge, composer coexistence, setup cue, legacy lane.
+//     the production mount edge, composer coexistence, setup cue, and
+//     presentation-unavailable lane.
 
 const SWITCHBOARD_KEY = "channel_hub_switchboard_v2";
 const EVIDENCE_DIR = path.resolve(
@@ -310,11 +311,13 @@ test.describe("R5B production mount edge", () => {
     await expect(trigger).toBeFocused(); // shell restores focus to the opener
   });
 
-  test("legacy lane mounts no Switchboard and no context systems", async ({ page }) => {
+  test("invalid public presentation mounts unavailable truth and no context systems", async ({ page }) => {
     const ctx = await mockIntegration(page);
     await page.goto(integrationUrl({ presentation: "channel_hub_legacy" }));
     await page.waitForTimeout(300);
     await expect(page.locator("[data-channel-hub-presentation='switchboard']")).toHaveCount(0);
+    await expect(page.locator(".layout-chat-hub")).toHaveCount(0);
+    await expect(page.locator("[data-channel-hub-presentation-state='unavailable']")).toHaveCount(1);
     await expect(page.locator(".sbw-stage-ctxtoggle")).toHaveCount(0);
     expect(ctx).toHaveLength(0);
   });

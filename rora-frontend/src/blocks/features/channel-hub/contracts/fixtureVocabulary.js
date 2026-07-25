@@ -67,10 +67,10 @@ export const HUB_FIXTURE_VOCABULARY = Object.freeze({
     "zoom_200",
   ]),
   presentation: Object.freeze([
-    "legacy_off",
-    "switchboard_on",
-    "unknown_value",
-    "global_kill",
+    "no_metadata",
+    "canonical_metadata",
+    "unknown_metadata",
+    "obsolete_env_value",
   ]),
 });
 
@@ -112,7 +112,7 @@ export const HUB_MINIMAL_FIXTURE_EXAMPLES = Object.freeze({
     navigation: "first",
     controlTruth: "real",
     responsive: "1440",
-    presentation: "switchboard_on",
+    presentation: "canonical_metadata",
     scale: Object.freeze({ channels: 8, messages: 80, members: 24 }),
   }),
   denseDeniedPhone: Object.freeze({
@@ -126,7 +126,7 @@ export const HUB_MINIMAL_FIXTURE_EXAMPLES = Object.freeze({
     navigation: "cross_verse_id",
     controlTruth: "permission_hidden",
     responsive: "320",
-    presentation: "global_kill",
+    presentation: "obsolete_env_value",
     scale: Object.freeze({ channels: 30, messages: 500, members: 200 }),
   }),
 });

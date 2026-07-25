@@ -32,7 +32,7 @@
 // fallback — see §13 PER-FILE RETRY.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router";
 import {
   ArrowLeft,
   Camera,

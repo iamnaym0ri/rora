@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "./axios.jsx";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router";
 import { AuthContext } from "./authContext.js";
 import { getCurrentClientPath, withNextQuery } from "./main/utils/authNext.js";
 import { clearPendingOAuthIntent, getPendingOAuthIntent } from "./main/utils/oauthIntent.js";

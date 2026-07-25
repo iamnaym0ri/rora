@@ -1,4 +1,4 @@
-import { Navigate } from "react-router-dom";
+import { Navigate } from "react-router";
 import { useAuth } from "../../useAuth.js";
 import LoadingState from "../../components/LoadingState.jsx";
 import { getCurrentClientPath, withNextQuery } from "../../main/utils/authNext.js";

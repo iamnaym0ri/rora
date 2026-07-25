@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ExternalLink, LogOut, RefreshCcw } from "lucide-react";
 import toast from "react-hot-toast";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router";
 import { useAuth } from "../../useAuth.js";
 import axios from "../../axios.jsx";
 import SettingsChipsInput from "./components/SettingsChipsInput.jsx";

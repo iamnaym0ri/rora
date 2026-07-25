@@ -140,9 +140,19 @@ await test("Material and Reference remain distinct concepts", () => {
   assert.ok(scene.adapters.references.references.every((r) => ["message", "resource", "rule", "policy"].includes(r.kind)));
 });
 
-await test("legacy/off and Switchboard/on are independently representable", () => {
-  assert.ok(catalog.find((s) => s.id === "SB-PRES-LEGACY-OFF")?.presentation.expectedKey === "channel_hub_legacy");
-  assert.ok(catalog.find((s) => s.id === "SB-PRES-SWITCHBOARD-ON")?.presentation.expectedKey === "channel_hub_switchboard_v2");
+await test("all active Channel Hub presentation inputs resolve to the canonical key", () => {
+  for (const id of [
+    "SB-PRES-NO-METADATA",
+    "SB-PRES-UNKNOWN-METADATA",
+    "SB-PRES-OBSOLETE-ENV",
+    "SB-PRES-CANONICAL",
+  ]) {
+    assert.equal(
+      catalog.find((scene) => scene.id === id)?.presentation.expectedKey,
+      "channel_hub_switchboard_v2",
+      id,
+    );
+  }
 });
 
 await test("deferred R7 dock scene is reference-only, never a runtime adapter fixture", () => {

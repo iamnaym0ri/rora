@@ -1,5 +1,5 @@
 import "../App.css";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 export default function CardContain({children, ...props}){
     const navigate = useNavigate()

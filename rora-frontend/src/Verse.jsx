@@ -14,6 +14,7 @@ import blockPayload from "./blocks/blockPayload.js";
 import BlockShell from "./blocks/blockShell.jsx";
 import SelfVerseCommandLauncher from "./blocks/features/selfVerseCommandLauncher.jsx";
 import { SwitchboardRuntime } from "./blocks/features/channel-hub/runtime/index.js";
+import ChannelHubPresentationUnavailable from "./blocks/features/channel-hub/runtime/ChannelHubPresentationUnavailable.jsx";
 import {
   CHANNEL_HUB_PRESENTATION_FAMILY,
   selectChannelHubPresentation,
@@ -82,7 +83,15 @@ function resolveBlockShell(feature, blockMode, shellOverride = null) {
 }
 
 export default function Verse({ payload }) {
-  const { routeState, emitIntent, verseSettings, isAestheticTablet, recipeState } = useVerse();
+  const {
+    routeState,
+    emitIntent,
+    verseSettings,
+    isAestheticTablet,
+    recipeState,
+    recipeStateStatus,
+    refreshRecipeState,
+  } = useVerse();
   const manifest = useVerseManifest();
   const blockMode = useVerseBlockMode();
 
@@ -409,10 +418,25 @@ export default function Verse({ payload }) {
     blockMode,
     recipeKey: manifest?.recipe?.key,
     presentationKey: recipeState?.presentationKey,
+    presentationStatus: recipeStateStatus,
   });
 
-  // Phase 4A-R3B — the one public presentation branch. Every non-exact value
-  // falls through to the existing legacy render path below.
+  // Phase 4A-R7C — active recipe-backed Channel Hubs have one presentation.
+  // Missing/malformed public authority renders honest typed truth and never
+  // falls through to the protected pinned-legacy/predefined renderer below.
+  if (channelHubPresentation.family === CHANNEL_HUB_PRESENTATION_FAMILY.UNAVAILABLE) {
+    return (
+      <>
+        {OverlayNode}
+        <ChannelHubPresentationUnavailable
+          status={recipeStateStatus}
+          diagnostic={channelHubPresentation.diagnostic}
+          onRetry={refreshRecipeState}
+        />
+      </>
+    );
+  }
+
   if (channelHubPresentation.family === CHANNEL_HUB_PRESENTATION_FAMILY.SWITCHBOARD) {
     return (
       <>
@@ -484,7 +508,6 @@ export default function Verse({ payload }) {
        data-region-policy={blockMode === "self_verse" ? (compiledTheme.regionPolicyShape || undefined) : undefined}
        data-navigation-skin={blockMode === "self_verse" ? (compiledTheme.navigationSkin || undefined) : undefined}
        data-member-rail-layout={blockMode === "self_verse" ? (compiledTheme.designTokens?.memberRailLayout || undefined) : undefined}
-       data-channel-hub-presentation-fallback={channelHubPresentation.diagnostic || undefined}
        style={designStyle}
      >
         {renderLayout()}

@@ -306,7 +306,7 @@ await test("dock and global-exit invariants remain inactive and untrapped", asyn
   assert.equal(decision.method, "none");
 });
 
-await test("legacy navigator is not wired to the new dormant contracts in R1A", () => {
+await test("shared navigator does not own the Channel Hub presentation key", () => {
   const navigator = fs.readFileSync(
     new URL("../../../../../verseNav.jsx", import.meta.url),
     "utf8"

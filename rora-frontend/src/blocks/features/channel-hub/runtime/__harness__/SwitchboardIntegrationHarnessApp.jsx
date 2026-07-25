@@ -1,5 +1,5 @@
 // Phase 4A-R3B — test-only live integration harness. It mounts the real
-// Verse presentation branch, runtime container, R3A shell, and headless legacy
+// Verse presentation branch, runtime container, R3A shell, and shared
 // message owner. Playwright supplies deterministic HTTP responses.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -13,6 +13,7 @@ function params() {
     verseId: Number(search.get("verseId") || 41),
     actorUserId: Number(search.get("actor") || 7),
     role: search.get("role") === "member" ? "member" : "owner",
+    presentationStatus: search.get("presentationStatus") || "ready",
     // R5B: exercise the owner-only setup cue (default off — existing R3B/R4B
     // specs are unaffected).
     setup: search.get("setup") === "1",
@@ -34,6 +35,7 @@ function roomFixture() {
 export default function SwitchboardIntegrationHarnessApp() {
   const initial = useMemo(params, []);
   const [presentationKey, setPresentationKey] = useState(initial.presentationKey);
+  const [presentationStatus, setPresentationStatus] = useState(initial.presentationStatus);
   const [actorUserId, setActorUserId] = useState(initial.actorUserId);
   const [routeState, setRouteState] = useState({});
   const [intentLog, setIntentLog] = useState([]);
@@ -130,6 +132,8 @@ export default function SwitchboardIntegrationHarnessApp() {
           }
         : {}),
     },
+    recipeStateStatus: presentationStatus,
+    refreshRecipeState: async () => null,
     verseManifest: manifest,
     verseRuntime: {
       userId: actorUserId,
@@ -141,7 +145,7 @@ export default function SwitchboardIntegrationHarnessApp() {
       mode: "self-verse",
     },
     markChannelRead: async () => {},
-  }), [actorUserId, emitIntent, initial.role, initial.setup, initial.verseId, manifest, presentationKey, rawPayload, room, routeState]);
+  }), [actorUserId, emitIntent, initial.role, initial.setup, initial.verseId, manifest, presentationKey, presentationStatus, rawPayload, room, routeState]);
 
   const payload = useMemo(() => ({
     id: initial.verseId,
@@ -153,7 +157,10 @@ export default function SwitchboardIntegrationHarnessApp() {
 
   useEffect(() => {
     window.__R3B_INTENTS__ = intentLog;
-    window.__R3B_SET_PRESENTATION__ = setPresentationKey;
+    window.__R3B_SET_PRESENTATION__ = (value) => {
+      setPresentationKey(value);
+      setPresentationStatus("ready");
+    };
     window.__R3B_SET_ACTOR__ = setActorUserId;
     return () => {
       delete window.__R3B_INTENTS__;

@@ -127,7 +127,7 @@ await test("inserting scenario metadata into an adapter is rejected as authority
     ...wall,
     fixtureOnly: true,
     responsive: "320",
-    presentation: "switchboard_on",
+    presentation: "canonical_metadata",
   });
   assert.equal(result.ok, false);
   assert.equal(result.issues.filter((i) => i.includes("authority_field_forbidden")).length, 3);

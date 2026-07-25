@@ -46,6 +46,7 @@ export const BACKEND_CONTROL_TRUTH = Object.freeze({
 export const BACKEND_ACTION_INTENT = Object.freeze({
   OPEN_FLOOR: "open_floor",
   OPEN_CHANNEL: "open_channel",
+  DOCK_CHANNEL: "dock_channel",
   JUMP_MESSAGE: "jump_message",
   SEND_MESSAGE: "send_message",
   MARK_READ: "mark_read",

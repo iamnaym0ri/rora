@@ -51,7 +51,7 @@ const REFERENCE: Array<[string, string]> = [
   ["24_attachment_access_states", "attachment-access-states"],
   ["22_posting_disabled", "posting-disabled"],
   ["27_dense_wall_active_composer", "dense-conversation"],
-  ["30_legacy_fallback_unchanged_sender", "legacy-fallback"],
+  ["30_presentation_unavailable_no_sender", "presentation-unavailable"],
 ];
 
 test.describe("R4B composer natural-scale evidence", () => {

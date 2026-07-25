@@ -336,11 +336,12 @@ test.describe("R4B DOM interaction", () => {
     await expect.poll(() => state.sends.length).toBe(1);
   });
 
-  test("legacy presentation uses the unchanged legacy sender, never the reliable endpoint", async ({ page }) => {
+  test("obsolete presentation metadata mounts no sender or historical renderer", async ({ page }) => {
     const { state } = await mock(page);
     await page.goto(`/switchboard-integration-harness.html?presentation=channel_hub_legacy&room=501&channel=9001`);
-    await expect(page.locator(".layout-chat-hub")).toHaveCount(1);
+    await expect(page.locator(".layout-chat-hub")).toHaveCount(0);
     await expect(page.locator(".sbw-shell")).toHaveCount(0);
+    await expect(page.locator("[data-channel-hub-presentation-state='unavailable']")).toHaveCount(1);
     expect(state.sends.length).toBe(0);
   });
 });

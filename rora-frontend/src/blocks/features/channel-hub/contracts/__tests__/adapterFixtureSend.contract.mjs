@@ -52,7 +52,7 @@ await test("every required R1B fixture axis value is representable", () => {
     navigation: "first",
     controlTruth: "real",
     responsive: "1440",
-    presentation: "legacy_off",
+    presentation: "no_metadata",
     scale: { channels: 8, messages: 80, members: 24 },
   };
   for (const [axis, values] of Object.entries(HUB_FIXTURE_VOCABULARY)) {
@@ -152,7 +152,7 @@ await test("fixture responsive/presentation labels are rejected as runtime autho
     ...adapterBases.wall,
     fixtureOnly: true,
     responsive: "320",
-    presentation: "switchboard_on",
+    presentation: "canonical_metadata",
   });
   assert.equal(result.ok, false);
   assert.equal(result.issues.filter((issue) => issue.includes("authority_field_forbidden")).length, 3);

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, FileText, Info, Phone, PhoneOff, Settings, Settings2, SquarePen, Video } from "lucide-react";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import axios from "../../axios.jsx";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata, resolveHeroAsset } from "../utils/verseVisuals.js";
 import { isComingSoonVerse } from "../utils/verseAvailability.js";

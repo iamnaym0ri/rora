@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../../useAuth.js";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { useEffect } from "react";
 import axios from "../../axios.jsx";
 import toast from "react-hot-toast";

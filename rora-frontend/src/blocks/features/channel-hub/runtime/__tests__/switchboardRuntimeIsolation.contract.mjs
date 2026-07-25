@@ -25,6 +25,7 @@ function walk(dir, predicate = () => true) {
 }
 
 const verseSource = read(path.join(frontend, "src/Verse.jsx"));
+const verseNavSource = read(path.join(frontend, "src/verseNav.jsx"));
 const selectorSource = read(path.join(runtimeDir, "presentationSelection.js"));
 const transportSource = read(path.join(runtimeDir, "wallSummaryTransport.js"));
 const productionRuntimeFiles = walk(runtimeDir, (file) =>
@@ -39,7 +40,8 @@ assert.equal(
   "Verse must have exactly one presentation decision call",
 );
 assert.match(selectorSource, /presentationKey === CHANNEL_HUB_PUBLIC_PRESENTATION\.SWITCHBOARD_V2/);
-assert.match(selectorSource, /family: CHANNEL_HUB_PRESENTATION_FAMILY\.LEGACY/);
+assert.match(selectorSource, /family: CHANNEL_HUB_PRESENTATION_FAMILY\.UNAVAILABLE/);
+assert.match(selectorSource, /family: CHANNEL_HUB_PRESENTATION_FAMILY\.EXISTING/);
 assert.equal(
   (transportSource.match(/channel-hub\/wall-summary/g) || []).length,
   1,
@@ -49,14 +51,23 @@ assert.doesNotMatch(productionRuntimeSource, /from\s+["'][^"']*(?:__harness__|fi
 assert.doesNotMatch(productionRuntimeSource, /(?:createClient|from\s+["']@supabase\/supabase-js)/i);
 assert.doesNotMatch(productionRuntimeSource, /axios\.(?:get|post|put|patch|delete)\([^\n]*(?:active|presence|summary-card)/i);
 assert.match(verseSource, /<SwitchboardRuntime payload=\{payload\}/);
+assert.match(verseSource, /<ChannelHubPresentationUnavailable/);
 assert.match(verseSource, /<ChatHubLayout/);
 assert.match(verseSource, /<SelfVerseCommandLauncher \/>/);
+assert.match(verseNavSource, /recipeStateRequestRef\.current \+= 1/);
+assert.match(verseNavSource, /recipeStateVerseId === resolvedVerseId \? recipeState : null/);
+assert.match(verseNavSource, /resolvedVerseId \? "loading" : "idle"/);
+assert.ok(
+  verseSource.indexOf("CHANNEL_HUB_PRESENTATION_FAMILY.UNAVAILABLE")
+    < verseSource.indexOf("function renderLayout()"),
+  "eligible authority failure must return before the protected legacy layout branch",
+);
 
 const backendSelector = read(path.join(repo, "backend-logic/verseArch/channelHub/presentationSelection.js"));
-for (const key of ["channel_hub_legacy", "channel_hub_switchboard_v2"]) {
-  assert.ok(selectorSource.includes(key), `frontend selector must include locked public key ${key}`);
-  assert.ok(backendSelector.includes(key), `backend selector must include locked public key ${key}`);
-}
+assert.ok(selectorSource.includes("channel_hub_switchboard_v2"));
+assert.ok(backendSelector.includes("channel_hub_switchboard_v2"));
+assert.equal(selectorSource.includes("channel_hub_legacy"), false);
+assert.equal(backendSelector.includes("channel_hub_legacy"), false);
 
 const dist = path.join(frontend, "dist");
 assert.ok(fs.existsSync(dist), "production dist must exist; run npm run build first");
@@ -64,6 +75,9 @@ const distFiles = walk(dist, (file) => /\.(?:js|html|css)$/.test(file));
 const distSource = distFiles.map(read).join("\n");
 assert.match(distSource, /channel_hub_switchboard_v2/, "Switchboard must intentionally enter production dist");
 assert.match(distSource, /data-channel-hub-presentation/, "the one production branch marker must enter dist");
+assert.match(distSource, /No historical interface has been loaded/);
+assert.equal(distSource.includes("channel_hub_legacy"), false);
+assert.equal(distSource.includes("CHANNEL_HUB_SWITCHBOARD_ENABLED"), false);
 for (const forbidden of [
   "fixture-workshop",
   "switchboard-harness-root",

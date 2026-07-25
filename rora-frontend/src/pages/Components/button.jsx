@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { useAuth } from "../../useAuth.js";
 import toast from "react-hot-toast";
 import axios from "../../axios.jsx"

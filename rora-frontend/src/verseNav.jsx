@@ -3,7 +3,7 @@
 // Policy: Verse-shell navigation/dispatch. Hosts the slug→numeric resolver and the verse intent reducer. Self-verse instance routing is mixed with shell navigation.
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 
-import { Routes, Route, Navigate, useNavigate, useLocation, useParams } from "react-router-dom";
+import { Routes, Route, Navigate, useNavigate, useLocation, useParams } from "react-router";
 import { useState, useEffect, useCallback, useMemo, useRef, useLayoutEffect } from "react";
 import toast from "react-hot-toast";
 import { VerseContext } from "./verseContext.js";
@@ -594,21 +594,48 @@ export default function VerseNav() {
   // render truthful unread badges / pinned strips / hidden suggestions on
   // first paint instead of a placeholder "no state yet" look.
   const [recipeState, setRecipeState] = useState(null);
-  const refreshRecipeState = useCallback(async () => {
+  const [recipeStateVerseId, setRecipeStateVerseId] = useState(null);
+  const [recipeStateStatus, setRecipeStateStatus] = useState("idle");
+  const recipeStateRequestRef = useRef(0);
+  const refreshRecipeState = useCallback(async ({ reset = false } = {}) => {
     if (verseRouteUnauthorized || !resolvedVerseId) return null;
+    const requestId = recipeStateRequestRef.current + 1;
+    recipeStateRequestRef.current = requestId;
+    setRecipeStateStatus((current) => (
+      reset || current === "idle" || current === "unavailable"
+        ? "loading"
+        : "refreshing"
+    ));
+    if (reset) setRecipeState(null);
     try {
       const res = await axios.get(`/verses/${resolvedVerseId}/recipeState`);
       const next = res?.data?.recipe_state || null;
+      if (requestId !== recipeStateRequestRef.current) return null;
       setRecipeState(next);
+      setRecipeStateVerseId(resolvedVerseId);
+      setRecipeStateStatus(next ? "ready" : "unavailable");
       return next;
     } catch {
+      if (requestId !== recipeStateRequestRef.current) return null;
+      setRecipeState(null);
+      setRecipeStateVerseId(resolvedVerseId);
+      setRecipeStateStatus("unavailable");
       return null;
     }
   }, [resolvedVerseId, verseRouteUnauthorized]);
   // Auto-refresh recipe state whenever we land on a new verse.
   useEffect(() => {
-    if (!resolvedVerseId) return;
-    void refreshRecipeState();
+    if (!resolvedVerseId) {
+      recipeStateRequestRef.current += 1;
+      setRecipeState(null);
+      setRecipeStateVerseId(null);
+      setRecipeStateStatus("idle");
+      return undefined;
+    }
+    void refreshRecipeState({ reset: true });
+    return () => {
+      recipeStateRequestRef.current += 1;
+    };
   }, [resolvedVerseId, refreshRecipeState]);
 
   // PHASE 11UX Phase 3 — Mark a channel read. Fires a POST to the read
@@ -5245,10 +5272,13 @@ export default function VerseNav() {
     verseRuntime,
     verseManifest,
     // PHASE 11UX Phase 3 — Recipe-state slice + helpers.
-    recipeState,
+    recipeState: recipeStateVerseId === resolvedVerseId ? recipeState : null,
+    recipeStateStatus: recipeStateVerseId === resolvedVerseId
+      ? recipeStateStatus
+      : (resolvedVerseId ? "loading" : "idle"),
     refreshRecipeState,
     markChannelRead,
-  }), [verseName, resolvedVerseId, subAccnt, patchUserSubAccount, navigate, handleIntent, params, routeState, setRouteState, isAestheticTablet, tabletSection, verseSettings, fetchVerseSettings, refetchVerse, applyVerseUpdate, refreshVerseRooms, refreshVerseMembers, ownerUserId, currentUserRole, verse?.member_count, verseRooms, rawPayload, verseRuntime, verseManifest, recipeState, refreshRecipeState, markChannelRead]);
+  }), [verseName, resolvedVerseId, subAccnt, patchUserSubAccount, navigate, handleIntent, params, routeState, setRouteState, isAestheticTablet, tabletSection, verseSettings, fetchVerseSettings, refetchVerse, applyVerseUpdate, refreshVerseRooms, refreshVerseMembers, ownerUserId, currentUserRole, verse?.member_count, verseRooms, rawPayload, verseRuntime, verseManifest, recipeState, recipeStateVerseId, recipeStateStatus, refreshRecipeState, markChannelRead]);
 
   if (verseRouteUnauthorized) return null;
 

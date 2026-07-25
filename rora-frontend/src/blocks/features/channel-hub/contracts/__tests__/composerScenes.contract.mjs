@@ -25,7 +25,7 @@ const REQUIRED = [
   "23_canonical_message_with_attachment", "24_attachment_access_states",
   "25_target_switch_separate_draft", "26_account_switch_isolation",
   "27_dense_wall_active_composer", "28_long_content_wrapping", "29_phone_keyboard_focus",
-  "30_legacy_fallback_unchanged_sender",
+  "30_presentation_unavailable_no_sender",
 ];
 
 test("covers exactly the 30 required §15 states, uniquely", () => {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import toast from "react-hot-toast";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router";
 import axios from "../../axios.jsx";
 import { resolveBackerBadgeState } from "../../components/BackerBadge.jsx";
 import SettingsErrorBanner from "../settings/components/SettingsErrorBanner.jsx";
