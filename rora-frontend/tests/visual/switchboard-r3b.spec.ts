@@ -129,16 +129,19 @@ function harnessUrl({
   presentationStatus = "ready",
   target = null,
   role = "owner",
+  legacyPayloadId = false,
 }: {
   presentation?: string | null;
   presentationStatus?: string;
   target?: { roomId: number; channelId: number } | null;
   role?: "owner" | "member";
+  legacyPayloadId?: boolean;
 } = {}) {
   const params = new URLSearchParams();
   if (presentation != null) params.set("presentation", presentation);
   params.set("presentationStatus", presentationStatus);
   if (role === "member") params.set("role", role);
+  if (legacyPayloadId) params.set("legacyPayloadId", "1");
   if (target) {
     params.set("room", String(target.roomId));
     params.set("channel", String(target.channelId));
@@ -152,6 +155,18 @@ async function waitForReady(page: Page) {
 }
 
 test.describe("R3B production branch and owner bridges", () => {
+  test("legacy slug payload defers to the canonical runtime Verse ID", async ({ page }) => {
+    const requests = await mockLiveApi(page);
+    await page.goto(harnessUrl({ legacyPayloadId: true }));
+    await waitForReady(page);
+
+    await expect(page.locator("[data-channel-hub-presentation='switchboard']")).toHaveCount(1);
+    await expect(page.locator(".sbw-shell")).toHaveCount(1);
+    const wallRequest = requests.find((url) => url.includes("channel-hub/wall-summary"));
+    expect(wallRequest).toBeTruthy();
+    expect(new URL(wallRequest!).pathname).toContain("/verses/41/");
+  });
+
   test("exact key mounts Switchboard, one aggregate wall owner, and exact existing stage coordinates", async ({ page }) => {
     const requests = await mockLiveApi(page);
     await page.goto(harnessUrl());

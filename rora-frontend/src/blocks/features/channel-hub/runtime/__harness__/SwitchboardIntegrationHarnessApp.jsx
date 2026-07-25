@@ -14,6 +14,7 @@ function params() {
     actorUserId: Number(search.get("actor") || 7),
     role: search.get("role") === "member" ? "member" : "owner",
     presentationStatus: search.get("presentationStatus") || "ready",
+    legacyPayloadId: search.get("legacyPayloadId") === "1",
     // R5B: exercise the owner-only setup cue (default off — existing R3B/R4B
     // specs are unaffected).
     setup: search.get("setup") === "1",
@@ -148,12 +149,12 @@ export default function SwitchboardIntegrationHarnessApp() {
   }), [actorUserId, emitIntent, initial.role, initial.setup, initial.verseId, manifest, presentationKey, presentationStatus, rawPayload, room, routeState]);
 
   const payload = useMemo(() => ({
-    id: initial.verseId,
+    id: initial.legacyPayloadId ? "fixture-workshop" : initial.verseId,
     tone: "dark",
     layout: { type: "chat_hub" },
     regions: { topbar: {}, rail: {}, left: {}, center: {}, right: {}, footer: {} },
     features: [],
-  }), [initial.verseId]);
+  }), [initial.legacyPayloadId, initial.verseId]);
 
   useEffect(() => {
     window.__R3B_INTENTS__ = intentLog;

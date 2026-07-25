@@ -84,7 +84,10 @@ export default function SwitchboardRuntime({ payload }) {
     recipeState,
   } = useVerse();
   const runtime = useVerseRuntime();
-  const verseId = positiveId(payload?.id ?? runtime.verseId);
+  // Runtime context owns the resolved numeric Verse identity. Compiled route
+  // payloads may retain the Verse slug (especially older stored projections),
+  // so they are only a validated fallback and can never shadow runtime truth.
+  const verseId = positiveId(runtime.verseId) ?? positiveId(payload?.id);
   const actorUserId = positiveId(runtime.userId);
   const scopeKey = verseId && actorUserId ? `${actorUserId}:${verseId}` : null;
   const {
