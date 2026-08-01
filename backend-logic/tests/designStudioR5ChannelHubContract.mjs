@@ -686,10 +686,21 @@ test("registration binds no instance: only an exact stamped binding resolves", (
     shapeContractBinding: {
       archetypeKey: "chat_community",
       recipeKey: "channel_hub",
-      recipeVersion: "1",
+      recipeVersion: 1,
       contractSchemaVersion: "1.3.0",
       presentationCapabilityVersion: "1.1.0",
       contractHash: CHANNEL_HUB_CONTRACT_HASH,
+    },
+    bindingLifecycle: {
+      schemaVersion: 1,
+      state: "testing",
+      sealedAt: null,
+      sealedBy: null,
+      certificationRef: null,
+      releaseRef: null,
+      suspendedAt: null,
+      suspendedBy: null,
+      suspensionReasonCategory: null,
     },
   };
 

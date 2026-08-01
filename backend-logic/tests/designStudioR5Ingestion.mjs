@@ -23,6 +23,7 @@ import {
   encodePresentationConfigRegion,
 } from "../verseArch/designStudio/presentationConfigRegion.js";
 import { shapeContractBinding } from "../verseArch/shapeContracts/compatibility.js";
+import { testingDesignStudioBindingDescriptor } from "../verseArch/designStudio/designStudioBindingLifecycle.js";
 import { parseShapeContract } from "../verseArch/shapeContracts/shapeContractSchema.js";
 import {
   createEmptyPresentationOverrides,
@@ -82,6 +83,7 @@ process.stdout.write("Design Studio DS-R5 — real-contract ingestion\n");
 
 const contract = parseShapeContract(channelHubContractInput(), CHANNEL_HUB_AUTHORITIES);
 const binding = shapeContractBinding(contract);
+const persistedDescriptor = testingDesignStudioBindingDescriptor(contract);
 
 // ── Isolated exact binding ──────────────────────────────────────────────────
 
@@ -106,7 +108,7 @@ function boundInstance(overrides = {}) {
     archetype_key: "chat_community",
     recipe_key: "channel_hub",
     recipe_version: "1",
-    runtime_flags: { designStudio: { schemaVersion: 1, shapeContractBinding: binding } },
+    runtime_flags: { designStudio: persistedDescriptor },
     ...overrides,
   };
 }
@@ -184,8 +186,11 @@ await test("an unbound, non-owner, spoofed-role or inactive lane receives no lau
     instance: boundInstance({
       runtime_flags: {
         designStudio: {
-          schemaVersion: 1,
-          shapeContractBinding: { ...binding, contractHash: `sha256:${"9".repeat(64)}` },
+          ...structuredClone(persistedDescriptor),
+          shapeContractBinding: {
+            ...persistedDescriptor.shapeContractBinding,
+            contractHash: `sha256:${"9".repeat(64)}`,
+          },
         },
       },
     }),

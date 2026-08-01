@@ -5,44 +5,13 @@ import {
   channelHubContractInput,
 } from "../../../shared/designStudio/recipes/channelHub/channelHubShapeContract.mjs";
 import { DesignStudioError } from "./designStudioErrors.js";
-
-function isPlainObject(value) {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
-function exactBinding(input) {
-  if (!isPlainObject(input)) return null;
-  const required = [
-    "archetypeKey",
-    "recipeKey",
-    "recipeVersion",
-    "contractSchemaVersion",
-    "presentationCapabilityVersion",
-    "contractHash",
-  ];
-  const keys = Object.keys(input).sort();
-  if (
-    keys.length !== required.length
-    || required.some((key) => !keys.includes(key) || typeof input[key] !== "string" || !input[key])
-  ) {
-    return null;
-  }
-  return Object.freeze(Object.fromEntries(required.map((key) => [key, input[key]])));
-}
+import {
+  DESIGN_STUDIO_BINDING_STATES,
+  designStudioBindingDescriptorForInstance,
+} from "./designStudioBindingLifecycle.js";
 
 export function recipeInstanceShapeContractBinding(instance) {
-  const designStudio = isPlainObject(instance?.runtime_flags?.designStudio)
-    ? instance.runtime_flags.designStudio
-    : null;
-  if (
-    !designStudio
-    || designStudio.schemaVersion !== 1
-    || Object.keys(designStudio).some((key) =>
-      key !== "schemaVersion" && key !== "shapeContractBinding")
-  ) {
-    return null;
-  }
-  return exactBinding(designStudio.shapeContractBinding);
+  return designStudioBindingDescriptorForInstance(instance)?.binding || null;
 }
 
 export function createProductionShapeContractRegistry(
@@ -72,8 +41,12 @@ export function createProductionShapeContractRegistry(
     getExact: registry.getExact,
     resolveForRecipeInstance(instance) {
       if (!instance || instance.status !== "active") return null;
-      const binding = recipeInstanceShapeContractBinding(instance);
-      if (!binding) return null;
+      const descriptor = designStudioBindingDescriptorForInstance(instance);
+      if (
+        !descriptor
+        || descriptor.lifecycle.state === DESIGN_STUDIO_BINDING_STATES.SUSPENDED
+      ) return null;
+      const binding = descriptor.binding;
       const contract = registry.getExact(binding);
       if (!contract) return null;
       if (
@@ -102,4 +75,3 @@ export function createProductionShapeContractRegistry(
 // separately reviewed release step.
 export const PRODUCTION_SHAPE_CONTRACT_REGISTRY =
   createProductionShapeContractRegistry([channelHubContractInput()]);
-

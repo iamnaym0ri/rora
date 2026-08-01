@@ -12,6 +12,7 @@ import {
 } from "../../shared/designStudio/fixtures/syntheticSwitchboardContract.mjs";
 import { sealShapeContract } from "../verseArch/shapeContracts/shapeContractSchema.js";
 import { shapeContractBinding } from "../verseArch/shapeContracts/compatibility.js";
+import { testingDesignStudioBindingDescriptor } from "../verseArch/designStudio/designStudioBindingLifecycle.js";
 import {
   createProductionShapeContractRegistry,
   PRODUCTION_SHAPE_CONTRACT_REGISTRY,
@@ -58,6 +59,7 @@ raw.metadata = {
 };
 const contract = sealShapeContract(raw, parserAuthorities);
 const binding = shapeContractBinding(contract);
+const persistedDescriptor = testingDesignStudioBindingDescriptor(contract);
 const registry = createProductionShapeContractRegistry([contract], { registryAuthorities });
 
 function baseConfig() {
@@ -82,10 +84,7 @@ function recipeInstance(overrides = {}) {
     recipe_key: contract.identity.recipeKey,
     recipe_version: contract.identity.recipeVersion,
     runtime_flags: {
-      designStudio: {
-        schemaVersion: 1,
-        shapeContractBinding: binding,
-      },
+      designStudio: persistedDescriptor,
     },
     ...overrides,
   };

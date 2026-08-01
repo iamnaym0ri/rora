@@ -1,754 +1,924 @@
-Variant Layer — Channel Hub DS-R5 In-Place Contract Closure Brief
+Rora — Backend Deployment Packaging Repair and Design Studio Binding Operator
 
-Execution key: variant_layer_channel_hub_ds_r5_in_place_contract_closureExecutor: Claude Code Opus 5, preferably continuing in the same DS-R5 contextExecution form: one bounded closure execution; two internal checkpoints; continue automatically when safeRepository: /home/iamnaym0ri/projects/roraBranch: current dirty branch; expected main at baseline ec6dadd9ef8b8ced2d880b692550cc1124613305Status entering closure: DS-R5 implementation substantially complete; provisional GREEN/hash not yet accepted by the ownerPurpose: correct four bounded contract/evidence inconsistencies, regenerate the authoritative frozen hash if canonical bytes change, recertify DS-R5, and stop before migration, deployment, git publication, or live activation
+Execution key: rora_backend_packaging_repair_design_studio_binding_operatorRecommended executor: Codex 5.6 SolExecution class: backend/deployment-boundary repair plus operator-only lifecycle authorityRepository: /home/iamnaym0ri/projects/roraBranch: mainContext posture: standalone; suitable for a fresh chatMaximum implementation passes: two internal passes plus final certification
 
-0. Direct execution instruction
+1. Mission
 
-This is an in-place closure of DS-R5, not DS-R6, DS-R5C, or another architecture phase.
+Complete two tightly bounded pieces of work in one continuous execution:
 
-The main DS-R5 execution built the responsive-aware schema 1.3.0 contract, 14-property ledger, real Channel Hub presets, production registry/preview/runtime boundaries, and Design Studio ingestion. Preserve that work. Correct only the inconsistencies identified in this brief, rerun the required gates, update the existing DS-R5 report into the one authoritative final report, and stop.
+Repair the production backend packaging failure caused by repository-levelshared/designStudio/** modules being absent from the deployed backend container.
 
-The four closure concerns are:
+Implement one safe, reversible, operator-only authority for inspecting, binding,unbinding, sealing, suspending, resuming, and architecturally rotating a Verse'sDesign Studio Shape Contract binding.
 
-a contradiction between delta-only runtime projection and normalized frozen base values;
+This is deployment-readiness tooling. Do not deploy, apply migrations, or bind areal Verse during this execution.
 
-incomplete A-01 interface-font effect—message authors were left outside the owner-approved font coordinate;
+The implementation is complete when:
 
-apparently incomplete real profile payload compatibility;
+the backend starts successfully in a production-equivalent packaged filesystem;
 
-insufficient pairwise distinctiveness proof for the ten real presets.
+the repository-level shared Design Studio authority remains singular;
 
-Do not deploy, apply a shared/production migration, stamp a recipe instance, alter the 14-coordinate owner ledger, begin Command Panel work, commit, push, or broadly redesign Channel Hub.
+deployment can no longer omit a required shared module silently;
 
-1. Binding owner truth
+an operator can safely manage a canary binding without editing JSONB manually;
 
-The owner's final real Channel Hub design authority remains:
+a testing binding can be removed safely;
 
-exactly 14 Verse-wide mutable presentation coordinates;
+a sealed binding cannot be removed through the ordinary unbind path;
 
-Verse scope only;
+emergency suspension preserves the binding and its history;
 
-7 wide-desktop coordinates;
+architecture changes use an explicit, audited rotation path;
 
-6 all-layout typography/island coordinates;
+unrelated recipe-instance runtime flags are preserved;
 
-1 compact shared solid-background coordinate;
+no public/client authority or production activation is introduced.
 
-wide background paints are solid or exactly-two-stop linear/radial gradients;
+2. Current operational truth
 
-compact background is one solid color shared by outer Hub and channel bed;
+Treat the following as binding context, then verify it against repository truth beforeediting:
 
-compact Floor/cards remain fixed;
+DS-R5 is GREEN and its closure amendment is complete.
 
-one shared background color controls both context islands;
+The real Channel Hub Shape Contract is frozen and source-registered.
 
-channel interface typography is mutable;
+The final approved contract binding is:
 
-actual member-authored message body typography remains fixed and highly readable;
+Coordinate
 
-channel title, channel-card title, and Verse title retain their own explicit font coordinates;
+Exact value
 
-profile member canvas remains subaccount appearance outside Config Core;
+archetype
 
-the synthetic DS-RP 29-property ledger remains frozen history but is not production authority.
+chat_community
 
-Do not add, remove, split, or merge a mutable coordinate during closure.
+recipe
 
-2. Authoritative inputs
+channel_hub
 
-Read before editing:
+recipe version
 
-AGENTS.md.
+1
 
-The installed DS-R5 brief.
+Shape Contract schema
 
-The complete current DS-R5 report.
+1.3.0
 
-The real Channel Hub design ledger produced by DS-R5.
+presentation capability
 
-D-037 and all relevant prior decisions.
+1.1.0
 
-The real channelHubShapeContract, token projection, preset catalog, responsive applicability schema, production registry, preview/payload entries, Design Studio ingestion/materializer, and Switchboard design-token consumer.
+contract hash
 
-The current profile contract, safe projection/adapter, renderer, edit controller, viewer policy, Resource descriptors, and profile test suites.
+sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c
 
-The DS-R5 focused tests and browser spec.
+The earlier provisional sha256:1c9854ec...dd623 digest is superseded. It mustnever be bound, accepted through fallback, or silently upgraded.
 
-The pre-DS-R5 preflight and profile implementation/closure reports as required to verify accepted behavior.
+Every real Channel Hub instance is currently unbound.
 
-Conflict order:
+Source registration alone activates nothing.
 
-this closure brief and owner truth in §1;
+An unbound instance must continue to receive no Design Studio command or runtimepresentation.
 
-current owner-approved DS-R5 ledger;
+The existing profile mutation migrationbackend-logic/scripts/sql/2026-07-31_channel_hub_profile_mutation_authority.sqlis authored and disposable-PostgreSQL-proven but remains unapplied in the releaseenvironment.
 
-current implementation and safe architecture;
+No Design Studio binding migration has been approved or applied.
 
-prior reports/tests when they still encode accepted behavior.
+The attempted backend deployment failed before reaching the database.
 
-The provisional DS-R5 hash is evidence, not immutable external authority: nothing was committed, deployed, or bound. If corrected canonical contract bytes differ, replace it with the newly sealed hash everywhere the one canonical registry owner requires and mark the earlier hash superseded in the final report.
+2.1 Observed production crash
 
-3. Dirty-worktree discipline
+The production container repeatedly exited under Node.js 22 with:
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module
+'/shared/designStudio/logic/presentationOverridesSchema.mjs'
+imported from
+'/app/verseArch/designStudio/designStudioService.js'
+
+The log showed the same import failure across repeated container restarts. There wasno PostgreSQL error and no evidence that startup reached a database query.
+
+The likely topology is that backend-logic/ was deployed as /app, while therepository-level shared/ directory was outside the service build context. Verify theactual build configuration instead of assuming this diagnosis is the complete cause.
+
+3. Conflict and authority order
+
+When sources disagree, use this order:
+
+This owner-authorized brief.
+
+AGENTS.md and locked repository architecture.
+
+Executable repository truth and current deployment descriptors.
+
+docs/variant-layer/DECISIONS.md.
+
+DS-R5 closure truth, then DS-R4 and earlier reports.
+
+Older prose or illustrative paths.
+
+Do not weaken a current fail-closed rule merely because an older report describes anearlier dormant state.
+
+4. Mandatory orientation before editing
+
+Read every selected source completely through EOF before making a change.
+
+4.1 Governing material
+
+AGENTS.md;
+
+docs/variant-layer-docs/variantContext.md;
+
+docs/blueprint.md;
+
+docs/variant-layer/DECISIONS.md;
+
+the DS-R4 authority/persistence/Apply report;
+
+the DS-R5 real Channel Hub Shape Contract freeze report, including its closureamendment;
+
+the Channel Hub pre-DS-R5 preflight/integration-gate report;
+
+the Channel Hub profile logical/Resource closure report;
+
+the responsive parity closure report where relevant to production deployment only.
+
+Find the actual current report paths rather than inventing replacements when names havechanged.
+
+4.2 Deployment and package truth
+
+Read every current deployment descriptor and ignore file, including where present:
+
+Dockerfile(s);
+
+railway.json / Railway service configuration;
+
+nixpacks.toml;
+
+root and backend package.json/lockfiles;
+
+workspace configuration;
+
+.dockerignore, .gitignore, .railwayignore, or equivalent;
+
+build, start, release, health-check, and migration commands;
+
+production environment/version configuration that is safe to inspect.
+
+Do not print credentials or secret values.
+
+4.3 Design Studio and recipe-instance authority
+
+Read the complete relevant implementations under:
+
+shared/designStudio/**;
+
+backend-logic/verseArch/designStudio/**;
+
+backend-logic/verseArch/shapeContracts/**;
+
+backend-logic/verseArch/services/** for recipe-instance identity/writes;
+
+recipe-instance schema/model/service/migrations;
+
+public recipe-state projection and Command descriptor generation;
+
+Config Core presentation region/runtime projection boundaries;
+
+the current Design Studio tests and production-isolation suites.
+
+Inventory every code path capable of writing verse_recipe_instances.runtime_flags.Do not create a second authority without first proving one is necessary.
+
+5. Dirty-worktree and operational safety
 
 Before editing:
 
-capture branch, HEAD, git status --short, and the diffs of every intended path;
+record branch and exact HEAD;
 
-classify pre-existing owner/DS-R5 changes;
+inspect the complete worktree status;
 
-preserve unrelated work;
+classify all pre-existing modified/untracked files by owner/scope;
 
-use bounded hunks only.
+preserve all unrelated user and prior-agent changes;
 
-Forbidden:
+identify whether the failed deployment commit contains every referencedshared/designStudio/** file;
 
-reset, clean, stash, broad checkout/revert, rebase, amend, broad stage;
+identify whether the deployment excluded those files despite their presence in Git.
 
-editing owner parking briefs;
+Forbidden throughout:
 
-rewriting predecessor reports;
+git reset --hard;
 
-commit, push, pull request, deployment, environment change, production access;
+git clean;
 
-applying the profile mutation SQL outside disposable PostgreSQL;
+broad checkout/revert;
 
-stamping runtime_flags.designStudio on a real recipe instance.
+stash, rebase, amend, or history rewriting;
 
-4. Closure C-1 — bound base must equal frozen contract base
+broad staging;
 
-4.1 The contradiction
+shared or production database access;
 
-The provisional DS-R5 report states all of the following:
+migration application;
 
-C-01's contract base is #0C0C0D shared by compact outer Hub and compact channel bed;
+real Verse binding;
 
-the pre-contract compact stage literal is #101011;
+deployment, release, commit, push, or tag unless separately authorized after thisexecution.
 
-A-04 normalizes the previously different/top-gradient island treatments into one solid #151516;
+6. Checkpoint A — mandatory pre-edit recon
 
-a resolved coordinate equal to contract base emits no runtime token;
+Before editing, produce a concise internal checkpoint recording:
 
-an unmodified bound Verse therefore uses stylesheet literals;
+the exact module import chain that caused the crash;
 
-unbound and bound-clean presentations reproduce the contract/base exactly.
+whether the required shared file exists in the pushed revision;
 
-Those statements cannot simultaneously be true. A bound-clean renderer that emits nothing cannot realize normalized base values that differ from legacy stylesheet literals.
+the actual production build context, working directory, install command, startcommand, and resulting filesystem topology;
 
-4.2 Required invariant
+whether Docker, Nixpacks, Railway Root Directory, or another mechanism owns theservice image;
 
-Implement and prove three distinct states:
+the smallest correct packaging repair;
 
-Unbound Channel Hub
+the current canonical recipe-instance runtime-flag writer and its concurrencysemantics;
 
-projectRuntimePresentation returns null/absent;
+all other reachable runtime_flags writers;
 
-no design-bound marker and no semantic design token map reaches Switchboard;
+the exact current parser/reader contract forruntime_flags.designStudio.shapeContractBinding;
 
-existing current presentation remains unchanged;
+whether sibling lifecycle metadata can be introduced additively without changingthe exact six-coordinate binding object;
 
-no Studio command is exposed.
+the existing audit owner suitable for binding lifecycle events;
 
-Bound, clean Channel Hub
+whether seal enforcement can reuse the existing writer/CAS authority;
 
-exact frozen contract binding resolves the complete contract base;
+whether any narrow migration is genuinely required;
 
-runtime projection is explicitly present and distinguishable from unbound;
+every file intended for modification.
 
-every one of the 14 semantic base coordinates is available to the renderer, even when no durable override exists;
+Continue automatically if the work remains within this brief. Stop and report beforeediting if the only safe design requires a new table, broad grant change, public API,production mutation, or material architecture outside recipe-instance binding.
 
-A-04 paints both islands with the one frozen solid base;
+7. Pass 1 — repair the production packaging boundary
 
-C-01 paints both compact outer Hub and compact channel bed with the one frozen solid base;
+7.1 Required result
 
-A-01 base effect is handled as required by C-2;
+The deployed backend must contain and resolve both the backend application and itsrepository-level shared authority. The expected logical topology is:
 
-wide/compact applicability remains exact;
+/app/
+  backend-logic/
+    verseArch/
+    package.json
+    ...
+  shared/
+    designStudio/
+      logic/
+      recipes/
+      ...
 
-the browser's computed presentation equals the contract design ledger, not legacy fallbacks.
+The backend process should execute with /app/backend-logic as its application workingdirectory, or an equivalent topology that preserves repository-relative imports.
 
-Bound with overrides / reset
+This topology is an acceptance model, not permission to overwrite correct existingplatform conventions. Adapt the implementation to the repository's actual deploymentowner after recon.
 
-resolved override values replace base only for their applicable class;
+7.2 Packaging requirements
 
-reset/delete reveals the frozen contract base—not an old stylesheet literal and not a derived wide value;
+Build with the repository root available as the deployment context.
 
-unbinding the same test instance removes the projection and returns to legacy/unbound presentation without persisting presentation changes.
+Include both backend-logic/** and shared/** in the runtime image/artifact.
 
-4.3 Implementation constraints
+Ensure ignore files do not discard shared/**.
 
-Preserve null/absent as the unbound signal.
+Install backend dependencies once through the repository's supported package manager.
 
-A bound-clean projection must not be represented by the same empty state as unbound.
+Start the backend through its existing supported start script.
 
-Prefer a full semantic resolved map for bound instances or an explicit binding marker plus every required normalized-base token.
+Preserve Node ESM behavior and the one shared module authority.
 
-Do not rely on CSS selectors that infer authority from incidental inline-style text.
+Ensure health checks target the real backend listener and cannot pass before modulelinking/startup completes.
 
-Contract base remains the one presentation truth for a bound instance.
+Keep development/test-only Studio fixtures and browser harnesses out of the backendruntime artifact.
 
-Switchboard receives known semantic/custom-property keys only; no arbitrary CSS.
+7.3 Prohibited shortcuts
 
-Keep responsive application under the existing reviewed container authority.
+Do not:
 
-Do not globally normalize legacy/unbound instances merely to make tests pass.
+duplicate shared/designStudio/** under backend-logic;
 
-4.4 Required proof
+hand-maintain a backend copy of shared schemas;
 
-For base, one dark preset, one light preset, and a granular override:
+convert imports to container-specific absolute paths such as /shared/...;
 
-unbound computed styles at all seven frames remain the accepted pre-binding presentation;
+use a host-only symlink that will disappear from the image;
 
-bound-clean computed styles equal all 14 contract base values/effects at applicable frames;
+weaken imports with catch-and-ignore fallback;
 
-A-04 top and right islands resolve to the same bound value;
+make Design Studio optional merely to let startup succeed;
 
-C-01 shell and stage resolve to the same compact value;
+move browser/React code into the backend artifact;
 
-W-properties remain absent/refused on compact;
+patch only the current missing file while leaving other shared imports excluded.
 
-reset returns to bound base;
+7.4 Production-layout smoke proof
 
-removing test binding returns to unbound presentation;
+Add a deterministic test or script that assembles or inspects aproduction-equivalent filesystem/artifact and proves:
 
-no Config Core/profile write occurs merely from binding or Bootstrap.
+backend-logic/ exists at the expected runtime location;
 
-Add an executable semantic parity assertion: every mutable base coordinate in the sealed contract is consumed by the bound renderer in at least one applicable browser frame.
+every production-reachable shared/designStudio/** import exists;
 
-5. Closure C-2 — A-01 must implement the full owner-approved interface font
+importing designStudioService.js succeeds;
 
-5.1 Current deviation
+importing the production Shape Contract registry succeeds;
 
-The provisional report documents .sbw-msg-author as permanently fixed to the identity face. That is not owner-approved. The owner's rule is that channel/interface text may follow A-01 while the actual posted message body remains fixed for readability.
+importing the backend entrypoint or an approved startup probe succeeds;
 
-5.2 Exact role behavior
+no synthetic fixture, frontend harness, or React module is required;
 
-A selected A-01 override must change the font family of sanctioned channel-interface text, including at minimum:
+missing shared/** causes the proof to fail before deployment.
 
-message author names;
+Do not make the proof depend on the developer's absolute checkout path.
 
-message metadata/timestamps where current semantic role permits a family override;
+7.5 Startup proof
 
-channel topic/supporting copy;
+Run the backend through the closest safe production-equivalent start command and provethat it remains alive through module linking and initialization. Do not connect to ashared or production database. Use established offline/dummy environment conventionswhere the repository supports them.
 
-composer input and supporting note/labels;
+8. Pass 2 — canonical Design Studio binding authority
 
-policy/status copy;
+8.1 Naming boundary
 
-ribbon and navigation supporting text;
+This work seals a Design Studio instance binding, not the entire Verse and not theShape Contract itself.
 
-context-pane headings/body/supporting text;
+The Shape Contract is already frozen.
 
-loading/empty/error/support copy;
+A binding attaches one active recipe instance to that exact frozen contract.
 
-other channel-internal UI text discovered by the selector/font inventory.
+Sealing records that the instance binding passed live certification and preventsordinary removal.
 
-The following remain outside A-01 because they have another owner:
+It must remain possible to suspend a sealed binding during an incident and rotate itduring an explicit architecture/contract update.
 
-actual member-authored message body: immutable canonical readable family;
+8.2 One canonical authority
 
-selected channel title: A-02;
+Implement or extend one backend service/model authority for all binding lifecyclemutations. The operator CLI must call this authority rather than implementing JSONBmutation itself.
 
-wide channel-card title: W-05; compact card titles remain fixed per responsive owner decision;
+Requirements:
 
-Verse/domain title: A-05;
+server/operator-only;
 
-profile overlay typography: recipe profile renderer, not the Verse channel-interface coordinate.
+no public HTTP route;
 
-A-01 changes family only. Existing weights, sizes, line heights, tracking, case, hierarchy, geometry, and state semantics remain fixed.
+no authenticated-user route;
 
-5.3 Preserve canonical mixed-role base honestly
+no browser access;
 
-Do not fake base parity by excluding a role from overrides.
+no client role or payload grants authority;
 
-Use a role-aware fallback pattern:
+no raw runtime_flags in public projections;
 
-unbound instance keeps all legacy role-specific faces;
+reuse the existing recipe-instance writer/CAS/locking owner where possible;
 
-bound-clean instance renders the frozen A-01 base consistently for every A-01-owned role;
+preserve unrelated runtime flags exactly;
 
-any non-base A-01 override reaches all A-01-owned roles;
+validate through PRODUCTION_SHAPE_CONTRACT_REGISTRY;
 
-reset returns to the frozen bound base;
+operate on the exact active recipe instance for the requested Verse;
 
-only .sbw-msg-text and the separately owned title/profile roles remain outside.
+fail closed on pinned legacy, predefined, inactive, foreign-recipe, missing, orambiguous instances.
 
-If the contract base is ibmPlexSans, a bound-clean author must not silently remain Space Grotesk. The small bound-activation normalization is acceptable and must be reported honestly; unbound instances remain visually unchanged.
+8.3 Operator CLI
 
-5.4 Required proof
+Create one repository-conventional operator entry point, expected near:
 
-inventory every rendered Channel Hub font-family owner and classify it as A-01, W-05, A-02, A-05, immutable message body, compact fixed card, or profile;
+backend-logic/scripts/ops/designStudioBinding.mjs
 
-fail the test when an unclassified text role remains;
+The actual filename may follow an existing operator-script convention discovered duringrecon. Document the final command exactly.
 
-apply a visibly different allowed A-01 face and assert browser computed family across representative selectors at wide, tablet, and phone;
+Required commands:
 
-assert .sbw-msg-text stays on the immutable canonical family;
+node backend-logic/scripts/ops/designStudioBinding.mjs inspect \
+  --verse-id <id>
 
-assert A-02/W-05/A-05 remain independent;
+node backend-logic/scripts/ops/designStudioBinding.mjs bind \
+  --verse-id <id> \
+  --expected-contract-hash <hash> \
+  --confirm
 
-assert reset returns all A-01 roles to the frozen bound base;
+node backend-logic/scripts/ops/designStudioBinding.mjs unbind \
+  --verse-id <id> \
+  --expected-contract-hash <hash> \
+  --reason "<reason>" \
+  --confirm
 
-run long-content, 200% zoom, and accessibility checks to prove family changes do not clip or overflow.
+node backend-logic/scripts/ops/designStudioBinding.mjs seal \
+  --verse-id <id> \
+  --expected-contract-hash <hash> \
+  --certification-ref "<bounded reference>" \
+  --release-ref "<commit or release reference>" \
+  --confirm
 
-No fifteenth property is permitted.
+node backend-logic/scripts/ops/designStudioBinding.mjs suspend \
+  --verse-id <id> \
+  --reason "<emergency reason>" \
+  --confirm
 
-6. Closure C-3 — real profile payload compatibility must be complete
+node backend-logic/scripts/ops/designStudioBinding.mjs resume \
+  --verse-id <id> \
+  --confirm
 
-6.1 Current concern
+node backend-logic/scripts/ops/designStudioBinding.mjs rotate \
+  --verse-id <id> \
+  --expected-contract-hash <old-hash> \
+  --next-contract-hash <new-hash> \
+  --reason "<architecture change>" \
+  --confirm-architecture-change
 
-The provisional report summarizes the real profile payload as:
+Provide --help and public-safe typed errors. A machine-readable inspect --json modeis permitted if it emits only the safe fields defined below.
 
-required: display_name;
+Every mutation command must support --dry-run. Dry-run must be the default when therequired confirmation argument is absent; it must perform zero writes.
 
-optional: avatar, bio.
+Credentials must come from established server/operator environment configuration, neverfrom command-line secret arguments. Do not print them.
 
-The implemented real profile renderer and safe projection support more than those three fields. DS-R5 cannot claim exact profile renderer/payload authority while registering only a fragment unless the three-field summary is merely abbreviated documentation.
+8.4 Lifecycle state machine
 
-6.2 Recon first
+Implement the following semantic lifecycle:
 
-Read the actual current authorities and produce one exact parity ledger:
+UNBOUND
+  -> bind
+TESTING
+  -> unbind
+  -> seal
+SEALED
+  -> suspend
+  -> rotate
+SUSPENDED
+  -> resume
+  -> rotate
 
-canonical stored profile fields;
+Rules:
 
-viewer-safe wire projection fields;
+bind creates an exact binding in TESTING state.
 
-renderer-consumed fields;
+TESTING is live only for the intentionally selected canary instance; the normalowner authority and exact registry binding still gate all access.
 
-editable self fields;
+unbind is allowed only from TESTING.
 
-server-derived relationship/action/freshness fields;
+seal changes lifecycle metadata only; it must not alter the six contractcoordinates or presentation values.
 
-Resource-backed descriptor fields;
+SEALED -> UNBOUND is forbidden.
 
-Shape Contract/registry compatibility fields;
+SUSPENDED -> UNBOUND is forbidden.
 
-fields deliberately omitted per viewer relationship.
+suspend disables Studio command/runtime eligibility without deleting the sealedbinding, Config Core history, profile data, or audit lineage.
 
-At minimum reconcile the implemented semantic families:
+resume restores the identical sealed binding and refuses if its contract is nolonger registered and compatible.
 
-identity: display name, policy-permitted public identifier, avatar availability/descriptor, banner availability/descriptor;
+rotate is the only normal path from a sealed/suspended binding to a new contract.
 
-content: biography and bounded music payload;
+rotate requires explicit architecture-change confirmation, the exact expected oldhash, and a different registered frozen compatible next contract.
 
-membership context: safe display role, joined date when permitted, membership state, presence when permitted;
+rotation returns lifecycle state to TESTING; the successor must pass certificationand be sealed separately.
 
-appearance: member profile canvas paint and appearance source;
+there is no ordinary unseal command.
 
-viewer: relationship, editable-field descriptors for self, server-authorized action descriptors;
+arbitrary root/service-role SQL remains outside the supported operator contract andmust not be presented as a normal workflow.
 
-freshness/concurrency: generated/freshness coordinate and profile revision or shipped equivalent.
+8.5 Persisted shape
 
-Use actual shipped field names and nesting, not the blueprint's candidate names.
+Preserve the existing exact binding location:
 
-6.3 Required contract result
+runtime_flags.designStudio.shapeContractBinding
 
-The real payload compatibility descriptor names or binds every safe field the real profile renderer may consume.
+The binding object remains the exact six-coordinate object expected by DS-R4/DS-R5:
 
-Required versus optional/omittable behavior matches the safe serializer.
+{
+  "archetypeKey": "chat_community",
+  "recipeKey": "channel_hub",
+  "recipeVersion": 1,
+  "contractSchemaVersion": "1.3.0",
+  "presentationCapabilityVersion": "1.1.0",
+  "contractHash": "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c"
+}
 
-Availability states are distinguished from raw descriptors.
+Do not add lifecycle fields inside that exact object.
 
-Relationship/action fields remain server-derived and never become Shape Contract authority.
+Add a versioned sibling lifecycle descriptor only if current exact schema ownership cansupport it safely. Reconcile final names with repository conventions while preservingthese semantics:
 
-Unknown payload fields are dropped/refused at the safe adapter.
+{
+  "designStudio": {
+    "shapeContractBinding": {
+      "archetypeKey": "chat_community",
+      "recipeKey": "channel_hub",
+      "recipeVersion": 1,
+      "contractSchemaVersion": "1.3.0",
+      "presentationCapabilityVersion": "1.1.0",
+      "contractHash": "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c"
+    },
+    "bindingLifecycle": {
+      "schemaVersion": 1,
+      "state": "testing",
+      "sealedAt": null,
+      "sealedBy": null,
+      "certificationRef": null,
+      "releaseRef": null
+    }
+  }
+}
 
-No email, auth identity, session/provider data, internal policy reason, storage bucket/path/key, signed/public URL, moderation internals, raw actor authority, or Config Core data is permitted.
+For a sealed binding, populate server-owned seal time/operator identity and the boundedcertification/release references. Do not trust a client-supplied timestamp or actor asauthority.
 
-Banner and music cannot disappear merely because the first descriptor listed only avatar/bio.
+If the current schema cannot safely contain lifecycle metadata, do not silently inventa second authority. Stop and report the smallest reviewed extension required.
 
-Member canvas remains profile/subaccount state and adds no Verse-wide mutable coordinate.
+8.6 Registry-owned binding values
 
-Owners/moderators still cannot edit another member's profile content.
+The operator may accept an expected hash as a stale/wrong-release guard, but it mustderive and validate all binding coordinates from the production registry. It must notaccept arbitrary contract JSON, arbitrary schema coordinates, import paths, orcontract-supplied executable data.
 
-If the existing registry entry already delegates to a complete versioned payload authority and the report merely abbreviated it, add parity tests and correct the report without widening the descriptor unnecessarily.
+For the current Channel Hub contract, only the final full hash is valid. Unknown,nearest, provisional, draft, deprecated, test-only, wrong-schema, wrong-capability, andwrong-recipe contracts fail closed.
 
-If actual canonical contract bytes change, reseal and replace the provisional hash.
+8.7 Concurrency and mutation guarantees
 
-6.4 Required proof
+Every mutation must:
 
-For self, owner-viewing-member, moderator-viewing-member, ordinary member, restricted/unavailable, and removed/tombstone cases:
+load the exact Verse and active recipe instance;
 
-every permitted field reaches the renderer;
+verify exact Verse, archetype, recipe key, recipe version, status, and current bindingstate;
 
-every prohibited field is absent before the DOM;
+use row locking or exact compare-and-swap through the canonical writer;
 
-banner/avatar descriptors remain stable Resource identities with safe rendition gates only;
+accept an expected current hash for destructive/replacement operations;
 
-music bounds and absence behavior are preserved;
+preserve unrelated root and sibling runtime flags;
 
-appearance/member canvas never appears in Config Core operations;
+be deterministic and idempotent;
 
-editable fields appear only for self and only from server policy;
+make concurrent contenders produce one winner;
 
-available actions match server authority and do not confer profile editing;
+re-read through the production binding resolver before reporting success;
 
-unknown/private injection is dropped;
+emit bounded typed outcomes;
 
-actual renderer-consumed field set equals declared payload compatibility.
+create one bounded audit event through the existing audit owner;
 
-Exercise the real profile preview as well as the profile P1/P2 contract/browser floors.
+never log request bodies, full runtime flags, credentials, Config Core documents,private profile fields, Resource URLs, or tokens.
 
-7. Closure C-4 — ten presets need pairwise distinctiveness proof
+Same command, target, expected state, and idempotency coordinate should return theoriginal safe result where existing operator conventions support replay. A changedpayload under the same idempotency coordinate must refuse.
 
-7.1 Current evidence gap
+8.8 Existing presentation overrides
 
-The provisional report proves:
+Binding/unbinding must never silently delete Config Core history or presentationoverrides.
 
-all ten resolved signatures are unique;
+inspect must state whether dormant presentation overrides already exist.
 
-each differs from the canonical base on at least 8 of 14 coordinates.
+bind must warn when an existing compatible override document will become active.
 
-That does not prove every preset is meaningfully distinct from every other preset. Two presets could each differ greatly from base yet differ from one another by only one near-identical color.
+If existing overrides would reactivate, require an explicit acknowledgement followingrepository conventions.
 
-7.2 Required pairwise matrix
+unbind makes runtime projection absent but preserves append-only history and durabledata, matching DS-R4 rollback posture.
 
-Generate and test all 45 unordered preset pairs after complete contract resolution.
+rotate must validate existing durable presentation state against the successorcontract before changing the binding.
 
-For each pair record:
+Incompatible state must fail closed. Do not auto-rewrite or discard owner values.
 
-number of differing coordinates out of 14;
+8.9 Safe inspect output
 
-wide surface-paint signature difference;
+inspect may display only:
 
-compact background difference;
+Verse ID and safe Verse label/slug if already sanctioned;
 
-interface/identity typography difference;
+recipe-instance ID;
 
-title-color difference;
+archetype, recipe key, recipe version, and active status;
 
-island/background polarity or luminance difference;
+bound or unbound;
 
-rendered projection equality/inequality.
+lifecycle state;
 
-Minimum acceptable invariant:
+exact contract coordinates and hash;
 
-no two presets resolve to the same semantic or rendered presentation;
+whether the production registry recognizes the binding;
 
-no pair differs only by one insignificant hexadecimal value;
+whether the current instance resolves for owner Command eligibility;
 
-every pair differs on at least four owner-approved coordinates or on a separately justified equivalent set of at least three clearly perceivable visual axes;
+whether compatible dormant presentation overrides exist;
 
-all ten retain the accepted named character;
+seal time, certification reference, and release reference;
 
-every pair remains accessible at all applicable responsive classes.
+typed incompatibility or suspension reason category.
 
-If a pair fails, adjust only that real preset's 14 approved values, preserve its character, re-run contrast, and reseal. Never edit the frozen synthetic DS-RP presets and never mutate a fixed property to create artificial distinction.
+Do not dump raw JSONB, membership records, actor identity internals, tokens, privateprofile content, Resource descriptors, URLs, or database connection information.
 
-7.3 Visual proof
+8.10 Runtime semantics
 
-Capture identical-content comparisons for canonical base plus ten real presets at:
+Prove the production resolver and Command boundary interpret lifecycle state correctly:
 
-desktop composition;
+State
 
-desktop Floor/card specimen;
+Command descriptor
 
-compact tablet composition;
+Runtime presentation
 
-phone channel composition;
+Ordinary unbind
 
-representative context islands;
+unbound
 
-title/font specimen.
+absent
 
-Use one safe deterministic fixture. No content drift, real identity, private data, URL, clock, randomness, or transport.
+null
 
-8. Checkpoint A — disposition before edits
+n/a
 
-Before editing, write a compact closure ledger containing:
+testing
 
-exact source paths owning C-1 through C-4;
+owner-only when otherwise eligible
 
-whether C-3 is code/contract incompleteness or report abbreviation;
+exact bound contract
 
-exact A-01 selector/role classification;
+allowed
 
-bound/unbound projection topology;
+sealed
 
-whether canonical contract bytes/hash will change;
+owner-only when otherwise eligible
 
-intended tests and evidence;
+exact bound contract
 
-dirty-file ownership safety.
+refused
 
-Continue automatically if all fixes preserve the 14 coordinates, schema 1.3.0 compatibility, Verse-only scope, profile ownership, and no-instance-activation boundary.
+suspended
 
-Stop only for a real owner/architecture contradiction—not because the provisional hash must change.
+absent
 
-9. Implementation constraints
+null
 
-Keep schema 1.3.0 unless correcting C-3 genuinely requires a schema capability absent from it. Prefer correcting the contract/registry entry over creating 1.4.0.
+refused
 
-Preserve all prior schema contract bytes and hashes.
+Suspension must preserve the exact binding for later resume/rotation. Unbound andsuspended Verses must fall back to their accepted recipe presentation without mutatingConfig Core or profile state.
 
-Preserve the exact 14-property ledger and controls/bounds/applicability.
+9. Migration verdict
 
-Preserve ten real preset identities unless a semantic value/version correction requires a documented pre-release reseal; no deployed consumer exists.
+Prefer NO_NEW_MIGRATION_REQUIRED if the existing recipe-instance JSONB, canonicalwriter, CAS/locking, and audit owners can enforce the lifecycle safely.
 
-Preserve DS-R4 authority, Config Core ownership, CAS/idempotency, dry-run, rollback, and Command boundaries.
+Do not classify application-only convenience as database enforcement. Explicitly statewhat prevents ordinary unbinding of a sealed instance and what privileged break-glasscapability still exists.
 
-Preserve unbound current Channel Hub behavior.
+If genuine enforcement requires a narrow SQL function or schema extension:
 
-Preserve responsive layout architecture.
+explain why existing authorities are insufficient;
 
-Preserve production/synthetic loader isolation.
+author the smallest additive migration;
 
-Do not introduce recipe-specific branches into the generic Design Studio shell.
+make it idempotent;
 
-Do not add another profile writer, payload service, runtime cache, transport, or database owner.
+use fixed search_path and exact grants;
 
-Do not broaden public profile visibility.
+revoke public/anonymous/authenticated execution;
 
-Do not suppress a failing contrast/accessibility result to retain a preset.
+prove it in disposable PostgreSQL, including concurrency and rollback;
 
-10. Checkpoint B — pre-freeze proof
+do not apply it to a shared or production database;
 
-Before producing the final hash, prove:
+do not combine it with the existing profile mutation migration.
 
-unbound and bound-clean states are structurally distinct;
+No new table, broad role/grant system, generic feature-flag framework, or public writeris authorized without stopping for owner review.
 
-bound-clean computed presentation equals the contract base at every frame;
+10. Verification matrix
 
-reset returns to bound base;
+10.1 Packaging and startup
 
-A-01 reaches every classified A-01 role and never changes message body/title-owned/profile roles;
+Prove:
 
-profile payload compatibility equals current safe renderer consumption;
+the failed revision's missing-file condition is reproduced by the old packagingtopology;
 
-all 45 preset pairs satisfy the distinctiveness gate;
+the corrected artifact contains all production-reachable shared modules;
 
-responsive applicability remains correct;
+designStudioService.js imports successfully;
 
-no mutable coordinate or scope changed;
+the production contract registry imports successfully;
 
-no current real instance is bound;
+the backend reaches healthy startup in the safe production-equivalent environment;
 
-production bundle isolation remains clean.
+removal of shared/** makes the smoke gate fail;
 
-If all pass, regenerate canonical bytes/hash when necessary, update the one production registry authority, and continue automatically to final certification.
+no synthetic fixture/harness/React dependency enters the backend runtime artifact;
 
-11. Required focused tests
+build/start commands work from a fresh checkout/artifact, not only the dirty localworkspace.
 
-Add or strengthen focused proofs for:
+10.2 Binding lifecycle
 
-Contract/hash
+Prove at minimum:
 
-deterministic canonical bytes and deep freeze;
+inspect on an unbound eligible instance;
 
-provisional hash superseded when bytes changed;
+bind produces exact TESTING state;
 
-only one authoritative final hash registered;
+repeated identical bind is idempotent;
 
-tampered/old provisional hash rejected;
+wrong Verse, inactive instance, wrong recipe, wrong version, predefined and pinnedlegacy targets refuse;
 
-prior DS-R1/R2/RP/R4 hashes unchanged;
+unknown, provisional, draft, deprecated, test-only and wrong-hash contracts refuse;
 
-14 coordinates exactly.
+unrelated runtime flags survive bind, unbind, seal, suspend, resume, and rotate;
 
-Projection
+testing bindings may unbind;
 
-unbound → no projection/marker/tokens;
+unbind preserves durable presentation history and warns about dormant overrides;
 
-bound clean → complete base projection;
+sealed bindings cannot unbind;
 
-bound override → complete resolved projection;
+sealing records bounded certification/release metadata exactly once;
 
-reset → base projection;
+suspend disables Command/runtime resolution while retaining the sealed binding;
 
-A-04 shared islands;
+resume restores the identical sealed binding;
 
-C-01 shared compact beds;
+rotate requires explicit architecture-change confirmation;
 
-wide/compact refusal;
+rotate accepts only a registered frozen compatible successor;
 
-no arbitrary CSS key.
+rotate returns to TESTING;
 
-Typography
+incompatible durable overrides block rotation with zero mutation;
 
-exhaustive role classification;
+stale expected hash refuses;
 
-A-01 changes author/interface/metadata/control roles;
+concurrent mutations have one winner;
 
-message body fixed;
+a failed audit/mutation transaction creates no partial lifecycle change;
 
-title coordinates independent;
+public recipe state never exposes raw binding lifecycle/runtime flags;
 
-no overflow/clipping with each allowed UI face at bounds.
+client role spoofing grants nothing;
 
-Profile
+no command mutates Config Core presentation data or profile data.
 
-declared payload fields equal safe renderer field consumption;
+10.3 Regression floors
 
-self/other/moderator/restricted/tombstone privacy matrices;
+Run the relevant current repository floors, including:
 
-banner/avatar/music/member canvas behavior;
+backend syntax/startup;
 
-no private/unknown leakage;
+Design Studio DS-R1 through DS-R5 logical/authority/registry/isolation suites;
 
-no Config Core profile state.
+DS-R4 Apply/rollback and PostgreSQL proofs where safely runnable;
 
-Presets
+DS-R5 contract/runtime/ingestion/closure suites;
 
-45/45 pairwise comparisons;
+recipe-instance writer/identity/public-projection tests;
 
-semantic and rendered inequality;
+Config Core relevant regression;
 
-minimum difference threshold;
+Channel Hub backend/profile/Resource regression;
 
-contrast/whole-field accessibility;
+production isolation and marker scans;
 
-compact solid-only behavior;
+frontend production build if deployment descriptor changes can affect it.
 
-atomic expansion and Verse scope;
+Do not weaken or delete failing tests to obtain GREEN. Classify proven pre-existingfailures separately with source evidence.
 
-no forbidden/fixed property.
+11. Checkpoint B — final certification
 
-12. Full recertification floor
+Before declaring completion, verify:
 
-After focused GREEN, rerun current repository equivalents of:
+the production-equivalent backend starts;
 
-DS-R1/R2/RP/R3/R4 and all DS-R5 backend/frontend suites;
+the packaging cause and correction are proven, not inferred;
 
-Channel Hub backend and all frontend contracts;
+exactly one binding mutation authority exists;
 
-Switchboard R3A/R3B/R5B/R6A/R6B/responsive/preflight browser floors;
+the CLI is a thin operator interface;
 
-DS-R3/R4/RP/R5 Studio browser floors;
+the exact final Channel Hub hash is accepted and the superseded hash refused;
 
-profile P1/P2 browser and contract/controller/editing/request-ledger suites;
+every lifecycle transition and forbidden transition is tested;
 
-profile projection/save/adversarial/parity/model and disposable PostgreSQL proof;
+sealed bindings cannot use ordinary unbind;
 
-Config Core writer/canonicalization/rollback/security/PostgreSQL proofs;
+suspension and rotation are reversible and audited;
 
-Command registry/provider;
+no real Verse, shared database, migration, deployment, commit, or push occurred;
 
-builder/catalog/compiler/recipe-instance suites;
+all scoped tests and relevant regression floors are green.
 
-Resource Core privacy/moderation/cleanup suites;
+12. Required report
 
-targeted lint, syntax, git diff --check;
+Write one report under the existing Variant Layer/Design Studio report convention. Itmust include:
 
-production Vite build;
+executive verdict;
 
-real lazy preview/runtime inclusion plus synthetic fixture/harness/probe exclusion scan.
+baseline HEAD and worktree ownership;
 
-Browser matrix must include 1440, 1280, 1024, 768, 390, 320, and 200% zoom; keyboard-only; reduced motion; zero serious/critical axe; no horizontal overflow or clipped focus.
+exact deployment crash cause;
 
-Do not call a failing accepted invariant pre-existing without isolating and resolving it.
+old and corrected build/runtime topology;
 
-13. Final report treatment
+files changed;
 
-Maintain one authoritative DS-R5 report.
+binding authority and persisted shape;
 
-Update the existing DS-R5 report in place with a clearly dated closure amendment:
+complete CLI command reference;
 
-replace the executive hash with the final accepted hash;
+lifecycle and forbidden transitions;
 
-mark the earlier provisional hash superseded and never deployed/bound;
+concurrency/idempotency/audit behavior;
 
-correct delta-only/base-projection wording;
+dormant-override behavior;
 
-include the bound/unbound/base/reset proof;
+migration verdict;
 
-remove F-5 as an accepted deviation and record A-01 closure;
+test and startup proof ledger;
 
-provide the complete profile payload field ledger or explain the delegated complete authority;
+security/adversarial matrix;
 
-include the 45-pair preset matrix summary and evidence path;
+residual risks;
 
-update files/tests/counts/findings/residual risks;
+exact deployment and canary handoff;
 
-retain no-commit/no-push/no-deploy/no-migration/no-stamping truth.
+no-deploy/no-mutation statement.
 
-Do not rewrite DS-RP, DS-R4, preflight, or other predecessor reports.
+Verdicts:
 
-The final report must distinguish:
+GREEN: packaging and operator lifecycle are complete and certified.
 
-contract frozen and source-registered;
+YELLOW: bounded implementation exists but a migration/authority/operational decisionremains before release.
 
-exact isolated binding certified;
+RED: unsafe packaging, dual writer, binding bypass, data-loss risk, or inability toenforce sealed lifecycle.
 
-real current instances unbound;
+13. Post-GREEN release handoff — document only, do not execute
 
-profile SQL unapplied outside disposable proof;
+The report must provide exact commands for the real release operator, following thisorder:
 
-provisional hash superseded;
+review the complete diff and intentional release commit;
 
-final hash authoritative.
+commit and push through the normal reviewed process;
 
-14. Migration and publication stop boundary
+ensure the backend deployment uses the corrected repository-root artifact;
 
-This closure performs none of the following:
+review and apply the existing profile mutation migration;
 
-profile SQL application to shared/production Supabase;
+verify its function definition and service-role-only grants;
 
-backend/frontend deployment;
+deploy the corrected backend;
 
-real recipe-instance binding stamp;
+verify backend startup and health;
 
-live authenticated production Studio test;
+deploy the frontend;
 
-git commit, staging, push, pull request, merge, tag, or release;
+inspect one intentionally chosen owner/canary Channel Hub Verse;
 
-dirty-worktree consolidation.
+bind that Verse in TESTING using the final exact hash;
 
-After final GREEN, stop and hand control back to the owner. A separate release execution will:
+perform live authenticated certification:
 
-review and apply the narrow profile migration in the intended environment;
+owner sees the Studio command;
 
-verify the migration and service grants without mutating user profile rows;
+non-owner does not;
 
-construct an intentional commit plan for the dirty worktree rather than broad-staging blindly;
+Bootstrap verifies the exact binding;
 
-push/deploy in dependency order;
+dry-run writes nothing;
 
-stamp only an intentionally selected test/eligible Channel Hub instance;
+Apply persists one reversible change;
 
-run live authenticated Design Studio and profile certification;
+refresh resolves it through the real Channel Hub renderer;
 
-decide broader activation.
+reset returns the frozen contract base;
 
-15. Closure verdict rules
+preset selection, desktop, tablet, phone, profile, Resource, conflict, and replaypaths pass;
 
-GREEN
+an unbound comparison Verse remains unchanged;
 
-Only when:
+unbind immediately if certification fails;
 
-bound-clean equals frozen contract base;
+seal the binding with certification and release references only after all livechecks pass;
 
-unbound remains unchanged;
+use suspend, not unbind, for an emergency after sealing;
 
-reset returns to bound base;
+use rotate, not unbind, for a future reviewed architecture/contract successor.
 
-A-01 fully matches owner-approved interface-font behavior;
+14. Final stop boundary
 
-message body remains fixed;
+This execution must not:
 
-real profile payload compatibility is complete and privacy-proven;
+deploy backend or frontend code;
 
-45/45 preset pairs are meaningfully distinct and accessible;
+apply the profile mutation migration;
 
-final canonical hash/registry are singular and deterministic;
+apply any newly authored migration;
 
-all focused and full gates pass;
+connect to or mutate a shared/production database;
 
-no instance, migration, deployment, commit, or push occurred.
+bind, unbind, seal, suspend, resume, or rotate a real Verse;
 
-YELLOW
+stamp every Channel Hub automatically;
 
-Use only for a bounded unresolved owner decision or external dependency that prevents honest reseal. State exactly what remains provisional.
+expose binding authority through Command, Creator, Design Studio, or a public route;
 
-RED
+alter the frozen Channel Hub contract hash;
 
-Use for authority/privacy regression, inability to represent bound base, changed mutable ledger, payload leakage, hash instability, unsafe presets, dirty-worktree conflict, or failing combined gate.
+alter its fourteen-property owner-approved ledger;
 
-16. Expected final statement
+change Channel Hub presentation/UI;
 
-The closure may conclude with this meaning only after all gates pass:
+change profile content or Resource ownership;
 
-DS-R5 GREEN — closure reconciled bound-clean runtime presentation with the frozen contract base, completed the owner-approved interface-font effect while preserving immutable message-body typography, sealed the full viewer-safe Channel Hub profile payload compatibility, certified all 45 real-preset pairs, regenerated the one authoritative deterministic hash where required, and reran the complete ingestion/security/browser/build floor. Current real instances remain unbound; the profile migration remains unapplied outside disposable proof; no deployment, production mutation, commit, or push occurred.
+rewrite Config Core history;
 
-17. Start instruction
+restore the retired legacy profile writer;
 
-Begin with Checkpoint A, make the smallest coherent corrections, pass Checkpoint B, recertify, update the one DS-R5 report, and stop.
+commit, push, merge, tag, or release unless separately authorized.
 
+The endpoint is a GREEN implementation and deployment handoff, not productionactivation.
+
+Success statement: The backend packages the single repository-level Design Studioauthority correctly and passes a production-layout startup gate. One canonical,operator-only binding lifecycle can inspect, bind, test-unbind, seal, suspend, resume,and rotate exact registered Shape Contract bindings without exposing authority,overwriting sibling flags, deleting durable presentation history, or touching a realVerse during implementation.

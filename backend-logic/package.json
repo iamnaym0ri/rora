@@ -5,11 +5,13 @@
   "main": "routes.js",
   "scripts": {
     "test": "node tests/confidence.mjs",
+    "test:design-studio-binding": "node tests/designStudioBindingLifecycle.mjs && node tests/designStudioBindingLifecyclePgProof.mjs",
     "test:privilege": "node tests/privilegeContract.mjs",
     "test:privilege:routes": "vitest run tests/privilegeRouteContracts.test.mjs tests/privilegePortalRouteAllowlist.test.mjs tests/systemSettingsRealtime.test.mjs tests/runtimeControlsRealtime.test.mjs",
     "test:privilege:stress": "vitest run tests/privilegeStress.test.mjs",
     "dev": "nodemon server.js",
     "start": "node server.js",
+    "verify:production-layout": "node scripts/verifyBackendProductionLayout.mjs",
     "check:syntax": "node --check server.js && node --check routes.js && node --check roraShell/shellController.js && node --check roraShell/shellService.js && node --check verseArch/verseController.js && node --check verseArch/verseService.js && node --check verseArch/seedAssetPromotionService.js && node --check verseArch/schemas/seedAssetEventSchema.js && node --check verseArch/seedAssetModel.js && node --check verseArch/seedAssets/openverseAdapter.js && node --check verseArch/seedAssets/pexelsAdapter.js && node --check moderationArch/privilege/seedAssetModerationService.js && node --check scripts/licensedAssetFetcher.js && node --check scripts/backfillSeedAssetPromotions.js && node --check roraArch/mainController.js && node --check roraArch/services/identityService.js && node --check roraArch/services/socialService.js && node --check roraArch/services/feedService.js && node --check roraArch/services/verseHubService.js && node --check roraArch/services/messagingService.js && node --check roraArch/services/settingsService.js && node --check roraArch/services/recommendationService.js",
     "compute:verseStats": "node scripts/computeDailyStats.js",
     "cleanup:activityRetention": "node scripts/cleanupActivityRetention.js",
