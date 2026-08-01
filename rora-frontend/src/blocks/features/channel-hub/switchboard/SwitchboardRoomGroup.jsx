@@ -20,7 +20,7 @@ export default function SwitchboardRoomGroup({
   registerNode,
   getTabIndex,
   onSelect,
-  onDock,
+  onMarkRead,
   onKeyNav,
 }) {
   const channels = Array.isArray(room?.channels) ? room.channels : [];
@@ -61,25 +61,33 @@ export default function SwitchboardRoomGroup({
         </span>
       </div>
 
-      {!collapsed && (
-        <ul id={`sbw-room-list-${room.id}`} className="sbw-room-list">
-          {channels.map((channel) => (
-            <SwitchboardChannelNode
-              key={channel.id}
-              channel={channel}
-              verseId={verseId}
-              roomId={room.id}
-              nowMs={nowMs}
-              selected={channelIsReadable(channel) && channel.id === selectedChannelId}
-              tabIndex={channelIsReadable(channel) ? getTabIndex(channel.id) : -1}
-              ref={channelIsReadable(channel) ? (el) => registerNode(channel.id, el) : undefined}
-              onSelect={onSelect}
-              onDock={onDock}
-              onKeyNav={onKeyNav}
-            />
-          ))}
-        </ul>
-      )}
+      <div
+        id={`sbw-room-list-${room.id}`}
+        className="sbw-room-listclip"
+        data-collapsed={collapsed ? "true" : "false"}
+        aria-hidden={collapsed ? "true" : undefined}
+        inert={collapsed ? true : undefined}
+      >
+        <div className="sbw-room-listclip-inner">
+          <ul className="sbw-room-list">
+            {channels.map((channel) => (
+              <SwitchboardChannelNode
+                key={channel.id}
+                channel={channel}
+                verseId={verseId}
+                roomId={room.id}
+                nowMs={nowMs}
+                selected={channelIsReadable(channel) && channel.id === selectedChannelId}
+                tabIndex={channelIsReadable(channel) ? getTabIndex(channel.id) : -1}
+                ref={channelIsReadable(channel) ? (el) => registerNode(channel.id, el) : undefined}
+                onSelect={onSelect}
+                onMarkRead={onMarkRead}
+                onKeyNav={onKeyNav}
+              />
+            ))}
+          </ul>
+        </div>
+      </div>
     </section>
   );
 }

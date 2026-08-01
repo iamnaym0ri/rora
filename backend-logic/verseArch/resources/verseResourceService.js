@@ -13,11 +13,14 @@
 // canViewResource permission check (see getResourceAccess). Legacy/pre-R6 file
 // rows are all `public` and remain openable through their stored public URL.
 
+import crypto from "node:crypto";
+
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import {
   uploadResourceObject,
   createResourceSignedUrl,
+  deleteResourceObject,
   resolveAccessModeForVisibility,
   normalizeAccessMode,
   RESOURCE_SIGNED_URL_TTL_SECONDS,
@@ -77,7 +80,49 @@ export const __deps = {
   // proven) with zero network.
   uploadResourceObject,
   createResourceSignedUrl,
+  deleteResourceObject,
 };
+
+const PROFILE_IMAGE_SLOTS = Object.freeze({
+  avatar: "avatar.sq",
+  banner: "banner.wide",
+});
+const PROFILE_INTAKE_KEY = /^[A-Za-z0-9_-]{8,64}$/;
+
+function profileIntakeResourceId({ verseId, userId, subaccountId, idempotencyKey }) {
+  const hex = crypto.createHash("sha256")
+    .update(`channel_hub.profile\0${verseId}\0${userId}\0${subaccountId}\0${idempotencyKey}`, "utf8")
+    .digest("hex")
+    .slice(0, 32)
+    .split("");
+  // RFC 4122 variant + version bits. The digest is namespaced by the
+  // server-derived actor coordinate, never by client-supplied ownership.
+  hex[12] = "5";
+  hex[16] = ((Number.parseInt(hex[16], 16) & 0x3) | 0x8).toString(16);
+  const value = hex.join("");
+  return `${value.slice(0, 8)}-${value.slice(8, 12)}-${value.slice(12, 16)}-${value.slice(16, 20)}-${value.slice(20)}`;
+}
+
+function profileImageDescriptor({ verseId, resourceId, renditionKey }) {
+  return {
+    resourceId: String(resourceId),
+    renditionKey,
+    src: `/verses/${encodeURIComponent(verseId)}/resources/${encodeURIComponent(resourceId)}`
+      + `/renditions/${encodeURIComponent(renditionKey)}`,
+  };
+}
+
+function isMatchingProfileIntake(row, loaded, { normalizedSlot, fileFingerprint }) {
+  const metadata = row?.metadata && typeof row.metadata === "object" ? row.metadata : {};
+  return row
+    && String(row.resource_type) === "image"
+    && String(row.status) === "active"
+    && String(metadata.authority || "") === "channel_hub.profile"
+    && String(metadata.profileSlot || "") === normalizedSlot
+    && String(row.checksum || "") === fileFingerprint
+    && Number(row.created_by_user_id) === Number(loaded.context.userId)
+    && Number(row.created_by_subaccount_id) === Number(loaded.context.subaccountId);
+}
 
 function fail(code, error, httpStatus = 400) {
   return { ok: false, code, error, httpStatus };
@@ -405,6 +450,282 @@ export async function getResourceAccess(ctxInput, resourceId, db = supabase) {
       originalFilename,
     },
   };
+}
+
+function normalizeProfileImageDescriptor(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const resourceId = typeof input.resourceId === "string" ? input.resourceId.trim().toLowerCase() : "";
+  const renditionKey = typeof input.renditionKey === "string" ? input.renditionKey.trim() : "";
+  if (!resourceId || !Object.values(PROFILE_IMAGE_SLOTS).includes(renditionKey)) return null;
+  return { resourceId, renditionKey };
+}
+
+async function loadProfileImageRows({ loaded, descriptors, db, requireOwned }) {
+  const normalized = (Array.isArray(descriptors) ? descriptors : [])
+    .map(normalizeProfileImageDescriptor)
+    .filter(Boolean);
+  if (normalized.length !== (Array.isArray(descriptors) ? descriptors.length : 0)) {
+    return fail("INVALID_PROFILE_RESOURCE", "invalid profile image descriptor", 422);
+  }
+  if (normalized.length === 0) return { ok: true, descriptors: [], rows: [] };
+
+  const ids = [...new Set(normalized.map((entry) => entry.resourceId))];
+  const rows = await model.listResourcesForVerse({
+    verseId: loaded.verseId,
+    statuses: ["active"],
+    includeRemoved: false,
+    resourceIds: ids,
+    limit: ids.length,
+  }, db);
+  const byId = new Map(rows.map((row) => [String(row.id).toLowerCase(), row]));
+  const ordered = [];
+  for (const descriptor of normalized) {
+    const row = byId.get(descriptor.resourceId);
+    const profileOwned = String(row?.metadata?.authority || "") === "channel_hub.profile"
+      && Number(row?.created_by_subaccount_id) === Number(loaded.context.subaccountId)
+      && Number(row?.created_by_user_id) === Number(loaded.context.userId);
+    if (
+      !row
+      || String(row.resource_type) !== "image"
+      || !canViewResource(loaded.context, row)
+      || (requireOwned && !profileOwned)
+    ) {
+      return fail("PROFILE_RESOURCE_NOT_FOUND", "profile image is unavailable", 404);
+    }
+    ordered.push(row);
+  }
+  return { ok: true, descriptors: normalized, rows: ordered };
+}
+
+/** Validate stable profile descriptors without minting or exposing a URL. */
+export async function validateProfileImageResources(ctxInput, descriptors, db = supabase) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+  if (!loaded.context.isMember || !loaded.context.subaccountId) {
+    return fail("FORBIDDEN", "active membership required", 403);
+  }
+  const result = await loadProfileImageRows({ loaded, descriptors, db, requireOwned: true });
+  if (!result.ok) return result;
+  return {
+    ok: true,
+    descriptors: result.descriptors.map((descriptor) => ({ ...descriptor })),
+  };
+}
+
+/**
+ * Batch projection authority. One Verse-scoped resource read validates every
+ * descriptor; the returned `src` is a backend rendition gate, never a bucket,
+ * object path, public URL, or signed URL. The gate re-checks access immediately
+ * before redirecting to Resource Core's ephemeral access result.
+ */
+export async function resolveProfileImageRenditions(ctxInput, descriptors, db = supabase) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+  const result = await loadProfileImageRows({ loaded, descriptors, db, requireOwned: false });
+  if (!result.ok) return result;
+  return {
+    ok: true,
+    renditions: result.descriptors.map((descriptor) => ({
+      resourceId: descriptor.resourceId,
+      renditionKey: descriptor.renditionKey,
+      src: `/verses/${encodeURIComponent(loaded.verseId)}/resources/${encodeURIComponent(descriptor.resourceId)}`
+        + `/renditions/${encodeURIComponent(descriptor.renditionKey)}`,
+    })),
+  };
+}
+
+/** Member-owned profile intake, implemented as a narrow Resource Core adapter. */
+export async function createProfileImageResource(
+  ctxInput,
+  { slot, file, idempotencyKey } = {},
+  db = supabase,
+) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+  if (!loaded.context.isMember || !loaded.context.subaccountId) {
+    return fail("FORBIDDEN", "active membership required", 403);
+  }
+  const normalizedSlot = String(slot || "").trim().toLowerCase();
+  const renditionKey = PROFILE_IMAGE_SLOTS[normalizedSlot];
+  if (!renditionKey) return fail("INVALID_PROFILE_SLOT", "profile image slot is invalid", 422);
+  if (!file) return fail("FILE_REQUIRED", "profile images require an uploaded file", 422);
+  if (!isMimeAllowedForType("image", file.mimetype)) {
+    return fail("UNSUPPORTED_MIME", "unsupported profile image type", 415);
+  }
+  if (Number.isFinite(file.size) && file.size > RESOURCE_MAX_SIZE_BYTES) {
+    return fail("FILE_TOO_LARGE", `file exceeds ${RESOURCE_MAX_SIZE_BYTES} bytes`, 413);
+  }
+  const intakeKey = String(idempotencyKey || "").trim();
+  if (!PROFILE_INTAKE_KEY.test(intakeKey)) {
+    return fail("INVALID_IDEMPOTENCY_KEY", "profile upload key is invalid", 400);
+  }
+  if (!file.buffer || !(file.buffer instanceof Uint8Array)) {
+    return fail("FILE_REQUIRED", "profile images require uploaded bytes", 422);
+  }
+  const fileFingerprint = crypto.createHash("sha256").update(file.buffer).digest("hex");
+  const resourceId = profileIntakeResourceId({
+    verseId: loaded.verseId,
+    userId: loaded.context.userId,
+    subaccountId: loaded.context.subaccountId,
+    idempotencyKey: intakeKey,
+  });
+  const prior = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
+  if (prior) {
+    if (!isMatchingProfileIntake(prior, loaded, { normalizedSlot, fileFingerprint })) {
+      return fail("IDEMPOTENCY_KEY_REUSED", "profile upload key was already used", 409);
+    }
+    return {
+      ok: true,
+      replayed: true,
+      descriptor: profileImageDescriptor({ verseId: loaded.verseId, resourceId, renditionKey }),
+    };
+  }
+
+  let storage;
+  try {
+    storage = await __deps.uploadResourceObject({
+      file,
+      accessMode: "private",
+      verseId: loaded.verseId,
+      folder: `verse/${loaded.verseId}/resources/profile`,
+    });
+  } catch (err) {
+    logger.error({ err, verseId: loaded.verseId, context: "createProfileImageResource.upload" }, "profile resource upload failed");
+    return fail(err?.code === "PRIVATE_STORAGE_UNAVAILABLE" ? err.code : "UPLOAD_FAILED", "could not store profile image", 502);
+  }
+
+  const built = await buildResourceRow({
+    loaded,
+    value: {
+      resource_type: "image",
+      title: normalizedSlot === "avatar" ? "Profile avatar" : "Profile banner",
+      description: null,
+      visibility: "members",
+      metadata: {
+        authority: "channel_hub.profile",
+        profileSlot: normalizedSlot,
+        bindingStatus: "staged",
+      },
+    },
+    storage,
+  });
+  if (!built.ok) return fail(built.code, built.error, 422);
+  built.row.id = resourceId;
+  built.row.checksum = fileFingerprint;
+  const inserted = await model.createResource(built.row, db);
+  if (!inserted.ok) {
+    await __deps.deleteResourceObject({
+      bucket: storage?.storage_bucket,
+      objectKey: storage?.storage_object_key,
+    });
+    // A concurrent retry may have won the deterministic primary key. Re-read
+    // after cleaning this request's private object and replay only an exact
+    // actor/slot/file match; every other collision is a typed rejection.
+    const winner = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
+    if (isMatchingProfileIntake(winner, loaded, { normalizedSlot, fileFingerprint })) {
+      return {
+        ok: true,
+        replayed: true,
+        descriptor: profileImageDescriptor({ verseId: loaded.verseId, resourceId, renditionKey }),
+      };
+    }
+    return fail(inserted.code || "CREATE_FAILED", "could not create profile image", 503);
+  }
+  await emitResourceEvent({
+    event: RESOURCE_EVENTS.CREATED,
+    verseId: loaded.verseId,
+    context: loaded.context,
+    resource: inserted.resource,
+    extra: { adapter: "channel_hub.profile", profileSlot: normalizedSlot },
+  });
+  return {
+    ok: true,
+    replayed: false,
+    descriptor: profileImageDescriptor({
+      verseId: loaded.verseId,
+      resourceId: inserted.resource.id,
+      renditionKey,
+    }),
+  };
+}
+
+/**
+ * Dispose a profile upload that never became authoritative profile state.
+ * Ownership and `bindingStatus=staged` are checked twice: once for a safe
+ * public result and again by the conditional UPDATE that wins the cleanup
+ * claim. A concurrent save therefore wins safely and leaves the bound bytes.
+ */
+export async function discardProfileImageResource(ctxInput, resourceId, db = supabase) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+  if (!loaded.context.isMember || !loaded.context.subaccountId) {
+    return fail("FORBIDDEN", "active membership required", 403);
+  }
+
+  let row = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
+  const metadata = row?.metadata && typeof row.metadata === "object" ? row.metadata : {};
+  const ownedStagedProfileImage = row
+    && String(row.resource_type) === "image"
+    && String(metadata.authority || "") === "channel_hub.profile"
+    && String(metadata.bindingStatus || "") === "staged"
+    && Number(row.created_by_user_id) === Number(loaded.context.userId)
+    && Number(row.created_by_subaccount_id) === Number(loaded.context.subaccountId)
+    && ["active", "deleted"].includes(String(row.status));
+  if (!ownedStagedProfileImage) {
+    return fail("PROFILE_RESOURCE_NOT_FOUND", "profile image is unavailable", 404);
+  }
+
+  if (String(row.status) === "active") {
+    row = await model.deleteStagedProfileResource({
+      resourceId,
+      verseId: loaded.verseId,
+      userId: loaded.context.userId,
+      subaccountId: loaded.context.subaccountId,
+      metadata,
+    }, db);
+    if (!row) {
+      return fail("PROFILE_RESOURCE_ALREADY_BOUND", "profile image is no longer staged", 409);
+    }
+  }
+
+  const removed = await __deps.deleteResourceObject({
+    bucket: row.storage_bucket,
+    objectKey: row.storage_object_key,
+  });
+  const cleanupStatus = removed?.ok ? "complete" : "retry_required";
+  const nextMetadata = { ...(row.metadata || {}), cleanupStatus };
+  try {
+    const updated = await model.updateResourceRow({
+      resourceId,
+      verseId: loaded.verseId,
+      patch: { metadata: nextMetadata },
+    }, db);
+    if (updated) row = updated;
+  } catch (err) {
+    logger.warn(
+      { err, verseId: loaded.verseId, resourceId, cleanupStatus },
+      "profile resource cleanup status could not be persisted",
+    );
+  }
+  await emitResourceEvent({
+    event: RESOURCE_EVENTS.DELETED,
+    verseId: loaded.verseId,
+    context: loaded.context,
+    resource: row,
+    extra: { adapter: "channel_hub.profile", cleanupStatus },
+  });
+  return { ok: true, discarded: true, cleanupStatus };
+}
+
+export async function getProfileImageRenditionAccess(ctxInput, resourceId, renditionKey, db = supabase) {
+  if (!Object.values(PROFILE_IMAGE_SLOTS).includes(String(renditionKey || ""))) {
+    return fail("RENDITION_NOT_FOUND", "rendition not found", 404);
+  }
+  const resource = await getResource(ctxInput, resourceId, db);
+  if (!resource.ok || resource.resource?.resourceType !== "image") {
+    return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  }
+  return getResourceAccess(ctxInput, resourceId, db);
 }
 
 function shapeViewer(context) {
@@ -946,4 +1267,5 @@ export {
   canCreateResource,
   computeEffectiveAccess,
   applyResourceVisibilityFilter,
+  PROFILE_IMAGE_SLOTS,
 };

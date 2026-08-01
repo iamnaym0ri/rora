@@ -21,19 +21,26 @@ import "./switchboard.mast.css";
 import "./switchboard.wall.css";
 import "./switchboard.stage.css";
 import "./switchboard.context.css";
-import "./switchboard.dock.css";
 import "./switchboard.states.css";
 import "./switchboard.responsive.css";
+/* Loaded last so the recipe-owned Design Studio projection can override the
+ * accepted literals. Every declaration falls back to those literals, so an
+ * unbound Verse is byte-identical to the accepted baseline. */
+import "./switchboard.design.css";
 
 import SwitchboardDomainMast from "./SwitchboardDomainMast.jsx";
 import SwitchboardWall from "./SwitchboardWall.jsx";
 import SwitchboardChannelRibbon from "./SwitchboardChannelRibbon.jsx";
 import SwitchboardStage from "./SwitchboardStage.jsx";
 import SwitchboardContextPane from "./SwitchboardContextPane.jsx";
-import SwitchboardLiveDock from "./SwitchboardLiveDock.jsx";
 import SwitchboardStatus from "./SwitchboardStatus.jsx";
 import SwitchboardSkeleton from "./SwitchboardSkeleton.jsx";
 import { channelIsReadable, makeIntent, INTENT, NETWORK_STATE } from "./switchboardViewModel.js";
+
+// Must stay in step with the context island/pane exit transition in
+// switchboard.context.css. The pane keeps rendering for exactly this long after
+// close so the surface can animate out while the stage reclaims its width.
+const CONTEXT_EXIT_MS = 240;
 
 function findChannel(wall, channelId) {
   if (channelId == null || !wall) return null;
@@ -45,21 +52,17 @@ function findChannel(wall, channelId) {
   return null;
 }
 
-function readDockCapacity(root, openContext) {
-  const body = root?.querySelector(".sbw-body");
-  const style = body && typeof window !== "undefined"
-    ? window.getComputedStyle(body)
-    : null;
-  const capable = style?.getPropertyValue("--sbw-dock-capable").trim() === "1";
-  const contextCoexist = style?.getPropertyValue("--sbw-dock-context-coexist").trim() === "1";
-  return {
-    capable,
-    contextCoexist,
-    eligible: capable && (!openContext || contextCoexist),
-  };
-}
-
 export default function SwitchboardShell({
+  /* DS-R5 — a bounded `{ "--chdz-*": value }` map produced by the recipe's own
+     token projection from an already-resolved, server-validated presentation.
+     It is presentation VALUES only: the shell reads nothing from it, branches
+     on nothing in it, and passes it straight to the root element's style so the
+     recipe stylesheets can consume it. `null` (every unbound Verse) changes
+     nothing at all; a BOUND Verse always supplies a complete map, even with no
+     durable override, and is marked `data-design-bound="true"` so the two
+     states are distinguishable without inspecting inline-style text. No
+     stylesheet keys off that marker — the tokens remain the single authority. */
+  designStyle = null,
   domain,
   wall = null,
   stage = null,
@@ -67,37 +70,32 @@ export default function SwitchboardShell({
   material = null,
   reference = null,
   context = null, // R5B: { availability, panes, actions } from the one context controller
-  dock = null, // R7: one read-only live projection/controller view
   presence = null,
   selection = null,
   stageIdentity = null,
   network = { state: NETWORK_STATE.READY },
   composerState = null,
   attachmentAccess = null,
-  commandControl = null,
-  exitControl = null,
   inviteControl = null,
   createControl = null,
   ownerSetupControl = null,
   nowMs = null,
   onIntent,
-  onDockCapabilityChange,
+  onMarkChannelRead,
   onOpenCommand,
-  onExit,
 }) {
   const verseId = domain?.verseId;
 
   const [view, setView] = useState(() => (selection?.view === "channel" ? "channel" : "floor"));
   const [selectedChannelId, setSelectedChannelId] = useState(() => selection?.channelId ?? null);
   const [openContext, setOpenContext] = useState(null);
+  // The pane that is animating out. It renders (docked, fading) until the exit
+  // transition finishes, so closing never snaps a whole column out of existence.
+  const [closingContext, setClosingContext] = useState(null);
+  const exitTimerRef = useRef(null);
   const returnFocusRef = useRef(null);
-  const dockReturnFocusRef = useRef(null);
-  const suppressDockReturnRef = useRef(false);
+  const pendingFocusReturnRef = useRef(null);
   const shellRef = useRef(null);
-  const [dockCapacity, setDockCapacity] = useState({
-    capable: false,
-    contextCoexist: false,
-  });
   // Latest context ownership (actions) without re-creating open/close handlers.
   const contextRef = useRef(context);
   contextRef.current = context;
@@ -105,6 +103,10 @@ export default function SwitchboardShell({
     view: selection?.view === "channel" ? "channel" : "floor",
     channelId: selection?.channelId ?? null,
   });
+
+  useEffect(() => () => {
+    if (exitTimerRef.current) clearTimeout(exitTimerRef.current);
+  }, []);
 
   // R3B keeps the shell presentational but permits its owner to drive semantic
   // Back/Forward and target invalidation through the existing selection prop.
@@ -116,13 +118,19 @@ export default function SwitchboardShell({
       && shellRef.current?.querySelector(".sbw-stage")?.contains(document.activeElement);
     setView(nextView);
     setSelectedChannelId(nextView === "channel" ? (selection?.channelId ?? null) : null);
-    // Scope change (leaving Switchboard channel view OR switching channels) must
-    // never leave the old channel's People/Material/Reference content visible.
-    // The controller re-binds and clears on scope change; the surface closes so
-    // no stale cross-scope content lingers. Re-open reloads the new scope.
-    const channelChanged = prior.channelId !== (selection?.channelId ?? null);
-    if (nextView === "floor" || channelChanged) {
+    // Leaving the Switchboard channel view drops the context surface outright:
+    // the Floor has no channel scope, so People/Material/Reference have nothing
+    // truthful to describe.
+    //
+    // Switching BETWEEN channels keeps the surface open and re-scopes it. That
+    // is safe because the one context controller clears every pane when its
+    // owner re-binds the scope, so no cross-scope content can survive the
+    // switch — the pane re-loads for the newly selected channel instead. The
+    // re-open is issued by the controller's owner (after its re-bind), never
+    // from here, so it can never race ahead of the new scope.
+    if (nextView === "floor") {
       setOpenContext(null);
+      setClosingContext(null);
       contextRef.current?.actions?.close?.();
     }
     priorOwnedSelectionRef.current = {
@@ -142,11 +150,14 @@ export default function SwitchboardShell({
           && root?.contains(active)
           && active.getClientRects().length > 0;
         if (hasVisibleOwnedFocus && !focusWasInRemovedStage) return;
+        // Recovery stays INSIDE the shell. The mast no longer owns Command /
+        // Exit buttons (those are global chrome now), so the always-rendered
+        // floor stage is the guaranteed last-resort target.
         const target = [
           '.sbw-node[tabindex="0"]',
           ".sbw-ribbon-floor",
-          '[data-sbw-command="true"]',
-          '[data-sbw-exit="true"]',
+          ".sbw-floor-setup",
+          ".sbw-stage-floor",
         ]
           .map((selector) => root?.querySelector(selector))
           .find((candidate) => candidate?.getClientRects().length > 0);
@@ -176,18 +187,33 @@ export default function SwitchboardShell({
   }, [onIntent, verseId]);
 
   const handleContext = useCallback((id) => {
+    if (exitTimerRef.current) {
+      clearTimeout(exitTimerRef.current);
+      exitTimerRef.current = null;
+    }
     if (id) {
       returnFocusRef.current = typeof document !== "undefined" ? document.activeElement : null;
+      setClosingContext(null);
       setOpenContext(id);
       // Lazy-open exactly this pane on the one controller (no eager fetch until
       // here). Duplicate opens coalesce inside the controller.
       contextRef.current?.actions?.open?.(id);
-    } else {
-      setOpenContext(null);
-      contextRef.current?.actions?.close?.();
-      const el = returnFocusRef.current;
-      if (el && typeof el.focus === "function") el.focus();
+      return;
     }
+    setOpenContext((prior) => {
+      if (prior) setClosingContext(prior);
+      return null;
+    });
+    contextRef.current?.actions?.close?.();
+    // Focus goes back to the trigger only once the surface is really gone: a
+    // modal pane makes the mast inert while it is on screen, so returning focus
+    // mid-exit would silently land on <body>.
+    pendingFocusReturnRef.current = returnFocusRef.current;
+    returnFocusRef.current = null;
+    exitTimerRef.current = setTimeout(() => {
+      exitTimerRef.current = null;
+      setClosingContext(null);
+    }, CONTEXT_EXIT_MS);
   }, []);
 
   // The open channel's identity comes from the wall when it is on the current
@@ -234,106 +260,43 @@ export default function SwitchboardShell({
 
   const stageView = view === "channel" && identity ? "channel" : "floor";
   const wallSelection = view === "channel" ? selectedChannelId : null;
-  const dockEligible = dockCapacity.capable && (!openContext || dockCapacity.contextCoexist);
-  const dockMode = dock?.selection
-    ? dockEligible ? "active" : "suspended"
-    : "none";
-  const previousDockSelectionRef = useRef(dock?.selection || null);
+  const renderedContext = openContext || closingContext;
+  const contextPhase = openContext ? "open" : closingContext ? "closing" : "none";
 
+  // Return focus to the trigger once the surface has finished leaving (and its
+  // modal isolation of the mast has been reverted).
   useEffect(() => {
-    const root = shellRef.current;
-    if (!root) return undefined;
-    if (!dock?.selection) {
-      if (typeof onDockCapabilityChange === "function") {
-        onDockCapabilityChange({ capable: false, contextCoexist: false, eligible: false });
-      }
-      return undefined;
+    if (contextPhase !== "none") return;
+    const el = pendingFocusReturnRef.current;
+    pendingFocusReturnRef.current = null;
+    if (el?.isConnected && typeof el.focus === "function" && el.getClientRects().length > 0) {
+      el.focus();
     }
-    const readCapacity = () => {
-      const next = readDockCapacity(root, openContext);
-      setDockCapacity((prior) => (
-        prior.capable === next.capable && prior.contextCoexist === next.contextCoexist
-          ? prior
-          : next
-      ));
-      if (typeof onDockCapabilityChange === "function") {
-        onDockCapabilityChange(next);
-      }
-    };
-    readCapacity();
-    if (typeof ResizeObserver === "undefined") return undefined;
-    const observer = new ResizeObserver(readCapacity);
-    observer.observe(root);
-    return () => observer.disconnect();
-  }, [dock?.selection, isLoading, onDockCapabilityChange, openContext]);
-
-  useEffect(() => {
-    const previous = previousDockSelectionRef.current;
-    const current = dock?.selection || null;
-    previousDockSelectionRef.current = current;
-    if (!previous || current) return undefined;
-    if (typeof window === "undefined") return undefined;
-    const frame = window.requestAnimationFrame(() => {
-      const stageTarget = shellRef.current?.querySelector(".sbw-stage-mast-name");
-      const returnTarget = suppressDockReturnRef.current
-        ? stageTarget
-        : dockReturnFocusRef.current;
-      suppressDockReturnRef.current = false;
-      if (returnTarget?.isConnected && returnTarget.getClientRects().length > 0) {
-        returnTarget.focus();
-      }
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [dock?.selection]);
-
-  const handleDockChannel = useCallback((_intent, target, trigger) => {
-    const capability = readDockCapacity(shellRef.current, openContext);
-    setDockCapacity({
-      capable: capability.capable,
-      contextCoexist: capability.contextCoexist,
-    });
-    if (typeof onDockCapabilityChange === "function") {
-      onDockCapabilityChange(capability);
-    }
-    if (!capability.eligible) return;
-    const accepted = dock?.actions?.select?.(target);
-    if (accepted) dockReturnFocusRef.current = trigger || null;
-  }, [dock?.actions, onDockCapabilityChange, openContext]);
-
-  const closeDock = useCallback(() => {
-    dock?.actions?.close?.("user");
-  }, [dock?.actions]);
-
-  const openDockInStage = useCallback(() => {
-    const target = dock?.selection;
-    if (!target || typeof onIntent !== "function") return;
-    suppressDockReturnRef.current = true;
-    onIntent(makeIntent(INTENT.OPEN_CHANNEL, {
-      verseId,
-      roomId: target.roomId,
-      channelId: target.channelId,
-    }));
-  }, [dock?.selection, onIntent, verseId]);
+  }, [contextPhase]);
 
   return (
     <div
       ref={shellRef}
       className="sbw sbw-shell"
+      style={designStyle || undefined}
+      data-design-bound={designStyle ? "true" : undefined}
       data-phone-view={stageView}
       data-context={openContext || "none"}
-      data-dock={dockMode}
+      data-context-phase={contextPhase}
       data-network={network?.state}
     >
       <SwitchboardDomainMast
         domain={domain}
         presence={presence}
-        commandControl={commandControl}
         inviteControl={inviteControl}
-        exitControl={exitControl}
         contextLabel={stageView === "channel" ? identity?.name : "The Floor"}
+        /* The island is the mast-level head of the dock island below it: it
+           names the channel every panel it opens belongs to. */
+        contextAvailability={stageView === "channel" ? contextAvailability : null}
+        contextTitle={stageView === "channel" ? identity?.name : null}
+        openContext={openContext}
+        onOpenContext={handleContext}
         onIntent={onIntent}
-        onOpenCommand={onOpenCommand}
-        onExit={onExit}
       />
 
       {isLoading ? (
@@ -360,7 +323,7 @@ export default function SwitchboardShell({
             /* Node selection routes through the shell so phone view + highlight
                stay in sync; generic intents (e.g. +Channel) are recorded. */
             onSelectChannel={selectChannel}
-            onDockChannel={handleDockChannel}
+            onMarkChannelRead={onMarkChannelRead}
             onIntent={onIntent}
           />
 
@@ -384,9 +347,6 @@ export default function SwitchboardShell({
                 attachmentAccess={attachmentAccess}
                 domain={domain}
                 ownerSetupControl={ownerSetupControl}
-                contextAvailability={contextAvailability}
-                openContext={openContext}
-                onOpenContext={handleContext}
                 onIntent={onIntent}
                 onOpenCommand={onOpenCommand}
                 nowMs={nowMs}
@@ -394,17 +354,8 @@ export default function SwitchboardShell({
             )}
           </div>
 
-          {dock?.selection && dockEligible ? (
-            <SwitchboardLiveDock
-              dock={dock}
-              nowMs={nowMs}
-              onClose={closeDock}
-              onOpenInStage={openDockInStage}
-            />
-          ) : null}
-
           <SwitchboardContextPane
-            openContext={openContext}
+            openContext={renderedContext}
             people={people}
             material={material}
             reference={reference}

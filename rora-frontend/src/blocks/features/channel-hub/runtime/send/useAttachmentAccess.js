@@ -1,9 +1,9 @@
 // Channel Hub Switchboard — canonical attachment access hook (R4B §9.4).
 //
 // Thin React binding over `createAttachmentAccessController`. It builds the
-// browser access transport (credentialed Axios) and a safe anchor opener, keeps
-// one controller per Verse, exposes per-attachment state plus a deliberate
-// `openAttachment`, and disposes on unmount. No signed URL is ever retained.
+// browser access transport (credentialed Axios), a safe anchor opener, and a
+// private-image byte loader. Signed URLs are never retained: inline previews
+// expose only revocable local blob URLs and disposal revokes them.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../../../../axios.jsx";
@@ -21,28 +21,53 @@ function browserOpenUrl(url) {
   anchor.remove();
 }
 
+async function browserLoadImageBlob(url, { signal } = {}) {
+  if (typeof url !== "string" || !/^https?:\/\//i.test(url) || typeof fetch !== "function") {
+    throw new TypeError("Image preview capability is invalid");
+  }
+  const response = await fetch(url, {
+    method: "GET",
+    credentials: "omit",
+    cache: "no-store",
+    signal,
+  });
+  if (!response.ok) throw new Error("Image preview unavailable");
+  const blob = await response.blob();
+  if (!String(blob?.type || "").toLowerCase().startsWith("image/")) {
+    throw new TypeError("Attachment preview is not an image");
+  }
+  return blob;
+}
+
 const defaultCreateController = (verseId) => createAttachmentAccessController({
   verseId,
   transport: createAttachmentAccessTransport({ client: axios }),
   openUrl: browserOpenUrl,
+  loadImageBlob: browserLoadImageBlob,
+  createObjectUrl: (blob) => URL.createObjectURL(blob),
+  revokeObjectUrl: (url) => URL.revokeObjectURL(url),
 });
 
 export function useAttachmentAccess({ verseId = null, createController = defaultCreateController } = {}) {
   const controllerRef = useRef(null);
   const [accessState, setAccessState] = useState({});
+  const [previewState, setPreviewState] = useState({});
   const key = verseId || null;
 
   useEffect(() => {
     if (!key) {
       controllerRef.current = null;
       setAccessState({});
+      setPreviewState({});
       return undefined;
     }
     const controller = createController(verseId);
     controllerRef.current = controller;
     const unsubscribe = controller.subscribe(setAccessState);
+    const unsubscribePreviews = controller.subscribePreviews(setPreviewState);
     return () => {
       unsubscribe();
+      unsubscribePreviews();
       controller.dispose();
       if (controllerRef.current === controller) controllerRef.current = null;
     };
@@ -55,6 +80,29 @@ export function useAttachmentAccess({ verseId = null, createController = default
   const clearError = useCallback((attachmentId) => {
     controllerRef.current?.clearError(attachmentId);
   }, []);
+  const loadAttachmentPreview = useCallback((messageId, attachmentId) => {
+    controllerRef.current?.loadPreview(messageId, attachmentId);
+  }, []);
+  const releaseAttachmentPreview = useCallback((attachmentId) => {
+    controllerRef.current?.releasePreview(attachmentId);
+  }, []);
 
-  return useMemo(() => ({ accessState, openAttachment, clearError }), [accessState, openAttachment, clearError]);
+  return useMemo(
+    () => ({
+      accessState,
+      previewState,
+      openAttachment,
+      loadAttachmentPreview,
+      releaseAttachmentPreview,
+      clearError,
+    }),
+    [
+      accessState,
+      previewState,
+      openAttachment,
+      loadAttachmentPreview,
+      releaseAttachmentPreview,
+      clearError,
+    ],
+  );
 }

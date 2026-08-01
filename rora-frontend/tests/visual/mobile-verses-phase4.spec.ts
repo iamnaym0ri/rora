@@ -252,11 +252,40 @@ test.describe("mobile-verses-phase4", () => {
     await expect(page.locator(".main-mobile-sheet")).toBeVisible();
     await expect(page.locator(".main-verses-mobile-detail-sheet")).toBeVisible();
 
-    const sheetMetrics = await page.locator(".main-mobile-sheet").evaluate((node) => ({
-      width: node.getBoundingClientRect().width,
-      viewportWidth: document.documentElement.clientWidth,
-    }));
+    await expect.poll(() => page.locator(".main-mobile-sheet").evaluate((node) => (
+      Math.abs(node.getBoundingClientRect().bottom - window.innerHeight)
+    ))).toBeLessThanOrEqual(1);
+
+    const sheetMetrics = await page.locator(".main-mobile-sheet").evaluate((node) => {
+      const layer = node.closest(".main-mobile-sheet-layer");
+      const shell = node.closest(".main-shell-root");
+      const scrim = layer?.querySelector(".main-mobile-scrim");
+      const topbar = shell?.querySelector(".main-mobile-topbar");
+      const dock = shell?.querySelector(".main-mobile-dock");
+      const rect = node.getBoundingClientRect();
+      const layerRect = layer?.getBoundingClientRect();
+      return {
+        width: rect.width,
+        bottom: rect.bottom,
+        viewportWidth: document.documentElement.clientWidth,
+        viewportHeight: window.innerHeight,
+        layerTop: layerRect?.top,
+        layerBottom: layerRect?.bottom,
+        layerZ: Number.parseInt(window.getComputedStyle(layer!).zIndex || "0", 10),
+        topbarZ: Number.parseInt(window.getComputedStyle(topbar!).zIndex || "0", 10),
+        dockZ: Number.parseInt(window.getComputedStyle(dock!).zIndex || "0", 10),
+        scrimBackground: scrim ? window.getComputedStyle(scrim).backgroundColor : "",
+        portaledToShell: layer?.parentElement === shell,
+      };
+    });
     expect(sheetMetrics.width).toBeLessThanOrEqual(sheetMetrics.viewportWidth + 1);
+    expect(sheetMetrics.bottom).toBeCloseTo(sheetMetrics.viewportHeight, 0);
+    expect(sheetMetrics.layerTop).toBeCloseTo(0, 0);
+    expect(sheetMetrics.layerBottom).toBeCloseTo(sheetMetrics.viewportHeight, 0);
+    expect(sheetMetrics.layerZ).toBeGreaterThan(sheetMetrics.topbarZ);
+    expect(sheetMetrics.layerZ).toBeGreaterThan(sheetMetrics.dockZ);
+    expect(sheetMetrics.scrimBackground).toBe("rgba(0, 0, 0, 0.7)");
+    expect(sheetMetrics.portaledToShell).toBe(true);
 
     await page.getByRole("button", { name: "Close", exact: true }).click();
     await expect(page.locator(".main-verses-mobile-detail-sheet")).toHaveCount(0);

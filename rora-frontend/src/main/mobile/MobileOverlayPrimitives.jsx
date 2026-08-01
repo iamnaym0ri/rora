@@ -1,9 +1,21 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import useBodyScrollLock from "./useBodyScrollLock.js";
 
 function cx(...parts) {
   return parts.filter(Boolean).join(" ");
+}
+
+function renderInMobileOverlayRoot(content) {
+  if (typeof document === "undefined") return content;
+
+  // Main sections are paint-contained for phone view transitions. Rendering a
+  // fixed/absolute sheet inside a section therefore clips it to the padded
+  // stage and traps its z-index below section chrome. Mount shared overlays at
+  // the uncontained shell root so their inset resolves to the full viewport.
+  const mountNode = document.querySelector(".main-shell-root.is-phone");
+  return mountNode ? createPortal(content, mountNode) : content;
 }
 
 export function MobileOverlayStack({ active = false, children }) {
@@ -92,7 +104,7 @@ export function MobileBottomSheet({
       ? { transform: `translateY(${dragY}px)`, transition: dragging ? "none" : undefined }
     : undefined;
 
-  return (
+  return renderInMobileOverlayRoot(
     <div className={cx("main-mobile-sheet-layer", placement && `is-${placement}`, swipingClosed && "is-closing")} role="presentation">
       <button
         type="button"
@@ -129,7 +141,7 @@ export function MobileBottomSheet({
         </div>
         {footer ? <footer className="main-mobile-sheet-footer">{footer}</footer> : null}
       </section>
-    </div>
+    </div>,
   );
 }
 
@@ -144,7 +156,7 @@ export function MobileDrawer({
 
   if (!open) return null;
 
-  return (
+  return renderInMobileOverlayRoot(
     <div className="main-mobile-drawer-layer" role="presentation">
       <button
         type="button"
@@ -171,7 +183,7 @@ export function MobileDrawer({
         </header>
         <div className="main-mobile-drawer-body">{children}</div>
       </aside>
-    </div>
+    </div>,
   );
 }
 

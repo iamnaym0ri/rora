@@ -304,10 +304,18 @@ export function makeChannelHubWallSummaryService({
         room,
         channel,
       }));
-      const latestIds = page.map((entry) => entry.latest?.id).filter(Boolean);
+      // The node card renders an inline activity stream, so every message it can
+      // show must carry its own moderation state — not just the newest one.
+      // `messagesByChannel` is already newest-first, so this is the same single
+      // moderation read with a wider (still bounded) id set.
+      const streamIds = page.flatMap((entry) => (
+        (messagesByChannel.get(entry.id) || [])
+          .slice(0, CHANNEL_HUB_WALL_LIMITS.MAX_RECENT_MESSAGES)
+          .map((message) => message.id)
+      )).filter(Boolean);
 
       const moderationRows = assertCompleteBatch(
-        await model.listLatestModerationStates({ messageIds: latestIds }),
+        await model.listLatestModerationStates({ messageIds: streamIds }),
         CHANNEL_HUB_WALL_LIMITS.MAX_CANDIDATE_CHANNELS,
       );
       const moderationByMessage = new Map(
@@ -400,6 +408,18 @@ export function makeChannelHubWallSummaryService({
           entry.latest ? moderationByMessage.get(String(entry.latest.id)) : null,
         );
         if (latest) summary.latest = latest;
+        // Oldest-first so the node card can render it as a chat stream that
+        // grows downward. Each entry passes the same restriction rules as
+        // `latest`, so a moderated message stays authorless and content-free.
+        const recent = (messagesByChannel.get(channelId) || [])
+          .slice(0, CHANNEL_HUB_WALL_LIMITS.MAX_RECENT_MESSAGES)
+          .map((message) => latestProjection(
+            message,
+            moderationByMessage.get(String(message.id)),
+          ))
+          .filter(Boolean)
+          .reverse();
+        if (recent.length > 0) summary.recent = recent;
         roomOutput.get(roomId).channels.push(summary);
       }
 

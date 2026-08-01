@@ -31,6 +31,10 @@ import {
   channelHubPeopleContextSchema,
   channelHubReferenceContextSchema,
 } from "./contextSchemas.js";
+import {
+  PROFILE_MEDIA_RENDITIONS,
+  hasMappableStoredProfileMedia,
+} from "../profile/profileMedia.js";
 
 const resolveChatAuthority = createChannelHubChatAuthority({ model: verseModel });
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -366,7 +370,9 @@ export function makeChannelHubContextService({
         return [{
           subaccountId: Number(subaccount.id),
           ...(displayName ? { displayName } : {}),
-          avatarAvailable: publicFields.has("pfp") && typeof profile.pfp === "string" && !!profile.pfp.trim(),
+          avatarAvailable: publicFields.has("pfp") && hasMappableStoredProfileMedia(profile.pfp, {
+            rendition: PROFILE_MEDIA_RENDITIONS.AVATAR,
+          }),
           role: role === "mod" ? "moderator" : role,
           membershipState: "active",
           isSelf: Number(membership.user_id) === actorUserId,

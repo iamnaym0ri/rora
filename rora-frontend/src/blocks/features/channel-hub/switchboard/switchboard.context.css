@@ -2,13 +2,21 @@
 
 /* Base: a contextual complementary pane. It is NOT a permanent member rail —
  * the shell mounts it only while a surface is open. responsive.css positions it
- * (docked column / overlay / bottom sheet). */
+ * (docked island / overlay / bottom sheet).
+ *
+ * It is a fully detached ISLAND: rounded on every corner, inset from the shell
+ * edges by the same trailing margin as the mast's context island, so the
+ * controls and the surface they govern retain a clear relationship. */
 .sbw-context {
   flex-direction: column;
   min-height: 0;
+  /* border-box so the dock's OUTER width is exactly --sbw-context-w. */
+  box-sizing: border-box;
   width: var(--sbw-context-w);
   background: var(--sbw-panel);
-  border-left: 1px solid var(--sbw-line);
+  border: 1px solid var(--sbw-line);
+  border-radius: 12px;
+  overflow: hidden;
 }
 .sbw-context-head {
   flex: 0 0 auto;
@@ -25,8 +33,27 @@
   background: var(--sbw-elevated); color: var(--sbw-text-mute); cursor: pointer;
 }
 .sbw-context-close:hover { color: var(--sbw-text); }
-.sbw-context-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px; }
-.sbw-context-empty { color: var(--sbw-text-mute); font-size: 12.5px; padding: 10px 4px; }
+/* The mast island is the single visible desktop close owner. Modal overlays
+ * retain this local control because their background (including the mast) is
+ * deliberately inert while the surface is open. */
+.sbw-context[data-modal="false"] .sbw-context-close { display: none; }
+.sbw-context-body {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px;
+  display: flex; flex-direction: column;
+}
+.sbw-context-empty {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 24px 10px;
+  color: var(--sbw-text-mute);
+  font-size: 12.5px;
+  text-align: center;
+}
 
 /* ── Avatar tile (shared; deterministic initials, no image) ────────────── */
 .sbw-avatar {
@@ -38,8 +65,12 @@
   color: var(--sbw-text-dim);
   font-family: var(--sbw-font-mono); font-weight: 600;
 }
+/* `xs` is the wall node's inline-stream face. The stream row grows with it so
+ * the sender remains readable without turning the card into a profile rail. */
+.sbw-avatar-xs { width: 20px; height: 20px; font-size: 8px; }
 .sbw-avatar-sm { width: 22px; height: 22px; font-size: 8.5px; }
 .sbw-avatar-md { width: 32px; height: 32px; font-size: 11px; }
+.sbw-avatar-lg { width: 40px; height: 40px; font-size: 13px; }
 .sbw-avatar[data-hue="1"] { border-color: #4a6b58; color: var(--sbw-live); }
 .sbw-avatar[data-hue="2"] { border-color: #6a5a37; color: var(--sbw-gold); }
 .sbw-avatar[data-hue="3"] { border-color: #5a4655; color: var(--sbw-rose); }

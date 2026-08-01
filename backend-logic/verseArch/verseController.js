@@ -59,12 +59,16 @@ import selfVerseMediaFeatureRoutes from "./selfVerseMediaFeatures/selfVerseMedia
 // canonical-authority verses (none exist until Phase 3 backfill). No UI calls
 // them. See docs/reports/self-verse-variant-layer/phase-02-*.
 import configCoreRoutes from "./configCore/configCoreRoutes.js";
+import designStudioRoutes from "./designStudio/designStudioRoutes.js";
 // Channel Hub Phase 4A-R2 — authenticated aggregate Switchboard wall read.
 import channelHubWallSummaryRoutes from "./channelHub/wall/wallSummaryRoutes.js";
 import channelHubReliableSendRoutes from "./channelHub/send/reliableSendRoutes.js";
 import channelHubAttachmentRoutes from "./channelHub/attachments/attachmentRoutes.js";
 import channelHubContextRoutes from "./channelHub/context/contextRoutes.js";
 import channelHubDockRoutes from "./channelHub/dock/dockRoutes.js";
+// Channel Hub Profile Overlay V1 — the recipe-owned member profile surface.
+// Read-only in Pass 1; the patch and member-action dispatch join it in Pass 2.
+import channelHubProfileRoutes from "./channelHub/profile/profileRoutes.js";
 
 function rateLimit(prefix, windowSec, limit) {
   return async (req, res, next) => {
@@ -100,6 +104,10 @@ router.use("/", channelHubContextRoutes);
 // It shares canonical Channel Hub authority and never marks read or joins
 // presence; the Switchboard wall scheduler is its only refresh trigger.
 router.use("/", channelHubDockRoutes);
+// Channel Hub Profile Overlay V1 — one viewer-safe member-profile projection
+// per explicit open. Authority (relationship, editable fields, granted member
+// actions) is derived server-side; nothing the client sends contributes to it.
+router.use("/", channelHubProfileRoutes);
 
 // parking2 — verse moderation queue, audit events, analytics summary.
 // Mounted at the top so the explicit /:id/moderation/*, /:id/audit/*,
@@ -157,6 +165,12 @@ router.use("/", selfVerseSignalRoutes);
 // (verse_embedding_jobs → worker /process → verse_feed_post_features) is
 // untouched — the generic layer runs beside it.
 router.use("/", selfVerseMediaFeatureRoutes);
+
+// DS-R4 — authenticated Design Studio controller. The production contract
+// registry is intentionally empty, so every current real recipe receives a
+// typed unavailable response and no Command descriptor. The route exists now
+// so future reviewed contracts do not require a new authority path.
+router.use("/", designStudioRoutes);
 
 // Variant Layer Phase 2 — Config Core (owner-only mutation/rollback). Mounted
 // ONLY behind an OFF-by-default rollout flag so it is unreachable in production
@@ -389,8 +403,9 @@ router.patch("/settings", requireAuth, validate(patchVerseSettingsSchema), attac
 
 // Channel Hub subaccount account contract (blueprint: docs/parking2.md
 // §§12,16). The dedicated path enforces the strict patch schema; the
-// legacy `/settings` PATCH path above keeps working for one release cycle
-// for Channel Hub callers, routed internally through the same service.
+// legacy Channel Hub write shapes return an explicit retirement response that
+// points to the canonical revisioned endpoint. Non-Channel-Hub settings remain
+// on their existing paths.
 //
 //   PATCH /verses/:verseId/accounts/me
 //

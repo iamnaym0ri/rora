@@ -557,3 +557,215 @@ isolation are proven end to end over the FULL combined migration chain in
 `scripts/phase3MigrationStateIntrospect.mjs`) confirms production currently carries the pre-Gate-O
 signatures (mutation 18-arg, rollback 10-arg, no recipe-migration/fallback/return wrappers), i.e. all
 four pending migrations remain PENDING and apply together at Gate O.
+
+### D-034 — Channel Hub Visual-Only Mutable Ledger v1 and Official Preset Family v1
+
+*Date:* 2026-07-27 · *Phase:* Design Studio DS-RP closure · *Status:* owner-approved, not activated.
+
+The owner approves the **29** declared Switchboard visual coordinates as the initial
+`OWNER_APPROVED_MUTABLE` **v1** set, including `profileCardSurface` and `profileCardRadius`. The
+approval is presentational only. It grants no mutability over structure, layout, responsive
+recomposition, visibility, behaviour, permissions, privacy, membership, moderation, data projection,
+profile content/fields/viewer scope/placement/dimensions/roles/editability, or renderer ownership —
+all of which remain fixed by the Channel Hub recipe and are structurally refused by the contract's
+`immutableInvariants` and per-surface `protectedSemanticKeys`.
+
+The ten presets **Midnight, Foundry, Porcelain, Terrace, Signal, Vellum, Basalt, Ember Court,
+Meridian, Kiosk** are accepted as the official Channel Hub preset family **v1** and are frozen at
+version `1.0.0` under the DS-RP preset lifecycle. Cormorant Garamond is accepted as Midnight's
+expressive channel-title face; `FONT_REGISTRY_GAP` is retained as non-blocking future polish.
+
+Bounded **solid and gradient** background editing is approved as a Design Studio capability and is
+implemented as DS-R1 value kind `paint` (`solid` | `linear_gradient` | `radial_gradient`), added
+alongside — never replacing — the single-colour `color` kind used for text, icons, borders, and focus.
+
+*Boundaries of this decision:*
+
+1. "Official v1" means approved preset identities and definitions. It is **not** production
+   activation: there is no live Apply path, Command entry, Creator entry, production route, or Config
+   Core writer, and the containing contract remains synthetic, `draft`, test-only, and ineligible for
+   canonical use or new Verse creation.
+2. Approving mutable coordinates does **not** freeze the canonical Switchboard base. The owner may
+   continue polishing base values until the real Channel Hub Shape Contract is frozen.
+3. The real `chat_community.channel_hub` Shape Contract is **not** registered or frozen by this
+   decision.
+4. Nine hardcoded Switchboard presentation literals (three gradients, the crest radial gradient, the
+   resting node background/border/elevation, node title typography, three text-role colours, the
+   composer surface/radius, and the context surface) remain a documented prerequisite for live preset
+   application. Tokenizing them is required before a live Apply path, not before DS-R3's fixture-only
+   overlay design.
+
+*Evidence:* `docs/reports/self-verse-variant-layer/design-studio/variant-layer-design-studio-ds-rp-channel-hub-ten-preset-report.md`
+and `docs/self-verse-design/chat-community/recipes/channel_hub/design/channel_hub_visual_presets_v1.md`.
+
+### D-035 — One Control Plane per Self-Verse: the Global Command Launcher
+
+*Date:* 2026-07-29 · *Supersedes:* the R3A domain-mast clause in
+`phase-04a-channel-hub-r3a-switchboard-presentation-report.md` §"Domain mast" that gave the
+Switchboard its own `[data-sbw-command]` Command entry and `[data-sbw-exit]` Exit control.
+
+Every self-verse — every archetype, recipe, presentation and variant — is governed by exactly one
+Command Panel, reached through exactly one affordance: the global, shell-level, draggable
+`SelfVerseCommandLauncher` mounted by `Verse.jsx` whenever `blockMode === "self_verse"`. Exit Verse is
+a row inside that panel and nowhere else.
+
+Consequences that are binding on every present and future recipe:
+
+1. A recipe MUST NOT render its own generic "Command" entry or its own "Exit Verse" control. A recipe
+   MAY deep-link a *contextual task cue* (owner first-run setup, "Add resource", "Manage resources")
+   into a named section of the same panel via `OPEN_COMMAND_PANEL { initialSection }`.
+2. `EXIT_VERSE` from any origin other than `CommandPanelBlock` opens the Command Panel instead of
+   exiting. No recipe gets a private bypass; the `SwitchboardRuntime` exemption that existed in
+   `verseNav.jsx` is removed.
+3. Every `Verse.jsx` render branch that returns early — including the Switchboard presentation branch
+   and the `ChannelHubPresentationUnavailable` branch — MUST mount the launcher. Self-verses seal the
+   browser Back button, so a branch without the launcher is a branch with no exit.
+4. A recipe whose chrome would collide with the launcher reserves space for it (the Switchboard's
+   `.sbw-mast` end gutter) rather than re-creating the control.
+
+*Evidence:* `switchboardViewModel.contract.mjs` (no scene supplies `commandControl`/`exitControl`),
+`switchboard-r3a.spec.ts` (zero recipe-owned chrome at every breakpoint), `switchboard-r3b.spec.ts`
+(the global launcher is the only Command entry and reaches `OPEN_COMMAND_PANEL` exactly once through
+the real `Verse.jsx` branch).
+
+### D-036 — Switchboard Context Island + Inline Node Stream (the live dock is retired)
+
+*Date:* 2026-07-29 · *Supersedes:* the R7 secondary live-channel dock
+(`phase-04a-channel-hub-r7-secondary-live-channel-dock-final-reconstruction-report.md`) in its
+entirety, and the R3A clause placing the People / Material / Reference triggers in the stage
+masthead.
+
+Three bindings, all owner-directed:
+
+1. **One titled context stack.** The People / Material / Refer triggers leave the stage masthead and
+   become a *context island* in the domain mast: a bordered group headed by the name of the channel
+   it governs, plus a fourth control that dismisses the open panel. The context pane becomes the
+   *dock island* — rounded on every corner, inset by the shared `--sbw-island-inset` on *every* side
+   (including the stage side, so the stage surface and its masthead rule stop short of the island
+   instead of framing both as one container), right-aligned to exactly the island's edges at every
+   breakpoint. From 1000px up the mast is a single row, identity and island side by side; below that
+   the two stack. The mast always reserves a slot for the global Command puck — the identity band's
+   end inset when stacked, the gap between identity and island when in a row — and
+   `selfVerseCommandLauncher.css` anchors the puck into whichever slot is live, on the same 1000px
+   boundary. A recipe reserving space for the launcher rather than re-creating it is D-035 §4; this
+   entry only moves where that reserved space sits.
+2. **Selecting a channel re-scopes the stack rather than closing it.** The title follows the
+   selection and the open panel re-loads for the newly selected channel. Cross-scope safety is
+   unchanged and is still the controller's: `bind()` clears every pane, and the re-open is issued by
+   the controller's *owner* after that re-bind — never by the shell, whose effects run first and
+   would therefore fire against the old scope.
+3. **The live dock is gone; the wall carries live activity instead.** Every readable channel node
+   renders its own bounded activity stream (the wall envelope's new `recent`: up to 3 safe,
+   newest-last lines, each moderated exactly like `latest`, degrading to the same authorless
+   tombstone — which therefore carries no avatar). A glance at the wall now shows every channel at
+   once, which is strictly more than the dock showed for one, so the second surface and its per-node
+   "Dock" control are removed. The stream is chrome-free and each line carries its sender's avatar
+   mark and name: it is part of the card, not a widget parked inside it. Live status (presence, media,
+   freshness) sits above it, framing the conversation it introduces. The node's
+   unread marker becomes a real `MARK_READ` control on the card's leading corner, routed to the
+   existing read-marker owner (`verseNav.markChannelRead`); the runtime's local acknowledgement only
+   suppresses the marker until a wall page generated after the ack proves the server agrees.
+
+The wall stays one aggregate read: `recent` reuses messages the read model already loads and the
+moderation lookup it already issues, so the fixed eleven-query production shape is unchanged.
+
+*Evidence:* `docs/reports/self-verse-variant-layer/phase-04a-channel-hub-r8-switchboard-context-island-and-inline-node-stream-report.md`,
+`channelHubWallSummaryContracts.mjs` (stream bounds, ordering, tombstone degradation, fixed call
+count), `switchboardContextMount.contract.mjs` (one trigger group, re-open ordering).
+
+### D-037 — The Real Channel Hub Shape Contract: 14 Coordinates, Frozen and Registered
+
+*Date:* 2026-08-01 · *Phase:* Design Studio DS-R5 closure · *Status:* owner-approved, frozen and
+source-registered, **not** activated on any Verse.
+
+The owner's final mutable-value decision replaces the DS-RP experimental ledger for the real
+recipe. The real `chat_community.channel_hub` Shape Contract declares exactly **14** Verse-wide
+presentation coordinates:
+
+| class | coordinates |
+|---|---|
+| wide desktop (7) | outer Hub paint, Floor paint, channel-stage paint, channel-card paint, card-title family, card-title size, card-title colour |
+| all layouts (6) | channel interface family, channel-title family, channel-title colour, shared context-island colour, Verse-title family, Verse-title colour |
+| compact (1) | one shared solid for the compact outer shell **and** the compact channel bed |
+
+Anything not in that table is fixed, inherited, member-owned, or out of scope.
+
+**Bindings.**
+
+1. **Responsive applicability is declarative.** Shape Contract schema **1.3.0** adds one optional
+   normative region, `presentation.responsiveApplicability`, stating which coordinates apply to
+   which presentation class, which preview frame belongs to which class, and the class-specific
+   contrast pairs a single `accessibility.contrastAgainst` cannot express. A wide-desktop value can
+   no longer be hidden in CSS while the contract claims it applies everywhere. The class boundary is
+   the repository's own reviewed one — the shell's inline size at 1280px, already owned by
+   `switchboard.responsive.css` so both canonical desktop captures stay byte-identical — expressed
+   once, in CSS. 200% zoom halves the effective width and therefore adopts `compact` by that same
+   single rule. `1.0.0`, `1.1.0` and `1.2.0` may not carry the region, so every prior canonical byte
+   string and hash is unchanged.
+2. **Gradients are exactly two opaque stops**, on the four wide background coordinates only. The
+   compact background is solid-only, and a wide gradient is never sampled, averaged, or otherwise
+   guessed into a compact colour.
+3. **One value, two surfaces, twice.** The context-island colour is one canonical value projected to
+   both the People/Material/Reference control island and the context pane; the compact background is
+   one canonical value projected to both the outer shell and the channel bed. Neither pair can
+   diverge.
+4. **Message-body typography is immutable.** The interface family reaches labels, metadata,
+   composer and supporting UI; a member's own words keep the recipe's canonical reading face, pinned
+   explicitly rather than inherited (`messageBodyTypography.immutable`).
+5. **Verse scope only.** No room, group, channel, entity or member-specific presentation override is
+   authorized, so no recipe-specific dynamic target adapter exists.
+6. **The DS-RP 29-property ledger (D-034) remains frozen proof history** and is superseded as
+   production authority. Its synthetic contract, presets and hashes are untouched and still verify.
+   The ten preset *concepts* are reconstructed as a distinct real family, `channelHub.preset.*`,
+   which cannot collide with the frozen `switchboard.preset.*` keys.
+7. **The profile member canvas stays subaccount appearance**, never Config Core presentation state.
+   The profile surface is declared with zero Verse-wide mutable properties; precedence is recipe
+   default → member override → local unsaved preview. `verse_resolved` exists in the appearance
+   vocabulary but is never produced, so DS-R5 invents no fifteenth control.
+8. **Derived chrome is accessibility only.** Because the owner approved light backgrounds
+   (Porcelain, Terrace, Vellum) while text tiers, hairlines, panel/elevated/sunken and the accent
+   stay recipe-fixed, the recipe derives those from an approved background by one reviewed rule —
+   and only when that background is actually overridden. The rule changes no radius, border width,
+   shadow geometry, spacing, layout, motion or message typography, and the Verse's own accent is
+   overridden only when it would otherwise be unreadable.
+
+*Contract:* `chat_community` / `channel_hub` / `1`, schema `1.3.0`, capability `1.1.0`, status
+`frozen`, `testOnly: false`, hash
+`sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c`, registered once in
+`PRODUCTION_SHAPE_CONTRACT_REGISTRY`.
+
+*Closure amendment — 2026-08-01.* The DS-R5 in-place closure corrected four bounded
+contract/evidence inconsistencies and **resealed** this contract. The provisional digest
+`sha256:1c9854ec…dd623` is **superseded**; it was never committed, deployed, or stamped on any
+recipe instance, so nothing external depended on it. The 14 mutable coordinates, their controls,
+bounds, scopes and responsive applicability are **unchanged**; schema stays `1.3.0`. What changed:
+
+- the runtime projection is now **complete for a bound instance** rather than delta-only, so the
+  frozen contract base is realized instead of assumed, and "bound and clean" is structurally
+  distinguishable from "unbound" (which still projects nothing and renders untouched);
+- **A-01 reaches every classified channel-interface role**, message author names included, while the
+  member-authored message body, the A-02 / A-05 / W-05 title coordinates and the profile renderer
+  stay outside it;
+- the **profile payload compatibility descriptor** was completed from three abbreviated field keys to
+  the full 18-field viewer-safe surface (7 required + 11 optional) in the serializer's own shipped
+  paths — the byte change that forced the reseal. Relationship / editable-field / action descriptors
+  remain server-derived and are refused by the safe profile vocabulary;
+- the fixed compact Floor/card beds and the channel masthead band are now **derived** from an
+  approved background by the same reviewed rule as point 8 above, so a light preset can no longer
+  render dark cards beneath the light-polarity ink it derives;
+- that same rule was extended to close 19+ real axe contrast violations the analytic coordinate
+  matrix could not see: the derived `panel`/`elevated`/`sunken` tiers are themselves beds, the five
+  fixed semantic status hues are derived (against their own washes), and the accent is held to the
+  4.5:1 **text** floor because this recipe uses it as text. Nothing is emitted at base or when
+  unbound, so no dark theme and no unbound Verse moves.
+
+*Boundary of this decision:* registration is **source** authority. No recipe instance gains
+`runtime_flags.designStudio`, so every current Channel Hub Verse stays unbound, receives no Design
+Studio command, and renders exactly as before. Activation, the profile mutation migration, and
+deployment are separately reviewed release steps.
+
+*Evidence:* `docs/reports/self-verse-variant-layer/design-studio/ds-r5-channel-hub-real-shape-contract-freeze-report.md`,
+`docs/self-verse-design/chat-community/recipes/channel_hub/design/channel_hub_shape_contract_v1.md`,
+`designStudioR5ChannelHubContract.mjs` (38), `designStudioR5RuntimeProjection.mjs` (28),
+`designStudioR5Ingestion.mjs` (23), `designStudioR5Closure.mjs` (26),
+`ds-r5-channel-hub-contract.spec.ts` (47), `ds-r5-closure.spec.ts` (66).

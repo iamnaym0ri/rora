@@ -134,6 +134,35 @@
   top: calc(env(safe-area-inset-top, 0px) + 112px);
 }
 
+/* Switchboard presentation — its domain mast reserves a slot for this puck
+ * (switchboard.mast.css / switchboard.tokens.css) so the global launcher lands
+ * inside the mast, where the recipe's removed Command button used to sit. Must
+ * follow the four_region_chat rule above: same specificity, later wins.
+ *
+ * Stacked mast (< 1000px): the slot is the identity band's end inset, so the
+ * puck sits at the band's top-right. */
+.verse-surface[data-channel-hub-presentation="switchboard"] .rora-cmd-launcher {
+  top: calc(env(safe-area-inset-top, 0px) + 6px);
+  right: calc(env(safe-area-inset-right, 0px) + 16px);
+}
+
+/* Single-row mast (>= 1000px): the slot is the gap BETWEEN the identity band
+ * and the context island, so the puck moves left of the island rather than on
+ * top of its controls, and centres in the taller mast.
+ *
+ * The offsets are the Switchboard's own geometry, resolved here because a
+ * position:fixed element cannot read `--sbw-*` (they are scoped to `.sbw`):
+ *   right = island inset (14) + control-island width (365) + half the free gap (17)
+ *   top   = (mast height 124 - puck 48) / 2
+ * Changing --sbw-island-inset, --sbw-control-island-w or
+ * --sbw-mast-launcher-gutter means changing these with them. */
+@media (min-width: 1000px) {
+  .verse-surface[data-channel-hub-presentation="switchboard"] .rora-cmd-launcher {
+    top: calc(env(safe-area-inset-top, 0px) + 38px);
+    right: calc(env(safe-area-inset-right, 0px) + 396px);
+  }
+}
+
 @keyframes rora-cmd-launcher-drift {
   0%, 100% {
     transform: translate3d(0, 0, 0) rotate(0deg);
@@ -176,6 +205,10 @@
   }
   .verse-surface[data-region-policy="four_region_chat"] .rora-cmd-launcher {
     top: calc(env(safe-area-inset-top, 0px) + 68px);
+  }
+  .verse-surface[data-channel-hub-presentation="switchboard"] .rora-cmd-launcher {
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    right: calc(env(safe-area-inset-right, 0px) + 12px);
   }
   .rora-cmd-launcher__button {
     min-width: 44px;

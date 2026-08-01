@@ -260,6 +260,45 @@ export async function deleteResource({ resourceId, verseId }, db = supabase) {
   );
 }
 
+/**
+ * Atomically claim an unbound Channel Hub profile upload for cleanup.
+ *
+ * The JSON containment predicate is load-bearing: a concurrent canonical
+ * profile save changes `bindingStatus` to `bound`, causing this update to
+ * affect no row instead of deleting bytes that have just become authoritative.
+ */
+export async function deleteStagedProfileResource(
+  { resourceId, verseId, userId, subaccountId, metadata },
+  db = supabase,
+) {
+  const vid = num(verseId);
+  const uid = num(userId);
+  const sid = num(subaccountId);
+  if (!resourceId || vid == null || uid == null || sid == null) return null;
+  const now = new Date().toISOString();
+  const { data, error } = await db
+    .from("verse_resources")
+    .update({
+      status: "deleted",
+      deleted_at: now,
+      metadata: { ...(metadata || {}), cleanupStatus: "pending" },
+      updated_at: now,
+    })
+    .eq("id", String(resourceId))
+    .eq("verse_id", vid)
+    .eq("status", "active")
+    .eq("created_by_user_id", uid)
+    .eq("created_by_subaccount_id", sid)
+    .contains("metadata", { authority: "channel_hub.profile", bindingStatus: "staged" })
+    .select(RESOURCE_COLS)
+    .maybeSingle();
+  if (error) {
+    if (isMissingTableError(error)) return null;
+    throw error;
+  }
+  return data || null;
+}
+
 // ─── Resource reads (verse-scoped, fail closed) ─────────────────────────────
 
 export async function getResourceById({ resourceId, verseId }, db = supabase) {

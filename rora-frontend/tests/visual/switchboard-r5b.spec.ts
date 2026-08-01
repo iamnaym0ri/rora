@@ -109,7 +109,7 @@ test.describe("R5B context lifecycle (standalone controller)", () => {
   test("zero requests on mount; open loads only that pane; one surface; switch reuses it", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 }); // ≥1300 docks the pane beside the stage
     await page.goto(ctxUrl("live"));
-    await page.locator(".sbw-stage-ctxtoggle").first().waitFor();
+    await page.locator(".sbw-ctxtoggle").first().waitFor();
     // Zero context requests at mount (lazy).
     expect(await page.evaluate(() => (window as any).__CTX_REQUESTS__ || [])).toHaveLength(0);
 
@@ -294,8 +294,10 @@ test.describe("R5B production mount edge", () => {
     const opens = intents.filter((i: any) => i.type === "OPEN_COMMAND_PANEL");
     expect(opens).toHaveLength(1);
     expect(opens[0].payload?.initialSection).toBe("setup");
-    // Exactly one universal Command launcher remains besides the cue.
-    await expect(page.locator("[data-sbw-command='true']")).toHaveCount(1);
+    // Besides the cue, the only Command entry is the global shell launcher —
+    // the recipe owns no copy of its own.
+    await expect(page.locator("[data-role='verse-command-launcher']")).toHaveCount(1);
+    await expect(page.locator("[data-sbw-command='true']")).toHaveCount(0);
   });
 
   test("Escape closes the surface and restores focus to the exact trigger", async ({ page }) => {
@@ -318,7 +320,7 @@ test.describe("R5B production mount edge", () => {
     await expect(page.locator("[data-channel-hub-presentation='switchboard']")).toHaveCount(0);
     await expect(page.locator(".layout-chat-hub")).toHaveCount(0);
     await expect(page.locator("[data-channel-hub-presentation-state='unavailable']")).toHaveCount(1);
-    await expect(page.locator(".sbw-stage-ctxtoggle")).toHaveCount(0);
+    await expect(page.locator(".sbw-ctxtoggle")).toHaveCount(0);
     expect(ctx).toHaveLength(0);
   });
 });

@@ -154,3 +154,62 @@ export async function fetchGifSearch({
 
   return normalizeResponse(response.data || {});
 }
+
+// Channel Hub reuses the same picker/provider result but its reliable composer
+// accepts verified private attachments, not Main's GIF metadata field. Convert
+// the selected provider asset into a browser File so it enters the existing
+// stage/inspect/commit lifecycle instead of creating a parallel send path.
+export async function downloadGifAsFile(gif, {
+  fetchImpl = globalThis.fetch,
+  FileImpl = globalThis.File,
+} = {}) {
+  const normalized = normalizeGifItem(gif);
+  const url = String(normalized?.url || "");
+  if (
+    !normalized
+    || normalized.provider !== PROVIDER
+    || !/^https:\/\//i.test(url)
+    || typeof fetchImpl !== "function"
+    || typeof FileImpl !== "function"
+  ) {
+    const error = new TypeError("GIF selection is invalid");
+    error.code = "gif_selection_invalid";
+    throw error;
+  }
+
+  let response;
+  try {
+    response = await fetchImpl(url, {
+      method: "GET",
+      mode: "cors",
+      credentials: "omit",
+      cache: "no-store",
+    });
+  } catch {
+    const error = new Error("GIF download failed");
+    error.code = "gif_download_failed";
+    throw error;
+  }
+  if (!response?.ok) {
+    const error = new Error("GIF download failed");
+    error.code = "gif_download_failed";
+    throw error;
+  }
+
+  const blob = await response.blob();
+  const mimeType = String(blob?.type || "").trim().toLowerCase();
+  if (!new Set(["image/gif", "image/jpeg", "image/png", "image/webp"]).has(mimeType)) {
+    const error = new TypeError("GIF media type is unsupported");
+    error.code = "attachment_type_unsupported";
+    throw error;
+  }
+  const safeId = normalized.providerId.replace(/[^a-z0-9_-]/gi, "").slice(0, 80) || "selection";
+  const extension = mimeType === "image/gif"
+    ? "gif"
+    : mimeType === "image/png"
+      ? "png"
+      : mimeType === "image/webp"
+        ? "webp"
+        : "jpg";
+  return new FileImpl([blob], `giphy-${safeId}.${extension}`, { type: mimeType });
+}

@@ -219,17 +219,25 @@ test.describe("R3B production branch and owner bridges", () => {
     await expect(page.locator("[data-channel-hub-presentation-state]")).toHaveCount(0);
   });
 
-  test("one Command click and explicit Exit reach their existing owner intents once", async ({ page }) => {
+  test("the global self-verse launcher is the only Command entry and reaches its owner intent once", async ({ page }) => {
+    // The launcher idles with a continuous drift animation, which never
+    // satisfies Playwright's "stable" actionability gate. Reduced motion pins
+    // it (the component honors prefers-reduced-motion) so this stays a real,
+    // hit-tested click rather than a forced one.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await mockLiveApi(page);
     await page.goto(harnessUrl());
     await waitForReady(page);
-    await expect(page.locator("[data-sbw-command='true']")).toHaveCount(1);
-    await expect(page.locator("[data-sbw-exit='true']")).toHaveCount(1);
-    await page.locator("[data-sbw-command='true']").click();
-    await page.locator("[data-sbw-exit='true']").click();
+    // The recipe owns neither affordance; the shell-level launcher owns both
+    // (Exit Verse lives inside the Command Panel it opens).
+    await expect(page.locator("[data-sbw-command='true']")).toHaveCount(0);
+    await expect(page.locator("[data-sbw-exit='true']")).toHaveCount(0);
+    const launcher = page.locator("[data-role='verse-command-launcher']");
+    await expect(launcher).toHaveCount(1);
+    await launcher.click();
     const log = await page.evaluate(() => (window as typeof window & { __R3B_INTENTS__: Array<{ type: string }> }).__R3B_INTENTS__);
     expect(log.filter((entry) => entry.type === "OPEN_COMMAND_PANEL")).toHaveLength(1);
-    expect(log.filter((entry) => entry.type === "EXIT_VERSE")).toHaveLength(1);
+    expect(log.filter((entry) => entry.type === "EXIT_VERSE")).toHaveLength(0);
   });
 
   test("authorized off-page deep link resolves through opaque R2 pagination and keeps wall page one", async ({ page }) => {
@@ -438,22 +446,19 @@ test.describe("R3B production branch and owner bridges", () => {
     await page.locator(".sbw-composer-input").fill("a real draft");
     await expect(page.locator(".sbw-composer-send")).toBeEnabled(); // controller control truth
     await expect(page.locator(".sbw-composer-note")).toHaveCount(0); // no dormancy placeholder
-    await expect(page.locator(".sbw-stage-ctxtoggle")).toHaveCount(3); // R5B mounted
+    await expect(page.locator(".sbw-ctxtoggle")).toHaveCount(3); // R5B mounted
     expect(requests.filter((url) => url.includes("channel-hub/context"))).toHaveLength(0); // lazy: none on mount
     await expect(page.locator(".sbw-dock, [data-sbw-dock]")).toHaveCount(0);
   });
 
-  test("Command and Exit remain keyboard reachable", async ({ page }) => {
+  test("the global Command launcher remains keyboard reachable", async ({ page }) => {
     await mockLiveApi(page);
     await page.goto(harnessUrl());
     await waitForReady(page);
-    await page.locator("[data-sbw-command='true']").focus();
-    await page.keyboard.press("Enter");
-    await page.locator("[data-sbw-exit='true']").focus();
+    await page.locator("[data-role='verse-command-launcher']").focus();
     await page.keyboard.press("Enter");
     const log = await page.evaluate(() => (window as typeof window & { __R3B_INTENTS__: Array<{ type: string }> }).__R3B_INTENTS__);
     expect(log.filter((entry) => entry.type === "OPEN_COMMAND_PANEL")).toHaveLength(1);
-    expect(log.filter((entry) => entry.type === "EXIT_VERSE")).toHaveLength(1);
   });
 });
 
@@ -497,8 +502,9 @@ test.describe("R3B responsive integration evidence", () => {
         target: view === "stage" && channels.length ? { roomId: 501, channelId: channels[0].id } : null,
       }));
       await waitForReady(page);
-      await expect(page.locator("[data-sbw-command='true']:visible")).toHaveCount(1);
-      await expect(page.locator("[data-sbw-exit='true']:visible")).toHaveCount(1);
+      // One global launcher at every breakpoint; zero recipe-owned copies.
+      await expect(page.locator("[data-role='verse-command-launcher']:visible")).toHaveCount(1);
+      await expect(page.locator("[data-sbw-command='true'], [data-sbw-exit='true']")).toHaveCount(0);
       const overflow = await page.locator(".sbw-shell").evaluate((element) => element.scrollWidth - element.clientWidth);
       expect(overflow).toBeLessThanOrEqual(1);
       await page.screenshot({ path: path.join(EVIDENCE_DIR, `${name}.png`), fullPage: false });

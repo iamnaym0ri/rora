@@ -46,6 +46,9 @@ import {
   invalidationChannel,
   INVALIDATION_PROTOCOL_VERSION,
 } from "./verseEventInvalidation.js";
+import {
+  validateDesignStudioRollback,
+} from "../designStudio/designStudioRollbackValidator.js";
 
 // Node primary rate-limit windows (the DB backstop sits behind these).
 const RATE = Object.freeze({
@@ -115,12 +118,80 @@ export function buildImpactScaffold({ mutationClass, sideEffectClass, touchedPat
   };
 }
 
+function normalizeImpactMetadata(input) {
+  if (input == null) return null;
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    throw new ConfigCoreValidationError("invalid_config", "impactMetadata must be an object");
+  }
+  const allowed = [
+    "concern",
+    "binding",
+    "operationCount",
+    "changedScopeCount",
+    "changedPropertyCount",
+    "resourceReferenceCount",
+    "presentationDigest",
+    "affectedSurfaces",
+  ];
+  if (Object.keys(input).some((key) => !allowed.includes(key))) {
+    throw new ConfigCoreValidationError("invalid_config", "impactMetadata contains an unknown field");
+  }
+  const bindingKeys = [
+    "archetypeKey",
+    "recipeKey",
+    "recipeVersion",
+    "contractSchemaVersion",
+    "presentationCapabilityVersion",
+    "contractHash",
+  ];
+  if (
+    input.concern !== "design_studio.presentation"
+    || !input.binding
+    || typeof input.binding !== "object"
+    || Array.isArray(input.binding)
+    || Object.keys(input.binding).length !== bindingKeys.length
+    || bindingKeys.some((key) =>
+      typeof input.binding[key] !== "string" || input.binding[key].length < 1)
+    || !/^[a-f0-9]{64}$/.test(input.presentationDigest || "")
+    || !Array.isArray(input.affectedSurfaces)
+    || input.affectedSurfaces.length > 64
+    || input.affectedSurfaces.some((key) =>
+      typeof key !== "string" || key.length < 1 || key.length > 128)
+  ) {
+    throw new ConfigCoreValidationError("invalid_config", "impactMetadata is invalid");
+  }
+  for (const key of [
+    "operationCount",
+    "changedScopeCount",
+    "changedPropertyCount",
+    "resourceReferenceCount",
+  ]) {
+    if (!Number.isSafeInteger(input[key]) || input[key] < 0 || input[key] > 512) {
+      throw new ConfigCoreValidationError("invalid_config", "impactMetadata count is invalid");
+    }
+  }
+  return Object.freeze({
+    concern: input.concern,
+    binding: Object.freeze(Object.fromEntries(
+      bindingKeys.map((key) => [key, input.binding[key]]),
+    )),
+    operationCount: input.operationCount,
+    changedScopeCount: input.changedScopeCount,
+    changedPropertyCount: input.changedPropertyCount,
+    resourceReferenceCount: input.resourceReferenceCount,
+    presentationDigest: input.presentationDigest,
+    affectedSurfaces: Object.freeze([...new Set(input.affectedSurfaces)].sort()),
+  });
+}
+
 export function makeConfigCoreService(deps = {}) {
   const model = deps.model || configCoreModel;
   const rateLimit = deps.rateLimit || rateLimitKeyed;
   // Injectable so the D-024 rollback orchestration is unit-testable offline
   // without the heavy template compiler; production uses the validated boundary.
   const compileProjection = deps.compileProjection || compilePersistedProjection;
+  const validateRollbackConcern =
+    deps.validateRollbackConcern || validateDesignStudioRollback;
 
   // Owner-only authorization from current repository truth. Phase 2 is
   // hard-coded owner-only; no delegation of any kind (D-014 / §7.3).
@@ -168,6 +239,7 @@ export function makeConfigCoreService(deps = {}) {
       // null otherwise (the columns are left untouched).
       relationalSlug = null,
       relationalVisibility = null,
+      impactMetadata = null,
     } = input;
 
     try {
@@ -180,6 +252,7 @@ export function makeConfigCoreService(deps = {}) {
       const normTouched = normalizeTouchedPaths(touchedPaths);
       validatePatchTouchedPaths(patch, normTouched);
       const normEvents = validateEventDescriptors(events);
+      const normalizedImpactMetadata = normalizeImpactMetadata(impactMetadata);
 
       await requireOwner(verseId, actorUserId);
 
@@ -191,7 +264,17 @@ export function makeConfigCoreService(deps = {}) {
         patch, afterConfigHash, afterEffectiveHash: effectiveHash, touchedPaths: normTouched,
         sideEffectClass, rollbackOf, events: normEvents,
       });
-      const impact = buildImpactScaffold({ mutationClass, sideEffectClass, touchedPaths: normTouched, expectedRevision });
+      const impact = {
+        ...buildImpactScaffold({
+          mutationClass,
+          sideEffectClass,
+          touchedPaths: normTouched,
+          expectedRevision,
+        }),
+        ...(normalizedImpactMetadata
+          ? { concernMetadata: normalizedImpactMetadata }
+          : {}),
+      };
 
       await enforceRateLimits({ verseId, actorUserId, mutationClass });
 
@@ -456,6 +539,12 @@ export function makeConfigCoreService(deps = {}) {
 
       // (4) re-validate historical intent under CURRENT L0.
       validateConfigL0(targetConfig);
+      const concernValidation = await validateRollbackConcern({
+        verseId,
+        actorUserId,
+        targetConfig,
+        currentConfig: current.config,
+      });
       // (5) resolve under CURRENT L1 — fresh effective hash (never the historical one).
       const effectiveHash = deriveEffectiveHash(targetConfig);
       // (6) compile a fresh validated projection using the REAL numeric Verse ID.
@@ -473,6 +562,7 @@ export function makeConfigCoreService(deps = {}) {
         rollbackOf: targetRevision,
         historicalEffectiveHash: target.after_effective_hash || null,
         reason: "d024_current_rule_rollback",
+        ...(concernValidation ? { concerns: [concernValidation] } : {}),
       };
 
       const idempotencyFingerprint = computeIdempotencyFingerprint({

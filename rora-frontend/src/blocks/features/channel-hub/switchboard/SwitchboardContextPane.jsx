@@ -5,9 +5,11 @@
 // only while a surface is open. Desktop (>= 1300px) docks it as a real column
 // (non-modal, role="complementary"); narrower widths recompose it into an
 // overlay / bottom sheet (modal, role="dialog", aria-modal). Focus moves into
-// the surface on open and (via the shell) returns to the trigger on close.
-// Escape dismisses. While modal, Tab is contained (forward wraps last->first,
-// reverse wraps first->last); while docked it is never trapped.
+// the surface on modal open and (via the shell) returns to the trigger on
+// close. A docked pane leaves focus on its mast trigger, which is also its
+// single visible close owner. Escape dismisses. While modal, Tab is contained
+// (forward wraps last->first, reverse wraps first->last); while docked it is
+// never trapped.
 //
 // Modality is SELF-DETECTED from the pane's own computed `position` so focus
 // modality always matches the visual modality the responsive container queries
@@ -45,14 +47,29 @@ export default function SwitchboardContextPane({
   const closeRef = useRef(null);
   const titleId = `sbw-ctx-title-${openContext}`;
   const [detectedModal, setDetectedModal] = useState(false);
+  const detectedModalRef = useRef(false);
   const isModal = typeof modal === "boolean" ? modal : detectedModal;
 
-  // Focus a predictable target (the always-present Close control) on open and on
-  // every concern switch, so opening/switching keeps coherent focus in the one
-  // surface owner.
+  // A modal must receive focus because its mast controls are inert. The docked
+  // desktop pane intentionally keeps focus on the mast trigger; its duplicate
+  // local Close control is visually removed by CSS.
   useEffect(() => {
-    if (openContext && closeRef.current) closeRef.current.focus();
-  }, [openContext]);
+    if (openContext && isModal && closeRef.current) closeRef.current.focus();
+  }, [openContext, isModal]);
+
+  // The docked pane leaves focus on the mast control, outside this subtree, so
+  // its local onKeyDown cannot observe Escape. Keep the standard dismiss
+  // shortcut available without moving focus into a visually absent control.
+  useEffect(() => {
+    if (!openContext || isModal || typeof document === "undefined") return undefined;
+    const onDocumentKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      event.stopPropagation();
+      onClose();
+    };
+    document.addEventListener("keydown", onDocumentKeyDown);
+    return () => document.removeEventListener("keydown", onDocumentKeyDown);
+  }, [isModal, onClose, openContext]);
 
   // Self-detect modality from the resolved layout. Read before paint so screen
   // readers never see the wrong role; re-read when the shell container or the
@@ -63,7 +80,15 @@ export default function SwitchboardContextPane({
     if (!el || typeof window === "undefined" || typeof window.getComputedStyle !== "function") return undefined;
     let disposed = false;
     const read = () => {
-      if (!disposed) setDetectedModal(isModalPosition(window.getComputedStyle(el).position));
+      if (disposed) return;
+      const nextModal = isModalPosition(window.getComputedStyle(el).position);
+      // The initial layout read, StrictMode's effect probe, the pane observer,
+      // and the shell observer can all report the same resolved position in one
+      // frame. Guard the dispatch itself so identical reports never become
+      // redundant React work under mount/remount stress.
+      if (detectedModalRef.current === nextModal) return;
+      detectedModalRef.current = nextModal;
+      setDetectedModal(nextModal);
     };
     read();
     let observer = null;

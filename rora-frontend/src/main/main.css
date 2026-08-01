@@ -897,7 +897,9 @@ body.main-shell-viewport-lock {
     --mobile-topbar-height: 48px;
     --mobile-dock-height: 58px;
     --mobile-keyboard-inset: 0px;
-    --mobile-overlay-z: 240;
+    /* Shared modal layer: intentionally above every Main surface/chrome layer.
+       Kept below the signed 32-bit ceiling for consistent browser clamping. */
+    --mobile-overlay-z: 2147483000;
     --mobile-dock-z: 180;
     --mobile-topbar-z: 190;
     --mobile-glass: rgba(8, 8, 12, .74);
@@ -1205,7 +1207,7 @@ body.main-shell-viewport-lock {
     height: 100%;
     border: 0;
     border-radius: 0;
-    background: rgba(0, 0, 0, .62);
+    background: rgba(0, 0, 0, .70);
     backdrop-filter: blur(2px);
     -webkit-backdrop-filter: blur(2px);
   }

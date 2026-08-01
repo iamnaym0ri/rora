@@ -257,13 +257,24 @@ test("buildHarnessScenes yields catalog + synthetic error scenes; references hav
   assert.equal(s503.props.network.httpError.status, 503);
   assert.equal(s503.props.wall, null);
 });
-test("command control across every scene is a single real open_command intent", () => {
+test("no scene supplies recipe-owned Command/Exit chrome (global launcher owns it)", () => {
   for (const scene of catalog) {
     if (scene.reference) continue;
     const props = sceneToShellProps(scene);
-    assert.equal(props.commandControl.truth, "real");
-    assert.equal(props.commandControl.action.intent, "open_command");
-    assert.equal(validateHubActionIntent(props.commandControl.action).ok, true);
+    assert.equal("commandControl" in props, false);
+    assert.equal("exitControl" in props, false);
+  }
+});
+test("contextual task cues still carry a valid open_command intent", () => {
+  const withSetup = catalog
+    .filter((scene) => !scene.reference)
+    .map((scene) => sceneToShellProps(scene))
+    .filter((props) => props.ownerSetupControl);
+  assert.ok(withSetup.length > 0, "at least one scene exercises the owner setup cue");
+  for (const props of withSetup) {
+    assert.equal(props.ownerSetupControl.truth, "real");
+    assert.equal(props.ownerSetupControl.action.intent, "open_command");
+    assert.equal(validateHubActionIntent(props.ownerSetupControl.action).ok, true);
   }
 });
 

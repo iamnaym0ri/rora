@@ -1,0 +1,672 @@
+/* Channel Hub Profile Overlay V1 — presentation.
+ *
+ * ISOLATED. Every selector is scoped under `.chp-root`, which also carries the
+ * `.sbw` class so the Switchboard's own token block resolves. The overlay
+ * therefore inherits the recipe's surfaces, hairlines, ember accent, type
+ * families, radii and focus ring rather than declaring a parallel design
+ * system. Nothing here uses a bare or global selector, so the profile can never
+ * leak into another recipe, the Command Panel, or the app shell.
+ *
+ * The token block is imported EXPLICITLY rather than assumed: the profile is a
+ * standalone overlay that can open above any Channel Hub presentation, so it
+ * must not depend on some other component having pulled the vocabulary in
+ * first. (Skipping this is not a cosmetic slip — with `--sbw-text-dim`
+ * unresolved, every quiet label falls back to black on near-black and the
+ * surface fails contrast outright. The R6A axe pass catches it.)
+ *
+ * The member's canvas paint is the ONLY member-controlled colour in this file,
+ * and it is confined to `.chp-canvas-paint`. Chrome never follows it.
+ */
+
+@import "../switchboard/switchboard.tokens.css";
+
+.chp-root {
+  position: fixed;
+  inset: 0;
+  z-index: 240; /* above the phone sheet layer (230) and the Switchboard mast */
+  display: grid;
+  place-items: center;
+  font-family: var(--sbw-font-body);
+  color: var(--sbw-text);
+}
+
+.chp-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 4, 6, 0.72);
+  backdrop-filter: blur(2px);
+}
+
+/* ── Plate ─────────────────────────────────────────────────────────────── */
+
+.chp-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(880px, calc(100vw - 48px));
+  max-height: min(88vh, 960px);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--sbw-panel, #151516);
+  border: 1px solid var(--sbw-line, #252527);
+  border-radius: var(--sbw-r-lg, 14px);
+  box-shadow: var(--sbw-shadow-lift, 0 18px 48px -18px rgba(0, 0, 0, 0.8));
+  /* The view→edit width change is a 200ms transition, instant under reduced
+     motion (handled by the data attribute rule at the end of this file). */
+  transition: width 200ms ease;
+}
+
+.chp-panel:focus-visible,
+.chp-root :is(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--sbw-focus, 0 0 0 2px #0c0c0d, 0 0 0 4px #f07a4b);
+}
+
+.chp-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--sbw-text);
+  background: rgba(10, 10, 12, 0.72);
+  border: 1px solid var(--sbw-line-strong, #333336);
+  border-radius: var(--sbw-r-sm, 8px);
+  cursor: pointer;
+}
+
+.chp-close:hover { background: rgba(10, 10, 12, 0.9); }
+
+.chp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Banner ────────────────────────────────────────────────────────────── */
+
+.chp-banner {
+  position: relative;
+  height: 172px;
+  overflow: hidden;
+  background: var(--sbw-sunken, #080809);
+}
+
+.chp-banner-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+/* An empty band is a finished state — a quiet woven texture, never a gap. */
+.chp-banner-empty {
+  width: 100%;
+  height: 100%;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, #111113 0%, #0b0b0d 100%);
+}
+
+.chp-banner-withheld {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  padding: 4px 8px;
+  font-family: var(--sbw-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  color: var(--sbw-text-dim);
+  background: rgba(10, 10, 12, 0.78);
+  border: 1px solid var(--sbw-line);
+  border-radius: var(--sbw-r-xs, 5px);
+}
+
+/* ── Canvas ────────────────────────────────────────────────────────────── */
+
+/* The plate carries the canvas, so it must fill whatever height is left —
+   otherwise the scrim stops short of the panel edge and leaves a visible seam
+   in the full-height phone sheet. */
+.chp-plate {
+  position: relative;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.chp-canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.chp-canvas-paint,
+.chp-canvas-scrim {
+  position: absolute;
+  inset: 0;
+}
+
+/* The fixed legibility scrim. Its alpha is the same 0.72 the server composites
+   with before running the analytic contrast bound, so what is judged is what
+   renders. */
+.chp-canvas-scrim { background: rgba(12, 12, 13, 0.72); }
+
+.chp-plate-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0 28px 22px;
+}
+
+/* The banner never compresses when the plate stretches. */
+.chp-banner { flex: 0 0 auto; }
+
+/* ── Identity ──────────────────────────────────────────────────────────── */
+
+.chp-identity {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 18px;
+  align-items: end;
+  margin-top: -46px;
+}
+
+.chp-avatar {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  overflow: visible;
+  background: var(--sbw-elevated, #1a1a1c);
+  border: 2px solid var(--sbw-panel, #151516);
+  border-radius: 32px;
+  box-shadow: var(--sbw-shadow);
+}
+
+.chp-avatar-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 30px;
+}
+
+.chp-avatar-letter {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-family: var(--sbw-font-domain);
+  font-size: 42px;
+  color: var(--sbw-text-dim);
+}
+
+.chp-presence {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 20px;
+  height: 20px;
+  background: var(--sbw-live, #84d6a4);
+  border: 3px solid var(--sbw-panel, #151516);
+  border-radius: 50%;
+}
+
+.chp-identity-text { min-width: 0; padding-bottom: 4px; }
+
+.chp-name {
+  margin: 0;
+  font-family: var(--sbw-font-domain);
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.12;
+  color: var(--sbw-text);
+  /* Wraps to three lines, then ellipses — never truncated at line one. */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.chp-identifier {
+  margin: 6px 0 0;
+  font-family: var(--sbw-font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--sbw-text-mute);
+  /* The identifier is the disambiguator: it wraps on any character and is
+     NEVER truncated. */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.chp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* Tinted outlines only. A solid role pill would compete with the accent. */
+.chp-chip {
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sbw-text-dim);
+  background: transparent;
+  border: 1px solid var(--sbw-line-strong);
+  border-radius: var(--sbw-r-pill, 999px);
+}
+
+.chp-chip[data-role="owner"] { color: var(--sbw-gold); border-color: rgba(220, 171, 94, 0.42); }
+.chp-chip[data-role="moderator"] { color: var(--sbw-rose); border-color: rgba(208, 112, 138, 0.42); }
+.chp-chip[data-role="you"] { color: var(--sbw-ember); border-color: rgba(240, 122, 75, 0.42); }
+.chp-chip[data-role="presence"] { color: var(--sbw-live); border-color: rgba(132, 214, 164, 0.42); }
+.chp-chip[data-role="restricted"] { color: var(--sbw-danger); border-color: rgba(224, 97, 110, 0.42); }
+
+/* ── Columns ───────────────────────────────────────────────────────────── */
+
+.chp-columns {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 28px;
+  align-items: start;
+  margin: 22px 0;
+}
+
+.chp-column-voice {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  /* The ledger bottom-aligns against the listening panel. */
+  min-height: 100%;
+}
+
+.chp-stamp {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--sbw-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sbw-text-faint);
+}
+
+.chp-stamp[data-tone="mute"] { color: var(--sbw-text-mute); }
+
+.chp-bio {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: var(--sbw-text-dim);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chp-bio[data-expanded="false"] {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.chp-inline-btn {
+  margin-top: 8px;
+  padding: 2px 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sbw-ember);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgba(240, 122, 75, 0.4);
+  cursor: pointer;
+  width: fit-content;
+}
+
+/* ── Ledger ────────────────────────────────────────────────────────────── */
+
+.chp-ledger { margin-top: auto; }
+
+.chp-ledger-rows {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  background: var(--sbw-line-soft);
+  border: 1px solid var(--sbw-line);
+  border-radius: var(--sbw-r-md, 11px);
+}
+
+.chp-ledger-row {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 9px 12px;
+  background: rgba(21, 21, 22, 0.72);
+}
+
+.chp-ledger-row dt {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sbw-text-faint);
+}
+
+.chp-ledger-row dd {
+  margin: 0;
+  font-family: var(--sbw-font-mono);
+  font-size: 11.5px;
+  color: var(--sbw-text-dim);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* ── Listening ─────────────────────────────────────────────────────────── */
+
+.chp-music {
+  padding: 16px;
+  background: rgba(21, 21, 22, 0.6);
+  border: 1px solid var(--sbw-line);
+  border-radius: var(--sbw-r-md, 11px);
+}
+
+.chp-music-note {
+  margin: 0 0 14px;
+  font-family: var(--sbw-font-domain);
+  font-size: 16.5px;
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.45;
+  color: var(--sbw-text-dim);
+  overflow-wrap: anywhere;
+}
+
+.chp-music-artists {
+  display: grid;
+  gap: 7px;
+  padding: 0;
+  margin: 0 0 14px;
+  list-style: none;
+}
+
+.chp-music-artists li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.chp-ordinal {
+  font-family: var(--sbw-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--sbw-text-faint);
+}
+
+.chp-music-artist {
+  font-size: 13.5px;
+  color: var(--sbw-text);
+  overflow-wrap: anywhere;
+}
+
+.chp-music-shelves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.chp-shelf {
+  padding: 3px 8px;
+  font-family: var(--sbw-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  color: var(--sbw-text-mute);
+  border: 1px solid var(--sbw-line-strong);
+  border-radius: var(--sbw-r-xs, 5px);
+}
+
+/* ── Strips ────────────────────────────────────────────────────────────── */
+
+.chp-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: baseline;
+  margin: 16px 0 0;
+  padding: 9px 12px;
+  border: 1px solid var(--sbw-line-strong);
+  border-radius: var(--sbw-r-sm, 8px);
+  background: rgba(10, 10, 12, 0.5);
+}
+
+.chp-strip-word {
+  font-family: var(--sbw-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  color: var(--sbw-text-mute);
+}
+
+.chp-strip-text { font-size: 13px; color: var(--sbw-text-dim); }
+.chp-strip[data-tone="caution"] .chp-strip-word { color: var(--sbw-gold); }
+.chp-strip[data-tone="danger"] .chp-strip-word { color: var(--sbw-danger); }
+
+.chp-quiet {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--sbw-text-faint);
+}
+
+/* ── Action rail ───────────────────────────────────────────────────────── */
+
+/* The rail is last and quietest, and it sits at the bottom of the plate however
+   tall the plate becomes. */
+.chp-rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 18px;
+  /* `auto` anchors the rail to the bottom of the plate when the plate has been
+     stretched (the full-height phone sheet). Where the plate is content-sized
+     — every desktop and tablet case — there is no free space and this behaves
+     exactly like a normal flow margin, so the spacing above comes from the
+     preceding block's own margin rather than from a sibling override that
+     would cancel the anchoring. */
+  margin-top: auto;
+  border-top: 1px solid var(--sbw-line);
+}
+
+.chp-rail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chp-btn {
+  min-height: 34px;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sbw-text);
+  background: var(--sbw-elevated, #1a1a1c);
+  border: 1px solid var(--sbw-line-strong);
+  border-radius: var(--sbw-r-sm, 8px);
+  cursor: pointer;
+  width: fit-content;
+}
+
+.chp-btn:disabled { opacity: 0.55; cursor: default; }
+.chp-btn[data-severity="primary"] {
+  color: #170e05;
+  background: var(--sbw-ember);
+  border-color: var(--sbw-ember);
+}
+.chp-btn[data-severity="elevated"] { color: var(--sbw-gold); border-color: rgba(220, 171, 94, 0.42); }
+.chp-btn[data-severity="destructive"] { color: var(--sbw-danger); border-color: rgba(224, 97, 110, 0.46); }
+
+.chp-rail-coord {
+  margin: 0;
+  font-family: var(--sbw-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--sbw-text-faint);
+  overflow-wrap: anywhere;
+}
+
+/* ── Skeleton / tombstone ──────────────────────────────────────────────── */
+
+.chp-skeleton { padding: 0 0 24px; }
+.chp-skeleton-banner { height: 172px; background: #0f0f11; }
+.chp-skeleton-avatar {
+  width: 104px;
+  height: 104px;
+  margin: -46px 0 18px 28px;
+  background: #17171a;
+  border: 2px solid var(--sbw-panel);
+  border-radius: 32px;
+}
+.chp-skeleton-line {
+  height: 12px;
+  margin: 0 28px 12px;
+  background: #17171a;
+  border-radius: var(--sbw-r-xs);
+}
+
+.chp-tombstone { padding: 40px 28px 12px; }
+.chp-tombstone-body {
+  margin: 10px 0 14px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--sbw-text-dim);
+}
+.chp-tombstone + .chp-rail { padding: 18px 28px 22px; margin-top: 0; }
+.chp-root[data-mode="unavailable"] .chp-rail { padding-inline: 28px; padding-bottom: 22px; }
+
+/* ── Confirmation ──────────────────────────────────────────────────────── */
+
+.chp-confirm-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(6, 6, 8, 0.72);
+}
+
+.chp-confirm {
+  width: min(420px, 100%);
+  padding: 20px;
+  background: var(--sbw-elevated, #1a1a1c);
+  border: 1px solid var(--sbw-line-strong);
+  border-radius: var(--sbw-r-md, 11px);
+  box-shadow: var(--sbw-shadow-lift);
+}
+
+.chp-confirm-title {
+  margin: 0 0 8px;
+  font-family: var(--sbw-font-domain);
+  font-size: 21px;
+  font-weight: 400;
+}
+
+.chp-confirm-body {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--sbw-text-dim);
+}
+
+.chp-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────── */
+
+/* 1024 — margins absorb the change; the listening column narrows. */
+@media (max-width: 1100px) {
+  .chp-columns { grid-template-columns: 1fr 264px; gap: 22px; }
+}
+
+/* 768 — single column; listening drops below the voice; banner 150. */
+@media (max-width: 900px) {
+  .chp-banner { height: 150px; }
+  .chp-columns { grid-template-columns: 1fr; gap: 20px; }
+  .chp-column-voice { min-height: 0; }
+  .chp-ledger { margin-top: 0; }
+  /* Touch targets grow on tablet and below. */
+  .chp-btn { min-height: 44px; padding: 11px 16px; }
+  .chp-close { width: 44px; height: 44px; }
+}
+
+/* 767 and below — a full-height sheet with identity above the fold. */
+@media (max-width: 767px) {
+  .chp-root { place-items: end stretch; }
+  .chp-panel {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 20px 20px 0 0;
+  }
+  .chp-banner { height: 132px; }
+  .chp-plate-body { padding: 0 18px 24px; }
+  .chp-identity { grid-template-columns: auto 1fr; gap: 14px; margin-top: -34px; }
+  .chp-avatar { width: 78px; height: 78px; border-radius: 24px; }
+  .chp-avatar-img { border-radius: 22px; }
+  .chp-avatar-letter { font-size: 30px; }
+  .chp-name { font-size: 27px; }
+}
+
+/* 320 — the name wraps, the identifier wraps, actions stack full width, and
+   nothing is truncated or clipped. */
+@media (max-width: 380px) {
+  .chp-identity { grid-template-columns: 1fr; gap: 10px; }
+  .chp-name { font-size: 24px; }
+  .chp-plate-body { padding: 0 14px 24px; }
+  .chp-rail { flex-direction: column; align-items: stretch; }
+  .chp-rail-actions { flex-direction: column; }
+  .chp-btn { width: 100%; }
+  .chp-confirm-actions { flex-direction: column-reverse; }
+  .chp-confirm-actions .chp-btn { width: 100%; }
+}
+
+/* 200% zoom lands here via the CSS-pixel viewport; the stacked model applies
+   and nothing scrolls horizontally. */
+@media (max-width: 900px) {
+  .chp-root { overflow-x: hidden; }
+  .chp-panel { overflow-x: hidden; }
+}
+
+/* ── Reduced motion ────────────────────────────────────────────────────── */
+
+.chp-root[data-reduced-motion="true"] .chp-panel { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .chp-root * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

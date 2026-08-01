@@ -62,6 +62,8 @@ export const L0_LIMITS = Object.freeze({
   maxEvents: 8,
 });
 
+const PRESENTATION_REGION_ENCODING = "shape-canonical-json-chunks-v1";
+
 // Object keys must be safe + bounded so canonicalization stays deterministic
 // and the document stays inspectable. (Structural only — not a semantic gate.)
 const KEY_PATTERN = /^[A-Za-z0-9_.:$-][A-Za-z0-9_.:$ -]*$/;
@@ -228,6 +230,36 @@ export function validateConfigL0(config) {
   // overrides — object if present (envelope-checking is L2)
   if (config.overrides !== undefined && !isPlainObject(config.overrides)) {
     fail("invalid_config", "config.overrides must be an object", { path: "/overrides" });
+  }
+
+  // DS-R4 narrow typed region. Fractional presentation values remain encoded
+  // in the Design Studio canonical document, so Config Core's integer-only
+  // canonical domain is unchanged. The Design Studio boundary owns the strict
+  // document parse; L0 owns this exact bounded storage envelope.
+  if (config.presentationOverrides !== undefined) {
+    const region = config.presentationOverrides;
+    if (!isPlainObject(region)) {
+      fail("invalid_config", "config.presentationOverrides must be an object", {
+        path: "/presentationOverrides",
+      });
+    }
+    const keys = Object.keys(region).sort();
+    if (
+      keys.length !== 3
+      || keys[0] !== "chunks"
+      || keys[1] !== "encoding"
+      || keys[2] !== "schemaVersion"
+      || region.schemaVersion !== 1
+      || region.encoding !== PRESENTATION_REGION_ENCODING
+      || !Array.isArray(region.chunks)
+      || region.chunks.length < 1
+      || region.chunks.length > 16
+      || region.chunks.some((chunk) => typeof chunk !== "string" || chunk.length < 1)
+    ) {
+      fail("invalid_config", "config.presentationOverrides has an invalid typed envelope", {
+        path: "/presentationOverrides",
+      });
+    }
   }
 
   // Structural bounds (depth / counts / key format / string length)

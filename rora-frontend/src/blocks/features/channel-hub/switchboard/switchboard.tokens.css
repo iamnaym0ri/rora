@@ -6,27 +6,27 @@
  * selector.
  *
  * Palette + typography are the fused V2 spec (master packet §5.12 /
- * docs/designSpecs.html): a near-black dark-neutral base with a restrained
- * ember accent and semantic status hues. Values are expressed as
- * `var(--rora-*, <spec fallback>)` where a sanctioned owner design-profile
- * token exists, so R3B integration inherits an owner's accent/surface warmth
- * with no edits here, while the isolated harness falls back to the canonical
- * spec values. R3A never writes a design token — it only reads sanctioned ones.
+ * docs/designSpecs.html): a neutral near-black base with a restrained
+ * ember accent and semantic status hues. The Switchboard runtime supplies a
+ * neutral root surface while retaining sanctioned owner accent and banner
+ * tokens; the isolated harness falls back to the same grayscale values. R3A
+ * never writes persisted design state.
  */
 
 .sbw {
   /* ── Surfaces (dark-neutral, layered depth; not flat pure black) ─────── */
-  --sbw-bg: var(--rora-bg-base, #0a0b0e);
-  --sbw-wall: #0c0d12;
-  --sbw-stage: #0e1014;
-  --sbw-panel: #13161c;
-  --sbw-elevated: #181c24;
-  --sbw-sunken: #08090c;
+  --sbw-bg: var(--sbw-runtime-bg, var(--rora-bg-base, #0c0c0d));
+  --sbw-wall: #0e0e0f;
+  --sbw-stage: #101011;
+  --sbw-panel: #151516;
+  --sbw-elevated: #1a1a1c;
+  --sbw-sunken: #080809;
 
   /* ── Hairlines / borders ────────────────────────────────────────────── */
-  --sbw-line: #20242e;
-  --sbw-line-soft: #191d26;
-  --sbw-line-strong: #2c313d;
+  --sbw-line: #252527;
+  --sbw-line-soft: #1c1c1e;
+  --sbw-line-strong: #333336;
+  --sbw-workspace-frame: rgba(255, 255, 255, 0.12);
 
   /* ── Accent + semantic status hues (never color-only in components) ──── */
   --sbw-ember: var(--sbw-runtime-accent, var(--rora-accent, #f07a4b)); /* accent / unread / focus */
@@ -53,8 +53,34 @@
 
   /* ── Type families (repository-supported; loaded in index.html) ─────── */
   --sbw-font-identity: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --sbw-font-domain: "Cormorant Garamond", "Times New Roman", serif;
   --sbw-font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --sbw-font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", "Menlo", monospace;
+
+  /* DS-R5 — the ONE recipe interface face (owner ledger A-01). It is the
+   * default typography of the shell and of every supporting control: labels,
+   * metadata, policy/status copy, the composer field, the compact navigation.
+   * `--sbw-font-body` remains the IMMUTABLE canonical message face and is
+   * pinned explicitly on `.sbw-msg-text`, so retargeting the interface can
+   * never reach a member's own words. Overridden by the recipe-owned Design
+   * Studio projection (switchboard.design.css). */
+  --sbw-font-ui: var(--sbw-font-body);
+
+  /* ── Named responsive type roles ─────────────────────────────────────
+   * The domain title is an IDENTITY anchor, not a fixed measurement: the
+   * canonical desktop shows the whole Verse name, so the compact bands must
+   * scale the serif rather than truncate it to a few glyphs. This is the one
+   * named role; switchboard.responsive.css re-points it per band instead of
+   * scattering literal font sizes through the mast sheet. */
+  --sbw-domain-size: clamp(40px, 3.2vw, 50px);
+
+  /* ── Touch adaptation ────────────────────────────────────────────────
+   * The accepted control floor for coarse pointers
+   * (docs/self-verse-design/.../channel_hub_blueprint_v1.md: ">= 44px on
+   * mobile, 32px on desktop"). Applied ONLY inside
+   * `@media (hover: none) and (pointer: coarse)` so the fine-pointer desktop
+   * density is byte-identical to the accepted baseline. */
+  --sbw-touch-min: 44px;
 
   /* ── Radii (crisp, small; spec uses 5–14px, 99px pills) ─────────────── */
   --sbw-r-xs: 5px;
@@ -72,10 +98,37 @@
   --sbw-focus: 0 0 0 2px var(--sbw-bg), 0 0 0 4px var(--sbw-ember);
 
   /* ── Reference geometry (spec §5.2 @1440) ───────────────────────────── */
-  --sbw-mast-h: 60px;
+  /* The mast carries two bands: the Verse identity row, and the context island
+   * that heads the dock island below it. The identity band is sized so the
+   * fixed global Command puck (48px tall at a 6px viewport inset) clears the
+   * island entirely instead of landing on its controls. */
+  --sbw-mast-h: 124px;
+  --sbw-mast-lead-h: 54px;
+  /* Reserved slot for the GLOBAL Command puck. Stacked mast: the identity
+   * band's end inset. Single-row mast (>= 1000px): the gap between identity and
+   * the context island. selfVerseCommandLauncher.css anchors the puck into
+   * whichever slot is live and must be changed alongside these. */
+  /* Outside margin shared by the context island and the dock island, so the two
+   * read as one stack. It is also what detaches the dock island from the stage:
+   * the stage surface and its masthead rule stop this far short of the island,
+   * instead of running into it and framing both as one container. */
+  --sbw-island-inset: 14px;
+  --sbw-island-gap: 8px;
+  /* Mast end inset reserved for the GLOBAL self-verse Command Launcher (a
+   * fixed puck owned by the Verse shell, not this recipe): puck width + its
+   * viewport inset + breathing room. Desktop puck 48px, phone puck 44px. */
+  --sbw-mast-launcher-gutter: 82px;
+  --sbw-mast-launcher-gutter-phone: 68px;
   --sbw-wall-w: 332px;
-  --sbw-context-w: 288px;
-  --sbw-dock-w: 300px;
+  /* One line of a node card's inline activity stream. The stream window is
+   * exactly three of these, so the card height is deterministic no matter how
+   * busy the channel is. */
+  --sbw-node-stream-row: 24px;
+  --sbw-context-w: 304px;
+  /* The mast controls are intentionally 20% wider than their prior 304px
+   * measure. This is separate from --sbw-context-w so the dock itself keeps
+   * its established width. */
+  --sbw-control-island-w: 365px;
   --sbw-stage-measure: 780px;
 
   /* ── Motion (spec §5.12; capped, honest) ────────────────────────────── */
@@ -84,17 +137,24 @@
   --sbw-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 
   color: var(--sbw-text);
-  font-family: var(--sbw-font-body);
+  font-family: var(--sbw-font-ui);
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Reduced motion is immediate/static (spec §5.12 / a11y contract). */
+/* Reduced motion is immediate/static (spec §5.12 / a11y contract).
+ * Pseudo-elements are included explicitly: `.sbw *` does not reach them, and
+ * several real state surfaces are painted by ::before/::after (the modal scrim,
+ * the selected-node rail, the mast banner wash). */
 @media (prefers-reduced-motion: reduce) {
   .sbw,
-  .sbw * {
+  .sbw *,
+  .sbw::before,
+  .sbw::after,
+  .sbw *::before,
+  .sbw *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;

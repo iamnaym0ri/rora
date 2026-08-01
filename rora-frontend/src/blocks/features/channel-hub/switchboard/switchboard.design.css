@@ -1,0 +1,292 @@
+/* Channel Hub Switchboard — Design Studio projection (DS-R5). ISOLATED `.sbw`.
+ *
+ * This sheet is the ONE place a resolved Verse design value reaches the real
+ * Switchboard, and the ONE authority that decides which presentation class is
+ * live. Everything it consumes is a `--chdz-*` custom property emitted by the
+ * recipe-owned token projection.
+ *
+ * THREE STATES, KEPT APART
+ * ------------------------
+ * · UNBOUND — no token is present. Every declaration below falls back to the
+ *   role's own accepted literal, so an unbound Verse renders byte-identically
+ *   to the pre-DS-R5 baseline. Each fallback is the literal THAT role really
+ *   had, which is why several of them differ from one another.
+ * · BOUND, CLEAN — the projection emits all fourteen coordinates at their
+ *   frozen contract base, so the base is realized rather than assumed. Three
+ *   roles visibly normalize on activation and are recorded in the report: the
+ *   two context islands become one solid, the compact channel bed joins the
+ *   compact shell colour, and the A-01 roles below join one interface face.
+ * · BOUND, OVERRIDDEN — the same tokens carry the resolved override.
+ *
+ * RESPONSIVE AUTHORITY
+ * --------------------
+ * `wide_desktop` is the shell's own inline size >= 1280px; `compact` is
+ * everything below. That boundary is not new: switchboard.responsive.css
+ * already owns it at 1279.98px, chosen so both canonical desktop captures
+ * (1440 and 1280) stay byte-identical, and 200% zoom halves the effective CSS
+ * px width so a zoomed desktop adopts the compact composition by the same rule.
+ * JavaScript never picks a class, so JS and CSS cannot disagree.
+ *
+ * An element is never its own query container, so `.sbw` / `.sbw-shell` (which
+ * DEFINES the container) is never restyled from a `@container sbw` rule. The
+ * outer Hub bed is painted by the mast, the body and the skeleton, which
+ * together cover the shell completely.
+ */
+
+/* ── All layouts ───────────────────────────────────────────────────────────
+ * A-01 / A-02 / A-03 / A-04 / A-05 / A-06 apply wherever their semantic
+ * elements exist, so they are declared outside the container queries. */
+
+.sbw {
+  --sbw-font-ui: var(--chdz-ui-font, var(--sbw-font-body));
+}
+
+/* A-01 — channel-interface roles that do NOT inherit `--sbw-font-ui` because
+ * they carry an explicit face of their own. Each falls back to that role's own
+ * accepted literal, so an unbound Verse is unchanged, while a bound Verse — at
+ * base or overridden — renders every A-01-owned role in the ONE owner-selected
+ * interface face. Only `.sbw-msg-text` (a member's own words) and the roles
+ * owned by A-02 / A-05 / W-05 stay outside.
+ *
+ * `.sbw-msg-author` is an interface label naming who spoke; it is not the
+ * message. `.sbw-status-title` heads loading / empty / error / policy copy.
+ * `.sbw-wall-title` is the Floor's region heading ("The Floor"), not the Verse
+ * name. The GIF picker heading is shared main-app chrome rendered inside the
+ * composer, so it follows the channel interface it appears in. */
+.sbw .sbw-msg-author,
+.sbw .sbw-status-title {
+  font-family: var(--chdz-ui-font, var(--sbw-font-identity));
+}
+.sbw .sbw-wall-title {
+  font-family: var(--chdz-ui-font, var(--sbw-font-domain));
+}
+.sbw .sbw-composer .main-gif-modal-card header h4 {
+  font-family: var(--chdz-ui-font, var(--sbw-font-identity));
+}
+
+/* A-05 / A-06 — the Verse identity title. Two elements render the Verse name:
+ * the mast heading and the Floor's home headline. Both follow A-05. Only the
+ * mast carries A-06's colour: the Floor headline sits on the stage bed, which
+ * is not a bed A-06's contrast constraint is declared against, so it keeps the
+ * derived readable text tier. */
+.sbw .sbw-mast-name {
+  font-family: var(--chdz-verse-title-font, var(--sbw-font-domain));
+  color: var(--chdz-verse-title-color, var(--sbw-text));
+}
+.sbw .sbw-floor-title {
+  font-family: var(--chdz-verse-title-font, var(--sbw-font-domain));
+}
+
+/* A-02 / A-03 — the selected channel title in the stage mast. */
+.sbw .sbw-stage-mast-name {
+  font-family: var(--chdz-channel-title-font, var(--sbw-font-identity));
+  color: var(--chdz-channel-title-color, var(--sbw-text));
+}
+
+/* The unread pill is a FILLED alert mark carrying its own fixed near-black ink,
+ * not text in the status hue. Its fill therefore keeps the canonical danger
+ * colour on every theme: the text-floor derivation applied to `--sbw-danger`
+ * below exists so the hue stays readable AS TEXT, and applying it to a fill
+ * would darken the pill until its own ink stopped reading on it. Identical to
+ * the accepted literal on every dark theme, so nothing moves at base. */
+.sbw .sbw-node-unread {
+  background: #e0616e;
+}
+
+/* A-04 — ONE canonical value projected to BOTH islands. The two fallbacks
+ * differ because the accepted baseline differs; the moment the owner sets a
+ * value, the pane and the control island are the same solid, and neither can
+ * become a gradient. */
+.sbw .sbw-context {
+  background: var(--chdz-island, var(--sbw-panel));
+}
+.sbw .sbw-ctxisland {
+  background: var(--chdz-island, linear-gradient(180deg, #181818, #131313));
+}
+
+/* ── Wide desktop (>= 1280px) ──────────────────────────────────────────────
+ * W-01 … W-07. None of these declarations exists below 1280px, so a
+ * wide-desktop value cannot leak onto a tablet or a phone even if it is
+ * present in the emitted token map. */
+@container sbw (min-width: 1280px) {
+  /* W-01 — the outer Hub bed. */
+  .sbw-mast,
+  .sbw-body,
+  .sbw-skeleton {
+    background: var(--chdz-w-hub, var(--sbw-bg));
+  }
+
+  /* W-02 — the Floor bed, excluding the cards that sit on it. */
+  .sbw-wall,
+  .sbw-skel-wall {
+    background: var(--chdz-w-floor, var(--sbw-wall));
+  }
+
+  /* W-03 — the channel stage bed, including its empty/message field and the
+   * composer's own foot, but never a message bubble. */
+  .sbw-stage,
+  .sbw-stage-foot,
+  .sbw-skel-stage {
+    background: var(--chdz-w-stage, var(--sbw-stage));
+  }
+
+  /* W-04 — the channel-card bed. Hover and selection are DERIVED from it by
+   * one fixed recipe rule so the selected state stays visible on every
+   * approved paint instead of remaining a dark literal on a light theme. */
+  .sbw-node {
+    background: var(--chdz-w-card, var(--sbw-wall));
+  }
+  .sbw-node:hover {
+    background: var(--chdz-w-card-hover, var(--sbw-panel));
+  }
+  .sbw-node-selected,
+  .sbw-node-selected:hover {
+    background: var(--chdz-w-card-selected, linear-gradient(180deg, #151515, #121212));
+  }
+
+  /* W-05 / W-06 / W-07 — the channel name on a Floor card. */
+  .sbw-node-name {
+    font-family: var(--chdz-w-card-title-font, var(--sbw-font-identity));
+    font-size: var(--chdz-w-card-title-size, 15px);
+    color: var(--chdz-w-card-title-color, var(--sbw-text));
+  }
+
+  /* The channel masthead band. It is not a coordinate — the owner declares no
+   * masthead colour — but it IS a bed that carries the channel title, so it is
+   * derived from W-03 by the one reviewed offset rather than left as the dark
+   * `linear-gradient(180deg,#121212,var(--sbw-stage))` literal, which would
+   * sit as a dark slab across every light preset. */
+  .sbw-stage-mast {
+    background: var(--chdz-w-stage-mast, linear-gradient(180deg, #121212, var(--sbw-stage)));
+  }
+
+  /* Two remaining opaque literals that are neither coordinates nor chrome: the
+   * invite chip's hover fill and the shared GIF-picker card the composer opens.
+   * Both carry `--sbw-text`, so on a light preset the pre-binding dark literal
+   * would put dark ink on a near-black field. Each falls back to its own
+   * accepted literal, so nothing moves for an unbound Verse or at base. */
+  .sbw-mast-invite:hover {
+    background: var(--chdz-w-elevated, #202020);
+  }
+  .sbw-composer .main-gif-modal-card {
+    background: var(--chdz-w-panel, rgba(12, 12, 13, 0.98));
+  }
+
+  /* Derived chrome. Emitted only when an approved wide bed actually moved, so
+   * the accepted neutral vocabulary is untouched at base. Nothing here changes
+   * a radius, a border width, a shadow geometry, spacing or motion.
+   *
+   * `--sbw-bg` / `--sbw-wall` / `--sbw-stage` are re-pointed at the approved
+   * beds' representative colours so every remaining consumer of those tokens —
+   * the focus-ring gap, hairlines, dot halos, borders, the skeleton — tracks
+   * the design instead of the pre-binding literal. The `.sbw-shell` element
+   * itself defines the container and is never restyled from inside it; it is
+   * fully covered by the mast and the body, which are. */
+  .sbw-mast,
+  .sbw-body,
+  .sbw-skeleton {
+    --sbw-bg: var(--chdz-w-hub-color, #0c0c0d);
+    --sbw-wall: var(--chdz-w-floor-color, #0e0e0f);
+    --sbw-stage: var(--chdz-w-stage-color, #101011);
+    --sbw-text: var(--chdz-w-text, #eaedf3);
+    --sbw-text-dim: var(--chdz-w-text-dim, #a3abba);
+    --sbw-text-mute: var(--chdz-w-text-mute, #9298ab);
+    --sbw-text-faint: var(--chdz-w-text-faint, #878ea1);
+    --sbw-line: var(--chdz-w-line, #252527);
+    --sbw-line-soft: var(--chdz-w-line-soft, #1c1c1e);
+    --sbw-line-strong: var(--chdz-w-line-strong, #333336);
+    --sbw-panel: var(--chdz-w-panel, #151516);
+    --sbw-elevated: var(--chdz-w-elevated, #1a1a1c);
+    --sbw-sunken: var(--chdz-w-sunken, #080809);
+    --sbw-ember: var(--chdz-w-accent, var(--sbw-runtime-accent, var(--rora-accent, #f07a4b)));
+    --sbw-ember-dim: var(--chdz-w-accent-dim, #7a4433);
+    --sbw-ember-wash: var(--chdz-w-accent-wash, rgba(240, 122, 75, 0.12));
+    --sbw-workspace-frame: var(--chdz-w-frame, rgba(255, 255, 255, 0.12));
+    /* The fixed semantic status hues. Emitted only when an approved bed moves;
+     * on every dark theme these fall back to the accepted literals byte for
+     * byte, because each already clears its 4.5:1 text floor there. */
+    --sbw-live: var(--chdz-w-live, #84d6a4);
+    --sbw-gold: var(--chdz-w-gold, #dcab5e);
+    --sbw-rose: var(--chdz-w-rose, #d0708a);
+    --sbw-iris: var(--chdz-w-iris, #9aa0ec);
+    --sbw-danger: var(--chdz-w-danger, #e0616e);
+  }
+}
+
+/* ── Compact (<= 1279.98px) ────────────────────────────────────────────────
+ * C-01 only. The compact Floor, ribbon and card treatments stay FIXED recipe
+ * presentation: no W-property is declared here, and a wide gradient is never
+ * sampled, averaged or otherwise guessed into a compact colour. */
+@container sbw (max-width: 1279.98px) {
+  /* One solid for the outer shell AND the active channel bed — the owner's
+   * rule is that these two regions cannot diverge on a compact layout.
+   *
+   * The two groups are declared separately because their UNBOUND literals
+   * differ: the outer shell has always been `--sbw-bg` and the compact channel
+   * bed has always been `--sbw-stage` (#101011). Sharing one fallback would
+   * have silently repainted the compact stage of every unbound Verse. Bound,
+   * both resolve to the single `--chdz-c-bg` value, which is the C-01
+   * normalization the owner ledger requires. */
+  .sbw-mast,
+  .sbw-body,
+  .sbw-skeleton {
+    background: var(--chdz-c-bg, var(--sbw-bg));
+  }
+
+  .sbw-stage,
+  .sbw-stage-foot,
+  .sbw-skel-stage {
+    background: var(--chdz-c-bg, var(--sbw-stage));
+  }
+
+  /* The compact Floor, ribbon, card and masthead beds. The owner ledger
+   * declares NO compact card coordinate and this adds none: each is derived
+   * from the one approved compact background by a fixed reviewed offset that
+   * reproduces the accepted literal at base. "Fixed" means the owner cannot
+   * set them separately — not that they must stay dark under the light ink the
+   * same background derives. */
+  .sbw-node-selected,
+  .sbw-node-selected:hover {
+    background: var(--chdz-c-card-selected, linear-gradient(180deg, #151515, #121212));
+  }
+  .sbw-stage-mast {
+    background: var(--chdz-c-stage-mast, linear-gradient(180deg, #121212, var(--sbw-stage)));
+  }
+
+  .sbw-mast-invite:hover {
+    background: var(--chdz-c-elevated, #202020);
+  }
+  .sbw-composer .main-gif-modal-card {
+    background: var(--chdz-c-panel, rgba(12, 12, 13, 0.98));
+  }
+
+  .sbw-mast,
+  .sbw-body,
+  .sbw-skeleton {
+    --sbw-bg: var(--chdz-c-bg, #0c0c0d);
+    --sbw-wall: var(--chdz-c-wall, #0e0e0f);
+    --sbw-stage: var(--chdz-c-bg, #101011);
+    --sbw-text: var(--chdz-c-text, #eaedf3);
+    --sbw-text-dim: var(--chdz-c-text-dim, #a3abba);
+    --sbw-text-mute: var(--chdz-c-text-mute, #9298ab);
+    --sbw-text-faint: var(--chdz-c-text-faint, #878ea1);
+    --sbw-line: var(--chdz-c-line, #252527);
+    --sbw-line-soft: var(--chdz-c-line-soft, #1c1c1e);
+    --sbw-line-strong: var(--chdz-c-line-strong, #333336);
+    --sbw-panel: var(--chdz-c-panel, #151516);
+    --sbw-elevated: var(--chdz-c-elevated, #1a1a1c);
+    --sbw-sunken: var(--chdz-c-sunken, #080809);
+    --sbw-ember: var(--chdz-c-accent, var(--sbw-runtime-accent, var(--rora-accent, #f07a4b)));
+    --sbw-ember-dim: var(--chdz-c-accent-dim, #7a4433);
+    --sbw-ember-wash: var(--chdz-c-accent-wash, rgba(240, 122, 75, 0.12));
+    --sbw-workspace-frame: var(--chdz-c-frame, rgba(255, 255, 255, 0.12));
+    /* The fixed semantic status hues. Emitted only when an approved bed moves;
+     * on every dark theme these fall back to the accepted literals byte for
+     * byte, because each already clears its 4.5:1 text floor there. */
+    --sbw-live: var(--chdz-c-live, #84d6a4);
+    --sbw-gold: var(--chdz-c-gold, #dcab5e);
+    --sbw-rose: var(--chdz-c-rose, #d0708a);
+    --sbw-iris: var(--chdz-c-iris, #9aa0ec);
+    --sbw-danger: var(--chdz-c-danger, #e0616e);
+  }
+}

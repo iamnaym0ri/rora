@@ -268,6 +268,9 @@ export function resolveEffectiveConfig({ config, platformConstraints } = {}) {
 
   const origin = isPlainObject(config.origin) ? normalizeValue(config.origin, "/origin") : {};
   const overrides = isPlainObject(config.overrides) ? normalizeValue(config.overrides, "/overrides") : {};
+  const presentationOverrides = config.presentationOverrides === undefined
+    ? undefined
+    : normalizeValue(config.presentationOverrides, "/presentationOverrides");
   const recipeMode = typeof config.recipeModeKey === "string" && config.recipeModeKey
     ? { key: config.recipeModeKey }
     : { key: null };
@@ -286,6 +289,7 @@ export function resolveEffectiveConfig({ config, platformConstraints } = {}) {
       design,
       origin,
       overrides,
+      ...(presentationOverrides === undefined ? {} : { presentationOverrides }),
       capabilities,
       availability,
       activeClamps,

@@ -1,0 +1,103 @@
+// Variant Layer — Design Studio DS-R5 — recipe-owned copy and render vocabulary.
+//
+// A Shape Contract carries stable `labelKey` strings, never prose, and a
+// typography control cannot invent which CSS stack a declared font key means.
+// Both are recipe-owned knowledge, so they live here — beside the literal
+// loader maps — instead of inside the generic Studio shell, which must stay
+// free of every recipe, surface, property and preset name.
+//
+// Lookup is by the contract's own recipe key, so the runtime passes a value it
+// already has and never names a recipe itself.
+
+import {
+  CHANNEL_HUB_FONT_STACKS,
+} from "../../../../shared/designStudio/recipes/channelHub/channelHubTokenProjection.mjs";
+
+const CHANNEL_HUB_DICTIONARY = Object.freeze({
+  "recipe.channel_hub": "Channel Hub",
+
+  "class.wide_desktop": "wide desktop",
+  "class.compact": "tablet & phone",
+
+  "surface.verse_shell": "Verse shell",
+  "surface.domain_mast": "Verse identity",
+  "surface.floor": "The Floor",
+  "surface.channel_node": "Channel cards",
+  "surface.stage": "Channel stage",
+  "surface.composer": "Composer",
+  "surface.context_pane": "Context islands",
+  "surface.profile_overlay": "Member profile",
+
+  "channelHub.label.hubBackground": "Hub background",
+  "help.channelHub.label.hubBackground":
+    "The outer surface behind the whole recipe on wide desktop. Solid, or a gradient with exactly two colours.",
+  "channelHub.label.compactBackground": "Compact background",
+  "help.channelHub.label.compactBackground":
+    "One solid colour for both the outer shell and the open channel on tablet, phone and 200% zoom.",
+  "channelHub.label.interfaceFontFamily": "Interface font",
+  "help.channelHub.label.interfaceFontFamily":
+    "Labels, metadata, the composer and supporting controls. Members’ own messages always keep the recipe’s reading face.",
+  "channelHub.label.verseTitleFontFamily": "Verse title font",
+  "channelHub.label.verseTitleColor": "Verse title colour",
+  "channelHub.label.floorBackground": "Floor background",
+  "help.channelHub.label.floorBackground":
+    "The desktop Floor bed behind the channel cards — the cards have their own colour.",
+  "channelHub.label.cardBackground": "Channel card background",
+  "help.channelHub.label.cardBackground":
+    "The resting card. Selected and hovered cards are derived from it automatically so selection stays visible.",
+  "channelHub.label.cardTitleFontFamily": "Channel card title font",
+  "channelHub.label.cardTitleSize": "Channel card title size",
+  "channelHub.label.cardTitleColor": "Channel card title colour",
+  "channelHub.label.stageBackground": "Channel background",
+  "help.channelHub.label.stageBackground":
+    "The open channel’s bed, including its empty state. Message bubbles and their content are never affected.",
+  "channelHub.label.channelTitleFontFamily": "Channel title font",
+  "channelHub.label.channelTitleColor": "Channel title colour",
+  "channelHub.label.islandBackground": "Context island colour",
+  "help.channelHub.label.islandBackground":
+    "One colour shared by the People/Material/Reference controls and the panel they open.",
+
+  "channelHub.preset.midnight.label": "Midnight",
+  "channelHub.preset.midnight.description": "Near-black and expressive, with a serif voice.",
+  "channelHub.preset.foundry.label": "Foundry",
+  "channelHub.preset.foundry.description": "Warm industrial dark, led by strong edges.",
+  "channelHub.preset.porcelain.label": "Porcelain",
+  "channelHub.preset.porcelain.description": "Cool light neutral with ink text.",
+  "channelHub.preset.terrace.label": "Terrace",
+  "channelHub.preset.terrace.description": "Warm light clay, human and unhurried.",
+  "channelHub.preset.signal.label": "Signal",
+  "channelHub.preset.signal.description": "Cool technical dark for dense communities.",
+  "channelHub.preset.vellum.label": "Vellum",
+  "channelHub.preset.vellum.description": "Warm paper light, reading first.",
+  "channelHub.preset.basalt.label": "Basalt",
+  "channelHub.preset.basalt.description": "Calm cool stone, separated by luminance.",
+  "channelHub.preset.emberCourt.label": "Ember Court",
+  "channelHub.preset.emberCourt.description": "Regal warmth with a restrained gradient.",
+  "channelHub.preset.meridian.label": "Meridian",
+  "channelHub.preset.meridian.description": "An airy dim middle ground.",
+  "channelHub.preset.kiosk.label": "Kiosk",
+  "channelHub.preset.kiosk.description": "Utilitarian maximum legibility.",
+});
+
+const RECIPE_VOCABULARIES = Object.freeze({
+  channel_hub: Object.freeze({
+    dictionary: CHANNEL_HUB_DICTIONARY,
+    fontStacks: CHANNEL_HUB_FONT_STACKS,
+    shadows: Object.freeze({}),
+  }),
+});
+
+const EMPTY = Object.freeze({
+  dictionary: Object.freeze({}),
+  fontStacks: Object.freeze({}),
+  shadows: Object.freeze({}),
+});
+
+/**
+ * The reviewed copy and render vocabulary for one recipe. An unknown recipe
+ * yields empty vocabularies, and the copy adapter then humanizes contract keys
+ * — honest, and never an invented word.
+ */
+export function studioRecipeVocabulary(recipeKey) {
+  return RECIPE_VOCABULARIES[recipeKey] || EMPTY;
+}

@@ -12,6 +12,7 @@ import { HUB_ACTION_INTENT } from "../contracts/adapterContracts.js";
 import { SwitchboardShell } from "../switchboard/index.js";
 import { mapChatRuntimeToStage } from "./stageAdapter.js";
 import { CHANNEL_HUB_PUBLIC_PRESENTATION } from "./presentationSelection.js";
+import { channelHubPresentationStyle } from "./channelHubPresentationTokens.js";
 import {
   useChannelHubContextSystems,
   adaptSetupControl,
@@ -28,7 +29,6 @@ import {
 import { useWallSummary } from "./useWallSummary.js";
 import { useReliableComposer } from "./send/useReliableComposer.js";
 import { useAttachmentAccess } from "./send/useAttachmentAccess.js";
-import { useLiveDock } from "./dock/useLiveDock.js";
 
 function positiveId(value) {
   const number = Number(value);
@@ -61,27 +61,13 @@ function loadingStage(verseId, state) {
   };
 }
 
-function commandControl(verseId, enabled) {
-  if (enabled === false) {
-    return {
-      truth: "honestly_unavailable",
-      reason: "Command is unavailable for this Verse.",
-      label: "Command",
-    };
-  }
-  return {
-    truth: "real",
-    label: "Command",
-    action: { intent: HUB_ACTION_INTENT.OPEN_COMMAND, target: { verseId } },
-  };
-}
-
 export default function SwitchboardRuntime({ payload }) {
   const {
     emitIntent,
     rawPayload,
     verseManifest,
     recipeState,
+    markChannelRead,
   } = useVerse();
   const runtime = useVerseRuntime();
   // Runtime context owns the resolved numeric Verse identity. Compiled route
@@ -94,30 +80,19 @@ export default function SwitchboardRuntime({ payload }) {
     scope: wallScope,
     wall,
     network,
-    lifecycle: wallLifecycle,
     controller,
   } = useWallSummary({ verseId, actorUserId });
   const [semanticState, setSemanticState] = useState(() => createHubFloorState({ verseId }));
-  const [dockEligible, setDockEligible] = useState(false);
   const [stageIdentity, setStageIdentity] = useState(null);
   const [stage, setStage] = useState(null);
+  // Channels the actor has explicitly acknowledged from the wall, as
+  // `channelId -> acknowledgedAtMs`. The server is still the authority on
+  // unread: an ack only suppresses the marker until a wall page generated AFTER
+  // the ack lands, at which point the server's own count takes over again.
+  const [readAcks, setReadAcks] = useState(() => new Map());
   const hydratedScopeRef = useRef(null);
   const semanticGenerationRef = useRef(0);
   const lastValidatedHeadRef = useRef(null);
-
-  const primaryDockScope = semanticState.view === "channel" ? semanticState.primary : null;
-  const liveDock = useLiveDock({
-    verseId,
-    actorUserId,
-    primaryRoomId: primaryDockScope?.roomId ?? null,
-    primaryChannelId: primaryDockScope?.channelId ?? null,
-    eligible: dockEligible,
-    wallGeneratedAt: wall?.generatedAt || null,
-    wallLifecycle,
-  });
-  const onDockCapabilityChange = useCallback((capability) => {
-    setDockEligible(capability?.eligible === true);
-  }, []);
 
   const resume = useMemo(() => {
     if (typeof window === "undefined" || !window.localStorage) return null;
@@ -210,13 +185,33 @@ export default function SwitchboardRuntime({ payload }) {
     }
   }, [contextController, emitIntent, openResourceTarget]);
 
+  // The pane the shell wants open, held here rather than in the shell so the
+  // actual `open()` can be issued AFTER the controller re-binds a new channel
+  // scope. Effects run child-first, so a shell-issued re-open on a channel
+  // switch would fire against the OLD scope and then be wiped by the re-bind.
+  const [requestedPane, setRequestedPane] = useState(null);
   const contextActions = useMemo(() => ({
-    open: (pane) => { void contextController.open(pane); },
-    close: () => { contextController.close(); },
+    open: (pane) => { setRequestedPane(pane); },
+    close: () => { setRequestedPane(null); contextController.close(); },
     append: (pane) => { void contextController.append(pane); },
     refresh: (pane) => { void contextController.refresh(pane); },
     action: onContextAction,
   }), [contextController, onContextAction]);
+
+  // Declared after useChannelHubContextSystems so it runs after that hook's
+  // bind effect in the same commit: on a channel switch the controller is
+  // already re-bound (and every pane cleared) before this re-opens the same
+  // concern for the newly selected channel.
+  useEffect(() => {
+    if (!requestedPane) return;
+    void contextController.open(requestedPane);
+  }, [contextController, contextRoomId, contextChannelId, requestedPane]);
+
+  // Leaving the channel stage drops the request outright — the Floor has no
+  // channel scope for People/Material/Reference to describe.
+  useEffect(() => {
+    if (contextChannelId == null) setRequestedPane(null);
+  }, [contextChannelId]);
 
   // Trigger availability is scope-driven, not data-presence: People/Material/
   // Reference are offered together only in the channel stage (exact room/channel
@@ -231,6 +226,57 @@ export default function SwitchboardRuntime({ payload }) {
     panes: contextSystems.panes,
     actions: contextActions,
   }), [hasChannelScope, contextSystems.panes, contextActions]);
+
+  // The wall's unread marker is a real control. Acknowledging one routes to the
+  // EXISTING read-marker owner (verseNav's markChannelRead → the channel read
+  // endpoint); this container never writes a read row itself. The local ack
+  // only hides the marker until the next wall page proves the server agrees.
+  const onMarkChannelRead = useCallback((_intent, channelId) => {
+    const id = positiveId(channelId);
+    if (!id) return;
+    setReadAcks((prior) => {
+      const next = new Map(prior);
+      next.set(id, Date.now());
+      return next;
+    });
+    if (typeof markChannelRead === "function") void markChannelRead(id);
+  }, [markChannelRead]);
+
+  // Drop acks the server has already accounted for, so a channel that goes
+  // unread again after an ack shows its marker on the very next page.
+  const wallForShell = useMemo(() => {
+    if (!wall || readAcks.size === 0) return wall;
+    const generatedAtMs = Date.parse(wall.generatedAt || "");
+    let changed = false;
+    const rooms = wall.rooms.map((room) => {
+      let roomChanged = false;
+      const channels = room.channels.map((channel) => {
+        const ackedAt = readAcks.get(Number(channel.id));
+        if (ackedAt == null || !(channel.unreadCount > 0)) return channel;
+        if (Number.isFinite(generatedAtMs) && generatedAtMs > ackedAt) return channel;
+        changed = true;
+        roomChanged = true;
+        return { ...channel, unreadCount: 0 };
+      });
+      return roomChanged ? { ...room, channels } : room;
+    });
+    return changed ? { ...wall, rooms } : wall;
+  }, [wall, readAcks]);
+
+  // Retire each ack once a wall page generated after it has landed, so the map
+  // stays bounded and the server resumes being the only unread authority.
+  useEffect(() => {
+    const generatedAtMs = Date.parse(wall?.generatedAt || "");
+    if (!Number.isFinite(generatedAtMs)) return;
+    setReadAcks((prior) => {
+      if (prior.size === 0) return prior;
+      const next = new Map(prior);
+      for (const [id, ackedAt] of prior) {
+        if (generatedAtMs > ackedAt) next.delete(id);
+      }
+      return next.size === prior.size ? prior : next;
+    });
+  }, [wall?.generatedAt]);
 
   const authorizeTarget = useCallback(async ({ roomId, channelId }) => {
     const result = await controller.ensureTarget({ roomId, channelId });
@@ -317,6 +363,7 @@ export default function SwitchboardRuntime({ payload }) {
     setSemanticState(createHubFloorState({ verseId }));
     setStageIdentity(null);
     setStage(null);
+    setReadAcks(new Map());
   }, [scopeKey, verseId]);
 
   useEffect(() => {
@@ -452,8 +499,10 @@ export default function SwitchboardRuntime({ payload }) {
   // Owner-only first-run setup cue, derived from already-owned recipe state +
   // manifest (no fourth context endpoint). It is transient — it disappears once
   // resolved — and, when present, routes only to the one universal Command Panel.
+  // A Verse whose manifest disables the Command Panel has nowhere to route it,
+  // so the cue stays hidden there rather than offering a dead end.
   const setup = adaptSetupControl({ verseId, recipeState, manifest: verseManifest });
-  const ownerSetupControl = setup.visible
+  const ownerSetupControl = setup.visible && commandEnabled
     ? {
         truth: "real",
         label: "Set up your Verse",
@@ -461,35 +510,47 @@ export default function SwitchboardRuntime({ payload }) {
       }
     : null;
 
+  // DS-R5 — the recipe's own semantic projection. `recipeState.presentation` is
+  // supplied by the server ONLY for a Verse whose recipe instance carries an
+  // exact frozen Shape Contract binding; every unbound Verse leaves it absent,
+  // the style is null, and the accepted presentation renders untouched. The
+  // projection emits values, never CSS property names of its own choosing, and
+  // it never decides which responsive class is live — the container query in
+  // switchboard.design.css owns that.
+  const designStyle = useMemo(
+    () => channelHubPresentationStyle(recipeState?.presentation?.surfaces),
+    [recipeState?.presentation],
+  );
+
   const shell = (
     <SwitchboardShell
+      designStyle={designStyle}
       domain={domain}
-      wall={wall}
+      wall={wallForShell}
       stage={stage}
       context={contextForShell}
-      dock={liveDock}
       presence={null}
       selection={selection}
       stageIdentity={stageIdentity}
       network={shellNetwork}
       composerState={selectedComposer}
       attachmentAccess={attachmentAccess}
-      commandControl={commandControl(verseId, commandEnabled)}
-      exitControl={null}
       inviteControl={null}
       createControl={null}
       ownerSetupControl={ownerSetupControl}
       onIntent={onShellIntent}
-      onDockCapabilityChange={onDockCapabilityChange}
+      onMarkChannelRead={onMarkChannelRead}
+      /* The Switchboard owns NO Command button and NO Exit button. The global
+         SelfVerseCommandLauncher (Verse.jsx) is the only entry to the Command
+         Panel, and Exit Verse lives inside that panel. This callback exists
+         solely so contextual task cues (owner first-run setup) can deep-link
+         into a section of that same panel. */
       onOpenCommand={(section) => {
         void emitIntent({
           type: "OPEN_COMMAND_PANEL",
           from: "SwitchboardRuntime",
           payload: typeof section === "string" && section ? { initialSection: section } : {},
         });
-      }}
-      onExit={() => {
-        void emitIntent({ type: "EXIT_VERSE", from: "SwitchboardRuntime", payload: {} });
       }}
     />
   );

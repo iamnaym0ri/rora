@@ -144,6 +144,10 @@ export const switchboardReadableChannelSummarySchema = z.object({
   readPolicy: z.enum(["members", "mod", "owner"]),
   postingState: z.enum(["enabled", "read_only", "disabled"]),
   latest: safeLatestMessageSchema.optional(),
+  // Bounded newest-last activity stream shown inline on the wall node card
+  // (the R7 live-dock replacement). Same safe shape as `latest`: a moderated /
+  // restricted entry degrades to the authorless, content-free tombstone.
+  recent: z.array(safeLatestMessageSchema).max(3).optional(),
   unreadCount: z.number().int().min(0).max(1_000_000).optional(),
   presence: boundedPresenceSchema.optional(),
   mediaPreview: safeMediaPreviewSchema.optional(),

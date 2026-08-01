@@ -138,6 +138,13 @@ import { normalizeChannelHubAccountUrl } from "./schemas/channelHubAccountUrlPol
 // (resource rows are preserved). Imported as a NON-FATAL side effect, mirroring
 // how recipe services emit audit events on lifecycle changes.
 import { removeResourceLinksForScope } from "./resources/verseResourceService.js";
+import {
+  PROFILE_MEDIA_RENDITIONS,
+  parseStoredProfileResourceDescriptor,
+  projectProfileDocumentMediaForCompatibility,
+  projectStoredProfileMediaForCompatibility,
+  resourceMediaAccessPath,
+} from "./channelHub/profile/profileMedia.js";
 // =====================================================================
 // Variant Layer — Config Core authority-aware writer cutover (Phase 3)
 // =====================================================================
@@ -179,6 +186,7 @@ import {
   summarizeRecipeInstanceForPublic,
 } from "./channelHub/presentationSelection.js";
 import { buildChannelHubSetupControl } from "./channelHub/context/setupControl.js";
+import { designStudioService } from "./designStudio/designStudioService.js";
 
 const resolveChannelHubChatAuthority = createChannelHubChatAuthority({ model: verseModel });
 
@@ -5689,11 +5697,9 @@ async function syncProfileSettingsToSubAccount({
 }
 
 // ──────────────────────────────────────────────────────────────────────────
-// Channel Hub subaccount production contract (blueprint: docs/parking2.md
-// §§5,12,13,14,16). The legacy `/verses/settings` patch path stays live for
-// one release cycle and routes every profile mutation through authoritative
-// recipe identity plus `patchMyChannelHubAccount`, so caps/audit/policy behave
-// identically across the legacy and dedicated endpoints.
+// Channel Hub subaccount compatibility contract. Legacy account/settings reads
+// stay live; all legacy profile mutation shapes return an explicit canonical
+// path and write nothing. The revision-aware profile RPC is the sole writer.
 // ──────────────────────────────────────────────────────────────────────────
 
 const CHANNEL_HUB_DEFAULT_POLICY = Object.freeze({
@@ -5848,6 +5854,7 @@ async function applyChannelHubLegacyProfileMutation({ verseId, userId, patch, tr
       code: result.code || 500,
       error: result.error || "Failed to patch profile",
       errorCode: result.errorCode || "CHANNEL_HUB_PROFILE_UPDATE_FAILED",
+      canonicalPath: result.canonicalPath || null,
     };
   }
   const profile = isObj(result.subAccount?.profiledata)
@@ -5860,6 +5867,7 @@ function sendChannelHubLegacyProfileMutationError(res, traceId, result) {
   return res.status(result.code || 500).json({
     error: result.error || "Failed to patch profile",
     code: result.errorCode || "CHANNEL_HUB_PROFILE_UPDATE_FAILED",
+    ...(result.canonicalPath ? { canonicalPath: result.canonicalPath } : {}),
     traceId,
   });
 }
@@ -6020,14 +6028,6 @@ export function normalizeChannelHubAccountProfile({ currentProfile, patch, polic
   };
 }
 
-function pickChannelHubAuditEventType({ changedFields, mediaChanged, linksChanged }) {
-  const nonMediaNonLink = changedFields.filter((f) => f !== "pfp" && f !== "banner" && f !== "links");
-  if (nonMediaNonLink.length) return "channel_hub_account.updated";
-  if (mediaChanged) return "channel_hub_account.media_updated";
-  if (linksChanged) return "channel_hub_account.links_updated";
-  return "channel_hub_account.updated";
-}
-
 // blueprint §7.8 + §13.1 — read the moderation snapshot stored on the
 // subaccount row (when present) and produce a per-field `{ status }`
 // map. Falls back to an empty object so callers can always read
@@ -6083,9 +6083,14 @@ export function serializeChannelHubAccount({ verse, subaccount, membership, poli
   const pol = policy || CHANNEL_HUB_DEFAULT_POLICY;
   const profile = isObj(subaccount.profiledata) ? subaccount.profiledata : safeJson(subaccount.profiledata) || {};
   const publicSet = new Set(pol.publicFields || []);
-  const safePfp = typeof profile.pfp === "string"
-    ? normalizeChannelHubAccountUrl(profile.pfp, { allowRelative: true })
-    : "";
+  const pfpResource = parseStoredProfileResourceDescriptor(profile.pfp, {
+    rendition: PROFILE_MEDIA_RENDITIONS.AVATAR,
+  });
+  const safePfp = pfpResource
+    ? resourceMediaAccessPath({ verseId: subaccount.verse_id, ...pfpResource })
+    : (typeof profile.pfp === "string"
+      ? normalizeChannelHubAccountUrl(profile.pfp, { allowRelative: true })
+      : "");
 
   // blueprint §7.8 — flagged content is suppressed for non-owner
   // non-self viewers (rendered as `(under review)` placeholder on the
@@ -6159,9 +6164,14 @@ export function serializeChannelHubAccount({ verse, subaccount, membership, poli
     if (redact("banner")) {
       account.banner = null;
     } else {
-      const safeBanner = typeof profile.banner === "string"
-        ? normalizeChannelHubAccountUrl(profile.banner, { allowRelative: true })
-        : "";
+      const bannerResource = parseStoredProfileResourceDescriptor(profile.banner, {
+        rendition: PROFILE_MEDIA_RENDITIONS.BANNER,
+      });
+      const safeBanner = bannerResource
+        ? resourceMediaAccessPath({ verseId: subaccount.verse_id, ...bannerResource })
+        : (typeof profile.banner === "string"
+          ? normalizeChannelHubAccountUrl(profile.banner, { allowRelative: true })
+          : "");
       account.banner = safeBanner || null;
     }
   }
@@ -6233,97 +6243,12 @@ export async function patchMyChannelHubAccount({ verseId, userId, patch, traceId
 
   const identity = await requireChannelHubRuntimeIdentity(verseId);
   if (!identity.ok) return identity;
-  const policy = identity.policy;
-  const membership = await verseModel.fetchActiveMembership(verseId, userId);
-  if (!membership || !membership.subaccount_id) {
-    return { ok: false, code: 404, error: "No active membership for this verse" };
-  }
-
-  const subAcc = await verseModel.fetchSubAccountById({ subAccId: membership.subaccount_id });
-  if (!subAcc) return { ok: false, code: 404, error: "Subaccount not found" };
-  if (!isChannelHubSubaccountScopedToVerse({ verseId, subaccount: subAcc, membership })) {
-    return { ok: false, code: 404, error: "Subaccount not found for this verse" };
-  }
-
-  const currentProfile = isObj(subAcc.profiledata) ? subAcc.profiledata : safeJson(subAcc.profiledata) || {};
-  const normalized = normalizeChannelHubAccountProfile({ currentProfile, patch, policy });
-
-  if (!normalized.changedFields.length) {
-    return {
-      ok: true,
-      verse: access.verse,
-      policy,
-      changedFields: [],
-      account: serializeChannelHubAccount({
-        verse: access.verse,
-        subaccount: subAcc,
-        membership,
-        policy,
-        viewerRole: access.isOwner ? "owner" : membership.role,
-        isSelf: true,
-      }),
-      subAccount: subAcc,
-    };
-  }
-
-  let updatedSubAcc;
-  try {
-    updatedSubAcc = await verseModel.updateProfileDataForSubAccId(
-      subAcc.id,
-      normalized.nextProfile,
-      { verseId, userId },
-    );
-    if (!updatedSubAcc) {
-      return { ok: false, code: 404, error: "Subaccount not found for this verse" };
-    }
-  } catch (err) {
-    logError({
-      traceId,
-      where: "patchMyChannelHubAccount.updateProfileDataForSubAccId",
-      extra: { subAccId: subAcc.id, verseId, userId },
-      err,
-    });
-    return { ok: false, code: 500, error: "Failed to update channel hub account" };
-  }
-
-  // Audit event — best-effort, never blocks the response. The metadata is
-  // a slim diff summary; the full payload is intentionally omitted so
-  // flagged content cannot leak through audit storage (blueprint §13.2).
-  try {
-    await recordVerseAuditEvent({
-      verseId,
-      actorUserId: userId,
-      eventType: pickChannelHubAuditEventType(normalized),
-      entityType: "channel_hub_subaccount",
-      entityId: String(subAcc.id),
-      summary: `Channel Hub account updated (${normalized.changedFields.join(", ") || "no-op"})`,
-      metadata: {
-        subaccount_id: subAcc.id,
-        changedFields: normalized.changedFields,
-        mediaChanged:  normalized.mediaChanged,
-        linksChanged:  normalized.linksChanged,
-      },
-    });
-  } catch (err) {
-    logger.error({ err, where: "patchMyChannelHubAccount.audit", verseId, subAccId: subAcc.id }, "Audit event emit failed");
-  }
-
   return {
-    ok: true,
-    verse: access.verse,
-    policy,
-    changedFields: normalized.changedFields,
-    mediaChanged:  normalized.mediaChanged,
-    linksChanged:  normalized.linksChanged,
-    account: serializeChannelHubAccount({
-      verse: access.verse,
-      subaccount: updatedSubAcc || subAcc,
-      membership,
-      policy,
-      viewerRole: access.isOwner ? "owner" : membership.role,
-      isSelf: true,
-    }),
-    subAccount: updatedSubAcc || subAcc,
+    ok: false,
+    code: 409,
+    error: "This Channel Hub profile write path has been retired.",
+    errorCode: "CHANNEL_HUB_PROFILE_LEGACY_WRITE_RETIRED",
+    canonicalPath: `/verses/${Number(verseId)}/channel-hub/profile/me`,
   };
 }
 
@@ -6455,7 +6380,18 @@ export async function patchMyChannelHubAccountHandler(req, res) {
     }
 
     const result = await patchMyChannelHubAccount({ verseId, userId, patch: parsed.data, traceId });
-    if (!result.ok) return sendError(res, traceId, result.code || 500, result.error || "Failed to patch account");
+    if (!result.ok) {
+      if (result.errorCode === "CHANNEL_HUB_PROFILE_LEGACY_WRITE_RETIRED") {
+        return res.status(409).json({
+          ok: false,
+          error: result.error,
+          code: result.errorCode,
+          canonicalPath: result.canonicalPath,
+          traceId,
+        });
+      }
+      return sendError(res, traceId, result.code || 500, result.error || "Failed to patch account");
+    }
 
     return res.json({
       ok: true,
@@ -7364,16 +7300,25 @@ export async function verse(req, res) {
           identifier: `ch-${Number(verseId) || "verse"}-${userId}`,
         };
       }
+      // Compatibility projection only. A read/entry request must never become
+      // a second profile writer; the canonical mutation RPC establishes these
+      // fields when the member explicitly saves.
       if (Object.keys(profilePatch).length > 0) {
-        try {
-          subAcc = await verseModel.updateProfileDataForSubAccId(subAcc.id, profilePatch);
-        } catch (profileErr) {
-          logger.warn(
-            { err: profileErr, traceId, userId, verseId, subaccountId: subAcc.id },
-            "Failed to backfill Channel Hub subaccount identity"
-          );
-        }
+        subAcc = {
+          ...subAcc,
+          profiledata: deepMerge(pd, profilePatch),
+        };
       }
+      // Entry and global rail consumers still accept string `src` values.
+      // Project Resource descriptors to the authenticated rendition gate in
+      // memory only; stored profiledata remains descriptor-owned.
+      subAcc = {
+        ...subAcc,
+        profiledata: projectProfileDocumentMediaForCompatibility(
+          safeJson(subAcc.profiledata) || {},
+          Number(verseId),
+        ),
+      };
     }
 
     // STEP 8b: Member count for user-created verses
@@ -7442,8 +7387,18 @@ export async function verse(req, res) {
       const publicSet = new Set(railPolicy.publicFields || []);
       presenceMembers = presenceMembers.map((m) => {
         const isSelf = Number(m.id) === Number(userId);
-        if (isSelf) return m;
-        const next = { ...m };
+        const next = {
+          ...m,
+          avatar_url: projectStoredProfileMediaForCompatibility(m.avatar_url, {
+            verseId: Number(verseId),
+            rendition: PROFILE_MEDIA_RENDITIONS.AVATAR,
+          }),
+          banner_url: projectStoredProfileMediaForCompatibility(m.banner_url, {
+            verseId: Number(verseId),
+            rendition: PROFILE_MEDIA_RENDITIONS.BANNER,
+          }),
+        };
+        if (isSelf) return next;
         if (!publicSet.has("banner")) next.banner_url = null;
         if (!publicSet.has("bio"))    next.bio = "";
         if (!publicSet.has("links"))  next.links = [];
@@ -14254,12 +14209,12 @@ export async function patchVerseSettings(req, res) {
         subAcc = profileResult.subAccount || subAcc;
         nextSettings = { ...nextSettings, profile: profileResult.profile };
         res.setHeader("Deprecation", "true");
-        res.setHeader("Warning", "299 - \"Channel Hub profile settings PATCH is deprecated; use PATCH /verses/:id/accounts/me\"");
+        res.setHeader("Warning", "299 - \"Channel Hub profile settings PATCH is deprecated; use PATCH /verses/:id/channel-hub/profile/me\"");
         if (!CHANNEL_HUB_DEPRECATED_SETTINGS_PATH_ACTORS.has(userId)) {
           CHANNEL_HUB_DEPRECATED_SETTINGS_PATH_ACTORS.add(userId);
           logger.info(
             { deprecated: "patch_verses_settings_profile_channel_hub", userId, verseId: numericVerseId },
-            "Channel Hub profile patch via legacy /verses/settings — clients should migrate to PATCH /verses/:id/accounts/me",
+            "Channel Hub profile patch via legacy /verses/settings — clients should migrate to PATCH /verses/:id/channel-hub/profile/me",
           );
         }
       }
@@ -18426,6 +18381,12 @@ export async function getVerseRecipeStateHandler(req, res) {
       dismissed_suggestions: [],
       access_requests: [],
       recipe_instance: null,
+      design_studio: null,
+      // DS-R5 — resolved Verse design for a recipe instance that carries an
+      // exact frozen Shape Contract binding. Every unbound instance leaves this
+      // null and renders its accepted recipe base. It is presentation VALUES
+      // only: no contract, no override document, no authority.
+      presentation: null,
       presentationKey: null,
       rooms_live_count: 0,
       channels_live_count: 0,
@@ -18436,6 +18397,31 @@ export async function getVerseRecipeStateHandler(req, res) {
     };
     const setupControl = buildChannelHubSetupControl({ isOwner: access.isOwner });
     if (setupControl) out.setup_control = setupControl;
+    if (access.isOwner) {
+      try {
+        out.design_studio = await designStudioService.commandDescriptor({
+          verseId,
+          actorUserId: userId,
+        });
+      } catch (error) {
+        logger.warn(
+          { err: error, verseId, where: "recipeState.designStudio" },
+          "Failed to resolve Design Studio command descriptor",
+        );
+      }
+    }
+
+    // Applied design is presentation, not privilege: every reader sees it, so
+    // this runs for all readers, not only the owner. It resolves to null unless
+    // the recipe instance carries an exact frozen contract binding.
+    try {
+      out.presentation = await designStudioService.runtimePresentation({ verseId });
+    } catch (error) {
+      logger.warn(
+        { err: error, verseId, where: "recipeState.presentation" },
+        "Failed to resolve Verse design presentation",
+      );
+    }
 
     // Recipe-instance identity + drift summary. Pulls the active
     // verse_recipe_instances row and the recipe-origin metadata stamped on

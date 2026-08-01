@@ -16,7 +16,6 @@ import {
   syntheticDisplayName,
   syntheticTopic,
   FIXTURE_EPOCH_MS,
-  dockScenes,
 } from "../../contracts/fixtures/index.js";
 import {
   adaptPeopleBackendToFrontend,
@@ -195,8 +194,6 @@ export function sceneToShellProps(scene, { httpErrorStatus = null } = {}) {
       : null,
     network,
     composerState: deriveComposerState(scene, selectedChannel),
-    commandControl: { truth: "real", action: makeIntent(INTENT.OPEN_COMMAND, { verseId: scene.verseId }) },
-    exitControl: null,
     inviteControl: isOwner ? { truth: "real", action: makeIntent(INTENT.OPEN_COMMAND, { verseId: scene.verseId }) } : null,
     createControl,
     ownerSetupControl,
@@ -247,70 +244,9 @@ export function buildHarnessScenes() {
     });
   }
 
-  const dockBase = byId.get("SB-CORE-OWNER-NORMAL-1440");
-  if (dockBase) {
-    const baseProps = sceneToShellProps(dockBase);
-    const readable = baseProps.wall.rooms
-      .flatMap((room) => room.channels.map((channel) => ({ room, channel })))
-      .filter(({ channel }) => channel.access === "readable");
-    const dockTarget = readable.find(
-      ({ channel }) => channel.id !== baseProps.selection.channelId,
-    );
-    for (const dockScene of dockScenes) {
-      const selection = dockScene.requirement === "same_as_primary"
-        || dockScene.requirement === "private_outsider"
-        || dockScene.requirement === "target_archived"
-        ? null
-        : dockTarget
-          ? {
-              roomId: dockTarget.room.id,
-              channelId: dockTarget.channel.id,
-              name: dockTarget.channel.name,
-              kind: dockTarget.channel.kind,
-              topic: dockTarget.channel.topic,
-              readPolicy: dockTarget.channel.readPolicy,
-              postingState: dockTarget.channel.postingState,
-            }
-          : null;
-      const projection = dockScene.projection && selection
-        ? {
-            ...dockScene.projection,
-            verseId: baseProps.domain.verseId,
-            roomId: selection.roomId,
-            channelId: selection.channelId,
-            channel: {
-              ...dockScene.projection.channel,
-              name: selection.name,
-              kind: selection.kind,
-              topic: selection.topic,
-              readPolicy: selection.readPolicy,
-              postingState: selection.postingState,
-            },
-          }
-        : null;
-      rows.push({
-        id: dockScene.id,
-        title: dockScene.title,
-        group: "r7-dock",
-        viewports: [dockScene.viewport],
-        reference: false,
-        props: {
-          ...baseProps,
-          dock: {
-            scope: { verseId: baseProps.domain.verseId, actorUserId: 7 },
-            selection,
-            eligible: !["suspended"].includes(dockScene.status),
-            suspended: dockScene.status === "suspended",
-            status: dockScene.status,
-            projection,
-            inFlight: ["loading", "refreshing"].includes(dockScene.status),
-            actions: Object.freeze({ select: () => false, close: () => {} }),
-          },
-        },
-        scene: { ...dockBase, dockFixture: dockScene },
-      });
-    }
-  }
+  // The R7 live dock is gone: its "see another channel at a glance" job is now
+  // carried inline by every wall node's own activity stream, so there is no
+  // second surface (and no per-node Dock control) left to stage here.
 
   return rows;
 }

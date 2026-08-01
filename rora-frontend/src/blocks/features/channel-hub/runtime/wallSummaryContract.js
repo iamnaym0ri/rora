@@ -14,6 +14,7 @@ const LIMITS = Object.freeze({
   PRESENCE_MEMBERS: 12,
   URL: 2048,
   MEDIA_TYPE: 128,
+  RECENT: 3,
 });
 
 const READ_POLICIES = new Set(["members", "mod", "owner"]);
@@ -160,7 +161,7 @@ function parseChannel(value, path, expectedRoomId) {
   }
   const row = exactObject(value, new Set([
     "access", "id", "roomId", "slug", "name", "kind", "topic",
-    "readPolicy", "postingState", "latest", "unreadCount", "presence",
+    "readPolicy", "postingState", "latest", "recent", "unreadCount", "presence",
     "mediaPreview", "activityAt",
   ]), path);
   if (row.access !== "readable") fail(`${path}.access:invalid_access`);
@@ -180,6 +181,12 @@ function parseChannel(value, path, expectedRoomId) {
   };
   if (row.topic != null) out.topic = boundedText(row.topic, LIMITS.TOPIC, `${path}.topic`);
   if (row.latest != null) out.latest = parseLatest(row.latest, `${path}.latest`);
+  if (row.recent != null) {
+    if (!Array.isArray(row.recent) || row.recent.length > LIMITS.RECENT) {
+      fail(`${path}.recent:bounded_array_required`);
+    }
+    out.recent = row.recent.map((entry, index) => parseLatest(entry, `${path}.recent[${index}]`));
+  }
   if (row.unreadCount != null) {
     out.unreadCount = boundedNumber(row.unreadCount, { min: 0, max: 1_000_000 }, `${path}.unreadCount`);
   }

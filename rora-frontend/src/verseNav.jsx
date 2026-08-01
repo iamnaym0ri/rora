@@ -36,6 +36,11 @@ import { useTrackerChangeIndicator } from "./verses/aestheticTrackerSignal.js";
 // is never applied as configuration.
 import { useVerseConfigInvalidation } from "./verses/configInvalidation/useVerseConfigInvalidation.js";
 import { HUB_HISTORY_STATE_KEY } from "./blocks/features/channel-hub/runtime/semanticNavigation.js";
+// Channel Hub Profile Overlay V1 — the canonical recipe-owned member profile.
+import {
+  ChannelHubProfileHost,
+  captureProfileTrigger,
+} from "./blocks/features/channel-hub/profile/index.js";
 import {
   structuredConfigRoutesEnabled,
   submitOwnerConfigMutation,
@@ -915,6 +920,13 @@ export default function VerseNav() {
     });
     return members;
   }, [resolvedVerseId]);
+  // Channel Hub Profile Overlay — the roster is refreshed EXACTLY ONCE after a
+  // member action or an accepted save changes the target's truth. Best-effort:
+  // a failure never degrades the profile, which has already re-projected.
+  const onProfileRosterInvalidate = useCallback(() => {
+    void refreshVerseMembers().catch(() => {});
+  }, [refreshVerseMembers]);
+
   const closeShareSheet = useCallback(() => {
     setShareSheetTarget(null);
   }, []);
@@ -1075,6 +1087,10 @@ export default function VerseNav() {
     const rest = { ...(s || {}) };
     delete rest.overlayOverride;
     delete rest.overlay;
+    // The Channel Hub profile target is an open-overlay coordinate, not
+    // navigation state: it must never survive a route change or a reload, or a
+    // stale member could reopen under a new surface.
+    delete rest.channelHubProfile;
     return rest;
   };
 
@@ -1858,11 +1874,13 @@ export default function VerseNav() {
         }
 
         case "EXIT_VERSE": {
+          // Universal rule for EVERY self-verse recipe/archetype: leaving runs
+          // through the Command Panel. Only the panel itself may complete the
+          // exit — no recipe gets a private bypass.
           if (
             canonicalVerseMode === "self-verse" &&
             verseManifest?.runtime?.commandPanel?.enabled !== false &&
-            intent.from !== "CommandPanelBlock" &&
-            intent.from !== "SwitchboardRuntime"
+            intent.from !== "CommandPanelBlock"
           ) {
             patchState({
               overlayOverride: {
@@ -2833,6 +2851,36 @@ export default function VerseNav() {
           break;
         }
 
+        case "OPEN_DESIGN_STUDIO": {
+          const descriptor = recipeState?.design_studio;
+          if (
+            descriptor?.status !== "available"
+            || descriptor?.owner !== "design_studio"
+            || descriptor?.intent?.type !== "OPEN_DESIGN_STUDIO"
+            || Number(descriptor.intent.verseId) !== Number(resolvedVerseId)
+            || payload?.descriptor?.binding?.contractHash !== descriptor?.binding?.contractHash
+          ) {
+            toast.error("Design Studio is not available for this Verse.");
+            break;
+          }
+          patchState({
+            overlayOverride: {
+              type: "designStudioRuntime",
+              shell: {
+                variant: "modal",
+                backdrop: "none",
+                width: "100vw",
+                maxWidth: "100vw",
+                height: "100dvh",
+                maxHeight: "100dvh",
+                className: "v-overlay-panel--design-studio",
+              },
+              props: { descriptor },
+            },
+          });
+          break;
+        }
+
         case "OPEN_CHANNEL_MENU": {
           // Per-channel ⋯ menu — opens the edit sheet, gated to owner.
           if (currentUserRole !== "owner") break;
@@ -3485,23 +3533,38 @@ export default function VerseNav() {
         }
 
         case "OPEN_CHANNEL_HUB_ACCOUNT": {
-          // blueprint §8 — overlay is centered modal on desktop/tablet
-          // (max 440px) and a bottom sheet on mobile. The `v-overlay-ch-account`
-          // className hooks into per-viewport CSS in verse-channel-hub-account.css
-          // so we don't need a new Verse.jsx variant — the existing modal
-          // wrapper is transformed by media queries on small viewports.
+          // Channel Hub Profile Overlay V1 — the intent is unchanged and every
+          // historical entry point (member rail, People row, message author
+          // chip, mention, applicant row, moderation target, own Verse-strip
+          // chip) keeps working, because the INTENT is the contract, not the
+          // component. What changed is the renderer: the retired account-card
+          // body inside the shared action sheet is replaced, unconditionally
+          // and with no flag, by the canonical recipe-owned overlay.
+          //
+          // The overlay owns its own dialog semantics, focus containment and
+          // responsive form, so it deliberately does NOT go through
+          // `overlayOverride` (whose host stamps a second `role="dialog"`).
+          // The shared action-sheet primitive is untouched for its other
+          // sheets.
+          const member = payload?.member || {};
+          const targetSubaccountId = Number(
+            member.subaccount_id ?? member.subaccountId ?? payload?.subaccountId,
+          );
+          // Capture the exact element that is focused right now — this handler
+          // runs synchronously inside the trigger's click — so focus can be
+          // restored to it, not to a container, when the profile closes.
+          captureProfileTrigger();
           patchState({
-            overlayOverride: {
-              type: "actionSheet",
-              shell: {
-                variant: "modal",
-                width: "min(440px, 94vw)",
-                maxWidth: "94vw",
-                height: "fit-content",
-                maxHeight: "86vh",
-                className: "v-overlay-ch-account",
-              },
-              props: { sheet: "channelHubAccount", payload: payload || {} },
+            channelHubProfile: {
+              verseId: resolvedVerseId,
+              subaccountId: Number.isSafeInteger(targetSubaccountId) && targetSubaccountId > 0
+                ? targetSubaccountId
+                : null,
+              // A deep intent may carry an explicit edit hint. It is honoured
+              // only when the server also says the actor is self and editing is
+              // permitted; the hint alone grants nothing.
+              edit: payload?.mode === "self_edit",
+              openedAt: Date.now(),
             },
           });
           break;
@@ -5335,6 +5398,16 @@ export default function VerseNav() {
       data-archetype={verseRuntimeArchetype}
     >
     <VerseContext.Provider value={ctxValue}>
+      {/* Channel Hub Profile Overlay V1 — ONE host for every profile intent,
+          mounted above the whole Verse runtime so it works identically from
+          the Switchboard, the Command Panel, the member rail, chat, and the
+          Verse strip. It portals to the document body and renders nothing at
+          all while no target is open. */}
+      <ChannelHubProfileHost
+        target={routeState?.channelHubProfile || null}
+        onClose={() => patchState({ channelHubProfile: null })}
+        onRosterInvalidate={onProfileRosterInvalidate}
+      />
       {isAestheticPhone ? (
         // AESTHETIC PHONE Phase 1 — runtime-owned phone surface. The shell
         // owns its own internal navigation/scroll and replaces the desktop /

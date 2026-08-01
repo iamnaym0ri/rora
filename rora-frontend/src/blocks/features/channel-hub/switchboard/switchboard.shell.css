@@ -17,15 +17,32 @@
 }
 
 .sbw-body {
-  --sbw-dock-capable: 0;
-  --sbw-dock-context-coexist: 0;
-  position: relative; /* positioning context for the overlay/sheet context pane */
+  position: relative; /* positioning context for the floating context island */
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
   grid-template-columns: var(--sbw-wall-w) minmax(0, 1fr);
   grid-template-areas: "wall stage";
+  background: var(--sbw-bg);
   overflow: hidden;
+}
+
+/* One quiet enclosure for the working surface only: The Floor + the selected
+ * channel stage. The detached context dock remains outside this frame, so it
+ * reads as an island instead of a third panel in one large bordered shell. */
+.sbw-body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--sbw-workspace-frame);
+  border-left: 0;
+  border-start-end-radius: 0;
+  pointer-events: none;
+  z-index: 30;
+  transition:
+    right var(--sbw-motion) var(--sbw-ease),
+    border-start-end-radius var(--sbw-motion-fast) var(--sbw-ease);
 }
 
 .sbw-wall { grid-area: wall; }
@@ -36,13 +53,25 @@
   min-height: 0;
   min-width: 0;
   overflow: hidden;
+  border-start-end-radius: 0;
+  transition: border-start-end-radius var(--sbw-motion-fast) var(--sbw-ease);
+}
+
+/* The rounded chat corner describes the gap beside an active context surface.
+ * Once the dock has completely closed, the workspace returns to a square
+ * full-width corner. Keep it during the short exit animation to avoid a snap. */
+.sbw-shell[data-context-phase="open"] .sbw-body::after,
+.sbw-shell[data-context-phase="closing"] .sbw-body::after,
+.sbw-shell[data-context-phase="open"] .sbw-stagewrap,
+.sbw-shell[data-context-phase="closing"] .sbw-stagewrap {
+  border-start-end-radius: 12px;
 }
 
 /* The channel ribbon (compact wall recomposition) is desktop-hidden. */
 .sbw-ribbon { display: none; }
 
-/* Context pane docks as a third column only when open + wide enough
- * (responsive.css). By default it floats as an overlay so it is never a
+/* The context island docks as a third column only when open + wide enough
+ * (responsive.css). By default it floats over the stage so it is never a
  * permanent member rail. */
 .sbw-context { display: flex; }
 
@@ -64,7 +93,6 @@
 .sbw a:focus-visible {
   outline: none;
   box-shadow: var(--sbw-focus);
-  border-radius: var(--sbw-r-sm);
 }
 
 /* Custom scrollbars where the platform permits (crisp, subdued). */

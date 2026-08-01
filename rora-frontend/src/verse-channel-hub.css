@@ -24,7 +24,7 @@
 
 /* ── Tokens (default skin) ───────────────────────────────────────────── */
 .verse-surface[data-region-policy="four_region_chat"] {
-  /* Default skin: pure-black app chrome with white hairlines and no
+  /* Default skin: neutral near-black app chrome with white hairlines and no
    * accent color. These are still overridable per Verse via
    * manifest.runtime.themeTokens (which the runtime stamps inline at
    * hydrate), so owners who set a designProfile preset keep their look.
@@ -44,10 +44,10 @@
   --rora-restriction-red: #C95B5B;
   --rora-restriction-red-soft: rgba(201, 91, 91, 0.16);
 
-  --rora-bg-base:     #0b0c10;
-  --rora-bg-rail:     #11131a;
-  --rora-bg-stage:    #0b0c10;
-  --rora-bg-elevated: #171a23;
+  --rora-bg-base:     #09090a;
+  --rora-bg-rail:     #0e0e0f;
+  --rora-bg-stage:    #101011;
+  --rora-bg-elevated: #181819;
 
   --rora-hairline:  rgba(255, 255, 255, 0.08);
   --rora-hairline-strong: rgba(255, 255, 255, 0.14);

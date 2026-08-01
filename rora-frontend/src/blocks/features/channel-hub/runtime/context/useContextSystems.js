@@ -16,6 +16,10 @@ export function useChannelHubContextSystems({
     controllerRef.current = createChannelHubContextController({
       transport: fetchChannelHubContext,
     });
+    // Binding a newly-created controller is synchronous and request-free. Do it
+    // before the initial snapshot is captured so the subscription effect does
+    // not have to publish a second, scope-only render immediately after mount.
+    controllerRef.current.bind({ verseId, actorUserId, roomId, channelId, presentationKey });
   }
   const controller = controllerRef.current;
   const [snapshot, setSnapshot] = useState(() => controller.getSnapshot());

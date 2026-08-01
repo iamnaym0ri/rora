@@ -32,14 +32,6 @@ function hueIndex(name) {
   return h % 6;
 }
 
-export function Crest({ name, ownerLabel }) {
-  return (
-    <span className="sbw-crest" data-hue={hueIndex(name)} aria-hidden="true">
-      <span className="sbw-crest-mark">{initials(ownerLabel || name)}</span>
-    </span>
-  );
-}
-
 export function AvatarTile({ name, size = "sm", role = null }) {
   return (
     <span className={`sbw-avatar sbw-avatar-${size}`} data-hue={hueIndex(name)} aria-hidden="true">
@@ -93,9 +85,9 @@ const KIND_ICON = {
   talk: Hash,
 };
 
-export function KindGlyph({ kind, locked = false }) {
+export function KindGlyph({ kind, locked = false, size = 15 }) {
   const Ico = locked ? Lock : KIND_ICON[kind] || Hash;
-  return <Ico className="sbw-kind-glyph" size={15} strokeWidth={2} aria-hidden="true" />;
+  return <Ico className="sbw-kind-glyph" size={size} strokeWidth={2} aria-hidden="true" />;
 }
 
 // Policy chip: a tracked mono signage tag stating a real system fact.

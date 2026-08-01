@@ -2,10 +2,11 @@
 //
 // TEST-ONLY. Mounted only by switchboard-context-harness.html (a dev-server page
 // that is NOT a `vite build` input). It renders the REAL context presentation
-// (SwitchboardContextPane + People/Material/Reference views + Stage triggers)
-// against controller-shaped states and, for lifecycle scenes, against a REAL
-// R5A controller driven by an in-memory fixture transport. It makes NO backend
-// request and never pretends a typed intent succeeded.
+// (SwitchboardContextPane + People/Material/Reference views + the mast context
+// island that owns the triggers) against controller-shaped states and, for
+// lifecycle scenes, against a REAL R5A controller driven by an in-memory fixture
+// transport. It makes NO backend request and never pretends a typed intent
+// succeeded.
 
 import { cloneElement, Profiler, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CHANNEL_HUB_CONTEXT_SCENES } from "../../contracts/fixtures/contextScenes.js";
@@ -16,11 +17,13 @@ import {
   adaptReferenceContextToPresentation,
 } from "../../runtime/context/contextContract.js";
 import { createChannelHubContextController } from "../../runtime/context/contextController.js";
+import SwitchboardDomainMast from "../SwitchboardDomainMast.jsx";
 import SwitchboardStage from "../SwitchboardStage.jsx";
 import SwitchboardContextPane from "../SwitchboardContextPane.jsx";
 
 import "../switchboard.tokens.css";
 import "../switchboard.shell.css";
+import "../switchboard.mast.css";
 import "../switchboard.stage.css";
 import "../switchboard.context.css";
 import "../switchboard.states.css";
@@ -92,6 +95,16 @@ function LiveScene({ mode, modal }) {
       // request counts. All earlier harnesses retain real time when unset.
       now: () => (Number.isFinite(window.__CTX_NOW_MS__) ? window.__CTX_NOW_MS__ : Date.now()),
     });
+    // Match the production hook's request-free initial bind: the first captured
+    // snapshot already owns its scope, so remount stress measures the recipe
+    // rather than an avoidable harness-only scope correction.
+    controllerRef.current.bind({
+      verseId: VERSE.verseId,
+      actorUserId: 7,
+      roomId: VERSE.roomId,
+      channelId: VERSE.channelId,
+      presentationKey: "switchboard",
+    });
   }
   const controller = controllerRef.current;
   const [snapshot, setSnapshot] = useState(() => controller.getSnapshot());
@@ -150,7 +163,23 @@ function StaticScene({ paneKey, pane, mode, modal }) {
 function ContextRegion({ openContext, panes, actions, onTrigger, onClose, mode, modal, availability }) {
   const avail = availability || { people: true, material: true, reference: true };
   return (
-    <div className="sbw sbw-shell" data-context={openContext || "none"} data-phone-view="channel">
+    <div
+      className="sbw sbw-shell"
+      data-context={openContext || "none"}
+      data-context-phase={openContext ? "open" : "none"}
+      data-phone-view="channel"
+    >
+      {/* The triggers live in the mast's context island (D-036), which is also
+          what the modal isolation makes inert — so the harness must mount the
+          real mast, not a stage-owned copy of the group. */}
+      <SwitchboardDomainMast
+        domain={{ verseId: VERSE.verseId, name: "Fixture Verse" }}
+        contextLabel="general"
+        contextAvailability={avail}
+        contextTitle="general"
+        openContext={openContext}
+        onOpenContext={(id) => onTrigger(id)}
+      />
       <div className="sbw-body">
         <div className="sbw-stagewrap">
           <SwitchboardStage
@@ -158,9 +187,6 @@ function ContextRegion({ openContext, panes, actions, onTrigger, onClose, mode, 
             stage={{ messages: [], messageState: "ready" }}
             identity={{ name: "general", kind: "talk", topic: "Deterministic context proof", postingState: "enabled", readPolicy: "members" }}
             domain={{ verseId: VERSE.verseId, name: "Fixture Verse" }}
-            contextAvailability={avail}
-            openContext={openContext}
-            onOpenContext={(id) => onTrigger(id)}
           />
         </div>
         <SwitchboardContextPane

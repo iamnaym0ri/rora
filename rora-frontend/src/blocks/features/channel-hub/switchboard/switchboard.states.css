@@ -4,7 +4,7 @@
 /* ── Control-truth affordances ─────────────────────────────────────────── */
 .sbw-control {
   display: inline-flex; align-items: center; gap: 6px;
-  font-family: var(--sbw-font-body); font-size: 12px; line-height: 1.2;
+  font-family: var(--sbw-font-ui); font-size: 12px; line-height: 1.2;
 }
 .sbw-control-button {
   height: 34px; padding: 0 13px; border-radius: var(--sbw-r-sm);

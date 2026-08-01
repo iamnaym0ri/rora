@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 
 // Phase 4A-R4B §9.4 — canonical attachment access controller.
-// Proves deliberate open-and-forget: idle→loading→idle, one in-flight per
-// attachment, the signed URL is handed to the opener and NEVER retained in
-// state, content-free error handling, clearError, and disposal.
+// Proves deliberate open-and-forget plus inline preview isolation: signed URLs
+// are handed off or consumed into revocable local blob URLs and NEVER retained
+// in observable state.
 
 import assert from "node:assert/strict";
 import { createAttachmentAccessController } from "../attachmentAccessController.js";
@@ -96,6 +96,37 @@ await test("subscribe emits initial state and updates; dispose halts", async () 
   unsub();
   controller.dispose();
   assert.equal(controller.isDisposed, true);
+});
+
+await test("image preview retains only a revocable local blob URL", async () => {
+  const revoked = [];
+  const loaded = [];
+  const controller = createAttachmentAccessController({
+    verseId: 5,
+    transport: { async requestAccess() { return { url: SIGNED }; } },
+    openUrl: () => {},
+    async loadImageBlob(url) {
+      loaded.push(url);
+      return { type: "image/gif", size: 42 };
+    },
+    createObjectUrl: () => "blob:local-preview",
+    revokeObjectUrl: (url) => revoked.push(url),
+  });
+  const seen = [];
+  controller.subscribePreviews((state) => seen.push(state));
+  await controller.loadPreview(MSG, ATT);
+  assert.deepEqual(loaded, [SIGNED]);
+  assert.deepEqual(controller.previewStateFor(ATT), {
+    status: "ready",
+    objectUrl: "blob:local-preview",
+  });
+  assert.equal(JSON.stringify(controller.getPreviewState()).includes("signed.example"), false);
+  assert.equal(seen.some((state) => state[ATT]?.status === "loading"), true);
+  controller.releasePreview(ATT);
+  assert.deepEqual(revoked, ["blob:local-preview"]);
+  assert.deepEqual(controller.getPreviewState(), {});
+  controller.dispose();
+  assert.deepEqual(revoked, ["blob:local-preview"], "dispose never double-revokes a released preview");
 });
 
 process.stdout.write(`${passed} passed, ${failures.length} failed\n`);

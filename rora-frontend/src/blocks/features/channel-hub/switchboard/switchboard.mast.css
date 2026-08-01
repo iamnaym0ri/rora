@@ -1,57 +1,80 @@
 /* Channel Hub Switchboard — domain mast (Phase 4A-R3A). ISOLATED under `.sbw`. */
 
+/* BASE (compact shells) = two stacked bands: identity, then the context island
+ * below it. switchboard.responsive.css promotes this to a single row from
+ * 1000px up, where there is room for identity and island side by side.
+ *
+ * The mast always reserves a slot for the GLOBAL self-verse Command Launcher (a
+ * fixed puck owned by the Verse shell, not this recipe). Stacked, that slot is
+ * the identity band's end inset; in the single-row composition it is the gap
+ * between identity and island. selfVerseCommandLauncher.css anchors the puck to
+ * whichever slot is live — the two files must be changed together. */
 .sbw-mast {
   flex: 0 0 auto;
+  /* border-box so --sbw-mast-h is the mast's real height. Without it the
+   * min-height applies to the content box and the padding + border land on top,
+   * which is what the global Command puck's vertical anchor is derived from. */
+  box-sizing: border-box;
   min-height: var(--sbw-mast-h);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sbw-island-gap);
+  padding: 0 0 var(--sbw-island-inset);
+  background: var(--sbw-bg);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Owner-configured banner art is decorative mast atmosphere. It is fully
+ * legible at the top, then dissolves into the same near-black shell colour at
+ * the bottom so the image never ends on a hard horizontal seam. */
+.sbw-mast::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--sbw-bg) 18%, transparent) 42%, var(--sbw-bg) 100%),
+    var(--rora-banner-url, none);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.sbw-mast-lead {
+  /* Grows to fill the mast when no context island is present (the Floor), so
+   * identity stays optically centred instead of stranded above dead space. */
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--sbw-mast-lead-h);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 0 18px;
-  background: linear-gradient(180deg, #101319, #0b0d12);
-  border-bottom: 1px solid var(--sbw-line);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+  padding: 0 var(--sbw-mast-launcher-gutter, 82px) 0 18px;
+  position: relative;
+  z-index: 1;
 }
 
 .sbw-mast-identity {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 12px;
   min-width: 0;
 }
 
-/* ── Crest ─────────────────────────────────────────────────────────────── */
-.sbw-crest {
-  flex: 0 0 auto;
-  width: 36px; height: 36px;
-  display: grid; place-items: center;
-  border-radius: var(--sbw-r-md);
-  background: radial-gradient(120% 120% at 30% 20%, #201a15, #14110d);
-  border: 1px solid var(--sbw-ember-dim);
-  box-shadow: inset 0 0 0 1px rgba(240, 122, 75, 0.08);
-}
-.sbw-crest-mark {
-  font-family: var(--sbw-font-identity);
-  font-weight: 700;
-  font-size: 14px;
-  letter-spacing: 0.02em;
-  color: var(--sbw-ember);
-}
-.sbw-crest[data-hue="1"] { border-color: #4a6b58; }
-.sbw-crest[data-hue="1"] .sbw-crest-mark { color: var(--sbw-live); }
-.sbw-crest[data-hue="2"] { border-color: #6a5a37; }
-.sbw-crest[data-hue="2"] .sbw-crest-mark { color: var(--sbw-gold); }
-.sbw-crest[data-hue="3"] { border-color: #5a4655; }
-.sbw-crest[data-hue="3"] .sbw-crest-mark { color: var(--sbw-rose); }
-.sbw-crest[data-hue="4"] { border-color: #45496e; }
-.sbw-crest[data-hue="4"] .sbw-crest-mark { color: var(--sbw-iris); }
-
 .sbw-mast-titles { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .sbw-mast-name {
-  font-family: var(--sbw-font-identity);
-  font-weight: 600;
-  font-size: 15px;
-  line-height: 1.15;
+  font-family: var(--sbw-font-domain);
+  font-weight: 500;
+  /* Named responsive role (switchboard.tokens.css); re-pointed per band in
+   * switchboard.responsive.css. Desktop resolves to the accepted
+   * clamp(40px, 3.2vw, 50px). */
+  font-size: var(--sbw-domain-size);
+  line-height: 1;
+  letter-spacing: -0.025em;
   color: var(--sbw-text);
   margin: 0;
   max-width: 34ch;
@@ -66,16 +89,18 @@
 }
 
 .sbw-mast-context {
-  display: inline-flex; align-items: center; gap: 8px;
-  margin-left: 6px;
+  display: inline-flex; align-items: baseline; gap: 10px;
+  margin-left: 10px;
   color: var(--sbw-text-mute);
-  font-size: 12px;
+  font-size: 16px;
+  line-height: 1.2;
   min-width: 0;
 }
 .sbw-mast-context-sep { color: var(--sbw-text-faint); }
 .sbw-mast-context-label {
   color: var(--sbw-text-dim);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 22ch;
+  font-weight: 500;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 24ch;
 }
 
 /* ── Actions ───────────────────────────────────────────────────────────── */
@@ -93,8 +118,6 @@
 .sbw-mast-presence-count { font-weight: 700; color: var(--sbw-live); }
 .sbw-mast-presence-word { color: var(--sbw-text-mute); }
 
-.sbw-mast-command,
-.sbw-mast-exit,
 .sbw-mast-invite {
   display: inline-flex; align-items: center; gap: 7px;
   height: 34px; padding: 0 12px;
@@ -102,14 +125,108 @@
   border: 1px solid var(--sbw-line-strong);
   background: var(--sbw-elevated);
   color: var(--sbw-text-dim);
-  font-family: var(--sbw-font-body); font-size: 12.5px; font-weight: 500;
+  font-family: var(--sbw-font-ui); font-size: 12.5px; font-weight: 500;
   cursor: pointer;
   transition: background var(--sbw-motion) var(--sbw-ease), color var(--sbw-motion) var(--sbw-ease), border-color var(--sbw-motion) var(--sbw-ease);
 }
-.sbw-mast-command:hover:not(:disabled),
-.sbw-mast-exit:hover,
-.sbw-mast-invite:hover { color: var(--sbw-text); border-color: var(--sbw-ember-dim); background: #1d222b; }
-.sbw-mast-command { color: var(--sbw-ember); border-color: var(--sbw-ember-dim); background: var(--sbw-ember-wash); }
-.sbw-mast-command:hover:not(:disabled) { background: rgba(240, 122, 75, 0.18); color: var(--sbw-ember); }
-.sbw-mast-command:disabled { opacity: 0.5; cursor: not-allowed; }
-.sbw-mast-exit:hover { color: var(--sbw-danger); border-color: rgba(224, 97, 110, 0.4); }
+.sbw-mast-invite:hover { color: var(--sbw-text); border-color: var(--sbw-ember-dim); background: #202020; }
+
+/* ── Context island ────────────────────────────────────────────────────────
+ * The mast-level head of the context stack: the channel it governs, then the
+ * controls that open (and dismiss) the dock island below it. It is right-
+ * aligned to the Verse title's vertical center on desktop. Its width is
+ * independent from the dock below so the control group can breathe without
+ * enlarging the complementary content pane. */
+.sbw-ctxisland {
+  flex: 0 0 auto;
+  align-self: flex-end;
+  /* The shell root does not impose global box-sizing. */
+  box-sizing: border-box;
+  width: var(--sbw-control-island-w);
+  max-width: calc(100% - var(--sbw-island-inset) * 2);
+  margin-inline-end: var(--sbw-island-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 13px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--sbw-line);
+  background: linear-gradient(180deg, #181818, #131313);
+  box-shadow: var(--sbw-shadow);
+  transition: border-color var(--sbw-motion) var(--sbw-ease);
+  position: relative;
+  z-index: 1;
+}
+.sbw-ctxisland[data-open="true"] { border-color: var(--sbw-ember-dim); }
+
+.sbw-ctxisland-title {
+  margin: 0;
+  padding-inline: 2px;
+  font-family: var(--sbw-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sbw-text-mute);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sbw-ctxisland[data-open="true"] .sbw-ctxisland-title { color: var(--sbw-ember); }
+
+.sbw-ctxisland-tools { display: flex; align-items: center; gap: 7px; }
+
+/* The three concern triggers share the available row evenly. The wider island
+ * gives every label breathing room without changing the dock's own measure. */
+.sbw-ctxtoggle {
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  height: 34px; padding: 0 10px;
+  border-radius: var(--sbw-r-sm);
+  border: 1px solid var(--sbw-line);
+  background: var(--sbw-panel);
+  color: var(--sbw-text-dim);
+  font-family: var(--sbw-font-ui); font-size: 11.5px; font-weight: 500;
+  cursor: pointer;
+  transition: background var(--sbw-motion-fast) var(--sbw-ease),
+    color var(--sbw-motion-fast) var(--sbw-ease),
+    border-color var(--sbw-motion-fast) var(--sbw-ease);
+}
+.sbw-ctxtoggle:hover { color: var(--sbw-text); border-color: var(--sbw-line-strong); background: var(--sbw-elevated); }
+.sbw-ctxtoggle-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sbw-ctxtoggle-active,
+.sbw-ctxtoggle-active:hover {
+  color: var(--sbw-ember);
+  border-color: var(--sbw-ember-dim);
+  background: var(--sbw-ember-wash);
+}
+
+.sbw-ctxisland-dismiss {
+  flex: 0 0 auto;
+  margin-inline-start: auto; /* always the trailing control, whatever slack remains */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  height: fit-content;
+  padding: 7px;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1px solid var(--sbw-line);
+  background: var(--sbw-panel);
+  color: var(--sbw-text-mute);
+  cursor: pointer;
+  transition: background var(--sbw-motion-fast) var(--sbw-ease),
+    color var(--sbw-motion-fast) var(--sbw-ease),
+    border-color var(--sbw-motion-fast) var(--sbw-ease),
+    opacity var(--sbw-motion-fast) var(--sbw-ease);
+}
+.sbw-ctxisland-dismiss:hover:not(:disabled) {
+  color: var(--sbw-danger);
+  border-color: rgba(224, 97, 110, 0.55);
+  background: var(--sbw-danger-wash);
+}
+.sbw-ctxisland-dismiss:disabled {
+  opacity: 0.34;
+  cursor: default;
+}

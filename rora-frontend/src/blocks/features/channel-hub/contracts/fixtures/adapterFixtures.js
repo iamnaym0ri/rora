@@ -106,6 +106,30 @@ function safeLatest(ctx, roomIndex, channelIndex, { long = false } = {}) {
   };
 }
 
+// The wall node's inline activity stream: up to 3 safe lines, oldest first,
+// whose newest entry is the channel's `latest`. A removed channel's stream is
+// the same authorless tombstone shape, never recovered content.
+function safeRecent(ctx, roomIndex, channelIndex, { long = false, removed = false, depth = 3 } = {}) {
+  const newest = removed
+    ? {
+        messageId: stableUuid(ctx.sceneId, "ch", roomIndex, channelIndex, "removed"),
+        createdAt: stableTimestamp(ctx.sceneId, "ch", roomIndex, channelIndex, "removed"),
+        safeText: "[fixture-only: message removed]",
+      }
+    : safeLatest(ctx, roomIndex, channelIndex, { long });
+  const older = [];
+  for (let i = Math.max(0, Math.min(depth, 3) - 1); i > 0; i -= 1) {
+    const seed = [ctx.sceneId, "recent", roomIndex, channelIndex, i];
+    older.push({
+      messageId: stableUuid(...seed),
+      createdAt: stableTimestamp(...seed),
+      safeText: syntheticSafeText(...seed),
+      author: memberMini(ctx, intIn(0, 5, ...seed)),
+    });
+  }
+  return [...older, newest];
+}
+
 function boundedPresence(ctx, seed, { activeCount = 3, miniCount = 3 } = {}) {
   const count = Math.max(0, activeCount);
   const minis = Math.min(miniCount, 12, count);
@@ -165,6 +189,7 @@ export function buildReadableChannel(ctx, roomIndex, channelIndex, opts = {}) {
           safeText: "[fixture-only: message removed]",
         }
       : safeLatest(ctx, roomIndex, channelIndex, { long });
+    channel.recent = safeRecent(ctx, roomIndex, channelIndex, { long, removed });
   }
   if (withUnread && !quiet) channel.unreadCount = intIn(1, 240, ...seed, "unread");
   if (withPresence && !quiet) {

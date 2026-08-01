@@ -9,15 +9,19 @@
 }
 .sbw-wall-head {
   flex: 0 0 auto;
-  display: flex; align-items: center; justify-content: space-between;
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
   gap: 8px;
-  padding: 12px 14px 8px;
+  min-height: 52px;
+  padding: 10px 14px 8px;
 }
 .sbw-wall-title {
-  font-family: var(--sbw-font-mono);
-  font-size: 10px; font-weight: 600;
-  letter-spacing: 0.22em; text-transform: uppercase;
-  color: var(--sbw-text-mute);
+  width: 100%;
+  font-family: var(--sbw-font-domain);
+  font-size: 22px; font-weight: 500;
+  letter-spacing: 0.005em;
+  text-align: center;
+  color: var(--sbw-text);
 }
 .sbw-wall-scroll {
   flex: 1 1 auto; min-height: 0;
@@ -25,7 +29,18 @@
   padding: 2px 8px 16px;
   display: flex; flex-direction: column; gap: 4px;
 }
-.sbw-wall-empty { color: var(--sbw-text-mute); font-size: 13px; padding: 18px 8px; }
+.sbw-wall-empty {
+  flex: 1 1 auto;
+  width: 100%;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  color: var(--sbw-text-mute);
+  font-size: 13px;
+  padding: 24px 8px;
+  text-align: center;
+}
 .sbw-wall-more { padding: 8px 6px 2px; text-align: center; }
 
 /* ── Room group ────────────────────────────────────────────────────────── */
@@ -60,79 +75,139 @@
   color: var(--sbw-text-mute);
 }
 .sbw-room-total-unread { color: var(--sbw-ember); }
+.sbw-room-listclip {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    grid-template-rows 280ms var(--sbw-ease),
+    opacity 220ms var(--sbw-ease),
+    transform 280ms var(--sbw-ease);
+}
+.sbw-room-listclip[data-collapsed="true"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(-4px);
+}
+.sbw-room-listclip-inner { min-height: 0; overflow: hidden; }
 .sbw-room-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 
-/* ── Channel node card ─────────────────────────────────────────────────── */
+/* ── Channel node card ─────────────────────────────────────────────────────
+ * Every node is a real bordered card with room for its own live activity
+ * stream: the wall shows what is happening in every channel at once, which is
+ * what the removed R7 live dock used to do for one channel at a time. */
 .sbw-node-wrap {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px;
+  display: block;
   list-style: none;
 }
 .sbw-node {
+  box-sizing: border-box;
   width: 100%;
-  display: flex; flex-direction: column; gap: 5px;
+  display: flex; flex-direction: column; gap: 6px;
   text-align: left;
-  padding: 9px 11px;
+  padding: 10px 11px 9px;
   border-radius: var(--sbw-r-md);
-  border: 1px solid transparent;
-  background: transparent;
+  border: 1px solid var(--sbw-line);
+  background: var(--sbw-wall);
   color: var(--sbw-text-dim);
+  /* Native buttons do not inherit typography. Own the body face here so the
+   topic, stream, quiet, and tombstone roles cannot fall back to UA Arial. */
+  font-family: var(--sbw-font-ui);
   cursor: pointer;
   position: relative;
   transition: background var(--sbw-motion-fast) var(--sbw-ease), border-color var(--sbw-motion-fast) var(--sbw-ease);
 }
-.sbw-node:hover { background: var(--sbw-panel); border-color: var(--sbw-line); }
-.sbw-node-selected {
-  background: linear-gradient(180deg, #15130f, #121216);
+.sbw-node:hover { background: var(--sbw-panel); border-color: var(--sbw-line-strong); }
+.sbw-node-selected,
+.sbw-node-selected:hover {
+  background: linear-gradient(180deg, #151515, #121212);
   border-color: var(--sbw-ember-dim);
 }
 .sbw-node-selected::before {
   content: ""; position: absolute; left: 0; top: 9px; bottom: 9px;
   width: 3px; border-radius: 99px; background: var(--sbw-ember);
 }
-.sbw-node-dock {
-  display: none;
-  align-self: center;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  width: 54px;
-  min-height: 36px;
-  padding: 0 5px;
-  border: 1px solid var(--sbw-line);
-  border-radius: var(--sbw-r-sm);
-  background: var(--sbw-panel);
-  color: var(--sbw-text-mute);
-  font-family: var(--sbw-font-mono);
-  font-size: 9px;
-  cursor: pointer;
-}
-.sbw-node-dock:hover { border-color: var(--sbw-ember-dim); color: var(--sbw-ember); }
 
-.sbw-node-head { display: flex; align-items: center; gap: 8px; }
+/* Unread marker — a real MARK_READ control on the card's leading corner, kept
+ * a SIBLING of the card button (a button inside a button is invalid markup).
+ * The head row yields the corner only while the marker is actually there. */
+.sbw-node-unread {
+  position: absolute;
+  top: 6px; left: 6px;
+  z-index: 1;
+  min-width: 20px; height: 20px;
+  padding: 0 5px;
+  display: inline-grid; place-items: center;
+  border-radius: 99px;
+  border: 1px solid rgba(224, 97, 110, 0.5);
+  background: var(--sbw-danger);
+  color: #1a0c0f;
+  cursor: pointer;
+  box-shadow: 0 0 0 2px var(--sbw-wall), 0 2px 8px rgba(224, 97, 110, 0.35);
+  transition: transform var(--sbw-motion-fast) var(--sbw-ease), filter var(--sbw-motion-fast) var(--sbw-ease);
+}
+.sbw-node-unread:hover { transform: scale(1.06); filter: brightness(1.1); }
+.sbw-node-unread-count {
+  font-family: var(--sbw-font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.02em;
+}
+.sbw-node-wrap[data-unread="true"] .sbw-node-head { padding-left: 22px; }
+
+.sbw-node-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .sbw-kind-glyph { flex: 0 0 auto; color: var(--sbw-text-mute); }
 .sbw-node-selected .sbw-kind-glyph { color: var(--sbw-ember); }
 .sbw-node-name {
   flex: 1 1 auto; min-width: 0;
-  font-family: var(--sbw-font-identity); font-weight: 600; font-size: 13.5px;
+  font-family: var(--sbw-font-identity); font-weight: 600; font-size: 15px;
   color: var(--sbw-text);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
-.sbw-node-policy { display: flex; }
+.sbw-node-policy { display: flex; flex: 0 0 auto; }
 .sbw-node-topic {
   font-size: 11.5px; color: var(--sbw-text-mute);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   display: block;
 }
-.sbw-node-latest { display: block; min-width: 0; }
-.sbw-node-line { display: flex; align-items: baseline; gap: 5px; min-width: 0; font-size: 12px; }
-.sbw-node-author { color: var(--sbw-text-dim); font-weight: 600; flex: 0 0 auto; max-width: 12ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── Inline live stream ────────────────────────────────────────────────────
+ * A bounded, self-scrolling window on the channel's newest safe lines. It is
+ * sized to exactly three rows and pinned to the newest line by the node
+ * component, so a busy channel advances in place instead of growing the card.
+ *
+ * Deliberately chrome-free — no frame, no inset surface. The stream is part of
+ * the card, not a widget parked inside it; each line carries its own sender so
+ * it reads as conversation rather than as a text field.
+ *
+ * `overflow: hidden` (not `auto`): this is a glance surface inside a button —
+ * it must never become its own scroll target or swallow the wall's wheel. */
+.sbw-node-stream {
+  display: block;
+  min-width: 0;
+  height: calc(var(--sbw-node-stream-row) * 3);
+  overflow: hidden;
+  scroll-behavior: smooth;
+}
+/* A genuinely quiet channel has no stream to hold open — reserving three empty
+ * rows for it would read as a rendering failure, not as calm. */
+.sbw-node-stream[data-quiet="true"] { height: var(--sbw-node-stream-row); }
+.sbw-node-streamlist { display: flex; flex-direction: column; }
+.sbw-node-streamline {
+  display: flex; align-items: center; gap: 6px;
+  min-width: 0;
+  height: var(--sbw-node-stream-row);
+  font-size: 11.5px;
+}
+.sbw-node-streamline .sbw-avatar { margin-inline-start: 1px; }
+.sbw-node-author { color: var(--sbw-text-dim); font-weight: 600; flex: 0 0 auto; max-width: 11ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sbw-node-sep { color: var(--sbw-text-faint); }
-.sbw-node-preview { color: var(--sbw-text-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.sbw-node-quiet { font-size: 11px; color: var(--sbw-text-faint); font-style: italic; }
+.sbw-node-preview { color: var(--sbw-text-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1 1 auto; }
+.sbw-node-quiet {
+  display: flex; align-items: center;
+  height: var(--sbw-node-stream-row);
+  font-size: 11px; color: var(--sbw-text-faint); font-style: italic;
+}
 
 .sbw-node-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .sbw-node-time { margin-left: auto; font-family: var(--sbw-font-mono); font-size: 9.5px; color: var(--sbw-text-faint); letter-spacing: 0.03em; }
@@ -145,9 +220,11 @@
 }
 .sbw-node-tomb-text { font-size: 11.5px; color: var(--sbw-text-faint); font-style: italic; }
 
-/* Locked (private outsider) placeholder — identity-free, no leak. */
+/* Locked (private outsider) placeholder — identity-free, no leak. It carries
+ * no card chrome and no stream: there is nothing here the actor may enter. */
 .sbw-node-locked { list-style: none; }
 .sbw-node-locked-inner {
+  box-sizing: border-box;
   display: flex; align-items: center; gap: 8px;
   padding: 9px 11px; border-radius: var(--sbw-r-md);
   border: 1px dashed var(--sbw-line-strong);
@@ -202,12 +279,22 @@
 }
 
 /* ── Create control on the wall head ───────────────────────────────────── */
-.sbw-wall-create { flex: 0 0 auto; }
+.sbw-wall-create {
+  position: absolute;
+  right: 14px;
+  flex: 0 0 auto;
+}
 
-/* ── Channel ribbon (compact recomposition — desktop-hidden by shell.css) ─ */
+/* ── Channel ribbon (compact recomposition — desktop-hidden by shell.css) ──
+ * The ribbon IS the wall at <= 999px, so it must speak the wall's visual
+ * language, not a generic pill bar: the canonical channel-identity typeface,
+ * the same kind glyph, the same mono policy signage, and the same unread ember
+ * the node card carries. Only the geometry is the compact one. */
 .sbw-ribbon {
   align-items: center; gap: 8px;
-  padding: 8px 12px;
+  /* 4px of vertical slack so the 4px focus ring on a chip is never clipped by
+   * the scroller (`overflow-x: auto` also clips the block axis). */
+  padding: 4px 12px;
   background: var(--sbw-wall);
   border-bottom: 1px solid var(--sbw-line);
   min-width: 0;
@@ -218,19 +305,74 @@
   height: 32px; padding: 0 11px;
   border-radius: var(--sbw-r-pill);
   border: 1px solid var(--sbw-line-strong); background: var(--sbw-elevated);
-  color: var(--sbw-text-dim); font-size: 12px; font-weight: 600; cursor: pointer;
+  color: var(--sbw-text-dim);
+  /* Buttons do not inherit `font-family`; without this the compact navigation
+   * fell back to the UA default (Arial) while every desktop surface used the
+   * Switchboard body face. */
+  font-family: var(--sbw-font-ui);
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: background var(--sbw-motion-fast) var(--sbw-ease),
+    color var(--sbw-motion-fast) var(--sbw-ease),
+    border-color var(--sbw-motion-fast) var(--sbw-ease);
 }
-.sbw-ribbon-scroll { display: flex; align-items: center; gap: 7px; overflow-x: auto; min-width: 0; padding-bottom: 2px; }
+.sbw-ribbon-scroll {
+  display: flex; align-items: center; gap: 7px;
+  overflow-x: auto; min-width: 0;
+  /* Matches `.sbw-ribbon`'s own vertical slack so a focused chip's ring stays
+   * inside the scroll box. */
+  padding: 4px 0;
+  overscroll-behavior-x: contain;
+}
 .sbw-ribbon-chip {
   flex: 0 0 auto;
   display: inline-flex; align-items: center; gap: 6px;
   height: 32px; padding: 0 12px;
   border-radius: var(--sbw-r-pill);
   border: 1px solid var(--sbw-line); background: var(--sbw-panel);
-  color: var(--sbw-text-dim); font-size: 12.5px; font-weight: 500; cursor: pointer;
+  color: var(--sbw-text-dim);
+  font-family: var(--sbw-font-ui);
+  font-size: 12.5px; font-weight: 500; cursor: pointer;
   white-space: nowrap;
+  transition: background var(--sbw-motion-fast) var(--sbw-ease),
+    color var(--sbw-motion-fast) var(--sbw-ease),
+    border-color var(--sbw-motion-fast) var(--sbw-ease);
 }
-.sbw-ribbon-chip-name { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; }
+.sbw-ribbon-locked {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 12px;
+  border-radius: var(--sbw-r-pill);
+  border: 1px dashed var(--sbw-line-strong); background: var(--sbw-wall);
+  color: var(--sbw-text-faint);
+  font-family: var(--sbw-font-ui);
+  font-size: 12px; white-space: nowrap;
+}
+.sbw-ribbon-locked .sbw-kind-glyph { flex: 0 0 auto; }
+.sbw-ribbon-locked-status { font-size: 8.5px; }
+/* Same identity role as `.sbw-node-name` on the desktop wall, at compact scale. */
+.sbw-ribbon-chip-name {
+  max-width: 16ch; overflow: hidden; text-overflow: ellipsis;
+  font-family: var(--sbw-font-identity); font-weight: 600;
+}
+.sbw-ribbon-chip .sbw-kind-glyph { flex: 0 0 auto; }
+/* Compact policy signage: the restriction the desktop node states must not
+ * vanish just because the wall recomposed into a strip. */
+.sbw-ribbon-chip .sbw-policychip { flex: 0 0 auto; }
+.sbw-ribbon-chip .sbw-policychip-read,
+.sbw-ribbon-chip .sbw-policychip-post { font-size: 8.5px; padding: 1px 5px; }
+
+/* Hover parity with `.sbw-node:hover` — the compact navigation had no hover
+ * feedback at all while every desktop equivalent did. */
+.sbw-ribbon-chip:hover { color: var(--sbw-text); border-color: var(--sbw-line-strong); background: var(--sbw-elevated); }
+.sbw-ribbon-floor:hover { color: var(--sbw-text); border-color: var(--sbw-ember-dim); }
+
 .sbw-ribbon-chip-active, .sbw-ribbon-floor.sbw-ribbon-chip-active {
   border-color: var(--sbw-ember-dim); background: var(--sbw-ember-wash); color: var(--sbw-ember);
+}
+/* The selected node tints its kind glyph ember on the desktop wall; the
+ * selected chip does the same so selection is never colour-of-text alone. */
+.sbw-ribbon-chip-active .sbw-kind-glyph,
+.sbw-ribbon-floor.sbw-ribbon-chip-active .sbw-kind-glyph { color: var(--sbw-ember); }
+.sbw-ribbon-chip-active:hover, .sbw-ribbon-floor.sbw-ribbon-chip-active:hover {
+  color: var(--sbw-ember); background: var(--sbw-ember-wash); border-color: var(--sbw-ember-dim);
 }

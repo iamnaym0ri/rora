@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Design Studio DS-R3 — fixture harness</title>
+    <!--
+      DS-R3 fixture harness. This page is deliberately NOT a Vite production
+      build input: `vite build` uses the default `index.html` entry only, so the
+      Design Studio never enters the shipped bundle. It exists so the real Studio
+      components can be certified in a real browser against deterministic
+      synthetic contracts. It makes no network, auth, Supabase, Axios, realtime
+      or Command call.
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Newsreader:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Spectral:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      html, body { margin: 0; padding: 0; height: 100%; background: #08090c; }
+      #design-studio-harness-root { height: 100%; }
+      .st-harness { height: 100%; }
+      .st-harness-closed {
+        height: 100%;
+        display: grid;
+        place-content: center;
+        gap: 12px;
+        justify-items: center;
+        color: #eaedf3;
+        font-family: "IBM Plex Sans", system-ui, sans-serif;
+        background: #08090c;
+      }
+      .st-harness-closed button {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        color: #eaedf3;
+        background: none;
+        border: 1px solid rgba(228, 233, 242, 0.3);
+        border-radius: 8px;
+        padding: 8px 14px;
+        cursor: pointer;
+      }
+      .st-harness-closed button:focus-visible { outline: 2px solid #f07a4b; outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <div id="design-studio-harness-root"></div>
+    <script type="module" src="/src/designStudio/fixtures/harnessEntry.jsx"></script>
+  </body>
+</html>

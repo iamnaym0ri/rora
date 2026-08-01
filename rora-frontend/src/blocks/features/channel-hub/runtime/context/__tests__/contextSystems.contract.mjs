@@ -165,6 +165,39 @@ test("controller is lazy, coalesces per pane, paginates opaquely, and strips cap
   controller.stop();
 });
 
+test("controller publishes one loading and one settled snapshot per fresh open", async () => {
+  const calls = [];
+  const controller = createChannelHubContextController({ transport: fixtureTransport(calls) });
+  controller.bind(scopeA);
+  controller.start();
+  const snapshots = [];
+  const unsubscribe = controller.subscribe((snapshot) => {
+    snapshots.push({
+      activePane: snapshot.activePane,
+      state: snapshot.panes.people.state,
+      inFlight: snapshot.panes.people.inFlight,
+    });
+  });
+  snapshots.length = 0;
+
+  await controller.open("people");
+  assert.deepEqual(snapshots, [
+    { activePane: "people", state: CONTEXT_STATE.LOADING, inFlight: true },
+    { activePane: "people", state: CONTEXT_STATE.READY, inFlight: false },
+  ]);
+
+  await controller.open("people");
+  assert.equal(snapshots.length, 3);
+  assert.deepEqual(snapshots[2], {
+    activePane: "people",
+    state: CONTEXT_STATE.READY,
+    inFlight: false,
+  });
+  assert.equal(calls.length, 1);
+  unsubscribe();
+  controller.stop();
+});
+
 test("scope change aborts old work and stale completion cannot repopulate the new account", async () => {
   let resolveOld;
   const transport = ({ verseId }) => new Promise((resolve) => {

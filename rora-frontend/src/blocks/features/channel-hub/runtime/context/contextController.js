@@ -234,6 +234,7 @@ export function createChannelHubContextController({
           data,
           nextCursor: data.nextCursor ?? null,
           state: rows(key, data).length ? CONTEXT_STATE.READY : CONTEXT_STATE.EMPTY,
+          inFlight: false,
           loadedAt: now(),
           generatedAt: data.generatedAt,
           error: null,
@@ -250,6 +251,7 @@ export function createChannelHubContextController({
         publishPane(key, {
           data: preserve ? snapshot.panes[key].data : null,
           nextCursor: preserve ? snapshot.panes[key].nextCursor : null,
+          inFlight: false,
           state: !online
             ? CONTEXT_STATE.OFFLINE
             : denied
@@ -263,7 +265,9 @@ export function createChannelHubContextController({
       } finally {
         const current = active.get(key);
         if (current?.capturedRequest === capturedRequest) active.delete(key);
-        if (isCurrent(key, capturedScope, capturedRequest)) publishPane(key, { inFlight: false });
+        if (isCurrent(key, capturedScope, capturedRequest) && snapshot.panes[key].inFlight) {
+          publishPane(key, { inFlight: false });
+        }
       }
     })();
     active.set(key, { promise, abortController, capturedRequest });
@@ -305,11 +309,15 @@ export function createChannelHubContextController({
     const key = paneName(pane);
     if (!key) return null;
     activePane = key;
-    publishShell();
     if (snapshot.panes[key].data && isFresh(key)) {
       publishPane(key, {});
       return snapshot.panes[key].data;
     }
+    // A new load's first pane publication also carries `activePane`; emitting a
+    // shell-only snapshot first would create a redundant React commit. Existing
+    // work and unavailable scopes still need the shell publication because
+    // `run()` intentionally emits nothing for those paths.
+    if (active.has(key) || !canLoad(key)) publishShell();
     return run(key, { reason: CONTEXT_REFRESH_REASON.OPEN });
   }
 

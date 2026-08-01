@@ -1,0 +1,7 @@
+pairs: 45
+minimum differing coordinates: 10 of 14
+maximum differing coordinates: 14 of 14
+pairs sharing a wide surface paint set: 0
+pairs sharing a compact background: 0
+semantic collisions: 0
+rendered collisions: 0

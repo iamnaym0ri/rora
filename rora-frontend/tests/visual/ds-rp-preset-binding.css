@@ -1,0 +1,121 @@
+/* DS-RP — recipe-owned preview binding layer. TEST-ONLY.
+ *
+ * The Switchboard already reads most of its appearance from `--sbw-*` custom
+ * properties, so a preset's projected tokens land without any help. A small
+ * number of places still hardcode a literal in production CSS — three
+ * gradients and a handful of fixed colours. This stylesheet is the smallest
+ * pure wrapper that binds those places to the preset's `--dsrp-*` tokens so a
+ * preview shows the truth instead of a half-applied theme.
+ *
+ * It is injected by the DS-RP Playwright evidence run only. It is NOT imported
+ * by any component, is not part of any Vite build input, and does not modify a
+ * single line of production Switchboard CSS. Each rule below is also the exact
+ * list of production literals a future live Apply path must tokenise first.
+ */
+
+/* 0. Structured paint surfaces. The `--sbw-*` tokens still carry a single
+ *    representative colour (the focus ring and skeleton beds need one), so the
+ *    paint itself is applied here — this is the only place a gradient is
+ *    painted, and the CSS is produced by the repository-owned projection. */
+.sbw .sbw-shell {
+  background: var(--dsrp-shell-bg) !important;
+}
+.sbw .sbw-wall {
+  background: var(--dsrp-floor-bg) !important;
+}
+.sbw .sbw-stage {
+  background: var(--dsrp-stage-bg) !important;
+}
+
+/* 1. Domain mast — production paints `linear-gradient(180deg,#101319,#0b0d12)`. */
+.sbw .sbw-mast {
+  background: var(--dsrp-mast-bg) !important;
+}
+.sbw .sbw-mast-name {
+  color: var(--dsrp-mast-title) !important;
+}
+
+/* 1b. The mast crest is a hardcoded `radial-gradient(#201a15,#14110d)` with a
+ *     fixed ember border. Left unbound it stays a dark blob on every light
+ *     preset — found by eye in the Porcelain evidence frame. Bound to the card
+ *     surface and the certified title ink. */
+.sbw .sbw-crest {
+  background: var(--dsrp-node-bg) !important;
+  border-color: var(--dsrp-node-selected-edge) !important;
+  box-shadow: none !important;
+}
+.sbw .sbw-crest-mark {
+  color: var(--dsrp-node-title-color) !important;
+}
+
+/* 2. Selected channel node — production paints
+ *    `linear-gradient(180deg,#15130f,#121216)` and a fixed ember edge. */
+.sbw .sbw-node-selected {
+  background: var(--dsrp-node-selected-bg) !important;
+  border-color: var(--dsrp-node-selected-edge) !important;
+}
+.sbw .sbw-node-selected::before {
+  background: var(--dsrp-node-selected-edge) !important;
+}
+
+/* 3. Stage mast — production paints `linear-gradient(180deg,#101319,stage)`. */
+.sbw .sbw-stage-mast {
+  background: var(--dsrp-stage-mast-bg) !important;
+}
+
+/* 4. Resting channel card: production leaves it transparent over the Floor, so
+ *    a card surface, border, and elevation need explicit binding. */
+.sbw .sbw-node {
+  background: var(--dsrp-node-bg) !important;
+  border-color: var(--dsrp-node-border) !important;
+  box-shadow: var(--dsrp-node-shadow) !important;
+}
+.sbw .sbw-node-selected {
+  box-shadow: var(--dsrp-node-shadow) !important;
+}
+
+/* 4b. The focus ring must always outrank the elevation binding. Without this
+ *     rule a `flat` preset (shadow: none) silently erases the keyboard focus
+ *     ring, because both are painted with box-shadow. Caught by the DS-RP
+ *     focus-visibility check on the flat presets; recorded here because any
+ *     future live Apply path has the same collision to solve. */
+.sbw .sbw-node:focus-visible,
+.sbw .sbw-node-selected:focus-visible,
+.sbw .sbw-composer-input:focus-visible {
+  box-shadow: var(--sbw-focus) !important;
+}
+
+/* 5. Channel title typography is component-fixed today. */
+.sbw .sbw-node-name {
+  font-family: var(--dsrp-node-title-font) !important;
+  font-size: var(--dsrp-node-title-size) !important;
+  font-weight: var(--dsrp-node-title-weight) !important;
+  color: var(--dsrp-node-title-color) !important;
+}
+.sbw .sbw-node-topic {
+  color: var(--dsrp-node-topic-color) !important;
+}
+
+/* 6. Room-group heading colour. */
+.sbw .sbw-room-name {
+  color: var(--dsrp-room-heading) !important;
+}
+
+/* 7. Message stream roles. */
+.sbw .sbw-msg-text {
+  color: var(--dsrp-msg-body) !important;
+}
+.sbw .sbw-msg-author {
+  color: var(--dsrp-msg-author) !important;
+}
+
+/* 8. Composer frame. */
+.sbw .sbw-composer-input {
+  background: var(--dsrp-composer-bg) !important;
+  border-radius: var(--dsrp-composer-radius) !important;
+}
+
+/* 9. Context pane surface. */
+.sbw .sbw-context {
+  background: var(--dsrp-context-bg) !important;
+}

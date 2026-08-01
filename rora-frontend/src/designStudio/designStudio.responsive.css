@@ -1,0 +1,105 @@
+/* Variant Layer — Design Studio DS-R3 — responsive recomposition.
+ *
+ * The Studio recomposes; it never crushes. Tablet keeps a labelled rail so the
+ * design map stays visible, phone runs a purposeful two-stage flow, and a
+ * 200%-zoom viewport moves the map behind a menu without changing DOM order.
+ * No width below removes a capability — only the arrangement changes.
+ */
+
+/* ── Collapsed desktop rail ─────────────────────────────────────────────── */
+.st--rail .st-drawer { width: 118px; }
+.st--rail .st-drawer .ct,
+.st--rail .st-drawer .own,
+.st--rail .st-dnote { display: none; }
+
+/* ── Tablet: labelled rail, stacked groups ──────────────────────────────── */
+.st--tablet .st-drawer { width: 118px; }
+.st--tablet .st-drawer .ct,
+.st--tablet .st-drawer .own { display: none; }
+.st--tablet .st-drawer .st-item { padding: 6px 8px; font-size: 11px; }
+.st--tablet .st-dnote { display: none; }
+.st--tablet .st-canvas { min-height: 40%; }
+.st--tablet .st-grp { min-width: 190px; }
+
+@media (max-width: 1040px) {
+  .st-grp { min-width: 196px; }
+  .st-scopenote { max-width: 320px; }
+}
+
+@media (max-width: 900px) {
+  .st-ibody { display: block; }
+  .st-grp { max-width: none; border-right: none; border-bottom: 1px solid var(--st-line-soft); }
+}
+
+/* ── 200% zoom equivalent: map behind a menu, nothing horizontal ────────── */
+.st--zoom .st-drawer {
+  position: absolute; left: 0; top: 50px; bottom: 0; z-index: 15;
+  box-shadow: 14px 0 40px rgba(0, 0, 0, 0.55);
+  transform: translateX(-100%);
+  transition: transform 0.14s ease;
+}
+.st--zoom .st-drawer.open { transform: none; }
+.st--zoom .st-ibody { display: block; }
+.st--zoom .st-grp { max-width: none; border-right: none; border-bottom: 1px solid var(--st-line-soft); }
+.st--zoom .st-bench { padding: 16px; }
+
+/* ── Phone: two-stage flow ──────────────────────────────────────────────── */
+.st--phone .st-head { height: 46px; padding: 0 10px; gap: 7px; }
+.st--phone .st-idt span { display: none; }
+.st--phone .st-idt h1 { font-size: 12.5px; }
+.st--phone .st-status { padding: 5px 8px; font-size: 7.5px; letter-spacing: 0.06em; flex-shrink: 1; overflow: hidden; }
+.st--phone .st-status span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; min-width: 0; }
+.st--phone .st-hbtn { padding: 6px 8px; }
+.st--phone .st-hbtn .hlbl { display: none; }
+.st--phone .st-drawer {
+  width: 100%; flex: 1; border-right: none;
+  background: var(--st-shell); min-height: 0;
+}
+.st--phone .st-drawer .st-dhead { display: none; }
+.st--phone .st-drawer .st-item {
+  padding: 11px 12px; font-size: 13.5px;
+  border: 1px solid rgba(228, 233, 242, 0.09);
+  background: var(--st-panel-2); margin-bottom: 7px; border-radius: 11px;
+}
+.st--phone .st-pbackrow {
+  flex: none; display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; border-bottom: 1px solid rgba(228, 233, 242, 0.08);
+}
+.st--phone .st-pbackrow b { font-family: var(--st-display); font-size: 13.5px; }
+.st-pback {
+  font-family: var(--st-mono); font-size: 8.5px; letter-spacing: 0.1em;
+  color: var(--st-text-dim); display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 9px; border: 1px solid rgba(228, 233, 242, 0.13); border-radius: 8px; flex: none;
+}
+.st--phone .st-canvas { flex: none; min-height: 238px; }
+
+.st--phone .st-speclab { top: -14px; }
+.st--phone .st-tagrow { padding: 4px 10px 8px; gap: 8px; flex-wrap: wrap; }
+.st--phone .st-scopechip { margin-left: auto; max-width: 62%; }
+.st--phone .st-bench { padding: 16px 12px 10px; }
+.st--phone .st-insp { flex: 1; height: auto; min-height: 0; }
+.st--phone .st-ibody { display: block; padding: 4px 4px 12px; }
+.st--phone .st-grp { max-width: none; border-right: none; border-bottom: 1px solid var(--st-line-soft); padding: 10px 12px; }
+/* The toolbar keeps every declared frame and state reachable at phone widths by
+   wrapping, never by clipping options out of view. */
+.st--phone .st-ptools { gap: 6px; padding: 6px 8px; }
+.st--phone .st-seg { flex-wrap: wrap; }
+.st--phone .st-seg button { padding: 4px 6px; }
+.st--phone .st-ihead { padding: 9px 12px; }
+.st--phone .st-scopenote { max-width: none; }
+.st--phone .st-bar { padding: 8px 10px; }
+.st--phone .st-bar .msg .st-mono { font-size: 7px; }
+.st--phone .st-barbtn { padding: 7px 9px; font-size: 8px; }
+/* Touch: a 28px rail with 22px handles, and every field still has a numeric
+   twin — the gradient editor keeps its full capability at 390 and 320. */
+.st--phone .stc-rail { height: 28px; }
+.st--phone .stc-stop { width: 22px; height: 38px; }
+.st--phone .stc-stoprow { gap: 6px; }
+.st--phone .stc-kbd { display: none; }
+.st--phone .st-presrow { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+
+@media (max-width: 340px) {
+  .st--phone .st-canvas { min-height: 210px; }
+  .st--phone .stc-num input { width: 34px; }
+  .st--phone .st-presrow { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+}

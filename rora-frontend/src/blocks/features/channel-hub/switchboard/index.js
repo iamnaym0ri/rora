@@ -18,6 +18,10 @@
 //   wall              R2 switchboardWallSummary v1 envelope, or null
 //                       { version, verseId, generatedAt, cursor?, nextCursor?,
 //                         rooms:[{ id, name, channels:[ readable | locked ] }] }
+//                     A readable channel may carry `recent` — up to 3 safe
+//                     newest-last lines — which the node card renders as its
+//                     inline activity stream. Absent means the card shows the
+//                     single `latest` line, or "Quiet". It is never fabricated.
 //   stage             R1 stage envelope, or null
 //                       { version, verseId, roomId, channelId, messages:[...],
 //                         controls?, nextCursor? }
@@ -42,15 +46,25 @@
 //   composerState     resolved composer truth, or null
 //                       { sendControl?, retryControl?, attachControl?,
 //                         postingLabel?, offline?, failedSend?, failedBody? }
-//   commandControl    control descriptor for the single universal Command entry
-//   exitControl       control descriptor for global Exit
 //   inviteControl     control descriptor (render only if a real invite exists)
 //   createControl     owner +Channel control descriptor (permission-hidden else)
 //   ownerSetupControl owner first-run setup control descriptor
 //   nowMs             number | null — deterministic "now" for relative times
 //   onIntent(action)  typed-intent sink (records only; no success mutation)
-//   onOpenCommand()   opens the shared universal Command Panel (owned elsewhere)
-//   onExit()          existing verse navigation (no history trap)
+//   onMarkChannelRead(intent, channelId)
+//                     acknowledgement sink for a wall node's unread marker.
+//                     The shell never writes a read row: it emits MARK_READ and
+//                     the owner routes it to the existing read-marker owner.
+//   onOpenCommand(section?)
+//                     deep-links a contextual task cue into a section of the
+//                     shared universal Command Panel (owned elsewhere)
+//
+// This shell renders NO Command button and NO Exit button, by contract. Every
+// self-verse — every archetype, recipe and presentation — is governed by the
+// one global, shell-level Command Launcher mounted by Verse.jsx, and Exit
+// Verse lives inside that Command Panel. There is therefore no commandControl
+// prop, no exitControl prop and no onExit callback: a recipe that owned either
+// would be a second control plane.
 //
 // Every control descriptor is { truth, action?, reason?, id?, label? } in the
 // frontend OR backend truth vocabulary (normalizeControl accepts both).
@@ -62,7 +76,6 @@ export { default as SwitchboardWall } from "./SwitchboardWall.jsx";
 export { default as SwitchboardChannelRibbon } from "./SwitchboardChannelRibbon.jsx";
 export { default as SwitchboardStage } from "./SwitchboardStage.jsx";
 export { default as SwitchboardContextPane } from "./SwitchboardContextPane.jsx";
-export { default as SwitchboardLiveDock } from "./SwitchboardLiveDock.jsx";
 export { default as SwitchboardStatus } from "./SwitchboardStatus.jsx";
 export { default as SwitchboardSkeleton } from "./SwitchboardSkeleton.jsx";
 export { default as SwitchboardControl } from "./SwitchboardControl.jsx";

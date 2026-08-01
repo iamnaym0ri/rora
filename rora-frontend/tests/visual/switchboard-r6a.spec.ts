@@ -75,15 +75,36 @@ function messagePayload(channelId: number) {
   return { messages: [{ id: 8101 + channelId, room_id: 501, channel_id: channelId, sender_subaccount_id: 7002, content: `Message in ${channelId}.`, created_at: "2026-07-22T15:59:00.000Z", sender: { id: 7002, verse_id: 41, profiledata: { username: "fixture-member", name: "Fixture Member" } } }] };
 }
 
-async function mockIntegration(page: Page) {
+async function mockIntegration(
+  page: Page,
+  options: {
+    unavailableMaterialChannelId?: number;
+    beforeUnavailableMaterial?: () => Promise<void>;
+    onUnavailableMaterialRequest?: () => void;
+  } = {},
+) {
   await page.route("**/verses/41/channel-hub/wall-summary**", (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(wallPayload()) }));
   await page.route("**/verses/chat/messages**", (route) => {
     const channelId = Number(new URL(route.request().url()).searchParams.get("channel_id") || 0);
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(messagePayload(channelId)) });
   });
-  await page.route("**/channel-hub/context/**", (route) => {
+  await page.route("**/channel-hub/context/**", async (route) => {
     const url = route.request().url();
+    const parsed = new URL(url);
+    const channelId = Number(parsed.searchParams.get("channelId") || 0);
+    if (
+      url.includes("/context/material")
+      && channelId === options.unavailableMaterialChannelId
+    ) {
+      options.onUnavailableMaterialRequest?.();
+      await options.beforeUnavailableMaterial?.();
+      return route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({ code: "CHANNEL_HUB_CONTEXT_UNAVAILABLE" }),
+      });
+    }
     const body = url.includes("/context/people") ? peopleCtx()
       : url.includes("/context/material") ? materialCtx()
         : referenceCtx();
@@ -211,6 +232,84 @@ test.describe("R6A modal focus containment", () => {
     await expect(ctx).toHaveAttribute("role", "complementary");
     await expect(ctx).toHaveAttribute("data-modal", "false");
     expect(await ctx.getAttribute("aria-modal")).toBeNull();
+    await expect(page.locator(".sbw-context-close")).toBeHidden();
+    const mastDismiss = page.locator(".sbw-ctxisland-dismiss");
+    await expect(mastDismiss).toBeVisible();
+    expect(await mastDismiss.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        square: style.width === style.height,
+        display: style.display,
+        alignItems: style.alignItems,
+        justifyContent: style.justifyContent,
+        widthProperty: style.width,
+        heightProperty: style.height,
+        padding: style.padding,
+        borderRadius: style.borderRadius,
+      };
+    })).toMatchObject({
+      square: true,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      padding: "7px",
+      borderRadius: "50%",
+    });
+
+    const chrome = await page.evaluate(() => {
+      const mast = document.querySelector(".sbw-mast");
+      const shell = document.querySelector(".sbw-shell");
+      const body = document.querySelector(".sbw-body");
+      const context = document.querySelector(".sbw-context");
+      const stage = document.querySelector(".sbw-stagewrap");
+      if (!mast || !shell || !body || !context || !stage) return null;
+      const mastStyle = getComputedStyle(mast);
+      const shellStyle = getComputedStyle(shell);
+      const workspaceFrame = getComputedStyle(body, "::after");
+      const island = document.querySelector(".sbw-ctxisland");
+      const domainTitles = document.querySelector(".sbw-mast-titles");
+      const shellChannels = shellStyle.backgroundColor.match(/\d+/g)?.map(Number) || [];
+      const outerStyle = getComputedStyle(shell.closest(".verse-surface")!);
+      return {
+        mastBorder: mastStyle.borderBottomWidth,
+        mastShadow: mastStyle.boxShadow,
+        sharedBackground: mastStyle.backgroundColor === shellStyle.backgroundColor,
+        outerBackground: outerStyle.backgroundColor,
+        shellBackground: shellStyle.backgroundColor,
+        neutralNearBlack: shellChannels.length === 3
+          && shellChannels.every((channel) => channel <= 20)
+          && Math.max(...shellChannels) - Math.min(...shellChannels) <= 1,
+        workspaceBorderTop: workspaceFrame.borderTop,
+        workspaceBorderLeft: workspaceFrame.borderLeftWidth,
+        workspaceRight: workspaceFrame.right,
+        islandTitleAligned: island && domainTitles
+          ? Math.abs(
+              (island.getBoundingClientRect().top + island.getBoundingClientRect().height / 2)
+              - (domainTitles.getBoundingClientRect().top + domainTitles.getBoundingClientRect().height / 2),
+            ) < 0.5
+          : false,
+        islandWidth: island?.getBoundingClientRect().width ?? 0,
+        dockTopGap: Math.round(context.getBoundingClientRect().top - stage.getBoundingClientRect().top),
+        dockRadius: getComputedStyle(context).borderRadius,
+        chatCornerRadius: getComputedStyle(stage).borderTopRightRadius,
+      };
+    });
+    expect(chrome).toEqual({
+      mastBorder: "0px",
+      mastShadow: "none",
+      sharedBackground: true,
+      outerBackground: "rgb(9, 9, 10)",
+      shellBackground: "rgb(12, 12, 13)",
+      neutralNearBlack: true,
+      workspaceBorderTop: "1px solid rgba(255, 255, 255, 0.12)",
+      workspaceBorderLeft: "0px",
+      workspaceRight: "332px",
+      islandTitleAligned: true,
+      islandWidth: 365,
+      dockTopGap: 8,
+      dockRadius: "12px",
+      chatCornerRadius: "12px",
+    });
 
     // Focus the LAST pane focusable, Tab forward → focus LEAVES the pane (no trap).
     await page.evaluate(() => {
@@ -225,22 +324,22 @@ test.describe("R6A modal focus containment", () => {
     await shot(page, "focus-1440-people-docked-nonmodal");
   });
 
-  test("concern switching keeps coherent focus inside the one surface owner", async ({ page }) => {
+  test("desktop concern switching keeps focus on the active mast trigger", async ({ page }) => {
     await mockIntegration(page);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(integrationUrl({ target: { roomId: 501, channelId: 9001 } }));
     await waitReady(page);
     await page.getByRole("button", { name: "People panel" }).click();
     await page.locator(".sbw-context .sbw-people-list").waitFor();
-    expect(await activeLabel(page)).toBe("Close People panel");
-    // Switch People -> Material: still exactly one surface, focus re-lands on it.
+    expect(await activeLabel(page)).toBe("People panel");
+    // Switch People -> Material: still exactly one surface and one close owner.
     await page.getByRole("button", { name: "Material panel" }).click();
     await page.locator(".sbw-context .sbw-material-list").waitFor();
     await expect(page.locator(".sbw-context")).toHaveCount(1);
-    await expect.poll(() => activeLabel(page)).toBe("Close Material panel");
+    await expect.poll(() => activeLabel(page)).toBe("Material panel");
   });
 
-  test("Escape and Close both restore focus to the exact trigger", async ({ page }) => {
+  test("Escape and the mast-island close both restore focus to the exact trigger", async ({ page }) => {
     await mockIntegration(page);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(integrationUrl({ target: { roomId: 501, channelId: 9001 } }));
@@ -252,10 +351,10 @@ test.describe("R6A modal focus containment", () => {
     await page.keyboard.press("Escape");
     await expect(page.locator(".sbw-context")).toHaveCount(0);
     await expect(trigger).toBeFocused();
-    // Close-button restoration.
+    // Mast-island close restoration.
     await trigger.click();
     await page.locator(".sbw-context .sbw-people-list").waitFor();
-    await page.locator(".sbw-context-close").click();
+    await page.locator(".sbw-ctxisland-dismiss").click();
     await expect(page.locator(".sbw-context")).toHaveCount(0);
     await expect(trigger).toBeFocused();
   });
@@ -275,17 +374,36 @@ test.describe("R6A modal focus containment", () => {
     expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false);
   });
 
-  test("channel change while context is open closes it without stranding focus", async ({ page }) => {
-    await mockIntegration(page);
+  test("channel change keeps context open, clears stale scope, and fails safe when the new target is unavailable", async ({ page }) => {
+    let releaseUnavailable!: () => void;
+    let signalRequest!: () => void;
+    const unavailableGate = new Promise<void>((resolve) => { releaseUnavailable = resolve; });
+    const unavailableRequested = new Promise<void>((resolve) => { signalRequest = resolve; });
+    await mockIntegration(page, {
+      unavailableMaterialChannelId: 9002,
+      beforeUnavailableMaterial: () => unavailableGate,
+      onUnavailableMaterialRequest: signalRequest,
+    });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(integrationUrl({ target: { roomId: 501, channelId: 9001 } }));
     await waitReady(page);
-    await page.getByRole("button", { name: "People panel" }).click();
-    await page.locator(".sbw-context").waitFor();
+    await page.getByRole("button", { name: "Material panel" }).click();
+    await expect(page.locator(".sbw-material-title").filter({ hasText: "Onboarding.pdf" })).toBeVisible();
+    const context = page.locator(".sbw-context");
+
     // Navigate to another channel via the wall.
     await page.locator('.sbw-node[data-channel-id="9002"]').click();
-    await expect(page.locator(".sbw-context")).toHaveCount(0); // scope change closes it
-    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false);
+    await unavailableRequested;
+    await expect(context).toHaveCount(1);
+    await expect(page.locator(".sbw-ctxisland-title")).toHaveText("questions");
+    await expect(page.locator(".sbw-material-title").filter({ hasText: "Onboarding.pdf" })).toHaveCount(0);
+    expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
+
+    releaseUnavailable();
+    await expect(page.locator(".sbw-ctx-notice-unavailable")).toBeVisible();
+    await expect(context).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "Material panel" })).toHaveAttribute("aria-pressed", "true");
+    expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
   });
 
   test("presentation authority failure while context is open leaves no trapped focus or historical UI", async ({ page }) => {
@@ -296,7 +414,7 @@ test.describe("R6A modal focus containment", () => {
     await page.getByRole("button", { name: "People panel" }).click();
     await page.locator(".sbw-context").waitFor();
     await page.evaluate(() => (window as any).__R3B_SET_PRESENTATION__?.("channel_hub_legacy"));
-    await expect(page.locator(".sbw-stage-ctxtoggle")).toHaveCount(0);
+    await expect(page.locator(".sbw-ctxtoggle")).toHaveCount(0);
     await expect(page.locator(".sbw-context")).toHaveCount(0);
     // The whole Switchboard unmounted cleanly; nothing throws, no modal remains.
     await expect(page.locator("[data-channel-hub-presentation='switchboard']")).toHaveCount(0);
@@ -458,13 +576,15 @@ test.describe("R6A responsive + constrained-height", () => {
     await page.setViewportSize({ width: 390, height: 480 });
     await page.goto(integrationUrl({ target: { roomId: 501, channelId: 9001 } }));
     await waitReady(page);
-    // Composer + Command reachable in the constrained stage.
+    // Composer + the global Command launcher reachable in the constrained stage.
     await expect(page.locator(".sbw-composer-input")).toBeVisible();
-    await expect(page.locator("[data-sbw-command='true']")).toHaveCount(1);
+    await expect(page.locator("[data-role='verse-command-launcher']")).toBeVisible();
+    await expect(page.locator("[data-sbw-command='true']")).toHaveCount(0);
     await page.getByRole("button", { name: "People panel" }).click();
     await page.locator(".sbw-context").waitFor();
     // The modal sheet close control is reachable (not pushed off an unscrollable region).
     await expect(page.locator(".sbw-context-close")).toBeVisible();
+    await expect(page.locator(".sbw-context")).toHaveCSS("border-radius", "12px");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
     await shot(page, "constrained-390x480-modal");

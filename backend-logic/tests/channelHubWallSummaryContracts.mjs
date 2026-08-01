@@ -321,6 +321,40 @@ test("removed latest content is an exact authorless/content-free tombstone", asy
   assert.deepEqual(Object.keys(latest).sort(), ["createdAt", "messageId"]);
 });
 
+test("the inline node stream is bounded, oldest-first, and headed by latest", async () => {
+  const data = fixture({ channelCount: 3, messageCount: 30 });
+  const result = await serviceFor(data)({ verseId: 101, actorUserId: 1, cursor: null, limit: 3 });
+  for (const channel of channelList(result.summary)) {
+    assert.ok(channel.recent.length > 0 && channel.recent.length <= 3, "bounded to the contract max");
+    const times = channel.recent.map((row) => Date.parse(row.createdAt));
+    assert.deepEqual(times, [...times].sort((a, b) => a - b), "oldest-first");
+    assert.deepEqual(
+      channel.recent[channel.recent.length - 1].messageId,
+      channel.latest.messageId,
+      "the newest stream line is the channel's latest line",
+    );
+  }
+});
+
+test("a moderated message in the stream degrades to the same content-free tombstone", async () => {
+  const data = fixture({ channelCount: 3, messageCount: 30 });
+  const result = await serviceFor(data)({ verseId: 101, actorUserId: 1, cursor: null, limit: 3 });
+  // The fixture removes messages[0], which is channel 1001's newest line.
+  const stream = channelList(result.summary).find((row) => row.id === 1001).recent;
+  const removed = stream[stream.length - 1];
+  assert.deepEqual(Object.keys(removed).sort(), ["createdAt", "messageId"]);
+  assert.equal(JSON.stringify(stream).includes("Synthetic message 1 "), false);
+});
+
+test("a channel with no safe messages omits the stream rather than inventing one", async () => {
+  const data = fixture({ channelCount: 3, messageCount: 0 });
+  const result = await serviceFor(data)({ verseId: 101, actorUserId: 1, cursor: null, limit: 3 });
+  for (const channel of channelList(result.summary)) {
+    assert.equal("recent" in channel, false);
+    assert.equal("latest" in channel, false);
+  }
+});
+
 test("presence is current, same-Verse membership-bound, and mini-bounded", async () => {
   const data = fixture({ channelCount: 3, messageCount: 30 });
   const result = await serviceFor(data)({ verseId: 101, actorUserId: 1, cursor: null, limit: 3 });

@@ -37,6 +37,18 @@ const SELF_VERSE_FULL_SURFACE_BLOCKS = new Set([
   "channelStage",
 ]);
 
+/* The Switchboard's default canvas is deliberately neutral rather than the
+ * Channel Hub's older blue-black skin. Keep these on the Verse root so the
+ * full-viewport surface and the nested Switchboard shell share one controlled
+ * grayscale hierarchy even when legacy design tokens are present. */
+const SWITCHBOARD_NEUTRAL_SURFACES = Object.freeze({
+  "--rora-bg-base": "#09090a",
+  "--rora-bg-rail": "#0e0e0f",
+  "--rora-bg-stage": "#101011",
+  "--rora-bg-elevated": "#181819",
+  "--sbw-runtime-bg": "#0c0c0d",
+});
+
 // FINAL UI REALIGNMENT — the Hybrid Club lounge is a complete, full-bleed
 // recipe surface that owns its own topbar/canvas; it must render with ZERO
 // block chrome (no card border, no padding, no width cap) so it can fuse into
@@ -163,6 +175,7 @@ export default function Verse({ payload }) {
 
   const switchboardDesignStyle = useMemo(() => ({
     ...(designStyle || {}),
+    ...SWITCHBOARD_NEUTRAL_SURFACES,
     "--sbw-runtime-accent": compiledTheme.designTokens?.accent
       || compiledTheme.accentColor
       || "#f07a4b",
@@ -433,6 +446,9 @@ export default function Verse({ payload }) {
           diagnostic={channelHubPresentation.diagnostic}
           onRetry={refreshRecipeState}
         />
+        {/* The global launcher is the ONLY way out of a self-verse (Back is
+            sealed), so it must survive the honest-unavailable state too. */}
+        {blockMode === "self_verse" && <SelfVerseCommandLauncher />}
       </>
     );
   }
@@ -462,6 +478,10 @@ export default function Verse({ payload }) {
           style={switchboardDesignStyle}
         >
           <SwitchboardRuntime payload={payload} />
+          {/* Same shell-level launcher every other self-verse presentation
+              gets. This early-return branch used to skip it, which is why the
+              Switchboard grew its own in-recipe Command/Exit chrome. */}
+          {blockMode === "self_verse" && <SelfVerseCommandLauncher />}
         </div>
       </>
     );

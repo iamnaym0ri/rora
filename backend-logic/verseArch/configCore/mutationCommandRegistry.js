@@ -53,6 +53,7 @@ export const FORBIDDEN_OWNER_PATCH_KEYS = Object.freeze([
   "layoutProfile",
   "origin",
   "overrides",
+  "presentationOverrides",
   "provenance",
   // projection / hash / version authority (server-derived only)
   "compiledPayload",

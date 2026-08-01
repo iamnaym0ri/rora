@@ -145,6 +145,7 @@ export default function SelfVerseCommandLauncher() {
     >
       <button
         ref={btnRef}
+        data-role="verse-command-launcher"
         type="button"
         className="rora-cmd-launcher__button"
         onPointerDown={onPointerDown}

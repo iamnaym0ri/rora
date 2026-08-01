@@ -97,6 +97,17 @@ export const getResourceAccess = guard(async ({ req, res, vid, uid }) => {
   return send(res, await service.getResourceAccess({ verseId: vid, userId: uid }, req.params.resourceId));
 }, "getResourceAccess");
 
+export const getProfileImageRendition = guard(async ({ req, res, vid, uid }) => {
+  const result = await service.getProfileImageRenditionAccess(
+    { verseId: vid, userId: uid },
+    req.params.resourceId,
+    req.params.renditionKey,
+  );
+  if (!result?.ok || !result.access?.url) return send(res, result);
+  res.setHeader("Cache-Control", "private, no-store");
+  return res.redirect(302, result.access.url);
+}, "getProfileImageRendition");
+
 export const updateResource = guard(async ({ req, res, vid, uid }) => {
   return send(res, await service.updateResource({ verseId: vid, userId: uid }, req.params.resourceId, req.body || {}));
 }, "updateResource");

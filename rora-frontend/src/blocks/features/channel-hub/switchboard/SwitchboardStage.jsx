@@ -6,29 +6,11 @@
 // selected channel's policy-aware masthead, the bounded message list, and the
 // composer frame whose enabled controls come only from supplied control truth.
 
-import { Users, FileText, Pin } from "lucide-react";
 import SwitchboardMessageList from "./SwitchboardMessageList.jsx";
 import SwitchboardComposerFrame from "./SwitchboardComposerFrame.jsx";
 import SwitchboardControl from "./SwitchboardControl.jsx";
 import { KindGlyph, PolicyChip } from "./switchboardBits.jsx";
 import { channelKindLabel, postingStateLabel } from "./switchboardViewModel.js";
-
-function ContextToggle({ id, icon, label, active, onOpenContext }) {
-  const Ico = icon;
-  return (
-    <button
-      type="button"
-      className={`sbw-stage-ctxtoggle ${active ? "sbw-stage-ctxtoggle-active" : ""}`.trim()}
-      aria-pressed={active}
-      aria-expanded={active}
-      aria-label={`${label} panel`}
-      onClick={() => onOpenContext(active ? null : id)}
-    >
-      <Ico size={15} strokeWidth={2} aria-hidden="true" />
-      <span className="sbw-stage-ctxtoggle-label">{label}</span>
-    </button>
-  );
-}
 
 export default function SwitchboardStage({
   view = "floor",
@@ -38,22 +20,28 @@ export default function SwitchboardStage({
   attachmentAccess = null,
   domain = null,
   ownerSetupControl = null,
-  contextAvailability = { people: false, material: false, reference: false },
-  openContext = null,
-  onOpenContext,
   onOpenCommand,
   nowMs = null,
 }) {
   if (view === "floor" || !stage) {
+    // tabIndex -1 makes the floor a programmatic focus target: when an owner
+    // refresh invalidates the open channel, the shell recovers focus here
+    // instead of dropping it on the document body.
     return (
-      <main className="sbw-stage sbw-stage-floor" aria-label="Verse floor">
+      <main className="sbw-stage sbw-stage-floor" aria-label="Verse floor" tabIndex={-1}>
         <div className="sbw-floor-home">
           <p className="sbw-floor-kicker">The Floor</p>
           <h2 className="sbw-floor-title">{domain?.name || "This Verse"}</h2>
           {domain?.descriptor && <p className="sbw-floor-descriptor">{domain.descriptor}</p>}
           <p className="sbw-floor-guide">
-            Pick a channel from The Floor to open the conversation. The wall keeps the
-            rest of the community in view while you talk.
+            <span className="sbw-floor-guide-wall">
+              Pick a channel from The Floor to open the conversation. The wall keeps the
+              rest of the community in view while you talk.
+            </span>
+            <span className="sbw-floor-guide-ribbon">
+              Pick a channel from the ribbon to open the conversation. The ribbon keeps
+              the community within reach while you talk.
+            </span>
           </p>
           {ownerSetupControl && (
             <div className="sbw-floor-actions">
@@ -81,35 +69,40 @@ export default function SwitchboardStage({
     <main className="sbw-stage sbw-stage-channel" aria-label={`Channel: ${name}`}>
       <div className="sbw-stage-mast">
         <div className="sbw-stage-mast-identity">
-          <span className="sbw-stage-mast-glyph"><KindGlyph kind={identity?.kind} /></span>
+          <span className="sbw-stage-mast-glyph"><KindGlyph kind={identity?.kind} size={20} /></span>
           <div className="sbw-stage-mast-titles">
             <h2 className="sbw-stage-mast-name" title={name} tabIndex={-1}>{name}</h2>
             {identity?.topic && <p className="sbw-stage-mast-topic" title={identity.topic}>{identity.topic}</p>}
           </div>
-          <span className="sbw-stage-mast-meta">
-            <span className="sbw-mono sbw-mono-mute">{channelKindLabel(identity?.kind)}</span>
-            <PolicyChip readPolicy={identity?.readPolicy} postingLabel={postingLabel} />
-          </span>
         </div>
-        <div className="sbw-stage-mast-tools" role="group" aria-label="Context panels">
-          {contextAvailability.people && (
-            <ContextToggle id="people" icon={Users} label="People" active={openContext === "people"} onOpenContext={onOpenContext} />
-          )}
-          {contextAvailability.material && (
-            <ContextToggle id="material" icon={FileText} label="Material" active={openContext === "material"} onOpenContext={onOpenContext} />
-          )}
-          {contextAvailability.reference && (
-            <ContextToggle id="reference" icon={Pin} label="Refer" active={openContext === "reference"} onOpenContext={onOpenContext} />
-          )}
-        </div>
+        <span className="sbw-stage-mast-meta">
+          <span className="sbw-mono sbw-mono-mute">{channelKindLabel(identity?.kind)}</span>
+          <PolicyChip readPolicy={identity?.readPolicy} postingLabel={postingLabel} />
+        </span>
+        {/* The People / Material / Refer triggers live in the domain mast's
+            context island (SwitchboardDomainMast), stacked above the dock
+            island they open. The stage masthead states channel identity only. */}
       </div>
 
-      <div className="sbw-stage-scroll">
+      {/* The conversation is a scroll region whose content carries no focusable
+          children, so without an explicit tab stop it can be scrolled with a
+          wheel or a finger but NOT with a keyboard. Surfaced by the axe
+          `scrollable-region-focusable` rule at 320, where the list first
+          overflows; the defect itself is breakpoint-invariant. */}
+      <div
+        className="sbw-stage-scroll"
+        tabIndex={0}
+        role="region"
+        aria-label={`Conversation in ${name}`}
+      >
         <SwitchboardMessageList
           messages={stage.messages}
           nowMs={nowMs}
           onOpenAttachment={attachmentAccess?.openAttachment || null}
+          onLoadAttachmentPreview={attachmentAccess?.loadAttachmentPreview || null}
+          onReleaseAttachmentPreview={attachmentAccess?.releaseAttachmentPreview || null}
           accessState={attachmentAccess?.accessState || {}}
+          previewState={attachmentAccess?.previewState || {}}
           emptyLabel={
             stage.messageState === "loading"
               ? "Loading conversation…"
@@ -135,9 +128,18 @@ export default function SwitchboardStage({
 
       <div className="sbw-stage-foot">
         {composerState ? (
-          <SwitchboardComposerFrame {...composerState} channelName={name} />
+          <SwitchboardComposerFrame
+            key={stage.channelId}
+            {...composerState}
+            channelName={name}
+            channelKind={identity?.kind}
+          />
         ) : (
-          <SwitchboardComposerFrame channelName={name} />
+          <SwitchboardComposerFrame
+            key={stage.channelId}
+            channelName={name}
+            channelKind={identity?.kind}
+          />
         )}
       </div>
     </main>

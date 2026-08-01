@@ -8,11 +8,14 @@
 // so; otherwise they are honestly unavailable with a calm explanation.
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { Send, Paperclip, X, RotateCcw } from "lucide-react";
+import { ArrowUp, ImagePlay, Plus, X, RotateCcw } from "lucide-react";
+import GifPickerModal from "../../../../main/messages/components/GifPickerModal.jsx";
 import { EMPTY_COMPOSER_SNAPSHOT } from "../runtime/send/composerSession.js";
 import { ATTACHMENT_DISPLAY_KEY } from "../runtime/send/composerPresentationAdapter.js";
-
-const ATTACH_ACCEPT = "image/jpeg,image/png,image/webp,image/gif,application/pdf,text/plain";
+import {
+  channelComposerRequirement,
+  channelComposerRequirementMet,
+} from "./channelComposerRequirements.js";
 
 // The controller rejects a locally-invalid file by throwing before staging; the
 // composer surfaces that as a calm, honest local note rather than dropping it.
@@ -22,6 +25,9 @@ function localAttachmentRejection(error) {
     case "attachment_too_large": return "That file is too large. The limit is 10 MB.";
     case "attachment_empty": return "That file appears to be empty.";
     case "attachment_count_invalid": return "Only one file can be attached.";
+    case "gif_download_failed": return "That GIF couldn't be attached. Try another one.";
+    case "gif_selection_invalid": return "That GIF couldn't be selected.";
+    case "gif_scope_changed": return "The channel changed before that GIF was ready. Select it again here.";
     default: return "That file can't be attached.";
   }
 }
@@ -72,11 +78,14 @@ export default function SwitchboardComposerFrame({
   composer = EMPTY_COMPOSER_SNAPSHOT,
   actions = {},
   channelName = "",
+  channelKind = "",
 }) {
   const textareaRef = useRef(null);
   const fileInputRef = useRef(null);
   const composingRef = useRef(false);
   const [rejectNote, setRejectNote] = useState(null);
+  const [gifPickerOpen, setGifPickerOpen] = useState(false);
+  const [gifBusy, setGifBusy] = useState(false);
 
   // CompositionEvent does not have to bubble. Bind at the textarea itself so
   // the Enter guard is synchronous even when the browser/IME emits a
@@ -107,8 +116,15 @@ export default function SwitchboardComposerFrame({
     postingLabel = null,
   } = composer || {};
 
-  const canSend = sendControl.available === true;
+  const requirement = channelComposerRequirement(channelKind);
+  const requirementMet = channelComposerRequirementMet({
+    kind: channelKind,
+    draftText,
+    attachment,
+  });
+  const canSend = sendControl.available === true && requirementMet;
   const canAttach = attachControl.available === true;
+  const canPickGif = canAttach && typeof actions.selectGif === "function";
   const editable = writable && !offline;
 
   const retryAfterMs = failure?.retryAfterMs || 0;
@@ -138,6 +154,11 @@ export default function SwitchboardComposerFrame({
     const files = event.target.files;
     if (files && files.length > 0) {
       setRejectNote(null);
+      if (requirement.key === "image" && !String(files[0]?.type || "").toLowerCase().startsWith("image/")) {
+        setRejectNote(requirement.hint);
+        event.target.value = "";
+        return;
+      }
       // selectFiles rejects locally-invalid files (type/size/count) — surface it.
       Promise.resolve(actions.selectFiles?.(files)).catch((error) => {
         setRejectNote(localAttachmentRejection(error));
@@ -147,14 +168,26 @@ export default function SwitchboardComposerFrame({
     event.target.value = "";
   };
 
+  const onSelectGif = (gif) => {
+    if (!canPickGif || gifBusy) return;
+    setRejectNote(null);
+    setGifBusy(true);
+    Promise.resolve(actions.selectGif(gif))
+      .catch((error) => setRejectNote(localAttachmentRejection(error)))
+      .finally(() => setGifBusy(false));
+  };
+
   const noteText = offline
     ? "Offline — reconnect to send."
-    : postingLabel || null;
+    : requirement.key === "image"
+      ? requirement.hint
+      : postingLabel || null;
 
   return (
     <div
       className={`sbw-composer ${!editable ? "sbw-composer-locked" : ""}`.trim()}
       data-can-send={canSend ? "true" : "false"}
+      data-requirement={requirement.key}
       data-phase={delivery?.key || "idle"}
     >
       {failure && (
@@ -199,34 +232,12 @@ export default function SwitchboardComposerFrame({
       )}
 
       <div className="sbw-composer-row">
-        <span className="sbw-composer-attach">
-          <button
-            type="button"
-            className="sbw-composer-attach-btn"
-            aria-label={canAttach ? "Attach a file" : (attachControl.reason || "Attach — unavailable")}
-            disabled={!canAttach}
-            aria-disabled={!canAttach}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <Paperclip size={16} strokeWidth={2} aria-hidden="true" />
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            className="sbw-visually-hidden"
-            accept={ATTACH_ACCEPT}
-            onChange={onPickFiles}
-            tabIndex={-1}
-            aria-hidden="true"
-          />
-        </span>
-
-        <label className="sbw-composer-field">
-          <span className="sbw-visually-hidden">Message {channelName}</span>
+        <div className="sbw-composer-field">
           <textarea
             ref={textareaRef}
             className="sbw-composer-input"
             rows={1}
+            aria-label={`Message ${channelName || "this channel"}`}
             placeholder={editable ? `Message ${channelName || "this channel"}…` : "Sending unavailable"}
             disabled={!editable}
             aria-disabled={!editable}
@@ -234,7 +245,38 @@ export default function SwitchboardComposerFrame({
             onChange={(event) => actions.changeDraft?.(event.target.value)}
             onKeyDown={onKeyDown}
           />
-        </label>
+          <span className="sbw-composer-tools">
+            <button
+              type="button"
+              className="sbw-composer-attach-btn"
+              aria-label={canAttach ? "Attach a file" : (attachControl.reason || "Attach — unavailable")}
+              disabled={!canAttach}
+              aria-disabled={!canAttach}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Plus size={18} strokeWidth={2} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="sbw-composer-gif-btn"
+              aria-label={canPickGif ? "Choose a GIF" : (attachControl.reason || "GIFs — unavailable")}
+              disabled={!canPickGif || gifBusy}
+              aria-disabled={!canPickGif || gifBusy}
+              onClick={() => setGifPickerOpen((open) => !open)}
+            >
+              <ImagePlay size={17} strokeWidth={1.9} aria-hidden="true" />
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              className="sbw-visually-hidden"
+              accept={requirement.accept}
+              onChange={onPickFiles}
+              tabIndex={-1}
+              aria-hidden="true"
+            />
+          </span>
+        </div>
 
         <button
           type="button"
@@ -244,13 +286,21 @@ export default function SwitchboardComposerFrame({
           aria-disabled={!canSend}
           onClick={doSend}
         >
-          <Send size={16} strokeWidth={2} aria-hidden="true" />
+          <ArrowUp size={18} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
 
       {noteText && (
         <p className="sbw-composer-note" role="note">{noteText}</p>
       )}
+
+      <GifPickerModal
+        open={gifPickerOpen}
+        onClose={() => setGifPickerOpen(false)}
+        enabled={canPickGif && !gifBusy}
+        unavailableMessage={attachControl.reason || "GIFs unavailable for this channel."}
+        onSelect={onSelectGif}
+      />
     </div>
   );
 }

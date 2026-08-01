@@ -65,6 +65,7 @@ const LOCKED_CONTENT_KEYS = new Set([
   "slug",
   "topic",
   "latest",
+  "recent",
   "author",
   "members",
   "presence",

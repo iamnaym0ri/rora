@@ -18,6 +18,7 @@ router.post("/:id/resources", requireAuth, uploadResource.single("file"), ctrl.c
 router.get("/:id/resources/:resourceId", requireAuth, ctrl.getResource);
 // R6 — permission-gated file access (public URL or short-lived signed URL).
 router.get("/:id/resources/:resourceId/access", requireAuth, ctrl.getResourceAccess);
+router.get("/:id/resources/:resourceId/renditions/:renditionKey", requireAuth, ctrl.getProfileImageRendition);
 router.patch("/:id/resources/:resourceId", requireAuth, ctrl.updateResource);
 router.post("/:id/resources/:resourceId/archive", requireAuth, ctrl.archiveResource);
 router.delete("/:id/resources/:resourceId", requireAuth, ctrl.deleteResource);

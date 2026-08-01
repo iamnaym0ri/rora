@@ -73,6 +73,7 @@ function makeMemoryDb(seed = {}) {
     eq(col, val) { this.filters.push({ type: "eq", col, val }); return this; }
     in(col, vals) { this.filters.push({ type: "in", col, vals }); return this; }
     is(col, val) { this.filters.push({ type: "is", col, val }); return this; }
+    contains(col, val) { this.filters.push({ type: "contains", col, val }); return this; }
     or(str) { this.orFilter = str; return this; }
     ilike() { return this; }
     order(col, opts) { this._order.push({ col, asc: !opts || opts.ascending !== false }); return this; }
@@ -84,6 +85,11 @@ function makeMemoryDb(seed = {}) {
         if (f.type === "eq") { if (String(row[f.col]) !== String(f.val)) return false; }
         else if (f.type === "in") { if (!f.vals.map(String).includes(String(row[f.col]))) return false; }
         else if (f.type === "is") { if (f.val === null && row[f.col] != null) return false; }
+        else if (f.type === "contains") {
+          const actual = row[f.col];
+          if (!actual || typeof actual !== "object"
+            || Object.entries(f.val).some(([key, value]) => actual[key] !== value)) return false;
+        }
       }
       if (this.orFilter) {
         let any = false;
@@ -397,6 +403,84 @@ await assertAsync("[lifecycle] visitor (non-member of private verse) sees nothin
   await service.createLinkResource(OWNER, { title: "pub", url: "https://p.test", visibility: "public" }, db);
   const list = await service.listResources(VISITOR, {}, db);
   return list.ok === true && list.resources.length === 0;
+});
+
+await assertAsync("[profile adapter] member can stage and explicitly clean up only their own unbound image", async () => {
+  const db = seedBaseWorld();
+  const priorUpload = service.__deps.uploadResourceObject;
+  const priorDelete = service.__deps.deleteResourceObject;
+  const removed = [];
+  let uploads = 0;
+  service.__deps.uploadResourceObject = async () => {
+    uploads += 1;
+    return {
+      storage_bucket: "private-test",
+      storage_object_key: `verse/100/resources/profile/avatar-${uploads}.png`,
+      storage_public_url: null,
+      storage_access_mode: "private",
+      mime_type: "image/png",
+      size_bytes: 128,
+      original_filename: "avatar.png",
+    };
+  };
+  service.__deps.deleteResourceObject = async (value) => {
+    removed.push(value);
+    return { ok: true, removed: 1 };
+  };
+  try {
+    const staged = await service.createProfileImageResource(MEMBER, {
+      slot: "AVATAR",
+      idempotencyKey: "profile_upload_key_01",
+      file: { mimetype: "image/png", size: 128, originalname: "avatar.png", buffer: Buffer.from("same bytes") },
+    }, db);
+    const replay = await service.createProfileImageResource(MEMBER, {
+      slot: "avatar",
+      idempotencyKey: "profile_upload_key_01",
+      file: { mimetype: "image/png", size: 128, originalname: "avatar.png", buffer: Buffer.from("same bytes") },
+    }, db);
+    const mismatch = await service.createProfileImageResource(MEMBER, {
+      slot: "avatar",
+      idempotencyKey: "profile_upload_key_01",
+      file: { mimetype: "image/png", size: 128, originalname: "avatar.png", buffer: Buffer.from("different bytes") },
+    }, db);
+    const ownerAttempt = await service.discardProfileImageResource(OWNER, staged.descriptor.resourceId, db);
+    const discarded = await service.discardProfileImageResource(MEMBER, staged.descriptor.resourceId, db);
+    const row = db._tables.verse_resources.find((item) => item.id === staged.descriptor.resourceId);
+    return staged.ok
+      && staged.descriptor.renditionKey === "avatar.sq"
+      && replay.ok && replay.replayed === true && replay.descriptor.resourceId === staged.descriptor.resourceId
+      && mismatch.ok === false && mismatch.code === "IDEMPOTENCY_KEY_REUSED"
+      && uploads === 1
+      && ownerAttempt.ok === false && ownerAttempt.httpStatus === 404
+      && discarded.ok && discarded.cleanupStatus === "complete"
+      && row.status === "deleted" && row.metadata.cleanupStatus === "complete"
+      && removed.length === 1 && removed[0].bucket === "private-test";
+  } finally {
+    service.__deps.uploadResourceObject = priorUpload;
+    service.__deps.deleteResourceObject = priorDelete;
+  }
+});
+
+await assertAsync("[profile adapter] a bound image cannot be discarded", async () => {
+  const db = seedBaseWorld();
+  db._tables.verse_resources.push({
+    id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    verse_id: 100,
+    resource_type: "image",
+    status: "active",
+    moderation_status: "clean",
+    visibility: "members",
+    created_by_user_id: 11,
+    created_by_subaccount_id: 1001,
+    metadata: { authority: "channel_hub.profile", bindingStatus: "bound" },
+  });
+  const result = await service.discardProfileImageResource(
+    MEMBER,
+    "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    db,
+  );
+  return result.ok === false && result.httpStatus === 404
+    && db._tables.verse_resources[0].status === "active";
 });
 
 // ════════════════════════════════════════════════════════════════════════════

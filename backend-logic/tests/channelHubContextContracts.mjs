@@ -68,6 +68,10 @@ function makeProductionShape() {
       provider_id: `provider-${membership.id}`,
     },
   }));
+  subaccounts[0].profiledata.pfp = {
+    resourceId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    renditionKey: "avatar.sq",
+  };
   const links = Array.from({ length: 100 }, (_, offset) => ({
     id: uuid(10_000 + offset),
     verse_id: VERSE_ID,
@@ -303,6 +307,7 @@ test("People is bounded, paginated, deduplicated, Verse-bound, and private-field
   assert.equal(output.members.length, 40);
   assert.equal(output.activePresence.count, 1);
   assert.equal(output.members[0].presence.state, "active");
+  assert.equal(output.members[0].avatarAvailable, true);
   assert.equal(output.members[0].presence.expiresAt, "2026-07-23T18:00:55.000Z");
   assert.equal(output.members[1].presence.state, "offline");
   assert.ok(output.nextCursor);

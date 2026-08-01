@@ -40,7 +40,8 @@
 /* ── Root + local token layer ───────────────────────────────────────────── */
 .rd {
   /* "Ink Archive" is the Reader recipe's FIXED signature surface + typography
-   * (blueprint §5). The generic verse design tokens (--rora-bg-*/--rora-font-*)
+   * (blueprint §5). The generic verse design tokens (`--rora-bg-*` and
+   * `--rora-font-*`)
    * only express cool "midnight/inter"-family styles — there is no warm
    * editorial surface or Cormorant/Spectral font option in the token tables — so
    * deferring the canvas + type to them repaints the archive blue with a plain

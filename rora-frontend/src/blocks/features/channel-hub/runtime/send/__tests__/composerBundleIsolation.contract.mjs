@@ -52,9 +52,21 @@ check(!composerComponents.includes("/verses/chat/send"), "composer components ne
 check(!r4bModules.includes("localStorage") && !r4bModules.includes("sessionStorage"), "R4B session/hook/adapter/access modules persist nothing");
 check(!session.includes("randomUUID") && !hook.includes("randomUUID") && !adapter.includes("randomUUID"), "R4B binding modules never generate an action UUID (controller owns identity)");
 
-// 3 — attachment access is deliberate-only and retains no URL
-check(messageList.includes("onClick={() => onOpenAttachment") && !messageList.includes("useEffect"), "attachment access fires only on deliberate activation (no auto-fetch on render)");
-check(accessController.includes("openUrl(capability?.url)") && !/state\.set\([^)]*\.url/.test(accessController), "the access controller hands the URL to the opener and never stores it in state");
+// 3 — files remain deliberate-open; inline images consume the authorized
+// capability into a revocable local blob URL. No signed URL enters state.
+check(
+  messageList.includes("onLoadAttachmentPreview")
+    && messageList.includes("preview.objectUrl")
+    && messageList.includes("onOpenAttachment?."),
+  "files use deliberate Open while image attachments render from authorized local previews",
+);
+check(
+  accessController.includes("loadImageBlob(capability?.url")
+    && accessController.includes("createObjectUrl(blob)")
+    && !/state\.set\([^)]*capability[^)]*\.url/.test(accessController)
+    && !/previews\.set\([^)]*capability[^)]*\.url/.test(accessController),
+  "signed attachment capability is consumed immediately; observable preview state stores only a local blob URL",
+);
 
 // 4 — reliable entrypoint enters the bundle through ONE Switchboard branch
 check((runtime.match(/useReliableComposer\(/g) || []).length === 1, "exactly one reliable composer mount in the runtime");

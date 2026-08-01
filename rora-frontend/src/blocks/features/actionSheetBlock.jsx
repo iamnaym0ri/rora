@@ -16,7 +16,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import CommandPanelBlock from "./commandPanelBlock.jsx";
-import ChannelHubAccountSheet from "./channelHubAccount/ChannelHubAccountSheet.jsx";
+// Channel Hub Profile Overlay V1 — the `channelHubAccount` sheet variant is
+// RETIRED. Channel Hub member profiles now render through the canonical
+// recipe-owned overlay (`channel-hub/profile/`), which owns its own dialog
+// semantics and responsive form. This primitive is untouched for its other
+// sheets; only the account-card body left.
 import {
   buildRecipeStatsRows,
   buildRecipeSupportRows,
@@ -2808,7 +2812,6 @@ const SHEET_REGISTRY = {
   deferredFeature:    { title: "Feature status",         Component: DeferredFeatureSheet },
   memberList:         { title: "Members",                Component: MemberListSheet },
   memberModeration:   { title: "Member tools",           Component: MemberModerationSheet },
-  channelHubAccount:  { title: "Member account",         Component: ChannelHubAccountSheet },
   supportStatus:      { title: "Support status",         Component: SupportStatusSheet },
   recipeDiagnostics:  { title: "Recipe diagnostics",     Component: RecipeDiagnosticsSheet },
   verseStats:         { title: "Verse activity",         Component: VerseStatsSheet },

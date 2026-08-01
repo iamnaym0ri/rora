@@ -39,6 +39,7 @@ import RestrictedComposerBlock from "./features/restrictedComposerBlock.jsx";
 import SuggestedChannelsBlock from "./features/suggestedChannelsBlock.jsx";
 import ActionSheetBlock from "./features/actionSheetBlock.jsx";
 import CommandPanelBlock from "./features/commandPanelBlock.jsx";
+import DesignStudioRuntimeHost from "./features/designStudioRuntimeHost.jsx";
 import ChannelTopTabsBlock from "./features/channelTopTabsBlock.jsx";
 import ChannelPillsBlock from "./features/channelPillsBlock.jsx";
 import BottomTabsBlock from "./features/bottomTabsBlock.jsx";
@@ -137,6 +138,9 @@ const blockPayload = {
   // overlay parity, but also registered here so a Verse can host the
   // panel directly if it ever needs to render it inline.
   commandPanel:        CommandPanelBlock,
+  // DS-R4 sanctioned production edge. This host is intentionally tiny; the
+  // Studio implementation remains behind its React.lazy import.
+  designStudioRuntime: DesignStudioRuntimeHost,
   channelTopTabs:      ChannelTopTabsBlock,
   channelPills:        ChannelPillsBlock,
   bottomTabs:          BottomTabsBlock,

@@ -18,6 +18,9 @@ const read = (rel) => fs.readFileSync(path.join(CH, rel), "utf8");
 const runtime = read("runtime/SwitchboardRuntime.jsx");
 const shell = read("switchboard/SwitchboardShell.jsx");
 const stage = read("switchboard/SwitchboardStage.jsx");
+// The People / Material / Refer triggers live in the domain mast's context
+// island, stacked above the dock island they open.
+const mast = read("switchboard/SwitchboardDomainMast.jsx");
 const pane = read("switchboard/SwitchboardContextPane.jsx");
 const peopleView = read("switchboard/SwitchboardPeopleView.jsx");
 const materialView = read("switchboard/SwitchboardMaterialView.jsx");
@@ -26,7 +29,7 @@ const states = read("switchboard/SwitchboardContextStates.jsx");
 const adapter = read("switchboard/contextPresentationAdapter.js");
 const controlAdapter = read("runtime/context/contextControlAdapter.js");
 
-const views = [peopleView, materialView, referenceView, states, adapter, pane, stage].join("\n");
+const views = [peopleView, materialView, referenceView, states, adapter, pane, stage, mast].join("\n");
 
 let passed = 0;
 const failures = [];
@@ -54,13 +57,24 @@ check(!adapter.includes("atob") && !adapter.includes("btoa") && !adapter.include
 // 4 — one contextual surface owner; controller drives open/close; scope safety
 check(runtime.includes("context={contextForShell}"), "the runtime passes one context object to the shell");
 check(shell.includes("actions?.open?.(id)") && shell.includes("actions?.close?.()"), "the shell drives the one controller open/close from its single surface owner");
-check(shell.includes("channelChanged") && shell.includes("setOpenContext(null)"), "the shell closes/clears the surface on scope change (no stale cross-scope content)");
+check(shell.includes('if (nextView === "floor")') && shell.includes("setOpenContext(null)"), "the shell drops the surface when the channel scope is gone (the Floor)");
+// Switching between channels keeps the surface open but must never show the
+// previous channel's content: the controller clears every pane when its owner
+// re-binds, and the re-open is issued by that owner AFTER the re-bind, keyed on
+// the new room/channel — never by the shell, whose effects run first.
+check(
+  runtime.includes("if (!requestedPane) return;")
+  && runtime.includes("contextController.open(requestedPane)")
+  && runtime.includes("contextRoomId, contextChannelId, requestedPane"),
+  "the surface re-opens only after the controller re-binds the new scope (no stale cross-scope content)",
+);
 check((pane.match(/SwitchboardContextPane/g) || []).length >= 1 && shell.includes("<SwitchboardContextPane"), "exactly one contextual surface owner (SwitchboardContextPane)");
 
 // 5 — focus + keyboard discipline lives at the surface owner
 check(pane.includes('e.key === "Escape"') && pane.includes("closeRef.current.focus()"), "Escape closes and focus enters the surface");
 check(shell.includes("returnFocusRef") && shell.includes("el.focus"), "closing restores focus to the initiating trigger");
-check(stage.includes("aria-expanded={active}"), "context triggers expose expanded/selected state");
+check(mast.includes("aria-expanded={active}"), "context triggers expose expanded/selected state");
+check(!stage.includes("ContextToggle"), "the stage masthead owns no context trigger (one trigger group, in the mast island)");
 
 // 6 — legacy fallback for the R3 standalone harness is preserved in the views
 check(peopleView.includes("Legacy R3 standalone-harness path"), "People view preserves the legacy envelope path");

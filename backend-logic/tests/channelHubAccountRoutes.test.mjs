@@ -809,20 +809,15 @@ describe("PATCH /verses/:verseId/accounts/me", () => {
     expect(res.status).toBe(403);
   });
 
-  test("active member can patch displayName", async () => {
+  test("active member receives the explicit legacy-writer retirement contract", async () => {
     seed();
     const res = await request(buildApp(200))
       .patch("/verses/7/accounts/me")
       .send({ displayName: "Renamed" });
-    expect(res.status).toBe(200);
-    expect(res.body.ok).toBe(true);
-    expect(res.body.changedFields).toContain("displayName");
-    expect(res.body.account.displayName).toBe("Renamed");
-    expect(mocks.verseModel.updateProfileDataForSubAccId).toHaveBeenCalledWith(
-      41,
-      expect.objectContaining({ displayName: "Renamed" }),
-      { verseId: 7, userId: 200 },
-    );
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe("CHANNEL_HUB_PROFILE_LEGACY_WRITE_RETIRED");
+    expect(res.body.canonicalPath).toBe("/verses/7/channel-hub/profile/me");
+    expect(mocks.verseModel.updateProfileDataForSubAccId).not.toHaveBeenCalled();
   });
 
   test("inconsistent membership cannot mutate a foreign subaccount", async () => {
@@ -833,8 +828,8 @@ describe("PATCH /verses/:verseId/accounts/me", () => {
       .patch("/verses/7/accounts/me")
       .send({ displayName: "Must not persist" });
 
-    expect(res.status).toBe(404);
-    expect(res.body.error).toMatch(/Subaccount not found for this verse/);
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe("CHANNEL_HUB_PROFILE_LEGACY_WRITE_RETIRED");
     expect(mocks.verseModel.updateProfileDataForSubAccId).not.toHaveBeenCalled();
   });
 
@@ -914,7 +909,7 @@ describe("PATCH /verses/:verseId/accounts/me", () => {
     expect(res.body.reason).toBe("invalid_field");
   });
 
-  test("compact policy drops disallowed optional bio/banner", async () => {
+  test("compact-policy payload still cannot reach the retired writer", async () => {
     seed({
       verseOpts: {
         style: "discord_compact",
@@ -926,52 +921,36 @@ describe("PATCH /verses/:verseId/accounts/me", () => {
     const res = await request(buildApp(200))
       .patch("/verses/7/accounts/me")
       .send({ bio: "not allowed", banner: "https://example.com/b.png" });
-    expect(res.status).toBe(200);
-    expect(res.body.changedFields).not.toContain("bio");
-    expect(res.body.changedFields).not.toContain("banner");
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe("CHANNEL_HUB_PROFILE_LEGACY_WRITE_RETIRED");
+    expect(mocks.verseModel.updateProfileDataForSubAccId).not.toHaveBeenCalled();
   });
 
-  test("audit event fires with channel_hub_account.updated for displayName patch", async () => {
+  test("retired display-name writer emits no legacy audit", async () => {
     seed();
     const res = await request(buildApp(200))
       .patch("/verses/7/accounts/me")
       .send({ displayName: "NewName" });
-    expect(res.status).toBe(200);
-    expect(mocks.audit.recordVerseAuditEvent).toHaveBeenCalledWith(
-      expect.objectContaining({
-        eventType: "channel_hub_account.updated",
-        entityType: "channel_hub_subaccount",
-        metadata: expect.objectContaining({
-          changedFields: expect.arrayContaining(["displayName"]),
-        }),
-      }),
-    );
+    expect(res.status).toBe(409);
+    expect(mocks.audit.recordVerseAuditEvent).not.toHaveBeenCalled();
   });
 
-  test("audit event uses media_updated for pfp-only patch", async () => {
+  test("retired media writer emits no legacy audit", async () => {
     seed();
     const res = await request(buildApp(200))
       .patch("/verses/7/accounts/me")
       .send({ pfp: "https://example.com/new.png" });
-    expect(res.status).toBe(200);
-    expect(mocks.audit.recordVerseAuditEvent).toHaveBeenCalledWith(
-      expect.objectContaining({
-        eventType: "channel_hub_account.media_updated",
-      }),
-    );
+    expect(res.status).toBe(409);
+    expect(mocks.audit.recordVerseAuditEvent).not.toHaveBeenCalled();
   });
 
-  test("audit event uses links_updated for links-only patch", async () => {
+  test("retired links writer emits no legacy audit", async () => {
     seed();
     const res = await request(buildApp(200))
       .patch("/verses/7/accounts/me")
       .send({ links: [{ label: "Site", url: "https://example.com" }] });
-    expect(res.status).toBe(200);
-    expect(mocks.audit.recordVerseAuditEvent).toHaveBeenCalledWith(
-      expect.objectContaining({
-        eventType: "channel_hub_account.links_updated",
-      }),
-    );
+    expect(res.status).toBe(409);
+    expect(mocks.audit.recordVerseAuditEvent).not.toHaveBeenCalled();
   });
 
   test("patch rate-limit denies with 429 and correct keyspace", async () => {
@@ -1056,7 +1035,7 @@ describe("legacy Channel Hub profile settings siblings", () => {
     );
   }
 
-  test("PATCH delegates profile fields to the active policy and persists only the authoritative result", async () => {
+  test("PATCH settings profile sibling returns the canonical-path retirement response", async () => {
     seedCompactPolicy();
     const res = await request(buildApp(200))
       .patch("/verses/settings")
@@ -1070,12 +1049,9 @@ describe("legacy Channel Hub profile settings siblings", () => {
         },
       }));
 
-    expect(res.status).toBe(200);
-    expect(res.headers.deprecation).toBe("true");
-    expect(mocks.state.subaccounts.get(41).profiledata.displayName).toBe("Allowed Rename");
-    expect(mocks.state.subaccounts.get(41).acc_settings.verse_settings.profile.displayName).toBe(
-      "Allowed Rename",
-    );
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe("CHANNEL_HUB_PROFILE_LEGACY_WRITE_RETIRED");
+    expect(res.body.canonicalPath).toBe("/verses/7/channel-hub/profile/me");
     expectDisallowedProfilePreserved();
   });
 
@@ -1095,8 +1071,8 @@ describe("legacy Channel Hub profile settings siblings", () => {
         },
       }));
 
-    expect(res.status).toBe(200);
-    expect(mocks.state.subaccounts.get(41).profiledata.displayName).toBe("PUT Rename");
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe("CHANNEL_HUB_PROFILE_LEGACY_WRITE_RETIRED");
     expectDisallowedProfilePreserved();
   });
 
@@ -1106,7 +1082,8 @@ describe("legacy Channel Hub profile settings siblings", () => {
       .post("/verses/settings/path")
       .send(settingsBody({ path: "profile.bio", value: "must-not-write" }));
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe("CHANNEL_HUB_PROFILE_LEGACY_WRITE_RETIRED");
     expectDisallowedProfilePreserved();
   });
 
@@ -1116,7 +1093,8 @@ describe("legacy Channel Hub profile settings siblings", () => {
       .post("/verses/settings/reset")
       .send(settingsBody({}));
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe("CHANNEL_HUB_PROFILE_LEGACY_WRITE_RETIRED");
     expectDisallowedProfilePreserved();
   });
 
@@ -1126,7 +1104,8 @@ describe("legacy Channel Hub profile settings siblings", () => {
       .post("/verses/settings/path/delete")
       .send(settingsBody({ path: "profile.bio" }));
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe("CHANNEL_HUB_PROFILE_LEGACY_WRITE_RETIRED");
     expectDisallowedProfilePreserved();
   });
 

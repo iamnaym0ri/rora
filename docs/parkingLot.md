@@ -1,1125 +1,768 @@
-Variant Layer Phase 4A-R4A2 — Codex 5.6 Sol Private Attachment Lifecycle and Reliable-Send Completion
+# Channel Hub Recipe — Profile Overlay Blueprint
 
-doc_key: variant_layer_phase_04a_r4a2_codex_private_attachment_lifecycle
+**Design key:** `channel_hub_recipe_profile_overlay_v1`
+**Design artifacts:** `Channel Hub Profile Overlay.html` (project canvas) · `Channel Hub Profile Overlay (standalone).html` (single-file interactive review build)
+**Status:** design + logical blueprint complete · production implementation **not** performed
+**Later executor:** Claude Code Opus 5 · **three passes maximum** (§26)
+**Visual authority:** the final polished Channel Hub Switchboard screenshots
+**Quality reference only:** the supplied Discord profile (hierarchy and editing integration — nothing copied)
+**Companions:** `CHANNEL_HUB_SUBACCOUNT_BLUEPRINT.md` (existing subaccount contract) · `CHANNEL_HUB_CORRECTIVE_REPORT.md` (token/geometry corrections) · `CHANNEL_HUB_V3A_RECIPE_BLUEPRINT_UPDATE.md`
 
-Executor: Codex 5.6 Sol
+---
 
-Execution style: one fresh context window; inspect completely before editing; implement autonomously inside this boundary; stop with a complete report
+## 0 · Naming honesty and evidence discipline
 
-Phase: R4 reliability lane A, attachment completion tranche (R4A2)
+This document names **semantics**, not shipped identifiers, unless the identifier is quoted from an existing project document or from an existing certified contract. Where an existing document proposed a name (for example the endpoints and service helpers in `CHANNEL_HUB_SUBACCOUNT_BLUEPRINT.md` §12) that proposal is marked as a proposal.
 
-Predecessor status: R0–R3 GREEN · R4A1 durable text lane GREEN within scope / overall YELLOW because Attach is unavailable
+Anything that must be confirmed against the repository before code is written is listed once, explicitly, in **§27 · RECON items**. Implementation must not invent architecture to fill a gap; it must resolve the recon item. Where this blueprint touches an **already-certified** contract — paint angle semantics, the analytic contrast authority, the sanctioned colour formats, the presence vocabulary — the certified contract wins over any convenience this design might prefer.
 
-R4A1 report authority: doc key variant_layer_phase_04a_r4a_codex_reliable_send_authority_report
+Conflict resolution order used throughout: existing certified contracts → owner direction in the brief → the final polished Switchboard screenshots → existing Rora architecture and authority constraints → Discord as inspiration → the legacy modal as evidence of existing data only.
 
-Required R4A1 migration: backend-logic/scripts/sql/2026-07-22_variant_layer_phase4a_r4a_reliable_channel_hub_send.sql
+---
 
-Recorded R4A1 migration SHA-256: aff50426418e75736e80f1e5170c0960056b098a081f44f3225ce32fad0f4e76
+## 1 · Product intent
 
-Production status: neither R4A1 code nor its migration is deployed/applied. Preserve the recorded migration unchanged and layer R4A2 additively after it.
+The Channel Hub profile is **the recipe-owned representation of one member inside one Verse**. It is a person, presented: banner, picture, name, identifier, voice, a little humanity about what they listen to, the membership facts that give them context here, and — for the person themselves — the ability to change all of that without leaving the profile.
 
-Implementation authority: private attachment staging; actor/Verse/target/action binding; server-owned object keys; upload validation; relational finalization with the reliable message receipt; replay safety; expiry/orphan cleanup; committed-object protection; authorized signed-on-read access; pure frontend attachment transport/controller extensions; disposable PostgreSQL and storage failure proof; legacy compatibility; tests; and the R4A2 report
+It is **not**: a global Rora social profile · a universal profile adapter · a second account system · another Command Panel · another Design Studio · a permission or role editor · a settings modal · a Discord clone.
 
-Presentation authority: none. R4B owns composer mounting, progress/failure presentation, responsive behavior, and visual polish.
+Acceptance is behavioural, not decorative. The profile is right when identity is immediate, editing feels like the profile revealing its own construction, personalisation is powerful but bounded, an ordinary viewer gets a complete profile with no empty controls, and every authority boundary is obvious without being explained.
 
-Production authority: none
+### 1.1 What replaces what
 
-Commit/push/deploy instruction: do not commit, push, deploy, apply either migration to production, create a production bucket, change flags/presentation values, or use an authenticated production session.
+The existing member-account modal (the account card rendered inside the shared action-sheet primitive, with its five per-style card layouts, per-field pencils and links editor) is replaced **as presentation only**. Its storage, serializer, patch path, moderation hooks, audit events, self-heal and roster refresh all stay exactly where they are (§20).
 
-Required result: complete the attachment lifecycle that R4A1 deliberately refused so one private staged attachment can be uploaded, verified, fingerprinted, atomically bound to exactly one reliable message, replayed without duplication, accessed only through current message-read authority, and cleaned safely when abandoned—without persisting a public/signed URL, using the legacy public/local fallback, or letting cleanup delete a committed object
+The Channel Hub profile renderer is **canonical**: Channel Hub renders member profiles through it, with no environment switch, no runtime feature flag, and no per-instance toggle back to the retired presentation. Reverting is an ordinary reviewed source/version rollback, not a product surface (§19.2).
 
-0. Director's instruction
+---
 
-R4A1 made the correct safety decision: it completed reliable text sending and refused Attach because the legacy uploader is not a lifecycle. This tranche builds that lifecycle before Opus activates the composer.
+## 2 · Ownership topology
 
-R4A2 is not a second sender. It extends the one R4A1 reliable protocol.
+```
+Channel Hub Shape Contract (DS-R5, later)
+  → profile surface key · renderer key · viewer scopes
+  → sanctioned safe fields · placement · responsive sizing
+  → recipe default presentation · permitted personal appearance capability
 
-Preserve these R4A1 invariants:
+Account / Profile Authority (existing)
+  → profile content · self-vs-other policy · field editability
+  → validation · serialization · the one canonical profile patch
 
-one deliberate send action → one stable UUID;
+Resource Core (existing)
+  → avatar & banner resource identity · access + safe renditions
+  → moderation state · replacement / removal lifecycle
 
-same action and same fingerprint → created or durable replay of one canonical message;
+Structured Paint Authority (existing)
+  → the closed paint schema · the sanctioned colour formats
+  → paintContrastLowerBound (analytic accessibility decision)
 
-same action and changed semantic payload → terminal conflict;
+Command & Member Authority (existing)
+  → owner / moderator actions against another member
+  → NO authority to edit that member's profile content
 
-server authority before every durable or storage side effect;
+Channel Hub Recipe Renderer (this design)
+  → composition · integrated view/edit experience
+  → no database, no permission model, no cache of its own
+```
 
-message + receipt are relationally atomic;
+**Forbidden duplication.** A second profile service · a new authentication identity · a global profile-rendering adapter · a client-owned permission model · direct database writes from components · storage paths or signed URLs in the payload · a new role system · a second moderation owner · a second contrast or paint validator · client-owned design state · profile content inside Config Core.
 
-the selected-stage message source remains canonical;
+---
 
-frontend state remains bounded and memory-only;
+## 3 · Visual system
 
-legacy /verses/chat/send remains untouched;
+Calibrated from the polished Switchboard: warm near-black surfaces in three tones, one amber accent used sparingly, one presence green, warm off-white text in three tiers, a serif display voice for names and room titles, and mono for every stamp, coordinate and count. Hairline-bordered cards on a darker wall. Role chips are tinted outlines; solid role pills are forbidden (they compete with the accent).
 
-Switchboard composer remains unmounted until R4B.
+| Role | Value | Maps to |
+|---|---|---|
+| overlay backdrop | `#0a0a0c` | `--rora-bg-base` |
+| overlay shell | `#0e0e11` | profile card surface |
+| inspector / popover | `#14141a` | `--rora-bg-elevated` |
+| save bar | `#1a1a21` | second elevation |
+| text | `#f1ece3` | `--rora-text` |
+| dim / faint | 62% / 36% of text | `--rora-text-dim` / `--rora-text-faint` |
+| hairline / strong | 8% / 16% of text | `--rora-hairline` / `-strong` |
+| accent | `#e08b3e` on ink `#170e05` | `--rora-accent` / `--rora-accent-ink` |
+| presence / ok | `#7fc79a` | `--rora-ok` |
+| caution | `#d8b06a` | elevated severity |
+| destructive / invalid | `#d0606b` | `--rora-restriction` |
 
-Build attachments as an extension of the frozen action payload. Do not accept a file URL from the client. Do not reuse the reliable lane's legacy permanent local/public fallback. Do not make a storage upload itself mean that a message was sent.
+**Type.** Newsreader 400 at 34/1.12 for the display name; Newsreader 300 italic at 16.5 for the listening note; Inter 400 at 14.5/1.62 for biography and values; Inter 500/600 at 12–13 for labels; JetBrains Mono at 9.5/.16em for section stamps and at 11.5/.06em for the identifier. The standalone review build ships no webfont bytes and falls back to a Georgia-class serif, the system UI sans and the system mono; the composition is designed to survive that substitution.
 
-The intended lifecycle is:
+**Geometry.** Radius family inherited from the recipe: card 16, panel 12, row 10, glyph 8 (phone sheet 20 on the top corners). Avatar 104px at radius 32, overlapping the banner by 46px. Banner 172 / 150 / 132 (desktop / tablet / phone). Overlay 880 in view, 1040 in edit, transitioning in 200ms — instant under reduced motion. Focus ring is 2px base plus 2px accent on every interactive element, including swatches, stops, the angle dial and sliders.
 
-an authorized actor initializes/stages one attachment for one exact Verse/room/channel/action;
+**Accent discipline.** Amber appears on exactly five things: the primary action, the active inspector tab, dirty markers, edit-mode construction tags, and the focus ring. The member's canvas may be any sanctioned paint; the chrome never follows it.
 
-the backend stores it under a server-generated opaque key in sanctioned private storage;
+### 3.1 Composition (directional, proven in the artifacts)
 
-the backend verifies actual bytes/type/hash and marks the stage ready;
+Desktop view: banner band → identity band (avatar overlapping, name, identifier, role/you/presence chips) → an asymmetric split of a wide **voice** column (biography, then the membership ledger bottom-aligned) and a narrow **listening** panel → a subordinate action rail with the identifier repeated as a quiet coordinate. Edit widens the same plate: the left column becomes a live preview with construction tags, the right becomes a four-group inspector, and a single save bar spans the bottom.
 
-reliable Send fingerprints the immutable verified stage;
+**Forbidden here:** generic dashboard cards · a tall stack of unrelated inputs · pill soup · gradients in the chrome · neon or gamer clichés · glassmorphism (only the banner-overlay controls get a translucent plate, for legibility) · dead space · tiny metadata · widget boards · a miniature Command Panel · the legacy modal's visual language.
 
-PostgreSQL atomically creates/replays the message receipt and binds the stage to the canonical message;
+---
+
+## 4 · Information hierarchy
+
+1. **Banner + avatar** establish identity.
+2. **Display name** is the primary textual identity (and the dialog's accessible label).
+3. **Identifier** is secondary and always wraps rather than truncates — it is the disambiguator.
+4. **Role and membership** give Channel Hub context (chips + ledger).
+5. **Biography** is the member's voice.
+6. **Music** adds a compact human layer.
+7. **Actions** are last and quietest.
+
+Absent is absent: a member with no banner, no avatar, no bio and no music still produces a complete, composed profile — no placeholders, no "no bio yet", no dashed CTA aimed at other people. Withheld is different from absent and says so once, without a reason (§7).
+
+---
+
+## 5 · Component hierarchy
+
+```
+ChannelHubProfileOverlay          shell: dialog semantics, focus containment,
+                                  escape ladder, view↔edit width transition
+  ProfileBannerBand               rendition, empty band, close, banner tools (edit)
+  ProfileCanvasLayer              structured paint + legibility scrim
+  ProfileIdentityBlock            avatar + presence, name (h2), identifier, chips
+  ProfileVoice                    biography, clamp at 5 lines with in-place expand
+  ProfileLedger                   member since · identity scope · membership state
+  ProfileMusicPanel               note, ranked artists, genre shelves (or nothing)
+  ProfileActionRail               one button per action descriptor, severity-styled
+  ProfileEditInspector            desktop: Identity · About · Music · Canvas
+  ProfileEditStack                ≤768: preview/edit segment + ordered sections
+    ProfileMediaControl           select · reframe · remove · pending · failure
+    ProfilePaintStudio            kinds, curated swatches, stops, angle, focal, contrast
+  ProfileSaveBar                  dirty count · reset · cancel · save (one save, ever)
+  ProfileSkeleton / Tombstone / Strips
+
+useChannelHubProfile              the state machine (§12), one draft, abort,
+                                  stale suppression, save, conflict, focus return
+profileTransport                  one projection request per explicit open
+toProfileView                     safe adapter: whitelist in, unknown keys dropped
+memberActionDispatcher            confirmation · pending · result · focus after
+```
+
+Presentation is pure: it renders descriptors and emits intents. No component asks what a permission is; none of them can, because capability never reaches them as anything but a list of allowed field paths and a list of allowed actions.
+
+---
+
+## 6 · Viewer & authority matrix
+
+Authority is server-issued: `viewer.relationship`, `viewer.editableFields[]`, `viewer.availableActions[]`. A visible role chip grants nothing.
+
+| Viewer | Projection | Content editing | Canvas editing | Member actions |
+|---|---|---|---|---|
+| Self | viewer-safe self projection (own withheld content returned) | permitted fields only | permitted | self actions only |
+| Verse owner → other member | safe non-self projection | **forbidden** | **forbidden** | server-authorized owner actions |
+| Delegated moderator → other member | safe non-self projection | **forbidden** | **forbidden** | server-authorized delegated subset |
+| Ordinary member | safe member projection | forbidden | forbidden | sanctioned social actions only |
+| Public / limited viewer | policy-filtered projection | forbidden | forbidden | none unless explicitly sanctioned |
+| Removed / restricted target | tombstone; content not loaded | forbidden | forbidden | server-declared actions only |
 
-replay never reuploads or rebinds;
+**Self may control:** edit profile · replace/remove banner · replace/reframe/remove avatar · display name · biography · music note, artists, shelves · canvas paint · reset an eligible field · save · cancel. Each control appears only when its field path is present in `editableFields[]`. The identifier is editable only if account policy says so; the default is never (RECON-5).
 
-current read authority returns safe attachment metadata and an authorized short-lived access capability only when requested;
+**Owner / moderator get** a bounded action region (a popover anchored to the action rail) with server-authorized actions: message, manage member, timeout, remove from Verse, ban, inspect an available moderation state. Profile fields stay read-only — no pencils, no dashed outlines, no inspector, no "edit as owner" path anywhere in the surface.
 
-a bounded worker removes expired uncommitted objects but can never delete a committed one.
+**Rules.**
+- Nobody edits another member's profile content. The patch binds actor → own subaccount; any other target is denied and audited.
+- Missing descriptors produce absent or inert controls, never optimistic buttons.
+- Editing authority and moderation authority travel separate paths and never merge in the UI or the API.
+- Authority can change mid-session: the next projection or save carries the new truth, controls go inert immediately, and the draft stays visible and copyable.
+- Hiding is not protecting: anything the client receives is already permitted.
 
-If repository truth requires a bounded variation, preserve the properties above and document it. Do not substitute a broad public bucket or untracked URL to get a GREEN result.
+---
 
-Stop after the R4A2 report. Do not begin R4B.
+## 7 · Viewer-safe payload contract
 
-0.1 Fresh-window project context
+Semantic envelope (`kind: channel_hub.member_profile`, `version: 1`). Field names in the repository may differ; the serializer and the safe adapter own the mapping and it is recorded in pass 1.
 
-This assignment will run in a fresh executor window. The following context is binding orientation, not optional background.
+```
+verseId · subaccountId            identity is always (verseId, subaccountId)
 
-Rora and the Variant Layer
+identity
+  displayName                     required · 1–80
+  publicIdentifier?               server-owned · omitted in opaque mode
+  avatarAvailability              available | absent | unavailable
+  avatarDescriptor?               { resourceId, rendition, focalPoint? }
+  bannerAvailability              available | absent | unavailable
+  bannerDescriptor?               { resourceId, rendition, focalPoint? }
 
-Rora's Self-Verses are intended to feel like complete personal domains: as if a platform company built an entire application for one individual, while a distant Rora identity still survives across traversal. A Verse is not a standalone monolith. It composes shared Rora systems—identity/subaccounts, Config Provider, Command Panel, Resources, presence, profiles, moderation, navigation, storage, and later roles/capabilities—through a recipe-specific presentation and relationship contract.
+content
+  bio?                            ≤400 plain text
+  music?                          { note?, favoriteArtists[≤5], favoriteGenres[≤5] }
 
-The Variant Layer exists so one recipe can produce deeply distinct Verses without splitting authority across scattered frontend state. Phase 3 established the canonical configuration/provider/write/rollback/invalidation/ID-first/fallback infrastructure. Recipe runtime code must consume those sanctioned sources rather than recreate configuration authority.
+membership
+  displayRole?                    owner | moderator | member   (label only)
+  joinedAt?                       only when viewer policy permits
+  membershipState?                active | restricted | removed
+  presence?                       active | unknown   (authoritative vocabulary;
+                                  any richer state requires RECON-7)
 
-Why Channel Hub is being rebuilt
+appearance
+  profileBackgroundPaint?         structured paint (§10) — never a CSS string
+  appearanceSource                recipe_default | verse_resolved | member_override
 
-Channel Hub was Rora's first recipe and its original implementation became visually Discord-like, structurally scattered, and burdened with duplicate owner/design/Command controls. Phase 4A is rebuilding it to the quality of later recipes before its final recipe constitution is written and frozen.
+viewer
+  relationship                    self | owner | moderator | member | restricted | unavailable
+  editableFields[]                dotted field paths the ACTOR may write
+  availableActions[]              { id, label, severity, confirm? }
 
-The accepted canonical direction is Switchboard:
+freshness
+  generatedAt                     ISO instant
+  profileRevision                 monotonic concurrency coordinate (or equivalent)
+```
 
-lively, multitasking, capable, and deliberately complex;
+**Presence vocabulary.** The profile renders only the presence states the platform authoritatively owns today: `active`, and `unknown` (which renders no presence affordance at all). This design introduces **no** idle, away, busy, offline or custom status state. If a richer vocabulary is wanted later it needs a named owner and a canonical source first (RECON-7); until then a profile with unknown presence is simply a profile without a presence dot, and the composition is designed to be complete that way.
 
-a communications domain organized into rooms/channels without looking like Discord;
+**Never in the payload:** email · auth or user identifiers · session/provider data · internal ids that are not public identifiers · storage buckets, object paths, keys, signed or long-lived URLs · moderation reasons or policy internals · any field the viewer may not see · authority internals · anything from Config Core.
 
-domain-first, anchored in the Verse owner's identity;
+**Bounded:** the entire projection is capped (bio 400, note 160, five artists ≤48 each, five genres ≤24 each, ≤5 paint stops, ≤8 action descriptors). Oversized or malformed values are rejected or dropped server-side per §13 and never forwarded.
 
-a living wall of activity feeding one focused conversation stage;
+**Unknown keys** are dropped by the safe adapter before presentation, so a server that starts sending something new cannot leak it into the DOM.
 
-contextual People/Material/Reference surfaces rather than permanent rails;
+### 7.1 Field ledger
 
-one universal Rora Command Panel, never a Channel-Hub-specific duplicate;
+| Field | Canonical owner | Visible to | Editable by | Validation | Durable home | Absence |
+|---|---|---|---|---|---|---|
+| `identity.displayName` | Account/Profile Authority | permitted viewers | self | 1–80, trimmed, plain text, moderated | subaccount profile record (existing) | required |
+| `identity.publicIdentifier` | server identifier issuer | per identifier mode | nobody by default (RECON-5) | server-generated only | subaccount metadata (existing) | hidden in opaque mode |
+| `identity.avatarDescriptor` | Resource Core | permitted viewers | self | resource exists · actor may use · not moderated · focal point strictly valid | descriptor on the profile record | initial-letter fallback |
+| `identity.bannerDescriptor` | Resource Core | permitted viewers | self | as avatar | descriptor on the profile record | plain textured band |
+| `content.bio` | Account/Profile Authority | permitted viewers | self | ≤400, plain text, links stripped, moderated | profile JSON (existing key — RECON-1) | section omitted |
+| `content.music.note` | Account/Profile Authority | permitted viewers | self | ≤160, no URLs, moderated | profile JSON · recipe-owned key (RECON-1) | line omitted |
+| `content.music.favoriteArtists[]` | Account/Profile Authority | permitted viewers | self | ≤5 · ≤48 each · trimmed · deduped · blanks dropped | profile JSON · recipe-owned key (RECON-1) | list omitted |
+| `content.music.favoriteGenres[]` | Account/Profile Authority | permitted viewers | self | ≤5 · ≤24 each · trimmed · deduped | profile JSON · recipe-owned key (RECON-1) | list omitted |
+| `membership.displayRole` | Membership authority | permitted viewers | nobody | enum | membership record (existing) | chip omitted |
+| `membership.joinedAt` | Membership authority | policy-gated | nobody | ISO date | membership record (existing) | ledger entry omitted |
+| `membership.membershipState` | Membership authority | permitted viewers | nobody | enum | membership record (existing) | treated as active |
+| `membership.presence` | presence authority | permitted viewers | nobody | `active` \| `unknown` only (RECON-7) | live, not stored on the profile | no presence affordance |
+| `appearance.profileBackgroundPaint` | Account/Profile Authority (recipe-sanctioned preference) | permitted viewers | self | structured schema + analytic contrast gate (§10) | profile JSON · recipe-owned key (RECON-1) | inherits resolved treatment |
+| `appearance.appearanceSource` | resolver | permitted viewers | n/a | enum | derived | `recipe_default` |
+| `viewer.editableFields[]` | server policy | self only | n/a | subset of a fixed whitelist | derived per request | empty ⇒ no edit affordance |
+| `viewer.availableActions[]` | Command/member authority | acting viewer | n/a | known ids only | derived per request | empty ⇒ neutral note, no ghosts |
+| `freshness.profileRevision` | canonical writer | acting viewer | n/a | monotonic | profile record | absent ⇒ RECON-2 |
 
-dark-neutral, restrained ember, energetic without begging for attention;
+---
 
-responsive recomposition rather than squeezed desktop columns.
+## 8 · Integrated editing model
 
-The current default relationship intent is community-oriented owner + audience: members can participate in open channels, while Verse identity/administration remains owner-authoritative. Later phases may introduce owner-with-members, roles, delegated Command access, and mutable relationship contracts. R4A2 must not invent those capabilities.
+Editing happens inside the profile. There is no hand-off to the legacy editor and no separate settings route. The transition is the profile **widening and revealing its construction**: the plate grows 880 → 1040, the left column becomes a live preview with small mono construction tags on each editable region (avatar, display name, banner, biography, music, canvas), and the right becomes an inspector with four groups. One draft, one save bar, one save button in the entire surface.
 
-Completed Phase 4A sequence
+**Desktop (≥1024).** Preview left (banner, identity, voice, music, ledger — all live), inspector right (410 / 344 at 1024) with tabs **Identity · About · Music · Canvas**; dirty groups carry an amber dot. Save bar spans the full width: dirty count, Reset all, Cancel, Save.
 
-Security closure: cross-Verse chat/resource/profile boundaries and direct-table exposure were fixed and deployed before the redesign work.
+**Tablet portrait (≤768) and phone (≤767).** A purpose-built stacked model: a compact identity head (small banner strip, 54px avatar, name, identifier, close), a **Preview | Edit** segment, then ordered sections as accordions (Identity & pictures → About → What I listen to → Profile canvas), one open at a time, with the save bar pinned above the keyboard. Preview shows the draft exactly as another member would see it. No desktop inspector is ever squeezed into a narrow viewport.
 
-R0: mapped the real architecture, system owners, security continuity, and reversible rollout seam.
+**Entering edit.** From the self profile's primary action, or directly when an entry point carries an explicit edit intent and the actor is self and editing is permitted. Entering costs **zero requests** — the projection already carries editability.
 
-R1A: locked public presentation selection, semantic navigation/resume, frontend/backend adapter schemas, control truth, and send/retry reservations.
+**Leaving edit.** Cancel with a clean draft closes immediately. Cancel with a dirty draft always confirms, and the confirmation names what would be lost. The same protection applies to Escape, the close button, backdrop dismissal, drag-dismiss, and target change.
 
-R1B: created deterministic fixture catalogs and visual/responsive/accessibility/control-truth acceptance rules.
+### 8.1 Required edit states
 
-R2: implemented one actor-authorized aggregate wall endpoint with fixed query count, strict cursors, current presence, unread/latest summaries, and no per-card requests.
+clean · dirty · valid changes · invalid field · character limit · locked/read-only field · resource selecting · resource loading · resource failure · valid paint · inaccessible paint · save review · save pending · save accepted · save replayed · save failed with the draft preserved · revision conflict · offline with draft · cancel with unsaved changes · successful reset/removal · authority lost while editing.
 
-R3A: built and owner-approved the isolated Switchboard component system and responsive visual baseline.
+**No save failure, conflict, offline transition or authority loss may erase the local draft.** Every one of these states is reviewable in both artifacts.
 
-R3B: mounted Switchboard behind exactly one sanitized presentationKey branch, integrated the R2 wall and existing selected-stage read/poll/presence owner, added deep-link/resume/history behavior, and preserved complete legacy fallback. The composer remained honestly disabled.
+---
 
-R4A1: implemented the dormant reliable text protocol: one UUID/frozen action, server-authoritative target binding, durable receipt ledger, atomic message+receipt wrapper, created/replayed receipts, same-key conflict detection, lost-response/concurrency proof, bounded memory-only controller, and canonical stage reconciliation. Its overall verdict stayed YELLOW solely because Attach remained unavailable.
+## 9 · Music / "get to know me"
 
-Current R4A1 architecture
+A listening note, not a widget. Bounded shape:
 
-R4A1 added a JSON reliable route at:
+```
+music
+  note?              ≤160 chars, one sentence, no URLs
+  favoriteArtists[]  ≤5 entries, ≤48 chars each
+  favoriteGenres[]   ≤5 entries, ≤24 chars each
+```
 
-POST /verses/:id/channel-hub/messages/send
+**Presentation.** A restrained panel: the note set in serif italic as a quotation, artists as a ranked list with mono ordinals, genres as small mono chips ("shelves"). It sits in the narrow right column on desktop and below the voice on narrow viewports.
 
-It deliberately did not alter the legacy multipart route:
+**Normalisation on save.** Trim each entry; collapse internal whitespace; drop empty entries; drop case-insensitive duplicates preserving first position; enforce caps after trimming; **reject** (never silently truncate) an over-cap note or entry, with a field error naming the field. Order is meaningful and preserved as given.
 
-POST /verses/chat/send
+**Prohibited.** Markup of any kind (stripped and stored as text) · URLs (rejected with a field error) · streaming or listening-status integration · external links · album art · automatic collection · recommendations.
 
-The reliable path delegates to one authoritative service and the unapplied R4A1 PostgreSQL wrapper. The client controller is dormant and excluded from the production bundle. SwitchboardRuntime still supplies unavailable Send/Retry/Attach controls. The existing ChannelStageBlock -> ChatBlock read/poll/presence path remains the canonical committed-message source. R4A2 must extend this design, not create another route family, sender, optimistic history, or poller.
+**Visibility.** Same projection rules as the rest of content: absent ⇒ no container for anyone; withheld by moderation ⇒ one neutral line for others, own content plus a fix path for self.
 
-Why R4A2 exists
+**Serialization & patch.** Music is one object inside the profile patch, validated by the same schema as the rest of the patch, and either fully accepted or fully rejected. Sending `music: null` (or an empty object) is the documented removal, and "Remove this section" in the editor is exactly that.
 
-The legacy uploader stores a permanent public-ish/local-fallback URL and has no actor/action-bound stage record, private finalization fence, expiry worker, compensation, or committed-object protection. Reusing it in the reliable lane would make retries capable of re-uploading and would make attachment ownership unverifiable.
+**Absence in the editor.** Self sees one calm optional prompt inside the Music group — never an empty box on the profile itself, and never a nag for other viewers.
 
-R4A2 therefore builds the missing private lifecycle. It is the remaining reliability work required to promote the combined R4A backend/controller foundation to GREEN.
+**Durability posture.** Music is intended to live as a recipe-owned key inside the profile JSON document that already exists; that ownership is **RECON-1**, not an assumption. Old subaccounts simply have no key: they render without the section, need no backfill, and are never written to until the member edits.
 
-What happens after R4A2
+---
 
-R4B (Opus 4.8): mounts the already-decided controller into the accepted composer and polishes text, stage, progress, Send, Retry, attachment, failure, offline, keyboard, focus, phone, and reconciliation presentation. Opus may not change R4A transaction/identity/storage semantics.
+## 10 · Personal profile canvas (structured paint)
 
-R5: live People, Material, Reference, owner setup, profile/Resource intents, and remaining Command integration.
+The only member-editable visual treatment. It paints the profile canvas — the region behind identity and content inside the overlay — and nothing else. Chrome, typography, spacing, radius, focus and actions continue to inherit the recipe.
 
-R6: final responsive refinement and full accessibility/runtime certification.
+This section **binds to the existing structured-paint authority**. The schema, the sanctioned colour formats, the angle semantics and the accessibility decision are that authority's, not this design's.
 
-R7: secondary dock only if still justified.
+**Schema (structured, never a CSS string):**
 
-Hands-on polish and final recon: owner testing, feature corrections, another microscopic recipe recon, then synthesis and freezing of the Channel Hub recipe/relationship constitution.
+```
+solid            { type, color }
+linear_gradient  { type, angle, stops[2..5] }
+radial_gradient  { type, shape, focalPoint, stops[2..5] }
+stop             { color, position }
+```
 
-No production migration or deployment is needed to execute R4A2 or R4B. Production rollout is a later bounded gate and may batch the completed migrations/code to reduce deployment churn.
+| Constraint | Rule |
+|---|---|
+| stops | 2–5 inclusive; strictly ascending positions; first at 0; last ≤1 |
+| position | 0–1; re-sorted on commit (never mid-drag); out-of-range values fail strict validation |
+| **angle** | **integer, 0 through 360 inclusive. `360` canonicalises to `0`; that is the only canonicalisation. `361`, `-1`, `720` and any non-integer are rejected by strict validation. Modulo wraparound is forbidden — a value outside 0–360 is an error, not a value to be normalised.** |
+| shape | `ellipse` \| `circle` — closed vocabulary |
+| **focalPoint** | `{x, y}`. **The editor UI constrains dragging and stepping to 0–1, so a person cannot author an out-of-range point. A persisted or server-submitted value outside 0–1, non-numeric, or structurally malformed FAILS strict validation and is rejected. It is never silently clamped, and a rejected focal point never becomes a stored value.** |
+| **colour** | **Only the formats the existing structured-paint authority already sanctions. This design introduces no new colour syntax; in particular it does NOT introduce `oklch()`. If recon proves the existing parser and property contract sanction a wider set, the wider set may be used — see RECON-8. Until that evidence exists, the editor emits only the already-supported closed format(s) and the validator rejects everything else.** |
+| canonical form | keys ordered, numbers rounded to the authority's precision, stops sorted; two equal canonical forms are one value and do not mark the draft dirty |
 
-1. Locked product decisions for this tranche
+**Resolution precedence:** recipe profile default → resolved Verse-wide profile treatment → member override → local unsaved preview.
 
-These defaults are authorized so the executor does not stop for avoidable product questions. Prefer an existing stricter governed setting when one is already established.
+### 10.1 Accessibility decision — analytic, whole-field
 
-Storage: use Rora's existing sanctioned Supabase Storage provider in a private bucket. The bucket name is environment-configured. Reliable Attach fails closed when the private provider/bucket is unavailable.
+**The deciding authority is the existing analytic `paintContrastLowerBound`, evaluated across the entire interpolated field of the paint** — not at the stops, and not from a screenshot. A paint is permitted only when that analytic lower bound clears the required ratio for body text, dim text and the focus ring over the whole field, composited with the profile scrim.
 
-No fallback: the reliable lane must never fall back to a public bucket, permanent public URL, local public uploads directory, data URL, or client-selected path.
+- Stop-by-stop inspection and rendered sampling may be used as **supplementary evidence** in tests and in the editor's explanation. **Neither may ever authorize a paint.** A paint that fails the analytic lower bound but happens to pass sampling is rejected.
+- An **indeterminate** analytic result is a failure: the paint is not applied to the preview and cannot be saved.
+- The gate runs before preview application and again authoritatively on save. There is no override, no "apply anyway", and no per-member exemption.
+- No second contrast implementation is written. If the analytic authority needs an entry point this surface can call, that is a narrow reuse adapter, never a reimplementation.
 
-Count: one attachment per reliable message for this canonical tranche, matching the locked R1 request maximum. Design the relational shape so a future bounded multi-file expansion does not require replacing message identity.
+**Editor behaviour** (reviewable in both artifacts): segmented kind selector; curated swatches first (five recipe tones) with an exact-value field in a sanctioned format, never a free colour wheel; add/remove stop with removal disabled at two; slider plus numeric field for every position; dial plus numeric field for the angle, bounded 0–360 with 360 shown as the canonical 0; pad plus two numeric fields for the focal point, constrained to 0–1 in the UI; "Reset to inherited" which clears the override and participates in the same save flow.
 
-Limits: reuse the current stricter server-owned Channel Hub allowlist and byte limits when sound. If current rules are not explicit enough, introduce a narrow allowlist grounded in formats already accepted by Channel Hub and cap one object at 10 MiB for this tranche. Never widen types merely because a browser reports a MIME string.
+**Forbidden inside paint:** CSS strings · URLs or image references · selectors · code or custom functions · animation · remote fonts · filters · unlimited stops · out-of-range angles · unsanctioned colour syntax.
 
-Verification: compute a server-side cryptographic content hash and verify bytes/type after upload. Client filename/MIME is display/request metadata, never final storage truth.
+**Ownership.** The value is intended to live with profile content under a recipe-owned key on the existing profile JSON (RECON-1), to participate in the profile revision, and to be written by the same canonical writer. **Config Core stores nothing about it.**
 
-Finalization: keep the object at its opaque private stage key; “promotion” is the atomic relational transition from verified stage to committed message binding. Do not copy to a public/permanent path.
+---
 
-Expiry: uncommitted stages expire after 24 hours unless an existing stricter governed value already exists. Expiry is server time.
+## 11 · Banner & avatar (Resource lifecycle)
 
-Cleanup: bounded batches of at most 100 claimed with database locking/lease semantics. Recheck committed state immediately before object deletion.
+Pictures are profile content backed by Resource Core. The profile holds a **stable descriptor** — resource id, rendition, optional focal point. It never holds, transports or persists a storage path or a long-lived signed URL, and preview access grants no persistent access.
 
-Signed read: use the current authorized message-read boundary and a short-lived signed capability. Default lifetime is 5 minutes if no existing stricter duration exists. Signed URLs are never stored in PostgreSQL, logs, fixtures, receipts, or durable frontend state.
+| Stage | Behaviour | Failure | Cleanup |
+|---|---|---|---|
+| current | descriptor + availability + focal point | `unavailable`, layout unchanged | — |
+| empty | `absent` — a valid state, not an error | — | — |
+| select/upload | pending selection held by the controller; never a URL in the draft | inline error on that control only; other dirty fields survive | abandoned selection released on cancel/close per existing ownership |
+| preview | short-lived rendition reference for display only | placeholder band + retry on that control | reference expires |
+| replace | new descriptor staged; old descriptor stands until acceptance | draft restores the previous descriptor | previous resource released by existing replacement lifecycle after acceptance |
+| remove | `absent` staged in the draft | rejection restores the previous descriptor | release follows existing removal lifecycle |
+| crop / focal | focal point on the descriptor; the UI cannot author an out-of-range point | a malformed or out-of-range focal point is **rejected by strict validation**, never clamped | — |
+| moderated | `unavailable`, no reason exposed | neutral strip once; self sees own content + fix path | — |
+| save | descriptors only; a rejected save never half-applies one picture | — | staged-but-unsaved uploads follow abandonment cleanup |
 
-Message deletion: R4A2 does not implement edit/delete/purge. Committed attachments are protected from orphan cleanup. Future deletion must be a separate reviewed lifecycle.
+**Access checks per read:** actor is a member of this Verse · resource is in this Verse's library scope · resource is not moderated · the requested rendition is sanctioned. Any failure resolves to `unavailable` — never a broken image, never a raw URL in the DOM.
 
-Scanning: preserve existing malware/moderation scanning when one exists. Do not invent a false scanner. If none exists, restrict allowlisted types/bytes, record scanning as a later hardening item, and do not claim malware certification.
+**Legacy string values.** Existing subaccounts may hold a plain path or URL in their picture fields. The serializer maps those to a descriptor at projection time and **never re-exports the original string**; unmappable values project as `absent` (RECON-6).
 
-Rollout: text and Attach remain dormant until R4B and later production authorization.
+---
 
-2. Mandatory reading order
+## 12 · Edit state machine
 
-Read every item fully before editing. Locate reports by doc key when filenames differ.
+One machine per open profile. Transitions are explicit.
 
-AGENTS.md
+| State | Visible | Enabled | Disabled/absent | Focus | Escape | Draft | Announce |
+|---|---|---|---|---|---|---|---|
+| `closed` | nothing | trigger | — | page | n/a | none | — |
+| `loading` | shell + skeleton | close | content actions | dialog container | close + restore | none | polite "Loading profile" |
+| `ready_view` | full projection | actions from descriptors | — | close first; then name → actions | close + restore | none | — |
+| `ready_edit_clean` | preview + inspector | permitted fields, cancel | save | first editable field | close (no confirm) | empty | polite "Editing your profile" |
+| `ready_edit_dirty` | + dirty marks | fields, reset, cancel, save | — | stays | discard confirmation | held | — |
+| `validating` | inline errors | fields | save while any error stands | first invalid field on submit | discard confirmation | held | assertive when submit blocked |
+| `resource_selecting` | picker + pending slot | other fields | save until settled | returns to the media control | cancels the picker only | held | polite "Uploading picture" |
+| `save_review` | change summary | confirm, back | — | confirm | back to editing | held | — |
+| `save_pending` | locked inputs + spinner | nothing; duplicate submits ignored | all fields | save button | ignored | held | polite "Saving" |
+| `save_accepted` | refreshed projection + saved strip | close, keep editing | — | status | close | cleared after refresh | polite "Profile saved" |
+| `save_replayed` | "already saved" | close | — | status | close | cleared | polite "Already saved" |
+| `save_conflict` | warning + reload/keep dialog | reload, keep editing | save | reload | closes dialog → dirty | **preserved verbatim** | assertive "Changed elsewhere" |
+| `save_failed` | error strip + retry | retry, keep editing, cancel | — | retry | discard confirmation | **preserved** | assertive "Not saved" |
+| `offline_with_draft` | offline strip | editing continues | save | stays | discard confirmation | **preserved** | polite "Offline, draft kept" |
+| `authority_lost` | inert draft + explanation | copy, close | every write control | explanation strip | close | shown, not submittable | assertive "No longer permitted" |
+| `permanent_unavailable` | tombstone only | close + declared actions | everything else | dialog container | close | discarded | polite "Profile unavailable" |
 
-This R4A2 brief
+**Escape ladder:** ① top paint/resource popover ② discard or confirm dialog ③ protect unsaved edits ④ close the profile and restore focus to the exact trigger element.
 
-The complete R4A1 report
+**Cross-target discipline.** Changing target aborts in-flight work, clears the projection and (after confirmation if dirty) the draft, and suppresses late responses by comparing `(verseId, subaccountId, requestId)`. A previous member's content may never appear under a new name.
 
-The R4A1 brief and every R4A1 source/test/migration
+---
 
-R3B report and runtime/stage integration
+## 13 · Validation & save topology
 
-R1A sendRetryContract.js, adapter schemas, and tests
+```
+server projection → self-edit descriptor → local bounded draft
+  → client shape validation → resource selection validation
+  → authoritative server revalidation → canonical profile writer
+  → revision / conflict result → refreshed viewer-safe projection
+```
 
-R1B send/attachment/offline/reconnect/failure fixtures
+- **One canonical writer.** No component writes to the database; there is no second patch path.
+- **No client-provided actor authority.** The server derives actor, Verse and subaccount and binds them exactly.
+- **No blind trust in a previously loaded edit descriptor** — editability is revalidated at save time.
+- **Strict validation, not silent repair.** Out-of-range, non-numeric or structurally malformed values (angle outside 0–360, focal point outside 0–1, unsanctioned colour syntax, unknown paint kind, stop count outside 2–5) are **rejected with a structured reason**. The only permitted canonicalisations are the ones named in §10: `360 → 0` for angle, stop re-sorting on commit, and precision rounding.
+- **Bounded request size**, retry-safe behaviour, duplicate-submit protection, and an idempotency key per save attempt (reused by retries so a replay returns the same revision instead of writing twice).
+- **Compare-and-set** on the revision coordinate: a stale revision returns a conflict and never overwrites newer data.
+- **Public-safe errors** only: a field name and what to do, never internals.
+- **No partial write** after any rejected validation.
 
-R3A composer/stage/control/status components and accepted design specification
+### 13.1 Field validation
 
-Phase 4A security-authority reports and current shared Chat authority resolver
+| Field | Client check | Server check | Error copy pattern |
+|---|---|---|---|
+| display name | 1–80 after trim; not blank | same + text moderation | "Names are 1–80 characters." / "Add a name." |
+| identifier | never sent | rejects any value outright with a structured reason | (locked in UI) |
+| biography | ≤400 after trim; strip markup | same + moderation | "Too long by n characters. Trim to 400 or fewer." |
+| music note | ≤160; no URL pattern | same + moderation | "Links aren't allowed in your note." |
+| artists / genres | ≤5 · ≤48 / ≤24 each; dedupe; drop blanks | same | "Five is the limit." / "That artist name is too long." |
+| paint · kind | closed vocabulary | same | "That background kind isn't available." |
+| paint · angle | integer 0–360; UI cannot produce anything else; `360` displayed as `0` | integer 0–360 strictly; **361 / −1 / non-integer rejected**, never wrapped | "Angles run from 0 to 360." |
+| paint · stops | 2–5; ascending; first 0; last ≤1 | same | "Backgrounds need 2 to 5 colour stops." |
+| paint · focal point | UI constrains to 0–1 | **strict: out-of-range or malformed is rejected, not clamped** | "That focal point isn't valid." |
+| paint · colour | only sanctioned format(s) (§10) | same, authoritative | "That colour format isn't supported here." |
+| paint · accessibility | analytic `paintContrastLowerBound` over the whole field, before preview | same, authoritative; indeterminate = fail | "Too light to save. Body text needs 4.5:1 across the whole background." |
+| avatar / banner | a resolved resource selection exists; focal point valid | resource access + moderation + rendition + strict focal validation | "That picture couldn't be uploaded." |
+| everything else | not sent | rejected with a structured reason | — |
 
-Current legacy attachment pipeline in full:
+Errors are associated with their input programmatically, rendered in text with a non-colour marker, and announced when a submit is blocked. Save is disabled while any error stands — never a save that silently drops or repairs a field.
 
-multipart middleware and limits;
+---
 
-ChatBlock file selection;
+## 14 · Freshness & invalidation
 
-backend upload helper/provider/fallback;
+| Event | Behaviour |
+|---|---|
+| explicit open | fetch unless a same-target projection is fresh within the recipe reuse window |
+| accepted save | refetch the projection once; refresh the member roster once |
+| moderation change | carried by the next projection; there is no client cache to purge |
+| resource updated | re-resolve that rendition only |
+| reconnect | refetch the current target once; clear the stale marker |
+| target or Verse change | clear everything; never reuse across Verses |
+| transient failure | known same-target content may stay visible, explicitly marked stale |
+| permanent denial | protected content is cleared from state, not merely hidden |
+| idle | nothing — no polling, no heartbeat, no background refetch |
 
-storage bucket/configuration;
+---
 
-message media_url/media_type behavior;
+## 15 · Contextual member actions
 
-message serialization/read behavior;
+Descriptor-driven, rendered in the action rail and (for the elevated set) a popover anchored to it.
 
-cleanup or absence thereof;
+| Aspect | Contract |
+|---|---|
+| identity | stable action id from the server |
+| label | server-supplied; the client never invents a label |
+| severity | `primary` \| `neutral` \| `elevated` \| `destructive` → styling only |
+| confirmation | required for every elevated and destructive action; the dialog names the member and the effect |
+| pending | per-action pending state; the rest of the profile stays usable |
+| result | success and failure both reported in text; failure never closes the profile |
+| destructive success | the profile re-projects to its new truth (often a tombstone) rather than closing silently |
+| focus after confirmation | the triggering action button, or the tombstone heading if the target changed |
+| routing | existing Command / member authority; the profile surface performs no moderation itself |
 
-private Resource storage patterns that may be reusable.
+Example labels may appear in the design. **No action exists unless server authority supplies it** (RECON-3). Profile editing and member moderation stay separate paths.
 
-Existing Resource private-storage, signed-access, lifecycle, authorization, and cleanup implementation/tests.
+---
 
-Current background-worker framework, observability, health, scheduling, retry, and shutdown behavior.
+## 16 · Responsive specification
 
-Current database schema/migrations for messages, Resources, storage metadata, R4A1 receipts, service wrappers, grants, and RLS.
+| Target | Composition | Editing | Proof |
+|---|---|---|---|
+| 1440 | centred 880 plate; voice 1fr / listening 300 | widens to 1040: preview + inspector 410 | no overflow at any content length |
+| 1280 | identical; margins absorb the change | same | no reflow difference |
+| 1024 | `min(880, 100%−48)`; listening 264 | inspector 344 | touch targets ≥44; no inner horizontal scroll |
+| 768 | single column; listening drops below the voice; banner 150 | stacked sections + preview toggle | no squeezed inspector |
+| 390 | full-height sheet; identity above the fold; banner 132 | segmented preview/edit; ordered sections; pinned save bar | save bar clears the keyboard |
+| 320 | name 24px wraps; identifier wraps; actions stack full width | as 390 | nothing truncated, nothing clipped |
+| 200% zoom | single column; 16px base; ≥40px controls | stacked model | no horizontal scroll; no clipped focus ring |
 
-Current Supabase Storage client conventions and test seams. Do not contact production.
+**Long content rules.** Display name wraps to three lines, then ellipses. Identifier wraps on any character and is never truncated. Biography clamps at five lines with an in-place expand. Music lists are bounded, so they never clamp. Action rails wrap to a second row rather than colliding.
 
-Disposable PostgreSQL harness and any disposable/fake object-store harness.
+---
 
-Conflict order: this brief/direct owner decision → governing blueprint/decisions → locked R0–R4A1 contracts → current verified source/schema/storage truth → accepted reports/master packet → historical prose.
+## 17 · Accessibility specification
 
-3. Mandatory pre-edit recon
+| Concern | Specification |
+|---|---|
+| role | modal dialog (desktop/tablet); modal dialog with sheet presentation (phone) |
+| label | the display-name heading (`h2`) labels the dialog, via a per-instance unique id; nothing else claims that role |
+| initial focus | view: the dialog container, close button first in tab order · edit: the first editable field |
+| containment | focus cycles inside the dialog; background is inert |
+| order | close → identity → voice → music → actions · edit: preview is not a tab stop; inspector groups then save bar |
+| escape | the four-step ladder (§12); never skips unsaved-change protection |
+| return | focus returns to the exact trigger element, not a container |
+| focus ring | 2px base + 2px accent, visible on every control including swatches, stops, dial, sliders |
+| touch targets | ≥44px on phone/tablet, ≥34px on desktop chrome; no nested interactive controls |
+| status without colour | every state carries a word: EDITED · NOT SAVED · WITHHELD · OFFLINE · CONFLICT |
+| errors | programmatically associated with the input; announced when submit is blocked |
+| announcements | polite for saving/saved/offline/loading; assertive for conflict, failure, lost authority |
+| colour & gradient controls | labelled buttons and numeric fields, never a drag-only surface; the contrast verdict is text |
+| reduced motion | no width tween, no shimmer, no slide; instant state swaps |
+| unsaved changes | always confirmed before discard — Escape, close, backdrop, drag-dismiss, target change |
 
-Record exact files/functions and carry the final map into the report:
+---
 
-Which existing backend storage adapter can create/delete private objects without exposing service credentials?
+## 18 · Required state catalog
 
-Which private Resource implementation already generates signed access, and can its principles/helpers be reused without coupling Chat to Resource authority?
+**Content:** complete · no banner · no avatar · no bio · no music · minimal profile · long display name · long identifier · long biography · dense music.
+**Viewer:** self · owner viewing member · moderator viewing member · ordinary member · restricted viewer · removed target.
+**Editing:** clean · dirty · locked identifier · invalid display name · biography limit · banner loading · avatar failure · valid solid/linear/radial paint · paint rejected by the analytic contrast gate · reset to inherited · save pending/accepted/replayed/failed · conflict · discard confirmation · authority loss.
+**System:** loading · offline with known profile · stale · unavailable · transient error · permanent denial · moderation withheld · reduced motion.
 
-What current multipart parser runs before route authority, and can it enforce the locked size/count in memory/stream without durable side effects?
+Both artifacts expose every one of these; the standalone build additionally lets a reviewer drive them interactively.
 
-Does the repository support streaming upload, or is bounded in-memory upload the current sanctioned pattern?
+---
 
-What actual MIME/content verification exists versus trusting headers/extensions?
+## 19 · Persistence, migration verdict & rollback
 
-What private bucket configuration already exists, and how does the app fail when missing?
+### 19.1 Content verdict — `RECON_REQUIRED`
 
-What worker scheduler is safe for bounded cleanup, and how is it disabled/tested?
+**The content migration verdict is `RECON_REQUIRED`.** It may become `NO_MIGRATION_REQUIRED` only after pass-1 repository evidence establishes all of the following:
 
-What exact R4A1 service/controller/model/RPC signatures must evolve?
+1. the canonical owner and exact shape of the existing profile document (is the profile column genuinely a JSON document, and who writes it);
+2. the patch semantics (does the existing path deep-merge, replace, or reject unknown keys, and how does it report structured rejections);
+3. the grants and row-level policies that currently gate reads and writes of that document, and whether recipe-owned keys inside it are covered by them unchanged;
+4. the rollback behaviour of that document — what an older reader does with keys it does not know, and whether a reverted build can read a document a newer build wrote;
+5. that no index, generated column, view, trigger or downstream consumer depends on the document's key set.
 
-How can R4A1 replay fingerprint include immutable stage identity without trusting client metadata?
+The **intended** outcome, to be confirmed rather than assumed, is that display name, pictures and biography already live on the existing verse-scoped subaccount profile record, and that music and canvas paint become two additional recipe-owned keys inside that same document — no DDL, no new table, no new index, no new grant. If any of the five points fails, the narrow extension needed is scoped and named at that point, and this verdict is updated with the evidence.
 
-What schema best preserves one attachment now and future bounded multiplicity?
+**Concurrency remains separately `RECON_REQUIRED` (RECON-2):** the blueprint requires a monotonic coordinate for compare-and-set plus idempotent retries; whether the existing patch path exposes one, and whether it already ignores replayed writes, must be proven. If it does not, the entire authorised extension is one concurrency coordinate on the profile record plus an idempotency key on the patch.
 
-What current message read response can safely expose an attachment descriptor without a signed URL?
+| Question | Answer |
+|---|---|
+| indexes / grants / RLS | none intended for JSON keys; existing row-level policies expected to keep gating by membership — **verify (RECON-1)** |
+| serializers / patch contracts | both gain the two keys with strict bounds; they are already the single choke points |
+| old subaccounts without the fields | music and canvas project as absent — no section, inherited canvas; no backfill, no self-heal write |
+| malformed historical values | rejected or projected as absent per §13; never silently repaired into a stored value |
+| Config Core | stores nothing about member profiles, including canvas paint |
 
-What existing route/middleware can authorize attachment access through the same Verse/room/channel/message hierarchy?
+### 19.2 Rollback posture — no product flag
 
-What database locks/constraints prevent cleanup/finalization races?
+There is **no profile-surface rollback flag**. Channel Hub renders member profiles through its canonical recipe-owned renderer, with **no environment variable, no runtime feature switch, and no per-instance toggle** back to the retired presentation. Shipping two live profile presentations behind a switch would fork authority, double the state surface, and make the certification evidence in §24 meaningless.
 
-How will upload failure, verifier failure, database failure, storage delete failure, client abort, stage expiry, and replay each resolve?
+Reverting is an **ordinary reviewed source/version rollback** of the release that introduced the renderer — the same mechanism used for any other change. Because the new content keys are additive and unknown keys are the concern of RECON-1 point 4, that evidence is what proves a reverted build behaves safely; until it is collected, the rollback story is "revert the release", not "flip a switch".
 
-Do not edit until the storage and relational boundaries are explicit.
+**Other recipes are unaffected.** The replacement registers against the Channel Hub profile surface only. Any other recipe that renders the legacy account presentation continues to do so, independently and unchanged, and no work in these three passes edits it.
 
-4. Dirty-worktree and migration continuity
+---
+
+## 20 · Legacy replacement map
+
+| Trigger | Today | After | Focus return |
+|---|---|---|---|
+| member rail / People row | open-profile intent with a subaccount target | same intent → recipe renderer | the row |
+| message author avatar or name | same | same | the chip |
+| mention in a message | same | same | the mention |
+| access-request applicant | same | same | the applicant row |
+| moderation target | same | same + member actions region | the target row |
+| own chip in the Verse strip | same, self target | opens in view; edit is one keystroke away | the chip |
+| deep intent with an edit hint | target + hint | honoured when actor is self and editing is permitted | the invoking element |
 
-Record branch, HEAD, concise log, and git status --short.
+**Archive (presentation only):** the account card body inside the shared action sheet · the five per-style card layouts · the per-field pencil editor · the links row editor · the sheet-local media picker · the sheet's own dirty tracking and Save button.
 
-Classify all user, R3, R4A1, and untracked report paths.
+**Keep untouched:** the action-sheet primitive itself (other sheets use it) · the profile patch path and schema · the serializer and its privacy projection · membership and role reads · moderation hooks · audit events · self-heal on Verse entry · roster refresh · every existing backend test.
 
-Preserve the R4A1 migration byte-for-byte and verify its recorded SHA-256 before work.
+**Scope.** Channel Hub only, and unconditionally within it (§19.2). Existing profile intents and URLs keep working because the intent, not the component, is the contract.
 
-Add a new R4A2 migration after R4A1 rather than rewriting R4A1 evidence.
+**Links decision.** The legacy card exposed a links list; this profile does not (links invite spam and moderation load, and the brief's identity set has no place for them). Existing values are **preserved in storage and neither rendered nor destroyed**. Retiring or migrating them is a separate, explicit decision — pass 1 must not delete them.
 
-The combined clean/upgrade chain is R4A1 → R4A2.
+**Account-style collapse.** The five legacy card styles become one renderer plus a **richness** resolution: creator- and club-class styles → `full` (banner, bio, music, canvas); compact and workspace styles → `compact` (no banner band, bio clamped to two lines, music hidden); anonymous styles → `anonymous` (opaque or hidden identifier, no pictures, no music). The recipe policy resolves richness; the renderer never branches on a style name.
 
-Do not stage, commit, push, reset, clean, stash-all, rebase, amend, or discard.
+---
 
-Keep an exact R4A2 path ledger and scoped whitespace/diff proof.
+## 21 · Privacy & adversarial matrix
 
-5. Required relational model
+Every row is backed by a server denial. DOM hiding is never the proof.
 
-Use current naming conventions, but the final model must provide equivalent guarantees.
-
-5.1 Attachment stage
-
-Backend-only stage state must include:
-
-stage UUID;
-
-actor user ID;
-
-Verse, room, and channel IDs;
-
-reliable action UUID;
-
-ordinal (zero for the one-file tranche);
-
-server-generated opaque object key;
-
-private bucket/provider identity without credentials;
-
-bounded original display name or sanitized display metadata where justified;
-
-server-verified media class/MIME;
-
-byte size;
-
-cryptographic content hash;
-
-lifecycle status;
-
-expiry, created, updated timestamps;
-
-committed canonical message UUID when finalized;
-
-cleanup lease/attempt/error-category metadata that contains no private content.
-
-5.2 Message binding
-
-Use either a dedicated message-attachment binding table or a stage→message unique relationship that supports:
-
-exactly one attachment for current protocol;
-
-unique committed stage;
-
-stable attachment ID distinct from signed URL;
-
-canonical message UUID;
-
-ordered ordinal;
-
-safe immutable display metadata;
-
-current read join/index;
-
-future bounded multiplicity without changing message identity.
-
-Do not put a signed URL in verse_chat_messages.media_url for the reliable lane. Legacy fields remain untouched for legacy messages.
-
-5.3 Constraints
-
-At minimum:
-
-actor/Verse/action/ordinal uniqueness;
-
-object-key uniqueness;
-
-committed message/stage uniqueness;
-
-status check;
-
-positive IDs/bytes;
-
-expiry and committed-state consistency;
-
-foreign keys appropriate to actual schema;
-
-indexes for action lookup, expiry cleanup, message read, and committed protection.
-
-Tables are backend-owned with forced RLS, zero client policies, no PUBLIC/anon/authenticated grants, and only exact service access through reviewed wrappers/service operations.
-
-6. Attachment state machine
-
-Define and prove an explicit state machine. Names may follow repository conventions, but ambiguity is forbidden.
-
-Minimum semantic states:
-
-initiated: authoritative stage row/object key allocated, no verified object yet;
-
-uploaded: object write completed but verification/final state not yet trusted;
-
-verified: actual bytes/type/hash accepted and available to reliable Send;
-
-committing only if needed for external coordination; do not leave this state indefinitely;
-
-committed: atomically bound to one canonical message;
-
-expired/cleanup_pending: uncommitted stage eligible for object deletion;
-
-cleaned: object deletion confirmed or object proven absent;
-
-failed: terminal validation/upload failure with cleanup disposition.
-
-Allowed transitions must be server-owned and guarded. A client cannot set lifecycle status.
-
-Replay of a committed action observes committed and returns the original receipt/attachment truth without transition or storage work.
-
-7. Stage/upload route
-
-Implement one authenticated, rate-limited, CSRF-protected stage route using current conventions.
-
-Required request semantics:
-
-route Verse ID;
-
-exact room/channel;
-
-stable R4 action UUID generated by the controller before stage creation;
-
-one file;
-
-no actor/sender/role/permission/storage path/bucket/public URL field from client.
-
-Required ordered flow:
-
-authenticate, CSRF, rate limit, enforce count/byte parser limits;
-
-strict coordinate/action parsing;
-
-shared Channel Hub write authority, membership/sender/policy/private/reply-independent target proof;
-
-server-side allowlist and byte inspection;
-
-allocate/replay the exact actor+Verse+action+ordinal stage under a database lock/unique boundary;
-
-server-generate opaque object key;
-
-upload to configured private storage;
-
-verify actual stored bytes/type/hash using the best sanctioned provider capability;
-
-mark stage verified with immutable metadata;
-
-return a bounded stage receipt.
-
-Stage receipt
-
-Return only:
-
-protocol version;
-
-stage UUID;
-
-action UUID;
-
-target coordinates;
-
-ordinal;
-
-safe display name/media class/byte size;
-
-verified status;
-
-expiry timestamp;
-
-replay truth when an identical stage-init/upload action is safely replayable.
-
-Return no bucket, object key, signed/public URL, actor/sender identity, raw provider response, or authority object.
-
-If upload fails after stage allocation, record safe failure/cleanup state and attempt bounded compensation. Do not falsely return verified.
-
-8. Reliable-send integration
-
-Evolve the R4A1 reliable service and RPC through the additive R4A2 migration.
-
-8.1 Request/fingerprint
-
-The reliable request may carry at most one stage UUID in the locked attachment array/shape.
-
-The server loads the stage; client-supplied name/MIME/size cannot override verified truth.
-
-Fingerprint includes ordered stage UUID, immutable verified hash, media class, size, and ordinal in addition to all R4A1 semantic fields.
-
-Stage must match exact actor, Verse, room, channel, action UUID, ordinal, verified status, and unexpired server time.
-
-8.2 Atomic commit
-
-The SQL transaction must:
-
-repeat the full R4A1 relational authority fence;
-
-lock actor+Verse+action idempotency scope;
-
-lock referenced stage;
-
-validate exact stage ownership/target/action/status/expiry;
-
-check existing receipt fingerprint;
-
-on replay, return original message/attachment truth with zero storage or relational mutation;
-
-on create, insert canonical message and receipt;
-
-bind attachment to message and mark stage committed in the same transaction;
-
-ensure any failure rolls all relational writes back.
-
-The private object already exists at a server-owned key. No external storage operation belongs inside replay or relational commit.
-
-8.3 Message representation
-
-Reliable attachment messages must not use a durable signed/public URL. The canonical read model joins safe attachment metadata by message ID. Existing legacy media_url/media_type remains for legacy rows only.
-
-9. Authorized attachment read/access
-
-9.1 Message-list descriptor
-
-Extend the existing selected-stage message serialization with a bounded attachment descriptor only after current message/channel authority succeeds:
-
-stable attachment ID;
-
-safe bounded display name;
-
-media class/MIME from verified server truth;
-
-byte size;
-
-optional safe dimensions/duration only if server-verified and already governed;
-
-access endpoint/capability indicator, not a signed URL.
-
-R3B's current stage adapter omits attachments; R4B will intentionally map the new descriptor after R4A2 handoff.
-
-9.2 Access route
-
-Implement an authenticated access route or existing sanctioned equivalent that:
-
-binds path Verse + message + attachment;
-
-resolves current read authority through message→channel→room→Verse and membership/private/policy;
-
-proves committed attachment binding;
-
-asks the private storage provider for a short-lived signed capability or streams the object;
-
-returns/redirects with private/no-store semantics;
-
-logs no URL/object key/content/identity.
-
-Foreign, removed, uncommitted, expired, mismatched, or unauthorized attachments return content-minimizing denial. A signed capability must not outlive the configured short duration.
-
-Do not place signed URLs in wall summaries, durable fixtures, local/session storage, or canonical message rows.
-
-10. Cleanup worker and committed-object protection
-
-Reuse the existing background-worker framework rather than creating an unmanaged interval.
-
-Required behavior:
-
-disabled/configurable by the established environment/worker pattern;
-
-bounded batch ≤100;
-
-claims only expired uncommitted stages with database lease/locking (SKIP LOCKED or equivalent);
-
-immediately before deletion, rechecks under lock that no committed message/binding exists;
-
-deletes only the exact server-owned private object key;
-
-marks cleaned only after provider confirms deletion or object absence;
-
-storage failure remains retryable cleanup state with bounded backoff;
-
-never deletes a committed object, even if an earlier snapshot said expired;
-
-aggregate-safe observability only;
-
-clean shutdown/no overlapping worker runs;
-
-no user content, filenames, IDs, paths, or provider errors on public health/logs.
-
-No production worker flag is changed in this phase.
-
-11. Frontend controller extension
-
-Extend, do not fork, the R4A1 controller.
-
-11.1 Action identity and stage
-
-Generate the send action UUID once before stage initialization so stage and Send share one identity.
-
-File selection creates/reuses exactly one stage operation for that action/scope.
-
-Retry of a failed/ambiguous stage or Send reuses the same action and frozen file/stage identity where safe.
-
-Editing/removing/replacing the file before Send explicitly abandons the old uncommitted stage and creates a new action identity according to the controller contract; never mutate the fingerprint under an existing action.
-
-11.2 Memory and file handling
-
-Keep browser File objects only in bounded current-scope memory until staging completes or is abandoned.
-
-Never persist file bytes/name/stage receipt/action in local/session storage or module-global queues.
-
-After verified staging, retain only the bounded stage receipt needed for Send; release raw file memory where possible.
-
-Account/Verse/target change cannot move a file/stage into another scope.
-
-Client cancellation does not claim the private object was deleted; expiry/cleanup remains server truth.
-
-11.3 View-model states for R4B
-
-Expose validated safe states:
-
-no attachment;
-
-selected/local validation;
-
-staging/uploading;
-
-verifying;
-
-verified/ready;
-
-stage retryable failure;
-
-terminal type/size/policy rejection;
-
-abandoned/cleanup pending;
-
-sending/finalizing;
-
-committed/replayed;
-
-access descriptor after canonical reconciliation.
-
-Expose progress only when the actual transport/provider supplies truthful bounded progress. Never fabricate percentages.
-
-11.4 Integration boundary
-
-R4A2 remains dormant. Do not mount the controller or enable Attach in SwitchboardRuntime. R4B receives the combined text+attachment controller and will activate it once.
-
-12. Migration requirements
-
-Create a new R4A2 migration after the unchanged R4A1 migration.
-
-It must be:
-
-additive/forward-only;
-
-transaction-wrapped;
-
-bounded by lock/statement timeouts;
-
-clean-install/upgrade/reapply safe;
-
-explicit about obsolete R4A1 function signatures if the wrapper evolves;
-
-service-role-only for required wrappers;
-
-forced-RLS/no-client-policy for backend tables;
-
-exact-grant and search-path sealed;
-
-zero-DML against existing production rows unless a verifying no-op is unavoidable;
-
-checksum-recorded.
-
-The full future production apply order must be recorded:
-
-R4A1 reliable-send migration;
-
-R4A2 attachment-lifecycle migration.
-
-Do not fold R4A2 into or edit the recorded R4A1 SQL.
-
-13. Required disposable PostgreSQL proof
-
-Run the combined R4A1→R4A2 chain on clean and production-shaped upgrade fixtures. Prove:
-
-clean install;
-
-upgrade zero-change for existing rows;
-
-reapply idempotency;
-
-final function/signature inventory and obsolete overload absence;
-
-exact ACL/RLS/default-privilege posture;
-
-stage allocation uniqueness;
-
-stage same action/same immutable upload replay behavior where supported;
-
-same action/different file fingerprint conflict;
-
-exact actor/Verse/room/channel/action binding;
-
-verified/unexpired stage positive;
-
-initiated/uploaded/unverified/expired/failed/foreign stage denial;
-
-atomic message+receipt+binding+committed-stage create;
-
-reliable replay with no second message/binding/stage transition;
-
-concurrent identical Send;
-
-concurrent cleanup versus commit—committed object wins protection;
-
-failure injection at message, receipt, binding, and stage-update boundaries rolls back relational state;
-
-committed stage cannot bind to another message/action;
-
-cleanup claim excludes committed stage;
-
-message read joins only committed attachment metadata;
-
-no signed URL/object key leaks from SQL/API result;
-
-existing R4A1 text-only send still creates/replays correctly;
-
-legacy messages and R1–R4A1 security/config privileges remain unchanged.
-
-Use real disposable PostgreSQL, not mocked transaction claims.
-
-14. Required disposable storage/failure proof
-
-Use an injected disposable local/fake private-object adapter that models the provider contract without contacting production.
-
-Prove:
-
-server-generated opaque key;
-
-configured-private-provider required;
-
-no local/public fallback;
-
-type/size validation before durable success;
-
-actual bytes/hash verification;
-
-successful stage upload and verified receipt;
-
-provider failure after stage allocation leaves cleanup-safe state;
-
-verifier/hash/type failure rejects and cleans/expires safely;
-
-client abort before/after upload does not claim false deletion/commit;
-
-same stage retry does not create unbounded objects;
-
-Send replay performs zero provider write/delete/sign operation;
-
-access signing occurs only after read authority;
-
-signed capability is short-lived/no-store and not persisted/logged;
-
-expired uncommitted object cleanup;
-
-storage-delete failure remains retryable;
-
-concurrent cleanup/finalization cannot delete committed object;
-
-object-already-absent cleanup is idempotent;
-
-foreign object key/stage cannot be selected or deleted;
-
-worker batch/lease/backoff/shutdown behavior;
-
-aggregate-safe observability.
-
-15. Security/adversarial matrix
-
-At minimum cover:
-
-actor/Verse/room/channel/action swaps;
-
-private-room outsider and write-policy denial;
-
-inactive/archived target;
-
-body action key different from stage action;
-
-client-chosen object key/bucket/URL fields rejected;
-
-malformed/overflow coordinates;
-
-MIME header versus actual bytes mismatch;
-
-extension spoofing;
-
-over-limit bytes/count;
-
-stage replay with changed bytes/metadata;
-
-stage from another actor/Verse/target;
-
-expired/unverified/failed/committed stage reuse;
-
-same stage in two messages;
-
-reliable Send conflict after file replacement;
-
-response loss after stage upload;
-
-response loss after message commit;
-
-account/Verse/channel change during stage/upload/Send;
-
-cleanup race with Send commit;
-
-unauthorized attachment read/access;
-
-stale/removed message access according to current policy;
-
-signed capability leakage/caching;
-
-legacy public/local attachment lane remains isolated from reliable stages.
-
-No denial may reveal filename, object key, URL, hash, profile, message content, or foreign target identity.
-
-16. Test and regression architecture
-
-Required layers:
-
-A. Pure lifecycle/controller contracts
-
-State transitions, action/file freezing, stage retry, scope switches, memory bounds, no persistence, view model, progress truth, Send integration, receipt replay, canonical reconciliation, and abandonment.
-
-B. Backend handler/service/model contracts
-
-Authority ordering, stage/upload/access routes, strict input, no actor from body, no side effect before authority, provider injection, typed errors, reliable-service evolution, and legacy compatibility.
-
-C. Real PostgreSQL proof
-
-Combined chain, concurrency, failure injection, RLS/grants/signatures, zero-change.
-
-D. Disposable storage proof
-
-Every lifecycle and cleanup/access failure boundary from §14.
-
-E. Worker proof
-
-Bounded claims, non-overlap, backoff, committed protection, shutdown, health privacy.
-
-F. Source/bundle nonactivation proof
-
-combined controller remains unmounted;
-
-Switchboard Send/Retry/Attach controls remain unavailable;
-
-reliable storage code/provider secret never enters frontend bundle;
-
-no direct browser Supabase client;
-
-no signed URL/object key in fixtures, logs, storage, or durable frontend state;
-
-no legacy uploader imported into reliable controller;
-
-legacy sender remains reachable.
-
-G. Regression floor
-
-All R4A1 suites plus R1–R3, Channel Hub security/account/moderation/runtime, message/read/presence, Resource/private-storage, Config Provider, worker health, lint, syntax, build, visual source isolation, and PostgreSQL suites.
-
-R3A/R3B visual evidence need not be regenerated because the composer remains inactive, but production build and source gates must prove no visual/runtime activation.
-
-17. Observability and privacy
-
-Use existing content-free conventions.
-
-Allowed:
-
-coarse stage/upload/verify/commit/cleanup/access outcome;
-
-count/byte/duration buckets;
-
-provider-available boolean;
-
-cleanup scanned/succeeded/failed counts;
-
-retry/backoff category;
-
-created/replayed truth.
-
-Forbidden:
-
-filename;
-
-content/hash;
-
-object key/bucket;
-
-signed URL;
-
-stage/action/message/user/Verse/channel IDs;
-
-message body;
-
-profile/permission/config;
-
-raw provider/database errors;
-
-token/service credentials.
-
-Public health may expose only aggregate-safe worker status/count/timestamps consistent with existing worker health.
-
-18. Explicit non-actions
-
-Do not:
-
-apply R4A1 or R4A2 migration to production;
-
-create/change a production bucket;
-
-deploy backend/frontend;
-
-commit/push/change flags/presentation values;
-
-mount or visually activate the composer;
-
-redesign Switchboard;
-
-implement multi-file attachments;
-
-reuse the legacy public/local fallback in the reliable lane;
-
-persist signed URLs;
-
-implement message deletion/purge/quarantine beyond existing behavior;
-
-invent malware scanning certification;
-
-begin R4B/R5/R6/R7.
-
-19. Exit gates
-
-R4A2 may promote R4A overall to GREEN only if:
-
-private provider/fail-closed/no-fallback design is implemented;
-
-one attachment is actor/Verse/target/action bound;
-
-actual bytes/type/hash are server verified;
-
-no client path/bucket/public/signed URL is trusted or persisted;
-
-stage lifecycle and exact transitions are proven;
-
-reliable fingerprint includes immutable verified attachment truth;
-
-message+receipt+binding+stage commit is relationally atomic;
-
-replay performs zero duplicate message/bind/storage work;
-
-cleanup safely handles expired uncommitted objects;
-
-cleanup cannot delete committed objects under race;
-
-authorized read/access uses current Chat read authority and short-lived capability;
-
-controller extension preserves one action/key/frozen payload and exact-scope memory;
-
-no second sender/message store/poller/storage authority is introduced;
-
-R4A1 text-only path and legacy sender remain functional;
-
-combined migrations pass clean/upgrade/reapply/signature/privilege/zero-change/concurrency/failure proof;
-
-disposable storage and worker failure matrices pass;
-
-all relevant regressions/build/source gates pass;
-
-composer remains inactive until R4B;
-
-no production/commit/push/deploy occurred;
-
-R4B receives an exact combined text+attachment handoff.
-
-Verdict rules:
-
-RED: cross-scope object access, trusted client storage identity, public fallback, duplicate/partial committed attachment, cleanup deletes committed object, signed URL persistence/leak, authority after side effect, or legacy/reliable regression.
-
-YELLOW: private lifecycle is safe but a bounded non-P0 capability/proof remains incomplete.
-
-GREEN: every gate above passes.
-
-20. Required report
-
-Write a complete report under docs/reports/self-verse-variant-layer/ with doc key:
-
-variant_layer_phase_04a_r4a2_codex_private_attachment_lifecycle_report
-
-Include at least:
-
-Executive verdict and whether R4A overall becomes GREEN.
-
-Baseline/lineage/dirty-worktree classification.
-
-R4A1 migration checksum verification and unchanged-byte proof.
-
-Sources read and pre-edit storage map.
-
-Product defaults applied and any stricter repository truth.
-
-Threat model.
-
-Final relational schema/state machine.
-
-Stage/upload route and authority order.
-
-Private provider/no-fallback design.
-
-Actual type/size/hash verification.
-
-Stage receipt and typed errors.
-
-Reliable Send fingerprint/RPC evolution.
-
-Atomic create/replay/conflict/failure semantics.
-
-Message attachment read descriptor.
-
-Authorized signed-access route.
-
-Cleanup worker/lease/backoff/committed protection.
-
-Frontend controller extension and memory bounds.
-
-Combined migration ledger/order/checksums.
-
-Final functions/tables/indexes/triggers/privileges/RLS inventory.
-
-Clean/upgrade/reapply/zero-change PostgreSQL results.
-
-PostgreSQL concurrency/failure-injection results.
-
-Disposable storage failure matrix.
-
-Worker proof.
-
-Security/privacy/adversarial matrix.
-
-R4A1/legacy compatibility.
-
-Pure/backend/frontend/source tests.
-
-Full regression/lint/syntax/build results.
-
-Files changed and ownership classification.
-
-Deviations/bounded decisions.
-
-Findings by severity and residual risks.
-
-Exact production prerequisites, without executing them:
-
-private bucket/config;
-
-migration order;
-
-backend-before-frontend compatibility;
-
-worker flag/default;
-
-rollback/forward-fix posture.
-
-Exact R4B handoff:
-
-imports/controller lifecycle;
-
-attachment picker and file validation events;
-
-stage/upload/progress/view-model states;
-
-Send/retry/cancel/abandon semantics;
-
-canonical message reconciliation;
-
-attachment descriptor/access event;
-
-focus/keyboard/phone requirements;
-
-required fixture/browser states;
-
-forbidden duplication;
-
-exact regression floor.
-
-No-commit/no-push/no-deploy/no-production statement.
-
-R4A2 and combined R4A gate recommendation.
-
-21. Production timing—binding clarification
-
-Do not apply either migration before or during R4B development.
-
-R4B can and should use injected transports, deterministic browser fixtures, and disposable/local databases/storage. Production application is a later release gate.
-
-If the owner wants to minimize deployments, R4A1 + R4A2 migrations, backend code, R4B frontend code, and later approved Channel Hub work may be batched into one controlled release after the desired local phase boundary. When live certification is authorized, the minimum order is:
-
-verify exact migration checksums and production preflight;
-
-configure/create the sanctioned private bucket without public fallback;
-
-apply R4A1 then R4A2 migrations;
-
-verify schema/ACL/RLS/functions/zero unintended data change;
-
-deploy compatible backend code;
-
-verify backend health and reliable endpoints while Switchboard remains unselected;
-
-deploy R4B frontend code;
-
-select Switchboard only on an isolated private certification Verse;
-
-certify create/replay/lost response/attachment/access/cleanup and legacy fallback;
-
-broaden rollout only after success.
-
-Migration without compatible backend leaves dormant schema. Backend without migration makes the reliable endpoint unavailable. Frontend without both must keep controls unavailable. Do not partially enable the feature.
-
-22. Final instruction
-
-Complete the private attachment lifecycle as an extension of R4A1. Preserve the recorded text-send migration, reliable action identity, canonical message source, authority fences, legacy lane, and dormant composer.
-
-Make storage private, identity-bound, verified, replay-safe, short-lived on read, and safely cleanable. Prove the cleanup-versus-commit race. Do not use public/local fallback or persist a signed URL.
-
-Then stop with the R4A2 report. Do not commit, push, deploy, mutate production, or begin R4B.
+| Scenario | Expected outcome |
+|---|---|
+| unauthenticated viewer | denied; no fields loaded |
+| member views self | self projection with `editableFields` |
+| member views another member | safe member projection, no editability |
+| owner views a member | safe projection + granted owner actions only |
+| moderator lacking a delegated action | that action is absent from payload and UI |
+| client spoofs role or relationship | ignored; server recomputes from membership |
+| request targets another Verse's subaccount | denied by `(verseId, subaccountId)` binding |
+| inactive membership | restricted projection, no content |
+| removed member | tombstone; identifier retained for audit only |
+| identifier hidden by policy | omitted from the payload; nothing rendered in its place |
+| banner/avatar absent | `absent`; layout complete without them |
+| resource access denied | `unavailable`; no URL reaches the client |
+| resource under moderation | `unavailable`, no reason exposed |
+| server injects an unexpected private field | dropped by the safe adapter |
+| unknown action id in the payload | dropped; no button rendered |
+| unknown presence value in the payload | treated as `unknown`; no presence affordance rendered |
+| oversized bio / note / lists | rejected with a field error; nothing partially written |
+| markup or script in any text field | stripped, stored as plain text, rendered as text |
+| URL where links are prohibited | rejected with a field error naming the field |
+| malformed paint | rejected; previous value untouched |
+| paint angle `361` (or `−1`, or non-integer) | **rejected** — never wrapped to `1` or `359` |
+| paint angle `360` | accepted and canonicalised to `0` |
+| focal point outside 0–1 in a submitted payload | **rejected** — never clamped into range |
+| unsanctioned colour syntax | rejected by the paint authority |
+| paint failing or unmeasurable under `paintContrastLowerBound` | blocked before save **and** before preview application, even if rendered sampling would pass |
+| stale revision on save | conflict; newer data never overwritten |
+| double or retried save | one write; the replay returns the same revision |
+| late response for a previously viewed member | discarded |
+| owner patches another member's profile | rejected and audited |
+
+---
+
+## 22 · Performance & request bounds
+
+| Operation | Count | Never |
+|---|---|---|
+| viewer-safe projection | 1 per explicit open (0 with a fresh same-target projection) | per field, per section, per render, per tab switch |
+| resource renditions | 0 if carried by the projection; otherwise ≤2 bounded resolutions per open (RECON-4) | per image element, per scroll, per re-render |
+| entering edit mode | 0 | a second "editable profile" fetch |
+| save | 1 authoritative write per confirmed attempt | per field, per keystroke, per blur |
+| post-save | 1 projection refetch + 1 roster refresh | a cascade of member/message refetches |
+| member action | 1 per confirmed action via existing authority | optimistic mutation before the server answers |
+| contrast evaluation | analytic, in-process, per paint change (debounced) | a network call per keystroke; a canvas readback per frame |
+| polling | 0 | ever |
+
+Regressions to watch: N+1 membership reads while building the projection · a projection request per rail hover · re-resolving renditions on every render · a second projection when the inspector opens · duplicate saves from double-submit · a late response painting over the current member.
+
+---
+
+## 23 · Source & implementation classification
+
+| Element | Class | Note |
+|---|---|---|
+| subaccount profile record + patch path | `REUSE_UNCHANGED` (pending RECON-1) | one canonical writer |
+| self-heal on Verse entry | `REUSE_UNCHANGED` | required fields only; never touches music or canvas |
+| membership / role / presence reads | `REUSE_UNCHANGED` | labels only; no authority derived; presence vocabulary unchanged (RECON-7) |
+| moderation hooks (text, media) | `REUSE_UNCHANGED` | extend coverage to note, artists, genres |
+| roster refresh after save | `REUSE_UNCHANGED` | called once |
+| structured-paint schema + parser | `REUSE_UNCHANGED` | closed formats and angle semantics are the authority's (§10) |
+| `paintContrastLowerBound` | `REUSE_UNCHANGED` | the sole accessibility decision for paint |
+| viewer-safe serializer | `REUSE_WITH_ADAPTER` | adds availability, descriptors, `editableFields`, `availableActions`; drops legacy URL strings |
+| recipe profile policy block | `REUSE_WITH_ADAPTER` | gains music, canvas capability, richness mapping |
+| media intake path | `REUSE_WITH_ADAPTER` | wrapped so the profile stores descriptors, not paths |
+| paint authority entry point for this surface | `REUSE_WITH_ADAPTER` | a call site, never a second implementation |
+| music + canvas keys in the profile document | `NARROW_EXTENSION_REQUIRED` (pending RECON-1) | bounded, recipe-owned, additive |
+| patch schema bounds for the new keys | `NARROW_EXTENSION_REQUIRED` | reject unknown keys and out-of-range values with structured reasons |
+| profile document ownership / patch / grants / rollback evidence | `RECON_REQUIRED` | RECON-1 |
+| concurrency coordinate + idempotency key | `RECON_REQUIRED` | RECON-2 |
+| action descriptor list for member tools | `RECON_REQUIRED` | RECON-3 |
+| profile overlay renderer, controller, inspector, paint studio | `NEW_RECIPE_PRESENTATION` | this design |
+| five legacy account-style layouts | `DEFERRED` | collapse into richness mapping (§20) |
+| second profile service / permission model / cache / route / contrast checker / rollback flag | `FORBIDDEN_DUPLICATION` | never |
+
+---
+
+## 24 · Verification blueprint
+
+**Unit & contract.** Strict payload shape · viewer filtering per relationship · self receives own withheld content · music bounds (count, length, trim, dedupe, blank drop, over-cap rejection) · paint schema (kinds, stop count, ordering) · **angle: 0 accepted, 360 accepted and canonicalised to 0, 361 rejected, −1 rejected, non-integer rejected, no modulo behaviour anywhere** · **focal point: valid accepted, out-of-range submitted value rejected rather than clamped** · **colour: only sanctioned formats accepted; unsanctioned syntax rejected** · **contrast: `paintContrastLowerBound` decides; a paint that fails analytically is rejected even when stop inspection or rendered sampling passes; indeterminate is a failure** · editability whitelist · action descriptor whitelist · presence vocabulary whitelist · serializer privacy (no email, ids, paths, URLs, reasons) · patch rejects forbidden keys with structured reasons · descriptor mapping for legacy picture strings · revision/conflict semantics · idempotent replay.
+
+**Controller.** Open loads once · repeat open with fresh data does not refetch · abort on target change · cross-member race discards the late response · view↔edit needs no fetch · dirty draft survives failure, offline, conflict, authority loss · retry reuses the idempotency key · accepted save refreshes projection and roster exactly once · permission loss makes controls inert · close restores focus to the exact trigger · no storage writes, no polling.
+
+**Browser.** Seven viewports × six viewer scopes × {view, edit} · banner and avatar replace/reframe/remove · music add/remove at the caps · solid, linear, radial paint · analytic contrast failure blocks save · long and absent content · loading, offline, partial failure, denial, tombstone, moderation · keyboard journeys for every action · focus containment and exact restoration · the four Escape layers · reduced motion · 200% zoom · no horizontal overflow anywhere · automated accessibility scan with zero criticals.
+
+**Security.** Negative proofs for every row of §21, asserted against the server: no private leakage · no cross-Verse access · no owner or moderator editing another profile · no authority spoof · no direct resource URL in payload or DOM · no arbitrary paint, colour syntax or CSS accepted · no out-of-range value silently repaired · no partial write after rejected validation.
+
+**Regression.** Existing profile/account tests · the Switchboard browser floor · People-pane profile opening · Command member moderation · Resource Core · structured paint and contrast authority tests · recipe surface registration · production build and bundle isolation.
+
+**Certification floor.** No pass is complete on assertion. Each requires captured evidence: the viewport matrix, the role×state matrix, the negative-security run (including the angle, focal-point, colour-format and contrast rejections), the request-count ledger, the accessibility scan, and the keyboard journey recordings.
+
+---
+
+## 25 · DS-R5 Shape Contract handoff
+
+Authored here as **intent**; frozen only from post-implementation truth in pass 3.
+
+```
+profile surface key        channel_hub.profile
+recipe renderer key        channel_hub.profile.overlay.v1
+payload contract           channel_hub.member_profile · version 1
+viewer scopes              self · owner · moderator · member · restricted · unavailable
+required fields            identity.displayName · identity.avatarAvailability
+                           identity.bannerAvailability · membership.membershipState
+                           viewer.relationship
+optional fields            publicIdentifier · avatarDescriptor · bannerDescriptor
+                           bio · music · displayRole · joinedAt · presence
+                           profileBackgroundPaint
+presence vocabulary        active | unknown   (no richer state without RECON-7)
+absence behaviour          absent sections do not render; unavailable sections
+                           state it once, without a reason
+placement key              overlay above the Channel Hub surface, opened by the
+                           existing profile intent — never a route
+desktop/tablet/phone       880 (edit 1040) · min(880,100%-48) · full-height sheet
+responsive behaviour       single column ≤768 · stacked editing ≤768 · sheet ≤767
+background capability      member_profile_canvas: true
+background paint property  appearance.profileBackgroundPaint
+                           kinds solid | linear_gradient | radial_gradient
+                           stops 2–5 · angle integer 0–360 (360 ≡ 0, no modulo)
+                           focalPoint strictly 0–1, rejected not clamped
+                           colour: existing sanctioned formats only
+                           accessibility: paintContrastLowerBound over the
+                           whole interpolated field, analytic and deciding
+recipe default source      recipe profile default → resolved Verse treatment
+                           → member override
+preview key                channel_hub.profile.preview
+supported states           loading · view · edit(clean|dirty) · validating
+                           resource_selecting · save(review|pending|accepted|
+                           replayed|conflict|failed) · offline_with_draft
+                           authority_lost · permanent_unavailable
+authority boundaries       content editing: self only · member actions:
+                           server-authorized · role labels grant nothing
+surface switching          none — the recipe renderer is canonical for
+                           Channel Hub; no flag, no runtime toggle
+compatibility version      profile_surface v1 — replaces the legacy account card
+                           presentation in Channel Hub only
+```
+
+**Property classification.** Banner, avatar, display name, identifier, bio, music = **profile content**. Personal profile canvas = **recipe-sanctioned subaccount appearance**. Verse palette, type, density, banner = **global Design Studio / Config Core**. Roles, permissions, membership, moderation = **not profile-design properties at all**.
+
+---
+
+## 26 · Implementation — three passes
+
+**Pass 1 · Canonical renderer.** Source recon and ownership verification (every §27 item, RECON-1 first because §19.1 depends on it) · viewer-safe serializer + safe adapter with the descriptor mapping · the renderer (banner, identity, voice, ledger, music, action rail) · all six viewer scopes · loading, denial, tombstone, withheld, stale · responsive composition at all seven targets · route every existing entry point to it and retire the legacy card body in Channel Hub, unconditionally.
+*Exit:* viewport and role matrices captured; no private field in any projection; request ledger proven; §19.1 verdict resolved with evidence.
+
+**Pass 2 · Integrated editing & authority.** Self edit mode (inspector + stacked model) · one draft in the controller · patch integration with strict bounds for the new keys · picture lifecycle through Resource Core · paint studio bound to the existing paint schema, sanctioned colour formats and `paintContrastLowerBound` · server editability and action descriptors · the full save lifecycle (review, pending, accepted, replayed, conflict, failed, offline, authority lost) · the concurrency coordinate and idempotency key — proven or added narrowly.
+*Exit:* no draft loss in any failure path; no silent overwrite; no owner editing another profile; every strict-validation rejection in §13.1 proven.
+
+**Pass 3 · Certification & contract handoff.** Accessibility certification · responsive browser evidence · privacy and authority negative proofs · performance/request proof · every failure state exercised · full regression floor · then author the profile-surface contract terms from post-implementation truth and hand off to DS-R5.
+*Exit:* the evidence set in §24, and a contract that describes what was built rather than what was hoped.
+
+**Out of scope for all three passes.** Registering the real Shape Contract · activating Design Studio · running migrations · deploying · a global profile surface · a rollback flag · links · badges · a role editor · streaming integrations · presence vocabulary changes.
+
+---
+
+## 27 · RECON items (resolve before writing code)
+
+- **RECON-1 · Profile document ownership, patch semantics, grants, rollback.** Establish the canonical owner and shape of the existing profile document; whether the patch path deep-merges or replaces and how it reports structured rejections; which grants and row-level policies gate it and whether recipe-owned keys inside it are covered unchanged; what an older reader does with unknown keys; and whether any index, generated column, view, trigger or downstream consumer depends on the key set. **§19.1's verdict is blocked on this.**
+- **RECON-2 · Concurrency.** Does the existing profile patch path expose a monotonic revision or usable timestamp for compare-and-set, and does it already ignore replayed writes? If not, add exactly one coordinate plus an idempotency key.
+- **RECON-3 · Action descriptors.** Can server authority express *granted* member actions as descriptors (id, label, severity, confirm) for the acting viewer? If not, pass 2 adds that narrowly — the client must never compute them.
+- **RECON-4 · Rendition delivery.** Can the projection response carry safe avatar and banner rendition references, or does each require its own sanctioned Resource call? Declare the resulting request count and cache it for the open.
+- **RECON-5 · Identifier editability.** Does account policy ever permit self-editing of the public identifier? Default assumption: never. The UI shows it locked until policy says otherwise.
+- **RECON-6 · Legacy picture values.** Determine the exact historical shapes stored in the picture fields so the descriptor mapping is total, and confirm that unmappable values may safely project as absent.
+- **RECON-7 · Presence vocabulary.** Confirm the authoritative presence states and their canonical source. This design ships `active | unknown` only. Any additional state (idle, away, busy, offline, custom) requires a named owner and source before it may be rendered.
+- **RECON-8 · Sanctioned colour formats.** Enumerate exactly which colour syntaxes the existing structured-paint parser and property contract accept. The editor and validator bind to that closed set. `oklch()` is used **only** if this recon proves it is already sanctioned; otherwise it is out.
+- **RECON-9 · Paint authority entry point.** Confirm the schema validator, the angle/focal canonicalisation rules and `paintContrastLowerBound` can be consumed by this surface as libraries, without making Config Core or Design Studio the durable owner of member-profile state, and without a second implementation of either check.
+
+Documents in this project name candidate endpoints, service helpers and schema files for the subaccount system; those are **proposals recorded in `CHANNEL_HUB_SUBACCOUNT_BLUEPRINT.md` §12**, not verified shipped identifiers. Implementation binds this blueprint to whatever the repository actually contains and records the mapping.
+
+---
+
+## 28 · Final completeness answers
+
+- **What displays the profile?** One recipe-owned renderer, `channel_hub.profile.overlay.v1`, mounted as an overlay/sheet above the Channel Hub surface — never a route, never a second component, never behind a switch.
+- **What owns every field?** §7.1 — Account/Profile Authority for content, Resource Core for pictures, membership authority for context, the structured-paint authority for paint legality, server policy for editability and actions.
+- **Who may see every field?** §6 and §7.1, enforced by projection, not by the client.
+- **Who may edit every field?** Self only, and only the paths in `editableFields[]`. Owners and moderators never edit another member's content.
+- **Where is every field stored?** The existing subaccount profile record and its document; music and canvas are intended as two recipe-owned keys inside it, pending RECON-1. Nothing in Config Core.
+- **How is every field validated?** §13.1, client-then-server, with the server authoritative, strict rejection instead of silent repair, and no partial writes.
+- **How do avatar and banner resolve safely?** Descriptor → Resource Core access + moderation check → sanctioned rendition. Never a stored path or long-lived URL (§11).
+- **How does the canvas inherit, validate, persist and reset?** §10 — recipe default → Verse resolved → member override → local preview; the existing closed schema and sanctioned colour formats; angle 0–360 with 360 ≡ 0 and no modulo; focal points strictly validated; accessibility decided analytically by `paintContrastLowerBound` across the whole field; stored with profile content and part of the revision; reset clears the override through the same save flow.
+- **What happens on save conflict?** `save_conflict`: the draft is preserved verbatim, newer data is never overwritten, and the member chooses reload or keep editing.
+- **What happens offline?** `offline_with_draft`: editing continues, save is unavailable, the draft is preserved, and known content is marked stale rather than silently trusted.
+- **What happens when authority changes?** `authority_lost`: write controls go inert immediately, the draft stays visible and copyable, and the explanation is plain.
+- **How is the legacy modal retired?** §20 — presentation archived, intents preserved, authority and storage untouched, Channel Hub only and unconditional, with reversion by ordinary reviewed source rollback rather than a product flag.
+- **Is a migration required?** `RECON_REQUIRED` until §19.1's five evidence points are collected; the intended outcome is none for content, plus possibly one concurrency coordinate (RECON-2).
+- **What exact profile descriptor will DS-R5 encode?** §25, authored from post-implementation truth in pass 3.
+- **What tests prove the system is safe and complete?** §24, with captured evidence — assertions alone do not certify.
+
+---
+
+*End of blueprint. Design artifacts: `Channel Hub Profile Overlay.html` (project canvas) and `Channel Hub Profile Overlay (standalone).html` (single-file interactive review build). No production code was modified, no contract registered, no migration run.*

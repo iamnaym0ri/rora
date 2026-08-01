@@ -183,7 +183,7 @@ test.describe("R6B context modality and lifecycle stress", () => {
     const pane = page.locator(".sbw-context");
     // CSS locator is intentional: the modal's aria-hidden background correctly
     // removes this trigger from the role tree while it is isolated.
-    const trigger = page.locator(".sbw-stage-ctxtoggle").filter({ hasText: "People" });
+    const trigger = page.locator(".sbw-ctxtoggle").filter({ hasText: "People" });
     const close = page.getByRole("button", { name: "Close People panel" });
 
     await expect(close).toBeFocused();
@@ -268,7 +268,7 @@ test.describe("R6B context modality and lifecycle stress", () => {
       expect(requests.filter((entry) => entry.pane === paneName)).toHaveLength(1);
     }
     expect((await renderCommitCount(page)) - commitsBefore).toBeLessThanOrEqual(360);
-    await page.locator(".sbw-context-close").click();
+    await page.locator(".sbw-ctxisland-dismiss").click();
     expect((await observerStats(page)).active).toBe(0);
   });
 });

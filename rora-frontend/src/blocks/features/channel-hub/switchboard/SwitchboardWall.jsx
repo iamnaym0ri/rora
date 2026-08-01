@@ -23,7 +23,7 @@ export default function SwitchboardWall({
   createControl = null,
   nowMs = null,
   onSelectChannel,
-  onDockChannel,
+  onMarkChannelRead,
   onIntent,
   onOpenCommand,
   hasNextPage = false,
@@ -134,7 +134,7 @@ export default function SwitchboardWall({
               registerNode={registerNode}
               getTabIndex={getTabIndex}
               onSelect={onSelect}
-              onDock={onDockChannel}
+              onMarkRead={onMarkChannelRead}
               onKeyNav={onKeyNav}
             />
           ))

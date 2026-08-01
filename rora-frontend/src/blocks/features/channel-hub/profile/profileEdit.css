@@ -1,0 +1,615 @@
+/* Channel Hub Profile Overlay — editing presentation.
+ *
+ * ISOLATED under `.chp-root`, exactly like the view surface, and inheriting the
+ * same recipe tokens. Amber appears on exactly five things across the whole
+ * overlay: the primary action, the active inspector tab, dirty markers, the
+ * edit-mode construction tags, and the focus ring. The member's canvas may be
+ * any sanctioned paint; the chrome never follows it.
+ */
+
+/* The plate widens 880 → 1040 when the profile reveals its construction. */
+.chp-root[data-mode="edit"] .chp-panel {
+  width: min(1040px, calc(100vw - 48px));
+}
+
+/* In edit mode the PLATE stops scrolling and the editor body scrolls inside it
+ * instead. The save bar is then an ordinary flex child at the end of the
+ * column rather than a sticky element floating over the content.
+ *
+ * This is not a cosmetic preference. With a sticky bar over a scrolling plate,
+ * the last control in every group — "Reset to inherited", "Remove this
+ * section" — sits underneath the bar and cannot be clicked at all, at any
+ * scroll position. Taking the bar out of the overlay entirely is the only fix
+ * that holds for arbitrary content heights.
+ */
+.chp-root[data-mode="edit"] .chp-panel {
+  overflow: hidden;
+}
+
+.chpe-shell {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 20px 24px 0;
+}
+
+.chpe-root {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.chpe-split {
+  display: grid;
+  grid-template-columns: 1fr 410px;
+  gap: 24px;
+  align-items: start;
+  min-height: 0;
+}
+
+/* The one scrolling region in edit mode. */
+.chpe-split,
+.chpe-accordions {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* ── Live preview ──────────────────────────────────────────────────────── */
+
+.chpe-preview {
+  overflow: hidden;
+  background: var(--sbw-wall, #0e0e0f);
+  border: 1px solid var(--sbw-line);
+  border-radius: var(--sbw-r-md, 11px);
+}
+
+.chpe-preview .chp-banner { height: 132px; }
+.chpe-preview .chp-plate-body { padding: 0 18px 18px; }
+.chpe-preview .chp-name { font-size: 26px; }
+.chpe-preview .chp-avatar { width: 78px; height: 78px; border-radius: 24px; }
+.chpe-preview .chp-avatar-img { border-radius: 22px; }
+.chpe-preview .chp-avatar-letter { font-size: 30px; }
+.chpe-preview .chp-columns { grid-template-columns: 1fr; gap: 16px; }
+.chpe-preview .chp-identity { margin-top: -30px; }
+
+/* Construction tags — the small mono labels that make edit mode read as the
+   profile showing how it is built. */
+.chpe-tag {
+  padding: 2px 6px;
+  font-family: var(--sbw-font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  color: var(--sbw-ember);
+  border: 1px solid rgba(240, 122, 75, 0.38);
+  border-radius: 4px;
+}
+
+.chpe-tag-float {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  background: rgba(10, 10, 12, 0.72);
+}
+
+/* ── Inspector ─────────────────────────────────────────────────────────── */
+
+.chpe-inspector {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chpe-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--sbw-line);
+}
+
+.chpe-tab {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 34px;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--sbw-text-dim);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--sbw-r-sm, 8px);
+  cursor: pointer;
+  width: fit-content;
+}
+
+.chpe-tab[data-active="true"] {
+  color: var(--sbw-ember);
+  background: rgba(240, 122, 75, 0.08);
+  border-color: rgba(240, 122, 75, 0.34);
+}
+
+.chpe-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--sbw-ember);
+  border-radius: 50%;
+}
+
+.chpe-panel { padding-top: 16px; }
+
+.chpe-group {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ── Fields ────────────────────────────────────────────────────────────── */
+
+.chpe-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chpe-label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sbw-text-dim);
+}
+
+.chpe-sublabel {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sbw-text-mute);
+}
+
+.chpe-count {
+  font-family: var(--sbw-font-mono);
+  font-size: 10.5px;
+  color: var(--sbw-text-faint);
+}
+
+.chpe-count[data-over="true"] { color: var(--sbw-danger); }
+
+.chpe-input,
+.chpe-textarea {
+  width: 100%;
+  padding: 9px 11px;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: var(--sbw-text);
+  background: var(--sbw-sunken, #080809);
+  border: 1px solid var(--sbw-line-strong);
+  border-radius: var(--sbw-r-sm, 8px);
+}
+
+.chpe-textarea { resize: vertical; line-height: 1.55; }
+
+.chpe-field[data-invalid="true"] .chpe-input,
+.chpe-field[data-invalid="true"] .chpe-textarea {
+  border-color: var(--sbw-danger);
+}
+
+.chpe-hint {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--sbw-text-faint);
+}
+
+.chpe-error {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--sbw-danger);
+}
+
+.chpe-error span[aria-hidden] {
+  font-weight: 700;
+}
+
+.chpe-locked {
+  margin: 0;
+  padding: 8px 11px;
+  font-family: var(--sbw-font-mono);
+  font-size: 11.5px;
+  color: var(--sbw-text-mute);
+  background: rgba(8, 8, 9, 0.6);
+  border: 1px dashed var(--sbw-line-strong);
+  border-radius: var(--sbw-r-sm, 8px);
+  overflow-wrap: anywhere;
+}
+
+.chpe-prompt {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--sbw-text-dim);
+}
+
+/* ── Media ─────────────────────────────────────────────────────────────── */
+
+.chpe-media {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: rgba(21, 21, 22, 0.5);
+  border: 1px solid var(--sbw-line);
+  border-radius: var(--sbw-r-md, 11px);
+}
+
+.chpe-media-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chpe-media-preview {
+  position: relative;
+  overflow: hidden;
+  background: var(--sbw-sunken);
+  border: 1px solid var(--sbw-line);
+  border-radius: var(--sbw-r-sm, 8px);
+}
+
+.chpe-media-preview[data-kind="avatar"] { width: 88px; height: 88px; }
+.chpe-media-preview[data-kind="banner"] { width: 100%; height: 96px; }
+
+.chpe-media-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.chpe-media-empty {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0 2px, transparent 2px 6px);
+}
+
+.chpe-media-busy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--sbw-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--sbw-text);
+  background: rgba(8, 8, 10, 0.78);
+}
+
+.chpe-media-actions,
+.chpe-focal-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chpe-num {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 11.5px;
+  color: var(--sbw-text-mute);
+}
+
+.chpe-num input {
+  width: 76px;
+  padding: 6px 8px;
+  font-family: var(--sbw-font-mono);
+  font-size: 12px;
+  color: var(--sbw-text);
+  background: var(--sbw-sunken);
+  border: 1px solid var(--sbw-line-strong);
+  border-radius: var(--sbw-r-xs, 5px);
+}
+
+.chpe-focal { display: flex; flex-direction: column; gap: 6px; }
+
+/* ── Lists ─────────────────────────────────────────────────────────────── */
+
+.chpe-list { display: flex; flex-direction: column; gap: 8px; }
+
+.chpe-list-row {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.chpe-ordinal {
+  font-family: var(--sbw-font-mono);
+  font-size: 10.5px;
+  color: var(--sbw-text-faint);
+}
+
+/* ── Canvas studio ─────────────────────────────────────────────────────── */
+
+.chpe-segment {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--sbw-sunken);
+  border: 1px solid var(--sbw-line-strong);
+  border-radius: var(--sbw-r-sm, 8px);
+  width: fit-content;
+}
+
+.chpe-segment-wide {
+  display: flex;
+  /* The close button is pinned top-right over the whole plate; the
+     Preview|Edit segment is the first thing in the stacked model and would
+     otherwise run underneath it. Width is reduced rather than padded so the
+     box cannot exceed its container and force a horizontal scrollbar. */
+  width: calc(100% - 52px);
+}
+.chpe-segment-wide .chpe-segment-btn { flex: 1; }
+
+.chpe-segment-btn {
+  min-height: 32px;
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--sbw-text-dim);
+  background: transparent;
+  border: 0;
+  border-radius: var(--sbw-r-xs, 5px);
+  cursor: pointer;
+  width: fit-content;
+}
+
+.chpe-segment-btn[data-active="true"] {
+  color: var(--sbw-ember);
+  background: rgba(240, 122, 75, 0.1);
+}
+
+.chpe-color-row { display: flex; flex-direction: column; gap: 6px; }
+
+.chpe-swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.chpe-swatch {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--sbw-line-strong);
+  border-radius: var(--sbw-r-xs, 5px);
+  cursor: pointer;
+}
+
+.chpe-swatch[data-active="true"] { border-color: var(--sbw-ember); border-width: 2px; }
+
+.chpe-hex {
+  width: 110px;
+  font-family: var(--sbw-font-mono);
+  text-transform: uppercase;
+}
+
+.chpe-angle,
+.chpe-stop-pos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.chpe-range { flex: 1; min-width: 110px; accent-color: var(--sbw-ember); }
+.chpe-num-input { width: 84px; font-family: var(--sbw-font-mono); }
+.chpe-unit { font-family: var(--sbw-font-mono); font-size: 11px; color: var(--sbw-text-faint); }
+
+.chpe-stops { display: flex; flex-direction: column; gap: 14px; }
+
+.chpe-stop {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: rgba(8, 8, 9, 0.4);
+  border: 1px solid var(--sbw-line);
+  border-radius: var(--sbw-r-sm, 8px);
+}
+
+/* The contrast verdict is TEXT first. The tint only reinforces the word. */
+.chpe-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  padding: 9px 11px;
+  border: 1px solid var(--sbw-line-strong);
+  border-radius: var(--sbw-r-sm, 8px);
+}
+
+.chpe-verdict-word {
+  font-family: var(--sbw-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: var(--sbw-live);
+}
+
+.chpe-verdict[data-ok="false"] { border-color: rgba(224, 97, 110, 0.5); }
+.chpe-verdict[data-ok="false"] .chpe-verdict-word { color: var(--sbw-danger); }
+.chpe-verdict-text { font-size: 12.5px; color: var(--sbw-text-dim); }
+
+/* ── Banners ───────────────────────────────────────────────────────────── */
+
+.chpe-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--sbw-line-strong);
+  border-radius: var(--sbw-r-sm, 8px);
+  background: rgba(10, 10, 12, 0.5);
+}
+
+.chpe-banner p { margin: 0; font-size: 13px; color: var(--sbw-text-dim); }
+.chpe-banner-word {
+  margin-right: 8px;
+  font-family: var(--sbw-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+}
+.chpe-banner[data-tone="danger"] { border-color: rgba(224, 97, 110, 0.5); }
+.chpe-banner[data-tone="danger"] .chpe-banner-word { color: var(--sbw-danger); }
+.chpe-banner[data-tone="caution"] .chpe-banner-word { color: var(--sbw-gold); }
+.chpe-banner-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.chpe-saved-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 0 24px 18px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--sbw-text-dim);
+  border: 1px solid rgba(132, 214, 164, 0.4);
+  border-radius: var(--sbw-r-sm, 8px);
+}
+
+.chpe-saved-strip .chpe-banner-word { color: var(--sbw-live); }
+
+/* ── Save bar ──────────────────────────────────────────────────────────── */
+
+.chpe-savebar {
+  flex: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px -24px 0;
+  padding: 14px 24px;
+  background: var(--sbw-elevated, #1a1a21);
+  border-top: 1px solid var(--sbw-line-strong);
+}
+
+.chpe-savebar-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--sbw-text-dim);
+}
+
+.chpe-savebar-word {
+  font-family: var(--sbw-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: var(--sbw-ember);
+}
+
+.chpe-savebar-error { color: var(--sbw-danger); }
+.chpe-savebar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ── Accordions (≤1023) ────────────────────────────────────────────────── */
+
+.chpe-accordions { display: flex; flex-direction: column; gap: 8px; }
+
+.chpe-accordion {
+  /* Never shrink. `.chpe-accordions` is a flex column with a constrained
+     height, and a shrinkable item would compress below its content — the open
+     section's last controls would then be overlapped by the next header and
+     become unclickable. This bites hardest at 200% zoom, where the available
+     height is halved. */
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--sbw-line);
+  border-radius: var(--sbw-r-md, 11px);
+}
+
+.chpe-accordion-head { margin: 0; }
+
+.chpe-accordion-btn {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--sbw-text);
+  background: rgba(21, 21, 22, 0.6);
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.chpe-dirty {
+  font-family: var(--sbw-font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  color: var(--sbw-ember);
+}
+
+.chpe-chevron { font-size: 16px; color: var(--sbw-text-mute); }
+.chpe-accordion-body { padding: 14px; border-top: 1px solid var(--sbw-line); }
+
+/* ── Responsive ────────────────────────────────────────────────────────── */
+
+@media (max-width: 1100px) {
+  .chpe-split { grid-template-columns: 1fr 344px; gap: 18px; }
+}
+
+/* Below 1024 the stacked model takes over entirely — the desktop inspector is
+   never squeezed into a narrow viewport. */
+@media (max-width: 1023px) {
+  .chpe-split { grid-template-columns: 1fr; }
+  .chpe-preview-col { display: none; }
+}
+
+@media (max-width: 767px) {
+  .chp-root[data-mode="edit"] .chp-panel { width: 100%; }
+  .chpe-shell { padding: 16px 16px 0; }
+  .chpe-savebar {
+    margin: 16px -16px 0;
+    padding: 12px 16px;
+    /* Clears the on-screen keyboard rather than hiding behind it. */
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .chpe-saved-strip { margin: 0 16px 16px; }
+  /* Touch floor on phone and tablet. */
+  .chpe-segment-btn,
+  .chpe-tab { min-height: 44px; }
+  .chpe-swatch { width: 44px; height: 44px; }
+  .chpe-num input { min-height: 44px; }
+  .chpe-input, .chpe-textarea { min-height: 44px; }
+}
+
+@media (max-width: 380px) {
+  .chpe-savebar { flex-direction: column; align-items: stretch; }
+  .chpe-savebar-actions { flex-direction: column; }
+  .chpe-savebar-actions .chp-btn { width: 100%; }
+  .chpe-banner-actions { flex-direction: column; width: 100%; }
+  .chpe-banner-actions .chp-btn { width: 100%; }
+  .chpe-list-row { grid-template-columns: 18px 1fr auto; }
+}

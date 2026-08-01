@@ -9,8 +9,23 @@
 
 import { useMemo, useState, useCallback } from "react";
 import { SwitchboardShell } from "../index.js";
+import { channelHubPresentationStyle } from "../../runtime/channelHubPresentationTokens.js";
 import { buildHarnessScenes } from "./harnessScenes.js";
 import "./harness.css";
+
+// DS-R5 closure — the fixture-only design binding hook.
+//
+// The harness never resolves a preset, reads a contract, or knows a coordinate.
+// The Playwright evidence run injects an ALREADY-RESOLVED presentation map —
+// exactly the `recipeState.presentation.surfaces` shape the server sends — on
+// `window.__DS_R5_HARNESS_PRESENTATION__`, and the harness feeds it through the
+// SAME production module (`channelHubPresentationStyle`) and the SAME
+// `designStyle` prop the real `SwitchboardRuntime` uses. Absent (the default)
+// means UNBOUND: the style is null and the accepted presentation renders.
+function harnessDesignStyle() {
+  if (typeof window === "undefined") return null;
+  return channelHubPresentationStyle(window.__DS_R5_HARNESS_PRESENTATION__ || null);
+}
 
 const VIEWPORTS = {
   1920: { w: 1920, h: 1080, label: "1920 · truly wide desktop" },
@@ -43,6 +58,7 @@ export default function SwitchboardHarnessApp() {
 
   const row = scenes.find((s) => s.id === sceneId) || scenes[0];
   const view = VIEWPORTS[vp];
+  const designStyle = useMemo(harnessDesignStyle, []);
 
   const record = useCallback((kind, payload) => {
     // Fixture handlers record only — no effect, no success mutation.
@@ -118,9 +134,9 @@ export default function SwitchboardHarnessApp() {
           >
             <SwitchboardShell
               {...row.props}
+              designStyle={designStyle}
               onIntent={(action) => record("intent", action)}
               onOpenCommand={() => record("open_command", { note: "opens shared universal Command Panel (owned elsewhere)" })}
-              onExit={() => record("exit_verse", { note: "existing verse navigation; no history trap" })}
             />
           </div>
         )}
