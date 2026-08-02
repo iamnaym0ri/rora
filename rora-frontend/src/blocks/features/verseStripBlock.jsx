@@ -11,6 +11,7 @@
 // All wire to existing intents — emitIntent is the recipe API surface.
 import { useMemo } from "react";
 import { useVerse } from "../../verseContext.js";
+import { isLegacyChannelHubDesignRetired } from "../../main/utils/channelHubDesignAuthority.js";
 import "../../verse.css";
 
 function pickVerseGlyph(verseName) {
@@ -63,6 +64,11 @@ export default function VerseStripBlock({ ui, data }) {
   }, [rawPayload?.verse?.setupComplete, verseManifest?.runtime?.setupComplete]);
 
   const isOwner = String(currentUserRole || "").toLowerCase() === "owner";
+  const legacyDesignRetired = isLegacyChannelHubDesignRetired({
+    recipeKey: data?.recipeKey || verseManifest?.recipe?.key,
+    descriptor: recipeState?.design_studio,
+    verseId,
+  });
   const selfRole = String(currentUserRole || "member").toLowerCase();
   const glyph = pickVerseGlyph(resolvedName);
   const verseBannerUrl = useMemo(() => {
@@ -224,7 +230,7 @@ export default function VerseStripBlock({ ui, data }) {
         Invite
       </button>
 
-      {isOwner && (
+      {isOwner && !legacyDesignRetired && (
         <button
           type="button"
           className="v-verse-strip-design"

@@ -101,7 +101,7 @@ function subaccount(overrides = {}) {
     id: 7001,
     user_id: 501,
     verse_id: 41,
-    status: "active",
+    versetype: "self_verse",
     profiledata: {
       displayName: "Rhea Sundermann",
       pfp: "https://cdn.example.com/a.png",
@@ -125,7 +125,6 @@ function membership(overrides = {}) {
     role: "member",
     status: "active",
     joined_at: "2026-03-04T10:00:00.000Z",
-    metadata: {},
     ...overrides,
   };
 }
@@ -268,14 +267,23 @@ check("a client-supplied role cannot influence the projection", () => {
 
 console.log("\nChannel Hub Profile — action descriptors");
 
-check("owner gets the full granted set; moderator gets the delegated subset", () => {
+check("owner and moderator get only actions backed by canonical state", () => {
   const owner = buildProfileActionDescriptors({ relationship: PROFILE_RELATIONSHIP.OWNER });
   const mod = buildProfileActionDescriptors({ relationship: PROFILE_RELATIONSHIP.MODERATOR });
   const ownerIds = owner.map((a) => a.id);
   const modIds = mod.map((a) => a.id);
   assert(ownerIds.includes("member.ban"), "owner may ban");
   assert(!modIds.includes("member.ban"), "moderator may NOT ban");
-  assert(modIds.includes("member.kick") && modIds.includes("member.mute"), "moderator keeps the delegated subset");
+  assert(modIds.includes("member.kick"), "moderator keeps the state-independent delegated subset");
+  assert(!modIds.includes("member.mute") && !modIds.includes("member.unmute"), "unknown mute state emits neither action");
+  assert(buildProfileActionDescriptors({
+    relationship: PROFILE_RELATIONSHIP.MODERATOR,
+    targetMuteState: "unmuted",
+  }).some((action) => action.id === "member.mute"), "explicit unmuted authority emits mute");
+  assert(buildProfileActionDescriptors({
+    relationship: PROFILE_RELATIONSHIP.MODERATOR,
+    targetMuteState: "muted",
+  }).some((action) => action.id === "member.unmute"), "explicit muted authority emits unmute");
 });
 
 check("the profile is not a role editor — set_role is never emitted", () => {

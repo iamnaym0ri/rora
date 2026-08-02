@@ -101,15 +101,15 @@ function makeModel({ document = {}, membershipStatus = "active", writeLog = [] }
       if (Number(userId) !== 501) return null;
       return {
         id: 11, verse_id: 41, user_id: 501, subaccount_id: 7001,
-        role: "member", status: "active", joined_at: "2026-03-04T10:00:00.000Z", metadata: {},
+        role: "member", status: "active", joined_at: "2026-03-04T10:00:00.000Z",
       };
     },
     async getSubaccount({ verseId, subaccountId }) {
       if (Number(verseId) !== 41 || Number(subaccountId) !== 7001) return null;
-      return { id: 7001, user_id: 501, verse_id: 41, status: "active", profiledata: state.document };
+      return { id: 7001, user_id: 501, verse_id: 41, versetype: "self_verse", profiledata: state.document };
     },
     async getMembershipBySubaccount() {
-      return { verse_id: 41, user_id: 501, subaccount_id: 7001, role: "member", status: "active", metadata: {} };
+      return { verse_id: 41, user_id: 501, subaccount_id: 7001, role: "member", status: "active" };
     },
     async getPresenceState() { return null; },
     async mutateProfileDocument({ nextDocument, expectedRevision, idempotencyKey, fingerprint, changedFields }) {

@@ -219,7 +219,13 @@ function membership(overrides = {}) {
   };
 }
 
-function project({ viewerUserId, viewerAccess, targetMembership = membership(), sub = subaccount() }) {
+function project({
+  viewerUserId,
+  viewerAccess,
+  targetMembership = membership(),
+  sub = subaccount(),
+  profileModerationState = null,
+}) {
   return buildMemberProfileProjection({
     verse: VERSE,
     verseId: 41,
@@ -229,6 +235,7 @@ function project({ viewerUserId, viewerAccess, targetMembership = membership(), 
     viewerUserId,
     viewerAccess,
     presenceState: "active",
+    profileModerationState,
     generatedAt: "2026-08-01T00:00:00.000Z",
   });
 }
@@ -250,12 +257,10 @@ const VIEWER_CASES = [
   ["withheld-content", {
     viewerUserId: 902,
     viewerAccess: { ok: true, isOwner: false, role: "member" },
-    sub: subaccount({
-      moderation_state: {
-        bio: { status: "under_review" },
-        chMusic: { status: "blocked" },
-      },
-    }),
+    profileModerationState: {
+      visibility_state: "quarantined",
+      decision_state: "pending_review",
+    },
   }],
 ];
 

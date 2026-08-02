@@ -1,52 +1,70 @@
-Rora — Backend Deployment Packaging Repair and Design Studio Binding Operator
+Channel Hub Live Design Studio, Profile + Legacy Designer Investigation Brief
 
-Execution key: rora_backend_packaging_repair_design_studio_binding_operatorRecommended executor: Codex 5.6 SolExecution class: backend/deployment-boundary repair plus operator-only lifecycle authorityRepository: /home/iamnaym0ri/projects/roraBranch: mainContext posture: standalone; suitable for a fresh chatMaximum implementation passes: two internal passes plus final certification
+Execution key: channel_hub_live_design_studio_profile_legacy_designer_investigationExecutor: Codex 5.6 SolExecution class: source recon + read-only production diagnosis + live certificationRepository: /home/iamnaym0ri/projects/roraTarget Verse: 151 (chatc)Current intended release: bbdd16c707e351ce79c870db97f2100b19045759 or a reviewed descendantRequired outcome: prove the root cause of all three live integration defects and return the smallest evidence-backed correction planImplementation authorization: none — investigate and report only
 
 1. Mission
 
-Complete two tightly bounded pieces of work in one continuous execution:
+Perform one continuous, evidence-led investigation of three production symptoms:
 
-Repair the production backend packaging failure caused by repository-levelshared/designStudio/** modules being absent from the deployed backend container.
+The new global Design Studio opens its full-screen host in bound Verse 151, but stops at:
 
-Implement one safe, reversible, operator-only authority for inspecting, binding,unbinding, sealing, suspending, resuming, and architecturally rotating a Verse'sDesign Studio Shape Contract binding.
+Design Studio is unavailableThe server did not authorize this Design Studio session.
 
-This is deployment-readiness tooling. Do not deploy, apply migrations, or bind areal Verse during this execution.
+The legacy Channel Hub Customize design overlay is still reachable even though it was understood to be archived/replaced.
 
-The implementation is complete when:
+The new Channel Hub profile overlay mounts but does not load its projection. The live surface displays:
 
-the backend starts successfully in a production-equivalent packaged filesystem;
+Profile unavailableCouldn't refresh this profile.STALE
 
-the repository-level shared Design Studio authority remains singular;
+Do not assume these symptoms share one cause. They may share deployment, session, route-mount, or release-skew factors, but each path must be proven independently. Establish the deployed versions, reconstruct all three source paths, inspect the live authenticated read paths, and prove where each behavior originates.
 
-deployment can no longer omit a required shared module silently;
+The investigation must answer:
 
-an operator can safely manage a canary binding without editing JSONB manually;
+Is production running the intended frontend and backend commits?
 
-a testing binding can be removed safely;
+Does GET /verses/151/recipeState emit a valid Design Studio descriptor for the authenticated owner?
 
-a sealed binding cannot be removed through the ordinary unbind path;
+Does the descriptor survive Command registration, intent dispatch, overlay construction, and the runtime's exact local preflight?
 
-emergency suspension preserves the binding and its history;
+Is GET /verses/151/design-studio/bootstrap emitted at all?
 
-architecture changes use an explicit, audited rotation path;
+If emitted, what exact server gate rejects or accepts it?
 
-unrelated recipe-instance runtime flags are preserved;
+Is the persisted TESTING binding still exact, active, and compatible?
 
-no public/client authority or production activation is introduced.
+Why is the legacy design:customize command/sheet still registered and reachable?
 
-2. Current operational truth
+Was “archived” only documented intent, a fixture-only retirement, or an incomplete production integration?
 
-Treat the following as binding context, then verify it against repository truth beforeediting:
+Which profile renderer mounted: the new recipe-owned overlay or a legacy fallback?
 
-DS-R5 is GREEN and its closure amendment is complete.
+What exact profile projection request was emitted, which target coordinates did it use, and what response or client rejection produced STALE?
 
-The real Channel Hub Shape Contract is frozen and source-registered.
+Is profile loading blocked by deployed route skew, authentication, target identity, viewer-safe projection, Resource resolution, response adaptation, or stale-response suppression?
 
-The final approved contract binding is:
+Is the profile mutation-authority migration installed, and is it actually relevant to this read failure rather than merely correlated with the release?
+
+What is the narrowest safe fix for each defect, and which tests must certify it?
+
+This is not a fix execution. Do not edit source, mutate production, apply SQL, change deployment configuration, upload profile media, or redeploy. If a defect is obvious, document the exact owning file, branch, and proposed test; do not patch it.
+
+2. Binding and release facts to treat as hypotheses until live-verified
+
+The owner has already run the operator binding flow for Verse 151, and the confirmed result reported bound: true. Treat that as strong context, but verify the current state read-only because production state may change independently of Git.
+
+Expected recipe instance:
 
 Coordinate
 
-Exact value
+Expected value
+
+Verse
+
+151 (chatc)
+
+recipe instance ID
+
+704f42b4-dc85-49bc-a82c-fe83fdde2e07
 
 archetype
 
@@ -58,7 +76,15 @@ channel_hub
 
 recipe version
 
-1
+1 in storage; normalized to "1" where contract-facing
+
+instance status
+
+active
+
+lifecycle
+
+TESTING (runtime-eligible; sealing is not required)
 
 Shape Contract schema
 
@@ -72,853 +98,1006 @@ contract hash
 
 sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c
 
-The earlier provisional sha256:1c9854ec...dd623 digest is superseded. It mustnever be bound, accepted through fallback, or silently upgraded.
+The intended service-local architecture at commit bbdd16c7 is:
 
-Every real Channel Hub instance is currently unbound.
+Railway root:   /backend-logic
+Builder:        Railpack Node auto-detection
+Node:           22.x
+Start:          node server.js
+Backend core:   backend-logic/verseArch/designStudio/core/**
+Frontend core:  rora-frontend/src/designStudio/core/**
 
-Source registration alone activates nothing.
+The repository-root shared/designStudio/** package no longer exists. The following are deliberately absent and must not be recreated:
 
-An unbound instance must continue to receive no Design Studio command or runtimepresentation.
+root Dockerfile;
 
-The existing profile mutation migrationbackend-logic/scripts/sql/2026-07-31_channel_hub_profile_mutation_authority.sqlis authored and disposable-PostgreSQL-proven but remains unapplied in the releaseenvironment.
+root .dockerignore;
 
-No Design Studio binding migration has been approved or applied.
+backend-logic/railway.json;
 
-The attempted backend deployment failed before reaching the database.
+Procfile;
 
-2.1 Observed production crash
+root shared/designStudio/** runtime source.
 
-The production container repeatedly exited under Node.js 22 with:
+Do not recommend changing Railway's root to / or restoring Docker. That was a superseded packaging experiment, not the current architecture.
 
-Error [ERR_MODULE_NOT_FOUND]: Cannot find module
-'/shared/designStudio/logic/presentationOverridesSchema.mjs'
-imported from
-'/app/verseArch/designStudio/designStudioService.js'
+3. Governing evidence and conflict order
 
-The log showed the same import failure across repeated container restarts. There wasno PostgreSQL error and no evidence that startup reached a database query.
+Use the current chat context, but do not trust the chat as executable truth. Reconstruct the result from current source and live evidence.
 
-The likely topology is that backend-logic/ was deployed as /app, while therepository-level shared/ directory was outside the service build context. Verify theactual build configuration instead of assuming this diagnosis is the complete cause.
+Read before diagnosing:
 
-3. Conflict and authority order
+AGENTS.md through EOF.
 
-When sources disagree, use this order:
+The current repository status, branch, HEAD, and recent commits around:
 
-This owner-authorized brief.
+2c0303304e87b5cd2a484d2039630c4d90813571;
 
-AGENTS.md and locked repository architecture.
+56750edca2872b0494dbd71b7316f819e0c90fdc;
 
-Executable repository truth and current deployment descriptors.
+bbdd16c707e351ce79c870db97f2100b19045759.
 
-docs/variant-layer/DECISIONS.md.
+The complete current handoff/context packet titled Design Studio File Migration and Live-Error Handoff, if present in the repository or supplied chat attachments.
 
-DS-R5 closure truth, then DS-R4 and earlier reports.
+docs/reports/backend-design-studio-service-migration-deployment-sweep-2026-08-01.md.
 
-Older prose or illustrative paths.
+The binding-operator report, using its lifecycle/SQL sections but treating its Docker packaging guidance as superseded.
 
-Do not weaken a current fail-closed rule merely because an older report describes anearlier dormant state.
+The final Channel Hub profile blueprint, three-pass implementation report, logical/persistence/Resource closure report, and pre-DS-R5 integration gate.
 
-4. Mandatory orientation before editing
+DS-R3, DS-R4, and final DS-R5 reports only where they define the overlay, runtime authority, real Channel Hub contract, profile surface, or legacy retirement intent.
 
-Read every selected source completely through EOF before making a change.
+Current source for every hop named in §§6–8 below.
 
-4.1 Governing material
+Conflict order:
 
-AGENTS.md;
+current owner direction in this brief;
 
-docs/variant-layer-docs/variantContext.md;
+current executable repository truth;
 
-docs/blueprint.md;
+live sanitized production evidence;
 
-docs/variant-layer/DECISIONS.md;
+current decisions and accepted blueprints;
 
-the DS-R4 authority/persistence/Apply report;
+predecessor reports;
 
-the DS-R5 real Channel Hub Shape Contract freeze report, including its closureamendment;
+superseded packaging prose.
 
-the Channel Hub pre-DS-R5 preflight/integration-gate report;
+When report prose and source differ, report the mismatch explicitly and follow source.
 
-the Channel Hub profile logical/Resource closure report;
+4. Hard safety boundary
 
-the responsive parity closure report where relevant to production deployment only.
+This is a read-only investigation.
 
-Find the actual current report paths rather than inventing replacements when names havechanged.
+Allowed
 
-4.2 Deployment and package truth
+source inspection;
 
-Read every current deployment descriptor and ignore file, including where present:
+local read-only tests and import checks;
 
-Dockerfile(s);
+public health/version checks;
 
-railway.json / Railway service configuration;
+an already-authorized production browser/session;
 
-nixpacks.toml;
+authenticated GET requests already made by the product;
 
-root and backend package.json/lockfiles;
+browser Network, Console, and rendered-state inspection;
 
-workspace configuration;
+sanitized Railway/Vercel deployment metadata and backend logs;
 
-.dockerignore, .gitignore, .railwayignore, or equivalent;
+the binding operator's inspect command;
 
-build, start, release, health-check, and migration commands;
+read-only inspection of deployment migration records that are already exposed through the established operator/deployment workflow;
 
-production environment/version configuration that is safe to inspect.
+screenshots/evidence that contain no secrets or private content;
 
-Do not print credentials or secret values.
+a local fixture/harness reproduction if it makes no external writes.
 
-4.3 Design Studio and recipe-instance authority
+Forbidden
 
-Read the complete relevant implementations under:
+bind, unbind, seal, suspend, resume, or rotate;
 
-shared/designStudio/**;
+dry-run or apply against production;
 
-backend-logic/verseArch/designStudio/**;
+any Config Core, profile, recipe-instance, Resource Core, or database mutation;
 
-backend-logic/verseArch/shapeContracts/**;
+profile save, profile reset, media intake/upload/discard, moderation/member action, or legacy profile edit;
 
-backend-logic/verseArch/services/** for recipe-instance identity/writes;
+SQL execution or migration application;
 
-recipe-instance schema/model/service/migrations;
+deployment, rollback, restart, redeploy, commit, push, PR, or branch operation;
 
-public recipe-state projection and Command descriptor generation;
+Railway/Vercel root, builder, environment, domain, or start-command changes;
 
-Config Core presentation region/runtime projection boundaries;
+restoring Docker or root-shared Design Studio source;
 
-the current Design Studio tests and production-isolation suites.
+using the legacy designer as a workaround;
 
-Inventory every code path capable of writing verse_recipe_instances.runtime_flags.Do not create a second authority without first proving one is necessary.
+exposing cookies, bearer tokens, authorization headers, credentials, connection strings, private profile data, or raw environment values;
 
-5. Dirty-worktree and operational safety
+asking the owner to paste credentials, cookies, tokens, or secrets into chat.
 
-Before editing:
+If authenticated live access is unavailable, do not fabricate certification. Complete public/source checks, identify the exact missing evidence, and provide a short manual capture recipe for the owner. If the environment supports manual browser takeover, pause for the owner to authenticate directly rather than requesting credentials.
 
-record branch and exact HEAD;
+5. Required investigation structure
 
-inspect the complete worktree status;
+Run four checkpoints in one execution. Pause only when live authentication or access is genuinely blocking; otherwise continue automatically.
 
-classify all pre-existing modified/untracked files by owner/scope;
+Checkpoint A — source and deployment recon
 
-preserve all unrelated user and prior-agent changes;
+Establish current truth before opening the Studio:
 
-identify whether the failed deployment commit contains every referencedshared/designStudio/** file;
+Record branch, HEAD, clean/dirty status, and whether bbdd16c7 is an ancestor of current HEAD.
 
-identify whether the deployment excluded those files despite their presence in Git.
+Confirm the current tree is service-local and contains no production import of root shared/designStudio/**.
 
-Forbidden throughout:
+Confirm backend startup and route mounting from the current source.
 
-git reset --hard;
+Identify how /health exposes the deployed SHA.
 
-git clean;
+Determine the actual Railway backend deployed SHA and the actual Vercel frontend deployed SHA independently.
 
-broad checkout/revert;
+Confirm the backend deployment uses /backend-logic + Railpack and is not running the failed Docker topology.
 
-stash, rebase, amend, or history rewriting;
+Record whether production logs show a clean startup, route-attachment failure, import failure, dependency degradation, or recipe-state descriptor error.
 
-broad staging;
+Do not infer one service's SHA from the other. Do not infer a successful deploy from origin/main.
 
-shared or production database access;
+Checkpoint A exit: both deployed versions are known, or the exact inability to obtain one is documented; the current source paths for all three symptoms are mapped.
 
-migration application;
+Checkpoint B — live new-Studio authorization certification
 
-real Verse binding;
+Use the authenticated owner session for Verse 151 if available. Perform the sequence in §6 exactly and determine whether failure occurs:
 
-deployment, release, commit, push, or tag unless separately authorized after thisexecution.
+while the server builds recipeState.design_studio;
 
-6. Checkpoint A — mandatory pre-edit recon
+while frontend Command code validates/transforms it;
 
-Before editing, produce a concise internal checkpoint recording:
+while verseNav.jsx/the overlay transports it;
 
-the exact module import chain that caused the crash;
+in DesignStudioRuntime local exact-descriptor preflight;
 
-whether the required shared file exists in the pushed revision;
+or after an actual Bootstrap call reaches the backend.
 
-the actual production build context, working directory, install command, startcommand, and resulting filesystem topology;
+Checkpoint B exit: the first failing gate is proven with source plus live evidence. “The server rejected it” is not sufficient without a request and response.
 
-whether Docker, Nixpacks, Railway Root Directory, or another mechanism owns theservice image;
+Checkpoint C — legacy designer reachability certification
 
-the smallest correct packaging repair;
+Trace the old designer independently using §7. Prove:
 
-the current canonical recipe-instance runtime-flag writer and its concurrencysemantics;
+where design:customize is registered;
 
-all other reachable runtime_flags writers;
+where OPEN_DESIGN_CUSTOMIZE_SHEET is dispatched/handled;
 
-the exact current parser/reader contract forruntime_flags.designStudio.shapeContractBinding;
+which recipe/viewer/state gates make it visible;
 
-whether sibling lifecycle metadata can be introduced additively without changingthe exact six-coordinate binding object;
+whether current binding eligibility is consulted;
 
-the existing audit owner suitable for binding lifecycle events;
+whether the old sheet is reached through Command, another UI affordance, or both;
 
-whether seal enforcement can reuse the existing writer/CAS authority;
+whether a report claimed retirement without a production code transition;
 
-whether any narrow migration is genuinely required;
+what exact condition should suppress or remove it for Channel Hub.
 
-every file intended for modification.
+Checkpoint C exit: the legacy command's complete live/source reachability chain is documented, including the exact missing retirement/suppression gate.
 
-Continue automatically if the work remains within this brief. Stop and report beforeediting if the only safe design requires a new table, broad grant change, public API,production mutation, or material architecture outside recipe-instance binding.
+Checkpoint D — live profile projection certification
 
-7. Pass 1 — repair the production packaging boundary
+Trace the new Channel Hub profile from its trigger and target identity through the frontend host/controller/transport, authenticated backend route, viewer-safe projection, Resource descriptor resolution, safe adapter, and rendered state.
 
-7.1 Required result
+Prove whether STALE results from:
 
-The deployed backend must contain and resolve both the backend application and itsrepository-level shared authority. The expected logical topology is:
+no projection request;
 
-/app/
-  backend-logic/
-    verseArch/
-    package.json
-    ...
-  shared/
-    designStudio/
-      logic/
-      recipes/
-      ...
+a failed request;
 
-The backend process should execute with /app/backend-logic as its application workingdirectory, or an equivalent topology that preserves repository-relative imports.
+an accepted response rejected by the frontend contract;
 
-This topology is an acceptance model, not permission to overwrite correct existingplatform conventions. Adapt the implementation to the repository's actual deploymentowner after recon.
+a late response discarded by generation/target protection;
 
-7.2 Packaging requirements
+an unavailable Resource sub-projection incorrectly escalating the whole profile;
 
-Build with the repository root available as the deployment context.
+route/deployment skew;
 
-Include both backend-logic/** and shared/** in the runtime image/artifact.
+authentication/owner/member authority;
 
-Ensure ignore files do not discard shared/**.
+or another source-backed branch.
 
-Install backend dependencies once through the repository's supported package manager.
+Correlate the result with the Design Studio evidence without presuming a shared root cause.
 
-Start the backend through its existing supported start script.
+Checkpoint D exit: the first failing profile gate is proven with source plus live evidence, and the relevance or non-relevance of the profile SQL migration is stated honestly.
 
-Preserve Node ESM behavior and the one shared module authority.
+6. New Design Studio investigation protocol
 
-Ensure health checks target the real backend listener and cannot pass before modulelinking/startup completes.
+6.1 Prove the current source semantics
 
-Keep development/test-only Studio fixtures and browser harnesses out of the backendruntime artifact.
+Inspect at minimum:
 
-7.3 Prohibited shortcuts
+the recipe-state HTTP route/controller/service;
 
-Do not:
+production Shape Contract registry and lifecycle resolver;
 
-duplicate shared/designStudio/** under backend-logic;
+Design Studio command-descriptor construction;
 
-hand-maintain a backend copy of shared schemas;
+frontend recipe-state ingestion;
 
-convert imports to container-specific absolute paths such as /shared/...;
+runtime command creation/validation;
 
-use a host-only symlink that will disappear from the image;
+verseNav.jsx intent handling and overlay construction;
 
-weaken imports with catch-and-ignore fallback;
+Verse.jsx payload/Verse ID handoff;
 
-make Design Studio optional merely to let startup succeed;
+DesignStudioRuntime.jsx exact descriptor preflight;
 
-move browser/React code into the backend artifact;
+Bootstrap transport/controller/service/authority path;
 
-patch only the current missing file while leaving other shared imports excluded.
+binding lifecycle parser/model/service and operator inspect implementation.
 
-7.4 Production-layout smoke proof
+In bbdd16c7, the exact visible sentence is associated with local descriptor preflight. Verify current HEAD/deployed source rather than assuming that remains true.
 
-Add a deterministic test or script that assembles or inspects aproduction-equivalent filesystem/artifact and proves:
+For the known implementation, the descriptor must satisfy all of:
 
-backend-logic/ exists at the expected runtime location;
+descriptor.status === "available"
+descriptor.owner === "design_studio"
+descriptor.intent.type === "OPEN_DESIGN_STUDIO"
+descriptor.intent.verseId equals the verseId prop
+descriptor.binding exists
+descriptor.binding.contractHash is a string
 
-every production-reachable shared/designStudio/** import exists;
+Pay special attention to strict equality and type normalization for Verse ID (151 number versus "151" string), recipe version (1 versus "1"), and the descriptor object surviving command/overlay serialization unchanged.
 
-importing designStudioService.js succeeds;
+Map the live source chain exactly:
 
-importing the production Shape Contract registry succeeds;
+GET /verses/151/recipeState
+  -> recipeState.design_studio
+  -> runtime command registration
+  -> OPEN_DESIGN_STUDIO
+  -> overlay descriptor props
+  -> Verse payload id / verseId prop
+  -> DesignStudioRuntime exact descriptor check
+  -> GET /verses/151/design-studio/bootstrap (only if preflight passes)
 
-importing the backend entrypoint or an approved startup probe succeeds;
+6.2 Verify binding state read-only
 
-no synthetic fixture, frontend harness, or React module is required;
-
-missing shared/** causes the proof to fail before deployment.
-
-Do not make the proof depend on the developer's absolute checkout path.
-
-7.5 Startup proof
-
-Run the backend through the closest safe production-equivalent start command and provethat it remains alive through module linking and initialization. Do not connect to ashared or production database. Use established offline/dummy environment conventionswhere the repository supports them.
-
-8. Pass 2 — canonical Design Studio binding authority
-
-8.1 Naming boundary
-
-This work seals a Design Studio instance binding, not the entire Verse and not theShape Contract itself.
-
-The Shape Contract is already frozen.
-
-A binding attaches one active recipe instance to that exact frozen contract.
-
-Sealing records that the instance binding passed live certification and preventsordinary removal.
-
-It must remain possible to suspend a sealed binding during an incident and rotate itduring an explicit architecture/contract update.
-
-8.2 One canonical authority
-
-Implement or extend one backend service/model authority for all binding lifecyclemutations. The operator CLI must call this authority rather than implementing JSONBmutation itself.
-
-Requirements:
-
-server/operator-only;
-
-no public HTTP route;
-
-no authenticated-user route;
-
-no browser access;
-
-no client role or payload grants authority;
-
-no raw runtime_flags in public projections;
-
-reuse the existing recipe-instance writer/CAS/locking owner where possible;
-
-preserve unrelated runtime flags exactly;
-
-validate through PRODUCTION_SHAPE_CONTRACT_REGISTRY;
-
-operate on the exact active recipe instance for the requested Verse;
-
-fail closed on pinned legacy, predefined, inactive, foreign-recipe, missing, orambiguous instances.
-
-8.3 Operator CLI
-
-Create one repository-conventional operator entry point, expected near:
-
-backend-logic/scripts/ops/designStudioBinding.mjs
-
-The actual filename may follow an existing operator-script convention discovered duringrecon. Document the final command exactly.
-
-Required commands:
+From the repository root, with the already-established authorized production environment only, run:
 
 node backend-logic/scripts/ops/designStudioBinding.mjs inspect \
-  --verse-id <id>
+  --verse-id 151 \
+  --json
 
-node backend-logic/scripts/ops/designStudioBinding.mjs bind \
-  --verse-id <id> \
-  --expected-contract-hash <hash> \
-  --confirm
+If current CLI syntax differs, inspect --help and use only the equivalent non-mutating command.
 
-node backend-logic/scripts/ops/designStudioBinding.mjs unbind \
-  --verse-id <id> \
-  --expected-contract-hash <hash> \
-  --reason "<reason>" \
-  --confirm
+Record only non-secret fields necessary to establish:
 
-node backend-logic/scripts/ops/designStudioBinding.mjs seal \
-  --verse-id <id> \
-  --expected-contract-hash <hash> \
-  --certification-ref "<bounded reference>" \
-  --release-ref "<commit or release reference>" \
-  --confirm
+Verse/recipe instance identity;
 
-node backend-logic/scripts/ops/designStudioBinding.mjs suspend \
-  --verse-id <id> \
-  --reason "<emergency reason>" \
-  --confirm
+instance status;
 
-node backend-logic/scripts/ops/designStudioBinding.mjs resume \
-  --verse-id <id> \
-  --confirm
-
-node backend-logic/scripts/ops/designStudioBinding.mjs rotate \
-  --verse-id <id> \
-  --expected-contract-hash <old-hash> \
-  --next-contract-hash <new-hash> \
-  --reason "<architecture change>" \
-  --confirm-architecture-change
-
-Provide --help and public-safe typed errors. A machine-readable inspect --json modeis permitted if it emits only the safe fields defined below.
-
-Every mutation command must support --dry-run. Dry-run must be the default when therequired confirmation argument is absent; it must perform zero writes.
-
-Credentials must come from established server/operator environment configuration, neverfrom command-line secret arguments. Do not print them.
-
-8.4 Lifecycle state machine
-
-Implement the following semantic lifecycle:
-
-UNBOUND
-  -> bind
-TESTING
-  -> unbind
-  -> seal
-SEALED
-  -> suspend
-  -> rotate
-SUSPENDED
-  -> resume
-  -> rotate
-
-Rules:
-
-bind creates an exact binding in TESTING state.
-
-TESTING is live only for the intentionally selected canary instance; the normalowner authority and exact registry binding still gate all access.
-
-unbind is allowed only from TESTING.
-
-seal changes lifecycle metadata only; it must not alter the six contractcoordinates or presentation values.
-
-SEALED -> UNBOUND is forbidden.
-
-SUSPENDED -> UNBOUND is forbidden.
-
-suspend disables Studio command/runtime eligibility without deleting the sealedbinding, Config Core history, profile data, or audit lineage.
-
-resume restores the identical sealed binding and refuses if its contract is nolonger registered and compatible.
-
-rotate is the only normal path from a sealed/suspended binding to a new contract.
-
-rotate requires explicit architecture-change confirmation, the exact expected oldhash, and a different registered frozen compatible next contract.
-
-rotation returns lifecycle state to TESTING; the successor must pass certificationand be sealed separately.
-
-there is no ordinary unseal command.
-
-arbitrary root/service-role SQL remains outside the supported operator contract andmust not be presented as a normal workflow.
-
-8.5 Persisted shape
-
-Preserve the existing exact binding location:
-
-runtime_flags.designStudio.shapeContractBinding
-
-The binding object remains the exact six-coordinate object expected by DS-R4/DS-R5:
-
-{
-  "archetypeKey": "chat_community",
-  "recipeKey": "channel_hub",
-  "recipeVersion": 1,
-  "contractSchemaVersion": "1.3.0",
-  "presentationCapabilityVersion": "1.1.0",
-  "contractHash": "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c"
-}
-
-Do not add lifecycle fields inside that exact object.
-
-Add a versioned sibling lifecycle descriptor only if current exact schema ownership cansupport it safely. Reconcile final names with repository conventions while preservingthese semantics:
-
-{
-  "designStudio": {
-    "shapeContractBinding": {
-      "archetypeKey": "chat_community",
-      "recipeKey": "channel_hub",
-      "recipeVersion": 1,
-      "contractSchemaVersion": "1.3.0",
-      "presentationCapabilityVersion": "1.1.0",
-      "contractHash": "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c"
-    },
-    "bindingLifecycle": {
-      "schemaVersion": 1,
-      "state": "testing",
-      "sealedAt": null,
-      "sealedBy": null,
-      "certificationRef": null,
-      "releaseRef": null
-    }
-  }
-}
-
-For a sealed binding, populate server-owned seal time/operator identity and the boundedcertification/release references. Do not trust a client-supplied timestamp or actor asauthority.
-
-If the current schema cannot safely contain lifecycle metadata, do not silently inventa second authority. Stop and report the smallest reviewed extension required.
-
-8.6 Registry-owned binding values
-
-The operator may accept an expected hash as a stale/wrong-release guard, but it mustderive and validate all binding coordinates from the production registry. It must notaccept arbitrary contract JSON, arbitrary schema coordinates, import paths, orcontract-supplied executable data.
-
-For the current Channel Hub contract, only the final full hash is valid. Unknown,nearest, provisional, draft, deprecated, test-only, wrong-schema, wrong-capability, andwrong-recipe contracts fail closed.
-
-8.7 Concurrency and mutation guarantees
-
-Every mutation must:
-
-load the exact Verse and active recipe instance;
-
-verify exact Verse, archetype, recipe key, recipe version, status, and current bindingstate;
-
-use row locking or exact compare-and-swap through the canonical writer;
-
-accept an expected current hash for destructive/replacement operations;
-
-preserve unrelated root and sibling runtime flags;
-
-be deterministic and idempotent;
-
-make concurrent contenders produce one winner;
-
-re-read through the production binding resolver before reporting success;
-
-emit bounded typed outcomes;
-
-create one bounded audit event through the existing audit owner;
-
-never log request bodies, full runtime flags, credentials, Config Core documents,private profile fields, Resource URLs, or tokens.
-
-Same command, target, expected state, and idempotency coordinate should return theoriginal safe result where existing operator conventions support replay. A changedpayload under the same idempotency coordinate must refuse.
-
-8.8 Existing presentation overrides
-
-Binding/unbinding must never silently delete Config Core history or presentationoverrides.
-
-inspect must state whether dormant presentation overrides already exist.
-
-bind must warn when an existing compatible override document will become active.
-
-If existing overrides would reactivate, require an explicit acknowledgement followingrepository conventions.
-
-unbind makes runtime projection absent but preserves append-only history and durabledata, matching DS-R4 rollback posture.
-
-rotate must validate existing durable presentation state against the successorcontract before changing the binding.
-
-Incompatible state must fail closed. Do not auto-rewrite or discard owner values.
-
-8.9 Safe inspect output
-
-inspect may display only:
-
-Verse ID and safe Verse label/slug if already sanctioned;
-
-recipe-instance ID;
-
-archetype, recipe key, recipe version, and active status;
-
-bound or unbound;
+bound state;
 
 lifecycle state;
 
-exact contract coordinates and hash;
+exact contract coordinates/hash;
 
-whether the production registry recognizes the binding;
+registry recognition;
 
-whether the current instance resolves for owner Command eligibility;
+owner command eligibility;
 
-whether compatible dormant presentation overrides exist;
+canonical presentation compatibility;
 
-seal time, certification reference, and release reference;
+suspension/seal state.
 
-typed incompatibility or suspension reason category.
+Do not rerun bind --confirm, even if an application request fails.
 
-Do not dump raw JSONB, membership records, actor identity internals, tokens, privateprofile content, Resource descriptors, URLs, or database connection information.
+6.3 Inspect recipeState safely
 
-8.10 Runtime semantics
+In the authenticated owner browser, inspect the response body for:
 
-Prove the production resolver and Command boundary interpret lifecycle state correctly:
+GET /verses/151/recipeState
 
-State
+Retain only:
 
-Command descriptor
+design_studio.status
+design_studio.owner
+design_studio.intent.type
+design_studio.intent.verseId  (including its JSON type)
+design_studio.binding.contractHash
 
-Runtime presentation
+Also record the Verse ID value/type passed into the overlay/runtime if it can be observed without exposing unrelated state.
 
-Ordinary unbind
+Expected descriptor:
 
-unbound
+status: available
+owner: design_studio
+intent.type: OPEN_DESIGN_STUDIO
+intent.verseId: 151 (semantically and type-compatibly equal to runtime verseId)
+binding.contractHash: sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c
 
-absent
+If design_studio is null, correlate with sanitized backend logs around descriptor resolution. The service may deliberately fail closed to null, so absence alone does not identify binding versus owner versus registry versus dependency failure.
 
-null
+6.4 Determine whether Bootstrap exists
 
-n/a
+Clear the browser Network panel, launch the new Design Studio exactly once, and look for:
 
-testing
+GET /verses/151/design-studio/bootstrap
 
-owner-only when otherwise eligible
+If there is no Bootstrap request
 
-exact bound contract
+The failure is client-side before server Bootstrap. Compare, value by value and type by type:
 
-allowed
+recipe-state descriptor;
 
-sealed
+command descriptor;
 
-owner-only when otherwise eligible
+intent payload;
 
-exact bound contract
+overlay props;
 
-refused
+runtime verseId prop;
 
-suspended
+current deployed frontend source.
 
-absent
+Identify the first point of loss or mismatch. Check stale recipe-state caching and mixed frontend/backend versions, but do not use “stale” as an explanation without proof.
 
-null
+If Bootstrap is sent
 
-refused
+Capture only:
 
-Suspension must preserve the exact binding for later resume/rotation. Unbound andsuspended Verses must fall back to their accepted recipe presentation without mutatingConfig Core or profile state.
+request path;
 
-9. Migration verdict
+HTTP status;
 
-Prefer NO_NEW_MIGRATION_REQUIRED if the existing recipe-instance JSONB, canonicalwriter, CAS/locking, and audit owners can enforce the lifecycle safely.
+safe JSON response body;
 
-Do not classify application-only convenience as database enforcement. Explicitly statewhat prevents ordinary unbinding of a sealed instance and what privileged break-glasscapability still exists.
+frontend deployed SHA;
 
-If genuine enforcement requires a narrow SQL function or schema extension:
+backend deployed SHA;
 
-explain why existing authorities are insufficient;
+a bounded sanitized server log correlation.
 
-author the smallest additive migration;
+Interpret status and body together:
 
-make it idempotent;
+Result
 
-use fixed search_path and exact grants;
+Meaning to verify
 
-revoke public/anonymous/authenticated execution;
+route-shaped 404 absent
 
-prove it in disposable PostgreSQL, including concurrency and rollback;
+old/unmounted backend is possible
 
-do not apply it to a shared or production database;
+404 {code:"not_found"}
 
-do not combine it with the existing profile mutation migration.
+current route ran; Verse resolution failed
 
-No new table, broad role/grant system, generic feature-flag framework, or public writeris authorized without stopping for owner review.
+401
 
-10. Verification matrix
+session rejected
 
-10.1 Packaging and startup
+403 {code:"forbidden"}
 
-Prove:
+active-owner check failed
 
-the failed revision's missing-file condition is reproduced by the old packagingtopology;
+409 {code:"design_studio_unavailable"}
 
-the corrected artifact contains all production-reachable shared modules;
+exact instance/lifecycle/registry/config eligibility did not resolve
 
-designStudioService.js imports successfully;
+429
 
-the production contract registry imports successfully;
+keyed rate limit
 
-the backend reaches healthy startup in the safe production-equivalent environment;
+503 {code:"dependency_unavailable"}
 
-removal of shared/** makes the smoke gate fail;
+required authority unavailable
 
-no synthetic fixture/harness/React dependency enters the backend runtime artifact;
+500 {code:"internal_error"}
 
-build/start commands work from a fresh checkout/artifact, not only the dirty localworkspace.
+correlate with sanitized backend logs
 
-10.2 Binding lifecycle
+200
 
-Prove at minimum:
+inspect the frontend processing failure after Bootstrap
 
-inspect on an unbound eligible instance;
+Do not call dry-run or Apply as part of this investigation.
 
-bind produces exact TESTING state;
+6.5 Refresh discipline
 
-repeated identical bind is idempotent;
+Hard refresh or sign out/in only after deployed SHA, recipe-state descriptor, and request path are captured. A refresh is a confirmation step, not a diagnosis.
 
-wrong Verse, inactive instance, wrong recipe, wrong version, predefined and pinnedlegacy targets refuse;
+7. Legacy Customize Design investigation protocol
 
-unknown, provisional, draft, deprecated, test-only and wrong-hash contracts refuse;
+The legacy overlay is a separate production path. The current handoff already reports that design:customize and OPEN_DESIGN_CUSTOMIZE_SHEET still exist. Verify current source and live behavior.
 
-unrelated runtime flags survive bind, unbind, seal, suspend, resume, and rotate;
+7.1 Source recon
 
-testing bindings may unbind;
+Search the complete repository for at least:
 
-unbind preserves durable presentation history and warns about dormant overrides;
+design:customize
+OPEN_DESIGN_CUSTOMIZE_SHEET
+Customize design
+customize design
+design_customize
+presentation preset
+accent override
 
-sealed bindings cannot unbind;
+Trace every relevant definition and consumer through:
 
-sealing records bounded certification/release metadata exactly once;
+backend/server Command descriptors, if any;
 
-suspend disables Command/runtime resolution while retaining the sealed binding;
+frontend universal/static/runtime Command providers;
 
-resume restores the identical sealed binding;
+recipe-owned command adapters;
 
-rotate requires explicit architecture-change confirmation;
+verseNav.jsx or equivalent intent dispatcher;
 
-rotate accepts only a registered frozen compatible successor;
+the action-sheet/overlay host;
 
-rotate returns to TESTING;
+the legacy design component and its state/persistence path;
 
-incompatible durable overrides block rotation with zero mutation;
+any direct button/menu outside Command;
 
-stale expected hash refuses;
+tests that assert the old command or overlay still exists;
 
-concurrent mutations have one winner;
+reports/decisions claiming it was archived, retired, or superseded.
 
-a failed audit/mutation transaction creates no partial lifecycle change;
+Do not stop at the visible component. Produce the full reachability chain:
 
-public recipe state never exposes raw binding lifecycle/runtime flags;
+eligibility source
+  -> command/affordance registration
+  -> intent dispatch
+  -> overlay/sheet mount
+  -> legacy state/read/write owner
 
-client role spoofing grants nothing;
+Classify the legacy path:
 
-no command mutates Config Core presentation data or profile data.
+production-reachable or fixture-only;
 
-10.3 Regression floors
+Channel Hub-specific or global/shared;
 
-Run the relevant current repository floors, including:
+owner-only, role-derived, or ungated;
 
-backend syntax/startup;
+read-only, local-only, or still persistence-capable;
 
-Design Studio DS-R1 through DS-R5 logical/authority/registry/isolation suites;
+aware or unaware of the new exact Design Studio binding;
 
-DS-R4 Apply/rollback and PostgreSQL proofs where safely runnable;
+aware or unaware of new Shape Contract eligibility.
 
-DS-R5 contract/runtime/ingestion/closure suites;
+Explicitly determine whether it can still write old design state. Do not perform such a write.
 
-recipe-instance writer/identity/public-projection tests;
+7.2 Live certification
 
-Config Core relevant regression;
+With the same Verse 151 owner session:
 
-Channel Hub backend/profile/Resource regression;
+Record every visible design command/affordance and its stable identifier if exposed.
 
-production isolation and marker scans;
+Confirm whether both the new Design Studio and old Customize Design are present simultaneously.
 
-frontend production build if deployment descriptor changes can affect it.
+Open the old overlay once without changing any value.
 
-Do not weaken or delete failing tests to obtain GREEN. Classify proven pre-existingfailures separately with source evidence.
+Record which command/intent fired, whether any network request occurred, and which component mounted.
 
-11. Checkpoint B — final certification
+Close it without saving.
 
-Before declaring completion, verify:
+Confirm whether its presence changes after a hard refresh with the exact TESTING binding intact.
 
-the production-equivalent backend starts;
+No fields may be changed, previewed into a durable state, saved, or applied.
 
-the packaging cause and correction are proven, not inferred;
+7.3 Retirement truth
 
-exactly one binding mutation authority exists;
+Compare source to the accepted intent:
 
-the CLI is a thin operator interface;
+For an eligible bound Channel Hub Verse, the new Design Studio is the sole design authority. The legacy Channel Hub design command/sheet must not be registered or reachable.
 
-the exact final Channel Hub hash is accepted and the superseded hash refused;
+Determine which of these is true:
 
-every lifecycle transition and forbidden transition is tested;
+retirement was never implemented;
 
-sealed bindings cannot use ordinary unbind;
+retirement was implemented only in a dormant/fixture path;
 
-suspension and rotation are reversible and audited;
+a production suppression gate exists but receives the wrong eligibility value;
 
-no real Verse, shared database, migration, deployment, commit, or push occurred;
+a duplicate command provider bypasses the suppression gate;
 
-all scoped tests and relevant regression floors are green.
+the legacy overlay is launched outside Command;
 
-12. Required report
+deployed frontend is stale and predates retirement;
 
-Write one report under the existing Variant Layer/Design Studio report convention. Itmust include:
+another source-backed cause.
 
-executive verdict;
+If the intended unbound behavior is not explicit in current decisions, do not invent it. Report two possible policies for later owner selection:
 
-baseline HEAD and worktree ownership;
+retire the old Channel Hub designer unconditionally; or
 
-exact deployment crash cause;
+suppress it whenever the exact new Design Studio descriptor is available, then retire it globally after rollout.
 
-old and corrected build/runtime topology;
+For Verse 151 while exact-bound and eligible, simultaneous reachability is a defect regardless of the broader rollout policy.
 
-files changed;
+8. Channel Hub profile investigation protocol
 
-binding authority and persisted shape;
+The visible overlay appears to be the new recipe-owned profile presentation, but source and live evidence must confirm that. Do not infer the failing backend operation from the words Profile unavailable or STALE alone.
 
-complete CLI command reference;
+8.1 Prove the exact visible-state branch
 
-lifecycle and forbidden transitions;
+Search current source for the exact and semantic equivalents of:
 
-concurrency/idempotency/audit behavior;
+Profile unavailable
+Couldn't refresh this profile.
+STALE
+profile_unavailable
+stale
 
-dormant-override behavior;
+Trace the rendered branch backward through, at minimum:
 
-migration verdict;
+the mounted profile overlay/renderer;
 
-test and startup proof ledger;
+ChannelHubProfileHost.jsx or its current equivalent;
 
-security/adversarial matrix;
+the profile controller/state machine;
 
-residual risks;
+request-ledger, abort, request-generation, and stale-response logic;
 
-exact deployment and canary handoff;
+profile transport and safe client contract/adapter;
 
-no-deploy/no-mutation statement.
+current profile HTTP routes/handlers/services;
 
-Verdicts:
+viewer-safe profile projection and account/subaccount authority;
 
-GREEN: packaging and operator lifecycle are complete and certified.
+Resource Core avatar/banner descriptor batching and rendition projection;
 
-YELLOW: bounded implementation exists but a migration/authority/operational decisionremains before release.
+recipe profile policy/surface selection;
 
-RED: unsafe packaging, dual writer, binding bypass, data-loss risk, or inability toenforce sealed lifecycle.
+the profile trigger/intent from member rail, message author, People context, or self identity.
 
-13. Post-GREEN release handoff — document only, do not execute
+Record the exact condition that renders STALE. Determine whether it means:
 
-The report must provide exact commands for the real release operator, following thisorder:
+a previously known projection is retained after a refresh failure;
 
-review the complete diff and intentional release commit;
+no valid projection ever loaded;
 
-commit and push through the normal reviewed process;
+the current target changed while a request was pending;
 
-ensure the backend deployment uses the corrected repository-root artifact;
+or another state defined by source.
 
-review and apply the existing profile mutation migration;
+Do not call it a backend failure until a request and response prove that.
 
-verify its function definition and service-role-only grants;
+8.2 Reconstruct the profile request chain
 
-deploy the corrected backend;
+Map the actual current identifiers and route rather than inventing them:
 
-verify backend startup and health;
+profile trigger + target
+  -> OPEN_PROFILE (or current intent)
+  -> Channel Hub recipe profile renderer
+  -> controller open generation
+  -> profile transport GET
+  -> authenticated backend route
+  -> Verse + active membership + viewer relationship
+  -> safe profile projection
+  -> batched avatar/banner Resource resolution
+  -> safe frontend adapter
+  -> ready / stale / unavailable render
 
-deploy the frontend;
+For every boundary, record the exact Verse coordinate, target subaccount coordinate, viewer relationship, and request-generation identifier only in non-sensitive form. Pay attention to:
 
-inspect one intentionally chosen owner/canary Channel Hub Verse;
+numeric/string ID mismatch;
 
-bind that Verse in TESTING using the final exact hash;
+self target versus another-member target;
 
-perform live authenticated certification:
+stale subaccount ID retained from an earlier surface;
 
-owner sees the Studio command;
+target coordinates derived from the browser instead of the server;
 
-non-owner does not;
+frontend expecting a payload version/shape different from the deployed backend;
 
-Bootstrap verifies the exact binding;
+unknown-key rejection versus safe unknown-key dropping;
 
-dry-run writes nothing;
+available/absent/unavailable media semantics;
 
-Apply persists one reversible change;
+a missing image incorrectly failing the full projection;
 
-refresh resolves it through the real Channel Hub renderer;
+a request aborted or discarded after the overlay mounted;
 
-reset returns the frozen contract base;
+profile surface selection falling back to a legacy renderer.
 
-preset selection, desktop, tablet, phone, profile, Resource, conflict, and replaypaths pass;
+8.3 Live read-only profile certification
 
-an unbound comparison Verse remains unchanged;
+Use the authenticated owner session and begin with the owner's own profile or the exact profile target that produced the supplied screenshot.
 
-unbind immediately if certification fails;
+Clear Network and Console.
 
-seal the binding with certification and release references only after all livechecks pass;
+Open the profile once from its normal Channel Hub affordance.
 
-use suspend, not unbind, for an emergency after sealing;
+Record which renderer/component is mounted if observable safely.
 
-use rotate, not unbind, for a future reviewed architecture/contract successor.
+Identify the exact profile projection request(s).
 
-14. Final stop boundary
+Capture only:
 
-This execution must not:
+request method and path;
 
-deploy backend or frontend code;
+safe route parameters, with private opaque identifiers redacted in the report if unnecessary;
 
-apply the profile mutation migration;
+HTTP status;
 
-apply any newly authored migration;
+public-safe error code/message;
 
-connect to or mutate a shared/production database;
+response envelope kind/version and top-level field names if successful;
 
-bind, unbind, seal, suspend, resume, or rotate a real Verse;
+frontend/backend deployed SHAs;
 
-stamp every Channel Hub automatically;
+bounded sanitized backend logs for the correlation window.
 
-expose binding authority through Command, Creator, Design Studio, or a public route;
+Wait long enough to distinguish initial load, refresh failure, retry, and stale retention—without clicking Save, Edit, media, moderation, or member actions.
 
-alter the frozen Channel Hub contract hash;
+Close the overlay and confirm exact focus return only if doing so requires no mutation.
 
-alter its fourteen-property owner-approved ledger;
+Do not include profile content, raw subaccount payloads, internal user IDs, Resource storage data, rendition URLs, cookies, or headers in the report.
 
-change Channel Hub presentation/UI;
+If safe and policy-permitted, repeat only the request-status check on one other already-visible member to distinguish self-only projection failure from profile-wide failure. Do not record or reproduce that member's profile content. If not necessary, do not perform the second check.
 
-change profile content or Resource ownership;
+Classify the live outcome:
 
-rewrite Config Core history;
+Observation
 
-restore the retired legacy profile writer;
+Next source question
 
-commit, push, merge, tag, or release unless separately authorized.
+no request
 
-The endpoint is a GREEN implementation and deployment handoff, not productionactivation.
+trigger, target, controller generation, or transport guard
 
-Success statement: The backend packages the single repository-level Design Studioauthority correctly and passes a production-layout startup gate. One canonical,operator-only binding lifecycle can inspect, bind, test-unbind, seal, suspend, resume,and rotate exact registered Shape Contract bindings without exposing authority,overwriting sibling flags, deleting durable presentation history, or touching a realVerse during implementation.
+route-shaped 404 absent
+
+deployed backend/route skew
+
+401
+
+session/authentication acceptance
+
+403
+
+active membership/viewer projection authority
+
+typed 404/unavailable
+
+Verse/subaccount/target resolution or policy
+
+409
+
+source-defined revision/compatibility gate; do not guess
+
+503
+
+dependency/Resource/profile authority availability
+
+500
+
+correlate source-owned error and sanitized logs
+
+200, then STALE
+
+response contract, safe adapter, generation, or state-machine rejection
+
+profile text succeeds but media fails
+
+Resource sub-projection must degrade safely rather than fail the profile
+
+Use current source to interpret exact status codes; this table is a routing aid, not authority.
+
+8.4 Migration relevance check
+
+The profile logical closure authored:
+
+backend-logic/scripts/sql/2026-07-31_channel_hub_profile_mutation_authority.sql
+
+Verify from existing deployment/migration records whether it is installed. Do not apply it and do not execute a profile mutation to test it.
+
+Then establish whether the failing read/projection path actually calls or depends on mutate_channel_hub_profile_v1. The expected architecture uses that RPC as the canonical writer; a read-only profile open should not be diagnosed as migration failure unless executable source or logs prove a dependency.
+
+The report must say one of:
+
+migration missing and directly causal;
+
+migration missing but not causal to profile read;
+
+migration installed and not causal;
+
+migration state unverified due to access, with source showing whether it could be causal.
+
+8.5 Cross-symptom correlation
+
+After independently proving the new Studio and profile paths, compare them:
+
+Shared observation
+
+Possible shared layer to prove
+
+both requests absent
+
+stale/mismatched frontend or intent plumbing
+
+both 401
+
+session/cookie/backend authentication
+
+both route-absent 404
+
+old backend or missing route mount
+
+both dependency failures
+
+shared backend dependency/health degradation
+
+Studio fails local preflight; profile request fails server-side
+
+separate defects
+
+profile 200 rejected client-side; Studio descriptor mismatches client-side
+
+frontend/backend contract skew
+
+Do not collapse them into one root cause merely because they appeared after the same deployment.
+
+9. Evidence requirements
+
+Capture a small, sanitized evidence set. Do not store secrets or whole private payloads.
+
+Required artifacts in the final report:
+
+current local HEAD and deployed frontend/backend SHAs;
+
+production-layout confirmation (Railpack /backend-logic, no Docker topology);
+
+read-only binding inspection summary;
+
+five-field sanitized recipeState.design_studio summary with JSON types;
+
+explicit Bootstrap result: not emitted, or emitted with path/status/safe body;
+
+first failing new-Studio gate with file/function references;
+
+legacy command reachability map with file/function references;
+
+live proof that both commands are or are not simultaneously present;
+
+exact profile renderer and request timeline;
+
+sanitized profile response classification and first failing gate;
+
+profile migration relevance result;
+
+bounded sanitized logs for each failed server branch, if the backend participates;
+
+screenshots only where they materially prove the visible command or failure state.
+
+If a browser console error is relevant, quote only the error category/message and owned stack frames; omit tokens, URLs containing secrets, and unrelated user data.
+
+10. Required root-cause standard
+
+Do not return a speculative list alone. For each symptom, identify:
+
+Field
+
+Required content
+
+symptom
+
+exact visible/live behavior
+
+first failing gate
+
+earliest proven incorrect branch
+
+authority owner
+
+module/service that owns the decision
+
+source proof
+
+exact file/function/condition
+
+live proof
+
+request/response/descriptor/command evidence
+
+contributing factor
+
+deployment skew, type mismatch, stale state, missing gate, etc.
+
+non-cause
+
+plausible theory disproven by evidence
+
+smallest correction
+
+bounded fix proposal only
+
+certification
+
+exact tests/live checks required after a future fix
+
+Do not label the new Studio issue “binding failed” merely because the UI says unauthorized. Do not label the legacy sheet “cached” merely because it remains visible. Do not label the profile issue “migration failure” merely because a migration exists. Prove all three.
+
+11. Fix-plan constraints for the report
+
+The final report may propose fixes, but must not implement them.
+
+Any future new-Studio fix must preserve:
+
+exact frozen contract/hash matching;
+
+active-owner server authority;
+
+TESTING/SEALED lifecycle eligibility and SUSPENDED fail-closed behavior;
+
+no client role as authority;
+
+lazy Studio loading;
+
+no synthetic fixture/probe content in production;
+
+no Config Core write before explicit dry-run/review/Apply;
+
+current service-local backend/frontend architecture and parity gate.
+
+Any future legacy-retirement fix must preserve:
+
+Command as the owner entry point for the new Design Studio;
+
+no duplicate design authority for an eligible bound Channel Hub Verse;
+
+no deletion or corruption of already-stored legacy values merely to hide the UI;
+
+no global removal of the shared action-sheet primitive used by unrelated flows;
+
+no weakening of owner/recipe/contract eligibility;
+
+explicit behavior for unbound/ineligible Channel Hub Verses;
+
+focused tests proving command inventory and intent routing.
+
+Any future profile fix must preserve:
+
+the recipe-owned Channel Hub profile renderer and existing profile intent;
+
+viewer-safe server projection and unknown-key dropping;
+
+self-only profile content editing;
+
+server-issued member-action authority, separate from content editing;
+
+one canonical profile writer with CAS/idempotency/audit guarantees;
+
+Resource Core-owned avatar/banner descriptors and authenticated renditions;
+
+no durable public/signed URL in profile data;
+
+local draft retention on failure, conflict, offline, or authority loss;
+
+unavailable media degrading locally instead of leaking a reason or collapsing an otherwise valid profile;
+
+no profile content in Config Core;
+
+no migration claim unless the failing read path actually depends on it.
+
+The expected narrow production behavior for Verse 151 after a later approved fix is:
+
+exact active owner + exact eligible TESTING binding
+  -> one Design Studio command
+  -> valid descriptor handoff
+  -> successful Bootstrap
+  -> Design Studio content renders
+  -> no legacy Customize design command or sheet
+
+Do not evaluate the overlay's apparent “massive” size while it is displaying only the full-screen failure state. DS-R3 intentionally designed a global full-screen overlay. Visual-density judgment should occur only after the authorized Studio renders its actual navigation, preview, and controls. Record this as deferred unless successful Bootstrap is restored during a separate authorized fix execution.
+
+12. Verification that may be run locally
+
+Use current repository conventions and only relevant read-only tests. At minimum, identify and run the existing suites covering:
+
+production Design Studio registry/lifecycle eligibility;
+
+recipe-state Design Studio descriptor;
+
+runtime command construction;
+
+frontend descriptor contract/preflight;
+
+Design Studio Bootstrap authority;
+
+production bundle/isolation;
+
+legacy design command registration and intent routing, if tests exist.
+
+profile projection, safe adapter, controller/request ledger, target-race suppression, and Resource descriptor degradation;
+
+profile route/authentication/model contracts that do not mutate shared or production data;
+
+profile migration contract/proof suites only against disposable local PostgreSQL, if already available and side-effect-free.
+
+You may add no test or edit in this execution. If a required regression test does not exist, specify its exact future name, fixture, assertion, and owning suite.
+
+Do not run broad commands that modify evidence, snapshots, databases, or owner files as a side effect. Use disposable/local test authorities only.
+
+13. Final report contract
+
+Return one Markdown report with:
+
+Executive verdict — DIAGNOSED, PARTIALLY_DIAGNOSED, or BLOCKED.
+
+Safety statement — confirm no production mutation, binding transition, SQL, deploy, commit, or push.
+
+Deployment truth — local, Vercel, and Railway SHAs/topology.
+
+New Studio request timeline — recipe state through Bootstrap, with the first failed gate highlighted.
+
+Binding inspection — sanitized exact lifecycle/contract/eligibility facts.
+
+Legacy designer reachability map — registration through sheet mount and persistence capability.
+
+Profile request timeline — trigger through projection, Resource resolution, safe adapter, and rendered state.
+
+Profile migration relevance — installed/uninstalled/unknown and causal/non-causal, with proof.
+
+Three root-cause tables — one per symptom, following §10.
+
+Cross-symptom correlation — shared cause proven or explicitly disproven.
+
+Source/report mismatches — especially any claim that the legacy overlay was archived when no production suppression/removal existed.
+
+Smallest correction plan — separate bounded changes for the new Studio, profile, and legacy designer; no code.
+
+Future closure test plan — unit, contract, browser, production bundle, and live canary checks.
+
+Residual unknowns — only genuinely unproven facts.
+
+Release recommendation — whether Verse 151 should remain TESTING-bound and unsealed while fixes are prepared.
+
+Recommended release posture during investigation:
+
+keep Verse 151 bound in TESTING;
+
+do not seal it;
+
+do not unbind merely because launch fails;
+
+do not use the legacy designer;
+
+do not activate another Verse;
+
+do not deploy until the later correction execution is reviewed.
+
+The report must distinguish:
+
+source-verified;
+
+live-verified;
+
+inferred;
+
+unverified due to access.
+
+14. Stop conditions
+
+Stop and report rather than expanding scope if:
+
+production authentication is unavailable;
+
+accessing deployment metadata would require new credentials or configuration;
+
+the binding state differs from the owner's reported TESTING binding;
+
+a write would be required to reveal the next gate;
+
+current HEAD materially differs from the context packet and the conflict cannot be resolved safely;
+
+the legacy overlay is found to share a writer whose retirement would require data migration;
+
+profile diagnosis would require viewing another member's private projection or performing a save/upload;
+
+another agent is actively editing the same source during this read-only investigation.
+
+An access blocker may reduce the verdict to PARTIALLY_DIAGNOSED; it does not authorize guessing or mutation.
+
+15. Final instruction
+
+Begin with source and deployment recon, then perform the live authenticated read-only certification for the new Design Studio and profile, then trace the legacy designer. Do not fix any issue in this execution. The purpose is to produce a complete, defensible diagnosis that can be converted directly into one narrow correction brief without reopening DS-R5 architecture, weakening profile authority, or repeating the binding operation.
+
+Success means the first failing gates for the new Studio and profile, plus the complete reachability chain for the legacy designer, are all proven from current source and live evidence—with no production mutation.

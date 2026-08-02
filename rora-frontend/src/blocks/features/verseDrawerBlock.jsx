@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useVerse } from "../../verseContext.js";
+import { isLegacyChannelHubDesignRetired } from "../../main/utils/channelHubDesignAuthority.js";
 import "../../verse.css";
 
 function defaultIntentForItem(item) {
@@ -50,7 +51,16 @@ function isChannelHubDrawer(items) {
 }
 
 export default function VerseDrawerBlock({ ui, items }) {
-  const { emitIntent, rawPayload, routeState, currentUserRole, verseRooms } = useVerse();
+  const {
+    emitIntent,
+    rawPayload,
+    routeState,
+    currentUserRole,
+    verseRooms,
+    verseId,
+    recipeState,
+    verseManifest,
+  } = useVerse();
 
   const inline = ui?.forceVisible === true;
   const isOverlay = routeState?.overlayOverride?.type === "verseDrawer";
@@ -77,6 +87,11 @@ export default function VerseDrawerBlock({ ui, items }) {
   // recipe-aware shape (header + rooms + channels). Otherwise fall back
   // to the generic intent list.
   const channelHubMode = useMemo(() => isChannelHubDrawer(resolvedItems), [resolvedItems]);
+  const legacyDesignRetired = channelHubMode && isLegacyChannelHubDesignRetired({
+    recipeKey: verseManifest?.recipe?.key || "channel_hub",
+    descriptor: recipeState?.design_studio,
+    verseId,
+  });
 
   // Active room/channel from routeState — drives selected styling.
   const activeRoomSlug = useMemo(() => {
@@ -307,15 +322,17 @@ export default function VerseDrawerBlock({ ui, items }) {
         </button>
         {isOwner && (
           <>
-            <button
-              type="button"
-              className="v-drawer-utility"
-              data-role="drawer-design"
-              onClick={() => openHubUtility("OPEN_DESIGN_CUSTOMIZE_SHEET")}
-            >
-              <span className="v-drawer-utility-glyph" aria-hidden="true">✎</span>
-              <span className="v-drawer-utility-name">Design</span>
-            </button>
+            {!legacyDesignRetired && (
+              <button
+                type="button"
+                className="v-drawer-utility"
+                data-role="drawer-design"
+                onClick={() => openHubUtility("OPEN_DESIGN_CUSTOMIZE_SHEET")}
+              >
+                <span className="v-drawer-utility-glyph" aria-hidden="true">✎</span>
+                <span className="v-drawer-utility-name">Design</span>
+              </button>
+            )}
             <button
               type="button"
               className="v-drawer-utility"

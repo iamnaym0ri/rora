@@ -89,10 +89,13 @@ export async function getChannelHubMemberProfile(
   });
   if (!subaccount) return fail(404, "Profile not found for this verse");
 
-  const targetMembership = await model.getMembershipBySubaccount({
-    verseId: numericVerseId,
-    subaccountId: numericSubaccountId,
-  });
+  const [targetMembership, profileModerationState] = await Promise.all([
+    model.getMembershipBySubaccount({
+      verseId: numericVerseId,
+      subaccountId: numericSubaccountId,
+    }),
+    model.getProfileModerationState({ subaccountId: numericSubaccountId }),
+  ]);
 
   // Presence is only read for a target that is actually still a member, and
   // only ever collapses to "active" or nothing.
@@ -130,6 +133,10 @@ export async function getChannelHubMemberProfile(
     viewerAccess: access,
     presenceState,
     resolvedMedia,
+    profileModerationState,
+    // Production has no canonical durable member-mute state. Unknown is
+    // deliberately fail-safe: the projection omits mute/unmute descriptors.
+    targetMuteState: "unknown",
   });
 
   const bounds = assertProjectionWithinBounds(projection);

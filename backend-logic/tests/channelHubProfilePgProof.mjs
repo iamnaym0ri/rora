@@ -8,6 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
 import pg from "pg";
+import { CHANNEL_HUB_PROFILE_READ_COLUMNS } from "../verseArch/channelHub/profile/profileReadSchema.js";
 
 const migration = fs.readFileSync(
   new URL("../scripts/sql/2026-07-31_channel_hub_profile_mutation_authority.sql", import.meta.url),
@@ -45,11 +46,51 @@ const BASE_SQL = `
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role NOLOGIN BYPASSRLS; END IF;
   END $roles$;
   GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+  CREATE TABLE verses (
+    verse_id bigint PRIMARY KEY,
+    owner_user_id bigint,
+    template_key text,
+    status text,
+    is_predefined boolean,
+    visibility text
+  );
   CREATE TABLE verse_sub_accounts (
     id bigint PRIMARY KEY,
     user_id bigint NOT NULL,
+    versetype text NOT NULL,
+    profiledata jsonb,
+    acc_settings jsonb,
+    is_default boolean DEFAULT false,
+    is_pinned boolean DEFAULT false,
+    display_slot integer,
+    deactivated_at timestamptz,
+    last_active_at timestamptz,
+    created_at timestamptz DEFAULT now(),
+    purge_after timestamptz,
+    purged_at timestamptz,
+    leave_reason text,
+    show_backer_badge boolean NOT NULL DEFAULT true,
+    verse_id bigint
+  );
+  CREATE TABLE verse_memberships (
+    id bigint PRIMARY KEY,
     verse_id bigint NOT NULL,
-    profiledata jsonb NOT NULL DEFAULT '{}'::jsonb
+    user_id bigint NOT NULL,
+    role text NOT NULL DEFAULT 'member',
+    subaccount_id bigint,
+    status text NOT NULL DEFAULT 'active',
+    joined_at timestamptz NOT NULL DEFAULT now(),
+    created_at timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE TABLE verse_chat_presence (
+    subaccount_id bigint NOT NULL,
+    last_seen_at timestamptz NOT NULL
+  );
+  CREATE TABLE moderation_subject_state (
+    subject_type text NOT NULL,
+    subject_id text NOT NULL,
+    visibility_state text NOT NULL DEFAULT 'visible',
+    decision_state text NOT NULL DEFAULT 'clean'
   );
   CREATE TABLE verse_resources (
     id uuid PRIMARY KEY,
@@ -147,12 +188,29 @@ try {
     assert.deepEqual(row, { anon: false, authd: false, service: true });
   });
 
+  await test("every profile read allowlist executes against the production-shaped schema", async () => {
+    for (const [table, columns] of Object.entries(CHANNEL_HUB_PROFILE_READ_COLUMNS)) {
+      await db.query(`SELECT ${columns.join(", ")} FROM ${table} LIMIT 0`);
+    }
+  });
+
+  await test("the disposable schema reproduces the removed-column failure as a negative control", async () => {
+    await assert.rejects(
+      db.query("SELECT status, moderation_state FROM verse_sub_accounts LIMIT 0"),
+      (error) => error?.code === "42703",
+    );
+    await assert.rejects(
+      db.query("SELECT metadata FROM verse_memberships LIMIT 0"),
+      (error) => error?.code === "42703",
+    );
+  });
+
   await db.query(`
-    INSERT INTO verse_sub_accounts(id,user_id,verse_id,profiledata) VALUES
-      (7001,501,41,'{"legacy":{"keep":true}}'),
-      (7002,501,42,'{}'),
-      (7003,502,41,'{}'),
-      (7004,503,41,'{}');
+    INSERT INTO verse_sub_accounts(id,user_id,versetype,verse_id,profiledata) VALUES
+      (7001,501,'self_verse',41,'{"legacy":{"keep":true}}'),
+      (7002,501,'self_verse',42,'{}'),
+      (7003,502,'self_verse',41,'{}'),
+      (7004,503,'self_verse',41,'{}');
     INSERT INTO verse_resources(
       id,verse_id,resource_type,status,moderation_status,visibility,
       created_by_user_id,created_by_subaccount_id,metadata
@@ -385,8 +443,8 @@ try {
 
   await test("actual row-lock query plan uses the subaccount primary key", async () => {
     await db.query(`
-      INSERT INTO verse_sub_accounts(id,user_id,verse_id,profiledata)
-      SELECT 100000 + n, 900000 + n, 9000 + n, '{}'::jsonb
+      INSERT INTO verse_sub_accounts(id,user_id,versetype,verse_id,profiledata)
+      SELECT 100000 + n, 900000 + n, 'self_verse', 9000 + n, '{}'::jsonb
         FROM generate_series(1,5000) n
       ON CONFLICT DO NOTHING
     `);

@@ -18,7 +18,10 @@ import AxeBuilder from "@axe-core/playwright";
 import path from "node:path";
 import fs from "node:fs";
 
-const HARNESS = "http://127.0.0.1:4191";
+// Use Playwright's configured Vite authority. A second hard-coded port makes
+// this fixture floor depend on an out-of-band server and can fail before the
+// browser reaches any Switchboard code.
+const HARNESS = "";
 const EVIDENCE_DIR = path.resolve(
   process.cwd(),
   "../docs/reports/self-verse-variant-layer/channel-hub/responsive-parity-evidence",

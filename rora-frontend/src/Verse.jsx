@@ -19,6 +19,10 @@ import {
   CHANNEL_HUB_PRESENTATION_FAMILY,
   selectChannelHubPresentation,
 } from "./blocks/features/channel-hub/runtime/presentationSelection.js";
+import {
+  isLegacyChannelHubDesignIntentRetired,
+  resolveDesignStudioRuntimeVerseId,
+} from "./main/utils/channelHubDesignAuthority.js";
 import { useVerse, useVerseManifest, useVerseBlockMode } from "./verseContext.js";
 import { GridLayout, ChatLayout, ChatHubLayout, PanelLayout, FreeformLayout, StackLayout, MasonryLayout } from "./layout.jsx";
 import "./verse-channel-hub.css";
@@ -103,6 +107,7 @@ export default function Verse({ payload }) {
     recipeState,
     recipeStateStatus,
     refreshRecipeState,
+    verseId: canonicalVerseId,
   } = useVerse();
   const manifest = useVerseManifest();
   const blockMode = useVerseBlockMode();
@@ -372,13 +377,22 @@ export default function Verse({ payload }) {
 
   if (overlay?.type) {
     const OverlayBlock = blockPayload?.[overlay.type];
+    const shell = overlay.shell || {};
+    const props = overlay.props || {};
+    const legacyDesignSheetRetired = overlay.type === "actionSheet"
+      && props.sheet === "designCustomize"
+      && isLegacyChannelHubDesignIntentRetired({
+        intentType: "OPEN_DESIGN_CUSTOMIZE_SHEET",
+        recipeKey: manifest?.recipe?.key,
+        descriptor: recipeState?.design_studio,
+        verseId: canonicalVerseId,
+      });
 
-    if (!OverlayBlock) {
+    if (legacyDesignSheetRetired) {
+      OverlayNode = null;
+    } else if (!OverlayBlock) {
       console.warn("Unknown overlay block type:", overlay.type);
     } else {
-      const shell = overlay.shell || {};
-      const props = overlay.props || {};
-
       const variant = shell.variant || "modal"; // "modal" | "popover"
       const backdrop = shell.backdrop || (variant === "popover" ? "none" : "blur");
 
@@ -397,6 +411,15 @@ export default function Verse({ payload }) {
         variant === "popover"
           ? computePopoverStyle({ overlay, shell, props })
           : null;
+      const overlayBlockProps = overlay.type === "designStudioRuntime"
+        ? {
+          ...props,
+          verseId: resolveDesignStudioRuntimeVerseId({
+            currentVerseId: canonicalVerseId,
+            launchVerseId: props.canonicalVerseId,
+          }),
+        }
+        : { verseId: payload.id, ...props };
 
       OverlayNode = (
         <div
@@ -404,6 +427,7 @@ export default function Verse({ payload }) {
           data-region-policy={isChannelHubSurface ? "four_region_chat" : undefined}
           role="dialog"
           aria-modal={variant === "modal" ? "true" : "false"}
+          aria-label={shell.ariaLabel || undefined}
           style={isChannelHubSurface ? designStyle : undefined}
         >
           <div
@@ -418,7 +442,7 @@ export default function Verse({ payload }) {
               ...(popStyle || {}),
             }}
           >
-            <OverlayBlock verseId={payload.id} {...props} />
+            <OverlayBlock {...overlayBlockProps} />
           </div>
         </div>
       );

@@ -84,16 +84,23 @@ export function resolveViewerRelationship({ verse, viewerUserId, viewerAccess, t
   return PROFILE_RELATIONSHIP.RESTRICTED;
 }
 
-// Per-field moderation snapshot, reduced to a boolean "withheld for this
-// viewer". The REASON is never read here and never leaves the server.
-function buildWithheld({ subaccount, relationship }) {
+const MODERATED_PROFILE_FIELDS = Object.freeze([
+  "displayName",
+  "pfp",
+  "banner",
+  "bio",
+  PROFILE_DOCUMENT_KEYS.MUSIC,
+  "music",
+]);
+
+// Canonical whole-profile moderation state, reduced to a boolean "withheld for
+// this viewer". Reasons and policy internals are neither selected nor emitted.
+function buildWithheld({ moderationState, relationship }) {
   const seen = new Set();
-  for (const source of [subaccount?.moderation_state, subaccount?.moderation, subaccount?.profiledata?.moderation]) {
-    if (!isObj(source)) continue;
-    for (const [field, entry] of Object.entries(source)) {
-      const status = String(entry?.status || entry?.decision || "").toLowerCase();
-      if (status === "under_review" || status === "blocked" || status === "flagged") seen.add(field);
-    }
+  const visibility = String(moderationState?.visibility_state || "visible").trim().toLowerCase();
+  const decision = String(moderationState?.decision_state || "clean").trim().toLowerCase();
+  if (visibility !== "visible" || decision !== "clean") {
+    for (const field of MODERATED_PROFILE_FIELDS) seen.add(field);
   }
   // Self always sees own content (RECON-6, so a member can correct it);
   // owner/moderator see it so they can act on it through the member tools.
@@ -122,6 +129,8 @@ export function buildMemberProfileProjection({
   presenceState = null,
   generatedAt = new Date().toISOString(),
   resolvedMedia = null,
+  profileModerationState = null,
+  targetMuteState = "unknown",
 }) {
   const document = readProfileDocument(subaccount);
   const relationship = resolveViewerRelationship({
@@ -134,7 +143,7 @@ export function buildMemberProfileProjection({
   const membershipState = resolveMembershipState(targetMembership);
   const richness = resolveProfileRichness(policy);
   const caps = richnessCapabilities(richness);
-  const withheld = buildWithheld({ subaccount, relationship });
+  const withheld = buildWithheld({ moderationState: profileModerationState, relationship });
   const isSelf = relationship === PROFILE_RELATIONSHIP.SELF;
   const publicFields = new Set(Array.isArray(policy?.publicFields) ? policy.publicFields : []);
   const visible = (legacyField) => isSelf || publicFields.has(legacyField);
@@ -272,15 +281,13 @@ export function buildMemberProfileProjection({
 
   // ── viewer ──────────────────────────────────────────────────────────────
   const editableFields = resolveEditableFields({ relationship, policy, richness, membershipState });
-  const targetMeta = isObj(targetMembership?.metadata) ? targetMembership.metadata : {};
-  const mutedUntil = Date.parse(targetMeta.muted_until || "");
   const availableActions = isRestricted ? [] : buildProfileActionDescriptors({
     relationship,
     editableFields,
     targetIsVerseOwner: Number(verse?.owner_user_id) > 0
       && Number(verse.owner_user_id) === Number(subaccount?.user_id),
     targetMembershipState: membershipState,
-    targetIsMuted: Number.isFinite(mutedUntil) && mutedUntil > Date.now(),
+    targetMuteState,
     targetIsBanned: String(targetMembership?.status || "").toLowerCase() === "banned",
   });
 

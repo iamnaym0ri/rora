@@ -7,16 +7,22 @@
 
 import { supabase } from "../../../shared/db.js";
 import { CHANNEL_HUB_CONTEXT_LIMITS } from "../context/contextLimits.js";
+import { SUBJECT_TYPES } from "../../../moderationArch/shared/contracts.js";
+import {
+  CHANNEL_HUB_PROFILE_READ_COLUMNS,
+  channelHubProfileReadColumnList,
+} from "./profileReadSchema.js";
 
-const SUBACCOUNT_COLUMNS = "id, user_id, verse_id, versetype, status, profiledata, moderation_state";
-const MEMBERSHIP_COLUMNS = "id, verse_id, user_id, role, subaccount_id, status, joined_at, metadata";
+export { CHANNEL_HUB_PROFILE_READ_COLUMNS } from "./profileReadSchema.js";
+
+const columns = channelHubProfileReadColumnList;
 
 export function createChannelHubProfileModel(client = supabase) {
   return Object.freeze({
     async getVerse({ verseId }) {
       const { data, error } = await client
         .from("verses")
-        .select("verse_id, owner_user_id, template_key, status, is_predefined, visibility")
+        .select(columns("verses"))
         .eq("verse_id", verseId)
         .maybeSingle();
       if (error) throw error;
@@ -28,7 +34,7 @@ export function createChannelHubProfileModel(client = supabase) {
     async getSubaccount({ verseId, subaccountId }) {
       const { data, error } = await client
         .from("verse_sub_accounts")
-        .select(SUBACCOUNT_COLUMNS)
+        .select(columns("verse_sub_accounts"))
         .eq("id", subaccountId)
         .eq("verse_id", verseId)
         .maybeSingle();
@@ -39,7 +45,7 @@ export function createChannelHubProfileModel(client = supabase) {
     async getSubaccountForUser({ verseId, userId }) {
       const { data, error } = await client
         .from("verse_sub_accounts")
-        .select(SUBACCOUNT_COLUMNS)
+        .select(columns("verse_sub_accounts"))
         .eq("verse_id", verseId)
         .eq("user_id", userId)
         .maybeSingle();
@@ -52,7 +58,7 @@ export function createChannelHubProfileModel(client = supabase) {
     async getMembershipBySubaccount({ verseId, subaccountId }) {
       const { data, error } = await client
         .from("verse_memberships")
-        .select(MEMBERSHIP_COLUMNS)
+        .select(columns("verse_memberships"))
         .eq("verse_id", verseId)
         .eq("subaccount_id", subaccountId)
         .order("status", { ascending: true })
@@ -64,7 +70,7 @@ export function createChannelHubProfileModel(client = supabase) {
     async getActiveMembershipForUser({ verseId, userId }) {
       const { data, error } = await client
         .from("verse_memberships")
-        .select(MEMBERSHIP_COLUMNS)
+        .select(columns("verse_memberships"))
         .eq("verse_id", verseId)
         .eq("user_id", userId)
         .eq("status", "active")
@@ -82,12 +88,24 @@ export function createChannelHubProfileModel(client = supabase) {
       const cutoff = new Date(Date.now() - (CHANNEL_HUB_CONTEXT_LIMITS.PRESENCE_WINDOW_SECONDS * 1000)).toISOString();
       const { data, error } = await client
         .from("verse_chat_presence")
-        .select("subaccount_id, last_seen_at")
+        .select(columns("verse_chat_presence"))
         .eq("subaccount_id", subaccountId)
         .gte("last_seen_at", cutoff)
         .limit(1);
       if (error) throw error;
       return data && data.length ? "active" : null;
+    },
+
+    /** Canonical moderation state for the complete Verse profile subject. */
+    async getProfileModerationState({ subaccountId }) {
+      const { data, error } = await client
+        .from("moderation_subject_state")
+        .select(columns("moderation_subject_state"))
+        .eq("subject_type", SUBJECT_TYPES.VERSE_PROFILE)
+        .eq("subject_id", String(subaccountId))
+        .maybeSingle();
+      if (error) throw error;
+      return data || null;
     },
 
     /** Canonical transactional mutation RPC (CAS + receipts + audit + media). */

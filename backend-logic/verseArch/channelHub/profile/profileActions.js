@@ -72,7 +72,7 @@ export function buildProfileActionDescriptors({
   editableFields = [],
   targetIsVerseOwner = false,
   targetMembershipState = "active",
-  targetIsMuted = false,
+  targetMuteState = "unknown",
   targetIsBanned = false,
 }) {
   const out = [];
@@ -95,8 +95,11 @@ export function buildProfileActionDescriptors({
   // No membership row ⇒ the dispatcher returns 404 for every action.
   if (targetMembershipState === "removed") return [];
 
-  if (targetIsMuted) out.push(descriptor("member.unmute"));
-  else out.push(descriptor("member.mute"));
+  // Mute/unmute is emitted only from an explicit canonical state. Missing
+  // evidence must never be interpreted as "unmuted" and broaden the action
+  // set. The dispatcher remains the final authority in every case.
+  if (targetMuteState === "muted") out.push(descriptor("member.unmute"));
+  if (targetMuteState === "unmuted") out.push(descriptor("member.mute"));
 
   out.push(descriptor("member.kick"));
 

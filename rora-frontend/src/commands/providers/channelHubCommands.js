@@ -9,6 +9,7 @@
 
 import { COMMAND_SOURCE, COMMAND_STATUS } from "../commandTypes.js";
 import { GROUP_KEYS } from "../commandGroups.js";
+import { isLegacyChannelHubDesignRetired } from "../../main/utils/channelHubDesignAuthority.js";
 
 function lower(value) {
   return String(value || "").trim().toLowerCase();
@@ -29,6 +30,7 @@ export function buildCommands(ctx) {
     verseRooms,
     routeState,
     recipeState,
+    verseId,
     rawPayload,
     capabilities = {},
     activeRoom,
@@ -228,33 +230,42 @@ export function buildCommands(ctx) {
     telemetryKey: "command.channel_hub.access_requests",
   });
 
-  // Design.
-  out.push({
-    id:       "design:customize",
-    label:    "Customize design",
-    group:    GROUP_KEYS.DESIGN,
-    keywords: ["design", "theme", "customize", "palette", "appearance"],
-    intent:   "OPEN_DESIGN_CUSTOMIZE_SHEET",
-    payload:  {},
-    enabled:  isOwner,
-    requiredRole: "owner",
-    source:   COMMAND_SOURCE.RECIPE,
-    priority: 10,
-    telemetryKey: "command.channel_hub.design_customize",
+  // Design. Exact server-issued Studio eligibility retires both legacy
+  // authorities for Channel Hub. Unbound/ineligible instances retain the
+  // rollout fallback until a later global retirement decision.
+  const legacyDesignRetired = isLegacyChannelHubDesignRetired({
+    recipeKey: "channel_hub",
+    descriptor: recipeState?.design_studio,
+    verseId,
   });
-  out.push({
-    id:       "design:reset",
-    label:    "Reset design to variant default",
-    group:    GROUP_KEYS.DESIGN,
-    keywords: ["reset", "design", "default", "variant"],
-    intent:   "RESET_DESIGN_TO_DEFAULT",
-    payload:  {},
-    enabled:  isOwner,
-    requiredRole: "owner",
-    source:   COMMAND_SOURCE.RECIPE,
-    priority: 20,
-    telemetryKey: "command.channel_hub.design_reset",
-  });
+  if (!legacyDesignRetired) {
+    out.push({
+      id:       "design:customize",
+      label:    "Customize design",
+      group:    GROUP_KEYS.DESIGN,
+      keywords: ["design", "theme", "customize", "palette", "appearance"],
+      intent:   "OPEN_DESIGN_CUSTOMIZE_SHEET",
+      payload:  {},
+      enabled:  isOwner,
+      requiredRole: "owner",
+      source:   COMMAND_SOURCE.RECIPE,
+      priority: 10,
+      telemetryKey: "command.channel_hub.design_customize",
+    });
+    out.push({
+      id:       "design:reset",
+      label:    "Reset design to variant default",
+      group:    GROUP_KEYS.DESIGN,
+      keywords: ["reset", "design", "default", "variant"],
+      intent:   "RESET_DESIGN_TO_DEFAULT",
+      payload:  {},
+      enabled:  isOwner,
+      requiredRole: "owner",
+      source:   COMMAND_SOURCE.RECIPE,
+      priority: 20,
+      telemetryKey: "command.channel_hub.design_reset",
+    });
+  }
 
   // Setup.
   out.push({

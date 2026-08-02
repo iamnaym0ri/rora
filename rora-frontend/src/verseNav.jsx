@@ -46,6 +46,10 @@ import {
   submitOwnerConfigMutation,
   generateIdempotencyKey,
 } from "./verses/configCore/ownerConfigMutationAdapter.js";
+import {
+  createDesignStudioRuntimeLaunch,
+  isLegacyChannelHubDesignIntentRetired,
+} from "./main/utils/channelHubDesignAuthority.js";
 import "./verses/aestheticPhone/verse-aesthetic-phone.css";
 import "./verseNav.css";
 
@@ -2826,11 +2830,17 @@ export default function VerseNav() {
         }
 
         case "OPEN_DESIGN_CUSTOMIZE_SHEET": {
-          // Design Primitive v1 surface — owner-only sheet that picks
-          // palette/surface/density/etc. and posts a patched designProfile
-          // back through the verse-update path (not implemented in v3A as
-          // a one-shot endpoint; for now this opens a read-only preview
-          // sheet so the contract is visible).
+          // Bound eligible Channel Hubs have one design authority. This intent
+          // may still arrive from a stale panel/drawer, so routing—not only
+          // button visibility—must reject it.
+          if (isLegacyChannelHubDesignIntentRetired({
+            intentType: "OPEN_DESIGN_CUSTOMIZE_SHEET",
+            recipeKey: verseManifest?.recipe?.key,
+            descriptor: recipeState?.design_studio,
+            verseId: resolvedVerseId,
+          })) {
+            break;
+          }
           if (currentUserRole !== "owner") {
             toast.error("Only the owner can customize the design.");
             break;
@@ -2853,13 +2863,12 @@ export default function VerseNav() {
 
         case "OPEN_DESIGN_STUDIO": {
           const descriptor = recipeState?.design_studio;
-          if (
-            descriptor?.status !== "available"
-            || descriptor?.owner !== "design_studio"
-            || descriptor?.intent?.type !== "OPEN_DESIGN_STUDIO"
-            || Number(descriptor.intent.verseId) !== Number(resolvedVerseId)
-            || payload?.descriptor?.binding?.contractHash !== descriptor?.binding?.contractHash
-          ) {
+          const launch = createDesignStudioRuntimeLaunch({
+            descriptor,
+            commandDescriptor: payload?.descriptor,
+            verseId: resolvedVerseId,
+          });
+          if (!launch) {
             toast.error("Design Studio is not available for this Verse.");
             break;
           }
@@ -2874,8 +2883,12 @@ export default function VerseNav() {
                 height: "100dvh",
                 maxHeight: "100dvh",
                 className: "v-overlay-panel--design-studio",
+                ariaLabel: "Design Studio",
               },
-              props: { descriptor },
+              props: {
+                descriptor: launch.descriptor,
+                canonicalVerseId: launch.canonicalVerseId,
+              },
             },
           });
           break;
@@ -3130,9 +3143,16 @@ export default function VerseNav() {
         }
 
         case "RESET_DESIGN_TO_DEFAULT": {
-          // PHASE 11UX Phase 4 — Owner-only. Sends an empty designProfile so the
-          // compiler falls back to the variant's designDefaults. refetchVerse
-          // pulls the recompiled tokens so the verse re-renders with the baseline.
+          // The reset belongs to the retired legacy path. Reject stale command
+          // inventory when exact Studio eligibility has taken ownership.
+          if (isLegacyChannelHubDesignIntentRetired({
+            intentType: "RESET_DESIGN_TO_DEFAULT",
+            recipeKey: verseManifest?.recipe?.key,
+            descriptor: recipeState?.design_studio,
+            verseId: resolvedVerseId,
+          })) {
+            break;
+          }
           if (currentUserRole !== "owner") {
             toast.error("Only the owner can reset the design.");
             break;

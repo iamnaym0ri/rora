@@ -70,7 +70,7 @@ function subaccount(overrides = {}) {
     id: 7001,
     user_id: 501,
     verse_id: 41,
-    status: "active",
+    versetype: "self_verse",
     profiledata: {
       displayName: "Rhea Sundermann",
       pfp: "https://cdn.example.com/a.png",
@@ -87,7 +87,7 @@ function subaccount(overrides = {}) {
 function membership(overrides = {}) {
   return {
     id: 11, verse_id: 41, user_id: 501, subaccount_id: 7001,
-    role: "member", status: "active", joined_at: "2026-03-04T10:00:00.000Z", metadata: {},
+    role: "member", status: "active", joined_at: "2026-03-04T10:00:00.000Z",
     ...overrides,
   };
 }
@@ -102,12 +102,20 @@ function project(options = {}) {
     viewerUserId: options.viewerUserId ?? 501,
     viewerAccess: options.viewerAccess || { ok: true, isOwner: false, role: "member" },
     presenceState: options.presenceState ?? null,
+    profileModerationState: options.profileModerationState ?? null,
     generatedAt: "2026-07-31T00:00:00.000Z",
   });
 }
 
 // A read-service model whose rows are Verse-scoped exactly like the real one.
-function readModel({ verses = [VERSE, OTHER_VERSE], subaccounts = [subaccount()], memberships = [membership()], viewerMembership = membership() } = {}) {
+function readModel({
+  verses = [VERSE, OTHER_VERSE],
+  subaccounts = [subaccount()],
+  memberships = [membership()],
+  viewerMembership = membership(),
+  moderationState = null,
+  presenceState = null,
+} = {}) {
   return {
     async getVerse({ verseId }) { return verses.find((v) => v.verse_id === Number(verseId)) || null; },
     async getActiveMembershipForUser({ verseId, userId }) {
@@ -121,10 +129,15 @@ function readModel({ verses = [VERSE, OTHER_VERSE], subaccounts = [subaccount()]
     async getMembershipBySubaccount({ verseId, subaccountId }) {
       return memberships.find((m) => m.subaccount_id === Number(subaccountId) && m.verse_id === Number(verseId)) || null;
     },
-    async getPresenceState() { return null; },
+    async getProfileModerationState() { return moderationState; },
+    async getPresenceState() { return presenceState; },
     async writeProfileDocument() { throw new Error("the read path must never write"); },
   };
 }
+
+const NO_MEDIA_AUTHORITY = {
+  async resolveProjection() { return {}; },
+};
 
 const FORBIDDEN_SUBSTRINGS = [
   "user_id", "userId", "email", "auth", "session", "provider", "token", "secret",
@@ -166,6 +179,75 @@ await row("member views self → self projection WITH editableFields", async () 
   assert(out.viewer.editableFields.length > 0);
 });
 
+await row("full read: self reaches a ready projection through the production-shaped graph", async () => {
+  const model = readModel({ presenceState: "active" });
+  const result = await getChannelHubMemberProfile(
+    { verseId: 41, viewerUserId: 501, subaccountId: 7001 },
+    { model, resourceAuthority: NO_MEDIA_AUTHORITY },
+  );
+  assert(result.ok, result.error);
+  equal(result.projection.viewer.relationship, "self");
+  equal(result.projection.membership.presence, "active");
+  assert(result.projection.identity.displayName === "Rhea Sundermann");
+});
+
+await row("full read: an allowed member reaches ready without inheriting edit or moderation authority", async () => {
+  const viewer = membership({ id: 12, user_id: 502, subaccount_id: 7002 });
+  const result = await getChannelHubMemberProfile(
+    { verseId: 41, viewerUserId: 502, subaccountId: 7001 },
+    { model: readModel({ viewerMembership: viewer }), resourceAuthority: NO_MEDIA_AUTHORITY },
+  );
+  assert(result.ok, result.error);
+  equal(result.projection.viewer.relationship, "member");
+  equal(result.projection.viewer.editableFields, []);
+  equal(result.projection.viewer.availableActions, []);
+});
+
+await row("full read: canonical moderation withholds content from an ordinary member without leaking a reason", async () => {
+  const viewer = membership({ id: 12, user_id: 502, subaccount_id: 7002 });
+  const result = await getChannelHubMemberProfile(
+    { verseId: 41, viewerUserId: 502, subaccountId: 7001 },
+    {
+      model: readModel({
+        viewerMembership: viewer,
+        moderationState: { visibility_state: "quarantined", decision_state: "pending_review" },
+      }),
+      resourceAuthority: NO_MEDIA_AUTHORITY,
+    },
+  );
+  assert(result.ok, result.error);
+  equal(result.projection.identity.displayName, "Withheld");
+  equal(result.projection.content.bioAvailability, "unavailable");
+  assertNoLeak(result.projection, "full moderated read");
+});
+
+await row("full read: Resource failure degrades media only and preserves the authorized profile", async () => {
+  const resourceBacked = subaccount({
+    profiledata: {
+      ...subaccount().profiledata,
+      pfp: {
+        resourceId: "11111111-1111-4111-8111-111111111111",
+        renditionKey: "avatar.sq",
+      },
+      banner: {
+        resourceId: "22222222-2222-4222-8222-222222222222",
+        renditionKey: "banner.wide",
+      },
+    },
+  });
+  const result = await getChannelHubMemberProfile(
+    { verseId: 41, viewerUserId: 501, subaccountId: 7001 },
+    {
+      model: readModel({ subaccounts: [resourceBacked] }),
+      resourceAuthority: { async resolveProjection() { throw new Error("fixture Resource outage"); } },
+    },
+  );
+  assert(result.ok, result.error);
+  equal(result.projection.identity.avatarAvailability, "absent");
+  equal(result.projection.identity.bannerAvailability, "absent");
+  equal(result.projection.content.bio, "Signal operator.");
+});
+
 await row("member views another member → safe projection, NO editability", async () => {
   const out = project({ viewerUserId: 502, viewerAccess: { ok: true, isOwner: false, role: "member" } });
   equal(out.viewer.relationship, "member");
@@ -188,6 +270,7 @@ await row("moderator lacking a delegated action → that action is ABSENT from t
   assert(!ids.includes("member.unban"));
   assert(!ids.includes("member.set_role"));
   assert(ids.includes("member.kick"), "the delegated subset survives");
+  assert(!ids.includes("member.mute") && !ids.includes("member.unmute"), "unknown mute state grants neither action");
 });
 
 await row("client spoofs role / relationship / editability → ignored; server recomputes", async () => {
@@ -260,16 +343,21 @@ await row("resource access denied / unmappable → `absent`; no URL reaches the 
 });
 
 await row("resource under moderation → `unavailable`, NO reason exposed", async () => {
-  const moderated = subaccount({ moderation_state: { pfp: { status: "blocked" }, bio: { status: "under_review" } } });
-  const out = project({ sub: moderated, viewerUserId: 502, viewerAccess: { ok: true, isOwner: false, role: "member" } });
+  const out = project({
+    viewerUserId: 502,
+    viewerAccess: { ok: true, isOwner: false, role: "member" },
+    profileModerationState: { visibility_state: "quarantined", decision_state: "pending_review" },
+  });
   equal(out.identity.avatarAvailability, "unavailable");
   equal(out.content.bioAvailability, "unavailable");
   assertNoLeak(out, "moderated projection");
 });
 
 await row("self ALWAYS receives own withheld content (so it can be corrected)", async () => {
-  const moderated = subaccount({ moderation_state: { bio: { status: "under_review" } } });
-  const out = project({ sub: moderated, viewerUserId: 501 });
+  const out = project({
+    viewerUserId: 501,
+    profileModerationState: { visibility_state: "quarantined", decision_state: "pending_review" },
+  });
   equal(out.content.bio, "Signal operator.", "self sees their own content");
   assert(!("bioAvailability" in out.content));
 });
@@ -282,7 +370,10 @@ await row("no projection, for ANY relationship, leaks a private field", async ()
     project({ viewerUserId: 502 }),
     project({ viewerUserId: 502, viewerAccess: { ok: true, isOwner: false, role: "" } }),
     project({ target: membership({ status: "removed" }), viewerUserId: 502 }),
-    project({ sub: subaccount({ moderation_state: { bio: { status: "blocked" } } }), viewerUserId: 502 }),
+    project({
+      viewerUserId: 502,
+      profileModerationState: { visibility_state: "quarantined", decision_state: "pending_review" },
+    }),
   ];
   cases.forEach((out, index) => assertNoLeak(out, `relationship case ${index}`));
 });
@@ -340,7 +431,7 @@ function saveModel({ document, writeLog = [] } = {}) {
     },
     async getSubaccount({ verseId, subaccountId }) {
       if (Number(verseId) !== 41 || Number(subaccountId) !== 7001) return null;
-      return { id: 7001, user_id: 501, verse_id: 41, status: "active", profiledata: state.document };
+      return { id: 7001, user_id: 501, verse_id: 41, versetype: "self_verse", profiledata: state.document };
     },
     async getMembershipBySubaccount() { return membership(); },
     async getPresenceState() { return null; },

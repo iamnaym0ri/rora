@@ -16,64 +16,7 @@ import { studioRecipeVocabulary } from "../registries/studioRecipeCopy.js";
 import { materializeContract } from "../state/designStudioMaterializer.js";
 import { createStudioCopy } from "../state/designStudioCopy.js";
 import { createRuntimeTargetAuthority } from "./runtimeTargetAuthority.js";
-
-function exactDescriptor(descriptor, verseId) {
-  return descriptor?.status === "available"
-    && descriptor?.owner === "design_studio"
-    && descriptor?.intent?.type === "OPEN_DESIGN_STUDIO"
-    && Number(descriptor.intent.verseId) === Number(verseId)
-    && descriptor.binding
-    && typeof descriptor.binding.contractHash === "string";
-}
-
-function productionAuthorities(catalog) {
-  const controls = new Map(catalog.controlDefinitions.map((entry) => [entry.key, entry]));
-  const previews = new Map(catalog.previewDefinitions.map((entry) => [entry.key, entry]));
-  const renderers = new Map(catalog.rendererDefinitions.map((entry) => [entry.key, entry]));
-  const payloads = new Map(catalog.profilePayloadDefinitions.map((entry) => [
-    `${entry.key}@${entry.version}`,
-    entry,
-  ]));
-  return {
-    controlKeyAuthority: {
-      has(key, schema) {
-        const definition = controls.get(key);
-        if (!definition || definition.testOnly || definition.status === "deprecated") return false;
-        if (!definition.supportedValueKinds.includes(schema?.kind)) return false;
-        return !["number", "length"].includes(schema.kind)
-          || definition.supportedUnits.includes(schema.unit);
-      },
-    },
-    previewKeyAuthority: {
-      has(key, recipeKey, surfaceKey) {
-        const definition = previews.get(key);
-        return !!definition
-          && !definition.testOnly
-          && definition.recipeCompatibility.includes(recipeKey)
-          && definition.surfaceCompatibility.includes(surfaceKey);
-      },
-    },
-    rendererKeyAuthority: {
-      has(key, recipeKey) {
-        const definition = renderers.get(key);
-        return !!definition
-          && !definition.testOnly
-          && definition.recipeCompatibility.includes(recipeKey);
-      },
-    },
-    profilePayloadAuthority: {
-      supports(key, version) {
-        const definition = payloads.get(`${key}@${version}`);
-        return !!definition && !definition.testOnly;
-      },
-    },
-    safeProfileVocabulary: {
-      display_name: { audiences: ["self", "member", "public"] },
-      avatar: { audiences: ["self", "member", "public"] },
-      bio: { audiences: ["self", "member", "public"] },
-    },
-  };
-}
+import { createProductionRuntimeAuthorities } from "./productionRuntimeAuthorities.mjs";
 
 function classify(error) {
   const status = Number(error?.response?.status || 0);
@@ -104,6 +47,7 @@ function RuntimeNotice({ message, onClose, onRetry }) {
 export default function DesignStudioRuntime({
   verseId,
   descriptor,
+  descriptorAuthorized = false,
   onClose,
   client = designStudioClient,
 }) {
@@ -120,7 +64,7 @@ export default function DesignStudioRuntime({
       request.controller.abort();
     }
     targetRequests.current.clear();
-    if (!exactDescriptor(descriptor, verseId)) {
+    if (descriptorAuthorized !== true || !Number.isSafeInteger(Number(verseId)) || Number(verseId) < 1) {
       setFailure({
         code: "descriptor_required",
         message: "The server did not authorize this Design Studio session.",
@@ -149,10 +93,10 @@ export default function DesignStudioRuntime({
         if (!controller.signal.aborted) setFailure(classify(error));
       });
     return () => controller.abort();
-  }, [client, descriptor, generation, verseId]);
+  }, [client, descriptor, descriptorAuthorized, generation, verseId]);
 
   const catalog = useMemo(() => createProductionRegistryCatalogProjection(), []);
-  const authorities = useMemo(() => productionAuthorities(catalog), [catalog]);
+  const authorities = useMemo(() => createProductionRuntimeAuthorities(catalog), [catalog]);
   const controlRegistry = useMemo(() => createDesignControlRegistry({
     catalogProjection: catalog,
     loaderMap: createStudioControlLoaderMap(),

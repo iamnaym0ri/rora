@@ -115,6 +115,9 @@ function buildPanelContext(input) {
     rawPayload,
     routeState,
     recipeState,
+    // Canonical Verse authority must be supplied by the Verse shell. Never
+    // fall back to a compiled route payload whose `id` may be a slug.
+    verseId: input?.verseId ?? null,
     liveRecipeState,
     recipeInstanceId: liveRecipeState?.recipeInstanceId || recipeState?.recipeInstanceId || null,
     supportState: liveRecipeState?.supportState || rawPayload?.verse?.supportState || manifest?.runtime?.supportState || null,

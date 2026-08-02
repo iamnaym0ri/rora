@@ -196,7 +196,7 @@ function realProjection({ viewerUserId, viewerAccess }) {
       id: 7001,
       user_id: 501,
       verse_id: 41,
-      status: "active",
+      versetype: "self_verse",
       profiledata: {
         displayName: "Rhea Sundermann",
         pfp: "https://cdn.example.com/a.png",
@@ -214,7 +214,7 @@ function realProjection({ viewerUserId, viewerAccess }) {
     },
     targetMembership: {
       verse_id: 41, user_id: 501, subaccount_id: 7001,
-      role: "member", status: "active", joined_at: "2026-03-04T10:00:00.000Z", metadata: {},
+      role: "member", status: "active", joined_at: "2026-03-04T10:00:00.000Z",
     },
     policy: POLICY,
     viewerUserId,

@@ -177,9 +177,10 @@ export default function CommandPanelBlock({ payload }) {
       recipeState,
       recipeLiveContext: liveRecipeState,
       verseRooms,
+      verseId,
       role,
     }),
-    [verseManifest, rawPayload, routeState, recipeState, liveRecipeState, verseRooms, role],
+    [verseManifest, rawPayload, routeState, recipeState, liveRecipeState, verseRooms, verseId, role],
   );
 
   const groupConfig = useMemo(

@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { useVerse } from "../../verseContext.js";
+import { isExactDesignStudioDescriptor } from "../../main/utils/channelHubDesignAuthority.js";
 
 const LazyDesignStudioRuntime = lazy(() =>
   import("../../designStudio/runtime/DesignStudioRuntime.jsx"));
@@ -22,6 +23,7 @@ export default function DesignStudioRuntimeHost({ verseId, descriptor }) {
       <LazyDesignStudioRuntime
         verseId={verseId}
         descriptor={descriptor}
+        descriptorAuthorized={isExactDesignStudioDescriptor(descriptor, verseId)}
         onClose={closeAndRestoreCommandFocus}
       />
     </Suspense>

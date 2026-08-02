@@ -8,24 +8,18 @@
 
 import { COMMAND_SOURCE, COMMAND_STATUS } from "../commandTypes.js";
 import { GROUP_KEYS } from "../commandGroups.js";
+import { isExactDesignStudioDescriptor } from "../../main/utils/channelHubDesignAuthority.js";
 
 export function buildCommands(ctx) {
   const out = [];
-  const { recipeState, role, capabilities = {} } = ctx || {};
+  const { recipeState, role, capabilities = {}, verseId } = ctx || {};
   const isOwner = String(role || "").toLowerCase() === "owner";
 
   // DS-R4: the server-issued descriptor is the only way this command exists.
   // A client role label, recipe key, manifest flag, or legacy switch cannot
   // synthesize it. Every Studio route still reauthorizes after launch.
   const studio = recipeState?.design_studio;
-  if (
-    studio?.status === "available"
-    && studio?.owner === "design_studio"
-    && studio?.intent?.type === "OPEN_DESIGN_STUDIO"
-    && Number.isSafeInteger(Number(studio.intent.verseId))
-    && Number(studio.intent.verseId) > 0
-    && typeof studio?.binding?.contractHash === "string"
-  ) {
+  if (isOwner && isExactDesignStudioDescriptor(studio, verseId)) {
     out.push({
       id: "design:studio",
       label: "Open Design Studio",
