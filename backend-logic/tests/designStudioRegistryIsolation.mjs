@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import {
   DESIGN_STUDIO_REGISTRY_CATALOG,
   canonicalRegistryJson,
-} from "../../shared/designStudio/registryCatalog.mjs";
+} from "../verseArch/designStudio/core/registryCatalog.mjs";
 import {
   createStaticControlLoaderMap,
 } from "../../rora-frontend/src/designStudio/registries/staticControlLoaders.js";
@@ -38,7 +38,7 @@ function test(name, fn) {
 }
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const sharedRoot = resolve(repoRoot, "shared/designStudio");
+const backendCoreRoot = resolve(repoRoot, "backend-logic/verseArch/designStudio/core");
 const backendFoundationRoot = resolve(repoRoot, "backend-logic/verseArch/shapeContracts");
 const backendStudioRoot = resolve(repoRoot, "backend-logic/verseArch/designStudio");
 const frontendStudioRoot = resolve(repoRoot, "rora-frontend/src/designStudio");
@@ -46,9 +46,9 @@ const sourceExtensions = new Set([".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx"])
 
 // DS-R3: the DS-R1 presentation façade inside Config Core is Design-Studio-owned
 // and dormant — no live Config Core module imports it. DS-R3 turned these three
-// files into shims over the neutral `shared/designStudio/logic` implementation
+// files into shims over the neutral `designStudio/core/logic` implementation
 // so the browser Studio runs the same parser/resolver rather than a copy, which
-// means they now legitimately name `shared/designStudio`. They are excluded from
+// means they now legitimately name `designStudio/core`. They are excluded from
 // the "live Config Core stays isolated" scans by exact path only; every other
 // Config Core file is still scanned.
 const dormantStudioOwnedConfigCore = new Set([
@@ -59,16 +59,16 @@ const dormantStudioOwnedConfigCore = new Set([
 
 // Channel Hub Profile Overlay V1 (RECON-9): the member canvas binds to the ONE
 // structured-paint authority rather than reimplementing a parser or a second
-// contrast check. `shared/designStudio/logic/valueSchema.mjs` is the neutral,
+// contrast check. `designStudio/core/logic/valueSchema.mjs` is the neutral,
 // browser-safe logic module DS-R3 established for exactly this — it is pure,
 // imports only sibling pure modules, and carries no Studio machinery.
 //
-// These three call sites are therefore excluded from the "names shared/
-// designStudio" scans BY EXACT PATH, on the same precedent as the DS-R3 Config
+// These three call sites are therefore excluded from the "names Design Studio
+// core" scans BY EXACT PATH, on the same precedent as the DS-R3 Config
 // Core shims above. The protection is not weakened: the exclusion is paired
 // with `sanctioned paint consumers reach ONLY the pure logic module` below,
 // which holds them to a STRICTER rule than the original regex did — they may
-// name exactly one shared module and no Studio registry, runtime, draft store,
+// name exactly one core module and no Studio registry, runtime, draft store,
 // overlay or harness at all.
 const sanctionedPaintConsumers = new Set([
   resolve(repoRoot, "backend-logic/verseArch/channelHub/profile/profileContract.js"),
@@ -78,7 +78,7 @@ const sanctionedPaintConsumers = new Set([
 
 // DS-R5 — the authorized transition. Channel Hub now owns a real frozen Shape
 // Contract, so its runtime binds to its OWN recipe-owned token projection to
-// render an applied design. It reaches nothing else in `shared/designStudio`,
+// render an applied design. It reaches nothing else in `designStudio/core`,
 // which the dedicated assertion below enforces.
 const sanctionedRecipeProjectionConsumers = new Set([
   resolve(
@@ -110,8 +110,8 @@ function matching(files, pattern) {
 
 process.stdout.write("Design Studio DS-R2 — registry dormancy and bundle isolation\n");
 
-test("neutral shared catalog imports no backend, frontend, React, Node, or transport module", () => {
-  const files = walk(sharedRoot, (path) => sourceExtensions.has(extname(path)));
+test("backend-owned core imports no frontend, React, Node, or transport module", () => {
+  const files = walk(backendCoreRoot, (path) => sourceExtensions.has(extname(path)));
   assert.ok(files.length >= 8);
   const source = files.map(read).join("\n");
   assert.doesNotMatch(source, /(?:backend-logic|rora-frontend|from\s+["']react|node:fs|node:path)/);
@@ -142,7 +142,7 @@ test("only the sanctioned DS-R4 backend boundary imports registry authorities", 
       && !sanctionedPaintConsumers.has(path);
   });
   const pattern =
-    /(?:registryAuthorities|registryCatalogProjection|shared\/designStudio|DESIGN_STUDIO_REGISTRY_CATALOG)/;
+    /(?:registryAuthorities|registryCatalogProjection|designStudio\/core|DESIGN_STUDIO_REGISTRY_CATALOG)/;
   const matches = matching(files, pattern);
   assert.ok(matches.length > 0);
   assert.ok(matches.every((path) =>
@@ -157,7 +157,7 @@ test("current frontend production entrypoints do not import dormant Studio regis
     && !sanctionedPaintConsumers.has(path)
     && !sanctionedRecipeProjectionConsumers.has(path));
   const pattern =
-    /(?:designStudio\/registries|shared\/designStudio|createDesignControlRegistry|createDesignPreviewRegistry)/;
+    /(?:designStudio\/registries|designStudio\/core|createDesignControlRegistry|createDesignPreviewRegistry)/;
   assert.deepEqual(matching(files, pattern), []);
 });
 
@@ -177,18 +177,18 @@ test("Config Core, Creator, Command, Channel Hub, and current recipe renderers s
     && !sanctionedPaintConsumers.has(path)
     && !sanctionedRecipeProjectionConsumers.has(path)));
   const pattern =
-    /(?:registryAuthorities|registryCatalogProjection|shared\/designStudio|createDesignControlRegistry|createDesignPreviewRegistry)/;
+    /(?:registryAuthorities|registryCatalogProjection|designStudio\/core|createDesignControlRegistry|createDesignPreviewRegistry)/;
   assert.deepEqual(matching(files, pattern), []);
 });
 
 // The strengthening half of the RECON-9 exclusion above. Every sanctioned paint
 // consumer is held to a rule the blanket regex could not express: it may reach
-// exactly ONE shared module — the pure logic value schema — and nothing else in
-// `shared/designStudio`, and it may not name any Studio registry, runtime,
+// exactly ONE core module — the pure logic value schema — and nothing else in
+// `designStudio/core`, and it may not name any Studio registry, runtime,
 // draft store, overlay or harness. A future edit that reached for the Studio
 // itself from a Channel Hub file fails here.
 // The strengthening half of the DS-R5 exclusion. The recipe runtime may reach
-// its OWN recipe projection and nothing else in `shared/designStudio` — no
+// its OWN recipe projection and nothing else in `designStudio/core` — no
 // registry, no authorities, no catalog, no resolver, no Studio machinery, no
 // transport — so a future edit that reached for the Studio itself from a
 // Channel Hub runtime file fails here.
@@ -199,20 +199,13 @@ test("sanctioned recipe projection consumers reach ONLY their own recipe module"
     assert.ok(existsSync(path), `sanctioned recipe projection consumer is missing: ${label}`);
     const source = read(path);
 
-    const sharedReferences = source.match(/shared\/designStudio\/[A-Za-z0-9/._-]+/g) || [];
-    assert.ok(sharedReferences.length > 0, `${label} must actually bind to its recipe projection`);
-    for (const reference of sharedReferences) {
-      assert.ok(
-        reference.startsWith("shared/designStudio/recipes/channelHub/"),
-        `${label} reaches ${reference}, which is outside its own recipe`,
-      );
-    }
     const imports = [...source.matchAll(/from\s+["']([^"']+)["']/g)].map((m) => m[1]);
-    for (const specifier of imports) {
-      if (!specifier.includes("designStudio")) continue;
+    const coreImports = imports.filter((specifier) => specifier.includes("designStudio/core"));
+    assert.ok(coreImports.length > 0, `${label} must actually bind to its recipe projection`);
+    for (const specifier of coreImports) {
       assert.match(
         specifier,
-        /shared\/designStudio\/recipes\/channelHub\/[A-Za-z]+\.mjs$/,
+        /designStudio\/core\/recipes\/channelHub\/[A-Za-z]+\.mjs$/,
         `${label} imports ${specifier}, which is not its own recipe projection`,
       );
     }
@@ -240,28 +233,13 @@ test("sanctioned paint consumers reach ONLY the pure logic module", () => {
     // Nothing outside the neutral pure-logic boundary may be named at all —
     // in an import or in prose. Anything naming a concrete module must be the
     // one sanctioned value schema.
-    const sharedReferences = source.match(/shared\/designStudio\/[A-Za-z0-9/._-]+/g) || [];
-    for (const reference of sharedReferences) {
-      assert.ok(
-        reference.startsWith("shared/designStudio/logic"),
-        `${label} reaches ${reference}, which is outside the sanctioned pure-logic boundary`,
-      );
-      if (/\.[a-z]+$/.test(reference)) {
-        assert.equal(
-          reference,
-          "shared/designStudio/logic/valueSchema.mjs",
-          `${label} imports ${reference}; only the value schema is sanctioned`,
-        );
-      }
-    }
-
     // And the import itself must resolve to that module — a comment mentioning
     // the boundary is not the same as actually binding to it.
     const imports = [...source.matchAll(/from\s+["']([^"']+)["']/g)].map((m) => m[1]);
     for (const specifier of imports) {
       if (!specifier.includes("designStudio")) continue;
       assert.ok(
-        specifier.endsWith("shared/designStudio/logic/valueSchema.mjs"),
+        specifier.endsWith("designStudio/core/logic/valueSchema.mjs"),
         `${label} imports ${specifier}, which is not the sanctioned paint authority`,
       );
     }

@@ -3,13 +3,13 @@
 import assert from "node:assert/strict";
 import {
   createDesignStudioRegistryAuthorities,
-} from "../../shared/designStudio/logic/registryAuthorities.mjs";
+} from "../verseArch/designStudio/core/logic/registryAuthorities.mjs";
 import {
   createEmptyPresentationOverrides,
-} from "../../shared/designStudio/logic/presentationOverridesSchema.mjs";
+} from "../verseArch/designStudio/core/logic/presentationOverridesSchema.mjs";
 import {
   rawSyntheticSwitchboardOrderedContract,
-} from "../../shared/designStudio/fixtures/syntheticSwitchboardContract.mjs";
+} from "../../rora-frontend/src/designStudio/core/fixtures/syntheticSwitchboardContract.mjs";
 import { sealShapeContract } from "../verseArch/shapeContracts/shapeContractSchema.js";
 import { shapeContractBinding } from "../verseArch/shapeContracts/compatibility.js";
 import { testingDesignStudioBindingDescriptor } from "../verseArch/designStudio/designStudioBindingLifecycle.js";

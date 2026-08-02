@@ -11,19 +11,10 @@ import { fileURLToPath } from "node:url";
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, "../..");
 const sourceBackend = path.join(repoRoot, "backend-logic");
-const sourceShared = path.join(repoRoot, "shared", "designStudio");
 const args = new Set(process.argv.slice(2));
 
-const SHARED_PRODUCTION_INPUTS = Object.freeze([
-  ["logic", "logic"],
-  [path.join("recipes", "channelHub"), path.join("recipes", "channelHub")],
-  ["registryCatalog.mjs", "registryCatalog.mjs"],
-  ["registryDiagnostics.mjs", "registryDiagnostics.mjs"],
-]);
-
 const FORBIDDEN_RUNTIME_SEGMENTS = Object.freeze([
-  `${path.sep}shared${path.sep}designStudio${path.sep}fixtures${path.sep}`,
-  `${path.sep}shared${path.sep}designStudio${path.sep}recipes${path.sep}switchboard${path.sep}`,
+  `${path.sep}shared${path.sep}designStudio${path.sep}`,
   `${path.sep}rora-frontend${path.sep}`,
 ]);
 
@@ -53,12 +44,6 @@ async function copyBackend(destination) {
 async function assembleProductionTree(root) {
   const backendDestination = path.join(root, "backend-logic");
   await copyBackend(backendDestination);
-  for (const [sourceRelative, destinationRelative] of SHARED_PRODUCTION_INPUTS) {
-    const source = path.join(sourceShared, sourceRelative);
-    const destination = path.join(root, "shared", "designStudio", destinationRelative);
-    await fs.mkdir(path.dirname(destination), { recursive: true });
-    await fs.cp(source, destination, { recursive: true });
-  }
   return backendDestination;
 }
 
@@ -138,9 +123,8 @@ async function unusedPort() {
   });
 }
 
-async function proveNpmStart(backendRoot) {
-  const port = await unusedPort();
-  const env = {
+function productionProofEnv(port, overrides = {}) {
+  return {
     PATH: process.env.PATH,
     LANG: process.env.LANG || "C.UTF-8",
     NODE_ENV: "production",
@@ -149,39 +133,116 @@ async function proveNpmStart(backendRoot) {
     SUPABASE_URL: "http://127.0.0.1:9",
     SUPABASE_SERVICE_ROLE_KEY: "production-layout-proof-service-role",
     ALLOW_INSECURE_LOCAL_COOKIES: "1",
+    ...overrides,
   };
-  await new Promise((resolve, reject) => {
-    const child = spawn("npm", ["start"], {
-      cwd: backendRoot,
-      env,
-      shell: false,
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    let combined = "";
-    let settled = false;
-    const timeout = setTimeout(() => finish(new Error(`npm start timed out\n${bounded(combined)}`)), 25_000);
+}
 
-    function finish(error) {
-      if (settled) return;
-      settled = true;
+async function waitForExit(child, timeoutMs, label, outputRef) {
+  return await new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+      reject(new Error(`${label} timed out\n${bounded(outputRef())}`));
+    }, timeoutMs);
+    child.once("error", (error) => {
       clearTimeout(timeout);
-      if (child.exitCode === null && child.signalCode === null) child.kill("SIGTERM");
-      if (error) reject(error);
-      else resolve();
-    }
-
-    function onData(chunk) {
-      combined += chunk;
-      if (combined.includes("Server listening")) finish();
-    }
-
-    child.stdout.on("data", onData);
-    child.stderr.on("data", onData);
-    child.once("error", finish);
+      reject(error);
+    });
     child.once("exit", (code, signal) => {
-      if (!settled) finish(new Error(`npm start exited before listen (${code ?? signal})\n${bounded(combined)}`));
+      clearTimeout(timeout);
+      resolve({ code, signal });
     });
   });
+}
+
+async function proveDirectNodeStart(backendRoot) {
+  const port = await unusedPort();
+  const child = spawn(process.execPath, ["server.js"], {
+    cwd: backendRoot,
+    env: productionProofEnv(port),
+    shell: false,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let combined = "";
+
+  try {
+    await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error(`node server.js did not listen\n${bounded(combined)}`)), 25_000);
+      const inspect = (chunk) => {
+        combined += chunk;
+        if (!combined.includes("Server listening")) return;
+        clearTimeout(timeout);
+        child.stdout.off("data", inspect);
+        child.stderr.off("data", inspect);
+        resolve();
+      };
+      child.stdout.on("data", inspect);
+      child.stderr.on("data", inspect);
+      child.once("exit", (code, signal) => {
+        clearTimeout(timeout);
+        reject(new Error(`node server.js exited before listen (${code ?? signal})\n${bounded(combined)}`));
+      });
+    });
+
+    const response = await fetch(`http://127.0.0.1:${port}/health`);
+    const body = await response.json();
+    assert.equal(response.status, 503);
+    assert.equal(body.status, "degraded");
+    assert.equal(body.checks.supabase, "unhealthy");
+    assert.equal(body.checks.sessionStore, "unhealthy");
+
+    const exit = waitForExit(child, 12_000, "SIGTERM shutdown", () => combined);
+    child.kill("SIGTERM");
+    assert.deepEqual(await exit, { code: 0, signal: null });
+  } finally {
+    if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+  }
+}
+
+async function proveStartupFailuresAreFatal(backendRoot) {
+  const missingSecretPort = await unusedPort();
+  const missingSecretEnv = productionProofEnv(missingSecretPort);
+  delete missingSecretEnv.SESSION_SECRET;
+  const missingSecret = spawn(process.execPath, ["server.js"], {
+    cwd: backendRoot,
+    env: missingSecretEnv,
+    shell: false,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let missingSecretOutput = "";
+  missingSecret.stdout.on("data", (chunk) => { missingSecretOutput += chunk; });
+  missingSecret.stderr.on("data", (chunk) => { missingSecretOutput += chunk; });
+  const missingSecretExit = await waitForExit(
+    missingSecret,
+    10_000,
+    "missing SESSION_SECRET probe",
+    () => missingSecretOutput,
+  );
+  assert.notEqual(missingSecretExit.code, 0);
+  assert.match(missingSecretOutput, /SESSION_SECRET is required/);
+
+  for (const [eventName, trigger, expectedLog] of [
+    ["uncaught exception", "setTimeout(() => { throw new Error('fatal-process-proof'); }, 100)", /Uncaught Exception/],
+    ["unhandled rejection", "setTimeout(() => { Promise.reject(new Error('fatal-process-proof')); }, 100)", /Unhandled Rejection/],
+  ]) {
+    const port = await unusedPort();
+    const child = spawn(
+      process.execPath,
+      ["--input-type=module", "--eval", `await import('./server.js'); ${trigger};`],
+      {
+        cwd: backendRoot,
+        env: productionProofEnv(port),
+        shell: false,
+        stdio: ["ignore", "pipe", "pipe"],
+      },
+    );
+    let combined = "";
+    child.stdout.on("data", (chunk) => { combined += chunk; });
+    child.stderr.on("data", (chunk) => { combined += chunk; });
+    const result = await waitForExit(child, 25_000, eventName, () => combined);
+    assert.equal(result.code, 1, `${eventName} must exit 1\n${bounded(combined)}`);
+    assert.match(combined, expectedLog);
+    assert.match(combined, /Backend shutdown started/);
+  }
 }
 
 async function main() {
@@ -195,13 +256,13 @@ async function main() {
       path.join(backendRoot, "verseArch", "designStudio", "productionContractRegistry.js"),
     ];
     const graph = await scanLocalGraph(entrypoints, artifactRoot);
-    assert.ok([...graph].some((file) => file.endsWith(path.join("shared", "designStudio", "logic", "compatibility.mjs"))));
+    assert.ok([...graph].some((file) => file.endsWith(path.join("verseArch", "designStudio", "core", "logic", "compatibility.mjs"))));
     for (const file of graph) {
       assert.equal(FORBIDDEN_RUNTIME_SEGMENTS.some((segment) => file.includes(segment)), false, `forbidden production module: ${file}`);
     }
 
     await fs.cp(artifactRoot, brokenRoot, { recursive: true });
-    await fs.rm(path.join(brokenRoot, "shared", "designStudio", "logic", "compatibility.mjs"));
+    await fs.rm(path.join(brokenRoot, "backend-logic", "verseArch", "designStudio", "core", "logic", "compatibility.mjs"));
     await assert.rejects(
       scanLocalGraph([
         path.join(brokenRoot, "backend-logic", "verseArch", "designStudio", "designStudioService.js"),
@@ -212,11 +273,17 @@ async function main() {
     if (!args.has("--skip-install")) {
       await run("npm", ["ci", "--omit=dev", "--no-audit", "--no-fund"], { cwd: backendRoot, env: process.env, stdio: ["ignore", "pipe", "pipe"] });
     }
-    if (!args.has("--skip-startup")) await proveNpmStart(backendRoot);
+    if (!args.has("--skip-startup")) {
+      await proveDirectNodeStart(backendRoot);
+      await proveStartupFailuresAreFatal(backendRoot);
+    }
 
     output(`PASS production layout: ${graph.size} local modules resolved inside the artifact`);
-    output("PASS missing shared module: deterministic failure detected");
-    if (!args.has("--skip-startup")) output("PASS npm start: listener reached through the assembled production graph");
+    output("PASS missing backend core module: deterministic failure detected");
+    if (!args.has("--skip-startup")) {
+      output("PASS direct Node start: health degrades honestly and SIGTERM exits cleanly");
+      output("PASS fatal startup/process paths: missing secret and fatal events exit non-zero");
+    }
   } finally {
     await fs.rm(artifactRoot, { recursive: true, force: true });
     await fs.rm(brokenRoot, { recursive: true, force: true });

@@ -8,7 +8,7 @@ import {
   SYNTHETIC_SWITCHBOARD_ORDERED_CONTRACT_HASH,
   rawSyntheticSwitchboardContract,
   rawSyntheticSwitchboardOrderedContract,
-} from "../../shared/designStudio/fixtures/syntheticSwitchboardContract.mjs";
+} from "../../rora-frontend/src/designStudio/core/fixtures/syntheticSwitchboardContract.mjs";
 import {
   sealShapeContract,
 } from "../verseArch/shapeContracts/shapeContractSchema.js";

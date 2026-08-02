@@ -1,10 +1,10 @@
 import {
   canonicalizeShapeValue,
-} from "../../../shared/designStudio/logic/shapeContractCanonicalize.mjs";
+} from "./core/logic/shapeContractCanonicalize.mjs";
 import {
   createEmptyPresentationOverrides,
   parsePresentationOverrides,
-} from "../../../shared/designStudio/logic/presentationOverridesSchema.mjs";
+} from "./core/logic/presentationOverridesSchema.mjs";
 import { DesignStudioError } from "./designStudioErrors.js";
 
 export const PRESENTATION_CONFIG_REGION_SCHEMA_VERSION = 1;

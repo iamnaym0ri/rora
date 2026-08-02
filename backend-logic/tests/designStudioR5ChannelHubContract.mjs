@@ -19,7 +19,7 @@ import {
 } from "../verseArch/shapeContracts/shapeContractSchema.js";
 import {
   SHAPE_CONTRACT_SCHEMA_VERSIONS,
-} from "../../shared/designStudio/logic/shapeContractSchema.mjs";
+} from "../verseArch/designStudio/core/logic/shapeContractSchema.mjs";
 import { PRESENTATION_DIAGNOSTIC_CODES } from "../verseArch/shapeContracts/shapeContractErrors.js";
 import {
   canonicalizeShapeValue,
@@ -35,23 +35,23 @@ import {
   CHANNEL_HUB_SURFACE_ORDER,
   channelHubContractInput,
   rawChannelHubContract,
-} from "../../shared/designStudio/recipes/channelHub/channelHubShapeContract.mjs";
+} from "../verseArch/designStudio/core/recipes/channelHub/channelHubShapeContract.mjs";
 import {
   CHANNEL_HUB_CANONICAL_BASE,
   CHANNEL_HUB_PRESETS,
   CHANNEL_HUB_THEME_COORDINATES,
-} from "../../shared/designStudio/recipes/channelHub/channelHubPresetCatalog.mjs";
+} from "../verseArch/designStudio/core/recipes/channelHub/channelHubPresetCatalog.mjs";
 import {
   presentationClassForFrame,
   propertyAppliesInClass,
-} from "../../shared/designStudio/logic/responsiveApplicabilitySchema.mjs";
+} from "../verseArch/designStudio/core/logic/responsiveApplicabilitySchema.mjs";
 import {
   SYNTHETIC_SWITCHBOARD_CONTRACT_HASH,
   SYNTHETIC_SWITCHBOARD_ORDERED_CONTRACT_HASH,
   SWITCHBOARD_AUTHORITIES,
   rawSyntheticSwitchboardContract,
   rawSyntheticSwitchboardOrderedContract,
-} from "../../shared/designStudio/fixtures/syntheticSwitchboardContract.mjs";
+} from "../../rora-frontend/src/designStudio/core/fixtures/syntheticSwitchboardContract.mjs";
 import { PROFILE_PAYLOAD_FIELDS } from "../verseArch/channelHub/profile/profileContract.js";
 
 let passed = 0;

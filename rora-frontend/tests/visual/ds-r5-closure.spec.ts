@@ -31,10 +31,10 @@ import {
   CHANNEL_HUB_CANONICAL_BASE,
   CHANNEL_HUB_PRESETS,
   resolveChannelHubPresentation,
-} from "../../../shared/designStudio/recipes/channelHub/channelHubPresetCatalog.mjs";
+} from "../../src/designStudio/core/recipes/channelHub/channelHubPresetCatalog.mjs";
 import {
   CHANNEL_HUB_FONT_STACKS,
-} from "../../../shared/designStudio/recipes/channelHub/channelHubTokenProjection.mjs";
+} from "../../src/designStudio/core/recipes/channelHub/channelHubTokenProjection.mjs";
 
 const SPEC_DIR = path.dirname(new URL(import.meta.url).pathname);
 const EVIDENCE_DIR = path.resolve(

@@ -1,13 +1,13 @@
 // Variant Layer — Design Studio DS-R3 boundary shim.
 //
-// The canonical hash INPUT is neutral and lives in `shared/designStudio/logic`;
+// The canonical hash INPUT is neutral and lives in `designStudio/core/logic`;
 // only the sha256 digest itself needs Node, so it stays here and never enters a
 // browser bundle. Hash behaviour and format are unchanged.
 
 import { createHash } from "node:crypto";
-import { canonicalContractHashInput } from "../../../shared/designStudio/logic/contractHashInput.mjs";
+import { canonicalContractHashInput } from "../designStudio/core/logic/contractHashInput.mjs";
 
-export * from "../../../shared/designStudio/logic/contractHashInput.mjs";
+export * from "../designStudio/core/logic/contractHashInput.mjs";
 
 export function computeShapeContractHash(contract) {
   const canonical = canonicalContractHashInput(contract);

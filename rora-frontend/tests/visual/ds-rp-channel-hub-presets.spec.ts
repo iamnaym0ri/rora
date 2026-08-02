@@ -20,11 +20,11 @@ import {
   SWITCHBOARD_PRESETS,
   SWITCHBOARD_CANONICAL_BASE,
   resolveSwitchboardPresentation,
-} from "../../../shared/designStudio/recipes/switchboard/switchboardPresetCatalog.mjs";
+} from "../../src/designStudio/core/recipes/switchboard/switchboardPresetCatalog.mjs";
 import {
   projectSwitchboardTokens,
   contrastRatio,
-} from "../../../shared/designStudio/recipes/switchboard/switchboardTokenProjection.mjs";
+} from "../../src/designStudio/core/recipes/switchboard/switchboardTokenProjection.mjs";
 
 // Paths are derived from this file, not the working directory, so the suite
 // behaves identically however Playwright is invoked.

@@ -38,7 +38,7 @@ import {
 } from "./state/designStudioMaterializer.js";
 import {
   concreteScopeKey,
-} from "../../../shared/designStudio/logic/scopeSchema.mjs";
+} from "./core/logic/scopeSchema.mjs";
 import {
   DRAFT_LABELS,
   applyCanonicalBase,

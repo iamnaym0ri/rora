@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   createProductionRegistryCatalogProjection,
-} from "../../../../shared/designStudio/registryCatalog.mjs";
+} from "../core/registryCatalog.mjs";
 import {
   parseSealedShapeContractSnapshot,
-} from "../../../../shared/designStudio/logic/shapeContractSchema.mjs";
+} from "../core/logic/shapeContractSchema.mjs";
 import { DesignStudioOverlay } from "../DesignStudioOverlay.jsx";
 import { designStudioClient } from "../designStudioClient.js";
 import { createDesignControlRegistry } from "../registries/controlRegistry.js";

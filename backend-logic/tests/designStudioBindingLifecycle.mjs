@@ -4,7 +4,7 @@ import test from "node:test";
 import {
   applyPresentationOverrideOperations,
   createEmptyPresentationOverrides,
-} from "../../shared/designStudio/logic/presentationOverridesSchema.mjs";
+} from "../verseArch/designStudio/core/logic/presentationOverridesSchema.mjs";
 import { shapeContractBinding } from "../verseArch/shapeContracts/compatibility.js";
 import {
   DESIGN_STUDIO_BINDING_STATES,

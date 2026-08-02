@@ -28,19 +28,19 @@ import { parseShapeContract } from "../verseArch/shapeContracts/shapeContractSch
 import {
   createEmptyPresentationOverrides,
   parseLocalPresentationDraft,
-} from "../../shared/designStudio/logic/presentationOverridesSchema.mjs";
+} from "../verseArch/designStudio/core/logic/presentationOverridesSchema.mjs";
 import {
   expandNamedPreset,
-} from "../../shared/designStudio/presetExpansion.mjs";
+} from "../../rora-frontend/src/designStudio/core/presetExpansion.mjs";
 import {
   isNamedPresetEligible,
-} from "../../shared/designStudio/logic/namedPresetSchema.mjs";
+} from "../verseArch/designStudio/core/logic/namedPresetSchema.mjs";
 import {
   createDesignStudioRegistryAuthorities,
-} from "../../shared/designStudio/logic/registryAuthorities.mjs";
+} from "../verseArch/designStudio/core/logic/registryAuthorities.mjs";
 import {
   createProductionRegistryCatalogProjection,
-} from "../../shared/designStudio/registryCatalog.mjs";
+} from "../verseArch/designStudio/core/registryCatalog.mjs";
 import {
   createDesignControlRegistry,
 } from "../../rora-frontend/src/designStudio/registries/controlRegistry.js";
@@ -62,7 +62,7 @@ import {
   CHANNEL_HUB_AUTHORITIES,
   CHANNEL_HUB_CONTRACT_HASH,
   channelHubContractInput,
-} from "../../shared/designStudio/recipes/channelHub/channelHubShapeContract.mjs";
+} from "../verseArch/designStudio/core/recipes/channelHub/channelHubShapeContract.mjs";
 
 let passed = 0;
 let failed = 0;

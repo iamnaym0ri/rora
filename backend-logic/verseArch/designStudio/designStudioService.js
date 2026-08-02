@@ -2,16 +2,16 @@ import { createHash } from "node:crypto";
 import {
   applyPresentationOverrideOperations,
   parseLocalPresentationDraft,
-} from "../../../shared/designStudio/logic/presentationOverridesSchema.mjs";
+} from "./core/logic/presentationOverridesSchema.mjs";
 import {
   canonicalizeShapeValue,
-} from "../../../shared/designStudio/logic/shapeContractCanonicalize.mjs";
+} from "./core/logic/shapeContractCanonicalize.mjs";
 import {
   getPresentationProperty,
-} from "../../../shared/designStudio/logic/presentationCapabilitySchema.mjs";
+} from "./core/logic/presentationCapabilitySchema.mjs";
 import {
   resolvePresentation,
-} from "../../../shared/designStudio/logic/presentationResolver.mjs";
+} from "./core/logic/presentationResolver.mjs";
 import { shapeContractBinding } from "../shapeContracts/compatibility.js";
 import { configCoreService } from "../configCore/configCoreService.js";
 import { ConfigCoreError } from "../configCore/configCoreErrors.js";

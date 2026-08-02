@@ -12,26 +12,26 @@
 
 import {
   generateControlOperation,
-} from "../../../../shared/designStudio/controlOperations.mjs";
+} from "../core/controlOperations.mjs";
 import {
   expandNamedPreset,
-} from "../../../../shared/designStudio/presetExpansion.mjs";
+} from "../core/presetExpansion.mjs";
 import {
   parseLocalPresentationDraft,
   createEmptyPresentationOverrides,
-} from "../../../../shared/designStudio/logic/presentationOverridesSchema.mjs";
+} from "../core/logic/presentationOverridesSchema.mjs";
 import {
   resolvePresentation,
-} from "../../../../shared/designStudio/logic/presentationResolver.mjs";
+} from "../core/logic/presentationResolver.mjs";
 import {
   concreteScopeKey,
-} from "../../../../shared/designStudio/logic/scopeSchema.mjs";
+} from "../core/logic/scopeSchema.mjs";
 import {
   shapeContractBinding,
-} from "../../../../shared/designStudio/logic/compatibility.mjs";
+} from "../core/logic/compatibility.mjs";
 import {
   canonicalizeShapeValue,
-} from "../../../../shared/designStudio/logic/shapeContractCanonicalize.mjs";
+} from "../core/logic/shapeContractCanonicalize.mjs";
 import { targetToConcreteScope, targetToResolverContext } from "./designStudioMaterializer.js";
 
 export const HISTORY_LIMIT = 50;

@@ -32,17 +32,17 @@ import {
   resolvePresentation,
   validateOpaqueContrast,
 } from "../verseArch/configCore/presentationResolver.js";
-import { expandNamedPreset } from "../../shared/designStudio/presetExpansion.mjs";
+import { expandNamedPreset } from "../../rora-frontend/src/designStudio/core/presetExpansion.mjs";
 import {
   paintToCss,
   projectSwitchboardTokens,
-} from "../../shared/designStudio/recipes/switchboard/switchboardTokenProjection.mjs";
+} from "../../rora-frontend/src/designStudio/core/recipes/switchboard/switchboardTokenProjection.mjs";
 import {
   SWITCHBOARD_CANONICAL_BASE,
   SWITCHBOARD_PAINT_COORDINATES,
   SWITCHBOARD_PRESETS,
   resolveSwitchboardPresentation,
-} from "../../shared/designStudio/recipes/switchboard/switchboardPresetCatalog.mjs";
+} from "../../rora-frontend/src/designStudio/core/recipes/switchboard/switchboardPresetCatalog.mjs";
 import {
   makeSyntheticSwitchboardContract,
   rawSyntheticSwitchboardContract,

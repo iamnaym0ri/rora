@@ -22,7 +22,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { paintContrastLowerBound } from "../../shared/designStudio/logic/valueSchema.mjs";
+import { paintContrastLowerBound } from "../verseArch/designStudio/core/logic/valueSchema.mjs";
 import {
   CHANNEL_HUB_CANONICAL_ACCENT,
   CHANNEL_HUB_FONT_STACKS,
@@ -33,13 +33,13 @@ import {
   projectChannelHubTokens,
   relativeLuminance,
   surfacePolarity,
-} from "../../shared/designStudio/recipes/channelHub/channelHubTokenProjection.mjs";
+} from "../verseArch/designStudio/core/recipes/channelHub/channelHubTokenProjection.mjs";
 import {
   CHANNEL_HUB_CANONICAL_BASE,
   CHANNEL_HUB_PRESETS,
   resolveChannelHubPresentation,
   solidPaint,
-} from "../../shared/designStudio/recipes/channelHub/channelHubPresetCatalog.mjs";
+} from "../verseArch/designStudio/core/recipes/channelHub/channelHubPresetCatalog.mjs";
 
 let passed = 0;
 let failed = 0;

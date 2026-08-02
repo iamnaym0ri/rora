@@ -1,7 +1,7 @@
 // Channel Hub member profile — the personal canvas gate.
 //
 // PURE. This module owns NO paint logic. It is a bounded call site for the ONE
-// structured-paint authority (`shared/designStudio/logic/valueSchema.mjs`):
+// structured-paint authority (`designStudio/core/logic/valueSchema.mjs`):
 //
 //   * `parsePaintValue`          — the closed schema, the sanctioned colour
 //                                  formats (hex6/hex8 ONLY — never oklch), the
@@ -19,7 +19,7 @@
 import {
   parsePaintValue,
   paintContrastLowerBound,
-} from "../../../../shared/designStudio/logic/valueSchema.mjs";
+} from "../../designStudio/core/logic/valueSchema.mjs";
 
 import {
   PAINT_CONTRAST_FOREGROUNDS,

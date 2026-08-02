@@ -11,7 +11,7 @@
 //
 //   blueprint          repository truth
 //   ────────────────   ───────────────────────────────────────────────────
-//   paint `type`       `mode`      (shared/designStudio/logic/valueSchema.mjs)
+//   paint `type`       `mode`      (designStudio/core/logic/valueSchema.mjs)
 //   presence `unknown` `offline`   (verse_chat_presence has no "unknown" row;
 //                                   offline/absent both render no affordance)
 //   profile media      Resource Core `resourceId` + sanctioned `renditionKey`

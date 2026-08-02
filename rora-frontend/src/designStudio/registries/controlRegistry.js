@@ -2,13 +2,13 @@ import {
   DESIGN_CONTROL_REGISTRY_VERSION,
   createDesignStudioRegistryCatalog,
   deepFreezeRegistryValue,
-} from "../../../../shared/designStudio/registryCatalog.mjs";
+} from "../core/registryCatalog.mjs";
 import {
   failRegistry,
-} from "../../../../shared/designStudio/registryDiagnostics.mjs";
+} from "../core/registryDiagnostics.mjs";
 import {
   resolveControlCompatibility,
-} from "../../../../shared/designStudio/controlCompatibility.mjs";
+} from "../core/controlCompatibility.mjs";
 
 function eligible(definition, eligibility) {
   if (eligibility === "test") return true;

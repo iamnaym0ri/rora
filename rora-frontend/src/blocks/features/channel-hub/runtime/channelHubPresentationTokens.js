@@ -28,10 +28,10 @@
 import {
   CHANNEL_HUB_CANONICAL_ACCENT,
   projectChannelHubTokens,
-} from "../../../../../../shared/designStudio/recipes/channelHub/channelHubTokenProjection.mjs";
+} from "../../../../designStudio/core/recipes/channelHub/channelHubTokenProjection.mjs";
 import {
   CHANNEL_HUB_CANONICAL_BASE,
-} from "../../../../../../shared/designStudio/recipes/channelHub/channelHubPresetCatalog.mjs";
+} from "../../../../designStudio/core/recipes/channelHub/channelHubPresetCatalog.mjs";
 
 // The exact custom-property names this recipe may emit. A value that is not on
 // this list is dropped rather than written, so even a compromised projection

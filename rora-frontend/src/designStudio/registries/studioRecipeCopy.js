@@ -11,7 +11,7 @@
 
 import {
   CHANNEL_HUB_FONT_STACKS,
-} from "../../../../shared/designStudio/recipes/channelHub/channelHubTokenProjection.mjs";
+} from "../core/recipes/channelHub/channelHubTokenProjection.mjs";
 
 const CHANNEL_HUB_DICTIONARY = Object.freeze({
   "recipe.channel_hub": "Channel Hub",

@@ -8,7 +8,7 @@
 
 import {
   createPresentationTargetAuthority,
-} from "../../../../shared/designStudio/logic/presentationResolver.mjs";
+} from "../core/logic/presentationResolver.mjs";
 
 // Synthetic identities only. No real room, channel, member or Verse exists.
 export const FIXTURE_TARGETS = Object.freeze({

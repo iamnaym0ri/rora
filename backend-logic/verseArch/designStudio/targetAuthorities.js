@@ -1,9 +1,9 @@
 import {
   createPresentationTargetAuthority,
-} from "../../../shared/designStudio/logic/presentationResolver.mjs";
+} from "./core/logic/presentationResolver.mjs";
 import {
   getPresentationSurface,
-} from "../../../shared/designStudio/logic/presentationCapabilitySchema.mjs";
+} from "./core/logic/presentationCapabilitySchema.mjs";
 import { DesignStudioError } from "./designStudioErrors.js";
 
 const MAX_PAGE = 50;

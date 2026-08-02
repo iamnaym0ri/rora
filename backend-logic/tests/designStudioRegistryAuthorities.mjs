@@ -8,7 +8,7 @@ import {
   canonicalRegistryJson,
   createDesignStudioRegistryCatalog,
   createRegistryCatalogProjection,
-} from "../../shared/designStudio/registryCatalog.mjs";
+} from "../verseArch/designStudio/core/registryCatalog.mjs";
 import {
   createDesignStudioRegistryAuthorities,
 } from "../verseArch/shapeContracts/registryAuthorities.js";

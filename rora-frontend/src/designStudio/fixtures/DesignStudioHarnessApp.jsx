@@ -14,7 +14,7 @@ import { DesignStudioOverlay } from "../DesignStudioOverlay.jsx";
 import {
   applyPresentationOverrideOperations,
   createEmptyPresentationOverrides,
-} from "../../../../shared/designStudio/logic/presentationOverridesSchema.mjs";
+} from "../core/logic/presentationOverridesSchema.mjs";
 import { FIXTURE_CONTRACTS, buildFixtureScene } from "./studioFixtureScenes.js";
 import { FIXTURE_MARKER } from "./previewContent.js";
 

@@ -21,10 +21,10 @@ import {
   deriveCardStateBeds,
   deriveChrome,
   paintToCss,
-} from "../../../../../shared/designStudio/recipes/channelHub/channelHubTokenProjection.mjs";
+} from "../../core/recipes/channelHub/channelHubTokenProjection.mjs";
 import {
   CHANNEL_HUB_CANONICAL_BASE,
-} from "../../../../../shared/designStudio/recipes/channelHub/channelHubPresetCatalog.mjs";
+} from "../../core/recipes/channelHub/channelHubPresetCatalog.mjs";
 
 export const MONO = '"IBM Plex Mono", ui-monospace, monospace';
 const COMPACT_FRAMES = new Set([

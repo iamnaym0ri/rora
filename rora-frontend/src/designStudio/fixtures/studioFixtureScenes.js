@@ -7,22 +7,22 @@
 
 import {
   createRegistryCatalogProjection,
-} from "../../../../shared/designStudio/registryCatalog.mjs";
+} from "../core/registryCatalog.mjs";
 import {
   makeSyntheticSwitchboardOrderedContractSnapshot,
-} from "../../../../shared/designStudio/fixtures/syntheticSwitchboardContract.mjs";
+} from "../core/fixtures/syntheticSwitchboardContract.mjs";
 import {
   makeSyntheticMinimalStudioContractSnapshot,
-} from "../../../../shared/designStudio/fixtures/syntheticMinimalContract.mjs";
+} from "../core/fixtures/syntheticMinimalContract.mjs";
 import {
   makeSyntheticResourceContractSnapshot,
-} from "../../../../shared/designStudio/fixtures/syntheticResourceContract.mjs";
+} from "../core/fixtures/syntheticResourceContract.mjs";
 // DS-R5 — the REAL frozen Channel Hub contract, so browser evidence exercises
 // production truth rather than a synthetic stand-in. It is read-only here: the
 // harness parses the sealed snapshot and stamps, binds and activates nothing.
 import {
   makeChannelHubContractSnapshot,
-} from "../../../../shared/designStudio/recipes/channelHub/channelHubShapeContract.mjs";
+} from "../core/recipes/channelHub/channelHubShapeContract.mjs";
 import {
   studioRecipeVocabulary,
 } from "../registries/studioRecipeCopy.js";
@@ -41,7 +41,7 @@ import { MINIMAL_SPECIMEN, NIGHT_SIGNAL } from "./previewContent.js";
 import {
   SWITCHBOARD_ELEVATION_SHADOWS,
   SWITCHBOARD_FONT_STACKS,
-} from "../../../../shared/designStudio/recipes/switchboard/switchboardTokenProjection.mjs";
+} from "../core/recipes/switchboard/switchboardTokenProjection.mjs";
 
 export const FIXTURE_CONTRACTS = Object.freeze({
   SWITCHBOARD: "switchboard",

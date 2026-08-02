@@ -6,7 +6,7 @@
 //
 // Relationship to DS-RP
 // ---------------------
-// `shared/designStudio/recipes/switchboard/switchboardPresetCatalog.mjs` holds
+// `designStudio/core/recipes/switchboard/switchboardPresetCatalog.mjs` holds
 // the DS-RP proof family. Those descriptors are frozen synthetic evidence bound
 // to an experimental 29-property ledger and a synthetic recipe identity; they
 // are NOT edited, repurposed or reinterpreted here. This file is a distinct

@@ -19,10 +19,10 @@ import { sealShapeContract } from "../verseArch/shapeContracts/shapeContractSche
 import {
   expandNamedPreset,
   describeNamedPreset,
-} from "../../shared/designStudio/presetExpansion.mjs";
+} from "../../rora-frontend/src/designStudio/core/presetExpansion.mjs";
 import {
   generateAtomicOperationBatch,
-} from "../../shared/designStudio/compoundOperations.mjs";
+} from "../../rora-frontend/src/designStudio/core/compoundOperations.mjs";
 import {
   makeSyntheticSwitchboardContract,
   rawSyntheticSwitchboardContract,

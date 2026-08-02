@@ -2,7 +2,10 @@ import { supabase } from "../../shared/db.js";
 import { readStore, writeStore } from "./runtimeStore.js";
 
 const STORE_NAME = "rora_main_messaging";
-const ALLOW_RUNTIME_FALLBACK = process.env.RORA_ALLOW_MAIN_RUNTIME_FALLBACK === "1";
+const IS_PRODUCTION = String(process.env.NODE_ENV || "").trim().toLowerCase() === "production";
+const ALLOW_RUNTIME_FALLBACK =
+  !IS_PRODUCTION
+  && process.env.RORA_ALLOW_MAIN_RUNTIME_FALLBACK === "1";
 let cachedMode = null;
 
 function shouldFallback(error) {

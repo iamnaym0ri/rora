@@ -11,5 +11,5 @@ export {
   canonicalRegistryJson,
   createDesignStudioRegistryCatalog,
   createRegistryCatalogProjection,
-} from "../../../shared/designStudio/registryCatalog.mjs";
+} from "../designStudio/core/registryCatalog.mjs";
 

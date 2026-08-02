@@ -5,17 +5,17 @@ import assert from "node:assert/strict";
 import {
   canonicalRegistryJson,
   createRegistryCatalogProjection,
-} from "../../../../shared/designStudio/registryCatalog.mjs";
+} from "../core/registryCatalog.mjs";
 import {
   createSafePreviewEnvelope,
   parseSafePreviewEnvelope,
-} from "../../../../shared/designStudio/previewEnvelope.mjs";
+} from "../core/previewEnvelope.mjs";
 import {
   makePreviewFixture,
-} from "../../../../shared/designStudio/previewFixtureFactory.mjs";
+} from "../core/previewFixtureFactory.mjs";
 import {
   createPreviewViewModel,
-} from "../../../../shared/designStudio/previewViewModel.mjs";
+} from "../core/previewViewModel.mjs";
 import {
   createEmptyPresentationOverrides,
   parseLocalPresentationDraft,

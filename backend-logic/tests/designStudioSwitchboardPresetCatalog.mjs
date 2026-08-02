@@ -12,14 +12,14 @@ import {
   SWITCHBOARD_SURFACE_PROPERTIES,
   SWITCHBOARD_THEME_COORDINATES,
   resolveSwitchboardPresentation,
-} from "../../shared/designStudio/recipes/switchboard/switchboardPresetCatalog.mjs";
+} from "../../rora-frontend/src/designStudio/core/recipes/switchboard/switchboardPresetCatalog.mjs";
 import {
   contrastRatio,
   paintBaseColor,
   paintToCss,
   projectSwitchboardTokens,
   SWITCHBOARD_FONT_STACKS,
-} from "../../shared/designStudio/recipes/switchboard/switchboardTokenProjection.mjs";
+} from "../../rora-frontend/src/designStudio/core/recipes/switchboard/switchboardTokenProjection.mjs";
 import {
   paintContrastLowerBound,
 } from "../verseArch/shapeContracts/valueSchema.js";

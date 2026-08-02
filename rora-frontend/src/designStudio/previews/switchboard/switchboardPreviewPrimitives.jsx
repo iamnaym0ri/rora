@@ -13,7 +13,7 @@ import {
   paintToCss,
   SWITCHBOARD_ELEVATION_SHADOWS,
   SWITCHBOARD_FONT_STACKS,
-} from "../../../../../shared/designStudio/recipes/switchboard/switchboardTokenProjection.mjs";
+} from "../../core/recipes/switchboard/switchboardTokenProjection.mjs";
 
 export const MONO = '"IBM Plex Mono", ui-monospace, monospace';
 

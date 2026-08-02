@@ -31,6 +31,7 @@ import { startVariantLayerWorkers } from "./verseArch/configCore/backgroundWorke
 import { getPublicWorkerHealth } from "./verseArch/configCore/workerObservability.js";
 import { getDeployedVersion } from "./shared/deploymentVersion.js";
 import { mapUploadError } from "./middlewares/multer.js";
+import { getRateLimitHealth } from "./shared/rateLimit.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -38,7 +39,7 @@ const __dirname = path.dirname(__filename);
 const app = express();
 
 const PORT = Number(process.env.PORT) || 5000;
-const SESSION_SECRET = String(process.env.SESSION_SECRET).trim();
+const SESSION_SECRET = String(process.env.SESSION_SECRET || "").trim();
 if (!SESSION_SECRET) {
   throw new Error("SESSION_SECRET is required");
 }
@@ -149,11 +150,13 @@ const sessionConfig = {
   },
 };
 
-const expectsPgSessionStore = !!process.env.DATABASE_URL;
-if (expectsPgSessionStore) {
+const databaseUrl = String(process.env.DATABASE_URL || "").trim();
+const hasPgSessionConfig = Boolean(databaseUrl);
+const requiresPgSessionStore = isProduction;
+if (hasPgSessionConfig) {
   const PgStore = connectPgSimple(session);
   sessionConfig.store = new PgStore({
-    conString: process.env.DATABASE_URL,
+    conString: databaseUrl,
     tableName: "session",
     createTableIfMissing: true,
     pruneSessionInterval: 60 * 15, // prune expired sessions every 15 min
@@ -169,7 +172,7 @@ const configuredSessionStore = sessionConfig.store || null;
 //   - production expected a Pg store but it is missing -> unhealthy (misconfig);
 //   - dev (no DATABASE_URL, express-session's built-in MemoryStore) -> healthy.
 async function sessionStoreHealthy() {
-  if (!configuredSessionStore) return !expectsPgSessionStore; // dev memory ok; missing-in-prod not ok
+  if (!configuredSessionStore) return !requiresPgSessionStore;
   if (typeof configuredSessionStore.get !== "function") return true;
   return await new Promise((resolve) => {
     let settled = false;
@@ -183,13 +186,32 @@ async function sessionStoreHealthy() {
   });
 }
 
+async function withHealthTimeout(value, timeoutMs, label) {
+  let timeout;
+  try {
+    return await Promise.race([
+      Promise.resolve(value),
+      new Promise((_, reject) => {
+        timeout = setTimeout(() => reject(new Error(`${label} health probe timed out`)), timeoutMs);
+        if (typeof timeout.unref === "function") timeout.unref();
+      }),
+    ]);
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 // ─── Health check (before auth middleware) ───────────────────────────
 app.get("/health", async (req, res) => {
   const checks = {};
 
   // Supabase check
   try {
-    const { error } = await supabase.from("rora").select("id").limit(1);
+    const { error } = await withHealthTimeout(
+      supabase.from("rora").select("id").limit(1),
+      2500,
+      "Supabase",
+    );
     checks.supabase = error ? "unhealthy" : "healthy";
   } catch { checks.supabase = "unhealthy"; }
 
@@ -202,7 +224,8 @@ app.get("/health", async (req, res) => {
   // Redis check (skip if not configured)
   if (process.env.REDIS_URL) {
     try {
-      checks.redis = "healthy";
+      const redisHealth = await withHealthTimeout(getRateLimitHealth(), 4000, "Redis");
+      checks.redis = redisHealth.ready ? "healthy" : "unhealthy";
     } catch { checks.redis = "unhealthy"; }
   }
 
@@ -256,6 +279,7 @@ try {
   logger.info("Routes attached");
 } catch (err) {
   logger.fatal({ err }, "Failed to attach routes");
+  throw err;
 }
 
 // Unified API error response for middleware-level failures (multer, validation, ApiError, etc.).
@@ -284,11 +308,47 @@ app.use((err, _req, res, next) => {
   });
 });
 
+let httpServer = null;
+let shuttingDown = false;
+
+function shutdown(reason, exitCode = 0) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  const log = exitCode === 0 ? logger.info.bind(logger) : logger.fatal.bind(logger);
+  log({ reason, exitCode }, "Backend shutdown started");
+
+  const forceExit = setTimeout(() => {
+    logger.fatal({ reason, exitCode }, "Backend shutdown timed out");
+    process.exit(exitCode || 1);
+  }, 10_000);
+  if (typeof forceExit.unref === "function") forceExit.unref();
+
+  if (!httpServer) {
+    clearTimeout(forceExit);
+    process.exit(exitCode);
+    return;
+  }
+
+  httpServer.close((error) => {
+    clearTimeout(forceExit);
+    if (error) {
+      logger.fatal({ err: error, reason }, "Backend shutdown failed");
+      process.exit(1);
+      return;
+    }
+    process.exit(exitCode);
+  });
+}
+
+process.on("SIGTERM", () => shutdown("SIGTERM", 0));
+process.on("SIGINT", () => shutdown("SIGINT", 0));
 process.on("unhandledRejection", (err) => {
-  logger.error({ err }, "Unhandled Rejection");
+  logger.fatal({ err }, "Unhandled Rejection");
+  shutdown("unhandledRejection", 1);
 });
 process.on("uncaughtException", (err) => {
   logger.fatal({ err }, "Uncaught Exception");
+  shutdown("uncaughtException", 1);
 });
 
 // ─── Startup: OAuth host consistency check ──────────────────────────
@@ -362,7 +422,7 @@ setInterval(async () => {
   }
 }, TRIPWIRE_CLEANUP_INTERVAL_MS);
 
-app.listen(PORT, "0.0.0.0", () => {
+httpServer = app.listen(PORT, "0.0.0.0", () => {
   logger.info({ port: PORT }, "Server listening");
   // Variant Layer background workers (durable event poller + recurring drift
   // scan). Started unconditionally but each tick is GATED on its rollout flag
@@ -374,4 +434,8 @@ app.listen(PORT, "0.0.0.0", () => {
   } catch (err) {
     logger.warn({ err: String(err && err.message), context: "vl.workers" }, "Variant Layer workers failed to start (non-fatal)");
   }
+});
+httpServer.on("error", (err) => {
+  logger.fatal({ err }, "HTTP server failed");
+  shutdown("httpServerError", 1);
 });

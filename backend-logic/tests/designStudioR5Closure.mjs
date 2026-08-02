@@ -36,21 +36,21 @@ import {
   CHANNEL_HUB_CONTRACT_HASH,
   channelHubContractInput,
   rawChannelHubContract,
-} from "../../shared/designStudio/recipes/channelHub/channelHubShapeContract.mjs";
+} from "../verseArch/designStudio/core/recipes/channelHub/channelHubShapeContract.mjs";
 import {
   CHANNEL_HUB_CANONICAL_BASE,
   CHANNEL_HUB_PRESETS,
   CHANNEL_HUB_THEME_COORDINATES,
   resolveChannelHubPresentation,
-} from "../../shared/designStudio/recipes/channelHub/channelHubPresetCatalog.mjs";
+} from "../verseArch/designStudio/core/recipes/channelHub/channelHubPresetCatalog.mjs";
 import {
   CHANNEL_HUB_FONT_STACKS,
   paintColors,
   projectChannelHubTokens,
   relativeLuminance,
-} from "../../shared/designStudio/recipes/channelHub/channelHubTokenProjection.mjs";
-import { DESIGN_STUDIO_REGISTRY_CATALOG } from "../../shared/designStudio/registryCatalog.mjs";
-import { createDesignStudioRegistryAuthorities } from "../../shared/designStudio/logic/registryAuthorities.mjs";
+} from "../verseArch/designStudio/core/recipes/channelHub/channelHubTokenProjection.mjs";
+import { DESIGN_STUDIO_REGISTRY_CATALOG } from "../verseArch/designStudio/core/registryCatalog.mjs";
+import { createDesignStudioRegistryAuthorities } from "../verseArch/designStudio/core/logic/registryAuthorities.mjs";
 
 import {
   PROFILE_PAYLOAD_FIELDS,

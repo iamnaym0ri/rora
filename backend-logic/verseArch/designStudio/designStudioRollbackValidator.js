@@ -1,9 +1,9 @@
 import {
   canonicalizeShapeValue,
-} from "../../../shared/designStudio/logic/shapeContractCanonicalize.mjs";
+} from "./core/logic/shapeContractCanonicalize.mjs";
 import {
   getPresentationProperty,
-} from "../../../shared/designStudio/logic/presentationCapabilitySchema.mjs";
+} from "./core/logic/presentationCapabilitySchema.mjs";
 import { ConfigCoreValidationError } from "../configCore/configCoreSchema.js";
 import { shapeContractBinding } from "../shapeContracts/compatibility.js";
 import { designStudioModel } from "./designStudioModel.js";

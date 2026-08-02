@@ -57,6 +57,11 @@ const rel = (path) => relative(repoRoot, path);
 // Files that are allowed to name a recipe: contract fixtures, copy dictionaries,
 // recipe-owned previews and the tests that assert on them.
 const RECIPE_OWNED = [
+  // Browser-safe core modules were formerly outside the frontend tree. They
+  // carry contracts, catalogs, fixtures, and deterministic helpers rather than
+  // generic shell UI, so keep the existing anti-hardcoding boundary explicit
+  // after moving them under the frontend service root.
+  resolve(studioRoot, "core"),
   resolve(studioRoot, "previews"),
   resolve(studioRoot, "fixtures"),
   resolve(studioRoot, "__tests__"),
@@ -81,7 +86,7 @@ process.stdout.write("Design Studio DS-R4 — production isolation and anti-hard
 // ── Isolation ───────────────────────────────────────────────────────────────
 
 // Channel Hub Profile Overlay V1 (RECON-9): the member canvas is gated by the
-// ONE structured-paint authority. `shared/designStudio/logic/valueSchema.mjs`
+// ONE structured-paint authority. `designStudio/core/logic/valueSchema.mjs`
 // is the neutral browser-safe logic module — pure, no Studio machinery — so a
 // recipe surface may bind to it as a library rather than reimplementing a
 // parser or a second contrast check.
@@ -108,7 +113,7 @@ test("one sanctioned production host imports the lazy Studio and nothing imports
   const files = walk(resolve(frontendRoot, "src"), (path) =>
     (sourceExtensions.has(extname(path)) || extname(path) === ".css")
     && !path.startsWith(`${studioRoot}/`));
-  const pattern = /(?:designStudio\/|DesignStudioOverlay|DesignStudioHarnessApp|designStudioDraftStore|createDesignControlRegistry|createDesignPreviewRegistry|shared\/designStudio)/;
+  const pattern = /(?:designStudio\/|DesignStudioOverlay|DesignStudioHarnessApp|designStudioDraftStore|createDesignControlRegistry|createDesignPreviewRegistry)/;
   const matches = files.filter((path) => pattern.test(read(path))).map(rel);
   assert.deepEqual(matches, [
     ...SANCTIONED_PAINT_CONSUMERS,
@@ -127,7 +132,7 @@ test("one sanctioned production host imports the lazy Studio and nothing imports
       /(?:DesignStudioOverlay|DesignStudioHarnessApp|designStudioDraftStore|designStudio\/registries|createDesignControlRegistry|createDesignPreviewRegistry|OPEN_DESIGN_STUDIO)/,
       `${path} must not reach Design Studio machinery`,
     );
-    assert.match(source, /shared\/designStudio\/logic\/valueSchema\.mjs/, `${path} must bind to the one paint authority`);
+    assert.match(source, /designStudio\/core\/logic\/valueSchema\.mjs/, `${path} must bind to the one paint authority`);
   }
   // The runtime projection consumer binds to its OWN recipe's token projection
   // and to nothing else in the Studio.
@@ -143,11 +148,11 @@ test("one sanctioned production host imports the lazy Studio and nothing imports
       /\baxios\b|\bsupabase\b|\bfetch\s*\(|localStorage|sessionStorage/,
       `${path} must own no transport or storage`,
     );
-    const sharedReferences = source.match(/shared\/designStudio\/[A-Za-z0-9/._-]+/g) || [];
+    const coreReferences = source.match(/designStudio\/core\/[A-Za-z0-9/._-]+/g) || [];
     assert.ok(
-      sharedReferences.length > 0
-      && sharedReferences.every((reference) =>
-        reference.startsWith("shared/designStudio/recipes/channelHub/")),
+      coreReferences.length > 0
+      && coreReferences.every((reference) =>
+        reference.startsWith("designStudio/core/recipes/channelHub/")),
       `${path} may only reach its own recipe's projection`,
     );
   }
@@ -224,7 +229,8 @@ test("Studio transport is confined to its Axios client and no Studio uses storag
   // Shipped Studio source and the harness that mounts it. Test suites are
   // excluded: an assertion helper may legitimately time out or randomize.
   const files = walk(studioRoot, (path) => sourceExtensions.has(extname(path))
-    && !path.includes("/__tests__/"));
+    && !path.includes("/__tests__/")
+    && !path.startsWith(`${resolve(studioRoot, "core")}/`));
   for (const path of files) {
     const source = read(path).replace(/^\s*\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
     if (!path.endsWith("/designStudioClient.js")) {

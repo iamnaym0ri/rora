@@ -5,16 +5,16 @@ import assert from "node:assert/strict";
 import {
   DESIGN_STUDIO_REGISTRY_CATALOG,
   createRegistryCatalogProjection,
-} from "../../../../shared/designStudio/registryCatalog.mjs";
+} from "../core/registryCatalog.mjs";
 import {
   generateControlOperation,
-} from "../../../../shared/designStudio/controlOperations.mjs";
+} from "../core/controlOperations.mjs";
 import {
   generateAtomicOperationBatch,
-} from "../../../../shared/designStudio/compoundOperations.mjs";
+} from "../core/compoundOperations.mjs";
 import {
   createControlViewModel,
-} from "../../../../shared/designStudio/controlViewModel.mjs";
+} from "../core/controlViewModel.mjs";
 import {
   applyPresentationOverrideOperations,
   createEmptyPresentationOverrides,

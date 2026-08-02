@@ -5,28 +5,28 @@ import assert from "node:assert/strict";
 
 import {
   createRegistryCatalogProjection,
-} from "../../../../shared/designStudio/registryCatalog.mjs";
+} from "../core/registryCatalog.mjs";
 import {
   createSafePreviewEnvelope,
   parseSafePreviewEnvelope,
-} from "../../../../shared/designStudio/previewEnvelope.mjs";
+} from "../core/previewEnvelope.mjs";
 import {
   makePreviewFixture,
-} from "../../../../shared/designStudio/previewFixtureFactory.mjs";
+} from "../core/previewFixtureFactory.mjs";
 import {
   createPreviewViewModel,
-} from "../../../../shared/designStudio/previewViewModel.mjs";
+} from "../core/previewViewModel.mjs";
 import {
   expandNamedPreset,
-} from "../../../../shared/designStudio/presetExpansion.mjs";
+} from "../core/presetExpansion.mjs";
 import {
   SWITCHBOARD_PRESETS,
   resolveSwitchboardPresentation,
-} from "../../../../shared/designStudio/recipes/switchboard/switchboardPresetCatalog.mjs";
+} from "../core/recipes/switchboard/switchboardPresetCatalog.mjs";
 import {
   projectSwitchboardTokens,
   tokensToCssText,
-} from "../../../../shared/designStudio/recipes/switchboard/switchboardTokenProjection.mjs";
+} from "../core/recipes/switchboard/switchboardTokenProjection.mjs";
 import {
   createEmptyPresentationOverrides,
   parseLocalPresentationDraft,

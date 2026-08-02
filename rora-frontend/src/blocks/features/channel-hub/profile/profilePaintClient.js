@@ -1,8 +1,8 @@
 // Channel Hub Profile Overlay — the browser-side canvas gate.
 //
 // PURE. This is a bounded CALL SITE for the one structured-paint authority
-// (`shared/designStudio/logic/valueSchema.mjs`), imported directly through the
-// browser-safe `shared/designStudio/logic` boundary. There is no second parser,
+// (`designStudio/core/logic/valueSchema.mjs`), imported directly through the
+// browser-safe `designStudio/core/logic` boundary. There is no second parser,
 // no second canonicalizer, and no second contrast implementation anywhere in
 // this surface.
 //
@@ -14,7 +14,7 @@
 import {
   parsePaintValue,
   paintContrastLowerBound,
-} from "../../../../../../shared/designStudio/logic/valueSchema.mjs";
+} from "../../../../designStudio/core/logic/valueSchema.mjs";
 
 // These MUST match the server's `profileContract.js`. The parity test
 // (`channelHubProfileContractParity.mjs`) fails if they drift.

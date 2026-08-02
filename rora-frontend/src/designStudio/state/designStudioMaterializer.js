@@ -13,15 +13,15 @@
 
 import {
   resolveControlCompatibility,
-} from "../../../../shared/designStudio/controlCompatibility.mjs";
+} from "../core/controlCompatibility.mjs";
 import {
   describeNamedPreset,
-} from "../../../../shared/designStudio/presetExpansion.mjs";
+} from "../core/presetExpansion.mjs";
 import {
   presentationClassForFrame,
   propertyAppliesInClass,
   responsiveApplicabilityOf,
-} from "../../../../shared/designStudio/logic/responsiveApplicabilitySchema.mjs";
+} from "../core/logic/responsiveApplicabilitySchema.mjs";
 
 export const STUDIO_CONTRACT_STATES = Object.freeze({
   LOADING: "loading",

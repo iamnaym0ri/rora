@@ -2,10 +2,10 @@ import {
   DESIGN_PREVIEW_REGISTRY_VERSION,
   createDesignStudioRegistryCatalog,
   deepFreezeRegistryValue,
-} from "../../../../shared/designStudio/registryCatalog.mjs";
+} from "../core/registryCatalog.mjs";
 import {
   failRegistry,
-} from "../../../../shared/designStudio/registryDiagnostics.mjs";
+} from "../core/registryDiagnostics.mjs";
 
 function eligible(definition, eligibility) {
   if (eligibility === "test") return true;

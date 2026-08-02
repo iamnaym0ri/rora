@@ -1,7 +1,7 @@
 import {
   createPresentationTargetAuthority,
   resolvePresentation,
-} from "../../../shared/designStudio/logic/presentationResolver.mjs";
+} from "./core/logic/presentationResolver.mjs";
 
 // The only sanctioned semantic projection from Design Studio state into a
 // recipe-owned renderer. It returns values, never CSS/property names. Ineligible

@@ -5,7 +5,7 @@
 // DS-R3 needs the DS-R1 parser, resolver and contrast authority to run inside a
 // browser without duplicating them and without importing a backend production
 // module. The implementation therefore moved verbatim to
-// `shared/designStudio/logic/`, and `backend-logic` re-exports it.
+// `designStudio/core/logic/`, and `backend-logic` re-exports it.
 //
 // This suite is the parity proof for that move:
 //   1. the neutral graph is genuinely browser-safe (no Node builtin, no Buffer);
@@ -34,19 +34,19 @@ import {
   SYNTHETIC_SWITCHBOARD_CONTRACT_HASH,
   makeSyntheticSwitchboardContractSnapshot,
   rawSyntheticSwitchboardContract,
-} from "../../shared/designStudio/fixtures/syntheticSwitchboardContract.mjs";
+} from "../../rora-frontend/src/designStudio/core/fixtures/syntheticSwitchboardContract.mjs";
 import {
   RESOURCE_AUTHORITIES,
   SYNTHETIC_RESOURCE_CONTRACT_HASH,
   makeSyntheticResourceContractSnapshot,
   rawSyntheticResourceContract,
-} from "../../shared/designStudio/fixtures/syntheticResourceContract.mjs";
+} from "../../rora-frontend/src/designStudio/core/fixtures/syntheticResourceContract.mjs";
 import {
   MINIMAL_AUTHORITIES,
   SYNTHETIC_MINIMAL_CONTRACT_HASH,
   makeSyntheticMinimalStudioContractSnapshot,
   rawSyntheticMinimalStudioContract,
-} from "../../shared/designStudio/fixtures/syntheticMinimalContract.mjs";
+} from "../../rora-frontend/src/designStudio/core/fixtures/syntheticMinimalContract.mjs";
 
 let passed = 0;
 let failed = 0;
@@ -69,7 +69,7 @@ function throwsFoundation(fn) {
 }
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const logicRoot = resolve(repoRoot, "shared/designStudio/logic");
+const logicRoot = resolve(repoRoot, "backend-logic/verseArch/designStudio/core/logic");
 
 function walk(root) {
   if (!existsSync(root)) return [];
@@ -95,7 +95,7 @@ test("neutral logic graph exists and uses no Node builtin, Buffer, or crypto", (
   }
 });
 
-test("neutral logic graph imports nothing outside shared/designStudio", () => {
+test("neutral logic graph imports nothing outside designStudio/core", () => {
   for (const path of walk(logicRoot).filter((entry) => extname(entry) === ".mjs")) {
     const source = readFileSync(path, "utf8");
     for (const [, specifier] of source.matchAll(/from\s+["']([^"']+)["']/g)) {
@@ -106,7 +106,7 @@ test("neutral logic graph imports nothing outside shared/designStudio", () => {
 });
 
 test("TextEncoder ordering matches Buffer ordering for canonical sorts", async () => {
-  const { compareUtf8Bytes } = await import("../../shared/designStudio/logic/utf8.mjs");
+  const { compareUtf8Bytes } = await import("../verseArch/designStudio/core/logic/utf8.mjs");
   const samples = ["", "a", "ab", "b", "A", "é", "€", "🙂", "z", "", "", "ss", "ß"];
   for (const left of samples) {
     for (const right of samples) {

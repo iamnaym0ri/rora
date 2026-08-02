@@ -3,7 +3,7 @@ import { createDesignStudioRegistryAuthorities } from "../shapeContracts/registr
 import { shapeContractBinding } from "../shapeContracts/compatibility.js";
 import {
   channelHubContractInput,
-} from "../../../shared/designStudio/recipes/channelHub/channelHubShapeContract.mjs";
+} from "./core/recipes/channelHub/channelHubShapeContract.mjs";
 import { DesignStudioError } from "./designStudioErrors.js";
 import {
   DESIGN_STUDIO_BINDING_STATES,

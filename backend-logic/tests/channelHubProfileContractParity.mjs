@@ -29,7 +29,7 @@ import {
   PROFILE_RELATIONSHIPS,
 } from "../verseArch/channelHub/profile/profileContract.js";
 import { buildMemberProfileProjection } from "../verseArch/channelHub/profile/profileProjection.js";
-import { PAINT_GRADIENT_SHAPES, PAINT_MODES } from "../../shared/designStudio/logic/valueSchema.mjs";
+import { PAINT_GRADIENT_SHAPES, PAINT_MODES } from "../verseArch/designStudio/core/logic/valueSchema.mjs";
 
 import {
   BOUNDS as CLIENT_BOUNDS,

@@ -1,6 +1,6 @@
 import {
   createPresentationTargetAuthority,
-} from "../../../../shared/designStudio/logic/presentationResolver.mjs";
+} from "../core/logic/presentationResolver.mjs";
 
 function coordinate(kind, entityKind, id) {
   return `${kind}:${entityKind || ""}:${id || ""}`;
