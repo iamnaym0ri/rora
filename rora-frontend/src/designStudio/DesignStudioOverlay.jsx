@@ -17,7 +17,11 @@ import {
   useState,
 } from "react";
 
-import { ContractDrawer } from "./ContractDrawer.jsx";
+import {
+  DesignMapRail,
+  DesignMapSheet,
+  SurfaceMenuBar,
+} from "./DesignMap.jsx";
 import {
   ApplyReviewDialog,
   DiscardDialog,
@@ -25,9 +29,15 @@ import {
 } from "./DraftActionBar.jsx";
 import { Inspector } from "./Inspector.jsx";
 import { PresetBrowser } from "./PresetBrowser.jsx";
-import { PreviewCanvas } from "./PreviewCanvas.jsx";
+import { PreviewStage } from "./PreviewStage.jsx";
 import { RegistryPreviewBoundary } from "./RegistryPreviewBoundary.jsx";
-import { StudioHeader } from "./StudioHeader.jsx";
+import { StudioHeader, StudioHistoryControls } from "./StudioHeader.jsx";
+import {
+  STUDIO_MODES,
+  StudioBody,
+  StudioPlate,
+  useStudioPlate,
+} from "./StudioPlate.jsx";
 import { STUDIO_EVENTS, studioEvent } from "./state/designStudioEvents.js";
 import {
   PRESETS_SECTION_ID,
@@ -61,46 +71,16 @@ import {
   sectionLocalChangeCount,
 } from "./state/designStudioDraftStore.js";
 import { describeTarget } from "./state/designStudioProvenance.js";
+import {
+  idleTargetAuthorityState,
+  surfaceRequiresTargetAuthority,
+} from "./runtime/targetAuthorityDemand.mjs";
 
 import "./designStudio.css";
-import "./designStudio.responsive.css";
 
-const VIEWPORTS = Object.freeze({
-  DESKTOP: "desktop",
-  TABLET: "tablet",
-  PHONE: "phone",
-  ZOOM: "zoom",
-});
-
-// Width alone cannot tell a 720px tablet from a desktop at 200% zoom, and it
-// does not need to: what changes is how much room a persistent design-map rail
-// can take. Below 768 the rail would starve the workspace, so the map moves
-// behind a menu — which is exactly the 200%-zoom recomposition. At 768 and up
-// the labelled rail stays visible, which is the tablet requirement.
-function viewportFor(width) {
-  if (width <= 599) return VIEWPORTS.PHONE;
-  if (width < 768) return VIEWPORTS.ZOOM;
-  if (width < 1024) return VIEWPORTS.TABLET;
-  return VIEWPORTS.DESKTOP;
-}
-
-function useViewport(forced) {
-  const [viewport, setViewport] = useState(() =>
-    forced || viewportFor(typeof window === "undefined" ? 1440 : window.innerWidth));
-  useEffect(() => {
-    if (forced) {
-      setViewport(forced);
-      return undefined;
-    }
-    const onResize = () => setViewport(viewportFor(window.innerWidth));
-    onResize();
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [forced]);
-  return viewport;
-}
-
-const INSPECTOR_BOUNDS = Object.freeze({ min: 220, max: 460, initial: 308, step: 24 });
+// The inspector is a full-height column, never a keyboard-resizable bottom
+// sliver, so its width is allocated by the composition rather than dragged.
+const SPLIT_INSPECTOR = Object.freeze({ min: 268, max: 330, ratio: 0.44 });
 
 export function DesignStudioOverlay({
   contract,
@@ -116,13 +96,18 @@ export function DesignStudioOverlay({
   onEvent = () => {},
   onClose = () => {},
   initialScene = {},
-  forcedViewport = null,
+  forcedMode = null,
   initialOverrideDocument = null,
   persistence = null,
+  targetAuthorityStates = {},
   onSectionDemand = () => {},
+  onTargetRetry = () => {},
 }) {
-  const viewport = useViewport(forcedViewport);
-  const rootRef = useRef(null);
+  const { plateRef, composition: plate } = useStudioPlate({ forcedMode });
+  const mode = plate.mode;
+  const isWide = mode === STUDIO_MODES.WIDE;
+  const isFlow = mode === STUDIO_MODES.FLOW;
+  const rootRef = plateRef;
   const invokerRef = useRef(null);
 
   const startSection = initialScene.sectionId
@@ -144,10 +129,11 @@ export function DesignStudioOverlay({
   const [previewState, setPreviewState] = useState(initialScene.previewState || "default");
   const [compare, setCompare] = useState(!!initialScene.compare);
   const [dialogOpen, setDialogOpen] = useState(!!initialScene.dialogOpen);
-  const [phoneStage, setPhoneStage] = useState(initialScene.phoneStage || "list");
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [railCollapsed, setRailCollapsed] = useState(false);
-  const [inspectorHeight, setInspectorHeight] = useState(INSPECTOR_BOUNDS.initial);
+  const [zoom, setZoom] = useState("fit");
+  // The flow composition owns one pane at a time; `sheetOpen` is the design map.
+  const [task, setTask] = useState(initialScene.task || "preview");
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [peekPresetKey, setPeekPresetKey] = useState(undefined);
   const [applyState, setApplyState] = useState(() => ({
     status: persistence?.initialOutcome || "idle",
     message: persistence?.initialOutcome === "replayed"
@@ -179,10 +165,14 @@ export function DesignStudioOverlay({
 
   const section = materialized.sections.find((entry) => entry.sectionId === sectionId) || null;
   const isPresets = sectionId === PRESETS_SECTION_ID;
+  const requiresTargetAuthority = surfaceRequiresTargetAuthority(section);
+  const targetAuthorityState = requiresTargetAuthority
+    ? targetAuthorityStates[section?.surfaceKey] || idleTargetAuthorityState()
+    : null;
 
   useEffect(() => {
-    if (section?.surfaceKey) onSectionDemand(section.surfaceKey);
-  }, [onSectionDemand, section?.surfaceKey]);
+    if (section?.surfaceKey && requiresTargetAuthority) onSectionDemand(section.surfaceKey);
+  }, [onSectionDemand, requiresTargetAuthority, section?.surfaceKey]);
 
   useEffect(() => {
     if (!persistence || typeof window === "undefined") return undefined;
@@ -218,7 +208,12 @@ export function DesignStudioOverlay({
     const sectionLabel = copy.label(section.labelKey);
     const isGlobalSurface = section.declaredScopeIds.length === 1
       && section.declaredScopeIds[0] === "verse";
-    return section.targets.map((target) => {
+    const remoteTargetsUnavailable = targetAuthorityState?.status === "empty"
+      || targetAuthorityState?.status === "unavailable";
+    return section.targets
+      .filter((target) => !remoteTargetsUnavailable
+        || (target.scopeKind !== "group" && target.scopeKind !== "entity"))
+      .map((target) => {
       const described = describeTarget({
         target,
         sectionLabel,
@@ -231,7 +226,7 @@ export function DesignStudioOverlay({
         : null;
       return { ...target, ...described, parentGroup };
     });
-  }, [section, copy, targetAuthority]);
+  }, [section, copy, targetAuthority, targetAuthorityState?.status]);
 
   const [targetId, setTargetId] = useState(null);
   useEffect(() => {
@@ -348,7 +343,14 @@ export function DesignStudioOverlay({
     persistenceRequest.current?.abort();
     const controller = new AbortController();
     persistenceRequest.current = controller;
-    setApplyState({ status: "applying", message: "Applying one design revision…", review: null });
+    // The reviewed change list is carried into APPLYING so the dialog can stay
+    // on screen and show progress instead of disappearing at the moment of
+    // commit — which is exactly when a person most wants to see what happened.
+    setApplyState((current) => ({
+      status: "applying",
+      message: "Applying one design revision…",
+      review: current.review,
+    }));
     try {
       const result = await persistence.apply({
         operations: draft.operations,
@@ -494,10 +496,6 @@ export function DesignStudioOverlay({
 
   useEffect(() => {
     invokerRef.current = typeof document === "undefined" ? null : document.activeElement;
-    const root = rootRef.current;
-    const current = root?.querySelector('[aria-current="true"]')
-      || root?.querySelector("button[data-section]");
-    current?.focus();
     return () => {
       // Close restores the exact element that opened the Studio.
       const invoker = invokerRef.current;
@@ -505,11 +503,30 @@ export function DesignStudioOverlay({
     };
   }, []);
 
+  // Initial focus waits for the first measurement, because the composition — and
+  // therefore whether a design-map rail exists at all — is not known until the
+  // plate has been measured. It lands once, on the current design-map item or
+  // the surface-menu button, and never steals focus again on a later resize.
+  const focusPlaced = useRef(false);
+  useEffect(() => {
+    if (focusPlaced.current || !plate.measured) return;
+    const root = rootRef.current;
+    const target = root?.querySelector('button[data-section][aria-current="true"]')
+      || root?.querySelector("button[data-section]")
+      || root?.querySelector("[data-design-map-trigger]");
+    if (!target) return;
+    focusPlaced.current = true;
+    target.focus();
+  }, [plate.measured, rootRef]);
+
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return undefined;
     const onKeyDown = (event) => {
-      if (dialogOpen) return;
+      // Escape hierarchy: popover → sheet/dialog → Studio close. The inner
+      // layers stop propagation themselves; these guards are the belt to that
+      // brace, so a stray Escape can never close the Studio out from under one.
+      if (dialogOpen || sheetOpen) return;
       if (event.key === "Escape") {
         event.preventDefault();
         requestClose();
@@ -539,7 +556,7 @@ export function DesignStudioOverlay({
     };
     root.addEventListener("keydown", onKeyDown);
     return () => root.removeEventListener("keydown", onKeyDown);
-  }, [dialogOpen, requestClose, undo, redo]);
+  }, [dialogOpen, sheetOpen, requestClose, undo, redo]);
 
   // ── Render helpers ────────────────────────────────────────────────────────
 
@@ -657,32 +674,110 @@ export function DesignStudioOverlay({
   );
   const frameLabel = presentationClassKey ? copy.label(`class.${presentationClassKey}`) : null;
 
-  const header = (
-    <StudioHeader
-      verseName={verseName}
-      recipeLabel={copy.label(materialized.recipeLabelKey)}
-      labelState={labelState}
-      presetLabel={presetLabel}
-      issueCount={issues.total}
+  // Each frame is annotated with the presentation class it belongs to, so the
+  // frame popover states up front which coordinates a frame can actually apply.
+  const classOfFrame = useMemo(
+    () => (materialized.responsiveClasses
+      ? (frameKey) => {
+        const classKey = selectedPresentationClass(contract, frameKey);
+        return classKey ? copy.label(`class.${classKey}`) : undefined;
+      }
+      : null),
+    [contract, copy, materialized.responsiveClasses],
+  );
+
+  const toggleCompare = useCallback(() => {
+    emit(STUDIO_EVENTS.COMPARE_TOGGLED, { compare: !compare });
+    setCompare(!compare);
+  }, [compare, emit]);
+
+  const chooseSection = useCallback((nextSectionId) => {
+    emit(STUDIO_EVENTS.SECTION_SELECTED, { sectionId: nextSectionId });
+    setSectionId(nextSectionId);
+    setSheetOpen(false);
+    setPeekPresetKey(undefined);
+    if (isFlow) setTask(nextSectionId === PRESETS_SECTION_ID ? "edit" : "preview");
+  }, [emit, isFlow]);
+
+  // Hovering or arrowing a preset row peeks it into the live specimen without
+  // creating a draft event. `undefined` means "no peek"; `null` peeks the base.
+  const peekSurfaces = useMemo(() => {
+    if (peekPresetKey === undefined) return null;
+    if (peekPresetKey === null) return baseComposition;
+    return surfacesForPreset(peekPresetKey);
+  }, [peekPresetKey, baseComposition, surfacesForPreset]);
+
+  const peekViewModel = useMemo(() => (peekSurfaces
+    ? {
+      surfaces: applyFrameFilter(peekSurfaces),
+      content: previewContent,
+      state: previewState,
+      frame,
+    }
+    : null), [applyFrameFilter, peekSurfaces, previewContent, previewState, frame]);
+
+  // While a peek is on screen the specimen is NOT the draft, so the plinth may
+  // not label it with the draft's name. It says what it is actually showing.
+  const peekLabel = useMemo(() => {
+    if (peekPresetKey === undefined) return null;
+    if (peekPresetKey === null) return "Recipe default · preview";
+    const preset = materialized.presets.find((entry) => entry.presetKey === peekPresetKey);
+    return preset ? `${copy.label(preset.labelKey)} · preview` : null;
+  }, [peekPresetKey, materialized.presets, copy]);
+
+  const mapProps = {
+    materialized,
+    copy,
+    selectedSectionId: sectionId,
+    onSelectSection: chooseSection,
+    issues,
+    sectionChangeCounts,
+    presetDirty: !!draft.presetKey,
+  };
+
+  const historyControls = (
+    <StudioHistoryControls
       canUndo={draft.history.length > 0}
       canRedo={draft.future.length > 0}
       onUndo={undo}
       onRedo={redo}
       compare={compare}
-      onToggleCompare={() => {
-        emit(STUDIO_EVENTS.COMPARE_TOGGLED, { compare: !compare });
-        setCompare(!compare);
-      }}
-      onClose={requestClose}
-      showMenu={viewport === VIEWPORTS.ZOOM}
-      onToggleMenu={() => setDrawerOpen((open) => !open)}
-      compact={viewport === VIEWPORTS.PHONE}
-      headingId="st-heading"
+      onToggleCompare={toggleCompare}
     />
   );
 
-  const canvas = previewKey ? (
-    <PreviewCanvas
+  const header = (
+    <StudioHeader
+      headingId="dsx-title"
+      verseName={verseName}
+      recipeLabel={copy.label(materialized.recipeLabelKey)}
+      labelState={labelState}
+      presetLabel={presetLabel}
+      issueCount={issues.total}
+      onClose={requestClose}
+      mode={mode}
+      onOpenMap={isWide ? null : () => setSheetOpen(true)}
+      sheetOpen={sheetOpen}
+      // On a flow plate the history controls move into the context row so Close
+      // is never crowded out of the header.
+      history={isFlow ? null : historyControls}
+    />
+  );
+
+  const surfaceMenu = (
+    <SurfaceMenuBar
+      label={sectionLabel}
+      meta={isPresets
+        ? String(materialized.presets.length)
+        : section?.propertyCount === 1 ? "1 VALUE" : `${section?.propertyCount || 0} VALUES`}
+      issueCount={issues.total}
+      onOpen={() => setSheetOpen(true)}
+      trailing={isFlow ? historyControls : null}
+    />
+  );
+
+  const stage = previewKey ? (
+    <PreviewStage
       previewKey={previewKey}
       previewDefinition={previewDefinition}
       previewRegistry={previewRegistry}
@@ -699,44 +794,52 @@ export function DesignStudioOverlay({
         emit(STUDIO_EVENTS.PREVIEW_STATE_CHANGED, { state: next });
         setPreviewState(next);
       }}
+      classOfFrame={classOfFrame}
       compare={compare}
-      viewModel={canvasViewModel}
+      zoom={zoom}
+      onZoomChange={setZoom}
+      viewModel={peekViewModel || canvasViewModel}
       baseViewModel={baseViewModel}
-      draftLabel={draftLabelText}
-      targetLabel={!isPresets && selectedTarget ? selectedTarget.label : null}
-      phone={viewport === VIEWPORTS.PHONE}
+      draftLabel={peekLabel || draftLabelText}
+      specimenLabel={isPresets ? "Whole composition · specimen" : `${sectionLabel} · specimen`}
+      scopeLabel={isPresets
+        ? "Entire Verse"
+        : targetAuthorityState?.status === "unavailable"
+          ? `${selectedTarget?.label || "Entire Verse"} (authority unavailable)`
+          : selectedTarget?.label || null}
+      short={plate.short}
       truthLabel={persistence
-        ? "AUTHORIZED PREVIEW · LOCAL UNTIL APPLIED"
-        : "FIXTURE PREVIEW · LOCAL ONLY · NOTHING IS SAVED"}
+        ? "Authorized preview · local until applied"
+        : "Fixture preview · local only · nothing is saved"}
     />
   ) : null;
 
-  const inspector = isPresets ? (
+  const inspectorBody = isPresets ? (
     <PresetBrowser
       presets={materialized.presets}
       copy={copy}
-      Thumbnail={Thumbnail}
       baseSurfaces={baseComposition}
       surfacesForPreset={surfacesForPreset}
       selectedPresetKey={draft.presetKey}
       modified={deviationCount(draft) > 0}
-      onSelectPreset={onSelectPreset}
-      onSelectBase={onSelectBase}
+      onSelectPreset={(key) => { setPeekPresetKey(undefined); onSelectPreset(key); }}
+      onSelectBase={() => { setPeekPresetKey(undefined); onSelectBase(); }}
+      onPeek={setPeekPresetKey}
       isClean={!dirty}
     />
-  ) : section && selectedTarget ? (
+  ) : section ? (
     <Inspector
       section={section}
       sectionLabel={sectionLabel}
       copy={copy}
       controlRegistry={controlRegistry}
       targets={targets}
-      selectedTargetId={selectedTarget.id}
+      selectedTargetId={selectedTarget?.id || ""}
       onTargetChange={(next) => {
         emit(STUDIO_EVENTS.TARGET_CHANGED, { targetId: next });
         setTargetId(next);
       }}
-      targetConsequence={selectedTarget.consequence}
+      targetConsequence={selectedTarget?.consequence || ""}
       resolvedProperties={resolved?.properties || {}}
       operationFor={(property) => operationAt(draft, {
         surfaceKey: property.surfaceKey,
@@ -755,19 +858,63 @@ export function DesignStudioOverlay({
         return concreteScopeKey(effective) === concreteScopeKey(editing);
       }}
       presetLabel={presetLabel}
-      targetLabels={{
+      targetLabels={selectedTarget ? {
         groupKindLabel: selectedTarget.groupKind || "room",
         groupLabel: selectedTarget.labelText || "",
         entityKindLabel: selectedTarget.entityKind || "channel",
-      }}
+      } : {}}
       onSet={onSet}
       onReset={onReset}
       onResetSection={onResetSection}
       hasLocalChanges={(sectionChangeCounts[section.sectionId] || 0) > 0}
+      localChangeCount={sectionChangeCounts[section.sectionId] || 0}
       selectedTarget={selectedTarget}
+      targetAuthorityState={targetAuthorityState}
+      requiresTargetAuthority={requiresTargetAuthority}
+      onRetryTargets={() => onTargetRetry(section.surfaceKey)}
       frameApplies={frameApplies}
       frameLabel={frameLabel}
     />
+  ) : null;
+
+  const inspectorWidth = mode === STUDIO_MODES.SPLIT
+    ? Math.round(Math.min(
+      SPLIT_INSPECTOR.max,
+      Math.max(SPLIT_INSPECTOR.min, plate.width * SPLIT_INSPECTOR.ratio),
+    ))
+    : undefined;
+
+  const inspectorColumn = (
+    <aside
+      className="dsx-insp"
+      aria-label={isPresets ? "Presets" : `${sectionLabel} properties`}
+      data-landmark="region: inspector"
+      style={inspectorWidth ? { width: inspectorWidth } : undefined}
+    >
+      {inspectorBody}
+    </aside>
+  );
+
+  const tabs = isFlow ? (
+    <div className="dsx-tabs" role="tablist" aria-label="Studio task">
+      <button
+        type="button"
+        role="tab"
+        aria-selected={task === "preview"}
+        onClick={() => setTask("preview")}
+      >
+        Preview
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={task === "edit"}
+        onClick={() => setTask("edit")}
+      >
+        {isPresets ? "Presets" : "Edit"}
+        {issues.total > 0 && <span className="dsx-warn" aria-hidden="true">!</span>}
+      </button>
+    </div>
   ) : null;
 
   const actionBar = (
@@ -775,22 +922,30 @@ export function DesignStudioOverlay({
       dirty={dirty}
       issueCount={issues.total}
       indeterminateCount={issues.indeterminate}
-      compact={viewport === VIEWPORTS.PHONE}
+      localChangeCount={draft.operations.length}
+      draftLabel={draftLabelText}
+      compact={isFlow}
+      persistence={persistence ? { ...persistence, online } : null}
+      applyStatus={applyState.status}
+      applyMessage={applyState.message}
       onDiscard={() => {
         emit(STUDIO_EVENTS.DRAFT_DISCARD_REQUESTED, {});
         setDialogOpen(true);
       }}
-      persistence={persistence ? { ...persistence, online } : null}
-      applyStatus={applyState.status}
-      applyMessage={applyState.message}
       onReview={reviewChanges}
       onReload={persistence?.reload}
     />
   );
 
-  const applyReviewDialog = applyState.status === "ready" && applyState.review ? (
+  // The dialog stays mounted through APPLYING so the progress state has
+  // somewhere to render and the confirm button can disable in place, rather
+  // than the dialog vanishing the instant the user commits.
+  const applyReviewDialog = ["ready", "applying"].includes(applyState.status)
+    && applyState.review ? (
     <ApplyReviewDialog
       review={applyState.review}
+      revision={persistence?.revision}
+      applying={applyState.status === "applying"}
       onCancel={() => setApplyState({
         status: "idle",
         message: "Review cancelled. Your preview remains local.",
@@ -800,121 +955,56 @@ export function DesignStudioOverlay({
     />
   ) : null;
 
-  const drawer = (
-    <ContractDrawer
-      materialized={materialized}
-      copy={copy}
-      selectedSectionId={sectionId}
-      onSelectSection={(next) => {
-        emit(STUDIO_EVENTS.SECTION_SELECTED, { sectionId: next });
-        setSectionId(next);
-        if (viewport === VIEWPORTS.PHONE) setPhoneStage("edit");
-        if (viewport === VIEWPORTS.ZOOM) setDrawerOpen(false);
-      }}
-      issues={issues}
-      sectionChangeCounts={sectionChangeCounts}
-      presetDirty={!!draft.presetKey}
-      rail={viewport === VIEWPORTS.TABLET && !railCollapsed ? false : viewport === VIEWPORTS.TABLET}
-      overlayOpen={viewport === VIEWPORTS.ZOOM ? drawerOpen : null}
-      onToggleRail={viewport === VIEWPORTS.DESKTOP
-        ? () => setRailCollapsed((value) => !value)
-        : undefined}
-    />
+  const overlays = (
+    <>
+      {sheetOpen && !isWide && (
+        <DesignMapSheet {...mapProps} onClose={() => setSheetOpen(false)} />
+      )}
+      {dialogOpen && <DiscardDialog onKeep={keepEditing} onDiscard={confirmDiscard} />}
+      {applyReviewDialog}
+    </>
   );
-
-  const onDividerKeyDown = (event) => {
-    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-    event.preventDefault();
-    setInspectorHeight((height) => {
-      const next = event.key === "ArrowUp"
-        ? height + INSPECTOR_BOUNDS.step
-        : height - INSPECTOR_BOUNDS.step;
-      return Math.min(INSPECTOR_BOUNDS.max, Math.max(INSPECTOR_BOUNDS.min, next));
-    });
-  };
 
   if (materialized.state === STUDIO_CONTRACT_STATES.EMPTY) {
     return (
-      <div className="st" ref={rootRef} data-studio-root>
+      <StudioPlate plateRef={plateRef} composition={plate}>
         {header}
-        <div className="st-body">
-          <div className="st-canvasmsg full">
-            <div className="g" aria-hidden="true">◫</div>
-            <h2>This recipe does not offer visual editing after creation.</h2>
-            <p>Nothing is missing — the contract simply declares no post-creation properties.</p>
+        <div className="dsx-body">
+          <div className="dsx-work">
+            <div className="dsx-notice full">
+              <span className="g" aria-hidden="true">◫</span>
+              <h3>This recipe does not offer visual editing after creation.</h3>
+              <p>Nothing is missing — the contract simply declares no post-creation properties.</p>
+            </div>
           </div>
         </div>
         {actionBar}
         {applyReviewDialog}
-      </div>
-    );
-  }
-
-  if (viewport === VIEWPORTS.PHONE) {
-    return (
-      <div className="st st--phone" ref={rootRef} data-studio-root data-viewport="phone">
-        {header}
-        {phoneStage === "list" ? drawer : (
-          <>
-            <div className="st-pbackrow">
-              <button
-                type="button"
-                className="st-pback"
-                onClick={() => setPhoneStage("list")}
-              >
-                ‹ ALL SECTIONS
-              </button>
-              <b>{sectionLabel}</b>
-            </div>
-            {canvas}
-            {inspector}
-          </>
-        )}
-        {actionBar}
-        {applyReviewDialog}
-        {dialogOpen && <DiscardDialog onKeep={keepEditing} onDiscard={confirmDiscard} />}
-      </div>
+      </StudioPlate>
     );
   }
 
   return (
-    <div
-      className={`st${viewport === VIEWPORTS.ZOOM ? " st--zoom" : ""}${
-        viewport === VIEWPORTS.TABLET ? " st--tablet" : ""}${railCollapsed ? " st--rail" : ""}`}
-      ref={rootRef}
-      data-studio-root
-      data-viewport={viewport}
-    >
+    <StudioPlate plateRef={plateRef} composition={plate}>
       {header}
-      <div className="st-body">
-        {drawer}
-        <div className="st-work">
-          {canvas}
-          {!isPresets && (
-            <div
-              className="st-div"
-              role="separator"
-              aria-orientation="horizontal"
-              aria-label="Resize inspector"
-              aria-valuenow={inspectorHeight}
-              aria-valuemin={INSPECTOR_BOUNDS.min}
-              aria-valuemax={INSPECTOR_BOUNDS.max}
-              tabIndex={0}
-              onKeyDown={onDividerKeyDown}
-              onDoubleClick={() => setInspectorHeight(INSPECTOR_BOUNDS.initial)}
-            />
-          )}
-          <div
-            className="st-insp-shell"
-            style={isPresets ? undefined : { height: `${inspectorHeight}px` }}
-          >
-            {inspector}
-          </div>
-          {actionBar}
-        </div>
-      </div>
-      {dialogOpen && <DiscardDialog onKeep={keepEditing} onDiscard={confirmDiscard} />}
-      {applyReviewDialog}
-    </div>
+      {plate.measured ? (
+        <StudioBody
+          mode={mode}
+          rail={<DesignMapRail {...mapProps} />}
+          menu={isWide ? null : surfaceMenu}
+          tabs={tabs}
+        >
+          {isFlow
+            ? (task === "preview" ? stage : inspectorColumn)
+            : <>{stage}{inspectorColumn}</>}
+        </StudioBody>
+      ) : (
+        // One pre-measurement commit. Mounting a composition here would mount a
+        // lazy preview chunk that the resolved composition may not even use.
+        <div className="dsx-body"><div className="dsx-work" /></div>
+      )}
+      {actionBar}
+      {overlays}
+    </StudioPlate>
   );
 }

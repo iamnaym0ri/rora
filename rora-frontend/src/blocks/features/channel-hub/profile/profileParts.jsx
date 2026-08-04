@@ -73,6 +73,12 @@ export function ProfileBannerBand({ availability, descriptor, children }) {
         // An empty band is a complete state, not a gap to apologise for.
         <div className="chp-banner-empty" />
       )}
+      {/* The dissolve into the canvas below. It is a sibling rather than a
+          filter on the image so the banner's own contrast is untouched where it
+          is actually read — the top two thirds — and only the seam is softened.
+          Identity text sits below the band on its own scrimmed canvas, so this
+          never becomes the thing holding a contrast ratio up. */}
+      <div className="chp-banner-fade" aria-hidden="true" />
       {availability === AVAILABILITY.UNAVAILABLE ? (
         <p className="chp-banner-withheld"><span>WITHHELD</span></p>
       ) : null}
@@ -111,8 +117,42 @@ export function ProfileAvatar({ availability, descriptor, name, presence }) {
 
 const ROLE_LABEL = { owner: "Owner", moderator: "Moderator", member: "Member" };
 
+/**
+ * Role · self · presence · membership, as ONE quiet line of words.
+ *
+ * Three outlined pills competing beside a 34px serif name is what made this
+ * read as an account inspector. Every fact those pills carried is still here
+ * and still a WORD — nothing is reduced to colour, and nothing is dropped —
+ * they simply stop shouting at each other. Restricted keeps its own tone
+ * because it is the one item that changes what the viewer can expect to see.
+ */
+export function ProfileMetaLine({ view }) {
+  const { membership, viewer } = view;
+  const facts = [];
+  if (membership.displayRole) {
+    facts.push({ key: "role", text: ROLE_LABEL[membership.displayRole], tone: membership.displayRole });
+  }
+  if (viewer.relationship === RELATIONSHIP.SELF) facts.push({ key: "you", text: "You", tone: "you" });
+  if (membership.presence === "active") facts.push({ key: "presence", text: "Active now", tone: "presence" });
+  if (membership.membershipState === "restricted") {
+    facts.push({ key: "restricted", text: "Restricted", tone: "restricted" });
+  }
+  if (facts.length === 0) return null;
+
+  return (
+    <p className="chp-meta">
+      {facts.map((fact, index) => (
+        <span key={fact.key}>
+          {index > 0 ? <span className="chp-meta-sep" aria-hidden="true">·</span> : null}
+          <span className="chp-meta-fact" data-tone={fact.tone}>{fact.text}</span>
+        </span>
+      ))}
+    </p>
+  );
+}
+
 export function ProfileIdentityBlock({ view, headingId }) {
-  const { identity, membership, viewer } = view;
+  const { identity, membership } = view;
   return (
     <header className="chp-identity">
       <ProfileAvatar
@@ -128,22 +168,7 @@ export function ProfileIdentityBlock({ view, headingId }) {
         {identity.publicIdentifier ? (
           <p className="chp-identifier">{identity.publicIdentifier}</p>
         ) : null}
-        <div className="chp-chips">
-          {membership.displayRole ? (
-            <span className="chp-chip" data-role={membership.displayRole}>
-              {ROLE_LABEL[membership.displayRole]}
-            </span>
-          ) : null}
-          {viewer.relationship === RELATIONSHIP.SELF ? (
-            <span className="chp-chip" data-role="you">You</span>
-          ) : null}
-          {membership.presence === "active" ? (
-            <span className="chp-chip" data-role="presence">Active</span>
-          ) : null}
-          {membership.membershipState === "restricted" ? (
-            <span className="chp-chip" data-role="restricted">Restricted</span>
-          ) : null}
-        </div>
+        <ProfileMetaLine view={view} />
       </div>
     </header>
   );
@@ -170,7 +195,7 @@ export function ProfileVoice({ bio, availability }) {
   if (availability === AVAILABILITY.UNAVAILABLE) {
     return (
       <section className="chp-voice">
-        <MonoStamp>VOICE</MonoStamp>
+        <h3 className="chp-section-label">About</h3>
         <StatusStrip word="WITHHELD" text="This biography isn't shown." tone="caution" />
       </section>
     );
@@ -180,7 +205,7 @@ export function ProfileVoice({ bio, availability }) {
 
   return (
     <section className="chp-voice">
-      <MonoStamp>VOICE</MonoStamp>
+      <h3 className="chp-section-label">About</h3>
       <p ref={bodyRef} className="chp-bio" data-expanded={expanded ? "true" : "false"}>{bio}</p>
       {overflowing && !expanded ? (
         <button type="button" className="chp-inline-btn" onClick={() => setExpanded(true)}>
@@ -196,35 +221,49 @@ export function ProfileVoice({ bio, availability }) {
   );
 }
 
-// ── Ledger ─────────────────────────────────────────────────────────────────
+// ── Membership facts ───────────────────────────────────────────────────────
 
 function formatJoined(iso) {
   if (!iso) return null;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  return date.toLocaleDateString(undefined, { year: "numeric", month: "long" });
 }
 
-const STATE_LABEL = { active: "Active", restricted: "Restricted", removed: "No longer a member" };
-
-export function ProfileLedger({ view }) {
+/**
+ * The former `LEDGER`.
+ *
+ * What it used to be: a heading naming an internal concept, wrapping a boxed
+ * three-row table, one of whose rows said `Identity scope · This Verse only` —
+ * a sentence about how the system is built, addressed to nobody who was reading
+ * it. The two facts a member actually wants from this region are when someone
+ * joined and whether they still fully belong here.
+ *
+ * `Active` is not stated: it is the unremarkable case, and a line that says
+ * nothing is a line that pushes the real content further down. Restricted and
+ * removed DO say so, because those change what the rest of the surface means.
+ * A profile with neither fact renders nothing at all rather than an empty box.
+ */
+export function ProfileFacts({ view }) {
   const joined = formatJoined(view.membership.joinedAt);
-  const rows = [];
-  if (joined) rows.push(["Member since", joined]);
-  rows.push(["Membership", STATE_LABEL[view.membership.membershipState]]);
-  if (view.identity.publicIdentifier) rows.push(["Identity scope", "This Verse only"]);
+  const state = view.membership.membershipState;
+  const facts = [];
+  if (joined) facts.push({ key: "joined", text: `Member since ${joined}` });
+  if (state === "restricted") {
+    facts.push({ key: "state", text: "Limited membership in this Verse", tone: "caution" });
+  }
+  if (state === "removed") {
+    facts.push({ key: "state", text: "No longer a member of this Verse", tone: "caution" });
+  }
+  if (facts.length === 0) return null;
 
   return (
-    <section className="chp-ledger">
-      <MonoStamp>LEDGER</MonoStamp>
-      <dl className="chp-ledger-rows">
-        {rows.map(([label, value]) => (
-          <div className="chp-ledger-row" key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
+    <section className="chp-facts">
+      <ul className="chp-facts-list">
+        {facts.map((fact) => (
+          <li key={fact.key} className="chp-fact" data-tone={fact.tone || "neutral"}>{fact.text}</li>
         ))}
-      </dl>
+      </ul>
     </section>
   );
 }
@@ -235,7 +274,7 @@ export function ProfileMusicPanel({ music, availability }) {
   if (availability === AVAILABILITY.UNAVAILABLE) {
     return (
       <aside className="chp-music">
-        <MonoStamp>LISTENING</MonoStamp>
+        <h3 className="chp-section-label">Listening to</h3>
         <StatusStrip word="WITHHELD" text="This section isn't shown." tone="caution" />
       </aside>
     );
@@ -244,7 +283,7 @@ export function ProfileMusicPanel({ music, availability }) {
 
   return (
     <aside className="chp-music">
-      <MonoStamp>LISTENING</MonoStamp>
+      <h3 className="chp-section-label">Listening to</h3>
       {music.note ? <p className="chp-music-note">{music.note}</p> : null}
       {music.favoriteArtists?.length ? (
         <ol className="chp-music-artists">

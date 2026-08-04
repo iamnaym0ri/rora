@@ -12,9 +12,12 @@ import path from "node:path";
 
 const HARNESS = "/designStudioHarness.html";
 const SPEC_DIR = path.dirname(new URL(import.meta.url).pathname);
+// The realignment replaced the presentation these boards captured, so it writes
+// its own catalogue rather than overwriting the accepted DS-R3 set. The old
+// directory stays on disk as the historical record of the design this replaced.
 const EVIDENCE_DIR = path.resolve(
   SPEC_DIR,
-  "../../../docs/reports/self-verse-variant-layer/design-studio/ds-r3-design-studio-evidence",
+  "../../../docs/reports/self-verse-variant-layer/design-studio/production-realignment-evidence-2026-08-03",
 );
 fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
 
@@ -39,7 +42,7 @@ const PHONE = { width: 390, height: 780 };
 const PHONE_SMALL = { width: 320, height: 720 };
 const ZOOM = { width: 720, height: 880 };
 
-const row = (page: Page, key: string) => page.locator(`.st-prop[data-property="${key}"]`);
+const row = (page: Page, key: string) => page.locator(`.dsx-prop[data-property="${key}"]`);
 
 const SCENES: Scene[] = [
   {
@@ -76,7 +79,7 @@ const SCENES: Scene[] = [
     target: "All channel cards on this surface",
     draft: "Custom · local preview",
     drive: async (page) => {
-      await page.locator(".st-scope select").selectOption({ index: 1 });
+      await page.locator(".dsx-targetsel").selectOption({ index: 1 });
       await row(page, "nodeBackground").locator(".stc-hex input").fill("#1B2333");
     },
   },
@@ -303,7 +306,7 @@ const SCENES: Scene[] = [
   },
   {
     file: "22-tablet-1024.png",
-    title: "Tablet 1024 — full drawer retained",
+    title: "Tablet 1024 — split plate: stage beside a full-height inspector",
     query: { section: "channel_node", preset: "switchboard.preset.meridian.v1" },
     viewport: TABLET_LARGE,
     contract: "switchboard",
@@ -313,7 +316,7 @@ const SCENES: Scene[] = [
   },
   {
     file: "23-tablet-768-rail.png",
-    title: "Tablet 768 — labelled rail keeps location unambiguous",
+    title: "Tablet 768 — stack plate: fitted stage over a scrolling inspector",
     query: { section: "channel_node", preset: "switchboard.preset.foundry.v1" },
     viewport: TABLET,
     contract: "switchboard",
@@ -323,18 +326,23 @@ const SCENES: Scene[] = [
   },
   {
     file: "24-phone-390-sections.png",
-    title: "Phone 390 stage 1 — full-screen section list with dirty dots",
-    query: { preset: "switchboard.preset.terrace.v1", stage: "list" },
+    title: "Phone 390 — the design map as a modal sheet, with dirty dots",
+    query: { preset: "switchboard.preset.terrace.v1", task: "preview" },
     viewport: PHONE,
     contract: "switchboard",
     surface: "Design map",
     target: "—",
     draft: "Terrace · local preview",
+    // The map is a sheet on a flow plate, unmounted until it is asked for.
+    drive: async (page) => {
+      await page.locator("[data-design-map-trigger]").click();
+      await page.locator("[data-design-map-sheet]").waitFor();
+    },
   },
   {
     file: "25-phone-390-inspector.png",
-    title: "Phone 390 stage 2 — pinned preview above a scrolling inspector",
-    query: { section: "channel_node", preset: "switchboard.preset.terrace.v1", stage: "edit" },
+    title: "Phone 390 — the Edit task owns the pane, preview one tap away",
+    query: { section: "channel_node", preset: "switchboard.preset.terrace.v1", task: "edit" },
     viewport: PHONE,
     contract: "switchboard",
     surface: "Channel cards",
@@ -344,7 +352,7 @@ const SCENES: Scene[] = [
   {
     file: "26-phone-390-gradient.png",
     title: "Phone 390 gradient editor — 28px rail, 22px handles, full capability",
-    query: { section: "floor", preset: "switchboard.preset.emberCourt.v1", stage: "edit" },
+    query: { section: "floor", preset: "switchboard.preset.emberCourt.v1", task: "edit" },
     viewport: PHONE,
     contract: "switchboard",
     surface: "Floor",
@@ -359,7 +367,7 @@ const SCENES: Scene[] = [
   {
     file: "27-phone-320.png",
     title: "Phone 320 — narrowest supported width, no horizontal overflow",
-    query: { section: "channel_node", preset: "switchboard.preset.kiosk.v1", stage: "edit" },
+    query: { section: "channel_node", preset: "switchboard.preset.kiosk.v1", task: "edit" },
     viewport: PHONE_SMALL,
     contract: "switchboard",
     surface: "Channel cards",
@@ -368,7 +376,7 @@ const SCENES: Scene[] = [
   },
   {
     file: "28-zoom-200.png",
-    title: "200% zoom equivalent — design map behind a menu, nothing horizontal",
+    title: "200% zoom equivalent — map behind a menu, nothing horizontal",
     query: { section: "channel_node", preset: "switchboard.preset.basalt.v1" },
     viewport: ZOOM,
     contract: "switchboard",
@@ -542,14 +550,21 @@ test.describe("accessibility", () => {
     }
   });
 
-  test("the phone flow passes axe on both stages", async ({ page }) => {
+  test("the phone flow passes axe on the map sheet and both tasks", async ({ page }) => {
     await page.setViewportSize(PHONE);
-    await page.goto(`${HARNESS}?stage=list`, { waitUntil: "networkidle" });
-    await expect(page.locator("[data-studio-root]")).toBeVisible();
-    const list = await scan(page);
-    expect(list.violations.map((entry) => entry.id)).toEqual([]);
+    await page.goto(HARNESS, { waitUntil: "networkidle" });
+    await expect(page.locator('[data-studio-root][data-mode="flow"]')).toBeVisible();
+    const preview = await scan(page);
+    expect(preview.violations.map((entry) => entry.id)).toEqual([]);
+
+    // The design map is a modal sheet on a flow plate, so it is its own scan.
+    await page.locator("[data-design-map-trigger]").click();
+    await expect(page.locator("[data-design-map-sheet]")).toBeVisible();
+    const sheet = await scan(page);
+    expect(sheet.violations.map((entry) => entry.id)).toEqual([]);
 
     await page.locator('button[data-section="channel_node"]').click();
+    await page.getByRole("tab", { name: "Edit" }).click();
     await page.waitForTimeout(400);
     const edit = await scan(page);
     expect(edit.violations.map((entry) => entry.id)).toEqual([]);
@@ -570,12 +585,14 @@ test.describe("accessibility", () => {
     await page.goto(`${HARNESS}?section=channel_node`, { waitUntil: "networkidle" });
     await expect(page.locator('nav[aria-label="Design map"]')).toBeVisible();
     await expect(page.locator('section[aria-label="Preview"]')).toBeVisible();
-    await expect(page.locator('section[aria-label="Channel cards properties"]')).toBeVisible();
+    await expect(page.locator('aside[aria-label="Channel cards properties"]')).toBeVisible();
     await expect(page.locator("h1")).toHaveText("Design Studio");
-    await expect(page.locator(".st-insp h2")).toHaveText("Channel cards");
-    await expect(page.locator(".st-grph").first()).toBeVisible();
-    await expect(page.locator('.st-status[aria-live="polite"]')).toBeVisible();
-    await expect(page.locator('.st-bar [aria-live="polite"]')).toBeVisible();
+    await expect(page.locator(".dsx-insphead h2")).toHaveText("Channel cards");
+    // The property-concern heading specifically, not the design map's own
+    // group label, which shares the class.
+    await expect(page.locator(".dsx-propgroup .dsx-grp").first()).toBeVisible();
+    await expect(page.locator('.dsx-pill[aria-live="polite"]')).toBeVisible();
+    await expect(page.locator('.dsx-bar [aria-live="polite"]')).toBeVisible();
   });
 
   test("state is never carried by colour alone", async ({ page }) => {
@@ -583,9 +600,9 @@ test.describe("accessibility", () => {
     await page.goto(`${HARNESS}?section=channel_node`, { waitUntil: "networkidle" });
     await row(page, "nodeRadius").locator('input[type="range"]').fill("18");
     // Dirty carries a dot AND a described count; source carries words.
-    const description = await page.locator("#st-drawer-desc-channel_node").textContent();
+    const description = await page.locator("#dsx-rail-desc-channel_node").textContent();
     expect(description).toContain("1 local change");
-    await expect(row(page, "nodeRadius").locator(".st-src")).toHaveText(/EDITED · PREVIEW/);
+    await expect(row(page, "nodeRadius")).toHaveAttribute("data-source", "edited");
     // Selection carries aria-current, not only an accent bar.
     await expect(page.locator('button[data-section="channel_node"]'))
       .toHaveAttribute("aria-current", "true");

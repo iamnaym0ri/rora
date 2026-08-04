@@ -22,12 +22,44 @@ import {
   ContextLoadMore,
 } from "./SwitchboardContextStates.jsx";
 
+// The here-now chip is the same member identity as the row below it, so it
+// opens the same profile through the same server-issued intent. It becomes a
+// button only when that intent exists — presence alone never confers a target.
+function PresentMember({ member, onAction }) {
+  const label = `Open profile for ${member.displayName}, here now`;
+  const face = (
+    <>
+      <AvatarTile name={member.displayName} size="sm" role={member.role} avatar={member.avatar} />
+      <span className="sbw-people-active-name">{member.displayName}</span>
+    </>
+  );
+  if (member.profileAvailable && member.profileIntent) {
+    return (
+      <li className="sbw-people-active-item">
+        <button
+          type="button"
+          className="sbw-people-active-btn"
+          aria-label={label}
+          onClick={() => onAction && onAction(member.profileIntent)}
+        >
+          {face}
+        </button>
+      </li>
+    );
+  }
+  return (
+    <li className="sbw-people-active-item">
+      <span className="sbw-people-active-static">{face}</span>
+    </li>
+  );
+}
+
 function PeopleRow({ member, onAction }) {
   const presenceLabel = memberPresenceLabel(member.presenceState);
   const suffix = `${member.role}${member.isSelf ? ", you" : ""}, ${presenceLabel}`;
   const meta = (
     <>
-      <AvatarTile name={member.displayName} size="md" role={member.role} />
+      <AvatarTile name={member.displayName} size="md" role={member.role} avatar={member.avatar} />
       <span className="sbw-people-meta">
         <span className="sbw-people-name">
           {member.displayName}
@@ -96,10 +128,7 @@ function PeopleLive({ pane, onAction, onAppend, onRetry }) {
           </p>
           <ul className="sbw-people-active">
             {view.activeMembers.map((member) => (
-              <li key={member.subaccountId} className="sbw-people-active-item">
-                <AvatarTile name={member.displayName} size="sm" role={member.role} />
-                <span className="sbw-people-active-name">{member.displayName}</span>
-              </li>
+              <PresentMember key={member.subaccountId} member={member} onAction={onAction} />
             ))}
           </ul>
         </section>

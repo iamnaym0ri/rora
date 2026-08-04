@@ -33,9 +33,11 @@ async function prepareBoundHub(
   {
     viewport = { width: 1440, height: 900 },
     studioDescriptor = descriptor(),
+    targetRequests = [],
   }: {
     viewport?: { width: number; height: number };
     studioDescriptor?: ReturnType<typeof descriptor>;
+    targetRequests?: string[];
   } = {},
 ) {
   await page.setViewportSize(viewport);
@@ -113,11 +115,14 @@ async function prepareBoundHub(
       },
     });
   });
-  await page.route(`**/verses/${LIVE_VERSE_ID}/design-studio/targets**`, (route) => json(route, {
-    version: "presentation_target_page_v1",
-    items: [],
-    nextCursor: null,
-  }));
+  await page.route(`**/verses/${LIVE_VERSE_ID}/design-studio/targets**`, (route) => {
+    targetRequests.push(route.request().url());
+    return json(route, {
+      version: "presentation_target_page_v1",
+      items: [],
+      nextCursor: null,
+    });
+  });
 
   await page.goto(`/verse/${ROUTE_SLUG}/messages`);
   await waitForAppReady(page, '[data-region-policy="four_region_chat"]');
@@ -149,7 +154,8 @@ async function launchStudioFromCommandPanel(page: Page) {
 
 test.describe("Channel Hub exact Design Studio authority", () => {
   test("desktop owner has one authority and slug route Bootstraps numeric Verse 151 exactly once", async ({ page }) => {
-    const bootstrapRequests = await prepareBoundHub(page);
+    const targetRequests: string[] = [];
+    const bootstrapRequests = await prepareBoundHub(page, { targetRequests });
 
     await expect(page.locator('[data-role="design-button"]')).toHaveCount(0);
     const launcher = page.locator('[data-role="verse-command-launcher"]');
@@ -161,6 +167,25 @@ test.describe("Channel Hub exact Design Studio authority", () => {
     expect(new URL(bootstrapRequests[0]).pathname).toBe(`/verses/${LIVE_VERSE_ID}/design-studio/bootstrap`);
     await expect(page.getByRole("heading", { name: "Design Studio", exact: true })).toBeVisible();
     await expect(page.getByText("The server did not authorize this Design Studio session.")).toHaveCount(0);
+    // The plate that PRODUCTION renders — real overlay host, real `verse.css`,
+    // real shell literal. The fixture harness restates those host rules, so this
+    // is the assertion that catches the two drifting apart.
+    const plate = await page.locator(".v-overlay-panel--design-studio").boundingBox();
+    expect(plate).not.toBeNull();
+    // 1440 × 900 → min(min(0.92·1440, 1380), 1440−48) × min(min(0.88·900, 920), 900−48)
+    expect(Math.abs(plate!.width - 1324.8), `plate width ${plate!.width}`).toBeLessThanOrEqual(1);
+    expect(Math.abs(plate!.height - 792), `plate height ${plate!.height}`).toBeLessThanOrEqual(1);
+    await expect(page.locator("[data-studio-root]")).toHaveAttribute("data-mode", "wide");
+
+    await page.locator('button[data-section="verse_shell"]').click();
+    // The frozen contract declares Verse scope for every coordinate and no
+    // narrower target, so the inspector states one target rather than offering
+    // a one-option selector that pretends to be a choice.
+    await expect(page.locator(".dsx-targetsel")).toHaveCount(0);
+    const targetRow = page.locator(".dsx-target");
+    await expect(targetRow).toContainText("Entire Verse");
+    await expect(targetRow.locator(".dsx-meta")).toContainText("1 OF 1");
+    expect(targetRequests).toEqual([]);
 
     for (let index = 0; index < 18; index += 1) {
       await page.keyboard.press("Tab");
@@ -212,7 +237,8 @@ test.describe("Channel Hub exact Design Studio authority", () => {
     await drawer.locator('[data-role="drawer-command"]').click();
     await launchStudioFromCommandPanel(page);
 
-    await expect(page.locator('[data-studio-root][data-viewport="phone"]')).toBeVisible();
+    // The composition follows the PLATE, and a phone plate is a flow plate.
+    await expect(page.locator('[data-studio-root][data-mode="flow"]')).toBeVisible();
     await expect.poll(() => bootstrapRequests.length).toBe(1);
     expect(new URL(bootstrapRequests[0]).pathname).toBe(`/verses/${LIVE_VERSE_ID}/design-studio/bootstrap`);
     await expectNoHorizontalOverflow(page);

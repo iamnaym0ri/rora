@@ -139,26 +139,35 @@
  * inside the mast, where the recipe's removed Command button used to sit. Must
  * follow the four_region_chat rule above: same specificity, later wins.
  *
- * Stacked mast (< 1000px): the slot is the identity band's end inset, so the
+ * Stacked mast (< 768px): the slot is the identity band's end inset, so the
  * puck sits at the band's top-right. */
 .verse-surface[data-channel-hub-presentation="switchboard"] .rora-cmd-launcher {
   top: calc(env(safe-area-inset-top, 0px) + 6px);
   right: calc(env(safe-area-inset-right, 0px) + 16px);
 }
 
-/* Single-row mast (>= 1000px): the slot is the gap BETWEEN the identity band
- * and the context island, so the puck moves left of the island rather than on
- * top of its controls, and centres in the taller mast.
+/* Single-row mast: the slot is the gap BETWEEN the identity band and the
+ * context island, so the puck moves left of the island rather than on top of
+ * its controls, and centres in the taller mast.
  *
  * The offsets are the Switchboard's own geometry, resolved here because a
  * position:fixed element cannot read `--sbw-*` (they are scoped to `.sbw`):
- *   right = island inset (14) + control-island width (365) + half the free gap (17)
+ *   right = island inset (14) + control-island width + half the free gap
  *   top   = (mast height 124 - puck 48) / 2
  * Changing --sbw-island-inset, --sbw-control-island-w or
- * --sbw-mast-launcher-gutter means changing these with them. */
-@media (min-width: 1000px) {
+ * --sbw-mast-launcher-gutter means changing these with them.
+ *
+ * Tablet (768–999): island 320, gutter 66 → right = 14 + 320 + 9 = 343. */
+@media (min-width: 768px) {
   .verse-surface[data-channel-hub-presentation="switchboard"] .rora-cmd-launcher {
     top: calc(env(safe-area-inset-top, 0px) + 38px);
+    right: calc(env(safe-area-inset-right, 0px) + 343px);
+  }
+}
+
+/* Desktop (>= 1000): island 365, gutter 82 → right = 14 + 365 + 17 = 396. */
+@media (min-width: 1000px) {
+  .verse-surface[data-channel-hub-presentation="switchboard"] .rora-cmd-launcher {
     right: calc(env(safe-area-inset-right, 0px) + 396px);
   }
 }
@@ -206,10 +215,6 @@
   .verse-surface[data-region-policy="four_region_chat"] .rora-cmd-launcher {
     top: calc(env(safe-area-inset-top, 0px) + 68px);
   }
-  .verse-surface[data-channel-hub-presentation="switchboard"] .rora-cmd-launcher {
-    top: calc(env(safe-area-inset-top, 0px) + 8px);
-    right: calc(env(safe-area-inset-right, 0px) + 12px);
-  }
   .rora-cmd-launcher__button {
     min-width: 44px;
     height: 44px;
@@ -222,4 +227,17 @@
     padding: 0;
   }
   .rora-cmd-launcher__kbd { display: none; }
+}
+
+/* Stacked-mast Switchboard: the slot is the identity band's end inset.
+ * The boundary is 767.98 rather than the 640 used for the puck's own sizing,
+ * because THIS value has to agree with the Switchboard's mast composition —
+ * which flips to the single row at a 768px shell. Anywhere the mast is already
+ * a row, the puck must already be in the row's gap; anchoring it top-right
+ * there would drop it straight onto the island's controls. */
+@media (max-width: 767.98px) {
+  .verse-surface[data-channel-hub-presentation="switchboard"] .rora-cmd-launcher {
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    right: calc(env(safe-area-inset-right, 0px) + 12px);
+  }
 }

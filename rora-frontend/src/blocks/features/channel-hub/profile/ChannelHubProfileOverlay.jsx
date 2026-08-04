@@ -31,8 +31,8 @@ import {
   ProfileBannerBand,
   ProfileCanvasLayer,
   ProfileConfirm,
+  ProfileFacts,
   ProfileIdentityBlock,
-  ProfileLedger,
   ProfileMusicPanel,
   ProfileSkeleton,
   ProfileTombstone,
@@ -443,7 +443,7 @@ export default function ChannelHubProfileOverlay({
                 <div className="chp-columns">
                   <div className="chp-column-voice">
                     <ProfileVoice bio={view.content.bio} availability={view.content.bioAvailability} />
-                    <ProfileLedger view={view} />
+                    <ProfileFacts view={view} />
                   </div>
                   <ProfileMusicPanel music={view.content.music} availability={view.content.musicAvailability} />
                 </div>

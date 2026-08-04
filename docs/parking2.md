@@ -1,876 +1,979 @@
-=Channel Hub — Live Integration Correction Closure
+Rora — Global Design Studio Production Realignment + Channel Hub Profile/Avatar Sidecar
 
-Execution key: channel_hub_live_integration_correction_closureExecutor: Codex 5.6 SolExecution class: one bounded implementation execution with three internal checkpointsRepository: /home/iamnaym0ri/projects/roraExpected baseline: main at bbdd16c707e351ce79c870db97f2100b19045759 or a reviewed descendantProduction canary: Verse 151 (chatc)Predecessor: Channel Hub Live Design Studio, Profile, and Legacy Designer InvestigationTarget verdict: CODE_GREEN / LIVE_CANARY_PENDINGPurpose: fix three proven integration defects without reopening DS-R5 architecture, changing the frozen contract, rebinding the Verse, or adding a migration
+Execution key: global_design_studio_production_realignment_with_channel_hub_profile_avatar_sidecarExecutor: Claude Code Opus 5Execution model: one continuous execution; three gated Design Studio passes, followed only after the main GREEN gate by one bounded profile/avatar sidecarPrimary visual authority: docs/DESIGN_STUDIO_PRODUCTION_REALIGNMENT_BLUEPRINT.mdInteractive design authority: docs/Design Studio Production Realignment - Standalone.htmlRepository: /home/iamnaym0ri/projects/roraCommit / push / deployment / migration / binding change: forbidden unless the owner separately authorizes it after reviewing the final report
 
-1. Outcome
+0. Read this first
 
-Implement and certify the narrow corrections for three independently proven defects:
+Implement the approved Global Design Studio production realignment faithfully, without weakening or rebuilding the Design Studio's now-GREEN logical foundation.
 
-New Design Studio launch: preserve the canonical numeric Verse ID across the Command → overlay → runtime boundary so the strict descriptor preflight passes and Bootstrap is called.
+This is one continuous implementation—not three new project phases, branches, briefs, or agents.
 
-Channel Hub profile read: align the recipe-owned profile read model with the actual canonical schema and existing moderation/membership authorities so the new profile overlay loads safely.
+The main Design Studio work has exactly three internal passes:
 
-Legacy designer transition: when the server issues an exact eligible Design Studio descriptor for Channel Hub, make the new Studio the sole design authority by suppressing all legacy entries and rejecting stale legacy intents.
+shell, containment, and responsive information architecture;
 
-This is one closure execution, not a new Variant Layer phase. Perform source recon, implementation, and local certification continuously. Pause only at the explicit stop conditions in §15.
+interaction system and full visual realignment;
 
-The final execution must leave the code ready for the owner's normal commit/push and Vercel/Railway deployment workflow. It must not deploy or mutate production itself.
+certification and final polish.
 
-2. Proven starting truth
+Pause at the end of Passes 1 and 2 long enough to record the checkpoint evidence and evaluate the exit gate. If the gate passes, continue in the same execution. Do not wait for a new owner prompt merely because a checkpoint passed. If a checkpoint fails, diagnose and correct it within the same pass. Stop and report only if proceeding would require a forbidden architecture, authority, contract, migration, or product decision.
 
-Treat the findings below as the investigation baseline, then verify them against current source before editing.
+After Pass 3 reaches the explicit DESIGN_STUDIO_GREEN gate, continue to the bounded Channel Hub profile/avatar sidecar in this same execution. The sidecar is not a fourth Design Studio phase. It is separate post-main cleanup and may not begin early or share unfinished Studio changes.
 
-2.1 Design Studio
+Do not commit, push, deploy, apply SQL, bind/unbind/seal/suspend/rotate any Verse, or mutate production. Do not modify Verse 151 or any other live data.
 
-Verse 151 is correctly bound and runtime-eligible.
+1. Required outcome
 
-Lifecycle is TESTING, not sealed or suspended.
+1.1 Main outcome — Design Studio
 
-Production registry recognizes the exact real Channel Hub contract.
+Replace the current oversized, dense, visually disorganized Design Studio presentation with the approved production realignment:
 
-Backend Bootstrap succeeds for the real owner.
+the visible Studio plate follows the actual production Command Panel's outer geometry rather than occupying 100vw × 100dvh on desktop;
 
-The deployed frontend reaches DesignStudioRuntime with:
+the Studio composes against its own plate dimensions, not the browser viewport;
 
-descriptor Verse ID: numeric 151;
+preview, presets, contract map, controls, state navigation, validation, comparison, review, and Apply form one coherent owner workflow;
 
-runtime verseId prop: string slug "chatc".
+all actions remain reachable at desktop, tablet, phone, short-height, and 200% zoom targets;
 
-Strict preflight evaluates the mismatch and returns before any Bootstrap request.
+all current contract, draft, authority, target, Resource, dry-run, Apply, history, rollback, isolation, and privacy behavior remains intact;
 
-The binding, backend authorization, contract hash, Railway topology, and Config Core compatibility are not the cause.
+the finished UI matches the approved standalone artifact closely enough to be certified board by board;
 
-2.2 Legacy designer
+the old .st-* Studio presentation is no longer an active competing production UI.
 
-The old Channel Hub designer remains intentionally production-reachable through:
+1.2 Post-main outcome — Channel Hub profile/avatar sidecar
 
-design:customize Command registration;
+After the Studio is GREEN, refine the current Channel Hub profile presentation and avatar experience without rebuilding profile authority:
 
-desktop Verse-strip Design affordance;
+profile pictures are circular in view mode, edit preview, and the relevant Channel Hub member surfaces;
 
-mobile drawer Design affordance;
+the profile overlay uses more of the available vertical space and reads as a polished member profile rather than a short technical record;
 
-OPEN_DESIGN_CUSTOMIZE_SHEET routing;
+the banner transitions/fades cleanly into the profile canvas;
 
-DesignCustomizeSheet mount;
+technical or internal-facing language such as LEDGER and Identity scope is removed, rewritten in friendly language, or omitted when it adds no member value;
 
-legacy reset and Config Core/admin-config mutation paths.
+membership facts are presented as human profile context, not a table of internal attributes;
 
-No exact Design Studio eligibility predicate currently suppresses those paths.
+Owner, You, presence, and membership/status signals are composed deliberately rather than appearing as an arbitrary row of tags;
 
-2.3 Profile
+edit mode extends the live profile preview through the available column height instead of leaving a large dead region under a short preview card;
 
-The new profile overlay and transport mount correctly. The first backend read fails because static selects request nonexistent columns:
+the preview continues to show the real draft as another viewer would see it;
 
-verse_sub_accounts.status
-verse_sub_accounts.moderation_state
-verse_memberships.metadata
+the People/member surfaces render safe real profile pictures when an authorized avatar is available instead of defaulting to initials;
 
-The production error begins with PostgreSQL 42703 for verse_sub_accounts.status.
+initials remain the honest fallback only for absent, unavailable, denied, or malformed media;
 
-The installed mutate_channel_hub_profile_v1 profile writer migration is healthy and non-causal. The profile GET path does not use the writer RPC. Reapplying it will not fix this read.
+clicking a member avatar opens that member's viewer-safe Channel Hub profile through the existing profile intent and authority path;
 
-2.4 Exact immutable contract coordinates
+this works for self and other members, preserves exact focus return, and never grants profile-edit authority over another member.
 
-These must remain unchanged:
+2. Current binding context and non-negotiable truth
+
+2.1 Frozen Channel Hub Design Studio authority
+
+The current production contract identity must remain byte- and hash-identical:
 
 Coordinate
 
 Value
 
-archetype
+Archetype
 
 chat_community
 
-recipe
+Recipe
 
 channel_hub
 
-recipe version
+Recipe version
 
-1 storage / "1" contract-facing
+1
 
 Shape Contract schema
 
 1.3.0
 
-presentation capability
+Presentation capability
 
 1.1.0
 
-contract hash
+Frozen hash
 
 sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c
 
-The execution must prove the contract's canonical bytes and hash did not change.
+Do not change the Shape Contract, its hash, its registry identity, its fourteen mutable coordinates, its responsive applicability, its presets, or its authority to make the redesign easier.
 
-3. Current deployment architecture — do not reopen
+2.2 The logic track is already GREEN
 
-The intended architecture is service-local:
+The latest logical closure completed all three recon blockers:
 
-Railway root:   /backend-logic
-Builder:        Railpack Node auto-detection
-Node:           22.x
-Start:          node server.js
-Backend core:   backend-logic/verseArch/designStudio/core/**
-Frontend core:  rora-frontend/src/designStudio/core/**
+L-001: rollback revalidates the complete final historical presentation across every declared surface and rejects the recorded cross-surface contrast counterexample with zero mutation;
 
-Do not create, restore, or recommend:
+L-002: preview navigation materializes each registry definition's exact declared frames/states; the current Channel Hub envelope exposes all seven frames and twenty states;
 
-a root Dockerfile;
+L-003: target demand is represented per surface as bounded idle, loading, ready, empty, and unavailable states with explicit retry, stale/abort suppression, unavailable-target withholding, and draft preservation.
 
-.dockerignore;
+Those fixes are current source truth. The design blueprint was authored against the revision immediately before that closure, so any blueprint language that calls L-001–L-003 unfinished is historical. Do not recreate those fixes, delete their new modules, restore hard-coded frame/state priority arrays, swallow target failures, or alter backend rollback logic.
 
-backend-logic/railway.json;
+The visual implementation must consume and present the corrected behavior.
 
-a Procfile;
+2.3 Durable and authority owners remain unchanged
 
-root shared/designStudio/** runtime source;
+Shape Contract owns what may be designed.
 
-a Railway root change from /backend-logic to /.
+Registry definitions and literal loader maps own which controls/previews may load.
 
-This correction concerns runtime seams, not packaging.
+Browser preview and local draft are not server authority.
 
-4. Mandatory sources and conflict order
+Config Core remains the one durable design/history/revision/outbox/rollback owner.
 
-Read before editing:
+Server authority revalidates binding, actor, owner membership, targets, Resources, semantic rules, revision, and idempotency on dry-run and Apply.
 
-AGENTS.md through EOF.
+Account/Profile Authority owns profile content and self editability.
 
-Current git status, branch, HEAD, and relevant diffs. Preserve all owner/other-agent work.
+Resource Core owns avatar/banner resource identity, access, moderation, rendition, replacement, removal, and cleanup.
 
-The full Channel Hub Live Design Studio, Profile, and Legacy Designer Investigation report.
+Command/member authority owns actions against other members.
 
-The complete Design Studio File Migration and Live-Error Handoff packet.
+Do not create a second owner for any of these concerns.
 
-The final DS-R3, DS-R4, DS-R5, Channel Hub profile, logical/Resource closure, and pre-DS-R5 integration reports only where relevant to these three seams.
+3. Conflict order
 
-Current source for every owner named in §§7–9.
+When sources disagree, use this order:
 
-Current focused tests covering Design Studio commands/runtime/Bootstrap, Channel Hub commands/affordances, profile projection/model/controller/transport, Resource degradation, bundle isolation, and contract hashing.
+current owner direction in this brief;
 
-Conflict order:
+the post-recon LOGIC_GREEN source and logical closure report;
 
-this brief and current owner direction;
+docs/DESIGN_STUDIO_PRODUCTION_REALIGNMENT_BLUEPRINT.md for visual and interaction intent;
 
-current executable source and canonical database-schema files;
+docs/Design Studio Production Realignment - Standalone.html for the interactive target and board-level visual evidence;
 
-the live investigation's proven facts;
+AGENTS.md, locked architecture, docs/blueprint.md, and docs/variant-layer/DECISIONS.md;
 
-locked decisions and accepted blueprints;
+current executable repository truth and tests;
 
 predecessor reports;
 
-stale comments or older prose.
+older prose.
 
-If current source materially contradicts the investigation, stop before editing and report the exact conflict.
+The blueprint is the visual authority, not permission to overwrite newer logic. Current executable truth is the naming/integration authority when the blueprint uses conceptual or pre-closure names.
 
-5. Authorization and safety boundary
+4. Mandatory pre-edit context gathering
 
-Authorized
+Read through EOF before changing code:
 
-bounded source changes necessary for the three fixes;
+AGENTS.md.
 
-new and updated unit/contract/browser tests;
+Current branch, HEAD, git status --short, and scoped diffs for every path this execution may touch.
 
-local lint, syntax, Vite build, bundle scan, and disposable-database proofs;
+docs/variant-layer-docs/variantContext.md.
 
-a bounded implementation report;
+docs/blueprint.md.
 
-fixture-only browser evidence when it is genuinely useful.
+docs/variant-layer/DECISIONS.md.
 
-Not authorized
+docs/DESIGN_STUDIO_PRODUCTION_REALIGNMENT_BLUEPRINT.md.
 
-production reads or writes, including production SQL;
+docs/Design Studio Production Realignment - Standalone.html; open and interact with it, do not treat it as a screenshot.
 
-migration creation or application;
+The latest production-refinement recon report and logical closure report. Locate them by report title/execution key if their exact filenames differ.
 
-binding lifecycle operations of any kind;
+DS-R3, DS-R4, DS-R5, DS-RP, production activation/integration correction, and binding/deployment reports relevant to current source.
 
-Design Studio dry-run or Apply against production;
+Every current file under rora-frontend/src/designStudio/**, including the new logic-closure modules.
 
-profile save/upload/discard against production;
+Current Design Studio browser, contract, runtime, control, preview, registry, materialization, Apply, and isolation suites.
 
-Config Core, Resource Core, recipe-instance, or profile production mutation;
+rora-frontend/src/verseNav.jsx, the shared overlay host, rora-frontend/src/verse.css, and the current Command Panel component/CSS.
 
-contract edits, re-freeze, re-hash, or registry-coordinate changes;
+The current Channel Hub profile renderer, controller, drafts, transport, schemas, safe adapter, tests, and styles.
 
-commit, push, PR, deployment, rollback, Railway/Vercel configuration changes, or branch operations;
+The Channel Hub People/member surfaces and every current profile-opening trigger/intent.
 
-broad route-payload normalization;
+Backend Channel Hub profile projection/save/resource authority and Resource Core rendition/access modules only as needed for the sidecar recon.
 
-global deletion of the shared action-sheet primitive;
+Use rg/rg --files to resolve actual paths. Do not rely on an old report when the code disagrees.
 
-redesigning Design Studio, the profile overlay, Command, Switchboard, or responsive layouts;
+4.1 Required pre-edit render and topology record
 
-changing the profile writer RPC or its installed migration unless a directly relevant regression proves it is necessary—if that occurs, stop rather than expanding scope.
+Before edits:
 
-Do not repeat the investigation's read-only production SQL deviation. All database verification in this execution must use repository-owned disposable/local proof infrastructure.
+render the current Command Panel and current Studio at every target in §11;
 
-6. Required execution structure
+measure the actual Command Panel plate and confirm the formula recorded by the blueprint still matches source;
 
-Checkpoint A — recon and failing seam proofs
+render the standalone artifact's corresponding boards;
 
-Before editing:
+record the current Studio component → proposed component disposition;
 
-Reconstruct each current path from source.
+confirm the current L-001/L-002/L-003 source and owning tests are present and green;
 
-Add or first establish a focused failing regression for each defect.
+classify pre-existing dirty files as owner-owned, logic-closure-owned, main-track-owned, sidecar-owned, or unrelated;
 
-Decide the canonical moderation/membership source for profile projection from existing architecture.
+identify the exact current profile avatar storage/projection/consumer shapes before promising a media fix.
 
-Record the exact owned files expected to change.
+Do not edit an overlapping owner-owned path until its existing changes are understood and preserved. Never reset, clean, stash, checkout, or overwrite unrelated dirty work.
 
-Confirm no migration, contract change, shared deployment change, or binding mutation is required.
+5. Binding design corrections that must not be copied incorrectly
 
-Do not continue if the profile moderation semantics cannot be resolved safely from existing authorities.
+The approved blueprint contains a few implementation notes that require reconciliation:
 
-Checkpoint B — bounded implementation
+L-001/L-002/L-003 are already fixed. Present their source truth; do not reimplement them from the pre-closure blueprint description.
 
-Implement §§7–9. Keep the changes independently reviewable even though they occur in one execution. Do not perform opportunistic cleanup outside directly touched seams.
+max-height:same!important in the illustrative phone CSS is not valid CSS. Use the same explicit safe-area calculation as height.
 
-Checkpoint C — closure certification
+There must be exactly one modal-dialog authority. Inspect the shared overlay host. If it owns role="dialog" and aria-modal="true", do not nest a second modal dialog on .dsx; if it delegates semantics, .dsx may own them. Certify the final accessibility tree.
 
-Run §11 completely, inspect the final diff, confirm no forbidden surface changed, and write the report required by §14.
+"One scroll owner" means one active primary content scroll owner per composition. A temporarily opened modal sheet, popover, or review dialog may become the active scroll owner while the underlying content is inert. Tests must reject competing live scroll regions, not legitimate modal replacement.
 
-Target local verdict:
+Old .st-* presentation may be retained locally as a temporary rollback aid during Passes 1–2, but it must not remain a second active final UI. Remove the final production import/activation before Pass 3 exits.
 
-CODE_GREEN / LIVE_CANARY_PENDING
+Do not implement the artifact's fixture state machine as production authority. Bind the approved presentation to the current real Studio state, registries, server controller, and runtime.
 
-The executor must not claim production GREEN before the later deployed canary in §13.
+6. Main-track visual and behavioral acceptance
 
-7. Correction A — canonical Verse ID handoff
+Implement the blueprint completely, including:
 
-7.1 Required behavior
+Command-Panel-sized outer plate and blurred backdrop;
 
-For an exact server-issued descriptor:
+four plate-driven composition modes (wide, split, stack, flow);
 
-resolved numeric Verse ID 151
-  -> OPEN_DESIGN_STUDIO intent validation
-  -> designStudioRuntime overlay state
-  -> DesignStudioRuntime verseId prop
-  -> exactDescriptor strict match
-  -> GET /verses/151/design-studio/bootstrap exactly once
+fixed header/body/action spine with min-height: 0 containment;
 
-The route payload may continue to contain id: "chatc". That slug must not become the Design Studio authority coordinate.
+design map rail on wide plates and one unmounted design-map sheet elsewhere;
 
-7.2 Implementation rules
+preview/Edit task switch on flow plates;
 
-Carry the already-resolved canonical numeric Verse ID across the Studio overlay boundary.
+full-height right inspector in wide/split, bounded stacked inspector, and flow active pane;
 
-Derive the runtime Verse ID from the same resolved coordinate used by the accepted intent and HTTP path.
+preview stage with honest frame scale, fit/magnification, truth strip, compare, full frame navigation, and full state navigation;
 
-Keep the server-issued descriptor unchanged.
+data-driven grouped frame/state popovers consuming the exact post-L-002 envelope;
 
-Keep exactDescriptor strict and fail-closed.
+preset row browser with canonical base/reference row, all ten frozen presets, live peek, atomic selection, and truthful provenance;
 
-Do not accept arbitrary slugs, weaken the Verse match, or silently coerce an invalid route slug into authority.
+property cards, source/provenance labels, property reset, surface reset, validation association, and compatible registry controls;
 
-Do not globally rewrite compiled route payload IDs; unrelated block contracts may depend on their current shape.
+progressively disclosed solid/linear/radial paint editing with numeric/keyboard twins;
 
-Do not change Bootstrap authority, binding lifecycle, contract registry, contract hash, or Config Core logic.
+explicit zero-property Composer and Member profile states rather than blank inspector space;
 
-If overlay state owns the canonical ID, it must be cleared/replaced with the overlay generation and never leak between Verses.
+post-L-003 target authority presentation for all bounded statuses and retry;
 
-Current likely owners—verify before editing:
+local draft, history, undo/redo, compare, invalid/indeterminate blocking, review, Apply, replay, conflict, offline, rate limit, dependency, and stale-binding recovery;
 
-rora-frontend/src/verseNav.jsx;
+exact responsive, touch, focus, reduced-motion, zoom, and overflow behavior from the design authority.
 
-rora-frontend/src/Verse.jsx;
+No decorative gradients in Studio chrome. Structured gradients remain valid user-editable preview content.
 
-rora-frontend/src/designStudio/runtime/DesignStudioRuntime.jsx;
+7. Pass 1 — shell, containment, and responsive information architecture
 
-focused runtime command/client/overlay contract tests.
+7.1 Objective
 
-7.3 Required regression
+Create the correct bounded outer plate and internal spatial model before replacing the visual/control system.
 
-Add a real seam test using:
+7.2 Required work
 
-resolvedVerseId: 151
-route payload id: "chatc"
-descriptor.intent.verseId: 151
-exact final contract hash
+Adapt only the Design Studio shell literal in verseNav.jsx to the current production Command Panel width/height/max-width/max-height behavior and restore the blurred backdrop.
 
-Prove:
+Adapt .v-overlay-panel--design-studio and its phone safe-area rule to match Command Panel chrome and sheet behavior while keeping the Studio's approved workspace bed.
 
-the command is accepted;
+Create/extract the plate/composition owner described by the blueprint using actual repository naming.
 
-runtime receives numeric 151;
+Resolve composition from plate size using container queries or an equivalent ResizeObserver data-mode authority. Do not fall back to viewport-only media queries.
 
-one Bootstrap call targets /verses/151/design-studio/bootstrap;
+Implement wide, split, stack, and flow allocations exactly enough to match the blueprint's target table.
 
-the descriptor_required notice is absent;
+Establish the header/body/action-bar flex spine and explicit min-width:0 / min-height:0 boundaries.
 
-a wrong descriptor Verse ID still produces zero Bootstrap calls;
+Implement one active primary scroll owner per composition; keep stage fitted rather than scrollable.
 
-a missing/wrong binding hash still fails closed;
+Introduce the shared design-map renderer, wide rail, and non-wide sheet. The closed sheet must be unmounted/inert and untabbable.
 
-switching Verse/overlay generation cannot reuse the previous canonical ID.
+Allocate preview, presets, and inspector regions without yet requiring final polish.
 
-Test the complete Command → intent → overlay → runtime path, not isolated halves only.
+Keep all existing draft, registry, preview, control, target, and Apply behavior operational during the structural transition.
 
-8. Correction B — production-shaped profile read model
+Do not alter backend, contract, registry, loader, Config Core, or profile source in Pass 1.
 
-8.1 Goal
+7.3 Pass 1 exit gate — SHELL_GREEN
 
-Make the recipe-owned Channel Hub profile GET operate against the actual canonical schema while preserving privacy, moderation, membership, Resource, and writer guarantees.
+At all targets in §11:
 
-The correction must make the profile load; it must not merely catch the database error and display an emptier tombstone.
+plate dimensions match the current Command Panel formula within one pixel;
 
-8.2 Schema reconciliation
+no document/root horizontal or vertical overflow is caused by the Studio;
 
-Audit every .select(...), model projection, and assumed field in the profile read graph against repository-owned canonical schema/migration truth.
+Studio content cannot increase the plate's dimensions;
 
-At minimum reconcile:
+Close and the primary action are visible, hit-testable, and reachable;
 
-verse_sub_accounts.status
-verse_sub_accounts.moderation_state
-verse_memberships.metadata
+the inspector never collapses into a sliver;
 
-Rules:
+the preview bench retains its specified minimum usable height;
 
-Remove nonexistent selected fields that are genuinely unused.
+only the expected active content region scrolls;
 
-Do not add speculative columns to make fixtures pass.
+closed sheets/popovers/dialogs expose no focusable descendants;
 
-Do not invent default moderation or membership truth.
+desktop Command Panel and Channel Hub geometry are unchanged;
 
-Identify and reuse the existing canonical authority for any semantic information currently expected from moderation_state or membership metadata.
+L-001/L-002/L-003 tests remain green;
 
-Prefer existing bounded service/model adapters over duplicated SQL or a second moderation policy.
+production build still succeeds.
 
-If an optional semantic field is absent, define an explicit fail-safe projection rule.
+Record the measured geometry table, screenshots, changed paths, and any deviations. If green, continue automatically to Pass 2.
 
-Missing moderation evidence must never silently broaden visibility, editability, or member actions.
+8. Pass 2 — full interaction and visual realignment
 
-A denied/unavailable avatar or banner must degrade that media field only; it must not collapse an otherwise authorized profile.
+8.1 Objective
 
-Preserve one bounded Resource resolution for up to avatar and banner descriptors; introduce no per-field or per-member N+1.
+Implement the complete approved visual language and owner workflow on top of the proven Pass 1 containment model.
 
-Preserve request-generation/target-race protections and the viewer-safe frontend adapter.
+8.2 Required work
 
-8.3 Immutable profile authorities
+Header and context
 
-Do not change:
+implement the approved header scale, Studio identity, local-draft status, undo/redo, compare, and close hierarchy;
 
-actor → Verse → self-subaccount binding for edits;
+in flow/short compositions, move secondary history/compare actions into the context row without losing capability;
 
-viewer relationship derivation;
+preserve exact focus and Escape semantics.
 
-self-only content editing;
+Contract navigation
 
-server-issued member action descriptors;
+implement the approved two-line design-map items, property counts, issue/dirty marks, active state, and contract-scope explanation;
 
-canonical CAS/idempotency/audit writer;
+keep Composer and Member profile discoverable with explicit zero-property explanation;
 
-mutate_channel_hub_profile_v1 signature or grants;
+do not invent editable coordinates.
 
-Resource Core-owned {resourceId, renditionKey, focalPoint?} durability;
+Preview stage
 
-historical string-media read compatibility;
+replace the dense segmented frame/state rows with data-driven grouped popovers;
 
-safe response allowlisting and unknown-key dropping;
+consume previewNavigation.mjs or the current exact post-L-002 projection directly;
 
-profile revision behavior;
+expose every supported frame/state, keyboard navigation, unsupported truth, frame/presentation-class applicability, honest scale, fit, manual zoom, and compare;
 
-draft preservation behavior;
+reuse current recipe preview modules unchanged unless a proven presentation-only adapter is necessary;
 
-Config Core isolation from member profile content.
+do not place live/private content in preview.
 
-Current likely owners—verify before editing:
+Presets
 
-backend-logic/verseArch/channelHub/profile/profileModel.js;
+implement the base/reference row and all ten reviewed preset rows;
 
-profile service/projection/policy modules;
+render signature bands from the actual resolved preset values;
 
-existing membership/moderation authorities;
+provide hover/focus peek without creating a draft event;
 
-Resource profile adapter;
+click/activate applies one atomic local event;
 
-profile model/projection/adversarial tests;
+preserve inherited coordinates and accurate Base/Preset/Inherited/Custom provenance;
 
-frontend profile controller/transport contracts only if response semantics actually require a bounded change.
+never flatten the ten presets into client-owned CSS.
 
-8.4 Required schema/read proofs
+Inspector and controls
 
-Add a production-shaped read-model contract that fails if any selected column is absent from the canonical schema inventory.
+implement property cards, target row, provenance, reset, messages, and section reset;
 
-Prove with disposable/local infrastructure:
+reuse literal registry control boundaries and loader maps;
 
-owner opens self profile;
+visually adapt the current Channel Hub control families without changing value semantics;
 
-owner opens an authorized member profile;
+implement the complete progressive paint editor with non-drag alternatives;
 
-ordinary member receives the correct viewer-safe projection;
+preserve bounds, canonical values, 360 → 0 normalization, and analytic whole-field contrast authority;
 
-removed/restricted/withheld targets fail or degrade according to existing policy;
+indeterminate paint remains blocking and is never converted into a warning-only state;
 
-missing avatar/banner returns absent or unavailable without failing the profile;
+make every validation message programmatically associated and non-colour-only.
 
-foreign/moderated Resource remains hidden;
+Draft, review, and recovery
 
-no private identifier, storage path, signed URL, moderation reason, or authority internal leaks;
+preserve current local-draft bytes, operation generation, target suppression, Resources, dry-run, Apply, revision/idempotency, conflict, retry, and reload behavior;
 
-no new query scales per profile field;
+implement the approved action bar and bounded review dialog;
 
-the GET path never calls the mutation RPC;
+keep the draft, current surface, property, frame, and state across all recoverable failures;
 
-profile writer tests remain byte/behavior compatible;
+ensure target unavailable emits zero target operation and presents retry;
 
-the actual profile overlay reaches its ready state from the accepted envelope;
+do not represent rollback as surface-local or partially approved.
 
-real server errors still render the existing safe unavailable/stale state.
+Visual system
 
-Mocks must not invent columns unavailable to the disposable canonical schema.
+replace the active Studio chrome with the blueprint's .dsx-scoped token system;
 
-8.5 Migration verdict
+enforce the stated type floor, touch target floors, focus treatment, restrained ember accent, borders, radii, motion, and reduced-motion behavior;
 
-Expected result: NO_NEW_MIGRATION.
+no 6–9px UI text;
 
-If recon concludes durable schema is genuinely required for correct moderation semantics, stop at Checkpoint A and present the authority conflict. Do not author a migration opportunistically.
+no glassmorphism, neon/gamer styling, decorative chrome gradient, or giant empty preview bed;
 
-9. Correction C — binding-aware legacy designer retirement
+prevent selectors/tokens from leaking into Command or Channel Hub.
 
-9.1 Binding transition policy
+8.3 Pass 2 exit gate — INTERACTION_GREEN
 
-For Channel Hub:
+every board/scene in the standalone artifact can be reached through the implementation or production-shaped harness;
 
-State
+all ten presets, seven current Channel Hub frames, and twenty current states are reachable and truthful;
 
-Required design authority
+full paint editing works with keyboard/numeric alternatives;
 
-exact eligible server-issued Design Studio descriptor available
+compact frames withhold wide-only effects and explain why;
 
-new Design Studio only
+target states and retries match post-L-003 behavior;
 
-unbound/ineligible descriptor
+invalid, contrast-failing, and indeterminate drafts block review without losing work;
 
-retain current legacy fallback temporarily
+Apply review/success/replay/conflict/offline/rate-limit/dependency states match the approved presentation;
 
-non-owner
+zero-property surfaces are clear rather than broken-looking;
 
-no privileged design authority
+visual diffs at required targets are within the approved design intent;
 
-suspended/malformed/stale descriptor
+no contract/hash/backend/registry/persistence change occurred;
 
-fail closed for new Studio; preserve the reviewed unbound/ineligible fallback policy without treating client role as eligibility
+existing logical and production-isolation floors remain green.
 
-unrelated recipe
+Record the state/board ledger, screenshots, changed paths, and deviations. If green, continue automatically to Pass 3.
 
-unchanged
+9. Pass 3 — certification and final Studio polish
 
-This is a rollout transition, not deletion of stored legacy values. Global removal of the legacy component after every intended Verse is migrated is a later cleanup decision.
+9.1 Objective
 
-9.2 One canonical eligibility predicate
+Certify the implemented realignment and correct only issues exposed by full evidence. Pass 3 is not permission for new architecture.
 
-Derive transition state only from the exact server-issued Design Studio descriptor already carried by recipe state.
+9.2 Required certification
 
-At minimum require the existing exact semantics:
+Full viewport/state browser matrix from §§11–12.
 
-status === "available"
-owner === "design_studio"
-intent.type === "OPEN_DESIGN_STUDIO"
-intent.verseId matches the canonical resolved Verse ID
-binding.contractHash is present and exact
+Plate geometry assertions using the production formula.
 
-Reuse an existing exact descriptor parser/helper if one owns this shape. Do not create multiple slightly different frontend predicates. Do not infer eligibility from:
+No root overflow, clipped focus, unreachable action, collapsed control, or hidden inspector.
 
-client role alone;
+Exact active scroll-owner assertions, including sheet/dialog replacement semantics.
 
-recipe name alone;
+Keyboard journeys:
 
-a local feature flag;
+open from Command and exact focus restoration;
 
-a manifest guess;
+design map traversal;
 
-presence of a button;
+presets with focus peek and selection;
 
-locally reconstructed binding coordinates.
+frame/state popovers;
 
-9.3 Close every legacy entry
+property reset and surface reset;
 
-When exact eligible Channel Hub Studio state is available:
+every paint control using keyboard/numeric twins;
 
-omit design:customize from Command inventory;
+compare;
 
-omit legacy design:reset if it belongs to the retired path;
+review/confirm/recovery;
 
-hide the desktop Verse-strip legacy Design affordance;
+phone sheet and task tabs.
 
-hide the mobile drawer legacy Design affordance;
+Accessibility tree: exactly one modal-dialog authority, correct landmarks/labels, inert background, no hidden focusables, live status, associated errors.
 
-reject/ignore OPEN_DESIGN_CUSTOMIZE_SHEET arriving from stale UI;
+Axe with zero serious/critical violations at the required representative targets.
 
-reject/ignore the legacy reset intent arriving from stale UI;
+200% zoom, reduced motion, touch/coarse-pointer, and safe-area checks.
 
-never mount DesignCustomizeSheet through an alternate Channel Hub path;
+Full preview-envelope and unsupported-state truth.
 
-preserve the new design:studio command as the sole owner entry.
+Full control/preset/draft/runtime/authority/Apply/rollback/Config Core regression floor.
 
-Hiding is not the only gate. Direct stale intent dispatch must not reach the old sheet or writer.
+Production build and bundle isolation:
 
-9.4 Preserve unrelated ownership
+no synthetic/fixture/harness identity in production;
 
-Do not delete the shared action-sheet primitive.
+no arbitrary dynamic import;
 
-Do not break unrelated recipes that still use a shared design sheet.
+no leaked .dsx selector effect outside the Studio;
 
-Do not delete or rewrite stored legacy design values.
+no active second legacy Studio presentation.
 
-Do not change Config Core history or canonical resolution merely to retire the UI.
+Compare final screenshots against the standalone artifact's board catalog and correct remaining craft issues.
 
-Do not place Design Studio controls inside Command; Command launches the global overlay.
+9.3 Main exit gate — DESIGN_STUDIO_GREEN
 
-Do not add a second server command authority.
+Do not call the main track GREEN unless:
 
-Current likely owners—verify before editing:
+Passes 1 and 2 remain green under the complete matrix;
 
-Channel Hub command provider;
+all required viewports and interaction states are certified;
 
-runtime/universal command provider;
+no P0/P1/P2 visual, reachability, a11y, or logical defect remains in the authorized scope;
 
-verseStripBlock.jsx;
+L-001/L-002/L-003 remain green;
 
-verseDrawerBlock.jsx;
+the frozen contract hash is unchanged;
 
-verseNav.jsx intent routing;
+no backend/persistence/authority schema was widened;
 
-actionSheetBlock.jsx registration;
+the old Studio presentation is not concurrently active;
 
-Command registry and browser contracts.
+production build and isolation pass;
 
-9.5 Required transition matrix
+evidence and a complete report section exist.
 
-Prove:
+Once this gate passes, freeze the main Design Studio diff conceptually, record it, and begin the sidecar. Do not mix sidecar fixes back into Studio styles or components.
 
-Actor/state
+10. Post-main sidecar — Channel Hub profile and avatar UX refinement
 
-New Studio
+10.1 Hard gate
 
-Legacy command
+Begin only after DESIGN_STUDIO_GREEN is recorded. If the Studio is YELLOW or RED, stop before sidecar edits and report the Studio blocker.
 
-Strip/drawer legacy affordance
+10.2 Recon before sidecar edits
 
-Direct legacy intent
+Produce a concise source-backed sidecar ledger before editing:
 
-bound eligible owner
+Profile view overlay component, CSS, shell sizing, safe projection, and renderer inputs.
 
-one
+Profile edit overlay/controller, live preview, inspector, save bar, Resource selectors, and responsive composition.
 
-absent
+Every Channel Hub member/avatar consumer:
 
-absent
+People context/member list;
 
-rejected/inert
+presence/here-now list;
 
-bound eligible member
+member rail/dock if separate;
 
-absent
+message author/avatar triggers if they share the same profile intent;
 
-absent
+current fallback/initial rendering.
 
-absent
+Canonical avatar storage shape and viewer-safe projection:
 
-rejected
+new Resource descriptor shape;
 
-unbound Channel Hub owner
+historical-string compatibility shape;
 
-absent
+availability state;
 
-current fallback retained
+authenticated rendition-gate path;
 
-current fallback retained
+fields actually present in roster/People responses.
 
-current authorized behavior
+Existing profile-opening intent and focus-return owner.
 
-ineligible/suspended owner
+Current request counts for profile open, roster/People load, and avatar rendering.
 
-fail-closed new Studio; reviewed fallback only
+Classify the missing images as one of:
 
-per policy
+consumer ignores an already available safe src/descriptor;
 
-per policy
+safe serializer omits a field already authorized for that viewer;
 
-never bypasses owner authority
+roster/People projection carries only availability and needs a narrow bounded avatar descriptor projection;
 
-unrelated recipe
+Resource resolution/access failure;
 
-unchanged
+legitimately absent/unavailable media;
 
-unchanged
+another proven cause.
 
-unchanged
+Do not assume every MI is a defect: it is correct for absent/unavailable media. Prove that the pictured owner has an available avatar and that the current member projection loses or ignores it.
 
-unchanged
+10.3 Profile view refinement
 
-The bound-owner browser proof must cover both desktop and mobile/drawer entry surfaces.
+Implement a cleaner, more human profile composition:
 
-10. Cross-cutting implementation rules
+circular avatar with preserved crop/focal point and presence treatment;
 
-Keep all three corrections narrowly scoped and independently reviewable.
+banner fade/scrim that transitions into the profile canvas without obscuring identity or violating contrast;
 
-Do not update comments without confirming their new statement is executable truth.
+increase usable overlay height within viewport/safe-area bounds so the profile feels complete and balanced;
 
-Correct stale comments identified by the investigation only when the owning code is already touched:
+preserve responsive modal/sheet behavior and prevent empty fixed height when content is small;
 
-the legacy sheet is not read-only if it still has mutation paths;
+elevate display name, public identifier, bio/voice, and optional music as actual profile content;
 
-route payload.id is not guaranteed numeric;
+replace LEDGER and technical table rows with friendly inline facts such as Member since …, or omit facts that do not help the viewer;
 
-the production registry is no longer deliberately empty.
+do not show Identity scope as an internal configuration label;
 
-Do not alter accepted UI layout, styling, responsive behavior, focus design, or copy except where removing a legacy affordance changes visibility.
+avoid a boxed three-row account table unless current content genuinely requires it;
 
-Preserve exact focus return for the new Studio and profile overlay.
+reorganize Owner/You/presence/membership signals into a restrained identity/status treatment without role-pill clutter;
 
-Preserve lazy Design Studio loading and production bundle isolation.
+retain viewer-safe role and presence truth; styling never grants authority;
 
-Preserve Channel Hub profile request bounds.
+keep owner/moderator member actions descriptor-driven and separate from profile content editing;
 
-Do not suppress errors to turn tests green. The correct successful paths must actually execute.
+keep profile identity and actions accessible at every viewport.
 
-Do not weaken a test whose old expectation is still valid. When changing the explicit legacy-command expectation, replace it with the complete transition matrix rather than deleting coverage.
+The exact final arrangement may be refined against live renders, but it must remain grounded in the approved Channel Hub visual language: warm near-black surfaces, restrained ember, clear serif identity, readable body text, controlled mono metadata, and no generic settings-card appearance.
 
-11. Verification floor
+10.4 Profile edit refinement
 
-Use repository commands and conventions discovered during recon. The report must list exact commands and counts.
+keep integrated edit inside the profile overlay;
 
-11.1 Focused new tests
+make the avatar circular in both live preview and media controls;
 
-Required logical coverage:
+extend the preview column/pane through the available overlay height rather than ending after a short card and leaving dead space;
 
-Design Studio Command → overlay → runtime ID seam with slug-valued route payload.
+use that space for the full profile composition or a well-balanced canvas—not a stretched empty rectangle;
 
-Profile model selects versus canonical disposable schema.
+keep the preview semantically live and faithful to the draft;
 
-Profile full read success across viewer/moderation/Resource states.
+preserve the current inspector groups and one canonical save flow, but refine spacing, hierarchy, tabs, media cards, empty states, and labels for clarity;
 
-Channel Hub design-authority transition matrix.
+preserve locked identifier policy without presenting the interface like a developer console;
 
-Stale direct legacy intents cannot mount or mutate when the exact Studio descriptor is available.
+keep banner/avatar replace/remove/focal behavior, Resource ownership, draft preservation, revision/CAS/idempotency, review, conflict, offline, authority loss, and failure handling intact;
 
-Names may follow repository conventions; do not duplicate an existing owning suite merely to use a suggested filename.
+on tablet/phone, use the accepted stacked Preview/Edit behavior and keep the save bar reachable above safe areas/keyboard;
 
-11.2 Existing Design Studio floor
+do not add profile fields, links, streaming integration, external media, or new authority.
 
-At minimum re-run:
+10.5 Channel Hub avatar rendering and profile opening
 
-binding lifecycle;
+increase member avatar visual size enough to show an actual picture clearly while preserving the accepted Channel Hub layout architecture and density;
 
-R5 real-contract ingestion;
+use ≥44px hit targets on touch even if the visual avatar is slightly smaller;
 
-R4 HTTP authority;
+render the authorized safe rendition when avatarAvailability === available and a sanctioned descriptor/gate path is present;
 
-production registry/isolation;
+preserve initials for absent/unavailable/denied/malformed media;
 
-backend production layout;
+do not persist or expose a bucket, object key, storage path, public URL, signed URL, checksum, moderation reason, auth id, or private profile field;
 
-backend/frontend service-boundary parity;
+do not mint Resource URLs from the browser;
 
-frontend Studio command/client/runtime contracts;
+use the existing authenticated rendition gate and current Resource visibility/moderation checks;
 
-Shape Contract canonicalization/hash proof;
+do not add one Resource database query per member, message, or render. Prefer a bounded projection/batch or an already-safe gate path carried in the member projection;
 
-Design Studio production build and synthetic-marker scan.
+make each eligible avatar a semantic button (or contained link if that is the existing intent contract) that opens the existing Channel Hub profile intent for (verseId, subaccountId);
 
-11.3 Existing Channel Hub/profile floor
+do not create a new route or global profile adapter;
 
-At minimum re-run:
+clicking another member never exposes edit controls unless server-issued self editability says so;
 
-Channel Hub Command registry/provider;
+restore focus to the exact avatar trigger when the overlay closes;
 
-all profile projection/model/parity/adversarial/save contracts;
+late profile responses for a previous target may never appear under a new member.
 
-frontend profile contract/controller/transport/request-ledger/editing contracts;
+10.6 Sidecar implementation boundary
 
-Resource Core profile-media/private-storage/moderation/cleanup contracts;
+Frontend-only changes are preferred. A narrowly bounded semantic backend/projection change is authorized only if the recon proves the current viewer-safe member projection cannot carry an already-authorized stable avatar descriptor/gate path.
 
-Channel Hub account/context/presentation contracts touched by the read graph;
+Any such change must:
 
-Switchboard and profile browser smoke floors relevant to entry points;
+reuse Account/Profile and Resource Core authority;
 
-scoped backend syntax and frontend lint.
+preserve viewer filtering and same-Verse binding;
 
-11.4 Browser certification
+remain bounded and batch-safe;
 
-Using fixture/local authorities only, prove:
+add no migration, table, column, public route, permission vocabulary, profile content key, second writer, or background cache;
 
-bound owner sees exactly one design authority;
+return stable identity/gate data only, never a durable/signed URL or storage detail;
 
-desktop and mobile/drawer both launch new Studio;
+include negative privacy and query-count proofs.
 
-route slug does not block Bootstrap;
+If real resolution requires a migration, new Resource lifecycle, broad historical backfill, new authority owner, or contract/hash change, stop the sidecar and report the exact blocker. Do not improvise.
 
-wrong descriptor still fails closed;
+10.7 Sidecar verification
 
-old sheet never mounts from stale intent while eligible;
+Certify:
 
-profile reaches ready state for self and allowed member;
+self, owner-viewing-member, moderator-viewing-member, ordinary member, restricted viewer, and removed target;
 
-missing/denied media does not collapse profile;
+profile view/edit at 1440, 1280, 1024, 768, 390, 320, 200% zoom, and reduced motion;
 
-genuine failure still produces safe unavailable copy;
+complete, minimal, no-banner, no-avatar, no-bio, no-music, long name/identifier/bio, loading, stale, offline, withheld, unavailable, conflict, failure, and authority-loss states;
 
-focus containment and exact trigger restoration remain correct;
+circular image crop/focal rendering and banner fade contrast;
 
-no serious/critical accessibility regression;
+no clipped focus, unreachable save, horizontal overflow, or empty dead preview column;
 
-no horizontal overflow introduced at supported breakpoints.
+safe real avatar rendering for a known available Resource descriptor;
 
-11.5 Build and isolation
+correct initials fallback for absent and unavailable states;
 
-Prove:
+clicking self and another member avatar opens the correct viewer-safe profile and restores focus;
 
-Vite production build succeeds;
+no owner/moderator path edits another member's profile content;
 
-backend Node 22 layout/import proof succeeds;
+no raw/signed URL or private field in profile/member payloads or DOM;
 
-no root-shared/Docker dependency returns;
+no cross-Verse avatar/profile access;
 
-lazy Studio chunk remains isolated;
+no per-member/per-message Resource N+1;
 
-no fixture, probe, synthetic identity, or harness marker enters production output;
+existing profile controller/editing/request-ledger/adversarial/Resource/People/Switchboard regressions;
 
-the frozen Channel Hub contract bytes/hash remain exact;
+production build and bundle isolation.
 
-no migration file is added or modified;
+10.8 Sidecar exit gate — PROFILE_AVATAR_GREEN
 
-scoped git diff --check is clean.
+The sidecar is GREEN only when the visual refinements and the proven real-avatar/profile-intent path are complete with privacy, authority, request-bound, responsive, and accessibility evidence. A polished overlay with avatars still incorrectly falling back is not GREEN. Working avatar images obtained through an unsafe or N+1 path are also not GREEN.
 
-12. Dirty-worktree and file ownership
+11. Required viewport matrix
 
-Before editing:
+Use the exact design targets:
 
-Capture git status --short.
+Target
 
-Classify each dirty path as owner, predecessor, unrelated, or this execution's scope.
+Expected Studio plate/composition
 
-Do not reset, clean, stash, checkout, rebase, amend, broadly stage, or normalize owner files.
+1920 × 1080
 
-Work around unrelated changes. If an owned file already contains overlapping uncommitted work that cannot be safely reconciled, stop and report.
+1380 × 920, wide
 
-The final report must list every changed file and why it was necessary.
+1440 × 900
 
-13. Post-deploy live canary handoff — do not execute now
+1324.8 × 792, wide
 
-After the owner reviews, commits, pushes, and Vercel/Railway deploy the correction, the following separate read-only/live sequence is required for Verse 151:
+1280 × 800
 
-Confirm /health reports the reviewed backend SHA and healthy dependencies.
+1177.6 × 704, wide
 
-Confirm the deployed frontend SHA/artifact corresponds to the reviewed correction.
+1024 × 768
 
-Inspect only the five safe recipeState.design_studio fields.
+approximately 942.1 × 675.8, split, touch-sized
 
-Launch Design Studio and prove exactly one:
+768 × 1024
 
-GET /verses/151/design-studio/bootstrap
+approximately 706.6 × 901.1, stack, touch-sized
 
-returns 200, design_studio_bootstrap_v1, and the exact final hash.
+720 × 450
 
-Confirm Studio navigation, previews, compatible controls, and Apply bar render.
+662.4 × 396, 200% zoom/short split
 
-Confirm no legacy Customize Design Command, desktop button, mobile drawer button, sheet, or direct stale-intent path remains reachable while eligible.
+390 × 844
 
-Open owner and permitted-member profiles and confirm viewer-safe 200 envelopes.
+378 × 832 safe-area sheet, flow
 
-Confirm absent/unavailable media degrades locally.
+320 × 568
 
-Only in a separately authorized canary operation, certify Studio dry-run, Apply, reload, history, conflict/replay, and rollback.
+308 × 556 safe-area sheet, flow
 
-Keep Verse 151 in TESTING until all canary checks pass. Sealing is a later explicit owner operation.
+Also test relevant device/coarse-pointer emulation instead of assuming width alone establishes input type.
 
-Do not rebind Verse 151. Do not unbind it as a workaround.
+12. Required Studio state and evidence catalog
 
-14. Required implementation report
+At minimum, capture and certify the blueprint's board set:
 
-Return one Markdown report containing:
+plate geometry;
 
-Executive verdict: CODE_GREEN / LIVE_CANARY_PENDING, YELLOW, or BLOCKED.
+first open;
 
-Baseline/dirty-worktree ownership.
+preset browsing/selection/modification;
 
-Sources read and conflicts resolved.
+granular editing from base and preset;
 
-Pre-edit recon for each seam.
+structured paint;
 
-Exact files changed.
+zero-property Composer and Member profile;
 
-Design Studio canonical-ID implementation and strictness proof.
+frame/state wide, compact, and unsupported truth;
 
-Profile schema reconciliation and exact moderation/membership authority decision.
+composition and single-surface compare;
 
-Legacy transition predicate and every closed entry point.
+contrast, bounds, and indeterminate recovery;
 
-Migration verdict.
+target loading, empty, unavailable, and retry;
 
-Frozen contract hash parity.
+review, accepted, replayed, conflict, offline, and rate limit;
 
-Focused and regression test ledger with commands/counts.
+768 preset/edit corrections;
 
-Browser/build/bundle/accessibility evidence.
+320 preview/edit/gradient/preset corrections;
 
-Fixed, deferred, and residual-risk table.
+200% editing/presets/compare;
 
-Explicit production statement: no deploy, no production read/write, no binding operation.
+focus and landmark map.
 
-Exact post-deploy canary handoff from §13.
+Evidence must come from the real implementation or a production-shaped fixture importing the real components—not recreated static HTML.
 
-The report must distinguish source-, test-, build-, and browser-verified claims. Do not claim live production certification from local fixtures.
+13. Security, privacy, and isolation requirements
 
-15. Stop conditions
+Throughout both tracks:
 
-Stop before expanding scope if:
+no client role, label, preset, preview, avatar, target, or payload field grants authority;
 
-current binding or contract coordinates differ from §2.4;
+never expose stack traces, SQL, contract bodies, input bodies, actor identity, policy internals, moderation reasons, Resource storage data, or private profile fields;
 
-the Design Studio ID fix appears to require weakening descriptor validation;
+no arbitrary contract-supplied import path;
 
-profile correctness appears to require a new table/column/migration;
+literal registry loader mappings only;
 
-canonical moderation authority cannot be identified without inventing policy;
+no browser-local durable design/profile authority;
 
-the profile fix would bypass Resource Core or the canonical writer;
+no local/session storage draft persistence unless current architecture already owns and authorizes it;
 
-legacy retirement requires removing a primitive used by unrelated recipes;
+no polling or background member/profile fetch loop;
 
-current source materially differs from the investigation and invalidates a root cause;
+no production synthetic fixture/probe/harness identities;
 
-overlapping dirty work makes a safe bounded edit impossible;
+no Shape Contract, Config Core, Command, Channel Hub, or profile CSS token leakage across ownership boundaries;
 
-any test requires shared/production database access rather than disposable local infrastructure.
+no new Creator integration, public Studio route, legacy designer revival, or global profile surface.
 
-Report the blocker with evidence and the smallest owner decision needed. Do not improvise around an authority boundary.
+14. Test posture and commands
 
-16. Final acceptance conditions
+Discover and run the repository's current owning commands; do not rely only on old report command lists. At minimum run:
 
-The implementation is locally complete only when all are true:
+targeted syntax and lint for every touched source;
 
-a slug-valued route payload cannot corrupt the Design Studio numeric authority coordinate;
+all Design Studio frontend unit/contract/runtime/control/preview/draft/materialization/authority suites;
 
-exact descriptor validation remains strict;
+all backend Design Studio/Shape Contract/preset/paint/R4/R5/binding/registry/rollback/isolation suites affected by the current source;
 
-bound eligible Channel Hub owners have exactly one design authority;
+Config Core Apply/CAS/idempotency/rollback proofs relevant to L-001;
 
-all legacy entry and stale-intent paths are closed for that state;
+production-shaped Design Studio browser and evidence suites;
 
-unbound/ineligible policy is explicit and tested;
+Command descriptor/launcher/focus tests;
 
-profile reads use only canonical schema fields/authorities;
+Channel Hub frontend and Switchboard regression floor;
 
-the profile reaches ready state without weakening privacy or moderation;
+profile projection/save/adversarial/controller/editing/request-ledger/browser suites;
 
-Resource failure degrades locally;
+Resource Core profile-media/access/moderation/private-storage/cleanup suites;
 
-the canonical profile writer remains unchanged and green;
+production Vite build;
 
-no migration is added;
+bundle marker/isolation scans;
 
-the frozen Channel Hub contract hash is unchanged;
+scoped git diff --check.
 
-focused, adjacent, browser, build, bundle, lint, and syntax gates pass;
+Do not weaken, delete, skip, or rewrite a failing existing test simply because its expected UI changed. Update visual assertions only when the new accepted design deliberately changes the presentation; preserve the behavioral assertion or replace it with a stronger equivalent.
 
-no production mutation, deployment, binding transition, commit, or push occurred;
+Classify every remaining failure as caused, pre-existing and independently reproduced, intentionally superseded with source evidence, or unresolved. Do not call a flaky/unexplained failure GREEN.
 
-the report honestly ends LIVE_CANARY_PENDING.
+15. Changed-file discipline
 
-Implement the three proven seam corrections in one bounded closure, preserve the valid DS-R5 architecture and binding, and hand back code that is ready for the owner's normal deployment and Verse 151 canary.
+Before each pass/sidecar:
+
+state the exact intended file families;
+
+verify no parallel/owner edit overlaps;
+
+edit with bounded patches;
+
+preserve unrelated dirty content;
+
+do not use destructive git operations;
+
+do not stage broadly;
+
+do not regenerate unrelated evidence;
+
+do not edit reports merely to improve their verdict.
+
+The Design Studio main track should primarily own:
+
+the Design Studio shell literal and panel CSS;
+
+rora-frontend/src/designStudio/** presentation components/styles/tests;
+
+production-shaped Design Studio visual evidence.
+
+The sidecar should primarily own:
+
+Channel Hub profile presentation/controller semantic adapters only as proven necessary;
+
+Channel Hub People/member avatar consumers and profile intent triggers;
+
+bounded profile/Resource projection code only if recon proves the frontend lacks authorized data;
+
+sidecar tests/evidence/report sections.
+
+Do not mix selectors or utility classes across these ownership groups.
+
+16. Required final report
+
+Produce one complete report, not separate disconnected pass reports. It must include:
+
+executive verdict with separate DESIGN_STUDIO_*, PROFILE_AVATAR_*, and combined verdicts;
+
+baseline/dirty-worktree ownership and final changed-file list;
+
+sources read and conflict decisions;
+
+pre-edit Command Panel/Studio geometry and component topology;
+
+Pass 1 work and SHELL_GREEN evidence;
+
+Pass 2 work and INTERACTION_GREEN evidence;
+
+Pass 3 certification and DESIGN_STUDIO_GREEN evidence;
+
+explicit proof that L-001/L-002/L-003 remain closed;
+
+exact frozen contract hash before/after;
+
+sidecar recon and root cause of missing real member avatars;
+
+profile view/edit refinements;
+
+avatar projection/Resource/query topology and profile-intent behavior;
+
+responsive/a11y/privacy/security/request-count results;
+
+test/build/bundle ledger with exact counts;
+
+findings by severity and fixed/partial/deferred states;
+
+deviations from the blueprint and why;
+
+migration verdict;
+
+deployment/rollback posture;
+
+no-commit/no-push/no-deploy/no-production-mutation statement;
+
+exact owner handoff for review, commit, deployment, and Verse 151 canary certification.
+
+Include evidence indices for both the Studio and sidecar. Do not overwrite historic accepted evidence unless the owning test intentionally regenerates its own new directory.
+
+17. Verdict rules
+
+Combined GREEN
+
+Only when:
+
+DESIGN_STUDIO_GREEN and PROFILE_AVATAR_GREEN both pass;
+
+no new P0/P1/P2 remains in either authorized scope;
+
+frozen contract/hash and all authority owners remain intact;
+
+full regression/build/isolation/privacy/request-count floors pass;
+
+no migration or production action occurred;
+
+the final report is complete and honest.
+
+YELLOW
+
+Use YELLOW when the implemented work is safe but one bounded owner decision, environment-only proof, or explicitly isolated non-critical defect remains. Name the exact blocker and whether deployment should wait.
+
+RED
+
+Use RED for contract/hash drift, authority widening, unsafe media/URL leakage, cross-Verse/profile access, lost draft, invalid Apply/rollback semantics, production mutation, unrecoverable responsive reachability, or unexplained regression.
+
+Do not convert a RED issue to YELLOW through prose.
+
+18. Final stop statement
+
+Stop after producing the report and evidence.
+
+Do not commit, push, deploy, apply migrations, bind/unbind/seal/suspend/rotate a Verse, change production flags, or run live mutation tests. The owner will review the result and separately authorize release actions.
+
+The intended final statement, only if fully true, is:
+
+GREEN — the Global Design Studio now matches the approved Command-Panel-bounded production realignment across every required viewport and state while preserving the frozen contract and LOGIC_GREEN authority foundation; the Channel Hub profile and edit experience are cleaner and member-facing, authorized real avatars render through Resource Core without leakage or N+1 behavior, and member avatars open the correct viewer-safe profiles. No contract/hash, migration, deployment, binding, production data, or authority owner changed.

@@ -119,6 +119,44 @@ export function projectStoredProfileMediaForCompatibility(storedValue, { verseId
   return normalizeChannelHubAccountUrl(storedValue, { allowRelative: true }) || null;
 }
 
+/**
+ * The bounded avatar identity a ROSTER row may carry.
+ *
+ * RESOURCE-BACKED ONLY, and that restriction is the point.
+ *
+ * A roster is a bulk surface: one response describes up to fifty people at
+ * once, to any member who can open the People panel. The single profile
+ * projection may hand back a historical `profiledata.pfp` string because that
+ * string has already passed the account URL policy for ONE deliberately opened
+ * profile. Broadcasting the same strings fifty at a time is a different act —
+ * it turns a member list into a directory of third-party media locations, and
+ * `channelHubContextContracts` has an explicit assertion that the People
+ * projection contains no such URL. So the historical lane stops here: those
+ * members keep initials in member surfaces and their picture still renders in
+ * their own profile, where it was authorised.
+ *
+ * What does cross is the same-origin authenticated rendition gate. This is a
+ * PURE transform of the subaccount row the roster query already loaded — it
+ * resolves no Resource, opens no storage, and issues no query, so a page of N
+ * members costs exactly what it cost before this field existed. Resource Core
+ * still authorises every byte at request time; a moderated, removed, or foreign
+ * resource fails there and the consumer falls back to initials.
+ *
+ * Returns `null` for absent, historical, unmappable, or withheld media. The
+ * caller decides what that means — `absent` and `unavailable` are its semantics
+ * to keep, not this function's to invent.
+ */
+export function toRosterMediaDescriptor(storedValue, { verseId, rendition } = {}) {
+  const resource = parseStoredProfileResourceDescriptor(storedValue, { rendition });
+  if (!resource) return null;
+  return {
+    resourceId: resource.resourceId,
+    renditionKey: resource.renditionKey,
+    src: resourceMediaAccessPath({ verseId, ...resource }),
+    ...(resource.focalPoint ? { focalPoint: resource.focalPoint } : {}),
+  };
+}
+
 export function hasMappableStoredProfileMedia(storedValue, { rendition } = {}) {
   if (parseStoredProfileResourceDescriptor(storedValue, { rendition })) return true;
   return typeof storedValue === "string"

@@ -27,8 +27,8 @@ import {
 import {
   ProfileBannerBand,
   ProfileCanvasLayer,
+  ProfileFacts,
   ProfileIdentityBlock,
-  ProfileLedger,
   ProfileMusicPanel,
   ProfileVoice,
   StatusStrip,
@@ -63,12 +63,24 @@ function useIsNarrow() {
   return narrow;
 }
 
-/** The live preview — the draft exactly as another member would see it. */
-function LivePreview({ view, draft, headingId }) {
+/**
+ * The live preview — the draft exactly as another member would see it.
+ *
+ * `scrollable` is the stacked model's instance, which is a real region a member
+ * reads. It is a scroll container, so it must be reachable by keyboard or there
+ * is content only a mouse can get to. The desktop instance is the opposite
+ * case: it lives inside `aria-hidden`, where a tab stop would be a worse
+ * violation than the one it fixes, so it takes neither.
+ */
+function LivePreview({ view, draft, headingId, scrollable = false }) {
   const preview = useMemo(() => previewView({ view, draft }), [view, draft]);
   if (!preview) return null;
   return (
-    <div className="chpe-preview" data-testid="profile-preview">
+    <div
+      className="chpe-preview"
+      data-testid="profile-preview"
+      {...(scrollable ? { tabIndex: 0, role: "region", "aria-label": "Live preview of your profile" } : {})}
+    >
       <ProfileBannerBand
         availability={preview.identity.bannerAvailability}
         descriptor={preview.identity.bannerDescriptor}
@@ -82,7 +94,7 @@ function LivePreview({ view, draft, headingId }) {
           <div className="chp-columns">
             <div className="chp-column-voice">
               <ProfileVoice bio={preview.content.bio} availability={preview.content.bioAvailability} />
-              <ProfileLedger view={preview} />
+              <ProfileFacts view={preview} />
             </div>
             <ProfileMusicPanel music={preview.content.music} availability={preview.content.musicAvailability} />
           </div>
@@ -199,7 +211,7 @@ export default function ProfileEditor({
         </div>
 
         {narrowMode === "preview" ? (
-          <LivePreview view={view} draft={draft} headingId={headingId} />
+          <LivePreview view={view} draft={draft} headingId={headingId} scrollable />
         ) : (
           <div className="chpe-accordions">
             {groups.map((group) => {
@@ -268,18 +280,34 @@ export default function ProfileEditor({
             ))}
           </div>
 
-          {groups.map((group) => (
-            <div
-              key={group}
-              role="tabpanel"
-              id={`${tabsId}-panel-${group}`}
-              aria-labelledby={`${tabsId}-tab-${group}`}
-              hidden={activeTab !== group}
-              className="chpe-panel"
-            >
-              {activeTab === group ? <GroupBody group={group} {...groupProps} /> : null}
-            </div>
-          ))}
+          {/* The tab strip above stays fixed; only the active panel scrolls, so
+              the inspector has exactly one scroll owner and the group controls
+              never disappear under a region boundary.
+
+              It carries its own tab stop because it must still be scrollable
+              when nothing inside it is: the authority-lost state disables every
+              control while deliberately keeping the draft readable, and without
+              this the member could see the top of their own text and have no
+              keyboard way to reach the rest of it. */}
+          <div
+            className="chpe-inspector-scroll"
+            tabIndex={0}
+            role="region"
+            aria-label="Profile settings"
+          >
+            {groups.map((group) => (
+              <div
+                key={group}
+                role="tabpanel"
+                id={`${tabsId}-panel-${group}`}
+                aria-labelledby={`${tabsId}-tab-${group}`}
+                hidden={activeTab !== group}
+                className="chpe-panel"
+              >
+                {activeTab === group ? <GroupBody group={group} {...groupProps} /> : null}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 

@@ -17,6 +17,10 @@ import { materializeContract } from "../state/designStudioMaterializer.js";
 import { createStudioCopy } from "../state/designStudioCopy.js";
 import { createRuntimeTargetAuthority } from "./runtimeTargetAuthority.js";
 import { createProductionRuntimeAuthorities } from "./productionRuntimeAuthorities.mjs";
+import {
+  runTargetAuthorityRequest,
+  shouldRequestTargetAuthority,
+} from "./targetAuthorityDemand.mjs";
 
 function classify(error) {
   const status = Number(error?.response?.status || 0);
@@ -28,16 +32,18 @@ function classify(error) {
   };
 }
 
+// A notice still fills the plate, so it inherits the Studio's own chrome rather
+// than rendering unstyled inside a Command-shaped panel.
 function RuntimeNotice({ message, onClose, onRetry }) {
   return (
-    <div className="st" data-studio-runtime-notice>
+    <div className="dsx" data-studio-runtime-notice>
       <div className="st-canvasmsg full" role="status">
         <div className="g" aria-hidden="true">◫</div>
         <h2>Design Studio is unavailable</h2>
         <p>{message}</p>
         <div className="row">
-          {onRetry && <button type="button" className="st-barbtn" onClick={onRetry}>RETRY</button>}
-          <button type="button" className="st-barbtn" onClick={onClose}>CLOSE</button>
+          {onRetry && <button type="button" className="st-barbtn" onClick={onRetry}>Retry</button>}
+          <button type="button" className="st-barbtn" onClick={onClose}>Close</button>
         </div>
       </div>
     </div>
@@ -55,8 +61,16 @@ export default function DesignStudioRuntime({
   const [bootstrap, setBootstrap] = useState(null);
   const [failure, setFailure] = useState(null);
   const [targetPages, setTargetPages] = useState({});
+  const [targetAuthorityStates, setTargetAuthorityStates] = useState({});
   const targetRequests = useRef(new Map());
+  const targetAuthorityStatesRef = useRef({});
   const generationRef = useRef(generation);
+
+  const publishTargetAuthorityState = useCallback((surfaceKey, nextState) => {
+    const next = { ...targetAuthorityStatesRef.current, [surfaceKey]: nextState };
+    targetAuthorityStatesRef.current = next;
+    setTargetAuthorityStates(next);
+  }, []);
 
   useEffect(() => {
     generationRef.current = generation;
@@ -64,6 +78,9 @@ export default function DesignStudioRuntime({
       request.controller.abort();
     }
     targetRequests.current.clear();
+    targetAuthorityStatesRef.current = {};
+    setTargetAuthorityStates({});
+    setTargetPages({});
     if (descriptorAuthorized !== true || !Number.isSafeInteger(Number(verseId)) || Number(verseId) < 1) {
       setFailure({
         code: "descriptor_required",
@@ -76,7 +93,6 @@ export default function DesignStudioRuntime({
     const activeGeneration = generation;
     setBootstrap(null);
     setFailure(null);
-    setTargetPages({});
     client.bootstrap(verseId, { signal: controller.signal })
       .then((next) => {
         if (controller.signal.aborted || activeGeneration !== generation) return;
@@ -147,27 +163,38 @@ export default function DesignStudioRuntime({
     return match ? match.key : null;
   }, [contract, previewRegistry]);
 
-  const loadTargets = useCallback((surfaceKey) => {
-    if (!bootstrap || targetPages[surfaceKey] || targetRequests.current.has(surfaceKey)) return;
+  const loadTargets = useCallback((surfaceKey, { retry = false } = {}) => {
+    const pending = targetRequests.current.has(surfaceKey);
+    if (
+      !bootstrap
+      || targetPages[surfaceKey]
+      || !shouldRequestTargetAuthority({
+        currentState: targetAuthorityStatesRef.current[surfaceKey],
+        pending,
+        retry,
+      })
+    ) return;
     const controller = new AbortController();
     const request = { controller, generation };
     targetRequests.current.set(surfaceKey, request);
-    client.listTargets(verseId, { surfaceKey, signal: controller.signal })
-      .then((page) => {
-        if (
-          !controller.signal.aborted
-          && generationRef.current === request.generation
-        ) {
-          setTargetPages((current) => ({ ...current, [surfaceKey]: page }));
-        }
-      })
-      .catch(() => {})
+    runTargetAuthorityRequest({
+      load: () => client.listTargets(verseId, { surfaceKey, signal: controller.signal }),
+      signal: controller.signal,
+      isCurrent: () => generationRef.current === request.generation,
+      isOnline: () => typeof navigator === "undefined" ? true : navigator.onLine,
+      onPage: (page) => setTargetPages((current) => ({ ...current, [surfaceKey]: page })),
+      onState: (nextState) => publishTargetAuthorityState(surfaceKey, nextState),
+    })
       .finally(() => {
         if (targetRequests.current.get(surfaceKey) === request) {
           targetRequests.current.delete(surfaceKey);
         }
       });
-  }, [bootstrap, client, generation, targetPages, verseId]);
+  }, [bootstrap, client, generation, publishTargetAuthorityState, targetPages, verseId]);
+
+  const retryTargets = useCallback((surfaceKey) => {
+    loadTargets(surfaceKey, { retry: true });
+  }, [loadTargets]);
 
   useEffect(() => () => {
     for (const request of targetRequests.current.values()) request.controller.abort();
@@ -247,7 +274,9 @@ export default function DesignStudioRuntime({
       eligibility="production"
       initialOverrideDocument={bootstrap.overrideDocument}
       persistence={persistence}
+      targetAuthorityStates={targetAuthorityStates}
       onSectionDemand={loadTargets}
+      onTargetRetry={retryTargets}
       onClose={onClose}
     />
   );

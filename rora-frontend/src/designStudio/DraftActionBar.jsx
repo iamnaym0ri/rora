@@ -1,26 +1,85 @@
-// Variant Layer — Design Studio DS-R4 — action bar, review, and discard.
+// Variant Layer — Design Studio — action bar, review dialog and discard dialog.
+//
+// One message block and two buttons. The message is the single place the Studio
+// states what is true right now: how much is local, what is blocking, or which
+// recovery step is safe. Every recoverable failure keeps the draft — none of
+// these states is ever reached by throwing the user's work away.
 
 import { useEffect, useRef } from "react";
 
-const APPLY_LABELS = Object.freeze({
-  idle: "REVIEW CHANGES",
-  reviewing: "REVIEWING…",
-  ready: "REVIEW READY",
-  applying: "APPLYING…",
-  accepted: "APPLIED",
-  replayed: "APPLIED · REPLAY SAFE",
-  conflict: "RELOAD REQUIRED",
-  blocked: "APPLY BLOCKED",
-  offline: "OFFLINE",
-  rate_limited: "TRY AGAIN LATER",
-  dependency_unavailable: "TEMPORARILY UNAVAILABLE",
-  error: "REVIEW AGAIN",
+// Each entry is [tone, headline, sub-line]. The sub-line is the safe next step,
+// never a restatement of the headline.
+const APPLY_COPY = Object.freeze({
+  reviewing: ["warn", "Reviewing with the server", "Zero-write dry run. Nothing is applied yet."],
+  ready: ["warn", "Server review passed", "Confirm to create one new design revision."],
+  applying: ["warn", "Applying one design revision", "Waiting for the server to accept."],
+  accepted: ["ok", "Design changes applied to this Verse", "A new revision was created. Your Studio is clean again."],
+  replayed: ["ok", "These changes were already applied safely", "The server replayed your idempotency key instead of writing twice."],
+  conflict: ["bad", "This Verse’s design changed elsewhere", "Reload the latest design before applying. Your local draft is preserved."],
+  offline: ["bad", "You are offline", "Your local preview is preserved and nothing can be applied."],
+  rate_limited: ["warn", "Too many review requests", "Wait a moment, then request review again. Your draft is untouched."],
+  dependency_unavailable: ["bad", "Design Studio is temporarily unavailable", "Your local preview is preserved. Nothing was applied."],
+  stale_binding: ["bad", "The design contract changed", "Close and reopen Design Studio. Your draft cannot cross a contract change."],
+  blocked: ["bad", "The server found a blocking issue", "Nothing was applied. Your local preview is preserved."],
+  error: ["bad", "The server could not review these changes", "Your local preview is preserved. Try review again."],
 });
+
+const RELOAD_STATES = new Set(["conflict", "stale_binding"]);
+
+export function draftBarMessage({
+  applyStatus,
+  applyMessage,
+  issueCount,
+  indeterminateCount,
+  dirty,
+  draftLabel,
+  localChangeCount,
+  persistence,
+}) {
+  const copy = APPLY_COPY[applyStatus];
+  if (copy) {
+    return { tone: copy[0], head: copy[1], sub: applyMessage || copy[2] };
+  }
+  if (issueCount > 0) {
+    return {
+      tone: "bad",
+      head: `${issueCount} check${issueCount > 1 ? "s" : ""} failing`,
+      sub: "Fix or reset the flagged values — review is blocked until every check passes.",
+    };
+  }
+  if (indeterminateCount > 0) {
+    return {
+      tone: "warn",
+      head: indeterminateCount > 1
+        ? `${indeterminateCount} values cannot be certified`
+        : "One value cannot be certified",
+      sub: "A non-opaque paint has no provable contrast bound. Review stays blocked.",
+    };
+  }
+  if (dirty) {
+    return {
+      tone: "",
+      head: `${draftLabel} · local preview`,
+      sub: localChangeCount > 0
+        ? `${localChangeCount} coordinate${localChangeCount > 1 ? "s" : ""} set. Nothing is applied until you review.`
+        : "Nothing is applied until you review.",
+    };
+  }
+  return {
+    tone: "",
+    head: "Recipe default",
+    sub: persistence
+      ? "No local changes. Pick a preset, or open a surface and change one value."
+      : "Local preview only — this fixture never touches a live Verse.",
+  };
+}
 
 export function DraftActionBar({
   dirty,
   issueCount,
   indeterminateCount,
+  localChangeCount = 0,
+  draftLabel = "Custom",
   onDiscard,
   compact = false,
   persistence = null,
@@ -29,88 +88,91 @@ export function DraftActionBar({
   onReview,
   onReload,
 }) {
-  // The truth line is the same truth at every width; only its length changes,
-  // because a wrapped six-line paragraph in a 40px bar helps nobody.
-  const localMessage = compact
-    ? (issueCount > 0
-      ? `${issueCount} CHECK${issueCount > 1 ? "S" : ""} FAILING`
-      : indeterminateCount > 0
-        ? "CONTRAST UNVERIFIABLE"
-        : dirty ? "PREVIEW CHANGES · NOT SAVED" : "LOCAL PREVIEW ONLY")
-    : issueCount > 0
-    ? `${issueCount} ACCESSIBILITY CHECK${issueCount > 1 ? "S" : ""} FAILING — A FUTURE APPLY STAYS BLOCKED`
-    : indeterminateCount > 0
-      ? "CONTRAST CANNOT BE VERIFIED FOR ONE VALUE — A FUTURE APPLY STAYS BLOCKED"
-      : dirty
-        ? "PREVIEW CHANGES · CHANGES ARE NOT SAVED · CLOSING CAN DISCARD THEM"
-        : "LOCAL PREVIEW · THIS FIXTURE NEVER TOUCHES A LIVE VERSE";
-  const message = applyMessage || localMessage;
-  const tone = issueCount > 0 || applyStatus === "blocked" || applyStatus === "conflict"
-    ? " bad"
-    : indeterminateCount > 0 || ["offline", "rate_limited", "dependency_unavailable", "error"]
-      .includes(applyStatus)
-      ? " warn"
-      : "";
+  const message = draftBarMessage({
+    applyStatus,
+    applyMessage,
+    issueCount,
+    indeterminateCount,
+    dirty,
+    draftLabel,
+    localChangeCount,
+    persistence,
+  });
   const busy = applyStatus === "reviewing" || applyStatus === "applying";
-  const disabled = !dirty
-    || issueCount > 0
-    || indeterminateCount > 0
-    || persistence?.online === false
-    || busy;
+  const blocked = issueCount > 0 || indeterminateCount > 0;
+  const reviewDisabled = !dirty
+    || blocked
+    || busy
+    || persistence?.online === false;
+
   return (
-    <footer className="st-bar">
-      <span className={`st-bar-l msg${tone}`} aria-live="polite">
-        <i aria-hidden="true" />
-        <span className="st-mono">{message}</span>
-      </span>
-      <span className="st-bar-sp" />
-      <button
-        type="button"
-        className="st-barbtn"
-        onClick={onDiscard}
-        disabled={!dirty}
-      >
-        {persistence ? "DISCARD CHANGES" : "DISCARD PREVIEW"}
-      </button>
+    <footer className="dsx-bar" data-landmark="region: draft actions" data-apply-status={applyStatus}>
+      <div className={`dsx-barmsg ${message.tone}`} role="status" aria-live="polite">
+        <b>{message.head}</b>
+        <span>{message.sub}</span>
+      </div>
+      {RELOAD_STATES.has(applyStatus) && onReload && (
+        <button type="button" className="dsx-btn ghostbad" onClick={onReload}>
+          Reload latest design
+        </button>
+      )}
+      {applyStatus === "offline" && onReload && (
+        <button type="button" className="dsx-btn" onClick={onReload}>
+          Retry connection
+        </button>
+      )}
+      {dirty && (
+        <button type="button" className="dsx-btn" onClick={onDiscard} disabled={busy}>
+          Discard
+        </button>
+      )}
       {persistence ? (
         <button
           type="button"
-          className="st-barbtn future"
-          disabled={disabled}
-          onClick={applyStatus === "conflict" ? onReload : onReview}
+          className="dsx-btn primary"
+          disabled={reviewDisabled}
+          onClick={onReview}
         >
-          {APPLY_LABELS[applyStatus] || APPLY_LABELS.idle}
+          {busy ? "Reviewing…" : compact ? "Review" : "Review & apply"}
         </button>
       ) : (
         <span
-          className="st-barbtn future"
+          className="dsx-btn primary"
           role="button"
           aria-disabled="true"
           tabIndex={-1}
           title="This isolated fixture has no persistence authority"
         >
-          {compact ? "APPLY · AUTHORITY REQUIRED" : "APPLY TO VERSE · AUTHORITY REQUIRED"}
+          {compact ? "Authority required" : "Apply · authority required"}
         </span>
       )}
     </footer>
   );
 }
 
-export function ApplyReviewDialog({ review, onCancel, onConfirm }) {
-  const confirmRef = useRef(null);
+// ── Dialogs ─────────────────────────────────────────────────────────────────
+// Both render inside the plate and own the active layer while they are open:
+// focus is trapped in them, Escape answers them, and the underlying content is
+// inert. They are unmounted when closed.
+
+function useDialogLayer(onDismiss, initialFocusRef) {
   const dialogRef = useRef(null);
-  useEffect(() => { confirmRef.current?.focus(); }, []);
+  useEffect(() => { initialFocusRef.current?.focus(); }, [initialFocusRef]);
   useEffect(() => {
+    const node = dialogRef.current;
+    if (!node) return undefined;
     const onKeyDown = (event) => {
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
-        onCancel();
+        onDismiss();
         return;
       }
       if (event.key !== "Tab") return;
-      const focusable = dialogRef.current?.querySelectorAll("button");
-      if (!focusable || focusable.length === 0) return;
+      const focusable = [...node.querySelectorAll(
+        'button:not([disabled]),a[href],input:not([disabled]),[tabindex]:not([tabindex="-1"])',
+      )];
+      if (focusable.length === 0) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (event.shiftKey && document.activeElement === first) {
@@ -121,95 +183,114 @@ export function ApplyReviewDialog({ review, onCancel, onConfirm }) {
         first.focus();
       }
     };
-    document.addEventListener("keydown", onKeyDown, true);
-    return () => document.removeEventListener("keydown", onKeyDown, true);
-  }, [onCancel]);
+    node.addEventListener("keydown", onKeyDown);
+    return () => node.removeEventListener("keydown", onKeyDown);
+  }, [onDismiss]);
+  return dialogRef;
+}
+
+const REVIEW_ROW_LIMIT = 7;
+
+export function ApplyReviewDialog({ review, revision, onCancel, onConfirm, applying = false }) {
+  const confirmRef = useRef(null);
+  const dialogRef = useDialogLayer(onCancel, confirmRef);
+  const surfaces = review.affectedSurfaces || [];
+  const rows = surfaces.slice(0, REVIEW_ROW_LIMIT);
+  const overflow = surfaces.length - rows.length;
   return (
-    <>
-      <div className="st-scrim" onClick={onCancel} aria-hidden="true" />
+    <div
+      className="dsx-dlg"
+      onMouseDown={(event) => { if (event.target === event.currentTarget) onCancel(); }}
+    >
       <div
-        className="st-dlg"
+        className="dsx-dlgcard"
         role="alertdialog"
         aria-modal="true"
-        aria-labelledby="st-apply-title"
-        aria-describedby="st-apply-body"
+        aria-labelledby="dsx-apply-title"
+        aria-describedby="dsx-apply-body"
         ref={dialogRef}
       >
-        <h2 id="st-apply-title">Apply these design changes?</h2>
-        <p id="st-apply-body">
-          The server reviewed {review.operationCount} change
-          {review.operationCount === 1 ? "" : "s"} across{" "}
-          {review.affectedSurfaces?.length || 0} surface
-          {review.affectedSurfaces?.length === 1 ? "" : "s"} and{" "}
-          {review.affectedTargets?.length || 0} target
-          {review.affectedTargets?.length === 1 ? "" : "s"}.
-          Applying creates one new Verse design revision.
+        <h2 id="dsx-apply-title">
+          Apply {review.operationCount} change{review.operationCount === 1 ? "" : "s"} to this Verse
+        </h2>
+        {applying && <div className="dsx-progress"><i /></div>}
+        <p id="dsx-apply-body">
+          The server dry run passed with zero writes. Applying creates <b>one</b> new
+          design revision
+          {revision !== undefined && revision !== null && (
+            <> from revision <span className="mono">r-{revision}</span></>
+          )}
+          . Every member of this Verse sees the result.
         </p>
-        <div className="row">
-          <button type="button" onClick={onCancel}>Keep editing</button>
-          <button type="button" onClick={onConfirm} ref={confirmRef}>Apply to Verse</button>
+        {rows.length > 0 && (
+          <div className="dsx-dlglist">
+            {rows.map((surfaceKey) => (
+              <div className="dsx-dlgrow" key={surfaceKey}>
+                <span className="s">{surfaceKey}</span>
+                <span className="v">
+                  {review.affectedTargets?.length === 1 ? "1 target" : `${review.affectedTargets?.length || 0} targets`}
+                </span>
+              </div>
+            ))}
+            {overflow > 0 && (
+              <div className="dsx-dlgrow">
+                <span className="s">&nbsp;</span>
+                <span className="v">and {overflow} more surface{overflow > 1 ? "s" : ""}</span>
+              </div>
+            )}
+          </div>
+        )}
+        <div className="dsx-dlgact">
+          <button type="button" className="dsx-btn" onClick={onCancel} disabled={applying}>
+            Keep editing
+          </button>
+          <button
+            type="button"
+            className="dsx-btn primary"
+            onClick={onConfirm}
+            ref={confirmRef}
+            disabled={applying}
+          >
+            {applying ? "Applying…" : "Confirm and apply"}
+          </button>
         </div>
       </div>
-    </>
+    </div>
   );
 }
 
 export function DiscardDialog({ onKeep, onDiscard }) {
   const keepRef = useRef(null);
-  const dialogRef = useRef(null);
-
-  useEffect(() => {
-    keepRef.current?.focus();
-  }, []);
-
-  // The dialog is the topmost layer: it traps focus until it is answered, and
   // Escape means "keep editing", never "throw the work away".
-  useEffect(() => {
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        onKeep();
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const focusable = dialogRef.current?.querySelectorAll("button");
-      if (!focusable || focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", onKeyDown, true);
-    return () => document.removeEventListener("keydown", onKeyDown, true);
-  }, [onKeep]);
-
+  const dialogRef = useDialogLayer(onKeep, keepRef);
   return (
-    <>
-      <div className="st-scrim" onClick={onKeep} aria-hidden="true" />
+    <div
+      className="dsx-dlg"
+      onMouseDown={(event) => { if (event.target === event.currentTarget) onKeep(); }}
+    >
       <div
-        className="st-dlg"
+        className="dsx-dlgcard"
         role="alertdialog"
         aria-modal="true"
-        aria-labelledby="st-dlg-title"
-        aria-describedby="st-dlg-body"
+        aria-labelledby="dsx-discard-title"
+        aria-describedby="dsx-discard-body"
         ref={dialogRef}
       >
-        <h2 id="st-dlg-title">Discard this preview?</h2>
-        <p id="st-dlg-body">
-          Your changes were never saved anywhere — they exist only in this Studio session.
-          Closing now throws them away and the Verse stays exactly as it was.
+        <h2 id="dsx-discard-title">Discard your local preview?</h2>
+        <p id="dsx-discard-body">
+          Your changes were never saved anywhere — they exist only in this Studio
+          session. Discarding returns the Studio to the recipe default, and the
+          Verse stays exactly as it was.
         </p>
-        <div className="row">
-          <button type="button" onClick={onKeep} ref={keepRef}>Keep editing</button>
-          <button type="button" className="danger" onClick={onDiscard}>Discard preview</button>
+        <div className="dsx-dlgact">
+          <button type="button" className="dsx-btn" onClick={onKeep} ref={keepRef}>
+            Keep editing
+          </button>
+          <button type="button" className="dsx-btn ghostbad" onClick={onDiscard}>
+            Discard changes
+          </button>
         </div>
       </div>
-    </>
+    </div>
   );
 }

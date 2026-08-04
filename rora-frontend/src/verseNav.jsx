@@ -50,6 +50,7 @@ import {
   createDesignStudioRuntimeLaunch,
   isLegacyChannelHubDesignIntentRetired,
 } from "./main/utils/channelHubDesignAuthority.js";
+import { DESIGN_STUDIO_SHELL } from "./main/utils/designStudioOverlayShell.mjs";
 import "./verses/aestheticPhone/verse-aesthetic-phone.css";
 import "./verseNav.css";
 
@@ -2875,16 +2876,9 @@ export default function VerseNav() {
           patchState({
             overlayOverride: {
               type: "designStudioRuntime",
-              shell: {
-                variant: "modal",
-                backdrop: "none",
-                width: "100vw",
-                maxWidth: "100vw",
-                height: "100dvh",
-                maxHeight: "100dvh",
-                className: "v-overlay-panel--design-studio",
-                ariaLabel: "Design Studio",
-              },
+              // The Studio adopts the Command Panel's own plate rather than the
+              // whole viewport: it is opened from Command and belongs to it.
+              shell: { ...DESIGN_STUDIO_SHELL },
               props: {
                 descriptor: launch.descriptor,
                 canonicalVerseId: launch.canonicalVerseId,

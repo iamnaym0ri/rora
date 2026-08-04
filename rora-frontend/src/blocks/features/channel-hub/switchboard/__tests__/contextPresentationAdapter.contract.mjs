@@ -71,8 +71,76 @@ check("people active presence is a distinct, recomputed group", () => {
 check("people row carries no private field", () => {
   const view = derivePeopleView(paneFor("people"));
   const blob = JSON.stringify(view.members).toLowerCase();
-  for (const banned of ["http", "@", "avatar", "url", "email", "expiresat"]) {
+  // `avatar` is no longer a banned token — the row now legitimately carries a
+  // safe avatar descriptor, and the assertion below proves its exact shape
+  // rather than asserting the word is missing. Every ban that names an actual
+  // private value is unchanged, and `http` is the load-bearing one: it is what
+  // keeps a third-party or absolute media URL out of a fifty-member roster.
+  for (const banned of ["http", "@", "url", "email", "expiresat"]) {
     assert.ok(!blob.includes(banned), `people row leaked "${banned}"`);
+  }
+});
+// Avatar coverage builds its own pane rather than adding descriptors to the
+// shared browser fixture — see the note in contextSystems.contract.mjs.
+const GATE_ID = "00000000-0000-4000-8000-00000000a001";
+function paneWithAvatar(avatar) {
+  const pane = paneFor("people");
+  const row = pane.data.members[0];
+  row.avatarAvailable = true;
+  if (avatar === null) delete row.avatar;
+  else row.avatar = avatar;
+  return { pane, subaccountId: row.subaccountId };
+}
+const safeAvatar = () => ({
+  resourceId: GATE_ID,
+  renditionKey: "avatar.sq",
+  src: `/verses/41/resources/${GATE_ID}/renditions/avatar.sq`,
+  focalPoint: { x: 0.5, y: 0.25 },
+});
+const memberIn = (pane, subaccountId) =>
+  derivePeopleView(pane).members.find((member) => member.subaccountId === subaccountId);
+
+check("people avatar is the safe gate descriptor and nothing more", () => {
+  const { pane, subaccountId } = paneWithAvatar(safeAvatar());
+  const member = memberIn(pane, subaccountId);
+  assert.deepEqual(
+    Object.keys(member.avatar).sort(),
+    ["focalPoint", "renditionKey", "resourceId", "src"],
+    "avatar descriptor carries an unexpected key",
+  );
+  assert.match(
+    member.avatar.src,
+    /^\/verses\/\d+\/resources\/[0-9a-f-]{36}\/renditions\/avatar\.sq$/,
+  );
+});
+check("an extra key upstream is rebuilt away, not forwarded", () => {
+  const { pane, subaccountId } = paneWithAvatar({ ...safeAvatar(), storagePath: "bucket/secret.png" });
+  const member = memberIn(pane, subaccountId);
+  assert.equal(member.avatar.storagePath, undefined);
+  assert.doesNotMatch(JSON.stringify(member), /storagePath|bucket/i);
+});
+check("availability WITHOUT a descriptor never yields a picture", () => {
+  // The historical-media member: the server says they have an avatar and the
+  // roster still refuses to name a location for it.
+  const { pane, subaccountId } = paneWithAvatar(null);
+  assert.equal(memberIn(pane, subaccountId).avatar, null);
+});
+check("a descriptor WITHOUT the availability flag is dropped", () => {
+  const { pane, subaccountId } = paneWithAvatar(safeAvatar());
+  pane.data.members[0].avatarAvailable = false;
+  assert.equal(memberIn(pane, subaccountId).avatar, null);
+});
+check("a spoofed avatar source is dropped, not rendered", () => {
+  for (const hostile of [
+    "https://evil.example/steal.png",
+    "//evil.example/steal.png",
+    "data:image/svg+xml;base64,AAAA",
+    "javascript:alert(1)",
+    "/verses/41/resources/../../secret",
+    "",
+  ]) {
+    const { pane, subaccountId } = paneWithAvatar({ ...safeAvatar(), src: hostile });
+    assert.equal(memberIn(pane, subaccountId).avatar, null, `hostile source survived: ${hostile}`);
   }
 });
 

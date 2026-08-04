@@ -4809,6 +4809,20 @@ body.is-aesthetic-tablet-ui .aprof__feed .aprof__mediaStats{
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
+/* Design Studio is opened from Command and adopts Command's plate, so it takes
+ * the same chrome. The one intentional divergence is the bed: #08090B rather
+ * than #000, so the interior reads as a workspace and not as a command list. */
+.v-overlay-panel--design-studio {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  border-color: rgba(255, 255, 255, 0.14);
+  background: #08090b;
+  box-shadow:
+    0 24px 90px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
 /* Popover tweaks */
 .v-overlay-root.variant-popover{
   place-items: start;   /* stop “centered modal” vibes */
@@ -17139,7 +17153,7 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
     place-items: end stretch;
     padding: 0 0 var(--mobile-keyboard-inset, 0px);
   }
-  .rora-verse-runtime.is-phone .v-overlay-root.variant-modal > .v-overlay-panel:not(.v-overlay-ch-account):not(.v-overlay-panel--verse-owner):not(.v-overlay-panel--command-panel),
+  .rora-verse-runtime.is-phone .v-overlay-root.variant-modal > .v-overlay-panel:not(.v-overlay-ch-account):not(.v-overlay-panel--verse-owner):not(.v-overlay-panel--command-panel):not(.v-overlay-panel--design-studio),
   .rora-verse-runtime.is-phone .v-overlay-root.variant-popover > .v-overlay-panel {
     position: relative !important;
     left: auto !important;
@@ -17166,6 +17180,28 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
   }
 
   .rora-verse-runtime.is-phone .v-overlay-root.variant-modal > .v-overlay-panel.v-overlay-panel--command-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: calc(100dvh - var(--verse-safe-top, 0px) - var(--verse-safe-bottom, 0px) - 12px) !important;
+    max-height: calc(100dvh - var(--verse-safe-top, 0px) - var(--verse-safe-bottom, 0px) - 12px) !important;
+    margin: 0 !important;
+    place-self: stretch !important;
+    border-radius: 4px !important;
+    overflow: hidden;
+  }
+
+  /* Design Studio takes the Command Panel's phone sheet exactly: a full-bleed
+   * safe-area plate inset 6px, not the generic bottom sheet. */
+  .rora-verse-runtime.is-phone .v-overlay-root.variant-modal:has(> .v-overlay-panel--design-studio) {
+    place-items: center stretch;
+    padding:
+      calc(var(--verse-safe-top, 0px) + 6px)
+      max(6px, env(safe-area-inset-right, 0px))
+      calc(var(--verse-safe-bottom, 0px) + 6px)
+      max(6px, env(safe-area-inset-left, 0px));
+  }
+
+  .rora-verse-runtime.is-phone .v-overlay-root.variant-modal > .v-overlay-panel.v-overlay-panel--design-studio {
     width: 100% !important;
     max-width: 100% !important;
     height: calc(100dvh - var(--verse-safe-top, 0px) - var(--verse-safe-bottom, 0px) - 12px) !important;

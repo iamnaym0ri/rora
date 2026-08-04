@@ -44,7 +44,14 @@
   display: flex;
   flex-direction: column;
   width: min(880px, calc(100vw - 48px));
-  max-height: min(88vh, 960px);
+  /* Taller, and bounded by the viewport rather than by a number that pretends
+     to know how tall a profile is. `min-height` gives a sparse profile a
+     composed plate instead of a business card; it is a FLOOR, not a fixed
+     height, so a profile with nothing in it still stops at ~520px rather than
+     stretching into 900px of empty canvas. Content past the floor grows the
+     plate until the viewport bound takes over and the body scrolls. */
+  min-height: min(520px, 82vh);
+  max-height: min(92vh, 1080px);
   overflow: hidden auto;
   overscroll-behavior: contain;
   background: var(--sbw-panel, #151516);
@@ -99,9 +106,26 @@
 
 .chp-banner {
   position: relative;
-  height: 172px;
+  height: 196px;
   overflow: hidden;
   background: var(--sbw-sunken, #080809);
+}
+
+/* The dissolve into the canvas. It ends ON the panel colour rather than on a
+   translucent black, so the banner and the plate meet with no visible seam
+   whatever the member's paint is doing underneath. Confined to the lower half
+   so the image itself is still legible where anyone actually looks at it. */
+.chp-banner-fade {
+  position: absolute;
+  inset: 40% 0 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(21, 21, 22, 0) 0%,
+    rgba(21, 21, 22, 0.34) 46%,
+    rgba(21, 21, 22, 0.82) 78%,
+    var(--sbw-panel, #151516) 100%
+  );
 }
 
 .chp-banner-img {
@@ -180,19 +204,23 @@
 .chp-identity {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 18px;
+  gap: 20px;
   align-items: end;
-  margin-top: -46px;
+  margin-top: -50px;
 }
 
+/* Truly circular in every profile presentation — view, live preview, and the
+   media specimen in the editor all resolve to this one rule. `overflow: visible`
+   is deliberate: the presence dot has to sit ON the rim, so the IMAGE carries
+   its own 50% radius rather than being clipped by the frame. */
 .chp-avatar {
   position: relative;
-  width: 104px;
-  height: 104px;
+  width: 116px;
+  height: 116px;
   overflow: visible;
   background: var(--sbw-elevated, #1a1a1c);
-  border: 2px solid var(--sbw-panel, #151516);
-  border-radius: 32px;
+  border: 3px solid var(--sbw-panel, #151516);
+  border-radius: 50%;
   box-shadow: var(--sbw-shadow);
 }
 
@@ -201,7 +229,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 30px;
+  object-position: 50% 50%;
+  border-radius: 50%;
 }
 
 .chp-avatar-letter {
@@ -210,14 +239,17 @@
   width: 100%;
   height: 100%;
   font-family: var(--sbw-font-domain);
-  font-size: 42px;
+  font-size: 46px;
   color: var(--sbw-text-dim);
 }
 
+/* Inset onto the rim rather than hung off the corner: a dot at `-2px` on a
+   square was flush, but on a circle it floats free of the edge and reads as a
+   detached bead. 8% of the diameter puts it back on the 45° rim at any size. */
 .chp-presence {
   position: absolute;
-  right: -2px;
-  bottom: -2px;
+  right: 6%;
+  bottom: 2%;
   width: 20px;
   height: 20px;
   background: var(--sbw-live, #84d6a4);
@@ -253,29 +285,25 @@
   word-break: break-word;
 }
 
-.chp-chips {
+/* One line of words instead of a row of competing outlines. Each fact keeps its
+   own tint so the colour still reinforces the word, but no fact is boxed, so
+   none of them outranks the name above. */
+.chp-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
+  align-items: baseline;
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--sbw-text-mute);
 }
 
-/* Tinted outlines only. A solid role pill would compete with the accent. */
-.chp-chip {
-  padding: 3px 9px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--sbw-text-dim);
-  background: transparent;
-  border: 1px solid var(--sbw-line-strong);
-  border-radius: var(--sbw-r-pill, 999px);
-}
-
-.chp-chip[data-role="owner"] { color: var(--sbw-gold); border-color: rgba(220, 171, 94, 0.42); }
-.chp-chip[data-role="moderator"] { color: var(--sbw-rose); border-color: rgba(208, 112, 138, 0.42); }
-.chp-chip[data-role="you"] { color: var(--sbw-ember); border-color: rgba(240, 122, 75, 0.42); }
-.chp-chip[data-role="presence"] { color: var(--sbw-live); border-color: rgba(132, 214, 164, 0.42); }
-.chp-chip[data-role="restricted"] { color: var(--sbw-danger); border-color: rgba(224, 97, 110, 0.42); }
+.chp-meta-sep { margin: 0 7px; color: var(--sbw-text-faint); }
+.chp-meta-fact { font-weight: 500; color: var(--sbw-text-dim); }
+.chp-meta-fact[data-tone="owner"] { color: var(--sbw-gold); }
+.chp-meta-fact[data-tone="moderator"] { color: var(--sbw-rose); }
+.chp-meta-fact[data-tone="you"] { color: var(--sbw-ember); }
+.chp-meta-fact[data-tone="presence"] { color: var(--sbw-live); }
+.chp-meta-fact[data-tone="restricted"] { color: var(--sbw-danger); }
 
 /* ── Columns ───────────────────────────────────────────────────────────── */
 
@@ -308,6 +336,18 @@
 
 .chp-stamp[data-tone="mute"] { color: var(--sbw-text-mute); }
 
+/* Section headings a person would say out loud — "About", "Listening to" —
+   rather than the mono system stamps that made the surface read as a console.
+   They are real headings, so the profile now has a navigable outline. */
+.chp-section-label {
+  margin: 0 0 9px;
+  font-family: var(--sbw-font-ui, inherit);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--sbw-text-mute);
+}
+
 .chp-bio {
   margin: 0;
   font-size: 14.5px;
@@ -337,42 +377,33 @@
   width: fit-content;
 }
 
-/* ── Ledger ────────────────────────────────────────────────────────────── */
+/* ── Membership facts ──────────────────────────────────────────────────── */
 
-.chp-ledger { margin-top: auto; }
-
-.chp-ledger-rows {
-  display: grid;
-  gap: 1px;
-  margin: 0;
-  overflow: hidden;
-  background: var(--sbw-line-soft);
-  border: 1px solid var(--sbw-line);
-  border-radius: var(--sbw-r-md, 11px);
+/* Hairline separation, not a container. The old boxed table gave three short
+   strings the visual weight of the biography beside them; a rule and a line of
+   quiet text says the same thing and stops competing. */
+.chp-facts {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--sbw-line);
 }
 
-.chp-ledger-row {
+.chp-facts-list {
   display: flex;
-  gap: 12px;
-  justify-content: space-between;
-  padding: 9px 12px;
-  background: rgba(21, 21, 22, 0.72);
-}
-
-.chp-ledger-row dt {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--sbw-text-faint);
-}
-
-.chp-ledger-row dd {
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 0;
   margin: 0;
-  font-family: var(--sbw-font-mono);
-  font-size: 11.5px;
-  color: var(--sbw-text-dim);
-  text-align: right;
+  list-style: none;
+}
+
+.chp-fact {
+  font-size: 12.5px;
+  color: var(--sbw-text-mute);
   overflow-wrap: anywhere;
 }
+
+.chp-fact[data-tone="caution"] { color: var(--sbw-gold); }
 
 /* ── Listening ─────────────────────────────────────────────────────────── */
 
@@ -533,15 +564,17 @@
 
 /* ── Skeleton / tombstone ──────────────────────────────────────────────── */
 
+/* The skeleton has to promise the composition it is loading INTO — a round
+   avatar under a 196px banner — or the first paint visibly re-shapes. */
 .chp-skeleton { padding: 0 0 24px; }
-.chp-skeleton-banner { height: 172px; background: #0f0f11; }
+.chp-skeleton-banner { height: 196px; background: #0f0f11; }
 .chp-skeleton-avatar {
-  width: 104px;
-  height: 104px;
-  margin: -46px 0 18px 28px;
+  width: 116px;
+  height: 116px;
+  margin: -50px 0 18px 28px;
   background: #17171a;
-  border: 2px solid var(--sbw-panel);
-  border-radius: 32px;
+  border: 3px solid var(--sbw-panel);
+  border-radius: 50%;
 }
 .chp-skeleton-line {
   height: 12px;
@@ -609,12 +642,12 @@
   .chp-columns { grid-template-columns: 1fr 264px; gap: 22px; }
 }
 
-/* 768 — single column; listening drops below the voice; banner 150. */
+/* 768 — single column; listening drops below the voice; banner 168. */
 @media (max-width: 900px) {
-  .chp-banner { height: 150px; }
+  .chp-banner { height: 168px; }
   .chp-columns { grid-template-columns: 1fr; gap: 20px; }
   .chp-column-voice { min-height: 0; }
-  .chp-ledger { margin-top: 0; }
+  .chp-facts { margin-top: 0; }
   /* Touch targets grow on tablet and below. */
   .chp-btn { min-height: 44px; padding: 11px 16px; }
   .chp-close { width: 44px; height: 44px; }
@@ -631,13 +664,16 @@
     border: 0;
     border-radius: 20px 20px 0 0;
   }
-  .chp-banner { height: 132px; }
+  .chp-banner { height: 146px; }
   .chp-plate-body { padding: 0 18px 24px; }
-  .chp-identity { grid-template-columns: auto 1fr; gap: 14px; margin-top: -34px; }
-  .chp-avatar { width: 78px; height: 78px; border-radius: 24px; }
-  .chp-avatar-img { border-radius: 22px; }
-  .chp-avatar-letter { font-size: 30px; }
+  .chp-identity { grid-template-columns: auto 1fr; gap: 15px; margin-top: -38px; }
+  .chp-avatar { width: 86px; height: 86px; }
+  .chp-avatar-letter { font-size: 32px; }
+  .chp-presence { width: 17px; height: 17px; border-width: 2.5px; }
   .chp-name { font-size: 27px; }
+  /* The plate is already the full sheet here; a min-height on top of that would
+     fight `height: 100dvh` for control of the same box. */
+  .chp-panel { min-height: 0; }
 }
 
 /* 320 — the name wraps, the identifier wraps, actions stack full width, and

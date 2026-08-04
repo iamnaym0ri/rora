@@ -17,6 +17,10 @@ import {
   createPreviewViewModel,
 } from "../core/previewViewModel.mjs";
 import {
+  declaredPreviewFrames,
+  declaredPreviewStates,
+} from "../core/previewNavigation.mjs";
+import {
   createEmptyPresentationOverrides,
   parseLocalPresentationDraft,
 } from "../../../../backend-logic/verseArch/configCore/presentationOverridesSchema.js";
@@ -147,6 +151,21 @@ await test("preview factory is exact, frozen, and production excludes test entri
     () => production.get(definition.key),
     (error) => error?.code === "unknown_preview_key",
   );
+});
+
+await test("preview navigation exposes every declared frame and state in canonical order", () => {
+  const production = createDesignPreviewRegistry({
+    catalogProjection: projection,
+    eligibility: "production",
+  });
+  for (const entry of [...registry.list(), ...production.list()]) {
+    const frames = declaredPreviewFrames(entry);
+    const states = declaredPreviewStates(entry);
+    assert.deepEqual(frames, entry.supportedFrames, `${entry.key} frame parity`);
+    assert.deepEqual(states, entry.supportedStates, `${entry.key} state parity`);
+    assert.equal(Object.isFrozen(frames), true);
+    assert.equal(Object.isFrozen(states), true);
+  }
 });
 
 await test("fixture factory is byte-deterministic, bounded, and synthetic-only", () => {
@@ -287,4 +306,3 @@ if (failed) {
   process.stderr.write(`Failures: ${failures.join(", ")}\n`);
   process.exitCode = 1;
 }
-

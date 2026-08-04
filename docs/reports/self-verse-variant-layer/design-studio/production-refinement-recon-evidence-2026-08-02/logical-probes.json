@@ -1,0 +1,46 @@
+{
+  "capturedAt": "2026-08-02",
+  "sourceRevision": "9ba86246ee5c6268e1ccfb835d26352107c189ee",
+  "method": "Read-only direct module probes with injected in-memory fixtures; no HTTP request, database call, Config Core mutation, dry-run endpoint, apply endpoint, or rollback endpoint was invoked.",
+  "rollbackCombinedSurfaceProbe": {
+    "storedDelta": {
+      "surfaceKey": "verse_shell",
+      "propertyKey": "compactBackground",
+      "value": "#EAEDF3"
+    },
+    "binding": {
+      "recipeKey": "channel_hub",
+      "recipeVersion": "1",
+      "contractHash": "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c"
+    },
+    "rollbackValidatorResult": {
+      "accepted": true,
+      "validatedScopeCount": 1,
+      "validatedSurfaces": ["verse_shell"]
+    },
+    "currentRuntimeProjectionResult": {
+      "verse_shell": "accepted",
+      "stage": "rejected"
+    },
+    "interpretation": "The rollback validator projects only delta-owned surfaces. The compact background can therefore be accepted without re-projecting Stage, although the frozen contract declares Stage channelTitleColor against verse_shell.compactBackground at 4.5:1.",
+    "productionMutationPerformed": false
+  },
+  "previewEnvelopeProbe": {
+    "declaredFrameCount": 7,
+    "visibleFrameButtonCount": 4,
+    "directlyRequestedFramesRendered": 7,
+    "hiddenFrameButtonCount": 3,
+    "declaredStateCount": 20,
+    "visibleStateButtonCount": 7,
+    "directlyRequestedStatesRendered": 20,
+    "hiddenStateButtonCount": 13,
+    "pageErrors": 0,
+    "interpretation": "The registry accepts and renders the declared URLs, but PreviewCanvas priority selection prevents a user from choosing the full declared envelope through the UI."
+  },
+  "targetAuthorityFailurePathProbe": {
+    "sourceObservation": "DesignStudioRuntime catches target-authority rejection and substitutes no state transition or user-facing error.",
+    "currentProductionImpact": "Latent: the frozen Channel Hub contract uses Verse scope only on all eight surfaces.",
+    "futureContractImpact": "A group/entity-scoped production contract can silently lose target choices while the server still fails closed.",
+    "productionMutationPerformed": false
+  }
+}

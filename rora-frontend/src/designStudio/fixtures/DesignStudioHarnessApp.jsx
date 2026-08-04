@@ -17,6 +17,11 @@ import {
 } from "../core/logic/presentationOverridesSchema.mjs";
 import { FIXTURE_CONTRACTS, buildFixtureScene } from "./studioFixtureScenes.js";
 import { FIXTURE_MARKER } from "./previewContent.js";
+import {
+  DESIGN_STUDIO_PLATE,
+  DESIGN_STUDIO_SHELL,
+} from "../../main/utils/designStudioOverlayShell.mjs";
+import "./designStudioHarnessPlate.css";
 
 function readScene(search) {
   const params = new URLSearchParams(search || "");
@@ -38,10 +43,70 @@ function readScene(search) {
     previewState: value("state", "default"),
     compare: value("compare") === "1",
     dialogOpen: value("dialog") === "1",
-    phoneStage: value("stage", "list"),
-    forcedViewport: value("viewport"),
+    task: value("task", "preview"),
+    // A composition override, for pinning a board to one mode regardless of the
+    // plate the emulated viewport happens to produce.
+    forcedMode: value("mode"),
+    // The plate is the production shape and therefore the default. `plate=0`
+    // renders the Studio bare, to isolate an interior defect from its plate.
+    plate: value("plate") !== "0",
     persistenceMode: value("persistence"),
+    targetAuthorityMode: value("targetAuthority"),
   };
+}
+
+// The production shape: the Studio is an overlay panel inside the Verse runtime,
+// not a page. Sizing comes from the SAME shell constant `verseNav.jsx` opens the
+// real Studio with, so the harness cannot certify a plate production never gets.
+function PlateHost({ enabled, children }) {
+  const [phone, setPhone] = useState(() => (typeof window === "undefined"
+    ? false
+    : window.innerWidth <= DESIGN_STUDIO_PLATE.phoneMaxWidth));
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const sync = () => setPhone(window.innerWidth <= DESIGN_STUDIO_PLATE.phoneMaxWidth);
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, []);
+
+  if (!enabled) {
+    return (
+      <div className="dsx-harness-bare" data-harness data-fixture-marker={FIXTURE_MARKER}>
+        {children}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`dsx-harness-runtime${phone ? " is-phone" : ""}`}
+      data-harness
+      data-fixture-marker={FIXTURE_MARKER}
+    >
+      <div
+        className="v-overlay-root variant-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label={DESIGN_STUDIO_SHELL.ariaLabel}
+      >
+        <div className="v-overlay-backdrop backdrop-blur" />
+        <div
+          className="v-overlay-panel v-overlay-panel--design-studio"
+          data-design-studio-plate
+          style={{
+            width: DESIGN_STUDIO_SHELL.width,
+            maxWidth: DESIGN_STUDIO_SHELL.maxWidth,
+            height: DESIGN_STUDIO_SHELL.height,
+            maxHeight: DESIGN_STUDIO_SHELL.maxHeight,
+          }}
+        >
+          {children}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function DesignStudioHarnessApp({ search = typeof window === "undefined" ? "" : window.location.search }) {
@@ -49,6 +114,7 @@ export function DesignStudioHarnessApp({ search = typeof window === "undefined" 
   const [events, setEvents] = useState([]);
   const [closed, setClosed] = useState(false);
   const persistenceCalls = useRef([]);
+  const targetAuthorityRetries = useRef([]);
 
   const fixture = useMemo(
     () => buildFixtureScene({ contractKey: scene.contractKey, fault: scene.fault }),
@@ -118,6 +184,7 @@ export function DesignStudioHarnessApp({ search = typeof window === "undefined" 
       controlLoaders: fixture.controlLoaders.invocations(),
       previewLoaders: fixture.previewLoaders.invocations?.() || [],
       persistenceCalls: [...persistenceCalls.current],
+      targetAuthorityRetries: [...targetAuthorityRetries.current],
     });
     return () => { delete window.__designStudioR3Log; };
   }, [fixture, events]);
@@ -134,7 +201,7 @@ export function DesignStudioHarnessApp({ search = typeof window === "undefined" 
   }
 
   return (
-    <div className="st-harness" data-harness data-fixture-marker={FIXTURE_MARKER}>
+    <PlateHost enabled={scene.plate}>
       <DesignStudioOverlay
         contract={fixture.contract}
         materialized={fixture.materialized}
@@ -147,11 +214,21 @@ export function DesignStudioHarnessApp({ search = typeof window === "undefined" 
         compositionPreviewKey={fixture.compositionPreviewKey}
         eligibility="test"
         initialScene={scene}
-        forcedViewport={scene.forcedViewport}
+        forcedMode={scene.forcedMode}
         persistence={persistence}
+        targetAuthorityStates={scene.targetAuthorityMode === "unavailable" && scene.sectionId
+          ? {
+              [scene.sectionId]: {
+                status: "unavailable",
+                code: "dependency_unavailable",
+                message: "Authorized targets could not be loaded. Your local draft is preserved.",
+              },
+            }
+          : {}}
+        onTargetRetry={(surfaceKey) => targetAuthorityRetries.current.push(surfaceKey)}
         onEvent={(event) => setEvents((log) => [...log.slice(-199), event])}
         onClose={() => setClosed(true)}
       />
-    </div>
+    </PlateHost>
   );
 }

@@ -1,11 +1,36 @@
 import { z } from "zod";
 
+import { PROFILE_MEDIA_RENDITIONS } from "../profile/profileMedia.js";
+
 export const CHANNEL_HUB_CONTEXT_VERSION = 1;
 
 const positiveId = z.number().int().positive().safe();
 const uuid = z.string().uuid();
 const isoTimestamp = z.string().datetime({ offset: true });
 const boundedText = (max) => z.string().min(1).max(max);
+
+// A roster avatar is a Resource identity plus the same-origin authenticated
+// gate that serves it — never a bucket, object key, storage URL, public URL,
+// signed URL, token, or checksum. `src` is constrained to the exact gate path
+// shape, so a historical third-party URL is not merely discouraged here: it is
+// unrepresentable, and an attempt to project one fails the schema outright
+// rather than reaching fifty members' worth of readers.
+const renditionGatePath = z.string().max(512).regex(
+  /^\/verses\/\d+\/resources\/[0-9a-f-]{36}\/renditions\/[A-Za-z0-9._-]{1,64}$/,
+  "A roster avatar source must be the authenticated rendition gate path",
+);
+
+const focalPoint = z.object({
+  x: z.number().min(0).max(1),
+  y: z.number().min(0).max(1),
+}).strict();
+
+const rosterAvatarSchema = z.object({
+  resourceId: uuid,
+  renditionKey: z.literal(PROFILE_MEDIA_RENDITIONS.AVATAR),
+  src: renditionGatePath,
+  focalPoint: focalPoint.optional(),
+}).strict();
 
 const profileIntentSchema = z.object({
   intent: z.literal("open_profile"),
@@ -49,6 +74,11 @@ export const channelHubPeopleContextSchema = z.object({
     subaccountId: positiveId,
     displayName: boundedText(96).optional(),
     avatarAvailable: z.boolean(),
+    // Present ONLY when `avatarAvailable` is true AND the stored value is
+    // Resource-backed. A member with a historical avatar is `avatarAvailable`
+    // with no descriptor: they have a picture, and this surface has no safe way
+    // to show it. Absent means initials — never "go find it some other way".
+    avatar: rosterAvatarSchema.optional(),
     role: z.enum(["owner", "moderator", "member"]),
     membershipState: z.literal("active"),
     isSelf: z.boolean(),

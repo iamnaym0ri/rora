@@ -22,6 +22,16 @@ import {
 import { parseSealedShapeContractSnapshot } from "../core/logic/shapeContractSchema.mjs";
 import { createProductionRegistryCatalogProjection } from "../core/registryCatalog.mjs";
 import { createProductionRuntimeAuthorities } from "../runtime/productionRuntimeAuthorities.mjs";
+import { createRuntimeTargetAuthority } from "../runtime/runtimeTargetAuthority.js";
+import {
+  TARGET_AUTHORITY_STATUS,
+  runTargetAuthorityRequest,
+  shouldRequestTargetAuthority,
+  surfaceRequiresTargetAuthority,
+  targetAuthorityFailureState,
+  targetAuthorityPageState,
+} from "../runtime/targetAuthorityDemand.mjs";
+import { materializeTargets } from "../state/designStudioMaterializer.js";
 
 const VERSE_ID = 151;
 const ROUTE_SLUG = "chatc";
@@ -137,4 +147,100 @@ assert.ok(runtimeAuthorities.safeProfileVocabulary["freshness.profileRevision"])
 assert.equal(runtimeAuthorities.safeProfileVocabulary["viewer.availableActions"], undefined);
 process.stdout.write("  ✓ runtime revalidation accepts the complete registered profile vocabulary only\n");
 
-process.stdout.write("\n5 passed, 0 failed\n");
+assert.equal(surfaceRequiresTargetAuthority({ declaredScopeIds: ["surface", "verse"] }), false);
+assert.equal(surfaceRequiresTargetAuthority({ declaredScopeIds: ["verse", "entity:channel"] }), true);
+assert.equal(shouldRequestTargetAuthority({ currentState: null, pending: false }), true);
+assert.equal(shouldRequestTargetAuthority({
+  currentState: { status: TARGET_AUTHORITY_STATUS.LOADING },
+  pending: true,
+}), false);
+assert.equal(shouldRequestTargetAuthority({
+  currentState: { status: TARGET_AUTHORITY_STATUS.UNAVAILABLE },
+  pending: false,
+  retry: true,
+}), true);
+process.stdout.write("  ✓ target demand is limited to dynamic scopes and one pending request\n");
+
+const responseMatrix = [
+  [{ response: { status: 401 } }, "unauthorized"],
+  [{ response: { status: 403 } }, "forbidden"],
+  [{ response: { status: 404 } }, "not_found"],
+  [{ response: { status: 429 } }, "rate_limited"],
+  [{ code: "ERR_NETWORK" }, "offline"],
+  [new Error("private dependency detail"), "dependency_unavailable"],
+];
+for (const [error, code] of responseMatrix) {
+  const failureState = targetAuthorityFailureState(error);
+  assert.equal(failureState.status, TARGET_AUTHORITY_STATUS.UNAVAILABLE);
+  assert.equal(failureState.code, code);
+  assert.doesNotMatch(failureState.message, /private dependency detail/);
+}
+assert.equal(targetAuthorityPageState({ items: [], nextCursor: null }).status, "empty");
+assert.equal(targetAuthorityPageState({
+  items: [{ scope: { kind: "entity", entityKind: "channel", entityId: "fixture" } }],
+  nextCursor: null,
+}).status, "ready");
+assert.equal(targetAuthorityPageState({ items: "not-a-page" }).code, "invalid_response");
+process.stdout.write("  ✓ target pages and 401/403/404/rate/offline/dependency failures map honestly\n");
+
+const lifecycleStates = [];
+const loadedPages = [];
+const draftSentinel = Object.freeze({ operations: Object.freeze([]) });
+await runTargetAuthorityRequest({
+  load: async () => ({
+    items: [{ scope: { kind: "group", groupKind: "room", groupId: "fixture" } }],
+    nextCursor: null,
+  }),
+  signal: new AbortController().signal,
+  isCurrent: () => true,
+  onPage: (page) => loadedPages.push(page),
+  onState: (nextState) => lifecycleStates.push(nextState.status),
+});
+assert.deepEqual(lifecycleStates, ["loading", "ready"]);
+assert.equal(loadedPages.length, 1);
+assert.deepEqual(draftSentinel.operations, []);
+
+let releaseStale;
+const stalePage = new Promise((resolve) => { releaseStale = resolve; });
+const staleStates = [];
+let current = true;
+const staleRun = runTargetAuthorityRequest({
+  load: () => stalePage,
+  signal: new AbortController().signal,
+  isCurrent: () => current,
+  onPage: () => assert.fail("a stale page must not publish"),
+  onState: (nextState) => staleStates.push(nextState.status),
+});
+current = false;
+releaseStale({ items: [], nextCursor: null });
+assert.equal(await staleRun, null);
+assert.deepEqual(staleStates, ["loading"]);
+
+let releaseAborted;
+const abortedPage = new Promise((resolve) => { releaseAborted = resolve; });
+const abortedController = new AbortController();
+const abortedStates = [];
+const abortedRun = runTargetAuthorityRequest({
+  load: () => abortedPage,
+  signal: abortedController.signal,
+  isCurrent: () => true,
+  onPage: () => assert.fail("an aborted page must not publish"),
+  onState: (nextState) => abortedStates.push(nextState.status),
+});
+abortedController.abort();
+releaseAborted({ items: [], nextCursor: null });
+assert.equal(await abortedRun, null);
+assert.deepEqual(abortedStates, ["loading"]);
+
+const unavailableAuthority = createRuntimeTargetAuthority({});
+const unavailableTargets = materializeTargets({
+  surface: {
+    surfaceKey: "future_surface",
+    targetScopes: [{ kind: "entity", entityKind: "channel" }],
+  },
+  targetAuthority: unavailableAuthority,
+});
+assert.deepEqual(unavailableTargets.targets, []);
+process.stdout.write("  ✓ ready/stale lifecycles preserve drafts and unavailable authority emits no target\n");
+
+process.stdout.write("\n8 passed, 0 failed\n");

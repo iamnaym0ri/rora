@@ -55,21 +55,39 @@
   text-align: center;
 }
 
-/* ── Avatar tile (shared; deterministic initials, no image) ────────────── */
+/* ── Avatar tile (shared; a real picture, or deterministic initials) ───── */
 .sbw-avatar {
   position: relative; flex: 0 0 auto;
   display: grid; place-items: center;
-  border-radius: 99px;
+  /* The box is sized and painted identically whether a picture arrives, fails,
+   * or never existed — so a late decode, a 403 from the rendition gate, and a
+   * member with no avatar at all produce the same geometry and the row never
+   * reflows underneath the reader. */
+  overflow: hidden;
+  border-radius: 50%;
   background: var(--sbw-elevated);
   border: 1px solid var(--sbw-line-strong);
   color: var(--sbw-text-dim);
   font-family: var(--sbw-font-mono); font-weight: 600;
 }
+.sbw-avatar-img {
+  display: block;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  border-radius: 50%;
+}
+/* A picture supplies its own edge; the tinted initials border would read as a
+ * ring drawn around someone's face. */
+.sbw-avatar[data-picture="true"] { border-color: var(--sbw-line); background: var(--sbw-sunken); }
+
 /* `xs` is the wall node's inline-stream face. The stream row grows with it so
- * the sender remains readable without turning the card into a profile rail. */
+ * the sender remains readable without turning the card into a profile rail.
+ * `sm` and `md` are the People faces: both were sized for two mono glyphs, and
+ * a real photograph needs more than that to be a face rather than a dot. */
 .sbw-avatar-xs { width: 20px; height: 20px; font-size: 8px; }
-.sbw-avatar-sm { width: 22px; height: 22px; font-size: 8.5px; }
-.sbw-avatar-md { width: 32px; height: 32px; font-size: 11px; }
+.sbw-avatar-sm { width: 26px; height: 26px; font-size: 9px; }
+.sbw-avatar-md { width: 38px; height: 38px; font-size: 12px; }
 .sbw-avatar-lg { width: 40px; height: 40px; font-size: 13px; }
 .sbw-avatar[data-hue="1"] { border-color: #4a6b58; color: var(--sbw-live); }
 .sbw-avatar[data-hue="2"] { border-color: #6a5a37; color: var(--sbw-gold); }
@@ -90,7 +108,24 @@
 }
 .sbw-presence-live-dot { width: 7px; height: 7px; border-radius: 99px; background: var(--sbw-live); box-shadow: 0 0 6px rgba(132, 214, 164, 0.6); }
 .sbw-people-active { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.sbw-people-active-item { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 3px; border-radius: 99px; background: var(--sbw-live-wash); border: 1px solid rgba(132, 214, 164, 0.2); }
+.sbw-people-active-item { list-style: none; }
+/* The chip IS the trigger, so the whole chip carries the wash, the border and
+ * the touch floor — not an inner button inside a decorated shell, which would
+ * put a second focusable box inside the visible one. */
+.sbw-people-active-item > * {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 34px;
+  padding: 3px 11px 3px 3px;
+  border-radius: 99px;
+  background: var(--sbw-live-wash);
+  border: 1px solid rgba(132, 214, 164, 0.2);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  width: fit-content;
+}
+.sbw-people-active-btn { cursor: pointer; }
+.sbw-people-active-btn:hover { border-color: rgba(132, 214, 164, 0.46); background: var(--sbw-elevated); }
 .sbw-people-active-name { font-size: 11.5px; color: var(--sbw-text-dim); }
 .sbw-people-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .sbw-people-row { list-style: none; }

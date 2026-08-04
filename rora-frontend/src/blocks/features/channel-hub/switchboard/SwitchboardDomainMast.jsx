@@ -20,9 +20,55 @@
 // inconsistency; the mast reserves room for the global puck instead
 // (`.sbw-mast` padding-inline-end in switchboard.mast.css).
 
+import { useEffect, useRef, useState } from "react";
 import { UserPlus, Circle, Users, FileText, Pin, X } from "lucide-react";
 import SwitchboardControl from "./SwitchboardControl.jsx";
 import { presenceActiveCount } from "./switchboardViewModel.js";
+
+// Matches --sbw-motion. A number, because a transitionend/animationend listener
+// on a conditionally-rendered node is exactly the thing that strands an element
+// on screen forever when the animation is suppressed (reduced motion, a
+// background tab, a test runner with animations disabled).
+const ISLAND_MOTION_MS = 200;
+
+/**
+ * Keep the island mounted through its exit.
+ *
+ * Appearing is free — a newly mounted node can animate itself in. Leaving is
+ * not: the moment channel scope goes away the island's props are gone, so
+ * without this it vanished between two frames while everything around it
+ * animated. The phase drives the animation and the retained snapshot keeps the
+ * island showing what it showed a moment ago, rather than blanking to "This
+ * channel" on the way out.
+ */
+function useIslandPresence(present, snapshot) {
+  const [phase, setPhase] = useState(present ? "entering" : "absent");
+  const retained = useRef(snapshot);
+  const wasPresent = useRef(present);
+  if (present) retained.current = snapshot;
+
+  useEffect(() => {
+    // Only a real change of presence does any work. Mounting already resolved
+    // its own phase above, so this deliberately schedules NOTHING on mount or
+    // unmount — the R6B stress proof counts render commits across twenty full
+    // subtree remounts, and a state update that merely re-confirms what the
+    // initializer already decided is twenty avoidable commits.
+    if (wasPresent.current === present) return undefined;
+    wasPresent.current = present;
+    if (present) {
+      setPhase("entering");
+      return undefined;
+    }
+    setPhase("leaving");
+    // The enter animation is `both`-filled and rests on the element's normal
+    // appearance, so "entering" is a safe terminal phase and needs no timer to
+    // clear it. Only the exit needs one, because something has to unmount.
+    const timer = setTimeout(() => setPhase("absent"), ISLAND_MOTION_MS);
+    return () => clearTimeout(timer);
+  }, [present]);
+
+  return { mounted: present || phase === "leaving", phase, snapshot: retained.current };
+}
 
 function ContextToggle({ id, icon, label, active, onOpenContext }) {
   const Ico = icon;
@@ -61,6 +107,13 @@ export default function SwitchboardDomainMast({
     onOpenContext
     && (available.people || available.material || available.reference)
   );
+  const island = useIslandPresence(hasContextIsland, { available, contextTitle });
+  // While leaving, the island renders what it last showed. Its controls are made
+  // inert by CSS `pointer-events` and by disabling them here, so an exiting
+  // island can never take a click meant for the surface reclaiming its space.
+  const leaving = island.phase === "leaving";
+  const islandAvailable = leaving ? island.snapshot.available : available;
+  const islandTitle = leaving ? island.snapshot.contextTitle : contextTitle;
 
   return (
     <header className={`sbw-mast ${compact ? "sbw-mast-compact" : ""}`.trim()}>
@@ -103,19 +156,27 @@ export default function SwitchboardDomainMast({
         </div>
       </div>
 
-      {hasContextIsland && (
-        <div className="sbw-ctxisland" data-open={openContext ? "true" : "false"}>
-          <p className="sbw-ctxisland-title" title={contextTitle || undefined}>
-            {contextTitle || "This channel"}
+      {island.mounted && (
+        <div
+          className="sbw-ctxisland"
+          data-open={openContext ? "true" : "false"}
+          data-phase={island.phase}
+          // An island on its way out is decoration, not content: it is already
+          // gone as far as assistive technology is concerned.
+          aria-hidden={leaving ? "true" : undefined}
+          inert={leaving ? "" : undefined}
+        >
+          <p className="sbw-ctxisland-title" title={islandTitle || undefined}>
+            {islandTitle || "This channel"}
           </p>
-          <div className="sbw-ctxisland-tools" role="group" aria-label={`Context panels for ${contextTitle || "this channel"}`}>
-            {available.people && (
+          <div className="sbw-ctxisland-tools" role="group" aria-label={`Context panels for ${islandTitle || "this channel"}`}>
+            {islandAvailable.people && (
               <ContextToggle id="people" icon={Users} label="People" active={openContext === "people"} onOpenContext={onOpenContext} />
             )}
-            {available.material && (
+            {islandAvailable.material && (
               <ContextToggle id="material" icon={FileText} label="Material" active={openContext === "material"} onOpenContext={onOpenContext} />
             )}
-            {available.reference && (
+            {islandAvailable.reference && (
               <ContextToggle id="reference" icon={Pin} label="Refer" active={openContext === "reference"} onOpenContext={onOpenContext} />
             )}
             <button

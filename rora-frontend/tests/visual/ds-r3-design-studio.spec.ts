@@ -1,12 +1,28 @@
 import { test, expect, Page } from "@playwright/test";
 
-// Variant Layer — Design Studio DS-R3 — browser certification.
+// Variant Layer — Design Studio — browser certification.
 //
 // Everything here runs against the real Studio components on the fixture
 // harness page (`designStudioHarness.html`), which is deliberately not a Vite
 // build input. The suite asserts behaviour rather than source strings: focus,
 // keyboard, lazy loading, scope, provenance, presets, paint editing, discard,
 // responsive recomposition and horizontal overflow.
+//
+// PORTED for the production realignment. Every behavioural assertion in the
+// DS-R3 original survives; only the selectors and the copy they read moved,
+// because the presentation was deliberately replaced. Three assertions changed
+// shape rather than target and each says why inline:
+//
+//   · frame/state navigation is now two grouped popovers, not two chip rows, so
+//     the envelope is counted inside the popover — the ONLY reason the original
+//     could not assert 7/20 was that the chip rows narrowed them (L-002);
+//   · the inspector-resize separator is gone. The inspector is a full-height
+//     column that cannot become a sliver, so there is no height left to drag.
+//     The stronger replacement lives in `ds-realignment-plate.spec.ts`, which
+//     asserts a floor on the inspector's width AND height at every target;
+//   · the phone two-stage list/edit flow became a design-map sheet plus a
+//     Preview/Edit task switch. The assertion — a draft survives navigating away
+//     and back on a phone — is unchanged.
 //
 // No network, auth, Supabase, Axios, realtime or Command call is made, and the
 // suite never touches a production route.
@@ -26,15 +42,29 @@ async function open(page: Page, query: Record<string, string> = {}) {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(scene(query), { waitUntil: "networkidle" });
   await expect(page.locator("[data-studio-root]")).toBeVisible();
+  // The composition resolves from the measured plate, so wait for it before
+  // asserting on anything the composition decides the existence of.
+  await expect(page.locator("[data-studio-root][data-mode]")).toBeVisible();
   return { requests, errors };
 }
 
 function row(page: Page, propertyKey: string) {
-  return page.locator(`.st-prop[data-property="${propertyKey}"]`);
+  return page.locator(`.dsx-prop[data-property="${propertyKey}"]`);
 }
+
+const status = (page: Page) => page.locator(".dsx-pill");
+const barMessage = (page: Page) => page.locator(".dsx-barmsg");
+const inspector = (page: Page) => page.locator(".dsx-insp");
 
 async function harnessLog(page: Page) {
   return page.evaluate(() => (window as any).__designStudioR3Log());
+}
+
+// Open a stage popover and return its listbox.
+async function openPicker(page: Page, name: "Frame" | "State" | "View") {
+  const trigger = page.locator(".dsx-tools .dsx-tool", { hasText: name }).first();
+  await trigger.click();
+  return page.locator('.dsx-pop[role="listbox"]');
 }
 
 // ── Pass 1 — shell, materialization, previews, isolation ────────────────────
@@ -46,7 +76,7 @@ test.describe("contract materialization", () => {
     await expect(sections).toHaveCount(9); // Presets + eight declared surfaces
     await expect(sections.nth(1)).toContainText("Verse");
     await expect(sections.nth(4)).toContainText("Channel cards");
-    await expect(page.locator(".st-dnote")).toContainText("29 VISUAL PROPERTIES");
+    await expect(page.locator(".dsx-railfoot")).toContainText("29 editable values");
     expect(errors).toEqual([]);
   });
 
@@ -57,23 +87,25 @@ test.describe("contract materialization", () => {
     await expect(sections.first()).toContainText("Note card");
     // Absent, not empty: there is no Presets row and no empty presets ceremony.
     await expect(page.locator('button[data-section="__presets__"]')).toHaveCount(0);
-    await expect(page.locator(".st-prop")).toHaveCount(4);
-    await expect(page.locator(".st-grp")).toHaveCount(3);
-    // The target selector collapses and stays visible rather than hiding truth.
-    const select = page.locator(".st-scope select");
-    await expect(select).toBeDisabled();
-    await expect(select).toHaveValue("verse:canvas");
+    await expect(page.locator(".dsx-prop")).toHaveCount(4);
+    await expect(page.locator(".dsx-propgroup")).toHaveCount(3);
+    // One declared target renders as one stated row, not a one-option selector
+    // pretending to be a choice — and it still names the scope it applies to.
+    await expect(page.locator(".dsx-targetsel")).toHaveCount(0);
+    const target = page.locator(".dsx-target");
+    await expect(target).toContainText("Applies to");
+    await expect(target.locator(".dsx-meta")).toContainText("1 OF 1");
   });
 
   test("selecting a section renders that surface's registry preview only", async ({ page }) => {
     await open(page);
     await page.locator('button[data-section="channel_node"]').click();
-    await expect(page.locator(".st-canvas")).toHaveAttribute(
+    await expect(page.locator(".dsx-stage")).toHaveAttribute(
       "data-preview-key",
       "synthetic.switchboard.preview.channel_node.v1",
     );
-    await expect(page.locator(".st-insp")).toHaveAttribute("aria-label", "Channel cards properties");
-    await expect(page.locator(".st-prop")).toHaveCount(12);
+    await expect(inspector(page)).toHaveAttribute("aria-label", "Channel cards properties");
+    await expect(page.locator(".dsx-prop")).toHaveCount(12);
   });
 
   test("only the requested preview chunk loads, never the whole registry", async ({ page }) => {
@@ -92,28 +124,29 @@ test.describe("contract materialization", () => {
 
   test("an unknown preview key degrades calmly and leaves the controls working", async ({ page }) => {
     await open(page, { fault: "missingPreview", section: "verse_shell" });
-    await expect(page.locator(".st-insp")).toBeVisible();
+    await expect(inspector(page)).toBeVisible();
     await expect(page.locator(".st-canvasmsg")).toContainText("No preview for this surface yet");
-    await expect(page.locator(".st-prop")).toHaveCount(2);
-    await expect(page.locator('button[data-section="verse_shell"] .own.warn')).toContainText("NO PREVIEW");
+    await expect(page.locator(".dsx-prop")).toHaveCount(2);
+    await expect(page.locator('button[data-section="verse_shell"] [data-no-preview]'))
+      .toContainText("No preview");
   });
 
   test("a missing loader offers retry without taking the shell down", async ({ page }) => {
     await open(page, { fault: "loaderFailure", section: "channel_node" });
     await expect(page.locator(".st-canvasmsg")).toContainText("could not be loaded");
     await expect(page.locator(".st-canvasmsg .st-barbtn")).toContainText("RETRY");
-    await expect(page.locator(".st-prop")).toHaveCount(12);
-    await expect(page.locator(".st-bar")).toBeVisible();
+    await expect(page.locator(".dsx-prop")).toHaveCount(12);
+    await expect(page.locator(".dsx-bar")).toBeVisible();
   });
 
   test("an unknown control key degrades exactly one row", async ({ page }) => {
     await open(page, { fault: "unknownControl", section: "channel_node" });
-    await expect(page.locator(".st-insp")).toBeVisible();
+    await expect(inspector(page)).toBeVisible();
     await expect(page.locator(".stc-res", { hasText: "CONTROL NOT AVAILABLE" })).toHaveCount(1);
-    await expect(page.locator(".st-prop")).toHaveCount(12);
+    await expect(page.locator(".dsx-prop")).toHaveCount(12);
     // A neighbouring row still edits.
     await row(page, "nodeRadius").locator('input[type="range"]').fill("16");
-    await expect(row(page, "nodeRadius").locator(".st-src")).toContainText("EDITED · PREVIEW");
+    await expect(row(page, "nodeRadius")).toHaveAttribute("data-source", "edited");
   });
 
   test("the Studio makes no network request of any kind", async ({ page }) => {
@@ -136,25 +169,91 @@ test.describe("contract materialization", () => {
 
   test("the fixture and scope tags are always standing", async ({ page }) => {
     await open(page, { section: "channel_node" });
-    await expect(page.locator(".st-fixtag")).toContainText("FIXTURE PREVIEW · LOCAL ONLY");
-    await expect(page.locator(".st-scopechip")).toContainText("PREVIEWING:");
+    await expect(page.locator(".dsx-truth")).toContainText("Fixture preview · local only");
+    await expect(page.locator(".dsx-scope")).toContainText("Previewing:");
+  });
+
+  test("every declared production frame and state is keyboard selectable without changing the draft", async ({ page }) => {
+    await open(page, { contract: "channelHub", section: "verse_shell" });
+
+    // The whole point of L-002: the navigation offers the preview's EXACT
+    // declared envelope. Seven frames and twenty states, none narrowed away.
+    const frameList = await openPicker(page, "Frame");
+    const frames = frameList.locator("[data-popover-option]");
+    await expect(frames).toHaveCount(7);
+    // The option's own label, not its whole row: each row also carries the
+    // presentation class the frame belongs to.
+    const frameLabels = await frames.locator(".lb").allInnerTexts();
+    await page.keyboard.press("Escape");
+
+    for (let index = 0; index < frameLabels.length; index += 1) {
+      const list = await openPicker(page, "Frame");
+      const option = list.locator("[data-popover-option]").nth(index);
+      await option.focus();
+      await option.press("Enter");
+      await expect(list).toHaveCount(0);
+      await expect(page.locator(".dsx-tools .dsx-tool").first()).toContainText(
+        frameLabels[index].trim(),
+      );
+    }
+
+    const stateList = await openPicker(page, "State");
+    const states = stateList.locator("[data-popover-option]");
+    await expect(states).toHaveCount(20);
+    const stateLabels = await states.locator(".lb").allInnerTexts();
+    await page.keyboard.press("Escape");
+
+    for (let index = 0; index < stateLabels.length; index += 1) {
+      const list = await openPicker(page, "State");
+      const option = list.locator("[data-popover-option]").nth(index);
+      await option.focus();
+      await option.press("Enter");
+      await expect(list).toHaveCount(0);
+      await expect(page.locator(".dsx-tools .dsx-tool").nth(1)).toContainText(
+        stateLabels[index].trim(),
+      );
+    }
+
+    // Twenty-seven navigations and not one draft event.
+    await expect(status(page)).toContainText("Recipe default");
+    await expect(page.locator(".st-canvasmsg")).toHaveCount(0);
+  });
+
+  test("target authority failure is explicit and offers retry without losing the draft", async ({ page }) => {
+    await open(page, {
+      section: "channel_node",
+      targetAuthority: "unavailable",
+    });
+    const notice = page.locator('[data-target-authority-status="unavailable"]');
+    await expect(notice).toContainText("Your local draft is preserved");
+    await row(page, "nodeRadius").locator('input[type="range"]').fill("16");
+    await expect(status(page)).toContainText("Custom");
+    await notice.getByRole("button", { name: "Retry target load" }).click();
+    await expect.poll(async () => (await harnessLog(page)).targetAuthorityRetries)
+      .toEqual(["channel_node"]);
+    await expect(status(page)).toContainText("Custom");
   });
 
   test("the isolated fixture has no Apply authority or click path", async ({ page }) => {
     await open(page);
-    const apply = page.locator(".st-barbtn.future");
-    await expect(apply).toContainText("APPLY TO VERSE · AUTHORITY REQUIRED");
+    const apply = page.locator(".dsx-bar .dsx-btn.primary");
+    await expect(apply).toContainText("Apply · authority required");
     await expect(apply).toHaveAttribute("aria-disabled", "true");
     // "Saved" and "applied" may never be claimed. The only permitted use of the
     // word is the denial the action bar makes.
-    await expect(page.locator(".st-bar .st-mono"))
-      .toContainText("LOCAL PREVIEW · THIS FIXTURE NEVER TOUCHES A LIVE VERSE");
+    await expect(barMessage(page))
+      .toContainText("Local preview only — this fixture never touches a live Verse");
     await page.locator('[data-preset="switchboard.preset.midnight.v1"]').click();
-    await expect(page.locator(".st-bar .st-mono")).toContainText("CHANGES ARE NOT SAVED");
+    await expect(barMessage(page)).toContainText("Nothing is applied until you review");
     const body = await page.locator("[data-studio-root]").innerText();
     // Only the sanctioned denials may use the word at all; anything left after
     // removing them would be a claim the Studio cannot make.
-    const denials = [/NOTHING IS SAVED/gi, /CHANGES ARE NOT SAVED/gi, /never saved anywhere/gi];
+    const denials = [
+      /nothing is saved/gi,
+      /never saved anywhere/gi,
+      /nothing is applied until you review/gi,
+      /apply · authority required/gi,
+    ];
     const claims = denials.reduce((text, pattern) => text.replace(pattern, ""), body);
     expect(claims).not.toMatch(/\bsaved\b/i);
     expect(claims).not.toMatch(/\bapplied\b/i);
@@ -168,11 +267,13 @@ test.describe("controls and local drafts", () => {
   test("a solid colour edit previews locally and shows its provenance", async ({ page }) => {
     await open(page, { section: "channel_node" });
     const target = row(page, "nodeBackground");
-    await expect(target.locator(".st-src")).toContainText("RECIPE BASE");
+    await expect(target).toHaveAttribute("data-source", "base");
+    await expect(target.locator(".dsx-src")).toContainText("Base");
     await target.locator(".stc-hex input").fill("#1B2333");
-    await expect(target.locator(".st-src")).toContainText("EDITED · PREVIEW");
-    await expect(page.locator(".st-status")).toContainText("CUSTOM");
-    await expect(page.locator('button[data-section="channel_node"] .dd')).toBeVisible();
+    await expect(target).toHaveAttribute("data-source", "edited");
+    await expect(target.locator(".dsx-src")).toContainText("Custom");
+    await expect(status(page)).toContainText("Custom");
+    await expect(page.locator('button[data-section="channel_node"] [data-dirty-mark]')).toBeVisible();
   });
 
   test("an invalid colour is refused at the field and emits no operation", async ({ page }) => {
@@ -180,8 +281,8 @@ test.describe("controls and local drafts", () => {
     const target = row(page, "nodeBackground");
     await target.locator(".stc-hex input").fill("#ZZZ");
     await expect(target.locator(".st-vmsg.bad")).toContainText("#RRGGBB");
-    await expect(target.locator(".st-src")).toContainText("RECIPE BASE");
-    await expect(page.locator(".st-status")).toContainText("RECIPE DEFAULT");
+    await expect(target).toHaveAttribute("data-source", "base");
+    await expect(status(page)).toContainText("Recipe default");
   });
 
   test("an out-of-bounds number is refused rather than silently clamped", async ({ page }) => {
@@ -189,16 +290,16 @@ test.describe("controls and local drafts", () => {
     const target = row(page, "nodeRadius");
     await target.locator(".stc-num input").fill("99");
     await expect(target.locator(".st-vmsg.bad")).toContainText("maximum");
-    await expect(target.locator(".st-src")).toContainText("RECIPE BASE");
+    await expect(target).toHaveAttribute("data-source", "base");
   });
 
   test("reset is deletion that reveals the next authoritative layer", async ({ page }) => {
     await open(page, { section: "channel_node" });
     const target = row(page, "nodeRadius");
     await target.locator('input[type="range"]').fill("18");
-    await expect(target.locator(".st-src")).toContainText("EDITED · PREVIEW");
-    await target.locator(".st-reset").click();
-    await expect(target.locator(".st-src")).toContainText("RECIPE BASE");
+    await expect(target).toHaveAttribute("data-source", "edited");
+    await target.locator(".dsx-propreset").click();
+    await expect(target).toHaveAttribute("data-source", "base");
     await expect(target.locator(".stc-num input")).toHaveValue("11");
   });
 
@@ -221,7 +322,7 @@ test.describe("controls and local drafts", () => {
 
   test("scope is explicit: switching target is non-destructive", async ({ page }) => {
     await open(page, { section: "channel_node" });
-    const select = page.locator(".st-scope select");
+    const select = page.locator(".dsx-targetsel");
     await expect(select.locator("option")).toHaveCount(4);
     await select.selectOption({ index: 1 });
     await row(page, "nodeRadius").locator('input[type="range"]').fill("18");
@@ -235,16 +336,16 @@ test.describe("controls and local drafts", () => {
 
   test("a property that refuses the selected target disables with a reason", async ({ page }) => {
     await open(page, { section: "channel_node" });
-    await page.locator(".st-scope select").selectOption({ index: 3 });
+    await page.locator(".dsx-targetsel").selectOption({ index: 3 });
     const refused = row(page, "nodeElevation");
-    await expect(refused).toHaveClass(/dis/);
-    await expect(refused.locator(".st-phelp.refused")).toContainText("Switch the target above");
+    await expect(refused).toHaveClass(/off/);
+    await expect(refused.locator(".dsx-msg.info")).toContainText("Switch the target above");
   });
 
-  test("the canvas repeats the selected target so scope is never ambient", async ({ page }) => {
+  test("the stage repeats the selected target so scope is never ambient", async ({ page }) => {
     await open(page, { section: "channel_node" });
-    await page.locator(".st-scope select").selectOption({ index: 3 });
-    await expect(page.locator(".st-scopechip")).toContainText("THIS CHANNEL");
+    await page.locator(".dsx-targetsel").selectOption({ index: 3 });
+    await expect(page.locator(".dsx-scope")).toContainText("This channel");
   });
 });
 
@@ -314,45 +415,50 @@ test.describe("surface paint editor", () => {
     await open(page, { section: "floor" });
     const paint = row(page, "floorSurface");
     await paint.locator('.stc-seg button:has-text("LINEAR")').click();
-    await paint.locator('.stc-hex input').first().fill("#000000");
+    await paint.locator(".stc-hex input").first().fill("#000000");
     await paint.locator(".stc-stop").nth(1).click();
-    await paint.locator('.stc-hex input').first().fill("#FFFFFF");
+    await paint.locator(".stc-hex input").first().fill("#FFFFFF");
     await row(page, "roomHeadingColor").locator(".stc-hex input").fill("#767676");
-    await expect(row(page, "roomHeadingColor").locator(".st-vmsg.bad"))
-      .toContainText("Minimum guaranteed contrast");
-    await expect(page.locator(".st-status")).toContainText("CHECK");
-    await expect(page.locator(".st-bar .st-mono")).toContainText("A FUTURE APPLY STAYS BLOCKED");
-    await expect(page.locator('button[data-section="floor"] .iss')).toBeVisible();
+    await expect(row(page, "roomHeadingColor").locator(".dsx-msg.bad"))
+      .toContainText("minimum guaranteed contrast");
+    await expect(status(page)).toContainText("failing");
+    await expect(barMessage(page)).toContainText("review is blocked");
+    await expect(page.locator('button[data-section="floor"] [data-issue-mark]')).toBeVisible();
   });
 });
 
 test.describe("preset experience", () => {
   test("ten frozen presets plus a canonical base reference materialize", async ({ page }) => {
     await open(page);
-    await expect(page.locator(".st-pcard")).toHaveCount(11);
-    await expect(page.locator('.st-pcard[data-preset="__base__"]')).toContainText("Recipe default");
-    await expect(page.locator('.st-pcard[data-preset="__base__"] .tag')).toContainText("REFERENCE");
-    await expect(page.locator('.st-pcard:not([data-preset="__base__"]) .tag').first())
-      .toContainText("FROZEN");
+    await expect(page.locator(".dsx-pcard")).toHaveCount(11);
+    await expect(page.locator('.dsx-pcard[data-preset="__base__"]')).toContainText("Recipe default");
+    await expect(page.locator('.dsx-pcard[data-preset="__base__"] .dsx-flag'))
+      .toContainText("Current");
+    await expect(page.locator('.dsx-pcard:not([data-preset="__base__"]) .dsx-flag').first())
+      .toContainText("v1");
   });
 
   test("selecting a preset drives the draft and the previews", async ({ page }) => {
     await open(page);
     await page.locator('[data-preset="switchboard.preset.midnight.v1"]').click();
-    await expect(page.locator(".st-status")).toContainText("MIDNIGHT · LOCAL PREVIEW");
-    await expect(page.locator('[data-preset="switchboard.preset.midnight.v1"] .sel'))
-      .toContainText("PREVIEWING");
+    await expect(status(page)).toContainText("Midnight");
+    await expect(page.locator('[data-preset="switchboard.preset.midnight.v1"] .dsx-flag'))
+      .toContainText("Previewing");
   });
 
   test("modifying one preset value reads as preset-modified per row", async ({ page }) => {
     await open(page);
     await page.locator('[data-preset="switchboard.preset.midnight.v1"]').click();
     await page.locator('button[data-section="channel_node"]').click();
-    await expect(row(page, "nodeRadius").locator(".st-src")).toContainText("PRESET · MIDNIGHT");
+    await expect(row(page, "nodeRadius")).toHaveAttribute("data-source", "preset");
+    await expect(row(page, "nodeRadius").locator(".dsx-src")).toHaveAttribute(
+      "title",
+      /PRESET · MIDNIGHT/i,
+    );
     await row(page, "nodeRadius").locator('input[type="range"]').fill("3");
-    await expect(page.locator(".st-status")).toContainText("MIDNIGHT · MODIFIED");
-    await expect(row(page, "nodeRadius").locator(".st-src")).toContainText("EDITED · PREVIEW");
-    await expect(row(page, "titleColor").locator(".st-src")).toContainText("PRESET · MIDNIGHT");
+    await expect(status(page)).toContainText("Midnight · modified");
+    await expect(row(page, "nodeRadius")).toHaveAttribute("data-source", "edited");
+    await expect(row(page, "titleColor")).toHaveAttribute("data-source", "preset");
   });
 
   test("resetting a deviation restores the preset layer, not the recipe base", async ({ page }) => {
@@ -361,25 +467,40 @@ test.describe("preset experience", () => {
     await page.locator('button[data-section="channel_node"]').click();
     const before = await row(page, "nodeRadius").locator(".stc-num input").inputValue();
     await row(page, "nodeRadius").locator('input[type="range"]').fill("3");
-    await row(page, "nodeRadius").locator(".st-reset").click();
+    await row(page, "nodeRadius").locator(".dsx-propreset").click();
     await expect(row(page, "nodeRadius").locator(".stc-num input")).toHaveValue(before);
-    await expect(page.locator(".st-status")).toContainText("MIDNIGHT · LOCAL PREVIEW");
+    await expect(status(page)).toContainText("Midnight");
+    await expect(status(page)).not.toContainText("modified");
   });
 
   test("the canonical base is not an eleventh preset", async ({ page }) => {
     await open(page);
     await page.locator('[data-preset="switchboard.preset.midnight.v1"]').click();
     await page.locator('[data-preset="__base__"]').click();
-    await expect(page.locator(".st-status")).toContainText("RECIPE DEFAULT");
-    await expect(page.locator('.st-pcard[data-preset="__base__"] .sel')).toContainText("CURRENT");
+    await expect(status(page)).toContainText("Recipe default");
+    await expect(page.locator('.dsx-pcard[data-preset="__base__"] .dsx-flag'))
+      .toContainText("Current");
+    // The base row is dashed reference chrome, never a preset card.
+    await expect(page.locator('.dsx-pcard[data-preset="__base__"]')).toHaveClass(/base/);
   });
 
   test("switching presets leaves no stale expansion behind", async ({ page }) => {
     await open(page);
     await page.locator('[data-preset="switchboard.preset.midnight.v1"]').click();
     await page.locator('[data-preset="switchboard.preset.meridian.v1"]').click();
-    await expect(page.locator(".st-status")).toContainText("MERIDIAN · LOCAL PREVIEW");
-    await expect(page.locator('[data-preset="switchboard.preset.midnight.v1"] .sel')).toHaveCount(0);
+    await expect(status(page)).toContainText("Meridian");
+    await expect(
+      page.locator('[data-preset="switchboard.preset.midnight.v1"][aria-pressed="true"]'),
+    ).toHaveCount(0);
+  });
+
+  test("hovering a preset peeks it into the specimen without creating a draft event", async ({ page }) => {
+    await open(page);
+    await expect(status(page)).toContainText("Recipe default");
+    await page.locator('[data-preset="switchboard.preset.midnight.v1"]').hover();
+    // The peek reaches the specimen and nothing else: no draft, no history.
+    await expect(status(page)).toContainText("Recipe default");
+    await expect(page.locator('button[aria-label="Undo last change"]')).toBeDisabled();
   });
 });
 
@@ -408,13 +529,17 @@ test.describe("history, compare and exit", () => {
     await expect(row(page, "nodeRadius").locator(".stc-num input")).toHaveValue("18");
   });
 
-  test("compare shows base beside draft, labelled", async ({ page }) => {
+  test("compare shows base beside draft, labelled and at one scale", async ({ page }) => {
     await open(page, { section: "channel_node" });
     await row(page, "nodeRadius").locator('input[type="range"]').fill("18");
     await page.locator('button[aria-label*="Compare"]').click();
-    await expect(page.locator(".st-spec")).toHaveCount(2);
-    await expect(page.locator(".st-speclab").first()).toContainText("RECIPE BASE · REFERENCE");
-    await expect(page.locator(".st-speclab").nth(1)).toContainText("YOUR PREVIEW");
+    await expect(page.locator(".dsx-cmpcell")).toHaveCount(2);
+    await expect(page.locator(".dsx-cmprow .dsx-speclab").first())
+      .toContainText("Recipe base · reference");
+    await expect(page.locator(".dsx-cmprow .dsx-speclab").nth(1)).toContainText("Your preview");
+    // Both specimens live in ONE fit wrapper, so they can never be compared at
+    // two different scales.
+    await expect(page.locator(".dsx-fitwrap")).toHaveCount(1);
   });
 
   test("a clean close leaves silently and returns focus to the invoker", async ({ page }) => {
@@ -431,7 +556,7 @@ test.describe("history, compare and exit", () => {
     const dialog = page.locator('[role="alertdialog"]');
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText("never saved anywhere");
-    await expect(page.locator('.st-dlg button:has-text("Keep editing")')).toBeFocused();
+    await expect(page.locator('.dsx-dlgcard button:has-text("Keep editing")')).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
     // Keeping means keeping: the draft survived.
@@ -442,7 +567,7 @@ test.describe("history, compare and exit", () => {
     await open(page, { section: "channel_node" });
     await row(page, "nodeRadius").locator('input[type="range"]').fill("18");
     await page.locator('button[aria-label="Close Design Studio"]').click();
-    await page.locator('.st-dlg button:has-text("Discard preview")').click();
+    await page.locator('.dsx-dlgcard button:has-text("Discard changes")').click();
     await expect(page.locator("[data-harness-closed]")).toBeVisible();
   });
 
@@ -451,9 +576,9 @@ test.describe("history, compare and exit", () => {
     await row(page, "nodeRadius").locator('input[type="range"]').fill("18");
     await page.keyboard.press("Escape");
     await page.keyboard.press("Tab");
-    await expect(page.locator('.st-dlg button:has-text("Discard preview")')).toBeFocused();
+    await expect(page.locator('.dsx-dlgcard button:has-text("Discard changes")')).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(page.locator('.st-dlg button:has-text("Keep editing")')).toBeFocused();
+    await expect(page.locator('.dsx-dlgcard button:has-text("Keep editing")')).toBeFocused();
   });
 
   test("section reset clears only that section's local work", async ({ page }) => {
@@ -462,7 +587,7 @@ test.describe("history, compare and exit", () => {
     await page.locator('button[data-section="composer"]').click();
     await row(page, "composerRadius").locator('input[type="range"]').fill("4");
     await page.locator('button[data-section="channel_node"]').click();
-    await page.locator(".st-reset.section").click();
+    await page.locator(".dsx-sectionreset").click();
     await expect(row(page, "nodeRadius").locator(".stc-num input")).toHaveValue("11");
     await page.locator('button[data-section="composer"]').click();
     await expect(row(page, "composerRadius").locator(".stc-num input")).toHaveValue("4");
@@ -495,15 +620,21 @@ test.describe("focus and keyboard", () => {
     }
   });
 
-  test("the resize divider is a focusable separator with arrow-key bounds", async ({ page }) => {
+  test("a stage popover opens, arrows, selects and closes on Escape", async ({ page }) => {
     await open(page, { section: "channel_node" });
-    const divider = page.locator('[role="separator"]');
-    await expect(divider).toHaveAttribute("aria-valuemin", "220");
-    await expect(divider).toHaveAttribute("aria-valuemax", "460");
-    await divider.focus();
-    const before = await divider.getAttribute("aria-valuenow");
-    await page.keyboard.press("ArrowUp");
-    await expect(divider).not.toHaveAttribute("aria-valuenow", before!);
+    const trigger = page.locator(".dsx-tools .dsx-tool").first();
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    const list = page.locator('.dsx-pop[role="listbox"]');
+    await expect(list).toBeVisible();
+    // Focus lands on the current option, not at the top of the list.
+    await expect(list.locator('[data-popover-option][aria-selected="true"]')).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Escape");
+    await expect(list).toHaveCount(0);
+    // Escape closed the popover and stopped there — it did not close the Studio.
+    await expect(page.locator("[data-studio-root]")).toBeVisible();
+    await expect(trigger).toBeFocused();
   });
 
   test("the thirteen required flows complete without a pointer", async ({ page }) => {
@@ -511,16 +642,16 @@ test.describe("focus and keyboard", () => {
     // 02–03 navigate and select a section
     await page.keyboard.press("ArrowUp");
     await page.keyboard.press("Enter");
-    await expect(page.locator(".st-insp")).toHaveAttribute("aria-label", "Floor properties");
+    await expect(inspector(page)).toHaveAttribute("aria-label", "Floor properties");
     // 04 select a target
-    const select = page.locator(".st-scope select");
+    const select = page.locator(".dsx-targetsel");
     await select.focus();
     await select.selectOption({ index: 1 });
     // 05 change a colour by typing
     const heading = row(page, "roomHeadingColor").locator(".stc-hex input");
     await heading.focus();
     await heading.fill("#C8CEDA");
-    await expect(row(page, "roomHeadingColor").locator(".st-src")).toContainText("EDITED");
+    await expect(row(page, "roomHeadingColor")).toHaveAttribute("data-source", "edited");
     // 06–08 gradient by keyboard
     const paint = row(page, "floorSurface");
     await paint.locator('.stc-seg button:has-text("LINEAR")').first().focus();
@@ -529,13 +660,13 @@ test.describe("focus and keyboard", () => {
     await paint.locator(".stc-stop").first().focus();
     await page.keyboard.press("Shift+ArrowRight");
     // 09 reset a property
-    await row(page, "roomHeadingColor").locator(".st-reset").focus();
+    await row(page, "roomHeadingColor").locator(".dsx-propreset").focus();
     await page.keyboard.press("Enter");
-    await expect(row(page, "roomHeadingColor").locator(".st-src")).toContainText("RECIPE BASE");
+    await expect(row(page, "roomHeadingColor")).toHaveAttribute("data-source", "base");
     // 12 compare
     await page.locator('button[aria-label*="Compare"]').focus();
     await page.keyboard.press("Enter");
-    await expect(page.locator(".st-spec")).toHaveCount(2);
+    await expect(page.locator(".dsx-cmpcell")).toHaveCount(2);
   });
 });
 
@@ -553,34 +684,43 @@ test.describe("responsive recomposition", () => {
   for (const size of widths) {
     test(`no horizontal overflow at ${size.name}`, async ({ page }) => {
       await page.setViewportSize({ width: size.width, height: size.height });
-      await open(page, { section: "channel_node", stage: "edit" });
+      await open(page, { section: "channel_node", task: "edit" });
       const overflow = await page.evaluate(() =>
         document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow).toBeLessThanOrEqual(2);
     });
   }
 
-  test("tablet keeps a labelled design-map rail", async ({ page }) => {
+  test("a tablet-shaped plate keeps the map one press away and sizes for touch", async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 900 });
     await open(page, { section: "channel_node" });
-    await expect(page.locator("[data-studio-root]")).toHaveAttribute("data-viewport", "tablet");
+    // 706 × 804 of plate is a stack composition: the rail would starve the
+    // workspace, so the map moves behind the surface-menu button.
+    await expect(page.locator("[data-studio-root]")).toHaveAttribute("data-mode", "stack");
+    await expect(page.locator("[data-studio-root]")).toHaveAttribute("data-touch", "1");
+    await page.locator("[data-design-map-trigger]").click();
     await expect(page.locator('button[data-section="channel_node"]')).toBeVisible();
   });
 
-  test("phone runs a two-stage flow that preserves the draft", async ({ page }) => {
+  test("phone runs a task flow that preserves the draft across navigation", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 780 });
-    await open(page, { section: "channel_node", stage: "edit" });
-    await expect(page.locator("[data-studio-root]")).toHaveAttribute("data-viewport", "phone");
+    await open(page, { section: "channel_node", task: "edit" });
+    await expect(page.locator("[data-studio-root]")).toHaveAttribute("data-mode", "flow");
     await row(page, "nodeRadius").locator('input[type="range"]').fill("18");
-    await page.locator(".st-pback").click();
-    await expect(page.locator('button[data-section="channel_node"] .dd')).toBeVisible();
+    // Navigate away through the sheet and back again.
+    await page.locator("[data-design-map-trigger]").click();
+    await page.locator('button[data-section="stage"]').click();
+    await expect(page.locator("[data-design-map-sheet]")).toHaveCount(0);
+    await page.locator("[data-design-map-trigger]").click();
+    await expect(page.locator('button[data-section="channel_node"] [data-dirty-mark]')).toBeVisible();
     await page.locator('button[data-section="channel_node"]').click();
+    await page.getByRole("tab", { name: "Edit" }).click();
     await expect(row(page, "nodeRadius").locator(".stc-num input")).toHaveValue("18");
   });
 
   test("the phone gradient editor keeps every capability", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 780 });
-    await open(page, { section: "floor", stage: "edit" });
+    await open(page, { section: "floor", task: "edit" });
     const paint = row(page, "floorSurface");
     await paint.locator('.stc-seg button:has-text("LINEAR")').click();
     await expect(paint.locator(".stc-stop")).toHaveCount(2);
@@ -593,15 +733,22 @@ test.describe("responsive recomposition", () => {
     expect(handle!.width).toBeGreaterThanOrEqual(20);
   });
 
-  test("200% zoom moves the map behind a menu without breaking order", async ({ page }) => {
-    await page.setViewportSize({ width: 720, height: 880 });
+  test("a 200%-zoom plate stays two columns and keeps every action reachable", async ({ page }) => {
+    // 720 × 450 is a 1440 × 900 desktop at 200%: a SHORT plate, not a narrow
+    // one. Stacking chrome onto 396px of height is what produced the 35px
+    // bench, so this composition deliberately stays split.
+    await page.setViewportSize({ width: 720, height: 450 });
     await open(page, { section: "channel_node" });
-    await expect(page.locator("[data-studio-root]")).toHaveAttribute("data-viewport", "zoom");
-    const menu = page.locator('button[aria-label="Open design map"]');
-    await expect(menu).toBeVisible();
-    await menu.click();
-    await expect(page.locator(".st-drawer.open")).toBeVisible();
+    const root = page.locator("[data-studio-root]");
+    await expect(root).toHaveAttribute("data-mode", "split");
+    await expect(root).toHaveAttribute("data-short", "1");
+    // A fine pointer keeps desktop density so the height goes to the bench.
+    await expect(root).toHaveAttribute("data-touch", "0");
+    await expect(page.locator(".dsx-bench")).toBeVisible();
+    const bench = await page.locator(".dsx-bench").boundingBox();
+    expect(bench!.height).toBeGreaterThanOrEqual(140);
+    await page.locator("[data-design-map-trigger]").click();
     await page.locator('button[data-section="stage"]').click();
-    await expect(page.locator(".st-insp")).toHaveAttribute("aria-label", "Stage properties");
+    await expect(inspector(page)).toHaveAttribute("aria-label", "Stage properties");
   });
 });

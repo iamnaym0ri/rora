@@ -159,6 +159,38 @@
 }
 .sbw-ctxisland[data-open="true"] { border-color: var(--sbw-ember-dim); }
 
+/* ── Island arrival / departure ────────────────────────────────────────────
+ * The island appears when a channel gains scope and leaves when it loses it.
+ * Both used to be a single frame: it popped in beside the Verse title and
+ * vanished the moment you returned to the Floor, which read as a glitch rather
+ * than as a control group that belongs to the channel you just opened.
+ *
+ * It travels along its own trailing edge — the direction it is anchored from —
+ * so the identity band beside it is never pushed or pulled. `.sbw-mast` already
+ * clips (`overflow: hidden`), so the motion is contained to the mast. Both
+ * keyframes are `both`-filled: an exiting island must hold its final frame for
+ * the whole 200ms it stays mounted, or it flashes back to full opacity on the
+ * last frame before React removes it.
+ *
+ * The reduced-motion collapse in switchboard.tokens.css shortens these to
+ * ~0ms, so the island still arrives and leaves — just instantly. */
+.sbw-ctxisland[data-phase="entering"] {
+  animation: sbw-ctxisland-in var(--sbw-motion) var(--sbw-ease) both;
+}
+.sbw-ctxisland[data-phase="leaving"] {
+  animation: sbw-ctxisland-out var(--sbw-motion) var(--sbw-ease) both;
+  pointer-events: none;
+}
+
+@keyframes sbw-ctxisland-in {
+  from { opacity: 0; transform: translateX(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sbw-ctxisland-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateX(12px) scale(0.98); }
+}
+
 .sbw-ctxisland-title {
   margin: 0;
   padding-inline: 2px;

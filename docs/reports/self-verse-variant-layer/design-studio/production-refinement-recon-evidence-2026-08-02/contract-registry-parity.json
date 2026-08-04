@@ -1,0 +1,98 @@
+{
+  "capturedAt": "2026-08-02",
+  "sourceRevision": "9ba86246ee5c6268e1ccfb835d26352107c189ee",
+  "method": "Read-only Node import of the frozen frontend snapshot and production catalog, plus byte comparison against the backend copies.",
+  "sourceFileByteParity": {
+    "channelHubShapeContract": true,
+    "registryCatalog": true,
+    "shapeContractSchema": true
+  },
+  "identity": {
+    "archetypeKey": "chat_community",
+    "recipeKey": "channel_hub",
+    "recipeVersion": "1",
+    "contractSchemaVersion": "1.3.0",
+    "presentationCapabilityVersion": "1.1.0",
+    "status": "frozen",
+    "contractHash": "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c"
+  },
+  "surfaceOrder": [
+    "verse_shell",
+    "domain_mast",
+    "floor",
+    "channel_node",
+    "stage",
+    "composer",
+    "context_pane",
+    "profile_overlay"
+  ],
+  "mutableCoordinates": [
+    { "surfaceKey": "verse_shell", "propertyKey": "compactBackground", "kind": "color", "controlKey": "color.solid.v1", "classes": ["compact"] },
+    { "surfaceKey": "verse_shell", "propertyKey": "hubBackground", "kind": "paint", "controlKey": "paint.surface.v1", "classes": ["wide_desktop"] },
+    { "surfaceKey": "verse_shell", "propertyKey": "interfaceFontFamily", "kind": "fontFamily", "controlKey": "typography.family.v1", "classes": ["compact", "wide_desktop"] },
+    { "surfaceKey": "domain_mast", "propertyKey": "verseTitleColor", "kind": "color", "controlKey": "color.solid.v1", "classes": ["compact", "wide_desktop"] },
+    { "surfaceKey": "domain_mast", "propertyKey": "verseTitleFontFamily", "kind": "fontFamily", "controlKey": "typography.family.v1", "classes": ["compact", "wide_desktop"] },
+    { "surfaceKey": "floor", "propertyKey": "floorBackground", "kind": "paint", "controlKey": "paint.surface.v1", "classes": ["wide_desktop"] },
+    { "surfaceKey": "channel_node", "propertyKey": "cardBackground", "kind": "paint", "controlKey": "paint.surface.v1", "classes": ["wide_desktop"] },
+    { "surfaceKey": "channel_node", "propertyKey": "cardTitleColor", "kind": "color", "controlKey": "color.solid.v1", "classes": ["wide_desktop"] },
+    { "surfaceKey": "channel_node", "propertyKey": "cardTitleFontFamily", "kind": "fontFamily", "controlKey": "typography.family.v1", "classes": ["wide_desktop"] },
+    { "surfaceKey": "channel_node", "propertyKey": "cardTitleSize", "kind": "length", "controlKey": "length.range.v1", "classes": ["wide_desktop"] },
+    { "surfaceKey": "stage", "propertyKey": "channelTitleColor", "kind": "color", "controlKey": "color.solid.v1", "classes": ["compact", "wide_desktop"] },
+    { "surfaceKey": "stage", "propertyKey": "channelTitleFontFamily", "kind": "fontFamily", "controlKey": "typography.family.v1", "classes": ["compact", "wide_desktop"] },
+    { "surfaceKey": "stage", "propertyKey": "stageBackground", "kind": "paint", "controlKey": "paint.surface.v1", "classes": ["wide_desktop"] },
+    { "surfaceKey": "context_pane", "propertyKey": "islandBackground", "kind": "color", "controlKey": "color.solid.v1", "classes": ["compact", "wide_desktop"] }
+  ],
+  "zeroPropertySurfaces": ["composer", "profile_overlay"],
+  "targetScopeSummary": {
+    "verse": 8,
+    "surface": 0,
+    "group": 0,
+    "entity": 0
+  },
+  "namedPresetKeys": [
+    "channelHub.preset.basalt.v1",
+    "channelHub.preset.emberCourt.v1",
+    "channelHub.preset.foundry.v1",
+    "channelHub.preset.kiosk.v1",
+    "channelHub.preset.meridian.v1",
+    "channelHub.preset.midnight.v1",
+    "channelHub.preset.porcelain.v1",
+    "channelHub.preset.signal.v1",
+    "channelHub.preset.terrace.v1",
+    "channelHub.preset.vellum.v1"
+  ],
+  "productionCatalog": {
+    "controlDefinitionCount": 15,
+    "previewDefinitionCount": 9,
+    "rendererDefinitionCount": 9,
+    "profilePayloadDefinitionCount": 1,
+    "declaredFrames": ["desktop_1280", "desktop_1440", "phone_320", "phone_390", "tablet_1024", "tablet_768", "zoom_200"],
+    "declaredStates": ["default", "denied", "dense", "empty", "error", "focus", "loading", "material", "offline", "people", "postingDisabled", "private", "profile", "profileEdit", "profileUnavailable", "reference", "selected", "stale", "unread", "unsupported"],
+    "previewTransportContract": {
+      "network": "forbidden",
+      "storage": "forbidden",
+      "mutationAuthority": "none",
+      "clock": "forbidden",
+      "randomness": "forbidden",
+      "timers": "forbidden"
+    },
+    "profilePayload": {
+      "key": "channel_hub.member_profile",
+      "version": "1.0.0",
+      "viewers": ["member", "self"],
+      "requiredFieldCount": 7,
+      "optionalFieldCount": 11
+    }
+  },
+  "frontendPickerMaterialization": {
+    "visibleFrames": ["desktop_1440", "tablet_768", "phone_390", "phone_320"],
+    "hiddenDeclaredFrames": ["desktop_1280", "tablet_1024", "zoom_200"],
+    "visibleStates": ["default", "selected", "unread", "dense", "private", "empty", "postingDisabled"],
+    "hiddenDeclaredStates": ["denied", "error", "focus", "loading", "material", "offline", "people", "profile", "profileEdit", "profileUnavailable", "reference", "stale", "unsupported"]
+  },
+  "parityVerdict": {
+    "frontendBackendFrozenSource": "MATCH",
+    "contractCatalogAuthority": "MATCH",
+    "interactivePreviewEnvelope": "MISMATCH"
+  }
+}

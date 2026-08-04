@@ -28,6 +28,20 @@ const CHANNEL_HUB_DICTIONARY = Object.freeze({
   "surface.context_pane": "Context islands",
   "surface.profile_overlay": "Member profile",
 
+  // One line per surface, so the inspector can say what it is you are editing
+  // before it says which four values you may change. Optional by contract: a
+  // recipe that declares no blurb simply renders none.
+  "blurb.surface.verse_shell": "The outer Hub bed every other surface sits on.",
+  "blurb.surface.domain_mast": "The masthead that carries the Verse name.",
+  "blurb.surface.floor": "The channel column beside the stage.",
+  "blurb.surface.channel_node": "One card per channel on the Floor.",
+  "blurb.surface.stage": "The reading surface and its channel masthead.",
+  "blurb.surface.composer":
+    "Contract-fixed. It previews so you can read your changes against it.",
+  "blurb.surface.context_pane": "The docked islands beside the stage.",
+  "blurb.surface.profile_overlay":
+    "Recipe-owned presentation. It previews; it is never edited here.",
+
   "channelHub.label.hubBackground": "Hub background",
   "help.channelHub.label.hubBackground":
     "The outer surface behind the whole recipe on wide desktop. Solid, or a gradient with exactly two colours.",

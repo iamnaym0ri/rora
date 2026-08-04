@@ -112,6 +112,92 @@ test("strict projection parsers copy bounded safe data and enforce exact scope",
   );
 });
 
+// Avatar descriptors are added HERE rather than to CHANNEL_HUB_CONTEXT_SCENES.
+// That fixture is the shared browser-harness page too, and a harness has no
+// server to answer the rendition gate — every gate path would 404, every tile
+// would take its fallback path, and the R6B remount stress proof would count
+// the resulting state updates as render-commit growth that production never
+// incurs. The contract is a pure-function boundary, so its fixture belongs to
+// its own test.
+function peoplePageWithAvatars() {
+  const page = copy(CHANNEL_HUB_CONTEXT_SCENES.peoplePages[41][0]);
+  page.members.forEach((member, index) => {
+    if (index % 2 !== 0) return;
+    member.avatarAvailable = true;
+    // Every fourth member is Resource-backed and therefore showable; the other
+    // half of the available cohort stands in for historical media, which this
+    // surface carries a flag for and deliberately no location.
+    if (index % 4 !== 0) return;
+    const id = `00000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`;
+    member.avatar = {
+      resourceId: id,
+      renditionKey: "avatar.sq",
+      src: `/verses/41/resources/${id}/renditions/avatar.sq`,
+      ...(index % 8 === 0 ? { focalPoint: { x: 0.5, y: 0.25 } } : {}),
+    };
+  });
+  return page;
+}
+
+test("People avatars admit ONLY the authenticated rendition gate", () => {
+  const people = parsePeopleContextPayload(peoplePageWithAvatars(), scopeA);
+
+  // The parsed page carries pictures, and every one of them is a same-origin
+  // gate path — no absolute URL survives into a fifty-member roster.
+  const withPicture = people.members.filter((member) => member.avatar);
+  assert.ok(withPicture.length > 0, "fixture lost its Resource-backed avatars");
+  assert.doesNotMatch(JSON.stringify(people), /https?:|\/\/[a-z]/i);
+  for (const member of withPicture) {
+    assert.match(
+      member.avatar.src,
+      /^\/verses\/41\/resources\/[0-9a-f-]{36}\/renditions\/avatar\.sq$/,
+    );
+    assert.equal(member.avatar.renditionKey, "avatar.sq");
+  }
+
+  // Availability alone never produces a picture. This is the historical-media
+  // member: the server says they have an avatar and declines to say where.
+  const available = people.members.filter((member) => member.avatarAvailable);
+  assert.ok(available.length > withPicture.length, "fixture lost its historical cohort");
+
+  // Every hostile source shape is rejected outright rather than sanitised into
+  // something renderable — including a traversal that starts inside the gate.
+  for (const hostile of [
+    "https://evil.example/steal.png",
+    "http://evil.example/steal.png",
+    "//evil.example/steal.png",
+    "data:image/svg+xml;base64,AAAA",
+    "javascript:alert(1)",
+    "/verses/41/resources/../../../secret/renditions/avatar.sq",
+    "/verses/41/resources/00000000-0000-4000-8000-000000000001/renditions/../../secret",
+  ]) {
+    const spoofed = peoplePageWithAvatars();
+    spoofed.members[0].avatar.src = hostile;
+    assert.throws(
+      () => parsePeopleContextPayload(spoofed, scopeA),
+      /locked frontend contract/,
+      `hostile avatar source accepted: ${hostile}`,
+    );
+  }
+
+  // A descriptor that smuggles an extra key loses the whole page rather than
+  // the key, so nothing can ride along unnoticed.
+  const smuggled = peoplePageWithAvatars();
+  smuggled.members[0].avatar.storagePath = "verse-media/41/secret.png";
+  assert.throws(() => parsePeopleContextPayload(smuggled, scopeA), /locked frontend contract/);
+
+  // A picture the server did not mark available is dropped: the flag and the
+  // descriptor cannot disagree in favour of showing more.
+  const contradiction = peoplePageWithAvatars();
+  contradiction.members[0].avatarAvailable = false;
+  assert.equal(parsePeopleContextPayload(contradiction, scopeA).members[0].avatar, undefined);
+
+  // A non-sanctioned rendition key is not a picture this surface may request.
+  const wrongRendition = peoplePageWithAvatars();
+  wrongRendition.members[0].avatar.renditionKey = "banner.wide";
+  assert.throws(() => parsePeopleContextPayload(wrongRendition, scopeA), /locked frontend contract/);
+});
+
 test("People presence expires defensively without changing membership truth", () => {
   const people = parsePeopleContextPayload(
     CHANNEL_HUB_CONTEXT_SCENES.peoplePages[41][0],

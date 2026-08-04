@@ -91,6 +91,52 @@ function cursor(value, path) {
   return value;
 }
 
+const AVATAR_RENDITION = "avatar.sq";
+// The one source shape a member row may carry: the same-origin authenticated
+// rendition gate. Everything else — `data:`, `blob:`, `javascript:`, a
+// protocol-relative `//host`, a third-party CDN URL, a path traversing out of
+// the gate — fails to match and is rejected. The client re-derives this rather
+// than trusting the server's own check, so a compromised or mismatched response
+// still cannot put an arbitrary URL into an `img`.
+const RENDITION_GATE_RE = /^\/verses\/\d+\/resources\/[0-9a-f-]{36}\/renditions\/[A-Za-z0-9._-]{1,64}$/;
+
+function unitInterval(value, path) {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 1) {
+    fail(`${path}:unit_interval_required`);
+  }
+  return value;
+}
+
+/**
+ * A roster avatar, rebuilt key by key. A bare `src` with no Resource identity —
+ * the shape an injected payload would take — is not renderable, and neither is
+ * a source outside the gate.
+ */
+function parseRosterAvatar(value, path) {
+  const row = exactObject(value, new Set([
+    "resourceId", "renditionKey", "src", "focalPoint",
+  ]), path);
+
+  if (typeof row.src !== "string" || !RENDITION_GATE_RE.test(row.src)) {
+    fail(`${path}.src:unsafe_source`);
+  }
+  if (row.renditionKey !== AVATAR_RENDITION) fail(`${path}.renditionKey:invalid`);
+
+  const out = {
+    resourceId: uuid(row.resourceId, `${path}.resourceId`),
+    renditionKey: row.renditionKey,
+    src: row.src,
+  };
+  if (row.focalPoint != null) {
+    const point = exactObject(row.focalPoint, new Set(["x", "y"]), `${path}.focalPoint`);
+    out.focalPoint = {
+      x: unitInterval(point.x, `${path}.focalPoint.x`),
+      y: unitInterval(point.y, `${path}.focalPoint.y`),
+    };
+  }
+  return out;
+}
+
 function scope(root, expected, kind) {
   if (root.version !== 1) fail(`${kind}.version:unsupported`);
   if (root.kind !== kind) fail(`${kind}.kind:invalid`);
@@ -167,7 +213,7 @@ export function parsePeopleContextPayload(input, expected = {}) {
   const members = root.members.map((value, index) => {
     const path = `people.members[${index}]`;
     const row = exactObject(value, new Set([
-      "subaccountId", "displayName", "avatarAvailable", "role", "membershipState",
+      "subaccountId", "displayName", "avatarAvailable", "avatar", "role", "membershipState",
       "isSelf", "presence", "profileAvailability", "profileIntent",
     ]), path);
     const subaccountId = positiveId(row.subaccountId, `${path}.subaccountId`);
@@ -202,6 +248,12 @@ export function parsePeopleContextPayload(input, expected = {}) {
     };
     if (row.displayName != null) {
       out.displayName = boundedText(row.displayName, LIMITS.DISPLAY_NAME, `${path}.displayName`);
+    }
+    // The picture only survives when the server ALSO said the avatar is
+    // available. A descriptor arriving without that flag is a contradiction,
+    // and the answer to a contradiction is the fallback, not the picture.
+    if (row.avatar != null && out.avatarAvailable) {
+      out.avatar = parseRosterAvatar(row.avatar, `${path}.avatar`);
     }
     return out;
   });

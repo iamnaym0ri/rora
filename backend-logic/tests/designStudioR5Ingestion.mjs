@@ -26,6 +26,7 @@ import { shapeContractBinding } from "../verseArch/shapeContracts/compatibility.
 import { testingDesignStudioBindingDescriptor } from "../verseArch/designStudio/designStudioBindingLifecycle.js";
 import { parseShapeContract } from "../verseArch/shapeContracts/shapeContractSchema.js";
 import {
+  applyPresentationOverrideOperations,
   createEmptyPresentationOverrides,
   parseLocalPresentationDraft,
 } from "../verseArch/designStudio/core/logic/presentationOverridesSchema.mjs";
@@ -658,6 +659,59 @@ await test("rollback revalidates the prior document under the current frozen con
     currentConfig: safeConfig,
   });
   assert.equal(outcome.concern, "design_studio.presentation");
+
+  // The all-surface gate must not create false positives for any reviewed
+  // production preset that the same current contract accepts during dry-run.
+  for (const preset of contract.presentation.namedPresets) {
+    const expansion = expandNamedPreset({
+      contract,
+      presetKey: preset.presetKey,
+      target: { authorityValidated: true, scopeKind: "verse" },
+      parseLocalDraft: parseLocalPresentationDraft,
+      eligibility: "production",
+      expectedBinding: binding,
+      isPresetEligible: isNamedPresetEligible,
+    });
+    const presetDocument = applyPresentationOverrideOperations(
+      createEmptyPresentationOverrides(contract),
+      expansion.operations,
+      contract,
+    );
+    const presetOutcome = await validate({
+      verseId: 42,
+      actorUserId: 7,
+      targetConfig: {
+        ...baseConfig(),
+        presentationOverrides: encodePresentationConfigRegion(presetDocument),
+      },
+      currentConfig: safeConfig,
+    });
+    assert.equal(presetOutcome.concern, "design_studio.presentation", preset.presetKey);
+  }
+
+  // This historical delta is locally valid on Verse shell, but it lowers the
+  // compact surface used behind Stage text below the frozen contrast floor.
+  // Rollback must judge the complete restored composition just like dry-run.
+  const crossSurfaceUnsafeConfig = {
+    ...baseConfig(),
+    presentationOverrides: encodePresentationConfigRegion({
+      schemaVersion: 1,
+      binding,
+      deltas: [{
+        scope: { kind: "verse", surfaceKey: "verse_shell" },
+        values: { compactBackground: "#EAEDF3" },
+      }],
+    }),
+  };
+  await assert.rejects(
+    () => validate({
+      verseId: 42,
+      actorUserId: 7,
+      targetConfig: crossSurfaceUnsafeConfig,
+      currentConfig: safeConfig,
+    }),
+    (error) => error?.code === "invalid_config",
+  );
 
   // A non-owner can never roll a design back.
   const denied = makeDesignStudioRollbackValidator({

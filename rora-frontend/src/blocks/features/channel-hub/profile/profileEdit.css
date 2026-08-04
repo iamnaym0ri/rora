@@ -41,16 +41,28 @@
   min-height: 0;
 }
 
+/* The split is the FRAME, not a scroller.
+ *
+ * It used to be both: one `overflow-y: auto` box holding two columns of very
+ * different heights, with `align-items: start`. That is precisely what produced
+ * the dead region — the preview was sized by its own content, the row was sized
+ * by the inspector, and everything below the preview's last pixel was empty
+ * plate. Now the row fills the available height (`1fr` keeps its min-content
+ * floor, so a tall inspector still grows it rather than clipping), each column
+ * owns its own overflow, and the preview finally has a height to fill.
+ */
 .chpe-split {
   display: grid;
   grid-template-columns: 1fr 410px;
+  grid-template-rows: 1fr;
   gap: 24px;
-  align-items: start;
+  align-items: stretch;
+  flex: 1;
   min-height: 0;
+  padding-bottom: 8px;
 }
 
-/* The one scrolling region in edit mode. */
-.chpe-split,
+/* The stacked model keeps its single scrolling region. */
 .chpe-accordions {
   flex: 1;
   min-height: 0;
@@ -61,21 +73,40 @@
 
 /* ── Live preview ──────────────────────────────────────────────────────── */
 
+.chpe-preview-col {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
 .chpe-preview {
-  overflow: hidden;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* Its own bounded scroll: a draft with a long biography and five artists is
+     taller than the plate, and that overflow belongs to the preview rather than
+     to the surface around it. */
+  overflow: hidden auto;
+  overscroll-behavior: contain;
   background: var(--sbw-wall, #0e0e0f);
   border: 1px solid var(--sbw-line);
   border-radius: var(--sbw-r-md, 11px);
 }
 
-.chpe-preview .chp-banner { height: 132px; }
-.chpe-preview .chp-plate-body { padding: 0 18px 18px; }
+/* The plate takes every pixel the preview is not using, so the member's own
+   canvas paint fills the column exactly as it will in the real profile. What
+   was dead space is now the thing being edited. */
+.chpe-preview .chp-plate { flex: 1 0 auto; }
+
+.chpe-preview .chp-banner { height: 148px; flex: 0 0 auto; }
+.chpe-preview .chp-plate-body { padding: 0 18px 20px; }
 .chpe-preview .chp-name { font-size: 26px; }
-.chpe-preview .chp-avatar { width: 78px; height: 78px; border-radius: 24px; }
-.chpe-preview .chp-avatar-img { border-radius: 22px; }
-.chpe-preview .chp-avatar-letter { font-size: 30px; }
-.chpe-preview .chp-columns { grid-template-columns: 1fr; gap: 16px; }
-.chpe-preview .chp-identity { margin-top: -30px; }
+.chpe-preview .chp-avatar { width: 84px; height: 84px; }
+.chpe-preview .chp-avatar-letter { font-size: 32px; }
+.chpe-preview .chp-presence { width: 17px; height: 17px; border-width: 2.5px; }
+.chpe-preview .chp-columns { grid-template-columns: 1fr; gap: 16px; margin: 20px 0; }
+.chpe-preview .chp-identity { margin-top: -36px; gap: 16px; }
 
 /* Construction tags — the small mono labels that make edit mode read as the
    profile showing how it is built. */
@@ -98,13 +129,27 @@
 
 /* ── Inspector ─────────────────────────────────────────────────────────── */
 
+/* The inspector is the one scroll owner on this side. The tab strip stays put
+   while its panel scrolls, so switching groups never leaves the member hunting
+   for the tabs they just used. */
 .chpe-inspector {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
+}
+
+.chpe-inspector-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Room for a focus ring on the last control in a group. */
+  padding-right: 2px;
 }
 
 .chpe-tabs {
+  flex: 0 0 auto;
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -268,7 +313,14 @@
   border-radius: var(--sbw-r-sm, 8px);
 }
 
-.chpe-media-preview[data-kind="avatar"] { width: 88px; height: 88px; }
+/* The specimen shows the SHAPE the member is choosing, so the avatar specimen
+   is a circle. Cropping a face against a square here and a circle two columns
+   away in the preview is how a focal point gets set to the wrong place. */
+.chpe-media-preview[data-kind="avatar"] {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+}
 .chpe-media-preview[data-kind="banner"] { width: 100%; height: 96px; }
 
 .chpe-media-preview img {
@@ -276,6 +328,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 50%;
 }
 
 .chpe-media-empty {

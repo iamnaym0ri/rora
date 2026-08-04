@@ -93,7 +93,7 @@ output("PASS deployment descriptors: Railpack can use the backend package withou
 const backendCoreFiles = walk(backendCore);
 const frontendCoreFiles = walk(frontendCore);
 assert.equal(backendCoreFiles.length, 22);
-assert.equal(frontendCoreFiles.length, 35);
+assert.equal(frontendCoreFiles.length, 36);
 for (const backendFile of backendCoreFiles) {
   const relative = path.relative(backendCore, backendFile);
   const frontendFile = path.join(frontendCore, relative);

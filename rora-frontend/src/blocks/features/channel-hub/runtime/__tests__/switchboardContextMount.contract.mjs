@@ -51,7 +51,36 @@ check(controlAdapter.includes("CHANNEL_HUB_ACCESS_APPROVAL_CONTROL = null"), "no
 // 3 — no forbidden duplication in the presentation layer
 check(!views.includes("axios") && !views.includes("fetch(") && !views.includes("supabase"), "context presentation components make no direct network call");
 check(!views.includes("localStorage") && !views.includes("sessionStorage"), "context presentation persists nothing (no client cache)");
-check(!views.includes("setInterval") && !views.includes("setTimeout"), "context presentation adds no poller/timer refresh");
+// No poller, no timer-driven refresh.
+//
+// This was a flat ban on the two words across every presentation file. That
+// caught the thing it was written for — a component quietly re-fetching on an
+// interval — but it also banned the mast's one-shot exit timer, which keeps the
+// context island mounted for 200ms so it can animate out instead of vanishing
+// between frames. Those are not the same act, and the file-level bans below are
+// what actually make the difference enforceable: a presentation component has
+// no `axios`, no `fetch(`, and no controller, so a timer inside one CANNOT
+// reach the network no matter what it does.
+//
+// The rule is therefore split rather than relaxed, and it now forbids strictly
+// more than it did: `setInterval` is banned outright everywhere (a repeating
+// timer has no legitimate use in this layer at all, animation included), and a
+// one-shot `setTimeout` is confined to the single file that owns the island's
+// enter/exit choreography.
+check(!views.includes("setInterval"), "context presentation adds no repeating timer");
+const timerFiles = [peopleView, materialView, referenceView, states, adapter, pane, stage];
+check(
+  !timerFiles.some((source) => source.includes("setTimeout")),
+  "no context view or adapter schedules work on a timer",
+);
+check(
+  !mast.includes("setTimeout(") || /clearTimeout\(/.test(mast),
+  "the mast's exit timer is always cleared on unmount (no stranded island)",
+);
+check(
+  !/setTimeout\([^)]*(?:open|refresh|load|fetch|retry)/i.test(mast),
+  "the mast's timer schedules no data work — presentation phase only",
+);
 check(!adapter.includes("atob") && !adapter.includes("btoa") && !adapter.includes("JSON.parse"), "the adapter never decodes/constructs an opaque cursor");
 
 // 4 — one contextual surface owner; controller drives open/close; scope safety

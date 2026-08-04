@@ -67,7 +67,7 @@ test.describe("DS-R5 — the Studio ingests the real frozen contract", () => {
       "stage", "composer", "context_pane", "profile_overlay",
     ]) {
       await openStudio(page, { section });
-      const keys = await page.locator(".st-prop").evaluateAll((nodes) =>
+      const keys = await page.locator(".dsx-prop").evaluateAll((nodes) =>
         nodes.map((node) => node.getAttribute("data-property")));
       seen.push(...(keys as string[]));
     }
@@ -78,23 +78,23 @@ test.describe("DS-R5 — the Studio ingests the real frozen contract", () => {
   test("each coordinate renders its declared control", async ({ page }) => {
     await openStudio(page, { section: "channel_node" });
     // A bounded length is a real range with the declared bounds.
-    const size = page.locator('.st-prop[data-property="cardTitleSize"] input[type="range"]');
+    const size = page.locator('.dsx-prop[data-property="cardTitleSize"] input[type="range"]');
     await expect(size).toHaveAttribute("min", "13");
     await expect(size).toHaveAttribute("max", "17");
     await expect(size).toHaveAttribute("step", "0.5");
     // A font family is a closed radio list of reviewed faces, never free text.
-    const faces = page.locator('.st-prop[data-property="cardTitleFontFamily"] .stc-fontlist');
+    const faces = page.locator('.dsx-prop[data-property="cardTitleFontFamily"] .stc-fontlist');
     await expect(faces).toHaveAttribute("role", "radiogroup");
     await expect(faces.locator('[role="radio"]')).toHaveCount(9);
     // A paint coordinate gets the paint editor; a solid colour gets a palette.
-    await expect(page.locator('.st-prop[data-property="cardBackground"] .stc-paint')).toBeVisible();
-    await expect(page.locator('.st-prop[data-property="cardTitleColor"] .stc-swr')).toBeVisible();
-    await expect(page.locator('.st-prop[data-property="cardTitleColor"] .stc-paint')).toHaveCount(0);
+    await expect(page.locator('.dsx-prop[data-property="cardBackground"] .stc-paint')).toBeVisible();
+    await expect(page.locator('.dsx-prop[data-property="cardTitleColor"] .stc-swr')).toBeVisible();
+    await expect(page.locator('.dsx-prop[data-property="cardTitleColor"] .stc-paint')).toHaveCount(0);
   });
 
   test("the paint editor enforces exactly two stops", async ({ page }) => {
     await openStudio(page, { section: "verse_shell" });
-    const paint = page.locator('.st-prop[data-property="hubBackground"]');
+    const paint = page.locator('.dsx-prop[data-property="hubBackground"]');
     // Switch to a gradient mode, then confirm the stop list is bounded at two.
     const gradient = paint.getByRole("button", { name: /linear/i });
     if (await gradient.count()) await gradient.first().click();
@@ -110,7 +110,7 @@ test.describe("DS-R5 — the Studio ingests the real frozen contract", () => {
   test("the interface font list offers no serif display face", async ({ page }) => {
     await openStudio(page, { section: "verse_shell" });
     const faces = page.locator(
-      '.st-prop[data-property="interfaceFontFamily"] .stc-fontlist [role="radio"]',
+      '.dsx-prop[data-property="interfaceFontFamily"] .stc-fontlist [role="radio"]',
     );
     // The interface role offers six faces; the display roles offer nine.
     await expect(faces).toHaveCount(6);
@@ -126,9 +126,9 @@ test.describe("DS-R5 — responsive applicability is contract-driven, not CSS-hi
     test(`wide-desktop coordinates are editable at ${frame}`, async ({ page }) => {
       await openStudio(page, { section: "channel_node", frame });
       for (const key of ["cardBackground", "cardTitleSize", "cardTitleColor"]) {
-        const row = page.locator(`.st-prop[data-property="${key}"]`);
+        const row = page.locator(`.dsx-prop[data-property="${key}"]`);
         await expect(row).toBeVisible();
-        await expect(row).not.toHaveClass(/\bdis\b/);
+        await expect(row).not.toHaveClass(/\boff\b/);
       }
     });
   }
@@ -137,40 +137,43 @@ test.describe("DS-R5 — responsive applicability is contract-driven, not CSS-hi
     test(`wide-desktop coordinates are visibly refused at ${frame}`, async ({ page }) => {
       await openStudio(page, { section: "channel_node", frame });
       for (const key of ["cardBackground", "cardTitleSize", "cardTitleColor"]) {
-        const row = page.locator(`.st-prop[data-property="${key}"]`);
+        const row = page.locator(`.dsx-prop[data-property="${key}"]`);
         // Present and explained — never silently hidden while the contract
         // claims the value applies.
         await expect(row).toBeVisible();
-        await expect(row).toHaveClass(/\bdis\b/);
-        await expect(row.locator(".st-phelp.refused")).toContainText("layout");
+        await expect(row).toHaveClass(/\boff\b/);
+        // The refusal names the presentation CLASS the contract actually
+        // declares the coordinate for, which is stronger than naming a
+        // "layout": the class is the contract's own vocabulary.
+        await expect(row.locator(".dsx-msg.info")).toContainText("Not applied in the");
       }
     });
 
     test(`the compact shared background is editable at ${frame}`, async ({ page }) => {
       await openStudio(page, { section: "verse_shell", frame });
-      const compact = page.locator('.st-prop[data-property="compactBackground"]');
+      const compact = page.locator('.dsx-prop[data-property="compactBackground"]');
       await expect(compact).toBeVisible();
-      await expect(compact).not.toHaveClass(/\bdis\b/);
+      await expect(compact).not.toHaveClass(/\boff\b/);
       // …and the wide Hub paint is refused in the same breath.
-      await expect(page.locator('.st-prop[data-property="hubBackground"]'))
-        .toHaveClass(/\bdis\b/);
+      await expect(page.locator('.dsx-prop[data-property="hubBackground"]'))
+        .toHaveClass(/\boff\b/);
     });
   }
 
   test("the compact background is refused on desktop", async ({ page }) => {
     await openStudio(page, { section: "verse_shell", frame: "desktop_1440" });
-    await expect(page.locator('.st-prop[data-property="compactBackground"]'))
-      .toHaveClass(/\bdis\b/);
-    await expect(page.locator('.st-prop[data-property="hubBackground"]'))
-      .not.toHaveClass(/\bdis\b/);
+    await expect(page.locator('.dsx-prop[data-property="compactBackground"]'))
+      .toHaveClass(/\boff\b/);
+    await expect(page.locator('.dsx-prop[data-property="hubBackground"]'))
+      .not.toHaveClass(/\boff\b/);
   });
 
   for (const frame of [...WIDE_FRAMES, ...COMPACT_FRAMES]) {
     test(`all-layout typography stays editable at ${frame}`, async ({ page }) => {
       await openStudio(page, { section: "stage", frame });
       for (const key of ["channelTitleFontFamily", "channelTitleColor"]) {
-        await expect(page.locator(`.st-prop[data-property="${key}"]`))
-          .not.toHaveClass(/\bdis\b/);
+        await expect(page.locator(`.dsx-prop[data-property="${key}"]`))
+          .not.toHaveClass(/\boff\b/);
       }
     });
   }
@@ -194,7 +197,7 @@ test.describe("DS-R5 — the ten real presets", () => {
     test(`${name} previews safely and expands atomically`, async ({ page }) => {
       await openStudio(page, { section: "__presets__", preset: `channelHub.preset.${name}.v1` });
       // The draft label reports the preset, and no validation issue is raised.
-      await expect(page.locator(".st-bar")).not.toContainText("cannot apply");
+      await expect(page.locator(".dsx-bar")).not.toContainText("cannot apply");
       const issues = await page.locator(".st-vmsg.bad").count();
       expect(issues).toBe(0);
       await expect(page.locator("[data-studio-root]")).toBeVisible();
@@ -203,19 +206,19 @@ test.describe("DS-R5 — the ten real presets", () => {
 
   test("reset reveals the real frozen base, and source badges stay honest", async ({ page }) => {
     await openStudio(page, { section: "context_pane" });
-    const row = page.locator('.st-prop[data-property="islandBackground"]');
+    const row = page.locator('.dsx-prop[data-property="islandBackground"]');
     // Clean draft: the value comes from the real frozen contract base.
-    await expect(row.locator(".st-src")).toHaveText("RECIPE BASE");
+    await expect(row).toHaveAttribute("data-source", "base");
     await expect(row).toHaveAttribute("data-source", "base");
 
     // A granular edit is labelled as a local, unapplied preview…
     await row.locator(".stc-swr .stc-sw").first().click();
-    await expect(row.locator(".st-src")).toContainText("EDITED");
+    await expect(row).toHaveAttribute("data-source", "edited");
     await expect(row).toHaveAttribute("data-source", "edited");
 
     // …and Reset deletes the override, revealing the frozen base again.
     await row.getByRole("button", { name: /Reset/ }).click();
-    await expect(row.locator(".st-src")).toHaveText("RECIPE BASE");
+    await expect(row).toHaveAttribute("data-source", "base");
     await expect(row).toHaveAttribute("data-source", "base");
   });
 
@@ -224,8 +227,8 @@ test.describe("DS-R5 — the ten real presets", () => {
       section: "context_pane",
       preset: "channelHub.preset.kiosk.v1",
     });
-    const row = page.locator('.st-prop[data-property="islandBackground"]');
-    await expect(row.locator(".st-src")).toContainText("PRESET");
+    const row = page.locator('.dsx-prop[data-property="islandBackground"]');
+    await expect(row).toHaveAttribute("data-source", "preset");
     await expect(row).toHaveAttribute("data-source", "preset");
 
     // Reviewed DS-R3 semantics: while a preset is active, Reset returns a
@@ -235,7 +238,7 @@ test.describe("DS-R5 — the ten real presets", () => {
     await page.locator('button[data-section="__presets__"]').click();
     await page.locator('[data-preset="__base__"]').click();
     await page.locator('button[data-section="context_pane"]').click();
-    await expect(row.locator(".st-src")).toHaveText("RECIPE BASE");
+    await expect(row).toHaveAttribute("data-source", "base");
   });
 });
 

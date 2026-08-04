@@ -34,6 +34,7 @@ import {
 import {
   PROFILE_MEDIA_RENDITIONS,
   hasMappableStoredProfileMedia,
+  toRosterMediaDescriptor,
 } from "../profile/profileMedia.js";
 
 const resolveChatAuthority = createChannelHubChatAuthority({ model: verseModel });
@@ -367,12 +368,25 @@ export function makeChannelHubContextService({
         const expiresAt = lastSeenAt
           ? new Date(Date.parse(lastSeenAt) + CHANNEL_HUB_CONTEXT_LIMITS.PRESENCE_WINDOW_SECONDS * 1000).toISOString()
           : null;
+        // One privacy gate, then one PURE mapping over the subaccount row this
+        // page already loaded. Neither costs a Resource query — a page of 50
+        // members issues exactly the queries it issued before this field
+        // existed. `avatar` is strictly narrower than `avatarAvailable`: the
+        // flag still reports a historical picture, the descriptor never does.
+        const avatarVisible = publicFields.has("pfp");
+        const avatar = avatarVisible
+          ? toRosterMediaDescriptor(profile.pfp, {
+            verseId,
+            rendition: PROFILE_MEDIA_RENDITIONS.AVATAR,
+          })
+          : null;
         return [{
           subaccountId: Number(subaccount.id),
           ...(displayName ? { displayName } : {}),
-          avatarAvailable: publicFields.has("pfp") && hasMappableStoredProfileMedia(profile.pfp, {
+          avatarAvailable: avatarVisible && hasMappableStoredProfileMedia(profile.pfp, {
             rendition: PROFILE_MEDIA_RENDITIONS.AVATAR,
           }),
+          ...(avatar ? { avatar } : {}),
           role: role === "mod" ? "moderator" : role,
           membershipState: "active",
           isSelf: Number(membership.user_id) === actorUserId,

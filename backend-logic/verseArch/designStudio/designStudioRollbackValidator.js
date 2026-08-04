@@ -118,6 +118,29 @@ export function makeDesignStudioRollbackValidator(deps = {}) {
       if (!projected) fail();
     }
 
+    // A rollback restores a complete historical document. Validate that whole
+    // composition, not only the scopes that happen to have stored deltas: a
+    // value on one surface can participate in a contrast pair rendered on a
+    // different surface. This mirrors the dry-run gate's all-surface check and
+    // keeps rollback from accepting a document Apply would reject today.
+    for (const surface of contract.presentation.surfaces) {
+      const context = {
+        authorityValidated: true,
+        recipeKey: contract.identity.recipeKey,
+        surfaceKey: surface.surfaceKey,
+        entity: null,
+        groups: [],
+        invalidTargets: [],
+      };
+      const projected = projectRuntimePresentation({
+        eligibility,
+        overrideDocument: document,
+        targetContext: context,
+        targetAuthority: targets.resolverAuthority(context),
+      });
+      if (!projected) fail();
+    }
+
     return Object.freeze({
       concern: "design_studio.presentation",
       binding: shapeContractBinding(contract),

@@ -1,9 +1,18 @@
 // Channel Hub Switchboard — small presentation primitives (Phase 4A-R3A).
 //
-// ISOLATED. Pure presentation. No live data, no image fetch. Avatars render as
-// deterministic initials (R2 omits avatar URLs; we never invent user media).
-// Uses the repository icon system (lucide-react); no emoji as a control glyph.
+// ISOLATED. Pure presentation. Uses the repository icon system (lucide-react);
+// no emoji as a control glyph.
+//
+// Avatars: an `AvatarTile` renders a real picture ONLY when its consumer hands
+// it a descriptor that the context contract already validated — same-origin
+// authenticated rendition gate or an already policy-filtered historical URL.
+// This component never builds a source, never reads a raw field, and never
+// retries: it either paints what it was given or it paints initials. Every
+// other case — absent, withheld, denied, moderated, malformed, or a decode that
+// simply failed — resolves to the same deterministic initials, so the viewer
+// can never tell which of those it was.
 
+import { useState } from "react";
 import {
   Hash,
   Megaphone,
@@ -32,10 +41,47 @@ function hueIndex(name) {
   return h % 6;
 }
 
-export function AvatarTile({ name, size = "sm", role = null }) {
+// The identity of the picture, NOT its location. Two members can share a
+// source string across a re-render; what must reset the failure latch is a
+// genuinely different picture, which is exactly what the stable identity pair
+// expresses.
+function avatarKeyOf(avatar) {
+  if (!avatar?.resourceId) return null;
+  return `${avatar.resourceId}:${avatar.renditionKey}`;
+}
+
+export function AvatarTile({ name, size = "sm", role = null, avatar = null }) {
+  const key = avatarKeyOf(avatar);
+  // The failure latch is compared during render rather than reset by an effect.
+  // A stale key is harmless — it can only ever suppress the exact picture that
+  // failed — so a NEW avatar is owed its attempt automatically, and the same
+  // failed one is never owed a retry. An effect here would cost an extra render
+  // pass per tile per mount, which the R6B remount stress proof counts.
+  const [failedKey, setFailedKey] = useState(null);
+  const showImage = !!(key && failedKey !== key);
+  const focal = avatar?.focalPoint;
+
   return (
-    <span className={`sbw-avatar sbw-avatar-${size}`} data-hue={hueIndex(name)} aria-hidden="true">
-      <span className="sbw-avatar-glyph">{initials(name)}</span>
+    <span
+      className={`sbw-avatar sbw-avatar-${size}`}
+      data-hue={hueIndex(name)}
+      data-picture={showImage ? "true" : "false"}
+      aria-hidden="true"
+    >
+      {showImage ? (
+        <img
+          className="sbw-avatar-img"
+          src={avatar.src}
+          alt=""
+          decoding="async"
+          loading="lazy"
+          draggable="false"
+          style={focal ? { objectPosition: `${focal.x * 100}% ${focal.y * 100}%` } : undefined}
+          onError={() => setFailedKey(key)}
+        />
+      ) : (
+        <span className="sbw-avatar-glyph">{initials(name)}</span>
+      )}
       {role === "owner" && <Crown className="sbw-avatar-role sbw-avatar-role-owner" size={11} strokeWidth={2.4} />}
       {role === "moderator" && <ShieldCheck className="sbw-avatar-role sbw-avatar-role-mod" size={11} strokeWidth={2.4} />}
     </span>

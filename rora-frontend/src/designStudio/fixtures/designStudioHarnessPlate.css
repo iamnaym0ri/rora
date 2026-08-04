@@ -1,0 +1,99 @@
+/* Design Studio fixture harness — production-shaped overlay plate.
+ *
+ * FIXTURE ONLY. This file is imported by the harness app and by nothing else, so
+ * it never reaches a production bundle.
+ *
+ * It mirrors the overlay-host rules the real Studio renders inside
+ * (`rora-frontend/src/verse.css` → `.v-overlay-root`, `.v-overlay-backdrop`,
+ * `.v-overlay-panel`, `.v-overlay-panel--design-studio`, and the phone
+ * safe-area block). The harness cannot import `verse.css` — it is a
+ * seventeen-thousand-line global sheet that would restyle the fixture page —
+ * so the small host contract is restated here instead.
+ *
+ * The duplication is deliberately checkable rather than trusted: the geometry
+ * both paths must produce comes from ONE source, `main/utils/designStudioOverlayShell.mjs`,
+ * and the production plate is certified separately against the real `verse.css`
+ * in `tests/visual/channel-hub-design-studio-authority.spec.ts`. If these rules
+ * ever drift from the real host, that suite fails, not this one.
+ */
+
+/* Production loads `App.css`, whose universal reset makes `.v-overlay-panel` a
+ * border-box element — which is why `width:100%` inside a 6px-padded host
+ * resolves to the plate width exactly and not to width-plus-2px-of-border. The
+ * harness page does not load `App.css`, so the reset is restated here. Without
+ * it every plate measured 2px wide and the geometry suite failed, which is the
+ * drift-detection this duplication is meant to have. */
+.dsx-harness-runtime,
+.dsx-harness-runtime *,
+.dsx-harness-runtime *::before,
+.dsx-harness-runtime *::after {
+  box-sizing: border-box;
+}
+
+.dsx-harness-runtime {
+  position: fixed;
+  inset: 0;
+}
+
+.dsx-harness-runtime .v-overlay-root {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.dsx-harness-runtime .v-overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(10px);
+}
+
+.dsx-harness-runtime .v-overlay-panel {
+  position: relative;
+  z-index: 1;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgb(10, 10, 10);
+  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.dsx-harness-runtime .v-overlay-panel--design-studio {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  border-color: rgba(255, 255, 255, 0.14);
+  background: #08090b;
+  box-shadow:
+    0 24px 90px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+@media (max-width: 599.98px) {
+  .dsx-harness-runtime.is-phone .v-overlay-root.variant-modal:has(> .v-overlay-panel--design-studio) {
+    place-items: center stretch;
+    padding:
+      calc(var(--verse-safe-top, 0px) + 6px)
+      max(6px, env(safe-area-inset-right, 0px))
+      calc(var(--verse-safe-bottom, 0px) + 6px)
+      max(6px, env(safe-area-inset-left, 0px));
+  }
+
+  .dsx-harness-runtime.is-phone .v-overlay-root.variant-modal > .v-overlay-panel.v-overlay-panel--design-studio {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: calc(100dvh - var(--verse-safe-top, 0px) - var(--verse-safe-bottom, 0px) - 12px) !important;
+    max-height: calc(100dvh - var(--verse-safe-top, 0px) - var(--verse-safe-bottom, 0px) - 12px) !important;
+    margin: 0 !important;
+    place-self: stretch !important;
+    border-radius: 4px !important;
+    overflow: hidden;
+  }
+}
+
+/* `plate=0` renders the Studio bare, for isolating an interior defect from the
+ * plate that bounds it. */
+.dsx-harness-bare { position: fixed; inset: 0; }
