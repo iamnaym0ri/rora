@@ -475,6 +475,7 @@ export async function createRecipeInstanceForNewVerse({
   builderConfig,
   compiledPayload,
   createdBy,
+  runtimeFlags = {},
   traceId = null,
 }) {
   const identity = extractRecipeIdentity({ builderConfig, compiledPayload });
@@ -490,6 +491,7 @@ export async function createRecipeInstanceForNewVerse({
       builderConfig,
       compiledPayload,
       createdBy,
+      runtimeFlags,
     });
   } catch (err) {
     logger.warn(

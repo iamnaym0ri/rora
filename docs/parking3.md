@@ -1,1118 +1,810 @@
-Global Design Studio — Creative Freedom, Legibility, and Guidance Correction
+Channel Hub — Design Studio Fleet Binding and Future-Instance Enablement
 
-Execution key: global_design_studio_creative_freedom_legibility_correction_v1Executor: Claude Code Opus 5Context posture: standalone fresh-chat briefExecution shape: one continuous recon → correction → certification run with three internal gatesCurrent production canary: Verse 151 (chatc), Channel HubStarting premise: the Design Studio is operational and visually realigned, but its authoring policy and error guidance feel unnecessarily restrictiveRequired result: substantially more aesthetic freedom while retaining structural safety, authority boundaries, and genuine legibility
+Execution key: channel_hub_design_studio_fleet_binding_and_default_enablementExecutor: Codex 5.6 SolExecution style: one continuous execution with three internal checkpointsReference Verse: production Verse 151 (chatC)Status at handoff: implementation and bounded production binding authorized; no contract redesign authorized
 
-0. Direct execution instruction
+1. Outcome
 
-Execute this brief continuously. Begin with the required source-backed restriction audit, record FREEDOM_RECON_GREEN, then continue automatically through correction and certification whenever the required work remains within the authorized boundaries below.
+Complete one bounded operational closure for Channel Hub:
 
-Do not stop after recon merely to ask for a second implementation prompt. Stop only if the required solution needs an owner decision, a forbidden data/authority change, or an unavoidable contract lifecycle operation that this brief explicitly reserves for handoff.
+Discover every existing Channel Hub Self-Verse and classify its actual recipe-instance and Design Studio binding state.
 
-This is not permission to remove accessibility, accept arbitrary CSS, alter layout/logic, or weaken server authority. It is permission to remove aesthetic constraints that do not protect any real invariant and to make the remaining constraints understandable and helpful.
+Treat Verse 151 as the live reference for the exact currently approved Channel Hub Shape Contract binding.
 
-Do not commit, push, deploy, run production Apply, mutate production data, alter a live binding, seal/unseal/rotate a Verse, or apply SQL.
+Bind every other eligible existing Channel Hub Verse to that same exact contract identity through the canonical binding authority.
 
-1. Product correction
+Make future eligible Channel Hub recipe instances receive the current approved production binding automatically during canonical creation/activation.
 
-The Design Studio is one of the primary distinction layers between Verses. Owners should be able to make a Verse restrained, loud, strange, elegant, warm, cold, monochrome, vivid, serif-led, mono-led, or otherwise personal—as long as the result remains legible and stays inside the recipe's structural shape.
+Prove that bound owners receive the server-issued Design Studio command and can bootstrap, preview, dry-run, and close the Studio safely.
 
-The current experience communicates the opposite. Typography choices are too similar, and failures use internal language such as:
+Preserve all exclusions, lifecycle protections, Config Core state, and production isolation.
 
-“The minimum guaranteed contrast across the complete paint is below the contract floor. This can never apply as-is…”
+This is not another Channel Hub polish phase. Do not redesign Channel Hub, the profile, the Design Studio, the Command Panel, presets, controls, or the Shape Contract.
 
-That language may be technically accurate, but it does not tell an ordinary owner what is visually wrong, which two values conflict, or how to fix it. Exact hexadecimal colour entry already exists and is the correct freedom mechanism. Preserve it rather than building a second colour system.
+2. Why this execution exists
 
-The corrected philosophy is:
+Channel Hub is the completed reference recipe for the Design Studio. Verse 151 is already bound and has successfully launched the production Studio. Other existing Channel Hub Verses may still be unbound, suspended, drifted, legacy, or otherwise ineligible. New Channel Hub instances may also be created without an exact binding unless the creation path deliberately stamps one.
 
-Change anything the recipe declares visual. Explore freely. The Studio blocks only invalid data, unavailable authority, structural violations, unreadable combinations, and visual-role contradictions that make an important state or control indistinguishable.
+The desired product truth is:
 
-A visual-role contradiction is functional, not aesthetic. A highlight and its surrounding background may both be red if they remain clearly distinguishable. They must fail when their shades are so close that the highlight no longer reads as a highlight. The same principle applies to selection edges, focus rings, active tabs, unread indicators, disabled states, and other semantic signals.
+eligible active Channel Hub recipe instance
+  -> exact approved production Shape Contract binding
+  -> server recognizes the binding
+  -> owner receives the Design Studio command
+  -> Studio bootstrap re-verifies the same exact identity
 
-1.1 Four layers, kept separate
+Eligibility must remain server-owned and fail closed. “Every Channel Hub Verse uses Design Studio” does not authorize browser inference from recipeKey, blanket SQL updates, legacy conversion, or bypassing contract lifecycle checks.
 
-Layer
+3. Fresh-context orientation
 
-Owner
-
-Correct behavior
-
-Structural shape
-
-Recipe / frozen Shape Contract
-
-Declares which coordinates exist and whether each is colour, paint, font, size, etc. Studio cannot invent layout or logic controls.
-
-Creative value space
-
-Property schema + approved registries
-
-Within a declared visual coordinate, expose the widest safe value range—not merely preset values.
-
-Legibility
-
-Semantic resolver / contrast authority
-
-Reject only actual foreground/background relationships that cross their reviewed threshold.
-
-Functional distinction
-
-Semantic signal/contrast authority
-
-Reject only when a highlight, focus, selection, unread, active, disabled, or other meaningful role becomes visually indistinguishable from its real surroundings.
-
-Guidance
-
-Design Studio UI
-
-Explain conflicts in ordinary language, show the affected surface, and offer non-destructive fixes.
-
-Do not use one layer to compensate for a defect in another. For example, do not keep an unnecessarily narrow colour palette because the contrast error UI is poor, and do not globally lower contrast because the resolver checks a foreground against the wrong background.
-
-2. Current locked truth
-
-Verify all of this in current source before editing.
-
-2.1 Completed systems
-
-Global Design Studio shell and responsive production realignment: GREEN.
-
-L-001 complete rollback semantic validation: GREEN.
-
-L-002 exact preview frame/state materialization: GREEN.
-
-L-003 explicit target-authority demand states: GREEN.
-
-Config Core CAS/idempotency/history/outbox/rollback ownership: unchanged.
-
-Channel Hub profile/avatar sidecar: GREEN and out of scope here.
-
-Do not reconstruct these systems.
-
-2.2 Frozen Channel Hub identity
-
-The current frozen contract must remain byte- and hash-identical unless §9 proves a reviewed successor is necessary:
-
-Coordinate
-
-Value
-
-Archetype
-
-chat_community
-
-Recipe
-
-channel_hub
-
-Recipe version
-
-1
-
-Shape Contract schema
-
-1.3.0
-
-Presentation capability
-
-1.1.0
-
-Frozen hash
-
-sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c
-
-Never rewrite a frozen descriptor in place or change the interpretation of normative bytes without a versioned compatibility decision.
-
-2.3 Existing security and accessibility boundaries
-
-Preserve:
-
-exact contract binding and server-issued owner authority;
-
-strict value parsing and canonicalization;
-
-no arbitrary CSS, selectors, URLs, code, functions, external fonts, animation payloads, or unbounded gradients;
-
-opaque paint or fail-closed alpha behavior unless current reviewed schema says otherwise;
-
-paintContrastLowerBound as the single conservative gradient authority;
-
-dry-run before Apply;
-
-atomic Apply, CAS, idempotency, history, rollback, and current-rule revalidation;
-
-production bundle isolation and literal loader maps;
-
-no client-computed authority;
-
-no layout, permission, membership, moderation, profile-content, or product-logic mutation through the Studio.
-
-3. Owner acceptance criteria
-
-The final experience must satisfy all of these:
-
-Preserve the existing exact #RRGGBB input and full sanctioned opaque sRGB range; confirm that curated swatches and presets are shortcuts rather than limits.
-
-Every paint coordinate likewise permits exact sanctioned stop colours within its structured schema.
-
-Do not add extra colour complexity merely for novelty; the principal creative expansion requested here is more meaningfully distinct approved typography.
-
-Owners may preview any syntactically valid value, including a currently illegible combination; preview is experimentation, not persistence.
-
-Review/Apply blocks only values that fail real schema, authority, dependency, or legibility rules.
-
-A contrast failure names the text/indicator, the background it actually appears on, and the affected surface/state.
-
-The Studio offers safe, optional repair actions without silently changing the owner's design.
-
-Different font choices must look meaningfully different—not like five near-identical sans-serif variants.
-
-Font choices remain approved, local/bundled, deterministic, readable for their declared role, and renderer-supported.
-
-The Studio never relaxes a normal-size body-text relationship merely to permit a fashionable palette.
-
-Large display typography may use the correct reviewed large-text threshold rather than being forced through a normal-body threshold, if its minimum rendered size/weight qualifies at every applicable viewport.
-
-A property is not checked against a surface, state, or paint it never visually overlaps.
-
-Mobile/tablet applicability and actual renderer relationships are honored; desktop-only coordinates must not create phantom compact-layout failures.
-
-Invalid values remain in the local draft so owners can understand and repair them; they are never silently discarded.
-
-Error copy is written for a normal person first, with technical details available progressively rather than leading the experience.
-
-Functional visual roles remain distinguishable: highlight versus bed, focus ring versus adjacent surface, selected versus resting, unread versus read, and active versus inactive.
-
-Do not enforce taste rules such as “red may not sit on red.” Enforce measurable distinction and redundant non-colour cues where the role requires them.
-
-3.1 The only legitimate blocking families
-
-The corrected Studio may block Apply for:
-
-Legibility: text or an informational glyph cannot be read against the surface it actually overlays.
-
-Functional distinction: a highlight, selection, focus ring, unread marker, active state, disabled state, or other semantic signal no longer differs enough from its real surroundings to perform its job.
-
-Contract safety: malformed or unsafe data, undeclared coordinates, unsupported value kinds, target/scope incompatibility, stale binding/revision, or missing server authority.
-
-It may not block because a value is unconventional, outside a curated palette, aesthetically discordant, or unlike a shipped preset.
-
-4. Conflict order
-
-Owner intent in this brief.
-
-Current executable source and tests.
-
-Frozen contract bytes and recorded authority/lifecycle decisions.
-
-Current renderer geometry and actual visual overlap relationships.
-
-WCAG 2.2 AA semantics and the repository's reviewed accessibility policies.
-
-Latest Design Studio, DS-R5, Channel Hub, and profile reports.
-
-Older prose or sketches.
-
-If current implementation conflicts with the frozen contract, do not silently choose either side. Record the mismatch and determine whether it is an implementation bug, a descriptor bug requiring a successor, or stale documentation.
-
-5. Mandatory source gathering
-
-Read through EOF before editing:
+Before changing code or production state, read completely:
 
 repository AGENTS.md;
 
-docs/variant-layer-docs/variantContext.md;
+the authoritative Variant Layer blueprint and context documents;
 
-docs/blueprint.md;
+docs/variant-layer/DECISIONS.md;
 
-complete docs/variant-layer/DECISIONS.md;
+the latest Channel Hub Shape Contract / DS-R5 reports and closure report;
 
-DS-R1 value schema/resolver reports;
+the latest Design Studio production, binding-operator, deployment, live-investigation, realignment, and creative-freedom reports;
 
-DS-R2 registry/control reports;
+the Channel Hub contract module(s), production contract registry, recipe-instance model/service, Verse creation path, Design Studio eligibility/bootstrap service, Command descriptor provider, Config Core presentation owner, and binding lifecycle authority;
 
-DS-RP paint/preset report;
+backend-logic/scripts/ops/designStudioBinding.mjs and all tests for inspect/bind/unbind/seal/suspend/resume/rotate;
 
-DS-R3 Studio blueprint and implementation report;
+the SQL/schema that durably stores the recipe-instance binding;
 
-DS-R4 authority/persistence/Apply report;
+every code path that creates, activates, clones, restores, imports, or backfills a Channel Hub recipe instance.
 
-authoritative DS-R5 Channel Hub contract/freeze report and closure;
+Search the repository rather than trusting proposed filenames. Use repository truth for exact paths and field names.
 
-L-001/L-002/L-003 logical closure;
+3.1 Known reference facts
 
-production realignment blueprint, artifact, implementation report, and evidence;
+Verse 151 is a real active Channel Hub Self-Verse and its Design Studio currently works.
 
-current frozen Channel Hub contract and every hash/registry test;
+Its earlier inspection had:
 
-all current Design Studio controls, inspector, diagnostics, review, draft, runtime, and style source;
+{
+  "verseId": 151,
+  "archetypeKey": "chat_community",
+  "recipeKey": "channel_hub",
+  "recipeVersion": 1,
+  "instanceStatus": "active"
+}
 
-shared/backend value schemas, paint parsing, contrast authority, resolver, diagnostics, contract schema, canonicalization, and preset expansion;
+The original frozen Channel Hub production contract hash was:
 
-Channel Hub renderer/token projection and responsive applicability logic;
+sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c
 
-font registry, font assets/imports, font renderer mapping, and font-related isolation tests;
+A later creative-freedom successor was reported as:
 
-current browser tests for control editing, invalid states, dry-run, Apply, rollback, presets, accessibility, and responsive behavior.
+sha256:a6862aa5cf1f0f684f1bd6b70e288190a4421bbe9c487b2e4445d44e44a56ac1
 
-Record branch, HEAD, dirty worktree, and ownership before editing. Preserve all existing Design Studio, profile, Channel Hub, evidence, and owner-document work. Never reset, clean, stash, checkout, rebase, amend, or broadly format a dirty worktree.
+Do not choose between these hashes from this brief. Inspect Verse 151 and the deployed production registry at execution time. Its currently recognized, working binding is the authority for this fleet closure. If Verse 151 is unrecognized, suspended, mismatched, or no longer command-eligible, stop before binding anything and report the discrepancy.
 
-6. Pass 1 — creative-restriction and legibility recon
+4. Non-negotiable architecture
 
-6.1 Reproduce the current problem
+Use one canonical backend binding authority. The CLI remains a thin operator interface.
 
-Using the real frozen Channel Hub contract and production-shaped Studio harness, reproduce the owner's screenshots and at least these authoring attempts:
+Never directly mutate recipe-instance JSONB from the CLI, a one-off script, SQL console, or frontend.
 
-Verse title colour near #6B7280 over the canonical mast/background;
+Never expose binding mutation through a public or authenticated-user HTTP route.
 
-very bright text over a very bright background;
+Binding identity remains exact and versioned. No nearest-version, recipe-key-only, first-entry, or hash fallback.
 
-very dark text over a very dark background;
+The production registry must recognize the exact binding before the command becomes eligible.
 
-large display title with contrast between 3:1 and 4.5:1;
+Config Core remains the sole owner of presentation overrides, revisions, history, events, rollback, and runtime projection.
 
-normal body/channel text with contrast between 3:1 and 4.5:1;
+Existing presentation state must never be silently reinterpreted under another contract identity.
 
-a two-colour gradient whose stops pass but interpolation contains a low-contrast region;
+Pinned legacy and predefined Verses remain isolated.
 
-a highlight and background using nearly identical reds that make the highlight disappear;
+Inactive, archived, corrupt, mismatched, test-only, synthetic, or noncanonical instances are not force-bound.
 
-a red highlight and sufficiently distinct red background that remain functional;
+Binding a Verse grants no new membership, moderation, role, Resource, or recipe authority.
 
-focus, selected, unread, active-tab, and disabled-state boundary examples;
+Do not auto-seal bindings unless repository policy already explicitly requires it. Binding and sealing are separate lifecycle actions.
 
-a colour that is valid hex but absent from every curated swatch;
+Do not copy Verse 151’s per-Verse audit fields, timestamps, seal metadata, certification reference, release reference, presentation overrides, or revision number.
 
-every currently offered font family on its real rendered surface;
+“Match Verse 151” means match its exact approved contract coordinates, not clone its row.
 
-an unsupported font key;
+5. Authority coordinates to reconcile
 
-a valid local draft containing two independent failures.
+Resolve and report the exact binding tuple used by Verse 151. At minimum, reconcile:
 
-Capture the exact diagnostics, resolver relationships, thresholds, affected surfaces/states, and UI copy.
+archetype key;
 
-6.2 Produce a restriction ledger
+recipe key;
 
-For every constraint capable of blocking Review/Apply, record:
+recipe version;
 
-Field
+Shape Contract schema version;
 
-Required content
+presentation capability version;
 
-rule key
+exact contract hash;
 
-exact stable identifier
+production registry recognition;
 
-owner
+binding lifecycle state;
 
-contract / value schema / resolver / registry / server authority / UI
+recipe-instance status;
 
-current threshold or allowed set
+Config Core/presentation compatibility;
 
-exact source truth
+owner Command eligibility.
 
-values/surfaces affected
+If the repository stores additional normative coordinates, include them. Do not weaken an exact stored shape to fit this list.
 
-exact coordinates and applicability
+6. Eligibility classification
 
-protection
+Every discovered Channel Hub candidate must end in exactly one classification:
 
-structure, security, accessibility, authority, determinism, or none
+Classification
 
-actual renderer relationship
+Meaning
 
-what is visibly over what
+Action
 
-false-positive risk
+REFERENCE_BOUND
 
-none / low / proven
+Verse 151; working exact reference
 
-correct classification
+Read only
 
-hard invariant / overly conservative / stale / UX-only
+ALREADY_MATCHING
 
-correction
+Exact same recognized binding and healthy eligibility
 
-source owner and expected test
+No mutation; verify
 
-At minimum inspect:
+ELIGIBLE_UNBOUND
 
-property mutable-coordinate whitelist;
+Modern active Channel Hub instance; no conflicting binding/state
 
-allowed value kind and formats;
+Bind
 
-curated swatches versus actual allowed range;
+ELIGIBLE_DIFFERENT_BINDING
 
-exact hex input parsing/canonicalization;
+Modern active instance bound to another recognized contract
 
-paint kinds, stops, angle, focal point, alpha, and contrast;
+Do not rotate automatically; report
 
-font family vocabulary and renderer support;
+DORMANT_OVERRIDES_COMPATIBLE
 
-type size/weight applicability;
+Unbound but durable presentation state is explicitly compatible
 
-contrast-pair declarations;
+Bind only through the authority’s supported compatibility path
 
-dependency declarations;
+DORMANT_OVERRIDES_INCOMPATIBLE
 
-per-surface and cross-surface resolution;
+State belongs to a different contract or cannot be proven compatible
 
-desktop/tablet/phone applicability;
+Do not bind; report remediation
 
-state-specific relationships;
+SUSPENDED
 
-client validation versus server dry-run;
+Binding intentionally suspended
 
-local preview invalid-state behavior;
+Preserve; do not resume automatically
 
-diagnostic public-safe projection and UI copy.
+INACTIVE_OR_ARCHIVED
 
-6.3 Build the actual overlap and semantic-role graph
+Recipe instance not active
 
-For each mutable foreground/indicator coordinate, enumerate only the backgrounds it can actually render over, including relevant states and responsive bands. Also identify the semantic distinction that coordinate must preserve.
+Do not activate merely to bind
 
-Examples:
+PINNED_LEGACY
 
-verse identity title
-  -> mast/identity background actually behind title
-  -> any post-composition scrim if one exists
-  -> minimum rendered font size/weight at each applicable viewport
+Legacy runtime lane / missing deterministic modern identity
 
-channel card title
-  -> resting card paint
-  -> selected card paint when the same title colour is reused
-  -> compact layout only if that card/title exists there
+Exclude
 
-channel-stage title
-  -> stage mast paint
-  -> not the message bed if it never overlaps it
+PREDEFINED
 
-selection/highlight edge
-  -> selected surface and immediately adjacent resting bed
-  -> must remain distinguishable as selection
-  -> retain any existing shape/text cue; colour is not the sole signal
+Predefined Verse
 
-focus ring
-  -> every adjacent surface on which focus can appear
-  -> must remain visible regardless of the chosen accent hue
+Exclude
 
-No hidden or unrelated surface should participate merely because it belongs to the same Verse theme.
+DRIFTED_OR_CORRUPT
 
-6.4 Classify the pictured failure
+Identity/hash/version/state inconsistency
 
-Determine why the screenshot reports two failures. Do not infer from appearance alone.
+Exclude and report
 
-Specifically answer:
+NON_CHANNEL_HUB
 
-Which two exact semantic pairs failed?
+False-positive discovery candidate
 
-What were their measured or bounded ratios?
+Exclude
 
-Which thresholds were applied and why?
+Unknown state fails closed. Never classify an unknown row as eligible by convenience.
 
-Does the Verse title qualify as large text at every applicable viewport?
+7. Checkpoint A — read-only fleet recon
 
-Is the chosen title colour checked against a background it actually overlays?
+7.1 Discover all candidates
 
-Is one failure duplicated through client and server diagnostics?
+Use canonical models/services or a bounded read-only operational query to identify all recipe instances whose actual identity is:
 
-Is the UI grouping two manifestations of one root conflict as two separate problems?
+archetypeKey = chat_community
+recipeKey    = channel_hub
 
-6.5 Font inventory
+Do not infer solely from Verse label, slug, frontend route, builder metadata, or historical UI state.
 
-Record:
+Include active, inactive, archived, suspended, and malformed candidates in the inventory so omissions are visible. Separately identify pinned legacy and predefined rows without modifying them.
 
-every approved/bundled font currently available;
+7.2 Inspect Verse 151 first
 
-every font key actually declared by the frozen contract;
+Run the canonical inspection command against the production environment:
 
-every renderer mapping and specimen;
+node backend-logic/scripts/ops/designStudioBinding.mjs inspect --verse-id 151
 
-which choices are visually redundant;
+Record its exact binding tuple and verify:
 
-which approved faces could add meaningful categories such as editorial serif, high-contrast display serif, geometric sans, humanist sans, rounded sans, technical mono, and expressive-but-readable display;
+bound: true;
 
-whether adding a key changes contract bytes or only a non-normative renderer catalog.
+recognized by the deployed production registry;
 
-Do not download fonts dynamically or introduce licensing uncertainty.
+active lifecycle state;
 
-6.6 Checkpoint — FREEDOM_RECON_GREEN
+ownerCommandEligible: true;
 
-Continue automatically when:
+compatible presentation state;
 
-the complete block-path ledger exists;
+exact recipe identity.
 
-every restriction has an owner and purpose;
+If any of these are false, stop before fleet mutation.
 
-the screenshot's two failures are explained exactly;
+7.3 Inspect every candidate
 
-actual overlap and responsive applicability are mapped;
+Inspect each discovered Verse through the same canonical authority. Produce a deterministic fleet plan containing:
 
-client/server diagnostic parity is understood;
+Verse ID and safe operator label;
 
-font expansion is classified as contract-neutral or successor-required;
+recipe-instance ID;
 
-the bounded correction path is clear.
+status and classification;
 
-Stop only if repository truth makes a safe correction impossible without an owner decision.
+current binding identity, if any;
 
-7. Pass 2 — general Studio freedom and guidance correction
+registry recognition;
 
-7.1 Freedom policy
+command eligibility;
 
-Implement one explicit policy in shared pure logic:
+presentation-override presence and compatibility;
 
-syntactically invalid / unsafe / unknown coordinate  -> reject
-not authorized / stale binding / incompatible target -> reject
-structural or product-logic mutation                  -> impossible
-actual legibility relationship below threshold       -> preview allowed, Apply blocked
-functional semantic role becomes indistinguishable   -> preview allowed, Apply blocked
-valid visual value inside declared kind               -> allow
-curated swatch/preset membership                      -> never required
-personal taste                                        -> never validated
+proposed action;
 
-Do not maintain different hidden freedom policies in the control, resolver, dry-run, and Apply path.
+reason for exclusion or manual review.
 
-7.2 Preserve and certify existing opaque hex freedom
+Do not print private profile data, tokens, credentials, raw contract bodies, storage paths, SQL, or signed URLs.
 
-The owner confirms exact hexadecimal entry already exists. Treat this as verification and consistency work, not a request to build another colour system. For every property whose schema semantically permits an opaque colour:
+7.4 Checkpoint A exit
 
-keep curated recipe swatches;
+Continue only when:
 
-add or preserve a first-class exact #RRGGBB field;
+Verse 151 is a healthy reference;
 
-accept the full canonical six-digit sRGB range;
+all Channel Hub candidates are accounted for;
 
-normalize case according to current canonical policy;
+every proposed bind is exact and unambiguous;
 
-show invalid syntax locally without deleting the draft;
+no proposed mutation requires contract rotation;
 
-update preview immediately after valid parse;
+no proposed mutation would reinterpret incompatible durable overrides;
 
-do not require the colour to match a preset or palette token;
+the deployed registry recognizes the reference contract.
 
-retain recent/local draft values only in memory—no new browser storage authority;
+Pause and report instead of proceeding if the classification reveals multiple active contract generations requiring an owner choice.
 
-do not permit CSS functions, variable references, selectors, URLs, or executable strings through the hex field.
+8. Checkpoint B — canonical fleet binding
 
-do not introduce a second colour picker, alternate colour model, or broader format merely to claim more freedom.
+8.1 Prefer a reusable fleet planner
 
-If the frozen property schema does not currently permit hex6, do not reinterpret it silently. Route that coordinate to §9.
+If the repository lacks a safe way to plan multiple Verses, add a thin operator mode around the canonical authority, for example:
 
-7.3 Paint freedom
+designStudioBinding plan-fleet --recipe-key channel_hub
+designStudioBinding bind-fleet --recipe-key channel_hub \
+  --reference-verse-id 151 \
+  --confirm
 
-For existing paint coordinates:
+Exact command names may follow repository conventions. The fleet command must:
 
-every stop receives exact hex entry in addition to curated swatches;
+perform read-only planning by default;
 
-preserve structured solid/linear/radial shapes;
+require explicit confirmation for writes;
 
-preserve reviewed stop count and deterministic ordering;
+use the canonical binding service once per Verse;
 
-preserve angle and focal bounds;
+re-inspect immediately before each write;
 
-allow any sanctioned opaque stop colour;
+bind only ELIGIBLE_UNBOUND or explicitly compatible candidates;
 
-allow invalid-legibility paints in local preview with a clear warning;
+be idempotent for already-matching bindings;
 
-continue to block Apply when paintContrastLowerBound cannot guarantee the required relationship;
+stop or isolate a failed Verse without corrupting successful unrelated rows;
 
-do not replace the analytic authority with stop-only or canvas-sampling authority.
+produce a bounded per-Verse result;
 
-7.4 Correct semantic contrast thresholds
+never contain its own JSONB writer.
 
-Use reviewed WCAG 2.2 AA semantics unless the contract explicitly requires something stronger:
+Do not add a fleet command if safely orchestrating the existing single-Verse command is simpler. Reuse is the objective, not CLI expansion for its own sake.
 
-normal text: at least 4.5:1;
+8.2 Write behavior
 
-large text: at least 3:1, but only when its minimum rendered size and weight across every applicable viewport/state qualifies;
+For every eligible Verse:
 
-non-text active/focus/selection indicators: at least 3:1 where applicable;
+Re-read current recipe-instance and binding state.
 
-decorative elements with no information role: do not invent a text threshold;
+Confirm exact identity still matches the fleet plan.
 
-gradients: use the conservative whole-field lower bound after any real renderer-owned compositing/scrim;
+Confirm the reference contract remains production-recognized.
 
-indeterminate alpha/unknown background: fail closed.
+Confirm presentation state is absent or explicitly compatible.
 
-Do not globally change 4.5 to 3. The threshold belongs to a semantic role, not to the owner's desire for freedom.
+Invoke the canonical bind authority with the reference hash and required coordinates.
 
-If the current contract normatively declares one threshold for a coordinate, follow §9 rather than silently changing its meaning. If the resolver currently ignores an already-declared role/threshold or checks unrelated surfaces, fix the implementation as a bug without changing contract bytes.
+Record the existing audit/event mechanism.
 
-7.5 Preserve functional signal distinction
+Re-inspect and require:
 
-Audit and enforce the actual reviewed relationships for:
+bound: true;
 
-highlight/accent against the surface it marks;
+exact reference contract identity;
 
-selection edge against both selected and adjacent resting surfaces;
+registryRecognized: true;
 
-focus ring against every surface on which it can appear;
+ownerCommandEligible: true for an eligible owner;
 
-active context/tab treatment against inactive and surrounding controls;
+presentationStateCompatible: true.
 
-unread marker/badge against its card or bed;
+No design values are applied. No presentation revision should be created merely by binding unless the existing lifecycle contract explicitly owns such a record.
 
-disabled treatment versus enabled state without relying on colour alone;
+8.3 Failure posture
 
-error, warning, success, presence, and moderation indicators where colour carries meaning.
+One Verse failing validation must not cause a blind retry against changed state.
 
-Rules:
+Do not unbind, rotate, resume, activate, or repair excluded rows automatically.
 
-Use measurable contrast appropriate to the semantic role—normally the reviewed non-text 3:1 floor where WCAG applies.
+Do not make an incompatible Verse “clean” by deleting presentation overrides.
 
-Preserve shape, label, icon, edge, weight, or pattern cues so state is not communicated by colour alone.
+Do not change lifecycle status merely to satisfy the target count.
 
-Do not reject equal or similar hue names automatically. Reject only insufficient functional distinction.
+Report exact typed failures and leave those rows unchanged.
 
-Do not require every accent to contrast against every background in the Verse; validate actual adjacency or overlap.
+8.4 Production authorization
 
-If two mutable coordinates jointly create the contradiction, identify both and let the owner edit either one.
+The owner has explicitly authorized binding the remaining eligible existing Channel Hub Verses. This does not authorize:
 
-Keep the invalid combination previewable while blocking Apply.
+binding non-Channel-Hub recipes;
 
-Friendly copy example:
+modifying pinned legacy or predefined Verses;
 
-Highlight blends into the background
-The selected-channel edge is too close to the channel-card colour, so selection is hard to see.
-Current contrast: 1.4:1 · Needed: 3:1
+rotating a differently bound Verse;
 
-[Make highlight lighter] [Make highlight darker] [Edit card colour] [Reset]
+deleting overrides;
 
-7.6 Remove false-positive relationships
+sealing every Verse;
 
-Validate only actual overlap pairs.
+applying a design;
 
-Respect responsive applicability.
+deploying unrelated changes.
 
-Respect state applicability.
+9. Checkpoint C — future Channel Hub default binding
 
-Avoid duplicate diagnostics for the same semantic conflict.
+9.1 Required behavior
 
-Keep cross-surface validation when a real foreground/background dependency crosses surfaces.
+Every newly created or canonically activated modern Channel Hub recipe instance must receive the current approved production binding automatically through backend authority.
 
-Preserve L-001 all-surface rollback validation; narrowing a false relationship is not permission to return to stored-delta-only rollback.
+This must occur at the earliest safe server-owned point where all exact recipe-instance coordinates exist. Prefer the same atomic creation/activation boundary rather than a later best-effort client call.
 
-7.7 Human diagnostics
+The flow should be:
 
-Replace internal-first copy with a structured public-safe diagnostic view model. Each blocking legibility issue should expose enough safe semantic information for the UI to say:
+canonical Channel Hub instance creation/activation
+  -> resolve one reviewed current production contract for that exact recipe version
+  -> validate frozen/canonical/production eligibility
+  -> stamp exact binding through canonical authority
+  -> return the instance only when creation truth and binding truth are consistent
 
-Hard to read
-“Verse title” blends into “Verse header background.”
-Current contrast: 2.4:1 · Needed: 3:1
+9.2 One source of default truth
 
-[Use nearest readable shade] [Try light text] [Try dark text] [Reset]
-[Technical details]
+Introduce or reuse one server-owned mapping for the approved default binding per exact recipe version. It must reference a contract already present in the production registry. Do not duplicate the hash in the frontend, Creator, route handler, CLI, tests, and creation service.
 
-Requirements:
+If a canonical registry API can answer “the approved default contract for this exact recipe identity,” use it. If a small explicit policy registry is necessary, validate it at startup against the production contract registry.
 
-friendly headline;
+9.3 Lifecycle behavior
 
-affected label and surface in recipe language;
+New eligible active Channel Hub instances become bound.
 
-current ratio/lower bound and required ratio;
+They are not silently sealed unless an existing reviewed policy explicitly makes default binding immutable.
 
-whether the failure comes from one flat colour or part of a gradient;
+Suspended or archived instances do not become active as a side effect.
 
-plain fix guidance;
+Clone/import/restore paths must be assessed explicitly: preserve a compatible exact binding or resolve the current default according to repository policy; never copy an unrecognized hash.
 
-exact technical rule only in expandable details;
+Retried creation must not create duplicate recipe instances, binding audits, or partial state.
 
-no stack, path, hash internals, raw payload, authority internals, or private values;
+If binding is mandatory for modern Channel Hub creation and cannot be produced, creation must fail clearly or remain atomically incomplete according to existing transaction boundaries—never succeed silently as an unbound modern instance.
 
-typed stable diagnostic codes remain available for tests and support.
+9.4 Existing creation paths to inspect
 
-For non-legibility failures use distinct language:
+Inspect and disposition all of these, whether they are currently active or not:
 
-Failure
+Creator/Verse creation;
 
-User-facing posture
+recipe-instance activation;
 
-Invalid hex
+clone/duplicate;
 
-“Enter a six-digit colour such as #7C3AED.”
+import/restore;
 
-Unsupported font
+setup completion;
 
-“This font is not available for this Verse.”
+admin/operator repair;
 
-Recipe does not expose property
+test fixtures and synthetic builders;
 
-“This part of the recipe is fixed.”
+legacy backfill.
 
-Target unavailable
+Only production modern Channel Hub creation receives the production default. Synthetic/test fixtures remain synthetic and must not enter production bundles or registries.
 
-“We couldn’t load this target. Your changes are still here.” + Retry
+9.5 Tests
 
-Stale revision
+Add contract tests proving:
 
-“The Verse changed elsewhere. Reload before applying.”
+a new eligible Channel Hub instance receives the exact approved default;
 
-Server/authority denial
+the binding is recognized and command-eligible;
 
-Explain action, never internal policy.
+retry is idempotent;
 
-7.8 Optional repairs, never silent mutation
+another recipe receives no Channel Hub binding;
 
-Offer repairs only as explicit owner actions:
+pinned legacy and predefined Verses remain excluded;
 
-nearest passing lighter shade;
+inactive/archived paths do not activate accidentally;
 
-nearest passing darker shade;
+missing/unrecognized/default-contract drift fails closed;
 
-black or white when either passes;
+no frontend role or recipe-key spoof can create eligibility;
 
-reset this property;
+contract rotation does not silently rewrite existing instances;
 
-navigate to the conflicting background property;
+no duplicate audit/event is produced on replay;
 
-for gradients, identify the failing segment and suggest a bounded stop adjustment.
+existing Channel Hub instances are not mutated merely by loading the policy module.
 
-The algorithm must be deterministic, gamut-bounded, and tested. It may preserve hue as far as practicable, but must not claim exact perceptual preservation without proof. Selecting a suggestion creates an ordinary draft operation and remains undoable.
+10. Live certification
 
-Never auto-change another property merely because the current one fails.
+After binding, certify production behavior without applying a design.
 
-7.9 Clear global status
+10.1 Per-Verse server proof
 
-Replace opaque summary language such as 2 failing with an understandable status while retaining compactness:
+For every newly bound Verse, prove:
 
-2 design issues (with each issue classified as readability, state distinction, or contract/authority);
+inspection is healthy;
 
-affected surfaces visibly marked;
+authenticated owner Recipe State includes the Design Studio descriptor;
 
-review footer: “Two combinations are hard to read or distinguish. Your preview is safe to explore, but these must be fixed before applying.”;
+non-owner/member state does not receive owner configuration authority;
 
-selecting the summary takes the owner to the first issue;
+bootstrap returns the exact live binding;
 
-issue navigation cycles deterministically;
+target/surface metadata loads without private leakage;
 
-Review & Apply remains blocked only while a blocking issue exists;
+dry-run with an empty/no-op draft performs zero mutation;
 
-Discard, reset, undo, redo, preview, and navigation remain usable.
+Config Core revision and presentation state remain unchanged by open/close/no-op preview.
 
-7.10 Onboarding/guidance
+10.2 Browser canaries
 
-Add calm, bounded guidance—not a tutorial wall:
+Use at least:
 
-Design Map intro: “Change any visual value this recipe exposes. Presets are starting points, and exact colours are welcome.”
+Verse 151 as the known reference;
 
-First colour interaction: “Experiment freely. We only stop combinations that become hard to read or make an important state disappear.”
+one newly bound existing Channel Hub Verse;
 
-A small legend distinguishing Custom, Inherited, and Needs attention.
+one additional newly bound Verse if the fleet contains materially different existing state.
 
-No repeated nagging once dismissed within the current Studio session.
+For each canary:
 
-No localStorage or persistent onboarding authority unless one already exists and is sanctioned.
+sign in as the actual owner through the established safe test session;
 
-7.11 Pass 2 exit — FREEDOM_UX_GREEN
+enter the Verse;
 
-Require:
+open Command;
 
-existing exact-colour freedom remains available and consistent for every compatible colour/paint property;
+verify the new Design Studio entry is available;
 
-curated values remain shortcuts only;
+launch Studio;
 
-actual contrast semantics are correct;
+verify contract-driven surfaces, previews and controls load;
 
-functional highlight/selection/focus/unread/active distinctions remain correct;
+switch preview surface/state/frame locally;
 
-invalid drafts remain explorable;
+close without applying;
 
-user-facing diagnostics identify and repair conflicts;
+confirm exact focus restoration and no Verse mutation.
 
-no structural, authority, security, or Apply invariant weakens;
+Do not capture or report private member content unnecessarily. Do not apply a preset or custom value during this closure.
 
-frozen contract bytes/hash remain unchanged for bug/UX-only corrections.
+10.3 Regression floor
 
-8. Typography expansion
+Run the relevant current suites for:
 
-8.1 Desired catalog character
+binding lifecycle/operator;
 
-Provide meaningfully distinct, renderer-safe choices for each contract-declared typography role. Aim for categories, not a long undifferentiated list:
+production contract registry;
 
-editorial serif;
+Design Studio eligibility/bootstrap/dry-run;
 
-high-contrast or expressive display serif;
+Config Core mutation/history/rollback/invalidation;
 
-neutral grotesk;
+recipe-instance creation and identity;
 
-humanist sans;
+Channel Hub runtime/projection/presentation selection;
 
-geometric sans;
+universal Command provider;
 
-rounded/friendly sans if approved;
+predefined and pinned-legacy isolation;
 
-technical mono;
+production build and synthetic marker isolation.
 
-readable characterful display face where the role permits it.
+If a real database proof harness exists, use its disposable/local environment. Do not connect a destructive test suite to production.
 
-Each choice must:
+11. Security and adversarial matrix
 
-be present in the approved application font registry or added as a reviewed bundled asset;
+Prove at minimum:
 
-render identically in preview and production;
+Scenario
 
-include a real specimen using the target role's size/weight;
+Expected result
 
-maintain readable fallback stacks;
+unauthenticated actor
 
-avoid unsafe script/cursive faces for dense channel scanning unless the role is genuinely display-only and certified;
+no command/bootstrap
 
-introduce no remote runtime font URL or arbitrary user font upload.
+ordinary member
 
-8.2 Contract-neutral versus normative expansion
+no owner Design Studio authority
 
-First determine where allowed font keys are owned.
+client role spoof
 
-If the frozen contract already declares keys whose control/renderer entries are missing, complete the registry/renderer bug without contract drift.
+ignored
 
-If the contract declares a broad font family kind that points into a reviewed registry and the registry may safely grow without changing normative meaning, add reviewed entries with exact compatibility tests.
+foreign Verse ID
 
-If the contract contains a closed normative enum of font keys, additional keys require §9. Do not widen the frozen enum in place.
+denied
 
-8.3 Font control UX
+non-Channel-Hub recipe
 
-group by meaningful category;
+no Channel Hub binding
 
-show the actual family specimen, not a generic preview;
+pinned legacy Verse
 
-show a short human descriptor such as Editorial serif or Technical mono;
+excluded
 
-preserve keyboard radio/listbox behavior;
+predefined Verse
 
-provide search only if the reviewed catalog becomes large enough to need it;
+excluded
 
-keep unavailable/incompatible faces out rather than allowing a silent fallback;
+inactive/archived instance
 
-do not make presets the only path to an expressive font.
+not activated or bound as active
 
-9. Contract and lifecycle decision gate
+draft/deprecated/test-only contract
 
-This pass exists because some freedom changes may be implementation/UX corrections while others may alter normative contract value space.
+rejected
 
-9.1 No contract successor required when
+wrong hash/version
 
-exact hex was already allowed and only the control hid it;
+rejected
 
-contrast pairs were implemented incorrectly relative to existing declarations;
+unrecognized production registry entry
 
-threshold roles were already declared but ignored;
+rejected
 
-duplicate diagnostics or poor copy were UI problems;
+suspended binding
 
-renderer/registry entries already promised by the contract were missing;
+remains unavailable
 
-curated choices were incorrectly enforced as the full allowed set despite a broader existing schema.
+incompatible dormant overrides
 
-In these cases preserve the exact frozen hash.
+zero mutation
 
-9.2 Contract successor required when
+already matching binding
 
-a property must add hex6 to its normative allowed formats;
+idempotent no-op
 
-a closed font enum must gain keys;
+concurrent fleet executions
 
-a normative contrast target/role/threshold must change;
+one durable result per Verse
 
-a new mutable coordinate is proposed;
+partial per-Verse failure
 
-responsive applicability or a declared foreground/background dependency must change;
+other rows remain internally consistent
 
-paint kinds or bounds must widen.
+frontend recipe-key spoof
 
-If any are required:
+cannot mint descriptor
 
-Do not edit the frozen contract in place.
+no-op preview/dry-run
 
-Author an exact reviewed successor using repository lifecycle conventions.
+zero revision/write/event
 
-Preserve the previous contract and hash as a valid historical identity.
+12. Performance and operational bounds
 
-Make the successor deterministic, fully hash-bound, registry-reviewed, and production-isolated until certified.
+Fleet discovery should use bounded set-based reads rather than one unbounded scan per field.
 
-Re-certify every preset and all contrast/accessibility relationships.
+Per-Verse binding writes may be sequential for auditability; do not create uncontrolled parallel production mutations.
 
-Prove old presentation overrides are compatible or produce an explicit incompatibility result—never silently coerce.
+Registry/default-policy resolution must be in-memory/code-first after startup validation, not a database query on every render.
 
-Do not rotate Verse 151 or any production binding in this execution.
+Recipe State should retain the existing empty-registry/ineligible fast paths.
 
-Report the new candidate hash and exact operator handoff separately.
+Do not add polling for binding eligibility.
 
-If current authorization does not permit authoring a successor, complete all contract-neutral corrections and return YELLOW_CONTRACT_SUCCESSOR_REQUIRED with the exact minimal successor ledger. Do not weaken the old contract to avoid the lifecycle.
+Log only safe identifiers, typed outcomes and aggregate counts—never contract bodies, config bodies, tokens or private content.
 
-9.3 No new mutable structure
+Report:
 
-The owner's request concerns creative freedom inside already visual coordinates, not new layout or logic mutability. Do not add geometry, order, visibility, permissions, room/channel behavior, moderation, membership, profile content, or product logic to the Studio.
+total Channel Hub candidates;
 
-10. Pass 3 — certification
+count per classification;
 
-10.1 Semantic boundary matrix
+attempted bindings;
 
-Prove at least:
+accepted bindings;
 
-normal text at 4.49:1 fails and at 4.50:1 passes, subject to canonical precision;
+already-matching no-ops;
 
-qualifying large text at 2.99:1 fails and at 3.00:1 passes;
+exclusions/manual-review rows;
 
-large text classification uses minimum responsive size/weight, not only desktop;
+failures;
 
-non-text indicator at 2.99:1 fails and at 3.00:1 passes;
+browser canaries certified.
 
-nearly identical highlight/background shades fail when the semantic role disappears;
+13. Explicitly out of scope
 
-same-hue highlight/background shades pass when they meet the reviewed distinction threshold and retain non-colour cues;
+Reader integration;
 
-focus, selected, unread, active, and disabled semantics remain recognizable without colour alone;
+another recipe contract;
 
-decorative colour does not receive a fabricated text threshold;
+Channel Hub UI/UX or profile changes;
 
-unrelated surface pairs are not evaluated;
+Design Studio redesign or creative-freedom changes;
 
-actual cross-surface dependencies remain evaluated;
+changing the Channel Hub mutable-property ledger;
 
-compact-inapplicable properties do not create phone/tablet phantom failures;
+creating or editing presets;
 
-gradient endpoints that pass while an interpolation segment reaches low contrast still fail;
+selecting a new contract successor;
 
-alpha/indeterminate paint fails closed;
+silently rotating Verse 151 or any other Verse;
 
-presets remain valid;
+applying presentation values;
 
-reset/delete reveals recipe base correctly;
+bulk sealing;
 
-rollback still validates all declared surfaces under the current semantic graph.
+Command Panel v2;
 
-10.2 Creative range matrix
+Creator v2 redesign beyond the narrow backend default-binding hook;
 
-For every applicable colour/paint coordinate, certify the already-existing freedom:
+layout-profile construction;
 
-#000000, #FFFFFF, saturated primaries, low-saturation neutrals, and at least ten arbitrary non-swatch hex values parse and preview;
+relationship/participation-policy changes;
 
-case/canonicalization is deterministic;
+broad legacy migration;
 
-invalid lengths/digits fail clearly;
+deployment, commit or push unless separately authorized.
 
-CSS functions, var(), URLs, selectors, braces, scripts, and arbitrary strings remain rejected;
+Record adjacent findings. Do not absorb them.
 
-colour is blocked only when its actual combination fails—not because it is aesthetically unusual;
+14. Rollback and recovery
 
-gradient stops accept arbitrary sanctioned colours within existing structural bounds.
+14.1 Existing fleet
 
-For fonts:
+Before binding, preserve the pre-state inspection result for every candidate. If a newly bound Verse fails live certification because of a verified binding defect:
 
-every declared key maps to a real loaded face;
+suspend first if immediate owner safety requires disabling Studio while preserving evidence;
 
-specimens and production renderer match computed font stacks;
+otherwise use canonical unbind only with the exact expected hash and an explicit reason;
 
-choices are meaningfully distinct;
+never delete Config Core history or presentation state;
 
-unknown keys fail closed;
+never restore a legacy writer;
 
-fallback does not silently make two choices identical.
+re-inspect after recovery.
 
-10.3 Guidance and interaction matrix
+Do not automatically unbind healthy Verses because another Verse failed.
 
-Test:
+14.2 Future default source change
 
-one failure;
+Reverting the automatic default policy stops future stamping but does not silently unbind instances already created. Existing binding lifecycle remains explicit and auditable.
 
-two independent failures;
+14.3 Contract evolution
 
-one root conflict observed from two surfaces without duplicate counting;
+A future approved contract successor uses the canonical rotate lifecycle with exact old/new hashes and architecture-change confirmation. Changing the default affects future instances only unless a separately approved fleet-rotation execution migrates existing ones.
 
-flat-colour and gradient failures;
+15. Report requirements
 
-navigate to issue;
+Produce:
 
-apply nearest light/dark repair;
+docs/reports/self-verse-variant-layer/channel-hub/channel-hub-design-studio-fleet-binding-report.md
 
-undo/redo repair;
-
-reset repair;
-
-keep invalid local draft through navigation;
-
-dry-run/server diagnostic mapping;
-
-target unavailable, offline, stale revision, rate-limit, and authority denial copy;
-
-no raw server detail reflected;
-
-keyboard-only use;
-
-focus after issue navigation and repair;
-
-screen-reader announcement of newly introduced blocking issues;
-
-reduced motion;
-
-200% zoom;
-
-1440, 1280, 1024, 768, 390, and 320 layouts;
-
-no horizontal overflow, clipped focus, unreachable input, or hidden Apply explanation.
-
-10.4 Existing regression floor
-
-Run current canonical equivalents of:
-
-shared/backend value schema, paint, resolver, diagnostics, Shape Contract, hash, preset, and expansion suites;
-
-DS-R1/DS-R2/DS-RP/DS-R3/DS-R4/DS-R5 suites;
-
-L-001/L-002/L-003 proofs;
-
-Config Core Apply/CAS/idempotency/rollback proofs;
-
-Channel Hub runtime/renderer/preset/accessibility suites;
-
-Design Studio browser and production-shaped authority suites;
-
-production frontend/backend build and layout verification;
-
-bundle isolation and hostile-token scans;
-
-targeted lint, syntax, and diff checks.
-
-If a disposable PostgreSQL proof cannot run, report it as skipped with exact reason. It is non-blocking only when no durable/SQL/write authority changed and the source lineage already has an owning green proof.
-
-10.5 Live evidence posture
-
-Create a new evidence directory. Preserve all previous accepted Studio evidence.
-
-Include before/after frames for:
-
-the owner's pictured Verse title colour attempt;
-
-arbitrary non-swatch colours;
-
-qualifying large text between 3:1 and 4.5:1;
-
-normal text blocked below 4.5:1;
-
-a hostile bright-on-bright combination;
-
-a dark-on-dark combination;
-
-nearly identical highlight/background colours being blocked with friendly explanation;
-
-same-hue but sufficiently distinct highlight/background colours being accepted;
-
-visible focus, selection, unread, active, and disabled states under extreme custom palettes;
-
-gradient interpolation failure;
-
-each distinct font category;
-
-friendly one-issue and multi-issue guidance;
-
-repair action and resulting passing preview;
-
-desktop, tablet, phone, and 200% zoom.
-
-11. Changed-file boundaries
-
-Expected owners:
-
-shared Design Studio value/contrast/diagnostic logic only where recon proves a bug or missing semantic model;
-
-mirrored backend/browser modules according to existing isolation rules;
-
-Design Studio controls, inspector, issue summary, review/guidance UI, and scoped styles;
-
-Channel Hub contract successor/registry only if §9 requires and authorizes it;
-
-font registry/assets/renderer mappings only through approved paths;
-
-owning tests, evidence, and one report.
-
-Normally untouched:
-
-Config Core durable schema/RPC;
-
-binding operator and live instance state;
-
-profile/avatar source;
-
-Command Panel architecture;
-
-Creator;
-
-Resource Core;
-
-Channel Hub layout/behavior architecture;
-
-owner documents and historic evidence;
-
-migrations/SQL.
-
-No destructive git operations. Preserve unrelated dirty changes.
-
-12. Required final report
-
-Return one authoritative report containing:
+Required sections:
 
 Executive verdict.
 
-Branch/HEAD and dirty-worktree ownership.
+Repository/deployed baseline and dirty-worktree ownership.
 
 Sources read.
 
-Complete restriction ledger.
+Verse 151 reference binding truth.
 
-Exact root cause of the pictured two failures.
+Complete fleet inventory and classification counts.
 
-Actual foreground/background/responsive overlap graph.
+Per-Verse action ledger.
 
-Hard invariants retained versus unnecessary constraints removed.
+Existing fleet binding results.
 
-Existing exact-hex and paint-freedom certification results.
+Future-instance default-binding implementation.
 
-Text contrast and functional visual-role distinction results.
+Authority/security proof.
 
-Font inventory, expansion, and renderer proof.
+Live server and browser certification.
 
-Before/after diagnostic language and repair UX.
+Regression/build/bundle results.
 
-Contract-neutral changes versus normative changes.
+Files changed.
 
-Frozen contract hash before/after.
+Production writes performed, with Verse IDs and safe outcomes.
 
-Any successor identity/hash and why it was required.
+Failures/exclusions requiring owner action.
 
-Compatibility of existing overrides and presets.
+Rollback posture.
 
-L-001/L-002/L-003 and Config Core regression proof.
+Exact Reader handoff.
 
-Complete test ledger without overlapping-count inflation.
+Final verdict.
 
-Accessibility/responsive/evidence index.
+Use one of:
 
-Existing tests changed and why each invariant was preserved or strengthened.
+GREEN — all eligible existing Channel Hub Verses bound and future eligible instances default-bind safely;
 
-Fixed, partially fixed, deferred, and audit-mismatch items.
+SCOPED_GREEN_WITH_EXCLUSIONS — all unambiguous eligible rows bound; named rows correctly excluded for manual resolution;
 
-Migration, binding, deployment, and rollback posture.
+YELLOW — source implementation works, but live fleet binding or certification remains incomplete;
 
-Explicit no-operations statement.
+RED — authority, compatibility, registry, or mutation safety failed.
 
-Verdicts
+Do not call the result GREEN merely because code tests pass if eligible production Verses remain unintentionally unbound.
 
-CREATIVE_FREEDOM_GREEN: all unnecessary restrictions are removed, real legibility remains enforced, guidance is friendly, and no lifecycle blocker remains.
+16. Checkpoint protocol
 
-GREEN_WITH_CONTRACT_SUCCESSOR: complete corrected system plus a fully certified successor, still not bound/deployed.
+Checkpoint A — recon
 
-YELLOW_CONTRACT_SUCCESSOR_REQUIRED: contract-neutral work is complete but normative expansion awaits owner-authorized successor work.
+Report the reference tuple, fleet classification and proposed writes. Continue automatically only if the reference and every proposed bind are exact and unambiguous.
 
-YELLOW: safe but incomplete or required proof unavailable.
+Checkpoint B — implementation and scoped proof
 
-RED: accessibility weakened, frozen contract reinterpreted silently, authority widened, unsafe values accepted, Apply/rollback broken, production mutated, or regressions unexplained.
+Implement the future-instance default and any thin fleet orchestration required. Run local/disposable tests. Continue automatically if no contract, migration, public-route, or lifecycle ambiguity emerged.
 
-13. Final statement template
+Checkpoint C — production binding and live certification
 
-When fully green, end with a statement equivalent to:
+Bind the authorized eligible fleet, inspect results, run canaries, and issue the final report. Stop before any excluded row requiring rotation, deletion, repair, resume, activation, or contract choice.
 
-CREATIVE_FREEDOM_GREEN — the Global Design Studio preserves unrestricted sanctioned hexadecimal authoring, treats presets and swatches as starting points rather than limits, offers meaningfully distinct approved typography, and blocks only invalid, unauthorized, structurally forbidden, genuinely illegible, or functionally indistinguishable combinations. Text, highlight, selection, focus, unread, and active-state relationships are evaluated only against their actual rendered surroundings with correct semantic thresholds; same-hue combinations remain allowed whenever they are measurably distinct. Gradient safety, authority, atomic Apply, rollback, frozen-contract lifecycle, and production isolation remain intact. Owners receive clear conflict explanations and explicit repair options while retaining their local draft and creative control. No commit, push, deployment, production Apply, migration, binding mutation, sealing operation, or production data mutation occurred.
+The executor may complete all three checkpoints in one continuous chat. Pauses are for real authority or architecture decisions, not routine progress narration.
 
-14. Fresh-chat execution message
+17. Success statement
 
-Execute the attached Global Design Studio Creative Freedom, Legibility, and Guidance Correction brief continuously. Start by reproducing and classifying every current restriction against the real frozen Channel Hub contract, including the two failures shown for the Verse title and the semantic distinction rules for highlights, selection, focus, unread, and active states. Record the recon gate, then continue automatically through the contract-neutral corrections, friendlier diagnostics, preservation/certification of existing hexadecimal freedom, typography expansion analysis, and full certification. Preserve genuine accessibility, functional visual distinction, and structural/authority boundaries. Do not ban colours by taste or hue: same-hue combinations are valid when they remain measurably distinct. Do not reinterpret the frozen contract in place; if broader fonts or normative roles require a successor, follow the lifecycle gate and do not rotate the live Verse. Do not commit, push, deploy, Apply, run SQL, or alter production/bindings. Return one authoritative report and evidence set.
+The execution is complete only when the following statement is true:
+
+Every existing modern, active, compatible Channel Hub Verse is either already bound or newly bound to the same exact production-recognized Shape Contract identity as Verse 151; excluded rows are explicitly classified and unchanged; eligible owners receive the server-issued Design Studio command; no design was applied merely by enabling Studio; and every future canonical Channel Hub recipe instance receives the approved exact binding through the server-owned creation/activation authority by default.
+
+18. Final stop statement
+
+Do not begin Reader work in this execution. The final report should hand Reader a clean starting fact: Channel Hub fleet enablement is closed, its default-binding policy is deterministic, and Channel Hub no longer needs per-Verse manual Design Studio activation during ordinary modern creation.
+

@@ -106,6 +106,7 @@ import {
   RECIPE_AUDIT_ACTIONS,
   RECIPE_ORIGIN_KIND,
 } from "./services/recipeInstanceService.js";
+import { defaultDesignStudioRuntimeFlagsForRecipeInstance } from "./designStudio/designStudioDefaultBindingPolicy.js";
 // Hybrid Club Phase 2 — Prompt Engine live-seed-at-creation. Best-effort and
 // itself swallows missing-table errors, so it is safe to call unconditionally
 // from the happy-path verse-create return (Hearth gets one live prompt row;
@@ -15562,6 +15563,16 @@ export async function createVerseInstance(req, res) {
       builderConfig: builder_config,
       compiledPayload: compiled_payload,
     });
+    const recipeRuntimeFlags = identityFromCompile.hasRecipe
+      ? defaultDesignStudioRuntimeFlagsForRecipeInstance({
+          archetypeKey: identityFromCompile.archetypeKey,
+          recipeKey: identityFromCompile.recipeKey,
+          recipeVersion: "1",
+          instanceStatus: "active",
+          isPredefined: false,
+          isSynthetic: false,
+        })
+      : {};
 
     // Variant Layer W-2. Gate G (D-028): ID-FIRST birth for eligible
     // (recipe-identified) Self-Verses. The Verse is created HIDDEN
@@ -15599,6 +15610,7 @@ export async function createVerseInstance(req, res) {
               return computeCompiledRecipeHashHelper(compiled_payload);
             } catch (_e) { return null; }
           })(),
+          runtime_flags:        recipeRuntimeFlags,
         }
       : null;
 
@@ -15678,6 +15690,7 @@ export async function createVerseInstance(req, res) {
           builderConfig:   builder_config,
           compiledPayload: compiled_payload,
           createdBy:       userId,
+          runtimeFlags:    recipeRuntimeFlags,
           traceId,
         });
       } catch (recipeErr) {
@@ -18123,7 +18136,14 @@ export async function migrateVerseRecipeHandler(req, res) {
         source_builder_config:    mergedConfig,
         compiled_recipe_snapshot: compiled_payload?.manifest?.recipe || {},
         design_profile:           newIdentity.designProfile || {},
-        runtime_flags:            {},
+        runtime_flags:            defaultDesignStudioRuntimeFlagsForRecipeInstance({
+          archetypeKey: newIdentity.archetypeKey,
+          recipeKey: newIdentity.recipeKey,
+          recipeVersion: "1",
+          instanceStatus: "active",
+          isPredefined: false,
+          isSynthetic: false,
+        }),
       };
 
       const idempotencyKey = (body && typeof body.idempotencyKey === "string" && body.idempotencyKey.trim())
@@ -18174,7 +18194,7 @@ export async function migrateVerseRecipeHandler(req, res) {
           compiled_recipe_hash: recipeInstancePayload.compiled_recipe_hash,
           status:               "active",
           design_profile:       recipeInstancePayload.design_profile,
-          runtime_flags:        {},
+          runtime_flags:        recipeInstancePayload.runtime_flags,
           drift_state:          {},
         };
       }
