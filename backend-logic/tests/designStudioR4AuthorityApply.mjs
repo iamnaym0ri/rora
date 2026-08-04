@@ -170,12 +170,19 @@ process.stdout.write("Design Studio DS-R4 — authority, dry-run, and Apply\n");
 // exact stamped binding resolves to no contract, so no Studio command is issued
 // and ordinary navigation pays no Studio query cost beyond the eligibility
 // reads the service already had to make.
+//
+// The creative-freedom review added a reviewed successor, so the registry now
+// holds more than one row. That changes nothing about what is asserted here:
+// EVERY registered contract must be frozen, non-test, and activate nothing on
+// its own, which is checked across all of them rather than on a single row.
 await test("registration alone activates no Verse and issues no Studio command", async () => {
-  assert.equal(PRODUCTION_SHAPE_CONTRACT_REGISTRY.list().length, 1);
-  const registered = PRODUCTION_SHAPE_CONTRACT_REGISTRY.list()[0];
-  assert.equal(registered.identity.recipeKey, "channel_hub");
-  assert.equal(registered.identity.status, "frozen");
-  assert.equal(registered.metadata.testOnly, false);
+  const registered = PRODUCTION_SHAPE_CONTRACT_REGISTRY.list();
+  assert.ok(registered.length >= 1);
+  for (const contract of registered) {
+    assert.equal(contract.identity.recipeKey, "channel_hub");
+    assert.equal(contract.identity.status, "frozen");
+    assert.equal(contract.metadata.testOnly, false);
+  }
 
   // An unbound, otherwise perfectly eligible Channel Hub instance.
   const unbound = {

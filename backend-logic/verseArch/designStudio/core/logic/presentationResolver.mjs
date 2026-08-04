@@ -1,4 +1,5 @@
 import {
+  CONTRAST_RELATIONSHIP_KEYS,
   PRESENTATION_DIAGNOSTIC_CODES,
   createPresentationDiagnostic,
   failPresentation,
@@ -224,11 +225,42 @@ function relativeLuminance(color) {
   return 0.2126 * channel(color.r) + 0.7152 * channel(color.g) + 0.0722 * channel(color.b);
 }
 
+// Which semantic job a relationship performs, read from the constraint keys the
+// contract already declares. The threshold belongs to the role; this function
+// only NAMES the role that the contract's own threshold was chosen for, so the
+// UI can say "large title text" instead of quoting a number with no referent.
+export function contrastRelationshipKey(constraintKeys) {
+  if (!Array.isArray(constraintKeys)) return "text.readable";
+  for (const candidate of CONTRAST_RELATIONSHIP_KEYS) {
+    if (constraintKeys.includes(candidate)) return candidate;
+  }
+  return "text.readable";
+}
+
+function backgroundKindOf(background) {
+  if (typeof background === "string") return "solid";
+  if (!isPlainObject(background)) return "unknown";
+  if (background.mode === "solid") return "solid";
+  if (background.mode === "linear_gradient" || background.mode === "radial_gradient") {
+    return "gradient";
+  }
+  return "unknown";
+}
+
 export function validateOpaqueContrast(
   foreground,
   background,
   minimumRatio,
-  { surfaceKey = null, propertyKey = null, scope = null } = {},
+  {
+    surfaceKey = null,
+    propertyKey = null,
+    scope = null,
+    // Semantic context for the owner-facing explanation. None of it changes the
+    // verdict — the verdict is the same arithmetic it always was.
+    backgroundCoordinate = null,
+    relationshipKey = "text.readable",
+    classKey = null,
+  } = {},
 ) {
   // A background may be a single colour or a bounded paint. For a gradient the
   // bound covers every interpolation segment, not just the declared stops:
@@ -236,10 +268,25 @@ export function validateOpaqueContrast(
   // against mid-grey text somewhere in the middle. Anything not provably
   // opaque returns indeterminate and fails closed.
   const bound = paintContrastLowerBound(foreground, background);
+  const backgroundKind = backgroundKindOf(background);
+  const baseDetail = {
+    kind: "contrast",
+    relationshipKey,
+    requiredRatio: minimumRatio,
+    measuredIsLowerBound: backgroundKind === "gradient",
+    backgroundKind,
+    background: backgroundCoordinate,
+    classKey,
+  };
   if (!bound.ok) {
     return createPresentationDiagnostic(
       PRESENTATION_DIAGNOSTIC_CODES.CONTRAST_INDETERMINATE,
-      { surfaceKey, propertyKey, scope },
+      {
+        surfaceKey,
+        propertyKey,
+        scope,
+        detail: { ...baseDetail, measuredRatio: null, reasonKey: bound.reason },
+      },
     );
   }
   return bound.ratio + 1e-9 < minimumRatio
@@ -247,6 +294,7 @@ export function validateOpaqueContrast(
         surfaceKey,
         propertyKey,
         scope,
+        detail: { ...baseDetail, measuredRatio: bound.ratio },
       })
     : null;
 }
@@ -436,6 +484,12 @@ export function resolvePresentation({
           surfaceKey: surface.surfaceKey,
           propertyKey: property.propertyKey,
           scope: result.scope,
+          backgroundCoordinate: {
+            surfaceKey: accessibility.contrastAgainst.surfaceKey || surface.surfaceKey,
+            propertyKey: accessibility.contrastAgainst.propertyKey,
+          },
+          relationshipKey: contrastRelationshipKey(accessibility.constraintKeys),
+          classKey: null,
         },
       );
       if (contrastDiagnostic) appendDiagnostic(result, contrastDiagnostic, diagnostics);
@@ -482,6 +536,8 @@ export function resolvePresentation({
       effectiveValueProvider,
       targetContext: target,
     });
+    const foregroundProperty = surface.properties.find((entry) =>
+      entry.propertyKey === pair.foreground.propertyKey);
     const diagnostic = validateOpaqueContrast(
       result.value,
       background,
@@ -490,6 +546,16 @@ export function resolvePresentation({
         surfaceKey: surface.surfaceKey,
         propertyKey: pair.foreground.propertyKey,
         scope: result.scope,
+        backgroundCoordinate: {
+          surfaceKey: pair.background.surfaceKey,
+          propertyKey: pair.background.propertyKey,
+        },
+        // A class pair judges the SAME semantic role as the property's own
+        // declaration; the only thing that differs is which bed it lands on.
+        relationshipKey: contrastRelationshipKey(
+          foregroundProperty?.accessibility?.constraintKeys,
+        ),
+        classKey: pair.classKey,
       },
     );
     if (diagnostic) appendDiagnostic(result, diagnostic, diagnostics);

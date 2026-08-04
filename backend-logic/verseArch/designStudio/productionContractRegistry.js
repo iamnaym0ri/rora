@@ -4,6 +4,9 @@ import { shapeContractBinding } from "../shapeContracts/compatibility.js";
 import {
   channelHubContractInput,
 } from "./core/recipes/channelHub/channelHubShapeContract.mjs";
+import {
+  channelHubContractV2Input,
+} from "./core/recipes/channelHub/channelHubShapeContractV2.mjs";
 import { DesignStudioError } from "./designStudioErrors.js";
 import {
   DESIGN_STUDIO_BINDING_STATES,
@@ -65,7 +68,8 @@ export function createProductionShapeContractRegistry(
   });
 }
 
-// DS-R5 — the first real registered recipe contract.
+// DS-R5 — the first real registered recipe contract, and its reviewed
+// successor.
 //
 // Registration is SOURCE authority only. It stamps nothing: no recipe instance
 // gains `runtime_flags.designStudio`, and `resolveForRecipeInstance` returns
@@ -73,5 +77,18 @@ export function createProductionShapeContractRegistry(
 // current Channel Hub Verse therefore stays unbound, receives no Design Studio
 // command, and behaves exactly as it did before this change. Activation is a
 // separately reviewed release step.
+//
+// BOTH contracts are registered, and that is the point of a successor rather
+// than an edit. The registry is keyed by the COMPLETE binding, contract hash
+// included, so the two can never be confused for one another: anything ever
+// bound to `sha256:5c820bd9…` keeps resolving to exactly those bytes, and the
+// v2 identity is reachable only by an instance that has been deliberately
+// stamped with `sha256:a6862aa5…`. Nothing in this file performs that stamping.
+// Which hash a Verse should carry is an operator decision, made with the
+// handoff recorded in the creative-freedom report — not by importing this
+// module.
 export const PRODUCTION_SHAPE_CONTRACT_REGISTRY =
-  createProductionShapeContractRegistry([channelHubContractInput()]);
+  createProductionShapeContractRegistry([
+    channelHubContractInput(),
+    channelHubContractV2Input(),
+  ]);

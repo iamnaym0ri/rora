@@ -23,6 +23,12 @@ import {
 import {
   makeChannelHubContractSnapshot,
 } from "../core/recipes/channelHub/channelHubShapeContract.mjs";
+// …and its reviewed successor, so the widened typography and the corrected
+// large-text threshold can be exercised in a browser before any Verse is ever
+// moved to them. Read-only here too: the harness binds and activates nothing.
+import {
+  makeChannelHubContractV2Snapshot,
+} from "../core/recipes/channelHub/channelHubShapeContractV2.mjs";
 import {
   studioRecipeVocabulary,
 } from "../registries/studioRecipeCopy.js";
@@ -51,6 +57,9 @@ export const FIXTURE_CONTRACTS = Object.freeze({
   RESOURCE: "resource",
   // DS-R5 — the real, frozen, production-registered Channel Hub contract.
   CHANNEL_HUB: "channelHub",
+  // Its reviewed successor: same fourteen coordinates, corrected large-text
+  // threshold, wider typography.
+  CHANNEL_HUB_V2: "channelHubV2",
 });
 
 // Deliberate breakages, so every failure state in the atlas has a real cause
@@ -110,7 +119,9 @@ export function buildFixtureScene({
       ? makeSyntheticResourceContractSnapshot()
       : contractKey === FIXTURE_CONTRACTS.CHANNEL_HUB
         ? makeChannelHubContractSnapshot()
-        : makeSyntheticSwitchboardOrderedContractSnapshot();
+        : contractKey === FIXTURE_CONTRACTS.CHANNEL_HUB_V2
+          ? makeChannelHubContractV2Snapshot()
+          : makeSyntheticSwitchboardOrderedContractSnapshot();
 
   // The contract is always the sealed, validated one. Faults live in the
   // Studio's registry projection, never in the contract.
@@ -134,7 +145,11 @@ export function buildFixtureScene({
 
   const isMinimal = contractKey === FIXTURE_CONTRACTS.MINIMAL
     || contractKey === FIXTURE_CONTRACTS.RESOURCE;
-  const isChannelHub = contractKey === FIXTURE_CONTRACTS.CHANNEL_HUB;
+  // Both Channel Hub identities share one recipe key, so they share the recipe's
+  // own copy and render vocabulary — which is the point: the successor is the
+  // same recipe, not a different one.
+  const isChannelHub = contractKey === FIXTURE_CONTRACTS.CHANNEL_HUB
+    || contractKey === FIXTURE_CONTRACTS.CHANNEL_HUB_V2;
   // The real recipe uses its own reviewed vocabulary — the very one the shipped
   // runtime looks up — so browser evidence reads exactly what an owner reads.
   const channelHubVocabulary = studioRecipeVocabulary(sealed.identity.recipeKey);

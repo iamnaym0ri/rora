@@ -45,8 +45,15 @@
 import { paintContrastLowerBound } from "../../logic/valueSchema.mjs";
 
 // ── Reviewed font vocabulary ────────────────────────────────────────────────
+//
+// This map is the RENDERER CATALOG, not contract data: it says what a declared
+// key means in CSS. It is non-normative and participates in no hash, so a key
+// that no contract declares is inert here — which is exactly why a face can be
+// prepared for review before any contract offers it.
+//
 // Every family is already loaded by the frontend entry document. The Studio
-// downloads, imports and self-hosts nothing.
+// downloads, imports, self-hosts and injects nothing, and no entry here may
+// ever become a remote URL, an @font-face, or an owner-supplied string.
 export const CHANNEL_HUB_FONT_STACKS = Object.freeze({
   archivo: '"Archivo", system-ui, sans-serif',
   cormorantGaramond: '"Cormorant Garamond", "Times New Roman", Georgia, serif',
@@ -57,6 +64,16 @@ export const CHANNEL_HUB_FONT_STACKS = Object.freeze({
   newsreader: '"Newsreader", Georgia, "Times New Roman", serif',
   spaceGrotesk: '"Space Grotesk", "Segoe UI", system-ui, sans-serif',
   spectral: '"Spectral", Georgia, "Times New Roman", serif',
+  // Added for the v2 contract. Each is ALREADY loaded by the entry document, so
+  // no new network request, no new licence, and no new critical-path byte.
+  // A characterful mono, distinct from IBM Plex Mono's neutrality.
+  spaceMono: '"Space Mono", ui-monospace, "SFMono-Regular", "Menlo", monospace',
+  // Two expressive display faces, offered for the Verse identity role ONLY —
+  // the one coordinate this recipe renders at display size (≥24px in every
+  // layout). Neither is offered for interface text or for the dense card and
+  // channel titles, where they would cost real scanning speed.
+  deliusSwashCaps: '"Delius Swash Caps", "Trebuchet MS", system-ui, sans-serif',
+  pacifico: '"Pacifico", "Segoe Script", "Brush Script MT", cursive',
 });
 
 // Interface text must stay scannable at 11–13px, so the two script-adjacent
@@ -80,6 +97,37 @@ export const CHANNEL_HUB_DISPLAY_FONT_KEYS = Object.freeze([
   "newsreader",
   "spaceGrotesk",
   "spectral",
+]);
+
+// ── v2 vocabularies ─────────────────────────────────────────────────────────
+//
+// The v1 constants above are FROZEN CONTRACT INPUT — the arrays are copied into
+// the v1 contract's normative bytes, so they can never be edited in place. The
+// v2 contract declares its own, wider sets, and the split into three reflects
+// what each role actually renders:
+//
+//   UI       11–13px, dense chrome — a face must scan at small sizes
+//   DISPLAY  13–18px card and channel titles — still a scanning surface
+//   IDENTITY the Verse name alone, ≥24px in every layout — genuinely display,
+//            and therefore the one place an expressive face is honest
+//
+// This is the ONLY structural difference between v1 and v2's font declarations:
+// no coordinate is added, no control changes, and every v1 key survives in the
+// set its role belongs to, so every existing preset and override stays valid.
+export const CHANNEL_HUB_UI_FONT_KEYS_V2 = Object.freeze([
+  ...CHANNEL_HUB_UI_FONT_KEYS,
+  "spaceMono",
+]);
+
+export const CHANNEL_HUB_DISPLAY_FONT_KEYS_V2 = Object.freeze([
+  ...CHANNEL_HUB_DISPLAY_FONT_KEYS,
+  "spaceMono",
+]);
+
+export const CHANNEL_HUB_IDENTITY_FONT_KEYS_V2 = Object.freeze([
+  ...CHANNEL_HUB_DISPLAY_FONT_KEYS_V2,
+  "deliusSwashCaps",
+  "pacifico",
 ]);
 
 // The canonical accent stays the Verse's runtime accent. Only its ACCESSIBLE
@@ -332,6 +380,44 @@ export function accessibleAccent(accent, beds, minimum = 3) {
   return accessibleOnAll(accent, list, surfacePolarity(list[0]), minimum);
 }
 
+// ── Functional signal distinction ───────────────────────────────────────────
+//
+// The unread marker is a FILLED alert pill carrying its own ink. It is the one
+// semantic signal in this recipe whose colour is a fixed recipe literal painted
+// directly on a bed the OWNER chooses, so it is the one signal an owner can
+// break without touching it:
+//
+//   · pick a near-identical red card bed and the pill stops reading as a mark
+//     at all — the exact "highlight disappears into its background" failure;
+//   · pick any light bed and `#E0616E` falls toward the non-text floor.
+//
+// The analytic coordinate matrix cannot see either, because the pill's fill is
+// not a coordinate it certifies. The rule below is therefore two-sided, and
+// that is why the pill could not simply join the text ladder: walking the fill
+// toward the contrast pole the way a text tier walks would darken the pill
+// until its own near-black ink stopped reading ON it. So the fill is held to
+// the reviewed NON-TEXT floor against every bed it can appear on, and the ink
+// is then re-derived against whatever fill that produced.
+//
+// Colour is never the only cue: the pill keeps its shape, its border, its halo
+// ring and its numeric count, all of which are untouched here.
+export const CHANNEL_HUB_UNREAD_FILL = "#E0616E";
+export const CHANNEL_HUB_UNREAD_INK = "#1A0C0F";
+// WCAG 2.2 non-text contrast (1.4.11) for a UI component that must be
+// identifiable; the ink on top of it is ordinary text and keeps the text floor.
+export const SIGNAL_DISTINCTION_FLOOR = 3;
+const SIGNAL_INK_FLOOR = 4.5;
+
+export function deriveUnreadMark(beds, { fill = CHANNEL_HUB_UNREAD_FILL, ink = CHANNEL_HUB_UNREAD_INK } = {}) {
+  const list = Array.isArray(beds) ? beds : [beds];
+  const polarity = surfacePolarity(list[0]);
+  const accessibleFill = accessibleOnAll(fill, list, polarity, SIGNAL_DISTINCTION_FLOOR);
+  // The ink reads on the pill, not on the Verse, so its polarity is the pill's.
+  const inkPolarity = surfacePolarity(accessibleFill);
+  const accessibleInk = accessibleOnAll(ink, [accessibleFill], inkPolarity, SIGNAL_INK_FLOOR);
+  return Object.freeze({ fill: accessibleFill, ink: accessibleInk });
+}
+
 /**
  * The complete derived chrome for one presentation class.
  *
@@ -531,6 +617,17 @@ export function projectChannelHubTokens(resolved, base, { accent = CHANNEL_HUB_C
     tokens["--chdz-w-card"] = paintToCss(card);
     tokens["--chdz-w-card-hover"] = beds.hover;
     tokens["--chdz-w-card-selected"] = beds.selected;
+    // The unread mark sits on the card corner and is ringed by the Floor, so it
+    // must stay identifiable on BOTH. Only STRUCTURED paint values are passed:
+    // `deriveCardStateBeds` returns serialized CSS, which the analytic bound
+    // cannot read and would fail closed on, silently walking the mark to a pole.
+    // The selected bed is a ≤3.7% shift of the card and cannot change the
+    // verdict, so the card itself is the sound representative. Emitted only when
+    // the mark actually moves, so every dark theme and the contract base leave
+    // the accepted pill untouched.
+    const mark = deriveUnreadMark([card, floor]);
+    if (mark.fill !== CHANNEL_HUB_UNREAD_FILL) tokens["--chdz-w-unread"] = mark.fill;
+    if (mark.ink !== CHANNEL_HUB_UNREAD_INK) tokens["--chdz-w-unread-ink"] = mark.ink;
   }
   tokens["--chdz-w-card-title-font"] = fontStack(value("channel_node", "cardTitleFontFamily"));
   tokens["--chdz-w-card-title-size"] = `${value("channel_node", "cardTitleSize")}px`;
@@ -546,6 +643,11 @@ export function projectChannelHubTokens(resolved, base, { accent = CHANNEL_HUB_C
   tokens["--chdz-c-wall"] = compactBeds.wall;
   tokens["--chdz-c-card-selected"] = compactBeds.cardSelected;
   tokens["--chdz-c-stage-mast"] = compactBeds.stageMast;
+  {
+    const mark = deriveUnreadMark([compactBeds.wall, compactBed]);
+    if (mark.fill !== CHANNEL_HUB_UNREAD_FILL) tokens["--chdz-c-unread"] = mark.fill;
+    if (mark.ink !== CHANNEL_HUB_UNREAD_INK) tokens["--chdz-c-unread-ink"] = mark.ink;
+  }
 
   // ── All layouts ───────────────────────────────────────────────────────────
   tokens["--chdz-ui-font"] = fontStack(value("verse_shell", "interfaceFontFamily"));

@@ -146,11 +146,15 @@ export function PresetBrowser({
       <div className="dsx-insphead">
         <div className="row">
           <h2>Presets</h2>
-          <span className="cnt">{presets.length} frozen · 1 reference</span>
+          <span className="cnt">{presets.length} themes</span>
         </div>
+        {/* One sentence, in the owner's terms. What a preset IS mechanically —
+            an atomic reversible draft event whose provenance survives editing —
+            is true, and is exactly the kind of sentence that made this panel
+            read like documentation. The behaviour is unchanged. */}
         <p>
-          A preset is one atomic, reversible draft event. Selecting one replaces
-          the whole local draft; editing afterwards keeps its provenance.
+          A complete look for this Verse. Pick one to start from — you can change
+          anything afterwards, and undo puts it back.
         </p>
       </div>
       <div className="dsx-inspscroll" data-landmark="region: presets">
@@ -159,7 +163,7 @@ export function PresetBrowser({
             presetKey="__base__"
             base
             name="Recipe default"
-            character="The canonical base every preset resolves against. Not a preset — selecting it clears the local preview."
+            character="How this Verse looks with nothing changed."
             surfaces={baseSurfaces}
             sectionOrder={order}
             selected={isClean}
@@ -179,15 +183,23 @@ export function PresetBrowser({
                 presetKey={preset.presetKey}
                 name={copy.label(preset.labelKey)}
                 character={copy.label(preset.descriptionKey)}
-                meta={`${setCount} set · ${inheritedCount} inherited`}
+                // Sentence case, and stated as what it DOES rather than as two
+                // counts in a lexicon the owner has not been given.
+                meta={inheritedCount > 0
+                  ? `Changes ${setCount} values · keeps ${inheritedCount}`
+                  : `Changes all ${setCount} values`}
                 surfaces={surfacesForPreset(preset.presetKey)}
                 sectionOrder={order}
                 selected={selected}
+                // At rest a row shows only its frozen lineage, and only the
+                // major — `v1.0.0` on ten rows is ten identical strings
+                // competing with the one row that is actually live. The full
+                // version stays in the row's own title.
                 flag={preset.degradedReason
                   ? preset.degradedReason
                   : selected
                     ? (modified ? "Modified" : "Previewing")
-                    : `v${preset.version}`}
+                    : `v${String(preset.version).split(".")[0]}`}
                 flagTone={preset.degradedReason
                   ? "mod"
                   : selected
@@ -200,16 +212,13 @@ export function PresetBrowser({
             );
           })}
         </div>
-        <div className="dsx-notice">
-          <span className="g" aria-hidden="true">◫</span>
-          <h3>Reading a preset row</h3>
-          <p>
-            The bands are that preset’s own resolved surface beds, in contract
-            order. <b>Set</b> counts the coordinates the preset states;
-            {" "}<b>inherited</b> counts the ones it deliberately leaves to the
-            recipe base.
-          </p>
-        </div>
+        {/* One quiet line replaces the panel that used to explain the panel.
+            The swatch and the sentence on each row now carry their own meaning,
+            so the only thing left worth saying is what hovering does. */}
+        <p className="dsx-hint">
+          Hover or focus a theme to preview it on the specimen. Nothing changes
+          until you pick one.
+        </p>
       </div>
     </>
   );

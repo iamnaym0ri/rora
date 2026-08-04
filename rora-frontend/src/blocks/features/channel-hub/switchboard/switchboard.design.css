@@ -83,14 +83,25 @@
   color: var(--chdz-channel-title-color, var(--sbw-text));
 }
 
-/* The unread pill is a FILLED alert mark carrying its own fixed near-black ink,
- * not text in the status hue. Its fill therefore keeps the canonical danger
- * colour on every theme: the text-floor derivation applied to `--sbw-danger`
- * below exists so the hue stays readable AS TEXT, and applying it to a fill
- * would darken the pill until its own ink stopped reading on it. Identical to
- * the accepted literal on every dark theme, so nothing moves at base. */
+/* The unread pill is a FILLED alert mark carrying its own ink, not text in the
+ * status hue, so the TEXT-floor derivation applied to `--sbw-danger` below is
+ * the wrong rule for it: walking a fill toward the contrast pole darkens the
+ * pill until its own near-black ink stops reading ON it.
+ *
+ * It is nevertheless the one semantic signal in this recipe whose colour is a
+ * fixed literal painted directly on a bed the OWNER chooses, so it is the one
+ * signal an owner can break without touching it — a near-identical red card
+ * makes the mark vanish, and any light bed drops it toward the non-text floor.
+ * The projection therefore derives it two-sidedly: the FILL is held to the
+ * reviewed 3:1 non-text floor against the card, the Floor and the selected bed,
+ * and the INK is then re-derived to 4.5:1 against whatever fill that produced.
+ * Shape, border, halo ring and the numeric count are untouched, so the state is
+ * never carried by colour alone. Both tokens are emitted only when the mark
+ * actually moves, so the accepted pill is byte-identical at base and on every
+ * dark theme. */
 .sbw .sbw-node-unread {
-  background: #e0616e;
+  background: var(--sbw-unread, #e0616e);
+  color: var(--sbw-unread-ink, #1a0c0f);
 }
 
 /* A-04 — ONE canonical value projected to BOTH islands. The two fallbacks
@@ -210,6 +221,10 @@
     --sbw-rose: var(--chdz-w-rose, #d0708a);
     --sbw-iris: var(--chdz-w-iris, #9aa0ec);
     --sbw-danger: var(--chdz-w-danger, #e0616e);
+    /* The unread MARK (fill + its own ink), held to the non-text distinction
+     * floor rather than the text floor — see the pill rule above. */
+    --sbw-unread: var(--chdz-w-unread, #e0616e);
+    --sbw-unread-ink: var(--chdz-w-unread-ink, #1a0c0f);
   }
 }
 
@@ -288,5 +303,7 @@
     --sbw-rose: var(--chdz-c-rose, #d0708a);
     --sbw-iris: var(--chdz-c-iris, #9aa0ec);
     --sbw-danger: var(--chdz-c-danger, #e0616e);
+    --sbw-unread: var(--chdz-c-unread, #e0616e);
+    --sbw-unread-ink: var(--chdz-c-unread-ink, #1a0c0f);
   }
 }

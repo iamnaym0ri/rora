@@ -280,7 +280,12 @@ test.describe("controls and local drafts", () => {
     await open(page, { section: "channel_node" });
     const target = row(page, "nodeBackground");
     await target.locator(".stc-hex input").fill("#ZZZ");
-    await expect(target.locator(".st-vmsg.bad")).toContainText("#RRGGBB");
+    // The guidance names the shape by EXAMPLE rather than by format notation:
+    // "#RRGGBB" is a spec, "#7C3AED" is something a person can copy.
+    await expect(target.locator(".st-vmsg.bad")).toContainText("#7C3AED");
+    // The rejected text stays in the field. Someone mid-way through typing has
+    // not made a mistake to be silently undone for them.
+    await expect(target.locator(".stc-hex input")).toHaveValue("#ZZZ");
     await expect(target).toHaveAttribute("data-source", "base");
     await expect(status(page)).toContainText("Recipe default");
   });
@@ -419,10 +424,27 @@ test.describe("surface paint editor", () => {
     await paint.locator(".stc-stop").nth(1).click();
     await paint.locator(".stc-hex input").first().fill("#FFFFFF");
     await row(page, "roomHeadingColor").locator(".stc-hex input").fill("#767676");
-    await expect(row(page, "roomHeadingColor").locator(".dsx-msg.bad"))
-      .toContainText("minimum guaranteed contrast");
-    await expect(status(page)).toContainText("failing");
-    await expect(barMessage(page)).toContainText("review is blocked");
+
+    const issue = row(page, "roomHeadingColor").locator(".dsx-issue.bad");
+    // The block leads with what is wrong in ordinary language and names BOTH
+    // values by their recipe labels, not by property keys.
+    await expect(issue.locator(".hd")).toContainText("Hard to read");
+    await expect(issue.locator(".sn")).toContainText("blends into");
+    await expect(issue.locator(".mt")).toContainText("Needed:");
+    // A gradient's number is a guaranteed floor across the whole ramp, and the
+    // copy says so rather than presenting it as a reading at one point.
+    await expect(issue.locator(".mt")).toContainText("Lowest contrast");
+    await expect(issue.locator(".gn")).toContainText("gradient");
+    // Repairs exist, are optional, and are ordinary undoable edits.
+    await expect(issue.locator(".dsx-fixes .dsx-fix").first()).toBeVisible();
+    // The exact rule and the stable diagnostic code stay reachable, never
+    // leading.
+    await expect(issue.locator(".dsx-tech")).not.toHaveAttribute("open", "");
+    await issue.locator(".dsx-tech > summary").click();
+    await expect(issue.locator(".dsx-tech .codes")).toContainText("contrast_failure");
+
+    await expect(status(page)).toContainText("design issue");
+    await expect(barMessage(page)).toContainText("safe to explore");
     await expect(page.locator('button[data-section="floor"] [data-issue-mark]')).toBeVisible();
   });
 });

@@ -500,10 +500,17 @@ test("hash: the closure resealed, and the provisional digest is superseded", () 
   );
 });
 
+// A reviewed successor (v2) is now registered beside this contract, so the row
+// count is 2. What this test exists to prove is unchanged and is asserted more
+// directly below: the SUPERSEDED provisional digest resolves to nothing, and
+// this contract's own digest resolves to exactly this contract. A successor
+// sharing every other binding field must never be reachable by this hash.
 test("hash: exactly one contract is registered, and the old digest resolves nothing", () => {
   const registered = PRODUCTION_SHAPE_CONTRACT_REGISTRY.list();
-  assert.equal(registered.length, 1);
-  assert.equal(registered[0].identity.contractHash, CHANNEL_HUB_CONTRACT_HASH);
+  assert.equal(
+    registered.filter((entry) => entry.identity.contractHash === CHANNEL_HUB_CONTRACT_HASH).length,
+    1,
+  );
   const binding = {
     archetypeKey: "chat_community",
     recipeKey: "channel_hub",
@@ -518,10 +525,15 @@ test("hash: exactly one contract is registered, and the old digest resolves noth
     }),
     null,
   );
-  assert.ok(PRODUCTION_SHAPE_CONTRACT_REGISTRY.getExact({
+  const resolved = PRODUCTION_SHAPE_CONTRACT_REGISTRY.getExact({
     ...binding,
     contractHash: CHANNEL_HUB_CONTRACT_HASH,
-  }));
+  });
+  assert.ok(resolved);
+  // The successor shares archetype, recipe, version, schema and capability, so
+  // the DIGEST is the only thing keeping the two apart. Prove it does.
+  assert.equal(resolved.identity.contractHash, CHANNEL_HUB_CONTRACT_HASH);
+  assert.equal(resolved.metadata.sourceRevision, "variant-layer.ds-r5.channel-hub.v1");
 });
 
 test("hash: the superseded provisional digest is refused as a self-hash", () => {

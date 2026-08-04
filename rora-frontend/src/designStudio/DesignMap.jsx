@@ -44,7 +44,11 @@ function MapRow({
               its description: it changes what the row is worth opening. */}
           {noPreview && <span className="dsx-flag ghost" data-no-preview>No preview</span>}
           {issueCount > 0 && (
-            <span className="dsx-warn" title={`${issueCount} failing`} data-issue-mark>!</span>
+            <span
+              className="dsx-warn"
+              title={`${issueCount} ${issueCount === 1 ? "issue" : "issues"} to fix`}
+              data-issue-mark
+            >!</span>
           )}
           {issueCount === 0 && dirtyCount > 0 && (
             <span className="dsx-dot" title={`${dirtyCount} changed`} data-dirty-mark />
@@ -122,7 +126,7 @@ export function DesignMapList({
           : countLabel(count);
         const description = [
           count === 0 ? "no editable values" : countLabel(count),
-          issueCount ? `${issueCount} failing ${issueCount === 1 ? "check" : "checks"}` : null,
+          issueCount ? `${issueCount} ${issueCount === 1 ? "issue" : "issues"} to fix` : null,
           dirtyCount ? `${dirtyCount} local ${dirtyCount === 1 ? "change" : "changes"}` : null,
           section.recipeOwnedProfile ? "recipe-owned preview" : null,
           section.previewSupported ? null : "no preview available",
@@ -147,6 +151,36 @@ export function DesignMapList({
   );
 }
 
+/**
+ * The badge legend.
+ *
+ * Three marks appear on these rows and on every property card, and until now
+ * the only way to learn what they meant was to hover one. It is a disclosure
+ * rather than a panel: at rest it costs a single line, so the map keeps its
+ * room, and it never nags, animates or demands dismissal.
+ */
+export function DesignMapLegend({ compact = false }) {
+  return (
+    <details className={`dsx-legend${compact ? " compact" : ""}`}>
+      <summary>What the marks mean</summary>
+      <dl>
+        <div>
+          <dt><span className="dsx-src custom">Custom</span></dt>
+          <dd>You set this value here.</dd>
+        </div>
+        <div>
+          <dt><span className="dsx-src inherited">Inherited</span></dt>
+          <dd>It comes from the recipe or a preset.</dd>
+        </div>
+        <div>
+          <dt><span className="dsx-warn" aria-hidden="true">!</span></dt>
+          <dd>Something here needs fixing first.</dd>
+        </div>
+      </dl>
+    </details>
+  );
+}
+
 function ContractScopeCard({ materialized, compact = false }) {
   const surfaces = materialized.sections.length;
   const values = materialized.totalProperties;
@@ -158,6 +192,7 @@ function ContractScopeCard({ materialized, compact = false }) {
         {" "}across <b>{surfaces} {surfaces === 1 ? "surface" : "surfaces"}</b>.
         {" "}Nothing else on this recipe is editable here.
       </p>
+      <DesignMapLegend compact={compact} />
     </div>
   );
 }
@@ -167,7 +202,12 @@ export function DesignMapRail(props) {
     <nav className="dsx-rail" aria-label="Design map" data-landmark="navigation">
       <div className="dsx-railtop">
         <div className="k">Design map</div>
-        <p>Everything this recipe lets you change, in the order it renders.</p>
+        {/* The whole posture of the Studio in two sentences, stated once at the
+            top of the map rather than discovered by hitting a wall. */}
+        <p>
+          Change any visual value this recipe exposes, in the order it renders.
+          Presets are starting points — exact colours are welcome.
+        </p>
       </div>
       <div className="dsx-railscroll">
         <DesignMapList {...props} idPrefix="dsx-rail" />
@@ -277,7 +317,7 @@ export function SurfaceMenuBar({
         </svg>
       </button>
       {issueCount > 0 && (
-        <span className="dsx-warn" title={`${issueCount} failing`} aria-hidden="true">!</span>
+        <span className="dsx-warn" title={`${issueCount} ${issueCount === 1 ? "issue" : "issues"} to fix`} aria-hidden="true">!</span>
       )}
       {trailing}
     </div>

@@ -18,7 +18,11 @@ const NEUTRAL_SWATCHES = Object.freeze([
 export function SolidColorControl({ value, onChange, disabled, describedBy }) {
   return (
     <div aria-describedby={describedBy}>
-      <div className="stc-swr" role="group" aria-label="Suggested colours">
+      {/* "Shortcuts" rather than "Colours": the eight buttons are a starting
+          point, and the field beside them reaches every opaque sRGB colour.
+          Naming the group honestly is the difference between a palette that
+          looks like a limit and one that looks like a convenience. */}
+      <div className="stc-swr" role="group" aria-label="Colour shortcuts — or type any hex value">
         {NEUTRAL_SWATCHES.map((swatch) => {
           const selected = String(value).toUpperCase() === swatch;
           return (

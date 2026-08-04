@@ -19,6 +19,50 @@ const CHANNEL_HUB_DICTIONARY = Object.freeze({
   "class.wide_desktop": "wide desktop",
   "class.compact": "tablet & phone",
 
+  // ── Typography vocabulary ────────────────────────────────────────────────
+  // A face is chosen by how it FEELS, so the list is grouped by character and
+  // every row is set in its own family. Five near-identical greys in a flat
+  // column read as one choice repeated; a serif beside a mono beside a
+  // geometric sans reads as a real decision.
+  //
+  // The category assignment is reviewed recipe knowledge, not a guess: each key
+  // names the classification the face actually belongs to, and the Studio's
+  // generic control only reads it through the copy adapter.
+  "font.specimen": "Aa Bb Cc 123",
+  "font.archivo": "Archivo",
+  "font.cormorantGaramond": "Cormorant Garamond",
+  "font.ibmPlexMono": "IBM Plex Mono",
+  "font.ibmPlexSans": "IBM Plex Sans",
+  "font.inter": "Inter",
+  "font.montserrat": "Montserrat",
+  "font.newsreader": "Newsreader",
+  "font.spaceGrotesk": "Space Grotesk",
+  "font.spectral": "Spectral",
+  "font.spaceMono": "Space Mono",
+  "font.deliusSwashCaps": "Delius Swash Caps",
+  "font.pacifico": "Pacifico",
+
+  "fontCategory.inter": "grotesk",
+  "fontCategory.archivo": "grotesk",
+  "fontCategory.ibmPlexSans": "humanist",
+  "fontCategory.montserrat": "geometric",
+  "fontCategory.spaceGrotesk": "geometric",
+  "fontCategory.newsreader": "serif",
+  "fontCategory.spectral": "serif",
+  "fontCategory.cormorantGaramond": "displaySerif",
+  "fontCategory.ibmPlexMono": "mono",
+  "fontCategory.spaceMono": "mono",
+  "fontCategory.deliusSwashCaps": "expressive",
+  "fontCategory.pacifico": "expressive",
+
+  "fontCategory.label.grotesk": "Neutral grotesk",
+  "fontCategory.label.humanist": "Humanist sans",
+  "fontCategory.label.geometric": "Geometric sans",
+  "fontCategory.label.serif": "Editorial serif",
+  "fontCategory.label.displaySerif": "Display serif",
+  "fontCategory.label.mono": "Technical mono",
+  "fontCategory.label.expressive": "Expressive display",
+
   "surface.verse_shell": "Verse shell",
   "surface.domain_mast": "Verse identity",
   "surface.floor": "The Floor",
@@ -52,7 +96,11 @@ const CHANNEL_HUB_DICTIONARY = Object.freeze({
   "help.channelHub.label.interfaceFontFamily":
     "Labels, metadata, the composer and supporting controls. Members’ own messages always keep the recipe’s reading face.",
   "channelHub.label.verseTitleFontFamily": "Verse title font",
+  "help.channelHub.label.verseTitleFontFamily":
+    "The Verse name only. It is the one display-sized role here, so it can carry an expressive face the denser titles cannot.",
   "channelHub.label.verseTitleColor": "Verse title colour",
+  "help.channelHub.label.verseTitleColor":
+    "Any colour you like, as long as the name stays readable on the surface behind it.",
   "channelHub.label.floorBackground": "Floor background",
   "help.channelHub.label.floorBackground":
     "The desktop Floor bed behind the channel cards — the cards have their own colour.",

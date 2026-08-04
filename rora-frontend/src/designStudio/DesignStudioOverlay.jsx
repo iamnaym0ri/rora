@@ -32,9 +32,11 @@ import { PresetBrowser } from "./PresetBrowser.jsx";
 import { PreviewStage } from "./PreviewStage.jsx";
 import { RegistryPreviewBoundary } from "./RegistryPreviewBoundary.jsx";
 import { StudioHeader, StudioHistoryControls } from "./StudioHeader.jsx";
+import { StudioGlyphTile } from "./StudioIcons.jsx";
 import {
   STUDIO_MODES,
   StudioBody,
+  StudioBoot,
   StudioPlate,
   useStudioPlate,
 } from "./StudioPlate.jsx";
@@ -49,6 +51,9 @@ import {
 import {
   concreteScopeKey,
 } from "./core/logic/scopeSchema.mjs";
+import {
+  nextDesignIssue,
+} from "./core/logic/designIssues.mjs";
 import {
   DRAFT_LABELS,
   applyCanonicalBase,
@@ -243,6 +248,29 @@ export function DesignStudioOverlay({
     () => collectIssues({ resolution, draft: draft.draft, sections: materialized.sections }),
     [resolution, draft.draft, materialized.sections],
   );
+
+  // ── Issue navigation ──────────────────────────────────────────────────────
+  // Selecting the summary, or cycling with the issue control, moves the Studio
+  // to the surface that owns the problem and hands focus to its card. Nothing
+  // is edited by navigating.
+  const [focusIssueId, setFocusIssueId] = useState(null);
+
+  // The contract is the only thing that knows what a coordinate is called and
+  // which surface owns it. The generic shell resolves it once, here, and the
+  // issue copy is handed the result rather than constructing any key itself.
+  const resolveCoordinate = useCallback((coordinate) => {
+    if (!coordinate) return null;
+    const owner = materialized.sections
+      .find((entry) => entry.surfaceKey === coordinate.surfaceKey) || null;
+    const property = owner?.properties
+      .find((entry) => entry.propertyKey === coordinate.propertyKey) || null;
+    if (!owner || !property) return null;
+    return {
+      label: copy.label(property.labelKey),
+      surfaceLabel: copy.label(owner.labelKey),
+      sectionId: owner.sectionId,
+    };
+  }, [materialized.sections, copy]);
   const labelState = draftLabelState(draft);
   const presetDescriptor = materialized.presets
     .find((preset) => preset.presetKey === draft.presetKey) || null;
@@ -405,6 +433,32 @@ export function DesignStudioOverlay({
     () => resolveComposition({ resolution, draft: baseDraft }),
     [resolution, baseDraft],
   );
+
+  // The value a bed ACTUALLY resolves to right now, so a repair suggestion is
+  // computed against the same colour the resolver judged — never a cached or
+  // eyeballed one.
+  const effectiveValueAt = useCallback((coordinate) => {
+    if (!coordinate) return undefined;
+    return composition?.[coordinate.surfaceKey]?.[coordinate.propertyKey];
+  }, [composition]);
+
+  // Moving to an issue changes only which surface is on screen and where focus
+  // lands. It never edits, resets, or reorders anything.
+  const goToIssue = useCallback((issue) => {
+    if (!issue) return;
+    const sectionId = issues.sectionIdForSurface(issue.surfaceKey);
+    if (sectionId) setSectionId(sectionId);
+    setFocusIssueId(issue.issueId);
+    if (isFlow) setTask("edit");
+  }, [issues, isFlow]);
+
+  const goToCoordinate = useCallback((coordinate) => {
+    const owner = resolveCoordinate(coordinate);
+    if (!owner) return;
+    setSectionId(owner.sectionId);
+    setFocusIssueId(null);
+    if (isFlow) setTask("edit");
+  }, [resolveCoordinate, isFlow]);
 
   // ── Transitions ───────────────────────────────────────────────────────────
 
@@ -874,6 +928,11 @@ export function DesignStudioOverlay({
       onRetryTargets={() => onTargetRetry(section.surfaceKey)}
       frameApplies={frameApplies}
       frameLabel={frameLabel}
+      issues={issues.issues}
+      resolveCoordinate={resolveCoordinate}
+      effectiveValueAt={effectiveValueAt}
+      focusIssueId={focusIssueId}
+      onGoToCoordinate={goToCoordinate}
     />
   ) : null;
 
@@ -934,6 +993,14 @@ export function DesignStudioOverlay({
       }}
       onReview={reviewChanges}
       onReload={persistence?.reload}
+      readabilityCount={issues.readability}
+      distinctionCount={issues.distinction}
+      contractCount={issues.contract}
+      // Cycles deterministically: from nothing it opens the first issue, and
+      // from an open one it advances to the next and wraps.
+      onGoToFirstIssue={issues.issues.length > 0
+        ? () => goToIssue(nextDesignIssue(issues.issues, focusIssueId))
+        : null}
     />
   );
 
@@ -972,7 +1039,7 @@ export function DesignStudioOverlay({
         <div className="dsx-body">
           <div className="dsx-work">
             <div className="dsx-notice full">
-              <span className="g" aria-hidden="true">◫</span>
+              <StudioGlyphTile name="info" tone="iris" />
               <h3>This recipe does not offer visual editing after creation.</h3>
               <p>Nothing is missing — the contract simply declares no post-creation properties.</p>
             </div>
@@ -988,6 +1055,9 @@ export function DesignStudioOverlay({
     <StudioPlate plateRef={plateRef} composition={plate}>
       {header}
       {plate.measured ? (
+        // `data-ready` drives one soft reveal on the first measured commit, so
+        // the composition arrives rather than snapping in. It is a CSS animation
+        // with a resting end state, so reduced motion simply skips it.
         <StudioBody
           mode={mode}
           rail={<DesignMapRail {...mapProps} />}
@@ -1000,8 +1070,9 @@ export function DesignStudioOverlay({
         </StudioBody>
       ) : (
         // One pre-measurement commit. Mounting a composition here would mount a
-        // lazy preview chunk that the resolved composition may not even use.
-        <div className="dsx-body"><div className="dsx-work" /></div>
+        // lazy preview chunk that the resolved composition may not even use — so
+        // this paints the composition's SHAPE, not its content.
+        <StudioBoot mode={forcedMode || undefined} />
       )}
       {actionBar}
       {overlays}

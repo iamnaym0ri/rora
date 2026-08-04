@@ -34,7 +34,12 @@ function readScene(search) {
         // DS-R5 — the real frozen Channel Hub contract.
         : value("contract") === "channelHub"
           ? FIXTURE_CONTRACTS.CHANNEL_HUB
-          : FIXTURE_CONTRACTS.SWITCHBOARD,
+          // …and its reviewed successor, so the corrected large-text threshold
+          // and the widened typography can be read in a browser before any
+          // Verse is moved to them.
+          : value("contract") === "channelHubV2"
+            ? FIXTURE_CONTRACTS.CHANNEL_HUB_V2
+            : FIXTURE_CONTRACTS.SWITCHBOARD,
     fault: value("fault"),
     sectionId: value("section"),
     targetId: value("target"),

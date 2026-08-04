@@ -1,707 +1,1118 @@
-# Channel Hub Profile + Avatar UX Sidecar — Standalone Opus 5 Implementation Brief
+Global Design Studio — Creative Freedom, Legibility, and Guidance Correction
 
-**Execution key:** `channel_hub_profile_avatar_ux_sidecar_v1`  
-**Executor:** Claude Code Opus 5  
-**Context posture:** fresh chat; this document must be sufficient to begin safely  
-**Execution shape:** one continuous execution with three internal checkpoints  
-**Predecessor status:** Global Design Studio production realignment is `DESIGN_STUDIO_GREEN`; this sidecar was the only unexecuted portion of the combined brief  
-**Required final verdict:** `PROFILE_AVATAR_GREEN`, `YELLOW`, or `RED`
+Execution key: global_design_studio_creative_freedom_legibility_correction_v1Executor: Claude Code Opus 5Context posture: standalone fresh-chat briefExecution shape: one continuous recon → correction → certification run with three internal gatesCurrent production canary: Verse 151 (chatc), Channel HubStarting premise: the Design Studio is operational and visually realigned, but its authoring policy and error guidance feel unnecessarily restrictiveRequired result: substantially more aesthetic freedom while retaining structural safety, authority boundaries, and genuine legibility
 
----
+0. Direct execution instruction
 
-## 0. Direct execution instruction
+Execute this brief continuously. Begin with the required source-backed restriction audit, record FREEDOM_RECON_GREEN, then continue automatically through correction and certification whenever the required work remains within the authorized boundaries below.
 
-Execute this brief from recon through implementation and certification in one continuous run.
+Do not stop after recon merely to ask for a second implementation prompt. Stop only if the required solution needs an owner decision, a forbidden data/authority change, or an unavoidable contract lifecycle operation that this brief explicitly reserves for handoff.
 
-Do not stop after recon merely to request permission to perform the already-authorized bounded work. Record each checkpoint in the report, then continue automatically when its gate is green. Pause only if the work requires a forbidden boundary listed in §4.3, if current source contradicts a locked owner decision, or if another agent/user owns an overlapping dirty file that cannot safely be avoided.
+This is not permission to remove accessibility, accept arbitrary CSS, alter layout/logic, or weaken server authority. It is permission to remove aesthetic constraints that do not protect any real invariant and to make the remaining constraints understandable and helpful.
 
-This is a **profile/avatar sidecar**, not a fourth Design Studio pass. The completed Design Studio realignment is frozen conceptually for this execution. Do not redesign, restructure, or “clean up” the Studio while working here.
+Do not commit, push, deploy, run production Apply, mutate production data, alter a live binding, seal/unseal/rotate a Verse, or apply SQL.
 
-Do not commit, push, deploy, apply SQL, change a live binding, seal/unseal a Verse, or mutate production data.
+1. Product correction
 
----
+The Design Studio is one of the primary distinction layers between Verses. Owners should be able to make a Verse restrained, loud, strange, elegant, warm, cold, monochrome, vivid, serif-led, mono-led, or otherwise personal—as long as the result remains legible and stays inside the recipe's structural shape.
 
-## 1. Required outcome
+The current experience communicates the opposite. Typography choices are too similar, and failures use internal language such as:
 
-Refine the already-implemented Channel Hub profile and member-avatar experience so it feels like a polished human profile rather than a rigid account inspector, while preserving the completed profile authority, Resource Core lifecycle, privacy projection, concurrency, and responsive architecture.
+“The minimum guaranteed contrast across the complete paint is below the contract floor. This can never apply as-is…”
 
-The finished result must provide:
+That language may be technically accurate, but it does not tell an ordinary owner what is visually wrong, which two values conflict, or how to fix it. Exact hexadecimal colour entry already exists and is the correct freedom mechanism. Preserve it rather than building a second colour system.
 
-1. A cleaner and taller profile overlay whose composition is balanced at every supported viewport.
-2. Circular profile pictures in profile view, profile edit, and Channel Hub member surfaces.
-3. A banner that visually fades/scrims into the profile canvas without harming identity contrast.
-4. Friendly member-facing language and hierarchy—no labels such as `LEDGER` or `Identity scope`, and no boxed account table unless actual content requires one.
-5. A full-height, useful live preview in edit mode instead of a short preview followed by dead space.
-6. Authorized real profile pictures in People/here-now/member surfaces when the viewer-safe projection says the avatar is available.
-7. Correct initials fallback when an avatar is genuinely absent, unavailable, denied, malformed, or withheld.
-8. Clickable/tappable member avatars that open the existing viewer-safe Channel Hub profile for the exact `(verseId, subaccountId)` and restore focus to the exact trigger on close.
-9. No unsafe media exposure and no server-side per-member/per-message Resource projection N+1.
-10. Complete responsive, keyboard, accessibility, privacy, authority, request-count, build, and regression evidence.
+The corrected philosophy is:
 
-This is not complete if the overlay looks better but known available avatars still render as initials. It is also not complete if pictures work through raw URLs, duplicated Resource authority, broadened permissions, or N+1 projection queries.
+Change anything the recipe declares visual. Explore freely. The Studio blocks only invalid data, unavailable authority, structural violations, unreadable combinations, and visual-role contradictions that make an important state or control indistinguishable.
 
----
+A visual-role contradiction is functional, not aesthetic. A highlight and its surrounding background may both be red if they remain clearly distinguishable. They must fail when their shades are so close that the highlight no longer reads as a highlight. The same principle applies to selection edges, focus rings, active tabs, unread indicators, disabled states, and other semantic signals.
 
-## 2. Current project truth to preserve
+1.1 Four layers, kept separate
 
-The following is the reported post-closure truth. Verify it against current source before editing; current executable source outranks stale prose.
+Layer
 
-### 2.1 Design Studio is already complete
+Owner
 
-The Global Design Studio production realignment reached:
+Correct behavior
 
-- `SHELL_GREEN`;
-- `INTERACTION_GREEN`;
-- `DESIGN_STUDIO_GREEN`.
+Structural shape
 
-It now uses a Command-Panel-bounded overlay plate, plate-relative responsive composition, a design-map rail/sheet, grouped frame/state popovers, a full-height inspector, a compact preset list, and bounded internal scroll ownership. Its production build, accessibility checks, containment checks, and viewport matrix passed.
+Recipe / frozen Shape Contract
 
-Do not alter its components or styles for this sidecar. Preserve the logical closures:
+Declares which coordinates exist and whether each is colour, paint, font, size, etc. Studio cannot invent layout or logic controls.
 
-- **L-001:** rollback revalidates the complete final historical presentation across every declared surface;
-- **L-002:** preview navigation exposes every exact registry-declared frame/state;
-- **L-003:** target demand uses explicit bounded `idle`, `loading`, `ready`, `empty`, and `unavailable` states with retry and stale-response suppression.
+Creative value space
 
-### 2.2 Frozen Channel Hub contract
+Property schema + approved registries
 
-The production Channel Hub contract identity must remain byte- and hash-identical:
+Within a declared visual coordinate, expose the widest safe value range—not merely preset values.
 
-| Coordinate | Frozen value |
-| --- | --- |
-| Archetype | `chat_community` |
-| Recipe | `channel_hub` |
-| Recipe version | `1` |
-| Shape Contract schema | `1.3.0` |
-| Presentation capability | `1.1.0` |
-| Frozen hash | `sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c` |
+Legibility
 
-Do not change the contract, registry identity, mutable-property ledger, presets, responsive applicability, payload authority, renderer key, or hash to make this refinement easier.
+Semantic resolver / contrast authority
 
-Profile content—avatar, banner, display name, biography, and music—is not Verse-wide Design Studio state. Member-specific profile canvas appearance remains profile-owned recipe-sanctioned appearance, not Config Core state.
+Reject only actual foreground/background relationships that cross their reviewed threshold.
 
-### 2.3 Existing profile implementation and authority
+Functional distinction
 
-The Channel Hub already has one canonical recipe-owned profile overlay and integrated self-edit flow. It is not to be rebuilt.
+Semantic signal/contrast authority
 
-Reported current topology:
+Reject only when a highlight, focus, selection, unread, active, disabled, or other meaningful role becomes visually indistinguishable from its real surroundings.
 
-```text
-existing Channel Hub profile intent
-  -> authenticated Verse + subaccount target
-  -> server-owned viewer relationship and membership checks
-  -> viewer-safe Channel Hub profile projection
-       -> profile content
-       -> membership context
-       -> Resource-backed avatar/banner descriptors
-       -> editableFields[]
-       -> availableActions[]
-  -> Channel Hub profile host/overlay
-       -> view mode
-       -> self-only integrated edit mode
-       -> descriptor-driven member actions
-  -> one canonical profile mutation authority
-       -> current authority recheck
-       -> strict validation
-       -> Resource validation/lifecycle
-       -> revision/CAS + idempotency
-       -> atomic write + audit
-       -> refreshed safe projection/roster
-```
+Guidance
 
-Reported durable/write truth after the logical and Resource closure:
+Design Studio UI
 
-- canonical save endpoint: `PATCH /verses/:verseId/channel-hub/profile/me`;
-- canonical database mutation authority: `mutate_channel_hub_profile_v1`, reached through the profile model only;
-- revision coordinate: `profiledata.chProfile.revision`, with absent treated as revision `0`;
-- replay coordinate: bounded fingerprinted `profiledata.chProfile.writeReceipts[0..15]`;
-- canonical media value: `{ resourceId, renditionKey, focalPoint? }`;
-- sanctioned rendition keys: `avatar.sq` and `banner.wide`;
-- browser display source: the authenticated Resource rendition gate, display-only and never written back;
-- historical string media: compatibility-only and policy-filtered; never the canonical new shape;
-- avatar/banner availability: `absent | available | unavailable`, without exposing denial/moderation reasons;
-- Resource binding, replacement, removal, moderation, cleanup, and rendition access remain Resource Core responsibilities;
-- old Channel Hub profile writers are retired from mutating the same content;
-- owner/moderator viewing another member receives actions only when server-issued and never receives profile-content editability.
+Explain conflicts in ordinary language, show the affected surface, and offer non-destructive fixes.
 
-Do not resurrect a legacy writer, old account card, legacy designer, or alternate profile renderer.
+Do not use one layer to compensate for a defect in another. For example, do not keep an unnecessarily narrow colour palette because the contrast error UI is poor, and do not globally lower contrast because the resolver checks a foreground against the wrong background.
 
-### 2.4 Live/canary posture
+2. Current locked truth
 
-Verse `151` (`chatc`) has been used as the Channel Hub Design Studio canary and may currently be bound in `TESTING`. This sidecar must not inspect or mutate production unless the owner separately authorizes a live canary after source certification. Do not bind, unbind, seal, rotate, suspend, resume, or Apply anything.
-
----
-
-## 3. Conflict order
-
-Resolve conflicts in this order:
-
-1. The owner direction and acceptance criteria in this brief.
-2. Current repository source and executable tests.
-3. The current approved Channel Hub profile blueprint and interactive profile artifact.
-4. The latest profile logical/persistence/Resource closure report.
-5. The latest Design Studio realignment and logic-closure reports.
-6. Variant Layer decisions and architecture documents.
-7. Older profile implementation reports and historical design prose.
-
-Older reports may describe pre-closure URL media, `lastWriteKey`, missing Resource ownership, unregistered profile terms, or incomplete concurrency. Those are historical if current source contains the later RPC/receipt/Resource closure. Do not regress current architecture to match an older report.
-
-If current source materially contradicts §2.3, record the exact source-backed truth and continue only if the correction stays within §4.2.
-
----
-
-## 4. Scope and boundaries
-
-### 4.1 Required scope
-
-- Channel Hub profile view presentation.
-- Channel Hub integrated profile edit presentation.
-- Profile avatar/banner presentation and crop/focal rendering.
-- People, here-now, member list/rail/dock, and any existing avatar-bearing Channel Hub member surfaces.
-- Existing profile-opening intents on those avatar surfaces.
-- Viewer-safe avatar projection/adapter wiring only where recon proves the current safe value is being omitted or ignored.
-- Focus return, stale-target suppression, responsive behavior, accessibility, query/request bounds, tests, evidence, and report.
+Verify all of this in current source before editing.
 
-### 4.2 Narrow semantic backend authorization
+2.1 Completed systems
 
-Prefer a frontend-only correction. A narrowly bounded backend projection or serializer change is authorized only if recon proves that a Channel Hub roster/People projection cannot currently carry an already-authorized stable avatar identity or authenticated rendition-gate path.
+Global Design Studio shell and responsive production realignment: GREEN.
 
-Any such change must:
+L-001 complete rollback semantic validation: GREEN.
 
-- reuse Account/Profile authority and Resource Core;
-- preserve same-Verse and viewer filtering;
-- return stable Resource identity/gate data only;
-- preserve `absent` versus `unavailable` semantics;
-- remain bounded and batch-safe;
-- introduce no new durable profile field;
-- include adversarial privacy and query-count proofs;
-- keep the frozen Shape Contract hash unchanged.
+L-002 exact preview frame/state materialization: GREEN.
 
-### 4.3 Hard-stop conditions
+L-003 explicit target-authority demand states: GREEN.
 
-Stop and report the exact blocker instead of improvising if the required correction needs:
+Config Core CAS/idempotency/history/outbox/rollback ownership: unchanged.
 
-- a migration, table, column, index, RLS/grant, or SQL function change;
-- a new Resource lifecycle or media owner;
-- a broad historical media backfill or re-upload;
-- a new permission/role vocabulary;
-- a new public/global profile route or adapter;
-- a second profile writer, cache, poller, or background refresh system;
-- a Config Core profile-content region;
-- a Shape Contract, registry, renderer identity, payload authority, preset, binding, or hash change;
-- a broad Command Panel, Design Studio, Switchboard layout, or Creator reconstruction;
-- destructive interference with owner-owned dirty work.
+Channel Hub profile/avatar sidecar: GREEN and out of scope here.
 
----
+Do not reconstruct these systems.
 
-## 5. Mandatory context gathering
+2.2 Frozen Channel Hub identity
 
-Read through EOF before editing.
+The current frozen contract must remain byte- and hash-identical unless §9 proves a reviewed successor is necessary:
 
-### 5.1 Governing documents
+Coordinate
 
-Find the current repository paths rather than assuming parking filenames are stable:
+Value
 
-- repository `AGENTS.md`;
-- `docs/variant-layer-docs/variantContext.md`;
-- `docs/blueprint.md`;
-- complete `docs/variant-layer/DECISIONS.md`;
-- approved Channel Hub profile overlay blueprint;
-- profile standalone/interactive design artifact, if retained;
-- the completed three-pass profile implementation report;
-- the profile logical/persistence/Resource closure report;
-- the pre-DS-R5 preflight closure;
-- the authoritative DS-R5 contract/freeze report and its in-place closure;
-- the Channel Hub live-integration correction closure;
-- the Design Studio logical blocker closure for L-001/L-002/L-003;
-- the Global Design Studio production realignment implementation report;
-- the brief that originally contained this sidecar, if present.
+Archetype
 
-If a named historical artifact is missing, record that once and continue from current source. Do not reconstruct missing files from memory.
+chat_community
 
-### 5.2 Source owners to inspect
+Recipe
 
-Inspect all current source and tests owning:
+channel_hub
 
-- `rora-frontend/src/blocks/features/channel-hub/profile/**`;
-- profile host, overlay, parts, editor, edit parts, controller, draft, transport, contract adapter, trigger registry, and styles;
-- `backend-logic/verseArch/channelHub/profile/**`;
-- profile projection, service, patch schema, model/RPC caller, media adapter, Resource authority, routes, and public-safe diagnostics;
-- `backend-logic/verseArch/resources/**` paths used by profile media/renditions;
-- People/context projections and member list consumers;
-- Switchboard member/presence surfaces and any avatar-bearing author chips;
-- every producer and consumer of the existing profile-open intent;
-- exact focus-containment and focus-return owner;
-- current Resource descriptor-to-display adapter;
-- current presence/role vocabulary;
-- profile and People request/query tests;
-- existing browser harnesses and evidence directories;
-- production bundle isolation and recipe boundary tests.
+Recipe version
 
-Search all Channel Hub avatar fallbacks and profile triggers. Do not fix only the one screenshot while leaving the same defect in another member surface.
+1
 
-### 5.3 Dirty-worktree safety
+Shape Contract schema
 
-Before editing:
+1.3.0
 
-- record branch and HEAD;
-- capture complete `git status --short`;
-- classify every dirty path as owner-owned, completed Design-Studio-owned, profile-sidecar-owned, or unrelated;
-- record the exact current diff in any file you may touch;
-- preserve all unrelated changes;
-- never reset, clean, stash, checkout, rebase, amend, or perform broad formatting.
+Presentation capability
 
-The completed Design Studio realignment may still be uncommitted in the same worktree. Preserve it exactly.
+1.1.0
 
----
+Frozen hash
 
-## 6. Checkpoint A — source-backed profile/avatar recon
+sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c
 
-Produce a concise ledger in the eventual report before the first edit. This is a checkpoint, not a separate phase request.
+Never rewrite a frozen descriptor in place or change the interpretation of normative bytes without a versioned compatibility decision.
 
-### 6.1 Profile overlay inventory
+2.3 Existing security and accessibility boundaries
+
+Preserve:
+
+exact contract binding and server-issued owner authority;
+
+strict value parsing and canonicalization;
+
+no arbitrary CSS, selectors, URLs, code, functions, external fonts, animation payloads, or unbounded gradients;
+
+opaque paint or fail-closed alpha behavior unless current reviewed schema says otherwise;
+
+paintContrastLowerBound as the single conservative gradient authority;
+
+dry-run before Apply;
+
+atomic Apply, CAS, idempotency, history, rollback, and current-rule revalidation;
+
+production bundle isolation and literal loader maps;
+
+no client-computed authority;
+
+no layout, permission, membership, moderation, profile-content, or product-logic mutation through the Studio.
+
+3. Owner acceptance criteria
+
+The final experience must satisfy all of these:
+
+Preserve the existing exact #RRGGBB input and full sanctioned opaque sRGB range; confirm that curated swatches and presets are shortcuts rather than limits.
+
+Every paint coordinate likewise permits exact sanctioned stop colours within its structured schema.
+
+Do not add extra colour complexity merely for novelty; the principal creative expansion requested here is more meaningfully distinct approved typography.
+
+Owners may preview any syntactically valid value, including a currently illegible combination; preview is experimentation, not persistence.
+
+Review/Apply blocks only values that fail real schema, authority, dependency, or legibility rules.
+
+A contrast failure names the text/indicator, the background it actually appears on, and the affected surface/state.
+
+The Studio offers safe, optional repair actions without silently changing the owner's design.
+
+Different font choices must look meaningfully different—not like five near-identical sans-serif variants.
+
+Font choices remain approved, local/bundled, deterministic, readable for their declared role, and renderer-supported.
+
+The Studio never relaxes a normal-size body-text relationship merely to permit a fashionable palette.
+
+Large display typography may use the correct reviewed large-text threshold rather than being forced through a normal-body threshold, if its minimum rendered size/weight qualifies at every applicable viewport.
+
+A property is not checked against a surface, state, or paint it never visually overlaps.
+
+Mobile/tablet applicability and actual renderer relationships are honored; desktop-only coordinates must not create phantom compact-layout failures.
+
+Invalid values remain in the local draft so owners can understand and repair them; they are never silently discarded.
+
+Error copy is written for a normal person first, with technical details available progressively rather than leading the experience.
+
+Functional visual roles remain distinguishable: highlight versus bed, focus ring versus adjacent surface, selected versus resting, unread versus read, and active versus inactive.
+
+Do not enforce taste rules such as “red may not sit on red.” Enforce measurable distinction and redundant non-colour cues where the role requires them.
+
+3.1 The only legitimate blocking families
+
+The corrected Studio may block Apply for:
+
+Legibility: text or an informational glyph cannot be read against the surface it actually overlays.
+
+Functional distinction: a highlight, selection, focus ring, unread marker, active state, disabled state, or other semantic signal no longer differs enough from its real surroundings to perform its job.
+
+Contract safety: malformed or unsafe data, undeclared coordinates, unsupported value kinds, target/scope incompatibility, stale binding/revision, or missing server authority.
+
+It may not block because a value is unconventional, outside a curated palette, aesthetically discordant, or unlike a shipped preset.
+
+4. Conflict order
+
+Owner intent in this brief.
+
+Current executable source and tests.
+
+Frozen contract bytes and recorded authority/lifecycle decisions.
+
+Current renderer geometry and actual visual overlap relationships.
+
+WCAG 2.2 AA semantics and the repository's reviewed accessibility policies.
+
+Latest Design Studio, DS-R5, Channel Hub, and profile reports.
+
+Older prose or sketches.
+
+If current implementation conflicts with the frozen contract, do not silently choose either side. Record the mismatch and determine whether it is an implementation bug, a descriptor bug requiring a successor, or stale documentation.
+
+5. Mandatory source gathering
+
+Read through EOF before editing:
+
+repository AGENTS.md;
+
+docs/variant-layer-docs/variantContext.md;
+
+docs/blueprint.md;
+
+complete docs/variant-layer/DECISIONS.md;
+
+DS-R1 value schema/resolver reports;
+
+DS-R2 registry/control reports;
+
+DS-RP paint/preset report;
+
+DS-R3 Studio blueprint and implementation report;
+
+DS-R4 authority/persistence/Apply report;
+
+authoritative DS-R5 Channel Hub contract/freeze report and closure;
+
+L-001/L-002/L-003 logical closure;
+
+production realignment blueprint, artifact, implementation report, and evidence;
+
+current frozen Channel Hub contract and every hash/registry test;
+
+all current Design Studio controls, inspector, diagnostics, review, draft, runtime, and style source;
+
+shared/backend value schemas, paint parsing, contrast authority, resolver, diagnostics, contract schema, canonicalization, and preset expansion;
+
+Channel Hub renderer/token projection and responsive applicability logic;
+
+font registry, font assets/imports, font renderer mapping, and font-related isolation tests;
+
+current browser tests for control editing, invalid states, dry-run, Apply, rollback, presets, accessibility, and responsive behavior.
+
+Record branch, HEAD, dirty worktree, and ownership before editing. Preserve all existing Design Studio, profile, Channel Hub, evidence, and owner-document work. Never reset, clean, stash, checkout, rebase, amend, or broadly format a dirty worktree.
+
+6. Pass 1 — creative-restriction and legibility recon
+
+6.1 Reproduce the current problem
+
+Using the real frozen Channel Hub contract and production-shaped Studio harness, reproduce the owner's screenshots and at least these authoring attempts:
+
+Verse title colour near #6B7280 over the canonical mast/background;
+
+very bright text over a very bright background;
+
+very dark text over a very dark background;
+
+large display title with contrast between 3:1 and 4.5:1;
+
+normal body/channel text with contrast between 3:1 and 4.5:1;
+
+a two-colour gradient whose stops pass but interpolation contains a low-contrast region;
+
+a highlight and background using nearly identical reds that make the highlight disappear;
+
+a red highlight and sufficiently distinct red background that remain functional;
+
+focus, selected, unread, active-tab, and disabled-state boundary examples;
+
+a colour that is valid hex but absent from every curated swatch;
+
+every currently offered font family on its real rendered surface;
+
+an unsupported font key;
+
+a valid local draft containing two independent failures.
+
+Capture the exact diagnostics, resolver relationships, thresholds, affected surfaces/states, and UI copy.
+
+6.2 Produce a restriction ledger
+
+For every constraint capable of blocking Review/Apply, record:
+
+Field
+
+Required content
+
+rule key
+
+exact stable identifier
+
+owner
+
+contract / value schema / resolver / registry / server authority / UI
+
+current threshold or allowed set
+
+exact source truth
+
+values/surfaces affected
+
+exact coordinates and applicability
+
+protection
+
+structure, security, accessibility, authority, determinism, or none
+
+actual renderer relationship
+
+what is visibly over what
+
+false-positive risk
+
+none / low / proven
+
+correct classification
+
+hard invariant / overly conservative / stale / UX-only
+
+correction
+
+source owner and expected test
+
+At minimum inspect:
+
+property mutable-coordinate whitelist;
+
+allowed value kind and formats;
+
+curated swatches versus actual allowed range;
+
+exact hex input parsing/canonicalization;
+
+paint kinds, stops, angle, focal point, alpha, and contrast;
+
+font family vocabulary and renderer support;
+
+type size/weight applicability;
+
+contrast-pair declarations;
+
+dependency declarations;
+
+per-surface and cross-surface resolution;
+
+desktop/tablet/phone applicability;
+
+state-specific relationships;
+
+client validation versus server dry-run;
+
+local preview invalid-state behavior;
+
+diagnostic public-safe projection and UI copy.
+
+6.3 Build the actual overlap and semantic-role graph
+
+For each mutable foreground/indicator coordinate, enumerate only the backgrounds it can actually render over, including relevant states and responsive bands. Also identify the semantic distinction that coordinate must preserve.
+
+Examples:
+
+verse identity title
+  -> mast/identity background actually behind title
+  -> any post-composition scrim if one exists
+  -> minimum rendered font size/weight at each applicable viewport
+
+channel card title
+  -> resting card paint
+  -> selected card paint when the same title colour is reused
+  -> compact layout only if that card/title exists there
+
+channel-stage title
+  -> stage mast paint
+  -> not the message bed if it never overlaps it
+
+selection/highlight edge
+  -> selected surface and immediately adjacent resting bed
+  -> must remain distinguishable as selection
+  -> retain any existing shape/text cue; colour is not the sole signal
+
+focus ring
+  -> every adjacent surface on which focus can appear
+  -> must remain visible regardless of the chosen accent hue
+
+No hidden or unrelated surface should participate merely because it belongs to the same Verse theme.
+
+6.4 Classify the pictured failure
+
+Determine why the screenshot reports two failures. Do not infer from appearance alone.
+
+Specifically answer:
+
+Which two exact semantic pairs failed?
+
+What were their measured or bounded ratios?
+
+Which thresholds were applied and why?
+
+Does the Verse title qualify as large text at every applicable viewport?
+
+Is the chosen title colour checked against a background it actually overlays?
+
+Is one failure duplicated through client and server diagnostics?
+
+Is the UI grouping two manifestations of one root conflict as two separate problems?
+
+6.5 Font inventory
 
 Record:
 
-- exact component and CSS owners for view and edit;
-- overlay host geometry, max height, safe-area behavior, and scroll owners;
-- banner, canvas, avatar, identity, biography/voice, music, membership facts, status, action rail, and edit inspector composition;
-- desktop/tablet/phone composition rules;
-- current visual and hit-area avatar sizes;
-- current labels that expose internal terminology;
-- exact cause of the short/dead edit-preview column;
-- focus trap, Escape ladder, dirty-dismiss protection, and exact trigger-return flow.
+every approved/bundled font currently available;
 
-### 6.2 Avatar consumer graph
+every font key actually declared by the frozen contract;
 
-Inventory every relevant consumer:
+every renderer mapping and specimen;
 
-- People member list;
-- here-now/presence row;
-- any member rail or dock;
-- message authors or author chips that visibly own an avatar;
-- own-member chip;
-- access/moderation target rows where the existing profile intent applies;
-- any legacy consumer still displaying initials or unsafe compatibility media.
+which choices are visually redundant;
 
-For each consumer record:
+which approved faces could add meaningful categories such as editorial serif, high-contrast display serif, geometric sans, humanist sans, rounded sans, technical mono, and expressive-but-readable display;
 
-- input shape;
-- available avatar fields;
-- fallback rule;
-- visual size and hit target;
-- whether it already emits a profile intent;
-- whether adding an avatar button would create invalid nested interactivity;
-- request/query cost.
+whether adding a key changes contract bytes or only a non-normative renderer catalog.
 
-### 6.3 Missing-avatar root cause
+Do not download fonts dynamically or introduce licensing uncertainty.
 
-Trace one known member whose full profile displays an actual picture but whose People/here-now/member row displays initials.
-
-Classify the cause as exactly one or more of:
-
-1. consumer ignores an already-present sanctioned `src`/descriptor;
-2. frontend safe adapter drops an already-authorized field;
-3. viewer-safe member serializer omits an already-authorized descriptor/gate path;
-4. People/roster projection carries only availability and needs a narrow bounded descriptor projection;
-5. rendition route/access/moderation failure;
-6. historical compatibility value cannot be safely mapped;
-7. legitimately absent/unavailable/denied media;
-8. another source-proven cause.
-
-Do not treat every initials fallback as broken. Prove availability for the chosen known-avatar fixture/member and prove exactly where the safe image identity is lost.
-
-### 6.4 Request/query baseline
-
-Measure or prove from counting tests:
-
-- one profile open;
-- one People/roster/context load;
-- entering edit;
-- rendering N members with zero, one, and several available avatars;
-- repeated React renders;
-- opening profile A then quickly profile B;
-- closing and reopening the same member while fresh.
-
-Distinguish the member projection query count from ordinary browser image requests to the authenticated rendition gate. The projection must not issue one Resource database query per member/message. Each displayed image may use the existing authenticated rendition request exactly as designed, but it must not be repeatedly resolved on every render or mint a browser-owned URL.
-
-### 6.5 Checkpoint A gate — `SIDECAR_RECON_GREEN`
+6.6 Checkpoint — FREEDOM_RECON_GREEN
 
 Continue automatically when:
 
-- every relevant owner and consumer is named;
-- the missing-avatar cause is proven;
-- the safe bounded fix is within §4.2;
-- no migration, contract/hash, authority, or Design Studio change is required;
-- the expected query topology is explicit;
-- owned files do not conflict irreconcilably with another active change.
-
-If any hard-stop condition is reached, stop with a `YELLOW` report containing the exact blocker and the smallest owner decision required.
-
----
-
-## 7. Checkpoint B — profile view and integrated edit refinement
-
-### 7.1 Visual direction
-
-Use the current polished Channel Hub as the visual authority:
+the complete block-path ledger exists;
 
-- warm near-black layered surfaces;
-- restrained ember accent;
-- serif identity/display voice;
-- readable body type;
-- controlled mono only for identifiers or compact metadata;
-- hairline separation instead of generic dashboard cards;
-- no gradients in chrome, no glassmorphism, no pill soup, no settings-modal feel.
-
-This is a refinement of the accepted profile design—not a Discord clone and not a new profile concept.
-
-### 7.2 View-mode requirements
-
-Implement:
-
-- a truly circular avatar using `border-radius: 50%` in every profile presentation;
-- preserved focal/crop behavior and a restrained presence indicator that does not deform the circle;
-- a banner fade/scrim into the profile canvas, with identity text and focus contrast certified over real imagery;
-- a taller usable overlay bounded by viewport and safe areas;
-- intrinsic content sizing so minimal profiles do not become a giant empty fixed-height plate;
-- a cleaner identity hierarchy led by display name, then public identifier, then restrained role/self/presence context;
-- biography/voice and optional music as actual human profile content;
-- friendly membership facts such as `Member since …` where useful;
-- removal of the visible heading `LEDGER`;
-- removal of `Identity scope` as a member-facing label;
-- elimination of the rigid boxed three-row account table unless current content genuinely needs a container;
-- fewer and calmer Owner/You/Active badges; role and presence truth must remain, but need not become three competing pills;
-- descriptor-driven owner/moderator actions kept visually subordinate and logically separate from self profile editing;
-- graceful complete composition with no banner, no avatar, no bio, no music, or minimal data.
-
-Never infer authority from a visible role badge.
-
-### 7.3 Edit-mode requirements
-
-Preserve integrated editing inside the same profile experience and the one canonical save flow.
-
-Refine it so:
-
-- the live preview extends through the available overlay height and no longer stops above a large empty region;
-- the preview contains a balanced full profile composition rather than a stretched blank surface;
-- the avatar is circular in the live preview and media-control specimen;
-- the banner uses the same fade/scrim treatment as view mode;
-- inspector tabs/groups, media cards, locked identifier explanation, empty states, labels, and spacing read as a polished profile editor rather than a developer console;
-- the preview is semantically faithful to the current draft;
-- the inspector has one clear scroll owner;
-- the save bar stays reachable and clear of keyboard/safe areas;
-- desktop uses the accepted preview + inspector relationship;
-- tablet/phone use the accepted stacked Preview/Edit model rather than squeezing desktop columns;
-- focus/scroll context is preserved when changing groups;
-- circular crop/focal controls remain keyboard accessible.
-
-Preserve without behavioral drift:
-
-- banner/avatar selection, replacement, removal, focal point, staged cleanup, and failure isolation;
-- strict content/music/paint validation;
-- `paintContrastLowerBound` as the sole paint accessibility authority;
-- one draft;
-- revision/CAS;
-- bounded idempotent replay;
-- review/pending/accepted/replayed/conflict/failed/offline/authority-lost states;
-- local draft preservation on every failure path;
-- self-only editability;
-- exact dismiss/dirty confirmation and Escape ladder.
-
-Do not add links, badges, streaming integration, external media, new profile fields, role editing, or a second save path.
-
-### 7.4 Responsive acceptance
-
-Certify profile view and edit at:
-
-| Target | Required posture |
-| --- | --- |
-| 1440 | balanced modal; full identity and content; preview + inspector in edit |
-| 1280 | same hierarchy without crowding |
-| 1024 | bounded tablet landscape composition and ≥44px touch targets |
-| 768 | single-column/stacked editing; no squeezed inspector |
-| 390 | safe-area full-height sheet; reachable close and save above keyboard |
-| 320 | wrapped names/identifier, stacked actions, no clipping or horizontal overflow |
-| 200% zoom | single-column reading/editing, visible focus, no horizontal overflow |
-| reduced motion | instant state changes; no banner/overlay/width tween dependence |
-
-### 7.5 Checkpoint B gate — `PROFILE_REFINEMENT_GREEN`
-
-Continue when:
-
-- view and edit satisfy the visual requirements at every target;
-- no technical/internal profile language remains in member-facing view;
-- the avatar and banner treatments remain accessible;
-- no dead edit-preview space or unreachable action remains;
-- all profile state-machine behavior and authority tests remain green;
-- no profile contract, writer, Resource lifecycle, or frozen Shape Contract change occurred.
-
----
-
-## 8. Checkpoint C — member avatars, profile intent, and full certification
-
-### 8.1 Safe real-avatar rendering
-
-For every in-scope member surface:
-
-- render the authorized Resource-backed picture only when availability is `available` and a sanctioned descriptor/authenticated gate path is present;
-- keep initials for `absent`, `unavailable`, denied, withheld, malformed, or failed media;
-- make the image circular with correct `object-fit` and focal point where the consumer contract carries it;
-- increase the visual avatar enough to make an actual picture legible while preserving the accepted Channel Hub layout architecture and density;
-- provide a ≥44px touch hit area even if the visible desktop circle is smaller;
-- avoid layout shift while the image loads or fails;
-- treat failed image decode/access as fallback, never as a broken-image icon or leaked error.
-
-Never expose or persist:
-
-- bucket name;
-- object key/path;
-- storage URL;
-- public URL;
-- signed URL/token;
-- checksum;
-- moderation reason;
-- auth/user identity;
-- policy internals;
-- private profile fields.
-
-The browser may receive the existing same-origin authenticated rendition-gate path. It may not construct or mint Resource access itself.
-
-### 8.2 Avatar-triggered profile opening
-
-- Use the existing Channel Hub profile intent and target identity.
-- Make each eligible avatar a semantic button, or reuse the existing contained link/button contract if the row is already interactive.
-- Avoid nested buttons and duplicate tab stops.
-- Self avatar opens the self viewer-safe projection and exposes edit only when the server supplies self editability.
-- Another member opens that member's safe projection with no content-edit controls.
-- Owner/moderator actions remain server descriptors, not client-computed authority.
-- Restricted/removed targets resolve to their authorized safe state or tombstone.
-- Restore focus to the exact avatar trigger when the profile closes.
-- If the triggering row disappears, restore to the nearest surviving owning region according to the existing focus contract.
-- On rapid A → B selection, abort or suppress A's late response; A content may never render under B identity.
-
-### 8.3 Query and request constraints
-
-Prove:
-
-- no Resource query per member inside People/roster/message projection;
-- descriptors/gate identities are projected in the existing bounded member query or through one bounded batch, as current architecture permits;
-- no request per React render;
-- no request on hover;
-- no polling;
-- no duplicate profile projection on entering edit;
-- same-target fresh reopen follows the existing reuse rule;
-- avatar rendition failures do not trigger unbounded retry loops;
-- post-save projection/roster refresh remains bounded exactly as the canonical controller specifies.
-
-### 8.4 Security/adversarial requirements
-
-Prove server-side or at the safe adapter boundary:
-
-- unauthenticated, inactive, foreign-Verse, removed, and unauthorized viewers receive no protected media/content;
-- client-spoofed role, relationship, availability, editable field, action, Resource id, or subaccount id grants nothing;
-- an owner/moderator cannot edit another member's profile;
-- foreign, removed, moderated, or unavailable Resource descriptors fail closed;
-- unknown projection keys and unknown action ids are dropped;
-- legacy strings never re-enter the canonical save shape;
-- no raw/signed URL or private field reaches profile/member payloads or DOM;
-- stale target responses are discarded;
-- rejected save or media validation causes zero partial profile/Resource mutation.
-
-### 8.5 Required browser/state evidence
-
-Cover:
-
-- self;
-- owner viewing another member;
-- moderator viewing another member;
-- ordinary member;
-- restricted viewer;
-- removed target;
-- complete profile;
-- minimal profile;
-- no banner;
-- no avatar;
-- no bio;
-- no music;
-- long display name;
-- long identifier;
-- long biography;
-- loading;
-- stale;
-- offline with draft;
-- withheld/unavailable media;
-- transient profile failure;
-- conflict;
-- save failure;
-- authority loss;
-- reduced motion;
-- keyboard-only interaction;
-- exact focus restoration;
-- real available image load with `complete === true` and `naturalWidth > 0`;
-- initials fallback for absent and unavailable media.
-
-Use safe same-origin test assets or controlled Resource fixtures. Do not use `data:` fixtures that the production-safe adapter rejects and then claim image coverage from a fallback screenshot.
-
-### 8.6 Exit gate — `PROFILE_AVATAR_GREEN`
-
-The sidecar is GREEN only when:
-
-- profile view and edit refinements are complete;
-- known available authorized avatars render in member surfaces;
-- legitimate fallback states remain correct;
-- avatar triggers open exact viewer-safe profiles and restore focus;
-- query/request bounds are measured and green;
-- privacy and authority negative proofs pass;
-- every required viewport and state is usable and accessible;
-- production build and bundle isolation pass;
-- existing Channel Hub, profile, Resource Core, Command/member-action, and Design Studio boundaries remain green;
-- frozen contract hash remains exact;
-- no forbidden operation occurred.
-
----
-
-## 9. Verification floor
-
-Discover and run the repository's current canonical commands. At minimum include the current equivalents of:
-
-### 9.1 Profile backend
-
-- profile projection;
-- profile save/CAS/idempotency;
-- adversarial matrix;
-- contract parity;
-- model/RPC-only mutation contract;
-- disposable PostgreSQL proof if the environment supports it.
-
-If PostgreSQL cannot run, record the exact environment limitation. Do not silently label it passing. Because this sidecar should not alter the mutation authority, an environment-only skip may be non-blocking only when all changed backend paths are projection-only and the owning database proof was already green at the same source lineage.
-
-### 9.2 Resource Core and Channel Hub backend
-
-- Resource access/private-storage/moderation/cleanup/profile-media suites;
-- Channel Hub context/People/member projection suites;
-- same-Verse and foreign-Resource negative tests;
-- explicit query-count/batch proof.
-
-### 9.3 Frontend contracts
-
-- profile contract/safe adapter;
-- profile controller;
-- profile editing/draft;
-- profile request ledger;
-- profile trigger registry/focus return;
-- People/context/member consumers;
-- Switchboard frontend contract floor.
-
-### 9.4 Browser
-
-- existing profile view and edit suites;
-- new refinement and avatar-intent suite;
-- all viewport/state/accessibility cases in §§7–8;
-- axe or repository-standard equivalent with zero serious/critical violations;
-- no horizontal overflow;
-- no clipped focus ring;
-- no unreachable close/save/action;
-- actual image-load assertions, not screenshot inference alone.
-
-### 9.5 Neighbor and build
-
-- production frontend build;
-- production bundle isolation;
-- relevant Channel Hub Switchboard browser floor;
-- Command/member moderation integration;
-- Design Studio boundary/isolation tests sufficient to prove this sidecar did not alter it;
-- targeted lint, syntax, and `git diff --check`.
-
-Do not add overlapping test counts together as though they are unique. Report each suite clearly and identify overlap.
-
----
-
-## 10. Changed-file discipline
-
-Expected primary ownership:
-
-- `rora-frontend/src/blocks/features/channel-hub/profile/**`;
-- bounded Channel Hub People/member avatar consumers;
-- existing profile-intent adapter/trigger registry;
-- bounded backend profile/context projection code only if Checkpoint A proves it necessary;
-- owning tests, new evidence directory, and one report.
+every restriction has an owner and purpose;
+
+the screenshot's two failures are explained exactly;
+
+actual overlap and responsive applicability are mapped;
+
+client/server diagnostic parity is understood;
+
+font expansion is classified as contract-neutral or successor-required;
+
+the bounded correction path is clear.
+
+Stop only if repository truth makes a safe correction impossible without an owner decision.
+
+7. Pass 2 — general Studio freedom and guidance correction
+
+7.1 Freedom policy
+
+Implement one explicit policy in shared pure logic:
+
+syntactically invalid / unsafe / unknown coordinate  -> reject
+not authorized / stale binding / incompatible target -> reject
+structural or product-logic mutation                  -> impossible
+actual legibility relationship below threshold       -> preview allowed, Apply blocked
+functional semantic role becomes indistinguishable   -> preview allowed, Apply blocked
+valid visual value inside declared kind               -> allow
+curated swatch/preset membership                      -> never required
+personal taste                                        -> never validated
+
+Do not maintain different hidden freedom policies in the control, resolver, dry-run, and Apply path.
+
+7.2 Preserve and certify existing opaque hex freedom
+
+The owner confirms exact hexadecimal entry already exists. Treat this as verification and consistency work, not a request to build another colour system. For every property whose schema semantically permits an opaque colour:
+
+keep curated recipe swatches;
+
+add or preserve a first-class exact #RRGGBB field;
+
+accept the full canonical six-digit sRGB range;
+
+normalize case according to current canonical policy;
+
+show invalid syntax locally without deleting the draft;
+
+update preview immediately after valid parse;
+
+do not require the colour to match a preset or palette token;
+
+retain recent/local draft values only in memory—no new browser storage authority;
+
+do not permit CSS functions, variable references, selectors, URLs, or executable strings through the hex field.
+
+do not introduce a second colour picker, alternate colour model, or broader format merely to claim more freedom.
+
+If the frozen property schema does not currently permit hex6, do not reinterpret it silently. Route that coordinate to §9.
+
+7.3 Paint freedom
+
+For existing paint coordinates:
+
+every stop receives exact hex entry in addition to curated swatches;
+
+preserve structured solid/linear/radial shapes;
+
+preserve reviewed stop count and deterministic ordering;
+
+preserve angle and focal bounds;
+
+allow any sanctioned opaque stop colour;
+
+allow invalid-legibility paints in local preview with a clear warning;
+
+continue to block Apply when paintContrastLowerBound cannot guarantee the required relationship;
+
+do not replace the analytic authority with stop-only or canvas-sampling authority.
+
+7.4 Correct semantic contrast thresholds
+
+Use reviewed WCAG 2.2 AA semantics unless the contract explicitly requires something stronger:
+
+normal text: at least 4.5:1;
+
+large text: at least 3:1, but only when its minimum rendered size and weight across every applicable viewport/state qualifies;
+
+non-text active/focus/selection indicators: at least 3:1 where applicable;
+
+decorative elements with no information role: do not invent a text threshold;
+
+gradients: use the conservative whole-field lower bound after any real renderer-owned compositing/scrim;
+
+indeterminate alpha/unknown background: fail closed.
+
+Do not globally change 4.5 to 3. The threshold belongs to a semantic role, not to the owner's desire for freedom.
+
+If the current contract normatively declares one threshold for a coordinate, follow §9 rather than silently changing its meaning. If the resolver currently ignores an already-declared role/threshold or checks unrelated surfaces, fix the implementation as a bug without changing contract bytes.
+
+7.5 Preserve functional signal distinction
+
+Audit and enforce the actual reviewed relationships for:
+
+highlight/accent against the surface it marks;
+
+selection edge against both selected and adjacent resting surfaces;
+
+focus ring against every surface on which it can appear;
+
+active context/tab treatment against inactive and surrounding controls;
+
+unread marker/badge against its card or bed;
+
+disabled treatment versus enabled state without relying on colour alone;
+
+error, warning, success, presence, and moderation indicators where colour carries meaning.
+
+Rules:
+
+Use measurable contrast appropriate to the semantic role—normally the reviewed non-text 3:1 floor where WCAG applies.
+
+Preserve shape, label, icon, edge, weight, or pattern cues so state is not communicated by colour alone.
+
+Do not reject equal or similar hue names automatically. Reject only insufficient functional distinction.
+
+Do not require every accent to contrast against every background in the Verse; validate actual adjacency or overlap.
+
+If two mutable coordinates jointly create the contradiction, identify both and let the owner edit either one.
+
+Keep the invalid combination previewable while blocking Apply.
+
+Friendly copy example:
+
+Highlight blends into the background
+The selected-channel edge is too close to the channel-card colour, so selection is hard to see.
+Current contrast: 1.4:1 · Needed: 3:1
+
+[Make highlight lighter] [Make highlight darker] [Edit card colour] [Reset]
+
+7.6 Remove false-positive relationships
+
+Validate only actual overlap pairs.
+
+Respect responsive applicability.
+
+Respect state applicability.
+
+Avoid duplicate diagnostics for the same semantic conflict.
+
+Keep cross-surface validation when a real foreground/background dependency crosses surfaces.
+
+Preserve L-001 all-surface rollback validation; narrowing a false relationship is not permission to return to stored-delta-only rollback.
+
+7.7 Human diagnostics
+
+Replace internal-first copy with a structured public-safe diagnostic view model. Each blocking legibility issue should expose enough safe semantic information for the UI to say:
+
+Hard to read
+“Verse title” blends into “Verse header background.”
+Current contrast: 2.4:1 · Needed: 3:1
+
+[Use nearest readable shade] [Try light text] [Try dark text] [Reset]
+[Technical details]
+
+Requirements:
+
+friendly headline;
+
+affected label and surface in recipe language;
+
+current ratio/lower bound and required ratio;
+
+whether the failure comes from one flat colour or part of a gradient;
+
+plain fix guidance;
+
+exact technical rule only in expandable details;
+
+no stack, path, hash internals, raw payload, authority internals, or private values;
+
+typed stable diagnostic codes remain available for tests and support.
+
+For non-legibility failures use distinct language:
+
+Failure
+
+User-facing posture
+
+Invalid hex
+
+“Enter a six-digit colour such as #7C3AED.”
+
+Unsupported font
+
+“This font is not available for this Verse.”
+
+Recipe does not expose property
+
+“This part of the recipe is fixed.”
+
+Target unavailable
+
+“We couldn’t load this target. Your changes are still here.” + Retry
+
+Stale revision
+
+“The Verse changed elsewhere. Reload before applying.”
+
+Server/authority denial
+
+Explain action, never internal policy.
+
+7.8 Optional repairs, never silent mutation
+
+Offer repairs only as explicit owner actions:
+
+nearest passing lighter shade;
+
+nearest passing darker shade;
+
+black or white when either passes;
+
+reset this property;
+
+navigate to the conflicting background property;
+
+for gradients, identify the failing segment and suggest a bounded stop adjustment.
+
+The algorithm must be deterministic, gamut-bounded, and tested. It may preserve hue as far as practicable, but must not claim exact perceptual preservation without proof. Selecting a suggestion creates an ordinary draft operation and remains undoable.
+
+Never auto-change another property merely because the current one fails.
+
+7.9 Clear global status
+
+Replace opaque summary language such as 2 failing with an understandable status while retaining compactness:
+
+2 design issues (with each issue classified as readability, state distinction, or contract/authority);
+
+affected surfaces visibly marked;
+
+review footer: “Two combinations are hard to read or distinguish. Your preview is safe to explore, but these must be fixed before applying.”;
+
+selecting the summary takes the owner to the first issue;
+
+issue navigation cycles deterministically;
+
+Review & Apply remains blocked only while a blocking issue exists;
+
+Discard, reset, undo, redo, preview, and navigation remain usable.
+
+7.10 Onboarding/guidance
+
+Add calm, bounded guidance—not a tutorial wall:
+
+Design Map intro: “Change any visual value this recipe exposes. Presets are starting points, and exact colours are welcome.”
+
+First colour interaction: “Experiment freely. We only stop combinations that become hard to read or make an important state disappear.”
+
+A small legend distinguishing Custom, Inherited, and Needs attention.
+
+No repeated nagging once dismissed within the current Studio session.
+
+No localStorage or persistent onboarding authority unless one already exists and is sanctioned.
+
+7.11 Pass 2 exit — FREEDOM_UX_GREEN
+
+Require:
+
+existing exact-colour freedom remains available and consistent for every compatible colour/paint property;
+
+curated values remain shortcuts only;
+
+actual contrast semantics are correct;
+
+functional highlight/selection/focus/unread/active distinctions remain correct;
+
+invalid drafts remain explorable;
+
+user-facing diagnostics identify and repair conflicts;
+
+no structural, authority, security, or Apply invariant weakens;
+
+frozen contract bytes/hash remain unchanged for bug/UX-only corrections.
+
+8. Typography expansion
+
+8.1 Desired catalog character
+
+Provide meaningfully distinct, renderer-safe choices for each contract-declared typography role. Aim for categories, not a long undifferentiated list:
+
+editorial serif;
+
+high-contrast or expressive display serif;
+
+neutral grotesk;
+
+humanist sans;
+
+geometric sans;
+
+rounded/friendly sans if approved;
+
+technical mono;
+
+readable characterful display face where the role permits it.
+
+Each choice must:
+
+be present in the approved application font registry or added as a reviewed bundled asset;
+
+render identically in preview and production;
+
+include a real specimen using the target role's size/weight;
+
+maintain readable fallback stacks;
+
+avoid unsafe script/cursive faces for dense channel scanning unless the role is genuinely display-only and certified;
+
+introduce no remote runtime font URL or arbitrary user font upload.
+
+8.2 Contract-neutral versus normative expansion
+
+First determine where allowed font keys are owned.
+
+If the frozen contract already declares keys whose control/renderer entries are missing, complete the registry/renderer bug without contract drift.
+
+If the contract declares a broad font family kind that points into a reviewed registry and the registry may safely grow without changing normative meaning, add reviewed entries with exact compatibility tests.
+
+If the contract contains a closed normative enum of font keys, additional keys require §9. Do not widen the frozen enum in place.
+
+8.3 Font control UX
+
+group by meaningful category;
+
+show the actual family specimen, not a generic preview;
+
+show a short human descriptor such as Editorial serif or Technical mono;
+
+preserve keyboard radio/listbox behavior;
+
+provide search only if the reviewed catalog becomes large enough to need it;
+
+keep unavailable/incompatible faces out rather than allowing a silent fallback;
+
+do not make presets the only path to an expressive font.
+
+9. Contract and lifecycle decision gate
+
+This pass exists because some freedom changes may be implementation/UX corrections while others may alter normative contract value space.
+
+9.1 No contract successor required when
+
+exact hex was already allowed and only the control hid it;
+
+contrast pairs were implemented incorrectly relative to existing declarations;
+
+threshold roles were already declared but ignored;
+
+duplicate diagnostics or poor copy were UI problems;
+
+renderer/registry entries already promised by the contract were missing;
+
+curated choices were incorrectly enforced as the full allowed set despite a broader existing schema.
+
+In these cases preserve the exact frozen hash.
+
+9.2 Contract successor required when
+
+a property must add hex6 to its normative allowed formats;
+
+a closed font enum must gain keys;
+
+a normative contrast target/role/threshold must change;
+
+a new mutable coordinate is proposed;
+
+responsive applicability or a declared foreground/background dependency must change;
+
+paint kinds or bounds must widen.
+
+If any are required:
+
+Do not edit the frozen contract in place.
+
+Author an exact reviewed successor using repository lifecycle conventions.
+
+Preserve the previous contract and hash as a valid historical identity.
+
+Make the successor deterministic, fully hash-bound, registry-reviewed, and production-isolated until certified.
+
+Re-certify every preset and all contrast/accessibility relationships.
+
+Prove old presentation overrides are compatible or produce an explicit incompatibility result—never silently coerce.
+
+Do not rotate Verse 151 or any production binding in this execution.
+
+Report the new candidate hash and exact operator handoff separately.
+
+If current authorization does not permit authoring a successor, complete all contract-neutral corrections and return YELLOW_CONTRACT_SUCCESSOR_REQUIRED with the exact minimal successor ledger. Do not weaken the old contract to avoid the lifecycle.
+
+9.3 No new mutable structure
+
+The owner's request concerns creative freedom inside already visual coordinates, not new layout or logic mutability. Do not add geometry, order, visibility, permissions, room/channel behavior, moderation, membership, profile content, or product logic to the Studio.
+
+10. Pass 3 — certification
+
+10.1 Semantic boundary matrix
+
+Prove at least:
+
+normal text at 4.49:1 fails and at 4.50:1 passes, subject to canonical precision;
+
+qualifying large text at 2.99:1 fails and at 3.00:1 passes;
+
+large text classification uses minimum responsive size/weight, not only desktop;
+
+non-text indicator at 2.99:1 fails and at 3.00:1 passes;
+
+nearly identical highlight/background shades fail when the semantic role disappears;
+
+same-hue highlight/background shades pass when they meet the reviewed distinction threshold and retain non-colour cues;
+
+focus, selected, unread, active, and disabled semantics remain recognizable without colour alone;
+
+decorative colour does not receive a fabricated text threshold;
+
+unrelated surface pairs are not evaluated;
+
+actual cross-surface dependencies remain evaluated;
+
+compact-inapplicable properties do not create phone/tablet phantom failures;
+
+gradient endpoints that pass while an interpolation segment reaches low contrast still fail;
+
+alpha/indeterminate paint fails closed;
+
+presets remain valid;
+
+reset/delete reveals recipe base correctly;
+
+rollback still validates all declared surfaces under the current semantic graph.
+
+10.2 Creative range matrix
+
+For every applicable colour/paint coordinate, certify the already-existing freedom:
+
+#000000, #FFFFFF, saturated primaries, low-saturation neutrals, and at least ten arbitrary non-swatch hex values parse and preview;
+
+case/canonicalization is deterministic;
+
+invalid lengths/digits fail clearly;
+
+CSS functions, var(), URLs, selectors, braces, scripts, and arbitrary strings remain rejected;
+
+colour is blocked only when its actual combination fails—not because it is aesthetically unusual;
+
+gradient stops accept arbitrary sanctioned colours within existing structural bounds.
+
+For fonts:
+
+every declared key maps to a real loaded face;
+
+specimens and production renderer match computed font stacks;
+
+choices are meaningfully distinct;
+
+unknown keys fail closed;
+
+fallback does not silently make two choices identical.
+
+10.3 Guidance and interaction matrix
+
+Test:
+
+one failure;
+
+two independent failures;
+
+one root conflict observed from two surfaces without duplicate counting;
+
+flat-colour and gradient failures;
+
+navigate to issue;
+
+apply nearest light/dark repair;
+
+undo/redo repair;
+
+reset repair;
+
+keep invalid local draft through navigation;
+
+dry-run/server diagnostic mapping;
+
+target unavailable, offline, stale revision, rate-limit, and authority denial copy;
+
+no raw server detail reflected;
+
+keyboard-only use;
+
+focus after issue navigation and repair;
+
+screen-reader announcement of newly introduced blocking issues;
+
+reduced motion;
+
+200% zoom;
+
+1440, 1280, 1024, 768, 390, and 320 layouts;
+
+no horizontal overflow, clipped focus, unreachable input, or hidden Apply explanation.
+
+10.4 Existing regression floor
+
+Run current canonical equivalents of:
+
+shared/backend value schema, paint, resolver, diagnostics, Shape Contract, hash, preset, and expansion suites;
+
+DS-R1/DS-R2/DS-RP/DS-R3/DS-R4/DS-R5 suites;
+
+L-001/L-002/L-003 proofs;
+
+Config Core Apply/CAS/idempotency/rollback proofs;
+
+Channel Hub runtime/renderer/preset/accessibility suites;
+
+Design Studio browser and production-shaped authority suites;
+
+production frontend/backend build and layout verification;
+
+bundle isolation and hostile-token scans;
+
+targeted lint, syntax, and diff checks.
+
+If a disposable PostgreSQL proof cannot run, report it as skipped with exact reason. It is non-blocking only when no durable/SQL/write authority changed and the source lineage already has an owning green proof.
+
+10.5 Live evidence posture
+
+Create a new evidence directory. Preserve all previous accepted Studio evidence.
+
+Include before/after frames for:
+
+the owner's pictured Verse title colour attempt;
+
+arbitrary non-swatch colours;
+
+qualifying large text between 3:1 and 4.5:1;
+
+normal text blocked below 4.5:1;
+
+a hostile bright-on-bright combination;
+
+a dark-on-dark combination;
+
+nearly identical highlight/background colours being blocked with friendly explanation;
+
+same-hue but sufficiently distinct highlight/background colours being accepted;
+
+visible focus, selection, unread, active, and disabled states under extreme custom palettes;
+
+gradient interpolation failure;
+
+each distinct font category;
+
+friendly one-issue and multi-issue guidance;
+
+repair action and resulting passing preview;
+
+desktop, tablet, phone, and 200% zoom.
+
+11. Changed-file boundaries
+
+Expected owners:
+
+shared Design Studio value/contrast/diagnostic logic only where recon proves a bug or missing semantic model;
+
+mirrored backend/browser modules according to existing isolation rules;
+
+Design Studio controls, inspector, issue summary, review/guidance UI, and scoped styles;
+
+Channel Hub contract successor/registry only if §9 requires and authorizes it;
+
+font registry/assets/renderer mappings only through approved paths;
+
+owning tests, evidence, and one report.
 
 Normally untouched:
 
-- `rora-frontend/src/designStudio/**`;
-- Design Studio backend, registries, Config Core, Shape Contract, presets, loader maps, and binding lifecycle;
-- profile mutation SQL/RPC and migration files;
-- Resource Core lifecycle/storage implementation unless a test-only fixture or existing narrow adapter requires a bounded correction;
-- Command Panel architecture;
-- Creator;
-- global profile/account systems;
-- Channel Hub breakpoint/layout architecture;
-- owner parking/design documents.
+Config Core durable schema/RPC;
 
-If a normally untouched file must change, justify the exact owning seam before editing and prove that the change does not widen scope.
+binding operator and live instance state;
 
----
+profile/avatar source;
 
-## 11. Required final report
+Command Panel architecture;
 
-Write one authoritative report under the repository's existing Channel Hub/Variant Layer report convention. Include:
+Creator;
 
-1. Executive verdict: `PROFILE_AVATAR_GREEN`, `YELLOW`, or `RED`.
-2. Branch, starting/final HEAD, and dirty-worktree ownership.
-3. Mandatory sources read and any missing/audit-mismatch documents.
-4. Checkpoint A source-backed profile/avatar consumer ledger.
-5. Exact missing-avatar root cause.
-6. Before/after profile view composition.
-7. Before/after integrated edit composition.
-8. Avatar safe-projection and authenticated rendition topology.
-9. Profile intent and exact focus-return behavior.
-10. Query/request ledger before and after, including N-member proof.
-11. Privacy, authority, Resource, and adversarial results.
-12. Responsive/accessibility matrix and evidence index.
-13. Complete changed-file list and ownership justification.
-14. Test ledger without double-counting overlapping invocations.
-15. Existing tests changed, with why each change preserves or strengthens its invariant.
-16. Fixed, partially fixed, deferred, and audit-mismatch findings.
-17. Exact frozen contract hash before and after.
-18. Explicit proof that L-001/L-002/L-003 and the completed Studio realignment remain intact.
-19. Migration verdict.
-20. Deployment/rollback posture.
-21. Explicit no-operations statement covering commit, push, deploy, SQL, production access/mutation, binding, sealing, and Apply.
+Resource Core;
 
-Create a new evidence directory. Do not overwrite accepted historic profile or Design Studio evidence.
+Channel Hub layout/behavior architecture;
 
----
+owner documents and historic evidence;
 
-## 12. Verdict rules
+migrations/SQL.
 
-### `PROFILE_AVATAR_GREEN`
+No destructive git operations. Preserve unrelated dirty changes.
 
-Use only when every §8.6 condition passes and no unresolved sidecar blocker remains.
+12. Required final report
 
-### `YELLOW`
+Return one authoritative report containing:
 
-Use when the implementation is safe but incomplete, an environment prevents a required proof, a known available avatar still falls back, query bounds are not proven, or a hard-stop owner decision is required.
+Executive verdict.
 
-Do not call the sidecar GREEN merely because the visual profile looks good.
+Branch/HEAD and dirty-worktree ownership.
 
-### `RED`
+Sources read.
 
-Use for any contract/hash drift, unsafe Resource/URL exposure, cross-Verse or private-profile leakage, authority widening, second writer/media owner, N+1 regression, lost draft, broken CAS/idempotency, inaccessible/unreachable UI, production mutation, or unexplained adjacent regression.
+Complete restriction ledger.
 
----
+Exact root cause of the pictured two failures.
 
-## 13. Final stop statement template
+Actual foreground/background/responsive overlap graph.
 
-When and only when all gates are green, end with a statement equivalent to:
+Hard invariants retained versus unnecessary constraints removed.
 
-> **PROFILE_AVATAR_GREEN — the Channel Hub profile view and integrated editor are refined into a responsive, human profile experience; circular Resource-backed avatars render safely in every authorized member surface, legitimate fallback states remain intact, avatar triggers open the exact viewer-safe profile and restore focus, and projection/query bounds prevent N+1 behavior. The frozen Channel Hub Shape Contract and hash, completed Design Studio realignment, profile mutation authority, Resource Core lifecycle, privacy rules, and responsive Channel Hub architecture remain unchanged. No commit, push, deployment, migration, production mutation, binding operation, sealing operation, or Config Core Apply occurred.**
+Existing exact-hex and paint-freedom certification results.
 
----
+Text contrast and functional visual-role distinction results.
 
-## 14. Fresh-chat execution message
+Font inventory, expansion, and renderer proof.
 
-The owner may paste this above the brief:
+Before/after diagnostic language and repair UX.
 
-> Execute the attached Channel Hub Profile + Avatar UX Sidecar brief continuously in one run. This is the unfinished sidecar after the Global Design Studio realignment reached GREEN. Begin with the required source/query recon, record Checkpoint A, then continue automatically through profile refinement, safe real-avatar integration, and full certification as long as the work remains within the brief's bounded authority. Do not stop after recon to request a second go-ahead. Preserve the frozen Channel Hub contract/hash and the completed Design Studio diff. Do not commit, push, deploy, apply SQL, alter bindings, seal a Verse, or touch production. Return one authoritative report with the exact root cause, query topology, evidence, tests, and final verdict.
+Contract-neutral changes versus normative changes.
 
+Frozen contract hash before/after.
+
+Any successor identity/hash and why it was required.
+
+Compatibility of existing overrides and presets.
+
+L-001/L-002/L-003 and Config Core regression proof.
+
+Complete test ledger without overlapping-count inflation.
+
+Accessibility/responsive/evidence index.
+
+Existing tests changed and why each invariant was preserved or strengthened.
+
+Fixed, partially fixed, deferred, and audit-mismatch items.
+
+Migration, binding, deployment, and rollback posture.
+
+Explicit no-operations statement.
+
+Verdicts
+
+CREATIVE_FREEDOM_GREEN: all unnecessary restrictions are removed, real legibility remains enforced, guidance is friendly, and no lifecycle blocker remains.
+
+GREEN_WITH_CONTRACT_SUCCESSOR: complete corrected system plus a fully certified successor, still not bound/deployed.
+
+YELLOW_CONTRACT_SUCCESSOR_REQUIRED: contract-neutral work is complete but normative expansion awaits owner-authorized successor work.
+
+YELLOW: safe but incomplete or required proof unavailable.
+
+RED: accessibility weakened, frozen contract reinterpreted silently, authority widened, unsafe values accepted, Apply/rollback broken, production mutated, or regressions unexplained.
+
+13. Final statement template
+
+When fully green, end with a statement equivalent to:
+
+CREATIVE_FREEDOM_GREEN — the Global Design Studio preserves unrestricted sanctioned hexadecimal authoring, treats presets and swatches as starting points rather than limits, offers meaningfully distinct approved typography, and blocks only invalid, unauthorized, structurally forbidden, genuinely illegible, or functionally indistinguishable combinations. Text, highlight, selection, focus, unread, and active-state relationships are evaluated only against their actual rendered surroundings with correct semantic thresholds; same-hue combinations remain allowed whenever they are measurably distinct. Gradient safety, authority, atomic Apply, rollback, frozen-contract lifecycle, and production isolation remain intact. Owners receive clear conflict explanations and explicit repair options while retaining their local draft and creative control. No commit, push, deployment, production Apply, migration, binding mutation, sealing operation, or production data mutation occurred.
+
+14. Fresh-chat execution message
+
+Execute the attached Global Design Studio Creative Freedom, Legibility, and Guidance Correction brief continuously. Start by reproducing and classifying every current restriction against the real frozen Channel Hub contract, including the two failures shown for the Verse title and the semantic distinction rules for highlights, selection, focus, unread, and active states. Record the recon gate, then continue automatically through the contract-neutral corrections, friendlier diagnostics, preservation/certification of existing hexadecimal freedom, typography expansion analysis, and full certification. Preserve genuine accessibility, functional visual distinction, and structural/authority boundaries. Do not ban colours by taste or hue: same-hue combinations are valid when they remain measurably distinct. Do not reinterpret the frozen contract in place; if broader fonts or normative roles require a successor, follow the lifecycle gate and do not rotate the live Verse. Do not commit, push, deploy, Apply, run SQL, or alter production/bindings. Return one authoritative report and evidence set.

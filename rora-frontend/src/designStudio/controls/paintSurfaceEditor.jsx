@@ -12,6 +12,7 @@
 
 import { useEffect, useState } from "react";
 import { HEX6, HexField, NumericField, Segmented } from "./controlPrimitives.jsx";
+import { StudioIcon } from "../StudioIcons.jsx";
 
 const MODE_ORDER = ["solid", "linear_gradient", "radial_gradient"];
 const MODE_LABELS = { solid: "SOLID", linear_gradient: "LINEAR", radial_gradient: "RADIAL" };
@@ -265,7 +266,7 @@ export function Control({ value, schema, onChange, disabled = false, describedBy
               <span className="stc-bounds">0–359 · 360° reads as 0°</span>
               {angleInvalid && (
                 <span className="st-vmsg bad inline" role="status">
-                  <i aria-hidden="true">✕</i>
+                  <StudioIcon name="alert" size={12} />
                   <span>
                     {angleValue}° is not a valid angle. This property accepts whole degrees
                     0–359; 360° canonicalizes to 0°.

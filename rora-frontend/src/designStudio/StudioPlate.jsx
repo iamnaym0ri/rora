@@ -151,6 +151,9 @@ export function StudioPlate({
       data-touch={composition.touch ? "1" : "0"}
       data-short={composition.short ? "1" : "0"}
       data-reduced={reduced ? "1" : "0"}
+      // Flips exactly once, on the first measured commit. The reveal is a
+      // one-shot CSS animation hung off it, so nothing re-plays on resize.
+      data-ready={composition.measured ? "1" : "0"}
       data-plate-width={composition.measured ? String(composition.width) : undefined}
       data-plate-height={composition.measured ? String(composition.height) : undefined}
       {...rest}
@@ -183,4 +186,48 @@ export function useStudioPlate(options) {
   const ref = useRef(null);
   const composition = usePlateComposition(ref, options);
   return { plateRef: ref, composition };
+}
+
+/**
+ * The boot frame.
+ *
+ * The Studio cannot render its composition until the plate has been measured —
+ * the mode decides which regions exist at all, so guessing would mean mounting a
+ * rail and then throwing it away. That single pre-measurement commit used to
+ * paint an empty plate, which read as a broken overlay for exactly as long as it
+ * took the ResizeObserver to fire.
+ *
+ * This is what it paints instead: the SHAPE the composition is about to take, at
+ * the size it is about to take it, with a slow shimmer that says "loading"
+ * without claiming any particular content. It is `aria-hidden` with a polite
+ * status line beside it, so a screen reader is told once, in words, rather than
+ * being walked through a dozen meaningless placeholder boxes.
+ */
+export function StudioBoot({ mode = STUDIO_MODES.WIDE }) {
+  const rail = mode === STUDIO_MODES.WIDE;
+  return (
+    <div className="dsx-body dsx-boot" data-body-mode={mode || undefined}>
+      <span className="dsx-sr" role="status">Design Studio is opening.</span>
+      {rail && (
+        <div className="dsx-boot-rail" aria-hidden="true">
+          <span className="dsx-sk t" />
+          {[0, 1, 2, 3, 4, 5].map((row) => (
+            <span className="dsx-sk r" key={row} style={{ animationDelay: `${row * 55}ms` }} />
+          ))}
+        </div>
+      )}
+      <div className="dsx-work" aria-hidden="true">
+        <div className="dsx-boot-stage">
+          <span className="dsx-sk bar" />
+          <span className="dsx-sk canvas" />
+        </div>
+        <div className="dsx-boot-insp">
+          <span className="dsx-sk t" />
+          {[0, 1, 2].map((card) => (
+            <span className="dsx-sk card" key={card} style={{ animationDelay: `${card * 90}ms` }} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }

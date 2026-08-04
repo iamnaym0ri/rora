@@ -15,7 +15,7 @@ export function draftStatusText({ labelState, presetLabel, issueCount }) {
         ? `${presetLabel} · modified`
         : presetLabel;
   if (issueCount > 0) {
-    return `${base} · ${issueCount} failing`;
+    return `${base} · ${issueCount} design ${issueCount === 1 ? "issue" : "issues"}`;
   }
   return base;
 }
@@ -130,9 +130,16 @@ export function StudioHeader({
       {flow ? (
         <h1 id={headingId} className="dsx-sr">Design Studio</h1>
       ) : (
+        // Identity reads as identity: the title carries the weight, the Verse
+        // name is prose rather than a machine string, and the recipe is a chip
+        // so the eye separates "which Verse" from "which recipe" without a
+        // middot to parse.
         <span className="dsx-id">
           <h1 id={headingId}>Design Studio</h1>
-          <span>{verseName} · {recipeLabel}</span>
+          <span className="sub">
+            <span className="vn" title={verseName}>{verseName}</span>
+            <span className="rc">{recipeLabel}</span>
+          </span>
         </span>
       )}
       <span

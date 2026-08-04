@@ -92,9 +92,87 @@ function publicScope(scope) {
   });
 }
 
+// ── Public-safe diagnostic detail ───────────────────────────────────────────
+//
+// A stable code and a generic sentence are enough for a test and useless to a
+// person. "The resolved colors do not meet the required contrast" does not say
+// WHICH two values conflict, on which surface they actually overlap, how far
+// off they are, or which of the two to move — so every UI built on it had to
+// invent internal-sounding prose.
+//
+// `detail` is the missing semantic model. It carries only things that are
+// already contract vocabulary (surface / property / class / relationship keys)
+// or arithmetic over opaque colours the owner themselves chose (a ratio). It
+// never carries a path, a hash, an actor, a raw payload, an authority decision,
+// a stack, or any value the viewer did not already author. Everything is
+// whitelisted field-by-field below: an unrecognized key cannot travel.
+
+export const DIAGNOSTIC_DETAIL_KINDS = Object.freeze(["contrast"]);
+
+// What semantic job the failing relationship performs. The threshold belongs to
+// the ROLE, never to the owner's palette — see `text.readable.large`, which is
+// the WCAG large-scale allowance and applies only where the minimum rendered
+// size and weight qualify in every applicable class.
+export const CONTRAST_RELATIONSHIP_KEYS = Object.freeze([
+  "text.readable",
+  "text.readable.large",
+  "signal.distinct",
+]);
+
+export const CONTRAST_BACKGROUND_KINDS = Object.freeze(["solid", "gradient", "unknown"]);
+
+function safeRatio(value) {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 1 || value > 21) return null;
+  // Two decimals is what a person can act on and is stable across engines.
+  return Math.round(value * 100) / 100;
+}
+
+function safeKey(value, allowed = null) {
+  if (typeof value !== "string" || value.length === 0 || value.length > 120) return null;
+  if (allowed && !allowed.includes(value)) return null;
+  return value;
+}
+
+function publicCoordinate(input) {
+  if (!input || typeof input !== "object") return null;
+  const surfaceKey = safeKey(input.surfaceKey);
+  const propertyKey = safeKey(input.propertyKey);
+  if (!surfaceKey || !propertyKey) return null;
+  return Object.freeze({ surfaceKey, propertyKey });
+}
+
+export function publicDiagnosticDetail(detail) {
+  if (!detail || typeof detail !== "object") return null;
+  const kind = safeKey(detail.kind, DIAGNOSTIC_DETAIL_KINDS);
+  if (kind !== "contrast") return null;
+  return Object.freeze({
+    kind,
+    relationshipKey: safeKey(detail.relationshipKey, CONTRAST_RELATIONSHIP_KEYS)
+      || "text.readable",
+    requiredRatio: safeRatio(detail.requiredRatio),
+    // `null` means the bound could not be computed at all — an indeterminate
+    // paint. It is never reported as a number the owner could mistake for one.
+    measuredRatio: safeRatio(detail.measuredRatio),
+    // A gradient's number is a guaranteed whole-field LOWER bound, not a
+    // measurement at a point, and the UI must be able to say so.
+    measuredIsLowerBound: detail.measuredIsLowerBound === true,
+    backgroundKind: safeKey(detail.backgroundKind, CONTRAST_BACKGROUND_KINDS) || "unknown",
+    background: publicCoordinate(detail.background),
+    classKey: safeKey(detail.classKey),
+    reasonKey: safeKey(detail.reasonKey),
+  });
+}
+
 export function createPresentationDiagnostic(
   code,
-  { severity = "error", path = null, surfaceKey = null, propertyKey = null, scope = null } = {},
+  {
+    severity = "error",
+    path = null,
+    surfaceKey = null,
+    propertyKey = null,
+    scope = null,
+    detail = null,
+  } = {},
 ) {
   const stableCode = Object.values(PRESENTATION_DIAGNOSTIC_CODES).includes(code)
     ? code
@@ -107,6 +185,7 @@ export function createPresentationDiagnostic(
     surfaceKey: typeof surfaceKey === "string" ? surfaceKey : null,
     propertyKey: typeof propertyKey === "string" ? propertyKey : null,
     scope: scope && typeof scope === "object" ? scope : null,
+    detail: publicDiagnosticDetail(detail),
   });
 }
 
@@ -139,6 +218,7 @@ export class PresentationFoundationError extends Error {
         surfaceKey: diagnostic.surfaceKey,
         propertyKey: diagnostic.propertyKey,
         scope: publicScope(diagnostic.scope),
+        detail: publicDiagnosticDetail(diagnostic.detail),
       })),
     };
   }

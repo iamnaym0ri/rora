@@ -10,12 +10,16 @@
 // narrower targets gets a real selector. Nothing here manufactures a choice the
 // contract does not declare.
 
-import { useId, useMemo } from "react";
+import { useEffect, useId, useMemo, useRef } from "react";
 
 import { RegistryControlBoundary } from "./RegistryControlBoundary.jsx";
 import { propertyAllowsTarget, widestAllowedScopeId } from "./state/designStudioMaterializer.js";
 import { describeResetOutcome, describeSource, SOURCE_KINDS } from "./state/designStudioProvenance.js";
 import { TARGET_AUTHORITY_STATUS } from "./runtime/targetAuthorityDemand.mjs";
+import { describeIssue, repairLabel } from "./state/designStudioIssueCopy.js";
+import { designIssueId } from "./core/logic/designIssues.mjs";
+import { repairSuggestions } from "./core/logic/colorRepair.mjs";
+import { StudioIcon, StudioGlyphTile } from "./StudioIcons.jsx";
 
 const GROUP_LABELS = Object.freeze({
   surface: "Surface",
@@ -33,37 +37,84 @@ const SOURCE_BADGES = Object.freeze({
 });
 
 // ── Validation ──────────────────────────────────────────────────────────────
+//
+// The blocked-value block answers four questions in the order a person asks
+// them: what is wrong, which two values conflict, how far off is it, and what
+// can I do about it. The exact rule and the stable diagnostic code stay
+// reachable underneath, for support and for tests, but never lead.
+//
 // Every message carries a glyph, a border AND prose. Nothing is signalled by
 // hue alone, and each message is programmatically associated with its control.
 
-function ValidationMessage({ diagnostics, id }) {
-  if (!diagnostics || diagnostics.length === 0) return null;
-  const failure = diagnostics.find((entry) => entry.code === "contrast_failure");
-  const indeterminate = diagnostics.find((entry) => entry.code === "contrast_indeterminate");
-  if (failure) {
-    return (
-      <div className="dsx-msg bad" id={id} role="alert">
-        <span className="g" aria-hidden="true">!</span>
-        <span>
-          The minimum guaranteed contrast across the complete paint is below the
-          contract floor. This can never apply as-is — adjust the paint or the
-          text colour.
-        </span>
-      </div>
-    );
-  }
-  if (indeterminate) {
-    return (
-      <div className="dsx-msg ind" id={id} role="alert">
-        <span className="g" aria-hidden="true">◐</span>
-        <span>
-          This value is not provably opaque, so its contrast cannot be certified.
-          The preview keeps rendering and review stays blocked until it resolves.
-        </span>
-      </div>
-    );
-  }
-  return null;
+function ValidationMessage({ issue, describe, repairs, onRepair, onGoToBed, id }) {
+  if (!issue || !describe) return null;
+  const { tone, headline, sentence, measurement, gradientNote, rule } = describe;
+  return (
+    <div className={`dsx-issue ${tone}`} id={id} role="alert" data-issue-class={describe.classKey}>
+      <p className="hd">
+        <StudioIcon name={tone === "ind" ? "info" : "alert"} size={13} />
+        <b>{headline}</b>
+      </p>
+      <p className="sn">{sentence}</p>
+      {measurement && (
+        <p className="mt">
+          <span>{measurement.currentLabel}: <b>{measurement.current}</b></span>
+          <span aria-hidden="true">·</span>
+          <span>Needed: <b>{measurement.needed}</b></span>
+        </p>
+      )}
+      {gradientNote && <p className="gn">{gradientNote}</p>}
+      {(repairs.length > 0 || describe.beds.length > 0) && (
+        <div className="dsx-fixes">
+          {repairs.map((repair) => (
+            <button
+              key={repair.actionKey}
+              type="button"
+              className="dsx-fix"
+              onClick={() => onRepair(repair)}
+              // The swatch is decorative; the ratio is stated in words so the
+              // choice never depends on seeing the colour.
+              title={`${repair.value} — ${repair.ratio.toFixed(1)}:1`}
+            >
+              <i style={{ background: repair.value }} aria-hidden="true" />
+              {repairLabel(repair.actionKey)}
+            </button>
+          ))}
+          {/* The other half of every conflict. An owner who wants to keep this
+              colour should be able to move the surface instead, in one click. */}
+          {describe.beds
+            .filter((bed) => bed.sectionId)
+            .map((bed) => (
+              <button
+                key={`${bed.coordinate.surfaceKey}:${bed.coordinate.propertyKey}`}
+                type="button"
+                className="dsx-fix ghost"
+                onClick={() => onGoToBed(bed)}
+              >
+                Edit “{bed.text}” instead
+              </button>
+            ))}
+        </div>
+      )}
+      <details className="dsx-tech">
+        <summary>Technical details</summary>
+        <p>{rule}</p>
+        <ul>
+          {describe.beds.map((bed) => (
+            <li key={`${bed.text}-${bed.classKey || "all"}`}>
+              <span className="mono">
+                {bed.measuredRatio === null ? "—" : `${bed.measuredRatio.toFixed(2)}:1`}
+              </span>
+              {" against “"}{bed.text}{"”"}
+              {bed.classLabel ? ` · ${bed.classLabel} only` : " · every layout"}
+              {bed.backgroundKind === "gradient" ? " · gradient, lowest point" : ""}
+            </li>
+          ))}
+        </ul>
+        <p className="mono codes">{issue.codes.join(" · ")}</p>
+      </details>
+    </div>
+  );
 }
 
 function ContrastPass({ property, resolved }) {
@@ -71,10 +122,10 @@ function ContrastPass({ property, resolved }) {
   if (!resolved || resolved.diagnostics.length > 0) return null;
   return (
     <div className="dsx-msg ok">
-      <span className="g" aria-hidden="true">✓</span>
+      <StudioIcon name="check" size={13} />
       <span>
-        Minimum guaranteed contrast across the complete paint meets the
-        {" "}{property.accessibility.minimumContrastRatio}:1 floor.
+        Readable against every surface it lands on
+        {" "}(needs {property.accessibility.minimumContrastRatio}:1).
       </span>
     </div>
   );
@@ -106,8 +157,16 @@ export function TargetAuthorityRow({
             || "The server could not confirm which targets this surface declares."}
           {" "}<b>Your local draft is preserved</b> and no target operation was sent.
         </p>
-        <button type="button" className="dsx-retry" onClick={onRetry}>
-          ↻ Retry target load
+        {/* The visible word is short because the sentence above it already says
+            what failed; the accessible name stays specific, because a screen
+            reader user tabbing to it has no such context. */}
+        <button
+          type="button"
+          className="dsx-retry"
+          onClick={onRetry}
+          aria-label="Retry target load"
+        >
+          <StudioIcon name="refresh" size={13} />Retry
         </button>
       </div>
     );
@@ -185,7 +244,7 @@ export function ZeroPropertyPanel({ section, sectionLabel }) {
   const recipeOwned = section.recipeOwnedProfile;
   return (
     <div className="dsx-notice">
-      <span className="g" aria-hidden="true">◫</span>
+      <StudioGlyphTile name="info" tone="iris" />
       <h3>
         {recipeOwned
           ? "This surface is recipe-owned"
@@ -222,8 +281,15 @@ export function PropertyCard({
   refusalText,
   onSet,
   onReset,
+  issue = null,
+  describe = null,
+  repairs = [],
+  onRepair = () => {},
+  onGoToBed = () => {},
+  focusRef = null,
 }) {
   const cardId = useId();
+  const cardRef = useRef(null);
   const label = copy.label(property.labelKey);
   const help = copy.optional(`help.${property.labelKey}`);
   const source = describeSource({
@@ -260,6 +326,14 @@ export function PropertyCard({
       data-surface={property.surfaceKey}
       data-source={source.kind}
       aria-labelledby={`${cardId}-label`}
+      ref={(node) => {
+        cardRef.current = node;
+        if (focusRef) focusRef.current = node;
+      }}
+      // The card is the landing spot for "go to this issue" and for a repair
+      // that removes the block: it takes focus programmatically without ever
+      // entering the Tab order itself.
+      tabIndex={-1}
     >
       <header className="dsx-prophead">
         <span className="nm" id={`${cardId}-label`} title={label}>{label}</span>
@@ -268,6 +342,9 @@ export function PropertyCard({
             card's own hidden description. */}
         <span className={`dsx-src ${badge.tone}`} title={source.text}>{badge.label}</span>
         {canReset && allowed && (
+          // A word, not a glyph. "↺" is only obvious to someone who already
+          // knows what it does here; "Reset" needs no legend and survives
+          // translation, zoom and a screen reader reading the row aloud.
           <button
             type="button"
             className="dsx-propreset"
@@ -275,14 +352,14 @@ export function PropertyCard({
             aria-label={`Reset ${label}. ${resetHint}`}
             title={resetHint}
           >
-            ↺
+            Reset
           </button>
         )}
       </header>
       <div className="dsx-propbody">
         {!allowed && refusalText && (
           <div className="dsx-msg info" role="status">
-            <span className="g" aria-hidden="true">◉</span>
+            <StudioIcon name="info" size={13} />
             <span>{refusalText}</span>
           </div>
         )}
@@ -301,7 +378,21 @@ export function PropertyCard({
           {`${label}. Value from ${source.text.toLowerCase()}.`}
           {canReset ? ` ${resetHint}` : ""}
         </span>
-        <ValidationMessage diagnostics={diagnostics} id={messageId} />
+        <ValidationMessage
+          issue={issue}
+          describe={describe}
+          repairs={repairs}
+          // Choosing a repair unmounts the block that held the button, so
+          // focus would otherwise fall out of the Studio entirely — taking
+          // Escape and undo with it. It lands on the card instead, which is
+          // both where the change happened and a sensible place to continue.
+          onRepair={(repair) => {
+            onRepair(repair);
+            cardRef.current?.focus();
+          }}
+          onGoToBed={onGoToBed}
+          id={messageId}
+        />
         <ContrastPass property={property} resolved={resolved} />
         {help && diagnostics.length === 0 && <div className="dsx-prophelp">{help}</div>}
       </div>
@@ -339,10 +430,39 @@ export function Inspector({
   // declares no responsive constraint, which is the pre-1.3.0 behaviour.
   frameApplies = null,
   frameLabel = null,
+  // Owner-facing issues for this whole composition, plus the contract-driven
+  // coordinate resolver the issue copy needs. Absent in fixtures that do not
+  // wire them, in which case the card falls back to no issue block at all.
+  issues = null,
+  resolveCoordinate = null,
+  effectiveValueAt = null,
+  focusIssueId = null,
+  // A repair is an ORDINARY set operation on the property that failed: it goes
+  // through `onSet`, lands in history, and undoes like anything else. Nothing
+  // here has a privileged mutation path, and no second property is ever touched.
+  onGoToCoordinate = () => {},
 }) {
   const blurb = copy.optional(`blurb.${section.labelKey}`);
   const count = section.propertyCount;
   const groups = useMemo(() => section.groups, [section.groups]);
+  const focusCardRef = useRef(null);
+
+  // "Go to issue" lands focus on the offending card. It fires once per request,
+  // so a later re-render can never yank focus back out of whatever the owner
+  // has since moved to.
+  const placedFor = useRef(null);
+  useEffect(() => {
+    if (!focusIssueId || placedFor.current === focusIssueId) return;
+    const node = focusCardRef.current;
+    if (!node) return;
+    placedFor.current = focusIssueId;
+    node.focus();
+    node.scrollIntoView({ block: "nearest" });
+  }, [focusIssueId]);
+
+  const issueFor = (property) =>
+    (issues || []).find((entry) =>
+      entry.issueId === designIssueId(section.surfaceKey, property.propertyKey)) || null;
 
   return (
     <>
@@ -356,7 +476,8 @@ export function Inspector({
         {blurb && <p>{blurb}</p>}
         {hasLocalChanges && (
           <button type="button" className="dsx-sectionreset" onClick={onResetSection}>
-            ↺ Reset this surface{localChangeCount > 0 ? ` (${localChangeCount})` : ""}
+            <StudioIcon name="revert" size={13} />
+            Reset this surface{localChangeCount > 0 ? ` (${localChangeCount})` : ""}
           </button>
         )}
       </div>
@@ -404,6 +525,22 @@ export function Inspector({
                         + "this coordinate for another class only, so the specimen withholds it in "
                         + "this frame."
                       );
+                  const issue = issueFor(property);
+                  const describe = issue && resolveCoordinate
+                    ? describeIssue({ issue, copy, resolveCoordinate })
+                    : null;
+                  // Repairs are computed against the REAL beds this value
+                  // failed on, at the STRICTEST floor any of them demands, so a
+                  // suggestion can never fix one relationship and break another.
+                  const repairs = issue && !issue.indeterminate && effectiveValueAt
+                    ? repairSuggestions({
+                      value: resolvedProperties[property.propertyKey]?.value,
+                      backgrounds: issue.observations
+                        .map((entry) => effectiveValueAt(entry.background))
+                        .filter((entry) => entry !== undefined && entry !== null),
+                      requiredRatio: issue.requiredRatio,
+                    })
+                    : [];
                   return (
                     <PropertyCard
                       key={property.propertyKey}
@@ -411,6 +548,12 @@ export function Inspector({
                       copy={copy}
                       controlRegistry={controlRegistry}
                       resolved={resolvedProperties[property.propertyKey]}
+                      issue={issue}
+                      describe={describe}
+                      repairs={repairs}
+                      onRepair={(repair) => onSet(property, repair.value)}
+                      onGoToBed={(bed) => onGoToCoordinate(bed.coordinate)}
+                      focusRef={issue && issue.issueId === focusIssueId ? focusCardRef : null}
                       localOperation={operationFor(property)}
                       effectiveOrigin={effectiveOriginFor(property)}
                       effectiveIsEditingScope={effectiveIsEditingScopeFor(property)}

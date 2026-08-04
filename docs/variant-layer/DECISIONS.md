@@ -769,3 +769,91 @@ deployment are separately reviewed release steps.
 `designStudioR5ChannelHubContract.mjs` (38), `designStudioR5RuntimeProjection.mjs` (28),
 `designStudioR5Ingestion.mjs` (23), `designStudioR5Closure.mjs` (26),
 `ds-r5-channel-hub-contract.spec.ts` (47), `ds-r5-closure.spec.ts` (66).
+
+---
+
+### D-038 — Creative Freedom Inside Declared Visual Coordinates, and the Channel Hub v2 Successor
+
+*Date:* 2026-08-03 · *Phase:* Design Studio creative-freedom / legibility / guidance correction ·
+*Status:* contract-neutral corrections implemented; successor **authored, certified and
+source-registered**, **not** bound to any Verse.
+
+The Design Studio was refusing designs it had no reason to refuse, and explaining the refusals it
+was right to make in language no owner could act on. The owner's screenshot — a `#6B7280` Verse
+title reported as *two* failures with the text *"the minimum guaranteed contrast across the
+complete paint is below the contract floor"* — turned out to be exactly two defects, one in the
+contract and one in the presentation of a correct verdict.
+
+**The authoring policy, stated once.**
+
+```
+syntactically invalid / unsafe / unknown coordinate  -> reject
+not authorized / stale binding / incompatible target -> reject
+structural or product-logic mutation                 -> impossible
+actual legibility relationship below threshold       -> preview allowed, Apply blocked
+functional semantic role becomes indistinguishable   -> preview allowed, Apply blocked
+valid visual value inside a declared kind            -> allow
+curated swatch / preset membership                   -> never required
+personal taste                                       -> never validated
+```
+
+**Bindings.**
+
+1. **The two pictured failures were one conflict, counted twice.** `verseTitleColor` declares a
+   property-level relationship against `verse_shell.hubBackground` **and** a compact class pair
+   against `verse_shell.compactBackground`. Both are real, both were judged, and at the contract
+   base both beds are `#0C0C0D` — so the owner saw two identical, unactionable messages for one
+   colour they typed once. The resolver still emits one diagnostic per declared relationship; the
+   owner-facing count is now grouped by the coordinate they would actually **edit**, with every
+   failing bed named. One problem, two surfaces, one edit.
+2. **A diagnostic now carries public-safe semantics.** `createPresentationDiagnostic` accepts a
+   whitelisted `detail` — relationship role, required ratio, measured ratio (or a stated
+   whole-field lower bound), background coordinate, background kind, presentation class, and a
+   fail-closed reason. Field-by-field whitelisted: no path, hash, actor, payload, stack or module
+   can travel. Stable codes are unchanged and remain the contract for tests and support.
+3. **The Verse title is large text, and was held to the body-text floor.** `.sbw-mast-name` renders
+   at `--sbw-domain-size`, whose smallest value in any shipped band is the phone floor of **24px**
+   at weight **500** — WCAG 2.2 large-scale text at every applicable viewport, not just on desktop.
+   Its correct floor is **3:1**, and `#6B7280` measures **4.04:1**. This is a normative threshold
+   change and therefore a **successor**, not an edit. It moves exactly one coordinate:
+   `stage.channelTitleColor` (18px/600) and `channel_node.cardTitleColor` (13–17px) are normal text
+   and keep 4.5:1. The classification is guarded by a test that reads the real stylesheets and fails
+   if any band's floor ever drops below 24px.
+4. **Font enums are normative, so widening them is a successor too.** v2 adds three faces already
+   loaded by the entry document — `spaceMono`, `deliusSwashCaps`, `pacifico` — and splits the
+   display vocabulary so the expressive faces reach **only** `verseTitleFontFamily`, the one role
+   this recipe renders at display size. Nothing is dropped, so every existing preset and override
+   stays expressible. No new network request, no new licence, no runtime font URL, no upload.
+5. **Functional distinction is enforced where an owner can actually break it.** Every semantic
+   signal in this recipe is recipe-derived and already held above its floor by the reviewed chrome
+   ladder — except the unread mark, whose fill was a fixed `#E0616E` literal painted directly on an
+   owner-chosen card bed. A near-identical red card made it vanish; any light bed pushed it toward
+   the floor. It is now derived **two-sidedly** in the token projection: the FILL to the reviewed
+   **3:1** non-text floor against the card and Floor, and the INK to **4.5:1** against whatever fill
+   that produced. Emitted only when it moves, so the accepted pill is byte-identical at base and on
+   eight of ten presets. Shape, border, halo ring and count are untouched: state is never colour
+   alone. **Same-hue is never banned — indistinguishable is.** This is a renderer correction and
+   changes **no** contract byte.
+6. **Curated values are shortcuts, never limits.** Exact `#RRGGBB` entry already existed and is
+   preserved, certified and re-labelled as such; no second colour system, picker or model was added.
+   Invalid input stays visible in the field rather than being silently discarded.
+7. **Repairs are offered, never performed.** Deterministic, gamut-bounded, verified against the same
+   authority that refused the value, and applied only by explicit choice — as an ordinary, undoable
+   set operation on the property that failed. No second property is ever changed because the first
+   one failed.
+
+*Contracts:* v1 `sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c` is
+**byte-identical and unchanged**, and remains registered as a valid historical identity. The
+successor is `chat_community` / `channel_hub` / `1`, schema `1.3.0`, capability `1.1.0`, status
+`frozen`, hash `sha256:a6862aa5cf1f0f684f1bd6b70e288190a4421bbe9c487b2e4445d44e44a56ac1`. Both are
+registered in `PRODUCTION_SHAPE_CONTRACT_REGISTRY`, which is keyed by the complete binding including
+the digest, so the two identities can never be confused for one another.
+
+*Boundary of this decision:* registration is **source** authority and stamps nothing. No recipe
+instance gains or changes `runtime_flags.designStudio`; `resolveForRecipeInstance` returns null for
+every unbound instance. **Verse 151 was not bound, rotated, sealed or mutated.** Which digest a
+Verse should carry is a separate operator decision with its own handoff.
+
+*Evidence:* `docs/reports/self-verse-variant-layer/design-studio/global-design-studio-creative-freedom-report-2026-08-03.md`,
+`designStudioCreativeFreedom.mjs` (45), `ds-creative-freedom.spec.ts`, and the unchanged
+DS-R1/R2/RP/R3/R4/R5 and L-001/L-002/L-003 suites.

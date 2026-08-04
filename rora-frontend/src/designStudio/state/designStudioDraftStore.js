@@ -32,6 +32,9 @@ import {
 import {
   canonicalizeShapeValue,
 } from "../core/logic/shapeContractCanonicalize.mjs";
+import {
+  buildDesignIssues,
+} from "../core/logic/designIssues.mjs";
 import { targetToConcreteScope, targetToResolverContext } from "./designStudioMaterializer.js";
 
 export const HISTORY_LIMIT = 50;
@@ -377,31 +380,47 @@ export function resolveComposition({ resolution, draft }) {
   return output;
 }
 
+/**
+ * The owner-facing issue read model.
+ *
+ * The resolver's raw diagnostics are still the truth and are returned verbatim
+ * as `diagnostics`. What changes here is the COUNT the owner is shown: one
+ * colour that fails on two beds is one problem to solve, not two, so the raw
+ * diagnostics are grouped by the coordinate the owner would actually edit and
+ * every bed stays attached as a named observation. See `designIssues.mjs`.
+ */
 export function collectIssues({ resolution, draft, sections }) {
-  const perSection = {};
-  let total = 0;
-  let indeterminate = 0;
+  const diagnostics = [];
+  const sectionBySurface = new Map();
   for (const section of sections) {
+    sectionBySurface.set(section.surfaceKey, section.sectionId);
     const resolved = resolveSurface({
       resolution,
       draft,
       target: null,
       surfaceKey: section.surfaceKey,
     });
-    let sectionCount = 0;
-    for (const diagnostic of resolved.diagnostics) {
-      // An unverifiable composition is not a failure: it is honestly unknown,
-      // stays previewable, and still blocks a future Apply.
-      if (diagnostic.code === "contrast_indeterminate") {
-        indeterminate += 1;
-        continue;
-      }
-      if (diagnostic.severity === "error") {
-        sectionCount += 1;
-        total += 1;
-      }
-    }
-    if (sectionCount > 0) perSection[section.sectionId] = sectionCount;
+    diagnostics.push(...resolved.diagnostics);
   }
-  return { perSection, total, indeterminate };
+  const { issues, counts } = buildDesignIssues(diagnostics, {
+    surfaceOrder: sections.map((section) => section.surfaceKey),
+  });
+  const perSection = {};
+  for (const [surfaceKey, count] of Object.entries(counts.perSurface)) {
+    const sectionId = sectionBySurface.get(surfaceKey);
+    if (sectionId) perSection[sectionId] = count;
+  }
+  return {
+    perSection,
+    // An unverifiable composition is not a failure: it is honestly unknown,
+    // stays previewable, and still blocks Apply.
+    total: counts.total,
+    indeterminate: counts.indeterminate,
+    readability: counts.readability,
+    distinction: counts.distinction,
+    contract: counts.contract,
+    issues,
+    diagnostics,
+    sectionIdForSurface: (surfaceKey) => sectionBySurface.get(surfaceKey) || null,
+  };
 }

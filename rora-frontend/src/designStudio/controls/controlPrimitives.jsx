@@ -9,6 +9,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 
+import { StudioIcon } from "../StudioIcons.jsx";
+
 export const HEX6 = /^#[0-9a-fA-F]{6}$/;
 
 export function Segmented({ value, options, onChange, label, disabled = false }) {
@@ -45,7 +47,9 @@ export function Segmented({ value, options, onChange, label, disabled = false })
             disabled={disabled}
             onClick={() => onChange(option.value)}
           >
-            {selected && <span className="mk" aria-hidden="true">●</span>}
+            {/* No selection dot. `aria-checked`, the filled background and the
+                accent border already carry the state three ways; a bullet only
+                shifted the label a few pixels every time the choice changed. */}
             {option.label}
           </button>
         );
@@ -120,13 +124,18 @@ export function NumericField({
       </span>
       {reason && (
         <span className="st-vmsg bad inline" role="status">
-          <i aria-hidden="true">✕</i><span>{reason}</span>
+          <StudioIcon name="alert" size={12} /><span>{reason}</span>
         </span>
       )}
     </>
   );
 }
 
+// The exact-colour field. Any of the 16,777,216 opaque sRGB colours is welcome
+// here — the swatches beside it are shortcuts, never the allowed set. What it
+// refuses is not taste but syntax: a CSS function, a variable reference, a URL,
+// a selector or any other executable string is simply not a colour, and the
+// same six-digit test that guards it here guards it again in the parser.
 export function HexField({ value, label, onCommit, disabled = false }) {
   const [text, setText] = useState(String(value ?? ""));
   const [invalid, setInvalid] = useState(false);
@@ -135,6 +144,9 @@ export function HexField({ value, label, onCommit, disabled = false }) {
     setInvalid(false);
   }, [value]);
   const handle = (raw) => {
+    // A rejected value STAYS in the field. Someone mid-way through typing
+    // "#7C3AE" has not made a mistake to be undone for them, and someone who
+    // pasted something wrong needs to see what they pasted to fix it.
     setText(raw);
     if (HEX6.test(raw)) {
       setInvalid(false);
@@ -158,8 +170,8 @@ export function HexField({ value, label, onCommit, disabled = false }) {
       </span>
       {invalid && (
         <span className="st-vmsg bad inline" role="status">
-          <i aria-hidden="true">✕</i>
-          <span>Not a colour this property accepts — use #RRGGBB.</span>
+          <StudioIcon name="alert" size={12} />
+          <span>Enter a six-digit colour such as #7C3AED.</span>
         </span>
       )}
     </>

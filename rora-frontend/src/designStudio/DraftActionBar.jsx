@@ -7,6 +7,8 @@
 
 import { useEffect, useRef } from "react";
 
+import { blockingFooterCopy } from "./state/designStudioIssueCopy.js";
+
 // Each entry is [tone, headline, sub-line]. The sub-line is the safe next step,
 // never a restatement of the headline.
 const APPLY_COPY = Object.freeze({
@@ -35,25 +37,38 @@ export function draftBarMessage({
   draftLabel,
   localChangeCount,
   persistence,
+  readabilityCount = 0,
+  distinctionCount = 0,
+  contractCount = 0,
 }) {
   const copy = APPLY_COPY[applyStatus];
   if (copy) {
     return { tone: copy[0], head: copy[1], sub: applyMessage || copy[2] };
   }
   if (issueCount > 0) {
+    // "2 checks failing" describes the validator. "2 design issues · 2
+    // readability issues" describes the design, which is what the owner is
+    // actually working on — and the sub-line says plainly that the preview
+    // stays theirs to explore.
+    const blocking = blockingFooterCopy({
+      total: issueCount,
+      readability: readabilityCount,
+      distinction: distinctionCount,
+      contract: contractCount,
+    });
     return {
       tone: "bad",
-      head: `${issueCount} check${issueCount > 1 ? "s" : ""} failing`,
-      sub: "Fix or reset the flagged values — review is blocked until every check passes.",
+      head: blocking.breakdown ? `${blocking.head} · ${blocking.breakdown}` : blocking.head,
+      sub: blocking.sub,
     };
   }
   if (indeterminateCount > 0) {
     return {
       tone: "warn",
       head: indeterminateCount > 1
-        ? `${indeterminateCount} values cannot be certified`
-        : "One value cannot be certified",
-      sub: "A non-opaque paint has no provable contrast bound. Review stays blocked.",
+        ? `${indeterminateCount} values can’t be checked`
+        : "One value can’t be checked",
+      sub: "It sits on a surface that isn’t fully opaque, so readability can’t be measured. Your preview is safe to explore; applying stays blocked.",
     };
   }
   if (dirty) {
@@ -87,6 +102,10 @@ export function DraftActionBar({
   applyMessage = null,
   onReview,
   onReload,
+  readabilityCount = 0,
+  distinctionCount = 0,
+  contractCount = 0,
+  onGoToFirstIssue = null,
 }) {
   const message = draftBarMessage({
     applyStatus,
@@ -97,6 +116,9 @@ export function DraftActionBar({
     draftLabel,
     localChangeCount,
     persistence,
+    readabilityCount,
+    distinctionCount,
+    contractCount,
   });
   const busy = applyStatus === "reviewing" || applyStatus === "applying";
   const blocked = issueCount > 0 || indeterminateCount > 0;
@@ -111,6 +133,20 @@ export function DraftActionBar({
         <b>{message.head}</b>
         <span>{message.sub}</span>
       </div>
+      {/* The summary is a way IN, not just a verdict: it takes the owner to the
+          first problem instead of leaving them to hunt for it. */}
+      {issueCount > 0 && onGoToFirstIssue && !RELOAD_STATES.has(applyStatus) && (
+        // Navigating to a problem is not destructive, so it is a neutral
+        // button beside Discard rather than a second warning-toned one.
+        <button
+          type="button"
+          className="dsx-btn"
+          data-issue-nav
+          onClick={onGoToFirstIssue}
+        >
+          {compact ? "Show issue" : "Show me the first issue"}
+        </button>
+      )}
       {RELOAD_STATES.has(applyStatus) && onReload && (
         <button type="button" className="dsx-btn ghostbad" onClick={onReload}>
           Reload latest design
@@ -122,7 +158,15 @@ export function DraftActionBar({
         </button>
       )}
       {dirty && (
-        <button type="button" className="dsx-btn" onClick={onDiscard} disabled={busy}>
+        <button
+          type="button"
+          className="dsx-btn ghostbad"
+          onClick={onDiscard}
+          disabled={busy}
+          // Discard throws work away, so it reads in the warning hue rather
+          // than as a second neutral button beside the primary one.
+          title="Discard your local preview and return to the recipe default"
+        >
           Discard
         </button>
       )}
@@ -131,6 +175,7 @@ export function DraftActionBar({
           type="button"
           className="dsx-btn primary"
           disabled={reviewDisabled}
+          data-busy={busy ? "1" : undefined}
           onClick={onReview}
         >
           {busy ? "Reviewing…" : compact ? "Review" : "Review & apply"}

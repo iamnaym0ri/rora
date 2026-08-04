@@ -92,8 +92,12 @@ output("PASS deployment descriptors: Railpack can use the backend package withou
 
 const backendCoreFiles = walk(backendCore);
 const frontendCoreFiles = walk(frontendCore);
-assert.equal(backendCoreFiles.length, 22);
-assert.equal(frontendCoreFiles.length, 36);
+// 22 → 25: the creative-freedom correction added `logic/designIssues.mjs`,
+// `logic/colorRepair.mjs` and the reviewed successor contract. The counts are
+// asserted exactly, on purpose: a module that appears on one side of the
+// mirror and not the other is the failure mode this check exists to catch.
+assert.equal(backendCoreFiles.length, 25);
+assert.equal(frontendCoreFiles.length, 39);
 for (const backendFile of backendCoreFiles) {
   const relative = path.relative(backendCore, backendFile);
   const frontendFile = path.join(frontendCore, relative);
@@ -104,7 +108,7 @@ for (const backendFile of backendCoreFiles) {
     `browser/server core parity drift: ${relative}`,
   );
 }
-output("PASS Design Studio core: 22 backend-authoritative modules match browser counterparts");
+output("PASS Design Studio core: 25 backend-authoritative modules match browser counterparts");
 
 const backendProductionFiles = walk(backendRoot, {
   exclude: new Set(["node_modules", "tests", "scripts", "priv-portal-dist", "coverage", "logs"]),

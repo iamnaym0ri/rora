@@ -4815,12 +4815,176 @@ body.is-aesthetic-tablet-ui .aprof__feed .aprof__mediaStats{
 .v-overlay-panel--design-studio {
   padding: 0;
   overflow: hidden;
-  border-radius: 4px;
+  /* The Studio plate is up to 1380 × 920 — an order of magnitude larger than the
+   * Command list it inherited its 4px corner from. At that size a 4px radius
+   * reads as an unfinished crop rather than as a deliberate edge, so the plate
+   * takes the softer corner the rest of the overlay family already uses. The
+   * phone sheet keeps its own tighter radius below (§ phone band): a full-bleed
+   * sheet inset 6px has no room to round. */
+  border-radius: 14px;
   border-color: rgba(255, 255, 255, 0.14);
   background: #08090b;
   box-shadow:
     0 24px 90px rgba(0, 0, 0, 0.72),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* ── Design Studio boot frame ───────────────────────────────────────────────
+ * Fills the plate while the Studio's lazy chunk arrives. It restates the plate's
+ * composition as shape only — a header band, a rail, a stage, an inspector, an
+ * action bar — so the overlay reads as "opening" rather than as "empty". The
+ * markup is `designStudioBootFrame.jsx`, which deliberately lives outside the
+ * Studio tree so it cannot pull the chunk it is covering into the main bundle.
+ *
+ * The rail drops out below the Studio's own `wide` boundary, and the inspector
+ * stacks below it on a phone, so the skeleton predicts the same three
+ * compositions the real plate will resolve to. */
+.v-ds-boot {
+  --v-ds-boot-hair: rgba(255, 255, 255, 0.1);
+  --v-ds-boot-fill: rgba(255, 255, 255, 0.045);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #08090b;
+  color: #edeff3;
+}
+.v-ds-boot-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.v-ds-boot-head {
+  flex: none;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 15px;
+  border-bottom: 1px solid var(--v-ds-boot-hair);
+  background: #0a0b0e;
+}
+.v-ds-boot-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  flex: none;
+  background: rgba(240, 122, 75, 0.11);
+  border: 1px solid rgba(240, 122, 75, 0.38);
+}
+.v-ds-boot-title { display: flex; flex-direction: column; gap: 6px; }
+.v-ds-boot-body { flex: 1; display: flex; min-height: 0; }
+.v-ds-boot-rail {
+  width: 248px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 16px 14px;
+  border-right: 1px solid var(--v-ds-boot-hair);
+  background: #0b0c0f;
+}
+.v-ds-boot-stage {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+.v-ds-boot-insp {
+  width: 340px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 14px;
+  border-left: 1px solid var(--v-ds-boot-hair);
+  background: #0e1013;
+}
+.v-ds-boot-bar {
+  flex: none;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 12px;
+  border-top: 1px solid var(--v-ds-boot-hair);
+  background: #0a0b0e;
+}
+
+.v-ds-boot-sk {
+  display: block;
+  border-radius: 7px;
+  background: var(--v-ds-boot-fill);
+  position: relative;
+  overflow: hidden;
+  flex: none;
+}
+.v-ds-boot-sk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.055) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: v-ds-boot-shimmer 1500ms ease-in-out infinite;
+  animation-delay: inherit;
+}
+.v-ds-boot-sk.t1 { height: 14px; width: 118px; border-radius: 5px; }
+.v-ds-boot-sk.t2 { height: 10px; width: 92px; border-radius: 4px; }
+.v-ds-boot-sk.row { height: 40px; }
+.v-ds-boot-sk.bar { height: 30px; }
+.v-ds-boot-sk.canvas { flex: 1; min-height: 0; border-radius: 10px; }
+.v-ds-boot-sk.card { height: 96px; }
+.v-ds-boot-sk.btn { height: 36px; width: 150px; border-radius: 6px; }
+@keyframes v-ds-boot-shimmer {
+  to { transform: translateX(100%); }
+}
+
+/* The plate's composition boundaries, restated in VIEWPORT terms.
+ *
+ * The real Studio measures its own plate and switches at plate widths of 1100
+ * (`wide`) and 620 (`flow`). This frame has no ResizeObserver — introducing one
+ * would be a second, disagreeing source of truth — so the same boundaries are
+ * derived from the plate formula it is standing in for:
+ *
+ *   W = min(min(0.92·vw, 1380), vw − 48)
+ *   W ≥ 1100  ⟺  vw ≥ 1196        (0.92·vw governs; vw−48 clears at 1148)
+ *   W <  620  ⟺  vw <  674
+ *
+ * Getting these right is what stops the rail from appearing or vanishing at the
+ * moment the real plate replaces this one. */
+@media (max-width: 1195.98px) {
+  .v-ds-boot-rail { display: none; }
+  .v-ds-boot-insp { width: 300px; }
+}
+@media (max-width: 673.98px) {
+  .v-ds-boot-body { flex-direction: column; }
+  .v-ds-boot-insp {
+    width: auto;
+    border-left: 0;
+    border-top: 1px solid var(--v-ds-boot-hair);
+  }
+  .v-ds-boot-sk.card { height: 72px; }
+}
+@media (max-width: 599.98px) {
+  .v-ds-boot-head { height: 52px; }
+  .v-ds-boot-sk.btn { width: 110px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-ds-boot-sk::after { animation-duration: 1ms !important; }
 }
 
 /* Popover tweaks */
@@ -17186,7 +17350,7 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
     max-height: calc(100dvh - var(--verse-safe-top, 0px) - var(--verse-safe-bottom, 0px) - 12px) !important;
     margin: 0 !important;
     place-self: stretch !important;
-    border-radius: 4px !important;
+    border-radius: 10px !important;
     overflow: hidden;
   }
 
@@ -17208,7 +17372,7 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
     max-height: calc(100dvh - var(--verse-safe-top, 0px) - var(--verse-safe-bottom, 0px) - 12px) !important;
     margin: 0 !important;
     place-self: stretch !important;
-    border-radius: 4px !important;
+    border-radius: 10px !important;
     overflow: hidden;
   }
 

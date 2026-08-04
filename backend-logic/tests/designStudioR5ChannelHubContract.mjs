@@ -655,10 +655,23 @@ test("no profile content, editable-field list or member canvas STATE lives in th
 
 // ── Registration and the no-activation guarantee ────────────────────────────
 
+// The creative-freedom review added a reviewed SUCCESSOR (v2), so the registry
+// now holds two Channel Hub identities. The invariant this test protects was
+// never "exactly one row" — it was that THIS contract is registered exactly
+// once, under its own digest, and is reachable only by its complete binding.
+// Both halves are asserted directly now instead of through a row count that a
+// legitimate successor breaks.
 test("the contract is registered exactly once in the production registry", () => {
   const registered = PRODUCTION_SHAPE_CONTRACT_REGISTRY.list();
-  assert.equal(registered.length, 1);
-  assert.equal(registered[0].identity.contractHash, CHANNEL_HUB_CONTRACT_HASH);
+  const mine = registered
+    .filter((entry) => entry.identity.contractHash === CHANNEL_HUB_CONTRACT_HASH);
+  assert.equal(mine.length, 1);
+  // Every registered contract is a distinct identity — no duplicate digest can
+  // hide behind a second row.
+  assert.equal(
+    new Set(registered.map((entry) => entry.identity.contractHash)).size,
+    registered.length,
+  );
   assert.equal(
     PRODUCTION_SHAPE_CONTRACT_REGISTRY.getExact({
       archetypeKey: "chat_community",

@@ -12,6 +12,8 @@
 
 import { Component, useCallback, useEffect, useRef, useState } from "react";
 
+import { StudioGlyphTile } from "./StudioIcons.jsx";
+
 export const PREVIEW_STATUS = Object.freeze({
   LOADING: "loading",
   READY: "ready",
@@ -42,10 +44,14 @@ class PreviewErrorBoundary extends Component {
   }
 }
 
-function CanvasNotice({ glyph, title, body, action }) {
+// The icon is a landmark, never the message: the title and body always say
+// what happened, and `icon` only helps the eye find them again.
+function CanvasNotice({ icon, tone = "iris", title, body, action, busy = false }) {
   return (
     <div className="st-canvasmsg" role="status">
-      <div className="g" aria-hidden="true">{glyph}</div>
+      {busy
+        ? <div className="dsx-spin" aria-hidden="true" />
+        : <StudioGlyphTile name={icon} tone={tone} size={32} />}
       <h4>{title}</h4>
       <p>{body}</p>
       {action}
@@ -103,7 +109,7 @@ export function RegistryPreviewBoundary({
   if (status === PREVIEW_STATUS.UNSUPPORTED) {
     return (
       <CanvasNotice
-        glyph="◫"
+        icon="info"
         title="No preview for this surface yet"
         body={"The contract declares this section, but its preview is not in this Studio's "
           + "registry. The controls below still work — changes preview once the surface ships one."}
@@ -113,7 +119,8 @@ export function RegistryPreviewBoundary({
   if (status === PREVIEW_STATUS.MISSING_LOADER) {
     return (
       <CanvasNotice
-        glyph="◌"
+        icon="refresh"
+        tone="gold"
         title="This preview could not be loaded"
         body="The registry knows this preview but its module is unavailable in this build."
         action={<button type="button" className="st-barbtn" onClick={retry}>RETRY</button>}
@@ -123,7 +130,7 @@ export function RegistryPreviewBoundary({
   if (status === PREVIEW_STATUS.LOADING || !module) {
     return (
       <CanvasNotice
-        glyph="◌"
+        busy
         title="Loading preview…"
         body="Deterministic fixture specimen on its way."
       />
@@ -136,7 +143,8 @@ export function RegistryPreviewBoundary({
       resetKey={`${previewKey}:${attempt}`}
       fallback={(
         <CanvasNotice
-          glyph="⚠"
+          icon="alert"
+          tone="rose"
           title="This preview failed to render"
           body="The rest of the Studio is unaffected — your local changes are intact."
           action={<button type="button" className="st-barbtn" onClick={retry}>RETRY PREVIEW</button>}

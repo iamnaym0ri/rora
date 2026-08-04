@@ -109,6 +109,16 @@ const SANCTIONED_RUNTIME_PROJECTION_CONSUMERS = [
   "rora-frontend/src/blocks/features/channel-hub/runtime/channelHubPresentationTokens.js",
 ];
 
+// The Suspense fallback for the lazy Studio chunk. It is matched by the name
+// pattern below because it NAMES the Studio in its own documentation — but it
+// is the one file here that must import absolutely nothing from the Studio
+// tree, since it exists to be on screen while that tree is still downloading.
+// Listing it is therefore not a relaxation: the assertion attached to it is
+// strictly stronger than the pattern it is exempted from.
+const SANCTIONED_BOOT_FRAME = [
+  "rora-frontend/src/blocks/features/designStudioBootFrame.jsx",
+];
+
 test("one sanctioned production host imports the lazy Studio and nothing imports its harness", () => {
   const files = walk(resolve(frontendRoot, "src"), (path) =>
     (sourceExtensions.has(extname(path)) || extname(path) === ".css")
@@ -118,8 +128,29 @@ test("one sanctioned production host imports the lazy Studio and nothing imports
   assert.deepEqual(matches, [
     ...SANCTIONED_PAINT_CONSUMERS,
     ...SANCTIONED_RUNTIME_PROJECTION_CONSUMERS,
+    ...SANCTIONED_BOOT_FRAME,
     "rora-frontend/src/blocks/features/designStudioRuntimeHost.jsx",
   ].sort());
+
+  // The boot frame is inert by construction, and this is the assertion that
+  // makes that a guarantee rather than an intention: it may not import from the
+  // Studio tree at all. A single static import there would pull the chunk it
+  // exists to cover into the main bundle, and there would be nothing left to
+  // load — the fallback would never render, and the main bundle would grow by
+  // the whole Studio.
+  for (const path of SANCTIONED_BOOT_FRAME) {
+    const source = read(resolve(repoRoot, path));
+    assert.doesNotMatch(
+      source,
+      /from\s+["'][^"']*designStudio\//,
+      `${path} must not import from the Studio tree`,
+    );
+    assert.doesNotMatch(
+      source,
+      /(?:DesignStudioOverlay|designStudioDraftStore|createDesignControlRegistry|createDesignPreviewRegistry|OPEN_DESIGN_STUDIO)/,
+      `${path} must carry no Studio machinery`,
+    );
+  }
   assert.doesNotMatch(
     read(resolve(repoRoot, "rora-frontend/src/blocks/features/designStudioRuntimeHost.jsx")),
     /DesignStudioHarnessApp|fixtures\//,
@@ -177,7 +208,8 @@ test("only the sanctioned Command/runtime host exposes the Studio; Creator remai
     || path.endsWith("runtimeCommands.js")
     || path.endsWith("blockPayload.js")
     || SANCTIONED_PAINT_CONSUMERS.includes(path)
-    || SANCTIONED_RUNTIME_PROJECTION_CONSUMERS.includes(path)), matches.join(", "));
+    || SANCTIONED_RUNTIME_PROJECTION_CONSUMERS.includes(path)
+    || SANCTIONED_BOOT_FRAME.includes(path)), matches.join(", "));
   // A paint consumer and a runtime projection consumer both bind to an
   // authority; neither ever EXPOSES the Studio.
   for (const path of [...SANCTIONED_PAINT_CONSUMERS, ...SANCTIONED_RUNTIME_PROJECTION_CONSUMERS]) {

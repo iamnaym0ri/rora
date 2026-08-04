@@ -61,10 +61,12 @@
   overflow: hidden;
 }
 
+/* Mirrors `.v-overlay-panel--design-studio` in verse.css, radius included, so
+ * harness evidence shows the production edge. */
 .dsx-harness-runtime .v-overlay-panel--design-studio {
   padding: 0;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 14px;
   border-color: rgba(255, 255, 255, 0.14);
   background: #08090b;
   box-shadow:
@@ -89,7 +91,7 @@
     max-height: calc(100dvh - var(--verse-safe-top, 0px) - var(--verse-safe-bottom, 0px) - 12px) !important;
     margin: 0 !important;
     place-self: stretch !important;
-    border-radius: 4px !important;
+    border-radius: 10px !important;
     overflow: hidden;
   }
 }
