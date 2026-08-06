@@ -178,7 +178,16 @@ function eq(label, actual, expected) {
   eq("project: featured bool", p.featured, true);
   eq("project: resourceIds", p.resourceIds, ["r1"]);
   assert("project: only safe keys", Object.keys(p).sort().join(",") ===
-    "coverResourceId,excerpt,featured,kind,publishedAt,resourceIds,sourceLabel,title,topic,topicKey");
+    "archivedAt,coverResourceId,excerpt,featured,kind,publishedAt,resourceIds,sourceLabel,title,topic,topicKey");
+}
+{
+  const archivedAt = "2026-08-04T12:00:00.123Z";
+  const { reader } = mergeReaderMetadata(
+    { kind: "work", title: "Retained", archivedAt, featured: false },
+    { excerpt: "Edited while retained" },
+  );
+  eq("update: server-owned archivedAt preserved", reader.archivedAt, archivedAt);
+  eq("project: archivedAt projected", projectReaderMetadata({ reader }).archivedAt, archivedAt);
 }
 {
   eq("project: non-reader → null", projectReaderMetadata({ primaryAesthetic: 5 }), null);

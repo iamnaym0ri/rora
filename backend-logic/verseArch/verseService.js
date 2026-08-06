@@ -25,6 +25,7 @@ import { subAccCreation } from "../roraArch/models/identityModel.js";
 import {
   fetchSubAccountUserForRequest,
   fetchSelfVerseFeedPool,
+  fetchAuthorizedSelfVersePost,
   resolveSelfVersePostVerseId,
 } from "./shared/verseContentSubstrate.js";
 import { ensureSubaccount, ensureManifest, resolveBehavior } from "./shared/verseRuntimeContext.js";
@@ -34,8 +35,13 @@ import {
   resolveReaderResourceIds,
   projectReaderMetadata,
   isReaderManifest,
+  READER_FIELD_KEYS,
   READER_FEED_V2,
 } from "./recipes/readerMetadata.js";
+import {
+  ReaderRuntimeError,
+  resolveReaderRuntimeAuthority,
+} from "./recipes/readerRuntimeService.js";
 import {
   normalizeShowcaseMetadata,
   resolveShowcaseResourceIds,
@@ -4149,6 +4155,18 @@ async function isReaderVerseContext(ctx) {
   }
 }
 
+async function resolveReaderPublicationAuthority({ verseId, userId }) {
+  try {
+    const context = await resolveReaderRuntimeAuthority({ verseId, userId, requireOwner: true });
+    return { ok: true, ...context };
+  } catch (err) {
+    if (err instanceof ReaderRuntimeError) {
+      return { ok: false, status: err.httpStatus, code: err.code };
+    }
+    throw err;
+  }
+}
+
 /**
  * Fetch the Reader-relevant columns for a post by id. Used by the Reader feed
  * projections because the self-verse feed-pool RPC projects neither `metadata`
@@ -7069,6 +7087,23 @@ async function filterPostsByPrivateAccess({
 }
 
 async function resolvePostPrivateAccess({ post, viewerSubAcc, verseType, verseId = null }) {
+  const selfVerseId = normalizeRuntimeVerseId(post?.verse_id ?? post?.verseId);
+  if (selfVerseId) {
+    const authorizedPost = await fetchAuthorizedSelfVersePost({
+      userId: viewerSubAcc?.user_id ?? viewerSubAcc?.userId,
+      viewerSubaccountId: viewerSubAcc?.id,
+      verseId: selfVerseId,
+      postId: post?.id,
+    });
+    if (!authorizedPost) {
+      return {
+        canView: false,
+        visibilityDenied: true,
+        access: null,
+        ownerSubAcc: null,
+      };
+    }
+  }
   const ownerSubAccId = getPostOwnerSubAccId(post);
   if (ownerSubAccId == null) {
     return { canView: true, access: null, ownerSubAcc: null };
@@ -12099,6 +12134,7 @@ export async function getWatchPostItem(req, res) {
 
     const access = await resolvePostPrivateAccess({ post, viewerSubAcc, verseType });
     if (!access.canView) {
+      if (access.visibilityDenied) return sendError(res, traceId, 404, "Post not found");
       return res.status(403).json({ error: "Account is private", traceId, privacy: access.access });
     }
 
@@ -12485,9 +12521,36 @@ export async function createAestheticPost(req, res) {
     // Reader works behind the server-side manifest guard. Non-Reader posts skip
     // this entirely and keep the legacy aesthetic-only metadata shape.
     let readerMeta = null;
+    const readerContext = await isReaderVerseContext(ctx);
     const rawReaderCreate =
       meta && typeof meta.reader === "object" && !Array.isArray(meta.reader) ? meta.reader : null;
-    if (rawReaderCreate && (await isReaderVerseContext(ctx))) {
+    if (readerContext) {
+      const authority = await resolveReaderPublicationAuthority({ verseId: numericVerseId, userId });
+      if (!authority.ok) {
+        return res.status(authority.status).json({
+          ok: false,
+          error: authority.status === 403 ? "Only the Reader owner can publish works." : "Reader not found.",
+          code: authority.code,
+        });
+      }
+      if (!rawReaderCreate) {
+        return res.status(400).json({
+          ok: false,
+          error: "Reader work metadata is required.",
+          code: "READER_METADATA_REQUIRED",
+        });
+      }
+      const unsupportedReaderFields = Object.keys(rawReaderCreate).filter(
+        (key) => !READER_FIELD_KEYS.includes(key) || key === "archivedAt"
+      );
+      if (unsupportedReaderFields.length) {
+        return res.status(400).json({
+          ok: false,
+          error: "Reader work metadata contains unsupported fields.",
+          code: "READER_METADATA_INVALID",
+          fields: unsupportedReaderFields.slice(0, 12),
+        });
+      }
       const { reader, errors } = normalizeReaderMetadata(rawReaderCreate, { mode: "create" });
       if (errors.length) {
         return res
@@ -12498,6 +12561,13 @@ export async function createAestheticPost(req, res) {
         { verseId: numericVerseId, resourceIds: reader.resourceIds, coverResourceId: reader.coverResourceId },
         { listResourcesForVerse: verseResourceModel.listResourcesForVerse }
       );
+      if (resolved.droppedResourceIds.length || resolved.coverDropped) {
+        return res.status(400).json({
+          ok: false,
+          error: "Every Reader reference must be active, moderation-clean, and belong to this Verse.",
+          code: "READER_RESOURCE_INVALID",
+        });
+      }
       reader.resourceIds = resolved.resourceIds;
       reader.coverResourceId = resolved.coverResourceId;
       readerMeta = reader;
@@ -12755,45 +12825,31 @@ export async function updateAestheticPost(req, res) {
 
     const v2Update = pickFeedV2Fields(meta);
 
-    // Reader recipe update: merge metadata.reader onto the existing post so a
-    // partial edit never drops previously-saved Reader fields, and existing
-    // non-Reader metadata keys are preserved (the update RPC replaces the whole
-    // metadata column, so we resend the full merged object). Non-Reader updates
-    // are untouched and keep rebuilding the aesthetic-only metadata shape.
-    let readerUpdateMeta = null;
-    let existingMetadataForReader = null;
+    // Reader work edits use the typed CAS/idempotent mutation boundary below;
+    // the generic whole-post RPC is intentionally unavailable for Reader.
     const rawReaderUpdate =
       meta && typeof meta.reader === "object" && !Array.isArray(meta.reader) ? meta.reader : null;
-    if (rawReaderUpdate && (await isReaderVerseContext(ctx))) {
-      let existingRow = null;
-      try {
-        const fetched = await verseModel.getVersePost({ userId, postId });
-        existingRow = Array.isArray(fetched) ? fetched[0] : fetched;
-      } catch (err) {
-        logger.warn({ err, postId, context: "updateAestheticPost.reader" }, "failed to read existing reader post");
+    if (await isReaderVerseContext(ctx)) {
+      const authority = await resolveReaderPublicationAuthority({ verseId: numericVerseId, userId });
+      if (!authority.ok) {
+        return res.status(authority.status).json({
+          ok: false,
+          error: authority.status === 403 ? "Only the Reader owner can edit works." : "Reader not found.",
+          code: authority.code,
+        });
       }
-      const existingMetadata =
-        existingRow && existingRow.metadata && typeof existingRow.metadata === "object"
-          ? existingRow.metadata
-          : {};
-      const existingReader =
-        existingMetadata.reader && typeof existingMetadata.reader === "object"
-          ? existingMetadata.reader
-          : null;
-      const { reader, errors } = normalizeReaderMetadata(rawReaderUpdate, { mode: "update", existingReader });
-      if (errors.length) {
-        return res
-          .status(400)
-          .json({ ok: false, error: errors.join("; "), code: "READER_METADATA_INVALID" });
-      }
-      const resolved = await resolveReaderResourceIds(
-        { verseId: numericVerseId, resourceIds: reader.resourceIds, coverResourceId: reader.coverResourceId },
-        { listResourcesForVerse: verseResourceModel.listResourcesForVerse }
-      );
-      reader.resourceIds = resolved.resourceIds;
-      reader.coverResourceId = resolved.coverResourceId;
-      readerUpdateMeta = reader;
-      existingMetadataForReader = existingMetadata;
+      return res.status(409).json({
+        ok: false,
+        error: "Reader works must be changed through the typed Reader mutation route.",
+        code: "READER_TYPED_MUTATION_REQUIRED",
+      });
+    }
+    if (rawReaderUpdate) {
+      return res.status(400).json({
+        ok: false,
+        error: "Reader metadata is only valid in an active Reader Verse.",
+        code: "READER_CONTEXT_REQUIRED",
+      });
     }
 
     // Showcase Wall recipe update: merge metadata.showcase onto the existing
@@ -12963,9 +13019,7 @@ export async function updateAestheticPost(req, res) {
       media,
       hashtags,
       visibility: meta.visibility || "public",
-      metadata: readerUpdateMeta
-        ? { ...existingMetadataForReader, reader: readerUpdateMeta }
-        : showcaseUpdateMeta
+      metadata: showcaseUpdateMeta
           ? { ...existingMetadataForShowcase, showcase: showcaseUpdateMeta }
           : collectionAtlasUpdateMeta
             ? { ...existingMetadataForAtlas, collectionAtlas: collectionAtlasUpdateMeta }
@@ -12980,8 +13034,6 @@ export async function updateAestheticPost(req, res) {
                   contentWarning: meta.contentWarning ?? false,
                 },
       ...v2Update,
-      // Keep Reader works text-first on every update.
-      ...(readerUpdateMeta ? READER_FEED_V2 : {}),
       // Keep Showcase works image-dominant/masonry/gallery on every update.
       ...(showcaseUpdateMeta ? SHOWCASE_FEED_V2 : {}),
       // Keep Atlas entries text_image/masonry/contextual on every update.
@@ -13053,6 +13105,7 @@ export async function getAestheticPost(req, res) {
       verseId: numericVerseId,
     });
     if (!access.canView) {
+      if (access.visibilityDenied) return res.status(404).json({ ok: false, error: "Post not found" });
       return res.status(403).json({ ok: false, error: "Account is private", privacy: access.access });
     }
 
@@ -13096,6 +13149,7 @@ export async function likeVersePost(req, res) {
       verseType,
     });
     if (!postAccess.canView) {
+      if (postAccess.visibilityDenied) return sendError(res, traceId, 404, "Post not found");
       return res.status(403).json({ error: "Account is private", traceId, privacy: postAccess.access });
     }
 
@@ -13282,6 +13336,7 @@ export async function getVersePostComments(req, res) {
       verseType,
     });
     if (!postAccess.canView) {
+      if (postAccess.visibilityDenied) return sendError(res, traceId, 404, "Post not found");
       return res.status(403).json({ error: "Account is private", traceId, privacy: postAccess.access });
     }
 
@@ -13341,6 +13396,7 @@ export async function createVersePostComment(req, res) {
       verseType,
     });
     if (!postAccess.canView) {
+      if (postAccess.visibilityDenied) return sendError(res, traceId, 404, "Post not found");
       return res.status(403).json({ error: "Account is private", traceId, privacy: postAccess.access });
     }
 
@@ -13491,6 +13547,7 @@ export async function viewVersePost(req, res) {
       verseType,
     });
     if (!postAccess.canView) {
+      if (postAccess.visibilityDenied) return sendError(res, traceId, 404, "Post not found");
       return res.status(403).json({ error: "Account is private", traceId, privacy: postAccess.access });
     }
 
@@ -15043,6 +15100,7 @@ export async function addPostToBoard(req, res) {
       verseType: postRuntime.verseType,
     });
     if (!postAccess.canView) {
+      if (postAccess.visibilityDenied) return res.status(404).json({ error: "Post not found" });
       return res.status(403).json({ error: "Account is private", privacy: postAccess.access });
     }
 
@@ -15164,6 +15222,7 @@ export async function getPostSaves(req, res) {
       verseType,
     });
     if (!postAccess.canView) {
+      if (postAccess.visibilityDenied) return res.status(404).json({ error: "Post not found" });
       return res.status(403).json({ error: "Account is private", privacy: postAccess.access });
     }
 
@@ -15204,6 +15263,7 @@ export async function getMyBoardSavesForPost(req, res) {
       verseType,
     });
     if (!postAccess.canView) {
+      if (postAccess.visibilityDenied) return res.status(404).json({ error: "Post not found" });
       return res.status(403).json({ error: "Account is private", privacy: postAccess.access });
     }
 
@@ -17810,6 +17870,20 @@ export async function completeVerseSetupTaskHandler(req, res) {
       return res.status(403).json({
         error: "Only the verse owner can complete setup tasks",
         code: "NOT_VERSE_OWNER",
+        traceId,
+      });
+    }
+
+    const declaredTasks = Array.isArray(verse.compiled_payload?.manifest?.recipe?.firstRunTasks)
+      ? verse.compiled_payload.manifest.recipe.firstRunTasks
+      : [];
+    const declaredTaskKeys = new Set(
+      declaredTasks.map((task) => String(task?.key || "").trim()).filter(Boolean),
+    );
+    if (!declaredTaskKeys.has(taskKey)) {
+      return res.status(400).json({
+        error: "Unknown setup task",
+        code: "SETUP_TASK_UNKNOWN",
         traceId,
       });
     }

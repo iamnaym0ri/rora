@@ -11,7 +11,7 @@
 import { useMemo, useState } from "react";
 import {
   FileText, File, Link2, Newspaper, Image as ImageIcon, Plus, Lock, Users,
-  Library, ExternalLink,
+  Library, ExternalLink, Loader2, TriangleAlert,
 } from "lucide-react";
 
 const TYPE_ICON = { pdf: FileText, file: File, link: Link2, text: Newspaper, image: ImageIcon };
@@ -45,57 +45,97 @@ function matchesFilter(resource, filterKey) {
   return f.types.includes(resourceType(resource));
 }
 
+// Title and description are separate block roles with their own wrapping
+// policy, and the button carries the complete accessible name even when the
+// visible title is clamped, so a long label can neither collide nor be lost.
 function ResourceRow({ resource, onOpen }) {
   const type = resourceType(resource);
   const Icon = TYPE_ICON[type] || File;
   const title = String(resource?.title || resource?.label || "Reference").trim();
   const desc = String(resource?.description || "").trim();
   return (
-    <button type="button" className="rd-ref" onClick={() => onOpen && onOpen(resource)}>
-      <span className={`ic ${type}`}><Icon size={18} strokeWidth={1.7} /></span>
+    <button type="button" className="rd-ref" aria-label={desc ? `${title} — ${desc}` : title}
+      onClick={() => onOpen && onOpen(resource)}>
+      <span className={`ic ${type}`} aria-hidden="true"><Icon size={18} strokeWidth={1.7} /></span>
       <span className="info">
         <span className="t">{title}</span>
         <span className="d">{desc || type.toUpperCase()}</span>
       </span>
       <span className="act">
         <VisibilityTag visibility={resource?.visibility} />
-        <ExternalLink size={14} strokeWidth={1.7} style={{ color: "var(--rd-faint)" }} />
+        <ExternalLink size={14} strokeWidth={1.7} aria-hidden="true" />
       </span>
     </button>
   );
 }
 
-// Compact rail preview — a few resources + a "view all" affordance.
-export function ReferenceRailPreview({ resources = [], onOpen, onViewAll, limit = 4 }) {
-  const shown = resources.slice(0, limit);
+function ShelfFailure({ message, onRetry, retrying, stale = false }) {
   return (
-    <div data-role="reference-rail">
+    <div className="rd-scoped-error" role="group"
+      aria-label={stale ? "Showing the references loaded earlier" : "References could not be loaded"}>
+      <span className="ic" aria-hidden="true"><TriangleAlert size={16} strokeWidth={1.9} /></span>
+      <div className="tx">
+        <b>{stale ? "Showing the references loaded earlier" : "References could not be loaded"}</b>
+        <p>{message}</p>
+      </div>
+      {onRetry ? (
+        <button type="button" className="rd-btn sm" onClick={onRetry} disabled={retrying} aria-busy={retrying || undefined}>
+          {retrying ? <Loader2 size={14} className="rd-skel-spin" aria-hidden="true" /> : null}
+          {retrying ? "Retrying…" : "Try again"}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+// Compact rail preview — a few resources + a "view all" affordance.
+export function ReferenceRailPreview({
+  resources = [], state = "ready", errorMessage = "", onRetry, retrying = false,
+  onOpen, onViewAll, limit = 4,
+}) {
+  const shown = resources.slice(0, limit);
+  const known = state !== "loading" && state !== "failed";
+  return (
+    <div data-role="reference-rail" data-state={state}>
       <div className="rd-sec">
         <h2>References</h2>
-        {resources.length > limit ? (
+        {known && resources.length > limit ? (
           <button type="button" className="more" onClick={() => onViewAll && onViewAll()}>
             View all ({resources.length})
           </button>
         ) : null}
       </div>
-      {shown.length === 0 ? (
-        <div className="rd-state">No references yet.</div>
+      {state === "loading" ? (
+        <div className="rd-railskel" aria-hidden="true">
+          <div className="rd-skel line md" /><div className="rd-skel line sm" /><div className="rd-skel line md" />
+        </div>
+      ) : state === "failed" ? (
+        <ShelfFailure message={errorMessage} onRetry={onRetry} retrying={retrying} />
       ) : (
-        shown.map((r) => {
-          const type = resourceType(r);
-          const Icon = TYPE_ICON[type] || File;
-          return (
-            <button key={r.id} type="button" className="rd-railref" onClick={() => onOpen && onOpen(r)}>
-              <span className={`ic ${type}`} style={{ color: "var(--rd-brass)" }}>
-                <Icon size={15} strokeWidth={1.7} />
-              </span>
-              <span className="info">
-                <span className="t">{String(r.title || r.label || "Reference").trim()}</span>
-                <span className="ty">{type}</span>
-              </span>
-            </button>
-          );
-        })
+        <>
+          {state === "stale" || state === "stale-empty" ? (
+            <ShelfFailure message={errorMessage} onRetry={onRetry} retrying={retrying} stale />
+          ) : null}
+          {shown.length === 0 ? (
+            <p className="rd-state">No references have been added yet.</p>
+          ) : (
+            shown.map((r) => {
+              const type = resourceType(r);
+              const Icon = TYPE_ICON[type] || File;
+              const title = String(r.title || r.label || "Reference").trim();
+              return (
+                <button key={r.id} type="button" className="rd-railref" aria-label={`${title} — ${type}`}
+                  onClick={() => onOpen && onOpen(r)}>
+                  <span className={`ic ${type}`} aria-hidden="true"><Icon size={15} strokeWidth={1.7} /></span>
+                  <span className="info">
+                    <span className="t">{title}</span>
+                    <span className="ty">{type}</span>
+                  </span>
+                </button>
+              );
+            })
+          )}
+        </>
       )}
     </div>
   );
@@ -103,7 +143,10 @@ export function ReferenceRailPreview({ resources = [], onOpen, onViewAll, limit 
 
 export default function ReaderReferenceShelf({
   resources = [],
-  loading = false,
+  state = "ready",
+  errorMessage = "",
+  onRetry,
+  retrying = false,
   canManage = false,
   onOpenResource,
   onAddReference,
@@ -115,23 +158,24 @@ export default function ReaderReferenceShelf({
   );
 
   return (
-    <section className="rd-block" data-role="reference-shelf">
+    <section className="rd-block" data-role="reference-shelf" data-state={state}>
       <div className="rd-sec">
         <h2>Reference Shelf</h2>
         {canManage ? (
           <button type="button" className="more" onClick={() => onAddReference && onAddReference()}>
-            <Plus size={13} strokeWidth={2} /> Add reference
+            <Plus size={13} strokeWidth={2} aria-hidden="true" /> Add reference
           </button>
         ) : null}
       </div>
 
-      <div className="rd-shelf-tabs" role="tablist" aria-label="Reference filters">
+      {/* A filter group, not a tab set: there is one list and no tabpanel, so
+          toggle-button semantics describe what these controls actually do. */}
+      <div className="rd-shelf-tabs" role="group" aria-label="Filter references by kind">
         {FILTERS.map((f) => (
           <button
             key={f.key}
             type="button"
-            role="tab"
-            aria-selected={filter === f.key}
+            aria-pressed={filter === f.key}
             className={`rd-shelf-tab${filter === f.key ? " on" : ""}`}
             onClick={() => setFilter(f.key)}
           >
@@ -140,11 +184,18 @@ export default function ReaderReferenceShelf({
         ))}
       </div>
 
-      {loading && resources.length === 0 ? (
-        <div className="rd-state">Loading references…</div>
+      {state === "loading" ? (
+        <div className="rd-shelfskel" aria-hidden="true">
+          <div className="rd-skel row" /><div className="rd-skel row" /><div className="rd-skel row" />
+        </div>
+      ) : state === "failed" ? (
+        <ShelfFailure message={errorMessage} onRetry={onRetry} retrying={retrying} />
       ) : filtered.length === 0 ? (
         <div className="rd-empty">
-          <div className="ei"><Library size={22} strokeWidth={1.6} /></div>
+          {state === "stale" || state === "stale-empty" ? (
+            <ShelfFailure message={errorMessage} onRetry={onRetry} retrying={retrying} stale />
+          ) : null}
+          <div className="ei" aria-hidden="true"><Library size={22} strokeWidth={1.6} /></div>
           {resources.length === 0 ? (
             <>
               <h3>{canManage ? "No references yet" : "No public references"}</h3>
@@ -169,7 +220,12 @@ export default function ReaderReferenceShelf({
           )}
         </div>
       ) : (
-        filtered.map((r) => <ResourceRow key={r.id} resource={r} onOpen={onOpenResource} />)
+        <>
+          {state === "stale" ? (
+            <ShelfFailure message={errorMessage} onRetry={onRetry} retrying={retrying} stale />
+          ) : null}
+          {filtered.map((r) => <ResourceRow key={r.id} resource={r} onOpen={onOpenResource} />)}
+        </>
       )}
     </section>
   );

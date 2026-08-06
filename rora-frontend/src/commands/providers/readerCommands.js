@@ -6,9 +6,9 @@
 // most archive actions (new work, references, topics, feature, about/profile,
 // setup) live as in-surface views rather than verseNav action sheets. So this
 // provider bridges those archive actions through a single honest intent —
-// `READER_RUNTIME_ACTION` — which verseNav.jsx forwards to the archive block as
-// a `rora:reader-action` window event. Generic owner sheets that ARE wired
-// (share, design, setup, stats, report) fire their real intent directly.
+// `READER_RUNTIME_ACTION` — which verseNav.jsx dispatches to the exact active
+// Reader Runtime Model generation through the recipe action registry. Generic
+// owner sheets that ARE wired (design, stats, report) fire real intents directly.
 //
 // Nothing here exposes communication/rooms/channels/chat/gathering/discovery —
 // the compiler disables those capabilities for Reader, and this provider mirrors
@@ -17,7 +17,7 @@
 import { COMMAND_SOURCE } from "../commandTypes.js";
 import { GROUP_KEYS } from "../commandGroups.js";
 
-// Archive actions handled by the readerArchiveBlock via the window-event bridge.
+// Archive actions handled by the active Reader Runtime Model.
 const ARCHIVE = (action, extra = {}) => ({
   intent: "READER_RUNTIME_ACTION",
   payload: { action, recipe: "reader", ...extra },
@@ -70,37 +70,11 @@ export function buildCommands(ctx) {
     });
   }
   out.push({
-    id: "reader:manage-topics",
-    label: "Manage topics",
-    description: "Review the archive's topics and how works are filed.",
-    group: GROUP_KEYS.RECIPE,
-    keywords: ["topics", "categories", "organize", "filter", "sections"],
-    ...ARCHIVE("manage-topics"),
-    enabled: true,
-    requiredRole: "owner",
-    source: COMMAND_SOURCE.RECIPE,
-    priority: 40,
-    telemetryKey: "command.reader.manage_topics",
-  });
-  out.push({
-    id: "reader:feature-work",
-    label: "Feature a work",
-    description: "Go to the works index to pin a work that should define the archive.",
-    group: GROUP_KEYS.RECIPE,
-    keywords: ["feature", "pin", "highlight", "important", "spotlight"],
-    ...ARCHIVE("feature-work"),
-    enabled: true,
-    requiredRole: "mod",
-    source: COMMAND_SOURCE.RECIPE,
-    priority: 50,
-    telemetryKey: "command.reader.feature_work",
-  });
-  out.push({
     id: "reader:edit-profile",
-    label: "Edit archive about / author",
-    description: "Open the About section: archive description and curator identity.",
+    label: "Edit archive identity",
+    description: "Edit the archive title and description through Config Core.",
     group: GROUP_KEYS.RECIPE,
-    keywords: ["about", "profile", "author", "bio", "curator", "description"],
+    keywords: ["about", "archive", "title", "identity", "description"],
     ...ARCHIVE("edit-profile"),
     enabled: true,
     requiredRole: "owner",

@@ -125,7 +125,7 @@ ok("create text payload carries metadata.body",
 {
   const axios = makeAxiosMock();
   const client = createVerseResourcesClient(axios);
-  await client.listResources(601, { q: "notes", resource_type: "link", visibility: "public", includeArchived: true });
+  await client.listResources(601, { q: "notes", resource_type: "link", visibility: "public", includeArchived: true, limit: 24, cursor: "next-page" });
   const call = axios.calls.at(-1);
   ok("list resources calls GET /verses/:id/resources",
     call.method === "GET" && call.url === "/verses/601/resources");
@@ -134,6 +134,8 @@ ok("create text payload carries metadata.body",
       && call.config.params.resource_type === "link"
       && call.config.params.visibility === "public"
       && call.config.params.includeArchived === true
+      && call.config.params.limit === 24
+      && call.config.params.cursor === "next-page"
       && !(unsupportedVisibility in call.config.params));
 }
 

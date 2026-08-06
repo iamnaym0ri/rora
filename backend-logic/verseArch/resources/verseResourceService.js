@@ -54,6 +54,11 @@ import {
   RESOURCE_SCOPE_TYPES,
   scopeRequiresId,
 } from "./verseResourceSchemas.js";
+import {
+  decodeResourceListCursor,
+  encodeResourceListCursor,
+  resourceListCursorFingerprint,
+} from "./verseResourcePagination.js";
 
 const RESOURCE_BUCKET = process.env.SUPABASE_MEDIA_BUCKET || "rora-media";
 
@@ -316,6 +321,13 @@ export async function listResources(ctxInput, rawFilters = {}, db = supabase) {
   const parsed = validateListFilters(rawFilters);
   if (!parsed.ok) return fail(parsed.code, parsed.error, 422);
   const filters = parsed.value;
+  const bindingFingerprint = resourceListCursorFingerprint({
+    verseId: loaded.verseId,
+    userId: loaded.context.userId,
+    filters,
+  });
+  const decodedCursor = decodeResourceListCursor(filters.cursor, bindingFingerprint);
+  if (!decodedCursor.ok) return fail(decodedCursor.code, decodedCursor.error, 422);
 
   const readSpec = applyResourceVisibilityFilter(loaded.context, filters);
   if (readSpec.allowedVisibilities.length === 0) {
@@ -333,6 +345,7 @@ export async function listResources(ctxInput, rawFilters = {}, db = supabase) {
     if (resourceIds.length === 0) return { ok: true, resources: [], viewer: shapeViewer(loaded.context) };
   }
 
+  const pageSize = filters.limit || 50;
   const rows = await model.listResourcesForVerse(
     {
       verseId: loaded.verseId,
@@ -342,17 +355,27 @@ export async function listResources(ctxInput, rawFilters = {}, db = supabase) {
       q: filters.q || null,
       includeRemoved: false,
       resourceIds,
-      limit: filters.limit || 50,
+      limit: pageSize + 1,
+      beforeCreatedAt: decodedCursor.value?.createdAt || null,
+      beforeId: decodedCursor.value?.id || null,
     },
     db
   );
 
   // Final per-row permission pass (defense in depth over the query filter).
-  const resources = rows
+  const visibleRows = rows
     .filter((row) => canViewResource(loaded.context, row))
-    .map((row) => shapeResource(row, { context: loaded.context }));
+    .slice(0, pageSize);
+  const resources = visibleRows.map((row) => shapeResource(row, { context: loaded.context }));
+  const last = visibleRows[visibleRows.length - 1];
 
-  return { ok: true, resources, viewer: shapeViewer(loaded.context) };
+  return {
+    ok: true,
+    resources,
+    nextCursor: rows.length > pageSize && last ? encodeResourceListCursor(last, bindingFingerprint) : null,
+    meta: { countKind: "loaded", loaded: resources.length, pageSize },
+    viewer: shapeViewer(loaded.context),
+  };
 }
 
 export async function getResource(ctxInput, resourceId, db = supabase) {

@@ -42,6 +42,7 @@ export const READER_FIELD_KEYS = Object.freeze([
   "topic",
   "topicKey",
   "featured",
+  "archivedAt",
   "publishedAt",
   "resourceIds",
   "coverResourceId",
@@ -160,6 +161,14 @@ export function normalizeReaderMetadata(raw, ctx = {}) {
   if (has("featured")) reader.featured = toBool(input.featured);
   else if (existing) reader.featured = toBool(existing.featured);
   else reader.featured = false;
+
+  // archivedAt is a server-owned soft-lifecycle coordinate. Clients cannot
+  // create or change it through the generic metadata normalizer, but update
+  // normalization must preserve an existing value byte-for-byte. The typed
+  // Reader lifecycle RPC is the only writer for this field.
+  if (mode === "update" && existing && existing.archivedAt) {
+    reader.archivedAt = normalizeIsoDate(existing.archivedAt, null);
+  }
 
   // publishedAt — ISO. Defaults to now on create; preserved on update.
   if (has("publishedAt")) {
@@ -305,6 +314,7 @@ export function projectReaderMetadata(metadata) {
     topic: trimStr(reader.topic) || null,
     topicKey: trimStr(reader.topicKey) || null,
     featured: toBool(reader.featured),
+    archivedAt: reader.archivedAt || null,
     publishedAt: reader.publishedAt || null,
     resourceIds: Array.isArray(reader.resourceIds) ? reader.resourceIds.map(String) : [],
     coverResourceId: reader.coverResourceId ? String(reader.coverResourceId) : null,

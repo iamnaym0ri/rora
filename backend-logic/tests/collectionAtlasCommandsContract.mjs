@@ -185,7 +185,7 @@ assert("[showcase] still uses SHOWCASE_RUNTIME_ACTION (not the atlas intent)",
   && showcaseProvider.buildCommands({ recipeKey: "showcase_wall", capabilities: {} }).every((c) => c.intent !== "COLLECTION_ATLAS_RUNTIME_ACTION"));
 assert("[nav] Reader + Showcase runtime bridges remain present",
   navSrc.includes('case "READER_RUNTIME_ACTION"') && navSrc.includes('case "SHOWCASE_RUNTIME_ACTION"')
-  && navSrc.includes('new CustomEvent("rora:reader-action"') && navSrc.includes('new CustomEvent("rora:showcase-action"'));
+  && navSrc.includes("dispatchRecipeRuntimeAction") && navSrc.includes('new CustomEvent("rora:showcase-action"'));
 
 // ─── Summary ────────────────────────────────────────────────────────────────
 const total = passed + failed;

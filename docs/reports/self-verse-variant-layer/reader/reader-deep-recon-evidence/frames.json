@@ -1,0 +1,413 @@
+{
+  "generatedAt": "2026-08-04T21:33:51.137Z",
+  "frames": [
+    {
+      "file": "archive-owner-320.png",
+      "source": "fixture",
+      "viewport": "320",
+      "surface": "archive/home",
+      "state": "healthy populated",
+      "viewer": "owner"
+    },
+    {
+      "file": "archive-owner-390.png",
+      "source": "fixture",
+      "viewport": "390",
+      "surface": "archive/home",
+      "state": "healthy populated",
+      "viewer": "owner"
+    },
+    {
+      "file": "archive-owner-768.png",
+      "source": "fixture",
+      "viewport": "768",
+      "surface": "archive/home",
+      "state": "healthy populated",
+      "viewer": "owner"
+    },
+    {
+      "file": "archive-owner-1024.png",
+      "source": "fixture",
+      "viewport": "1024",
+      "surface": "archive/home",
+      "state": "healthy populated",
+      "viewer": "owner"
+    },
+    {
+      "file": "archive-owner-1280.png",
+      "source": "fixture",
+      "viewport": "1280",
+      "surface": "archive/home",
+      "state": "healthy populated",
+      "viewer": "owner"
+    },
+    {
+      "file": "archive-owner-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "archive/home",
+      "state": "healthy populated",
+      "viewer": "owner"
+    },
+    {
+      "file": "archive-owner-zoom_200.png",
+      "source": "fixture",
+      "viewport": "zoom_200",
+      "surface": "archive/home",
+      "state": "healthy populated",
+      "viewer": "owner"
+    },
+    {
+      "file": "reading-320.png",
+      "source": "fixture",
+      "viewport": "320",
+      "surface": "reading/work view",
+      "state": "with attached references",
+      "viewer": "owner"
+    },
+    {
+      "file": "reading-390.png",
+      "source": "fixture",
+      "viewport": "390",
+      "surface": "reading/work view",
+      "state": "with attached references",
+      "viewer": "owner"
+    },
+    {
+      "file": "reading-768.png",
+      "source": "fixture",
+      "viewport": "768",
+      "surface": "reading/work view",
+      "state": "with attached references",
+      "viewer": "owner"
+    },
+    {
+      "file": "reading-1024.png",
+      "source": "fixture",
+      "viewport": "1024",
+      "surface": "reading/work view",
+      "state": "with attached references",
+      "viewer": "owner"
+    },
+    {
+      "file": "reading-1280.png",
+      "source": "fixture",
+      "viewport": "1280",
+      "surface": "reading/work view",
+      "state": "with attached references",
+      "viewer": "owner"
+    },
+    {
+      "file": "reading-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "reading/work view",
+      "state": "with attached references",
+      "viewer": "owner"
+    },
+    {
+      "file": "reading-zoom_200.png",
+      "source": "fixture",
+      "viewport": "zoom_200",
+      "surface": "reading/work view",
+      "state": "with attached references",
+      "viewer": "owner"
+    },
+    {
+      "file": "reading-paper-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "reading/work view (Paper)",
+      "state": "paper mode",
+      "viewer": "owner"
+    },
+    {
+      "file": "reading-paper-390.png",
+      "source": "fixture",
+      "viewport": "390",
+      "surface": "reading/work view (Paper)",
+      "state": "paper mode",
+      "viewer": "owner"
+    },
+    {
+      "file": "references-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "References",
+      "state": "5 resources, all types",
+      "viewer": "owner"
+    },
+    {
+      "file": "about-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "About/author",
+      "state": "owner",
+      "viewer": "owner"
+    },
+    {
+      "file": "references-768.png",
+      "source": "fixture",
+      "viewport": "768",
+      "surface": "References",
+      "state": "5 resources, all types",
+      "viewer": "owner"
+    },
+    {
+      "file": "about-768.png",
+      "source": "fixture",
+      "viewport": "768",
+      "surface": "About/author",
+      "state": "owner",
+      "viewer": "owner"
+    },
+    {
+      "file": "references-390.png",
+      "source": "fixture",
+      "viewport": "390",
+      "surface": "References",
+      "state": "5 resources, all types",
+      "viewer": "owner"
+    },
+    {
+      "file": "about-390.png",
+      "source": "fixture",
+      "viewport": "390",
+      "surface": "About/author",
+      "state": "owner",
+      "viewer": "owner"
+    },
+    {
+      "file": "references-empty-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "References",
+      "state": "no references",
+      "viewer": "owner"
+    },
+    {
+      "file": "references-filter-empty-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "References",
+      "state": "zero-result filter",
+      "viewer": "owner"
+    },
+    {
+      "file": "composer-empty-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "new work/editor",
+      "state": "empty, publish disabled",
+      "viewer": "owner"
+    },
+    {
+      "file": "composer-invalid-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "new work/editor",
+      "state": "blank title (validation)",
+      "viewer": "owner"
+    },
+    {
+      "file": "composer-empty-768.png",
+      "source": "fixture",
+      "viewport": "768",
+      "surface": "new work/editor",
+      "state": "empty, publish disabled",
+      "viewer": "owner"
+    },
+    {
+      "file": "composer-empty-390.png",
+      "source": "fixture",
+      "viewport": "390",
+      "surface": "new work/editor",
+      "state": "empty, publish disabled",
+      "viewer": "owner"
+    },
+    {
+      "file": "empty-owner-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "archive/home",
+      "state": "first-use empty archive",
+      "viewer": "owner"
+    },
+    {
+      "file": "empty-owner-768.png",
+      "source": "fixture",
+      "viewport": "768",
+      "surface": "archive/home",
+      "state": "first-use empty archive",
+      "viewer": "owner"
+    },
+    {
+      "file": "empty-owner-390.png",
+      "source": "fixture",
+      "viewport": "390",
+      "surface": "archive/home",
+      "state": "first-use empty archive",
+      "viewer": "owner"
+    },
+    {
+      "file": "empty-visitor-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "archive/home",
+      "state": "empty archive",
+      "viewer": "public visitor"
+    },
+    {
+      "file": "single-work-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "archive/home",
+      "state": "one work",
+      "viewer": "owner"
+    },
+    {
+      "file": "dense-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "archive/home",
+      "state": "40-work dense archive",
+      "viewer": "owner"
+    },
+    {
+      "file": "dense-390.png",
+      "source": "fixture",
+      "viewport": "390",
+      "surface": "archive/home",
+      "state": "40-work dense archive",
+      "viewer": "owner"
+    },
+    {
+      "file": "long-content-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "archive/home",
+      "state": "long archive name + description + long work title",
+      "viewer": "owner"
+    },
+    {
+      "file": "long-content-768.png",
+      "source": "fixture",
+      "viewport": "768",
+      "surface": "archive/home",
+      "state": "long archive name + description + long work title",
+      "viewer": "owner"
+    },
+    {
+      "file": "long-content-390.png",
+      "source": "fixture",
+      "viewport": "390",
+      "surface": "archive/home",
+      "state": "long archive name + description + long work title",
+      "viewer": "owner"
+    },
+    {
+      "file": "long-content-320.png",
+      "source": "fixture",
+      "viewport": "320",
+      "surface": "archive/home",
+      "state": "long archive name + description + long work title",
+      "viewer": "owner"
+    },
+    {
+      "file": "setup-0of7-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "setup/readiness",
+      "state": "0 of 7 complete, empty archive",
+      "viewer": "owner"
+    },
+    {
+      "file": "setup-stale-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "setup/readiness",
+      "state": "populated archive, checklist still 0/7",
+      "viewer": "owner"
+    },
+    {
+      "file": "setup-partial-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "setup/readiness",
+      "state": "1 of 7 complete",
+      "viewer": "owner"
+    },
+    {
+      "file": "error-feed-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "archive/home",
+      "state": "recoverable feed error",
+      "viewer": "owner"
+    },
+    {
+      "file": "loading-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "archive/home",
+      "state": "loading works + references",
+      "viewer": "owner"
+    },
+    {
+      "file": "resource-denied-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "References",
+      "state": "resource access denied (403)",
+      "viewer": "owner"
+    },
+    {
+      "file": "note-overlay-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "text-note overlay",
+      "state": "open",
+      "viewer": "owner"
+    },
+    {
+      "file": "note-overlay-after-escape-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "text-note overlay",
+      "state": "after Escape keypress",
+      "viewer": "owner"
+    },
+    {
+      "file": "keyboard-focus-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "archive/home",
+      "state": "keyboard focus (22 tabs)",
+      "viewer": "owner"
+    },
+    {
+      "file": "reduced-motion-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "archive/home",
+      "state": "prefers-reduced-motion: reduce",
+      "viewer": "owner"
+    },
+    {
+      "file": "archive-member-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "archive/home",
+      "state": "public projection",
+      "viewer": "member"
+    },
+    {
+      "file": "archive-visitor-1440.png",
+      "source": "fixture",
+      "viewport": "1440",
+      "surface": "archive/home",
+      "state": "public projection",
+      "viewer": "visitor"
+    }
+  ]
+}

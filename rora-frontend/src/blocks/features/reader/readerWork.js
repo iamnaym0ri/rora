@@ -65,6 +65,7 @@ function bodyText(post) {
   return String(
     post?.text ||
     post?.content ||
+    post?.body ||
     // Feed V2 / self-verse pool RPC + get_verse_post return the body-lite under
     // `text_content` (snake_case). Without this the Reader View showed no body
     // and fell back to repeating the abstract.
@@ -121,6 +122,7 @@ export function normalizeWork(post) {
     topic,
     topicKey,
     featured: Boolean(reader.featured),
+    archivedAt: reader.archivedAt || null,
     publishedAt,
     resourceIds,
     coverResourceId: reader.coverResourceId ? String(reader.coverResourceId) : null,

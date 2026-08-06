@@ -327,6 +327,8 @@ export async function listResourcesForVerse(
     includeRemoved = false,
     resourceIds = null,
     limit = 50,
+    beforeCreatedAt = null,
+    beforeId = null,
   },
   db = supabase
 ) {
@@ -348,7 +350,14 @@ export async function listResourcesForVerse(
     query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%`);
   }
 
-  query = query.order("created_at", { ascending: false }).limit(Math.min(Number(limit) || 50, 100));
+  if (beforeCreatedAt && beforeId) {
+    query = query.or(`created_at.lt.${beforeCreatedAt},and(created_at.eq.${beforeCreatedAt},id.lt.${beforeId})`);
+  }
+
+  query = query
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(Math.min(Number(limit) || 50, 101));
 
   const { data, error } = await query;
   if (error) {

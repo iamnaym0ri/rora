@@ -87,6 +87,10 @@ export function buildListResourceParams(filters = {}) {
   if (RESOURCE_VISIBILITIES.includes(filters.visibility)) params.visibility = filters.visibility;
   if (RESOURCE_STATUSES.includes(filters.status)) params.status = filters.status;
   if (filters.includeArchived === true) params.includeArchived = true;
+  if (Number.isInteger(Number(filters.limit)) && Number(filters.limit) > 0) {
+    params.limit = Math.min(100, Number(filters.limit));
+  }
+  if (typeof filters.cursor === "string" && filters.cursor.trim()) params.cursor = filters.cursor.trim();
   if (isAllowedResourceScope(filters.scope_type)) {
     params.scope_type = filters.scope_type;
     if (filters.scope_id != null && String(filters.scope_id).trim()) params.scope_id = String(filters.scope_id);
@@ -175,8 +179,9 @@ export function resourceErrorInfo(error) {
 export function createVerseResourcesClient(axiosClient) {
   if (!axiosClient) throw new Error("axiosClient is required");
   return {
-    async listResources(verseId, filters = {}) {
+    async listResources(verseId, filters = {}, requestConfig = {}) {
       const res = await axiosClient.get(`/verses/${enc(verseId)}/resources`, {
+        ...requestConfig,
         params: buildListResourceParams(filters),
       });
       return res.data || {};

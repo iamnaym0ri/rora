@@ -36,6 +36,7 @@ import { useTrackerChangeIndicator } from "./verses/aestheticTrackerSignal.js";
 // is never applied as configuration.
 import { useVerseConfigInvalidation } from "./verses/configInvalidation/useVerseConfigInvalidation.js";
 import { HUB_HISTORY_STATE_KEY } from "./blocks/features/channel-hub/runtime/semanticNavigation.js";
+import { READER_HISTORY_STATE_KEY } from "./blocks/features/reader/readerRuntimeModel.js";
 // Channel Hub Profile Overlay V1 — the canonical recipe-owned member profile.
 import {
   ChannelHubProfileHost,
@@ -51,6 +52,7 @@ import {
   isLegacyChannelHubDesignIntentRetired,
 } from "./main/utils/channelHubDesignAuthority.js";
 import { DESIGN_STUDIO_SHELL } from "./main/utils/designStudioOverlayShell.mjs";
+import { dispatchRecipeRuntimeAction } from "./commands/recipeRuntimeActionRegistry.js";
 import "./verses/aestheticPhone/verse-aesthetic-phone.css";
 import "./verseNav.css";
 
@@ -457,6 +459,21 @@ export default function VerseNav() {
   }, [routeState]);
 
   const navigate = useNavigate();
+  // Persist router state at the CURRENT location without changing it.
+  //
+  // These calls used to use `navigate(".", { relative: "path" })`, which
+  // resolves to the pathname alone and therefore silently dropped the query
+  // string. Any recipe that owns URL state (Reader's section/topic/work
+  // coordinates) had its deep links erased on mount by the verseId/verseType
+  // sync effect below, so direct entry and refresh could not restore state.
+  // The search string is part of "where we already are" and must survive a
+  // state-only replace.
+  const replaceRouteLocationState = useCallback((nextState) => {
+    navigate(
+      { pathname: window.location.pathname, search: window.location.search, hash: window.location.hash },
+      { replace: true, state: nextState },
+    );
+  }, [navigate]);
   const [isTabletViewport, setIsTabletViewport] = useState(false);
   const [shareSheetTarget, setShareSheetTarget] = useState(null);
 
@@ -783,6 +800,10 @@ export default function VerseNav() {
       // floor/channel history. Let the scoped owner reproduce them; only an
       // unstamped Back remains subject to the Verse-global exit guard.
       if (event?.state?.[HUB_HISTORY_STATE_KEY] === true) return;
+      // Reader's section/topic/work coordinates are real in-Verse history owned
+      // by the Reader Runtime Model, on the same contract as the Hub's entries
+      // above. An unstamped Back remains subject to the Verse-global exit seal.
+      if (event?.state?.[READER_HISTORY_STATE_KEY] === true) return;
       // Absorb the Back press by re-parking the guard. Because the guard URL is
       // always the current in-verse URL, this can't bounce the user to the hub.
       parkGuard();
@@ -868,8 +889,8 @@ export default function VerseNav() {
       }));
     }
     // Clear the state flag so refresh doesn't re-trigger the handoff.
-    navigate(location.pathname, { replace: true, state: {} });
-  }, [rawPayload, location.state?.freshCreation, location.state?.recipeKey, resolvedVerseId, navigate, location.pathname, verseManifest]);
+    replaceRouteLocationState({});
+  }, [rawPayload, location.state?.freshCreation, location.state?.recipeKey, resolvedVerseId, replaceRouteLocationState, location.pathname, verseManifest]);
 
   const subAccnt = subAccState;
   const currentUserRole = subAccnt?.membership?.role ?? null;
@@ -891,8 +912,8 @@ export default function VerseNav() {
     };
     routeStateRef.current = nextState;
     setRouteState(nextState);
-    navigate(".", { replace: true, state: nextState, relative: "path" });
-  }, [canonicalVerseType, navigate, resolvedVerseId]);
+    replaceRouteLocationState(nextState);
+  }, [canonicalVerseType, replaceRouteLocationState, resolvedVerseId]);
   const patchUserSubAccount = useCallback((updater) => {
     setSubAccState((prev) => {
       if (!prev) return prev;
@@ -1265,9 +1286,9 @@ export default function VerseNav() {
       setRouteState(merged);
 
       // ✅ also persist into location.state (optional but consistent)
-      navigate(".", { replace: true, state: merged, relative: "path" });
+      replaceRouteLocationState(merged);
     },
-    [navigate, resolvedVerseId]
+    [replaceRouteLocationState, resolvedVerseId]
   );
 
   const buildAestheticTabletCenterOverride = useCallback(
@@ -1545,8 +1566,8 @@ export default function VerseNav() {
 
     routeStateRef.current = nextState;
     setRouteState(nextState);
-    navigate(".", { replace: true, state: nextState, relative: "path" });
-  }, [isAestheticTablet, navigate, rawPayload]);
+    replaceRouteLocationState(nextState);
+  }, [isAestheticTablet, replaceRouteLocationState, rawPayload]);
 
   useEffect(() => {
     if (isMessagesPath(location.pathname)) return;
@@ -1608,8 +1629,8 @@ export default function VerseNav() {
     };
     routeStateRef.current = nextState;
     setRouteState(nextState);
-    navigate(".", { replace: true, state: nextState, relative: "path" });
-  }, [location.pathname, verseManifest?.recipe?.key, verseRooms, navigate]);
+    replaceRouteLocationState(nextState);
+  }, [location.pathname, verseManifest?.recipe?.key, verseRooms, replaceRouteLocationState]);
 
   useEffect(() => {
     if (!isSettingsPath(location.pathname)) return;
@@ -1619,8 +1640,8 @@ export default function VerseNav() {
 
     routeStateRef.current = cleaned;
     setRouteState(cleaned);
-    navigate(".", { replace: true, state: cleaned, relative: "path" });
-  }, [location.pathname, navigate, normalizeSettingsRouteState]);
+    replaceRouteLocationState(cleaned);
+  }, [location.pathname, replaceRouteLocationState, normalizeSettingsRouteState]);
 
   const handleIntent = useCallback(async (intent) => {
     if (!intent?.type) {
@@ -3331,19 +3352,15 @@ export default function VerseNav() {
         }
 
         case "READER_RUNTIME_ACTION": {
-          // control-plane/command-provider-architecture — Reader recipe commands
-          // (editorial_journal.reader) act on inline archive views that live
-          // inside readerArchiveBlock (new work / references / topics / about /
-          // setup / share). There is no action sheet to open; this intent is an
-          // honest bridge that forwards the action to the mounted archive as a
-          // `rora:reader-action` window event. The block switches its own view.
-          // If the archive isn't mounted (wrong route), the event simply no-ops.
-          if (typeof window === "undefined") break;
           const readerAction = String(payload?.action || "").trim();
-          if (!readerAction) break;
-          window.dispatchEvent(
-            new CustomEvent("rora:reader-action", { detail: { ...payload, action: readerAction } }),
-          );
+          if (!readerAction || !resolvedVerseId) break;
+          const result = dispatchRecipeRuntimeAction({
+            recipeKey: "reader",
+            verseId: resolvedVerseId,
+            action: readerAction,
+            payload,
+          });
+          if (!result.handled) toast.error("That Reader action is not available right now.");
           break;
         }
 
@@ -4561,7 +4578,7 @@ export default function VerseNav() {
           // ✅ commit
           routeStateRef.current = next;
           setRouteState(next);
-          navigate(".", { replace: true, state: next, relative: "path" });
+          replaceRouteLocationState(next);
 
           break;
         }
@@ -4874,7 +4891,7 @@ export default function VerseNav() {
           const nextState = buildSettingsRouteState(cur, { sectionId });
           routeStateRef.current = nextState;
           setRouteState(nextState);
-          navigate(".", { replace: true, state: nextState, relative: "path" });
+          replaceRouteLocationState(nextState);
           break;
         }
 

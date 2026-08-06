@@ -15,6 +15,12 @@
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import * as verseModel from "../verseModel.js";
+import {
+  evaluateSelfVersePostVisibility,
+  normalizeSelfVersePostVisibility,
+} from "./selfVerseVisibilityPolicy.js";
+
+export { evaluateSelfVersePostVisibility, normalizeSelfVersePostVisibility } from "./selfVerseVisibilityPolicy.js";
 
 const PREDEFINED_AESTHETICS_TYPE = "aesthetics";
 
@@ -28,6 +34,99 @@ function coerceVerseId(value) {
   const n = Number(value);
   if (!Number.isFinite(n) || n <= 0) return null;
   return n;
+}
+
+async function resolveSelfVerseViewer({ userId, viewerSubaccountId, verseId }) {
+  const numericUser = Number(userId);
+  const numericVerse = coerceVerseId(verseId);
+  const numericSubaccount = Number(viewerSubaccountId);
+  if (!numericVerse || !Number.isFinite(numericUser) || numericUser <= 0) return null;
+
+  const [verse, membership] = await Promise.all([
+    verseModel.fetchVerseById(numericVerse),
+    verseModel.fetchActiveMembership(numericVerse, numericUser),
+  ]);
+  if (!verse || verse.is_predefined === true || !membership) return null;
+  if (
+    Number.isFinite(numericSubaccount)
+    && numericSubaccount > 0
+    && Number(membership.subaccount_id) !== numericSubaccount
+  ) {
+    return null;
+  }
+  return {
+    userId: numericUser,
+    ownerUserId: Number(verse.owner_user_id),
+    isActiveMember: true,
+    membership,
+    verse,
+  };
+}
+
+async function fetchScopedPostRows({ verseId, postIds }) {
+  const ids = [...new Set((postIds || []).map(Number).filter((id) => Number.isSafeInteger(id) && id > 0))];
+  if (!ids.length) return [];
+  const rows = [];
+  // Keep PostgREST URLs bounded. This remains a fixed-size batch query, never
+  // a per-card lookup.
+  for (let offset = 0; offset < ids.length; offset += 400) {
+    const { data, error } = await supabase
+      .from("rora_posts")
+      .select("id, user_id, verse_id, visibility, metadata, updated_at")
+      .eq("verse_id", String(verseId))
+      .in("id", ids.slice(offset, offset + 400));
+    if (error) throw error;
+    rows.push(...(data || []));
+  }
+  return rows;
+}
+
+/**
+ * Central self-Verse list boundary. Visibility and Reader soft lifecycle are
+ * resolved before ranking, enrichment, totals, cursors, or Resource hydration.
+ */
+export async function filterSelfVersePostsByVisibility({
+  posts,
+  userId,
+  viewerSubaccountId,
+  verseId,
+  includeArchivedOwner = false,
+}) {
+  const source = Array.isArray(posts) ? posts : [];
+  if (!source.length) return [];
+  const viewer = await resolveSelfVerseViewer({ userId, viewerSubaccountId, verseId });
+  if (!viewer) return [];
+  const rows = await fetchScopedPostRows({ verseId, postIds: source.map((post) => post?.id) });
+  const rowById = new Map(rows.map((row) => [String(row.id), row]));
+  const visible = [];
+  for (const post of source) {
+    const row = rowById.get(String(post?.id));
+    if (!row) continue;
+    const decision = evaluateSelfVersePostVisibility(row, viewer, { includeArchivedOwner });
+    if (!decision.canView) continue;
+    visible.push({ ...post, ...row });
+  }
+  return visible;
+}
+
+/**
+ * Central single-item/deep-open boundary. A denied, missing, cross-Verse, or
+ * unavailable item returns the same null result.
+ */
+export async function fetchAuthorizedSelfVersePost({
+  userId,
+  viewerSubaccountId,
+  verseId,
+  postId,
+  includeArchivedOwner = false,
+}) {
+  const viewer = await resolveSelfVerseViewer({ userId, viewerSubaccountId, verseId });
+  if (!viewer) return null;
+  const rows = await fetchScopedPostRows({ verseId, postIds: [postId] });
+  const row = rows[0] || null;
+  if (!row) return null;
+  const decision = evaluateSelfVersePostVisibility(row, viewer, { includeArchivedOwner });
+  return decision.canView ? row : null;
 }
 
 /**
@@ -154,7 +253,12 @@ export async function fetchSelfVerseFeedPool({ userId, viewerSubaccountId, verse
   );
 
   if (error) throw error;
-  return data || [];
+  return filterSelfVersePostsByVisibility({
+    posts: data || [],
+    userId: numericUser,
+    viewerSubaccountId: numericSub,
+    verseId: numericVerse,
+  });
 }
 
 /**

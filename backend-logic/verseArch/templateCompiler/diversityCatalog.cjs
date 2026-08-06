@@ -1336,7 +1336,6 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
         },
         setupChecklist: [
           { key: 'add-archive-description', label: 'Add archive description', hint: 'Tell readers what this archive preserves or publishes.', intent: 'OPEN_READER_ARCHIVE_SETTINGS', phase: '3' },
-          { key: 'complete-author-bio', label: 'Complete author bio', hint: 'Add the curator or author identity for this Reader.', intent: 'OPEN_PROFILE_EDITOR', phase: '3' },
           { key: 'choose-topics', label: 'Choose topics', hint: 'Start with a few categories so the archive feels organized.', intent: 'OPEN_READER_TOPICS', phase: '3' },
           { key: 'publish-first-work', label: 'Publish first work', hint: 'Add the first essay, paper entry, note, or archive record.', intent: 'OPEN_READER_WORK_COMPOSER', phase: '3' },
           { key: 'add-first-reference', label: 'Add first reference', hint: 'Add a PDF, source link, text note, or file to the Reference Shelf.', intent: 'OPEN_RESOURCE_CREATE', phase: '3' },
@@ -1370,7 +1369,6 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             readerTopics: ['Papers', 'Sources', 'Notes', 'Literature', 'Reports'],
             firstRunTasks: [
               { key: 'add-archive-description', label: 'Add archive description', hint: 'Tell readers what this archive preserves or publishes.', intent: 'OPEN_READER_ARCHIVE_SETTINGS', done: false },
-              { key: 'complete-author-bio', label: 'Complete author bio', hint: 'Add the curator or author identity for this Reader.', intent: 'OPEN_PROFILE_EDITOR', done: false },
               { key: 'choose-topics', label: 'Choose topics', hint: 'Start with a few categories so the archive feels organized.', intent: 'OPEN_READER_TOPICS', done: false },
               { key: 'publish-first-work', label: 'Publish first work', hint: 'Add the first essay, paper entry, note, or archive record.', intent: 'OPEN_READER_WORK_COMPOSER', done: false },
               { key: 'add-first-reference', label: 'Add first reference', hint: 'Add a PDF, source link, text note, or file to the Reference Shelf.', intent: 'OPEN_RESOURCE_CREATE', done: false },
@@ -1386,7 +1384,6 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             readerTopics: ['Essays', 'Letters', 'Reviews', 'Field Notes', 'Updates'],
             firstRunTasks: [
               { key: 'add-archive-description', label: 'Add archive description', hint: 'Tell readers what this archive preserves or publishes.', intent: 'OPEN_READER_ARCHIVE_SETTINGS', done: false },
-              { key: 'complete-author-bio', label: 'Complete author bio', hint: 'Add the curator or author identity for this Reader.', intent: 'OPEN_PROFILE_EDITOR', done: false },
               { key: 'choose-topics', label: 'Choose topics', hint: 'Start with a few categories so the archive feels organized.', intent: 'OPEN_READER_TOPICS', done: false },
               { key: 'publish-first-work', label: 'Publish first work', hint: 'Add the first essay, paper entry, note, or archive record.', intent: 'OPEN_READER_WORK_COMPOSER', done: false },
               { key: 'add-first-reference', label: 'Add first reference', hint: 'Add a PDF, source link, text note, or file to the Reference Shelf.', intent: 'OPEN_RESOURCE_CREATE', done: false },
@@ -1402,7 +1399,6 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             readerTopics: ['Documentation', 'Decisions', 'References', 'Reports', 'Changelog'],
             firstRunTasks: [
               { key: 'add-archive-description', label: 'Add archive description', hint: 'Tell readers what this archive preserves or publishes.', intent: 'OPEN_READER_ARCHIVE_SETTINGS', done: false },
-              { key: 'complete-author-bio', label: 'Complete author bio', hint: 'Add the curator or author identity for this Reader.', intent: 'OPEN_PROFILE_EDITOR', done: false },
               { key: 'choose-topics', label: 'Choose topics', hint: 'Start with a few categories so the archive feels organized.', intent: 'OPEN_READER_TOPICS', done: false },
               { key: 'publish-first-work', label: 'Publish first work', hint: 'Add the first essay, paper entry, note, or archive record.', intent: 'OPEN_READER_WORK_COMPOSER', done: false },
               { key: 'add-first-reference', label: 'Add first reference', hint: 'Add a PDF, source link, text note, or file to the Reference Shelf.', intent: 'OPEN_RESOURCE_CREATE', done: false },

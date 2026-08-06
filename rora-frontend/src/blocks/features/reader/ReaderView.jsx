@@ -20,6 +20,7 @@ import { useMemo } from "react";
 import {
   ArrowLeft, Share2, BookOpen, FileText, Link2, File, Image as ImageIcon,
   Newspaper, Quote, Lock, Users,
+  PenLine, Archive, RotateCcw, Loader2,
 } from "lucide-react";
 import { formatWorkDate, readingMinutes } from "./readerWork.js";
 
@@ -38,10 +39,10 @@ function resourceType(resource) {
 function VisibilityTag({ visibility }) {
   const v = String(visibility || "public").toLowerCase();
   if (v === "owner_only" || v === "private") {
-    return <span className="rd-vis private"><Lock size={12} strokeWidth={1.8} /> Private</span>;
+    return <span className="rd-vis private"><Lock size={12} strokeWidth={1.8} aria-hidden="true" /> Private</span>;
   }
   if (v === "members" || v === "followers") {
-    return <span className="rd-vis members"><Users size={12} strokeWidth={1.8} /> Members</span>;
+    return <span className="rd-vis members"><Users size={12} strokeWidth={1.8} aria-hidden="true" /> Members</span>;
   }
   return null;
 }
@@ -52,8 +53,9 @@ function ResourceRow({ resource, onOpen }) {
   const title = String(resource?.title || resource?.label || "Reference").trim();
   const desc = String(resource?.description || "").trim();
   return (
-    <button type="button" className="rd-ref" onClick={() => onOpen && onOpen(resource)}>
-      <span className={`ic ${type}`}><Icon size={18} strokeWidth={1.7} /></span>
+    <button type="button" className="rd-ref" aria-label={desc ? `${title} — ${desc}` : title}
+      onClick={() => onOpen && onOpen(resource)}>
+      <span className={`ic ${type}`} aria-hidden="true"><Icon size={18} strokeWidth={1.7} /></span>
       <span className="info">
         <span className="t">{title}</span>
         <span className="d">{desc || type.toUpperCase()}</span>
@@ -72,6 +74,10 @@ export default function ReaderView({
   onOpenResource,
   paperMode = false,
   onTogglePaper,
+  onEdit,
+  onArchive,
+  onRestore,
+  mutationPending = false,
   backLabel = "Back to archive",
 }) {
   const bodyParas = useMemo(() => {
@@ -90,18 +96,42 @@ export default function ReaderView({
     <article className={`rd-readerview${paperMode ? " paper" : ""}`} data-role="reader-view">
       <div className="rd-rv-bar">
         <button type="button" className="rd-rv-back" onClick={() => onBack && onBack()}>
-          <ArrowLeft size={15} strokeWidth={1.8} /> {backLabel}
+          <ArrowLeft size={15} strokeWidth={1.8} aria-hidden="true" /> {backLabel}
         </button>
         <span className="sp" />
+        {work.archivedAt ? <span className="rd-vis private rd-rv-archived">
+          <Archive size={12} strokeWidth={1.8} aria-hidden="true" /> Archived
+        </span> : null}
         {onTogglePaper ? (
           <div className="rd-seg sm" role="group" aria-label="Reading mode">
-            <button type="button" className={paperMode ? "" : "on"} onClick={() => onTogglePaper(false)}>Ink</button>
-            <button type="button" className={paperMode ? "on" : ""} onClick={() => onTogglePaper(true)}>Paper</button>
+            <button type="button" className={paperMode ? "" : "on"} aria-pressed={!paperMode}
+              onClick={() => onTogglePaper(false)}>Ink</button>
+            <button type="button" className={paperMode ? "on" : ""} aria-pressed={paperMode}
+              onClick={() => onTogglePaper(true)}>Paper</button>
           </div>
         ) : null}
         {onShare ? (
           <button type="button" className="rd-ghostbtn" onClick={() => onShare(work)}>
-            <Share2 size={14} strokeWidth={1.8} /> Share
+            <Share2 size={14} strokeWidth={1.8} aria-hidden="true" /> Share
+          </button>
+        ) : null}
+        {onEdit && !work.archivedAt ? (
+          <button type="button" className="rd-ghostbtn" onClick={() => onEdit(work)} disabled={mutationPending}>
+            <PenLine size={14} strokeWidth={1.8} aria-hidden="true" /> Edit
+          </button>
+        ) : null}
+        {onArchive && !work.archivedAt ? (
+          <button type="button" className="rd-ghostbtn" onClick={() => onArchive(work)}
+            disabled={mutationPending} aria-busy={mutationPending || undefined}>
+            {mutationPending ? <Loader2 size={14} className="rd-skel-spin" aria-hidden="true" /> : <Archive size={14} strokeWidth={1.8} aria-hidden="true" />}
+            {mutationPending ? "Working…" : "Archive"}
+          </button>
+        ) : null}
+        {onRestore && work.archivedAt ? (
+          <button type="button" className="rd-ghostbtn" onClick={() => onRestore(work)}
+            disabled={mutationPending} aria-busy={mutationPending || undefined}>
+            {mutationPending ? <Loader2 size={14} className="rd-skel-spin" aria-hidden="true" /> : <RotateCcw size={14} strokeWidth={1.8} aria-hidden="true" />}
+            {mutationPending ? "Working…" : "Restore"}
           </button>
         ) : null}
       </div>
@@ -114,7 +144,7 @@ export default function ReaderView({
 
       <div className="rd-rv-meta">
         <span className="au">
-          <BookOpen size={14} strokeWidth={1.8} />
+          <BookOpen size={14} strokeWidth={1.8} aria-hidden="true" />
           <span className="nm">{work.author?.name || "Curator"}</span>
         </span>
         {published ? <span>{published}</span> : null}
@@ -150,7 +180,7 @@ export default function ReaderView({
 
       {work.sourceLabel ? (
         <div className="rd-rv-source">
-          <Quote size={15} strokeWidth={1.7} />
+          <Quote size={15} strokeWidth={1.7} aria-hidden="true" />
           <span>{work.sourceLabel}</span>
         </div>
       ) : null}

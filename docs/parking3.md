@@ -1,810 +1,1014 @@
-Channel Hub — Design Studio Fleet Binding and Future-Instance Enablement
+ariant Layer — Reader Frontend Stabilization and Accessibility Closure
 
-Execution key: channel_hub_design_studio_fleet_binding_and_default_enablementExecutor: Codex 5.6 SolExecution style: one continuous execution with three internal checkpointsReference Verse: production Verse 151 (chatC)Status at handoff: implementation and bounded production binding authorized; no contract redesign authorized
+Execution key: reader_frontend_stabilization_accessibility_closureExecutor: Claude Code Opus 5Execution shape: one continuous execution, two internal checkpointsScope: Reader frontend/runtime presentation stabilization onlyPredecessor: Reader Canonical Logic and Runtime Closure — GREENSuccessor: owner-directed final Reader visual polish, then Reader Shape Contract + Design Studio integrationDate context: August 2026
 
-1. Outcome
+1. Mission
 
-Complete one bounded operational closure for Channel Hub:
+Stabilize the Reader recipe's frontend now that its canonical backend logic andRuntime Model are GREEN.
 
-Discover every existing Channel Hub Self-Verse and classify its actual recipe-instance and Design Studio binding state.
+This is the bridge between logical closure and the owner's later finalvisual polish. Do not redesign Reader. Preserve its accepted Ink Archiveidentity, layout architecture, information hierarchy, and backend authorities.
 
-Treat Verse 151 as the live reference for the exact currently approved Channel Hub Shape Contract binding.
+The goal is to remove the remaining functional UI, state-presentation,responsive, keyboard, and accessibility defects so the owner can perform asmall subjective polish pass on top of a technically stable surface.
 
-Bind every other eligible existing Channel Hub Verse to that same exact contract identity through the canonical binding authority.
+At completion, Reader should:
 
-Make future eligible Channel Hub recipe instances receive the current approved production binding automatically during canonical creation/activation.
+faithfully expose the newly completed create/edit/feature/archive/restorelifecycle;
 
-Prove that bound owners receive the server-issued Design Studio command and can bootstrap, preview, dry-run, and close the Studio safely.
+show truthful loading, empty, partial-failure, offline, stale, pending,conflict, and success states;
 
-Preserve all exclusions, lifecycle protections, Config Core state, and production isolation.
+preserve dirty drafts and current Runtime Model semantics;
 
-This is not another Channel Hub polish phase. Do not redesign Channel Hub, the profile, the Design Studio, the Command Panel, presets, controls, or the Shape Contract.
+render pagination and URL-backed navigation correctly;
 
-2. Why this execution exists
+expose only actions the server actually authorizes;
 
-Channel Hub is the completed reference recipe for the Design Studio. Verse 151 is already bound and has successfully launched the production Studio. Other existing Channel Hub Verses may still be unbound, suspended, drifted, legacy, or otherwise ineligible. New Channel Hub instances may also be created without an exact binding unless the creation path deliberately stamps one.
+have no known serious/critical accessibility failures;
 
-The desired product truth is:
+have WCAG-compliant essential text and controls;
 
-eligible active Channel Hub recipe instance
-  -> exact approved production Shape Contract binding
-  -> server recognizes the binding
-  -> owner receives the Design Studio command
-  -> Studio bootstrap re-verifies the same exact identity
+have complete keyboard/focus semantics for dialogs and interactive regions;
 
-Eligibility must remain server-owned and fail closed. “Every Channel Hub Verse uses Design Studio” does not authorize browser inference from recipeKey, blanket SQL updates, legacy conversion, or bypassing contract lifecycle checks.
+behave cleanly at desktop, tablet, phone, 200% zoom, reduced motion, andkeyboard-only use;
 
-3. Fresh-context orientation
+retain the current Reader visual character rather than becoming a new design.
 
-Before changing code or production state, read completely:
+Proceed automatically through both internal checkpoints. Pause only if a fixrequires changing canonical backend authority, applying a migration, changingthe Reader product model, altering the responsive architecture, or making asubjective design choice that belongs to the owner's polish phase.
 
-repository AGENTS.md;
+2. Fresh-context reading order
 
-the authoritative Variant Layer blueprint and context documents;
+Do not edit before source recon.
 
-docs/variant-layer/DECISIONS.md;
+Read through EOF and reconcile against executable repository truth:
 
-the latest Channel Hub Shape Contract / DS-R5 reports and closure report;
+AGENTS.md.
 
-the latest Design Studio production, binding-operator, deployment, live-investigation, realignment, and creative-freedom reports;
+docs/variant-layer-docs/variantContext.md.
 
-the Channel Hub contract module(s), production contract registry, recipe-instance model/service, Verse creation path, Design Studio eligibility/bootstrap service, Command descriptor provider, Config Core presentation owner, and binding lifecycle authority;
+docs/blueprint.md, focusing on Reader, recipe runtime, Variant Layer,Command, and responsive/accessibility expectations.
 
-backend-logic/scripts/ops/designStudioBinding.mjs and all tests for inspect/bind/unbind/seal/suspend/resume/rotate;
+docs/variant-layer/DECISIONS.md.
 
-the SQL/schema that durably stores the recipe-instance binding;
+The latest Reader deep-recon report:docs/reports/self-verse-variant-layer/reader/reader-recipe-deep-recon-and-studio-readiness-report.md.
 
-every code path that creates, activates, clones, restores, imports, or backfills a Channel Hub recipe instance.
+Its evidence index and measurement output under the Reader recon evidencedirectory.
 
-Search the repository rather than trusting proposed filenames. Use repository truth for exact paths and field names.
+The Reader logical closure report:docs/reports/self-verse-variant-layer/reader/reader-canonical-logic-runtime-closure-report.md.
 
-3.1 Known reference facts
+All current Reader frontend source, CSS, runtime/controller modules, commandprovider, fixtures, and browser/contract tests.
 
-Verse 151 is a real active Channel Hub Self-Verse and its Design Studio currently works.
+The frontend-facing parts of the new Reader backend/runtime contracts onlyas necessary to understand semantic outcomes. Treat those authorities asfrozen unless a real defect is proven.
 
-Its earlier inspection had:
+Existing Command launcher layout/focus contracts and shared overlay/dialogpatterns relevant to Reader.
 
-{
-  "verseId": 151,
-  "archetypeKey": "chat_community",
-  "recipeKey": "channel_hub",
-  "recipeVersion": 1,
-  "instanceStatus": "active"
-}
+At minimum inspect the current equivalents of:
 
-The original frozen Channel Hub production contract hash was:
+rora-frontend/src/blocks/features/readerArchiveBlock.jsx;
 
-sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c
+rora-frontend/src/blocks/features/reader/ReaderView.jsx;
 
-A later creative-freedom successor was reported as:
+rora-frontend/src/blocks/features/reader/ReaderComposer.jsx;
 
-sha256:a6862aa5cf1f0f684f1bd6b70e288190a4421bbe9c487b2e4445d44e44a56ac1
+rora-frontend/src/blocks/features/reader/ReaderReferenceShelf.jsx;
 
-Do not choose between these hashes from this brief. Inspect Verse 151 and the deployed production registry at execution time. Its currently recognized, working binding is the authority for this fleet closure. If Verse 151 is unrecognized, suspended, mismatched, or no longer command-eligible, stop before binding anything and report the discrepancy.
+rora-frontend/src/blocks/features/reader/readerWork.js;
 
-4. Non-negotiable architecture
+rora-frontend/src/blocks/features/reader/readerRuntimeModel.js;
 
-Use one canonical backend binding authority. The CLI remains a thin operator interface.
+rora-frontend/src/blocks/features/reader/useReaderRuntime.js;
 
-Never directly mutate recipe-instance JSONB from the CLI, a one-off script, SQL console, or frontend.
+rora-frontend/src/blocks/features/verseReaderBlock.jsx or the currentsecondary Reader entry;
 
-Never expose binding mutation through a public or authenticated-user HTTP route.
+rora-frontend/src/commands/providers/readerCommands.js;
 
-Binding identity remains exact and versioned. No nearest-version, recipe-key-only, first-entry, or hash fallback.
+rora-frontend/src/commands/recipeRuntimeActionRegistry.js;
 
-The production registry must recognize the exact binding before the command becomes eligible.
+relevant spans of rora-frontend/src/verseNav.jsx;
 
-Config Core remains the sole owner of presentation overrides, revisions, history, events, rollback, and runtime projection.
+rora-frontend/src/verse-reader.css or its current Reader stylesheet owner;
 
-Existing presentation state must never be silently reinterpreted under another contract identity.
+current Reader visual/contract tests and fixture harnesses.
 
-Pinned legacy and predefined Verses remain isolated.
+The reports describe intent and prior evidence. Current source decides what isactually present.
 
-Inactive, archived, corrupt, mismatched, test-only, synthetic, or noncanonical instances are not force-bound.
+3. Authority and scope boundary
 
-Binding a Verse grants no new membership, moderation, role, Resource, or recipe authority.
+3.1 Treat the logical closure as the new authority
 
-Do not auto-seal bindings unless repository policy already explicitly requires it. Binding and sealing are separate lifecycle actions.
+The preceding pass reports GREEN for:
 
-Do not copy Verse 151’s per-Verse audit fields, timestamps, seal metadata, certification reference, release reference, presentation overrides, or revision number.
+centralized shared self-Verse visibility enforcement;
 
-“Match Verse 151” means match its exact approved contract coordinates, not clone its row.
+exact server-owned Reader publication authority;
 
-5. Authority coordinates to reconcile
+separation between publication authority and Resource authority;
 
-Resolve and report the exact binding tuple used by Verse 151. At minimum, reconcile:
+atomic feature/edit/archive/restore operations;
 
-archetype key;
+CAS/stale-write protection;
 
-recipe key;
+idempotent mutation replay;
 
-recipe version;
+audit-in-transaction behavior;
 
-Shape Contract schema version;
+soft archive/restore semantics;
 
-presentation capability version;
+bounded work and Resource pagination;
 
-exact contract hash;
+state-derived setup truth;
 
-production registry recognition;
+stable archive/curator identity;
 
-binding lifecycle state;
+honest Reader command inventory;
 
-recipe-instance status;
+useReaderRuntime as the recipe Runtime Model;
 
-Config Core/presentation compatibility;
+generation-scoped recipe action registration;
 
-owner Command eligibility.
+URL-backed section/topic/work state;
 
-If the repository stores additional normative coordinates, include them. Do not weaken an exact stored shape to fit this list.
+in-session dirty-draft protection.
 
-6. Eligibility classification
+Do not reopen these designs merely because the frontend could be made simplerby changing them.
 
-Every discovered Channel Hub candidate must end in exactly one classification:
+3.2 If the frontend reveals a backend defect
 
-Classification
+Reproduce it and determine whether the frontend is misusing the contract.
 
-Meaning
+If the bug genuinely belongs to canonical backend logic, stop that item andrecord:
 
-Action
+exact request;
 
-REFERENCE_BOUND
+exact safe response/error;
 
-Verse 151; working exact reference
+expected contract behavior;
 
-Read only
+why a frontend-only repair would be false;
 
-ALREADY_MATCHING
+smallest backend correction required.
 
-Exact same recognized binding and healthy eligibility
+Do not cross ownership boundaries silently.
 
-No mutation; verify
+3.3 Database/migration posture
 
-ELIGIBLE_UNBOUND
+The previous pass authored but did not apply:
 
-Modern active Channel Hub instance; no conflicting binding/state
+backend-logic/scripts/sql/2026-08-04_reader_work_mutation_authority.sql
 
-Bind
+This frontend pass must not apply it. It may use fixture/test/localauthorities already established by the repository, but there are no productiondatabase writes, migrations, bindings, deploys, commits, or pushes under thisbrief.
 
-ELIGIBLE_DIFFERENT_BINDING
+4. Preserve the Reader that already works
 
-Modern active instance bound to another recognized contract
+The Reader recon explicitly concluded that a redesign is not justified.
 
-Do not rotate automatically; report
+Preserve:
 
-DORMANT_OVERRIDES_COMPATIBLE
+the warm dark Ink Archive identity;
 
-Unbound but durable presentation state is explicitly compatible
+brass/accent restraint;
 
-Bind only through the authority’s supported compatibility path
+editorial serif identity and mono signage roles;
 
-DORMANT_OVERRIDES_INCOMPATIBLE
+Archive / References / About top-level structure;
 
-State belongs to a different contract or cannot be proven compatible
+masthead, topic filtering, work index, featured area, curator rail, referenceshelf, reader view, composer, and setup ownership;
 
-Do not bind; report remediation
+the existing desktop/tablet/phone responsive architecture;
 
-SUSPENDED
+one-region/full-bleed recipe ownership;
 
-Binding intentionally suspended
+semantic Resource Core integration;
 
-Preserve; do not resume automatically
+current route ownership and Runtime Model boundaries.
 
-INACTIVE_OR_ARCHIVED
+Permitted visual changes are corrective:
 
-Recipe instance not active
+accessible text/token adjustment;
 
-Do not activate merely to bind
+focus styles;
 
-PINNED_LEGACY
+collision/overflow fixes;
 
-Legacy runtime lane / missing deterministic modern identity
+content wrapping;
 
-Exclude
+reading measure correction;
 
-PREDEFINED
+touch-target correction;
 
-Predefined Verse
+dialog/scrim semantics;
 
-Exclude
+loading/error/pending presentation;
 
-DRIFTED_OR_CORRUPT
+compacting an objectively obstructive mobile element;
 
-Identity/hash/version/state inconsistency
+responsive type sizing required to prevent clipping;
 
-Exclude and report
+small spacing changes necessary for accessibility or overflow.
 
-NON_CHANNEL_HUB
+Do not introduce a new aesthetic direction, new navigation model, dashboardlayout, glassmorphism, gradients, new component architecture, or speculativefeatures. Subjective beauty work belongs to the following owner polish phase.
 
-False-positive discovery candidate
+5. Recon findings to close
 
-Exclude
+Reverify every finding before changing source. Finding numbers reference theReader deep-recon report.
 
-Unknown state fails closed. Never classify an unknown row as eligible by convenience.
+5.1 Already claimed fixed by the logic pass — verify, do not reimplement
 
-7. Checkpoint A — read-only fleet recon
+F-11 — Resource authority promoted to work authority
 
-7.1 Discover all candidates
+The logical closure says publication authority and Resource authority are nowseparate and semantic capabilities are server-derived. Verify the UI neveruses a broad canManage to expose Reader work publication actions.
 
-Use canonical models/services or a bounded read-only operational query to identify all recipe instances whose actual identity is:
+Expected: owner publication controls and Resource actions are independentlydescribed; member/moderator/resource-manager presentation matches server truth.
 
-archetypeKey = chat_community
-recipeKey    = channel_hub
+F-23 — Curator degraded to archive name
 
-Do not infer solely from Verse label, slug, frontend route, builder metadata, or historical UI state.
+The logical closure says curator identity now comes from the exact Verseowner's active subaccount. Verify empty/reordered archives remain stable.
 
-Include active, inactive, archived, suspended, and malformed candidates in the inventory so omissions are visible. Separately identify pinned legacy and predefined rows without modifying them.
+F-25 — Composer draft protection
 
-7.2 Inspect Verse 151 first
+The logical closure says dirty drafts are protected by the Runtime Model.Verify all destructive navigation surfaces use it; do not create a seconddraft owner.
 
-Run the canonical inspection command against the production environment:
+5.2 Must be fixed during this stabilization pass
 
-node backend-logic/scripts/ops/designStudioBinding.mjs inspect --verse-id 151
+F-09 — Paper reading mode is half-styled
 
-Record its exact binding tuple and verify:
+Bring Paper mode to functional visual completeness using the existing Readerdesign vocabulary. It must not leave dark-mode fragments, unreadable controls,or broken state surfaces.
 
-bound: true;
+This is corrective completion, not a Paper-mode redesign.
 
-recognized by the deployed production registry;
+F-10 — Rail reference labels escape their container
 
-active lifecycle state;
+Long Resource/reference labels must wrap or truncate intentionally with fullaccessible naming. No text may paint outside its owned rail/card.
 
-ownerCommandEligible: true;
+F-12 — False empty state during loading
 
-compatible presentation state;
+Loading is not empty. The archive must distinguish:
 
-exact recipe identity.
+initial loading;
 
-If any of these are false, stop before fleet mutation.
+loaded empty;
 
-7.3 Inspect every candidate
+loaded content;
 
-Inspect each discovered Verse through the same canonical authority. Produce a deterministic fleet plan containing:
+stale known content;
 
-Verse ID and safe operator label;
+partial dependency failure;
 
-recipe-instance ID;
+terminal failure.
 
-status and classification;
+Never flash an empty archive merely because data has not arrived yet.
 
-current binding identity, if any;
+F-13 — Feed error blanks the whole archive
 
-registry recognition;
+One failed dependency must not erase stable archive identity and unaffectedcontent. Preserve known-good data where safe and render a scoped, truthfulfailure state with retry where the Runtime Model supports it.
 
-command eligibility;
+F-14 — Reference title and description collide on one line
 
-presentation-override presence and compatibility;
+Restore a readable semantic hierarchy. Title and description must have distinctlayout roles, predictable wrapping, and no collision at any target width.
 
-proposed action;
+F-15 — Text-note overlay is not a proper dialog
 
-reason for exclusion or manual review.
+Use the repository's established accessible dialog behavior:
 
-Do not print private profile data, tokens, credentials, raw contract bodies, storage paths, SQL, or signed URLs.
+semantic dialog role;
 
-7.4 Checkpoint A exit
+accessible label;
 
-Continue only when:
+focus containment;
 
-Verse 151 is a healthy reference;
+correct initial focus;
 
-all Channel Hub candidates are accounted for;
+Escape handling;
 
-every proposed bind is exact and unambiguous;
+background inertness where appropriate;
 
-no proposed mutation requires contract rotation;
+exact trigger focus restoration;
 
-no proposed mutation would reinterpret incompatible durable overrides;
+safe close behavior;
 
-the deployed registry recognizes the reference contract.
+no nested interactive-control violations.
 
-Pause and report instead of proceeding if the classification reveals multiple active contract generations requiring an owner choice.
+F-16 — Serious/critical axe violations
 
-8. Checkpoint B — canonical fleet binding
+Reproduce the recon violations on current source, fix their root causes, and runthe accessibility scanner again. Required exit: zero serious and zerocritical violations on Reader-owned surfaces in the required state/viewportmatrix.
 
-8.1 Prefer a reusable fleet planner
+Do not suppress rules to obtain zero.
 
-If the repository lacks a safe way to plan multiple Verses, add a thin operator mode around the canonical authority, for example:
+F-17 — Twelve Reader text selectors fail WCAG AA
 
-designStudioBinding plan-fleet --recipe-key channel_hub
-designStudioBinding bind-fleet --recipe-key channel_hub \
-  --reference-verse-id 151 \
-  --confirm
+Correct the semantic text ladder/tokens so essential text meets the applicableWCAG contrast floor against every surface on which it actually renders.
 
-Exact command names may follow repository conventions. The fleet command must:
+Do not flatten the Reader into pure white text everywhere. Preserve hierarchywhile raising failing roles to compliant values. State text, errors, disabledcontent, and focus indication must remain distinguishable without relying onlyon color.
 
-perform read-only planning by default;
+F-18 — No authored focus treatment
 
-require explicit confirmation for writes;
+Create one recipe-coherent visible focus treatment for every Reader-ownedinteractive element. It must:
 
-use the canonical binding service once per Verse;
+be visible against both default and Paper surfaces;
 
-re-inspect immediately before each write;
+not be clipped by overflow containers;
 
-bind only ELIGIBLE_UNBOUND or explicitly compatible candidates;
+survive 200% zoom;
 
-be idempotent for already-matching bindings;
+not rely on browser-default inconsistencies;
 
-stop or isolate a failed Verse without corrupting successful unrelated rows;
+preserve the recipe's restrained visual identity.
 
-produce a bounded per-Verse result;
+F-19 — Setup strip dominates the phone first screen
 
-never contain its own JSONB writer.
+Compact its phone presentation without changing setup semantics or desktoparchitecture. The member must be able to reach actual archive content withoutthe setup checklist consuming the usable first viewport.
 
-Do not add a fleet command if safely orchestrating the existing single-Verse command is simpler. Reuse is the objective, not CLI expansion for its own sake.
+Use progressive disclosure/compact ownership already consistent with theReader system. Do not delete setup truth.
 
-8.2 Write behavior
+F-20 — Global Command launcher collides with About at phone width
 
-For every eligible Verse:
+Resolve the collision from the Reader side if possible without changing globalCommand architecture. Respect the launcher's reserved geometry. If the globallauncher itself violates its published layout contract, isolate and reportthat dependency instead of redesigning Command.
 
-Re-read current recipe-instance and binding state.
+F-21 — Reading measure is approximately 78ch at desktop
 
-Confirm exact identity still matches the fleet plan.
+Bring long-form work into a comfortable bounded reading measure while retainingthe existing Reader layout. This should affect the reading body, not arbitrarilyshrink the archive index.
 
-Confirm the reference contract remains production-recognized.
+F-22 — Archive name clips at 768
 
-Confirm presentation state is absent or explicitly compatible.
+Use responsive type/available-space handling so legitimate long archive namesremain readable without horizontal overflow or destructive collision.
 
-Invoke the canonical bind authority with the reference hash and required coordinates.
+F-24 — Missing main landmark / skip path
 
-Record the existing audit/event mechanism.
+Add the appropriate Reader main landmark and a keyboard-usable skip mechanismconsistent with the application shell. Do not create duplicate mainlandmarks if the outer Verse shell already owns one; inspect the rendered treeand select the correct semantic solution.
 
-Re-inspect and require:
+F-26 — 44px touch-target misses
 
-bound: true;
+At coarse-pointer tablet/phone breakpoints, all required Reader controls mustmeet the accepted touch floor without making fine-pointer desktop densityneedlessly large.
 
-exact reference contract identity;
+F-27 — No visible pressed/pending feedback
 
-registryRecognized: true;
+The new Runtime Model owns pending states. Ensure the UI actually expressesthem:
 
-ownerCommandEligible: true for an eligible owner;
+create/save;
 
-presentationStateCompatible: true.
+feature/unfeature;
 
-No design values are applied. No presentation revision should be created merely by binding unless the existing lifecycle contract explicitly owns such a record.
+archive/restore;
 
-8.3 Failure posture
+share;
 
-One Verse failing validation must not cause a blind retry against changed state.
+reference operations where applicable;
 
-Do not unbind, rotate, resume, activate, or repair excluded rows automatically.
+Load more;
 
-Do not make an incompatible Verse “clean” by deleting presentation overrides.
+retry.
 
-Do not change lifecycle status merely to satisfy the target count.
+Prevent duplicate submission. Pending, success, failure, stale, and conflictmust be communicated in text or semantics rather than color alone.
 
-Report exact typed failures and leave those rows unchanged.
+6. Functional frontend certification matrix
 
-8.4 Production authorization
+The preceding logic pass implemented the workflows. This pass must prove theiractual browser presentation.
 
-The owner has explicitly authorized binding the remaining eligible existing Channel Hub Verses. This does not authorize:
+6.1 Work lifecycle
 
-binding non-Channel-Hub recipes;
+Prove:
 
-modifying pinned legacy or predefined Verses;
+owner creates a work;
 
-rotating a differently bound Verse;
+owner opens an existing work;
 
-deleting overrides;
+Edit is reachable from a truthful control;
 
-sealing every Verse;
+edit loads current canonical values;
 
-applying a design;
+edit preserves untouched values;
 
-deploying unrelated changes.
+save pending is visible and duplicate submit is suppressed;
 
-9. Checkpoint C — future Channel Hub default binding
+feature/unfeature updates without changing displayed visibility/body;
 
-9.1 Required behavior
+archive requires confirmation and removes the work from active projection;
 
-Every newly created or canonically activated modern Channel Hub recipe instance must receive the current approved production binding automatically through backend authority.
+archived owner view is reachable where designed;
 
-This must occur at the earliest safe server-owned point where all exact recipe-instance coordinates exist. Prefer the same atomic creation/activation boundary rather than a later best-effort client call.
+restore returns the work correctly and leaves feature false according to theestablished lifecycle;
 
-The flow should be:
+stale/conflict response preserves the local draft;
 
-canonical Channel Hub instance creation/activation
-  -> resolve one reviewed current production contract for that exact recipe version
-  -> validate frozen/canonical/production eligibility
-  -> stamp exact binding through canonical authority
-  -> return the instance only when creation truth and binding truth are consistent
+dependency failure preserves the local draft;
 
-9.2 One source of default truth
+non-owner never receives mutation controls merely because they can manageResources.
 
-Introduce or reuse one server-owned mapping for the approved default binding per exact recipe version. It must reference a contract already present in the production registry. Do not duplicate the hash in the frontend, Creator, route handler, CLI, tests, and creation service.
+6.2 Dirty-draft protection
 
-If a canonical registry API can answer “the approved default contract for this exact recipe identity,” use it. If a small explicit policy registry is necessary, validate it at startup against the production contract registry.
+Verify dirty protection for every relevant escape route:
 
-9.3 Lifecycle behavior
+close/cancel;
 
-New eligible active Channel Hub instances become bound.
+section change;
 
-They are not silently sealed unless an existing reviewed policy explicitly makes default binding immutable.
+topic change;
 
-Suspended or archived instances do not become active as a side effect.
+selected-work change;
 
-Clone/import/restore paths must be assessed explicitly: preserve a compatible exact binding or resolve the current default according to repository policy; never copy an unrecognized hash.
+route navigation;
 
-Retried creation must not create duplicate recipe instances, binding audits, or partial state.
+browser back/forward;
 
-If binding is mandatory for modern Channel Hub creation and cannot be produced, creation must fail clearly or remain atomically incomplete according to existing transaction boundaries—never succeed silently as an unbound modern instance.
+Verse change;
 
-9.4 Existing creation paths to inspect
+command-triggered navigation;
 
-Inspect and disposition all of these, whether they are currently active or not:
+overlay/dialog dismissal where applicable.
 
-Creator/Verse creation;
+A failure, offline state, conflict, or lost authority may disable save, but mustnot erase the controlled draft.
 
-recipe-instance activation;
+6.3 URL state
 
-clone/duplicate;
+Verify the shipped equivalents of:
 
-import/restore;
+section=archive|references|about|archived
+topic=<topic>
+work=<work-id>
 
-setup completion;
+Requirements:
 
-admin/operator repair;
+direct entry restores valid state;
 
-test fixtures and synthetic builders;
+refresh restores valid state;
 
-legacy backfill.
+browser back/forward restores state;
 
-Only production modern Channel Hub creation receives the production default. Synthetic/test fixtures remain synthetic and must not enter production bundles or registries.
+invalid syntax falls back safely;
 
-9.5 Tests
+denied/cross-Verse/archived-for-nonowner work does not leak existence;
 
-Add contract tests proving:
+URL restoration never paints stale content from the previously opened work;
 
-a new eligible Channel Hub instance receives the exact approved default;
+unrelated query parameters survive Reader-owned URL writes.
 
-the binding is recognized and command-eligible;
+6.4 Pagination
 
-retry is idempotent;
+Verify at least two pages of:
 
-another recipe receives no Channel Hub binding;
+active works;
 
-pinned legacy and predefined Verses remain excluded;
+archived works for owner;
 
-inactive/archived paths do not activate accidentally;
+References/Resources where pagination exists.
 
-missing/unrecognized/default-contract drift fails closed;
+Prove:
 
-no frontend role or recipe-key spoof can create eligibility;
+Load more pending state;
 
-contract rotation does not silently rewrite existing instances;
+stable order;
 
-no duplicate audit/event is produced on replay;
+no duplicate cards;
 
-existing Channel Hub instances are not mutated merely by loading the policy module.
+no stale page append after filter/Verse change;
 
-10. Live certification
+malformed cursor produces a safe failure;
 
-After binding, certify production behavior without applying a design.
+loaded counts remain labelled truthfully.
 
-10.1 Per-Verse server proof
+6.5 Setup and archive identity
 
-For every newly bound Verse, prove:
+Verify:
 
-inspection is healthy;
+setup appears only to the proper viewer;
 
-authenticated owner Recipe State includes the Design Studio descriptor;
+completion reflects current canonical state, not clicks;
 
-non-owner/member state does not receive owner configuration authority;
+removed author-bio task is absent;
 
-bootstrap returns the exact live binding;
+setup action navigates to an actually completable flow;
 
-target/surface metadata loads without private leakage;
+share completion occurs only after supported share success;
 
-dry-run with an empty/no-op draft performs zero mutation;
+archive title/description edit reflects the accepted server result;
 
-Config Core revision and presentation state remain unchanged by open/close/no-op preview.
+curator identity remains stable with no works and reordered works.
 
-10.2 Browser canaries
+6.6 Commands and action registry
 
-Use at least:
+Prove:
 
-Verse 151 as the known reference;
+every visible Reader command performs a supported action;
 
-one newly bound existing Channel Hub Verse;
+removed/dead commands do not appear;
 
-one additional newly bound Verse if the fleet contains materially different existing state.
+one command results in one Runtime Model action;
 
-For each canary:
+development remount/double mount cannot duplicate an action;
 
-sign in as the actual owner through the established safe test session;
+stale registration cleanup cannot remove the current generation;
 
-enter the Verse;
+commands do not use rora:reader-action as an active ownership path;
 
-open Command;
+exact Verse/recipe generation scoping is preserved.
 
-verify the new Design Studio entry is available;
+7. Loading, error, stale, and offline experience
 
-launch Studio;
+Inventory every asynchronous Reader dependency and give it a truthful visualstate without creating a dashboard of banners.
 
-verify contract-driven surfaces, previews and controls load;
+At minimum:
 
-switch preview surface/state/frame locally;
+State
 
-close without applying;
+Required presentation behavior
 
-confirm exact focus restoration and no Verse mutation.
+initial loading
 
-Do not capture or report private member content unnecessarily. Do not apply a preset or custom value during this closure.
+intentional skeleton/loading structure; never an empty archive
 
-10.3 Regression floor
+loaded empty
 
-Run the relevant current suites for:
+genuine empty state only after successful empty projection
 
-binding lifecycle/operator;
+stale known content
 
-production contract registry;
+preserve safe known content and mark freshness calmly
 
-Design Studio eligibility/bootstrap/dry-run;
+works failure
 
-Config Core mutation/history/rollback/invalidation;
+archive identity survives; scoped retry/error
 
-recipe-instance creation and identity;
+Resource failure
 
-Channel Hub runtime/projection/presentation selection;
+works remain; reference area fails independently
 
-universal Command provider;
+mutation pending
 
-predefined and pinned-legacy isolation;
+triggering action visibly pending and duplicate-safe
 
-production build and synthetic marker isolation.
+mutation rejected
 
-If a real database proof harness exists, use its disposable/local environment. Do not connect a destructive test suite to production.
+local content/draft preserved with human-readable next step
 
-11. Security and adversarial matrix
+stale conflict
 
-Prove at minimum:
+explicit conflict; draft preserved
 
-Scenario
+offline
 
-Expected result
+known content may remain; mutations unavailable; draft preserved
 
-unauthenticated actor
+authority lost
 
-no command/bootstrap
+mutation controls become inert/absent; no fake optimistic success
 
-ordinary member
+Use plain user-facing language. Do not surface diagnostic codes, internalfunction names, CAS terminology, policy internals, stack traces, or SQL errors.
 
-no owner Design Studio authority
+8. Responsive proof targets
 
-client role spoof
+Use the current recipe architecture at all targets. Do not rebuild it.
 
-ignored
+Required browser targets:
 
-foreign Verse ID
+desktop 1440;
 
-denied
+desktop 1280;
 
-non-Channel-Hub recipe
+tablet 1024;
 
-no Channel Hub binding
+tablet 768;
 
-pinned legacy Verse
+phone 390;
 
-excluded
+phone 320;
 
-predefined Verse
+200% zoom;
 
-excluded
+reduced motion;
 
-inactive/archived instance
+keyboard-only journey.
 
-not activated or bound as active
+At every relevant target prove:
 
-draft/deprecated/test-only contract
+no horizontal page overflow;
 
-rejected
+no clipped focus rings;
 
-wrong hash/version
+no unreachable control;
 
-rejected
+no Command launcher collision;
 
-unrecognized production registry entry
+no archive-name clipping;
 
-rejected
+no reference-label escape;
 
-suspended binding
+readable long work/title/topic/reference content;
 
-remains unavailable
+usable setup presentation;
 
-incompatible dormant overrides
+compliant coarse-pointer targets;
 
-zero mutation
+dialog content fits without viewport escape;
 
-already matching binding
+reader body measure remains intentional;
 
-idempotent no-op
+active/pending/error text remains legible;
 
-concurrent fleet executions
+Paper and default mode both remain coherent.
 
-one durable result per Verse
+Use real computed dimensions and browser evidence, not screenshot inspectionalone.
 
-partial per-Verse failure
+9. Accessibility acceptance
 
-other rows remain internally consistent
+9.1 Semantics
 
-frontend recipe-key spoof
+Verify:
 
-cannot mint descriptor
+heading hierarchy;
 
-no-op preview/dry-run
+main landmark ownership;
 
-zero revision/write/event
+skip navigation;
 
-12. Performance and operational bounds
+nav labels;
 
-Fleet discovery should use bounded set-based reads rather than one unbounded scan per field.
+dialog labeling;
 
-Per-Verse binding writes may be sequential for auditability; do not create uncontrolled parallel production mutations.
+list/tab semantics where current UI uses them;
 
-Registry/default-policy resolution must be in-memory/code-first after startup validation, not a database query on every render.
+buttons vs links are semantically correct;
 
-Recipe State should retain the existing empty-registry/ineligible fast paths.
+no clickable non-interactive containers;
 
-Do not add polling for binding eligibility.
+form labels and validation associations;
 
-Log only safe identifiers, typed outcomes and aggregate counts—never contract bodies, config bodies, tokens or private content.
+status/live-region behavior for asynchronous results;
 
-Report:
+accessible names for icon-only controls;
 
-total Channel Hub candidates;
+image/Resource alternative behavior where applicable.
 
-count per classification;
+9.2 Keyboard
 
-attempted bindings;
+Complete keyboard journeys for:
 
-accepted bindings;
+Archive navigation;
 
-already-matching no-ops;
+topic filtering;
 
-exclusions/manual-review rows;
+open/close work;
 
-failures;
+create/edit work;
 
-browser canaries certified.
+feature/archive/restore;
+
+references;
+
+setup actions;
+
+dialog confirmation/cancel;
+
+Load more;
+
+Command-triggered Reader action.
+
+Focus must return to the exact logical trigger after overlay/dialog close unlessthe target was legitimately removed, in which case return to the nearest stablesemantic target.
+
+9.3 Automated scan
+
+Run axe or the repository's accepted scanner against at minimum:
+
+populated archive;
+
+empty/loading archive;
+
+Reader view default;
+
+Paper reading mode;
+
+composer/edit state;
+
+References;
+
+About/setup;
+
+confirmation/text-note dialog;
+
+phone archive;
+
+200% zoom representation.
+
+Exit floor for Reader-owned regressions:
+
+serious = 0
+critical = 0
+
+Do not disable rules or exclude Reader-owned subtrees to reach this result.
+
+10. Styling discipline
+
+Prefer repairing shared Reader tokens/roles over selector-by-selector patcheswhen several failures have the same semantic cause.
+
+Examples:
+
+one readable muted-text ladder instead of twelve arbitrary color overrides;
+
+one focus-ring role instead of unique focus colors per button;
+
+one touch-floor rule scoped to coarse pointers;
+
+one long-form reading measure token;
+
+one dialog elevation/scrim treatment;
+
+one overflow/wrapping policy for Resource labels.
+
+Do not hard-code viewport-specific exceptions unless the underlying layoutrequires them and source measurements justify them.
+
+Do not change the recipe's canonical accent or identity merely to make testseasy. Repair contrast relationships carefully.
+
+11. Two internal checkpoints
+
+Checkpoint A — Functional/state/a11y closure
+
+Perform source recon, reproduce current findings, then implement:
+
+truthful loading/empty/error/stale/offline states;
+
+lifecycle control presentation;
+
+pending/pressed/result feedback;
+
+draft/navigation verification;
+
+URL and pagination browser correctness;
+
+command/action registry correctness;
+
+Paper-mode completion;
+
+dialog semantics;
+
+contrast/focus/landmark/accessibility fixes;
+
+reference wrapping/hierarchy;
+
+setup/identity verification.
+
+Run focused contracts and representative browser flows.
+
+Checkpoint A passes only when no known frontend logic defect orserious/critical accessibility defect remains.
+
+If a genuine backend-contract defect is discovered, report it rather thansilently expanding scope.
+
+Checkpoint B — Responsive/browser/regression certification
+
+After A is green:
+
+run the complete viewport matrix;
+
+exercise all required Reader states;
+
+run automated accessibility scans;
+
+measure overflow, focus visibility, touch targets, reading width, and commandcollision;
+
+run Reader contracts;
+
+run universal Command/action registry regressions;
+
+run Resource Core frontend contracts touched by Reader presentation;
+
+run relevant shared Verse shell/navigation tests;
+
+run frontend lint;
+
+run production build;
+
+scan the production bundle for fixture/harness/test leakage.
+
+Fix pass-owned failures and rerun until green. Isolate unrelated baselinefailures with before/after evidence; do not weaken their assertions.
+
+12. Tests and evidence required
+
+The final report must provide real counts where available.
+
+Focused tests
+
+Reader Runtime Model/controller contracts;
+
+Reader work adapter/projection contracts;
+
+Reader command/action registry tests;
+
+Reader pagination/URL/draft tests;
+
+Reader component contracts;
+
+Resource frontend adapter contracts affected by pagination/references;
+
+accessibility semantics tests.
+
+Browser evidence
+
+Capture only useful evidence, but cover the state matrix:
+
+normal owner archive;
+
+normal member archive;
+
+loading;
+
+genuine empty;
+
+partial feed failure;
+
+offline/stale;
+
+Reader view dark;
+
+Reader view Paper;
+
+create/edit dirty;
+
+save pending;
+
+conflict/failure;
+
+archive confirmation;
+
+archived owner view;
+
+restored work;
+
+References with long labels;
+
+About/setup;
+
+second-page work/Resource loading;
+
+phone and tablet representatives;
+
+200% zoom;
+
+reduced motion;
+
+keyboard/focus journey.
+
+Evidence must be fixture/test-only and excluded from production inputs.
 
 13. Explicitly out of scope
 
-Reader integration;
+Do not perform:
 
-another recipe contract;
+Reader backend authority redesign;
 
-Channel Hub UI/UX or profile changes;
+shared visibility-policy redesign;
 
-Design Studio redesign or creative-freedom changes;
+SQL migration application;
 
-changing the Channel Hub mutable-property ledger;
+database schema changes;
 
-creating or editing presets;
+production database reads/writes unless separately authorized;
 
-selecting a new contract successor;
+a Reader visual redesign;
 
-silently rotating Verse 151 or any other Verse;
+subjective final polish beyond corrective stabilization;
 
-applying presentation values;
+new Reader features;
 
-bulk sealing;
+persistent cross-session drafts;
 
-Command Panel v2;
+hard delete;
 
-Creator v2 redesign beyond the narrow backend default-binding hook;
+Reader mutable-property ledger;
 
-layout-profile construction;
+Reader Shape Contract construction/freeze;
 
-relationship/participation-policy changes;
+Reader Design Studio previews, controls, presets, registry, or bindings;
 
-broad legacy migration;
+replacement of the existing Reader design/accent surface in anticipation ofStudio;
 
-deployment, commit or push unless separately authorized.
+Channel Hub changes;
 
-Record adjacent findings. Do not absorb them.
+Command Panel redesign;
 
-14. Rollback and recovery
+Creator work;
 
-14.1 Existing fleet
+commit, push, deployment, or production activation.
 
-Before binding, preserve the pre-state inspection result for every candidate. If a newly bound Verse fails live certification because of a verified binding defect:
+If a desirable improvement belongs to one of these categories, record it forthe successor phase instead of expanding the diff.
 
-suspend first if immediate owner safety requires disabling Studio while preserving evidence;
+14. Worktree discipline
 
-otherwise use canonical unbind only with the exact expected hash and an explicit reason;
+Record branch, HEAD, and complete dirty-path ownership before editing.
 
-never delete Config Core history or presentation state;
+Existing dirty/untracked work belongs to the owner or prior executions unlessproven otherwise.
 
-never restore a legacy writer;
+Do not reset, clean, stash, checkout, rebase, amend, or broadly stage.
 
-re-inspect after recovery.
+Use bounded edits.
 
-Do not automatically unbind healthy Verses because another Verse failed.
+Do not regenerate or delete predecessor evidence unnecessarily.
 
-14.2 Future default source change
+If a test generates owner-owned evidence as a side effect, preserve it orrestore only those exact generated files safely and report the event.
 
-Reverting the automatic default policy stops future stamping but does not silently unbind instances already created. Existing binding lifecycle remains explicit and auditable.
+Nothing is committed or pushed under this brief.
 
-14.3 Contract evolution
+15. Required closure report
 
-A future approved contract successor uses the canonical rotate lifecycle with exact old/new hashes and architecture-change confirmation. Changing the default affects future instances only unless a separately approved fleet-rotation execution migrates existing ones.
+Write:
 
-15. Report requirements
+docs/reports/self-verse-variant-layer/reader/reader-frontend-stabilization-accessibility-closure-report.md
 
-Produce:
+It must contain:
 
-docs/reports/self-verse-variant-layer/channel-hub/channel-hub-design-studio-fleet-binding-report.md
+executive verdict: GREEN, YELLOW, or RED;
 
-Required sections:
+baseline/final worktree ownership;
 
-Executive verdict.
+mandatory sources read;
 
-Repository/deployed baseline and dirty-worktree ownership.
+current Reader frontend topology;
 
-Sources read.
+exact recon finding disposition for F-09 through F-27, distinguishing itemsalready fixed by the logical closure from work performed here;
 
-Verse 151 reference binding truth.
+every file changed and why;
 
-Complete fleet inventory and classification counts.
+functional state matrix;
 
-Per-Verse action ledger.
+lifecycle browser proof;
 
-Existing fleet binding results.
+URL/pagination/draft/command proof;
 
-Future-instance default-binding implementation.
+loading/error/offline/conflict behavior;
 
-Authority/security proof.
+accessibility semantics and automated scan results;
 
-Live server and browser certification.
+contrast/focus/touch/reading-measure measurements;
 
-Regression/build/bundle results.
+responsive matrix and overflow/collision results;
 
-Files changed.
+request/render/performance observations and any regression risk;
 
-Production writes performed, with Verse IDs and safe outcomes.
+verification totals;
 
-Failures/exclusions requiring owner action.
+production build and bundle-isolation result;
 
-Rollback posture.
+fixed, partially fixed, deferred, and unrelated baseline issues;
 
-Exact Reader handoff.
+exact list of intentionally deferred subjective polish opportunities;
 
-Final verdict.
+explicit statement that backend authority, SQL migration, Shape Contract,Design Studio, binding, deployment, commit, and push were not performed;
 
-Use one of:
+exact handoff to final Reader polish.
 
-GREEN — all eligible existing Channel Hub Verses bound and future eligible instances default-bind safely;
+Do not mark GREEN if a Reader-owned serious/critical accessibility violation,frontend logic defect, unreachable lifecycle control, draft-loss path,responsive overflow, or known state-honesty defect remains.
 
-SCOPED_GREEN_WITH_EXCLUSIONS — all unambiguous eligible rows bound; named rows correctly excluded for manual resolution;
+16. Final acceptance contract
 
-YELLOW — source implementation works, but live fleet binding or certification remains incomplete;
+This pass is GREEN only when all of the following are true:
 
-RED — authority, compatibility, registry, or mutation safety failed.
+Reader's new canonical work lifecycle is fully usable from the browser.
 
-Do not call the result GREEN merely because code tests pass if eligible production Verses remain unintentionally unbound.
+No frontend action implies authority the server does not grant.
 
-16. Checkpoint protocol
+Loading never impersonates empty.
 
-Checkpoint A — recon
+A scoped failure does not erase unrelated stable Reader content.
 
-Report the reference tuple, fleet classification and proposed writes. Continue automatically only if the reference and every proposed bind are exact and unambiguous.
+Pending operations have visible, duplicate-safe feedback.
 
-Checkpoint B — implementation and scoped proof
+Conflict/offline/failure preserve dirty work.
 
-Implement the future-instance default and any thin fleet orchestration required. Run local/disposable tests. Continue automatically if no contract, migration, public-route, or lifecycle ambiguity emerged.
+URL restoration, back/forward, topic state, and work state are correct.
 
-Checkpoint C — production binding and live certification
+Work and Resource pagination are reachable beyond page one without duplicateor stale append.
 
-Bind the authorized eligible fleet, inspect results, run canaries, and issue the final report. Stop before any excluded row requiring rotation, deletion, repair, resume, activation, or contract choice.
+Setup reflects canonical state and contains no dead task.
 
-The executor may complete all three checkpoints in one continuous chat. Pauses are for real authority or architecture decisions, not routine progress narration.
+Curator/archive identity remain stable.
 
-17. Success statement
+Paper mode is visually and functionally complete.
 
-The execution is complete only when the following statement is true:
+Reference labels and descriptions do not escape or collide.
 
-Every existing modern, active, compatible Channel Hub Verse is either already bound or newly bound to the same exact production-recognized Shape Contract identity as Verse 151; excluded rows are explicitly classified and unchanged; eligible owners receive the server-issued Design Studio command; no design was applied merely by enabling Studio; and every future canonical Channel Hub recipe instance receives the approved exact binding through the server-owned creation/activation authority by default.
+Reader overlays have correct dialog/focus semantics.
 
-18. Final stop statement
+Reader-owned serious/critical accessibility violations are zero.
 
-Do not begin Reader work in this execution. The final report should hand Reader a clean starting fact: Channel Hub fleet enablement is closed, its default-binding policy is deterministic, and Channel Hub no longer needs per-Verse manual Design Studio activation during ordinary modern creation.
+Essential Reader text/controls meet applicable contrast requirements.
 
+Every Reader control has a visible, unclipped focus treatment.
+
+Required coarse-pointer controls meet the accepted touch floor.
+
+Setup does not consume the phone experience.
+
+Command launcher and Reader chrome do not collide.
+
+Long-form reading measure is intentional and comfortable.
+
+Legitimate archive names remain readable at tablet/phone widths.
+
+Main/skip semantics are correct for the actual rendered shell.
+
+There is no horizontal overflow at the required targets.
+
+Reduced motion and keyboard-only journeys work.
+
+The production build passes and test/evidence artifacts stay out of theproduction bundle.
+
+No backend authority, migration, Shape Contract, Studio integration, binding,deployment, commit, or push occurred.
+
+When these conditions are met, stop. Do not continue into subjective polish.The owner will inspect the stabilized Reader and separately authorize the finalvisual polish pass.
+
+Target final statement: Reader frontend stabilization is GREEN. Thecanonical Reader logic remains unchanged and fully represented in the UI;lifecycle actions, loading/error/offline/conflict states, pagination, URLnavigation, commands, and dirty drafts are truthful; responsive behavior,keyboard/focus semantics, contrast, touch targets, dialogs, and automatedaccessibility certification are green. The Ink Archive identity is preserved.Subjective visual polish and all Reader Shape Contract / Design Studio workremain deliberately deferred.

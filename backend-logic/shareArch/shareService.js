@@ -336,8 +336,15 @@ export function isMainPostShareable(row) {
 
 export function isVersePostShareable(row) {
   if (!row) return { shareable: false, code: "verse_post_not_found", message: "Post not found." };
+  const reader = row?.metadata && typeof row.metadata === "object" ? row.metadata.reader : null;
+  if (reader && typeof reader === "object" && reader.archivedAt) {
+    return { shareable: false, code: "verse_post_not_found", message: "Post not found." };
+  }
   const visibility = String(row.visibility || "public").toLowerCase();
   if (visibility !== "public") {
+    if (reader && typeof reader === "object" && reader.kind === "work") {
+      return { shareable: false, code: "verse_post_not_found", message: "Post not found." };
+    }
     return {
       shareable: false,
       code: "verse_post_not_public",

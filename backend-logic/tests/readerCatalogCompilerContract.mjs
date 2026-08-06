@@ -77,8 +77,12 @@ if (readerPayload) {
   const types = featureTypes(readerPayload);
   assert("Reader manifest.recipe.key is reader", manifest.recipe?.key === "reader");
   assert("Reader manifest displayName is Reader", manifest.recipe?.displayName === "Reader");
-  assert("Reader firstRunTasks compile", Array.isArray(manifest.recipe?.firstRunTasks) && manifest.recipe.firstRunTasks.length === 7);
-  assert("Reader setupChecklist compiles", Array.isArray(manifest.recipe?.setupChecklist) && manifest.recipe.setupChecklist.length === 7);
+  assert("Reader firstRunTasks compile without unsupported author bio", Array.isArray(manifest.recipe?.firstRunTasks)
+    && manifest.recipe.firstRunTasks.length === 6
+    && !manifest.recipe.firstRunTasks.some((task) => task.key === "complete-author-bio"));
+  assert("Reader setupChecklist compiles without unsupported author bio", Array.isArray(manifest.recipe?.setupChecklist)
+    && manifest.recipe.setupChecklist.length === 6
+    && !manifest.recipe.setupChecklist.some((task) => task.key === "complete-author-bio"));
   assert("Reader suggestedObjects topicPresets compile", !!manifest.recipe?.suggestedObjects?.topicPresets?.research_archive);
   assert("Reader primitiveBindings compile", manifest.recipe?.primitiveBindings?.readerArchive?.metadataPath === "metadata.reader");
   assert("Reader allowedDesignControls compile", manifest.recipe?.allowedDesignControls?.accent?.type === "hex");
@@ -95,7 +99,7 @@ if (readerPayload) {
   // block to render its in-surface setup strip.
   assert("Reader route is a single full-bleed archive surface", types.length === 1 && types[0] === "readerArchive");
   assert("Reader does not stack a separate ownerSetup block", !types.includes("ownerSetup"));
-  assert("Reader owner setup tasks ride on the manifest for the archive block", Array.isArray(manifest.recipe?.firstRunTasks) && manifest.recipe.firstRunTasks.length === 7);
+  assert("Reader owner setup tasks ride on the manifest for the archive block", Array.isArray(manifest.recipe?.firstRunTasks) && manifest.recipe.firstRunTasks.length === 6);
   assert("Reader does not emit generic feed feature", !types.includes("feed"));
   assert("Reader does not emit chat/boards/discovery/gathering routes", !readerPayload.routes.messages && !readerPayload.routes.board && !types.some((type) => ["chat", "chatLobby", "grungeBoard", "aestheticDiscovery"].includes(type)));
   const caps = manifest.runtime?.commandPanel?.capabilities || {};
@@ -151,7 +155,8 @@ assert("Verse.jsx renders readerArchive full-bleed", /SELF_VERSE_BLEED_BLOCKS[\s
 const recipeRegistrySource = fs.readFileSync(path.join(repoRoot, "rora-frontend/src/commands/providers/recipeProviderRegistry.js"), "utf8");
 assert("Reader command provider registered", /reader:\s*readerCommands/.test(recipeRegistrySource));
 const verseNavSource = fs.readFileSync(path.join(repoRoot, "rora-frontend/src/verseNav.jsx"), "utf8");
-assert("verseNav bridges READER_RUNTIME_ACTION → window event", verseNavSource.includes("READER_RUNTIME_ACTION") && verseNavSource.includes("rora:reader-action"));
+assert("verseNav dispatches Reader intent through runtime registry", verseNavSource.includes("READER_RUNTIME_ACTION")
+  && verseNavSource.includes("dispatchRecipeRuntimeAction") && !verseNavSource.includes("rora:reader-action"));
 assert("verseNav skips aesthetic post-focus for Reader verses", /recipe\?\.key[\s\S]*?=== "reader"/.test(verseNavSource));
 const readerViewSource = fs.readFileSync(path.join(repoRoot, "rora-frontend/src/blocks/features/reader/ReaderView.jsx"), "utf8");
 assert("ReaderView uses rd-readerview classes", readerViewSource.includes("rd-readerview") && readerViewSource.includes("rd-rv-"));
@@ -164,7 +169,9 @@ assert("Reader feed enrichment projects visibility (list)", /select\(\s*["']id, 
 assert("Reader feed-item projection fetches visibility", /select\(\s*["']metadata, visibility["']\s*\)/.test(verseServiceSource));
 assert("VerseReaderBlock modal hydrates attached resources via Resource Core", verseReaderSource.includes("createVerseResourcesClient") && verseReaderSource.includes("attachedResources"));
 assert("VerseReaderBlock passes attached resources + onOpenResource to ReaderView", verseReaderSource.includes("onOpenResource={openResource}") && verseReaderSource.includes("resources={attachedResources}"));
-assert("ReaderArchiveBlock gates share to public works only", /Only public works can be shared/.test(readerBlockSource));
+const readerRuntimeSource = fs.readFileSync(path.join(repoRoot, "rora-frontend/src/blocks/features/reader/useReaderRuntime.js"), "utf8");
+assert("Reader Runtime Model gates share to public works only", /Only public works can be shared/.test(readerRuntimeSource));
+assert("Reader archive delegates orchestration to useReaderRuntime", readerBlockSource.includes("useReaderRuntime") && !readerBlockSource.includes("axios"));
 
 const total = passed + failed;
 console.log(`Reader Catalog/Compiler contract — ${passed}/${total} passed`);
