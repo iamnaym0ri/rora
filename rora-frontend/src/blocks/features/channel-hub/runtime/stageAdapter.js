@@ -1,6 +1,71 @@
 import { mapCommittedAttachment } from "./send/composerPresentationAdapter.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const AVATAR_RENDITION = "avatar.sq";
+
+function historicalAvatarRef(value) {
+  let h1 = 5381;
+  let h2 = 52711;
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    h1 = ((h1 << 5) + h1 + code) >>> 0;
+    h2 = ((h2 << 5) + h2 ^ code) >>> 0;
+  }
+  return `${h1.toString(16).padStart(8, "0")}${h2.toString(16).padStart(8, "0")}`;
+}
+
+function focalPoint(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const { x, y } = value;
+  return Number.isFinite(x) && Number.isFinite(y) && x >= 0 && x <= 1 && y >= 0 && y <= 1
+    ? { x, y }
+    : null;
+}
+
+function safeHistoricalAvatar(value) {
+  if (typeof value !== "string") return null;
+  const source = value.trim();
+  if (!source || source.length > 2048 || /[\s"'\\]/.test(source)) return null;
+  if (source.startsWith("/") && !source.startsWith("//")) {
+    return {
+      mediaRef: historicalAvatarRef(source),
+      rendition: AVATAR_RENDITION,
+      src: source,
+    };
+  }
+  try {
+    const parsed = new URL(source);
+    if (
+      parsed.protocol !== "https:"
+      || parsed.username
+      || parsed.password
+      || parsed.search
+      || parsed.hash
+    ) return null;
+  } catch {
+    return null;
+  }
+  return {
+    mediaRef: historicalAvatarRef(source),
+    rendition: AVATAR_RENDITION,
+    src: source,
+  };
+}
+
+function safeStageAvatar(value, verseId) {
+  const historical = safeHistoricalAvatar(value);
+  if (historical) return historical;
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const resourceId = typeof value.resourceId === "string" ? value.resourceId.trim().toLowerCase() : "";
+  if (!UUID_RE.test(resourceId) || value.renditionKey !== AVATAR_RENDITION) return null;
+  const point = focalPoint(value.focalPoint);
+  return {
+    resourceId,
+    renditionKey: AVATAR_RENDITION,
+    src: `/verses/${verseId}/resources/${resourceId}/renditions/${AVATAR_RENDITION}`,
+    ...(point ? { focalPoint: point } : {}),
+  };
+}
 
 // A canonical committed Channel Hub attachment: the backend read projection
 // (`attachSafeChannelHubAttachmentDescriptors`) rides on the message as a safe
@@ -60,7 +125,14 @@ export function mapChatRuntimeToStage(runtime, { verseId, roomId, channelId } = 
     if (safeText) mapped.safeText = safeText;
     const subaccountId = positiveId(raw?.senderSubAccId);
     const displayName = boundedText(raw?.displayName, 96);
-    if (subaccountId && displayName) mapped.author = { subaccountId, displayName };
+    if (subaccountId && displayName) {
+      const avatar = safeStageAvatar(raw?.pfp, verse);
+      mapped.author = {
+        subaccountId,
+        displayName,
+        ...(avatar ? { avatar } : {}),
+      };
+    }
     // R4B §9.4: surface the sanctioned committed-attachment descriptor only.
     // Legacy/media chat URLs are never projected here — access is a deliberate
     // authorized call against the committed descriptor's stable id.
@@ -86,4 +158,11 @@ export function mapChatRuntimeToStage(runtime, { verseId, roomId, channelId } = 
   };
 }
 
-export const __test = Object.freeze({ boundedText, isoTimestamp, messageId, positiveId });
+export const __test = Object.freeze({
+  boundedText,
+  historicalAvatarRef,
+  isoTimestamp,
+  messageId,
+  positiveId,
+  safeStageAvatar,
+});

@@ -606,7 +606,7 @@ await test("history Floor does not reopen resume and stamped push supports back/
   assert.equal(calls[0].url, "/verse/workshop/messages?room=501&channel=9001");
 });
 
-await test("stage adapter binds exact coordinates and drops URLs/private/raw fields", () => {
+await test("stage adapter binds exact coordinates and admits only bounded profile pictures", () => {
   const sourceKey = stageSourceKey({ verseId: 41, roomId: 501, channelId: 9001 });
   const stage = mapChatRuntimeToStage({
     sourceKey,
@@ -617,14 +617,30 @@ await test("stage adapter binds exact coordinates and drops URLs/private/raw fie
       displayName: "Member",
       content: "Safe body",
       createdAt: "2026-07-22T15:00:00.000Z",
-      pfp: "https://private.invalid/signed",
+      pfp: "https://private.invalid/avatar.png?token=signed",
       attachments: [{ url: "https://private.invalid/file", token: "secret" }],
       permissions: { canWrite: true },
     }],
   }, { verseId: 41, roomId: 501, channelId: 9001 });
   assert.equal(stage.messages[0].safeText, "Safe body");
   assert.deepEqual(Object.keys(stage.messages[0]).sort(), ["author", "channelId", "createdAt", "id", "roomId", "safeText"].sort());
+  assert.equal(stage.messages[0].author.avatar, undefined);
   assert.equal(JSON.stringify(stage).includes("private.invalid"), false);
+
+  const safe = mapChatRuntimeToStage({
+    sourceKey,
+    status: "ready",
+    messages: [{
+      id: 72,
+      senderSubAccId: 7001,
+      displayName: "Member",
+      content: "Safe body",
+      createdAt: "2026-07-22T15:00:00.000Z",
+      pfp: "https://media.example.invalid/avatar.png",
+    }],
+  }, { verseId: 41, roomId: 501, channelId: 9001 });
+  assert.equal(safe.messages[0].author.avatar.src, "https://media.example.invalid/avatar.png");
+  assert.equal(safe.messages[0].author.avatar.rendition, "avatar.sq");
   assert.equal(mapChatRuntimeToStage({ ...stage, sourceKey: "42:501:9001" }, { verseId: 41, roomId: 501, channelId: 9001 }), null);
 });
 

@@ -145,7 +145,13 @@ export default function SwitchboardMessageList({
         return (
           <li key={m.id} className={`sbw-msg ${grouped ? "sbw-msg-grouped" : ""}`.trim()}>
             <span className="sbw-msg-gutter">
-              {!grouped && <AvatarTile name={m.author?.displayName} size="lg" />}
+              {!grouped && (
+                <AvatarTile
+                  name={m.author?.displayName}
+                  size="lg"
+                  avatar={m.author?.avatar}
+                />
+              )}
             </span>
             <span className="sbw-msg-body">
               {!grouped && (

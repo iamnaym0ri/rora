@@ -7,6 +7,8 @@ import { PRODUCTION_SHAPE_CONTRACT_REGISTRY } from "./productionContractRegistry
 
 const CHANNEL_HUB_V1_CONTRACT_HASH =
   "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c";
+const READER_V1_CONTRACT_HASH =
+  "sha256:bee5d89ae4206f2cd0b6fd4e3d9fa35899dedcab15ea22b06f1ca30f76442d25";
 
 const DEFAULT_BINDINGS = Object.freeze([
   Object.freeze({
@@ -15,12 +17,23 @@ const DEFAULT_BINDINGS = Object.freeze([
     recipeVersion: "1",
     contractHash: CHANNEL_HUB_V1_CONTRACT_HASH,
   }),
+  Object.freeze({
+    archetypeKey: "editorial_journal",
+    recipeKey: "reader",
+    recipeVersion: "1",
+    contractHash: READER_V1_CONTRACT_HASH,
+  }),
 ]);
 
 const REQUIRED_DEFAULT_IDENTITIES = Object.freeze([
   Object.freeze({
     archetypeKey: "chat_community",
     recipeKey: "channel_hub",
+    recipeVersion: "1",
+  }),
+  Object.freeze({
+    archetypeKey: "editorial_journal",
+    recipeKey: "reader",
     recipeVersion: "1",
   }),
 ]);

@@ -56,6 +56,66 @@ test("a legacy media attachment (no UUID id, only a url) is NOT surfaced", () =>
   assert.equal(JSON.stringify(stageMsg).includes("legacy.example"), false, "legacy URL never enters the stage");
 });
 
+test("a historical HTTPS profile picture reaches the stage as a bounded avatar descriptor", () => {
+  const stage = mapChatRuntimeToStage(runtime([{
+    id: MSG,
+    content: "hello",
+    createdAt: new Date().toISOString(),
+    senderSubAccId: 3,
+    displayName: "Ann",
+    pfp: "https://media.example.invalid/avatar.png",
+  }]), scope);
+  assert.deepEqual(Object.keys(stage.messages[0].author.avatar).sort(), ["mediaRef", "rendition", "src"]);
+  assert.match(stage.messages[0].author.avatar.mediaRef, /^[0-9a-f]{16}$/);
+  assert.equal(stage.messages[0].author.avatar.rendition, "avatar.sq");
+  assert.equal(stage.messages[0].author.avatar.src, "https://media.example.invalid/avatar.png");
+});
+
+test("a managed profile picture becomes only the authenticated rendition gate", () => {
+  const resourceId = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+  const stage = mapChatRuntimeToStage(runtime([{
+    id: MSG,
+    content: "hello",
+    createdAt: new Date().toISOString(),
+    senderSubAccId: 3,
+    displayName: "Ann",
+    pfp: {
+      resourceId,
+      renditionKey: "avatar.sq",
+      focalPoint: { x: 0.25, y: 0.75 },
+      storagePath: "must/not/leak",
+    },
+  }]), scope);
+  assert.deepEqual(stage.messages[0].author.avatar, {
+    resourceId,
+    renditionKey: "avatar.sq",
+    src: `/verses/5/resources/${resourceId}/renditions/avatar.sq`,
+    focalPoint: { x: 0.25, y: 0.75 },
+  });
+  assert.equal(JSON.stringify(stage).includes("storagePath"), false);
+});
+
+test("unsafe or capability-shaped historical profile URLs remain initials", () => {
+  for (const pfp of [
+    "http://media.example.invalid/avatar.png",
+    "https://user:secret@media.example.invalid/avatar.png",
+    "https://media.example.invalid/avatar.png?token=secret",
+    "//media.example.invalid/avatar.png",
+    "javascript:alert(1)",
+  ]) {
+    const stage = mapChatRuntimeToStage(runtime([{
+      id: MSG,
+      content: "hello",
+      createdAt: new Date().toISOString(),
+      senderSubAccId: 3,
+      displayName: "Ann",
+      pfp,
+    }]), scope);
+    assert.equal(stage.messages[0].author.avatar, undefined, pfp);
+    assert.equal(JSON.stringify(stage).includes("secret"), false, pfp);
+  }
+});
+
 process.stdout.write(`${passed} passed, ${failures.length} failed\n`);
 if (failures.length) {
   process.stderr.write(`${failures.join("\n")}\n`);

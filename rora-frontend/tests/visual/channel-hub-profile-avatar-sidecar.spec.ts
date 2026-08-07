@@ -104,12 +104,19 @@ function wallPayload() {
   };
 }
 
-async function mockHub(page: Page, opts: { gateStatus?: Record<number, number> } = {}) {
+async function mockHub(page: Page, opts: {
+  gateStatus?: Record<number, number>;
+  messages?: Array<Record<string, unknown>>;
+} = {}) {
   const log = { context: [] as string[], gate: [] as string[] };
   await page.route("**/verses/41/channel-hub/wall-summary**", (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(wallPayload()) }));
   await page.route("**/verses/chat/messages**", (route) =>
-    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ messages: [] }) }));
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ messages: opts.messages || [] }),
+    }));
   await page.route("**/channel-hub/context/**", (route) => {
     log.context.push(route.request().url());
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(peopleCtx()) });
@@ -145,6 +152,38 @@ const rowFor = (page: Page, name: string) => page.locator(".sbw-people-row").fil
 // A — Safe real-avatar rendering
 // ═══════════════════════════════════════════════════════════════════════════
 test.describe("Sidecar A — member-surface avatars", () => {
+  test("a message author's existing profile picture reaches the open channel chat", async ({ page }) => {
+    const avatarUrl = "https://media.example.invalid/chat-avatar.png";
+    await page.route(avatarUrl, (route) => route.fulfill({
+      status: 200,
+      contentType: "image/png",
+      body: PNG_8x8,
+    }));
+    await mockHub(page, {
+      messages: [{
+        id: "10000000-0000-4000-8000-000000000001",
+        room_id: 501,
+        channel_id: 9001,
+        sender_subaccount_id: 41001,
+        content: "Profile picture handoff proof",
+        created_at: AT,
+        sender: {
+          id: 41001,
+          profiledata: { name: "Ada Owner", pfp: avatarUrl },
+        },
+      }],
+    });
+    await page.goto(hubUrl());
+
+    const picture = page.locator(".sbw-msg-gutter .sbw-avatar-img").first();
+    await expect(picture).toHaveCount(1);
+    await expect(picture).toHaveAttribute("src", avatarUrl);
+    await expect
+      .poll(async () => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+      .toBe(true);
+    await expect(page.locator(".sbw-msg-gutter .sbw-avatar-glyph")).toHaveCount(0);
+  });
+
   test("an authorized Resource avatar actually loads; every other case is initials", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const log = await mockHub(page);

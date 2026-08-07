@@ -187,8 +187,33 @@ try {
     assert.equal(row.runtime_flags.designStudio.bindingLifecycle.state, "testing");
   });
 
+  await check("Reader birth persists the exact certified successor binding atomically", async () => {
+    const flags = defaultDesignStudioRuntimeFlagsForRecipeInstance({
+      archetypeKey: "editorial_journal",
+      recipeKey: "reader",
+      recipeVersion: "1",
+      instanceStatus: "active",
+      isPredefined: false,
+      isSynthetic: false,
+    });
+    const result = await create({
+      slug: "reader-bound",
+      identity: recipeIdentity({ recipeKey: "reader", runtimeFlags: flags }),
+    });
+    const row = (await admin.query(
+      "SELECT runtime_flags FROM public.verse_recipe_instances WHERE id=$1",
+      [result.recipe_instance_id],
+    )).rows[0];
+    assert.deepEqual(row.runtime_flags, flags);
+    assert.equal(
+      row.runtime_flags.designStudio.shapeContractBinding.contractHash,
+      "sha256:bee5d89ae4206f2cd0b6fd4e3d9fa35899dedcab15ea22b06f1ca30f76442d25",
+    );
+    assert.equal(row.runtime_flags.designStudio.bindingLifecycle.state, "testing");
+  });
+
   await check("other recipes and legacy callers remain unbound", async () => {
-    const other = await create({ slug: "reader-unbound", identity: recipeIdentity({ recipeKey: "reader" }) });
+    const other = await create({ slug: "other-unbound", identity: recipeIdentity({ recipeKey: "future_recipe" }) });
     const row = (await admin.query(
       "SELECT runtime_flags FROM public.verse_recipe_instances WHERE id=$1",
       [other.recipe_instance_id],
@@ -217,7 +242,7 @@ try {
       (error) => error.code === "23505",
     );
     assert.equal((await admin.query("SELECT count(*)::int AS n FROM public.verses WHERE slug='channel-hub-bound'")).rows[0].n, 1);
-    assert.equal((await admin.query("SELECT count(*)::int AS n FROM public.verse_recipe_instances WHERE runtime_flags ? 'designStudio'")).rows[0].n, 1);
+    assert.equal((await admin.query("SELECT count(*)::int AS n FROM public.verse_recipe_instances WHERE runtime_flags ? 'designStudio'")).rows[0].n, 2);
   });
 } finally {
   await admin.end().catch(() => {});
