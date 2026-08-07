@@ -520,7 +520,7 @@ test.describe("accessibility", () => {
       if (label) order.push(label);
     }
     expect(order).toEqual([
-      "Archive", "Saved", "References", "Curator", "Archived", "Profile", "New work", "Share",
+      "Archive", "Saved", "References", "Curator", "Archived", "New work", "Share",
     ]);
   });
 
@@ -547,6 +547,9 @@ test.describe("curator content states", () => {
     await page.locator(".rd-ghostbtn", { hasText: "Edit curator profile" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText("curator profile in this Verse");
+    await expect(dialog.getByLabel("Display name")).toHaveAttribute("maxlength", "80");
+    await expect(dialog.getByText("Profile picture", { exact: true })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Add picture" })).toBeVisible();
     await expect(dialog.locator("#rd-curator-bio")).toHaveAttribute("maxlength", "400");
 
     for (let i = 0; i < 5; i += 1) {

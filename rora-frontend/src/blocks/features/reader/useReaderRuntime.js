@@ -33,6 +33,7 @@ const draftCache = new Map();
 // so an owner is told before they submit; the server remains the authority and
 // rejects anything past it regardless of what the client allowed.
 export const READER_CURATOR_LIMITS = Object.freeze({
+  displayName: 80,
   bio: 400,
   links: 5,
   linkLabel: 48,
@@ -40,6 +41,11 @@ export const READER_CURATOR_LIMITS = Object.freeze({
 
 function errorMessage(err, fallback) {
   return readerErrorMessage(err, fallback);
+}
+
+function managedReaderAvatar(value) {
+  if (!value?.resourceId || value.renditionKey !== "avatar.sq") return null;
+  return { resourceId: String(value.resourceId), renditionKey: "avatar.sq" };
 }
 
 function resourceVisibilityForWork(visibility) {
@@ -835,7 +841,32 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     }
   }, [identityEditor, verseId]);
 
-  // ── Curator profile (bio + links) ───────────────────────────────────────
+  const uploadReaderAvatar = useCallback(async (file) => {
+    if (!file) throw new Error("Choose an image to upload.");
+    const body = new FormData();
+    body.append("file", file);
+    body.append("idempotencyKey", generateIdempotencyKey());
+    const response = await axios.post(
+      `/verses/${encodeURIComponent(verseId)}/reader/profile/media`,
+      body,
+    );
+    const descriptor = response.data?.descriptor;
+    if (!managedReaderAvatar(descriptor)) throw new Error("The uploaded profile image was unavailable.");
+    return descriptor;
+  }, [verseId]);
+
+  const discardReaderAvatar = useCallback(async (resourceId) => {
+    const id = String(resourceId || "").trim();
+    if (!id) return;
+    try {
+      await axios.delete(`/verses/${encodeURIComponent(verseId)}/reader/profile/media/${encodeURIComponent(id)}`);
+    } catch {
+      // Best-effort cleanup only. The upload remains staged and can be retried
+      // later without changing authoritative profile data.
+    }
+  }, [verseId]);
+
+  // ── Curator profile (identity + bio + links) ────────────────────────────
   // Profile CONTENT on the owner's own Verse-scoped subaccount, with its own
   // authority and its own editor. Deliberately not folded into archive identity
   // even though the two actions sit near each other in the UI.
@@ -843,6 +874,11 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     if (!capabilities.canEditCuratorProfile) return;
     const current = runtime?.identity?.curator || {};
     setCuratorEditor({
+      displayName: String(current.displayName || ""),
+      avatar: current.avatar || null,
+      avatarChanged: false,
+      stagedAvatarResourceId: null,
+      avatarBusy: false,
       bio: String(current.bio || ""),
       links: (Array.isArray(current.links) ? current.links : []).map((link) => ({
         label: String(link?.label || ""), url: String(link?.url || ""),
@@ -852,8 +888,54 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     });
   }, [capabilities.canEditCuratorProfile, runtime]);
 
+  const closeCuratorEditor = useCallback(() => {
+    const staged = curatorEditor?.stagedAvatarResourceId;
+    setCuratorEditor(null);
+    if (staged) void discardReaderAvatar(staged);
+  }, [curatorEditor?.stagedAvatarResourceId, discardReaderAvatar]);
+
+  const selectCuratorAvatar = useCallback(async (file) => {
+    if (!curatorEditor || curatorEditor.avatarBusy || curatorEditor.busy) return;
+    const priorStaged = curatorEditor.stagedAvatarResourceId;
+    setCuratorEditor((value) => value ? { ...value, avatarBusy: true, error: "" } : value);
+    try {
+      const avatar = await uploadReaderAvatar(file);
+      if (priorStaged && priorStaged !== avatar.resourceId) void discardReaderAvatar(priorStaged);
+      setCuratorEditor((value) => value ? {
+        ...value,
+        avatar,
+        avatarChanged: true,
+        stagedAvatarResourceId: avatar.resourceId,
+        avatarBusy: false,
+      } : value);
+    } catch (err) {
+      setCuratorEditor((value) => value ? {
+        ...value,
+        avatarBusy: false,
+        error: errorMessage(err, "Could not upload that profile picture."),
+      } : value);
+    }
+  }, [curatorEditor, discardReaderAvatar, uploadReaderAvatar]);
+
+  const removeCuratorAvatar = useCallback(() => {
+    const staged = curatorEditor?.stagedAvatarResourceId;
+    setCuratorEditor((value) => value ? {
+      ...value,
+      avatar: null,
+      avatarChanged: true,
+      stagedAvatarResourceId: null,
+      error: "",
+    } : value);
+    if (staged) void discardReaderAvatar(staged);
+  }, [curatorEditor?.stagedAvatarResourceId, discardReaderAvatar]);
+
   const saveCuratorProfile = useCallback(async () => {
     if (!curatorEditor || curatorEditor.busy) return;
+    const displayName = String(curatorEditor.displayName || "").trim();
+    if (!displayName || displayName.length > READER_CURATOR_LIMITS.displayName) {
+      setCuratorEditor((value) => ({ ...value, error: "A shorter display name is required." }));
+      return;
+    }
     const bio = String(curatorEditor.bio || "").trim();
     if (bio.length > READER_CURATOR_LIMITS.bio) {
       setCuratorEditor((value) => ({ ...value, error: `Keep the biography under ${READER_CURATOR_LIMITS.bio} characters.` }));
@@ -875,11 +957,15 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     try {
       const [response, favouritesResponse] = await Promise.all([
         axios.patch(`/verses/${encodeURIComponent(verseId)}/reader/curator/me`, {
+          displayName,
           bio,
           links: rows.map((link) => ({
             label: String(link.label || "").trim().slice(0, READER_CURATOR_LIMITS.linkLabel),
             url: String(link.url || "").trim(),
           })),
+          ...(curatorEditor.avatarChanged
+            ? { avatar: managedReaderAvatar(curatorEditor.avatar) }
+            : {}),
         }),
         axios.put(`/verses/${encodeURIComponent(verseId)}/reader/curator/favourites`, {
           workIds: (curatorEditor.favouriteWorkIds || []).slice(0, 3),
@@ -888,7 +974,21 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       const curator = response.data?.curator || null;
       if (curator) {
         curator.favouriteWorkIds = favouritesResponse.data?.favouriteWorkIds || [];
-        setRuntime((value) => ({ ...value, identity: { ...value.identity, curator } }));
+        setRuntime((value) => {
+          if (!value) return value;
+          const sameViewer = String(value.viewer?.subaccountId || "") === String(curator.subaccountId || "");
+          return {
+            ...value,
+            identity: { ...value.identity, curator },
+            ...(sameViewer ? { viewer: {
+              ...value.viewer,
+              displayName: curator.displayName,
+              avatar: curator.avatar,
+              bio: curator.bio,
+              links: curator.links,
+            } } : {}),
+          };
+        });
       }
       setCuratorEditor(null);
       raiseNotice("Curator profile saved.", "success");
@@ -955,21 +1055,91 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       ...value, editing: true,
       draft: {
         displayName: value.profile?.displayName || "",
+        avatar: value.profile?.avatar || null,
+        avatarChanged: false,
+        stagedAvatarResourceId: null,
+        avatarBusy: false,
         bio: value.profile?.bio || "",
         links: (value.profile?.links || []).map((link) => ({ ...link })),
       },
     } : value);
   }, []);
 
+  const selectOpenProfileAvatar = useCallback(async (file) => {
+    if (!profileOverlay?.editing || profileOverlay?.draft?.avatarBusy || profileOverlay.busy) return;
+    const priorStaged = profileOverlay.draft?.stagedAvatarResourceId;
+    setProfileOverlay((value) => value?.editing ? {
+      ...value,
+      error: "",
+      draft: { ...value.draft, avatarBusy: true },
+    } : value);
+    try {
+      const avatar = await uploadReaderAvatar(file);
+      if (priorStaged && priorStaged !== avatar.resourceId) void discardReaderAvatar(priorStaged);
+      setProfileOverlay((value) => value?.editing ? {
+        ...value,
+        draft: {
+          ...value.draft,
+          avatar,
+          avatarChanged: true,
+          stagedAvatarResourceId: avatar.resourceId,
+          avatarBusy: false,
+        },
+      } : value);
+    } catch (err) {
+      setProfileOverlay((value) => value?.editing ? {
+        ...value,
+        error: errorMessage(err, "Could not upload that profile picture."),
+        draft: { ...value.draft, avatarBusy: false },
+      } : value);
+    }
+  }, [discardReaderAvatar, profileOverlay, uploadReaderAvatar]);
+
+  const removeOpenProfileAvatar = useCallback(() => {
+    const staged = profileOverlay?.draft?.stagedAvatarResourceId;
+    setProfileOverlay((value) => value?.editing ? {
+      ...value,
+      error: "",
+      draft: {
+        ...value.draft,
+        avatar: null,
+        avatarChanged: true,
+        stagedAvatarResourceId: null,
+      },
+    } : value);
+    if (staged) void discardReaderAvatar(staged);
+  }, [discardReaderAvatar, profileOverlay?.draft?.stagedAvatarResourceId]);
+
+  const cancelOpenProfileEdit = useCallback(() => {
+    const staged = profileOverlay?.draft?.stagedAvatarResourceId;
+    setProfileOverlay((value) => value ? { ...value, editing: false, draft: null, error: "" } : value);
+    if (staged) void discardReaderAvatar(staged);
+  }, [discardReaderAvatar, profileOverlay?.draft?.stagedAvatarResourceId]);
+
+  const closeProfile = useCallback(() => {
+    const staged = profileOverlay?.draft?.stagedAvatarResourceId;
+    setProfileOverlay(null);
+    if (staged) void discardReaderAvatar(staged);
+  }, [discardReaderAvatar, profileOverlay?.draft?.stagedAvatarResourceId]);
+
   const saveOpenProfile = useCallback(async () => {
     if (!profileOverlay?.editing || profileOverlay.busy) return;
+    const displayName = String(profileOverlay.draft?.displayName || "").trim();
+    if (!displayName || displayName.length > 80) {
+      setProfileOverlay((value) => ({ ...value, error: "A shorter display name is required." }));
+      return;
+    }
     setProfileOverlay((value) => ({ ...value, busy: true, error: "" }));
     try {
       const payload = {
-        ...profileOverlay.draft,
+        displayName,
+        bio: String(profileOverlay.draft.bio || ""),
         links: (profileOverlay.draft.links || []).filter((link) => String(link.url || "").trim()).map((link) => ({
           label: String(link.label || "").trim(), url: String(link.url || "").trim(),
         })),
+        ...(profileOverlay.draft.avatarChanged
+          ? { avatar: managedReaderAvatar(profileOverlay.draft.avatar) }
+          : {}),
       };
       const response = await axios.patch(`/verses/${encodeURIComponent(verseId)}/reader/profiles/me`, payload);
       const profile = response.data?.profile;
@@ -980,7 +1150,21 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         draft: null,
         profile: { ...profile, savedWorks: value.profile?.savedWorks || [] },
       }));
-      setRuntime((value) => value ? { ...value, viewer: profile } : value);
+      setRuntime((value) => {
+        if (!value) return value;
+        const sameCurator = String(value.identity?.curator?.subaccountId || "") === String(profile?.subaccountId || "");
+        return {
+          ...value,
+          viewer: profile,
+          ...(sameCurator ? { identity: { ...value.identity, curator: {
+              ...value.identity.curator,
+              displayName: profile.displayName,
+              avatar: profile.avatar,
+              bio: profile.bio,
+              links: profile.links,
+            } } } : {}),
+        };
+      });
       showToast("Profile saved");
     } catch (err) {
       setProfileOverlay((value) => ({ ...value, busy: false, error: errorMessage(err, "Profile could not be saved.") }));
@@ -1157,10 +1341,11 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       setDraft, saveDraft, featureWork, requestArchive, requestRestore,
       confirmDiscard, cancelDiscard, acceptConfirm, cancelConfirm: () => setConfirmAction(null),
       setIdentityEditor, openIdentityEditor, saveIdentity,
-      setCuratorEditor, openCuratorEditor, saveCuratorProfile,
+      setCuratorEditor, openCuratorEditor, closeCuratorEditor, selectCuratorAvatar, removeCuratorAvatar, saveCuratorProfile,
       loadSavedWorks, toggleSave,
-      openProfile, closeProfile: () => setProfileOverlay(null), setProfileOverlay,
-      editOpenProfile, saveOpenProfile, openProfileSavedWork,
+      openProfile, closeProfile, setProfileOverlay,
+      editOpenProfile, selectOpenProfileAvatar, removeOpenProfileAvatar, cancelOpenProfileEdit,
+      saveOpenProfile, openProfileSavedWork,
       setDiscussion, fetchDiscussion, postDiscussion,
       setSetupVisible, activateSetupTask, refreshResources, openAddReference, shareArchive, shareWork,
       openResource, closeTextNote: () => setTextNote(null), showToast,

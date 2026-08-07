@@ -71,7 +71,46 @@ function linkHost(url) {
 
 function readerAvatarSrc(avatar) {
   const source = typeof avatar === "string" ? avatar : avatar?.src;
-  return typeof source === "string" && source.startsWith("/verses/") ? source : "";
+  if (typeof source !== "string" || !source || source.length > 2048) return "";
+  if (source.startsWith("/") && !source.startsWith("//")) {
+    return /[\s"'\\]/.test(source) ? "" : source;
+  }
+  try {
+    const parsed = new URL(source);
+    return ["http:", "https:"].includes(parsed.protocol) && !parsed.username && !parsed.password
+      ? source
+      : "";
+  } catch {
+    return "";
+  }
+}
+
+function ReaderAvatarEditor({ id, name, avatar, busy = false, disabled = false, onSelect, onRemove }) {
+  const inputRef = useRef(null);
+  const src = readerAvatarSrc(avatar);
+  return (
+    <div className="rd-avatar-editor">
+      <span className="rd-avatar-preview" aria-hidden="true">
+        {src ? <img src={src} alt="" /> : String(name || "R").charAt(0).toUpperCase()}
+      </span>
+      <div className="rd-avatar-copy">
+        <span className="cl">Profile picture</span>
+        <p>{busy ? "Uploading…" : src ? "Use a new image or remove this one." : "Add an image for this Reader profile."}</p>
+        <input ref={inputRef} id={id} className="rd-avatar-input" type="file" accept="image/*"
+          disabled={disabled || busy} onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (file) onSelect(file);
+          }} />
+        <div className="rd-avatar-actions">
+          <button type="button" className="rd-btn sm" disabled={disabled || busy}
+            onClick={() => inputRef.current?.click()}>{src ? "Replace picture" : "Add picture"}</button>
+          {src ? <button type="button" className="rd-btn sm" disabled={disabled || busy}
+            onClick={onRemove}>Remove</button> : null}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 // A deliberate skeleton: the archive's own rhythm, so a slow network reads as
@@ -200,7 +239,10 @@ export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data
             aria-current={nav.section === section.key ? "page" : undefined}
             onClick={() => actions.setSection(section.key)}>{section.label}</button>
         ))}
-        <button type="button" onClick={() => actions.openProfile(runtime?.viewer?.subaccountId)}>
+        <button type="button" className={!capabilities.canEditOwnProfile ? "is-muted" : ""}
+          disabled={!capabilities.canEditOwnProfile}
+          title={!capabilities.canEditOwnProfile ? "Your Reader profile is the curator profile." : undefined}
+          onClick={() => actions.openProfile(runtime?.viewer?.subaccountId)}>
           <User size={13} aria-hidden="true" /> Profile
         </button>
       </nav>
@@ -905,8 +947,8 @@ export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data
       ) : null}
 
       {curatorEditor ? (
-        <ReaderDialog title="Edit curator profile" onClose={() => actions.setCuratorEditor(null)}
-          closeDisabled={curatorEditor.busy} describedById={curatorEditor.error ? "rd-curator-error" : null}>
+        <ReaderDialog title="Edit curator profile" onClose={actions.closeCuratorEditor}
+          closeDisabled={curatorEditor.busy || curatorEditor.avatarBusy} describedById={curatorEditor.error ? "rd-curator-error" : null}>
           {/* A different durable owner from archive identity, and the copy says
               so: this is the curator's own Verse profile, not archive content. */}
           <p className="rd-cmsg warn" role="note">
@@ -914,11 +956,20 @@ export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data
             own name and description.
           </p>
           <div className="rd-cfield">
+            <label className="cl" htmlFor="rd-curator-name">Display name</label>
+            <input id="rd-curator-name" className="rd-cinput" maxLength={READER_CURATOR_LIMITS.displayName}
+              data-reader-autofocus value={curatorEditor.displayName} disabled={curatorEditor.busy || curatorEditor.avatarBusy}
+              onChange={(event) => actions.setCuratorEditor({ ...curatorEditor, displayName: event.target.value })} />
+          </div>
+          <ReaderAvatarEditor id="rd-curator-avatar" name={curatorEditor.displayName}
+            avatar={curatorEditor.avatar} busy={curatorEditor.avatarBusy} disabled={curatorEditor.busy}
+            onSelect={actions.selectCuratorAvatar} onRemove={actions.removeCuratorAvatar} />
+          <div className="rd-cfield">
             <label className="cl" htmlFor="rd-curator-bio">
               Biography <span className="opt">{String(curatorEditor.bio || "").length}/{READER_CURATOR_LIMITS.bio}</span>
             </label>
             <textarea id="rd-curator-bio" className="rd-cinput abstract" maxLength={READER_CURATOR_LIMITS.bio}
-              data-reader-autofocus value={curatorEditor.bio} disabled={curatorEditor.busy}
+              value={curatorEditor.bio} disabled={curatorEditor.busy || curatorEditor.avatarBusy}
               onChange={(event) => actions.setCuratorEditor({ ...curatorEditor, bio: event.target.value })} />
           </div>
           <fieldset className="rd-cattach">
@@ -986,10 +1037,10 @@ export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data
           </fieldset>
           {curatorEditor.error ? <p className="rd-cmsg" id="rd-curator-error" role="alert">{curatorEditor.error}</p> : null}
           <div className="rd-cactions">
-            <button type="button" className="rd-btn" disabled={curatorEditor.busy}
-              onClick={() => actions.setCuratorEditor(null)}>Cancel</button>
+            <button type="button" className="rd-btn" disabled={curatorEditor.busy || curatorEditor.avatarBusy}
+              onClick={actions.closeCuratorEditor}>Cancel</button>
             <span className="sp" />
-            <button type="button" className="rd-btn primary" disabled={curatorEditor.busy}
+            <button type="button" className="rd-btn primary" disabled={curatorEditor.busy || curatorEditor.avatarBusy}
               aria-busy={curatorEditor.busy || undefined} onClick={actions.saveCuratorProfile}>
               {curatorEditor.busy ? <Loader2 size={15} className="rd-skel-spin" aria-hidden="true" /> : null}
               {curatorEditor.busy ? "Saving…" : "Save curator profile"}
@@ -1000,7 +1051,7 @@ export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data
 
       {profileOverlay ? (
         <ReaderDialog title={profileOverlay.profile?.displayName || "Reader profile"} onClose={actions.closeProfile}
-          closeDisabled={profileOverlay.busy}>
+          closeDisabled={profileOverlay.busy || profileOverlay.draft?.avatarBusy}>
           {profileOverlay.loading ? <div className="rd-state">Loading profile…</div> : null}
           {profileOverlay.error ? <p className="rd-cmsg" role="alert">{profileOverlay.error}</p> : null}
           {profileOverlay.profile && !profileOverlay.editing ? (
@@ -1033,8 +1084,12 @@ export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data
           ) : null}
           {profileOverlay.editing ? (
             <div className="rd-member-profile-edit">
+              <ReaderAvatarEditor id="rd-member-avatar" name={profileOverlay.draft.displayName}
+                avatar={profileOverlay.draft.avatar} busy={profileOverlay.draft.avatarBusy} disabled={profileOverlay.busy}
+                onSelect={actions.selectOpenProfileAvatar} onRemove={actions.removeOpenProfileAvatar} />
               <label className="cl" htmlFor="rd-member-name">Display name</label>
               <input id="rd-member-name" className="rd-cinput" maxLength={80} value={profileOverlay.draft.displayName}
+                disabled={profileOverlay.busy || profileOverlay.draft.avatarBusy}
                 onChange={(event) => actions.setProfileOverlay({ ...profileOverlay, draft: { ...profileOverlay.draft, displayName: event.target.value } })} />
               <label className="cl" htmlFor="rd-member-bio">Biography</label>
               <textarea id="rd-member-bio" className="rd-cinput" maxLength={400} value={profileOverlay.draft.bio}
@@ -1062,9 +1117,10 @@ export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data
                   } })}><Plus size={13} aria-hidden="true" /> Add link</button> : null}
               </fieldset>
               <div className="rd-cactions">
-                <button type="button" className="rd-btn" onClick={() => actions.setProfileOverlay({ ...profileOverlay, editing: false })}>Cancel</button>
+                <button type="button" className="rd-btn" disabled={profileOverlay.busy || profileOverlay.draft.avatarBusy}
+                  onClick={actions.cancelOpenProfileEdit}>Cancel</button>
                 <span className="sp" />
-                <button type="button" className="rd-btn primary" disabled={profileOverlay.busy} onClick={actions.saveOpenProfile}>
+                <button type="button" className="rd-btn primary" disabled={profileOverlay.busy || profileOverlay.draft.avatarBusy} onClick={actions.saveOpenProfile}>
                   {profileOverlay.busy ? "Saving…" : "Save profile"}
                 </button>
               </div>

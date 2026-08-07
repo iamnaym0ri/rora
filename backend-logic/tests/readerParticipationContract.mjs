@@ -73,6 +73,7 @@ check("share navigation strips every query and fragment coordinate", () => {
 const service = read("backend-logic/verseArch/recipes/readerRuntimeService.js");
 const routes = read("backend-logic/verseArch/recipes/readerRoutes.js");
 const readerView = read("rora-frontend/src/blocks/features/reader/ReaderView.jsx");
+const readerBlock = read("rora-frontend/src/blocks/features/readerArchiveBlock.jsx");
 const hook = read("rora-frontend/src/blocks/features/reader/useReaderRuntime.js");
 const css = read("rora-frontend/src/verse-reader.css");
 const shapeV2 = read("backend-logic/verseArch/designStudio/core/recipes/reader/readerShapeContractV2.mjs");
@@ -106,7 +107,39 @@ check("member profile mutation is self-bound, closed-keyed and managed-avatar-on
   assert.match(service, /validateProfileImageResources/);
   assert.match(service, /resolveProfileImageRenditions/);
   assert.match(service, /READER_AVATAR_RENDITION = "avatar\.sq"/);
-  assert.doesNotMatch(service.slice(service.indexOf("function safeAvatar"), service.indexOf("function findReaderFeature")), /typeof value === "string"/);
+  const avatarProjection = service.slice(service.indexOf("function safeAvatar"), service.indexOf("function storedProfileResourceId"));
+  assert.match(avatarProjection, /typeof value === "string"/);
+  assert.match(avatarProjection, /normalizeChannelHubAccountUrl\(value, \{ allowRelative: true \}\)/);
+  assert.match(service, /commitProfileImageResourceChange/);
+  assert.match(service, /if \(avatar === null\) return \{ stored: "", descriptor: null \}/);
+});
+
+check("Reader profile media routes stage and discard only the authenticated member's managed avatar", () => {
+  assert.match(routes, /\/:id\/reader\/profile\/media/);
+  assert.match(routes, /uploadResource\.single\("file"\)/);
+  assert.match(routes, /uploadReaderProfileMedia/);
+  assert.match(routes, /discardReaderProfileMedia/);
+  assert.match(routes, /rateLimit\("reader-profile-media", 60, 10\)/);
+  assert.match(service, /createProfileImageResource/);
+  assert.match(service, /discardProfileImageResource/);
+});
+
+check("both Reader profile editors expose display-name and managed-avatar controls", () => {
+  assert.match(hook, /displayName: String\(current\.displayName/);
+  assert.match(hook, /selectCuratorAvatar/);
+  assert.match(hook, /selectOpenProfileAvatar/);
+  assert.match(hook, /avatarChanged/);
+  assert.match(readerBlock, /function ReaderAvatarEditor/);
+  assert.match(readerBlock, /readerAvatarSrc/);
+});
+
+check("owner uses the curator identity while members retain self-subaccount editing", () => {
+  assert.match(service, /canEditOwnProfile: !context\.isOwner/);
+  assert.match(readerBlock, /disabled=\{!capabilities\.canEditOwnProfile\}/);
+  assert.match(readerBlock, /Your Reader profile is the curator profile/);
+  const memberMutation = service.slice(service.indexOf("export async function updateReaderMemberProfile"), service.indexOf("export async function uploadReaderProfileMedia"));
+  assert.match(memberMutation, /context\.actorSubaccount\.id/);
+  assert.doesNotMatch(memberMutation, /patch\.(?:subaccountId|userId)|targetSubaccount|targetUser/);
 });
 
 check("notes and favourites are owner-only, bounded and stored through one profile writer", () => {

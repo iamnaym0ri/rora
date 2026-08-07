@@ -10,20 +10,30 @@ import { expect, test } from "@playwright/test";
 import { openReader } from "./reader-stabilization.fixture";
 
 test("own profile edits safely, exposes bounded saves, and restores exact focus", async ({ page }) => {
-  await openReader(page, { width: 1280, height: 860 }, "owner");
+  await openReader(page, { width: 1280, height: 860 }, "member", {
+    profileAvatar: "/reader-fixture-avatar.png?inherited=1",
+  });
 
   const trigger = page.locator(".rd-nav").getByRole("button", { name: "Profile", exact: true });
   await trigger.click();
-  const dialog = page.getByRole("dialog", { name: "E. Marchetti" });
+  const dialog = page.getByRole("dialog", { name: "Reader Guest" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("heading", { name: "Saved works" })).toBeVisible();
   await expect(dialog.getByRole("button", { name: /Marginalia as Method/ })).toBeVisible();
+  await expect(dialog.locator(".rd-cpfp img")).toHaveAttribute("src", /inherited=1/);
 
   await dialog.getByRole("button", { name: "Edit profile" }).click();
   await dialog.getByLabel("Display name").fill("Reader Alias");
+  await dialog.locator("#rd-member-avatar").setInputFiles({
+    name: "new-reader-avatar.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("reader-avatar-fixture"),
+  });
+  await expect(dialog.getByRole("button", { name: "Replace picture" })).toBeEnabled();
   await dialog.getByRole("button", { name: "Save profile" }).click();
   const updated = page.getByRole("dialog", { name: "Reader Alias" });
   await expect(updated).toBeVisible();
+  await expect(updated.locator(".rd-cpfp img")).toHaveAttribute("src", /managed=1/);
   await updated.getByRole("button", { name: "Close Reader Alias" }).click();
   await expect(trigger).toBeFocused();
 
@@ -31,6 +41,16 @@ test("own profile edits safely, exposes bounded saves, and restores exact focus"
   await page.getByRole("dialog", { name: "Reader Alias" })
     .getByRole("button", { name: /Marginalia as Method/ }).click();
   await expect(page.locator(".rd-readerview h1")).toHaveText("Marginalia as Method");
+});
+
+test("the owner mast mutes the redundant Profile control and keeps curator editing", async ({ page }) => {
+  await openReader(page, { width: 1280, height: 860 }, "owner");
+  const profile = page.locator(".rd-nav").getByRole("button", { name: "Profile", exact: true });
+  await expect(profile).toBeDisabled();
+  await expect(profile).toHaveClass(/is-muted/);
+
+  await page.locator(".rd-nav").getByRole("button", { name: "Curator", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Edit curator profile" })).toBeVisible();
 });
 
 test("presence, threaded discussion, member profile entry, and focus reading compose", async ({ page }) => {

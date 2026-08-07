@@ -92,13 +92,28 @@ function cursor(value, path) {
 }
 
 const AVATAR_RENDITION = "avatar.sq";
-// The one source shape a member row may carry: the same-origin authenticated
-// rendition gate. Everything else — `data:`, `blob:`, `javascript:`, a
-// protocol-relative `//host`, a third-party CDN URL, a path traversing out of
-// the gate — fails to match and is rejected. The client re-derives this rather
-// than trusting the server's own check, so a compromised or mismatched response
-// still cannot put an arbitrary URL into an `img`.
+// Managed media uses the same-origin authenticated rendition gate. Historical
+// inherited media may use the bounded HTTPS/account-relative shape already
+// accepted by the individual profile surface. The client re-derives both
+// rather than trusting the server's own check.
 const RENDITION_GATE_RE = /^\/verses\/\d+\/resources\/[0-9a-f-]{36}\/renditions\/[A-Za-z0-9._-]{1,64}$/;
+
+function historicalAvatarSrc(value, path) {
+  if (typeof value !== "string" || !value || value.length > 2048) fail(`${path}:unsafe_source`);
+  if (value.startsWith("/") && !value.startsWith("//")) {
+    if (/[\s"'\\]/.test(value)) fail(`${path}:unsafe_source`);
+    return value;
+  }
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password) fail(`${path}:unsafe_source`);
+    return value;
+  } catch (err) {
+    if (err instanceof ChannelHubContextContractError) throw err;
+    fail(`${path}:unsafe_source`);
+  }
+  return null;
+}
 
 function unitInterval(value, path) {
   if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 1) {
@@ -108,25 +123,35 @@ function unitInterval(value, path) {
 }
 
 /**
- * A roster avatar, rebuilt key by key. A bare `src` with no Resource identity —
- * the shape an injected payload would take — is not renderable, and neither is
- * a source outside the gate.
+ * A roster avatar, rebuilt key by key. A bare `src` with no Resource identity
+ * or one-way historical mediaRef is not renderable.
  */
 function parseRosterAvatar(value, path) {
-  const row = exactObject(value, new Set([
-    "resourceId", "renditionKey", "src", "focalPoint",
-  ]), path);
-
-  if (typeof row.src !== "string" || !RENDITION_GATE_RE.test(row.src)) {
-    fail(`${path}.src:unsafe_source`);
+  if (!isObject(value)) fail(`${path}:object_required`);
+  const managed = Object.prototype.hasOwnProperty.call(value, "resourceId");
+  const row = exactObject(value, managed
+    ? new Set(["resourceId", "renditionKey", "src", "focalPoint"])
+    : new Set(["mediaRef", "rendition", "src", "focalPoint"]), path);
+  let out;
+  if (managed) {
+    if (typeof row.src !== "string" || !RENDITION_GATE_RE.test(row.src)) fail(`${path}.src:unsafe_source`);
+    if (row.renditionKey !== AVATAR_RENDITION) fail(`${path}.renditionKey:invalid`);
+    out = {
+      resourceId: uuid(row.resourceId, `${path}.resourceId`),
+      renditionKey: row.renditionKey,
+      src: row.src,
+    };
+  } else {
+    if (typeof row.mediaRef !== "string" || !/^[0-9a-f]{16}$/.test(row.mediaRef)) {
+      fail(`${path}.mediaRef:invalid`);
+    }
+    if (row.rendition !== AVATAR_RENDITION) fail(`${path}.rendition:invalid`);
+    out = {
+      mediaRef: row.mediaRef,
+      rendition: row.rendition,
+      src: historicalAvatarSrc(row.src, `${path}.src`),
+    };
   }
-  if (row.renditionKey !== AVATAR_RENDITION) fail(`${path}.renditionKey:invalid`);
-
-  const out = {
-    resourceId: uuid(row.resourceId, `${path}.resourceId`),
-    renditionKey: row.renditionKey,
-    src: row.src,
-  };
   if (row.focalPoint != null) {
     const point = exactObject(row.focalPoint, new Set(["x", "y"]), `${path}.focalPoint`);
     out.focalPoint = {

@@ -124,41 +124,51 @@ function peoplePageWithAvatars() {
   page.members.forEach((member, index) => {
     if (index % 2 !== 0) return;
     member.avatarAvailable = true;
-    // Every fourth member is Resource-backed and therefore showable; the other
-    // half of the available cohort stands in for historical media, which this
-    // surface carries a flag for and deliberately no location.
-    if (index % 4 !== 0) return;
-    const id = `00000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`;
+    if (index % 4 === 0) {
+      const id = `00000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`;
+      member.avatar = {
+        resourceId: id,
+        renditionKey: "avatar.sq",
+        src: `/verses/41/resources/${id}/renditions/avatar.sq`,
+        ...(index % 8 === 0 ? { focalPoint: { x: 0.5, y: 0.25 } } : {}),
+      };
+      return;
+    }
     member.avatar = {
-      resourceId: id,
-      renditionKey: "avatar.sq",
-      src: `/verses/41/resources/${id}/renditions/avatar.sq`,
-      ...(index % 8 === 0 ? { focalPoint: { x: 0.5, y: 0.25 } } : {}),
+      mediaRef: String(index + 1).padStart(16, "a").slice(-16),
+      rendition: "avatar.sq",
+      src: `https://media.example.invalid/avatar-${index + 1}.png`,
     };
   });
   return page;
 }
 
-test("People avatars admit ONLY the authenticated rendition gate", () => {
+test("People avatars admit the authenticated gate and bounded inherited HTTPS media", () => {
   const people = parsePeopleContextPayload(peoplePageWithAvatars(), scopeA);
 
-  // The parsed page carries pictures, and every one of them is a same-origin
-  // gate path — no absolute URL survives into a fifty-member roster.
+  // New managed media stays on the authenticated gate. Historical inherited
+  // media carries only its one-way mediaRef and a safe HTTPS source.
   const withPicture = people.members.filter((member) => member.avatar);
   assert.ok(withPicture.length > 0, "fixture lost its Resource-backed avatars");
-  assert.doesNotMatch(JSON.stringify(people), /https?:|\/\/[a-z]/i);
-  for (const member of withPicture) {
+  const managed = withPicture.filter((member) => member.avatar.resourceId);
+  const historical = withPicture.filter((member) => member.avatar.mediaRef);
+  assert.ok(managed.length > 0 && historical.length > 0);
+  for (const member of managed) {
     assert.match(
       member.avatar.src,
       /^\/verses\/41\/resources\/[0-9a-f-]{36}\/renditions\/avatar\.sq$/,
     );
     assert.equal(member.avatar.renditionKey, "avatar.sq");
   }
+  for (const member of historical) {
+    assert.match(member.avatar.src, /^https:\/\/media\.example\.invalid\//);
+    assert.match(member.avatar.mediaRef, /^[0-9a-f]{16}$/);
+    assert.equal(member.avatar.rendition, "avatar.sq");
+  }
 
-  // Availability alone never produces a picture. This is the historical-media
-  // member: the server says they have an avatar and declines to say where.
-  const available = people.members.filter((member) => member.avatarAvailable);
-  assert.ok(available.length > withPicture.length, "fixture lost its historical cohort");
+  const missingDescriptor = peoplePageWithAvatars();
+  delete missingDescriptor.members[0].avatar;
+  assert.equal(parsePeopleContextPayload(missingDescriptor, scopeA).members[0].avatar, undefined);
 
   // Every hostile source shape is rejected outright rather than sanitised into
   // something renderable — including a traversal that starts inside the gate.
@@ -179,6 +189,10 @@ test("People avatars admit ONLY the authenticated rendition gate", () => {
       `hostile avatar source accepted: ${hostile}`,
     );
   }
+
+  const unsafeHistorical = peoplePageWithAvatars();
+  unsafeHistorical.members[2].avatar.src = "http://media.example.invalid/insecure.png";
+  assert.throws(() => parsePeopleContextPayload(unsafeHistorical, scopeA), /locked frontend contract/);
 
   // A descriptor that smuggles an extra key loses the whole page rather than
   // the key, so nothing can ride along unnoticed.

@@ -483,6 +483,41 @@ await assertAsync("[profile adapter] a bound image cannot be discarded", async (
     && db._tables.verse_resources[0].status === "active";
 });
 
+await assertAsync("[profile adapter] a recipe profile commit binds the new image and retires its replacement", async () => {
+  const db = seedBaseWorld();
+  const oldId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const nextId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  for (const [id, bindingStatus] of [[oldId, "bound"], [nextId, "staged"]]) {
+    db._tables.verse_resources.push({
+      id,
+      verse_id: 100,
+      resource_type: "image",
+      status: "active",
+      moderation_status: "clean",
+      visibility: "members",
+      created_by_user_id: 11,
+      created_by_subaccount_id: 1001,
+      metadata: { authority: "channel_hub.profile", bindingStatus },
+    });
+  }
+  const result = await service.commitProfileImageResourceChange(MEMBER, {
+    descriptor: { resourceId: nextId, renditionKey: "avatar.sq" },
+    previousResourceId: oldId,
+    slot: "avatar",
+  }, db);
+  const oldRow = db._tables.verse_resources.find((row) => row.id === oldId);
+  const nextRow = db._tables.verse_resources.find((row) => row.id === nextId);
+  const discard = await service.discardProfileImageResource(MEMBER, nextId, db);
+  return result.ok
+    && oldRow.status === "archived"
+    && oldRow.metadata.bindingStatus === "replaced"
+    && nextRow.status === "active"
+    && nextRow.metadata.bindingStatus === "bound"
+    && nextRow.metadata.boundSubaccountId === 1001
+    && nextRow.metadata.boundSlots.includes("avatar")
+    && discard.ok === false;
+});
+
 // ════════════════════════════════════════════════════════════════════════════
 // §10.7 — Cleanup helper
 // ════════════════════════════════════════════════════════════════════════════

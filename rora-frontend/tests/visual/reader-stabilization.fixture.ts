@@ -163,6 +163,8 @@ export type ReaderMockOptions = {
   /** Curator profile CONTENT — subaccount profile fields, never presentation. */
   curatorBio?: string;
   curatorLinks?: Array<{ label: string; url: string }>;
+  /** Safe inherited main-account avatar used to prove first-open mirroring. */
+  profileAvatar?: string;
   /** Reject the curator save with this status/code. */
   curatorStatus?: number;
   curatorCode?: string;
@@ -208,6 +210,14 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
   const works = options.emptyWorks ? [] : visible;
   const resourceSet = role === "owner" ? RESOURCES : RESOURCES.filter((r) => r.visibility === "public");
   const resources = options.emptyResources ? [] : resourceSet;
+  let profileName = role === "owner" ? "E. Marchetti" : "Reader Guest";
+  let profileAvatar = options.profileAvatar ? { src: options.profileAvatar } : null;
+
+  await page.route("**/reader-fixture-avatar.png**", (route: Route) => route.fulfill({
+    status: 200,
+    contentType: "image/png",
+    body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64"),
+  }));
 
   await page.route("**/verses/resolve/**", (route: Route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ verseId: VERSE_ID }) }));
@@ -262,8 +272,8 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
             title: options.longIdentity ? LONG_NAME : (options.archiveDisplayName ?? "Marginalia"),
             description: options.longIdentity ? LONG_DESC : "A quiet archive of essays, papers and the sources behind them.",
             curator: {
-              displayName: "E. Marchetti",
-              avatar: null,
+              displayName: profileName,
+              avatar: profileAvatar,
               bio: options.curatorBio ?? "",
               links: options.curatorLinks ?? [],
               subaccountId: 9001,
@@ -276,8 +286,8 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
           },
           viewer: role === "visitor" ? null : {
             subaccountId: role === "owner" ? "9001" : "9002",
-            displayName: role === "owner" ? "E. Marchetti" : "Reader Guest",
-            avatar: null,
+            displayName: profileName,
+            avatar: profileAvatar,
             bio: role === "owner" ? "Curator and careful reader." : "Reading alongside the archive.",
             links: [{ label: "Notebook", url: "https://example.com/notebook" }],
             role,
@@ -288,7 +298,9 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
             canEditCuratorProfile: role === "owner",
             canEditNotes: role === "owner",
             canEditFavourites: role === "owner",
-            canEditOwnProfile: role !== "visitor",
+            // Owners edit this same document through the curator editor. The
+            // member-only mast Profile control must not duplicate that path.
+            canEditOwnProfile: role === "member",
             canShare: true,
           },
         },
@@ -310,14 +322,38 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
       });
     }
     const body = route.request().postDataJSON() || {};
+    profileName = String(body.displayName || profileName);
+    if (Object.prototype.hasOwnProperty.call(body, "avatar")) {
+      profileAvatar = body.avatar ? { ...body.avatar, src: "/reader-fixture-avatar.png?managed=1" } : null;
+    }
     return route.fulfill({
       status: 200, contentType: "application/json",
       body: JSON.stringify({
         ok: true,
         curator: {
-          displayName: "E. Marchetti", avatar: null, subaccountId: 9001,
+          displayName: profileName, avatar: profileAvatar, subaccountId: 9001,
           bio: String(body.bio || ""),
           links: Array.isArray(body.links) ? body.links : [],
+        },
+      }),
+    });
+  });
+
+  await page.route(`**/verses/${VERSE_ID}/reader/profile/media**`, async (route: Route) => {
+    if (route.request().method() === "DELETE") {
+      return route.fulfill({
+        status: 200, contentType: "application/json",
+        body: JSON.stringify({ ok: true, discarded: true, cleanupStatus: "complete" }),
+      });
+    }
+    return route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({
+        ok: true,
+        descriptor: {
+          resourceId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          renditionKey: "avatar.sq",
+          src: "/reader-fixture-avatar.png?managed=1",
         },
       }),
     });
@@ -392,7 +428,6 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
   });
 
   const savedIds = new Set(["9002"]);
-  let profileName = role === "owner" ? "E. Marchetti" : "Reader Guest";
   let discussionThreads = [{
     id: "7001",
     text: "A careful first response.",
@@ -413,7 +448,13 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
   await page.route(`**/verses/${VERSE_ID}/reader/profiles/**`, async (route: Route) => {
     const method = route.request().method();
     const target = new URL(route.request().url()).pathname.split("/").filter(Boolean).at(-1);
-    if (method === "PATCH") profileName = String(route.request().postDataJSON()?.displayName || profileName);
+    if (method === "PATCH") {
+      const body = route.request().postDataJSON() || {};
+      profileName = String(body.displayName || profileName);
+      if (Object.prototype.hasOwnProperty.call(body, "avatar")) {
+        profileAvatar = body.avatar ? { ...body.avatar, src: "/reader-fixture-avatar.png?managed=1" } : null;
+      }
+    }
     const selfId = role === "owner" ? "9001" : "9002";
     const targetId = target === "me" ? selfId : String(target || selfId);
     return route.fulfill({
@@ -424,8 +465,8 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
         canEdit: targetId === selfId,
         profile: {
           subaccountId: targetId,
-          displayName: targetId === "9001" ? profileName : "Reader Guest",
-          avatar: null,
+          displayName: targetId === selfId ? profileName : (targetId === "9001" ? "E. Marchetti" : "Reader Guest"),
+          avatar: targetId === selfId ? profileAvatar : null,
           bio: targetId === "9001" ? "Curator and careful reader." : "Reading alongside the archive.",
           links: [{ label: "Notebook", url: "https://example.com/notebook" }],
           role: targetId === "9001" ? "owner" : "member",

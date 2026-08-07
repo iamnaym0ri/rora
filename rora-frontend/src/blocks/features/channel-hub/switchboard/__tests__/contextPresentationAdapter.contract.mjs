@@ -74,8 +74,9 @@ check("people row carries no private field", () => {
   // `avatar` is no longer a banned token — the row now legitimately carries a
   // safe avatar descriptor, and the assertion below proves its exact shape
   // rather than asserting the word is missing. Every ban that names an actual
-  // private value is unchanged, and `http` is the load-bearing one: it is what
-  // keeps a third-party or absolute media URL out of a fifty-member roster.
+  // private value is unchanged. This shared no-avatar fixture should not grow
+  // an unrelated URL; inherited HTTPS coverage lives in the explicit case
+  // below where its descriptor shape is asserted exactly.
   for (const banned of ["http", "@", "url", "email", "expiresat"]) {
     assert.ok(!blob.includes(banned), `people row leaked "${banned}"`);
   }
@@ -97,6 +98,11 @@ const safeAvatar = () => ({
   src: `/verses/41/resources/${GATE_ID}/renditions/avatar.sq`,
   focalPoint: { x: 0.5, y: 0.25 },
 });
+const safeHistoricalAvatar = () => ({
+  mediaRef: "abcd1234abcd1234",
+  rendition: "avatar.sq",
+  src: "https://media.example.invalid/avatar.png",
+});
 const memberIn = (pane, subaccountId) =>
   derivePeopleView(pane).members.find((member) => member.subaccountId === subaccountId);
 
@@ -112,6 +118,12 @@ check("people avatar is the safe gate descriptor and nothing more", () => {
     member.avatar.src,
     /^\/verses\/\d+\/resources\/[0-9a-f-]{36}\/renditions\/avatar\.sq$/,
   );
+});
+check("an inherited HTTPS avatar remains visible through its bounded descriptor", () => {
+  const { pane, subaccountId } = paneWithAvatar(safeHistoricalAvatar());
+  const member = memberIn(pane, subaccountId);
+  assert.deepEqual(Object.keys(member.avatar).sort(), ["mediaRef", "rendition", "src"]);
+  assert.equal(member.avatar.src, "https://media.example.invalid/avatar.png");
 });
 check("an extra key upstream is rebuilt away, not forwarded", () => {
   const { pane, subaccountId } = paneWithAvatar({ ...safeAvatar(), storagePath: "bucket/secret.png" });

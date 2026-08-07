@@ -1,6 +1,7 @@
 import express from "express";
 
 import requireAuth from "../../middlewares/requireAuth.js";
+import { uploadResource } from "../../middlewares/multer.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
 import {
@@ -13,12 +14,14 @@ import {
   listReaderSavedWorks,
   listReaderWorks,
   createReaderDiscussionComment,
+  discardReaderProfileMedia,
   mutateReaderWork,
   setReaderWorkSaved,
   updateReaderCuratorProfile,
   updateReaderFavourites,
   updateReaderMemberProfile,
   updateReaderNotes,
+  uploadReaderProfileMedia,
 } from "./readerRuntimeService.js";
 
 const router = express.Router();
@@ -142,6 +145,38 @@ router.patch("/:id/reader/profiles/me", requireAuth, rateLimit("reader-write", 6
   } catch (err) { return sendFailure(res, err, "reader.profile.update"); }
 });
 
+router.post(
+  "/:id/reader/profile/media",
+  requireAuth,
+  rateLimit("reader-profile-media", 60, 10),
+  uploadResource.single("file"),
+  async (req, res) => {
+    try {
+      return res.json({ ok: true, ...(await uploadReaderProfileMedia({
+        verseId: req.params.id,
+        userId: req.user?.id,
+        file: req.file || null,
+        idempotencyKey: req.body?.idempotencyKey,
+      })) });
+    } catch (err) { return sendFailure(res, err, "reader.profile.media.upload"); }
+  },
+);
+
+router.delete(
+  "/:id/reader/profile/media/:resourceId",
+  requireAuth,
+  rateLimit("reader-profile-media", 60, 10),
+  async (req, res) => {
+    try {
+      return res.json({ ok: true, ...(await discardReaderProfileMedia({
+        verseId: req.params.id,
+        userId: req.user?.id,
+        resourceId: req.params.resourceId,
+      })) });
+    } catch (err) { return sendFailure(res, err, "reader.profile.media.discard"); }
+  },
+);
+
 router.put("/:id/reader/notes", requireAuth, rateLimit("reader-write", 60, 10), async (req, res) => {
   try {
     if (!req.body || Object.keys(req.body).length !== 1 || !Object.prototype.hasOwnProperty.call(req.body, "notes")) {
@@ -160,7 +195,7 @@ router.put("/:id/reader/curator/favourites", requireAuth, rateLimit("reader-writ
   } catch (err) { return sendFailure(res, err, "reader.favourites.update"); }
 });
 
-// Curator profile content (bio + links). `me` is literal and the save target is
+// Curator profile content (display name, picture, bio + links). `me` is literal and the save target is
 // always the authenticated actor's own subaccount, derived server-side from the
 // Verse owner — the path cannot express another member, and the service refuses
 // any actor who is not the exact Verse owner. This authority is deliberately

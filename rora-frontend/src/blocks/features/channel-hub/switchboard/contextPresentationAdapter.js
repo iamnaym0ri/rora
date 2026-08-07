@@ -26,26 +26,43 @@ export const CONTEXT_VIEW_STATUS = Object.freeze({
 // Permanent, protected-content-clearing statuses (mirrors the R5A controller).
 const PERMANENT_STATUSES = new Set([400, 401, 403, 404, 409]);
 
-// The one source shape a member avatar may have: the same-origin authenticated
-// rendition gate. The context contract already enforces this when it parses the
-// response — this is the deliberate second gate, on the last pure boundary
-// before a value becomes an `img src` and therefore a network request. The
-// duplication is the point; it is the same posture profileContract.js takes,
-// and it is what makes "no raw URL reaches the DOM" a property of this layer
-// rather than a property of some other layer having run first.
+// New media uses the same-origin authenticated rendition gate. Historical
+// inherited media may be a safe HTTPS/account-relative descriptor. The context
+// contract validates it first; this adapter repeats the check immediately
+// before a value can become an `img src`.
 const RENDITION_GATE_RE = /^\/verses\/\d+\/resources\/[0-9a-f-]{36}\/renditions\/[A-Za-z0-9._-]{1,64}$/;
+
+function safeHistoricalAvatarSrc(value) {
+  if (typeof value !== "string" || !value || value.length > 2048) return null;
+  if (value.startsWith("/") && !value.startsWith("//")) {
+    return /[\s"'\\]/.test(value) ? null : value;
+  }
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" && !parsed.username && !parsed.password ? value : null;
+  } catch {
+    return null;
+  }
+}
 
 function safeRosterAvatar(row) {
   if (row?.avatarAvailable !== true) return null;
   const avatar = row.avatar;
-  if (!avatar || typeof avatar.src !== "string" || !RENDITION_GATE_RE.test(avatar.src)) return null;
-  if (typeof avatar.resourceId !== "string" || !avatar.resourceId) return null;
-  // Rebuilt key by key, so a descriptor that picked up an extra field anywhere
-  // upstream cannot carry it into the renderer.
+  if (!avatar || typeof avatar.src !== "string") return null;
+  if (typeof avatar.resourceId === "string" && avatar.resourceId && RENDITION_GATE_RE.test(avatar.src)) {
+    return {
+      resourceId: avatar.resourceId,
+      renditionKey: avatar.renditionKey,
+      src: avatar.src,
+      ...(avatar.focalPoint ? { focalPoint: avatar.focalPoint } : {}),
+    };
+  }
+  const src = safeHistoricalAvatarSrc(avatar.src);
+  if (!src || !/^[0-9a-f]{16}$/.test(String(avatar.mediaRef || "")) || avatar.rendition !== "avatar.sq") return null;
   return {
-    resourceId: avatar.resourceId,
-    renditionKey: avatar.renditionKey,
-    src: avatar.src,
+    mediaRef: avatar.mediaRef,
+    rendition: avatar.rendition,
+    src,
     ...(avatar.focalPoint ? { focalPoint: avatar.focalPoint } : {}),
   };
 }
@@ -93,11 +110,10 @@ export function derivePeopleView(pane) {
     const source = byId.get(String(member.subaccountId)) || {};
     const profileAvailable = source.profileAvailability === "available" && !!source.profileIntent;
     // Re-derived, never widened: this adapter cannot construct or sign an
-    // avatar source, only re-admit one that still matches the gate. Anything
-    // else — including availability with no descriptor, which is exactly what a
-    // historical-media member looks like here — stays initials, the correct
-    // answer for absent, withheld, and denied alike. The consumer is never told
-    // which of those it was.
+    // avatar source, only re-admit one that still matches the managed gate or
+    // bounded historical HTTPS shape. Availability with no descriptor stays
+    // initials, the correct answer for absent, withheld, and denied alike. The
+    // consumer is never told which of those it was.
     const avatar = safeRosterAvatar(source);
     return {
       subaccountId: member.subaccountId,

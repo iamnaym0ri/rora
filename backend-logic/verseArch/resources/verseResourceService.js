@@ -536,6 +536,82 @@ export async function validateProfileImageResources(ctxInput, descriptors, db = 
 }
 
 /**
+ * Finalize a profile image after the caller has made the descriptor canonical
+ * profile state. Reader and other recipe-owned profile surfaces use this
+ * narrow lifecycle adapter; Channel Hub performs the same transition inside
+ * its transactional profile RPC.
+ */
+export async function commitProfileImageResourceChange(
+  ctxInput,
+  { descriptor = null, previousResourceId = null, slot = "avatar" } = {},
+  db = supabase,
+) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+  if (!loaded.context.isMember || !loaded.context.subaccountId) {
+    return fail("FORBIDDEN", "active membership required", 403);
+  }
+
+  let nextRow = null;
+  if (descriptor) {
+    const validated = await loadProfileImageRows({
+      loaded,
+      descriptors: [descriptor],
+      db,
+      requireOwned: true,
+    });
+    if (!validated.ok) return validated;
+    [nextRow] = validated.rows;
+    const metadata = nextRow?.metadata && typeof nextRow.metadata === "object"
+      ? nextRow.metadata
+      : {};
+    const boundSlots = [...new Set([
+      ...(Array.isArray(metadata.boundSlots) ? metadata.boundSlots.map(String) : []),
+      String(slot || "avatar"),
+    ])];
+    nextRow = await model.updateResourceRow({
+      resourceId: nextRow.id,
+      verseId: loaded.verseId,
+      patch: {
+        metadata: {
+          ...metadata,
+          bindingStatus: "bound",
+          boundSubaccountId: loaded.context.subaccountId,
+          boundSlots,
+        },
+      },
+    }, db);
+    if (!nextRow) return fail("PROFILE_RESOURCE_NOT_FOUND", "profile image is unavailable", 404);
+  }
+
+  const previousId = String(previousResourceId || "").trim().toLowerCase();
+  const nextId = String(nextRow?.id || "").trim().toLowerCase();
+  if (previousId && previousId !== nextId) {
+    const previous = await model.getResourceById({ resourceId: previousId, verseId: loaded.verseId }, db);
+    const metadata = previous?.metadata && typeof previous.metadata === "object" ? previous.metadata : {};
+    const ownedProfileImage = previous
+      && String(previous.resource_type) === "image"
+      && String(previous.status) === "active"
+      && String(metadata.authority || "") === "channel_hub.profile"
+      && Number(previous.created_by_user_id) === Number(loaded.context.userId)
+      && Number(previous.created_by_subaccount_id) === Number(loaded.context.subaccountId);
+    if (ownedProfileImage) {
+      await model.updateResourceRow({
+        resourceId: previous.id,
+        verseId: loaded.verseId,
+        patch: {
+          status: "archived",
+          archived_at: new Date().toISOString(),
+          metadata: { ...metadata, bindingStatus: "replaced" },
+        },
+      }, db);
+    }
+  }
+
+  return { ok: true, descriptor: descriptor ? { ...descriptor } : null };
+}
+
+/**
  * Batch projection authority. One Verse-scoped resource read validates every
  * descriptor; the returned `src` is a backend rendition gate, never a bucket,
  * object path, public URL, or signed URL. The gate re-checks access immediately

@@ -9,12 +9,9 @@ const uuid = z.string().uuid();
 const isoTimestamp = z.string().datetime({ offset: true });
 const boundedText = (max) => z.string().min(1).max(max);
 
-// A roster avatar is a Resource identity plus the same-origin authenticated
-// gate that serves it — never a bucket, object key, storage URL, public URL,
-// signed URL, token, or checksum. `src` is constrained to the exact gate path
-// shape, so a historical third-party URL is not merely discouraged here: it is
-// unrepresentable, and an attempt to project one fails the schema outright
-// rather than reaching fifty members' worth of readers.
+// New avatar writes are Resource identities plus the same-origin authenticated
+// gate. A historical subaccount snapshot may instead carry the same bounded
+// mediaRef/https descriptor accepted by the individual profile surface.
 const renditionGatePath = z.string().max(512).regex(
   /^\/verses\/\d+\/resources\/[0-9a-f-]{36}\/renditions\/[A-Za-z0-9._-]{1,64}$/,
   "A roster avatar source must be the authenticated rendition gate path",
@@ -30,7 +27,20 @@ const rosterAvatarSchema = z.object({
   renditionKey: z.literal(PROFILE_MEDIA_RENDITIONS.AVATAR),
   src: renditionGatePath,
   focalPoint: focalPoint.optional(),
-}).strict();
+}).strict().or(z.object({
+  mediaRef: z.string().regex(/^[0-9a-f]{16}$/),
+  rendition: z.literal(PROFILE_MEDIA_RENDITIONS.AVATAR),
+  src: z.string().max(2048).refine((value) => {
+    if (value.startsWith("/") && !value.startsWith("//")) return !/[\s"'\\]/.test(value);
+    try {
+      const parsed = new URL(value);
+      return parsed.protocol === "https:" && !parsed.username && !parsed.password;
+    } catch {
+      return false;
+    }
+  }, "A historical roster avatar source must be a safe HTTPS or same-origin path"),
+  focalPoint: focalPoint.optional(),
+}).strict());
 
 const profileIntentSchema = z.object({
   intent: z.literal("open_profile"),
@@ -74,10 +84,8 @@ export const channelHubPeopleContextSchema = z.object({
     subaccountId: positiveId,
     displayName: boundedText(96).optional(),
     avatarAvailable: z.boolean(),
-    // Present ONLY when `avatarAvailable` is true AND the stored value is
-    // Resource-backed. A member with a historical avatar is `avatarAvailable`
-    // with no descriptor: they have a picture, and this surface has no safe way
-    // to show it. Absent means initials — never "go find it some other way".
+    // Present only when `avatarAvailable` is true and the stored value maps to
+    // either the authenticated Resource gate or the bounded historical lane.
     avatar: rosterAvatarSchema.optional(),
     role: z.enum(["owner", "moderator", "member"]),
     membershipState: z.literal("active"),

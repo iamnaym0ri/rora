@@ -46,8 +46,10 @@ function hueIndex(name) {
 // genuinely different picture, which is exactly what the stable identity pair
 // expresses.
 function avatarKeyOf(avatar) {
-  if (!avatar?.resourceId) return null;
-  return `${avatar.resourceId}:${avatar.renditionKey}`;
+  const identity = avatar?.resourceId || avatar?.mediaRef;
+  const rendition = avatar?.renditionKey || avatar?.rendition;
+  if (!identity || !rendition) return null;
+  return `${identity}:${rendition}`;
 }
 
 export function AvatarTile({ name, size = "sm", role = null, avatar = null }) {

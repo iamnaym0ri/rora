@@ -15,6 +15,9 @@ import * as verseModel from "../verseModel.js";
 import { normalizeChannelHubAccountUrl } from "../schemas/channelHubAccountUrlPolicy.js";
 import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";
 import {
+  commitProfileImageResourceChange,
+  createProfileImageResource,
+  discardProfileImageResource,
   resolveProfileImageRenditions,
   validateProfileImageResources,
 } from "../resources/verseResourceService.js";
@@ -54,7 +57,7 @@ const MUTATION_BODY_KEYS = Object.freeze({
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 // ── Curator profile content bounds ───────────────────────────────────────────
-// `bio` and `links` are PROFILE CONTENT on the Verse-scoped subaccount the
+// These fields are PROFILE CONTENT on the Verse-scoped subaccount the
 // Reader already reads its curator identity from — not Reader records, not
 // Config Core state, and never Design Studio presentation. The bounds match the
 // repository's existing profile vocabulary (`PROFILE_BOUNDS.bio.max` is 400 and
@@ -66,7 +69,7 @@ export const READER_CURATOR_BOUNDS = Object.freeze({
   linkLabel: 48,
   linkUrl: 300,
 });
-const EDITABLE_CURATOR_FIELDS = new Set(["bio", "links"]);
+const EDITABLE_CURATOR_FIELDS = new Set(["displayName", "bio", "links", "avatar"]);
 const EDITABLE_MEMBER_FIELDS = new Set(["displayName", "bio", "links", "avatar"]);
 const READER_AVATAR_RENDITION = "avatar.sq";
 
@@ -127,6 +130,10 @@ function parseProfileDocument(value) {
 }
 
 function safeAvatar(value) {
+  if (typeof value === "string") {
+    const src = normalizeChannelHubAccountUrl(value, { allowRelative: true });
+    return src ? { src } : null;
+  }
   if (!isObject(value)) return null;
   // Resource-backed profile media remains an opaque descriptor. The Reader
   // runtime never exposes a storage bucket/object key or mints file access.
@@ -134,6 +141,62 @@ function safeAvatar(value) {
     return { resourceId: String(value.resourceId), renditionKey: String(value.renditionKey) };
   }
   return null;
+}
+
+function storedProfileResourceId(value) {
+  if (!isObject(value) || value.renditionKey !== READER_AVATAR_RENDITION) return null;
+  const resourceId = String(value.resourceId || "").trim().toLowerCase();
+  return UUID_RE.test(resourceId) ? resourceId : null;
+}
+
+async function normalizeReaderAvatarPatch(context, avatar, invalidCode) {
+  if (avatar === null) return { stored: "", descriptor: null };
+  if (!isObject(avatar) || !avatar.resourceId || avatar.renditionKey !== READER_AVATAR_RENDITION) {
+    throw new ReaderRuntimeError(invalidCode, "Avatar must be a managed resource.", 400);
+  }
+  const descriptor = {
+    resourceId: String(avatar.resourceId),
+    renditionKey: READER_AVATAR_RENDITION,
+  };
+  const validation = await validateProfileImageResources(
+    { verseId: context.verseId, userId: context.userId },
+    [descriptor],
+  );
+  if (!validation.ok) {
+    throw new ReaderRuntimeError(
+      "READER_PROFILE_AVATAR_UNAVAILABLE",
+      "That profile image is unavailable.",
+      validation.httpStatus || validation.status || 404,
+    );
+  }
+  return { stored: validation.descriptors[0], descriptor: validation.descriptors[0] };
+}
+
+async function commitReaderAvatarChange(context, previousValue, descriptor) {
+  try {
+    const result = await commitProfileImageResourceChange(
+      { verseId: context.verseId, userId: context.userId },
+      {
+        descriptor,
+        previousResourceId: storedProfileResourceId(previousValue),
+        slot: "avatar",
+      },
+    );
+    if (!result.ok) {
+      logger.warn(
+        { verseId: context.verseId, code: result.code, where: "commitReaderAvatarChange" },
+        "Reader profile image lifecycle could not be finalized",
+      );
+    }
+  } catch (err) {
+    // Profile state is already canonical at this point. Keep the successful
+    // save visible; the retained Resource row remains available for a later
+    // lifecycle retry without corrupting authoritative profile state.
+    logger.warn(
+      { err, verseId: context.verseId, where: "commitReaderAvatarChange" },
+      "Reader profile image lifecycle could not be finalized",
+    );
+  }
 }
 
 function findReaderFeature(compiledPayload) {
@@ -443,32 +506,59 @@ export async function updateReaderMemberProfile({ verseId, userId, patch }) {
     update.bio = plainText(patch.bio, READER_PROFILE_BOUNDS.bio);
   }
   if (Object.prototype.hasOwnProperty.call(patch, "links")) update.links = normalizeProfileLinks(patch.links);
+  let avatarChange = null;
   if (Object.prototype.hasOwnProperty.call(patch, "avatar")) {
-    if (patch.avatar === null) update.pfp = null;
-    else if (isObject(patch.avatar) && patch.avatar.resourceId
-        && patch.avatar.renditionKey === READER_AVATAR_RENDITION) {
-      const descriptor = {
-        resourceId: String(patch.avatar.resourceId),
-        renditionKey: READER_AVATAR_RENDITION,
-      };
-      const validation = await validateProfileImageResources(
-        { verseId: context.verseId, userId: context.userId },
-        [descriptor],
-      );
-      if (!validation.ok) {
-        throw new ReaderRuntimeError("READER_PROFILE_AVATAR_UNAVAILABLE", "That profile image is unavailable.", validation.status || 404);
-      }
-      update.pfp = validation.descriptors[0];
-    } else {
-      throw new ReaderRuntimeError("READER_PROFILE_INVALID", "Avatar must be a managed resource.", 400);
-    }
+    avatarChange = await normalizeReaderAvatarPatch(context, patch.avatar, "READER_PROFILE_INVALID");
+    // The shared profile writer treats JSON null as "leave the old value".
+    // Empty string is therefore the canonical explicit removal for this
+    // legacy document and still projects as an absent avatar everywhere.
+    update.pfp = avatarChange.stored;
   }
   const saved = await verseModel.updateProfileDataForSubAccId(context.actorSubaccount.id, update, {
     verseId: context.verseId, userId: context.userId,
   });
   if (!saved) throw new ReaderRuntimeError("READER_PROFILE_UNAVAILABLE", "Profile could not be updated.", 409);
+  if (avatarChange) {
+    await commitReaderAvatarChange(
+      context,
+      parseProfileDocument(context.actorSubaccount.profiledata).pfp,
+      avatarChange.descriptor,
+    );
+  }
   const [profile] = await resolveReaderProfileAvatars(context, [projectMemberProfile(saved, context.membership)]);
   return { profile };
+}
+
+export async function uploadReaderProfileMedia({ verseId, userId, file, idempotencyKey }) {
+  const context = await resolveReaderRuntimeAuthority({ verseId, userId });
+  const result = await createProfileImageResource(
+    { verseId: context.verseId, userId: context.userId },
+    { slot: "avatar", file, idempotencyKey },
+  );
+  if (!result.ok) {
+    throw new ReaderRuntimeError(
+      result.code || "READER_PROFILE_MEDIA_INVALID",
+      result.error || "That profile image could not be uploaded.",
+      result.httpStatus || 400,
+    );
+  }
+  return { descriptor: result.descriptor, replayed: result.replayed === true };
+}
+
+export async function discardReaderProfileMedia({ verseId, userId, resourceId }) {
+  const context = await resolveReaderRuntimeAuthority({ verseId, userId });
+  const result = await discardProfileImageResource(
+    { verseId: context.verseId, userId: context.userId },
+    String(resourceId || ""),
+  );
+  if (!result.ok) {
+    throw new ReaderRuntimeError(
+      result.code || "READER_PROFILE_MEDIA_UNAVAILABLE",
+      result.error || "That profile image could not be discarded.",
+      result.httpStatus || 400,
+    );
+  }
+  return { discarded: true, cleanupStatus: result.cleanupStatus || "complete" };
 }
 
 async function fetchOwnerSubaccount(context) {
@@ -493,7 +583,7 @@ async function loadStableCurator(context) {
 /**
  * Owner-only curator profile write.
  *
- * Ownership of these two fields is the canonical Verse-scoped subaccount
+ * Ownership of these fields is the canonical Verse-scoped subaccount
  * `profiledata` document — the exact row `loadStableCurator` already reads. The
  * write goes through the existing generic writer
  * `verseModel.updateProfileDataForSubAccId`, which deep-merges, scopes the
@@ -501,8 +591,9 @@ async function loadStableCurator(context) {
  * moderation hook over bio text and link labels/URLs.
  *
  * NO new table, column, RPC, identity model or migration is introduced, and no
- * Config Core / Design Studio state is touched: curator bio and links are
- * profile CONTENT and can never become presentation overrides.
+ * Config Core / Design Studio state is touched: curator display name, avatar,
+ * bio and links are profile CONTENT and can never become presentation
+ * overrides.
  */
 export async function updateReaderCuratorProfile({ verseId, userId, patch }) {
   const context = await resolveReaderRuntimeAuthority({ verseId, userId, requireOwner: true });
@@ -512,6 +603,13 @@ export async function updateReaderCuratorProfile({ verseId, userId, patch }) {
   }
 
   const update = {};
+  if (Object.prototype.hasOwnProperty.call(patch, "displayName")) {
+    if (typeof patch.displayName !== "string" || !patch.displayName.trim()
+        || patch.displayName.trim().length > READER_PROFILE_BOUNDS.displayName) {
+      throw new ReaderRuntimeError("READER_CURATOR_INVALID", "A shorter display name is required.", 400);
+    }
+    update.displayName = plainText(patch.displayName, READER_PROFILE_BOUNDS.displayName);
+  }
   if (Object.prototype.hasOwnProperty.call(patch, "bio")) {
     if (patch.bio !== null && typeof patch.bio !== "string") {
       throw new ReaderRuntimeError("READER_CURATOR_INVALID", "Curator bio must be text.", 400);
@@ -571,6 +669,11 @@ export async function updateReaderCuratorProfile({ verseId, userId, patch }) {
       409,
     );
   }
+  let avatarChange = null;
+  if (Object.prototype.hasOwnProperty.call(patch, "avatar")) {
+    avatarChange = await normalizeReaderAvatarPatch(context, patch.avatar, "READER_CURATOR_INVALID");
+    update.pfp = avatarChange.stored;
+  }
   // No partial write: every field was validated above, so the single merge
   // either applies whole or the request already threw.
   const saved = await verseModel.updateProfileDataForSubAccId(subaccount.id, update, {
@@ -582,6 +685,13 @@ export async function updateReaderCuratorProfile({ verseId, userId, patch }) {
       "READER_CURATOR_PROFILE_UNAVAILABLE",
       "The curator profile could not be updated.",
       409,
+    );
+  }
+  if (avatarChange) {
+    await commitReaderAvatarChange(
+      context,
+      parseProfileDocument(subaccount.profiledata).pfp,
+      avatarChange.descriptor,
     );
   }
   const [curator] = await resolveReaderProfileAvatars(context, [projectCurator(saved, context.verse.compiled_payload?.name)]);
@@ -691,7 +801,10 @@ export async function getReaderRuntimeProjection({ verseId, userId }) {
       canEditCuratorProfile: context.isOwner,
       canEditNotes: context.isOwner,
       canEditFavourites: context.isOwner,
-      canEditOwnProfile: true,
+      // The owner has one Reader identity: the curator profile. Ordinary
+      // members retain the self-subaccount profile editor; exposing both to the
+      // owner would present two controls for the same underlying document.
+      canEditOwnProfile: !context.isOwner,
       canShare: true,
     },
   };

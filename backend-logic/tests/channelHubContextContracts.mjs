@@ -308,10 +308,13 @@ test("People is bounded, paginated, deduplicated, Verse-bound, and private-field
   assert.equal(output.activePresence.count, 1);
   assert.equal(output.members[0].presence.state, "active");
   assert.equal(output.members[0].avatarAvailable, true);
+  assert.match(output.members[0].avatar.src, /^\/verses\/41\/resources\//);
+  assert.equal(output.members[2].avatar.rendition, "avatar.sq");
+  assert.equal(output.members[2].avatar.src, "https://cdn.invalid/3.png");
   assert.equal(output.members[0].presence.expiresAt, "2026-07-23T18:00:55.000Z");
   assert.equal(output.members[1].presence.state, "offline");
   assert.ok(output.nextCursor);
-  assert.doesNotMatch(JSON.stringify(output), /email|provider_id|private-1@|cdn[.]invalid/);
+  assert.doesNotMatch(JSON.stringify(output), /email|provider_id|private-1@|storage_bucket|storage_object/);
   assert.deepEqual(
     [...new Set(calls.map(([name]) => name))].sort(),
     [
