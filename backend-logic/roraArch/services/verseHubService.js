@@ -279,7 +279,9 @@ export async function joinVerse(req, res) {
       ? await verseHubModel.findSubaccountByVerseId(userId, verseId)
       : await verseHubModel.findSubaccount(userId, verseType);
     if (deactivated && deactivated.deactivated_at && !deactivated.purged_at) {
-      const reactivated = await verseHubModel.reactivateSubaccount(deactivated.id);
+      const reactivated = Number.isFinite(verseId) && verseId > 0
+        ? await identityModel.subAccCreation(user, verseType, verseId, "member")
+        : await verseHubModel.reactivateSubaccount(deactivated.id);
       if (reactivated) {
         invalidateSnapshotCache(userId);
         await recordVerseSignal(userId, { verseType, action: "join" });
@@ -725,23 +727,13 @@ export async function leaveVerse(req, res) {
       return res.status(400).json({ message: "This verse is already deactivated" });
     }
 
-    // Deactivate
-    const result = await verseHubModel.deactivateSubaccount(subaccount.id, reason);
+    // Self Verse membership and subaccount are one transactional lifecycle
+    // unit. Predefined legacy callers keep the established subaccount path.
+    const result = scopedVerseId != null
+      ? await verseHubModel.deactivateSelfVerseIdentity(userId, scopedVerseId, reason)
+      : await verseHubModel.deactivateSubaccount(subaccount.id, reason);
     if (!result) {
       return res.status(500).json({ message: "Failed to deactivate subaccount" });
-    }
-
-    // Deactivate membership if verseId is present
-    if (scopedVerseId != null) {
-      try {
-        await supabase
-          .from("verse_memberships")
-          .update({ status: "inactive" })
-          .eq("verse_id", scopedVerseId)
-          .eq("user_id", userId);
-      } catch (memErr) {
-        logger.error({ err: memErr, context: "leaveVerse.membershipDeactivate" }, "Failed to deactivate membership");
-      }
     }
 
     // Clean settings references

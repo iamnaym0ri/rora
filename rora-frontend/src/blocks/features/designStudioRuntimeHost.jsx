@@ -1,6 +1,7 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useCallback, useMemo } from "react";
 import { useVerse } from "../../verseContext.js";
 import { isExactDesignStudioDescriptor } from "../../main/utils/channelHubDesignAuthority.js";
+import { createDesignStudioApplyConvergence } from "../../main/utils/designStudioApplyConvergence.mjs";
 // Statically imported ON PURPOSE: it is the fallback for the lazy chunk, so it
 // has to be present before that chunk arrives. It lives outside
 // `src/designStudio/` and imports nothing from it, so it adds no Studio code to
@@ -12,7 +13,7 @@ const LazyDesignStudioRuntime = lazy(() =>
 
 export default function DesignStudioRuntimeHost({ verseId, descriptor }) {
   const { emitIntent } = useVerse();
-  const closeAndRestoreCommandFocus = () => {
+  const closeAndRestoreCommandFocus = useCallback(() => {
     emitIntent({
       type: "CLOSE_OVERLAY",
       from: "DesignStudioRuntime",
@@ -22,7 +23,18 @@ export default function DesignStudioRuntimeHost({ verseId, descriptor }) {
         document.querySelector('[data-role="verse-command-launcher"]')?.focus();
       });
     }
-  };
+  }, [emitIntent]);
+  // One shared production boundary for every eligible recipe. A successful
+  // Apply closes the transient Studio and reloads this exact URL once, which
+  // makes the Verse re-bootstrap from canonical Config Core truth without
+  // reconstructing any recipe state in the browser. Rejections never reach
+  // this callback, and the closure suppresses a duplicate success/replay.
+  const applyConvergence = useMemo(() => createDesignStudioApplyConvergence({
+    close: closeAndRestoreCommandFocus,
+    refresh: () => {
+      if (typeof window !== "undefined") window.location.reload();
+    },
+  }), [closeAndRestoreCommandFocus]); // One convergence lifetime per mounted Studio session.
   return (
     <Suspense fallback={<DesignStudioBootFrame />}>
       <LazyDesignStudioRuntime
@@ -30,6 +42,7 @@ export default function DesignStudioRuntimeHost({ verseId, descriptor }) {
         descriptor={descriptor}
         descriptorAuthorized={isExactDesignStudioDescriptor(descriptor, verseId)}
         onClose={closeAndRestoreCommandFocus}
+        onAppliedSuccess={applyConvergence.handle}
       />
     </Suspense>
   );

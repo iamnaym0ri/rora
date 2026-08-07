@@ -284,10 +284,9 @@ test.describe("Reader Phase 5 browser acceptance", () => {
     await openReader(page, { width: 1440, height: 900 }, "owner");
 
     await expect(page.locator('[data-role="masthead"]')).toContainText("Reader Browser Proof");
-    await expect(page.locator(".rd-btn.primary", { hasText: "New work" })).toBeVisible();
+    await expect(page.locator(".rd-mastbtn.primary", { hasText: "New work" })).toBeVisible();
     await expect(page.locator('[data-role="reader-setup"]')).toBeVisible();
     await expect(page.locator('[data-role="works-index"]')).toContainText("Open Methods in Quiet Systems");
-    await expect(page.locator(".rd-railref", { hasText: "Source Link" }).first()).toBeVisible();
 
     await page.locator(".rd-work-open", { hasText: "Open Methods in Quiet Systems" }).click();
     await expect(page.locator(".rd-readerview")).toContainText("Open Methods in Quiet Systems");
@@ -298,7 +297,7 @@ test.describe("Reader Phase 5 browser acceptance", () => {
     await expect(page.getByRole("heading", { name: "References", exact: true })).toBeVisible();
     await expect(page.locator(".rd-ref", { hasText: "Member Note" })).toBeVisible();
 
-    await page.locator(".rd-btn.primary", { hasText: "New work" }).click();
+    await page.locator(".rd-mastbtn.primary", { hasText: "New work" }).click();
     await expect(page.locator(".rd-compose")).toBeVisible();
     const publishButton = page.locator(".rd-btn.primary", { hasText: "Publish work" });
     await expect(publishButton).toBeDisabled();
@@ -310,10 +309,12 @@ test.describe("Reader Phase 5 browser acceptance", () => {
   test("member phone view hides owner controls and keeps Reader surfaces readable", async ({ page }) => {
     await openReader(page, { width: 390, height: 844 }, "member");
 
-    await expect(page.locator(".rd-btn.primary", { hasText: "New work" })).toHaveCount(0);
+    await expect(page.locator(".rd-mastbtn.primary", { hasText: "New work" })).toHaveCount(0);
     await expect(page.locator('[data-role="reader-setup"]')).toHaveCount(0);
-    await expect(page.locator(".rd-railref", { hasText: "Source Link" }).first()).toBeVisible();
+    await page.locator(".rd-nav").getByRole("button", { name: "References", exact: true }).click();
+    await expect(page.locator(".rd-ref", { hasText: "Source Link" }).first()).toBeVisible();
     await expect(page.locator(".rd-ref", { hasText: "Member Note" })).toHaveCount(0);
+    await page.locator(".rd-nav").getByRole("button", { name: "Archive", exact: true }).click();
 
     await page.locator(".rd-work-open", { hasText: "Open Methods in Quiet Systems" }).click();
     await expect(page.locator(".rd-readerview")).toBeVisible();
@@ -470,12 +471,14 @@ test.describe("Reader Phase 5 browser acceptance", () => {
     await openReader(page, { width: 1280, height: 820 }, "visitor");
 
     await expect(page.locator('[data-role="masthead"]')).toContainText("Reader Browser Proof");
-    await expect(page.locator(".rd-btn.primary", { hasText: "New work" })).toHaveCount(0);
+    await expect(page.locator(".rd-mastbtn.primary", { hasText: "New work" })).toHaveCount(0);
     await expect(page.locator('[data-role="reader-setup"]')).toHaveCount(0);
     await expect(page.locator('[data-role="works-index"]')).toContainText("Open Methods in Quiet Systems");
     await expect(page.locator('[data-role="works-index"]')).not.toContainText("Internal Draft");
-    await expect(page.locator(".rd-railref", { hasText: "Source Link" }).first()).toBeVisible();
-    await expect(page.locator(".rd-railref", { hasText: "Member Note" })).toHaveCount(0);
+    await page.locator(".rd-nav").getByRole("button", { name: "References", exact: true }).click();
+    await expect(page.locator(".rd-ref", { hasText: "Source Link" }).first()).toBeVisible();
+    await expect(page.locator(".rd-ref", { hasText: "Member Note" })).toHaveCount(0);
+    await page.locator(".rd-nav").getByRole("button", { name: "Archive", exact: true }).click();
 
     await page.locator(".rd-work-open", { hasText: "Open Methods in Quiet Systems" }).click();
     await expect(page.locator(".rd-readerview")).toContainText("Open Methods in Quiet Systems");

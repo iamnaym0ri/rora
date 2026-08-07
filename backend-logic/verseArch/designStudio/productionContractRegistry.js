@@ -7,6 +7,12 @@ import {
 import {
   channelHubContractV2Input,
 } from "./core/recipes/channelHub/channelHubShapeContractV2.mjs";
+import {
+  readerContractInput,
+} from "./core/recipes/reader/readerShapeContract.mjs";
+import {
+  readerV2ContractInput,
+} from "./core/recipes/reader/readerShapeContractV2.mjs";
 import { DesignStudioError } from "./designStudioErrors.js";
 import {
   DESIGN_STUDIO_BINDING_STATES,
@@ -87,8 +93,20 @@ export function createProductionShapeContractRegistry(
 // Which hash a Verse should carry is an operator decision, made with the
 // handoff recorded in the creative-freedom report — not by importing this
 // module.
+//
+// The Reader contracts join on exactly the same terms. Reader v2 is a
+// successor, never an in-place edit: v1 remains registered for exact historical
+// resolution, and neither entry stamps a live instance.
+// family, not a Channel Hub successor: the registry is keyed by the complete
+// binding — archetype, recipe, version and contract hash — so the three entries
+// can never be confused, and `resolveForRecipeInstance` still returns null for
+// every instance that does not already carry an exact binding. No Reader Verse
+// is stamped by this file; verses 183, 189 and 190 are untouched, and binding
+// remains an explicit operator step.
 export const PRODUCTION_SHAPE_CONTRACT_REGISTRY =
   createProductionShapeContractRegistry([
     channelHubContractInput(),
     channelHubContractV2Input(),
+    readerContractInput(),
+    readerV2ContractInput(),
   ]);

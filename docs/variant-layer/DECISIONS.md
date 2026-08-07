@@ -857,3 +857,107 @@ Verse should carry is a separate operator decision with its own handoff.
 *Evidence:* `docs/reports/self-verse-variant-layer/design-studio/global-design-studio-creative-freedom-report-2026-08-03.md`,
 `designStudioCreativeFreedom.mjs` (45), `ds-creative-freedom.spec.ts`, and the unchanged
 DS-R1/R2/RP/R3/R4/R5 and L-001/L-002/L-003 suites.
+
+---
+
+### D-039 — The Reader's Two Identities, Its Curator Content Owner, and the Real Reader Shape Contract
+
+*Date:* 2026-08-06 · *Brief:* `docs/parking3.md` (Reader final polish, mutable ledger, Studio
+integration, contract freeze) · *Report:*
+`docs/reports/self-verse-variant-layer/reader/reader-final-polish-studio-contract-freeze-report.md`
+
+**1. A Reader now carries TWO identities, with two different durable owners.** The *official Verse
+name* is canonical Verse identity, renders in the Reader's top mast, and belongs to the
+Command/Verse identity path — the Reader's "Edit archive identity" flow may not touch it. The
+*archive display name* is Reader archive content, renders in the body masthead, is edited through
+that flow, and may differ from the Verse name. It lives beside the archive description on the same
+canonical config owner under a new allowlisted owner-command key `reader.displayName`
+(`mutationCommandRegistry.js`, the same class as the existing `showcase` recipe content key), so no
+second title store was introduced. Unset falls back to the Verse name, so every archive that
+predates the split renders exactly the heading it had.
+
+**2. The archive display name can never outgrow the Verse title, structurally.** Both sizes derive
+from ONE responsive ramp (`--rd-verse-title-size`); the display name is a bounded RATIO of it,
+capped at `1` by the contract's own value schema. At the ceiling they are equal and no viewport can
+invert the hierarchy — this replaces a second clamp that would have had to be kept in agreement by
+hand.
+
+**3. Curator bio and links are subaccount PROFILE CONTENT, on the existing canonical writer.**
+They live in the Verse-scoped `verse_sub_accounts.profiledata` document that the Reader curator
+projection already reads, and are written through the existing generic
+`verseModel.updateProfileDataForSubAccId`, which deep-merges, scopes the UPDATE by both `verse_id`
+and `user_id`, and runs the established profile moderation hook over bio text and link
+labels/URLs. Authority is the Reader's own exact-owner boundary; URLs are sanitized to absolute
+http/https by the existing `normalizeChannelHubAccountUrl` on write AND on read.
+**NO_NEW_SCHEMA_MIGRATION** — no table, column, RPC, identity model or migration. The
+Channel-Hub-gated `/channel-hub/profile/me` writer and the retired `/accounts/me` path were both
+examined and are unusable by a Reader; neither was widened.
+
+**4. Eleven owner coordinates, reconciled from post-polish source.** Reader background · general
+Reader font · mast background · official Verse-title colour · archive display-name font / colour /
+size · topic-rail background · curator-card paint (solid or two-stop linear only) · curator
+display-name font · work-title font. Deliberately NOT coordinates, and derived instead: the text
+ladder and hairlines, the curator card's stats bed, button beds, borders, avatar bed and ink, and
+every topic-rail chip role. The deep recon's provisional 13-coordinate ledger is superseded.
+
+**5. The real Reader Shape Contract is frozen and registered.** `editorial_journal` / `reader` /
+`1`, schema `1.3.0`, capability `1.1.0`, status `frozen`, hash
+`sha256:f2247ed40010bdde540b20ea1904167a672c802b67dfa4ee00533989cd244ed9`. Seven surfaces, eleven
+Verse-scope coordinates, one presentation class (every coordinate applies at every certified
+frame), six official v1 presets, and a `profileSurface` whose `mutablePropertyKeys` is **empty** —
+the normative statement that no curator biography or link can ever become presentation state.
+
+**6. The legacy Reader design surface is retired per-instance, never per-recipe.** Seven of the
+eight `allowedDesignControls` were already no-ops (only `accent` reached the surface). The legacy
+sheet is withdrawn exactly when an instance is BOUND, by the same rule Channel Hub uses, now
+generalized to a per-recipe binding registry. An unbound archive keeps the legacy route and its
+working `accent`; two design surfaces are never offered at once, and none is removed before its
+replacement exists.
+
+*Boundary of this decision:* registration is **source** authority and stamps nothing. No Reader
+recipe instance gains `runtime_flags.designStudio`; `resolveForRecipeInstance` returns null for
+every unbound instance. **Verses 183, 189 and 190 were not bound, stamped, sealed or mutated**, no
+production SQL was applied, and nothing was committed, pushed or deployed. Binding and deployment
+remain explicit owner operations.
+
+*Evidence:* `readerShapeContract.mjs` (60), the Reader browser floor (140 across four suites,
+including the new `reader-final-polish.spec.ts` at 58 with zero axe violations of any severity
+across six surfaces), the unchanged DS-R1…R5 / L-001…L-003 / creative-freedom suites, and the
+Channel Hub v1 and v2 hashes proven byte-identical after the Reader joined the registry.
+
+---
+
+### D-040 — Reader Discussion as One Successor Visual Coordinate
+
+*Date:* 2026-08-06 · *Brief:* `docs/parking3.md` (Reader modifier) · *Status:* successor
+**authored, sealed, source-registered and previewed**; **not bound** to any Verse.
+
+The Reader modifier adds profiles, saves, ephemeral work presence, owner notes, optional
+publication-fixed discussion and long-form reading behavior. Those are recipe semantics owned by
+their existing runtime authorities; they do not widen Design Studio. The only new visual choice is
+the discussion surface bed, recorded as the single Verse-scoped solid-colour coordinate
+`discussion.discussionBackground`. Discussion availability, comment content, moderation,
+membership permissions, nesting/pagination, saves and presence are protected semantic keys and
+cannot enter presentation state.
+
+The original Reader contract remains byte-identical at
+`sha256:f2247ed40010bdde540b20ea1904167a672c802b67dfa4ee00533989cd244ed9` and remains registered for
+exact historical resolution. Its successor keeps `editorial_journal` / `reader` / `1`, schema
+`1.3.0`, capability `1.1.0`, and frozen status, and seals to
+`sha256:bee5d89ae4206f2cd0b6fd4e3d9fa35899dedcab15ea22b06f1ca30f76442d25`. It has eight surfaces and
+exactly twelve coordinates. The same six presets each account for all twelve coordinates exactly
+once; the discussion bed is represented in its own surface preview and in the whole-composition
+preview with deterministic synthetic comments only.
+
+Runtime projection remains generation-aware. An old-bound instance projects the predecessor's
+eleven-coordinate set; a successor-bound instance projects the twelfth coordinate and derives
+readable discussion ink, dim text and hairline roles when that bed moves off base. Unbound Readers
+still receive no projection and retain the stylesheet literals.
+
+*Boundary of this decision:* source registration stamps nothing. No recipe instance gained or
+changed `runtime_flags.designStudio`; no binding was created or rotated, and no production SQL,
+deployment, commit or push was performed. Activation remains an explicit owner release step.
+
+*Evidence:* `readerShapeContractV2.mjs` (10/10), the predecessor
+`readerShapeContract.mjs` suite (60/60), literal discussion preview registration, and exact
+predecessor/successor registry resolution assertions.

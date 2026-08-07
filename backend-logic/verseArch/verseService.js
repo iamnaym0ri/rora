@@ -12571,6 +12571,9 @@ export async function createAestheticPost(req, res) {
       reader.resourceIds = resolved.resourceIds;
       reader.coverResourceId = resolved.coverResourceId;
       readerMeta = reader;
+      if (caption.length > 250000) {
+        return res.status(400).json({ ok: false, error: "Reader work body is too long.", code: "READER_BODY_INVALID" });
+      }
     }
 
     // Showcase Wall recipe (gallery_showcase.showcase_wall): preserve
@@ -12718,7 +12721,7 @@ export async function createAestheticPost(req, res) {
         primaryAesthetic: meta.primaryAesthetic || null,
         vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.slice(0, 24) : [],
         style: meta.style || {},
-        allowComments: meta.allowComments ?? true,
+        allowComments: readerMeta ? readerMeta.discussionEnabled === true : (meta.allowComments ?? true),
         allowRemix: meta.allowRemix ?? true,
         contentWarning: meta.contentWarning ?? false,
         seed: meta.seed || null,

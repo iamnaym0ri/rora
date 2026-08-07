@@ -107,6 +107,12 @@ const SANCTIONED_PAINT_CONSUMERS = [
 // the Command intent, or any transport.
 const SANCTIONED_RUNTIME_PROJECTION_CONSUMERS = [
   "rora-frontend/src/blocks/features/channel-hub/runtime/channelHubPresentationTokens.js",
+  // The Reader's own equivalent, added on exactly the same terms: recipe-owned
+  // code under the recipe's own directory, binding to its own recipe-owned
+  // token projection so a bound archive can render an applied design. It may
+  // not reach the overlay, the registries, the draft store, the Command intent,
+  // or any transport, and the assertions below still prove all of that.
+  "rora-frontend/src/blocks/features/reader/readerPresentationTokens.js",
 ];
 
 // The Suspense fallback for the lazy Studio chunk. It is matched by the name
@@ -118,6 +124,21 @@ const SANCTIONED_RUNTIME_PROJECTION_CONSUMERS = [
 const SANCTIONED_BOOT_FRAME = [
   "rora-frontend/src/blocks/features/designStudioBootFrame.jsx",
 ];
+
+// A runtime projection consumer may reach its OWN recipe's projection and no
+// other. The check is per-recipe rather than a single hardcoded directory, so
+// adding a second bound recipe cannot accidentally let either one read the
+// other's token vocabulary.
+const RECIPE_DIRECTORY_BY_CONSUMER = Object.freeze({
+  "rora-frontend/src/blocks/features/channel-hub/runtime/channelHubPresentationTokens.js": "channelHub",
+  "rora-frontend/src/blocks/features/reader/readerPresentationTokens.js": "reader",
+});
+
+function recipeDirectoryFor(path) {
+  const directory = RECIPE_DIRECTORY_BY_CONSUMER[path];
+  if (!directory) throw new Error(`unregistered runtime projection consumer: ${path}`);
+  return directory;
+}
 
 test("one sanctioned production host imports the lazy Studio and nothing imports its harness", () => {
   const files = walk(resolve(frontendRoot, "src"), (path) =>
@@ -183,7 +204,7 @@ test("one sanctioned production host imports the lazy Studio and nothing imports
     assert.ok(
       coreReferences.length > 0
       && coreReferences.every((reference) =>
-        reference.startsWith("designStudio/core/recipes/channelHub/")),
+        reference.startsWith(`designStudio/core/recipes/${recipeDirectoryFor(path)}/`)),
       `${path} may only reach its own recipe's projection`,
     );
   }
@@ -291,8 +312,11 @@ test("loader maps use literal specifiers only — a contract can never supply a 
   // family out of `dist`.
   const production = read(resolve(studioRoot, "registries/studioPreviewLoaders.js"));
   assert.doesNotMatch(production, /synthetic|previews\/switchboard|previews\/minimal/i);
+  // Every production specifier must resolve into a REAL registered recipe's own
+  // preview directory. The set is enumerated rather than pattern-matched, so a
+  // new directory is a deliberate, reviewable addition.
   for (const [, specifier] of production.matchAll(/import\("([^"]+)"\)/g)) {
-    assert.match(specifier, /^\.\.\/previews\/channelHub\//, specifier);
+    assert.match(specifier, /^\.\.\/previews\/(?:channelHub|reader)\//, specifier);
   }
 });
 

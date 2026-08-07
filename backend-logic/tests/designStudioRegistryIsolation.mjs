@@ -85,6 +85,14 @@ const sanctionedRecipeProjectionConsumers = new Set([
     repoRoot,
     "rora-frontend/src/blocks/features/channel-hub/runtime/channelHubPresentationTokens.js",
   ),
+  // The Reader joins on identical terms: a second REAL registered recipe whose
+  // own runtime binds to its own recipe-owned token projection. The dedicated
+  // assertion below holds it to the same rule — its own recipe module and
+  // nothing else in `designStudio/core`.
+  resolve(
+    repoRoot,
+    "rora-frontend/src/blocks/features/reader/readerPresentationTokens.js",
+  ),
 ]);
 
 function walk(root, include = () => true) {
@@ -205,7 +213,7 @@ test("sanctioned recipe projection consumers reach ONLY their own recipe module"
     for (const specifier of coreImports) {
       assert.match(
         specifier,
-        /designStudio\/core\/recipes\/channelHub\/[A-Za-z]+\.mjs$/,
+        /designStudio\/core\/recipes\/(?:channelHub|reader)\/[A-Za-z0-9]+\.mjs$/,
         `${label} imports ${specifier}, which is not its own recipe projection`,
       );
     }
@@ -256,17 +264,28 @@ test("sanctioned paint consumers reach ONLY the pure logic module", () => {
   }
 });
 
-// DS-R5 — the authorized transition. Channel Hub is now a REAL registered
-// recipe, so the catalog legitimately names it. Every prohibition that is
-// actually about safety is preserved and tightened here:
-//   · no OTHER archetype or recipe has smuggled itself in;
-//   · every entry that is not the reviewed Channel Hub family is still
-//     synthetic and test-only;
+// DS-R5 established the authorized transition; the Reader final-polish pass is
+// the second recipe to take it. The catalog legitimately names both. Every
+// prohibition that is actually about safety is preserved and tightened here:
+//   · no recipe OUTSIDE the reviewed set has smuggled itself in, and each real
+//     entry is scoped to exactly ONE recipe with a matching key prefix — so the
+//     two families can never borrow each other's previews or renderers;
+//   · every entry that is not a reviewed real family is still synthetic and
+//     test-only;
 //   · the real entries are still fixture-only and transport-free, so a preview
 //     can never reach live data.
-test("the catalog registers exactly one real recipe and everything else stays synthetic", () => {
+//
+// `editorial_journal` is now a legitimately named archetype, so the "no other
+// archetype" guard names the ones that are still absent rather than asserting a
+// blanket prohibition it no longer holds.
+const REVIEWED_REAL_RECIPES = Object.freeze({
+  channel_hub: "channelHub.",
+  reader: "reader.",
+});
+
+test("the catalog registers only reviewed real recipes and everything else stays synthetic", () => {
   const canonical = canonicalRegistryJson(DESIGN_STUDIO_REGISTRY_CATALOG);
-  assert.doesNotMatch(canonical, /(?:media_social|boards_collections|editorial_journal|gallery_showcase|hybrid_club)/);
+  assert.doesNotMatch(canonical, /(?:media_social|boards_collections|gallery_showcase|hybrid_club)/);
 
   const realPreviews = DESIGN_STUDIO_REGISTRY_CATALOG.previewDefinitions
     .filter((entry) => !entry.testOnly);
@@ -275,16 +294,27 @@ test("the catalog registers exactly one real recipe and everything else stays sy
   const realPayloads = DESIGN_STUDIO_REGISTRY_CATALOG.profilePayloadDefinitions
     .filter((entry) => !entry.testOnly);
 
+  const scopedToOneReviewedRecipe = (entry) => {
+    if (entry.recipeCompatibility.length !== 1) return false;
+    const prefix = REVIEWED_REAL_RECIPES[entry.recipeCompatibility[0]];
+    return Boolean(prefix) && entry.key.startsWith(prefix);
+  };
+
   assert.ok(realPreviews.length > 0 && realRenderers.length > 0);
-  assert.ok(realPreviews.every((entry) =>
-    entry.recipeCompatibility.length === 1
-    && entry.recipeCompatibility[0] === "channel_hub"
-    && entry.key.startsWith("channelHub.")));
-  assert.ok(realRenderers.every((entry) =>
-    entry.recipeCompatibility.length === 1
-    && entry.recipeCompatibility[0] === "channel_hub"
-    && entry.key.startsWith("channelHub.")));
-  assert.deepEqual(realPayloads.map((entry) => entry.key), ["channel_hub.member_profile"]);
+  assert.ok(realPreviews.every(scopedToOneReviewedRecipe),
+    realPreviews.filter((entry) => !scopedToOneReviewedRecipe(entry)).map((e) => e.key).join(", "));
+  assert.ok(realRenderers.every(scopedToOneReviewedRecipe),
+    realRenderers.filter((entry) => !scopedToOneReviewedRecipe(entry)).map((e) => e.key).join(", "));
+  // Both real recipes are represented, so this can never quietly become a
+  // one-recipe assertion again.
+  for (const recipeKey of Object.keys(REVIEWED_REAL_RECIPES)) {
+    assert.ok(realPreviews.some((entry) => entry.recipeCompatibility[0] === recipeKey), recipeKey);
+    assert.ok(realRenderers.some((entry) => entry.recipeCompatibility[0] === recipeKey), recipeKey);
+  }
+  assert.deepEqual(
+    realPayloads.map((entry) => entry.key).sort(),
+    ["channel_hub.member_profile", "reader.curator_profile"],
+  );
 
   // Real does not mean live: previews stay fixture-only and transport-free.
   for (const entry of realPreviews) {
@@ -295,12 +325,14 @@ test("the catalog registers exactly one real recipe and everything else stays sy
     assert.equal(entry.transportContract.mutationAuthority, "none");
   }
 
-  // Everything that is not the reviewed Channel Hub family is still synthetic.
+  // Everything outside the reviewed real families is still synthetic.
+  const prefixes = Object.values(REVIEWED_REAL_RECIPES);
+  const reviewed = (entry) => prefixes.some((prefix) => entry.key.startsWith(prefix));
   const synthetic = (entry) => entry.testOnly === true;
   assert.ok(DESIGN_STUDIO_REGISTRY_CATALOG.previewDefinitions
-    .filter((entry) => !entry.key.startsWith("channelHub.")).every(synthetic));
+    .filter((entry) => !reviewed(entry)).every(synthetic));
   assert.ok(DESIGN_STUDIO_REGISTRY_CATALOG.rendererDefinitions
-    .filter((entry) => !entry.key.startsWith("channelHub.")).every(synthetic));
+    .filter((entry) => !reviewed(entry)).every(synthetic));
 });
 
 test("literal loader construction is side-effect-free and production maps are empty", () => {

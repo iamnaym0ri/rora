@@ -1,4 +1,14 @@
-const SECTIONS = new Set(["archive", "references", "about", "archived"]);
+// The About surface is now Curator (owner direction §4.1). `about` remains a
+// ONE-WAY compatibility INPUT so saved deep links keep working; it is never
+// written back, so every new URL Reader produces is canonical.
+const SECTIONS = new Set(["archive", "saved", "references", "curator", "archived"]);
+const LEGACY_SECTION_ALIASES = Object.freeze({ about: "curator" });
+
+export function canonicalReaderSection(raw) {
+  const value = String(raw || "").trim().toLowerCase();
+  if (SECTIONS.has(value)) return value;
+  return LEGACY_SECTION_ALIASES[value] || null;
+}
 
 // Plain-language copy for every failure Reader can actually receive. The server
 // answers with a machine `code` plus an internal sentence; the reading room
@@ -102,11 +112,12 @@ export function parseReaderUrl(search = "") {
   const rawSection = String(params.get("section") || "archive").trim().toLowerCase();
   const rawTopic = String(params.get("topic") || "all").trim().toLowerCase();
   const rawWork = String(params.get("work") || params.get("focusPostId") || "").trim();
+  const section = canonicalReaderSection(rawSection);
   return {
-    section: SECTIONS.has(rawSection) ? rawSection : "archive",
+    section: section || "archive",
     topic: /^[a-z0-9][a-z0-9-]{0,79}$/.test(rawTopic) ? rawTopic : "all",
     workId: /^[1-9][0-9]*$/.test(rawWork) ? rawWork : null,
-    invalid: (!SECTIONS.has(rawSection) && params.has("section"))
+    invalid: (!section && params.has("section"))
       || (rawTopic !== "all" && !/^[a-z0-9][a-z0-9-]{0,79}$/.test(rawTopic))
       || (rawWork !== "" && !/^[1-9][0-9]*$/.test(rawWork)),
   };
@@ -114,7 +125,9 @@ export function parseReaderUrl(search = "") {
 
 export function writeReaderUrl(currentUrl, state) {
   const url = new URL(String(currentUrl), "https://rora.invalid");
-  const section = SECTIONS.has(state?.section) ? state.section : "archive";
+  // Writes are always canonical: a legacy `about` that arrived on the way in
+  // leaves as `curator`, so the alias never propagates into newly saved links.
+  const section = canonicalReaderSection(state?.section) || "archive";
   const topic = /^[a-z0-9][a-z0-9-]{0,79}$/.test(String(state?.topic || "")) ? String(state.topic) : "all";
   const workId = /^[1-9][0-9]*$/.test(String(state?.workId || "")) ? String(state.workId) : null;
   url.searchParams.set("section", section);
@@ -193,15 +206,53 @@ export function draftForWork(work = null) {
     visibility: work?.visibility || "public",
     sourceLabel: work?.sourceLabel || "",
     resourceIds: Array.isArray(work?.resourceIds) ? work.resourceIds.map(String) : [],
+    discussionEnabled: work?.discussionEnabled === true,
+    // A newly selected file stays browser-local until Publish/Save. Existing
+    // works only carry durable Resource Core ids, never a reconstructed File.
+    workFile: null,
+    workFileError: "",
+    workFileNote: "",
   };
 }
 
 export function draftFingerprint(value) {
   const draft = value || {};
+  const file = draft.workFile;
   return JSON.stringify({
     title: String(draft.title || ""), excerpt: String(draft.excerpt || ""), body: String(draft.body || ""),
     topic: String(draft.topic || ""), visibility: String(draft.visibility || "public"),
     sourceLabel: String(draft.sourceLabel || ""),
     resourceIds: [...(draft.resourceIds || [])].map(String).sort(),
+    discussionEnabled: draft.discussionEnabled === true,
+    // File objects are not JSON-serializable. These stable browser-provided
+    // coordinates make selecting/removing a work file participate in the same
+    // dirty-draft guard as every text field without persisting its bytes.
+    workFile: file ? {
+      name: String(file.name || ""),
+      type: String(file.type || ""),
+      size: Number(file.size) || 0,
+      lastModified: Number(file.lastModified) || 0,
+    } : null,
   });
+}
+
+export function readerArchiveShareUrl(currentUrl) {
+  const parsed = new URL(currentUrl, "http://reader.local");
+  parsed.search = "";
+  parsed.hash = "";
+  return `${parsed.pathname}`;
+}
+
+export function readerPresenceCopy(presence) {
+  const total = Math.max(0, Number(presence?.total) || 0);
+  const names = (Array.isArray(presence?.members) ? presence.members : [])
+    .map((member) => String(member?.displayName || "").trim())
+    .filter(Boolean)
+    .slice(0, 2);
+  if (!total || !names.length) return total ? `${total} actively viewing` : "";
+  const others = Math.max(0, total - names.length);
+  const named = names.length === 1 ? names[0] : `${names[0]}, ${names[1]}`;
+  return others > 0
+    ? `${named} and ${others} other${others === 1 ? "" : "s"} actively viewing`
+    : `${named} actively viewing`;
 }

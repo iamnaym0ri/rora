@@ -2,10 +2,10 @@
 /**
  * Self-Verse identity invariant probe.
  *
- * Read-only audit:
+ * Dry-run-by-default audit and explicit repair operator:
  * - reads verses, verse_recipe_instances, verse_memberships, and
  *   verse_sub_accounts;
- * - never inserts, updates, deletes, archives, or mutates live data;
+ * - never mutates unless `--apply` is passed explicitly;
  * - prints a human summary followed by a machine-readable JSON summary.
  */
 
@@ -398,6 +398,7 @@ function buildFixtureCandidates({ activeSelfVerses, classifications }) {
 
 async function main() {
   const { supabase } = await import("../../backend-logic/shared/db.js");
+  const apply = process.argv.includes("--apply");
   const checkedAt = new Date().toISOString();
   const warnings = [];
 
@@ -461,7 +462,7 @@ async function main() {
     })),
   };
 
-  const expectedRecipeKeys = new Set(["channel_hub", "hearth", "open_hours"]);
+  const expectedRecipeKeys = new Set(["channel_hub", "hearth", "open_hours", "reader"]);
   const unexpectedRecipes = [...new Set(recipeInstances.map((row) => row.recipe_key).filter((key) => key && !expectedRecipeKeys.has(key)))];
   if (unexpectedRecipes.length > 0) {
     warnings.push(`unexpected recipe instance keys found: ${unexpectedRecipes.join(", ")}`);
@@ -473,12 +474,13 @@ async function main() {
 
   const activeSelfVerseIds = new Set(activeSelfVerses.map((v) => Number(v.verse_id)));
 
-  const activeMemberships = await selectAll(
+  const allActiveMemberships = await selectAll(
     supabase,
     "verse_memberships",
     "*",
     (q) => q.eq("status", "active").order("id", { ascending: true })
   );
+  const activeMemberships = allActiveMemberships.filter((row) => activeSelfVerseIds.has(Number(row.verse_id)));
   const membershipSubaccountIds = activeMemberships.map((row) => row.subaccount_id).filter((id) => id != null);
   const membershipSubaccounts = await selectByIds(
     supabase,
@@ -502,6 +504,57 @@ async function main() {
   });
   if (!identityInvariant.ok) {
     warnings.push(`identity invariant failed with ${identityInvariant.mismatches.length} mismatch record(s)`);
+  }
+
+  const repair = {
+    mode: apply ? "apply" : "dry-run",
+    requested: identityInvariant.mismatches.length,
+    attempted: 0,
+    repaired: 0,
+    failed: [],
+  };
+  if (apply && identityInvariant.mismatches.length > 0) {
+    const repairCoordinates = new Map();
+    for (const mismatch of identityInvariant.mismatches) {
+      const membership = mismatch.membership || mismatch.memberships?.[0] || null;
+      const userId = num(membership?.user_id ?? mismatch.user_id);
+      const verseId = num(membership?.verse_id ?? mismatch.verse_id);
+      if (userId != null && verseId != null) repairCoordinates.set(`${userId}:${verseId}`, { userId, verseId });
+    }
+    const versesById = new Map(activeSelfVerses.map((row) => [Number(row.verse_id), row]));
+    const userIds = [...new Set([...repairCoordinates.values()].map((row) => row.userId))];
+    const users = userIds.length
+      ? await selectByIds(supabase, "rora", "id, username, name", userIds)
+      : [];
+    const usersById = new Map(users.map((row) => [Number(row.id), row]));
+    for (const coordinate of repairCoordinates.values()) {
+      repair.attempted += 1;
+      const verse = versesById.get(coordinate.verseId);
+      const user = usersById.get(coordinate.userId);
+      if (!verse || !user) {
+        repair.failed.push({ ...coordinate, reason: "canonical verse or user row is unavailable" });
+        continue;
+      }
+      const membership = activeMemberships.find((row) => Number(row.user_id) === coordinate.userId && Number(row.verse_id) === coordinate.verseId);
+      const profiledata = {
+        username: String(user.username || `user-${user.id}`),
+        displayName: String(user.name || user.username || `user-${user.id}`),
+        name: String(user.name || user.username || `user-${user.id}`),
+        pfp: null,
+        banner: null,
+        bio: null,
+      };
+      const { error } = await supabase.rpc("ensure_self_verse_identity_v1", {
+        p_user_id: coordinate.userId,
+        p_verse_id: coordinate.verseId,
+        p_verse_type: verse.template_key,
+        p_profiledata: profiledata,
+        p_acc_settings: {},
+        p_role: membership?.role || "member",
+      });
+      if (error) repair.failed.push({ ...coordinate, reason: error.message || String(error) });
+      else repair.repaired += 1;
+    }
   }
 
   const activeSelfVerseSubaccounts = selfVerseSubaccounts
@@ -536,6 +589,7 @@ async function main() {
     recipeInstanceCounts,
     verseClassifications,
     identityInvariant,
+    repair,
     selfVerseSubaccountKeyCheck: {
       count: activeSelfVerseSubaccounts.length,
       rows: activeSelfVerseSubaccounts,
@@ -569,6 +623,9 @@ async function main() {
   writeOut(`  checkedActiveMemberships=${summary.identityInvariant.checkedActiveMemberships}`);
   writeOut(`  mismatchCount=${summary.identityInvariant.mismatches.length}`);
   writeOut(`  mismatchCounts=${JSON.stringify(summary.identityInvariant.mismatchCounts)}`);
+  writeOut(`  repairMode=${summary.repair.mode}`);
+  writeOut(`  repairAttempted=${summary.repair.attempted}`);
+  writeOut(`  repairSucceeded=${summary.repair.repaired}`);
   writeOut("");
   writeOut("Self-verse subaccount versetype:");
   writeOut(`  activeRows=${summary.selfVerseSubaccountKeyCheck.count}`);

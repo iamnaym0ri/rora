@@ -120,6 +120,11 @@ function buildOwnerCommandMap() {
   const explicit = [
     { key: "designProfile", source: "explicit_live", note: "design tokens — the only live /admin/config owner sender" },
     { key: "showcase", source: "explicit_recipe", note: "showcase_wall owner content (title/description); moderated in W-1" },
+    // editorial_journal.reader archive display identity. It carries ONLY the
+    // archive's own display name — the official Verse name stays `name`, which
+    // the Reader's identity flow never writes, so an archive can be renamed
+    // without renaming the Verse.
+    { key: "reader", source: "explicit_recipe", note: "reader archive display identity (displayName); Verse name stays `name`" },
     { key: "behaviorOverrides", source: "explicit_behaviors", note: "folded from req.body.behaviors via the behaviors classifier" },
   ];
   for (const e of explicit) {

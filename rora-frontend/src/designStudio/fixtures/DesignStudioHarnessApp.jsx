@@ -39,7 +39,9 @@ function readScene(search) {
           // Verse is moved to them.
           : value("contract") === "channelHubV2"
             ? FIXTURE_CONTRACTS.CHANNEL_HUB_V2
-            : FIXTURE_CONTRACTS.SWITCHBOARD,
+            : value("contract") === "reader"
+              ? FIXTURE_CONTRACTS.READER
+              : FIXTURE_CONTRACTS.SWITCHBOARD,
     fault: value("fault"),
     sectionId: value("section"),
     targetId: value("target"),
@@ -159,6 +161,9 @@ export function DesignStudioHarnessApp({ search = typeof window === "undefined" 
       },
       async apply({ operations, idempotencyKey }) {
         persistenceCalls.current.push(`apply:${idempotencyKey}`);
+        if (scene.persistenceMode === "applyNetwork") {
+          fail("dependency_unavailable", 503);
+        }
         const overrideDocument = applyPresentationOverrideOperations(
           createEmptyPresentationOverrides(fixture.contract),
           operations,

@@ -55,6 +55,7 @@ export default function DesignStudioRuntime({
   descriptor,
   descriptorAuthorized = false,
   onClose,
+  onAppliedSuccess,
   client = designStudioClient,
 }) {
   const [generation, setGeneration] = useState(0);
@@ -249,12 +250,15 @@ export default function DesignStudioRuntime({
       idempotencyKey,
       signal,
     }),
-    onApplied: (result) => setBootstrap((current) => ({
-      ...current,
-      configRevision: result.configRevision,
-      overrideDocument: result.overrideDocument,
-      lastOutcome: result.replayed ? "replayed" : "accepted",
-    })),
+    onApplied: (result) => {
+      setBootstrap((current) => ({
+        ...current,
+        configRevision: result.configRevision,
+        overrideDocument: result.overrideDocument,
+        lastOutcome: result.replayed ? "replayed" : "accepted",
+      }));
+      onAppliedSuccess?.(result);
+    },
     reload: () => setGeneration((value) => value + 1),
     initialOutcome: bootstrap.lastOutcome || null,
   };

@@ -1,1014 +1,1051 @@
-ariant Layer — Reader Frontend Stabilization and Accessibility Closure
+Variant Layer — Reader Design Studio Reconciliation, Production Integration & Canary-Ready Certification
 
-Execution key: reader_frontend_stabilization_accessibility_closureExecutor: Claude Code Opus 5Execution shape: one continuous execution, two internal checkpointsScope: Reader frontend/runtime presentation stabilization onlyPredecessor: Reader Canonical Logic and Runtime Closure — GREENSuccessor: owner-directed final Reader visual polish, then Reader Shape Contract + Design Studio integrationDate context: August 2026
+Execution key: variant_layer_reader_design_studio_reconciliation_integration_certificationExecutor: Codex 5.6 SolExecution style: one continuous execution with three internal passes, not three new project phasesRecipe: editorial_journal.reader v1Goal: finish every source-side and fixture-side task required for the finalized Reader recipe to be ingested, previewed, controlled, validated, applied, persisted and reloaded through the existing global Design Studio, leaving one real Reader canary binding + live certification as the next activation step.Production mutation: forbidden in this execution unless the owner separately and explicitly authorizes it. Do not bind, mass-bind, seal, rotate, deploy, push, or apply migrations merely because this brief mentions them.
 
-1. Mission
+0. Fresh-context orientation
 
-Stabilize the Reader recipe's frontend now that its canonical backend logic andRuntime Model are GREEN.
+This brief is intentionally self-contained. Treat the repository as the final authority for exact paths and identifiers, but begin with the following project truth so that the execution does not reconstruct months of context from scratch.
 
-This is the bridge between logical closure and the owner's later finalvisual polish. Do not redesign Reader. Preserve its accepted Ink Archiveidentity, layout architecture, information hierarchy, and backend authorities.
+Rora's Variant Layer already has a working global Design Studio. Channel Hub is the first production-shaped recipe integration and proves the end-to-end architecture: exact frozen Shape Contract eligibility, recipe-specific presentation metadata, preview/control registries, Config Core-backed presentation overrides, server dry-run/Apply authority, CAS/idempotency, Command launch, semantic runtime projection, binding lifecycle, and production isolation.
 
-The goal is to remove the remaining functional UI, state-presentation,responsive, keyboard, and accessibility defects so the owner can perform asmall subjective polish pass on top of a technically stable surface.
+Reader has now completed its large logical and UI/UX stabilization work. This execution is not another Reader redesign. It reconciles the final shipped Reader presentation against its already-authored Design Studio contract and completes the integration so the existing Studio can understand Reader exactly as it understands an eligible Channel Hub contract.
 
-At completion, Reader should:
+The latest accepted Reader successor is expected to be the frozen D-040 contract with digest:
 
-faithfully expose the newly completed create/edit/feature/archive/restorelifecycle;
+sha256:bee5d89ae4206f2cd0b6fd4e3d9fa35899dedcab15ea22b06f1ca30f76442d25
 
-show truthful loading, empty, partial-failure, offline, stale, pending,conflict, and success states;
+Its predecessor is expected to remain independently valid at:
 
-preserve dirty drafts and current Runtime Model semantics;
+sha256:f2247ed40010bdde540b20ea1904167a672c802b67dfa4ee00533989cd244ed9
 
-render pagination and URL-backed navigation correctly;
+These hashes are orientation facts, not permission to trust prose over source. Recompute them through the repository's canonical hash authority before making any integration decision.
 
-expose only actions the server actually authorizes;
+The final Reader contract is expected to expose exactly 12 owner-approved presentation coordinates across seven surfaces:
 
-have no known serious/critical accessibility failures;
+Surface
 
-have WCAG-compliant essential text and controls;
+Expected coordinate
 
-have complete keyboard/focus semantics for dialogs and interactive regions;
+reader_shell
 
-behave cleanly at desktop, tablet, phone, 200% zoom, reduced motion, andkeyboard-only use;
+interfaceFontFamily
 
-retain the current Reader visual character rather than becoming a new design.
+reader_shell
 
-Proceed automatically through both internal checkpoints. Pause only if a fixrequires changing canonical backend authority, applying a migration, changingthe Reader product model, altering the responsive architecture, or making asubjective design choice that belongs to the owner's polish phase.
+readerBackground
 
-2. Fresh-context reading order
+top_mast
 
-Do not edit before source recon.
+mastBackground
 
-Read through EOF and reconcile against executable repository truth:
+top_mast
 
-AGENTS.md.
+verseTitleColor
 
-docs/variant-layer-docs/variantContext.md.
+archive_identity
 
-docs/blueprint.md, focusing on Reader, recipe runtime, Variant Layer,Command, and responsive/accessibility expectations.
+displayNameColor
 
-docs/variant-layer/DECISIONS.md.
+archive_identity
 
-The latest Reader deep-recon report:docs/reports/self-verse-variant-layer/reader/reader-recipe-deep-recon-and-studio-readiness-report.md.
+displayNameFontFamily
 
-Its evidence index and measurement output under the Reader recon evidencedirectory.
+archive_identity
 
-The Reader logical closure report:docs/reports/self-verse-variant-layer/reader/reader-canonical-logic-runtime-closure-report.md.
+displayNameScale
 
-All current Reader frontend source, CSS, runtime/controller modules, commandprovider, fixtures, and browser/contract tests.
+topic_rail
 
-The frontend-facing parts of the new Reader backend/runtime contracts onlyas necessary to understand semantic outcomes. Treat those authorities asfrozen unless a real defect is proven.
+railBackground
 
-Existing Command launcher layout/focus contracts and shared overlay/dialogpatterns relevant to Reader.
+curator_card
 
-At minimum inspect the current equivalents of:
+cardBackground
 
-rora-frontend/src/blocks/features/readerArchiveBlock.jsx;
+curator_card
 
-rora-frontend/src/blocks/features/reader/ReaderView.jsx;
+curatorNameFontFamily
 
-rora-frontend/src/blocks/features/reader/ReaderComposer.jsx;
+works
 
-rora-frontend/src/blocks/features/reader/ReaderReferenceShelf.jsx;
+workTitleFontFamily
 
-rora-frontend/src/blocks/features/reader/readerWork.js;
+discussion
 
-rora-frontend/src/blocks/features/reader/readerRuntimeModel.js;
+discussionBackground
 
-rora-frontend/src/blocks/features/reader/useReaderRuntime.js;
+The repository is expected to contain six Reader recipe presets and Reader-specific preview/token-projection work from the predecessor implementation. Do not recreate these blindly. Find them, verify them, and reuse them if they remain correct.
 
-rora-frontend/src/blocks/features/verseReaderBlock.jsx or the currentsecondary Reader entry;
+Recent Reader work also added direct work-file upload through Resource Core. The frontend now recognizes Resource Core's canonical viewer.canManage capability while retaining compatibility with the earlier viewerCanManage projection. This is a Resource/runtime capability compatibility correction, not a Reader Shape Contract coordinate and not a Design Studio property. Direct work-file upload, metadata.reader.resourceIds, file presentation, Reader subaccounts, saved works, presence, notes, discussions, favourites, paging, Focus mode, setup logic, and curator content remain product/content behavior and are not to be smuggled into presentation mutability.
 
-rora-frontend/src/commands/providers/readerCommands.js;
+Two Sol-authored Reader/participation migrations were previously reported as release prerequisites:
 
-rora-frontend/src/commands/recipeRuntimeActionRegistry.js;
+2026-08-06_self_verse_membership_identity_authority.sql
 
-relevant spans of rora-frontend/src/verseNav.jsx;
+2026-08-06_reader_discussion_authority.sql
 
-rora-frontend/src/verse-reader.css or its current Reader stylesheet owner;
+The owner may apply them independently while this work proceeds. This executor must not apply them unless separately authorized. Their live deployment state is not evidence for or against the correctness of the Design Studio integration.
 
-current Reader visual/contract tests and fixture harnesses.
+1. Binding architectural rules
 
-The reports describe intent and prior evidence. Current source decides what isactually present.
+The following rules are non-negotiable.
 
-3. Authority and scope boundary
+Shape Contract is capability authority. Studio controls, preview surfaces, scope and property mutability come from the exact eligible contract. Do not build a Reader-specific hand-authored settings form that bypasses contract ingestion.
 
-3.1 Treat the logical closure as the new authority
+Config Core remains the durable owner of Verse presentation overrides. Reader UI/profile/content storage must not become a second presentation writer.
 
-The preceding pass reports GREEN for:
+Recipe presentation stays semantic. Persist contract values, not CSS selectors, arbitrary CSS strings, class names, DOM paths or component-local implementation details.
 
-centralized shared self-Verse visibility enforcement;
+Reader content is not presentation mutability. Work bodies, files, topics, discussion content, subaccount fields, notes, saved works, favourites, references and Resource IDs remain outside Design Studio.
 
-exact server-owned Reader publication authority;
+Frozen contracts are immutable. If the current D-040 contract still truthfully describes the final Reader, preserve it byte-for-byte/data-for-data and preserve its digest. If a genuine normative mismatch exists, create a versioned successor. Never repair a frozen contract in place.
 
-separation between publication authority and Resource authority;
+The global Studio stays recipe-agnostic. Reader may provide recipe-owned descriptors, preview primitives, token projection and compatible catalog data. Do not fork the Studio UI or persistence controller for Reader.
 
-atomic feature/edit/archive/restore operations;
+No production binding in this execution. Source can become registry-ready; no real instance is stamped or sealed here.
 
-CAS/stale-write protection;
+No client authority. Browser role labels, recipe names, contract hashes or snapshot values never grant Studio access. Exact binding + server eligibility remain authoritative.
 
-idempotent mutation replay;
+No new arbitrary dynamic imports. Preview/control loading continues through literal, reviewed registry mappings.
 
-audit-in-transaction behavior;
+Production bundle isolation remains mandatory. Synthetic fixtures, probes and browser harness identities cannot leak into the entry bundle.
 
-soft archive/restore semantics;
+2. New global requirement — automatic Verse refresh after Apply
 
-bounded work and Resource pagination;
+This requirement is part of this execution and is not Reader-specific.
 
-state-derived setup truth;
+Today, an owner may have to refresh the Verse manually after a successful Design Studio Apply to see the newly persisted presentation in the real recipe runtime. That is no longer acceptable.
 
-stable archive/curator identity;
+After the server confirms a Design Studio Apply as accepted or replay-safe success, the current Verse must refresh automatically and immediately so the owner lands back in the same Verse route with the newly committed presentation applied.
 
-honest Reader command inventory;
+Required semantics
 
-useReaderRuntime as the recipe Runtime Model;
+Trigger only after authoritative Apply success. Never refresh on local preview, dry-run, review, validation failure, network failure, rate limit, dependency failure, conflict or rejected Apply.
 
-generation-scoped recipe action registration;
+A replay response representing an already-accepted identical Apply is success and must converge to the refreshed Verse too.
 
-URL-backed section/topic/work state;
+Refresh exactly once per successful Apply attempt. No loop, repeated navigation, timer race or duplicate invalidation.
 
-in-session dirty-draft protection.
+Preserve the current Verse and intended route/deep-link semantics. Do not send the owner to a generic landing page.
 
-Do not reopen these designs merely because the frontend could be made simplerby changing them.
+Use the repository's canonical Verse/navigation refresh authority if it provides the same authoritative result as a manual page refresh. If full navigation reload is the established safe authority, use it deliberately. Do not invent a Reader-only refresh mechanism.
 
-3.2 If the frontend reveals a backend defect
+The refresh must occur after the server commit is known successful. It must never race the Config Core mutation.
 
-Reproduce it and determine whether the frontend is misusing the contract.
+Existing Config Core invalidation/realtime behavior remains intact. The new refresh is a UX convergence step, not a second persistence or invalidation authority.
 
-If the bug genuinely belongs to canonical backend logic, stop that item andrecord:
+Do not clear a failed local draft. Existing failure/conflict semantics remain unchanged.
 
-exact request;
+Fixture-only Studio environments with no persistence authority must remain non-mutating and must not suddenly reload as if an Apply succeeded.
 
-exact safe response/error;
+This behavior must work for Channel Hub as a regression proof as well as Reader; implement it at the common successful-Apply/Studio-host boundary unless repository truth demonstrates a stronger existing generic boundary.
 
-expected contract behavior;
+Accessibility/focus semantics after the reload are those of a normal Verse navigation. There is no requirement to restore focus into a Studio that has completed and reloaded away.
 
-why a frontend-only repair would be false;
+Required proof
 
-smallest backend correction required.
+At minimum prove:
 
-Do not cross ownership boundaries silently.
+accepted Apply → one refresh/navigation;
 
-3.3 Database/migration posture
+replayed accepted Apply → one refresh/navigation;
 
-The previous pass authored but did not apply:
+dry-run → zero refresh;
 
-backend-logic/scripts/sql/2026-08-04_reader_work_mutation_authority.sql
+rejected Apply → zero refresh;
 
-This frontend pass must not apply it. It may use fixture/test/localauthorities already established by the repository, but there are no productiondatabase writes, migrations, bindings, deploys, commits, or pushes under thisbrief.
+conflict → zero refresh;
 
-4. Preserve the Reader that already works
+network/offline failure → zero refresh and draft preserved;
 
-The Reader recon explicitly concluded that a redesign is not justified.
+duplicate submit/idempotency replay cannot create multiple reload loops;
 
-Preserve:
+the refreshed route is the same Verse/deep-link family;
 
-the warm dark Ink Archive identity;
+Channel Hub remains healthy under the generic behavior;
 
-brass/accent restraint;
+isolated fixture Studio remains dormant/non-persistent.
 
-editorial serif identity and mono signage roles;
+3. Mandatory source recon before editing
 
-Archive / References / About top-level structure;
+Read source completely enough to establish the actual topology before touching code. At minimum inspect:
 
-masthead, topic filtering, work index, featured area, curator rail, referenceshelf, reader view, composer, and setup ownership;
+Variant Layer / decisions
 
-the existing desktop/tablet/phone responsive architecture;
+repository AGENTS.md files governing touched paths;
 
-one-region/full-bleed recipe ownership;
+docs/variant-layer-docs/variantContext.md;
 
-semantic Resource Core integration;
+the current Variant Layer blueprint;
 
-current route ownership and Runtime Model boundaries.
+docs/variant-layer/DECISIONS.md through EOF;
 
-Permitted visual changes are corrective:
+the Design Studio DS-R0 → DS-R5/closure reports actually present in the repository;
 
-accessible text/token adjustment;
+Channel Hub's production Design Studio integration and binding reports as a working exemplar, without copying recipe-specific semantics.
 
-focus styles;
+Reader truth
 
-collision/overflow fixes;
+the latest Reader logical, polish, participation, final UI/UX closeout and work-file upload reports actually present;
 
-content wrapping;
+every Reader Shape Contract module, including predecessor and successor;
 
-reading measure correction;
+canonical Shape Contract hash input/canonicalization code;
 
-touch-target correction;
+Reader metadata contract, runtime adapter/model, presentation token projection and final Reader stylesheet;
 
-dialog/scrim semantics;
+Reader preview primitives/catalog data already present;
 
-loading/error/pending presentation;
+Reader preset catalog(s);
 
-compacting an objectively obstructive mobile element;
+the finalized readerArchiveBlock, ReaderView, composer/runtime and discussion/profile surfaces as needed to verify presentation ownership;
 
-responsive type sizing required to prevent clipping;
+all Reader contract/unit/browser suites, including the post-closeout work-file upload coverage.
 
-small spacing changes necessary for accessibility or overflow.
+Global Design Studio truth
 
-Do not introduce a new aesthetic direction, new navigation model, dashboardlayout, glassmorphism, gradients, new component architecture, or speculativefeatures. Subjective beauty work belongs to the following owner polish phase.
+production Shape Contract registry and eligibility reader;
 
-5. Recon findings to close
+preview registry, preview descriptors, static preview loader map and production eligibility checks;
 
-Reverify every finding before changing source. Finding numbers reference theReader deep-recon report.
+control registry, control descriptors, static control loader map and property-kind compatibility rules;
 
-5.1 Already claimed fixed by the logic pass — verify, do not reimplement
+preset expansion and description logic;
 
-F-11 — Resource authority promoted to work authority
+Studio presentation resolver/diagnostics/contrast authority;
 
-The logical closure says publication authority and Resource authority are nowseparate and semantic capabilities are server-derived. Verify the UI neveruses a broad canManage to expose Reader work publication actions.
+Studio runtime/host/controller and Command integration;
 
-Expected: owner publication controls and Resource actions are independentlydescribed; member/moderator/resource-manager presentation matches server truth.
+dry-run/Apply HTTP/service boundary;
 
-F-23 — Curator degraded to archive name
+Config Core presentation envelope, mutation integration, CAS/idempotency, invalidation and rollback concern;
 
-The logical closure says curator identity now comes from the exact Verseowner's active subaccount. Verify empty/reordered archives remain stable.
+runtime semantic presentation projection;
 
-F-25 — Composer draft protection
+Design Studio binding lifecycle/operator implementation;
 
-The logical closure says dirty drafts are protected by the Runtime Model.Verify all destructive navigation surfaces use it; do not create a seconddraft owner.
+production build/bundle isolation tests.
 
-5.2 Must be fixed during this stabilization pass
+Fonts / paints
 
-F-09 — Paper reading mode is half-styled
+the real font registry loaded by the frontend;
 
-Bring Paper mode to functional visual completeness using the existing Readerdesign vocabulary. It must not leave dark-mode fragments, unreadable controls,or broken state surfaces.
+existing Reader-approved font identities;
 
-This is corrective completion, not a Paper-mode redesign.
+solid/linear/radial paint schemas and canonicalization;
 
-F-10 — Rail reference labels escape their container
+the common contrast authority used by Studio.
 
-Long Resource/reference labels must wrap or truncate intentionally with fullaccessible naming. No text may paint outside its owned rail/card.
+Do not trust an older report when current source disagrees.
 
-F-12 — False empty state during loading
+4. Pre-edit reconciliation ledger — required deliverable
 
-Loading is not empty. The archive must distinguish:
+Before editing, produce an internal ledger containing every one of the 12 expected Reader coordinates with at least:
 
-initial loading;
+Required column
 
-loaded empty;
+Meaning
 
-loaded content;
+contract surface
 
-stale known content;
+exact declared surface key
 
-partial dependency failure;
+property key
 
-terminal failure.
+exact declared property
 
-Never flash an empty archive merely because data has not arrived yet.
+schema kind
 
-F-13 — Feed error blanks the whole archive
+color/font/paint/scale/etc. from source
 
-One failed dependency must not erase stable archive identity and unaffectedcontent. Preserve known-good data where safe and render a scoped, truthfulfailure state with retry where the Runtime Model supports it.
+scope
 
-F-14 — Reference title and description collide on one line
+Verse/surface/other exact contract scope
 
-Restore a readable semantic hierarchy. Title and description must have distinctlayout roles, predictable wrapping, and no collision at any target width.
+default/resolved source
 
-F-15 — Text-note overlay is not a proper dialog
+where the canonical Reader value originates
 
-Use the repository's established accessible dialog behavior:
+actual runtime consumer
 
-semantic dialog role;
+token/semantic adapter that consumes it
 
-accessible label;
+actual rendered surface
 
-focus containment;
+final Reader selector/component role, for proof only
 
-correct initial focus;
+compatible control
 
-Escape handling;
+exact registered control key/factory
 
-background inertness where appropriate;
+preview descriptor
 
-exact trigger focus restoration;
+exact Reader preview key
 
-safe close behavior;
+preview loader
 
-no nested interactive-control violations.
+literal loader entry
 
-F-16 — Serious/critical axe violations
+preset coverage
 
-Reproduce the recon violations on current source, fix their root causes, and runthe accessibility scanner again. Required exit: zero serious and zerocritical violations on Reader-owned surfaces in the required state/viewportmatrix.
+which of the six presets supplies/omits it
 
-Do not suppress rules to obtain zero.
+accessibility/dependency rule
 
-F-17 — Twelve Reader text selectors fail WCAG AA
+contrast or dependency authority, if any
 
-Correct the semantic text ladder/tokens so essential text meets the applicableWCAG contrast floor against every surface on which it actually renders.
+status
 
-Do not flatten the Reader into pure white text everywhere. Preserve hierarchywhile raising failing roles to compliant values. State text, errors, disabledcontent, and focus indication must remain distinguishable without relying onlyon color.
+MATCH / MISSING_CONTROL / MISSING_PREVIEW / DEAD_BINDING / CONTRACT_MISMATCH / other typed result
 
-F-18 — No authored focus treatment
+Also enumerate the seven expected final Reader surfaces and prove there are no user-approved mutable properties missing from the current contract and no contract property that no longer maps to a real final surface.
 
-Create one recipe-coherent visible focus treatment for every Reader-ownedinteractive element. It must:
+Checkpoint A
 
-be visible against both default and Paper surfaces;
+Classify the frozen D-040 successor as exactly one of:
 
-not be clipped by overflow containers;
+FROZEN_CONTRACT_VALID — preferred. Continue without modifying it.
 
-survive 200% zoom;
+VERSIONED_SUCCESSOR_REQUIRED — only when executable repository truth proves the frozen contract is normatively wrong or incomplete.
 
-not rely on browser-default inconsistencies;
+Styling polish, renderer geometry, fixed typography hierarchy, work-file UI, paging geometry, Focus mechanics, setup layout and other protected renderer semantics are not justification for contract churn.
 
-preserve the recipe's restrained visual identity.
+If a successor is required, record the exact defect and why it cannot be fixed purely in registry/projection/renderer integration. Do not silently expand owner mutability.
 
-F-19 — Setup strip dominates the phone first screen
+Unless a real architectural contradiction is uncovered, proceed automatically to Pass 2.
 
-Compact its phone presentation without changing setup semantics or desktoparchitecture. The member must be able to reach actual archive content withoutthe setup checklist consuming the usable first viewport.
+PASS 1 — Reconcile the frozen Reader contract against final repository truth
 
-Use progressive disclosure/compact ownership already consistent with theReader system. Do not delete setup truth.
+5. Shape Contract preservation or successor rule
 
-F-20 — Global Command launcher collides with About at phone width
+Preferred path: preserve D-040
 
-Resolve the collision from the Reader side if possible without changing globalCommand architecture. Respect the launcher's reserved geometry. If the globallauncher itself violates its published layout contract, isolate and reportthat dependency instead of redesigning Command.
+If all 12 coordinates remain truthful:
 
-F-21 — Reading measure is approximately 78ch at desktop
+do not edit the frozen contract;
 
-Bring long-form work into a comfortable bounded reading measure while retainingthe existing Reader layout. This should affect the reading body, not arbitrarilyshrink the archive index.
+recompute and pin the expected digest in tests;
 
-F-22 — Archive name clips at 768
+prove predecessor digest stability too;
 
-Use responsive type/available-space handling so legitimate long archive namesremain readable without horizontal overflow or destructive collision.
+prove exactly 12 coordinates and seven intended surfaces;
 
-F-24 — Missing main landmark / skip path
+prove fixed/protected semantics remain non-mutable;
 
-Add the appropriate Reader main landmark and a keyboard-usable skip mechanismconsistent with the application shell. Do not create duplicate mainlandmarks if the outer Verse shell already owns one; inspect the rendered treeand select the correct semantic solution.
+prove every declared value can be represented by a registered control;
 
-F-26 — 44px touch-target misses
+prove every mutable surface has a real preview descriptor;
 
-At coarse-pointer tablet/phone breakpoints, all required Reader controls mustmeet the accepted touch floor without making fine-pointer desktop densityneedlessly large.
+prove every preset expands under the same frozen contract.
 
-F-27 — No visible pressed/pending feedback
+Exceptional path: create a successor
 
-The new Runtime Model owns pending states. Ensure the UI actually expressesthem:
+Only if Checkpoint A returns VERSIONED_SUCCESSOR_REQUIRED:
 
-create/save;
+preserve D-040 unchanged and hash-stable;
 
-feature/unfeature;
+create a versioned Reader Shape Contract successor through the existing lifecycle conventions;
 
-archive/restore;
+change only the normative terms required by the discovered defect;
 
-share;
+keep the owner's approved mutability philosophy unchanged unless current explicit owner direction requires otherwise;
 
-reference operations where applicable;
+regenerate/review the exact digest through canonical hash authority;
 
-Load more;
+update Reader preset/preview/control compatibility only as necessary;
 
-retry.
+run predecessor + successor hash tests;
 
-Prevent duplicate submission. Pending, success, failure, stale, and conflictmust be communicated in text or semantics rather than color alone.
+leave the successor registry-ready and canary-ready, but do not bind a Verse;
 
-6. Functional frontend certification matrix
+document the new exact hash prominently in the final handoff.
 
-The preceding logic pass implemented the workflows. This pass must prove theiractual browser presentation.
+Never rewrite a frozen hash expectation simply to make a failing test green.
 
-6.1 Work lifecycle
+6. Post-polish regression gate
+
+The work-file upload change landed after the previous 214/214 Reader browser certification and touched Reader runtime/view/CSS paths. Before declaring the integration baseline healthy, rerun the complete current Reader floor, not merely the work-upload focused tests.
+
+At minimum include all repository-current equivalents of:
+
+Reader final closeout;
+
+Reader final polish;
+
+Reader stabilization;
+
+Reader responsive accessibility;
+
+Reader Phase 5/runtime;
+
+Reader participation;
+
+Reader work-file upload;
+
+Reader Shape Contract predecessor/successor hash suites;
+
+Reader metadata/runtime/work-adapter/catalog compiler contracts;
+
+Resource Core contracts needed by the new direct file flow.
+
+If a previous count such as 214 or 251 has changed because tests were legitimately added, report the new count; do not delete tests to preserve an old number.
+
+This gate exists to certify the current combined Reader, including the late file-upload addition, before Studio wiring is blamed for unrelated drift.
+
+PASS 2 — Complete Reader ingestion, preview/control catalogs, runtime projection and Apply convergence
+
+7. Reader production eligibility and registry integration
+
+Make the exact eligible Reader contract discoverable through the same production Shape Contract authority used by Design Studio.
+
+Required behavior:
+
+exact recipe/archetype/version/schema/capability/hash match only;
+
+frozen/non-test/canonical-eligible contract only;
+
+no nearest-version or fallback contract;
+
+no synthetic contract in production eligibility;
+
+no contract descriptor for an unbound Reader Verse;
+
+no owner Command solely because recipeKey === reader;
+
+no instance binding is created by registry lookup;
+
+no real Reader is bound in this execution.
+
+The registry may safely know how to resolve an exact Reader contract while every current unbound Reader remains unavailable to Studio until explicitly stamped through the binding authority.
+
+Prove both positive exact-contract recognition and negative wrong-hash/wrong-version/test-only/unbound behavior.
+
+8. Reader preview catalog
+
+Design Studio must be able to ask the contract what surfaces exist and render the correct deterministic Reader specimen without hard-coded special-case navigation in the global Studio.
+
+Reconcile or implement Reader preview descriptors for all mutable surfaces represented by the final contract. Expected semantic set:
+
+Reader shell;
+
+top mast;
+
+archive identity;
+
+topic rail;
+
+curator card;
+
+works/work-title treatment;
+
+discussion surface.
+
+If the repository already has these previews, verify and repair rather than duplicate.
+
+Preview requirements
+
+deterministic, synthetic, safe fixture content only;
+
+visually recognizable as the final polished Reader, not an obsolete pre-polish version;
+
+isolated enough to understand the selected surface;
+
+still representative of inherited Verse-wide values;
+
+desktop/tablet/phone-capable through the Studio frame system;
+
+appropriate states where the property meaning changes visually;
+
+no production data fetch;
+
+no Resource URL, user identity or live Verse content;
+
+literal static loader mappings only;
+
+no arbitrary contract-supplied module path;
+
+preview surface keys exactly correspond to contract declarations;
+
+no fake control for protected/non-mutable geometry.
+
+The work-file upload surface is content behavior, not a new mutable surface. It may appear as deterministic content in a work preview if useful, but must not manufacture a new contract coordinate.
+
+Preview parity proof
+
+For every mutable coordinate, edit the value locally in Studio and prove the corresponding preview visibly changes. A preview that loads but ignores the property is a failure.
+
+Also prove that inherited/reset values reconstruct the canonical Reader appearance.
+
+9. Reader control catalog
+
+For every contract property, resolve its schema kind to an existing global Studio control when compatible.
+
+Expected families include the repository's registered equivalents of:
+
+font selection;
+
+color/hex input;
+
+structured paint where declared;
+
+bounded scalar/size selection where declared.
+
+Do not create Reader-only controls for a schema kind already supported globally.
+
+If a genuinely missing generic control capability is discovered:
+
+add it once to the global control library;
+
+type it against the existing value schema;
+
+prove Channel Hub and Reader compatibility;
+
+keep it contract-driven;
+
+do not widen the value grammar beyond what the existing schema authorizes.
+
+UX/validation philosophy
+
+Keep the established Design Studio policy from the completed Studio refinement:
+
+owners get broad creative freedom inside contract-declared presentation coordinates;
+
+hexadecimal color entry remains genuine free-form valid color input where the schema permits it;
+
+font options come from sanctioned/loaded registries, with visibly distinct choices;
+
+blocking restrictions exist for real contradictions such as illegibility, insufficient contrast, invalid structured paint, forbidden scope/property or incompatible values;
+
+do not invent aesthetic taste restrictions;
+
+validation copy is user-friendly and actionable while typed server diagnostics remain precise internally.
+
+Do not lower accessibility floors merely to make presets pass.
+
+10. Six Reader presets
+
+The repository is expected to already have six Reader-specific presets. Treat them as recipe-owned data and verify rather than casually regenerate.
+
+For each preset prove:
+
+stable key/version/status;
+
+compatible with the selected exact Reader contract;
+
+expansion emits only contract-declared semantic coordinates;
+
+deterministic switching;
+
+no layout/logic mutation;
+
+reset/inheritance semantics work;
+
+local granular edits can coexist according to the existing Studio preset rules;
+
+preview visibly reflects the preset;
+
+contrast/dependency validation passes or the preset is correctly identified as invalid and fixed at the recipe data source rather than bypassed.
+
+If the presets are already frozen identities, do not rename/re-version them merely for polish.
+
+11. Reader semantic runtime projection
+
+Trace every Reader presentation value through the full runtime path.
+
+The expected flow is:
+
+exact bound Reader instance
+  -> eligible frozen Shape Contract
+  -> Config Core presentationOverrides
+  -> Design Studio semantic resolution
+  -> Reader runtime presentation projection
+  -> final Reader tokens/semantic props
+  -> real Reader renderer
+
+Required proof:
+
+an unbound Reader behaves exactly as it does today;
+
+an eligible bound fixture receives semantic values only;
+
+unset coordinates inherit canonical Reader defaults;
+
+each of the 12 coordinates affects only its approved visual responsibility;
+
+no arbitrary CSS/class/selector/property name crosses the persistence boundary;
+
+no Reader content field is moved into Config Core;
+
+no Design Studio override mutates layout, publishing behavior, work visibility, permissions, resources, discussion logic, subaccounts or saved works;
+
+desktop/tablet/phone resolve safely from the same semantic values according to Reader responsive ownership;
+
+contrast/dependency evaluation uses the existing single authority.
+
+Test actual projection into the final Reader component/token layer, not just describeNamedPreset() output.
+
+12. Global post-Apply automatic reload
+
+Implement §2 at the shared Design Studio boundary.
+
+Preferred ownership
+
+The server remains responsible for deciding and committing Apply. Once the client receives an accepted/replayed authoritative success, a single frontend orchestration owner should close/converge the Studio and refresh the current Verse through the established navigation/runtime boundary.
+
+Avoid scattering window.location.reload() calls throughout controls or recipe adapters. If the application already has a single Verse reload/re-entry primitive, reuse it. A deliberate full document refresh is acceptable only if it is the repository's safest canonical way to guarantee the newly projected Config Core state is loaded.
+
+Edge cases that must be exercised
+
+Apply accepted on first request;
+
+response lost then retry returns replay;
+
+Apply conflicts because revision changed;
+
+dependency/contrast failure after review;
+
+server/network failure;
+
+user double-submits;
+
+Studio is opened from a deep Reader work route;
+
+Studio is opened from Channel Hub;
+
+fixture-only Studio has no live Apply authority.
+
+The result the owner experiences must be simple: Apply succeeds → the current Verse reloads itself → the new design is visible.
+
+13. Command and eligibility behavior
+
+Reader must use the already-established Design Studio Command entry. Do not add a Reader-local Studio button or second route.
 
 Prove:
 
-owner creates a work;
+unbound Reader owner: no authorized Studio command/descriptor;
 
-owner opens an existing work;
+exact bound synthetic/test Reader fixture: authorized descriptor when all other server conditions pass;
 
-Edit is reachable from a truthful control;
+member/non-owner: no command and direct API denial;
 
-edit loads current canonical values;
+wrong contract hash/version: unavailable;
 
-edit preserves untouched values;
+suspended binding: unavailable;
 
-save pending is visible and duplicate submit is suppressed;
+production registry recognition alone never grants access;
 
-feature/unfeature updates without changing displayed visibility/body;
+Creator is not given a new Studio activation path unless existing architecture already requires one.
 
-archive requires confirmation and removes the work from active projection;
+14. Checkpoint B — integration completeness
 
-archived owner view is reachable where designed;
+Before final certification, produce an internal matrix proving:
 
-restore returns the work correctly and leaves feature false according to theestablished lifecycle;
+selected frozen/successor contract exact hash;
 
-stale/conflict response preserves the local draft;
+seven mutable surfaces recognized;
 
-dependency failure preserves the local draft;
+exactly the intended mutable coordinate count;
 
-non-owner never receives mutation controls merely because they can manageResources.
+every coordinate has a compatible control;
 
-6.2 Dirty-draft protection
+every surface has a preview;
 
-Verify dirty protection for every relevant escape route:
+all expected presets are visible/expandable;
 
-close/cancel;
+local preview responds to all coordinates;
 
-section change;
+semantic runtime projection consumes all coordinates;
 
-topic change;
+Apply persists through the canonical Config Core path;
 
-selected-work change;
+successful Apply invokes the generic one-shot Verse refresh;
 
-route navigation;
+unbound Reader remains unchanged/unavailable;
 
-browser back/forward;
+Channel Hub regression stays green.
 
-Verse change;
+Do not proceed to certification with TODO, fake adapters or mocked production registry entries hidden behind success assertions.
 
-command-triggered navigation;
+PASS 3 — Full certification and exact canary handoff
 
-overlay/dialog dismissal where applicable.
+15. Design Studio ingestion certification
 
-A failure, offline state, conflict, or lost authority may disable save, but mustnot erase the controlled draft.
+Exercise the Reader through the actual Studio contract ingestion path, not a Reader-specific test screen.
 
-6.3 URL state
+Surfaces
 
-Verify the shipped equivalents of:
+At minimum certify each contract-declared mutable surface individually and in a whole-Reader composition preview.
 
-section=archive|references|about|archived
-topic=<topic>
-work=<work-id>
+Controls
 
-Requirements:
+For every coordinate prove:
 
-direct entry restores valid state;
+displayed only because the contract declares it;
 
-refresh restores valid state;
+correct label/help/target semantics;
 
-browser back/forward restores state;
+correct control type;
 
-invalid syntax falls back safely;
+local edit changes preview;
 
-denied/cross-Verse/archived-for-nonowner work does not leak existence;
+reset restores inheritance;
 
-URL restoration never paints stale content from the previously opened work;
+invalid value blocks with understandable copy;
 
-unrelated query parameters survive Reader-owned URL writes.
+valid creative/extreme value is allowed when contrast/dependencies remain safe.
 
-6.4 Pagination
+Presets
 
-Verify at least two pages of:
+For every Reader preset prove:
 
-active works;
+appears only for compatible Reader contract;
 
-archived works for owner;
+preview changes deterministically;
 
-References/Resources where pagination exists.
+no non-Reader leakage;
 
-Prove:
+preset → granular edit → reset/switch sequence is deterministic.
 
-Load more pending state;
+Frames
 
-stable order;
+Use the Studio's real supported frame system. At minimum exercise desktop, tablet, phone and 200% zoom for Reader previews. The preview itself must not overflow or pretend protected Reader layout geometry is editable.
 
-no duplicate cards;
+16. Apply / persistence certification without a real production Verse
 
-no stale page append after filter/Verse change;
+Use the repository's established synthetic/disposable integration mechanisms to prove the complete flow without binding production data.
 
-malformed cursor produces a safe failure;
+Exercise:
 
-loaded counts remain labelled truthfully.
+bootstrap;
 
-6.5 Setup and archive identity
+local draft;
 
-Verify:
+dry-run with zero writes;
 
-setup appears only to the proper viewer;
+review;
 
-completion reflects current canonical state, not clicks;
+accepted Apply;
 
-removed author-bio task is absent;
+replay-safe accepted Apply;
 
-setup action navigates to an actually completable flow;
+stale revision conflict;
 
-share completion occurs only after supported share success;
+validation/contrast failure;
 
-archive title/description edit reflects the accepted server result;
+reset/delete operation;
 
-curator identity remains stable with no works and reordered works.
+rollback concern validation where applicable;
 
-6.6 Commands and action registry
+post-Apply automatic Verse refresh orchestration;
 
-Prove:
+persistence reconstruction after simulated re-entry.
 
-every visible Reader command performs a supported action;
+Do not weaken server checks to make a fixture convenient.
 
-removed/dead commands do not appear;
+17. Security/adversarial matrix
 
-one command results in one Runtime Model action;
+Re-prove at least:
 
-development remount/double mount cannot duplicate an action;
+unauthenticated denial;
 
-stale registration cleanup cannot remove the current generation;
+ordinary Reader member cannot acquire Studio authority;
 
-commands do not use rora:reader-action as an active ownership path;
+owner role spoof in the browser grants nothing;
 
-exact Verse/recipe generation scoping is preserved.
+wrong Verse/recipe/instance denied;
 
-7. Loading, error, stale, and offline experience
+unbound instance denied;
 
-Inventory every asynchronous Reader dependency and give it a truthful visualstate without creating a dashboard of banners.
+wrong/future/legacy/test-only contract denied;
 
-At minimum:
+wrong hash denied;
 
-State
+unknown surface/property denied;
 
-Required presentation behavior
+value kind mismatch denied;
 
-initial loading
+forbidden scope denied;
 
-intentional skeleton/loading structure; never an empty archive
+layout/logic property attempt denied;
 
-loaded empty
+invalid contrast/dependency result produces zero write;
 
-genuine empty state only after successful empty projection
+stale revision produces zero write;
 
-stale known content
+idempotency mismatch rejects;
 
-preserve safe known content and mark freshness calmly
+replay produces one mutation result;
 
-works failure
+client cannot persist CSS/selectors/URLs as presentation state;
 
-archive identity survives; scoped retry/error
+Reader work Resource data never becomes presentation authority.
 
-Resource failure
+18. Regression floor
 
-works remain; reference area fails independently
+Run one final combined state after the last product edit. Do not certify by citing focused runs performed before the last change.
 
-mutation pending
+Reader
 
-triggering action visibly pending and duplicate-safe
+every Reader backend contract suite;
 
-mutation rejected
+every Reader browser suite, including final closeout and work-file upload;
 
-local content/draft preserved with human-readable next step
+responsive/accessibility floor;
 
-stale conflict
+participation/presence/discussion/profile/save/longform behavior;
 
-explicit conflict; draft preserved
+direct Resource work-file flow;
 
-offline
+both Shape Contract hash suites.
 
-known content may remain; mutations unavailable; draft preserved
+Design Studio / Config Core
 
-authority lost
+registry eligibility/isolation;
 
-mutation controls become inert/absent; no fake optimistic success
+preview registry/static loaders;
 
-Use plain user-facing language. Do not surface diagnostic codes, internalfunction names, CAS terminology, policy internals, stack traces, or SQL errors.
+control registry/static loaders;
 
-8. Responsive proof targets
+preset expansion;
 
-Use the current recipe architecture at all targets. Do not rebuild it.
+operation generation;
 
-Required browser targets:
+dry-run/Apply/rollback/idempotency/CAS;
 
-desktop 1440;
+semantic runtime projection;
 
-desktop 1280;
+Command descriptor integration;
 
-tablet 1024;
+post-Apply refresh tests;
 
-tablet 768;
+production isolation/anti-hardcoding.
 
-phone 390;
+Channel Hub regression
 
-phone 320;
+Because automatic refresh is global, run the relevant Channel Hub Studio activation/Apply regression and prove its existing contract/binding behavior remains intact.
 
-200% zoom;
+Build hygiene
 
-reduced motion;
+frontend production build;
 
-keyboard-only journey.
+backend syntax for touched files;
 
-At every relevant target prove:
+scoped ESLint;
 
-no horizontal page overflow;
+git diff --check on implementation paths;
 
-no clipped focus rings;
+bundle marker scan proving fixture/probe identities do not leak into the production entry graph.
 
-no unreachable control;
+If counts differ from older reports, report both the new count and why.
 
-no Command launcher collision;
+19. Final production-readiness state
 
-no archive-name clipping;
+The execution may call itself GREEN / CANARY_READY only if all of the following are true:
 
-no reference-label escape;
+current Reader implementation regression floor is green after the work-file change;
 
-readable long work/title/topic/reference content;
+the exact selected Reader contract is frozen and hash-stable;
 
-usable setup presentation;
+or, if required, a versioned successor is complete, frozen/hash-certified and registry-ready while the old frozen contract remains intact;
 
-compliant coarse-pointer targets;
+production registry can resolve the exact Reader contract;
 
-dialog content fits without viewport escape;
+no production Reader is bound accidentally;
 
-reader body measure remains intentional;
+every mutable contract property has a verified control;
 
-active/pending/error text remains legible;
+every mutable contract surface has a verified preview;
 
-Paper and default mode both remain coherent.
+all Reader presets pass expansion/preview/accessibility rules;
 
-Use real computed dimensions and browser evidence, not screenshot inspectionalone.
+actual semantic projection reaches the final Reader renderer;
 
-9. Accessibility acceptance
+Studio can ingest Reader without Reader-specific global UI branching;
 
-9.1 Semantics
+successful Apply automatically refreshes the current Verse exactly once;
 
-Verify:
+failed Apply never refreshes or destroys the draft;
 
-heading hierarchy;
+Channel Hub regression remains green;
 
-main landmark ownership;
+build/bundle/isolation gates pass;
 
-skip navigation;
+no production mutation occurred.
 
-nav labels;
+If any item is unresolved, issue YELLOW with the exact bounded blocker. Do not hide it behind an overall green test count.
 
-dialog labeling;
+20. Exact canary handoff required in the report
 
-list/tab semantics where current UI uses them;
+The final report must end with an operator-ready but not executed Reader canary handoff containing:
 
-buttons vs links are semantically correct;
+exact archetype key;
 
-no clickable non-interactive containers;
+exact recipe key/version;
 
-form labels and validation associations;
+exact selected Shape Contract schema/capability versions;
 
-status/live-region behavior for asynchronous results;
+exact contract digest;
 
-accessible names for icon-only controls;
+production registry recognition result;
 
-image/Resource alternative behavior where applicable.
+expected lifecycle state before binding;
 
-9.2 Keyboard
+exact binding operator command template using the repository's real CLI syntax;
 
-Complete keyboard journeys for:
+inspect command before/after template;
 
-Archive navigation;
+live certification checklist;
 
-topic filtering;
+mass-binding/default-binding recommendation only after the canary passes;
 
-open/close work;
+seal recommendation only after live certification, never before it.
 
-create/edit work;
+Do not invent the canary Verse id. The owner will select a real Reader Verse after this source-side gate is green.
 
-feature/archive/restore;
+Canary live test expected next
 
-references;
+The subsequent owner-controlled live test should prove:
 
-setup actions;
+inspect says unbound before stamping;
 
-dialog confirmation/cancel;
+exact bind succeeds;
 
-Load more;
+owner receives the Studio command;
 
-Command-triggered Reader action.
+Studio opens against the real Reader contract;
 
-Focus must return to the exact logical trigger after overlay/dialog close unlessthe target was legitimately removed, in which case return to the nearest stablesemantic target.
+all seven Reader surfaces and expected controls appear;
 
-9.3 Automated scan
+all Reader presets preview;
 
-Run axe or the repository's accepted scanner against at minimum:
+representative changes apply;
 
-populated archive;
+the Verse reloads itself immediately after Apply;
 
-empty/loading archive;
+reloaded real Reader matches the intended preview;
 
-Reader view default;
+persistence survives another reload;
 
-Paper reading mode;
+member/non-owner authority remains absent;
 
-composer/edit state;
+rollback/reset works;
 
-References;
+no layout/logic/content capability changed;
 
-About/setup;
+only after this passes may remaining Reader instances be mass-bound and future Reader creation be configured for exact default binding.
 
-confirmation/text-note dialog;
+21. Explicitly out of scope
 
-phone archive;
+Do not use this execution to:
 
-200% zoom representation.
+redesign Reader again;
 
-Exit floor for Reader-owned regressions:
+add new Reader content/product features;
 
-serious = 0
-critical = 0
+add more mutable properties because they look fun;
 
-Do not disable rules or exclude Reader-owned subtrees to reach this result.
+change Reader subaccount fields;
 
-10. Styling discipline
+redesign Design Studio chrome;
 
-Prefer repairing shared Reader tokens/roles over selector-by-selector patcheswhen several failures have the same semantic cause.
+rewrite Channel Hub;
 
-Examples:
+migrate legacy Reader media broadly;
 
-one readable muted-text ladder instead of twelve arbitrary color overrides;
+mass-bind existing Reader Verses;
 
-one focus-ring role instead of unique focus colors per button;
+auto-bind future Reader instances yet;
 
-one touch-floor rule scoped to coarse pointers;
+seal a Reader contract binding;
 
-one long-form reading measure token;
+apply production migrations;
 
-one dialog elevation/scrim treatment;
+deploy;
 
-one overflow/wrapping policy for Resource labels.
+commit or push unless separately authorized;
 
-Do not hard-code viewport-specific exceptions unless the underlying layoutrequires them and source measurements justify them.
+alter predefined Verses or pinned legacy self-Verses.
 
-Do not change the recipe's canonical accent or identity merely to make testseasy. Repair contrast relationships carefully.
+Future default binding is deliberately after the real canary. We want one exact production proof before making Reader eligibility automatic for every future instance.
 
-11. Two internal checkpoints
+22. Dirty-worktree discipline
 
-Checkpoint A — Functional/state/a11y closure
+The repository may already contain owner work and predecessor changes.
 
-Perform source recon, reproduce current findings, then implement:
+Inspect git status before editing.
 
-truthful loading/empty/error/stale/offline states;
+Classify dirty paths by owner/scope.
 
-lifecycle control presentation;
+Preserve unrelated changes.
 
-pending/pressed/result feedback;
+Never reset/clean/stash broadly.
 
-draft/navigation verification;
+Do not regenerate unrelated evidence.
 
-URL and pagination browser correctness;
+If a required file has overlapping user edits, merge surgically and disclose it.
 
-command/action registry correctness;
+Record every touched path in the report.
 
-Paper-mode completion;
+23. Required final report structure
 
-dialog semantics;
+Write a final report under the repository's established Variant Layer/Reader report location containing:
 
-contrast/focus/landmark/accessibility fixes;
+Executive verdict — GREEN / CANARY_READY or exact YELLOW reason.
 
-reference wrapping/hierarchy;
+Baseline HEAD and dirty-worktree ownership.
 
-setup/identity verification.
+Mandatory sources actually read.
 
-Run focused contracts and representative browser flows.
+12-coordinate reconciliation ledger.
 
-Checkpoint A passes only when no known frontend logic defect orserious/critical accessibility defect remains.
+Frozen-contract verdict and exact hash(es).
 
-If a genuine backend-contract defect is discovered, report it rather thansilently expanding scope.
+Contract changes, if and only if a successor was required.
 
-Checkpoint B — Responsive/browser/regression certification
+Reader preview catalog matrix.
 
-After A is green:
+Reader control catalog matrix.
 
-run the complete viewport matrix;
+Reader preset certification.
 
-exercise all required Reader states;
+Runtime semantic projection proof.
 
-run automated accessibility scans;
+Global post-Apply auto-refresh implementation and proof.
 
-measure overflow, focus visibility, touch targets, reading width, and commandcollision;
+Command/eligibility/registry result.
 
-run Reader contracts;
+Security/adversarial result.
 
-run universal Command/action registry regressions;
+Reader + Design Studio + Channel Hub regression totals.
 
-run Resource Core frontend contracts touched by Reader presentation;
+Build/lint/bundle isolation result.
 
-run relevant shared Verse shell/navigation tests;
+Fixed / deferred / residual-risk classification.
 
-run frontend lint;
+Production mutation statement.
 
-run production build;
+Exact unexecuted canary handoff from §20.
 
-scan the production bundle for fixture/harness/test leakage.
+The report must distinguish clearly between:
 
-Fix pass-owned failures and rerun until green. Isolate unrelated baselinefailures with before/after evidence; do not weaken their assertions.
+source integration complete;
 
-12. Tests and evidence required
+production migration state;
 
-The final report must provide real counts where available.
+deployed/not deployed;
 
-Focused tests
+registered contract;
 
-Reader Runtime Model/controller contracts;
+bound instance;
 
-Reader work adapter/projection contracts;
+sealed instance.
 
-Reader command/action registry tests;
+Those are not interchangeable states.
 
-Reader pagination/URL/draft tests;
+24. Final stop condition
 
-Reader component contracts;
+Stop only when the repository is in this state:
 
-Resource frontend adapter contracts affected by pagination/references;
+Reader is Design-Studio-ingestible and canary-ready. The final frozen Reader contract (preferably unchanged D-040) is recognized by the production contract registry; all declared mutable surfaces have real deterministic previews; every declared property resolves to a compatible global Studio control; all Reader presets expand and preview correctly; semantic presentation values project into the final Reader renderer; Config Core remains the sole Verse-presentation writer; successful Design Studio Apply now automatically refreshes the current Verse once so the committed design is immediately visible; failure paths preserve the draft and never refresh; Reader, Design Studio and Channel Hub regression floors are green; no real Reader Verse was bound, mass-bound, sealed, deployed or otherwise mutated. The next step is one owner-selected Reader canary binding and live certification.
 
-accessibility semantics tests.
-
-Browser evidence
-
-Capture only useful evidence, but cover the state matrix:
-
-normal owner archive;
-
-normal member archive;
-
-loading;
-
-genuine empty;
-
-partial feed failure;
-
-offline/stale;
-
-Reader view dark;
-
-Reader view Paper;
-
-create/edit dirty;
-
-save pending;
-
-conflict/failure;
-
-archive confirmation;
-
-archived owner view;
-
-restored work;
-
-References with long labels;
-
-About/setup;
-
-second-page work/Resource loading;
-
-phone and tablet representatives;
-
-200% zoom;
-
-reduced motion;
-
-keyboard/focus journey.
-
-Evidence must be fixture/test-only and excluded from production inputs.
-
-13. Explicitly out of scope
-
-Do not perform:
-
-Reader backend authority redesign;
-
-shared visibility-policy redesign;
-
-SQL migration application;
-
-database schema changes;
-
-production database reads/writes unless separately authorized;
-
-a Reader visual redesign;
-
-subjective final polish beyond corrective stabilization;
-
-new Reader features;
-
-persistent cross-session drafts;
-
-hard delete;
-
-Reader mutable-property ledger;
-
-Reader Shape Contract construction/freeze;
-
-Reader Design Studio previews, controls, presets, registry, or bindings;
-
-replacement of the existing Reader design/accent surface in anticipation ofStudio;
-
-Channel Hub changes;
-
-Command Panel redesign;
-
-Creator work;
-
-commit, push, deployment, or production activation.
-
-If a desirable improvement belongs to one of these categories, record it forthe successor phase instead of expanding the diff.
-
-14. Worktree discipline
-
-Record branch, HEAD, and complete dirty-path ownership before editing.
-
-Existing dirty/untracked work belongs to the owner or prior executions unlessproven otherwise.
-
-Do not reset, clean, stash, checkout, rebase, amend, or broadly stage.
-
-Use bounded edits.
-
-Do not regenerate or delete predecessor evidence unnecessarily.
-
-If a test generates owner-owned evidence as a side effect, preserve it orrestore only those exact generated files safely and report the event.
-
-Nothing is committed or pushed under this brief.
-
-15. Required closure report
-
-Write:
-
-docs/reports/self-verse-variant-layer/reader/reader-frontend-stabilization-accessibility-closure-report.md
-
-It must contain:
-
-executive verdict: GREEN, YELLOW, or RED;
-
-baseline/final worktree ownership;
-
-mandatory sources read;
-
-current Reader frontend topology;
-
-exact recon finding disposition for F-09 through F-27, distinguishing itemsalready fixed by the logical closure from work performed here;
-
-every file changed and why;
-
-functional state matrix;
-
-lifecycle browser proof;
-
-URL/pagination/draft/command proof;
-
-loading/error/offline/conflict behavior;
-
-accessibility semantics and automated scan results;
-
-contrast/focus/touch/reading-measure measurements;
-
-responsive matrix and overflow/collision results;
-
-request/render/performance observations and any regression risk;
-
-verification totals;
-
-production build and bundle-isolation result;
-
-fixed, partially fixed, deferred, and unrelated baseline issues;
-
-exact list of intentionally deferred subjective polish opportunities;
-
-explicit statement that backend authority, SQL migration, Shape Contract,Design Studio, binding, deployment, commit, and push were not performed;
-
-exact handoff to final Reader polish.
-
-Do not mark GREEN if a Reader-owned serious/critical accessibility violation,frontend logic defect, unreachable lifecycle control, draft-loss path,responsive overflow, or known state-honesty defect remains.
-
-16. Final acceptance contract
-
-This pass is GREEN only when all of the following are true:
-
-Reader's new canonical work lifecycle is fully usable from the browser.
-
-No frontend action implies authority the server does not grant.
-
-Loading never impersonates empty.
-
-A scoped failure does not erase unrelated stable Reader content.
-
-Pending operations have visible, duplicate-safe feedback.
-
-Conflict/offline/failure preserve dirty work.
-
-URL restoration, back/forward, topic state, and work state are correct.
-
-Work and Resource pagination are reachable beyond page one without duplicateor stale append.
-
-Setup reflects canonical state and contains no dead task.
-
-Curator/archive identity remain stable.
-
-Paper mode is visually and functionally complete.
-
-Reference labels and descriptions do not escape or collide.
-
-Reader overlays have correct dialog/focus semantics.
-
-Reader-owned serious/critical accessibility violations are zero.
-
-Essential Reader text/controls meet applicable contrast requirements.
-
-Every Reader control has a visible, unclipped focus treatment.
-
-Required coarse-pointer controls meet the accepted touch floor.
-
-Setup does not consume the phone experience.
-
-Command launcher and Reader chrome do not collide.
-
-Long-form reading measure is intentional and comfortable.
-
-Legitimate archive names remain readable at tablet/phone widths.
-
-Main/skip semantics are correct for the actual rendered shell.
-
-There is no horizontal overflow at the required targets.
-
-Reduced motion and keyboard-only journeys work.
-
-The production build passes and test/evidence artifacts stay out of theproduction bundle.
-
-No backend authority, migration, Shape Contract, Studio integration, binding,deployment, commit, or push occurred.
-
-When these conditions are met, stop. Do not continue into subjective polish.The owner will inspect the stabilized Reader and separately authorize the finalvisual polish pass.
-
-Target final statement: Reader frontend stabilization is GREEN. Thecanonical Reader logic remains unchanged and fully represented in the UI;lifecycle actions, loading/error/offline/conflict states, pagination, URLnavigation, commands, and dirty drafts are truthful; responsive behavior,keyboard/focus semantics, contrast, touch targets, dialogs, and automatedaccessibility certification are green. The Ink Archive identity is preserved.Subjective visual polish and all Reader Shape Contract / Design Studio workremain deliberately deferred.
+If the existing frozen D-040 contract remains truthful, do not change it. If repository truth proves otherwise, preserve it and deliver a fully certified versioned successor instead.

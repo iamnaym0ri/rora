@@ -381,7 +381,7 @@ export async function deactivateSubaccount(userId, subaccountId, options = {}) {
 
   const { data: existing, error: fetchErr } = await supabase
     .from("verse_sub_accounts")
-    .select("acc_settings")
+    .select("id, verse_id, acc_settings")
     .eq("id", subaccountId)
     .eq("user_id", userId)
     .maybeSingle();
@@ -401,6 +401,32 @@ export async function deactivateSubaccount(userId, subaccountId, options = {}) {
       deactivatedAt: nowIso,
     },
   };
+
+  if (existing?.verse_id != null) {
+    const { data: verse, error: verseError } = await supabase.from("verses")
+      .select("owner_user_id, is_predefined")
+      .eq("verse_id", existing.verse_id)
+      .maybeSingle();
+    if (verseError) throw verseError;
+    if (verse && verse.is_predefined !== true) {
+      if (Number(verse.owner_user_id) === Number(userId)) {
+        const error = new Error("Verse owners cannot deactivate their own Verse identity.");
+        error.code = "VERSE_OWNER_CANNOT_LEAVE";
+        throw error;
+      }
+      const { error: lifecycleError } = await supabase.rpc("deactivate_self_verse_identity_v1", {
+        p_user_id: Number(userId),
+        p_verse_id: Number(existing.verse_id),
+        p_reason: reason || null,
+      });
+      if (lifecycleError) throw lifecycleError;
+      const { error: settingsError } = await supabase.from("verse_sub_accounts")
+        .update({ is_default: false, is_pinned: false, acc_settings: nextSettings })
+        .eq("id", subaccountId).eq("user_id", userId).eq("verse_id", existing.verse_id);
+      if (settingsError) throw settingsError;
+      return;
+    }
+  }
 
   const { error } = await supabase
     .from("verse_sub_accounts")
@@ -423,7 +449,7 @@ export async function deactivateSubaccount(userId, subaccountId, options = {}) {
 export async function reactivateSubaccount(userId, subaccountId) {
   const { data: existing, error: fetchErr } = await supabase
     .from("verse_sub_accounts")
-    .select("acc_settings")
+    .select("id, verse_id, versetype, profiledata, acc_settings")
     .eq("id", subaccountId)
     .eq("user_id", userId)
     .maybeSingle();
@@ -434,6 +460,32 @@ export async function reactivateSubaccount(userId, subaccountId) {
       ? existing.acc_settings
       : {};
   const { deactivation, ...rest } = currentSettings;
+
+  if (existing?.verse_id != null) {
+    const { data: verse, error: verseError } = await supabase.from("verses")
+      .select("is_predefined")
+      .eq("verse_id", existing.verse_id)
+      .maybeSingle();
+    if (verseError) throw verseError;
+    if (verse && verse.is_predefined !== true) {
+      const { data: membership, error: membershipError } = await supabase.from("verse_memberships")
+        .select("role")
+        .eq("verse_id", existing.verse_id)
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (membershipError) throw membershipError;
+      const { error: lifecycleError } = await supabase.rpc("ensure_self_verse_identity_v1", {
+        p_user_id: Number(userId),
+        p_verse_id: Number(existing.verse_id),
+        p_verse_type: existing.versetype,
+        p_profiledata: existing.profiledata || {},
+        p_acc_settings: rest,
+        p_role: membership?.role || "member",
+      });
+      if (lifecycleError) throw lifecycleError;
+      return;
+    }
+  }
 
   const { error } = await supabase
     .from("verse_sub_accounts")

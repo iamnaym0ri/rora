@@ -3294,14 +3294,21 @@ export async function updateMembershipById({ membershipId, patch }) {
   if (Object.keys(safePatch).length === 0) {
     return null;
   }
-  const { data, error } = await supabase
+  const { data: existing, error: existingError } = await supabase
     .from("verse_memberships")
-    .update(safePatch)
+    .select("id, role, status, metadata")
     .eq("id", membershipId)
-    .select()
-    .single();
+    .maybeSingle();
+  if (existingError) throw existingError;
+  if (!existing) return null;
+  const { data, error } = await supabase.rpc("mutate_self_verse_membership_v1", {
+    p_membership_id: Number(membershipId),
+    p_role: safePatch.role ?? existing.role,
+    p_status: safePatch.status ?? existing.status,
+    p_metadata: safePatch.metadata ?? existing.metadata ?? {},
+  });
   if (error) throw error;
-  return data;
+  return Array.isArray(data) ? data[0] || null : data || null;
 }
 
 export async function listActiveMembershipSubAccIds({ verseId }) {

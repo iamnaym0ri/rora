@@ -1001,7 +1001,12 @@ test("registering the successor activates nothing", async () => {
   const { PRODUCTION_SHAPE_CONTRACT_REGISTRY } = await import(
     "../verseArch/designStudio/productionContractRegistry.js"
   );
-  const registered = PRODUCTION_SHAPE_CONTRACT_REGISTRY.list();
+  // Scoped to Channel Hub: the Reader's own real contract now shares the
+  // registry, and this test is about the Channel Hub SUCCESSOR — that both v1
+  // and v2 are registered, byte-distinct, and activate nothing. Widening the
+  // scope would have made it silently assert a global registry size instead.
+  const registered = PRODUCTION_SHAPE_CONTRACT_REGISTRY.list()
+    .filter((entry) => entry.identity.recipeKey === "channel_hub");
   assert.equal(registered.length, 2);
   assert.deepEqual(
     registered.map((entry) => entry.identity.contractHash).sort(),

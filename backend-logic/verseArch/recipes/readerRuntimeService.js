@@ -8,8 +8,16 @@
 import crypto from "node:crypto";
 
 import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
+import { filterComments, moderateSharedContent } from "../../moderationArch/moderationHooks.js";
+import { getBidirectionalBlockedIds } from "../../roraArch/models/blockModel.js";
 import * as verseModel from "../verseModel.js";
+import { normalizeChannelHubAccountUrl } from "../schemas/channelHubAccountUrlPolicy.js";
 import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";
+import {
+  resolveProfileImageRenditions,
+  validateProfileImageResources,
+} from "../resources/verseResourceService.js";
 import {
   fetchAuthorizedSelfVersePost,
 } from "../shared/verseContentSubstrate.js";
@@ -19,10 +27,21 @@ import {
   normalizeReaderMetadata,
   projectReaderMetadata,
 } from "./readerMetadata.js";
+import {
+  READER_PRESENCE_TTL_MS,
+  summarizeReaderPresence,
+} from "./readerParticipationPolicy.js";
+
+export { READER_PRESENCE_TTL_MS, summarizeReaderPresence };
 
 const PAGE_MIN = 6;
 const PAGE_MAX = 48;
 const DEFAULT_PAGE = 24;
+export const MAX_READER_BODY = 250000;
+export const READER_PROFILE_BOUNDS = Object.freeze({ displayName: 80, bio: 400, links: 5, linkLabel: 48, linkUrl: 300 });
+export const READER_NOTE_BOUNDS = Object.freeze({ count: 7, text: 500 });
+export const READER_FAVOURITE_MAX = 3;
+const PRESENCE_CLEANUP_MS = 24 * 60 * 60 * 1000;
 const EDITABLE_READER_FIELDS = new Set([
   "title", "excerpt", "topic", "topicKey", "sourceLabel", "resourceIds", "coverResourceId",
 ]);
@@ -33,6 +52,35 @@ const MUTATION_BODY_KEYS = Object.freeze({
   restore: new Set(["expectedUpdatedAt", "idempotencyKey"]),
 });
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+// ── Curator profile content bounds ───────────────────────────────────────────
+// `bio` and `links` are PROFILE CONTENT on the Verse-scoped subaccount the
+// Reader already reads its curator identity from — not Reader records, not
+// Config Core state, and never Design Studio presentation. The bounds match the
+// repository's existing profile vocabulary (`PROFILE_BOUNDS.bio.max` is 400 and
+// the verse account policy already declares a bounded `links` list); the link
+// count and label ceiling are the tighter values this brief specifies.
+export const READER_CURATOR_BOUNDS = Object.freeze({
+  bio: 400,
+  links: 5,
+  linkLabel: 48,
+  linkUrl: 300,
+});
+const EDITABLE_CURATOR_FIELDS = new Set(["bio", "links"]);
+const EDITABLE_MEMBER_FIELDS = new Set(["displayName", "bio", "links", "avatar"]);
+const READER_AVATAR_RENDITION = "avatar.sq";
+
+// Markup is neutralized rather than rejected, matching the profile convention:
+// stored curator text is plain text and is rendered as text by React, so a
+// pasted tag can never become an element on any surface that reads it.
+function plainText(value, max) {
+  return String(value ?? "")
+    // Strip C0/C1 control characters, then any tag-shaped run.
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g, "")
+    .replace(/<[^>]*>/g, "")
+    .trim()
+    .slice(0, max);
+}
 
 export class ReaderRuntimeError extends Error {
   constructor(code, message, httpStatus = 400, details = null) {
@@ -79,7 +127,6 @@ function parseProfileDocument(value) {
 }
 
 function safeAvatar(value) {
-  if (typeof value === "string") return value.slice(0, 2048) || null;
   if (!isObject(value)) return null;
   // Resource-backed profile media remains an opaque descriptor. The Reader
   // runtime never exposes a storage bucket/object key or mints file access.
@@ -122,7 +169,9 @@ export function decodeReaderCursor(raw, binding) {
     // Retain the server timestamp text exactly. PostgreSQL commonly returns
     // microseconds that Date#toISOString would truncate, breaking the tie
     // predicate on otherwise-valid cursors.
-    return { id, updatedAt: String(parsed.updatedAt) };
+    const phase = parsed.phase == null ? "regular" : String(parsed.phase);
+    if (!new Set(["featured", "regular"]).has(phase)) throw new Error("phase mismatch");
+    return { id, updatedAt: String(parsed.updatedAt), phase };
   } catch {
     throw new ReaderRuntimeError("READER_CURSOR_INVALID", "Invalid Reader cursor.", 400);
   }
@@ -180,6 +229,20 @@ export async function resolveReaderRuntimeAuthority({ verseId, userId, requireOw
       || String(membership.status || "").toLowerCase() !== "active") {
     throw new ReaderRuntimeError("READER_NOT_FOUND", "Reader not found.", 404);
   }
+  if (!membership.subaccount_id) {
+    throw new ReaderRuntimeError("READER_IDENTITY_UNAVAILABLE", "Reader identity is unavailable.", 503);
+  }
+  const { data: actorSubaccount, error: actorSubaccountError } = await supabase
+    .from("verse_sub_accounts")
+    .select("id, user_id, verse_id, profiledata, deactivated_at, purged_at")
+    .eq("id", membership.subaccount_id)
+    .eq("user_id", numericUserId)
+    .eq("verse_id", numericVerseId)
+    .maybeSingle();
+  if (actorSubaccountError) throw actorSubaccountError;
+  if (!actorSubaccount || actorSubaccount.deactivated_at || actorSubaccount.purged_at) {
+    throw new ReaderRuntimeError("READER_IDENTITY_UNAVAILABLE", "Reader identity is unavailable.", 503);
+  }
   const isOwner = Number(verse.owner_user_id) === numericUserId;
   if (requireOwner && !isOwner) {
     throw new ReaderRuntimeError(
@@ -188,51 +251,453 @@ export async function resolveReaderRuntimeAuthority({ verseId, userId, requireOw
       403,
     );
   }
-  return { verseId: numericVerseId, userId: numericUserId, verse, membership, instance, manifest, isOwner };
+  return { verseId: numericVerseId, userId: numericUserId, verse, membership, actorSubaccount, instance, manifest, isOwner };
+}
+
+// The safe viewer projection of the curator's Verse-scoped profile.
+//
+// It emits exactly four presentation-safe fields. No auth id, email, storage
+// path or key, signed URL, moderation reason, username-change history, or any
+// other private profile field can travel through it, because the projection is
+// an allowlist rather than a redaction of the stored document.
+function projectCuratorLinks(value) {
+  if (!Array.isArray(value)) return [];
+  const out = [];
+  for (const entry of value) {
+    if (!isObject(entry)) continue;
+    // Re-sanitize on READ as well as on write: a link written before these
+    // bounds existed, or by any other writer, still cannot reach a viewer with
+    // an unsafe scheme.
+    const url = normalizeChannelHubAccountUrl(
+      String(entry.url ?? "").trim().slice(0, READER_CURATOR_BOUNDS.linkUrl),
+      { allowRelative: false },
+    );
+    if (!url) continue;
+    out.push({ label: plainText(entry.label, READER_CURATOR_BOUNDS.linkLabel), url });
+    if (out.length >= READER_CURATOR_BOUNDS.links) break;
+  }
+  return out;
+}
+
+function projectCurator(subaccount, fallbackName) {
+  const profile = parseProfileDocument(subaccount?.profiledata);
+  const displayName = String(profile.displayName || profile.name || fallbackName || "Curator")
+    .trim().slice(0, 80) || "Curator";
+  return {
+    displayName,
+    avatar: safeAvatar(profile.pfp),
+    bio: plainText(profile.bio, READER_CURATOR_BOUNDS.bio),
+    links: projectCuratorLinks(profile.links),
+    subaccountId: subaccount?.id || null,
+    favouriteWorkIds: Array.isArray(profile.readerFavourites)
+      ? profile.readerFavourites.map(String).filter((id) => /^\d+$/.test(id)).slice(0, READER_FAVOURITE_MAX)
+      : [],
+  };
+}
+
+function projectMemberProfile(subaccount, membership = null) {
+  const profile = parseProfileDocument(subaccount?.profiledata);
+  return {
+    subaccountId: subaccount?.id == null ? null : String(subaccount.id),
+    displayName: plainText(profile.displayName || profile.name || profile.username || "Reader", READER_PROFILE_BOUNDS.displayName) || "Reader",
+    avatar: safeAvatar(profile.pfp),
+    bio: plainText(profile.bio, READER_PROFILE_BOUNDS.bio),
+    links: projectCuratorLinks(profile.links),
+    role: String(membership?.role || "member").toLowerCase(),
+  };
+}
+
+async function resolveReaderProfileAvatars(context, profiles) {
+  const projected = profiles.map((profile) => ({ ...profile }));
+  const positions = [];
+  const descriptors = [];
+  projected.forEach((profile, index) => {
+    if (!profile.avatar?.resourceId || profile.avatar.renditionKey !== READER_AVATAR_RENDITION) return;
+    positions.push(index);
+    descriptors.push(profile.avatar);
+  });
+  if (!descriptors.length) return projected;
+  try {
+    const result = await resolveProfileImageRenditions(
+      { verseId: context.verseId, userId: context.userId },
+      descriptors,
+    );
+    if (!result.ok) return projected.map((profile, index) => positions.includes(index) ? { ...profile, avatar: null } : profile);
+    result.renditions.forEach((rendition, index) => {
+      const position = positions[index];
+      if (position == null || !rendition?.src) return;
+      projected[position].avatar = rendition;
+    });
+    return projected;
+  } catch (err) {
+    logger.warn({ err, verseId: context.verseId, where: "resolveReaderProfileAvatars" }, "Reader profile media resolution failed closed");
+    return projected.map((profile, index) => positions.includes(index) ? { ...profile, avatar: null } : profile);
+  }
+}
+
+function normalizeProfileLinks(value) {
+  if (!Array.isArray(value) || value.length > READER_PROFILE_BOUNDS.links) {
+    throw new ReaderRuntimeError("READER_PROFILE_INVALID", `Profiles allow up to ${READER_PROFILE_BOUNDS.links} links.`, 400);
+  }
+  return value.map((entry) => {
+    if (!isObject(entry)) throw new ReaderRuntimeError("READER_PROFILE_INVALID", "Each link needs a label and address.", 400);
+    validateExactKeys(entry, new Set(["label", "url"]), "READER_PROFILE_INVALID");
+    const rawUrl = String(entry.url || "").trim();
+    const url = normalizeChannelHubAccountUrl(rawUrl.slice(0, READER_PROFILE_BOUNDS.linkUrl), { allowRelative: false });
+    if (!url || rawUrl.length > READER_PROFILE_BOUNDS.linkUrl) {
+      throw new ReaderRuntimeError("READER_PROFILE_INVALID", "That profile link cannot be used.", 400);
+    }
+    return { label: plainText(entry.label, READER_PROFILE_BOUNDS.linkLabel), url };
+  });
+}
+
+async function loadReaderProfileSavedWorks(context, targetUserId, limit = 24) {
+  const pageSize = Math.max(PAGE_MIN, Math.min(PAGE_MAX, Number(limit) || DEFAULT_PAGE));
+  const { data: saves, error: saveError } = await supabase.from("saved_content")
+    .select("id, content_id, saved_at")
+    .eq("user_id", Number(targetUserId))
+    .eq("content_type", "reader_work")
+    .eq("source_verse_key", `verse:${context.verseId}`)
+    .order("saved_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(pageSize);
+  if (saveError) throw saveError;
+  const ids = (saves || []).map((row) => Number(row.content_id))
+    .filter((id) => Number.isSafeInteger(id) && id > 0);
+  if (!ids.length) return [];
+  const { data: rows, error } = await supabase.from("rora_posts")
+    .select("id, user_id, verse_id, visibility, metadata")
+    .eq("verse_id", String(context.verseId))
+    .in("id", ids)
+    .contains("metadata", { reader: { kind: "work" } })
+    .is("metadata->reader->>archivedAt", null);
+  if (error) throw error;
+  const visibleById = new Map((rows || []).filter((row) =>
+    evaluateSelfVersePostVisibility(row, {
+      userId: context.userId,
+      ownerUserId: context.verse.owner_user_id,
+      isActiveMember: true,
+    }).canView).map((row) => [String(row.id), row]));
+  return (saves || []).map((save) => {
+    const row = visibleById.get(String(save.content_id));
+    const reader = projectReaderMetadata(row?.metadata);
+    return row && reader ? {
+      id: String(row.id),
+      title: String(reader.title || "Reader work"),
+      topic: String(reader.topic || "Unfiled"),
+      savedAt: save.saved_at || null,
+      navTarget: { kind: "reader_work", verseId: context.verseId, workId: String(row.id) },
+    } : null;
+  }).filter(Boolean);
+}
+
+export async function getReaderMemberProfile({ verseId, userId, subaccountId }) {
+  const context = await resolveReaderRuntimeAuthority({ verseId, userId });
+  const targetId = requirePositiveId(subaccountId, "READER_PROFILE_INVALID");
+  const { data: membership, error: membershipError } = await supabase
+    .from("verse_memberships")
+    .select("id, user_id, verse_id, role, subaccount_id, status")
+    .eq("verse_id", context.verseId)
+    .eq("subaccount_id", targetId)
+    .eq("status", "active")
+    .maybeSingle();
+  if (membershipError) throw membershipError;
+  if (!membership) throw new ReaderRuntimeError("READER_PROFILE_NOT_FOUND", "Profile not found.", 404);
+  const blockedIds = new Set(await getBidirectionalBlockedIds(context.userId));
+  if (blockedIds.has(Number(membership.user_id))) {
+    throw new ReaderRuntimeError("READER_PROFILE_NOT_FOUND", "Profile not found.", 404);
+  }
+  const [subaccountResult, savedWorks] = await Promise.all([
+    supabase.from("verse_sub_accounts")
+      .select("id, user_id, verse_id, profiledata, deactivated_at, purged_at")
+      .eq("id", targetId).eq("verse_id", context.verseId).eq("user_id", membership.user_id).maybeSingle(),
+    loadReaderProfileSavedWorks(context, membership.user_id),
+  ]);
+  const { data: subaccount, error } = subaccountResult;
+  if (error) throw error;
+  if (!subaccount || subaccount.deactivated_at || subaccount.purged_at) {
+    throw new ReaderRuntimeError("READER_PROFILE_NOT_FOUND", "Profile not found.", 404);
+  }
+  const [profile] = await resolveReaderProfileAvatars(context, [projectMemberProfile(subaccount, membership)]);
+  return {
+    profile: { ...profile, savedWorks },
+    canEdit: Number(targetId) === Number(context.membership.subaccount_id),
+  };
+}
+
+export async function updateReaderMemberProfile({ verseId, userId, patch }) {
+  const context = await resolveReaderRuntimeAuthority({ verseId, userId });
+  validateExactKeys(patch, EDITABLE_MEMBER_FIELDS, "READER_PROFILE_INVALID");
+  if (!Object.keys(patch).length) throw new ReaderRuntimeError("READER_PROFILE_INVALID", "Nothing to save.", 400);
+  const update = {};
+  if (Object.prototype.hasOwnProperty.call(patch, "displayName")) {
+    if (typeof patch.displayName !== "string" || !patch.displayName.trim() || patch.displayName.trim().length > READER_PROFILE_BOUNDS.displayName) {
+      throw new ReaderRuntimeError("READER_PROFILE_INVALID", "A shorter display name is required.", 400);
+    }
+    update.displayName = plainText(patch.displayName, READER_PROFILE_BOUNDS.displayName);
+  }
+  if (Object.prototype.hasOwnProperty.call(patch, "bio")) {
+    if (typeof patch.bio !== "string" || patch.bio.trim().length > READER_PROFILE_BOUNDS.bio) {
+      throw new ReaderRuntimeError("READER_PROFILE_INVALID", "That biography is too long.", 400);
+    }
+    update.bio = plainText(patch.bio, READER_PROFILE_BOUNDS.bio);
+  }
+  if (Object.prototype.hasOwnProperty.call(patch, "links")) update.links = normalizeProfileLinks(patch.links);
+  if (Object.prototype.hasOwnProperty.call(patch, "avatar")) {
+    if (patch.avatar === null) update.pfp = null;
+    else if (isObject(patch.avatar) && patch.avatar.resourceId
+        && patch.avatar.renditionKey === READER_AVATAR_RENDITION) {
+      const descriptor = {
+        resourceId: String(patch.avatar.resourceId),
+        renditionKey: READER_AVATAR_RENDITION,
+      };
+      const validation = await validateProfileImageResources(
+        { verseId: context.verseId, userId: context.userId },
+        [descriptor],
+      );
+      if (!validation.ok) {
+        throw new ReaderRuntimeError("READER_PROFILE_AVATAR_UNAVAILABLE", "That profile image is unavailable.", validation.status || 404);
+      }
+      update.pfp = validation.descriptors[0];
+    } else {
+      throw new ReaderRuntimeError("READER_PROFILE_INVALID", "Avatar must be a managed resource.", 400);
+    }
+  }
+  const saved = await verseModel.updateProfileDataForSubAccId(context.actorSubaccount.id, update, {
+    verseId: context.verseId, userId: context.userId,
+  });
+  if (!saved) throw new ReaderRuntimeError("READER_PROFILE_UNAVAILABLE", "Profile could not be updated.", 409);
+  const [profile] = await resolveReaderProfileAvatars(context, [projectMemberProfile(saved, context.membership)]);
+  return { profile };
+}
+
+async function fetchOwnerSubaccount(context) {
+  const ownerMembership = await verseModel.fetchActiveMembership(context.verseId, context.verse.owner_user_id);
+  if (!ownerMembership?.subaccount_id) return null;
+  const { data, error } = await supabase
+    .from("verse_sub_accounts")
+    .select("id, user_id, verse_id, profiledata")
+    .eq("id", ownerMembership.subaccount_id)
+    .eq("verse_id", context.verseId)
+    .eq("user_id", context.verse.owner_user_id)
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
 }
 
 async function loadStableCurator(context) {
-  const ownerMembership = await verseModel.fetchActiveMembership(context.verseId, context.verse.owner_user_id);
-  let subaccount = null;
-  if (ownerMembership?.subaccount_id) {
-    const { data, error } = await supabase
-      .from("verse_sub_accounts")
-      .select("id, user_id, verse_id, profiledata")
-      .eq("id", ownerMembership.subaccount_id)
-      .eq("verse_id", context.verseId)
-      .eq("user_id", context.verse.owner_user_id)
-      .maybeSingle();
-    if (error) throw error;
-    subaccount = data || null;
+  const subaccount = await fetchOwnerSubaccount(context);
+  return projectCurator(subaccount, context.verse.compiled_payload?.name);
+}
+
+/**
+ * Owner-only curator profile write.
+ *
+ * Ownership of these two fields is the canonical Verse-scoped subaccount
+ * `profiledata` document — the exact row `loadStableCurator` already reads. The
+ * write goes through the existing generic writer
+ * `verseModel.updateProfileDataForSubAccId`, which deep-merges, scopes the
+ * UPDATE by both `verse_id` and `user_id`, and runs the established profile
+ * moderation hook over bio text and link labels/URLs.
+ *
+ * NO new table, column, RPC, identity model or migration is introduced, and no
+ * Config Core / Design Studio state is touched: curator bio and links are
+ * profile CONTENT and can never become presentation overrides.
+ */
+export async function updateReaderCuratorProfile({ verseId, userId, patch }) {
+  const context = await resolveReaderRuntimeAuthority({ verseId, userId, requireOwner: true });
+  validateExactKeys(patch, EDITABLE_CURATOR_FIELDS, "READER_CURATOR_INVALID");
+  if (Object.keys(patch).length === 0) {
+    throw new ReaderRuntimeError("READER_CURATOR_INVALID", "Nothing to save.", 400);
   }
+
+  const update = {};
+  if (Object.prototype.hasOwnProperty.call(patch, "bio")) {
+    if (patch.bio !== null && typeof patch.bio !== "string") {
+      throw new ReaderRuntimeError("READER_CURATOR_INVALID", "Curator bio must be text.", 400);
+    }
+    // Over-long input is REJECTED, not silently truncated: an owner must never
+    // discover later that half a sentence was thrown away.
+    if (typeof patch.bio === "string" && patch.bio.trim().length > READER_CURATOR_BOUNDS.bio) {
+      throw new ReaderRuntimeError(
+        "READER_CURATOR_BIO_TOO_LONG",
+        "That biography is too long.",
+        400,
+        { max: READER_CURATOR_BOUNDS.bio },
+      );
+    }
+    update.bio = plainText(patch.bio, READER_CURATOR_BOUNDS.bio);
+  }
+  if (Object.prototype.hasOwnProperty.call(patch, "links")) {
+    if (!Array.isArray(patch.links)) {
+      throw new ReaderRuntimeError("READER_CURATOR_INVALID", "Curator links must be a list.", 400);
+    }
+    if (patch.links.length > READER_CURATOR_BOUNDS.links) {
+      throw new ReaderRuntimeError(
+        "READER_CURATOR_LINKS_TOO_MANY",
+        "That is more links than this profile allows.",
+        400,
+        { max: READER_CURATOR_BOUNDS.links },
+      );
+    }
+    const links = [];
+    for (const entry of patch.links) {
+      if (!isObject(entry)) {
+        throw new ReaderRuntimeError("READER_CURATOR_INVALID", "Each link needs a label and an address.", 400);
+      }
+      validateExactKeys(entry, new Set(["label", "url"]), "READER_CURATOR_INVALID");
+      const rawUrl = String(entry.url ?? "").trim();
+      if (!rawUrl) continue;
+      if (rawUrl.length > READER_CURATOR_BOUNDS.linkUrl) {
+        throw new ReaderRuntimeError("READER_CURATOR_LINK_INVALID", "That link address is too long.", 400);
+      }
+      // Only absolute http/https survives. A relative path, a scheme-relative
+      // `//host`, `javascript:`, `data:`, or embedded credentials all fail.
+      const url = normalizeChannelHubAccountUrl(rawUrl, { allowRelative: false });
+      if (!url) {
+        throw new ReaderRuntimeError("READER_CURATOR_LINK_INVALID", "That link address cannot be used.", 400);
+      }
+      const label = plainText(entry.label, READER_CURATOR_BOUNDS.linkLabel);
+      links.push({ label, url });
+    }
+    update.links = links;
+  }
+
+  const subaccount = await fetchOwnerSubaccount(context);
+  if (!subaccount?.id) {
+    throw new ReaderRuntimeError(
+      "READER_CURATOR_PROFILE_UNAVAILABLE",
+      "This archive has no curator profile to edit yet.",
+      409,
+    );
+  }
+  // No partial write: every field was validated above, so the single merge
+  // either applies whole or the request already threw.
+  const saved = await verseModel.updateProfileDataForSubAccId(subaccount.id, update, {
+    verseId: context.verseId,
+    userId: context.verse.owner_user_id,
+  });
+  if (!saved) {
+    throw new ReaderRuntimeError(
+      "READER_CURATOR_PROFILE_UNAVAILABLE",
+      "The curator profile could not be updated.",
+      409,
+    );
+  }
+  const [curator] = await resolveReaderProfileAvatars(context, [projectCurator(saved, context.verse.compiled_payload?.name)]);
+  return { curator };
+}
+
+function projectReaderNotes(subaccount) {
   const profile = parseProfileDocument(subaccount?.profiledata);
-  const displayName = String(profile.displayName || profile.name || context.verse.compiled_payload?.name || "Curator")
-    .trim().slice(0, 80) || "Curator";
-  return { displayName, avatar: safeAvatar(profile.pfp), subaccountId: subaccount?.id || null };
+  if (!Array.isArray(profile.readerNotes)) return [];
+  return profile.readerNotes.map((note) => ({
+    id: String(note?.id || ""),
+    text: plainText(note?.text, READER_NOTE_BOUNDS.text),
+    createdAt: note?.createdAt || null,
+    updatedAt: note?.updatedAt || null,
+  })).filter((note) => note.id && note.text)
+    .sort((left, right) => Date.parse(right.updatedAt || right.createdAt || 0)
+      - Date.parse(left.updatedAt || left.createdAt || 0))
+    .slice(0, READER_NOTE_BOUNDS.count);
+}
+
+export async function updateReaderNotes({ verseId, userId, notes }) {
+  const context = await resolveReaderRuntimeAuthority({ verseId, userId, requireOwner: true });
+  if (!Array.isArray(notes) || notes.length > READER_NOTE_BOUNDS.count) {
+    throw new ReaderRuntimeError("READER_NOTES_INVALID", `The notes board allows up to ${READER_NOTE_BOUNDS.count} notes.`, 400);
+  }
+  const current = new Map(projectReaderNotes(context.actorSubaccount).map((note) => [note.id, note]));
+  const now = new Date().toISOString();
+  const ids = new Set();
+  const normalized = notes.map((note) => {
+    if (!isObject(note)) throw new ReaderRuntimeError("READER_NOTES_INVALID", "Invalid note.", 400);
+    validateExactKeys(note, new Set(["id", "text"]), "READER_NOTES_INVALID");
+    const text = plainText(note.text, READER_NOTE_BOUNDS.text);
+    if (!text || String(note.text || "").trim().length > READER_NOTE_BOUNDS.text) {
+      throw new ReaderRuntimeError("READER_NOTES_INVALID", "Each note needs shorter text.", 400);
+    }
+    const requestedId = String(note.id || "").toLowerCase();
+    const id = UUID_RE.test(requestedId) ? requestedId : crypto.randomUUID();
+    if (ids.has(id)) throw new ReaderRuntimeError("READER_NOTES_INVALID", "Duplicate note id.", 400);
+    ids.add(id);
+    const prior = current.get(id);
+    return { id, text, createdAt: prior?.createdAt || now, updatedAt: now };
+  });
+  const saved = await verseModel.updateProfileDataForSubAccId(context.actorSubaccount.id, { readerNotes: normalized }, {
+    verseId: context.verseId, userId: context.userId,
+  });
+  if (!saved) throw new ReaderRuntimeError("READER_NOTES_UNAVAILABLE", "Notes could not be updated.", 409);
+  return { notes: projectReaderNotes(saved) };
+}
+
+export async function updateReaderFavourites({ verseId, userId, workIds }) {
+  const context = await resolveReaderRuntimeAuthority({ verseId, userId, requireOwner: true });
+  if (!Array.isArray(workIds) || workIds.length > READER_FAVOURITE_MAX) {
+    throw new ReaderRuntimeError("READER_FAVOURITES_INVALID", `Choose up to ${READER_FAVOURITE_MAX} works.`, 400);
+  }
+  const ids = [...new Set(workIds.map((id) => requirePositiveId(id, "READER_FAVOURITES_INVALID")))];
+  if (ids.length !== workIds.length) throw new ReaderRuntimeError("READER_FAVOURITES_INVALID", "Favourite works must be unique.", 400);
+  if (ids.length) {
+    const { data, error } = await supabase.from("rora_posts").select("id, metadata")
+      .eq("verse_id", String(context.verseId)).in("id", ids)
+      .contains("metadata", { reader: { kind: "work" } })
+      .is("metadata->reader->>archivedAt", null);
+    if (error) throw error;
+    if ((data || []).length !== ids.length) throw new ReaderRuntimeError("READER_FAVOURITES_INVALID", "A favourite work is unavailable.", 409);
+  }
+  const saved = await verseModel.updateProfileDataForSubAccId(context.actorSubaccount.id, {
+    readerFavourites: ids.map(String),
+  }, { verseId: context.verseId, userId: context.userId });
+  if (!saved) throw new ReaderRuntimeError("READER_FAVOURITES_UNAVAILABLE", "Favourites could not be updated.", 409);
+  return { favouriteWorkIds: projectCurator(saved, context.verse.compiled_payload?.name).favouriteWorkIds };
 }
 
 export async function getReaderRuntimeProjection({ verseId, userId }) {
   const context = await resolveReaderRuntimeAuthority({ verseId, userId });
   const readerFeature = findReaderFeature(context.verse.compiled_payload) || {};
   const configUi = isObject(readerFeature?.props?.ui) ? readerFeature.props.ui : {};
-  const curator = await loadStableCurator(context);
+  const ownerSubaccount = await fetchOwnerSubaccount(context);
+  const curator = projectCurator(ownerSubaccount, context.verse.compiled_payload?.name);
+  const viewer = projectMemberProfile(context.actorSubaccount, context.membership);
+  const [resolvedCurator, resolvedViewer] = await resolveReaderProfileAvatars(context, [curator, viewer]);
+  // TWO identities, deliberately (owner direction §3.3).
+  //
+  //  · `verseTitle`  — the official Verse name. Canonical Verse identity, shown
+  //    in the top mast, owned by the Command/Verse identity path. The Reader's
+  //    "Edit archive identity" flow may NOT change it.
+  //  · `title`       — the archive DISPLAY name. Reader archive content, edited
+  //    through that flow, and free to differ from the Verse name. It falls back
+  //    to the Verse name so every archive that predates the split keeps exactly
+  //    the heading it has today.
+  const verseTitle = String(context.verse.compiled_payload?.name || "Reader Archive").slice(0, 200);
   return {
     verseId: context.verseId,
     recipeInstanceId: String(context.instance.id),
     identity: {
-      title: String(configUi.title || context.verse.compiled_payload?.name || "Reader Archive").slice(0, 200),
+      verseTitle,
+      title: String(configUi.archiveDisplayName || configUi.title || verseTitle).slice(0, 200),
       description: String(configUi.subtitle || "").slice(0, 1200),
-      curator,
+      curator: resolvedCurator,
+      notes: projectReaderNotes(ownerSubaccount),
     },
+    viewer: resolvedViewer,
     capabilities: {
       canManageWorks: context.isOwner,
       canEditArchiveIdentity: context.isOwner,
+      // Curator bio/links are PROFILE content on the owner's own Verse-scoped
+      // subaccount, so the authority is deliberately separate from archive
+      // identity even though the UI places the two actions near each other.
+      canEditCuratorProfile: context.isOwner,
+      canEditNotes: context.isOwner,
+      canEditFavourites: context.isOwner,
+      canEditOwnProfile: true,
       canShare: true,
     },
   };
 }
 
-export function projectReaderWork(row, curator = null) {
+export function projectReaderWork(row, curator = null, extras = {}) {
   const reader = projectReaderMetadata(row?.metadata);
   if (!row || !reader || reader.kind !== "work") return null;
   return {
@@ -242,7 +707,14 @@ export function projectReaderWork(row, curator = null) {
     hashtags: Array.isArray(row.hashtags) ? row.hashtags.map(String) : [],
     visibility: String(row.visibility || "public"),
     reader,
-    author: curator ? { name: curator.displayName, avatar: curator.avatar } : null,
+    author: curator ? { name: curator.displayName, avatar: curator.avatar, subaccountId: curator.subaccountId } : null,
+    saved: extras.saved === true,
+    presence: extras.presence || { total: 0, members: [] },
+    discussion: extras.discussion || {
+      enabled: reader.discussionEnabled === true,
+      total: 0,
+      preview: [],
+    },
     createdAt: row.created_at || null,
     updatedAt: row.updated_at || null,
   };
@@ -271,11 +743,134 @@ async function fetchReaderWorkRow({ context, workId, includeArchivedOwner = fals
   return data;
 }
 
+function readerPresenceKey(workId) {
+  return `work:${requirePositiveId(workId, "READER_WORK_INVALID")}`;
+}
+
+async function loadProfileMap(context, subaccountIds) {
+  const ids = [...new Set((subaccountIds || []).map(Number).filter((id) => Number.isSafeInteger(id) && id > 0))];
+  if (!ids.length) return new Map();
+  const [{ data: subaccounts, error: subError }, { data: memberships, error: memError }] = await Promise.all([
+    supabase.from("verse_sub_accounts").select("id, user_id, verse_id, profiledata, deactivated_at, purged_at")
+      .eq("verse_id", context.verseId).in("id", ids),
+    supabase.from("verse_memberships").select("id, user_id, verse_id, role, subaccount_id, status")
+      .eq("verse_id", context.verseId).eq("status", "active").in("subaccount_id", ids),
+  ]);
+  if (subError) throw subError;
+  if (memError) throw memError;
+  const membershipsBySub = new Map((memberships || []).map((row) => [Number(row.subaccount_id), row]));
+  const blockedIds = new Set(await getBidirectionalBlockedIds(context.userId));
+  return new Map((subaccounts || [])
+    .filter((row) => !row.deactivated_at && !row.purged_at && membershipsBySub.has(Number(row.id)))
+    .filter((row) => !blockedIds.has(Number(row.user_id)))
+    .map((row) => [Number(row.id), { ...projectMemberProfile(row, membershipsBySub.get(Number(row.id))), userId: Number(row.user_id) }]));
+}
+
+async function visibleReaderComments(rows, viewerUserId) {
+  const blocked = new Set(await getBidirectionalBlockedIds(viewerUserId));
+  const unblocked = (rows || []).filter((row) => !blocked.has(Number(row.user_id)));
+  return filterComments(unblocked, viewerUserId);
+}
+
+function projectReaderComment(row, profiles) {
+  const author = profiles.get(Number(row.verse_subaccount_id));
+  return {
+    id: String(row.id),
+    parentId: row.parent_comment_id == null ? null : String(row.parent_comment_id),
+    text: String(row.text || ""),
+    createdAt: row.created_at || null,
+    author: author ? {
+      subaccountId: author.subaccountId,
+      displayName: author.displayName,
+      avatar: author.avatar,
+    } : null,
+  };
+}
+
+async function loadReaderWorkExtras(context, rows) {
+  const workIds = (rows || []).map((row) => Number(row.id)).filter((id) => Number.isSafeInteger(id) && id > 0);
+  if (!workIds.length) return new Map();
+  const keys = workIds.map(readerPresenceKey);
+  const cutoff = new Date(Date.now() - READER_PRESENCE_TTL_MS).toISOString();
+  const [{ data: savedRows, error: saveError }, { data: presenceRows, error: presenceError }, previewResult] = await Promise.all([
+    supabase.from("saved_content").select("content_id").eq("user_id", context.userId)
+      .eq("content_type", "reader_work").eq("source_verse_key", `verse:${context.verseId}`)
+      .in("content_id", workIds.map(String)),
+    supabase.from("verse_chat_presence").select("channel_key, subaccount_id, last_seen_at")
+      .eq("verse_type", `reader:${context.verseId}`).in("channel_key", keys)
+      .gte("last_seen_at", cutoff).neq("subaccount_id", context.membership.subaccount_id)
+      .order("last_seen_at", { ascending: false }),
+    supabase.rpc("reader_discussion_previews_v1", { p_verse_id: context.verseId, p_work_ids: workIds }),
+  ]);
+  if (saveError) throw saveError;
+  if (presenceError) throw presenceError;
+  if (previewResult.error) throw previewResult.error;
+  const previewRows = Array.isArray(previewResult.data) ? previewResult.data : [];
+  const rawComments = previewRows.flatMap((row) => Array.isArray(row.comments) ? row.comments : []);
+  const visibleComments = await visibleReaderComments(rawComments, context.userId);
+  const profileMap = await loadProfileMap(context, [
+    ...(presenceRows || []).map((row) => row.subaccount_id),
+    ...(visibleComments || []).map((row) => row.verse_subaccount_id),
+  ]);
+  const saved = new Set((savedRows || []).map((row) => String(row.content_id)));
+  const presenceByKey = summarizeReaderPresence({
+    rows: presenceRows,
+    profileMap,
+    allowedChannelKeys: keys,
+    currentSubaccountId: context.membership.subaccount_id,
+  });
+  const commentsByPost = new Map();
+  for (const row of visibleComments || []) {
+    const projected = projectReaderComment(row, profileMap);
+    if (!projected) continue;
+    const key = String(row.post_id);
+    if (!commentsByPost.has(key)) commentsByPost.set(key, []);
+    commentsByPost.get(key).push(projected);
+  }
+  const previewByPost = new Map(previewRows.map((row) => [String(row.post_id), row]));
+  return new Map(rows.map((row) => {
+    const id = String(row.id);
+    const presence = presenceByKey.get(readerPresenceKey(row.id)) || { total: 0, members: [] };
+    const preview = previewByPost.get(id);
+    const enabled = projectReaderMetadata(row.metadata)?.discussionEnabled === true;
+    return [id, {
+      saved: saved.has(id),
+      presence,
+      discussion: {
+        enabled,
+        total: enabled ? Number(preview?.total_count || 0) : 0,
+        preview: enabled ? (commentsByPost.get(id) || []).slice(0, 2) : [],
+      },
+    }];
+  }));
+}
+
 export async function getReaderWorkProjection({ verseId, userId, workId }) {
   const context = await resolveReaderRuntimeAuthority({ verseId, userId });
   const row = await fetchReaderWorkRow({ context, workId, includeArchivedOwner: context.isOwner });
   const curator = await loadStableCurator(context);
-  return projectReaderWork(row, curator);
+  const extras = await loadReaderWorkExtras(context, [row]);
+  return projectReaderWork(row, curator, extras.get(String(row.id)));
+}
+
+function baseReaderWorksQuery(context, state, featured, fetchLimit, decoded = null) {
+  let query = supabase
+    .from("rora_posts")
+    .select("id, user_id, verse_id, verse_subaccount_id, text_content, media, hashtags, visibility, metadata, created_at, updated_at")
+    .eq("verse_id", String(context.verseId))
+    .contains("metadata", { reader: { kind: "work" } })
+    .order("updated_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(fetchLimit);
+  query = state === "archived"
+    ? query.not("metadata->reader->>archivedAt", "is", null)
+    : query.is("metadata->reader->>archivedAt", null);
+  if (state === "active") query = query.eq("metadata->reader->>featured", featured ? "true" : "false");
+  query = query.in("visibility", context.isOwner
+    ? ["public", "followers", "members", "private", "owner_only"]
+    : ["public", "followers", "members"]);
+  if (decoded) query = query.or(`updated_at.lt.${decoded.updatedAt},and(updated_at.eq.${decoded.updatedAt},id.lt.${decoded.id})`);
+  return query;
 }
 
 export async function listReaderWorks({ verseId, userId, lifecycle = "active", limit, cursor }) {
@@ -293,28 +888,31 @@ export async function listReaderWorks({ verseId, userId, lifecycle = "active", l
     viewerUserId: context.userId,
     lifecycle: state,
   });
-  let query = supabase
-    .from("rora_posts")
-    .select("id, user_id, verse_id, verse_subaccount_id, text_content, media, hashtags, visibility, metadata, created_at, updated_at")
-    .eq("verse_id", String(context.verseId))
-    .contains("metadata", { reader: { kind: "work" } })
-    .order("updated_at", { ascending: false })
-    .order("id", { ascending: false })
-    .limit(pageSize + 1);
-  query = state === "archived"
-    ? query.not("metadata->reader->>archivedAt", "is", null)
-    : query.is("metadata->reader->>archivedAt", null);
-  // Exclude malformed/unknown visibility values in SQL so rows that fail the
-  // final policy cannot consume a page slot or influence the next cursor.
-  query = query.in("visibility", context.isOwner
-    ? ["public", "followers", "members", "private", "owner_only"]
-    : ["public", "followers", "members"]);
-  if (decoded) {
-    query = query.or(`updated_at.lt.${decoded.updatedAt},and(updated_at.eq.${decoded.updatedAt},id.lt.${decoded.id})`);
+  let rows = [];
+  let nextPhase = state === "active" ? (decoded?.phase || "featured") : "regular";
+  let hasMore = false;
+  if (state === "active" && nextPhase === "featured") {
+    const { data, error } = await baseReaderWorksQuery(context, state, true, pageSize + 1, decoded);
+    if (error) throw error;
+    const featuredRows = Array.isArray(data) ? data : [];
+    if (featuredRows.length > pageSize) {
+      rows = featuredRows;
+      hasMore = true;
+    } else {
+      const remaining = pageSize - featuredRows.length;
+      const { data: regularData, error: regularError } = await baseReaderWorksQuery(context, state, false, remaining + 1, null);
+      if (regularError) throw regularError;
+      const regularRows = Array.isArray(regularData) ? regularData : [];
+      rows = [...featuredRows, ...regularRows];
+      nextPhase = "regular";
+      hasMore = regularRows.length > remaining;
+    }
+  } else {
+    const { data, error } = await baseReaderWorksQuery(context, state, false, pageSize + 1, decoded);
+    if (error) throw error;
+    rows = Array.isArray(data) ? data : [];
+    hasMore = rows.length > pageSize;
   }
-  const { data, error } = await query;
-  if (error) throw error;
-  const rows = Array.isArray(data) ? data : [];
   const visible = rows.filter((row) => evaluateSelfVersePostVisibility(row, {
     userId: context.userId,
     ownerUserId: context.verse.owner_user_id,
@@ -322,21 +920,185 @@ export async function listReaderWorks({ verseId, userId, lifecycle = "active", l
   }, { includeArchivedOwner: state === "archived" && context.isOwner }).canView);
   const page = visible.slice(0, pageSize);
   const curator = await loadStableCurator(context);
-  const works = page.map((row) => projectReaderWork(row, curator)).filter(Boolean);
+  const extras = await loadReaderWorkExtras(context, page);
+  const works = page.map((row) => projectReaderWork(row, curator, extras.get(String(row.id)))).filter(Boolean);
   const last = page[page.length - 1];
   return {
     works,
-    nextCursor: rows.length > pageSize && last
+    nextCursor: hasMore && last
       ? encodeCursor({
           verseId: context.verseId,
           viewerUserId: context.userId,
           lifecycle: state,
+          phase: nextPhase,
           updatedAt: last.updated_at,
           id: Number(last.id),
         })
       : null,
     meta: { countKind: "loaded", loaded: works.length, pageSize },
   };
+}
+
+export async function setReaderWorkSaved({ verseId, userId, workId, saved }) {
+  const context = await resolveReaderRuntimeAuthority({ verseId, userId });
+  if (typeof saved !== "boolean") throw new ReaderRuntimeError("READER_SAVE_INVALID", "Saved must be a boolean.", 400);
+  const row = await fetchReaderWorkRow({ context, workId, includeArchivedOwner: false });
+  const projected = projectReaderMetadata(row.metadata);
+  const contentId = String(row.id);
+  if (saved) {
+    const { error } = await supabase.from("saved_content").upsert({
+      user_id: context.userId,
+      content_id: contentId,
+      content_type: "reader_work",
+      source_verse_key: `verse:${context.verseId}`,
+      source_subaccount_id: row.verse_subaccount_id || null,
+      title_snapshot: String(projected?.title || "Reader work").slice(0, 200),
+      media_snapshot: null,
+      author_username: null,
+      author_pfp: null,
+      nav_target: { kind: "reader_work", verseId: context.verseId, workId: contentId },
+      saved_at: new Date().toISOString(),
+    }, { onConflict: "user_id,content_id,content_type" });
+    if (error) throw error;
+  } else {
+    const { error } = await supabase.from("saved_content").delete()
+      .eq("user_id", context.userId).eq("content_id", contentId).eq("content_type", "reader_work");
+    if (error) throw error;
+  }
+  return { workId: contentId, saved };
+}
+
+export async function listReaderSavedWorks({ verseId, userId, limit = 24 }) {
+  const context = await resolveReaderRuntimeAuthority({ verseId, userId });
+  const pageSize = Math.max(PAGE_MIN, Math.min(PAGE_MAX, Number(limit) || DEFAULT_PAGE));
+  const { data: saves, error: saveError } = await supabase.from("saved_content")
+    .select("id, content_id, saved_at")
+    .eq("user_id", context.userId).eq("content_type", "reader_work")
+    .eq("source_verse_key", `verse:${context.verseId}`)
+    .order("saved_at", { ascending: false }).order("id", { ascending: false }).limit(pageSize);
+  if (saveError) throw saveError;
+  const ids = (saves || []).map((row) => Number(row.content_id)).filter((id) => Number.isSafeInteger(id) && id > 0);
+  if (!ids.length) return { works: [], meta: { countKind: "loaded", loaded: 0, pageSize } };
+  const { data: rows, error } = await supabase.from("rora_posts")
+    .select("id, user_id, verse_id, verse_subaccount_id, text_content, media, hashtags, visibility, metadata, created_at, updated_at")
+    .eq("verse_id", String(context.verseId)).in("id", ids)
+    .contains("metadata", { reader: { kind: "work" } })
+    .is("metadata->reader->>archivedAt", null);
+  if (error) throw error;
+  const byId = new Map((rows || []).filter((row) => evaluateSelfVersePostVisibility(row, {
+    userId: context.userId, ownerUserId: context.verse.owner_user_id, isActiveMember: true,
+  }).canView).map((row) => [String(row.id), row]));
+  const ordered = (saves || []).map((save) => byId.get(String(save.content_id))).filter(Boolean);
+  const [curator, extras] = await Promise.all([loadStableCurator(context), loadReaderWorkExtras(context, ordered)]);
+  const works = ordered.map((row) => projectReaderWork(row, curator, { ...extras.get(String(row.id)), saved: true }));
+  return { works, meta: { countKind: "loaded", loaded: works.length, pageSize } };
+}
+
+export async function heartbeatReaderWorkPresence({ verseId, userId, workId }) {
+  const context = await resolveReaderRuntimeAuthority({ verseId, userId });
+  const row = await fetchReaderWorkRow({ context, workId, includeArchivedOwner: false });
+  const now = new Date().toISOString();
+  const { error } = await supabase.from("verse_chat_presence").upsert({
+    verse_type: `reader:${context.verseId}`,
+    channel_key: readerPresenceKey(row.id),
+    subaccount_id: context.membership.subaccount_id,
+    last_seen_at: now,
+  }, { onConflict: "verse_type,channel_key,subaccount_id" });
+  if (error) throw error;
+  // Opportunistic bounded cleanup keeps this ephemeral authority from growing
+  // forever as members visit different works. Failure does not falsify the
+  // current heartbeat and is logged with the established logger.
+  const stale = new Date(Date.now() - PRESENCE_CLEANUP_MS).toISOString();
+  supabase.from("verse_chat_presence").delete()
+    .like("verse_type", "reader:%").lt("last_seen_at", stale)
+    .then(({ error: cleanupError }) => {
+      if (cleanupError) logger.warn({ err: cleanupError, context: "reader.presence.cleanup" }, "Reader presence cleanup failed");
+    });
+  const extras = await loadReaderWorkExtras(context, [row]);
+  return { workId: String(row.id), presence: extras.get(String(row.id))?.presence || { total: 0, members: [] }, heartbeatAt: now };
+}
+
+function encodeDiscussionCursor(row) {
+  return encodeCursor({ createdAt: row.created_at, id: Number(row.id) });
+}
+
+function decodeDiscussionCursor(raw) {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(String(raw), "base64url").toString("utf8"));
+    const id = requirePositiveId(parsed.id, "READER_DISCUSSION_CURSOR_INVALID");
+    if (!Number.isFinite(new Date(parsed.createdAt).getTime())) throw new Error("bad date");
+    return { id, createdAt: String(parsed.createdAt) };
+  } catch {
+    throw new ReaderRuntimeError("READER_DISCUSSION_CURSOR_INVALID", "Invalid discussion cursor.", 400);
+  }
+}
+
+async function requireDiscussionWork(context, workId) {
+  const row = await fetchReaderWorkRow({ context, workId, includeArchivedOwner: false });
+  if (projectReaderMetadata(row.metadata)?.discussionEnabled !== true) {
+    throw new ReaderRuntimeError("READER_DISCUSSION_NOT_FOUND", "Discussion not found.", 404);
+  }
+  return row;
+}
+
+export async function listReaderDiscussion({ verseId, userId, workId, limit = 10, cursor }) {
+  const context = await resolveReaderRuntimeAuthority({ verseId, userId });
+  const work = await requireDiscussionWork(context, workId);
+  const pageSize = Math.max(1, Math.min(20, Number(limit) || 10));
+  const decoded = decodeDiscussionCursor(cursor);
+  let rootQuery = supabase.from("rora_comments")
+    .select("id, post_id, parent_comment_id, user_id, text, created_at, verse_subaccount_id")
+    .eq("post_id", work.id).is("parent_comment_id", null)
+    .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(pageSize + 1);
+  if (decoded) rootQuery = rootQuery.or(`created_at.lt.${decoded.createdAt},and(created_at.eq.${decoded.createdAt},id.lt.${decoded.id})`);
+  const { data: rootRows, error: rootError } = await rootQuery;
+  if (rootError) throw rootError;
+  const roots = (rootRows || []).slice(0, pageSize);
+  const rootIds = roots.map((row) => row.id);
+  let replies = [];
+  if (rootIds.length) {
+    const { data, error } = await supabase.from("rora_comments")
+      .select("id, post_id, parent_comment_id, user_id, text, created_at, verse_subaccount_id")
+      .eq("post_id", work.id).in("parent_comment_id", rootIds)
+      .order("created_at", { ascending: true }).order("id", { ascending: true }).limit(100);
+    if (error) throw error;
+    replies = data || [];
+  }
+  const visible = await visibleReaderComments([...roots, ...replies], context.userId);
+  const profiles = await loadProfileMap(context, visible.map((row) => row.verse_subaccount_id));
+  const projected = visible.map((row) => projectReaderComment(row, profiles)).filter(Boolean);
+  const repliesByRoot = new Map();
+  for (const comment of projected.filter((row) => row.parentId)) {
+    if (!repliesByRoot.has(comment.parentId)) repliesByRoot.set(comment.parentId, []);
+    repliesByRoot.get(comment.parentId).push(comment);
+  }
+  const threads = projected.filter((row) => !row.parentId).map((root) => ({ ...root, replies: repliesByRoot.get(root.id) || [] }));
+  const last = roots[roots.length - 1];
+  return { threads, nextCursor: (rootRows || []).length > pageSize && last ? encodeDiscussionCursor(last) : null };
+}
+
+export async function createReaderDiscussionComment({ verseId, userId, workId, text, parentId = null }) {
+  const context = await resolveReaderRuntimeAuthority({ verseId, userId });
+  const work = await requireDiscussionWork(context, workId);
+  const value = String(text || "").trim();
+  if (!value || value.length > 2000) throw new ReaderRuntimeError("READER_COMMENT_INVALID", "Write a shorter comment.", 400);
+  const parent = parentId == null ? null : requirePositiveId(parentId, "READER_COMMENT_INVALID");
+  const { data, error } = await supabase.rpc("create_reader_comment_v1", {
+    p_verse_id: context.verseId,
+    p_work_id: Number(work.id),
+    p_actor_user_id: context.userId,
+    p_text: value,
+    p_parent_comment_id: parent,
+  });
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row?.id) throw new ReaderRuntimeError("READER_COMMENT_FAILED", "Comment could not be published.", 500);
+  moderateSharedContent("comment", row, {
+    originArch: "verse", verseType: context.verse.template_key, verseId: context.verseId,
+  }).catch((moderationError) => logger.error({ err: moderationError, context: "reader.comment.moderation" }, "Reader comment moderation hook failed"));
+  const profiles = await loadProfileMap(context, [row.verse_subaccount_id]);
+  return { comment: projectReaderComment(row, profiles) };
 }
 
 function normalizeMutationInput(operation, body) {
@@ -402,7 +1164,7 @@ export async function mutateReaderWork({ verseId, userId, workId, operation, bod
       throw new ReaderRuntimeError("READER_VISIBILITY_INVALID", "Invalid work visibility.", 400);
     }
     const nextBody = body.changes.body == null ? String(existing.text_content || "") : String(body.changes.body);
-    if (nextBody.length > 2000) {
+    if (nextBody.length > MAX_READER_BODY) {
       throw new ReaderRuntimeError("READER_BODY_INVALID", "Work body is too long.", 400);
     }
     // Preserve unknown/future-safe Reader siblings; the normalizer owns known

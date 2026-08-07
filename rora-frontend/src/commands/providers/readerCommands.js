@@ -16,6 +16,7 @@
 
 import { COMMAND_SOURCE } from "../commandTypes.js";
 import { GROUP_KEYS } from "../commandGroups.js";
+import { isLegacyRecipeDesignRetired } from "../../main/utils/channelHubDesignAuthority.js";
 
 // Archive actions handled by the active Reader Runtime Model.
 const ARCHIVE = (action, extra = {}) => ({
@@ -70,17 +71,46 @@ export function buildCommands(ctx) {
     });
   }
   out.push({
+    id: "reader:open-curator",
+    label: "Open the Curator page",
+    description: "Jump to the curator profile for this archive.",
+    group: GROUP_KEYS.RECIPE,
+    keywords: ["curator", "about", "profile", "author", "who"],
+    ...ARCHIVE("open-curator"),
+    enabled: true,
+    source: COMMAND_SOURCE.RECIPE,
+    priority: 25,
+    telemetryKey: "command.reader.open_curator",
+  });
+  // Two DIFFERENT durable owners, so two different commands. Archive display
+  // identity is archive content on the canonical config owner; the curator
+  // biography and links are profile content on the owner's Verse-scoped
+  // subaccount. Neither renames the official Verse.
+  out.push({
     id: "reader:edit-profile",
     label: "Edit archive identity",
-    description: "Edit the archive title and description through Config Core.",
+    description: "Edit the archive display name and description. The Verse keeps its own name.",
     group: GROUP_KEYS.RECIPE,
-    keywords: ["about", "archive", "title", "identity", "description"],
+    keywords: ["archive", "title", "identity", "display name", "description"],
     ...ARCHIVE("edit-profile"),
     enabled: true,
     requiredRole: "owner",
     source: COMMAND_SOURCE.RECIPE,
     priority: 60,
     telemetryKey: "command.reader.edit_profile",
+  });
+  out.push({
+    id: "reader:edit-curator",
+    label: "Edit curator profile",
+    description: "Write the curator biography and links shown on the Curator page.",
+    group: GROUP_KEYS.RECIPE,
+    keywords: ["curator", "bio", "biography", "links", "profile", "about me"],
+    ...ARCHIVE("edit-curator"),
+    enabled: true,
+    requiredRole: "owner",
+    source: COMMAND_SOURCE.RECIPE,
+    priority: 62,
+    telemetryKey: "command.reader.edit_curator",
   });
   if (caps.setup !== false) {
     out.push({
@@ -113,7 +143,26 @@ export function buildCommands(ctx) {
   });
 
   // ── Design (owner-only) ─────────────────────────────────────────────────
-  if (caps.design !== false) {
+  //
+  // LEGACY DESIGN DISPOSITION. Reader's `allowedDesignControls` advertised eight
+  // owner controls of which seven never reached the surface: `palette`,
+  // `surface`, `density`, `typography`, `navigationSkin`, `emptyState` and
+  // `banner` are all no-ops because `verse-reader.css` pinned the canvas and the
+  // editorial faces as fixed recipe identity. Only `accent` was ever live.
+  //
+  // The real Shape Contract now supersedes all eight for a BOUND archive, so
+  // this legacy sheet is withdrawn exactly when the Studio becomes available —
+  // the same rule Channel Hub uses. An UNBOUND archive is untouched: it keeps
+  // the legacy route, `accent` keeps working through `--rora-accent`, and no
+  // behaviour changes until an operator binds the instance. Two design surfaces
+  // are therefore never offered at once, and none is removed before its
+  // replacement exists.
+  const legacyDesignRetired = isLegacyRecipeDesignRetired({
+    recipeKey: "reader",
+    descriptor: ctx?.recipeState?.design_studio,
+    verseId: ctx?.verseId,
+  });
+  if (caps.design !== false && !legacyDesignRetired) {
     out.push({
       id: "reader:design",
       label: "Customize design",

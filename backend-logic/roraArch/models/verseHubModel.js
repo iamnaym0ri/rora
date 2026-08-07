@@ -631,6 +631,16 @@ export async function deactivateSubaccount(subaccountId, reason = null) {
   return data;
 }
 
+export async function deactivateSelfVerseIdentity(userId, verseId, reason = null) {
+  const { data, error } = await supabase.rpc("deactivate_self_verse_identity_v1", {
+    p_user_id: Number(userId),
+    p_verse_id: Number(verseId),
+    p_reason: reason || null,
+  });
+  if (error) throw error;
+  return Array.isArray(data) ? data[0] || null : data || null;
+}
+
 /**
  * Reactivate a deactivated subaccount (rejoin within window).
  */

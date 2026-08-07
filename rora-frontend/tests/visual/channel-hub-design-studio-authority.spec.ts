@@ -285,4 +285,58 @@ test.describe("Channel Hub exact Design Studio authority", () => {
     await expect(page.locator('[data-role="design-button"]')).toHaveCount(0);
     expect(bootstrapRequests).toEqual([]);
   });
+
+  test("accepted Apply reloads the same deep Verse route exactly once", async ({ page }) => {
+    await prepareBoundHub(page);
+    let applyRequests = 0;
+    await page.route(`**/verses/${LIVE_VERSE_ID}/design-studio/dry-run`, (route) => json(route, {
+      status: "ready",
+      dryRun: true,
+      blocking: false,
+      operationCount: 1,
+      affectedSurfaces: ["context_pane"],
+      affectedTargets: ["verse"],
+      diagnostics: [],
+    }));
+    await page.route(`**/verses/${LIVE_VERSE_ID}/design-studio/apply`, (route) => {
+      applyRequests += 1;
+      return json(route, {
+        status: "accepted",
+        replayed: false,
+        configRevision: 3,
+        overrideDocument: createEmptyPresentationOverrides(makeChannelHubContractSnapshot()),
+      });
+    });
+
+    const routeBefore = page.url();
+    await page.locator('[data-role="verse-command-launcher"]').click();
+    await launchStudioFromCommandPanel(page);
+    await page.locator('button[data-section="context_pane"]').click();
+    await page.locator('.dsx-prop[data-property="islandBackground"] .stc-hex input')
+      .fill("#1E1E24");
+    await page.locator(".dsx-bar .dsx-btn.primary").click();
+
+    let documentReloads = 0;
+    page.on("request", (request) => {
+      if (
+        request.isNavigationRequest()
+        && request.resourceType() === "document"
+        && request.frame() === page.mainFrame()
+      ) documentReloads += 1;
+    });
+    await Promise.all([
+      page.waitForEvent("framenavigated", (frame) => frame === page.mainFrame()),
+      page.getByRole("button", { name: "Confirm and apply" }).click(),
+    ]);
+    await waitForAppReady(page, '[data-region-policy="four_region_chat"]');
+
+    expect(page.url()).toBe(routeBefore);
+    expect(applyRequests).toBe(1);
+    // React Router can emit several main-frame navigation lifecycle events
+    // while the reloaded shell reconstructs its history state. One top-level
+    // document request is the browser-level proof that `location.reload()` was
+    // invoked once.
+    expect(documentReloads).toBe(1);
+    await expect(page.locator("[data-studio-root]")).toHaveCount(0);
+  });
 });

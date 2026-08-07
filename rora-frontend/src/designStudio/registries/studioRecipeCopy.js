@@ -12,6 +12,9 @@
 import {
   CHANNEL_HUB_FONT_STACKS,
 } from "../core/recipes/channelHub/channelHubTokenProjection.mjs";
+import {
+  READER_FONT_STACKS,
+} from "../core/recipes/reader/readerTokenProjection.mjs";
 
 const CHANNEL_HUB_DICTIONARY = Object.freeze({
   "recipe.channel_hub": "Channel Hub",
@@ -141,10 +144,110 @@ const CHANNEL_HUB_DICTIONARY = Object.freeze({
   "channelHub.preset.kiosk.description": "Utilitarian maximum legibility.",
 });
 
+const READER_DICTIONARY = Object.freeze({
+  "recipe.reader": "Reader",
+  "class.all_frames": "every Reader layout",
+
+  "font.specimen": "Archive Aa 123",
+  "font.archivo": "Archivo",
+  "font.cormorantGaramond": "Cormorant Garamond",
+  "font.ibmPlexMono": "IBM Plex Mono",
+  "font.ibmPlexSans": "IBM Plex Sans",
+  "font.inter": "Inter",
+  "font.jetBrainsMono": "JetBrains Mono",
+  "font.montserrat": "Montserrat",
+  "font.newsreader": "Newsreader",
+  "font.spaceGrotesk": "Space Grotesk",
+  "font.spaceMono": "Space Mono",
+  "font.spectral": "Spectral",
+  "font.courgette": "Courgette",
+  "font.deliusSwashCaps": "Delius Swash Caps",
+  "font.pacifico": "Pacifico",
+
+  "fontCategory.archivo": "grotesk",
+  "fontCategory.inter": "grotesk",
+  "fontCategory.ibmPlexSans": "humanist",
+  "fontCategory.montserrat": "geometric",
+  "fontCategory.spaceGrotesk": "geometric",
+  "fontCategory.newsreader": "serif",
+  "fontCategory.spectral": "serif",
+  "fontCategory.cormorantGaramond": "displaySerif",
+  "fontCategory.ibmPlexMono": "mono",
+  "fontCategory.jetBrainsMono": "mono",
+  "fontCategory.spaceMono": "mono",
+  "fontCategory.courgette": "expressive",
+  "fontCategory.deliusSwashCaps": "expressive",
+  "fontCategory.pacifico": "expressive",
+
+  "fontCategory.label.grotesk": "Neutral grotesk",
+  "fontCategory.label.humanist": "Humanist sans",
+  "fontCategory.label.geometric": "Geometric sans",
+  "fontCategory.label.serif": "Editorial serif",
+  "fontCategory.label.displaySerif": "Display serif",
+  "fontCategory.label.mono": "Technical mono",
+  "fontCategory.label.expressive": "Expressive display",
+
+  "surface.reader_shell": "Reader shell",
+  "surface.top_mast": "Top mast",
+  "surface.archive_identity": "Archive identity",
+  "surface.topic_rail": "Topic rail",
+  "surface.curator_card": "Curator card",
+  "surface.featured_work": "Featured work",
+  "surface.works": "Works index",
+  "surface.discussion": "Discussion",
+
+  "blurb.surface.reader_shell": "The archive canvas and its compact interface voice.",
+  "blurb.surface.top_mast": "The fixed mast carrying the official Verse identity.",
+  "blurb.surface.archive_identity": "The archive display name beneath the official Verse name.",
+  "blurb.surface.topic_rail": "The scrollable filing rail shared by every topic.",
+  "blurb.surface.curator_card": "The curator summary; biography, links and picture remain profile content.",
+  "blurb.surface.featured_work": "Contract-fixed composition using the shared work-title voice.",
+  "blurb.surface.works": "The work index and its shared editorial title face.",
+  "blurb.surface.discussion": "The per-work response bed; participation rules and content stay fixed.",
+
+  "reader.label.readerBackground": "Reader background",
+  "help.reader.label.readerBackground": "The archive canvas. Supporting ink and hairlines are derived for readability.",
+  "reader.label.interfaceFontFamily": "Interface font",
+  "help.reader.label.interfaceFontFamily": "Mast controls, labels, metadata and topic chips. Long-form reading text stays fixed.",
+  "reader.label.mastBackground": "Mast background",
+  "reader.label.verseTitleColor": "Verse title colour",
+  "help.reader.label.verseTitleColor": "The official Verse name only; the name itself remains identity content.",
+  "reader.label.displayNameFontFamily": "Archive name font",
+  "reader.label.displayNameColor": "Archive name colour",
+  "reader.label.displayNameScale": "Archive name scale",
+  "help.reader.label.displayNameScale": "A bounded share of the official Verse-title ramp; it can never outgrow that title.",
+  "reader.label.railBackground": "Topic rail background",
+  "help.reader.label.railBackground": "One bed for the rail; chip ink, borders and selection are derived automatically.",
+  "reader.label.cardBackground": "Curator card background",
+  "help.reader.label.cardBackground": "A solid or two-stop linear paint. Action beds and readable ink are derived from it.",
+  "reader.label.curatorNameFontFamily": "Curator name font",
+  "reader.label.workTitleFontFamily": "Work title font",
+  "reader.label.discussionBackground": "Discussion background",
+  "help.reader.label.discussionBackground": "The response surface only; comments, availability, moderation and paging do not change.",
+
+  "reader.preset.ivoryDossier.label": "Ivory Dossier",
+  "reader.preset.ivoryDossier.description": "A paper-light archive with restrained editorial type.",
+  "reader.preset.scholarlySlate.label": "Scholarly Slate",
+  "reader.preset.scholarlySlate.description": "Cool graphite with a precise technical voice.",
+  "reader.preset.independentPress.label": "Independent Press",
+  "reader.preset.independentPress.description": "High-contrast editorial ink with an expressive archive identity.",
+  "reader.preset.fieldNotes.label": "Field Notes",
+  "reader.preset.fieldNotes.description": "Low-chroma olive and ochre with a filing-first rail.",
+  "reader.preset.highLegibility.label": "High Legibility",
+  "reader.preset.highLegibility.description": "Maximum plane separation and the clearest sanctioned type roles.",
+  "reader.preset.emberStudy.label": "Ember Study",
+  "reader.preset.emberStudy.description": "Warm dark study tones with a quiet archival glow.",
+});
+
 const RECIPE_VOCABULARIES = Object.freeze({
   channel_hub: Object.freeze({
     dictionary: CHANNEL_HUB_DICTIONARY,
     fontStacks: CHANNEL_HUB_FONT_STACKS,
+    shadows: Object.freeze({}),
+  }),
+  reader: Object.freeze({
+    dictionary: READER_DICTIONARY,
+    fontStacks: READER_FONT_STACKS,
     shadows: Object.freeze({}),
   }),
 });

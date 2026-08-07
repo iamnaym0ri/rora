@@ -556,6 +556,68 @@ const channelHubStates = Object.freeze([
 // preset comparison reflects styling, never content drift.
 const CHANNEL_HUB_FIXTURE = "fixture.channelHub.composition.v1";
 
+// ── The real Reader recipe ──────────────────────────────────────────────────
+// Eight surfaces, matching renderer AND preview ownership one-for-one. The
+// frames are the reviewed Design Studio frames; which class they belong to is
+// declared by the contract's responsive applicability region, never here.
+const READER_RECIPE = "reader";
+const READER_SURFACES = Object.freeze([
+  "reader_shell",
+  "top_mast",
+  "archive_identity",
+  "topic_rail",
+  "curator_card",
+  "featured_work",
+  "works",
+  "discussion",
+]);
+const readerFrames = Object.freeze([
+  "desktop_1440",
+  "desktop_1280",
+  "tablet_1024",
+  "tablet_768",
+  "phone_390",
+  "phone_320",
+  "zoom_200",
+]);
+const readerStates = Object.freeze([
+  "default",
+  "selected",
+  "featured",
+  "populated",
+  "empty",
+  "longTitle",
+  "longTopics",
+  "private",
+  "members",
+  "owner",
+  "member",
+  "loading",
+  "stale",
+  "offline",
+  "error",
+  "denied",
+  "paper",
+  "curator",
+  "curatorEmpty",
+  "curatorLinks",
+  "discussionEmpty",
+  "discussionPopulated",
+]);
+// One stable, public-safe specimen set shared by every Reader preview so a
+// preset comparison reflects styling, never content drift.
+const READER_FIXTURE = "fixture.reader.composition.v1";
+// The curator surfaces render a NAME and a BIOGRAPHY, so their fixtures declare
+// the same explicit synthetic-identity privacy contract the Channel Hub profile
+// preview does — no production member ever reaches a preview. The Reader's
+// curator projection is not a declared profile payload, so the payload contract
+// key stays `none` rather than naming a Channel Hub surface.
+const readerCuratorPrivacy = Object.freeze({
+  fixtureOnly: true,
+  syntheticIdentitiesOnly: true,
+  profileFieldsContractKey: "none",
+});
+
 function preview(
   key,
   recipes,
@@ -625,6 +687,35 @@ const PRODUCTION_PREVIEW_DEFINITIONS = /* @__PURE__ */ (() => [
       testOnly: false,
     },
   ),
+  ...READER_SURFACES.map((surfaceKey) =>
+    preview(
+      `reader.preview.${surfaceKey}.v1`,
+      [READER_RECIPE],
+      [surfaceKey],
+      READER_FIXTURE,
+      {
+        states: readerStates,
+        frames: readerFrames,
+        targets: ["verse"],
+        privacyContract: surfaceKey === "curator_card" ? readerCuratorPrivacy : fixturePrivacy,
+        status: "active",
+        testOnly: false,
+      },
+    )),
+  preview(
+    "reader.compositionPreview.v1",
+    [READER_RECIPE],
+    READER_SURFACES,
+    READER_FIXTURE,
+    {
+      states: readerStates,
+      frames: readerFrames,
+      targets: ["verse"],
+      privacyContract: readerCuratorPrivacy,
+      status: "active",
+      testOnly: false,
+    },
+  ),
 ])();
 
 const PRODUCTION_RENDERER_DEFINITIONS = /* @__PURE__ */ (() => [
@@ -632,6 +723,12 @@ const PRODUCTION_RENDERER_DEFINITIONS = /* @__PURE__ */ (() => [
   ...CHANNEL_HUB_SURFACES.map((surfaceKey) => ({
     key: `channelHub.renderer.${surfaceKey}.v1`,
     recipeCompatibility: [CHANNEL_HUB_RECIPE],
+    testOnly: false,
+  })),
+  { key: "reader.recipeRenderer.v1", recipeCompatibility: [READER_RECIPE], testOnly: false },
+  ...READER_SURFACES.map((surfaceKey) => ({
+    key: `reader.renderer.${surfaceKey}.v1`,
+    recipeCompatibility: [READER_RECIPE],
     testOnly: false,
   })),
 ])();
@@ -683,6 +780,27 @@ const PRODUCTION_PROFILE_PAYLOAD_DEFINITIONS = [{
     "membership.joinedAt",
     "membership.presence",
   ],
+  testOnly: false,
+}, {
+  // The Reader's curator projection. It is the COMPLETE viewer-safe surface of
+  // `projectCurator` in `readerRuntimeService.js` — four fields and no more.
+  //
+  // Everything the stored subaccount document also holds (username-change
+  // history, moderation snapshots, storage descriptors, canvas paint, the
+  // account identifier) is absent because the projection is an ALLOWLIST rather
+  // than a redaction: a field that is not built cannot leak.
+  //
+  // `display_name` is required because the projection always emits one, falling
+  // back to the literal "Curator" rather than to the archive's own name. The
+  // other three are genuinely omittable and absence is a complete state — an
+  // archive whose curator has written no biography is not an error.
+  key: "reader.curator_profile",
+  version: "1.0.0",
+  // Every Reader runtime route requires an ACTIVE membership, so there is no
+  // public audience for this payload.
+  viewers: ["member", "self"],
+  requiredFields: ["display_name"],
+  optionalFields: ["avatar", "bio", "links"],
   testOnly: false,
 }];
 

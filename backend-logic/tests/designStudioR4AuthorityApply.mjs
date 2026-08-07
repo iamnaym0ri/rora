@@ -176,13 +176,25 @@ process.stdout.write("Design Studio DS-R4 — authority, dry-run, and Apply\n");
 // EVERY registered contract must be frozen, non-test, and activate nothing on
 // its own, which is checked across all of them rather than on a single row.
 await test("registration alone activates no Verse and issues no Studio command", async () => {
+  // A second REAL recipe (the Reader) now shares the registry, so the check is
+  // "every registered contract belongs to a reviewed recipe and activates
+  // nothing" rather than "there is only Channel Hub". The safety property this
+  // test exists for — frozen, non-test, activates nothing — is unchanged and is
+  // still asserted across ALL of them.
+  const REVIEWED_RECIPE_KEYS = new Set(["channel_hub", "reader"]);
   const registered = PRODUCTION_SHAPE_CONTRACT_REGISTRY.list();
   assert.ok(registered.length >= 1);
   for (const contract of registered) {
-    assert.equal(contract.identity.recipeKey, "channel_hub");
+    assert.ok(REVIEWED_RECIPE_KEYS.has(contract.identity.recipeKey), contract.identity.recipeKey);
     assert.equal(contract.identity.status, "frozen");
     assert.equal(contract.metadata.testOnly, false);
   }
+  // Both reviewed recipes are present, so this can never silently decay into a
+  // one-recipe assertion again.
+  assert.deepEqual(
+    [...new Set(registered.map((entry) => entry.identity.recipeKey))].sort(),
+    ["channel_hub", "reader"],
+  );
 
   // An unbound, otherwise perfectly eligible Channel Hub instance.
   const unbound = {

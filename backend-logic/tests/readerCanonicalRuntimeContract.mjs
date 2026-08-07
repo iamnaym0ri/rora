@@ -194,9 +194,13 @@ await check("shared list/item boundaries call one pure visibility owner", () => 
   assert.match(substrate, /evaluateSelfVersePostVisibility/);
 });
 
-await check("Reader runtime has no global action event, direct database client, or polling", () => {
+await check("Reader runtime has no global action event or database client and bounds supplementary timers", () => {
   assert.doesNotMatch(nav, /rora:reader-action/);
-  assert.doesNotMatch(hook, /setInterval|supabase|createClient/);
+  assert.doesNotMatch(hook, /supabase|createClient/);
+  assert.equal((hook.match(/window\.setInterval/g) || []).length, 2);
+  assert.equal((hook.match(/window\.clearInterval/g) || []).length, 2);
+  assert.match(hook, /document\.visibilityState === "hidden"/);
+  assert.match(hook, /visibilitychange/);
   assert.doesNotMatch(block, /axios|addEventListener|rora:reader-action/);
   assert.match(hook, /registerRecipeRuntimeActions/);
   assert.match(hook, /createReaderRequestCoordinator/);

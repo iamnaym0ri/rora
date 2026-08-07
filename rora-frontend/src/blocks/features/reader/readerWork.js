@@ -58,7 +58,7 @@ function pickAuthor(post) {
     a.displayName || a.name || a.username || post?.authorName || ""
   ).trim();
   const avatar = a.pfp || a.avatar || a.avatarUrl || a.image || null;
-  return { name: name || "Curator", avatar, raw: a };
+  return { name: name || "Curator", avatar, subaccountId: a.subaccountId == null ? null : String(a.subaccountId), raw: a };
 }
 
 function bodyText(post) {
@@ -122,6 +122,7 @@ export function normalizeWork(post) {
     topic,
     topicKey,
     featured: Boolean(reader.featured),
+    discussionEnabled: reader.discussionEnabled === true,
     archivedAt: reader.archivedAt || null,
     publishedAt,
     resourceIds,
@@ -131,6 +132,11 @@ export function normalizeWork(post) {
     author: pickAuthor(post),
     visibility: String(post.visibility || "public"),
     updatedAt: post.updatedAt || post.updated_at || null,
+    saved: post.saved === true,
+    presence: post.presence && typeof post.presence === "object" ? post.presence : { total: 0, members: [] },
+    discussion: post.discussion && typeof post.discussion === "object"
+      ? post.discussion
+      : { enabled: reader.discussionEnabled === true, total: 0, preview: [] },
     hashtags,
     rawPost: post,
   };
@@ -148,7 +154,10 @@ function publishedTime(work) {
 
 // Newest first.
 export function sortByPublished(works) {
-  return [...(works || [])].sort((a, b) => publishedTime(b) - publishedTime(a));
+  return [...(works || [])].sort((a, b) => {
+    if (Boolean(a?.featured) !== Boolean(b?.featured)) return a?.featured ? -1 : 1;
+    return publishedTime(b) - publishedTime(a);
+  });
 }
 
 export function latestWork(works) {

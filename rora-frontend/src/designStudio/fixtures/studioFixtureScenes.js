@@ -30,6 +30,9 @@ import {
   makeChannelHubContractV2Snapshot,
 } from "../core/recipes/channelHub/channelHubShapeContractV2.mjs";
 import {
+  makeReaderV2ContractSnapshot,
+} from "../core/recipes/reader/readerShapeContractV2.mjs";
+import {
   studioRecipeVocabulary,
 } from "../registries/studioRecipeCopy.js";
 import { createDesignControlRegistry } from "../registries/controlRegistry.js";
@@ -60,6 +63,9 @@ export const FIXTURE_CONTRACTS = Object.freeze({
   // Its reviewed successor: same fourteen coordinates, corrected large-text
   // threshold, wider typography.
   CHANNEL_HUB_V2: "channelHubV2",
+  // Reader's final successor. Read-only fixture ingestion; no instance binding
+  // or persistence authority is present in this harness.
+  READER: "reader",
 });
 
 // Deliberate breakages, so every failure state in the atlas has a real cause
@@ -121,7 +127,9 @@ export function buildFixtureScene({
         ? makeChannelHubContractSnapshot()
         : contractKey === FIXTURE_CONTRACTS.CHANNEL_HUB_V2
           ? makeChannelHubContractV2Snapshot()
-          : makeSyntheticSwitchboardOrderedContractSnapshot();
+          : contractKey === FIXTURE_CONTRACTS.READER
+            ? makeReaderV2ContractSnapshot()
+            : makeSyntheticSwitchboardOrderedContractSnapshot();
 
   // The contract is always the sealed, validated one. Faults live in the
   // Studio's registry projection, never in the contract.
@@ -150,9 +158,11 @@ export function buildFixtureScene({
   // same recipe, not a different one.
   const isChannelHub = contractKey === FIXTURE_CONTRACTS.CHANNEL_HUB
     || contractKey === FIXTURE_CONTRACTS.CHANNEL_HUB_V2;
+  const isReader = contractKey === FIXTURE_CONTRACTS.READER;
+  const isRealRecipe = isChannelHub || isReader;
   // The real recipe uses its own reviewed vocabulary — the very one the shipped
   // runtime looks up — so browser evidence reads exactly what an owner reads.
-  const channelHubVocabulary = studioRecipeVocabulary(sealed.identity.recipeKey);
+  const recipeVocabulary = studioRecipeVocabulary(sealed.identity.recipeKey);
   const materialized = materializeContract({
     contract,
     controlRegistry,
@@ -163,10 +173,10 @@ export function buildFixtureScene({
 
   // The font and elevation vocabularies are recipe-owned projection data, handed
   // to the shell rather than imported by it.
-  const copy = isChannelHub
-    ? createStudioCopy(channelHubVocabulary.dictionary, {
-      fontStacks: channelHubVocabulary.fontStacks,
-      shadows: channelHubVocabulary.shadows,
+  const copy = isRealRecipe
+    ? createStudioCopy(recipeVocabulary.dictionary, {
+      fontStacks: recipeVocabulary.fontStacks,
+      shadows: recipeVocabulary.shadows,
     })
     : createStudioCopy(isMinimal ? MINIMAL_COPY : SWITCHBOARD_COPY, {
       fontStacks: SWITCHBOARD_FONT_STACKS,
@@ -186,9 +196,15 @@ export function buildFixtureScene({
     targetAuthority,
     copy,
     previewContent: isMinimal ? MINIMAL_SPECIMEN : NIGHT_SIGNAL,
-    verseName: isChannelHub ? "Sample Verse" : copy.label("verse.name"),
-    compositionPreviewKey: isChannelHub
-      ? "channelHub.compositionPreview.v1"
+    verseName: isChannelHub
+      ? "Sample Verse"
+      : isReader
+        ? "The Ink Archive"
+        : copy.label("verse.name"),
+    compositionPreviewKey: isRealRecipe
+      ? isReader
+        ? "reader.compositionPreview.v1"
+        : "channelHub.compositionPreview.v1"
       : isMinimal
         ? "synthetic.minimal.canvasPreview.v1"
         : "synthetic.switchboard.compositionPreview.v1",

@@ -112,7 +112,7 @@ test.describe("Reader automated accessibility", () => {
 
   test("about and setup", async ({ page }) => {
     await openReader(page, { width: 1440, height: 900 }, "owner", { emptyWorks: true });
-    await page.locator(".rd-nav").getByRole("button", { name: "About", exact: true }).click();
+    await page.locator(".rd-nav").getByRole("button", { name: "Curator", exact: true }).click();
     await scanReader(page, "about-1440");
   });
 
@@ -222,8 +222,13 @@ test.describe("Reader contrast", () => {
     ".rd-mast .line", ".rd-mast .desc", ".rd-sec h2", ".rd-work .topline", ".rd-work .foot",
     ".rd-work .excerpt", ".rd-featc .ex", ".rd-featc .star", ".rd-author .who .role",
     ".rd-author .who .bio", ".rd-stat .k", ".rd-railref .ty", ".rd-railref .t",
-    ".rd-chip", ".rd-nav button", ".rd-alink", ".rd-state", ".rd-setup .sh .pg",
+    ".rd-chip", ".rd-nav button", ".rd-ghostbtn", ".rd-state", ".rd-setup .sh .pg",
     ".rd-task .lab", ".rd-scoped-error .tx p",
+    // Roles the final polish pass introduced. They are measured here rather
+    // than left uncovered: every one is text on a bed an owner can repaint.
+    ".rd-chrome .nm", ".rd-mastbtn", ".rd-chip .ct", ".rd-featc .ti",
+    ".rd-featc .pv", ".rd-featc .foot", ".rd-cc-open", ".rd-stat .v",
+    ".rd-sec.major .ct", ".rd-work-open",
   ];
 
   test("every essential dark-bed text role clears its WCAG floor", async ({ page }) => {
@@ -554,7 +559,7 @@ test.describe("Reader coarse-pointer touch targets", () => {
       expect(coarse, "the harness must emulate a coarse pointer").toBe(true);
 
       const misses = await page.evaluate(() => {
-        const required = ".rd-nav button, .rd-btn, .rd-iconbtn, .rd-chip, .rd-alink, .rd-task, .rd-shelf-tab, .rd-sec .more, .rd-seg button, .rd-rv-back, .rd-ghostbtn, .rd-setup .sh .x, .rd-setup .steps-toggle";
+        const required = ".rd-nav button, .rd-mastbtn, .rd-btn, .rd-iconbtn, .rd-chip, .rd-alink, .rd-task, .rd-shelf-tab, .rd-sec .more, .rd-seg button, .rd-rv-back, .rd-ghostbtn, .rd-setup .sh .x, .rd-setup .steps-toggle";
         return Array.from(document.querySelectorAll(required))
           .filter((el) => (el as HTMLElement).offsetParent !== null)
           .map((el) => {
@@ -598,7 +603,9 @@ test.describe("Reader reduced motion", () => {
     record({ kind: "reduced-motion", animated });
     expect(animated).toEqual([]);
 
-    await page.locator(".rd-nav").getByRole("button", { name: "About", exact: true }).click();
-    await expect(page.locator(".rd-mast h1")).toBeVisible();
+    await page.locator(".rd-nav").getByRole("button", { name: "Curator", exact: true }).click();
+    // The Curator page is now the full curator profile, so its heading is the
+    // profile's own — the archive masthead belongs to the Archive section.
+    await expect(page.locator(".rd-curator h1")).toBeVisible();
   });
 });

@@ -702,7 +702,18 @@ function compileVersePayload(templateKey, builderConfig, options) {
         region: 'center',
         props: {
           ui: withShellUi({
+            // `title` stays the OFFICIAL Verse name — canonical Verse identity,
+            // rendered in the Reader's top mast, owned by the Command/Verse
+            // identity path.
             title:        builderConfig.name,
+            // The ARCHIVE DISPLAY NAME is separate archive content, edited
+            // through the Reader's "Edit archive identity" flow and free to
+            // differ from the Verse name. It lives beside the archive
+            // description on the same canonical config owner, so no second
+            // title store is introduced; when unset it falls back to the Verse
+            // name, which is exactly what every existing archive renders today.
+            archiveDisplayName:
+              (builderConfig.reader && builderConfig.reader.displayName) || builderConfig.name,
             subtitle:     builderConfig.tagline || builderConfig.description || '',
             recipeLabel:  recipe.userFacingName || recipe.label || 'Reader',
             surfaceLabel: recipe.defaultSurfaceLabel || 'Archive',

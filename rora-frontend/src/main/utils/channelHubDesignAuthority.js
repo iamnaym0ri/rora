@@ -12,6 +12,35 @@ export const CHANNEL_HUB_DESIGN_STUDIO_BINDING = Object.freeze({
   contractHash: "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c",
 });
 
+// The Reader's real frozen contract, on the same terms. Two recipes now have
+// one, so the authority is a REGISTRY rather than a single constant: a
+// descriptor is exact when it matches one registered binding COMPLETELY, and
+// there is no way for a Reader descriptor to satisfy a Channel Hub check or the
+// reverse, because the recipe key is part of the binding being compared.
+export const READER_DESIGN_STUDIO_BINDING = Object.freeze({
+  archetypeKey: "editorial_journal",
+  recipeKey: "reader",
+  recipeVersion: "1",
+  contractSchemaVersion: "1.3.0",
+  presentationCapabilityVersion: "1.1.0",
+  contractHash: "sha256:f2247ed40010bdde540b20ea1904167a672c802b67dfa4ee00533989cd244ed9",
+});
+
+export const READER_DESIGN_STUDIO_BINDING_V2 = Object.freeze({
+  archetypeKey: "editorial_journal",
+  recipeKey: "reader",
+  recipeVersion: "1",
+  contractSchemaVersion: "1.3.0",
+  presentationCapabilityVersion: "1.1.0",
+  contractHash: "sha256:bee5d89ae4206f2cd0b6fd4e3d9fa35899dedcab15ea22b06f1ca30f76442d25",
+});
+
+const DESIGN_STUDIO_BINDINGS = Object.freeze([
+  CHANNEL_HUB_DESIGN_STUDIO_BINDING,
+  READER_DESIGN_STUDIO_BINDING_V2,
+  READER_DESIGN_STUDIO_BINDING,
+]);
+
 const BINDING_KEYS = Object.freeze(Object.keys(CHANNEL_HUB_DESIGN_STUDIO_BINDING));
 
 function canonicalVerseId(value) {
@@ -20,10 +49,20 @@ function canonicalVerseId(value) {
     : null;
 }
 
+function matchesBinding(binding, expected) {
+  return Object.keys(binding).length === BINDING_KEYS.length
+    && BINDING_KEYS.every((key) => binding[key] === expected[key]);
+}
+
 function exactBinding(binding) {
   if (!binding || typeof binding !== "object" || Array.isArray(binding)) return false;
-  return Object.keys(binding).length === BINDING_KEYS.length
-    && BINDING_KEYS.every((key) => binding[key] === CHANNEL_HUB_DESIGN_STUDIO_BINDING[key]);
+  return DESIGN_STUDIO_BINDINGS.some((expected) => matchesBinding(binding, expected));
+}
+
+/** The registered binding for a recipe key, or null if that recipe has none. */
+export function designStudioBindingForRecipe(recipeKey) {
+  const key = String(recipeKey || "").trim().toLowerCase();
+  return DESIGN_STUDIO_BINDINGS.find((binding) => binding.recipeKey === key) || null;
 }
 
 function sameBinding(left, right) {
@@ -65,12 +104,30 @@ export function resolveDesignStudioRuntimeVerseId({ currentVerseId, launchVerseI
   return current !== null && launched === current ? current : null;
 }
 
-export function isLegacyChannelHubDesignRetired({ recipeKey, descriptor, verseId }) {
-  return String(recipeKey || "").trim().toLowerCase() === "channel_hub"
-    && isExactDesignStudioDescriptor(descriptor, verseId);
+/**
+ * The legacy design sheet is retired for a recipe instance only when that exact
+ * instance is BOUND — never merely because the recipe now has a contract.
+ *
+ * That is the whole transition rule, and it is what keeps an unbound archive
+ * safe: a Reader that has not been stamped keeps its existing legacy design
+ * route untouched, and a Reader that HAS been stamped stops advertising a
+ * second, weaker design surface alongside the real one. There is never a moment
+ * where both are offered as alternate truth.
+ */
+export function isLegacyRecipeDesignRetired({ recipeKey, descriptor, verseId }) {
+  const binding = designStudioBindingForRecipe(recipeKey);
+  return Boolean(binding)
+    && isExactDesignStudioDescriptor(descriptor, verseId)
+    && descriptor?.binding?.recipeKey === binding.recipeKey;
 }
 
-const LEGACY_CHANNEL_HUB_DESIGN_INTENTS = new Set([
+/** Retained name — Channel Hub call sites are unchanged. */
+export function isLegacyChannelHubDesignRetired({ recipeKey, descriptor, verseId }) {
+  return String(recipeKey || "").trim().toLowerCase() === "channel_hub"
+    && isLegacyRecipeDesignRetired({ recipeKey, descriptor, verseId });
+}
+
+const LEGACY_DESIGN_INTENTS = new Set([
   "OPEN_DESIGN_CUSTOMIZE_SHEET",
   "RESET_DESIGN_TO_DEFAULT",
 ]);
@@ -79,13 +136,24 @@ const LEGACY_CHANNEL_HUB_DESIGN_INTENTS = new Set([
  * Intent-level authority gate for stale command inventories, drawers and
  * already-materialized overlays. UI visibility is deliberately not trusted.
  */
+export function isLegacyRecipeDesignIntentRetired({
+  intentType,
+  recipeKey,
+  descriptor,
+  verseId,
+}) {
+  return LEGACY_DESIGN_INTENTS.has(String(intentType || ""))
+    && isLegacyRecipeDesignRetired({ recipeKey, descriptor, verseId });
+}
+
+/** Retained name — Channel Hub call sites are unchanged. */
 export function isLegacyChannelHubDesignIntentRetired({
   intentType,
   recipeKey,
   descriptor,
   verseId,
 }) {
-  return LEGACY_CHANNEL_HUB_DESIGN_INTENTS.has(String(intentType || ""))
+  return LEGACY_DESIGN_INTENTS.has(String(intentType || ""))
     && isLegacyChannelHubDesignRetired({ recipeKey, descriptor, verseId });
 }
 

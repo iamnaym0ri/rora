@@ -113,4 +113,18 @@ test.describe("Design Studio DS-R4 Apply states", () => {
     await expect(page.getByRole("button", { name: "Retry connection" })).toBeVisible();
     expect((await log(page)).persistenceCalls).toEqual([]);
   });
+
+  test("a server failure after review preserves the draft and never reports success", async ({ page }) => {
+    await openRuntime(page, "applyNetwork");
+    await makeChange(page);
+    await review(page).click();
+    await page.getByRole("button", { name: "Confirm and apply" }).click();
+    await expect(barMessage(page)).toContainText("temporarily unavailable");
+    await expect(radiusSource(page)).toHaveAttribute("data-source", "edited");
+    await expect(page.locator("[data-studio-root]")).toBeVisible();
+    const calls = (await log(page)).persistenceCalls as string[];
+    expect(calls[0]).toBe("dry-run");
+    expect(calls.filter((entry) => entry.startsWith("apply:"))).toHaveLength(1);
+    expect(calls.some((entry) => entry.startsWith("applied:"))).toBe(false);
+  });
 });

@@ -10,13 +10,6 @@
 // See: docs/self-verse-rebuild/phase-2/PHASE_2_IDENTITY_MODEL_DECISION.md
 
 import { supabase } from "../../shared/db.js";
-import { logger } from "../../shared/logger.js";
-
-function isDuplicateError(error) {
-  const code = String(error?.code || "").trim().toUpperCase();
-  const message = String(error?.message || "").toLowerCase();
-  return code === "23505" || message.includes("duplicate key") || message.includes("already exists");
-}
 
 function normalizeVerseType(value) {
   return String(value || "").trim().toLowerCase();
@@ -102,107 +95,23 @@ export async function createSelfVerseIdentity(user, verse, role = "member") {
     throw new Error("createSelfVerseIdentity requires a verse.template_key");
   }
 
-  // Safety fence: this path is for self-verse instances only. Predefined
-  // verses (single global instance, e.g. aesthetics) MUST go through the
-  // legacy uniqueness path keyed on (user_id, versetype) — otherwise a
-  // user can end up with one legacy row (verse_id NULL) AND one
-  // self-verse row (verse_id = predefined_id), both surfacing as the
-  // same verse card. Refuse the insert and let the caller re-route.
-  try {
-    const { data: verseRow } = await supabase
-      .from("verses")
-      .select("verse_id, is_predefined")
-      .eq("verse_id", verseId)
-      .maybeSingle();
-    if (verseRow?.is_predefined === true) {
-      const err = new Error(
-        "createSelfVerseIdentity refused: target verse is predefined; route through legacy subAccCreation(user, versetype) instead."
-      );
-      err.code = "PREDEFINED_VERSE_REJECTED";
-      throw err;
-    }
-  } catch (err) {
-    if (err?.code === "PREDEFINED_VERSE_REJECTED") throw err;
-    // Lookup failure is non-fatal — fall through and let the insert
-    // proceed; existing uniqueness constraints + caller-side resolution
-    // remain in effect.
-  }
-
   const profiledata = buildDefaultProfileData(user, verseType, verseId);
   const safeRole = String(role || "member").trim().toLowerCase();
-
-  let row = null;
-
-  const { data: inserted, error: insertError } = await supabase
-    .from("verse_sub_accounts")
-    .insert({
-      user_id: user.id,
-      versetype: verseType,
-      verse_id: verseId,
-      profiledata,
-      acc_settings: {},
-    })
-    .select()
-    .single();
-
-  if (insertError) {
-    if (!isDuplicateError(insertError)) throw insertError;
-
-    const { data: existing, error: existingError } = await supabase
-      .from("verse_sub_accounts")
-      .select("*")
-      .eq("user_id", user.id)
-      .eq("verse_id", verseId)
-      .maybeSingle();
-    if (existingError) throw existingError;
-    if (!existing) throw insertError;
-
-    row = existing;
-    if (existing.deactivated_at && !existing.purged_at) {
-      const { data: reactivated, error: reactivateError } = await supabase
-        .from("verse_sub_accounts")
-        .update({
-          deactivated_at: null,
-          purge_after: null,
-          purged_at: null,
-          leave_reason: null,
-        })
-        .eq("id", existing.id)
-        .select()
-        .single();
-      if (reactivateError) throw reactivateError;
-      row = reactivated;
-    }
-  } else {
-    row = inserted;
-  }
-
-  if (!row) {
+  const { data, error } = await supabase.rpc("ensure_self_verse_identity_v1", {
+    p_user_id: Number(user.id),
+    p_verse_id: verseId,
+    p_verse_type: verseType,
+    p_profiledata: profiledata,
+    p_acc_settings: {},
+    p_role: safeRole,
+  });
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row?.id) {
     const err = new Error("createSelfVerseIdentity returned no row");
     err.code = "EMPTY_SELF_VERSE_IDENTITY_RESULT";
     throw err;
   }
-
-  const { error: membershipError } = await supabase
-    .from("verse_memberships")
-    .upsert(
-      {
-        verse_id: verseId,
-        user_id: user.id,
-        role: safeRole,
-        subaccount_id: row.id,
-        status: "active",
-      },
-      { onConflict: "verse_id,user_id" }
-    );
-
-  if (membershipError) {
-    logger.error(
-      { err: membershipError, userId: user.id, verseId, verseType, subaccountId: row.id },
-      "createSelfVerseIdentity membership upsert failed"
-    );
-  }
-
   return row;
 }
 

@@ -50,7 +50,7 @@ function compileFixture(overrides: Record<string, unknown> = {}) {
 const PAYLOAD = compileFixture();
 const PAYLOAD_LONG = compileFixture({ name: LONG_NAME, tagline: LONG_DESC, description: LONG_DESC });
 
-const AUTHOR = { displayName: "E. Marchetti", username: "emarchetti", pfp: "" };
+const AUTHOR = { displayName: "E. Marchetti", username: "emarchetti", pfp: "", subaccountId: 9001 };
 
 const LONG_BODY = [
   "Every archive keeps two kinds of memory: the record it publishes and the sources it can still point at.",
@@ -65,6 +65,7 @@ export function work(
   opts: Partial<{
     excerpt: string; body: string; featured: boolean; visibility: string;
     resourceIds: string[]; sourceLabel: string; publishedAt: string; archivedAt: string;
+    discussionEnabled: boolean; saved: boolean;
   }> = {},
 ) {
   const reader: Record<string, unknown> = {
@@ -78,6 +79,7 @@ export function work(
     resourceIds: opts.resourceIds ?? [],
     coverResourceId: null,
     sourceLabel: opts.sourceLabel ?? "",
+    discussionEnabled: opts.discussionEnabled ?? false,
   };
   if (opts.archivedAt) reader.archivedAt = opts.archivedAt;
   return {
@@ -87,6 +89,19 @@ export function work(
     createdAt: reader.publishedAt,
     updatedAt: "2026-06-20T10:00:00.000Z",
     author: AUTHOR,
+    saved: opts.saved ?? false,
+    presence: id === 9001 ? {
+      total: 3,
+      members: [
+        { subaccountId: "9002", displayName: "Reader Guest", avatar: null },
+        { subaccountId: "9003", displayName: "Ada", avatar: null },
+      ],
+    } : { total: 0, members: [] },
+    discussion: reader.discussionEnabled ? {
+      enabled: true,
+      total: 2,
+      preview: [{ id: "7001", text: "A careful first response.", author: { subaccountId: "9002", displayName: "Reader Guest" } }],
+    } : { enabled: false, total: 0, preview: [] },
     reader,
     metadata: { reader },
   };
@@ -95,8 +110,9 @@ export function work(
 export const WORKS = [
   work(9001, "Open Methods in Quiet Systems", "Papers", {
     featured: true, resourceIds: ["res-pdf", "res-note"], sourceLabel: "Working Paper, Vol. 2",
+    discussionEnabled: true,
   }),
-  work(9002, "Marginalia as Method", "Essays", { resourceIds: ["res-link"] }),
+  work(9002, "Marginalia as Method", "Essays", { resourceIds: ["res-link"], saved: true }),
   work(9003, "Notes Toward a Reference Shelf", "Notes", {}),
   work(9004, "Internal Draft", "Notes", { visibility: "private" }),
   work(9005, "For Members Only", "Essays", { visibility: "followers" }),
@@ -142,6 +158,14 @@ export type ReaderRole = "owner" | "member" | "visitor";
 
 export type ReaderMockOptions = {
   longIdentity?: boolean;
+  /** Archive display name, deliberately distinct from the official Verse name. */
+  archiveDisplayName?: string;
+  /** Curator profile CONTENT — subaccount profile fields, never presentation. */
+  curatorBio?: string;
+  curatorLinks?: Array<{ label: string; url: string }>;
+  /** Reject the curator save with this status/code. */
+  curatorStatus?: number;
+  curatorCode?: string;
   /** Hold the works request open so the loading state can be observed. */
   holdWorks?: boolean;
   /** Hold the resources request open. */
@@ -161,17 +185,26 @@ export type ReaderMockOptions = {
   mutationError?: string;
   /** Delay every mutation response by this many ms so pending is observable. */
   mutationDelayMs?: number;
+  /**
+   * Closeout overrides. They replace the canonical content for ONE certified
+   * scenario (a long topic set, book-scale prose, a full discussion matrix, an
+   * empty or full noteboard) without forking the fixture architecture: the same
+   * routes, the same runtime shape, the same role model.
+   */
+  worksOverride?: Array<Record<string, unknown>>;
+  notesOverride?: Array<{ id: string; text: string; createdAt: string }>;
 };
 
 const never = new Promise<void>(() => {});
 
 export async function mockReaderApi(page: Page, role: ReaderRole = "owner", options: ReaderMockOptions = {}) {
   const payload = options.longIdentity ? PAYLOAD_LONG : PAYLOAD;
+  const CATALOG = (options.worksOverride || WORKS) as typeof WORKS;
   const visible = role === "owner"
-    ? WORKS
+    ? CATALOG
     : role === "member"
-      ? WORKS.filter((w) => w.visibility !== "private")
-      : WORKS.filter((w) => w.visibility === "public");
+      ? CATALOG.filter((w) => w.visibility !== "private")
+      : CATALOG.filter((w) => w.visibility === "public");
   const works = options.emptyWorks ? [] : visible;
   const resourceSet = role === "owner" ? RESOURCES : RESOURCES.filter((r) => r.visibility === "public");
   const resources = options.emptyResources ? [] : resourceSet;
@@ -223,15 +256,68 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
           verseId: VERSE_ID,
           recipeInstanceId: "reader-stabilization-instance",
           identity: {
-            title: options.longIdentity ? LONG_NAME : "The Ink Archive",
+            // The two identities are deliberately DIFFERENT in the fixture so
+            // a regression that collapses them back into one is visible.
+            verseTitle: options.longIdentity ? LONG_NAME : "The Ink Archive",
+            title: options.longIdentity ? LONG_NAME : (options.archiveDisplayName ?? "Marginalia"),
             description: options.longIdentity ? LONG_DESC : "A quiet archive of essays, papers and the sources behind them.",
-            curator: { displayName: "E. Marchetti", avatar: null, subaccountId: 9001 },
+            curator: {
+              displayName: "E. Marchetti",
+              avatar: null,
+              bio: options.curatorBio ?? "",
+              links: options.curatorLinks ?? [],
+              subaccountId: 9001,
+              favouriteWorkIds: ["9001", "9002"],
+            },
+            notes: options.notesOverride ?? [
+              { id: "note-2", text: "Return to the sources before revising.", createdAt: "2026-08-05T08:00:00.000Z" },
+              { id: "note-1", text: "Read slowly; keep the margins open.", createdAt: "2026-08-04T08:00:00.000Z" },
+            ],
+          },
+          viewer: role === "visitor" ? null : {
+            subaccountId: role === "owner" ? "9001" : "9002",
+            displayName: role === "owner" ? "E. Marchetti" : "Reader Guest",
+            avatar: null,
+            bio: role === "owner" ? "Curator and careful reader." : "Reading alongside the archive.",
+            links: [{ label: "Notebook", url: "https://example.com/notebook" }],
+            role,
           },
           capabilities: {
             canManageWorks: role === "owner",
             canEditArchiveIdentity: role === "owner",
+            canEditCuratorProfile: role === "owner",
+            canEditNotes: role === "owner",
+            canEditFavourites: role === "owner",
+            canEditOwnProfile: role !== "visitor",
             canShare: true,
           },
+        },
+      }),
+    });
+  });
+
+  // Curator profile content. The route mirrors the server's shape: an owner-only
+  // write that returns the safe projection, never the stored document.
+  await page.route(`**/verses/${VERSE_ID}/reader/curator/me`, async (route: Route) => {
+    if (options.curatorStatus) {
+      return route.fulfill({
+        status: options.curatorStatus, contentType: "application/json",
+        body: JSON.stringify({
+          ok: false,
+          error: "That biography is too long.",
+          code: options.curatorCode || "READER_CURATOR_BIO_TOO_LONG",
+        }),
+      });
+    }
+    const body = route.request().postDataJSON() || {};
+    return route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({
+        ok: true,
+        curator: {
+          displayName: "E. Marchetti", avatar: null, subaccountId: 9001,
+          bio: String(body.bio || ""),
+          links: Array.isArray(body.links) ? body.links : [],
         },
       }),
     });
@@ -257,7 +343,7 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
           }),
         });
       }
-      const base = [...WORKS, ...ARCHIVED_WORKS].find((w) => String(w.id) === workId) || WORKS[0];
+      const base = [...CATALOG, ...ARCHIVED_WORKS].find((w) => String(w.id) === workId) || CATALOG[0];
       const payloadJson = route.request().postDataJSON() || {};
       const reader: Record<string, unknown> = { ...(base.reader as Record<string, unknown>) };
       if (method === "PATCH") Object.assign(reader, payloadJson.changes?.reader || {});
@@ -271,7 +357,7 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
     if (workId && method === "GET") {
       // The item boundary fails closed exactly like the server: a denied,
       // archived-for-non-owner, or missing work is one indistinguishable 404.
-      const readable = role === "owner" ? [...WORKS, ...ARCHIVED_WORKS] : visible;
+      const readable = role === "owner" ? [...CATALOG, ...ARCHIVED_WORKS] : visible;
       const found = readable.find((w) => String(w.id) === workId);
       return route.fulfill({
         status: found ? 200 : 404, contentType: "application/json",
@@ -305,10 +391,113 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
     });
   });
 
+  const savedIds = new Set(["9002"]);
+  let profileName = role === "owner" ? "E. Marchetti" : "Reader Guest";
+  let discussionThreads = [{
+    id: "7001",
+    text: "A careful first response.",
+    createdAt: "2026-08-05T10:00:00.000Z",
+    author: { subaccountId: "9002", displayName: "Reader Guest", avatar: null },
+    replies: [{
+      id: "7002", text: "The footnotes make the method clearer.", createdAt: "2026-08-05T11:00:00.000Z",
+      author: { subaccountId: "9001", displayName: "E. Marchetti", avatar: null },
+    }],
+  }];
+
+  await page.route(`**/verses/${VERSE_ID}/reader/saved**`, (route: Route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ ok: true, works: CATALOG.filter((entry) => savedIds.has(String(entry.id))).map((entry) => ({ ...entry, saved: true })) }),
+  }));
+
+  await page.route(`**/verses/${VERSE_ID}/reader/profiles/**`, async (route: Route) => {
+    const method = route.request().method();
+    const target = new URL(route.request().url()).pathname.split("/").filter(Boolean).at(-1);
+    if (method === "PATCH") profileName = String(route.request().postDataJSON()?.displayName || profileName);
+    const selfId = role === "owner" ? "9001" : "9002";
+    const targetId = target === "me" ? selfId : String(target || selfId);
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        ok: true,
+        canEdit: targetId === selfId,
+        profile: {
+          subaccountId: targetId,
+          displayName: targetId === "9001" ? profileName : "Reader Guest",
+          avatar: null,
+          bio: targetId === "9001" ? "Curator and careful reader." : "Reading alongside the archive.",
+          links: [{ label: "Notebook", url: "https://example.com/notebook" }],
+          role: targetId === "9001" ? "owner" : "member",
+          savedWorks: [{ id: "9002", title: "Marginalia as Method", topic: "Essays" }],
+        },
+      }),
+    });
+  });
+
+  await page.route(`**/verses/${VERSE_ID}/reader/notes`, (route: Route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ ok: true, notes: route.request().postDataJSON()?.notes || [] }),
+  }));
+
+  await page.route(`**/verses/${VERSE_ID}/reader/curator/favourites`, (route: Route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ ok: true, favouriteWorkIds: (route.request().postDataJSON()?.workIds || []).slice(0, 3) }),
+  }));
+
+  await page.route(`**/verses/${VERSE_ID}/reader/works/*/save`, (route: Route) => {
+    const workId = new URL(route.request().url()).pathname.split("/").filter(Boolean).at(-2) || "";
+    const saved = route.request().postDataJSON()?.saved === true;
+    if (saved) savedIds.add(workId); else savedIds.delete(workId);
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, saved }) });
+  });
+
+  await page.route(`**/verses/${VERSE_ID}/reader/works/*/presence`, (route: Route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      ok: true,
+      presence: {
+        total: 3,
+        members: [
+          { subaccountId: "9002", displayName: "Reader Guest", avatar: null },
+          { subaccountId: "9003", displayName: "Ada", avatar: null },
+        ],
+      },
+    }),
+  }));
+
+  await page.route(`**/verses/${VERSE_ID}/reader/works/*/discussion**`, (route: Route) => {
+    if (route.request().method() === "POST") {
+      const body = route.request().postDataJSON() || {};
+      if (body.parentId) {
+        discussionThreads = discussionThreads.map((thread) => thread.id === String(body.parentId)
+          ? { ...thread, replies: [...thread.replies, {
+            id: "7003", text: String(body.text || ""), createdAt: "2026-08-06T12:00:00.000Z",
+            author: { subaccountId: "9001", displayName: profileName, avatar: null },
+          }] }
+          : thread);
+      } else {
+        discussionThreads = [...discussionThreads, {
+          id: "7004", text: String(body.text || ""), createdAt: "2026-08-06T12:00:00.000Z",
+          author: { subaccountId: "9001", displayName: profileName, avatar: null }, replies: [],
+        }];
+      }
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, threads: discussionThreads, nextCursor: null }),
+    });
+  });
+
   await page.route("**/verses/feed/item**", (route: Route) => {
     const url = new URL(route.request().url());
     const id = url.searchParams.get("postId");
-    const post = WORKS.find((w) => String(w.id) === String(id)) || WORKS[0];
+    const post = CATALOG.find((w) => String(w.id) === String(id)) || CATALOG[0];
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ post }) });
   });
 
@@ -338,7 +527,7 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
         ok: true, resources: pageResources,
         nextCursor: cursored ? null : (options.resourcesNextCursor || null),
         meta: { countKind: "loaded", count: pageResources.length },
-        viewer: { viewerCanManage: role === "owner" },
+        viewer: { canManage: role === "owner" },
       }),
     });
   });

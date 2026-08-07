@@ -6,9 +6,19 @@ import { logger } from "../../shared/logger.js";
 import {
   ReaderRuntimeError,
   getReaderRuntimeProjection,
+  getReaderMemberProfile,
   getReaderWorkProjection,
+  heartbeatReaderWorkPresence,
+  listReaderDiscussion,
+  listReaderSavedWorks,
   listReaderWorks,
+  createReaderDiscussionComment,
   mutateReaderWork,
+  setReaderWorkSaved,
+  updateReaderCuratorProfile,
+  updateReaderFavourites,
+  updateReaderMemberProfile,
+  updateReaderNotes,
 } from "./readerRuntimeService.js";
 
 const router = express.Router();
@@ -70,6 +80,102 @@ router.get("/:id/reader/works/:workId", requireAuth, rateLimit("reader-read", 60
     return res.json({ ok: true, work });
   } catch (err) {
     return sendFailure(res, err, "reader.works.get");
+  }
+});
+
+router.get("/:id/reader/saved", requireAuth, rateLimit("reader-read", 60, 120), async (req, res) => {
+  try {
+    return res.json({ ok: true, ...(await listReaderSavedWorks({ verseId: req.params.id, userId: req.user?.id, limit: req.query.limit })) });
+  } catch (err) { return sendFailure(res, err, "reader.saved.list"); }
+});
+
+router.put("/:id/reader/works/:workId/save", requireAuth, rateLimit("reader-write", 60, 60), async (req, res) => {
+  try {
+    const keys = req.body && typeof req.body === "object" ? Object.keys(req.body) : [];
+    if (keys.length !== 1 || keys[0] !== "saved") throw new ReaderRuntimeError("READER_SAVE_INVALID", "Invalid save request.", 400);
+    return res.json({ ok: true, ...(await setReaderWorkSaved({
+      verseId: req.params.id, userId: req.user?.id, workId: req.params.workId, saved: req.body.saved,
+    })) });
+  } catch (err) { return sendFailure(res, err, "reader.saved.set"); }
+});
+
+router.post("/:id/reader/works/:workId/presence", requireAuth, rateLimit("reader-presence", 60, 6), async (req, res) => {
+  try {
+    if (req.body && Object.keys(req.body).length) throw new ReaderRuntimeError("READER_PRESENCE_INVALID", "Invalid presence request.", 400);
+    return res.json({ ok: true, ...(await heartbeatReaderWorkPresence({ verseId: req.params.id, userId: req.user?.id, workId: req.params.workId })) });
+  } catch (err) { return sendFailure(res, err, "reader.presence"); }
+});
+
+router.get("/:id/reader/works/:workId/discussion", requireAuth, rateLimit("reader-read", 60, 120), async (req, res) => {
+  try {
+    return res.json({ ok: true, ...(await listReaderDiscussion({
+      verseId: req.params.id, userId: req.user?.id, workId: req.params.workId,
+      limit: req.query.limit, cursor: req.query.cursor,
+    })) });
+  } catch (err) { return sendFailure(res, err, "reader.discussion.list"); }
+});
+
+router.post("/:id/reader/works/:workId/discussion", requireAuth, rateLimit("reader-comment", 60, 20), async (req, res) => {
+  try {
+    const keys = req.body && typeof req.body === "object" ? Object.keys(req.body) : [];
+    if (keys.some((key) => !new Set(["text", "parentId"]).has(key))) {
+      throw new ReaderRuntimeError("READER_COMMENT_INVALID", "Invalid comment request.", 400);
+    }
+    return res.json({ ok: true, ...(await createReaderDiscussionComment({
+      verseId: req.params.id, userId: req.user?.id, workId: req.params.workId,
+      text: req.body?.text, parentId: req.body?.parentId,
+    })) });
+  } catch (err) { return sendFailure(res, err, "reader.discussion.create"); }
+});
+
+router.get("/:id/reader/profiles/:subaccountId", requireAuth, rateLimit("reader-read", 60, 120), async (req, res) => {
+  try {
+    return res.json({ ok: true, ...(await getReaderMemberProfile({
+      verseId: req.params.id, userId: req.user?.id, subaccountId: req.params.subaccountId,
+    })) });
+  } catch (err) { return sendFailure(res, err, "reader.profile.get"); }
+});
+
+router.patch("/:id/reader/profiles/me", requireAuth, rateLimit("reader-write", 60, 10), async (req, res) => {
+  try {
+    return res.json({ ok: true, ...(await updateReaderMemberProfile({ verseId: req.params.id, userId: req.user?.id, patch: req.body })) });
+  } catch (err) { return sendFailure(res, err, "reader.profile.update"); }
+});
+
+router.put("/:id/reader/notes", requireAuth, rateLimit("reader-write", 60, 10), async (req, res) => {
+  try {
+    if (!req.body || Object.keys(req.body).length !== 1 || !Object.prototype.hasOwnProperty.call(req.body, "notes")) {
+      throw new ReaderRuntimeError("READER_NOTES_INVALID", "Invalid notes request.", 400);
+    }
+    return res.json({ ok: true, ...(await updateReaderNotes({ verseId: req.params.id, userId: req.user?.id, notes: req.body.notes })) });
+  } catch (err) { return sendFailure(res, err, "reader.notes.update"); }
+});
+
+router.put("/:id/reader/curator/favourites", requireAuth, rateLimit("reader-write", 60, 10), async (req, res) => {
+  try {
+    if (!req.body || Object.keys(req.body).length !== 1 || !Object.prototype.hasOwnProperty.call(req.body, "workIds")) {
+      throw new ReaderRuntimeError("READER_FAVOURITES_INVALID", "Invalid favourites request.", 400);
+    }
+    return res.json({ ok: true, ...(await updateReaderFavourites({ verseId: req.params.id, userId: req.user?.id, workIds: req.body.workIds })) });
+  } catch (err) { return sendFailure(res, err, "reader.favourites.update"); }
+});
+
+// Curator profile content (bio + links). `me` is literal and the save target is
+// always the authenticated actor's own subaccount, derived server-side from the
+// Verse owner — the path cannot express another member, and the service refuses
+// any actor who is not the exact Verse owner. This authority is deliberately
+// separate from "Edit archive identity": archive display identity and curator
+// profile content have different durable owners.
+router.patch("/:id/reader/curator/me", requireAuth, rateLimit("reader-write", 60, 10), async (req, res) => {
+  try {
+    const result = await updateReaderCuratorProfile({
+      verseId: req.params.id,
+      userId: req.user?.id,
+      patch: req.body,
+    });
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return sendFailure(res, err, "reader.curator.update");
   }
 });
 

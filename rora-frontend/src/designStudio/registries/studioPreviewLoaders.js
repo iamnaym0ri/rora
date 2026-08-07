@@ -34,6 +34,28 @@ const PRODUCTION_PREVIEW_LOADERS = Object.freeze({
     import("../previews/channelHub/profileOverlayPreview.jsx"),
   "loader.channelHub.compositionPreview.v1": () =>
     import("../previews/channelHub/compositionPreview.jsx"),
+  // The real Reader recipe. Eight surface previews plus one whole-composition
+  // preview — the composition is where a preset is actually judged, because a
+  // Reader theme has to hold together across the mast, the identity, the
+  // curator card, the rail and the works index at once.
+  "loader.reader.preview.reader_shell.v1": () =>
+    import("../previews/reader/readerShellPreview.jsx"),
+  "loader.reader.preview.top_mast.v1": () =>
+    import("../previews/reader/readerMastPreview.jsx"),
+  "loader.reader.preview.archive_identity.v1": () =>
+    import("../previews/reader/readerIdentityPreview.jsx"),
+  "loader.reader.preview.topic_rail.v1": () =>
+    import("../previews/reader/readerTopicRailPreview.jsx"),
+  "loader.reader.preview.curator_card.v1": () =>
+    import("../previews/reader/readerCuratorPreview.jsx"),
+  "loader.reader.preview.featured_work.v1": () =>
+    import("../previews/reader/readerFeaturedPreview.jsx"),
+  "loader.reader.preview.works.v1": () =>
+    import("../previews/reader/readerWorksPreview.jsx"),
+  "loader.reader.preview.discussion.v1": () =>
+    import("../previews/reader/readerDiscussionPreview.jsx"),
+  "loader.reader.compositionPreview.v1": () =>
+    import("../previews/reader/readerCompositionPreview.jsx"),
 });
 
 export function createProductionPreviewLoaderMap() {

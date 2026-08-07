@@ -15,11 +15,18 @@ test.describe("Reader state honesty", () => {
 
     // The archive identity is present, the regions declare "loading", and no
     // region asserts emptiness while its data is still in flight.
-    await expect(page.locator('[data-role="masthead"]')).toContainText("The Ink Archive");
+    //
+    // Both dependencies are held here, so the runtime projection has not
+    // arrived either: the masthead correctly shows the COMPILED fallback (the
+    // Verse name) rather than blanking or inventing a placeholder, and the mast
+    // shows the same. That the two converge before the runtime resolves is the
+    // intended fallback, not a collapse of the identity split — the populated
+    // cases assert the split explicitly.
+    await expect(page.locator('[data-role="masthead"] h1')).toContainText("The Ink Archive");
+    await expect(page.locator(".rd-chrome .nm")).toContainText("The Ink Archive");
     await expect(page.locator(".rd")).toHaveAttribute("data-works-state", "loading");
     await expect(page.locator(".rd")).toHaveAttribute("data-resources-state", "loading");
     await expect(page.locator(".rd-worksskel")).toBeVisible();
-    await expect(page.locator('[data-role="reference-rail"] .rd-railskel')).toBeVisible();
 
     await expect(page.locator(".rd-empty")).toHaveCount(0);
     await expect(page.locator(".rd")).not.toContainText("No references have been added yet.");
@@ -29,6 +36,12 @@ test.describe("Reader state honesty", () => {
     await expect(page.locator('[data-role="masthead"]')).toContainText("Counting works…");
     // Setup truth is state-derived, so it stays hidden until state arrives.
     await expect(page.locator('[data-role="reader-setup"]')).toHaveCount(0);
+
+    // The home-page Reference summary was deliberately removed. Resource
+    // loading truth remains visible on the dedicated References section.
+    await page.locator(".rd-nav").getByRole("button", { name: "References", exact: true }).click();
+    await expect(page.locator('[data-role="reference-shelf"] .rd-shelfskel')).toBeVisible();
+    await expect(page.locator(".rd")).not.toContainText("No references have been added yet.");
   });
 
   test("a genuine empty projection reads as empty, not as a failure", async ({ page }) => {
@@ -36,18 +49,19 @@ test.describe("Reader state honesty", () => {
 
     await expect(page.locator(".rd")).toHaveAttribute("data-works-state", "empty");
     await expect(page.locator('[data-role="works-index"]')).toContainText("No works published yet");
-    await expect(page.locator('[data-role="reference-rail"]')).toContainText("No references have been added yet.");
     await expect(page.locator(".rd-scoped-error")).toHaveCount(0);
     await expect(page.locator('[data-role="archive-stats"]')).toContainText("0");
+    await page.locator(".rd-nav").getByRole("button", { name: "References", exact: true }).click();
+    await expect(page.locator('[data-role="reference-shelf"]')).toContainText("No references yet");
   });
 
   test("a works failure is scoped: identity, rail and other sections survive", async ({ page }) => {
     await openReader(page, { width: 1440, height: 900 }, "owner", { worksFail: true });
 
     // The archive is still an archive.
-    await expect(page.locator('[data-role="masthead"]')).toContainText("The Ink Archive");
-    await expect(page.locator('[data-role="author-strip"]')).toContainText("E. Marchetti");
-    await expect(page.locator('[data-role="reference-rail"]')).toContainText("Source Link");
+    await expect(page.locator('[data-role="masthead"]')).toContainText("Marginalia");
+    await expect(page.locator(".rd-chrome .nm")).toContainText("The Ink Archive");
+    await expect(page.locator('[data-role="curator-card"]')).toContainText("E. Marchetti");
     await expect(page.locator(".rd-chrome")).toBeVisible();
 
     // The failure lives inside the region that failed, with its own retry.
@@ -61,17 +75,17 @@ test.describe("Reader state honesty", () => {
     for (const term of ["reader_internal_error", "sql", "supabase", "rpc", "cas", "idempot", "policy", "undefined"]) {
       expect(text, `leaked "${term}"`).not.toContain(term);
     }
+    await page.locator(".rd-nav").getByRole("button", { name: "References", exact: true }).click();
+    await expect(page.locator('[data-role="reference-shelf"]')).toContainText("Source Link");
   });
 
   test("a Resource failure leaves works intact and fails only the shelf", async ({ page }) => {
     await openReader(page, { width: 1440, height: 900 }, "owner", { resourcesFail: true });
 
     await expect(page.locator('[data-role="works-index"]')).toContainText("Open Methods in Quiet Systems");
-    await expect(page.locator('[data-role="reference-rail"] .rd-scoped-error'))
-      .toContainText("References could not be loaded");
-
     await page.locator(".rd-nav").getByRole("button", { name: "References", exact: true }).click();
-    await expect(page.locator('[data-role="reference-shelf"] .rd-scoped-error')).toBeVisible();
+    await expect(page.locator('[data-role="reference-shelf"] .rd-scoped-error'))
+      .toContainText("References could not be loaded");
   });
 
   test("scoped retry recovers the failed dependency alone", async ({ page }) => {
@@ -129,7 +143,8 @@ test.describe("Reader state honesty", () => {
     // Critically: the archive is still fully rendered.
     await expect(page.locator('[data-role="masthead"]')).toBeVisible();
     await expect(page.locator('[data-role="works-index"]')).toContainText("Open Methods in Quiet Systems");
-    await expect(page.locator('[data-role="reference-rail"]')).toContainText("Source Link");
+    await page.locator(".rd-nav").getByRole("button", { name: "References", exact: true }).click();
+    await expect(page.locator('[data-role="reference-shelf"]')).toContainText("Source Link");
   });
 
   test("a lost authority response re-derives capabilities instead of faking success", async ({ page }) => {
@@ -250,7 +265,7 @@ test.describe("Reader lifecycle and authority presentation", () => {
     await page.goto(`/verse/${SLUG}/feed`);
     await waitForAppReady(page, ".rd");
 
-    await expect(page.locator('[data-role="reference-shelf"], [data-role="reference-rail"]').first()).toBeVisible();
+    await expect(page.locator('[data-role="works-index"]')).toBeVisible();
     await expect(page.getByRole("button", { name: "New work", exact: true })).toHaveCount(0);
     await expect(page.locator('[data-role="reader-setup"]')).toHaveCount(0);
     await expect(page.locator(".rd-work").first().getByRole("button", { name: /^Feature\b/ })).toHaveCount(0);
@@ -264,7 +279,7 @@ test.describe("Reader lifecycle and authority presentation", () => {
 
   test("curator identity stays stable and never degrades to the archive name", async ({ page }) => {
     await openReader(page, { width: 1440, height: 900 }, "owner", { emptyWorks: true });
-    await expect(page.locator('[data-role="author-strip"] .nm')).toHaveText("E. Marchetti");
+    await expect(page.locator('[data-role="curator-card"] .nm')).toContainText("E. Marchetti");
 
     // With no curator projected at all, the role label is used — never the
     // archive's own name.
@@ -284,8 +299,8 @@ test.describe("Reader lifecycle and authority presentation", () => {
     await page.reload();
     const { waitForAppReady } = await import("./helpers");
     await waitForAppReady(page, ".rd");
-    await expect(page.locator('[data-role="author-strip"] .nm')).toHaveText("Curator");
-    await expect(page.locator('[data-role="author-strip"] .nm')).not.toHaveText("The Ink Archive");
+    await expect(page.locator('[data-role="curator-card"] .nm')).toContainText("Curator");
+    await expect(page.locator('[data-role="curator-card"] .nm')).not.toContainText("Marginalia");
   });
 
   test("archived owner view is reachable and restore returns the work unfeatured", async ({ page }) => {
@@ -512,11 +527,13 @@ test.describe("Reader overlay semantics", () => {
 
   test("the archive identity editor labels its fields and its close control", async ({ page }) => {
     await openReader(page, { width: 1440, height: 900 }, "owner");
-    await page.locator('[data-role="author-strip"]').getByRole("button", { name: "Edit archive" }).click();
+    await page.locator('[data-role="curator-card"]').getByRole("button", { name: "Edit archive" }).click();
     const dialog = page.getByRole("dialog", { name: "Edit archive identity" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByLabel("Archive title")).toBeVisible();
-    await expect(dialog.getByLabel("Description")).toBeVisible();
+    // The labels now name what they actually edit, so an owner cannot mistake
+    // this flow for renaming the Verse.
+    await expect(dialog.getByLabel("Archive display name")).toBeVisible();
+    await expect(dialog.getByLabel("Archive description")).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Close Edit archive identity" })).toBeVisible();
   });
 });
@@ -665,7 +682,10 @@ test.describe("Reader setup truth", () => {
 
 test("no horizontal overflow on the phone archive with long content", async ({ page }) => {
   await openReader(page, { width: 390, height: 844 }, "owner", { longIdentity: true });
-  await expect(page.locator('[data-role="reference-rail"]')).toContainText(LONG_RESOURCE_TITLE.slice(0, 20));
-  const metrics = await horizontalOverflow(page);
-  expect(metrics.scroll).toBeLessThanOrEqual(metrics.client + 1);
+  const archiveMetrics = await horizontalOverflow(page);
+  expect(archiveMetrics.scroll).toBeLessThanOrEqual(archiveMetrics.client + 1);
+  await page.locator(".rd-nav").getByRole("button", { name: "References", exact: true }).click();
+  await expect(page.locator('[data-role="reference-shelf"]')).toContainText(LONG_RESOURCE_TITLE.slice(0, 20));
+  const referenceMetrics = await horizontalOverflow(page);
+  expect(referenceMetrics.scroll).toBeLessThanOrEqual(referenceMetrics.client + 1);
 });

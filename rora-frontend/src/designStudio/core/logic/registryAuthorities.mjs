@@ -114,6 +114,12 @@ export function createDesignStudioRegistryAuthorities({
       display_name: Object.freeze({ audiences: Object.freeze(["self", "member", "public"]) }),
       avatar: Object.freeze({ audiences: Object.freeze(["self", "member", "public"]) }),
       bio: Object.freeze({ audiences: Object.freeze(["self", "member", "public"]) }),
+      // The Reader's curator projection emits a bounded list of `{label, url}`
+      // pairs. It is ordinary profile CONTENT — sanitized to absolute http/https
+      // on both write and read, and refused as a presentation property by
+      // `isForbiddenProfilePresentationProperty` never being asked, because the
+      // Reader contract's `profileSurface.mutablePropertyKeys` is empty.
+      links: Object.freeze({ audiences: Object.freeze(["self", "member", "public"]) }),
 
       // identity — always-present name plus policy-gated identifier and the
       // availability/descriptor pair for each Resource-backed medium.

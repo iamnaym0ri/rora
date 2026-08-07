@@ -47,6 +47,7 @@ export const READER_FIELD_KEYS = Object.freeze([
   "resourceIds",
   "coverResourceId",
   "sourceLabel",
+  "discussionEnabled",
 ]);
 
 function isPlainObject(v) {
@@ -161,6 +162,12 @@ export function normalizeReaderMetadata(raw, ctx = {}) {
   if (has("featured")) reader.featured = toBool(input.featured);
   else if (existing) reader.featured = toBool(existing.featured);
   else reader.featured = false;
+
+  // Discussion is an explicit publication-time choice. It is immutable in
+  // Reader v1: update normalization always preserves the stored value and
+  // never accepts an edit-time toggle.
+  if (mode === "create") reader.discussionEnabled = has("discussionEnabled") && toBool(input.discussionEnabled);
+  else reader.discussionEnabled = existing?.discussionEnabled === true;
 
   // archivedAt is a server-owned soft-lifecycle coordinate. Clients cannot
   // create or change it through the generic metadata normalizer, but update
