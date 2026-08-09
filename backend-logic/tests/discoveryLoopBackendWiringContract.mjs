@@ -139,7 +139,10 @@ has("no signed-url projection hand-rolled for discovery loop in service",
 
 // ─── Reader + Showcase + Atlas wiring still present (no regression) ─────────
 has("reader wiring intact", verseService, "normalizeReaderMetadata", "isReaderVerseContext", "READER_FEED_V2");
-has("showcase wiring intact", verseService, "normalizeShowcaseMetadata", "isShowcaseVerseContext", "SHOWCASE_FEED_V2");
+// Showcase moved its Work writer to the canonical Showcase runtime boundary, so
+// "intact" now means the generic post paths still recognise a Showcase Verse and
+// still refuse it — not that they still build Showcase metadata.
+has("showcase wiring intact", verseService, "isShowcaseVerseContext", "resolveShowcasePublicationAuthority", "SHOWCASE_TYPED_MUTATION_REQUIRED");
 has("collection atlas wiring intact", verseService, "normalizeCollectionAtlasMetadata", "isCollectionAtlasVerseContext", "COLLECTION_ATLAS_FEED_V2");
 has("reader + showcase + atlas share fields intact", shareService,
   "buildReaderShareFields", "buildShowcaseShareFields", "buildCollectionAtlasShareFields");

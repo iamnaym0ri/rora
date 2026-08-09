@@ -1,25 +1,28 @@
 // SHOWCASE WALL — gallery_showcase.showcase_wall recipe surface ("The Atrium").
 //
-// PHASE 3 Frontend Product Surface. The real Showcase experience: a calm,
-// full-bleed gallery wall (NOT an image feed). This block is a full-bleed,
-// self-contained recipe surface (Verse.jsx renders it chrome-less via
-// SELF_VERSE_BLEED_BLOCKS) that owns its own left gallery SPINE, masthead,
-// owner setup strip, featured wall hero, sets/series strip, hung wall grid,
-// materials/press-kit shelf, artist panel, a focused Showcase Work View, a work
-// composer, and a bottom wall-text caption bar.
+// A calm, full-bleed gallery wall (NOT an image feed). This block is a
+// full-bleed, self-contained recipe surface (Verse.jsx renders it chrome-less
+// via SELF_VERSE_BLEED_BLOCKS) that owns its left gallery SPINE, masthead, owner
+// setup strip, featured wall hero, series strip, hung wall grid, materials shelf,
+// artist panel, a focused Work View, a work composer, and a caption bar.
 //
-// Data contract it consumes (Phase 1 + Phase 2):
-//   - manifest.recipe.firstRunTasks / suggestedObjects
-//   - feed works with top-level `showcase` projection + visibility + metadata
-//     (GET /verses/feed → projectShowcaseMetadata), adapted via showcaseWork.js
-//   - verse.library resources (Resource Core gated) for the materials shelf
-//   - ui.title / subtitle / recipeLabel / surfaceLabel / materialsLabel
-//   - data.topicPresets / materialsLabel, behavior.* runtime flags
-//   - currentUserRole, recipeState.setup_tasks, focusPostId (share landing)
+// After the logical closure it consumes exactly one server contract — the
+// canonical Showcase runtime boundary (`useShowcaseRuntime`) — and derives NO
+// authority of its own:
 //
-// It NEVER leads with social chrome (likes/comments/reposts/trending) and never
-// renders a private signed URL — resource access is always re-fetched fresh
-// through Resource Core at open time.
+//   · management actions come from `runtime.capabilities`, never from a role
+//     label, a Resource-manager boolean, or who authored a work;
+//   · the lead work comes from `runtime.summary.featuredWorkId`, never from
+//     sorting booleans;
+//   · counts and series facets come from the whole-Verse summary, never from
+//     however many works happen to be loaded;
+//   · work images are whatever descriptor the server projected — a protected
+//     image renders a tombstone instead of a URL;
+//   · section/series/work coordinates live in the URL, so reload, Back and a
+//     shared link all resolve the same view.
+//
+// It never renders social chrome (likes/comments/reposts/trending) and never
+// renders a private signed URL — access is always re-resolved server-side.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -29,82 +32,58 @@ import {
 import axios from "../../axios.jsx";
 import { useVerse, useVerseManifest, useVerseRuntime } from "../../verseContext.js";
 import { createVerseResourcesClient } from "../../api/verseResourcesCore.js";
+import { mediumYearLine, sortWorks } from "./showcase/showcaseWork.js";
 import {
-  normalizeWorks, normalizeWork, sortWorks, featuredWork as pickFeatured,
-  buildSeriesFacets, worksForSeries, mediumYearLine,
-} from "./showcase/showcaseWork.js";
-import { resolveMediaUrl } from "./showcase/showcaseMedia.js";
+  draftForWork, resolveFeaturedWork, summarySeriesFacets,
+} from "./showcase/showcaseRuntimeModel.js";
+import { workImageSizing, workImageSrc, workImageUnavailableReason } from "./showcase/showcaseImage.js";
+import useShowcaseRuntime from "./showcase/useShowcaseRuntime.js";
 import ShowcaseWorkView from "./showcase/ShowcaseWorkView.jsx";
 import ShowcaseComposer from "./showcase/ShowcaseComposer.jsx";
 import ShowcaseMaterialsShelf, { MaterialsRailPreview } from "./showcase/ShowcaseMaterialsShelf.jsx";
 import "../../verse.css";
 import "../../verse-showcase.css";
 
-const UPDATE_ENDPOINT = "/verses/aesthetic/posts/update";
-const MANAGER_ROLES = new Set(["owner", "admin", "cohost", "co_host", "co-host", "host", "steward", "mod", "moderator"]);
-
-function isManagerRole(role) {
-  return MANAGER_ROLES.has(String(role || "").trim().toLowerCase());
-}
-
-function asTextList(value) {
-  return Array.isArray(value) ? value.map((v) => String(v || "").trim()).filter(Boolean) : [];
-}
-
-// A work counts as "has details" (the add-work-details setup task) when it has a
-// title AND at least one curatorial field beyond the bare image — medium, year,
-// credits, a statement, or any of the advanced plaque fields. Used to derive
-// data-backed setup completion (never faked from a click).
-const WORK_DETAIL_KEYS = ["statement", "medium", "year", "credits", "processNote", "client", "location", "dimensions"];
-function workHasDetails(work) {
-  if (!work || !String(work.title || "").trim()) return false;
-  return WORK_DETAIL_KEYS.some((k) => {
-    const v = work[k];
-    return v != null && String(v).trim() !== "";
-  });
-}
-
 function resourceType(resource) {
   return String(resource?.resource_type || resource?.resourceType || "file").toLowerCase();
 }
 
-// Rebuild the mediaMeta that preserves a work's image on a metadata-only update
-// (e.g. feature/unfeature) — the update endpoint rebuilds media from
-// mediaMeta + files, so an empty media would otherwise blank the work.
-function preserveMediaMeta(work) {
-  const rawMedia = work?.rawPost?.media;
-  if (Array.isArray(rawMedia) && rawMedia.some((m) => m && m.url)) {
-    return rawMedia.filter((m) => m && m.url);
-  }
-  const urls = Array.isArray(work?.mediaUrls) ? work.mediaUrls : [];
-  return urls.filter(Boolean).map((url, i) => ({ url, kind: "image", isCover: i === 0 }));
-}
-
 // ── small presentational pieces ────────────────────────────────────────────
 
-function WorkArt({ work }) {
-  const src = work.coverUrl ? resolveMediaUrl(work.coverUrl) : "";
+function WorkArt({ work, eager = false }) {
+  const src = workImageSrc(work.image);
+  const unavailable = workImageUnavailableReason(work.image);
   return (
     <div className="sw-art">
-      {src ? <img src={src} alt={work.title} loading="lazy" />
-        : <div className="ph"><ImageIcon size={26} strokeWidth={1.4} /></div>}
+      {src ? (
+        <img
+          src={src}
+          alt={work.title}
+          loading={eager ? "eager" : "lazy"}
+          {...workImageSizing(work.image)}
+        />
+      ) : (
+        <div className="ph" title={unavailable || undefined}>
+          <ImageIcon size={26} strokeWidth={1.4} />
+        </div>
+      )}
     </div>
   );
 }
 
 function CornerTag({ visibility }) {
   const v = String(visibility || "public").toLowerCase();
-  if (v === "private") return <span className="sw-corner private"><Lock size={11} strokeWidth={1.8} /> Private</span>;
+  if (v === "private" || v === "owner_only") return <span className="sw-corner private"><Lock size={11} strokeWidth={1.8} /> Private</span>;
   if (v === "members" || v === "followers") return <span className="sw-corner members"><Users size={11} strokeWidth={1.8} /> Members</span>;
   return null;
 }
 
-function WorkCard({ work, canManage, onOpen }) {
+function WorkCard({ work, showVisibility, onOpen }) {
   return (
     <button type="button" className="sw-frame hung" onClick={() => onOpen(work)}>
       <div className="matte">
         <WorkArt work={work} />
-        {(canManage && work.visibility !== "public") ? (
+        {(showVisibility && work.visibility !== "public") ? (
           <div className="cornerwrap"><CornerTag visibility={work.visibility} /></div>
         ) : null}
       </div>
@@ -121,15 +100,19 @@ function WorkCard({ work, canManage, onOpen }) {
   );
 }
 
-function FeaturedHero({ work, canManage, onOpen, onEdit, onShare }) {
-  const src = work.coverUrl ? resolveMediaUrl(work.coverUrl) : "";
+function FeaturedHero({ work, canEdit, onOpen, onEdit, onShare }) {
+  const src = workImageSrc(work.image);
   const isPublic = String(work.visibility || "public") === "public";
   return (
     <div className="sw-feat" role="button" tabIndex={0}
       onClick={() => onOpen(work)}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(work); } }}>
       <div className="pic">
-        <div className="sw-art">{src ? <img src={src} alt={work.title} /> : <div className="ph"><ImageIcon size={34} strokeWidth={1.3} /></div>}</div>
+        <div className="sw-art">
+          {src
+            ? <img src={src} alt={work.title} {...workImageSizing(work.image)} />
+            : <div className="ph"><ImageIcon size={34} strokeWidth={1.3} /></div>}
+        </div>
       </div>
       <div className="scrim" />
       <div className="ctx">
@@ -143,7 +126,7 @@ function FeaturedHero({ work, canManage, onOpen, onEdit, onShare }) {
         <div className="acts" onClick={(e) => e.stopPropagation()}>
           <button type="button" className="sw-ghostbtn light" onClick={() => onOpen(work)}>Open work</button>
           {isPublic && onShare ? <button type="button" className="sw-ghostbtn light" onClick={() => onShare(work)}><Share2 size={13} strokeWidth={1.8} /> Share</button> : null}
-          {canManage && onEdit ? <button type="button" className="sw-ghostbtn light" onClick={() => onEdit(work)}><PencilLine size={13} strokeWidth={1.8} /> Edit</button> : null}
+          {canEdit && onEdit ? <button type="button" className="sw-ghostbtn light" onClick={() => onEdit(work)}><PencilLine size={13} strokeWidth={1.8} /> Edit</button> : null}
         </div>
       </div>
     </div>
@@ -151,15 +134,23 @@ function FeaturedHero({ work, canManage, onOpen, onEdit, onShare }) {
 }
 
 function ArtistStrip({ artist, statement, onShare }) {
-  const initial = (artist?.name || "A").trim().charAt(0).toUpperCase();
+  const name = artist?.displayName || "Artist";
+  const initial = name.trim().charAt(0).toUpperCase();
+  const avatarSrc = typeof artist?.avatar?.src === "string" ? artist.avatar.src : "";
+  const bio = artist?.bio || statement;
   return (
     <div className="sw-artist" data-role="artist-strip">
-      <span className="av">{artist?.avatar ? <img src={artist.avatar} alt="" /> : initial}</span>
+      <span className="av">{avatarSrc ? <img src={avatarSrc} alt="" /> : initial}</span>
       <div className="who">
         <div className="role">Artist</div>
-        <div className="nm">{artist?.name || "Artist"}</div>
-        {statement ? <p className="bio">{statement}</p> : null}
+        <div className="nm">{name}</div>
+        {bio ? <p className="bio">{bio}</p> : null}
         <div className="links">
+          {(artist?.links || []).map((link) => (
+            <a key={link.url} className="sw-alink" href={link.url} target="_blank" rel="noopener noreferrer">
+              {link.label || link.url}
+            </a>
+          ))}
           <button type="button" className="sw-alink" onClick={onShare}><Share2 size={12} strokeWidth={1.8} /> Share wall</button>
         </div>
       </div>
@@ -167,104 +158,87 @@ function ArtistStrip({ artist, statement, onShare }) {
   );
 }
 
-export default function ShowcaseWallBlock({ verseId: verseIdProp, ui = {}, data = {}, behavior = {} }) {
+// `behavior` is intentionally not read any more: the wall's data source, sort
+// and page size are decided by the canonical Showcase runtime, not by compiled
+// feed hints, so honouring them here would reintroduce a second read contract.
+export default function ShowcaseWallBlock({
+  verseId: verseIdProp, ui = {}, data = {}, publicSlug = null,
+}) {
   const verse = useVerse();
-  const { emitIntent, currentUserRole, recipeState } = verse;
+  const { emitIntent } = verse;
   const manifest = useVerseManifest();
-  const runtime = useVerseRuntime();
+  const runtimeCtx = useVerseRuntime();
 
   // Prefer the resolved NUMERIC verse_id (the block prop falls back to the slug
-  // on preview routes, which breaks the numeric-only resource route + feed
-  // subaccount lookup). Same resolution every resource caller uses.
-  const verseId = verse.verseId ?? runtime.verseId ?? verseIdProp ?? null;
-  const verseType = data.verseType || behavior.verseType || runtime.verseType || manifest?.verseType || "";
+  // on preview routes, which breaks the numeric-only resource route).
+  const verseId = publicSlug ? null : (verse.verseId ?? runtimeCtx.verseId ?? verseIdProp ?? null);
 
-  const managerByRole = isManagerRole(currentUserRole);
-  const materialsLabel = ui.materialsLabel || data.materialsLabel || "Materials";
+  const sc = useShowcaseRuntime({ verseId, publicSlug });
+  const {
+    runtime, works, activeWork, activeWorkError, loading, loadingMore, hasMore,
+    error: worksError, section, seriesKey, seriesLabel, workId, composer, setComposer,
+    navigate, applySeriesFilter, loadMore, refresh, actions, isPublic,
+  } = sc;
 
-  // ── View state ───────────────────────────────────────────────────────────
-  const [view, setView] = useState("wall");       // wall | work | compose
-  const [section, setSection] = useState("wall");  // wall | works | sets | materials | about
-  const [activeWork, setActiveWork] = useState(null);
-  const [composeSeed, setComposeSeed] = useState(null);
-  const [activeSeries, setActiveSeries] = useState("all");
+  const capabilities = runtime?.capabilities || {};
+  const canPublish = capabilities.canPublishWorks === true;
+  const canEdit = capabilities.canEditWorks === true;
+  const canFeature = capabilities.canFeatureWorks === true;
+  const canManageMaterials = capabilities.canManageMaterials === true;
+  const isOwnerView = runtime?.viewer?.scope === "owner";
+
+  const identity = runtime?.identity || {};
+  // Memoized so the empty fallback is a STABLE object; a fresh literal each
+  // render would re-run every derived memo that depends on the summary.
+  const summary = useMemo(
+    () => runtime?.summary || { workCount: 0, series: [], featuredWorkId: null, featuredOverflow: 0 },
+    [runtime?.summary],
+  );
+  const materialsLabel = identity.materialsLabel || ui.materialsLabel || data.materialsLabel || "Materials";
+  const wallTitle = identity.title || ui.title || manifest?.identity?.name || "Showcase Wall";
+  const wallStatement = identity.statement || ui.subtitle || ui.description || "";
+  const recipeLabel = identity.recipeLabel || ui.recipeLabel || "Showcase Wall";
+  const surfaceLabel = identity.surfaceLabel || ui.surfaceLabel || "The Wall";
+  const artist = identity.artist || null;
+
+  // ── Local surface state ──────────────────────────────────────────────────
   const [setupDismissed, setSetupDismissed] = useState(false);
   const [toast, setToast] = useState("");
   const [textNote, setTextNote] = useState(null);
-
-  // ── Data ───────────────────────────────────────────────────────────────
-  const [works, setWorks] = useState([]);
-  const [worksLoading, setWorksLoading] = useState(true);
-  const [worksError, setWorksError] = useState("");
   const [resources, setResources] = useState([]);
-  const [resourcesLoading, setResourcesLoading] = useState(true);
-  const [viewerCanManage, setViewerCanManage] = useState(false);
-  const [pendingTasks, setPendingTasks] = useState({});
+  const [resourcesLoading, setResourcesLoading] = useState(!publicSlug);
+  const [resourcesError, setResourcesError] = useState("");
+  const scrollRef = useRef(null);
 
   const resourceClient = useMemo(() => createVerseResourcesClient(axios), []);
-  const canManage = managerByRole || viewerCanManage;
-  const focusHandledRef = useRef("");
-  // Capture ?focusPostId ONCE at mount (during the first render, before any
-  // parent route-normalization effect can rewrite the URL). The verse runtime
-  // fires `navigate(".", { replace:true })` on entry, which drops the query
-  // string; reading window.location.search lazily inside the effect below would
-  // then see an empty search and never open the shared work. Capturing it here
-  // makes a shared Showcase work URL (?focusPostId=…) reliably open the Work
-  // View regardless of that URL cleanup.
-  const initialFocusRef = useRef(null);
-  if (initialFocusRef.current === null) {
-    initialFocusRef.current =
-      typeof window !== "undefined"
-        ? String(new URLSearchParams(window.location.search).get("focusPostId") || "").trim()
-        : "";
-  }
-  // Tracks which data-backed setup tasks we've already persisted, so the
-  // sync effect emits COMPLETE_SETUP_TASK at most once per task per mount.
-  const persistedSetupRef = useRef(null);
 
-  const fetchWorks = useCallback(async () => {
-    if (!verseId) return;
-    setWorksLoading(true);
-    setWorksError("");
-    try {
-      const res = await axios.get(behavior?.endpoint || "/verses/feed", {
-        params: {
-          verseId, verseType, limit: 48,
-          contentFamily: behavior?.contentFamily || "image_dominant",
-          sort: behavior?.sort || "latest",
-        },
-      });
-      const items = Array.isArray(res.data?.items) ? res.data.items : [];
-      setWorks(normalizeWorks(items));
-    } catch (err) {
-      setWorksError(err?.response?.data?.error || "Could not load this wall.");
-    } finally {
-      setWorksLoading(false);
-    }
-  }, [verseId, verseType, behavior?.endpoint, behavior?.contentFamily, behavior?.sort]);
+  const showToast = useCallback((msg) => {
+    setToast(msg);
+    window.clearTimeout(showToast._t);
+    showToast._t = window.setTimeout(() => setToast(""), 2600);
+  }, []);
 
-  // verse.library — scope_type=verse with a NULL scope_id. Pass ONLY
-  // { scope_type: "verse" } (no scope_id key) so the shared helper never
-  // serializes null as the string "null" (Phase 0 watch item).
+  // Materials remain fully Resource Core owned; a public wall has no shelf,
+  // because Studio Materials carry member visibility.
   const fetchResources = useCallback(async () => {
-    if (!verseId) return;
+    if (!verseId || isPublic) { setResourcesLoading(false); return; }
     setResourcesLoading(true);
+    setResourcesError("");
     try {
       const out = await resourceClient.listResources(verseId, { scope_type: "verse" });
       setResources(Array.isArray(out?.resources) ? out.resources : []);
-      setViewerCanManage(Boolean(out?.viewer?.viewerCanManage));
-    } catch {
+    } catch (err) {
+      // A failed list is NOT an empty shelf. Saying so is the difference between
+      // "nothing here yet" and "we could not reach your materials".
       setResources([]);
+      setResourcesError(err?.response?.data?.error || "Could not load materials.");
     } finally {
       setResourcesLoading(false);
     }
-  }, [verseId, resourceClient]);
+  }, [verseId, isPublic, resourceClient]);
 
-  useEffect(() => { void fetchWorks(); }, [fetchWorks]);
   useEffect(() => { void fetchResources(); }, [fetchResources]);
 
-  // Materials can be mutated from the Command Panel (outside this block); listen
-  // for the panel's resource-changed signal and re-fetch.
   useEffect(() => {
     const onResChange = () => { void fetchResources(); };
     window.addEventListener("rora:resource-changed", onResChange);
@@ -273,121 +247,120 @@ export default function ShowcaseWallBlock({ verseId: verseIdProp, ui = {}, data 
 
   // ── Derived ────────────────────────────────────────────────────────────
   const sortedWorks = useMemo(() => sortWorks(works), [works]);
-  const featured = useMemo(() => pickFeatured(works), [works]);
-  const seriesFacets = useMemo(() => buildSeriesFacets(works), [works]);
-  const filteredWorks = useMemo(() => worksForSeries(works, activeSeries), [works, activeSeries]);
-
-  const wallTitle = ui.title || manifest?.identity?.name || "Showcase Wall";
-  const wallStatement = ui.subtitle || ui.description || "A gallery wall for visual work.";
-  const recipeLabel = ui.recipeLabel || "Showcase Wall";
-  const surfaceLabel = ui.surfaceLabel || "The Wall";
-
-  const artist = useMemo(() => {
-    const a = featured?.author;
-    if (a && a.name && a.name !== "Artist") return a;
-    const any = works.find((w) => w.author?.name && w.author.name !== "Artist");
-    return any?.author || { name: wallTitle, avatar: null };
-  }, [featured, works, wallTitle]);
+  const featured = useMemo(() => resolveFeaturedWork(works, summary), [works, summary]);
+  const seriesFacets = useMemo(() => summarySeriesFacets(summary), [summary]);
 
   const stats = useMemo(() => ({
-    works: works.length,
+    works: summary.workCount ?? works.length,
     series: seriesFacets.length,
     materials: resources.length,
-    featured: works.filter((w) => w.featured).length,
-  }), [works.length, seriesFacets.length, resources.length, works]);
+  }), [summary.workCount, works.length, seriesFacets.length, resources.length]);
 
-  // ── Setup tasks ─────────────────────────────────────────────────────────
-  const setupTasks = useMemo(() => {
-    const tasks = manifest?.recipe?.firstRunTasks;
-    return Array.isArray(tasks) ? tasks : [];
-  }, [manifest?.recipe?.firstRunTasks]);
+  const setupTasks = Array.isArray(runtime?.setup) ? runtime.setup : [];
 
-  // Data-backed setup completion: these five tasks are TRUE only when the wall's
-  // real data satisfies them (a published work, a work with details, a featured
-  // work, a material, a series). Nothing here is faked from a click — the
-  // checkmark reflects what's actually on the wall.
-  const derivedSetup = useMemo(() => {
-    const d = {};
-    if (works.length >= 1) d["publish-first-work"] = true;
-    if (works.some(workHasDetails)) d["add-work-details"] = true;
-    if (works.some((w) => w.featured)) d["feature-first-work"] = true;
-    if (resources.length >= 1) d["add-first-material"] = true;
-    if (seriesFacets.length >= 1) d["create-first-series"] = true;
-    return d;
-  }, [works, resources.length, seriesFacets.length]);
-
-  // Server-persisted completion (covers the two acknowledgement tasks —
-  // add-wall-statement / share-showcase — plus any previously persisted row),
-  // overlaid with live data-backed completion and the optimistic pending set.
-  const setupDone = useMemo(() => {
-    const map = {};
-    const rows = Array.isArray(recipeState?.setup_tasks) ? recipeState.setup_tasks : [];
-    for (const row of rows) {
-      const key = row && (row.task_key || row.taskKey || row.key);
-      if (key && (row.completed_at != null || row.completedAt != null || row.done === true)) map[key] = true;
-    }
-    return { ...map, ...derivedSetup, ...pendingTasks };
-  }, [recipeState?.setup_tasks, derivedSetup, pendingTasks]);
-
-  // ── Actions ─────────────────────────────────────────────────────────────
-  const showToast = useCallback((msg) => {
-    setToast(msg);
-    window.clearTimeout(showToast._t);
-    showToast._t = window.setTimeout(() => setToast(""), 2600);
-  }, []);
-
-  const openWork = useCallback((work) => {
-    if (!work) return;
-    setActiveWork(work);
-    setView("work");
+  // ── Navigation ─────────────────────────────────────────────────────────
+  // The route's real vertical scroller is `.sw-scroll`, not the window, so a
+  // work opened from a scrolled wall must reset THAT element or it opens
+  // mid-view with its own title above the fold.
+  const resetScroll = useCallback(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
+  const openWork = useCallback((work) => {
+    if (!work?.id) return;
+    setComposer(null);
+    navigate({ workId: String(work.id) });
+    resetScroll();
+  }, [navigate, setComposer, resetScroll]);
+
   const backToWall = useCallback(() => {
-    setView("wall");
-    setActiveWork(null);
-    setComposeSeed(null);
-  }, []);
+    setComposer(null);
+    navigate({ workId: null });
+    resetScroll();
+  }, [navigate, setComposer, resetScroll]);
+
+  const goSection = useCallback((key) => {
+    setComposer(null);
+    navigate({ section: key, workId: null });
+    resetScroll();
+  }, [navigate, setComposer, resetScroll]);
 
   const openCompose = useCallback((seed = null) => {
-    setComposeSeed(seed);
-    setView("compose");
-  }, []);
+    if (!canPublish && !seed) return;
+    if (seed && !canEdit) return;
+    setComposer({ mode: seed ? "edit" : "create", seed });
+    resetScroll();
+  }, [canPublish, canEdit, setComposer, resetScroll]);
 
-  const shareWork = useCallback((work) => {
+  const selectSeries = useCallback((facet) => {
+    void applySeriesFilter(facet?.seriesKey || "all", facet?.series || null);
+    resetScroll();
+  }, [applySeriesFilter, resetScroll]);
+
+  // ── Actions ─────────────────────────────────────────────────────────────
+  const shareWall = useCallback(async () => {
+    try {
+      const result = await actions.share("wall");
+      const message = result.publiclyReadable
+        ? "Wall link copied — anyone with the link can view it."
+        : "Wall link copied — visitors will still need access to this Verse.";
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(result.url);
+        showToast(message);
+      } else {
+        showToast(result.url);
+      }
+      void refresh();
+    } catch (err) {
+      showToast(err?.response?.data?.error || "Could not create a wall link.");
+    }
+  }, [actions, showToast, refresh]);
+
+  const shareWork = useCallback(async (work) => {
     if (!work) return;
-    // The verse-post share system only mints a public link for a public post;
-    // gate here with an honest toast rather than opening a dead-end sheet.
-    if (String(work.visibility || "public") !== "public") {
-      showToast("Only public works can be shared.");
-      return;
+    try {
+      const result = await actions.share("work", work.id);
+      const message = result.publiclyReadable
+        ? "Work link copied — anyone with the link can view it."
+        : "Work link copied — the recipient will still need access to open it.";
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(result.url);
+        showToast(message);
+      } else {
+        showToast(result.url);
+      }
+    } catch (err) {
+      showToast(err?.response?.data?.error || "Could not create a link for this work.");
     }
-    emitIntent({
-      type: "SHARE_POST",
-      from: "ShowcaseWallBlock",
-      payload: { postId: work.id, post: work.rawPost, verseType, title: work.title, text: work.statement },
-    });
-  }, [emitIntent, verseType, showToast]);
+  }, [actions, showToast]);
 
-  const shareWall = useCallback(() => {
-    if (typeof window === "undefined") return;
-    const url = `${window.location.origin}${window.location.pathname}`;
-    if (navigator?.clipboard?.writeText) {
-      navigator.clipboard.writeText(url).then(() => showToast("Wall link copied")).catch(() => showToast(url));
-    } else {
-      showToast(url);
+  const toggleFeature = useCallback(async (work) => {
+    if (!work || !canFeature) return;
+    try {
+      const next = !work.featured;
+      await actions.featureWork(work, next);
+      showToast(next ? "Work featured" : "Work unfeatured");
+    } catch (err) {
+      const code = err?.response?.data?.code || "";
+      if (code === "SHOWCASE_STALE_WRITE") {
+        showToast("This work changed elsewhere — refreshing.");
+        void refresh();
+        return;
+      }
+      showToast(err?.response?.data?.error || "Could not update the featured work.");
     }
-  }, [showToast]);
+  }, [canFeature, actions, showToast, refresh]);
 
   const openAddMaterial = useCallback(() => {
-    setSection("materials");
-    setView("wall");
+    if (!canManageMaterials) return;
+    goSection("materials");
     emitIntent({
       type: "OPEN_COMMAND_PANEL",
       from: "ShowcaseWallBlock",
       payload: { initialSection: "resources", resourceAction: "create" },
     });
-  }, [emitIntent]);
+  }, [canManageMaterials, goSection, emitIntent]);
 
   const openResource = useCallback(async (resource) => {
     if (!resource) return;
@@ -399,11 +372,10 @@ export default function ShowcaseWallBlock({ verseId: verseIdProp, ui = {}, data 
       return;
     }
     if (type === "text") {
-      const body = resource?.metadata?.body || resource?.description || "(empty note)";
-      setTextNote({ title: resource.title || "Note", body });
+      setTextNote({ title: resource.title || "Note", body: resource?.metadata?.body || resource?.description || "(empty note)" });
       return;
     }
-    // file / pdf / image — re-fetch a fresh signed/public access link every time.
+    // file / pdf / image — re-resolve fresh access on every open.
     try {
       const out = await resourceClient.getResourceAccess(verseId, resource.id);
       const url = out?.access?.url;
@@ -414,161 +386,73 @@ export default function ShowcaseWallBlock({ verseId: verseIdProp, ui = {}, data 
     }
   }, [resourceClient, verseId, showToast]);
 
-  const toggleFeature = useCallback(async (work) => {
-    if (!work || !canManage) return;
-    const next = !work.featured;
-    setWorks((prev) => prev.map((w) => (w.id === work.id ? { ...w, featured: next } : w)));
-    setActiveWork((prev) => (prev && prev.id === work.id ? { ...prev, featured: next } : prev));
-    try {
-      const fd = new FormData();
-      fd.append("meta", JSON.stringify({
-        verseId, verseType, postId: String(work.id),
-        showcase: { featured: next },
-        // resend existing media so this metadata-only edit never blanks the work
-        mediaMeta: preserveMediaMeta(work),
-      }));
-      await axios.post(UPDATE_ENDPOINT, fd, { headers: { "Content-Type": "multipart/form-data" } });
-      showToast(next ? "Work featured" : "Work unfeatured");
-    } catch {
-      setWorks((prev) => prev.map((w) => (w.id === work.id ? { ...w, featured: !next } : w)));
-      setActiveWork((prev) => (prev && prev.id === work.id ? { ...prev, featured: !next } : prev));
-      showToast("Could not update featured state.");
-    }
-  }, [canManage, verseId, verseType, showToast]);
-
-  const onComposerSaved = useCallback(async ({ postId } = {}) => {
-    await fetchWorks();
-    setComposeSeed(null);
-    if (postId) {
-      try {
-        const res = await axios.get("/verses/feed/item", { params: { postId, verseType, verseId } });
-        const work = normalizeWork(res.data?.post);
-        if (work && work.id) { openWork(work); return; }
-      } catch { /* fall through to wall */ }
-    }
-    setView("wall");
+  const onComposerSaved = useCallback(async (work) => {
+    setComposer(null);
+    await refresh();
+    if (work?.id) navigate({ workId: String(work.id) });
+    resetScroll();
     showToast("Work saved");
-  }, [fetchWorks, verseType, verseId, openWork, showToast]);
+  }, [setComposer, refresh, navigate, resetScroll, showToast]);
 
-  // Acknowledgement-only tasks (no durable data signal in this surface):
-  // add-wall-statement (the statement is the Verse subtitle, edited in
-  // design/settings) and share-showcase (the share itself is the action).
-  // Completing these emits the persisted COMPLETE_SETUP_TASK + an optimistic
-  // pending flag so the checkmark flips immediately.
-  const markAck = useCallback((key) => {
-    setPendingTasks((p) => ({ ...p, [key]: true }));
-    emitIntent({ type: "COMPLETE_SETUP_TASK", from: "ShowcaseWallBlock", payload: { taskKey: key } });
-  }, [emitIntent]);
-
-  // ── Setup task click ──────────────────────────────────────────────────
-  // Data-backed tasks only OPEN their workflow — completion flips when the real
-  // data condition is met (derivedSetup) and is persisted by the sync effect
-  // below. They are never marked done from the click itself (no faked progress).
   const onTaskClick = useCallback((task) => {
-    if (!task || !task.key || setupDone[task.key]) return;
+    if (!task || !task.key || task.done) return;
     switch (task.key) {
       case "publish-first-work": openCompose(null); break;
-      case "add-work-details": setView("wall"); setSection("works"); showToast("Open a work and tap Edit to add medium, year, or credits."); break;
-      case "feature-first-work": setView("wall"); setSection("works"); showToast("Open a work and tap Feature to spotlight it."); break;
+      case "add-work-details": goSection("works"); showToast("Open a work and tap Edit to add medium, year, or credits."); break;
+      case "feature-first-work": goSection("works"); showToast("Open a work and tap Feature to make it the lead piece."); break;
       case "add-first-material": openAddMaterial(); break;
       case "create-first-series": openCompose(null); showToast("Add a Series name when composing a work to group pieces."); break;
-      case "add-wall-statement": setView("wall"); setSection("about"); markAck("add-wall-statement"); break;
-      case "share-showcase": shareWall(); markAck("share-showcase"); break;
+      case "add-wall-statement":
+        goSection("about");
+        emitIntent({
+          type: "OPEN_COMMAND_PANEL",
+          from: "ShowcaseWallBlock",
+          payload: { initialSection: "verse" },
+        });
+        break;
+      case "share-showcase": void shareWall(); break;
       default: break;
     }
-  }, [setupDone, openCompose, openAddMaterial, showToast, shareWall, markAck]);
+  }, [openCompose, goSection, openAddMaterial, showToast, shareWall, emitIntent]);
 
-  // Persist data-backed completion once per task: when the wall's real data
-  // first satisfies a task (and it isn't already persisted server-side), emit
-  // COMPLETE_SETUP_TASK so the backend setup_tasks row stays in sync with what
-  // the owner actually built. Honest by construction — only fires for a
-  // condition that is genuinely true.
-  useEffect(() => {
-    if (!canManage) return;
-    if (persistedSetupRef.current === null) {
-      // Seed from already-persisted rows so we never re-emit on first paint.
-      const seen = new Set();
-      const rows = Array.isArray(recipeState?.setup_tasks) ? recipeState.setup_tasks : [];
-      for (const row of rows) {
-        const key = row && (row.task_key || row.taskKey || row.key);
-        if (key && (row.completed_at != null || row.completedAt != null || row.done === true)) seen.add(key);
-      }
-      persistedSetupRef.current = seen;
-    }
-    for (const key of Object.keys(derivedSetup)) {
-      if (derivedSetup[key] && !persistedSetupRef.current.has(key)) {
-        persistedSetupRef.current.add(key);
-        emitIntent({ type: "COMPLETE_SETUP_TASK", from: "ShowcaseWallBlock", payload: { taskKey: key } });
-      }
-    }
-  }, [canManage, derivedSetup, recipeState?.setup_tasks, emitIntent]);
-
-  // ── Command-provider bridge (window event, for a future provider) ───────
+  // ── Command-provider bridge ────────────────────────────────────────────
   useEffect(() => {
     const handler = (e) => {
-      const action = e?.detail?.action;
-      switch (action) {
+      switch (e?.detail?.action) {
         case "new-work": openCompose(null); break;
-        case "open-works": setView("wall"); setSection("works"); break;
-        case "open-sets": setView("wall"); setSection("sets"); break;
-        case "open-materials": setView("wall"); setSection("materials"); break;
+        case "open-works": goSection("works"); break;
+        case "open-sets": goSection("series"); break;
+        case "open-materials": goSection("materials"); break;
         case "add-material": openAddMaterial(); break;
-        case "share-wall": shareWall(); break;
-        case "view-setup": setView("wall"); setSection("wall"); setSetupDismissed(false); break;
+        case "share-wall": void shareWall(); break;
+        case "view-setup": goSection("wall"); setSetupDismissed(false); break;
         default: break;
       }
     };
     window.addEventListener("rora:showcase-action", handler);
     return () => window.removeEventListener("rora:showcase-action", handler);
-  }, [openCompose, openAddMaterial, shareWall]);
+  }, [openCompose, goSection, openAddMaterial, shareWall]);
 
-  // ── focusPostId share landing → open Showcase Work View ─────────────────
-  useEffect(() => {
-    if (typeof window === "undefined" || worksLoading) return;
-    const fp = initialFocusRef.current;
-    if (!fp || focusHandledRef.current === fp) return;
-    focusHandledRef.current = fp;
-    const existing = works.find((w) => w.id === fp);
-    const clearParam = () => {
-      try {
-        const u = new URL(window.location.href);
-        u.searchParams.delete("focusPostId");
-        window.history.replaceState(window.history.state, "", u.toString());
-      } catch { /* noop */ }
-    };
-    if (existing) { openWork(existing); clearParam(); return; }
-    (async () => {
-      try {
-        const res = await axios.get("/verses/feed/item", { params: { postId: fp, verseType, verseId } });
-        const work = normalizeWork(res.data?.post);
-        if (work && work.id) openWork(work);
-      } catch { /* silently fall back to wall */ }
-      clearParam();
-    })();
-  }, [worksLoading, works, verseType, verseId, openWork]);
-
-  // ── Attached materials for the active work ──────────────────────────────
   const attachedResources = useMemo(() => {
     if (!activeWork) return [];
     const ids = new Set((activeWork.resourceIds || []).map(String));
     return resources.filter((r) => ids.has(String(r.id)));
   }, [activeWork, resources]);
 
-  // caption bar reflects the focused work, else the featured work
   const captionWork = activeWork || featured;
+  const activeSeriesFacet = seriesFacets.find((facet) => facet.seriesKey === seriesKey) || null;
 
   // ── spine nav ────────────────────────────────────────────────────────────
   const NAV = [
     { key: "wall", label: "Wall", Icon: GalleryVerticalEnd },
     { key: "works", label: "Works", Icon: LayoutGrid, count: stats.works },
-    { key: "sets", label: "Sets", Icon: Layers, count: stats.series },
-    { key: "materials", label: materialsLabel, Icon: FolderOpen, count: stats.materials },
+    { key: "series", label: "Series", Icon: Layers, count: stats.series },
+    ...(isPublic ? [] : [{ key: "materials", label: materialsLabel, Icon: FolderOpen, count: stats.materials }]),
     { key: "about", label: "About", Icon: User },
   ];
-  const goSection = (key) => { setView("wall"); setSection(key); };
 
   const renderSpine = () => (
-    <aside className="sw-spine" aria-label="Gallery rooms">
+    <aside className="sw-spine" aria-label="Gallery sections">
       <div className="brand">
         <span className="mk"><Frame size={16} strokeWidth={1.8} /></span>
         <span className="who">
@@ -578,8 +462,10 @@ export default function ShowcaseWallBlock({ verseId: verseIdProp, ui = {}, data 
       </div>
       <nav className="sw-snav">
         {NAV.map(({ key, label, Icon, count }) => (
-          <button key={key} type="button" data-nav-key={key} className={section === key && view === "wall" ? "on" : ""} onClick={() => goSection(key)}>
-            <Icon size={16} strokeWidth={1.8} />
+          <button key={key} type="button" data-nav-key={key} aria-label={label}
+            aria-current={section === key && !workId ? "page" : undefined}
+            className={section === key && !workId ? "on" : ""} onClick={() => goSection(key)}>
+            <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
             <span className="lab">{label}</span>
             {count ? <span className="ct">{count}</span> : null}
           </button>
@@ -587,22 +473,27 @@ export default function ShowcaseWallBlock({ verseId: verseIdProp, ui = {}, data 
       </nav>
       <div className="spacer" />
       <div className="foot">
-        {canManage ? (
-          <button type="button" className="sw-btn primary sm" onClick={() => openCompose(null)} style={{ width: "100%", justifyContent: "center" }}>
-            <Plus size={14} strokeWidth={2} /> New work
+        {canPublish ? (
+          <button type="button" className="sw-btn primary sm" aria-label="New work"
+            onClick={() => openCompose(null)} style={{ width: "100%", justifyContent: "center" }}>
+            <Plus size={14} strokeWidth={2} aria-hidden="true" /> <span className="lab">New work</span>
           </button>
         ) : null}
         <div className="who">
-          <span className="av">{artist?.avatar ? <img src={artist.avatar} alt="" /> : (artist?.name || "A").trim().charAt(0).toUpperCase()}</span>
+          <span className="av">
+            {artist?.avatar?.src
+              ? <img src={artist.avatar.src} alt="" />
+              : String(artist?.displayName || "A").trim().charAt(0).toUpperCase()}
+          </span>
           <span>
-            <span className="nm">{artist?.name || "Artist"}</span>
+            <span className="nm">{artist?.displayName || "Artist"}</span>
             <span className="rl">Artist</span>
           </span>
         </div>
         <div className="ministats">
           <div className="s"><div className="v">{stats.works}</div><div className="k">Works</div></div>
-          <div className="s"><div className="v">{stats.series}</div><div className="k">Sets</div></div>
-          <div className="s"><div className="v">{stats.materials}</div><div className="k">Kit</div></div>
+          <div className="s"><div className="v">{stats.series}</div><div className="k">Series</div></div>
+          {isPublic ? null : <div className="s"><div className="v">{stats.materials}</div><div className="k">Kit</div></div>}
         </div>
       </div>
     </aside>
@@ -610,14 +501,11 @@ export default function ShowcaseWallBlock({ verseId: verseIdProp, ui = {}, data 
 
   const renderTabbar = () => (
     <nav className="sw-tabbar" aria-label="Sections">
-      {[
-        { key: "wall", label: "Wall", Icon: GalleryVerticalEnd },
-        { key: "works", label: "Works", Icon: LayoutGrid },
-        { key: "sets", label: "Sets", Icon: Layers },
-        { key: "materials", label: materialsLabel, Icon: FolderOpen },
-      ].map(({ key, label, Icon }) => (
-        <button key={key} type="button" data-nav-key={key} className={section === key && view === "wall" ? "on" : ""} onClick={() => goSection(key)}>
-          <Icon size={18} strokeWidth={1.8} />
+      {NAV.map(({ key, label, Icon }) => (
+        <button key={key} type="button" data-nav-key={key} aria-label={label}
+          aria-current={section === key && !workId ? "page" : undefined}
+          className={section === key && !workId ? "on" : ""} onClick={() => goSection(key)}>
+          <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
           {label}
         </button>
       ))}
@@ -626,8 +514,8 @@ export default function ShowcaseWallBlock({ verseId: verseIdProp, ui = {}, data 
 
   // ── setup strip ──────────────────────────────────────────────────────────
   const renderSetup = () => {
-    if (!canManage || setupDismissed || !setupTasks.length) return null;
-    const completed = setupTasks.filter((t) => setupDone[t.key]).length;
+    if (!isOwnerView || setupDismissed || !setupTasks.length) return null;
+    const completed = setupTasks.filter((t) => t.done).length;
     if (completed >= setupTasks.length) return null;
     return (
       <div className="sw-setup" data-role="showcase-setup">
@@ -637,16 +525,13 @@ export default function ShowcaseWallBlock({ verseId: verseIdProp, ui = {}, data 
           <button type="button" className="x" onClick={() => setSetupDismissed(true)} aria-label="Dismiss setup"><X size={13} strokeWidth={2} /></button>
         </div>
         <div className="sw-tasks">
-          {setupTasks.map((task) => {
-            const done = !!setupDone[task.key];
-            return (
-              <button key={task.key} type="button" className={`sw-task${done ? " done" : ""}`} data-task-key={task.key}
-                onClick={() => onTaskClick(task)} disabled={done} title={task.hint || ""}>
-                <span className="cb"><Check12 /></span>
-                <span className="lab">{task.label}</span>
-              </button>
-            );
-          })}
+          {setupTasks.map((task) => (
+            <button key={task.key} type="button" className={`sw-task${task.done ? " done" : ""}`} data-task-key={task.key}
+              onClick={() => onTaskClick(task)} disabled={task.done} title={task.hint || ""}>
+              <span className="cb"><Check12 /></span>
+              <span className="lab">{task.label}</span>
+            </button>
+          ))}
         </div>
       </div>
     );
@@ -656,14 +541,15 @@ export default function ShowcaseWallBlock({ verseId: verseIdProp, ui = {}, data 
     if (!seriesFacets.length) return null;
     return (
       <div className="sw-block" data-role="series-strip">
-        <div className="sw-sec"><h2>Sets &amp; Series</h2></div>
+        <div className="sw-sec"><h2>Series</h2></div>
         <div className="sw-sets">
-          <button type="button" className={`sw-set${activeSeries === "all" ? " on" : ""}`} onClick={() => setActiveSeries("all")}>
-            All <span className="ct">{works.length}</span>
+          <button type="button" className={`sw-set${seriesKey === "all" ? " on" : ""}`} onClick={() => selectSeries(null)}>
+            All <span className="ct">{stats.works}</span>
           </button>
-          {seriesFacets.map((s) => (
-            <button key={s.seriesKey} type="button" className={`sw-set${activeSeries === s.seriesKey ? " on" : ""}`} onClick={() => setActiveSeries(s.seriesKey)}>
-              {s.series} <span className="ct">{s.count}</span>
+          {seriesFacets.map((facet) => (
+            <button key={facet.seriesKey} type="button" className={`sw-set${seriesKey === facet.seriesKey ? " on" : ""}`}
+              onClick={() => selectSeries(facet)}>
+              {facet.series} <span className="ct">{facet.count}</span>
             </button>
           ))}
         </div>
@@ -671,18 +557,35 @@ export default function ShowcaseWallBlock({ verseId: verseIdProp, ui = {}, data 
     );
   };
 
+  const renderLoadMore = () => {
+    if (!hasMore) return null;
+    return (
+      <div className="sw-block" style={{ textAlign: "center" }}>
+        <button type="button" className="sw-btn" onClick={() => void loadMore()} disabled={loadingMore}>
+          {loadingMore ? "Loading…" : "Load more works"}
+        </button>
+      </div>
+    );
+  };
+
+  const renderGrid = (list) => (
+    <div className="sw-grid masonry">
+      {list.map((w) => <WorkCard key={w.id} work={w} showVisibility={isOwnerView} onOpen={openWork} />)}
+    </div>
+  );
+
   // ── wall home ──────────────────────────────────────────────────────────
   const renderWallHome = () => {
-    const isEmpty = !worksLoading && works.length === 0;
+    const isEmpty = !loading && works.length === 0;
     return (
       <>
         <header className="sw-mast" data-role="masthead">
           <div className="lbl">{recipeLabel} · {surfaceLabel}</div>
           <h1>{wallTitle}</h1>
-          <p className="stmt">{wallStatement}</p>
+          {wallStatement ? <p className="stmt">{wallStatement}</p> : null}
           <div className="acts">
-            {canManage ? <button type="button" className="sw-btn primary sm" onClick={() => openCompose(null)}><Plus size={14} strokeWidth={2} /> New work</button> : null}
-            <button type="button" className="sw-btn sm" onClick={shareWall}><Share2 size={14} strokeWidth={1.8} /> Share wall</button>
+            {canPublish ? <button type="button" className="sw-btn primary sm" onClick={() => openCompose(null)}><Plus size={14} strokeWidth={2} /> New work</button> : null}
+            <button type="button" className="sw-btn sm" onClick={() => void shareWall()}><Share2 size={14} strokeWidth={1.8} /> Share wall</button>
           </div>
         </header>
 
@@ -694,25 +597,26 @@ export default function ShowcaseWallBlock({ verseId: verseIdProp, ui = {}, data 
         {isEmpty ? (
           <div className="sw-empty" data-role="empty-wall">
             <div className="ei"><Frame size={22} strokeWidth={1.6} /></div>
-            <h3>{canManage ? "Your wall is ready for its first work" : "This wall has not published its first work yet"}</h3>
-            <p>{canManage
+            <h3>{canPublish ? "Your wall is ready for its first work" : "This wall has not published its first work yet"}</h3>
+            <p>{canPublish
               ? "Add an image, title, and statement to begin shaping the showcase."
               : "Check back soon — the artist is still hanging the first pieces."}</p>
-            {canManage ? (
+            {canPublish ? (
               <div className="acts">
                 <button type="button" className="sw-btn primary" onClick={() => openCompose(null)}><Plus size={15} strokeWidth={2} /> Publish first work</button>
-                <button type="button" className="sw-btn" onClick={openAddMaterial}><FolderOpen size={15} strokeWidth={1.8} /> Add material</button>
+                {canManageMaterials ? <button type="button" className="sw-btn" onClick={openAddMaterial}><FolderOpen size={15} strokeWidth={1.8} /> Add material</button> : null}
               </div>
             ) : null}
           </div>
-        ) : worksLoading ? (
+        ) : loading ? (
           <div className="sw-state">Hanging the wall…</div>
         ) : (
           <>
             {featured ? (
               <div className="sw-block" data-role="featured">
                 <div className="sw-sec"><h2>Featured</h2></div>
-                <FeaturedHero work={featured} canManage={canManage} onOpen={openWork} onEdit={openCompose} onShare={shareWork} />
+                <FeaturedHero work={featured} canEdit={canEdit} onOpen={openWork}
+                  onEdit={openCompose} onShare={shareWork} />
               </div>
             ) : null}
 
@@ -720,21 +624,22 @@ export default function ShowcaseWallBlock({ verseId: verseIdProp, ui = {}, data 
 
             <div className="sw-block" data-role="wall-grid">
               <div className="sw-sec">
-                <h2>{activeSeries === "all" ? "The wall" : (seriesFacets.find((s) => s.seriesKey === activeSeries)?.series || "Set")}</h2>
-                {activeSeries !== "all" ? <button type="button" className="more" onClick={() => setActiveSeries("all")}>Show all</button> : null}
+                <h2>{seriesKey === "all" ? "The wall" : (activeSeriesFacet?.series || seriesLabel || "Series")}</h2>
+                {seriesKey !== "all" ? <button type="button" className="more" onClick={() => selectSeries(null)}>Show all</button> : null}
               </div>
-              <div className="sw-grid masonry">
-                {filteredWorks.map((w) => <WorkCard key={w.id} work={w} canManage={canManage} onOpen={openWork} />)}
-              </div>
+              {renderGrid(sortedWorks)}
             </div>
+            {renderLoadMore()}
 
-            <div className="sw-block">
-              <div className="sw-sec"><h2>{materialsLabel} &amp; Artist</h2></div>
-              <div className="sw-matcols">
-                <MaterialsRailPreview resources={resources} label={materialsLabel} onOpen={openResource} onViewAll={() => goSection("materials")} />
-                <ArtistStrip artist={artist} statement={wallStatement} onShare={shareWall} />
+            {isPublic ? null : (
+              <div className="sw-block">
+                <div className="sw-sec"><h2>{materialsLabel} &amp; Artist</h2></div>
+                <div className="sw-matcols">
+                  <MaterialsRailPreview resources={resources} label={materialsLabel} onOpen={openResource} onViewAll={() => goSection("materials")} />
+                  <ArtistStrip artist={artist} statement={wallStatement} onShare={() => void shareWall()} />
+                </div>
               </div>
-            </div>
+            )}
           </>
         )}
       </>
@@ -746,36 +651,40 @@ export default function ShowcaseWallBlock({ verseId: verseIdProp, ui = {}, data 
       <header className="sw-mast"><div className="lbl"><LayoutGrid size={11} strokeWidth={1.9} /> Works</div><h1>Works</h1><p className="stmt">Every framed work on this wall.</p></header>
       {renderSeriesStrip()}
       <div className="sw-block">
-        {worksLoading ? <div className="sw-state">Loading works…</div>
-          : filteredWorks.length === 0 ? (
+        {loading ? <div className="sw-state">Loading works…</div>
+          : sortedWorks.length === 0 ? (
             <div className="sw-empty"><div className="ei"><LayoutGrid size={22} strokeWidth={1.6} /></div>
-              <h3>No works {activeSeries !== "all" ? "in this set" : "yet"}</h3>
-              <p>{canManage ? "Publish a work to fill the wall." : "Nothing has been hung here yet."}</p>
-              {canManage ? <div className="acts"><button type="button" className="sw-btn" onClick={() => openCompose(null)}><Plus size={14} strokeWidth={2} /> New work</button></div> : null}
+              <h3>No works {seriesKey !== "all" ? "in this series" : "yet"}</h3>
+              <p>{canPublish ? "Publish a work to fill the wall." : "Nothing has been hung here yet."}</p>
+              {canPublish ? <div className="acts"><button type="button" className="sw-btn" onClick={() => openCompose(null)}><Plus size={14} strokeWidth={2} /> New work</button></div> : null}
             </div>
-          ) : (
-            <div className="sw-grid masonry">{filteredWorks.map((w) => <WorkCard key={w.id} work={w} canManage={canManage} onOpen={openWork} />)}</div>
-          )}
+          ) : renderGrid(sortedWorks)}
       </div>
+      {renderLoadMore()}
     </>
   );
 
-  const renderSets = () => (
+  const renderSeries = () => (
     <>
-      <header className="sw-mast"><div className="lbl"><Layers size={11} strokeWidth={1.9} /> Sets</div><h1>Sets &amp; Series</h1><p className="stmt">Works grouped into series — the rooms of this showing.</p></header>
+      <header className="sw-mast"><div className="lbl"><Layers size={11} strokeWidth={1.9} /> Series</div><h1>Series</h1>
+        <p className="stmt">Works that share a series name are grouped here. A series is a label on each work, not a separate collection.</p></header>
       {seriesFacets.length === 0 ? (
         <div className="sw-empty"><div className="ei"><Layers size={22} strokeWidth={1.6} /></div>
           <h3>No series yet</h3>
-          <p>{canManage ? "Add a Series name when composing a work to group related pieces." : "The artist has not grouped works into series yet."}</p>
-          {canManage ? <div className="acts"><button type="button" className="sw-btn" onClick={() => openCompose(null)}><Plus size={14} strokeWidth={2} /> New work</button></div> : null}
+          <p>{canPublish ? "Add a Series name when composing a work to group related pieces." : "The artist has not grouped works into series yet."}</p>
+          {canPublish ? <div className="acts"><button type="button" className="sw-btn" onClick={() => openCompose(null)}><Plus size={14} strokeWidth={2} /> New work</button></div> : null}
         </div>
       ) : (
-        seriesFacets.map((s) => (
-          <div key={s.seriesKey} className="sw-lane">
-            <div className="lh"><span className="nm">{s.series}</span><span className="ct">{s.count} work{s.count === 1 ? "" : "s"}</span></div>
-            <div className="sw-grid masonry">{worksForSeries(works, s.seriesKey).map((w) => <WorkCard key={w.id} work={w} canManage={canManage} onOpen={openWork} />)}</div>
+        <>
+          {renderSeriesStrip()}
+          <div className="sw-block">
+            <div className="sw-sec">
+              <h2>{seriesKey === "all" ? "All works" : (activeSeriesFacet?.series || seriesLabel || "Series")}</h2>
+            </div>
+            {loading ? <div className="sw-state">Loading works…</div> : renderGrid(sortedWorks)}
           </div>
-        ))
+          {renderLoadMore()}
+        </>
       )}
     </>
   );
@@ -783,52 +692,75 @@ export default function ShowcaseWallBlock({ verseId: verseIdProp, ui = {}, data 
   const renderMaterials = () => (
     <>
       <header className="sw-mast"><div className="lbl"><FolderOpen size={11} strokeWidth={1.9} /> {materialsLabel}</div><h1>{materialsLabel}</h1><p className="stmt">Press notes, files, links, and credits that support this wall. Private materials stay limited to people with access.</p></header>
-      <ShowcaseMaterialsShelf resources={resources} loading={resourcesLoading} canManage={canManage} label={materialsLabel} onOpenResource={openResource} onAddMaterial={openAddMaterial} />
+      {resourcesError ? (
+        <div className="sw-empty" data-role="materials-error">
+          <div className="ei"><FolderOpen size={22} strokeWidth={1.6} /></div>
+          <h3>Could not load {materialsLabel.toLowerCase()}</h3>
+          <p>{resourcesError}</p>
+          <div className="acts"><button type="button" className="sw-btn" onClick={() => void fetchResources()}>Try again</button></div>
+        </div>
+      ) : (
+        <ShowcaseMaterialsShelf resources={resources} loading={resourcesLoading} canManage={canManageMaterials}
+          label={materialsLabel} onOpenResource={openResource} onAddMaterial={openAddMaterial} />
+      )}
     </>
   );
 
   const renderAbout = () => (
     <>
-      <header className="sw-mast"><div className="lbl"><User size={11} strokeWidth={1.9} /> About</div><h1>{wallTitle}</h1><p className="stmt">{wallStatement}</p></header>
+      <header className="sw-mast"><div className="lbl"><User size={11} strokeWidth={1.9} /> About</div><h1>{wallTitle}</h1>
+        {wallStatement ? <p className="stmt">{wallStatement}</p> : null}</header>
       {renderSetup()}
-      <div className="sw-block"><ArtistStrip artist={artist} statement={wallStatement} onShare={shareWall} /></div>
+      <div className="sw-block"><ArtistStrip artist={artist} statement={wallStatement} onShare={() => void shareWall()} /></div>
       <div className="sw-block">
         <div className="sw-sec"><h2>At a glance</h2></div>
         <div className="sw-matcols">
-          <div><div className="sw-railmat"><span className="info"><span className="t">{stats.works} works</span><span className="ty">on the wall</span></span></div>
-            <div className="sw-railmat"><span className="info"><span className="t">{stats.series} series</span><span className="ty">sets</span></span></div>
-            <div className="sw-railmat"><span className="info"><span className="t">{stats.materials} materials</span><span className="ty">{materialsLabel.toLowerCase()}</span></span></div></div>
+          <div>
+            <div className="sw-railmat"><span className="info"><span className="t">{stats.works} works</span><span className="ty">on the wall</span></span></div>
+            <div className="sw-railmat"><span className="info"><span className="t">{stats.series} series</span><span className="ty">groupings</span></span></div>
+            {isPublic ? null : <div className="sw-railmat"><span className="info"><span className="t">{stats.materials} materials</span><span className="ty">{materialsLabel.toLowerCase()}</span></span></div>}
+          </div>
         </div>
       </div>
-      {canManage ? (
+      {capabilities.canEditWallIdentity ? (
         <div className="sw-warn"><span className="wi"><Star size={14} strokeWidth={1.8} /></span>
-          <span>The wall name, statement, and palette are edited from the Verse command panel (design &amp; settings). The artist details reflect your profile.</span></div>
+          <span>The wall name and statement are edited from the Verse command panel. The artist card shows your own Verse profile — the wall’s owner, not whoever published a particular work.</span></div>
       ) : null}
     </>
   );
 
   const renderStage = () => {
-    if (view === "compose") {
+    if (composer) {
       return (
         <ShowcaseComposer
-          verseId={verseId}
-          verseType={verseType}
-          mode={composeSeed ? "edit" : "create"}
-          seedWork={composeSeed}
+          mode={composer.mode}
+          seedWork={composer.seed}
+          draft={draftForWork(composer.seed)}
           resources={resources}
-          canFeature={canManage}
-          onCancel={backToWall}
+          actions={actions}
+          newIdempotencyKey={sc.newIdempotencyKey}
+          onCancel={() => setComposer(null)}
           onSaved={onComposerSaved}
         />
       );
     }
-    if (view === "work") {
+    if (workId) {
+      if (activeWorkError) {
+        return (
+          <div className="sw-empty"><div className="ei"><Frame size={22} strokeWidth={1.6} /></div>
+            <h3>Work not available</h3><p>{activeWorkError}</p>
+            <div className="acts"><button type="button" className="sw-btn" onClick={backToWall}>Back to the wall</button></div></div>
+        );
+      }
+      if (!activeWork) return <div className="sw-state">Opening work…</div>;
       return (
         <ShowcaseWorkView
           work={activeWork}
           resources={attachedResources}
           resourcesLoading={resourcesLoading}
-          canManage={canManage}
+          canEdit={canEdit}
+          canFeature={canFeature}
+          showVisibility={isOwnerView}
           materialsLabel={materialsLabel}
           onBack={backToWall}
           onShare={shareWork}
@@ -842,11 +774,11 @@ export default function ShowcaseWallBlock({ verseId: verseIdProp, ui = {}, data 
       return (
         <div className="sw-empty"><div className="ei"><Frame size={22} strokeWidth={1.6} /></div>
           <h3>Could not load this wall</h3><p>{worksError}</p>
-          <div className="acts"><button type="button" className="sw-btn" onClick={fetchWorks}>Try again</button></div></div>
+          <div className="acts"><button type="button" className="sw-btn" onClick={() => void refresh()}>Try again</button></div></div>
       );
     }
     if (section === "works") return renderWorks();
-    if (section === "sets") return renderSets();
+    if (section === "series") return renderSeries();
     if (section === "materials") return renderMaterials();
     if (section === "about") return renderAbout();
     return renderWallHome();
@@ -854,18 +786,18 @@ export default function ShowcaseWallBlock({ verseId: verseIdProp, ui = {}, data 
 
   // ── Top-level render ───────────────────────────────────────────────────
   return (
-    <section className="sw" data-recipe="showcase_wall" data-showcase-surface="true">
+    <section className="sw" data-recipe="showcase_wall" data-showcase-surface="true"
+      data-showcase-mode={isPublic ? "public" : "member"}>
       <div className="sw-body">
         {renderSpine()}
         <div className="sw-stagecol">
-          <div className="sw-scroll">
+          <div className="sw-scroll" ref={scrollRef}>
             <div className="sw-page">
               <div className="sw-wallplane">
                 <div className="sw-pad">{renderStage()}</div>
               </div>
             </div>
           </div>
-          {/* bottom wall-text caption bar (hidden on phone via CSS) */}
           <div className="sw-caption" data-role="caption-bar">
             <span className="now">Now showing</span>
             {captionWork ? (
@@ -876,7 +808,7 @@ export default function ShowcaseWallBlock({ verseId: verseIdProp, ui = {}, data 
               </>
             ) : <span className="mt">A gallery wall awaiting its first work.</span>}
             <span className="sp" />
-            <span className="mt">{stats.works} works · {stats.materials} {materialsLabel.toLowerCase()}</span>
+            <span className="mt">{stats.works} works{isPublic ? "" : ` · ${stats.materials} ${materialsLabel.toLowerCase()}`}</span>
           </div>
         </div>
       </div>
@@ -887,7 +819,8 @@ export default function ShowcaseWallBlock({ verseId: verseIdProp, ui = {}, data 
 
       {textNote ? (
         <div className="sw-note-scrim" onMouseDown={() => setTextNote(null)}>
-          <div className="sw-note" onMouseDown={(e) => e.stopPropagation()}>
+          <div className="sw-note" role="dialog" aria-modal="true" aria-label={textNote.title}
+            onMouseDown={(e) => e.stopPropagation()}>
             <div className="sw-note-head">
               <span>{textNote.title}</span>
               <button type="button" className="sw-iconbtn" onClick={() => setTextNote(null)} aria-label="Close note"><X size={15} strokeWidth={1.9} /></button>

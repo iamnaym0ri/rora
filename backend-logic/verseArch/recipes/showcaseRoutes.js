@@ -1,0 +1,245 @@
+import express from "express";
+
+import requireAuth from "../../middlewares/requireAuth.js";
+import optionalAuth from "../../middlewares/optionalAuth.js";
+import { uploadResource } from "../../middlewares/multer.js";
+import { rateLimitKeyed } from "../../shared/rateLimit.js";
+import { logger } from "../../shared/logger.js";
+import {
+  ShowcaseRuntimeError,
+  createShowcaseWork,
+  discardShowcaseWorkImage,
+  getPublicShowcaseWall,
+  getPublicShowcaseWork,
+  getPublicShowcaseWorkImage,
+  getShowcaseRuntimeProjection,
+  getShowcaseWork,
+  getShowcaseWorkImageAccess,
+  listShowcaseWorks,
+  mutateShowcaseWork,
+  resolveShowcaseRuntimeAuthority,
+  resolveShowcaseShare,
+  uploadShowcaseWorkImage,
+} from "./showcaseRuntimeService.js";
+
+const router = express.Router();
+
+function rateLimit(prefix, windowSec, limit) {
+  return async (req, res, next) => {
+    const userId = req.user?.id ?? req.session?.user?.id;
+    if (!userId) return next();
+    const { allowed } = await rateLimitKeyed({ key: `${prefix}:${userId}`, windowSec, limit });
+    if (!allowed) return res.status(429).json({ ok: false, error: "Too many requests", code: "RATE_LIMITED" });
+    return next();
+  };
+}
+
+// Anonymous public reads are rate limited by client address rather than user id,
+// since a public visitor has no account to key against.
+function publicRateLimit(prefix, windowSec, limit) {
+  return async (req, res, next) => {
+    const key = req.user?.id ? `u:${req.user.id}` : `a:${req.ip || "unknown"}`;
+    const { allowed } = await rateLimitKeyed({ key: `${prefix}:${key}`, windowSec, limit });
+    if (!allowed) return res.status(429).json({ ok: false, error: "Too many requests", code: "RATE_LIMITED" });
+    return next();
+  };
+}
+
+function sendFailure(res, err, context) {
+  if (err instanceof ShowcaseRuntimeError) {
+    return res.status(err.httpStatus).json({
+      ok: false,
+      error: err.message,
+      code: err.code,
+      ...(err.details ? { details: err.details } : {}),
+    });
+  }
+  logger.error({ err, context }, "Showcase runtime request failed");
+  return res.status(500).json({ ok: false, error: "Showcase request failed.", code: "SHOWCASE_INTERNAL_ERROR" });
+}
+
+// A resolved image is redirected to, never proxied and never cached by a shared
+// cache: the URL behind the gate is short-lived and viewer-scoped.
+function sendImageAccess(res, result, { publicScope }) {
+  res.set("Cache-Control", publicScope ? "private, max-age=60" : "private, no-store");
+  return res.redirect(302, result.access.url);
+}
+
+// ── Public boundary ──────────────────────────────────────────────────────────
+//
+// Declared FIRST and under a literal `/showcase/public` prefix so it can never
+// be shadowed by, or shadow, the `/:id/showcase/*` authenticated routes below.
+// `optionalAuth` means a signed-in visitor is recognised but nothing requires a
+// session, a membership or a Verse subaccount to read public work.
+
+router.get("/showcase/public/:slug/wall", optionalAuth, publicRateLimit("showcase-public", 60, 60), async (req, res) => {
+  try {
+    const wall = await getPublicShowcaseWall({
+      slug: req.params.slug,
+      limit: req.query.limit,
+      cursor: req.query.cursor,
+      series: req.query.series,
+    });
+    res.set("Cache-Control", "public, max-age=30");
+    return res.json({ ok: true, ...wall });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.public.wall");
+  }
+});
+
+router.get("/showcase/public/:slug/works/:workId", optionalAuth, publicRateLimit("showcase-public", 60, 60), async (req, res) => {
+  try {
+    const result = await getPublicShowcaseWork({ slug: req.params.slug, workId: req.params.workId });
+    res.set("Cache-Control", "public, max-age=30");
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.public.work");
+  }
+});
+
+router.get("/showcase/public/:slug/works/:workId/image", optionalAuth, publicRateLimit("showcase-public-media", 60, 240), async (req, res) => {
+  try {
+    const result = await getPublicShowcaseWorkImage({ slug: req.params.slug, workId: req.params.workId });
+    return sendImageAccess(res, result, { publicScope: true });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.public.work.image");
+  }
+});
+
+// ── Authenticated boundary ───────────────────────────────────────────────────
+
+router.get("/:id/showcase/runtime", requireAuth, rateLimit("showcase-read", 60, 120), async (req, res) => {
+  try {
+    const runtime = await getShowcaseRuntimeProjection({ verseId: req.params.id, userId: req.user?.id });
+    res.set("Cache-Control", "private, no-store");
+    return res.json({ ok: true, runtime });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.runtime");
+  }
+});
+
+router.get("/:id/showcase/works", requireAuth, rateLimit("showcase-read", 60, 120), async (req, res) => {
+  try {
+    const context = await resolveShowcaseRuntimeAuthority({ verseId: req.params.id, userId: req.user?.id });
+    const result = await listShowcaseWorks(context, {
+      series: req.query.series,
+      limit: req.query.limit,
+      cursor: req.query.cursor,
+    });
+    res.set("Cache-Control", "private, no-store");
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.works.list");
+  }
+});
+
+router.get("/:id/showcase/works/:workId", requireAuth, rateLimit("showcase-read", 60, 120), async (req, res) => {
+  try {
+    const context = await resolveShowcaseRuntimeAuthority({ verseId: req.params.id, userId: req.user?.id });
+    const work = await getShowcaseWork(context, req.params.workId);
+    res.set("Cache-Control", "private, no-store");
+    return res.json({ ok: true, work });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.works.get");
+  }
+});
+
+router.get("/:id/showcase/works/:workId/image", requireAuth, rateLimit("showcase-media", 60, 240), async (req, res) => {
+  try {
+    const context = await resolveShowcaseRuntimeAuthority({ verseId: req.params.id, userId: req.user?.id });
+    const result = await getShowcaseWorkImageAccess(context, req.params.workId);
+    return sendImageAccess(res, result, { publicScope: false });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.works.image");
+  }
+});
+
+router.post("/:id/showcase/works", requireAuth, rateLimit("showcase-write", 60, 20), async (req, res) => {
+  try {
+    const result = await createShowcaseWork({ verseId: req.params.id, userId: req.user?.id, body: req.body });
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.works.create");
+  }
+});
+
+router.patch("/:id/showcase/works/:workId", requireAuth, rateLimit("showcase-write", 60, 20), async (req, res) => {
+  try {
+    const result = await mutateShowcaseWork({
+      verseId: req.params.id, userId: req.user?.id, workId: req.params.workId,
+      operation: "edit", body: req.body,
+    });
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.works.edit");
+  }
+});
+
+router.post("/:id/showcase/works/:workId/feature", requireAuth, rateLimit("showcase-write", 60, 30), async (req, res) => {
+  try {
+    const result = await mutateShowcaseWork({
+      verseId: req.params.id, userId: req.user?.id, workId: req.params.workId,
+      operation: "feature", body: req.body,
+    });
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.works.feature");
+  }
+});
+
+// Main Work media intake. `uploadResource` already bounds this to ONE file, a
+// 12MB ceiling and Resource Core's image MIME allowlist, which is what closes
+// the old "ten files, video types accepted" gap on the generic post route.
+router.post(
+  "/:id/showcase/media",
+  requireAuth,
+  rateLimit("showcase-media-write", 60, 30),
+  uploadResource.single("file"),
+  async (req, res) => {
+    try {
+      const result = await uploadShowcaseWorkImage({
+        verseId: req.params.id,
+        userId: req.user?.id,
+        file: req.file || null,
+        idempotencyKey: req.body?.idempotencyKey,
+      });
+      return res.json({ ok: true, ...result });
+    } catch (err) {
+      return sendFailure(res, err, "showcase.media.upload");
+    }
+  },
+);
+
+router.delete("/:id/showcase/media/:resourceId", requireAuth, rateLimit("showcase-media-write", 60, 30), async (req, res) => {
+  try {
+    const result = await discardShowcaseWorkImage({
+      verseId: req.params.id, userId: req.user?.id, resourceId: req.params.resourceId,
+    });
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.media.discard");
+  }
+});
+
+// Share is a server action, not an acknowledgement: it returns the canonical
+// link AND states whether that link is genuinely publicly readable. The setup
+// task is persisted here, as the outcome of producing a real link.
+router.post("/:id/showcase/share", requireAuth, rateLimit("showcase-write", 60, 30), async (req, res) => {
+  try {
+    const keys = req.body && typeof req.body === "object" ? Object.keys(req.body) : [];
+    if (keys.some((key) => !new Set(["target", "workId"]).has(key))) {
+      throw new ShowcaseRuntimeError("SHOWCASE_SHARE_INVALID", "Invalid share request.", 400);
+    }
+    const result = await resolveShowcaseShare({
+      verseId: req.params.id,
+      userId: req.user?.id,
+      target: req.body?.target || "wall",
+      workId: req.body?.workId ?? null,
+    });
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.share");
+  }
+});
+
+export default router;

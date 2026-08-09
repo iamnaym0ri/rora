@@ -154,7 +154,11 @@
 .sw-art .ov { position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: space-between; padding: 10px; opacity: 0; transition: .18s; pointer-events: none; }
 .sw-frame:hover .sw-art .ov, .sw-feat:hover .sw-art .ov { opacity: 1; }
 .sw-art .ov.always { opacity: 1; }
-.sw-art .ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--faint); background: linear-gradient(180deg,#141418,#0c0c0f); }
+.sw-art .ph { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 8px; color: var(--faint); background: linear-gradient(180deg,#141418,#0c0c0f); }
+/* Explicit "this image is unavailable" copy for a moderated, removed, or
+   not-yet-migrated protected work image — the calm state that replaces both a
+   broken picture and a leaked URL. */
+.sw-art .ph .sw-art-note { max-width: 26ch; padding: 0 12px; font-size: 11px; line-height: 1.4; text-align: center; color: var(--dim); }
 
 .sw-frame { cursor: pointer; transition: .18s; position: relative; width: 100%; border: none; background: none; padding: 0; text-align: left; color: inherit; font: inherit; display: block; }
 .sw-frame.hung { padding-top: 18px; }

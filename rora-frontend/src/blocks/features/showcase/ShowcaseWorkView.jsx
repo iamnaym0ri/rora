@@ -12,7 +12,7 @@ import {
   ArrowLeft, Share2, PencilLine, Star, FileText, File, Link2, Newspaper,
   Image as ImageIcon, ExternalLink, Lock, Users,
 } from "lucide-react";
-import { resolveMediaUrl } from "./showcaseMedia.js";
+import { workImageSizing, workImageSrc, workImageUnavailableReason } from "./showcaseImage.js";
 import { mediumYearLine, formatWorkDate } from "./showcaseWork.js";
 
 const TYPE_ICON = { pdf: FileText, file: File, link: Link2, text: Newspaper, image: ImageIcon };
@@ -46,7 +46,9 @@ export default function ShowcaseWorkView({
   work,
   resources = [],
   resourcesLoading = false,
-  canManage = false,
+  canEdit = false,
+  canFeature = false,
+  showVisibility = false,
   materialsLabel = "Materials",
   onBack,
   onShare,
@@ -56,7 +58,8 @@ export default function ShowcaseWorkView({
   backLabel = "Back to wall",
 }) {
   if (!work) return null;
-  const hero = work.coverUrl || work.mediaUrls?.[0] || "";
+  const heroSrc = workImageSrc(work.image);
+  const heroUnavailable = workImageUnavailableReason(work.image);
   const isPublic = String(work.visibility || "public") === "public";
 
   return (
@@ -66,7 +69,7 @@ export default function ShowcaseWorkView({
           <ArrowLeft size={15} strokeWidth={1.9} /> {backLabel}
         </button>
         <span className="sp" />
-        {canManage && onToggleFeature ? (
+        {canFeature && onToggleFeature ? (
           <button
             type="button"
             className={`sw-ghostbtn${work.featured ? " on" : ""}`}
@@ -77,13 +80,16 @@ export default function ShowcaseWorkView({
             {work.featured ? "Featured" : "Feature"}
           </button>
         ) : null}
-        {canManage && onEdit ? (
+        {canEdit && onEdit ? (
           <button type="button" className="sw-ghostbtn" onClick={() => onEdit(work)}>
             <PencilLine size={13} strokeWidth={1.8} /> Edit
           </button>
         ) : null}
-        {isPublic && onShare ? (
-          <button type="button" className="sw-ghostbtn" onClick={() => onShare(work)}>
+        {/* A Members/Private work still gets a link; the server states plainly
+            whether it is publicly readable, and a share never grants access. */}
+        {onShare ? (
+          <button type="button" className="sw-ghostbtn" onClick={() => onShare(work)}
+            title={isPublic ? "Copy a public link" : "Copy a link — the recipient still needs access"}>
             <Share2 size={13} strokeWidth={1.8} /> Share
           </button>
         ) : null}
@@ -94,10 +100,15 @@ export default function ShowcaseWorkView({
           <div className="sw-wv-frame">
             <div className="matte">
               <div className="sw-art">
-                {hero ? (
-                  <img src={resolveMediaUrl(hero)} alt={work.title} loading="lazy" />
+                {heroSrc ? (
+                  <img src={heroSrc} alt={work.title} loading="lazy" {...workImageSizing(work.image)} />
                 ) : (
-                  <div className="ph"><ImageIcon size={30} strokeWidth={1.4} /></div>
+                  // A removed, moderated or not-yet-migrated protected image is
+                  // an explicit calm state, never a broken picture.
+                  <div className="ph">
+                    <ImageIcon size={30} strokeWidth={1.4} aria-hidden="true" />
+                    {heroUnavailable ? <span className="sw-art-note">{heroUnavailable}</span> : null}
+                  </div>
                 )}
               </div>
             </div>
@@ -119,7 +130,7 @@ export default function ShowcaseWorkView({
             <Spec k="Dimensions" v={work.dimensions} />
             <Spec k="Process" v={work.processNote} />
             <Spec k="Published" v={formatWorkDate(work.publishedAt)} />
-            {canManage && !isPublic ? (
+            {showVisibility && !isPublic ? (
               <div className="sw-wv-spec">
                 <span className="k">Visibility</span>
                 <span className="v"><VisibilityTag visibility={work.visibility} /></span>

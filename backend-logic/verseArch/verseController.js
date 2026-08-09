@@ -70,6 +70,7 @@ import channelHubDockRoutes from "./channelHub/dock/dockRoutes.js";
 // Read-only in Pass 1; the patch and member-action dispatch join it in Pass 2.
 import channelHubProfileRoutes from "./channelHub/profile/profileRoutes.js";
 import readerRoutes from "./recipes/readerRoutes.js";
+import showcaseRoutes from "./recipes/showcaseRoutes.js";
 
 function rateLimit(prefix, windowSec, limit) {
   return async (req, res, next) => {
@@ -86,6 +87,12 @@ const router = express.Router();
 // Reader canonical runtime: bounded work reads and owner-only typed work
 // mutations. Mounted before generic/catch-all routes.
 router.use("/", readerRoutes);
+
+// Showcase Wall canonical runtime: the recipe read model, owner-only typed work
+// mutations, Resource-owned work media, and the genuinely anonymous public wall
+// boundary. Mounted before generic/catch-all routes for the same reason Reader
+// is — a recipe route must never be resolved by the generic post/feed handlers.
+router.use("/", showcaseRoutes);
 
 // R2 wall projection is isolated behind its explicit recipe-scoped path. The
 // controller/service own recipe and actor authorization; no frontend consumes

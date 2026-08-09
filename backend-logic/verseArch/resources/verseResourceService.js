@@ -28,6 +28,7 @@ import {
 import { recordOwnerAuditEvent } from "../controlPlane/ownerAuditService.js";
 import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";
 import * as model from "./verseResourceModel.js";
+import { readImageIntrinsics } from "./imageIntrinsics.js";
 import {
   getResourceTypeDef,
   isKnownResourceType,
@@ -88,15 +89,53 @@ export const __deps = {
   deleteResourceObject,
 };
 
-const PROFILE_IMAGE_SLOTS = Object.freeze({
-  avatar: "avatar.sq",
-  banner: "banner.wide",
+// ─── Managed image intake adapters ──────────────────────────────────────────
+//
+// One staged→bound→discard lifecycle, parameterised by the recipe authority that
+// owns the bytes. Channel Hub / Reader profile media was the first caller and
+// keeps byte-identical behaviour (same authority string, same slot vocabulary,
+// same deterministic intake id namespace). Showcase Wall reuses the SAME
+// machinery for a Work's main image instead of growing a second Resource Core:
+// the only per-authority differences are the slot→rendition vocabulary, the
+// storage folder and the default row title.
+const MANAGED_IMAGE_ADAPTERS = Object.freeze({
+  "channel_hub.profile": Object.freeze({
+    slots: Object.freeze({ avatar: "avatar.sq", banner: "banner.wide" }),
+    folder: "profile",
+    slotField: "profileSlot",
+    title: (slot) => (slot === "avatar" ? "Profile avatar" : "Profile banner"),
+  }),
+  // gallery_showcase.showcase_wall main Work media. The Resource is created
+  // PRIVATE and Verse-scoped; the Work's own visibility is what the Showcase
+  // media gate enforces at read time, so changing a Work between Public and
+  // Private never has to move bytes between buckets.
+  "gallery_showcase.work": Object.freeze({
+    slots: Object.freeze({ main: "work.main" }),
+    folder: "showcase",
+    slotField: "showcaseSlot",
+    title: () => "Showcase work image",
+  }),
 });
+
+const PROFILE_AUTHORITY = "channel_hub.profile";
+export const SHOWCASE_WORK_IMAGE_AUTHORITY = "gallery_showcase.work";
+export const SHOWCASE_WORK_IMAGE_RENDITION = "work.main";
+
+/** Every rendition key any managed-image adapter can emit. */
+const MANAGED_RENDITION_KEYS = new Set(
+  Object.values(MANAGED_IMAGE_ADAPTERS).flatMap((adapter) => Object.values(adapter.slots)),
+);
+
+function managedAdapter(authority) {
+  return MANAGED_IMAGE_ADAPTERS[String(authority || PROFILE_AUTHORITY)] || null;
+}
+
+const PROFILE_IMAGE_SLOTS = MANAGED_IMAGE_ADAPTERS[PROFILE_AUTHORITY].slots;
 const PROFILE_INTAKE_KEY = /^[A-Za-z0-9_-]{8,64}$/;
 
-function profileIntakeResourceId({ verseId, userId, subaccountId, idempotencyKey }) {
+function profileIntakeResourceId({ verseId, userId, subaccountId, idempotencyKey, authority = PROFILE_AUTHORITY }) {
   const hex = crypto.createHash("sha256")
-    .update(`channel_hub.profile\0${verseId}\0${userId}\0${subaccountId}\0${idempotencyKey}`, "utf8")
+    .update(`${authority}\0${verseId}\0${userId}\0${subaccountId}\0${idempotencyKey}`, "utf8")
     .digest("hex")
     .slice(0, 32)
     .split("");
@@ -117,13 +156,15 @@ function profileImageDescriptor({ verseId, resourceId, renditionKey }) {
   };
 }
 
-function isMatchingProfileIntake(row, loaded, { normalizedSlot, fileFingerprint }) {
+function isMatchingProfileIntake(row, loaded, { normalizedSlot, fileFingerprint, authority = PROFILE_AUTHORITY }) {
+  const adapter = managedAdapter(authority);
   const metadata = row?.metadata && typeof row.metadata === "object" ? row.metadata : {};
   return row
+    && adapter
     && String(row.resource_type) === "image"
     && String(row.status) === "active"
-    && String(metadata.authority || "") === "channel_hub.profile"
-    && String(metadata.profileSlot || "") === normalizedSlot
+    && String(metadata.authority || "") === String(authority)
+    && String(metadata[adapter.slotField] || "") === normalizedSlot
     && String(row.checksum || "") === fileFingerprint
     && Number(row.created_by_user_id) === Number(loaded.context.userId)
     && Number(row.created_by_subaccount_id) === Number(loaded.context.subaccountId);
@@ -475,17 +516,142 @@ export async function getResourceAccess(ctxInput, resourceId, db = supabase) {
   };
 }
 
-function normalizeProfileImageDescriptor(input) {
+/**
+ * Ephemeral access to a managed image whose read authorization was already
+ * proven by the owning recipe.
+ *
+ * This is the one adapter that does NOT consult Verse membership, and it exists
+ * for exactly one shape of caller: a recipe runtime that owns an object whose
+ * own visibility rules are stricter or broader than Resource membership. Showcase
+ * is the motivating case — a PUBLIC Work must be viewable by an anonymous
+ * visitor, and a PRIVATE Work must be refused even to an active member, so the
+ * Work row (not the Resource row) is the authority.
+ *
+ * The contract on the caller is absolute: it MUST have already resolved that
+ * this viewer may see the object referencing `resourceId`. What this function
+ * still enforces on its own, every time:
+ *
+ *   · the Resource belongs to the exact Verse;
+ *   · it is an image created under the expected recipe `authority`;
+ *   · it is active and moderation-clean (a removed/moderated image goes dark
+ *     without disclosing why);
+ *   · the returned URL is minted now and short-lived — no permanent public URL,
+ *     bucket, object key or token is ever returned.
+ */
+export async function resolveDelegatedImageAccess(
+  { verseId, resourceId, authority = PROFILE_AUTHORITY },
+  db = supabase,
+) {
+  const vid = coerceId(verseId);
+  if (vid == null || !resourceId || !managedAdapter(authority)) {
+    return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  }
+  const row = await model.getResourceById({ resourceId: String(resourceId), verseId: vid }, db);
+  const metadata = row?.metadata && typeof row.metadata === "object" ? row.metadata : {};
+  if (!row
+      || String(row.resource_type) !== "image"
+      || String(metadata.authority || "") !== String(authority)
+      || String(row.status) !== "active"
+      || String(row.moderation_status || "clean") !== "clean") {
+    return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  }
+
+  const accessMode = normalizeAccessMode(row.storage_access_mode, "public");
+  if (accessMode !== "private") {
+    const publicUrl = row.storage_public_url || null;
+    if (!publicUrl) return fail("FILE_UNAVAILABLE", "this file has no stored object", 404);
+    return {
+      ok: true,
+      access: { mode: "public", url: publicUrl, expiresAt: null, expiresInSeconds: null,
+        mimeType: row.mime_type || null, originalFilename: null },
+      intrinsics: managedImageIntrinsics(metadata),
+    };
+  }
+
+  const bucket = row.storage_bucket || null;
+  const objectKey = row.storage_object_key || null;
+  if (!bucket || !objectKey) return fail("FILE_UNAVAILABLE", "this file has no stored object", 404);
+  const signed = await __deps.createResourceSignedUrl({
+    bucket, objectKey, expiresInSeconds: RESOURCE_SIGNED_URL_TTL_SECONDS,
+  });
+  if (!signed.ok || !signed.url) {
+    return fail("SIGNED_URL_FAILED", "could not create a signed access link for this file", 502);
+  }
+  return {
+    ok: true,
+    access: {
+      mode: "private",
+      url: signed.url,
+      expiresAt: signed.expiresAt,
+      expiresInSeconds: signed.expiresInSeconds,
+      mimeType: row.mime_type || null,
+      originalFilename: null,
+    },
+    intrinsics: managedImageIntrinsics(metadata),
+  };
+}
+
+/** Intrinsic pixel size recorded at intake, or nulls when it was unreadable. */
+function managedImageIntrinsics(metadata) {
+  const width = Number(metadata?.width);
+  const height = Number(metadata?.height);
+  return {
+    width: Number.isSafeInteger(width) && width > 0 ? width : null,
+    height: Number.isSafeInteger(height) && height > 0 ? height : null,
+  };
+}
+
+/**
+ * Batch existence/intrinsics probe for managed images the caller already proved
+ * the viewer may see. Returns one entry per requested id that resolves; ids that
+ * are missing, foreign, moderated or removed are simply absent, so a wall can
+ * render an "unavailable" tombstone without learning why.
+ */
+export async function describeDelegatedImages(
+  { verseId, resourceIds, authority = PROFILE_AUTHORITY },
+  db = supabase,
+) {
+  const vid = coerceId(verseId);
+  const ids = [...new Set((Array.isArray(resourceIds) ? resourceIds : [])
+    .map((id) => String(id || "").trim().toLowerCase())
+    .filter(Boolean))];
+  if (vid == null || !ids.length || !managedAdapter(authority)) return new Map();
+  const rows = await model.listResourcesForVerse({
+    verseId: vid,
+    statuses: ["active"],
+    includeRemoved: false,
+    resourceIds: ids,
+    limit: ids.length,
+  }, db);
+  const out = new Map();
+  for (const row of rows || []) {
+    const metadata = row?.metadata && typeof row.metadata === "object" ? row.metadata : {};
+    if (String(row.resource_type) !== "image") continue;
+    if (String(metadata.authority || "") !== String(authority)) continue;
+    if (String(row.moderation_status || "clean") !== "clean") continue;
+    out.set(String(row.id).toLowerCase(), {
+      resourceId: String(row.id),
+      mimeType: row.mime_type || null,
+      sizeBytes: Number.isFinite(Number(row.size_bytes)) ? Number(row.size_bytes) : null,
+      ...managedImageIntrinsics(metadata),
+    });
+  }
+  return out;
+}
+
+function normalizeProfileImageDescriptor(input, authority = PROFILE_AUTHORITY) {
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const adapter = managedAdapter(authority);
+  if (!adapter) return null;
   const resourceId = typeof input.resourceId === "string" ? input.resourceId.trim().toLowerCase() : "";
   const renditionKey = typeof input.renditionKey === "string" ? input.renditionKey.trim() : "";
-  if (!resourceId || !Object.values(PROFILE_IMAGE_SLOTS).includes(renditionKey)) return null;
+  if (!resourceId || !Object.values(adapter.slots).includes(renditionKey)) return null;
   return { resourceId, renditionKey };
 }
 
-async function loadProfileImageRows({ loaded, descriptors, db, requireOwned }) {
+async function loadProfileImageRows({ loaded, descriptors, db, requireOwned, authority = PROFILE_AUTHORITY }) {
   const normalized = (Array.isArray(descriptors) ? descriptors : [])
-    .map(normalizeProfileImageDescriptor)
+    .map((entry) => normalizeProfileImageDescriptor(entry, authority))
     .filter(Boolean);
   if (normalized.length !== (Array.isArray(descriptors) ? descriptors.length : 0)) {
     return fail("INVALID_PROFILE_RESOURCE", "invalid profile image descriptor", 422);
@@ -504,7 +670,7 @@ async function loadProfileImageRows({ loaded, descriptors, db, requireOwned }) {
   const ordered = [];
   for (const descriptor of normalized) {
     const row = byId.get(descriptor.resourceId);
-    const profileOwned = String(row?.metadata?.authority || "") === "channel_hub.profile"
+    const profileOwned = String(row?.metadata?.authority || "") === String(authority)
       && Number(row?.created_by_subaccount_id) === Number(loaded.context.subaccountId)
       && Number(row?.created_by_user_id) === Number(loaded.context.userId);
     if (
@@ -521,13 +687,13 @@ async function loadProfileImageRows({ loaded, descriptors, db, requireOwned }) {
 }
 
 /** Validate stable profile descriptors without minting or exposing a URL. */
-export async function validateProfileImageResources(ctxInput, descriptors, db = supabase) {
+export async function validateProfileImageResources(ctxInput, descriptors, db = supabase, { authority = PROFILE_AUTHORITY } = {}) {
   const loaded = await loadContext({ ...ctxInput, db });
   if (!loaded.ok) return loaded;
   if (!loaded.context.isMember || !loaded.context.subaccountId) {
     return fail("FORBIDDEN", "active membership required", 403);
   }
-  const result = await loadProfileImageRows({ loaded, descriptors, db, requireOwned: true });
+  const result = await loadProfileImageRows({ loaded, descriptors, db, requireOwned: true, authority });
   if (!result.ok) return result;
   return {
     ok: true,
@@ -543,7 +709,7 @@ export async function validateProfileImageResources(ctxInput, descriptors, db = 
  */
 export async function commitProfileImageResourceChange(
   ctxInput,
-  { descriptor = null, previousResourceId = null, slot = "avatar" } = {},
+  { descriptor = null, previousResourceId = null, slot = "avatar", authority = PROFILE_AUTHORITY } = {},
   db = supabase,
 ) {
   const loaded = await loadContext({ ...ctxInput, db });
@@ -559,6 +725,7 @@ export async function commitProfileImageResourceChange(
       descriptors: [descriptor],
       db,
       requireOwned: true,
+      authority,
     });
     if (!validated.ok) return validated;
     [nextRow] = validated.rows;
@@ -592,7 +759,7 @@ export async function commitProfileImageResourceChange(
     const ownedProfileImage = previous
       && String(previous.resource_type) === "image"
       && String(previous.status) === "active"
-      && String(metadata.authority || "") === "channel_hub.profile"
+      && String(metadata.authority || "") === String(authority)
       && Number(previous.created_by_user_id) === Number(loaded.context.userId)
       && Number(previous.created_by_subaccount_id) === Number(loaded.context.subaccountId);
     if (ownedProfileImage) {
@@ -617,10 +784,10 @@ export async function commitProfileImageResourceChange(
  * object path, public URL, or signed URL. The gate re-checks access immediately
  * before redirecting to Resource Core's ephemeral access result.
  */
-export async function resolveProfileImageRenditions(ctxInput, descriptors, db = supabase) {
+export async function resolveProfileImageRenditions(ctxInput, descriptors, db = supabase, { authority = PROFILE_AUTHORITY } = {}) {
   const loaded = await loadContext({ ...ctxInput, db });
   if (!loaded.ok) return loaded;
-  const result = await loadProfileImageRows({ loaded, descriptors, db, requireOwned: false });
+  const result = await loadProfileImageRows({ loaded, descriptors, db, requireOwned: false, authority });
   if (!result.ok) return result;
   return {
     ok: true,
@@ -636,7 +803,7 @@ export async function resolveProfileImageRenditions(ctxInput, descriptors, db = 
 /** Member-owned profile intake, implemented as a narrow Resource Core adapter. */
 export async function createProfileImageResource(
   ctxInput,
-  { slot, file, idempotencyKey } = {},
+  { slot, file, idempotencyKey, authority = PROFILE_AUTHORITY } = {},
   db = supabase,
 ) {
   const loaded = await loadContext({ ...ctxInput, db });
@@ -644,8 +811,10 @@ export async function createProfileImageResource(
   if (!loaded.context.isMember || !loaded.context.subaccountId) {
     return fail("FORBIDDEN", "active membership required", 403);
   }
+  const adapter = managedAdapter(authority);
+  if (!adapter) return fail("INVALID_PROFILE_SLOT", "managed image authority is invalid", 422);
   const normalizedSlot = String(slot || "").trim().toLowerCase();
-  const renditionKey = PROFILE_IMAGE_SLOTS[normalizedSlot];
+  const renditionKey = adapter.slots[normalizedSlot];
   if (!renditionKey) return fail("INVALID_PROFILE_SLOT", "profile image slot is invalid", 422);
   if (!file) return fail("FILE_REQUIRED", "profile images require an uploaded file", 422);
   if (!isMimeAllowedForType("image", file.mimetype)) {
@@ -667,10 +836,11 @@ export async function createProfileImageResource(
     userId: loaded.context.userId,
     subaccountId: loaded.context.subaccountId,
     idempotencyKey: intakeKey,
+    authority,
   });
   const prior = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
   if (prior) {
-    if (!isMatchingProfileIntake(prior, loaded, { normalizedSlot, fileFingerprint })) {
+    if (!isMatchingProfileIntake(prior, loaded, { normalizedSlot, fileFingerprint, authority })) {
       return fail("IDEMPOTENCY_KEY_REUSED", "profile upload key was already used", 409);
     }
     return {
@@ -686,24 +856,28 @@ export async function createProfileImageResource(
       file,
       accessMode: "private",
       verseId: loaded.verseId,
-      folder: `verse/${loaded.verseId}/resources/profile`,
+      folder: `verse/${loaded.verseId}/resources/${adapter.folder}`,
     });
   } catch (err) {
     logger.error({ err, verseId: loaded.verseId, context: "createProfileImageResource.upload" }, "profile resource upload failed");
     return fail(err?.code === "PRIVATE_STORAGE_UNAVAILABLE" ? err.code : "UPLOAD_FAILED", "could not store profile image", 502);
   }
 
+  const intrinsics = readImageIntrinsics(file.buffer);
   const built = await buildResourceRow({
     loaded,
     value: {
       resource_type: "image",
-      title: normalizedSlot === "avatar" ? "Profile avatar" : "Profile banner",
+      title: adapter.title(normalizedSlot),
       description: null,
       visibility: "members",
       metadata: {
-        authority: "channel_hub.profile",
-        profileSlot: normalizedSlot,
+        authority,
+        [adapter.slotField]: normalizedSlot,
         bindingStatus: "staged",
+        // Intrinsic pixel size, read from the uploaded header. Recorded once at
+        // intake so any surface can reserve the right box before the bytes land.
+        ...(intrinsics ? { width: intrinsics.width, height: intrinsics.height } : {}),
       },
     },
     storage,
@@ -721,7 +895,7 @@ export async function createProfileImageResource(
     // after cleaning this request's private object and replay only an exact
     // actor/slot/file match; every other collision is a typed rejection.
     const winner = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
-    if (isMatchingProfileIntake(winner, loaded, { normalizedSlot, fileFingerprint })) {
+    if (isMatchingProfileIntake(winner, loaded, { normalizedSlot, fileFingerprint, authority })) {
       return {
         ok: true,
         replayed: true,
@@ -735,7 +909,7 @@ export async function createProfileImageResource(
     verseId: loaded.verseId,
     context: loaded.context,
     resource: inserted.resource,
-    extra: { adapter: "channel_hub.profile", profileSlot: normalizedSlot },
+    extra: { adapter: authority, [adapter.slotField]: normalizedSlot },
   });
   return {
     ok: true,
@@ -754,7 +928,7 @@ export async function createProfileImageResource(
  * public result and again by the conditional UPDATE that wins the cleanup
  * claim. A concurrent save therefore wins safely and leaves the bound bytes.
  */
-export async function discardProfileImageResource(ctxInput, resourceId, db = supabase) {
+export async function discardProfileImageResource(ctxInput, resourceId, db = supabase, { authority = PROFILE_AUTHORITY } = {}) {
   const loaded = await loadContext({ ...ctxInput, db });
   if (!loaded.ok) return loaded;
   if (!loaded.context.isMember || !loaded.context.subaccountId) {
@@ -765,7 +939,7 @@ export async function discardProfileImageResource(ctxInput, resourceId, db = sup
   const metadata = row?.metadata && typeof row.metadata === "object" ? row.metadata : {};
   const ownedStagedProfileImage = row
     && String(row.resource_type) === "image"
-    && String(metadata.authority || "") === "channel_hub.profile"
+    && String(metadata.authority || "") === String(authority)
     && String(metadata.bindingStatus || "") === "staged"
     && Number(row.created_by_user_id) === Number(loaded.context.userId)
     && Number(row.created_by_subaccount_id) === Number(loaded.context.subaccountId)
@@ -781,6 +955,7 @@ export async function discardProfileImageResource(ctxInput, resourceId, db = sup
       userId: loaded.context.userId,
       subaccountId: loaded.context.subaccountId,
       metadata,
+      authority,
     }, db);
     if (!row) {
       return fail("PROFILE_RESOURCE_ALREADY_BOUND", "profile image is no longer staged", 409);
@@ -811,13 +986,13 @@ export async function discardProfileImageResource(ctxInput, resourceId, db = sup
     verseId: loaded.verseId,
     context: loaded.context,
     resource: row,
-    extra: { adapter: "channel_hub.profile", cleanupStatus },
+    extra: { adapter: authority, cleanupStatus },
   });
   return { ok: true, discarded: true, cleanupStatus };
 }
 
 export async function getProfileImageRenditionAccess(ctxInput, resourceId, renditionKey, db = supabase) {
-  if (!Object.values(PROFILE_IMAGE_SLOTS).includes(String(renditionKey || ""))) {
+  if (!MANAGED_RENDITION_KEYS.has(String(renditionKey || ""))) {
     return fail("RENDITION_NOT_FOUND", "rendition not found", 404);
   }
   const resource = await getResource(ctxInput, resourceId, db);

@@ -30,15 +30,22 @@ function has(label, source, ...needles) {
   else { failed += 1; failures.push(`✗ ${label}`); }
 }
 
-// Helper module is imported into the service.
-has("verseService imports showcase helper",
+// Helper module is imported into the service. After the logical closure the
+// service keeps only the READ-side helpers: normalization, same-Verse Resource
+// resolution and Feed V2 forcing moved to the canonical Showcase runtime, which
+// is now the only Work writer.
+has("verseService imports showcase read helpers",
   verseService,
   'from "./recipes/showcaseMetadata.js"',
-  "normalizeShowcaseMetadata",
-  "resolveShowcaseResourceIds",
   "projectShowcaseMetadata",
-  "isShowcaseManifest",
-  "SHOWCASE_FEED_V2");
+  "isShowcaseManifest");
+
+has("verseService imports the canonical Showcase authority",
+  verseService,
+  'from "./recipes/showcaseRuntimeService.js"',
+  "resolveShowcaseRuntimeAuthority",
+  "ShowcaseRuntimeError",
+  "async function resolveShowcasePublicationAuthority(");
 
 // Server-side guard exists and reads the persisted manifest (not client input).
 has("verseService defines isShowcaseVerseContext guard via ensureManifest",
@@ -47,25 +54,39 @@ has("verseService defines isShowcaseVerseContext guard via ensureManifest",
   "ensureManifest(ctx)",
   "isShowcaseManifest(manifest)");
 
-// Create path: reads meta.showcase ONLY behind the guard, normalizes, resolves
-// same-verse resources, and persists under metadata.showcase + forced Feed V2.
-has("create path is guarded + persists showcase",
+// RULE TRANSITION (Showcase logical closure): the generic aesthetic post routes
+// used to BE the Showcase Work writer, so the previous assertions here required
+// them to normalize and persist `metadata.showcase`. That is exactly the defect
+// SW-R02/R03/R04 described — membership reached publication, recipe identity was
+// optional, and a generic update could erase a Work. The rule is now inverted:
+// a Showcase Verse must have ONE reachable Work writer, the typed route, and the
+// generic path must refuse. These assertions encode the new rule.
+has("generic create path refuses Showcase and states the authority",
   verseService,
-  "meta.showcase",
   "await isShowcaseVerseContext(ctx)",
-  "normalizeShowcaseMetadata(rawShowcaseCreate",
-  "resolveShowcaseResourceIds",
-  "showcase: showcaseMeta",
-  "showcaseMeta ? SHOWCASE_FEED_V2 : {}");
+  "resolveShowcasePublicationAuthority({ verseId: numericVerseId, userId })",
+  "Only the Showcase owner can publish works.",
+  "SHOWCASE_TYPED_MUTATION_REQUIRED");
 
-// Update path: merge-preserves existing metadata.showcase + siblings behind the
-// guard, and an absent meta.showcase does not enter this branch.
-has("update path merge-preserves showcase under guard",
+has("generic update path refuses Showcase and states the authority",
   verseService,
-  "normalizeShowcaseMetadata(rawShowcaseUpdate",
-  "existingShowcase",
-  "...existingMetadataForShowcase, showcase: showcaseUpdateMeta",
-  "showcaseUpdateMeta ? SHOWCASE_FEED_V2 : {}");
+  "Only the Showcase owner can edit works.",
+  "Showcase works must be changed through the typed Showcase mutation route.");
+
+// Showcase metadata outside a Showcase Verse is a typed rejection on BOTH generic
+// paths, so a stray `meta.showcase` can never be persisted anywhere else.
+has("showcase metadata outside a Showcase Verse is rejected",
+  verseService,
+  "SHOWCASE_CONTEXT_REQUIRED",
+  "Showcase metadata is only valid in an active Showcase Verse.");
+
+// The generic writers can no longer construct Showcase metadata at all.
+const genericShowcaseWriterGone =
+  !verseService.includes("showcase: showcaseMeta")
+  && !verseService.includes("showcase: showcaseUpdateMeta")
+  && !verseService.includes("normalizeShowcaseMetadata(");
+if (genericShowcaseWriterGone) passed += 1;
+else { failed += 1; failures.push("✗ generic post writers still build Showcase metadata"); }
 
 // Feed list projection: showcase verses get the batch enrichment.
 has("feed list enriches showcase verses",

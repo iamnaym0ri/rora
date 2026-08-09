@@ -66,10 +66,13 @@ export function buildCommands(ctx) {
   });
   out.push({
     id: "showcase:open-sets",
-    label: "Open sets & series",
-    description: "Jump to the works grouped into series — the rooms of this showing.",
+    label: "Open series",
+    // A series is a bounded label on each work, not a room, board, or
+    // separately-managed collection. The action key stays `open-sets` so the
+    // seven bounded Command actions are unchanged; only the false promise goes.
+    description: "Jump to the works grouped by series name.",
     group: GROUP_KEYS.RECIPE,
-    keywords: ["sets", "series", "collections", "rooms", "groups", "lanes"],
+    keywords: ["series", "sets", "groups", "grouping"],
     ...WALL("open-sets"),
     enabled: true,
     source: COMMAND_SOURCE.RECIPE,

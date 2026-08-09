@@ -19,6 +19,7 @@ import SpotifyConnectorCallback from './pages/SpotifyConnectorCallback.jsx';
 import InviteAcceptPage from './pages/InviteAcceptPage.jsx';
 import ShareLandingPage from './pages/ShareLandingPage.jsx';
 import VersePreviewRoute from './pages/VersePreviewRoute.jsx';
+import ShowcasePublicPage from './pages/ShowcasePublicPage.jsx';
 import ProfileRouteEntry from './pages/ProfileRouteEntry.jsx';
 import OwnProfileRedirect from './main/components/OwnProfileRedirect.jsx';
 import { MainFeedRoute, MainMessagesRoute, MainOverviewRoute, MainVersesRoute } from './main/MainContent.jsx';
@@ -39,6 +40,11 @@ createRoot(document.getElementById('root')).render(
             <Route path='/join/:token' element={<InviteAcceptPage />} />
             <Route path='/s/:type/:id/:slug?' element={<ShareLandingPage />} />
             <Route path='/main/:verseName/preview' element={<VersePreviewRoute />} />
+            {/* Public Showcase wall. Deliberately outside <Protect>: a public
+                gallery must be readable without an account, a membership, or a
+                manufactured Verse subaccount. The backend projection is the
+                authority and returns public content only. */}
+            <Route path='/showcase/:verseSlug' element={<ShowcasePublicPage />} />
             <Route path="/profile/:username" element={<ProfileRouteEntry />} />
             <Route path='/app' element={<Navigate to="/main/feed" replace />} />
             <Route path='/settings' element={<Protect><Settings /></Protect>} />

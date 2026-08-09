@@ -643,7 +643,7 @@ const RECIPE_PRESENTATION = Object.freeze({
       'Sales funnels, commissions, drag-and-drop exhibition design, chat rooms, discovery feeds, or social image posting.',
     examples: [
       { title: 'Artist portfolio', description: 'Featured pieces, a wall statement, press notes, and series.' },
-      { title: 'Studio lookbook', description: 'Projects, client credits, lookbook files, and grouped sets.' },
+      { title: 'Studio lookbook', description: 'Projects, client credits, lookbook files, and grouped series.' },
       { title: 'Exhibition wall', description: 'A show statement, sequenced works, catalogue material, and featured piece.' },
     ],
     menu: {
@@ -672,7 +672,11 @@ const RECIPE_PRESENTATION = Object.freeze({
         { title: 'Materials', body: 'Press notes, links, files, and credits.' },
       ],
     },
-    capabilities: ['showcaseWorks', 'materialsShelf', 'mediaFeed', 'boards', 'sharedResources', 'designControls', 'commandPanelSetup'],
+    // `boards` was removed here: Showcase groups works by a bounded `series`
+    // FACET on each Work, not by a board/Set entity with its own lifecycle.
+    // Advertising a collection-style board capability promised a product that
+    // has never existed in this recipe.
+    capabilities: ['showcaseWorks', 'materialsShelf', 'mediaFeed', 'sharedResources', 'designControls', 'commandPanelSetup'],
   },
   collection_atlas: {
     userFacingName: 'Collection Atlas',

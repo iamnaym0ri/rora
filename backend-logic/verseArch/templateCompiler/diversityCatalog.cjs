@@ -1426,7 +1426,13 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
     allowedSorts: ['trending', 'latest'],
     drawerPromoteTypes: ['profile', 'settings', 'exit'],
     defaultFeatures: {
-      boards: true,
+      // Showcase Wall groups Works by a bounded `series` FACET on each Work.
+      // There is no Set/board entity, no Set CRUD, ordering, ownership, archive
+      // or permissions, and the one-region full-bleed wall exposes no board
+      // surface at all — so declaring `boards` here advertised a lifecycle the
+      // recipe has never implemented. It is now false: the manifest capability
+      // matches the product.
+      boards: false,
       chat_room: false,
       discovery_rail: false,
       gathering: false,

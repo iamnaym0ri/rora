@@ -752,7 +752,20 @@ function compileVersePayload(templateKey, builderConfig, options) {
         region: 'center',
         props: {
           ui: withShellUi({
+            // `title` stays the OFFICIAL Verse name — canonical Verse identity,
+            // owned by the Command/Verse identity path.
             title:        builderConfig.name,
+            // The WALL DISPLAY NAME and the wall STATEMENT are the recipe's own
+            // durable identity, and they now have exactly ONE canonical owner:
+            // `builder_config` through Config Core, compiled into the feature the
+            // renderer already reads. `builder_config.showcase` was previously an
+            // allowlisted owner surface that nothing consumed — an apparent
+            // authority whose writes were no-ops. Consuming it here retires that
+            // competing writer instead of introducing a second identity store,
+            // and both fields fall back to exactly what every existing wall
+            // renders today.
+            wallDisplayName:
+              (builderConfig.showcase && builderConfig.showcase.title) || builderConfig.name,
             subtitle:     builderConfig.tagline || builderConfig.description || '',
             recipeLabel:  recipe.userFacingName || recipe.label || 'Showcase Wall',
             surfaceLabel: recipe.defaultSurfaceLabel || 'The Wall',

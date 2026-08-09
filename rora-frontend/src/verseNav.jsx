@@ -37,6 +37,7 @@ import { useTrackerChangeIndicator } from "./verses/aestheticTrackerSignal.js";
 import { useVerseConfigInvalidation } from "./verses/configInvalidation/useVerseConfigInvalidation.js";
 import { HUB_HISTORY_STATE_KEY } from "./blocks/features/channel-hub/runtime/semanticNavigation.js";
 import { READER_HISTORY_STATE_KEY } from "./blocks/features/reader/readerRuntimeModel.js";
+import { SHOWCASE_HISTORY_STATE_KEY } from "./blocks/features/showcase/showcaseRuntimeModel.js";
 // Channel Hub Profile Overlay V1 — the canonical recipe-owned member profile.
 import {
   ChannelHubProfileHost,
@@ -804,6 +805,10 @@ export default function VerseNav() {
       // by the Reader Runtime Model, on the same contract as the Hub's entries
       // above. An unstamped Back remains subject to the Verse-global exit seal.
       if (event?.state?.[READER_HISTORY_STATE_KEY] === true) return;
+      // Showcase's section/series/work coordinates are real in-Verse history on
+      // the same contract, so a Back press from a Work returns to the wall
+      // instead of being swallowed by the seal.
+      if (event?.state?.[SHOWCASE_HISTORY_STATE_KEY] === true) return;
       // Absorb the Back press by re-parking the guard. Because the guard URL is
       // always the current in-verse URL, this can't bounce the user to the hub.
       parkGuard();

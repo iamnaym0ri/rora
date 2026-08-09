@@ -148,11 +148,30 @@ assert("[nav] forwards SHOWCASE_RUNTIME_ACTION → rora:showcase-action",
 assert("[nav] focus guard excludes showcase_wall from generic OPEN_POST_FOCUS",
   /focusRecipeKey === "reader" \|\| focusRecipeKey === "showcase_wall"/.test(navSrc));
 // BUG-2: the verse runtime fires navigate(".", { replace:true }) on entry, which
-// drops ?focusPostId before the block's works-gated effect reads
-// window.location.search — so the shared work never opened. The block must
-// capture focusPostId ONCE at mount so it survives that URL cleanup.
-assert("[block] captures focusPostId at mount (survives URL cleanup)",
-  blockSrc.includes("initialFocusRef") && /const fp = initialFocusRef\.current/.test(blockSrc));
+// drops ?focusPostId before a works-gated effect can read window.location.search
+// — so the shared work never opened.
+//
+// RULE TRANSITION (Showcase logical closure): the block used to work around this
+// with a transient `initialFocusRef` that consumed the parameter and deleted it,
+// which is exactly why reload/Back/deep-link state was not durable (SW-R12). The
+// coordinate now lives in the URL and is owned by the runtime hook, which reads
+// the search string ONCE at mount (surviving the same cleanup) and canonicalizes
+// it. `focusPostId` is still ACCEPTED so links already in circulation keep
+// opening the right work; it is simply never written back.
+const runtimeHookSrc = fs.readFileSync(
+  path.join(repoRoot, "rora-frontend/src/blocks/features/showcase/useShowcaseRuntime.js"), "utf8");
+const runtimeModelSrc = fs.readFileSync(
+  path.join(repoRoot, "rora-frontend/src/blocks/features/showcase/showcaseRuntimeModel.js"), "utf8");
+assert("[runtime] captures the entry URL once at mount (survives URL cleanup)",
+  /useMemo\(\s*\(\)\s*=>\s*parseShowcaseUrl\(/.test(runtimeHookSrc)
+  && runtimeHookSrc.includes("window.location.search"));
+assert("[runtime] still accepts the legacy focusPostId share coordinate",
+  /params\.get\("work"\)\s*\|\|\s*params\.get\("focusPostId"\)/.test(runtimeModelSrc));
+assert("[runtime] never writes focusPostId back into the URL",
+  runtimeModelSrc.includes('url.searchParams.delete("focusPostId")'));
+assert("[runtime] stamps its own history so the Verse Back-seal lets it through",
+  runtimeModelSrc.includes("SHOWCASE_HISTORY_STATE_KEY")
+  && navSrc.includes("SHOWCASE_HISTORY_STATE_KEY"));
 
 // ── Reader provider unchanged ────────────────────────────────────────────────
 assert("[reader] registry still maps reader → reader provider",

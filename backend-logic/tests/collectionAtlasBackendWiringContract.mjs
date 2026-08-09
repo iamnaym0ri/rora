@@ -128,11 +128,14 @@ has("reader wiring intact",
   "normalizeReaderMetadata",
   "isReaderVerseContext",
   "READER_FEED_V2");
+// Showcase moved its Work writer to the canonical Showcase runtime boundary, so
+// "intact" now means the generic post paths still recognise a Showcase Verse and
+// still refuse it — not that they still build Showcase metadata.
 has("showcase wiring intact",
   verseService,
-  "normalizeShowcaseMetadata",
   "isShowcaseVerseContext",
-  "SHOWCASE_FEED_V2");
+  "resolveShowcasePublicationAuthority",
+  "SHOWCASE_TYPED_MUTATION_REQUIRED");
 has("reader + showcase share fields intact",
   shareService,
   "buildReaderShareFields",

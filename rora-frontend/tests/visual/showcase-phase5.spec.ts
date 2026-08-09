@@ -100,6 +100,67 @@ const OWNER_RESOURCES = [
 
 type Role = "owner" | "member" | "visitor";
 
+// One work in the canonical runtime projection shape. The image arrives as an
+// explicit descriptor — the surface never derives a URL from post media.
+function runtimeWork(work: (typeof WORKS)[number]) {
+  return {
+    id: String(work.id),
+    showcase: work.showcase,
+    visibility: work.visibility,
+    image: { kind: "legacy_public", src: work.media[0].url, width: null, height: null, mimeType: null },
+    caption: "",
+    createdAt: work.created_at,
+    updatedAt: "2026-08-08T01:00:00.123456Z",
+    artist: { displayName: "Visual User", avatar: null, subaccountId: "9601" },
+  };
+}
+
+function showcaseRuntime(role: Role, works: typeof WORKS) {
+  const isOwner = role === "owner";
+  const seriesCounts = new Map<string, number>();
+  for (const work of works) {
+    const label = String(work.showcase.series || "");
+    if (label) seriesCounts.set(label, (seriesCounts.get(label) || 0) + 1);
+  }
+  return {
+    verseId: SHOWCASE_VERSE_ID,
+    recipeInstanceId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    identity: {
+      verseTitle: "Showcase Browser Proof",
+      title: "Showcase Browser Proof",
+      statement: "A gallery wall for browser acceptance.",
+      recipeLabel: "Showcase Wall",
+      surfaceLabel: "The Wall",
+      materialsLabel: "Press Kit",
+      artist: { subaccountId: "9601", displayName: "Visual User", avatar: null, bio: null, links: [] },
+    },
+    summary: {
+      countKind: "exact",
+      workCount: works.length,
+      featuredWorkId: String(works.find((w) => w.showcase.featured)?.id ?? ""),
+      featuredOverflow: 0,
+      series: [...seriesCounts.entries()].map(([series, count]) => ({ series, count })),
+    },
+    capabilities: {
+      canPublishWorks: isOwner, canEditWorks: isOwner, canFeatureWorks: isOwner,
+      canEditWallIdentity: isOwner, canManageMaterials: isOwner, canCompleteSetup: isOwner, canShare: true,
+    },
+    viewer: { scope: isOwner ? "owner" : "member", subaccountId: isOwner ? "9601" : "9602" },
+    share: { slug: SHOWCASE_SLUG, wallPath: `/showcase/${SHOWCASE_SLUG}`, publiclyReadable: true },
+    setup: isOwner
+      ? [
+          { key: "add-wall-statement", label: "Add a wall statement", done: true },
+          { key: "publish-first-work", label: "Publish your first work", done: true },
+          { key: "add-work-details", label: "Add work details", done: true },
+          { key: "feature-first-work", label: "Feature one work", done: true },
+          { key: "add-first-material", label: "Add a material", done: true },
+          { key: "create-first-series", label: "Create a series", done: true },
+          { key: "share-showcase", label: "Share the wall", done: false },
+        ]
+      : [],
+  };
+}
+
 async function mockShowcaseApi(page: Page, role: Role) {
   const subAccId = role === "owner" ? 9601 : 9602;
   const works = role === "owner" ? WORKS : WORKS.filter((w) => w.visibility === "public");
@@ -132,15 +193,35 @@ async function mockShowcaseApi(page: Page, role: Role) {
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ recipe_state: { setup_tasks: [], reads: [], latest_message_at: [], pins: [], dismissed_suggestions: [] } }) }),
   );
 
-  await page.route("**/verses/feed/item**", (route: Route) => {
-    const id = new URL(route.request().url()).searchParams.get("postId");
-    const post = works.find((w) => String(w.id) === String(id)) || works[0];
-    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ post }) });
-  });
+  // CONTRACT TRANSITION (Showcase logical closure): the wall used to read the
+  // personalized social feed and infer owner controls from a Resource-manager
+  // boolean. It now consumes the canonical Showcase runtime boundary, and every
+  // management affordance comes from server-issued `capabilities`. The fixture
+  // therefore serves that contract — the assertions below are unchanged.
+  await page.route("**/verses/**/showcase/**", (route: Route) => {
+    const url = new URL(route.request().url());
+    const json = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
 
-  await page.route("**/verses/feed**", (route: Route) =>
-    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: works, nextCursor: null }) }),
-  );
+    if (url.pathname.endsWith("/showcase/runtime")) {
+      return json({ ok: true, runtime: showcaseRuntime(role, works) });
+    }
+    if (url.pathname.endsWith("/showcase/share")) {
+      return json({ ok: true, target: "wall", path: `/showcase/${SHOWCASE_SLUG}`, publiclyReadable: true });
+    }
+    const workMatch = url.pathname.match(/\/showcase\/works\/(\d+)$/);
+    if (workMatch) {
+      const found = works.find((w) => String(w.id) === workMatch[1]);
+      if (!found) return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ ok: false, code: "SHOWCASE_WORK_NOT_FOUND" }) });
+      return json({ ok: true, work: runtimeWork(found) });
+    }
+    if (url.pathname.endsWith("/showcase/works")) {
+      const series = url.searchParams.get("series");
+      const page = series ? works.filter((w) => w.showcase.series === series) : works;
+      return json({ ok: true, works: page.map(runtimeWork), nextCursor: null, meta: { loaded: page.length, pageSize: 24, series } });
+    }
+    return json({ ok: true });
+  });
 
   await page.route("**/verses/**/resources**", (route: Route) => {
     const pathname = new URL(route.request().url()).pathname;
@@ -195,6 +276,16 @@ test.describe("Showcase Wall Phase 5 browser acceptance", () => {
     await expect(page.locator('[data-role="showcase-workview"]')).toBeVisible();
     await expect(page.locator('[data-role="showcase-workview"] h1')).toContainText("Tidewrack No. 4");
     await expect(page.locator(".sw-work .stmt")).toContainText("Companion piece");
+    // Opening a work is real in-Verse history: the coordinate is in the URL, and
+    // browser Back returns to the wall instead of being eaten by the Verse
+    // exit-seal (the recipe stamps its own history entries).
+    expect(new URL(page.url()).searchParams.get("work")).toBe("7302");
+    await page.goBack();
+    await expect(page.locator('[data-role="wall-grid"]')).toBeVisible();
+    expect(new URL(page.url()).searchParams.get("work")).toBeNull();
+
+    await page.locator(".sw-frame.hung", { hasText: "Tidewrack No. 4" }).click();
+    await expect(page.locator('[data-role="showcase-workview"]')).toBeVisible();
     await page.locator(".sw-wv-back").click();
     await expect(page.locator('[data-role="wall-grid"]')).toBeVisible();
 
@@ -210,9 +301,17 @@ test.describe("Showcase Wall Phase 5 browser acceptance", () => {
     await expectNoHorizontalOverflow(page);
   });
 
-  test("owner desktop: focusPostId opens the Work View directly", async ({ page }) => {
+  test("owner desktop: a legacy focusPostId link opens the Work View and is canonicalized", async ({ page }) => {
     await openShowcase(page, { width: 1280, height: 860 }, "owner", "?focusPostId=7301");
     await expect(page.locator('[data-role="showcase-workview"]')).toBeVisible();
+    await expect(page.locator('[data-role="showcase-workview"] h1')).toContainText("Tidewrack No. 3");
+    // The transient coordinate is retired in favour of the durable one, so the
+    // work survives a reload and Back returns to the wall instead of the seal.
+    const url = new URL(page.url());
+    expect(url.searchParams.get("focusPostId")).toBeNull();
+    expect(url.searchParams.get("work")).toBe("7301");
+    await page.reload();
+    await page.waitForSelector('[data-role="showcase-workview"]', { state: "visible" });
     await expect(page.locator('[data-role="showcase-workview"] h1')).toContainText("Tidewrack No. 3");
     await page.screenshot({ path: "test-results/showcase-phase5/desktop-workview.png" });
     await expectNoHorizontalOverflow(page);
@@ -238,7 +337,12 @@ test.describe("Showcase Wall Phase 5 browser acceptance", () => {
     await expectNoHorizontalOverflow(page);
   });
 
-  test("anonymous visitor: public works visible, private hidden, no owner controls", async ({ page }) => {
+  // NOTE ON NAMING: this case used to be called "anonymous visitor" while it in
+  // fact ran through `mockAuthenticatedApi` with a fabricated null subaccount —
+  // one of the audit mismatches the recon called out. It is a non-owner VIEWER
+  // case, and it is named that now. The genuinely anonymous path is the separate
+  // public-wall test below, which mounts the unauthenticated route.
+  test("non-owner viewer: public works visible, private hidden, no owner controls", async ({ page }) => {
     await openShowcase(page, { width: 1280, height: 820 }, "visitor");
 
     await expect(page.locator('[data-role="masthead"]').first()).toContainText("Showcase Browser Proof");
@@ -246,6 +350,66 @@ test.describe("Showcase Wall Phase 5 browser acceptance", () => {
     await expect(page.locator('[data-role="showcase-setup"]')).toHaveCount(0);
     await expect(page.locator('[data-role="wall-grid"]')).toContainText("Tidewrack No. 3");
     await expect(page.locator('[data-role="wall-grid"]')).not.toContainText("Unreleased Draft");
+    await expectNoHorizontalOverflow(page);
+  });
+
+  test("anonymous public wall: readable with no session, read-only, private absent", async ({ page }) => {
+    // Deliberately NO mockAuthenticatedApi: nothing about this journey may
+    // require a session, a membership, or a manufactured Verse subaccount.
+    const publicWorks = WORKS.filter((w) => w.visibility === "public");
+    await page.route("**/verses/showcase/public/**", (route: Route) => {
+      const url = new URL(route.request().url());
+      const json = (body: unknown) =>
+        route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+      if (url.pathname.endsWith("/wall")) {
+        const runtime = showcaseRuntime("visitor", publicWorks);
+        return json({
+          ok: true,
+          verseSlug: SHOWCASE_SLUG,
+          identity: runtime.identity,
+          summary: runtime.summary,
+          capabilities: {
+            canPublishWorks: false, canEditWorks: false, canFeatureWorks: false,
+            canEditWallIdentity: false, canManageMaterials: false, canCompleteSetup: false, canShare: true,
+          },
+          viewer: { scope: "public", subaccountId: null },
+          works: publicWorks.map(runtimeWork),
+          nextCursor: null,
+          meta: { loaded: publicWorks.length, pageSize: 24, series: null },
+        });
+      }
+      const workMatch = url.pathname.match(/\/works\/(\d+)$/);
+      if (workMatch) {
+        const found = publicWorks.find((w) => String(w.id) === workMatch[1]);
+        if (!found) return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ ok: false }) });
+        return json({ ok: true, work: runtimeWork(found) });
+      }
+      return json({ ok: true });
+    });
+
+    await page.setViewportSize({ width: 1280, height: 820 });
+    await page.goto(`/showcase/${SHOWCASE_SLUG}`);
+    await page.waitForSelector(".sw", { state: "visible" });
+
+    await expect(page.locator('[data-showcase-mode="public"]')).toBeVisible();
+    await expect(page.locator('[data-role="masthead"]').first()).toContainText("Showcase Browser Proof");
+    await expect(page.locator('[data-role="wall-grid"]')).toContainText("Tidewrack No. 3");
+    // Members/Private work and every management affordance are absent.
+    await expect(page.locator('[data-role="wall-grid"]')).not.toContainText("Unreleased Draft");
+    await expect(page.locator(".sw-btn.primary", { hasText: "New work" })).toHaveCount(0);
+    await expect(page.locator('[data-role="showcase-setup"]')).toHaveCount(0);
+    // Materials are member-visibility Resources and have no public shelf.
+    await expect(page.locator('[data-nav-key="materials"]')).toHaveCount(0);
+
+    // A public work opens, and the URL keeps the coordinate so a reload resolves
+    // the same target.
+    await page.locator(".sw-frame.hung", { hasText: "Tidewrack No. 3" }).first().click();
+    await expect(page.locator('[data-role="showcase-workview"]')).toBeVisible();
+    expect(new URL(page.url()).searchParams.get("work")).toBe("7301");
+    await page.reload();
+    await page.waitForSelector('[data-role="showcase-workview"]', { state: "visible" });
+    await expect(page.locator('[data-role="showcase-workview"] h1')).toContainText("Tidewrack No. 3");
+
     await expectNoHorizontalOverflow(page);
   });
 });

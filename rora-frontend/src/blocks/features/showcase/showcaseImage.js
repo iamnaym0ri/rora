@@ -1,0 +1,57 @@
+// SHOWCASE — work image source resolution.
+//
+// The server decides what a viewer may see and projects one of exactly three
+// descriptor kinds. This module only turns that descriptor into an `<img>` src;
+// it never invents a URL, never resolves a Resource id, and treats anything it
+// does not recognise as unavailable rather than guessing.
+//
+//   resource       → a backend gate path. The gate re-proves the WORK's
+//                    visibility at request time and redirects to a short-lived
+//                    URL, so the path in the DOM grants nothing on its own.
+//   legacy_public  → a historical world-readable object on a public work.
+//   unavailable    → render the tombstone. Never a broken picture.
+
+import { resolveMediaUrl } from "./showcaseMedia.js";
+
+function safeSource(value) {
+  const source = typeof value === "string" ? value : "";
+  if (!source || source.length > 2048) return "";
+  if (source.startsWith("/") && !source.startsWith("//")) {
+    return /[\s"'\\]/.test(source) ? "" : source;
+  }
+  try {
+    const parsed = new URL(source);
+    return ["http:", "https:"].includes(parsed.protocol) && !parsed.username && !parsed.password ? source : "";
+  } catch {
+    return "";
+  }
+}
+
+export function workImageSrc(image) {
+  if (!image || typeof image !== "object") return "";
+  if (image.kind === "resource") return safeSource(image.src);
+  if (image.kind === "legacy_public") return safeSource(resolveMediaUrl(image.src));
+  return "";
+}
+
+/**
+ * Intrinsic size for the `<img>` width/height attributes.
+ *
+ * Present only for Resource-owned media, where the dimensions were read from the
+ * uploaded bytes at intake. Supplying them lets the browser reserve the correct
+ * box before the picture arrives instead of reflowing the wall as each work
+ * decodes. Legacy URL media has no recorded intrinsic size, so it gets none.
+ */
+export function workImageSizing(image) {
+  const width = Number(image?.width);
+  const height = Number(image?.height);
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return {};
+  return { width, height };
+}
+
+export function workImageUnavailableReason(image) {
+  if (!image || image.kind !== "unavailable") return "";
+  if (image.reason === "legacy_protected") return "This work's image is being moved to protected storage.";
+  if (image.reason === "media_unavailable") return "This work's image is unavailable.";
+  return "";
+}

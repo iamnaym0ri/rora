@@ -43,12 +43,13 @@ import {
   resolveReaderRuntimeAuthority,
 } from "./recipes/readerRuntimeService.js";
 import {
-  normalizeShowcaseMetadata,
-  resolveShowcaseResourceIds,
   projectShowcaseMetadata,
   isShowcaseManifest,
-  SHOWCASE_FEED_V2,
 } from "./recipes/showcaseMetadata.js";
+import {
+  ShowcaseRuntimeError,
+  resolveShowcaseRuntimeAuthority,
+} from "./recipes/showcaseRuntimeService.js";
 import {
   normalizeCollectionAtlasMetadata,
   resolveCollectionAtlasResourceIds,
@@ -4237,6 +4238,25 @@ async function isShowcaseVerseContext(ctx) {
   } catch (err) {
     logger.warn({ err, verseId: ctx?.verseId, context: "isShowcaseVerseContext" }, "showcase guard manifest read failed");
     return false;
+  }
+}
+
+/**
+ * Showcase publication authority, resolved through the canonical Showcase
+ * runtime boundary rather than re-derived here. It exists only so the generic
+ * post routes can return the RIGHT refusal — 403 for a member who genuinely
+ * cannot publish, 404 for a Verse that is not an active Showcase — before
+ * redirecting every caller to the typed Showcase mutation routes.
+ */
+async function resolveShowcasePublicationAuthority({ verseId, userId }) {
+  try {
+    const context = await resolveShowcaseRuntimeAuthority({ verseId, userId, requireOwner: true });
+    return { ok: true, ...context };
+  } catch (err) {
+    if (err instanceof ShowcaseRuntimeError) {
+      return { ok: false, status: err.httpStatus, code: err.code };
+    }
+    throw err;
   }
 }
 
@@ -12576,28 +12596,36 @@ export async function createAestheticPost(req, res) {
       }
     }
 
-    // Showcase Wall recipe (gallery_showcase.showcase_wall): preserve
-    // metadata.showcase for visual works behind the server-side manifest guard.
-    // Non-Showcase posts skip this entirely and keep the legacy aesthetic-only
-    // metadata shape. Showcase works are image-first, so they still go through
-    // the media/caption requirement below (unlike text-first Reader works).
-    let showcaseMeta = null;
+    // Showcase Wall recipe (gallery_showcase.showcase_wall): Works are created
+    // ONLY through the typed Showcase route, which owns publication authority,
+    // required recipe identity, Resource-owned media, and idempotency. The
+    // generic post path is closed here so a Showcase Verse has exactly one
+    // reachable Work writer and a generic post can never enter the wall.
     const rawShowcaseCreate =
       meta && typeof meta.showcase === "object" && !Array.isArray(meta.showcase) ? meta.showcase : null;
-    if (rawShowcaseCreate && (await isShowcaseVerseContext(ctx))) {
-      const { showcase, errors } = normalizeShowcaseMetadata(rawShowcaseCreate, { mode: "create" });
-      if (errors.length) {
-        return res
-          .status(400)
-          .json({ ok: false, error: errors.join("; "), code: "SHOWCASE_METADATA_INVALID" });
+    if (await isShowcaseVerseContext(ctx)) {
+      const authority = await resolveShowcasePublicationAuthority({ verseId: numericVerseId, userId });
+      if (!authority.ok) {
+        return res.status(authority.status).json({
+          ok: false,
+          error: authority.status === 403
+            ? "Only the Showcase owner can publish works."
+            : "Showcase not found.",
+          code: authority.code,
+        });
       }
-      const resolved = await resolveShowcaseResourceIds(
-        { verseId: numericVerseId, resourceIds: showcase.resourceIds, coverResourceId: showcase.coverResourceId },
-        { listResourcesForVerse: verseResourceModel.listResourcesForVerse }
-      );
-      showcase.resourceIds = resolved.resourceIds;
-      showcase.coverResourceId = resolved.coverResourceId;
-      showcaseMeta = showcase;
+      return res.status(409).json({
+        ok: false,
+        error: "Showcase works must be published through the typed Showcase route.",
+        code: "SHOWCASE_TYPED_MUTATION_REQUIRED",
+      });
+    }
+    if (rawShowcaseCreate) {
+      return res.status(400).json({
+        ok: false,
+        error: "Showcase metadata is only valid in an active Showcase Verse.",
+        code: "SHOWCASE_CONTEXT_REQUIRED",
+      });
     }
 
     // Collection Atlas recipe (boards_collections.collection_atlas): preserve
@@ -12726,15 +12754,13 @@ export async function createAestheticPost(req, res) {
         contentWarning: meta.contentWarning ?? false,
         seed: meta.seed || null,
         ...(readerMeta ? { reader: readerMeta } : {}),
-        ...(showcaseMeta ? { showcase: showcaseMeta } : {}),
+        // Showcase Works never reach this writer — see the typed-route gate above.
         ...(collectionAtlasMeta ? { collectionAtlas: collectionAtlasMeta } : {}),
         ...(discoveryLoopMeta ? { discoveryLoop: discoveryLoopMeta } : {}),
       },
       ...v2,
       // Force the text-first archive semantics for Reader works.
       ...(readerMeta ? READER_FEED_V2 : {}),
-      // Force the image-dominant/masonry/gallery semantics for Showcase works.
-      ...(showcaseMeta ? SHOWCASE_FEED_V2 : {}),
       // Force the text_image/masonry/contextual semantics for Atlas entries.
       ...(collectionAtlasMeta ? COLLECTION_ATLAS_FEED_V2 : {}),
       // Force the image-dominant/masonry/gallery semantics for Discovery Loop.
@@ -12855,46 +12881,36 @@ export async function updateAestheticPost(req, res) {
       });
     }
 
-    // Showcase Wall recipe update: merge metadata.showcase onto the existing
-    // post so a partial edit never drops previously-saved work fields, and
-    // existing sibling metadata keys are preserved (the update RPC replaces the
-    // whole metadata column, so we resend the full merged object). An update
-    // that omits meta.showcase leaves the existing metadata.showcase intact.
-    // Non-Showcase updates are untouched and keep the aesthetic-only shape.
-    let showcaseUpdateMeta = null;
-    let existingMetadataForShowcase = null;
+    // Showcase Work edits use the typed CAS/idempotent mutation boundary; the
+    // generic whole-post RPC is intentionally unavailable for Showcase. This is
+    // what stops a generic update from replacing a Work's metadata (and with it
+    // the recipe identity that makes the row a Work at all), and what stops a
+    // metadata-only edit from silently defaulting visibility back to public.
     const rawShowcaseUpdate =
       meta && typeof meta.showcase === "object" && !Array.isArray(meta.showcase) ? meta.showcase : null;
-    if (rawShowcaseUpdate && (await isShowcaseVerseContext(ctx))) {
-      let existingRow = null;
-      try {
-        const fetched = await verseModel.getVersePost({ userId, postId });
-        existingRow = Array.isArray(fetched) ? fetched[0] : fetched;
-      } catch (err) {
-        logger.warn({ err, postId, context: "updateAestheticPost.showcase" }, "failed to read existing showcase post");
+    if (await isShowcaseVerseContext(ctx)) {
+      const authority = await resolveShowcasePublicationAuthority({ verseId: numericVerseId, userId });
+      if (!authority.ok) {
+        return res.status(authority.status).json({
+          ok: false,
+          error: authority.status === 403
+            ? "Only the Showcase owner can edit works."
+            : "Showcase not found.",
+          code: authority.code,
+        });
       }
-      const existingMetadata =
-        existingRow && existingRow.metadata && typeof existingRow.metadata === "object"
-          ? existingRow.metadata
-          : {};
-      const existingShowcase =
-        existingMetadata.showcase && typeof existingMetadata.showcase === "object"
-          ? existingMetadata.showcase
-          : null;
-      const { showcase, errors } = normalizeShowcaseMetadata(rawShowcaseUpdate, { mode: "update", existingShowcase });
-      if (errors.length) {
-        return res
-          .status(400)
-          .json({ ok: false, error: errors.join("; "), code: "SHOWCASE_METADATA_INVALID" });
-      }
-      const resolved = await resolveShowcaseResourceIds(
-        { verseId: numericVerseId, resourceIds: showcase.resourceIds, coverResourceId: showcase.coverResourceId },
-        { listResourcesForVerse: verseResourceModel.listResourcesForVerse }
-      );
-      showcase.resourceIds = resolved.resourceIds;
-      showcase.coverResourceId = resolved.coverResourceId;
-      showcaseUpdateMeta = showcase;
-      existingMetadataForShowcase = existingMetadata;
+      return res.status(409).json({
+        ok: false,
+        error: "Showcase works must be changed through the typed Showcase mutation route.",
+        code: "SHOWCASE_TYPED_MUTATION_REQUIRED",
+      });
+    }
+    if (rawShowcaseUpdate) {
+      return res.status(400).json({
+        ok: false,
+        error: "Showcase metadata is only valid in an active Showcase Verse.",
+        code: "SHOWCASE_CONTEXT_REQUIRED",
+      });
     }
 
     // Collection Atlas recipe update: merge metadata.collectionAtlas onto the
@@ -13022,23 +13038,20 @@ export async function updateAestheticPost(req, res) {
       media,
       hashtags,
       visibility: meta.visibility || "public",
-      metadata: showcaseUpdateMeta
-          ? { ...existingMetadataForShowcase, showcase: showcaseUpdateMeta }
-          : collectionAtlasUpdateMeta
-            ? { ...existingMetadataForAtlas, collectionAtlas: collectionAtlasUpdateMeta }
-            : discoveryLoopUpdateMeta
-              ? { ...existingMetadataForDiscoveryLoop, discoveryLoop: discoveryLoopUpdateMeta }
-              : {
-                  primaryAesthetic: meta.primaryAesthetic || null,
-                  vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.slice(0, 24) : [],
-                  style: meta.style || {},
-                  allowComments: meta.allowComments ?? true,
-                  allowRemix: meta.allowRemix ?? true,
-                  contentWarning: meta.contentWarning ?? false,
-                },
+      // Showcase Works never reach this writer — see the typed-route gate above.
+      metadata: collectionAtlasUpdateMeta
+        ? { ...existingMetadataForAtlas, collectionAtlas: collectionAtlasUpdateMeta }
+        : discoveryLoopUpdateMeta
+          ? { ...existingMetadataForDiscoveryLoop, discoveryLoop: discoveryLoopUpdateMeta }
+          : {
+              primaryAesthetic: meta.primaryAesthetic || null,
+              vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.slice(0, 24) : [],
+              style: meta.style || {},
+              allowComments: meta.allowComments ?? true,
+              allowRemix: meta.allowRemix ?? true,
+              contentWarning: meta.contentWarning ?? false,
+            },
       ...v2Update,
-      // Keep Showcase works image-dominant/masonry/gallery on every update.
-      ...(showcaseUpdateMeta ? SHOWCASE_FEED_V2 : {}),
       // Keep Atlas entries text_image/masonry/contextual on every update.
       ...(collectionAtlasUpdateMeta ? COLLECTION_ATLAS_FEED_V2 : {}),
       // Keep Discovery Loop posts image-dominant/masonry/gallery on every update.

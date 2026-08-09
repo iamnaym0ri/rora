@@ -268,7 +268,7 @@ export async function deleteResource({ resourceId, verseId }, db = supabase) {
  * affect no row instead of deleting bytes that have just become authoritative.
  */
 export async function deleteStagedProfileResource(
-  { resourceId, verseId, userId, subaccountId, metadata },
+  { resourceId, verseId, userId, subaccountId, metadata, authority = "channel_hub.profile" },
   db = supabase,
 ) {
   const vid = num(verseId);
@@ -289,7 +289,7 @@ export async function deleteStagedProfileResource(
     .eq("status", "active")
     .eq("created_by_user_id", uid)
     .eq("created_by_subaccount_id", sid)
-    .contains("metadata", { authority: "channel_hub.profile", bindingStatus: "staged" })
+    .contains("metadata", { authority: String(authority), bindingStatus: "staged" })
     .select(RESOURCE_COLS)
     .maybeSingle();
   if (error) {

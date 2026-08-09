@@ -1,34 +1,28 @@
-// SHOWCASE — Work Composer (gallery_showcase.showcase_wall, Phase 3).
+// SHOWCASE — Work Composer (gallery_showcase.showcase_wall).
 //
-// Creates / edits a Showcase "work" through the EXISTING aesthetic post
-// create/update endpoints. A work is image-first: the image is the post media,
-// and the work's title/statement/medium/year/series/credits/etc. ride under
-// `meta.showcase` (the Phase 1 contract). The composer forces the gallery Feed
-// V2 semantics (image_dominant / masonry / gallery); the backend re-validates
-// and re-forces them behind the server-side manifest guard, so this is a thin,
-// honest client over the proven contract.
+// Publishes and edits a Work through the canonical Showcase routes:
 //
-//   POST /verses/aesthetic/posts/create   multipart { meta, media[] }
-//   POST /verses/aesthetic/posts/update   multipart { meta:{ ...,postId }, media[] }
+//   POST   /verses/:id/showcase/media          stage the image in Resource Core
+//   POST   /verses/:id/showcase/works          publish (idempotent)
+//   PATCH  /verses/:id/showcase/works/:workId  edit (idempotent + CAS)
 //
-// MEDIA PRESERVATION: the update endpoint rebuilds media from
-// (meta.mediaMeta + uploaded files); an edit that uploads no new image resends
-// the existing media as `mediaMeta` so a metadata-only edit (e.g. changing the
-// title) never wipes the work's image. Progressive disclosure keeps the form
-// from feeling like a tax form: Primary → Secondary → Advanced.
+// The image is a Resource, not a URL. It is staged first, so the bytes exist
+// under the owner's control before any Work does; if the save then fails, the
+// draft survives untouched and a retry reuses the SAME staged Resource and the
+// SAME idempotency key — a second attempt can never produce a second work or a
+// second copy of the bytes. Cancelling discards the staged upload.
+//
+// Progressive disclosure keeps the form from reading like a tax form:
+// Primary → Secondary → Advanced.
 
-import { useMemo, useState, useEffect } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { X, Check, Loader2, Star, ImagePlus, ChevronDown, ChevronRight } from "lucide-react";
-import axios from "../../../axios.jsx";
-import { resolveMediaUrl } from "./showcaseMedia.js";
-
-const CREATE_ENDPOINT = "/verses/aesthetic/posts/create";
-const UPDATE_ENDPOINT = "/verses/aesthetic/posts/update";
+import { workImageSrc } from "./showcaseImage.js";
 
 const VISIBILITY = [
-  { value: "public", label: "Public" },
-  { value: "followers", label: "Members" },
-  { value: "private", label: "Private" },
+  { value: "public", label: "Public", hint: "Anyone with the link" },
+  { value: "members", label: "Members", hint: "Verse members only" },
+  { value: "private", label: "Private", hint: "Only you" },
 ];
 
 const LIMITS = {
@@ -40,57 +34,36 @@ function resourceType(resource) {
   return String(resource?.resource_type || resource?.resourceType || "file").toLowerCase();
 }
 
-// Reconstruct the mediaMeta array that preserves the existing image on an edit
-// with no newly-uploaded file. Prefer the raw media objects (carry storagePath);
-// fall back to the plain URLs the feed exposed.
-function preserveMediaMeta(seedWork) {
-  const rawMedia = seedWork?.rawPost?.media;
-  if (Array.isArray(rawMedia) && rawMedia.some((m) => m && m.url)) {
-    return rawMedia.filter((m) => m && m.url);
-  }
-  const urls = Array.isArray(seedWork?.mediaUrls) ? seedWork.mediaUrls : [];
-  return urls.filter(Boolean).map((url, i) => ({ url, kind: "image", isCover: i === 0 }));
-}
-
 export default function ShowcaseComposer({
-  verseId,
-  verseType,
   mode = "create",
   seedWork = null,
+  draft: initialDraft,
   resources = [],
-  canFeature = false,
+  actions,
+  newIdempotencyKey,
   onCancel,
   onSaved,
 }) {
   const isEdit = mode === "edit" && seedWork?.id;
 
-  const [title, setTitle] = useState(seedWork?.title || "");
-  const [statement, setStatement] = useState(seedWork?.statement || "");
-  const [medium, setMedium] = useState(seedWork?.medium || "");
-  const [year, setYear] = useState(seedWork?.year || "");
-  const [visibility, setVisibility] = useState(seedWork?.visibility || "public");
-  const [series, setSeries] = useState(seedWork?.series || "");
-  const [credits, setCredits] = useState(seedWork?.credits || "");
-  const [featured, setFeatured] = useState(Boolean(seedWork?.featured));
-  const [resourceIds, setResourceIds] = useState(
-    Array.isArray(seedWork?.resourceIds) ? seedWork.resourceIds.map(String) : []
-  );
-  // advanced
-  const [client, setClient] = useState(seedWork?.client || "");
-  const [location, setLocation] = useState(seedWork?.location || "");
-  const [dimensions, setDimensions] = useState(seedWork?.dimensions || "");
-  const [processNote, setProcessNote] = useState(seedWork?.processNote || "");
-  const [displayOrder, setDisplayOrder] = useState(
-    seedWork?.displayOrder == null ? "" : String(seedWork.displayOrder)
-  );
-  const [showAdvanced, setShowAdvanced] = useState(false);
-
+  const [draft, setDraft] = useState(initialDraft);
   const [file, setFile] = useState(null);
   const [filePreview, setFilePreview] = useState("");
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [stagedMedia, setStagedMedia] = useState(null);
 
-  // object-URL lifecycle for the chosen image preview
+  // One idempotency coordinate per composer session. A failed save keeps it, so
+  // a retry is the SAME attempt rather than a new one.
+  const attemptRef = useRef(null);
+  if (attemptRef.current === null) attemptRef.current = newIdempotencyKey();
+  const uploadKeyRef = useRef(null);
+  if (uploadKeyRef.current === null) uploadKeyRef.current = newIdempotencyKey();
+  const savedRef = useRef(false);
+
+  const set = (patch) => setDraft((prev) => ({ ...prev, ...patch }));
+
   useEffect(() => {
     if (!file) { setFilePreview(""); return undefined; }
     const url = URL.createObjectURL(file);
@@ -98,93 +71,125 @@ export default function ShowcaseComposer({
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  const existingCover = seedWork?.coverUrl ? resolveMediaUrl(seedWork.coverUrl) : "";
-  const previewSrc = filePreview || existingCover;
+  // A staged image that never became a Work is disposed on unmount, so an
+  // abandoned composer does not leave bytes behind indefinitely.
+  useEffect(() => () => {
+    if (!savedRef.current && stagedMedia?.resourceId) {
+      void actions.discardMedia(stagedMedia.resourceId);
+    }
+  }, [stagedMedia, actions]);
 
-  // A new work must have an image (image-first). An edit can keep its existing
-  // image, so only the title is hard-required there.
+  const existingCover = isEdit ? workImageSrc(seedWork?.image) : "";
+  const previewSrc = filePreview || existingCover;
+  const hasImage = Boolean(file || stagedMedia || draft.coverResourceId);
+
   const canSubmit = useMemo(() => {
     if (busy) return false;
-    if (!title.trim()) return false;
-    if (!isEdit && !file) return false;
+    if (!String(draft.title || "").trim()) return false;
+    if (!isEdit && !hasImage) return false;
     return true;
-  }, [busy, title, isEdit, file]);
+  }, [busy, draft.title, isEdit, hasImage]);
 
   const toggleResource = (id) => {
     const key = String(id);
-    setResourceIds((prev) => (prev.includes(key) ? prev.filter((x) => x !== key) : [...prev, key]));
+    set({
+      resourceIds: draft.resourceIds.includes(key)
+        ? draft.resourceIds.filter((x) => x !== key)
+        : [...draft.resourceIds, key],
+    });
   };
 
   const onPickFile = (e) => {
-    const f = e.target.files && e.target.files[0];
-    if (f) setFile(f);
+    const picked = e.target.files && e.target.files[0];
+    if (!picked) return;
+    setFile(picked);
+    setError("");
+    // Replacing the picture invalidates a previously staged upload; the new one
+    // gets its own key so the two attempts can never collide.
+    if (stagedMedia?.resourceId) {
+      void actions.discardMedia(stagedMedia.resourceId);
+      setStagedMedia(null);
+    }
+    uploadKeyRef.current = newIdempotencyKey();
   };
 
   const submit = async () => {
-    const cleanTitle = title.trim().slice(0, LIMITS.title);
-    if (!cleanTitle) { setError("A title is required."); return; }
-    if (!isEdit && !file) { setError("Add an image to publish a work."); return; }
+    const title = String(draft.title || "").trim().slice(0, LIMITS.title);
+    if (!title) { setError("A title is required."); return; }
+    if (!isEdit && !hasImage) { setError("Add an image to publish a work."); return; }
 
     setBusy(true);
     setError("");
 
-    const orderNum = displayOrder.trim() === "" ? null : Number(displayOrder.trim());
-
-    const showcase = {
-      kind: "work",
-      title: cleanTitle,
-      statement: statement.trim().slice(0, LIMITS.statement),
-      medium: medium.trim().slice(0, LIMITS.medium),
-      year: year.trim().slice(0, LIMITS.year),
-      series: series.trim().slice(0, LIMITS.series),
-      credits: credits.trim().slice(0, LIMITS.credits),
-      featured: canFeature ? Boolean(featured) : Boolean(seedWork?.featured),
-      client: client.trim().slice(0, LIMITS.client),
-      location: location.trim().slice(0, LIMITS.location),
-      dimensions: dimensions.trim().slice(0, LIMITS.dimensions),
-      processNote: processNote.trim().slice(0, LIMITS.processNote),
-      resourceIds: resourceIds.slice(0, 50),
-    };
-    if (orderNum !== null && Number.isFinite(orderNum)) showcase.displayOrder = orderNum;
-
-    const meta = {
-      verseId,
-      verseType,
-      caption: "",
-      visibility,
-      hashtags: [],
-      // Force the image-first gallery semantics (the backend re-forces these).
-      contentFamily: "image_dominant",
-      layoutFamily: "masonry",
-      focusMode: "gallery",
-      showcase,
-    };
-    if (isEdit) {
-      meta.postId = String(seedWork.id);
-      // No new image uploaded → preserve the existing media so a metadata-only
-      // edit never blanks the work.
-      if (!file) meta.mediaMeta = preserveMediaMeta(seedWork);
-    }
-
-    const fd = new FormData();
-    fd.append("meta", JSON.stringify(meta));
-    if (file) fd.append("media", file);
-
+    let media = stagedMedia;
     try {
-      const res = await axios.post(isEdit ? UPDATE_ENDPOINT : CREATE_ENDPOINT, fd, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-      const postId =
-        res?.data?.postId || res?.data?.id || res?.data?.post?.id || (isEdit ? seedWork.id : null);
-      setBusy(false);
-      if (onSaved) onSaved({ postId, post: res?.data?.post || null });
+      if (file && !media) {
+        media = await actions.stageMedia(file, uploadKeyRef.current);
+        setStagedMedia(media);
+      }
     } catch (err) {
       setBusy(false);
-      setError(err?.response?.data?.error || "Could not save this work. Please try again.");
+      // The draft is untouched: only the upload failed.
+      setError(err?.response?.data?.error || "Could not upload that image. Your work is still here.");
+      return;
+    }
+
+    const orderRaw = String(draft.displayOrder || "").trim();
+    const orderNum = orderRaw === "" ? null : Number(orderRaw);
+    const showcase = {
+      title,
+      statement: String(draft.statement || "").trim().slice(0, LIMITS.statement),
+      medium: String(draft.medium || "").trim().slice(0, LIMITS.medium),
+      year: String(draft.year || "").trim().slice(0, LIMITS.year),
+      series: String(draft.series || "").trim().slice(0, LIMITS.series),
+      credits: String(draft.credits || "").trim().slice(0, LIMITS.credits),
+      client: String(draft.client || "").trim().slice(0, LIMITS.client),
+      location: String(draft.location || "").trim().slice(0, LIMITS.location),
+      dimensions: String(draft.dimensions || "").trim().slice(0, LIMITS.dimensions),
+      processNote: String(draft.processNote || "").trim().slice(0, LIMITS.processNote),
+      resourceIds: draft.resourceIds.slice(0, 50),
+      displayOrder: orderNum !== null && Number.isFinite(orderNum) ? orderNum : null,
+      coverResourceId: media?.resourceId || draft.coverResourceId || null,
+    };
+
+    try {
+      const work = isEdit
+        ? await actions.editWork({
+            workId: seedWork.id,
+            expectedUpdatedAt: seedWork.updatedAt,
+            showcase,
+            visibility: draft.visibility,
+            idempotencyKey: attemptRef.current,
+          })
+        : await actions.createWork({
+            showcase,
+            visibility: draft.visibility,
+            idempotencyKey: attemptRef.current,
+          });
+      savedRef.current = true;
+      setBusy(false);
+      if (onSaved) onSaved(work);
+    } catch (err) {
+      setBusy(false);
+      const code = err?.response?.data?.code || "";
+      if (code === "SHOWCASE_STALE_WRITE") {
+        setError("This work was changed somewhere else. Reopen it to see the newer version — your edits here are still on screen.");
+        return;
+      }
+      // Every other failure keeps the draft AND the staged image, so pressing
+      // Save again is a retry of the same attempt rather than a new one.
+      setError(err?.response?.data?.error || "Could not save this work. Your draft is still here.");
     }
   };
 
+  const cancel = () => {
+    if (stagedMedia?.resourceId) void actions.discardMedia(stagedMedia.resourceId);
+    setStagedMedia(null);
+    if (onCancel) onCancel();
+  };
+
   const attachable = resources.filter((r) => r && r.id);
+  const errorId = error ? "sw-compose-error" : undefined;
 
   return (
     <div className="sw-compose" data-role="showcase-composer">
@@ -193,23 +198,23 @@ export default function ShowcaseComposer({
       <div className="sw-cgrid">
         {/* image */}
         <div>
-          <label className={`sw-drop${previewSrc ? " filled" : ""}`}>
-            <input type="file" accept="image/*" onChange={onPickFile} style={{ display: "none" }} />
+          <label className={`sw-drop${previewSrc ? " filled" : ""}`} htmlFor="sw-compose-file">
             {previewSrc ? (
               <div className="sw-art"><img src={previewSrc} alt="Work preview" /></div>
             ) : (
               <>
-                <span className="di"><ImagePlus size={22} strokeWidth={1.7} /></span>
+                <span className="di"><ImagePlus size={22} strokeWidth={1.7} aria-hidden="true" /></span>
                 <div style={{ fontSize: 13 }}>Add the work image</div>
-                <div style={{ fontSize: 11, color: "var(--faint)" }}>PNG, JPG, or WEBP</div>
+                <div style={{ fontSize: 11, color: "var(--faint)" }}>PNG, JPG, WEBP or GIF</div>
               </>
             )}
           </label>
+          <input id="sw-compose-file" type="file" accept="image/*" onChange={onPickFile}
+            style={{ position: "absolute", width: 1, height: 1, opacity: 0, pointerEvents: "none" }} />
           {previewSrc ? (
             <div style={{ marginTop: 8, textAlign: "center" }}>
-              <label className="sw-ghostbtn" style={{ cursor: "pointer" }}>
-                <input type="file" accept="image/*" onChange={onPickFile} style={{ display: "none" }} />
-                <ImagePlus size={13} strokeWidth={1.8} /> Replace image
+              <label className="sw-ghostbtn" htmlFor="sw-compose-file" style={{ cursor: "pointer" }}>
+                <ImagePlus size={13} strokeWidth={1.8} aria-hidden="true" /> Replace image
               </label>
             </div>
           ) : null}
@@ -218,47 +223,41 @@ export default function ShowcaseComposer({
         {/* primary fields */}
         <div>
           <div className="sw-cfield">
-            <div className="cl">Title</div>
-            <input
-              className="sw-cinput title"
-              value={title}
-              maxLength={LIMITS.title}
-              placeholder="The title of this work"
-              onChange={(e) => setTitle(e.target.value)}
-              autoFocus
-            />
+            <label className="cl" htmlFor="sw-compose-title">Title</label>
+            <input id="sw-compose-title" className="sw-cinput title" value={draft.title}
+              maxLength={LIMITS.title} placeholder="The title of this work" required
+              aria-describedby={errorId}
+              onChange={(e) => set({ title: e.target.value })} autoFocus />
           </div>
 
           <div className="sw-cfield">
-            <div className="cl">Statement <span className="opt">about the work</span></div>
-            <textarea
-              className="sw-cinput stmt"
-              value={statement}
+            <label className="cl" htmlFor="sw-compose-statement">Statement <span className="opt">about the work</span></label>
+            <textarea id="sw-compose-statement" className="sw-cinput stmt" value={draft.statement}
               maxLength={LIMITS.statement}
               placeholder="A short statement about this piece — what it is, how it was made, what it means."
-              onChange={(e) => setStatement(e.target.value)}
-            />
+              onChange={(e) => set({ statement: e.target.value })} />
           </div>
 
           <div className="sw-crow">
             <div className="sw-cfield">
-              <div className="cl">Medium</div>
-              <input className="sw-cinput" value={medium} maxLength={LIMITS.medium}
-                placeholder="e.g. Oil on linen" onChange={(e) => setMedium(e.target.value)} />
+              <label className="cl" htmlFor="sw-compose-medium">Medium</label>
+              <input id="sw-compose-medium" className="sw-cinput" value={draft.medium} maxLength={LIMITS.medium}
+                placeholder="e.g. Oil on linen" onChange={(e) => set({ medium: e.target.value })} />
             </div>
             <div className="sw-cfield">
-              <div className="cl">Year</div>
-              <input className="sw-cinput" value={year} maxLength={LIMITS.year}
-                placeholder="e.g. 2024" onChange={(e) => setYear(e.target.value)} />
+              <label className="cl" htmlFor="sw-compose-year">Year</label>
+              <input id="sw-compose-year" className="sw-cinput" value={draft.year} maxLength={LIMITS.year}
+                placeholder="e.g. 2024" onChange={(e) => set({ year: e.target.value })} />
             </div>
           </div>
 
           <div className="sw-cfield">
-            <div className="cl">Visibility</div>
-            <div className="sw-seg" role="group" aria-label="Visibility">
+            <div className="cl" id="sw-compose-vis-label">Visibility</div>
+            <div className="sw-seg" role="radiogroup" aria-labelledby="sw-compose-vis-label">
               {VISIBILITY.map((v) => (
-                <button key={v.value} type="button" className={visibility === v.value ? "on" : ""}
-                  onClick={() => setVisibility(v.value)}>
+                <button key={v.value} type="button" role="radio" aria-checked={draft.visibility === v.value}
+                  title={v.hint} className={draft.visibility === v.value ? "on" : ""}
+                  onClick={() => set({ visibility: v.value })}>
                   {v.label}
                 </button>
               ))}
@@ -270,14 +269,14 @@ export default function ShowcaseComposer({
       {/* secondary */}
       <div className="sw-crow">
         <div className="sw-cfield">
-          <div className="cl">Series <span className="opt">groups works into a set</span></div>
-          <input className="sw-cinput" value={series} maxLength={LIMITS.series}
-            placeholder="e.g. Tidewrack" onChange={(e) => setSeries(e.target.value)} />
+          <label className="cl" htmlFor="sw-compose-series">Series <span className="opt">groups works that share the name</span></label>
+          <input id="sw-compose-series" className="sw-cinput" value={draft.series} maxLength={LIMITS.series}
+            placeholder="e.g. Tidewrack" onChange={(e) => set({ series: e.target.value })} />
         </div>
         <div className="sw-cfield">
-          <div className="cl">Credits <span className="opt">optional</span></div>
-          <input className="sw-cinput" value={credits} maxLength={LIMITS.credits}
-            placeholder="e.g. Studio assistance, collaborators" onChange={(e) => setCredits(e.target.value)} />
+          <label className="cl" htmlFor="sw-compose-credits">Credits <span className="opt">optional</span></label>
+          <input id="sw-compose-credits" className="sw-cinput" value={draft.credits} maxLength={LIMITS.credits}
+            placeholder="e.g. Studio assistance, collaborators" onChange={(e) => set({ credits: e.target.value })} />
         </div>
       </div>
 
@@ -286,10 +285,9 @@ export default function ShowcaseComposer({
           <div className="cl">Attach materials <span className="opt">from the shelf</span></div>
           {attachable.map((r) => {
             const id = String(r.id);
-            const checked = resourceIds.includes(id);
             return (
               <label key={id} className="sw-attach">
-                <input type="checkbox" checked={checked} onChange={() => toggleResource(id)} />
+                <input type="checkbox" checked={draft.resourceIds.includes(id)} onChange={() => toggleResource(id)} />
                 <span className="info"><span className="t">{String(r.title || r.label || "Material").trim()}</span></span>
                 <span className="sw-railmat ty" style={{ border: "none", padding: 0, width: "auto" }}>{resourceType(r)}</span>
               </label>
@@ -298,18 +296,19 @@ export default function ShowcaseComposer({
         </div>
       ) : null}
 
-      {canFeature ? (
+      {/* Featuring is its own server operation with a zero-or-one guarantee, so
+          it is done from the work itself rather than smuggled into a save. */}
+      {isEdit && seedWork?.featured ? (
         <div className="sw-cfield">
-          <button type="button" className={`sw-ghostbtn${featured ? " on" : ""}`} onClick={() => setFeatured((f) => !f)}>
-            <Star size={14} strokeWidth={1.8} fill={featured ? "currentColor" : "none"} />
-            {featured ? "Featured work" : "Feature this work"}
-          </button>
+          <span className="sw-ghostbtn on" aria-hidden="true">
+            <Star size={14} strokeWidth={1.8} fill="currentColor" /> This is the featured work
+          </span>
         </div>
       ) : null}
 
       {/* advanced (progressive disclosure) */}
       <div className="sw-disclose">
-        <button type="button" className="dh" onClick={() => setShowAdvanced((s) => !s)}>
+        <button type="button" className="dh" aria-expanded={showAdvanced} onClick={() => setShowAdvanced((s) => !s)}>
           {showAdvanced ? <ChevronDown size={13} strokeWidth={2} /> : <ChevronRight size={13} strokeWidth={2} />}
           Advanced details
         </button>
@@ -317,42 +316,42 @@ export default function ShowcaseComposer({
           <>
             <div className="sw-crow">
               <div className="sw-cfield">
-                <div className="cl">Client</div>
-                <input className="sw-cinput" value={client} maxLength={LIMITS.client}
-                  placeholder="Commissioned by" onChange={(e) => setClient(e.target.value)} />
+                <label className="cl" htmlFor="sw-compose-client">Client</label>
+                <input id="sw-compose-client" className="sw-cinput" value={draft.client} maxLength={LIMITS.client}
+                  placeholder="Commissioned by" onChange={(e) => set({ client: e.target.value })} />
               </div>
               <div className="sw-cfield">
-                <div className="cl">Location</div>
-                <input className="sw-cinput" value={location} maxLength={LIMITS.location}
-                  placeholder="Where it lives / was shown" onChange={(e) => setLocation(e.target.value)} />
+                <label className="cl" htmlFor="sw-compose-location">Location</label>
+                <input id="sw-compose-location" className="sw-cinput" value={draft.location} maxLength={LIMITS.location}
+                  placeholder="Where it lives / was shown" onChange={(e) => set({ location: e.target.value })} />
               </div>
             </div>
             <div className="sw-crow">
               <div className="sw-cfield">
-                <div className="cl">Dimensions</div>
-                <input className="sw-cinput" value={dimensions} maxLength={LIMITS.dimensions}
-                  placeholder="e.g. 120 × 90 cm" onChange={(e) => setDimensions(e.target.value)} />
+                <label className="cl" htmlFor="sw-compose-dimensions">Dimensions</label>
+                <input id="sw-compose-dimensions" className="sw-cinput" value={draft.dimensions} maxLength={LIMITS.dimensions}
+                  placeholder="e.g. 120 × 90 cm" onChange={(e) => set({ dimensions: e.target.value })} />
               </div>
               <div className="sw-cfield">
-                <div className="cl">Display order <span className="opt">lower = first</span></div>
-                <input className="sw-cinput" value={displayOrder} inputMode="numeric"
-                  placeholder="e.g. 1" onChange={(e) => setDisplayOrder(e.target.value)} />
+                <label className="cl" htmlFor="sw-compose-order">Display order <span className="opt">lower = first</span></label>
+                <input id="sw-compose-order" className="sw-cinput" value={draft.displayOrder} inputMode="numeric"
+                  placeholder="e.g. 1" onChange={(e) => set({ displayOrder: e.target.value })} />
               </div>
             </div>
             <div className="sw-cfield">
-              <div className="cl">Process note <span className="opt">optional</span></div>
-              <textarea className="sw-cinput stmt" value={processNote} maxLength={LIMITS.processNote}
+              <label className="cl" htmlFor="sw-compose-process">Process note <span className="opt">optional</span></label>
+              <textarea id="sw-compose-process" className="sw-cinput stmt" value={draft.processNote} maxLength={LIMITS.processNote}
                 placeholder="Notes on process, materials, or the making of this work."
-                onChange={(e) => setProcessNote(e.target.value)} />
+                onChange={(e) => set({ processNote: e.target.value })} />
             </div>
           </>
         ) : null}
       </div>
 
-      {error ? <div className="sw-cmsg">{error}</div> : null}
+      {error ? <div className="sw-cmsg" id="sw-compose-error" role="alert">{error}</div> : null}
 
       <div className="sw-cactions">
-        <button type="button" className="sw-btn" onClick={() => onCancel && onCancel()} disabled={busy}>
+        <button type="button" className="sw-btn" onClick={cancel} disabled={busy}>
           <X size={15} strokeWidth={1.8} /> Cancel
         </button>
         <span className="sp" />

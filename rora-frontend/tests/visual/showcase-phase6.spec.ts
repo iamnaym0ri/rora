@@ -137,6 +137,67 @@ const OWNER_RESOURCES = [
 type Role = "owner" | "member" | "visitor";
 interface MockOpts { role: Role; works?: typeof WORKS; resources?: typeof OWNER_RESOURCES; feedError?: boolean; }
 
+// One work in the canonical runtime projection shape. The image arrives as an
+// explicit descriptor — the surface never derives a URL from post media.
+function runtimeWork(work: (typeof WORKS)[number]) {
+  return {
+    id: String(work.id),
+    showcase: work.showcase,
+    visibility: work.visibility,
+    image: { kind: "legacy_public", src: work.media[0].url, width: null, height: null, mimeType: null },
+    caption: "",
+    createdAt: work.created_at,
+    updatedAt: "2026-08-08T01:00:00.123456Z",
+    artist: { displayName: "Mara Vale", avatar: null, subaccountId: "9601" },
+  };
+}
+
+function showcaseRuntime(role: Role, works: typeof WORKS) {
+  const isOwner = role === "owner";
+  const seriesCounts = new Map<string, number>();
+  for (const work of works) {
+    const label = String(work.showcase.series || "");
+    if (label) seriesCounts.set(label, (seriesCounts.get(label) || 0) + 1);
+  }
+  return {
+    verseId: SHOWCASE_VERSE_ID,
+    recipeInstanceId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    identity: {
+      verseTitle: "Atelier North",
+      title: "Atelier North",
+      statement: SHOWCASE_PAYLOAD?.manifest ? "A gallery wall for browser acceptance." : "",
+      recipeLabel: "Showcase Wall",
+      surfaceLabel: "The Wall",
+      materialsLabel: "Press Kit",
+      artist: { subaccountId: "9601", displayName: "Mara Vale", avatar: null, bio: null, links: [] },
+    },
+    summary: {
+      countKind: "exact",
+      workCount: works.length,
+      featuredWorkId: works.find((w) => w.showcase.featured) ? String(works.find((w) => w.showcase.featured)!.id) : null,
+      featuredOverflow: 0,
+      series: [...seriesCounts.entries()].map(([series, count]) => ({ series, count })),
+    },
+    capabilities: {
+      canPublishWorks: isOwner, canEditWorks: isOwner, canFeatureWorks: isOwner,
+      canEditWallIdentity: isOwner, canManageMaterials: isOwner, canCompleteSetup: isOwner, canShare: true,
+    },
+    viewer: { scope: isOwner ? "owner" : "member", subaccountId: isOwner ? "9601" : "9602" },
+    share: { slug: SHOWCASE_SLUG, wallPath: `/showcase/${SHOWCASE_SLUG}`, publiclyReadable: true },
+    setup: isOwner
+      ? [
+          { key: "add-wall-statement", label: "Add a wall statement", done: true },
+          { key: "publish-first-work", label: "Publish your first work", done: true },
+          { key: "add-work-details", label: "Add work details", done: true },
+          { key: "feature-first-work", label: "Feature one work", done: true },
+          { key: "add-first-material", label: "Add a material", done: true },
+          { key: "create-first-series", label: "Create a series", done: true },
+          { key: "share-showcase", label: "Share the wall", done: false },
+        ]
+      : [],
+  };
+}
+
 async function mockShowcaseApi(page: Page, opts: MockOpts) {
   const { role, feedError } = opts;
   const subAccId = role === "owner" ? 9601 : 9602;
@@ -205,16 +266,36 @@ async function mockShowcaseApi(page: Page, opts: MockOpts) {
         }),
       });
     }
-    if (p.includes("/verses/feed/item")) {
-      const id = url.searchParams.get("postId");
-      const post = works.find((w) => String(w.id) === String(id)) || works[0];
-      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ post }) });
-    }
-    if (p.includes("/verses/feed")) {
+    // CONTRACT TRANSITION (Showcase logical closure): the wall reads the
+    // canonical Showcase runtime boundary instead of the personalized social
+    // feed, and every management affordance comes from server-issued
+    // `capabilities` rather than a Resource-manager boolean. Only the fixture
+    // moved; the acceptance assertions below are unchanged.
+    if (p.includes("/showcase/runtime")) {
       if (feedError) {
         return route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: "The wall could not be loaded right now." }) });
       }
-      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: works, nextCursor: null }) });
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, runtime: showcaseRuntime(role, works) }) });
+    }
+    if (p.includes("/showcase/share")) {
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, target: "wall", path: `/showcase/${SHOWCASE_SLUG}`, publiclyReadable: true }) });
+    }
+    const workMatch = p.match(/\/showcase\/works\/(\d+)$/);
+    if (workMatch) {
+      const found = works.find((w) => String(w.id) === workMatch[1]);
+      if (!found) return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ ok: false, code: "SHOWCASE_WORK_NOT_FOUND" }) });
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, work: runtimeWork(found) }) });
+    }
+    if (p.includes("/showcase/works")) {
+      if (feedError) {
+        return route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: "The wall could not be loaded right now." }) });
+      }
+      const series = url.searchParams.get("series");
+      const shown = series ? works.filter((w) => w.showcase.series === series) : works;
+      return route.fulfill({
+        status: 200, contentType: "application/json",
+        body: JSON.stringify({ ok: true, works: shown.map(runtimeWork), nextCursor: null, meta: { loaded: shown.length, pageSize: 24, series } }),
+      });
     }
     if (p.includes("/resources")) {
       if (p.endsWith("/access")) {
