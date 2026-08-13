@@ -23,9 +23,17 @@ const readerIdentity = Object.freeze({
   isPredefined: false,
   isSynthetic: false,
 });
+const showcaseIdentity = Object.freeze({
+  archetypeKey: "gallery_showcase",
+  recipeKey: "showcase_wall",
+  recipeVersion: "1",
+  instanceStatus: "active",
+  isPredefined: false,
+  isSynthetic: false,
+});
 
 function productionDefaultEntries() {
-  return [channelHubIdentity, readerIdentity].map((identity) => ({
+  return [channelHubIdentity, readerIdentity, showcaseIdentity].map((identity) => ({
     ...identity,
     contractHash: defaultDesignStudioRuntimeFlagsForRecipeInstance(identity)
       .designStudio.shapeContractBinding.contractHash,
@@ -79,6 +87,29 @@ test("the Reader production default is the exact certified successor contract", 
   assert.equal(recognized.metadata.freezeState.newInstanceEligible, true);
 });
 
+test("the Showcase production default is the exact frozen contract in testing", () => {
+  const flags = defaultDesignStudioRuntimeFlagsForRecipeInstance(showcaseIdentity);
+  const binding = flags.designStudio.shapeContractBinding;
+  const recognized = PRODUCTION_SHAPE_CONTRACT_REGISTRY.getExact(binding);
+  assert.deepEqual(Object.keys(flags), ["designStudio"]);
+  assert.equal(flags.designStudio.schemaVersion, 1);
+  assert.equal(flags.designStudio.bindingLifecycle.state, "testing");
+  assert.equal(binding.archetypeKey, "gallery_showcase");
+  assert.equal(binding.recipeKey, "showcase_wall");
+  assert.equal(binding.recipeVersion, 1);
+  assert.equal(binding.contractSchemaVersion, "1.3.0");
+  assert.equal(binding.presentationCapabilityVersion, "1.1.0");
+  assert.equal(
+    binding.contractHash,
+    "sha256:bc84f2ec375f25aeac1112de278345fc4b6d657265a5c9747d1fd3719c056936",
+  );
+  assert.ok(recognized);
+  assert.equal(recognized.identity.status, "frozen");
+  assert.equal(recognized.metadata.testOnly, false);
+  assert.equal(recognized.metadata.freezeState.canonicalEligible, true);
+  assert.equal(recognized.metadata.freezeState.newInstanceEligible, true);
+});
+
 test("unsupported, predefined, synthetic, and inactive identities remain unbound", () => {
   const cases = [
     {},
@@ -86,12 +117,16 @@ test("unsupported, predefined, synthetic, and inactive identities remain unbound
     { ...channelHubIdentity, recipeKey: "future_recipe" },
     { ...channelHubIdentity, recipeVersion: "2" },
     { ...readerIdentity, recipeVersion: "2" },
+    { ...showcaseIdentity, recipeVersion: "2" },
     { ...channelHubIdentity, isPredefined: true },
     { ...readerIdentity, isPredefined: true },
+    { ...showcaseIdentity, isPredefined: true },
     { ...channelHubIdentity, isSynthetic: true },
     { ...readerIdentity, isSynthetic: true },
+    { ...showcaseIdentity, isSynthetic: true },
     { ...channelHubIdentity, instanceStatus: "archived" },
     { ...readerIdentity, instanceStatus: "archived" },
+    { ...showcaseIdentity, instanceStatus: "archived" },
     { ...channelHubIdentity, instanceStatus: "failed" },
   ];
   for (const identity of cases) {
@@ -124,6 +159,7 @@ test("missing, duplicate, or unrecognized default policy entries fail at constru
     entries: [
       { ...channelHubIdentity, contractHash: `sha256:${"f".repeat(64)}` },
       defaults[1],
+      defaults[2],
     ],
   }), /not production-recognized/);
   assert.throws(() => createDesignStudioDefaultBindingPolicy({
@@ -142,6 +178,7 @@ test("missing, duplicate, or unrecognized default policy entries fail at constru
       defaults[0],
       defaults[0],
       defaults[1],
+      defaults[2],
     ],
   }), /duplicate recipe identity/);
   assert.throws(() => createDesignStudioDefaultBindingPolicy({
@@ -149,6 +186,7 @@ test("missing, duplicate, or unrecognized default policy entries fail at constru
     entries: [
       { ...channelHubIdentity, contractHash: "not-a-hash" },
       defaults[1],
+      defaults[2],
     ],
   }), /policy is invalid/);
 });
@@ -167,6 +205,7 @@ test("changing the future default cannot rewrite an existing binding descriptor"
     entries: [
       { ...channelHubIdentity, contractHash: successor.identity.contractHash },
       productionDefaultEntries()[1],
+      productionDefaultEntries()[2],
     ],
   });
   const future = successorPolicy.runtimeFlagsForRecipeInstance(channelHubIdentity);

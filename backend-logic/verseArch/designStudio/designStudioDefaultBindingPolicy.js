@@ -9,6 +9,8 @@ const CHANNEL_HUB_V1_CONTRACT_HASH =
   "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c";
 const READER_V1_CONTRACT_HASH =
   "sha256:bee5d89ae4206f2cd0b6fd4e3d9fa35899dedcab15ea22b06f1ca30f76442d25";
+const SHOWCASE_V1_CONTRACT_HASH =
+  "sha256:bc84f2ec375f25aeac1112de278345fc4b6d657265a5c9747d1fd3719c056936";
 
 const DEFAULT_BINDINGS = Object.freeze([
   Object.freeze({
@@ -23,6 +25,12 @@ const DEFAULT_BINDINGS = Object.freeze([
     recipeVersion: "1",
     contractHash: READER_V1_CONTRACT_HASH,
   }),
+  Object.freeze({
+    archetypeKey: "gallery_showcase",
+    recipeKey: "showcase_wall",
+    recipeVersion: "1",
+    contractHash: SHOWCASE_V1_CONTRACT_HASH,
+  }),
 ]);
 
 const REQUIRED_DEFAULT_IDENTITIES = Object.freeze([
@@ -34,6 +42,11 @@ const REQUIRED_DEFAULT_IDENTITIES = Object.freeze([
   Object.freeze({
     archetypeKey: "editorial_journal",
     recipeKey: "reader",
+    recipeVersion: "1",
+  }),
+  Object.freeze({
+    archetypeKey: "gallery_showcase",
+    recipeKey: "showcase_wall",
     recipeVersion: "1",
   }),
 ]);

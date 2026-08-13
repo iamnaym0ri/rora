@@ -53,8 +53,13 @@ const admin = new pg.Client({
 await admin.connect();
 
 function recipeIdentity({ recipeKey = "channel_hub", runtimeFlags } = {}) {
+  const archetypeKey = recipeKey === "channel_hub"
+    ? "chat_community"
+    : recipeKey === "showcase_wall"
+      ? "gallery_showcase"
+      : "editorial_journal";
   return {
-    archetype_key: recipeKey === "channel_hub" ? "chat_community" : "editorial_journal",
+    archetype_key: archetypeKey,
     recipe_key: recipeKey,
     variant_key: null,
     mode_key: null,
@@ -212,6 +217,29 @@ try {
     assert.equal(row.runtime_flags.designStudio.bindingLifecycle.state, "testing");
   });
 
+  await check("Showcase birth persists the exact frozen binding in testing atomically", async () => {
+    const flags = defaultDesignStudioRuntimeFlagsForRecipeInstance({
+      archetypeKey: "gallery_showcase",
+      recipeKey: "showcase_wall",
+      recipeVersion: "1",
+      instanceStatus: "active",
+      isPredefined: false,
+      isSynthetic: false,
+    });
+    const result = await create({
+      slug: "showcase-bound",
+      identity: recipeIdentity({ recipeKey: "showcase_wall", runtimeFlags: flags }),
+    });
+    const row = (await admin.query(
+      "SELECT runtime_flags FROM public.verse_recipe_instances WHERE id=$1",
+      [result.recipe_instance_id],
+    )).rows[0];
+    assert.deepEqual(row.runtime_flags, flags);
+    assert.equal(row.runtime_flags.designStudio.shapeContractBinding.contractHash,
+      "sha256:bc84f2ec375f25aeac1112de278345fc4b6d657265a5c9747d1fd3719c056936");
+    assert.equal(row.runtime_flags.designStudio.bindingLifecycle.state, "testing");
+  });
+
   await check("other recipes and legacy callers remain unbound", async () => {
     const other = await create({ slug: "other-unbound", identity: recipeIdentity({ recipeKey: "future_recipe" }) });
     const row = (await admin.query(
@@ -242,7 +270,7 @@ try {
       (error) => error.code === "23505",
     );
     assert.equal((await admin.query("SELECT count(*)::int AS n FROM public.verses WHERE slug='channel-hub-bound'")).rows[0].n, 1);
-    assert.equal((await admin.query("SELECT count(*)::int AS n FROM public.verse_recipe_instances WHERE runtime_flags ? 'designStudio'")).rows[0].n, 2);
+    assert.equal((await admin.query("SELECT count(*)::int AS n FROM public.verse_recipe_instances WHERE runtime_flags ? 'designStudio'")).rows[0].n, 3);
   });
 } finally {
   await admin.end().catch(() => {});
