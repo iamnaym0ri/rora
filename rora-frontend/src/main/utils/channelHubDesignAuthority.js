@@ -12,6 +12,18 @@ export const CHANNEL_HUB_DESIGN_STUDIO_BINDING = Object.freeze({
   contractHash: "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c",
 });
 
+// Showcase's frozen production contract. The backend issues this exact
+// binding after an eligible Showcase instance is explicitly bound; the browser
+// must recognize the same bytes before it may surface or launch the Studio.
+export const SHOWCASE_DESIGN_STUDIO_BINDING = Object.freeze({
+  archetypeKey: "gallery_showcase",
+  recipeKey: "showcase_wall",
+  recipeVersion: "1",
+  contractSchemaVersion: "1.3.0",
+  presentationCapabilityVersion: "1.1.0",
+  contractHash: "sha256:bc84f2ec375f25aeac1112de278345fc4b6d657265a5c9747d1fd3719c056936",
+});
+
 // The Reader's real frozen contract, on the same terms. Two recipes now have
 // one, so the authority is a REGISTRY rather than a single constant: a
 // descriptor is exact when it matches one registered binding COMPLETELY, and
@@ -37,6 +49,7 @@ export const READER_DESIGN_STUDIO_BINDING_V2 = Object.freeze({
 
 const DESIGN_STUDIO_BINDINGS = Object.freeze([
   CHANNEL_HUB_DESIGN_STUDIO_BINDING,
+  SHOWCASE_DESIGN_STUDIO_BINDING,
   READER_DESIGN_STUDIO_BINDING_V2,
   READER_DESIGN_STUDIO_BINDING,
 ]);
