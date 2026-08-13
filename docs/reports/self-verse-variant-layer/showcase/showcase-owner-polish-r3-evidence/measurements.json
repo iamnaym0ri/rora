@@ -1,0 +1,184 @@
+[
+  {
+    "kind": "bubble",
+    "position": "absolute",
+    "animation": "sw-bob",
+    "clearsRail": true,
+    "top": 18,
+    "hasRing": false,
+    "bubbleAlpha": 0.42,
+    "round": "50%"
+  },
+  {
+    "kind": "task-order",
+    "order": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "kind": "rail-type",
+    "family": "\"IBM Plex Sans\"",
+    "weight": "500",
+    "size": 19
+  },
+  {
+    "kind": "artist-card",
+    "border": "rgba(0, 0, 0, 0)",
+    "avatar": 68
+  },
+  {
+    "kind": "featured-heading",
+    "size": 46.08
+  },
+  {
+    "kind": "plate",
+    "w": 532,
+    "h": 332,
+    "ratio": 1.6
+  },
+  {
+    "kind": "veil",
+    "value": "linear-gradient(100deg, rgba(6, 6, 9, 0.1) 0%, rgba(6, 6, 9, 0.18) 12%, rgba(6, 6, 9, 0.28) 24%, rgba(6, 6, 9, 0.4) 36%, rgba(6, 6, 9, 0.52) 48%, rgba(6, 6, 9, 0.63) 60%, rgba(6, 6, 9, 0.73) 72%, rgba(6, 6, 9, 0.82) 84%, rgba(6, 6, 9, 0.89) 100%), linear-gradient(rgba(6, 6, 9, 0) 42%, rgba(6, 6, 9, 0.2) 74%, rgba(6, 6, 9, 0.52) 100%)"
+  },
+  {
+    "kind": "frame",
+    "pad": [
+      14,
+      14,
+      14,
+      14
+    ],
+    "gapTop": 16,
+    "gapBottom": 16,
+    "gapLeft": 16,
+    "gapRight": 16
+  },
+  {
+    "kind": "story",
+    "panelBorder": 1,
+    "panelBg": "rgb(17, 17, 21)",
+    "overflowY": "auto",
+    "scrolls": true,
+    "family": "Newsreader",
+    "size": 20,
+    "metaFace": "\"JetBrains Mono\""
+  },
+  {
+    "kind": "plaque",
+    "h": 1347
+  },
+  {
+    "kind": "axe",
+    "surface": "bubble-open",
+    "violations": []
+  },
+  {
+    "kind": "axe",
+    "surface": "series-page",
+    "violations": []
+  },
+  {
+    "kind": "requests",
+    "phase": "open-series",
+    "calls": [
+      "GET /verses/990701/showcase/works?limit=24&series=Tidewrack"
+    ]
+  },
+  {
+    "kind": "bubble",
+    "position": "absolute",
+    "animation": "sw-bob",
+    "clearsRail": true,
+    "top": 18,
+    "hasRing": false,
+    "bubbleAlpha": 0.42,
+    "round": "50%"
+  },
+  {
+    "kind": "task-order",
+    "order": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "kind": "rail-type",
+    "family": "\"IBM Plex Sans\"",
+    "weight": "500",
+    "size": 19
+  },
+  {
+    "kind": "artist-card",
+    "border": "rgba(0, 0, 0, 0)",
+    "avatar": 68
+  },
+  {
+    "kind": "featured-heading",
+    "size": 46.08
+  },
+  {
+    "kind": "plate",
+    "w": 532,
+    "h": 332,
+    "ratio": 1.6
+  },
+  {
+    "kind": "veil",
+    "value": "linear-gradient(100deg, rgba(6, 6, 9, 0.1) 0%, rgba(6, 6, 9, 0.18) 12%, rgba(6, 6, 9, 0.28) 24%, rgba(6, 6, 9, 0.4) 36%, rgba(6, 6, 9, 0.52) 48%, rgba(6, 6, 9, 0.63) 60%, rgba(6, 6, 9, 0.73) 72%, rgba(6, 6, 9, 0.82) 84%, rgba(6, 6, 9, 0.89) 100%), linear-gradient(rgba(6, 6, 9, 0) 42%, rgba(6, 6, 9, 0.2) 74%, rgba(6, 6, 9, 0.52) 100%)"
+  },
+  {
+    "kind": "frame",
+    "pad": [
+      14,
+      14,
+      14,
+      14
+    ],
+    "gapTop": 16,
+    "gapBottom": 16,
+    "gapLeft": 16,
+    "gapRight": 16
+  },
+  {
+    "kind": "story",
+    "panelBorder": 1,
+    "panelBg": "rgb(17, 17, 21)",
+    "overflowY": "auto",
+    "scrolls": true,
+    "family": "Newsreader",
+    "size": 20,
+    "metaFace": "\"JetBrains Mono\""
+  },
+  {
+    "kind": "plaque",
+    "h": 1347
+  },
+  {
+    "kind": "axe",
+    "surface": "bubble-open",
+    "violations": []
+  },
+  {
+    "kind": "axe",
+    "surface": "series-page",
+    "violations": []
+  },
+  {
+    "kind": "requests",
+    "phase": "open-series",
+    "calls": [
+      "GET /verses/990701/showcase/works?limit=24&series=Tidewrack"
+    ]
+  }
+]

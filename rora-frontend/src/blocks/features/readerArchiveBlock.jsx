@@ -7,7 +7,8 @@
 // pending / result / conflict / offline are expressed in text rather than in
 // colour alone.
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createVerseTaskWatcher } from "../../utils/verseTaskCelebration.js";
 import {
   Archive, BookOpen, Bookmark, CloudOff, ExternalLink, FileText, Library, Link2, ListFilter,
   Loader2, Lock, MessageCircle, PenLine, Plus, RotateCcw, Share2, Star, TriangleAlert, User, Users, X,
@@ -258,6 +259,11 @@ export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data
       </div>
     </div>
   );
+
+  // The SHARED Verse celebration, identical across every recipe's checklist.
+  const celebrateRef = useRef(null);
+  if (celebrateRef.current === null) celebrateRef.current = createVerseTaskWatcher();
+  useEffect(() => { celebrateRef.current(setupTasks); }, [setupTasks]);
 
   const renderSetup = () => {
     if (!capabilities.canManageWorks || !setupVisible || !setupTasks.length) return null;

@@ -193,7 +193,15 @@ export default function ShowcaseComposer({
 
   return (
     <div className="sw-compose" data-role="showcase-composer">
+      {/* Strong page identity and one line of creator-facing guidance. Edit and
+          New share this whole composition, so the two cannot drift. */}
       <div className="ct">{isEdit ? "Edit work" : "New work"}</div>
+      <h1>{isEdit ? "Edit this work" : "Hang a new work"}</h1>
+      <p className="guide">
+        {isEdit
+          ? "Change anything here — the image, the Story, or the details on the plaque. Nothing is saved until you choose Save changes."
+          : "An image and a title are all you need to hang a work. Everything else can be added later."}
+      </p>
 
       <div className="sw-cgrid">
         {/* image */}
@@ -223,19 +231,33 @@ export default function ShowcaseComposer({
         {/* primary fields */}
         <div>
           <div className="sw-cfield">
-            <label className="cl" htmlFor="sw-compose-title">Title</label>
+            <label className="cl" htmlFor="sw-compose-title">Title <span className="req">required</span></label>
             <input id="sw-compose-title" className="sw-cinput title" value={draft.title}
               maxLength={LIMITS.title} placeholder="The title of this work" required
               aria-describedby={errorId}
               onChange={(e) => set({ title: e.target.value })} autoFocus />
           </div>
 
+          {/* STORY. This is the canonical Work statement — the same durable
+              `showcase.statement` this composer has always written. It already
+              means "what this piece is, how it was made and what it means", so
+              the polish round gives it the owner-facing name the wall now uses
+              instead of introducing a second field with an overlapping meaning.
+              The bound is the field's existing 1200-character limit; it is shown
+              rather than silently enforced by maxLength alone. */}
           <div className="sw-cfield">
-            <label className="cl" htmlFor="sw-compose-statement">Statement <span className="opt">about the work</span></label>
+            <label className="cl" htmlFor="sw-compose-statement">
+              Story <span className="opt">behind this work</span>
+              <span className="ct" aria-hidden="true">{String(draft.statement || "").length}/{LIMITS.statement}</span>
+            </label>
             <textarea id="sw-compose-statement" className="sw-cinput stmt" value={draft.statement}
               maxLength={LIMITS.statement}
-              placeholder="A short statement about this piece — what it is, how it was made, what it means."
+              aria-describedby="sw-compose-statement-hint"
+              placeholder="The meaning, history, process or context behind this piece."
               onChange={(e) => set({ statement: e.target.value })} />
+            <div className="hint" id="sw-compose-statement-hint">
+              Shown in full on the work’s own page, and as a short excerpt on the wall.
+            </div>
           </div>
 
           <div className="sw-crow">
@@ -267,6 +289,8 @@ export default function ShowcaseComposer({
       </div>
 
       {/* secondary */}
+      <div className="sw-cgroup">
+      <div className="sw-lbl">On the plaque</div>
       <div className="sw-crow">
         <div className="sw-cfield">
           <label className="cl" htmlFor="sw-compose-series">Series <span className="opt">groups works that share the name</span></label>
@@ -280,7 +304,11 @@ export default function ShowcaseComposer({
         </div>
       </div>
 
+      </div>
+
       {attachable.length > 0 ? (
+        <div className="sw-cgroup">
+        <div className="sw-lbl">Studio materials</div>
         <div className="sw-cfield">
           <div className="cl">Attach materials <span className="opt">from the shelf</span></div>
           {attachable.map((r) => {
@@ -293,6 +321,7 @@ export default function ShowcaseComposer({
               </label>
             );
           })}
+        </div>
         </div>
       ) : null}
 
@@ -307,7 +336,7 @@ export default function ShowcaseComposer({
       ) : null}
 
       {/* advanced (progressive disclosure) */}
-      <div className="sw-disclose">
+      <div className="sw-disclose sw-cgroup">
         <button type="button" className="dh" aria-expanded={showAdvanced} onClick={() => setShowAdvanced((s) => !s)}>
           {showAdvanced ? <ChevronDown size={13} strokeWidth={2} /> : <ChevronRight size={13} strokeWidth={2} />}
           Advanced details

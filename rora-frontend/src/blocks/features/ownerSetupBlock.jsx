@@ -12,7 +12,8 @@
 // is demoted to a transient offline cache so reload still surfaces an
 // optimistic completed state if the network round-trip is in flight or
 // if the recipeState fetch failed; it never overrides server truth.
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createVerseTaskWatcher } from "../../utils/verseTaskCelebration.js";
 import { useVerse } from "../../verseContext.js";
 import "../../verse.css";
 
@@ -96,6 +97,11 @@ export default function OwnerSetupBlock({ ui }) {
   // Effective done map: server is authority. Pending overlay covers the
   // in-flight gap. localStorage is a last-resort cache used only when the
   // server slice hasn't loaded at all (offline / first paint before fetch).
+  // The SHARED Verse celebration — the same one Reader, Collection Atlas and
+  // Showcase use, so finishing a step feels identical across every recipe.
+  const celebrateRef = useRef(null);
+  if (celebrateRef.current === null) celebrateRef.current = createVerseTaskWatcher();
+
   const doneMap = useMemo(() => {
     if (serverDone) return { ...manifestDone, ...serverDone, ...pending };
     const cached = readLocalDone(verseId);
@@ -108,6 +114,12 @@ export default function OwnerSetupBlock({ ui }) {
     if (!verseId) return;
     writeLocalDone(verseId, doneMap);
   }, [doneMap, verseId]);
+
+  useEffect(() => {
+    celebrateRef.current((tasks || []).map((task) => ({
+      key: task.key, label: task.label || task.title, done: doneMap[task.key] === true,
+    })));
+  }, [tasks, doneMap]);
 
   // Drop pending entries once the server has confirmed them.
   useEffect(() => {

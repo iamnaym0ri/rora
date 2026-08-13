@@ -49,6 +49,24 @@ export function workImageSizing(image) {
   return { width, height };
 }
 
+/**
+ * Coarse orientation of the projected media, for crop/focal decisions.
+ *
+ * Derived ONLY from the intrinsic size the server already recorded at intake —
+ * this never fetches, decodes or measures anything, so a descriptor without
+ * dimensions (legacy URL media) simply gets no opinion and the default centre
+ * crop applies.
+ */
+export function workImageOrientation(image) {
+  const width = Number(image?.width);
+  const height = Number(image?.height);
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return "";
+  const ratio = width / height;
+  if (ratio >= 1.15) return "landscape";
+  if (ratio <= 0.87) return "portrait";
+  return "square";
+}
+
 export function workImageUnavailableReason(image) {
   if (!image || image.kind !== "unavailable") return "";
   if (image.reason === "legacy_protected") return "This work's image is being moved to protected storage.";

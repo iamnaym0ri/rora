@@ -138,6 +138,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
         setRuntime({
           identity: data.identity, summary: data.summary,
           capabilities: data.capabilities, viewer: data.viewer,
+          presentation: data.presentation || null,
           share: { slug: data.verseSlug, wallPath: `/showcase/${data.verseSlug}`, publiclyReadable: true },
           setup: [],
         });
@@ -323,6 +324,122 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     };
   }, [base, isPublic]);
 
+  // ── Work views ────────────────────────────────────────────────────────────
+  //
+  // Recorded when a Work DETAIL opens — never while a collection is listed, so
+  // scrolling the wall cannot inflate anyone's numbers. One call per Work per
+  // session; the server dedupes properly on top of that, and the response is the
+  // authority for the number shown.
+  const viewedRef = useRef(new Set());
+  useEffect(() => {
+    if (!workId || isPublic || !ready) return;
+    if (viewedRef.current.has(String(workId))) return;
+    viewedRef.current.add(String(workId));
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await axios.post(`${base}/works/${encodeURIComponent(String(workId))}/view`);
+        const count = Number(res.data?.viewCount);
+        if (cancelled || !Number.isFinite(count)) return;
+        const apply = (work) => (work && String(work.id) === String(workId)
+          ? { ...work, viewCount: count } : work);
+        setWorks((prev) => prev.map(apply));
+        setActiveWork((prev) => apply(prev));
+      } catch {
+        // A view that could not be recorded is not worth telling anyone about;
+        // the Work itself is unaffected.
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [workId, isPublic, ready, base]);
+
+  // ── Work discussion ───────────────────────────────────────────────────────
+  //
+  // Bound to ONE Work at a time and fetched only when a Work is open — never
+  // from a card, never on hover, never polled. The public wall has no discussion
+  // at all, because the shared discussion authority has no anonymous read
+  // primitive and this surface will not invent one.
+  const EMPTY_DISCUSSION = useMemo(() => ({
+    workId: null, threads: [], total: 0, cursor: null,
+    loading: false, error: "", text: "", replyTo: null, busy: false, available: false,
+  }), []);
+  const [discussion, setDiscussion] = useState(EMPTY_DISCUSSION);
+
+  const fetchDiscussion = useCallback(async (targetWorkId, cursor = null) => {
+    if (!ready || isPublic || !targetWorkId) return;
+    setDiscussion((prev) => ({
+      ...(String(prev.workId) === String(targetWorkId) ? prev : EMPTY_DISCUSSION),
+      workId: String(targetWorkId), loading: true, error: "", available: true,
+    }));
+    try {
+      const res = await axios.get(
+        `${base}/works/${encodeURIComponent(String(targetWorkId))}/discussion`,
+        { params: { limit: 10, ...(cursor ? { cursor } : {}) } },
+      );
+      const data = res.data || {};
+      setDiscussion((prev) => {
+        // A late response for a Work the viewer has already left is discarded.
+        if (String(prev.workId) !== String(targetWorkId)) return prev;
+        return {
+          ...prev,
+          threads: cursor ? [...prev.threads, ...(data.threads || [])] : (data.threads || []),
+          total: Number(data.total) || 0,
+          cursor: data.nextCursor || null,
+          loading: false,
+          error: "",
+        };
+      });
+    } catch (err) {
+      setDiscussion((prev) => (String(prev.workId) !== String(targetWorkId) ? prev : {
+        ...prev,
+        loading: false,
+        // A 404 here means "you may not read this work", which the wall states
+        // as an absent discussion rather than a scary failure.
+        error: err?.response?.status === 404 ? "" : errorMessage(err, "Discussion could not be loaded."),
+        available: err?.response?.status !== 404,
+      }));
+    }
+  }, [ready, isPublic, base, EMPTY_DISCUSSION]);
+
+  useEffect(() => {
+    if (!workId || isPublic) { setDiscussion(EMPTY_DISCUSSION); return; }
+    void fetchDiscussion(workId);
+  }, [workId, isPublic, fetchDiscussion, EMPTY_DISCUSSION]);
+
+  const setDiscussionText = useCallback((text) => {
+    setDiscussion((prev) => ({ ...prev, text: String(text ?? "") }));
+  }, []);
+
+  const setDiscussionReplyTo = useCallback((target) => {
+    setDiscussion((prev) => ({ ...prev, replyTo: target || null }));
+  }, []);
+
+  const postDiscussionComment = useCallback(async () => {
+    const target = discussion.workId;
+    const value = String(discussion.text || "").trim();
+    if (!target || !value || discussion.busy) return;
+    setDiscussion((prev) => ({ ...prev, busy: true, error: "" }));
+    try {
+      await axios.post(`${base}/works/${encodeURIComponent(String(target))}/discussion`, {
+        text: value,
+        ...(discussion.replyTo ? { parentId: String(discussion.replyTo.id) } : {}),
+      });
+      // The draft is cleared only once the server has accepted it.
+      setDiscussion((prev) => ({ ...prev, text: "", replyTo: null, busy: false }));
+      await fetchDiscussion(target);
+    } catch (err) {
+      // Every failure keeps the draft exactly as typed.
+      setDiscussion((prev) => ({
+        ...prev, busy: false, error: errorMessage(err, "Comment could not be published."),
+      }));
+    }
+  }, [base, discussion.workId, discussion.text, discussion.busy, discussion.replyTo, fetchDiscussion]);
+
+  const loadMoreDiscussion = useCallback(() => {
+    if (!discussion.cursor || discussion.loading) return;
+    void fetchDiscussion(discussion.workId, discussion.cursor);
+  }, [discussion.cursor, discussion.loading, discussion.workId, fetchDiscussion]);
+
   const refresh = useCallback(() => load(), [load]);
 
   return {
@@ -346,6 +463,13 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     applySeriesFilter,
     loadMore,
     refresh,
+    discussion,
+    discussionActions: {
+      setText: setDiscussionText,
+      setReplyTo: setDiscussionReplyTo,
+      post: postDiscussionComment,
+      loadMore: loadMoreDiscussion,
+    },
     actions: { stageMedia, discardMedia, createWork, editWork, featureWork, share },
     newIdempotencyKey: uuid,
     errorCode,

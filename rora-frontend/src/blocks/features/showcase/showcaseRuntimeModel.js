@@ -123,6 +123,9 @@ export function normalizeRuntimeWork(entry) {
     processNote: String(showcase.processNote || "").trim(),
     image,
     visibility: String(entry.visibility || "public"),
+    // Server-owned. The surface never increments it locally beyond echoing what
+    // the view call returned.
+    viewCount: Math.max(0, Number(entry.viewCount) || 0),
     // The CAS coordinate every owner mutation must echo back. A missing value
     // means the surface must refetch before it may edit.
     updatedAt: entry.updatedAt || null,

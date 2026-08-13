@@ -1,0 +1,260 @@
+[
+  {
+    "kind": "wall-title",
+    "size": 109.44
+  },
+  {
+    "kind": "wall-title-spacing",
+    "lineHeight": 0.86,
+    "marginBottom": 6,
+    "padTop": 0,
+    "padBottom": 10.08
+  },
+  {
+    "kind": "about-island",
+    "border": 1,
+    "radius": 16,
+    "sameRow": true,
+    "factCount": 3,
+    "belowBody": true,
+    "labelOnEdge": true,
+    "labelInside": true
+  },
+  {
+    "kind": "view-writes",
+    "calls": [
+      "POST /verses/990701/showcase/works/8101/view"
+    ]
+  },
+  {
+    "kind": "reel-placement",
+    "placement": [
+      {
+        "id": "8101",
+        "row": 0,
+        "col": 0
+      },
+      {
+        "id": "8103",
+        "row": 1,
+        "col": 0
+      },
+      {
+        "id": "8102",
+        "row": 0,
+        "col": 1
+      },
+      {
+        "id": "8104",
+        "row": 1,
+        "col": 1
+      },
+      {
+        "id": "8105",
+        "row": 0,
+        "col": 2
+      },
+      {
+        "id": "8106",
+        "row": 1,
+        "col": 2
+      }
+    ]
+  },
+  {
+    "kind": "reel-snap",
+    "type": "x mandatory",
+    "align": "start",
+    "scrollable": true
+  },
+  {
+    "kind": "reel-step",
+    "left": 556,
+    "col": 556
+  },
+  {
+    "kind": "task-list-head",
+    "titleSize": 12,
+    "radius": "50%",
+    "w": 28,
+    "h": 28,
+    "offsetX": 0,
+    "offsetY": 0
+  },
+  {
+    "kind": "celebration",
+    "pieces": 26,
+    "pointerEvents": "none"
+  },
+  {
+    "kind": "stage-surround",
+    "top": 17,
+    "bottom": 17,
+    "left": 17,
+    "right": 17
+  },
+  {
+    "kind": "reel-columns",
+    "viewport": "1920",
+    "columns": 2
+  },
+  {
+    "kind": "reel-columns",
+    "viewport": "1440",
+    "columns": 2
+  },
+  {
+    "kind": "reel-columns",
+    "viewport": "1024",
+    "columns": 2
+  },
+  {
+    "kind": "reel-columns",
+    "viewport": "768",
+    "columns": 2
+  },
+  {
+    "kind": "reel-columns",
+    "viewport": "390",
+    "columns": 1
+  },
+  {
+    "kind": "reel-columns",
+    "viewport": "320",
+    "columns": 1
+  },
+  {
+    "kind": "axe",
+    "surface": "wall",
+    "violations": []
+  },
+  {
+    "kind": "wall-title",
+    "size": 109.44
+  },
+  {
+    "kind": "wall-title-spacing",
+    "lineHeight": 0.86,
+    "marginBottom": 6,
+    "padTop": 0,
+    "padBottom": 10.08
+  },
+  {
+    "kind": "about-island",
+    "border": 1,
+    "radius": 16,
+    "sameRow": true,
+    "factCount": 3,
+    "belowBody": true,
+    "labelOnEdge": true,
+    "labelInside": true
+  },
+  {
+    "kind": "view-writes",
+    "calls": [
+      "POST /verses/990701/showcase/works/8101/view"
+    ]
+  },
+  {
+    "kind": "reel-placement",
+    "placement": [
+      {
+        "id": "8101",
+        "row": 0,
+        "col": 0
+      },
+      {
+        "id": "8103",
+        "row": 1,
+        "col": 0
+      },
+      {
+        "id": "8102",
+        "row": 0,
+        "col": 1
+      },
+      {
+        "id": "8104",
+        "row": 1,
+        "col": 1
+      },
+      {
+        "id": "8105",
+        "row": 0,
+        "col": 2
+      },
+      {
+        "id": "8106",
+        "row": 1,
+        "col": 2
+      }
+    ]
+  },
+  {
+    "kind": "reel-snap",
+    "type": "x mandatory",
+    "align": "start",
+    "scrollable": true
+  },
+  {
+    "kind": "reel-step",
+    "left": 556,
+    "col": 556
+  },
+  {
+    "kind": "task-list-head",
+    "titleSize": 12,
+    "radius": "50%",
+    "w": 28,
+    "h": 28,
+    "offsetX": 0,
+    "offsetY": 0
+  },
+  {
+    "kind": "celebration",
+    "pieces": 26,
+    "pointerEvents": "none"
+  },
+  {
+    "kind": "stage-surround",
+    "top": 17,
+    "bottom": 17,
+    "left": 17,
+    "right": 17
+  },
+  {
+    "kind": "reel-columns",
+    "viewport": "1920",
+    "columns": 2
+  },
+  {
+    "kind": "reel-columns",
+    "viewport": "1440",
+    "columns": 2
+  },
+  {
+    "kind": "reel-columns",
+    "viewport": "1024",
+    "columns": 2
+  },
+  {
+    "kind": "reel-columns",
+    "viewport": "768",
+    "columns": 2
+  },
+  {
+    "kind": "reel-columns",
+    "viewport": "390",
+    "columns": 1
+  },
+  {
+    "kind": "reel-columns",
+    "viewport": "320",
+    "columns": 1
+  },
+  {
+    "kind": "axe",
+    "surface": "wall",
+    "violations": []
+  }
+]

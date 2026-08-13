@@ -7,6 +7,7 @@ import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
 import {
   ShowcaseRuntimeError,
+  createShowcaseDiscussionComment,
   createShowcaseWork,
   discardShowcaseWorkImage,
   getPublicShowcaseWall,
@@ -15,7 +16,9 @@ import {
   getShowcaseRuntimeProjection,
   getShowcaseWork,
   getShowcaseWorkImageAccess,
+  listShowcaseDiscussion,
   listShowcaseWorks,
+  recordShowcaseWorkView,
   mutateShowcaseWork,
   resolveShowcaseRuntimeAuthority,
   resolveShowcaseShare,
@@ -241,5 +244,76 @@ router.post("/:id/showcase/share", requireAuth, rateLimit("showcase-write", 60, 
     return sendFailure(res, err, "showcase.share");
   }
 });
+
+// A view is an explicit, rate-limited write. It is deliberately NOT folded into
+// the read routes: opening a list must never move a counter.
+router.post(
+  "/:id/showcase/works/:workId/view",
+  requireAuth,
+  rateLimit("showcase-view", 60, 120),
+  async (req, res) => {
+    try {
+      const result = await recordShowcaseWorkView({
+        verseId: req.params.id,
+        userId: req.user?.id,
+        workId: req.params.workId,
+      });
+      return res.json({ ok: true, ...result });
+    } catch (err) {
+      return sendFailure(res, err, "showcase.work.view");
+    }
+  },
+);
+
+// ── Work discussion ──────────────────────────────────────────────────────────
+//
+// Both routes are `requireAuth`: the shared discussion authority has no
+// anonymous read primitive, so a public wall exposes no thread rather than a
+// guessed one. The Work id is a PATH parameter, so a request can only ever
+// address a discussion inside the Verse it named, and the service re-proves the
+// viewer may read that Work before either call touches a comment row.
+router.get(
+  "/:id/showcase/works/:workId/discussion",
+  requireAuth,
+  rateLimit("showcase-read", 60, 120),
+  async (req, res) => {
+    try {
+      const result = await listShowcaseDiscussion({
+        verseId: req.params.id,
+        userId: req.user?.id,
+        workId: req.params.workId,
+        limit: req.query?.limit,
+        cursor: req.query?.cursor,
+      });
+      return res.json({ ok: true, ...result });
+    } catch (err) {
+      return sendFailure(res, err, "showcase.discussion.list");
+    }
+  },
+);
+
+router.post(
+  "/:id/showcase/works/:workId/discussion",
+  requireAuth,
+  rateLimit("showcase-comment", 60, 20),
+  async (req, res) => {
+    try {
+      const keys = req.body && typeof req.body === "object" ? Object.keys(req.body) : [];
+      if (keys.some((key) => !new Set(["text", "parentId"]).has(key))) {
+        throw new ShowcaseRuntimeError("SHOWCASE_COMMENT_INVALID", "Invalid comment request.", 400);
+      }
+      const result = await createShowcaseDiscussionComment({
+        verseId: req.params.id,
+        userId: req.user?.id,
+        workId: req.params.workId,
+        text: req.body?.text,
+        parentId: req.body?.parentId ?? null,
+      });
+      return res.status(201).json({ ok: true, ...result });
+    } catch (err) {
+      return sendFailure(res, err, "showcase.discussion.create");
+    }
+  },
+);
 
 export default router;

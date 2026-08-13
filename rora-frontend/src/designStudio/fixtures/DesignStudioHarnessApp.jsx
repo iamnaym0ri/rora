@@ -41,6 +41,8 @@ function readScene(search) {
             ? FIXTURE_CONTRACTS.CHANNEL_HUB_V2
             : value("contract") === "reader"
               ? FIXTURE_CONTRACTS.READER
+              : value("contract") === "showcase"
+                ? FIXTURE_CONTRACTS.SHOWCASE
               : FIXTURE_CONTRACTS.SWITCHBOARD,
     fault: value("fault"),
     sectionId: value("section"),

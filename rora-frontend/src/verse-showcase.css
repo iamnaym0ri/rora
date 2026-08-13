@@ -41,10 +41,23 @@
 
 /* ── Root + local token layer ───────────────────────────────────────────── */
 .sw {
-  --bg: #0b0b0d; --panel: #111115; --elev: #17171c; --elev2: #1f1f27;
-  --wall: #0d0d10; --paper: #15151a;
-  --line: rgba(233,231,226,0.085); --lineS: rgba(233,231,226,0.17); --lineXS: rgba(233,231,226,0.04);
-  --tx: #ecebe6; --dim: rgba(236,235,230,0.60); --faint: rgba(236,235,230,0.34); --chalk: #e3e0d6;
+  --bg: #0b0b0d;
+  --panel: var(--swz-wall-panel, #111115);
+  --elev: var(--swz-wall-elevated, #17171c);
+  --elev2: var(--swz-wall-elevated, #1f1f27);
+  --wall: var(--swz-wall-bg, #0d0d10); --paper: var(--swz-wall-panel, #15151a);
+  --line: var(--swz-wall-line, rgba(233,231,226,0.085));
+  --lineS: var(--swz-wall-line-strong, rgba(233,231,226,0.17));
+  --lineXS: var(--swz-wall-line, rgba(233,231,226,0.04));
+  /* Secondary/tertiary ink. The pre-polish `--faint` (0.34α) rendered the small
+   * mono labels — rail previews, island header, plaque bits, caption bar — at
+   * ~2.8:1 on this graphite, below the 4.5:1 floor for normal-size text. These
+   * alphas clear it on `--panel`, `--elev` and `--elev2` while keeping the
+   * three-step ink hierarchy legible. */
+  --tx: var(--swz-wall-ink, #ecebe6);
+  --dim: var(--swz-wall-dim, rgba(236,235,230,0.70));
+  --faint: var(--swz-wall-faint, rgba(236,235,230,0.53));
+  --chalk: var(--swz-wall-ink, #e3e0d6);
   --steel: #b9c2cb; --steelSoft: rgba(185,194,203,0.12); --steelLn: rgba(185,194,203,0.40); --steelInk: #0c0e11;
   /* the single accent — the gallery red dot — stays owner-overridable */
   --dot: var(--rora-accent, #cf4a3a); --dotSoft: var(--rora-accent-soft, rgba(207,74,58,0.13)); --dotLn: rgba(207,74,58,0.45);
@@ -56,7 +69,36 @@
   --mono: "JetBrains Mono", ui-monospace, monospace;
   --serif: "Spectral", Georgia, serif;
   --disp: "Space Grotesk", "Inter", system-ui, sans-serif;
-  --ui: "Inter", system-ui, sans-serif;
+  /* The gallery DISPLAY face for collection headings. Cormorant Garamond is
+   * already loaded by index.html (the Reader recipe ships it), so this adds an
+   * arts-oriented display voice WITHOUT a new remote font dependency, and falls
+   * back through Spectral → Georgia → serif if the webfont never arrives. */
+  --gal: "Cormorant Garamond", "Spectral", Georgia, serif;
+  --ui: var(--swz-interface-font, "Inter", system-ui, sans-serif);
+  /* A cleaner, lighter navigation/UI face than the display grotesk. IBM Plex Sans
+   * is already loaded by index.html (Collection Atlas ships it), so this adds no
+   * remote font dependency. */
+  --nav: var(--swz-interface-nav-font, "IBM Plex Sans", "Inter", system-ui, sans-serif);
+  /* The reading face for Story prose — warmer and less rigid than the metadata
+   * serif, and deliberately NOT the mono used for plaque metadata. */
+  --read: "Newsreader", "Spectral", Georgia, serif;
+
+  /* ── Round 2 recipe-scoped roles ──────────────────────────────────────────
+   * Named defaults recorded here so the later mutable-value ledger is derived
+   * from implementation truth rather than re-guessed. Nothing is frozen. */
+  --sw-rail-w: clamp(240px, 18.5vw, 320px);          /* rail width            */
+  --sw-rail-gap: 10px;                                /* rhythm between cards  */
+  --sw-canvas-max: 1720px;                            /* outer canvas cap      */
+  --sw-gutter: clamp(18px, 3vw, 60px);                /* canvas side gutter    */
+  --sw-plate-ratio: 16 / 10;                          /* desktop plate aspect  */
+  --sw-plate-ratio-tall: 4 / 5;                       /* phone plate aspect    */
+  --sw-plate-radius: 16px;
+  --sw-panel-radius: 14px;
+  --sw-motion: 180ms;                                 /* page/state duration   */
+  --sw-ease: cubic-bezier(.22,.61,.36,1);
+  --sw-focus: var(--dot);                             /* focus ring colour     */
+  --sw-focus-w: 2px;
+  --sw-tap: 44px;                                     /* touch target floor    */
 
   position: relative;
   height: 100%;
@@ -81,43 +123,81 @@
  * 100% for full-bleed cards/rows). */
 .sw-body { display: flex; flex: 1; min-height: 0; }
 
-/* ---- the left gallery SPINE (primary nav) ---- */
-.sw-spine { width: 214px; flex: none; border-right: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; position: relative; z-index: 5; }
-.sw-spine .brand { display: flex; align-items: center; gap: 11px; padding: 18px 18px 16px; border-bottom: 1px solid var(--line); }
-.sw-spine .brand .mk { width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--steel); color: var(--steel); display: grid; place-items: center; flex: none; background: var(--steelSoft); }
-.sw-spine .brand .mk svg { flex-shrink: 0; }
-/* Stack the name over its label (recipe label / role) instead of letting the two
- * inline spans run together on one line, and bound the width so a long name
- * ellipsis-truncates inside the fixed-width spine. */
-.sw-spine .brand .who { min-width: 0; display: flex; flex-direction: column; }
-.sw-spine .brand .nm { display: block; font-family: var(--disp); font-weight: 600; font-size: 17px; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sw-spine .brand .rl { font-family: var(--mono); font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); margin-top: 2px; }
-.sw-snav { display: flex; flex-direction: column; padding: 14px 12px; gap: 3px; }
-.sw-snav button { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 9px; border: none; background: none; color: var(--dim); font-family: var(--ui); font-size: 13.5px; cursor: pointer; text-align: left; transition: .14s; position: relative; width: 100%; }
-.sw-snav button:hover { color: var(--tx); background: rgba(233,231,226,0.05); }
-.sw-snav button.on { color: var(--tx); background: rgba(233,231,226,0.06); font-weight: 500; }
-.sw-snav button.on::before { content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 2.5px; border-radius: 2px; background: var(--dot); }
-.sw-snav button svg { flex-shrink: 0; }
-.sw-snav button .lab { flex: 1; min-width: 0; }
-.sw-snav button .ct { margin-left: auto; font-family: var(--mono); font-size: 10px; color: var(--faint); }
-.sw-spine .spacer { margin-top: auto; }
-.sw-spine .foot { padding: 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
-.sw-spine .who { display: flex; gap: 10px; align-items: center; }
-.sw-spine .who .av { width: 34px; height: 34px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--steelSoft); color: var(--steel); font-family: var(--disp); font-weight: 600; font-size: 14px; overflow: hidden; }
-.sw-spine .who .av img { width: 100%; height: 100%; object-fit: cover; }
-/* stack the artist name over the ARTIST role label instead of running them
- * together on one line, and bound the width so a long name truncates. */
-.sw-spine .foot .who > span:last-child { min-width: 0; display: flex; flex-direction: column; }
-.sw-spine .who .nm { font-family: var(--disp); font-weight: 600; font-size: 13px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.sw-spine .who .rl { font-family: var(--mono); font-size: 8.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); margin-top: 2px; }
-.sw-spine .ministats { display: flex; gap: 0; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
-.sw-spine .ministats .s { flex: 1; padding: 8px 6px; text-align: center; border-left: 1px solid var(--line); }
-.sw-spine .ministats .s:first-child { border-left: none; }
-.sw-spine .ministats .v { font-family: var(--disp); font-weight: 600; font-size: 15px; line-height: 1; }
-.sw-spine .ministats .k { font-family: var(--mono); font-size: 7.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); margin-top: 4px; }
+/* ---- the left gallery SPINE (primary nav) ----
+ * Round 2: a titled Home Rail whose destinations are tall, isolated cards. The
+ * navigation region takes the leftover height and DIVIDES it between the
+ * ordinary destinations, with About given extra share because it carries the
+ * artist identity preview. Sizing is share-based, not hardcoded, so a short
+ * laptop screen shrinks the cards instead of pushing the island off-screen. */
+.sw-spine {
+  --tx: var(--swz-rail-ink, #ecebe6);
+  --dim: var(--swz-rail-dim, rgba(236,235,230,0.70));
+  --faint: var(--swz-rail-faint, rgba(236,235,230,0.53));
+  --line: var(--swz-rail-line, rgba(233,231,226,0.085));
+  --lineS: var(--swz-rail-line-strong, rgba(233,231,226,0.17));
+  width: var(--sw-rail-w); flex: none; border-right: 1px solid var(--line); background: var(--swz-rail-bg, var(--panel));
+  display: flex; flex-direction: column; position: relative; z-index: 5; min-height: 0; }
+.sw-spine .brand { padding: 22px 18px 16px; border-bottom: 1px solid var(--line); flex: none; text-align: center; }
+.sw-spine .brand .rail-h { display: block; font-family: var(--swz-rail-title-font, var(--gal)); font-weight: 500; font-size: 30px;
+  line-height: 1.05; letter-spacing: -0.005em; color: var(--tx); }
+
+.sw-snav { display: flex; flex-direction: column; padding: 14px 12px; gap: var(--sw-rail-gap);
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.sw-navcard { display: flex; align-items: center; gap: 13px; padding: 14px 15px; border-radius: var(--sw-panel-radius);
+  --dim: var(--swz-section-dim, rgba(236,235,230,0.70));
+  --faint: var(--swz-section-faint, rgba(236,235,230,0.53));
+  border: 1px solid var(--swz-section-line, var(--line)); background: var(--swz-section-bg, var(--elev)); color: var(--dim); font-family: var(--ui);
+  cursor: pointer; text-align: left; width: 100%; position: relative; min-height: var(--sw-tap);
+  /* Ordinary destinations divide the free height evenly; About takes a double
+   * share. `min-height:0` + basis 0 is what makes the division real. */
+  flex: 1 1 0; min-height: 0;
+  transition: border-color var(--sw-motion) var(--sw-ease), background var(--sw-motion) var(--sw-ease),
+              color var(--sw-motion) var(--sw-ease); }
+.sw-navcard.idn { flex-grow: 1.75; }
+/* icons stand alone — no plate, no border, no container box */
+.sw-navcard .ic { flex: none; color: var(--steel); width: 24px; height: 24px; }
+.sw-navcard.idn .av { width: 68px; height: 68px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: var(--steelSoft); color: var(--steel); font-family: var(--disp); font-weight: 600; font-size: 26px;
+  overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.sw-navcard.idn .av img { width: 100%; height: 100%; object-fit: cover; }
+.sw-navcard .tx { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.sw-navcard .lab { display: block; font-family: var(--swz-section-title-font, var(--nav)); font-weight: 500; font-size: 19px; letter-spacing: -0.006em;
+  color: var(--swz-section-title-color, var(--tx)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw-navcard .pv { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: var(--faint);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The Artist destination is the identity itself: no card border, a large
+ * portrait, and the name given room to breathe. */
+.sw-navcard.idn { border-color: transparent; background: var(--swz-section-artist-bg, none); gap: 16px; }
+.sw-navcard.idn:hover { border-color: var(--swz-section-line, var(--line)); background: var(--swz-section-bg, var(--elev)); }
+.sw-navcard.idn.on { border-color: var(--swz-section-line, var(--line)); background: var(--swz-section-bg, var(--elev)); }
+.sw-navcard.idn .lab { font-size: 21px; font-weight: 600; }
+.sw-navcard:hover { color: var(--tx); border-color: var(--swz-section-line-strong, var(--lineS)); background: var(--swz-section-elevated, var(--elev2)); }
+.sw-navcard:hover .ic { color: var(--tx); }
+.sw-navcard:active { background: var(--swz-section-elevated, var(--elev2)); }
+.sw-navcard.on { border-color: var(--steelLn); background: var(--swz-section-elevated, var(--elev2)); }
+/* the active destination is marked by a SHAPE as well as colour */
+.sw-navcard.on::before { content: ""; position: absolute; left: -12px; top: 14px; bottom: 14px; width: 3px;
+  border-radius: 2px; background: var(--dot); }
+.sw-navcard.on .ic { color: var(--dot); }
+.sw-navcard.on .lab { font-weight: 700; }
+.sw-navcard:disabled { opacity: .5; cursor: default; }
+.sw-navcard:focus-visible { outline: var(--sw-focus-w) solid var(--sw-focus); outline-offset: 2px; }
+
+.sw-spine .spacer { display: none; }
+.sw-spine .foot { padding: 12px 14px 16px; border-top: 1px solid var(--line); flex: none; }
+
+/* ---- the rail ACTION ISLAND ---- */
+.sw-island { border: 1px solid var(--line); border-radius: var(--sw-panel-radius); background: var(--elev);
+  padding: 11px 11px 12px; display: flex; flex-direction: column; gap: 8px; }
+.sw-island .ih { font-family: var(--mono); font-size: 9px; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--faint); padding: 0 2px 2px; }
+/* `.isl` buttons fill the island — the generic `.sw-btn` is width:auto, and
+ * verse.css's global `button { width: fit-content }` would collapse anything
+ * width-less, so the full-width variant is stated explicitly. */
+.sw-btn.isl { width: 100%; justify-content: center; min-height: var(--sw-tap); }
 
 /* ---- the stage column (wall + caption) ---- */
-.sw-stagecol { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sw-stagecol { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
 .sw-scroll { overflow-y: auto; overflow-x: hidden; flex: 1; min-height: 0; background: var(--wall); }
 .sw-scroll::-webkit-scrollbar { width: 9px; } .sw-scroll::-webkit-scrollbar-thumb { background: var(--lineS); border-radius: 9px; }
 
@@ -126,7 +206,11 @@
 .sw-wallplane { position: relative; }
 .sw-wallplane::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
   background: radial-gradient(1100px 540px at 50% -8%, rgba(185,194,203,0.07), transparent 60%); }
-.sw-pad { padding: 34px 46px; position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; }
+/* The gallery CANVAS. Fluid with bounded outer gutters rather than another
+ * narrow fixed column: the wall fills the space the rail leaves, and only a very
+ * wide monitor ever meets the outer cap. Prose inside still keeps its own
+ * readable measure (see `.stmt` below). */
+.sw-pad { padding: clamp(26px,2.2vw,42px) clamp(18px,3vw,60px) ; position: relative; z-index: 1; max-width: min(1720px,100%); margin: 0 auto; }
 
 /* masthead */
 .sw-mast { padding-bottom: 24px; margin-bottom: 0; }
@@ -136,6 +220,41 @@
 .sw-mast .stmt { font-family: var(--serif); font-size: 18px; line-height: 1.55; color: var(--dim); max-width: 62ch; margin: 0; font-weight: 300; }
 .sw-mast .acts { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 20px; }
 
+/* ---- the WALL identity: a centred page name at the top of the canvas ----
+ * The top padding is what keeps the title clear of the global Command launcher,
+ * which is `position: fixed` in the viewport's top-right corner and is NOT
+ * repositioned by this recipe. */
+.sw-mast.wall { text-align: center; padding-top: 0; padding-bottom: clamp(6px,0.7vw,12px); }
+/* The canonical Wall name in the gallery display face — the most artistic
+ * treatment in the recipe, and still the single page h1. */
+/* `line-height` below 1 is what actually removes the isolating band of empty
+ * space around a display-serif title — the box was much taller than the letters. */
+.sw-mast.wall h1 { font-family: var(--gal); font-weight: 500; font-size: clamp(54px,7.6vw,116px);
+  line-height: 0.86; letter-spacing: -0.014em; margin: 0 auto 6px; max-width: 18ch; }
+.sw-mast.wall .sw-verse-title {
+  font-family: var(--swz-verse-title-font, var(--gal));
+  color: var(--swz-verse-title-color, var(--tx));
+}
+.sw .sw-works-title {
+  font-family: var(--swz-works-title-font, var(--gal));
+  color: var(--swz-works-title-color, var(--tx));
+}
+.sw-mast .sw-works-destination-title {
+  font-family: var(--swz-works-destination-font, var(--disp));
+  color: var(--swz-works-destination-color, var(--tx));
+}
+.sw .sw-featuring-title {
+  font-family: var(--swz-featuring-title-font, var(--gal));
+  color: var(--swz-featuring-title-color, var(--tx));
+}
+.sw-mast.wall .stmt { margin: 0 auto; max-width: 58ch; font-size: 16.5px; }
+.sw-mast.wall .acts { justify-content: center; }
+/* The compact action row exists only where the rail (and therefore the action
+ * island) is not rendered. Above the phone breakpoint it is not in the layout
+ * and not in the accessibility tree, so the wall never shows two New work or
+ * two Share wall controls at once. */
+.sw-mast .acts.sw-compact-acts { display: none; }
+
 /* the PICTURE RAIL — the line the works hang from */
 .sw-picrail { position: relative; height: 1px; background: linear-gradient(90deg,transparent,var(--lineS) 12%,var(--lineS) 88%,transparent); margin: 8px 0 0; }
 .sw-picrail .meta { position: absolute; right: 0; top: -9px; background: var(--wall); padding-left: 12px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
@@ -144,9 +263,26 @@
 /* section header inside wall */
 .sw-sec { margin-bottom: 18px; display: flex; align-items: baseline; gap: 12px; }
 .sw-sec h2 { font-family: var(--mono); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--steel); font-weight: 500; margin: 0; }
-.sw-sec .more { margin-left: auto; font-size: 12.5px; color: var(--dot); cursor: pointer; background: none; border: none; font-family: var(--ui); display: inline-flex; align-items: center; gap: 4px; }
+.sw-sec .more { margin-left: auto; font-size: 12.5px; color: var(--dot); cursor: pointer; background: none; border: none; font-family: var(--ui); display: inline-flex; align-items: center; gap: 4px; width: auto; }
 .sw-sec .more:hover { text-decoration: underline; }
 .sw-block { margin-bottom: 48px; }
+
+/* ---- the COLLECTION heading — the real divide between the Featured anchor
+ *      and the rest of the wall. Display serif, gallery scale. ---- */
+.sw-sec.collection { align-items: baseline; gap: 14px; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.sw-sec.collection.tight { margin-bottom: 16px; padding-bottom: 10px; }
+.sw-sec.collection.tight h2.sw-collh { font-size: clamp(32px,3.2vw,52px); }
+/* `h2.sw-collh` out-specifies the small mono `.sw-sec h2` default above. */
+.sw-sec h2.sw-collh { font-family: var(--gal); font-weight: 500; font-size: clamp(30px,3.4vw,50px); line-height: 1.02; letter-spacing: -0.012em; text-transform: none; color: var(--tx); margin: 0; overflow-wrap: break-word; min-width: 0; }
+.sw-sec h2.sw-collh.sw-works-title {
+  font-family: var(--swz-works-title-font, var(--gal));
+  color: var(--swz-works-title-color, var(--tx));
+}
+.sw-sec h2.sw-collh.sw-featuring-title {
+  font-family: var(--swz-featuring-title-font, var(--gal));
+  color: var(--swz-featuring-title-color, var(--tx));
+}
+.sw-sec.collection .ct { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
 
 /* ---- the FRAMED WORK — hung from the rail ---- */
 .sw-art { position: relative; display: block; width: 100%; background: #0a0a0c center/cover no-repeat; overflow: hidden; }
@@ -169,8 +305,81 @@
 .sw-frame .matte .cornerwrap { position: absolute; top: 16px; right: 16px; z-index: 2; }
 .sw-frame:hover .matte { border-color: var(--steelLn); box-shadow: 0 30px 60px -24px rgba(0,0,0,0.9), inset 0 0 0 1px rgba(185,194,203,0.13); transform: translateY(-2px); }
 .sw-frame .sw-art { border: 1px solid rgba(0,0,0,0.5); aspect-ratio: 4 / 5; }
+.sw-frame:focus-visible { outline: 2px solid var(--dot); outline-offset: 4px; border-radius: 4px; }
 
-/* gallery plaque beneath a work */
+/* ---- the WORK PLATE — an image-led exhibition card ----
+ * The Work's own media fills the card; a controlled scrim carves a readable
+ * information zone out of the lower edge. ONE activation target, no nested
+ * control, and the artwork is never distorted (object-fit stays `cover`). */
+.sw-recgrid { display: grid; grid-template-columns: minmax(0,1fr); gap: 26px 24px; }
+.sw-recgrid > * { min-width: 0; }
+/* The canvas — not the viewport — decides whether two plates fit. */
+.sw-gridwrap { container-type: inline-size; container-name: swcanvas; }
+@container swcanvas (min-width: 880px) {
+  .sw-recgrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
+.sw-frame.plate { position: relative; display: block; width: 100%; padding: 0; border: 1px solid var(--line);
+  border-radius: var(--sw-plate-radius); overflow: hidden; background: #0a0a0c; text-align: left;
+  aspect-ratio: var(--sw-plate-ratio); color: inherit; font: inherit; cursor: pointer;
+  box-shadow: 0 26px 56px -34px rgba(0,0,0,0.9);
+  transition: border-color var(--sw-motion) var(--sw-ease), transform var(--sw-motion) var(--sw-ease),
+              box-shadow var(--sw-motion) var(--sw-ease); }
+.sw-frame.plate.hung { padding-top: 0; }
+.sw-frame.plate.hung::before, .sw-frame.plate.hung::after { display: none; }
+.sw-frame.plate:hover { border-color: var(--steelLn); transform: translateY(-3px);
+  box-shadow: 0 36px 72px -34px rgba(0,0,0,0.95); }
+.sw-frame.plate:focus-visible { outline: var(--sw-focus-w) solid var(--sw-focus); outline-offset: 3px; }
+
+.sw-frame.plate .pic { position: absolute; inset: 0; display: block; background: #0a0a0c; }
+.sw-frame.plate .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Aspect-aware focal crop from the intrinsic size recorded at intake. */
+.sw-frame.plate[data-orient="portrait"] .pic img { object-position: 50% 26%; }
+.sw-frame.plate[data-orient="square"] .pic img { object-position: 50% 40%; }
+.sw-frame.plate .pic .ph { position: absolute; inset: 0; display: grid; place-items: center; align-content: center;
+  gap: 10px; color: var(--faint); background: linear-gradient(180deg,#141418,#0c0c0f); }
+
+/* The veil is a SIBLING of the picture, never a filter on it: the artwork keeps
+ * its own colour. It reads as a SHADOW falling across the plate from the left —
+ * a continuous ramp with no hard start or stop — plus the softest possible floor
+ * so the lower-right excerpt still holds over bright media. */
+.sw-frame.plate .veil { position: absolute; inset: 0; pointer-events: none; background:
+  /* the shadow: a continuous left→right ramp with many soft stops, so there is
+     no band, no edge and no obvious start or finish */
+  linear-gradient(100deg,
+    rgba(6,6,9,0.10) 0%,  rgba(6,6,9,0.18) 12%, rgba(6,6,9,0.28) 24%,
+    rgba(6,6,9,0.40) 36%, rgba(6,6,9,0.52) 48%, rgba(6,6,9,0.63) 60%,
+    rgba(6,6,9,0.73) 72%, rgba(6,6,9,0.82) 84%, rgba(6,6,9,0.89) 100%),
+  /* the softest possible floor, purely so the lower-left title keeps contrast
+     over bright media — it must not hide the artwork */
+  linear-gradient(180deg, rgba(6,6,9,0.00) 42%, rgba(6,6,9,0.20) 74%, rgba(6,6,9,0.52) 100%); }
+
+.sw-frame.plate .info { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end;
+  gap: clamp(14px,2.2cqi,30px); padding: clamp(16px,2.4cqi,28px); }
+.sw-frame.plate .info .lead { min-width: 0; flex: 1 1 58%; display: flex; flex-direction: column; }
+.sw-frame.plate .info .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 9px; }
+.sw-frame.plate .info .t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  overflow: hidden; font-family: var(--disp); font-weight: 600; color: #fff;
+  font-size: clamp(20px,3.4cqi,34px); line-height: 1.08; letter-spacing: -0.025em; overflow-wrap: break-word; }
+.sw-frame.plate .info .my { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 9px;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .05em; color: rgba(255,255,255,0.76); }
+.sw-frame.plate .info .my .series { color: #fff; }
+.sw-frame.plate .info .my .sep { width: 2.5px; height: 2.5px; border-radius: 50%; background: rgba(255,255,255,0.6); }
+/* The Story excerpt trails off in the lower-right of the information zone. */
+.sw-frame.plate .info .story { flex: 1 1 42%; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; font-family: var(--serif); font-weight: 300;
+  font-size: clamp(12.5px,1.5cqi,15px); line-height: 1.5; color: rgba(255,255,255,0.80); text-align: right;
+  overflow-wrap: break-word; }
+
+/* status chips — never colour-only, always carrying their own word */
+.sw-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 8px;
+  background: rgba(8,8,10,0.62); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.16);
+  font-family: var(--mono); font-size: 9px; letter-spacing: .09em; text-transform: uppercase; color: #fff; }
+.sw-chip svg { flex-shrink: 0; }
+.sw-chip.members { color: #cfe0f6; } .sw-chip.private { color: #f0d9a4; } .sw-chip.warn { color: #f0d9a4; }
+.sw-frame.plate .sw-seldot { color: #ff8a76; }
+
+/* legacy plaque styles retained for any non-plate use of `.sw-frame` */
 .sw-plaque { padding: 12px 4px 0; }
 .sw-plaque .t { font-family: var(--disp); font-weight: 600; font-size: 15.5px; letter-spacing: -0.01em; line-height: 1.15; color: var(--tx); overflow-wrap: break-word; }
 .sw-plaque .my { font-family: var(--mono); font-size: 10px; letter-spacing: .05em; color: var(--faint); margin-top: 5px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -186,12 +395,28 @@
 .sw-corner svg { flex-shrink: 0; }
 .sw-corner.members { color: var(--slate); } .sw-corner.private { color: var(--warn); }
 
-/* ---- FEATURED — full-bleed wall hero ---- */
-.sw-feat { position: relative; border-radius: 3px; overflow: hidden; cursor: pointer; min-height: 440px; display: flex; align-items: flex-end; background: #0a0a0c; box-shadow: 0 30px 70px -34px rgba(0,0,0,0.85); width: 100%; border: none; text-align: left; color: inherit; font: inherit; padding: 0; }
+/* ---- FEATURED — the exhibition anchor. Spans the full gallery canvas and
+ *      grows with it, so it reads as the primary piece rather than a banner. ---- */
+.sw-feat { position: relative; border-radius: 3px; overflow: hidden; cursor: pointer; min-height: clamp(480px,40vw,680px); display: flex; align-items: flex-end; background: #0a0a0c; box-shadow: 0 30px 70px -34px rgba(0,0,0,0.85); width: 100%; border: none; text-align: left; color: inherit; font: inherit; padding: 0; }
+.sw-feat:focus-visible { outline: 2px solid var(--dot); outline-offset: 3px; }
 .sw-feat .pic { position: absolute; inset: 0; }
 .sw-feat .pic .sw-art { position: absolute; inset: 0; height: 100%; }
-.sw-feat .scrim { position: absolute; inset: 0; background: linear-gradient(180deg,rgba(8,8,10,0.05) 0%,rgba(8,8,10,0.1) 38%,rgba(8,8,10,0.82) 100%); }
-.sw-feat .ctx { position: relative; z-index: 1; padding: 38px 40px; max-width: 640px; min-width: 0; }
+/* Focal behaviour from the intrinsic size the server recorded at intake: a tall
+ * work cropped into a wide anchor keeps its upper body rather than its middle,
+ * and nothing is ever stretched (object-fit stays `cover`). */
+.sw-feat[data-orient="portrait"] .pic .sw-art img { object-position: 50% 28%; }
+.sw-feat[data-orient="square"] .pic .sw-art img { object-position: 50% 40%; }
+/* A stronger floor + side wash so the plate stays readable over bright media. */
+.sw-feat .scrim { position: absolute; inset: 0; background:
+  linear-gradient(180deg,rgba(8,8,10,0.18) 0%,rgba(8,8,10,0.12) 30%,rgba(8,8,10,0.72) 74%,rgba(8,8,10,0.93) 100%),
+  linear-gradient(90deg,rgba(8,8,10,0.62) 0%,rgba(8,8,10,0.22) 46%,transparent 72%); }
+/* The single open control: a real button covering the whole plate, layered
+ * UNDER the wall text so the text stays legible, and beside (not around) the
+ * Share/Edit siblings, which re-enable their own pointer events. */
+.sw-featopen { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; border: none; background: none; padding: 0; cursor: pointer; }
+.sw-featopen:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.sw-feat .ctx { position: relative; z-index: 2; pointer-events: none; padding: clamp(26px,2.6vw,48px) clamp(24px,2.8vw,52px); max-width: min(680px,92%); min-width: 0; }
+.sw-feat .ctx .acts { pointer-events: auto; }
 .sw-feat .ctx .top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
 .sw-feat .ctx h3 { font-family: var(--disp); font-weight: 600; font-size: clamp(28px,3.4vw,44px); line-height: 0.98; letter-spacing: -0.035em; margin: 0 0 14px; color: #fff; overflow-wrap: break-word; }
 .sw-feat .ctx .stmt { font-family: var(--serif); font-size: 16px; line-height: 1.58; color: rgba(255,255,255,0.78); margin: 0 0 18px; max-width: 52ch; font-weight: 300; }
@@ -199,18 +424,63 @@
 .sw-feat .ctx .meta .sep { width: 2.5px; height: 2.5px; border-radius: 50%; background: rgba(255,255,255,0.5); }
 .sw-feat .ctx .acts { display: flex; gap: 9px; flex-wrap: wrap; }
 
-/* ---- the WALL grid (loose masonry of hung works) ---- */
-.sw-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 30px 28px; }
-.sw-grid > * { min-width: 0; }
-.sw-grid.masonry > *:nth-child(3n+2) { transform: translateY(30px); }
-
 /* ---- sets / series strip ---- */
 .sw-sets { display: flex; flex-wrap: wrap; gap: 8px; }
-.sw-set { font-family: var(--ui); font-size: 13px; color: var(--dim); background: var(--elev); border: 1px solid var(--line); border-radius: 999px; padding: 8px 15px; cursor: pointer; white-space: nowrap; flex: none; transition: .14s; display: inline-flex; align-items: center; gap: 8px; width: auto; }
+.sw-set { font-family: var(--ui); font-size: 13.5px; color: var(--dim); background: var(--elev); border: 1px solid var(--line);
+  border-radius: 999px; padding: 10px 18px; cursor: pointer; white-space: nowrap; flex: none; min-height: 40px;
+  display: inline-flex; align-items: center; gap: 9px; width: auto;
+  transition: border-color var(--sw-motion) var(--sw-ease), background var(--sw-motion) var(--sw-ease), color var(--sw-motion) var(--sw-ease); }
+.sw-set:focus-visible { outline: var(--sw-focus-w) solid var(--sw-focus); outline-offset: 2px; }
 .sw-set:hover { border-color: var(--lineS); color: var(--tx); }
 .sw-set .ct { font-family: var(--mono); font-size: 10px; color: var(--faint); }
 .sw-set.on { color: var(--steelInk); background: var(--steel); border-color: var(--steel); font-weight: 600; }
 .sw-set.on .ct { color: rgba(12,14,17,0.6); }
+
+/* ---- the 2 × 2 REEL ----
+ * Two rows, two columns in view, sliding one column at a time. The grid fills
+ * column-major and the caller supplies the order, so works read 1-2 across the
+ * top and 3-4 beneath before the reel starts alternating.
+ * Scroll snapping is per COLUMN, which is exactly one pair of works. */
+.sw-reel { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  padding-bottom: 12px; margin-bottom: -6px; overscroll-behavior-x: contain; }
+.sw-reel:focus-visible { outline: var(--sw-focus-w) solid var(--sw-focus); outline-offset: 4px; border-radius: 6px; }
+.sw-reel .track { display: grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 24px) / 2); gap: 24px; align-items: start; }
+.sw-reel[data-rows="1"] .track { grid-template-rows: auto; }
+.sw-reel .track > * { scroll-snap-align: start; min-width: 0; }
+.sw-reel::-webkit-scrollbar { height: 8px; }
+.sw-reel::-webkit-scrollbar-thumb { background: var(--lineS); border-radius: 8px; }
+.sw-reel::-webkit-scrollbar-track { background: transparent; }
+/* a single row of content should not leave a phantom second row */
+.sw-reel.series .track { gap: 22px 20px; }
+
+/* ---- SERIES as playlist racks ----
+ * A stacked cover (the sheets behind it are the rest of the series), the series
+ * name, and an honest count. Opening one is a destination change, so the whole
+ * card is a single activation target. */
+.sw-playlist { display: flex; flex-direction: column; gap: 12px; width: 100%; padding: 0; border: none;
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sw-playlist:focus-visible { outline: var(--sw-focus-w) solid var(--sw-focus); outline-offset: 4px; border-radius: 12px; }
+.sw-playlist .stack { position: relative; display: block; padding-top: 10px; }
+.sw-playlist .sheet { display: block; border-radius: 12px; overflow: hidden; background: var(--elev);
+  border: 1px solid var(--line); }
+/* the two sheets peeking out behind the cover — the "more in here" signal */
+.sw-playlist .sheet.s1, .sw-playlist .sheet.s2 { position: absolute; left: 50%; top: 5px; height: 14px; }
+.sw-playlist .sheet.s1 { width: 92%; transform: translateX(-50%); }
+.sw-playlist .sheet.s2 { width: 84%; top: 0; transform: translateX(-50%); opacity: .6; }
+.sw-playlist .sheet.lead { position: relative; aspect-ratio: 16 / 9; }
+.sw-playlist .sheet.lead img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sw-playlist .sheet.lead .ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--faint);
+  background: linear-gradient(180deg,#141418,#0c0c0f); }
+.sw-playlist .sheet.lead .count { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center;
+  gap: 6px; padding: 5px 9px; border-radius: 8px; background: rgba(6,6,9,0.78); backdrop-filter: blur(6px);
+  font-family: var(--mono); font-size: 10.5px; color: #fff; }
+.sw-playlist:hover .sheet.lead { border-color: var(--steelLn); }
+.sw-playlist .tx { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sw-playlist .tx .nm { font-family: var(--nav); font-weight: 500; font-size: 17px; color: var(--tx);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw-playlist .tx .ct { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--faint); }
 
 /* sets as lanes (gallery rooms) */
 .sw-lane { margin-bottom: 42px; }
@@ -219,11 +489,19 @@
 .sw-lane .lh .ct { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
 
 /* ---- materials / press kit shelf ---- */
-.sw-shelf-tabs { display: flex; gap: 4px; margin-bottom: 14px; flex-wrap: wrap; }
-.sw-shelf-tab { font-family: var(--ui); font-size: 12px; color: var(--dim); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; transition: .14s; width: auto; }
-.sw-shelf-tab.on { color: var(--tx); background: var(--elev); border-color: var(--lineS); }
-.sw-mat { display: flex; align-items: center; gap: 13px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); margin-bottom: 8px; transition: .14s; cursor: pointer; width: 100%; text-align: left; color: inherit; font: inherit; }
-.sw-mat:hover { border-color: var(--lineS); }
+.sw-shelf-tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+.sw-shelf-tab { font-family: var(--ui); font-size: 12.5px; color: var(--dim); background: none; border: 1px solid var(--line);
+  border-radius: 999px; padding: 8px 15px; cursor: pointer; width: auto; min-height: 36px;
+  transition: border-color var(--sw-motion) var(--sw-ease), background var(--sw-motion) var(--sw-ease); }
+.sw-shelf-tab:hover { border-color: var(--lineS); color: var(--tx); }
+.sw-shelf-tab:focus-visible { outline: var(--sw-focus-w) solid var(--sw-focus); outline-offset: 2px; }
+.sw-shelf-tab.on { color: var(--steelInk); background: var(--steel); border-color: var(--steel); font-weight: 600; }
+.sw-mat { display: flex; align-items: center; gap: 14px; padding: 15px 16px; border: 1px solid var(--line);
+  border-radius: var(--sw-panel-radius); background: var(--panel); margin-bottom: 9px; cursor: pointer; width: 100%;
+  text-align: left; color: inherit; font: inherit; min-height: var(--sw-tap);
+  transition: border-color var(--sw-motion) var(--sw-ease), background var(--sw-motion) var(--sw-ease); }
+.sw-mat:hover { border-color: var(--lineS); background: var(--elev); }
+.sw-mat:focus-visible { outline: var(--sw-focus-w) solid var(--sw-focus); outline-offset: 2px; }
 .sw-mat .ic { width: 38px; height: 38px; border-radius: 9px; border: 1px solid var(--line); display: grid; place-items: center; flex: none; background: var(--elev); }
 .sw-mat .ic svg { flex-shrink: 0; }
 .sw-mat .ic.pdf { color: var(--danger); } .sw-mat .ic.file { color: var(--steel); }
@@ -264,19 +542,75 @@
 .sw-alink:hover { border-color: var(--slate); }
 .sw-alink svg { flex-shrink: 0; }
 
-/* owner setup strip */
-.sw-setup { border: 1px solid var(--dotLn); border-radius: 14px; background: linear-gradient(180deg,var(--dotSoft),var(--panel)); padding: 16px 18px; margin-bottom: 30px; }
-.sw-setup .sh { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; }
-.sw-setup .sh .t { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--dot); }
-.sw-setup .sh .pg { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--dim); }
-.sw-setup .sh .x { width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--line); background: none; color: var(--faint); cursor: pointer; display: grid; place-items: center; }
-.sw-tasks { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(210px,100%),1fr)); gap: 8px; }
-.sw-task { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--elev); cursor: pointer; text-align: left; transition: .14s; font-family: var(--ui); width: 100%; color: inherit; }
-.sw-task:hover { border-color: var(--lineS); }
-.sw-task .cb { width: 17px; height: 17px; border-radius: 5px; border: 1.5px solid var(--lineS); flex: none; display: grid; place-items: center; color: transparent; }
+/* ---- owner setup: a floating bubble that opens a task rail ----
+ * It floats over the surface (absolute inside `.sw`, NOT fixed) so it can never
+ * collide with the global Command launcher, which owns the viewport's top-right
+ * corner. It sits above the caption bar and below any dialog scrim. */
+/* Anchored to the STAGE column's TOP-LEFT: clear of the rail (which sits to its
+ * left) and clear of the global Command launcher (which owns the viewport's
+ * top-right). `row-reverse` puts the bubble first and lets the task rail grow
+ * rightward from it, even though the markup renders the rail first. */
+/* the canvas reserves a band for the bubble while it exists */
+.sw[data-hang="true"] .sw-pad { padding-top: 92px; }
+.sw-hang { position: absolute; left: 22px; top: 18px; z-index: 24; display: flex; flex-direction: row-reverse;
+  align-items: flex-start; justify-content: flex-start; gap: 12px; max-width: calc(100% - 44px); }
+/* Semi-transparent so the wall reads through it — it is a marker, not a plate.
+ * It bobs, but it does not pulse. */
+.sw-hang-bubble { position: relative; width: 56px; height: 56px; flex: none; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--dotLn); background: rgba(23,23,28,0.42); backdrop-filter: blur(8px);
+  color: var(--tx); display: grid; place-items: center; padding: 0;
+  box-shadow: 0 14px 30px -14px rgba(0,0,0,0.7);
+  animation: sw-bob 3.6s var(--sw-ease) infinite; }
+.sw-hang-bubble:hover { border-color: var(--dot); background: rgba(31,31,39,0.62); }
+.sw-hang-bubble:focus-visible { outline: var(--sw-focus-w) solid var(--sw-focus); outline-offset: 3px; }
+.sw-hang-bubble .pg { font-family: var(--disp); font-weight: 600; font-size: 17px; line-height: 1; letter-spacing: -0.02em; }
+.sw-hang-bubble .pg .of { font-family: var(--mono); font-size: 10px; color: var(--faint); font-weight: 400; }
+@keyframes sw-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+/* the expanded HORIZONTAL rail of tasks */
+/* The opened rail is fully OPAQUE: it sits over the wall's own artwork, so any
+ * translucency would make its tasks hard to read. */
+.sw-hang-rail { border: 1px solid var(--dotLn); border-radius: 16px; padding: 12px 14px 13px;
+  background: #14141a;
+  box-shadow: 0 26px 60px -20px rgba(0,0,0,0.95); max-width: min(72vw, 980px);
+  animation: sw-hang-in 200ms var(--sw-ease) both; }
+@keyframes sw-hang-in {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to   { opacity: 1; transform: none; }
+}
+.sw-hang-rail .hd { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; }
+/* Full-strength ink, not accent ink: the accent at 10px reads 4.1:1 on the now
+ * opaque panel — under the 4.5:1 floor — so it moves to the leading dot. */
+.sw-hang-rail .hd .t { font-family: var(--mono); font-size: 12px; letter-spacing: .15em; text-transform: uppercase;
+  color: var(--chalk); display: inline-flex; align-items: center; gap: 9px; }
+.sw-hang-rail .hd .t::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dot);
+  flex: none; }
+.sw-hang-rail .hd .pg { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--dim); }
+/* circular, and the glyph is optically centred inside it */
+.sw-hang-rail .hd .x { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: none;
+  color: var(--faint); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  flex: none; padding: 0; line-height: 0; }
+.sw-hang-rail .hd .x svg { display: block; }
+.sw-hang-rail .hd .x:hover { color: var(--tx); border-color: var(--lineS); }
+/* horizontal by design: the tasks run in a row and scroll if there are many */
+.sw-tasks { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.sw-tasks::-webkit-scrollbar { height: 6px; }
+.sw-tasks::-webkit-scrollbar-thumb { background: var(--lineS); border-radius: 6px; }
+.sw-task { display: inline-flex; align-items: center; gap: 10px; padding: 11px 14px; border: 1px solid var(--line);
+  border-radius: 11px; background: var(--elev); cursor: pointer; text-align: left; font-family: var(--nav);
+  width: auto; flex: none; color: inherit; white-space: nowrap; min-height: 40px;
+  transition: border-color var(--sw-motion) var(--sw-ease), background var(--sw-motion) var(--sw-ease); }
+.sw-task:hover { border-color: var(--lineS); background: var(--elev2); }
+.sw-task:focus-visible { outline: var(--sw-focus-w) solid var(--sw-focus); outline-offset: 2px; }
+.sw-task .cb { width: 17px; height: 17px; border-radius: 5px; border: 1.5px solid var(--lineS); flex: none;
+  display: grid; place-items: center; color: transparent; }
 .sw-task.done { cursor: default; }
 .sw-task.done .cb { background: var(--sage); border-color: var(--sage); color: #0a140c; }
-.sw-task .lab { font-size: 13px; color: var(--tx); }
+.sw-task .lab { font-size: 13.5px; color: var(--tx); }
 .sw-task.done .lab { color: var(--faint); text-decoration: line-through; }
 
 /* ---- the bottom CAPTION bar (gallery wall-text) ---- */
@@ -292,39 +626,208 @@
 .sw-caption .sep { width: 3px; height: 3px; border-radius: 50%; background: var(--faint); flex: none; }
 .sw-caption .sp { margin-left: auto; }
 
-/* ===== WORK VIEW (focused piece) — a lit alcove ===== */
-.sw-work { max-width: 1120px; margin: 0 auto; padding: 22px 0 40px; }
-.sw-wv-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
-.sw-wv-back { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--dim); background: none; border: none; cursor: pointer; font-family: var(--ui); padding: 6px 0; width: auto; }
+/* ===== WORK VIEW — a gallery INSPECTION surface (Round 2) =====
+ * The artwork owns the canvas and is framed to its own intrinsic aspect; the
+ * information column is quiet label/value prose, never a bordered table. */
+.sw-work { max-width: 100%; margin: 0 auto; padding: 6px 0 40px; }
+.sw-wv-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
+.sw-wv-back { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--dim); background: none;
+  border: none; cursor: pointer; font-family: var(--ui); padding: 8px 0; width: auto; min-height: var(--sw-tap); }
 .sw-wv-back:hover { color: var(--tx); }
 .sw-wv-back svg { flex-shrink: 0; }
 .sw-wv-bar .sp { margin-left: auto; }
-.sw-wv-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 48px; align-items: start; }
+
+/* The artwork takes the dominant share. A portrait piece gets a narrower, taller
+ * alcove and a landscape piece a wider one, so nothing is letterboxed into a
+ * single universal box. */
+.sw-wv-grid { display: grid; grid-template-columns: minmax(0,1.75fr) minmax(320px,0.95fr);
+  gap: clamp(28px,3.2vw,64px); align-items: start; }
+.sw-wv-grid[data-orient="portrait"] { grid-template-columns: minmax(0,1.25fr) minmax(320px,1fr); }
+.sw-wv-grid[data-orient="landscape"] { grid-template-columns: minmax(0,2.1fr) minmax(300px,0.9fr); }
 .sw-wv-grid > * { min-width: 0; }
-.sw-wv-stage { position: relative; background: var(--wall); border-radius: 3px; padding: 40px; border: 1px solid var(--line);
-  box-shadow: inset 0 0 140px rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; }
-.sw-wv-stage::before { content: ""; position: absolute; inset: 0; border-radius: 3px; pointer-events: none;
-  background: radial-gradient(440px 340px at 50% 10%, rgba(185,194,203,0.1), transparent 70%); }
+
+/* The alcove HUGS the frame so its padding reads evenly on all four sides
+ * instead of leaving a wide margin at the sides and a thin one top and bottom. */
+.sw-wv-stage { position: relative; background: var(--wall); border-radius: 4px; padding: clamp(12px,1.1vw,20px);
+  border: 1px solid var(--line); box-shadow: inset 0 0 180px rgba(0,0,0,0.6);
+  display: flex; align-items: center; justify-content: center;
+  /* Hugs its frame, but never collapses: a tombstone still occupies the
+     artwork's share of the canvas rather than shrinking to an icon. */
+  width: fit-content; min-width: min(100%, 420px); max-width: 100%; margin: 0 auto; }
+.sw-wv-stage::before { content: ""; position: absolute; inset: 0; border-radius: 4px; pointer-events: none;
+  background: radial-gradient(560px 420px at 50% 8%, rgba(185,194,203,0.10), transparent 70%); }
 .sw-wv-frame { position: relative; z-index: 1; max-width: 100%; }
-.sw-wv-frame .matte { padding: 15px; background: linear-gradient(180deg,#15151a,#0e0e12); border: 1px solid var(--lineS); border-radius: 2px; box-shadow: 0 36px 76px -28px rgba(0,0,0,0.92); }
-.sw-wv-frame .sw-art { border: 1px solid rgba(0,0,0,0.55); max-height: 520px; aspect-ratio: auto; }
-.sw-wv-frame .sw-art img { max-height: 520px; }
-.sw-wv-side { position: sticky; top: 24px; }
-.sw-wv-side .topic { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--dot); }
-.sw-wv-side h1 { font-family: var(--disp); font-weight: 600; font-size: clamp(28px,3.6vw,42px); line-height: 1.0; letter-spacing: -0.03em; margin: 13px 0 0; overflow-wrap: break-word; }
-.sw-wv-side .stmt { font-family: var(--serif); font-size: 16.5px; line-height: 1.62; color: var(--dim); margin: 18px 0 0; font-weight: 300; white-space: pre-wrap; }
-.sw-wv-specs { margin: 24px 0 0; border-top: 1px solid var(--line); }
-.sw-wv-spec { display: grid; grid-template-columns: 104px 1fr; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
-.sw-wv-spec .k { font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); padding-top: 2px; }
-.sw-wv-spec .v { color: var(--tx); overflow-wrap: break-word; }
-.sw-wv-acts { display: flex; gap: 9px; flex-wrap: wrap; margin: 24px 0 0; }
-.sw-wv-mats { margin-top: 28px; }
-.sw-wv-mats .h { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); margin-bottom: 11px; }
+/* An EVEN frame: one padding on all four sides, and the picture is a block so
+ * no inline-descender gap makes the bottom edge look thicker than the top. */
+.sw-wv-frame .matte { padding: 14px; background: linear-gradient(180deg,#15151a,#0e0e12);
+  border: 1px solid var(--lineS); border-radius: 3px; box-shadow: 0 40px 84px -30px rgba(0,0,0,0.94);
+  display: block; font-size: 0; line-height: 0; }
+/* The art wrapper HUGS the picture (`width:auto` overrides the base `.sw-art`
+ * 100%), so the matte's single padding value produces four equal gaps instead of
+ * a wrapper that is a pixel or two wider than the image it holds. */
+/* The height bound lives on the IMAGE only. Putting the same `max-height` on the
+ * bordered wrapper too made the picture 1px taller than the wrapper's content
+ * box, so it spilled past the bottom border and the frame read uneven. */
+.sw-wv-frame .sw-art { border: 1px solid rgba(0,0,0,0.55); aspect-ratio: auto; max-height: none;
+  width: auto; display: block; font-size: 0; line-height: 0; }
+.sw-wv-frame .sw-art img { display: block; max-height: 74vh; width: auto; max-width: 100%; height: auto;
+  object-fit: contain; }
+.sw-wv-frame .sw-art .ph { position: static; min-height: 320px; width: 100%; }
+
+/* The information column is a full plaque, not a caption: it is given real
+ * vertical space and stops being sticky so the whole column can breathe. */
+.sw-wv-side { display: flex; flex-direction: column; padding: clamp(8px,1.2vw,22px) 0 clamp(20px,2.4vw,48px);
+  min-height: clamp(420px, 52vw, 760px); }
+.sw-wv-side .lead { margin-bottom: 14px; }
+.sw-wv-side h1 { font-family: var(--disp); font-weight: 600; font-size: clamp(28px,2.9vw,46px); line-height: 1.04;
+  letter-spacing: -0.032em; margin: 0; overflow-wrap: break-word; }
+.sw-wv-line { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 14px;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+.sw-wv-line .series { color: var(--steel); }
+.sw-wv-line .sep { width: 2.5px; height: 2.5px; border-radius: 50%; background: var(--faint); }
+/* the shared view counter — the same shape on the plaque and on a plate */
+.views { display: inline-flex; align-items: center; gap: 5px; }
+.views svg { flex-shrink: 0; }
+/* The Story gets its own reading panel so it reads as the centre of the plaque
+ * rather than one more paragraph — and a long Story scrolls inside the panel
+ * instead of pushing the metadata off the page. */
+.sw-wv-story { margin-top: 34px; }
+.sw-wv-story .body { margin-top: 12px; padding: 20px 22px; border-radius: 14px; background: var(--panel);
+  border: 1px solid var(--line); border-left: 2px solid var(--dotLn);
+  max-height: min(46vh, 520px); overflow-y: auto; overscroll-behavior: contain; }
+.sw-wv-story .body::-webkit-scrollbar { width: 8px; }
+.sw-wv-story .body::-webkit-scrollbar-thumb { background: var(--lineS); border-radius: 8px; }
+.sw-wv-side .stmt { font-family: var(--read); font-size: 20px; line-height: 1.62; color: var(--tx); margin: 0;
+  font-weight: 300; white-space: pre-wrap; max-width: 58ch; letter-spacing: 0.002em; }
+
+/* the quiet section label used across Work detail and About */
+.sw-lbl { font-family: var(--mono); font-size: 9.5px; letter-spacing: .17em; text-transform: uppercase;
+  color: var(--faint); margin: 0 0 10px; font-weight: 500; }
+
+/* quiet label/value groups — no rules, no cells, and absent values emit nothing */
+.sw-facts { margin: 0; display: grid; gap: 16px 30px; }
+.sw-facts.wv { margin-top: 40px; gap: 26px 30px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.sw-fact dt { font-family: var(--mono); font-size: 9px; letter-spacing: .15em; text-transform: uppercase;
+  color: var(--faint); margin: 0 0 5px; }
+.sw-fact dd { margin: 0; font-family: var(--nav); font-size: 15px; line-height: 1.5; color: var(--tx); overflow-wrap: break-word; }
+
+/* attached materials as polished references, not a miniature table */
+.sw-wv-mats { margin-top: 40px; }
+.sw-refs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.sw-ref { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 10px; border: none;
+  border-bottom: 1px solid var(--lineXS); background: none; color: inherit; font: inherit; text-align: left;
+  cursor: pointer; min-height: var(--sw-tap); transition: background var(--sw-motion) var(--sw-ease); }
+.sw-ref:hover { background: rgba(233,231,226,0.04); }
+.sw-ref:focus-visible { outline: var(--sw-focus-w) solid var(--sw-focus); outline-offset: -2px; }
+.sw-ref .ic { flex: none; color: var(--steel); }
+.sw-ref .ic.pdf { color: var(--danger); } .sw-ref .ic.link { color: var(--slate); }
+.sw-ref .ic.text { color: var(--sage); } .sw-ref .ic.image { color: var(--brass); }
+.sw-ref .info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.sw-ref .info .t { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--tx);
+  overflow-wrap: break-word; }
+.sw-ref .info .ty { font-family: var(--mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--faint); }
+.sw-ref .go { flex: none; color: var(--faint); }
+
+/* ===== Work DISCUSSION (Showcase skin over the shared authority) ===== */
+.sw-disc { margin-top: clamp(46px,5vw,84px); padding-top: 8px; border-top: 1px solid var(--line); }
+.sw-disc-compose { border: 1px solid var(--line); border-radius: var(--sw-panel-radius); background: var(--panel);
+  padding: 14px; margin-bottom: 26px; }
+.sw-disc-compose .rt { font-size: 12.5px; color: var(--dim); margin-bottom: 10px; display: flex; align-items: center;
+  gap: 10px; flex-wrap: wrap; }
+.sw-cinput.disc { min-height: 92px; resize: vertical; font-family: var(--ui); font-size: 14.5px; line-height: 1.55; }
+.sw-disc-compose .cr { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.sw-disc-compose .cr .sp { margin-left: auto; }
+.sw-disc-compose .cr .ct { font-family: var(--mono); font-size: 9.5px; color: var(--faint); }
+.sw-disc-notice { font-size: 13px; color: var(--faint); margin: 0 0 24px; }
+.sw-disc-empty { display: flex; align-items: center; gap: 14px; padding: 22px 4px; color: var(--dim); }
+.sw-disc-empty .ei { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; flex: none;
+  border: 1px solid var(--line); background: var(--elev); color: var(--faint); }
+.sw-disc-empty p { margin: 0; font-family: var(--serif); font-weight: 300; font-size: 15px; }
+.sw-threads, .sw-cmts { list-style: none; margin: 0; padding: 0; }
+.sw-thread { padding: 18px 0; border-bottom: 1px solid var(--lineXS); }
+.sw-thread:last-child { border-bottom: none; }
+.sw-cmt { padding: 0 0 4px; }
+/* replies are visibly nested without the deep indent that breaks on phone */
+.sw-cmt.reply { margin-top: 14px; padding-left: 16px; border-left: 1px solid var(--line); }
+.sw-cmt .hd { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.sw-cmt .hd .rr { color: var(--faint); flex: none; }
+.sw-cmt .who { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.sw-cmt .who .av { width: 26px; height: 26px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: var(--steelSoft); color: var(--steel); font-family: var(--disp); font-weight: 600; font-size: 11px;
+  overflow: hidden; }
+.sw-cmt .who .av img { width: 100%; height: 100%; object-fit: cover; }
+.sw-cmt .who .nm { font-family: var(--disp); font-weight: 600; font-size: 13.5px; color: var(--tx);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw-cmt .ts { font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; color: var(--faint); }
+.sw-cmt .bd { margin: 8px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--dim); white-space: pre-wrap;
+  overflow-wrap: break-word; }
+.sw-cmt .ac { margin-top: 8px; }
+.sw-disc-more { margin-top: 20px; }
+/* visually hidden, still announced */
+.sw-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ===== ABOUT — a full-page artist profile ===== */
+.sw-about { padding: 4px 0 20px; }
+.sw-about-hd { display: flex; align-items: center; gap: clamp(20px,2.6vw,44px); padding-bottom: clamp(26px,3vw,44px);
+  border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.sw-about .por { width: clamp(104px,11vw,168px); height: clamp(104px,11vw,168px); border-radius: 50%; flex: none;
+  overflow: hidden; background: var(--steelSoft); display: grid; place-items: center; border: 1px solid var(--line); }
+.sw-about .por img { width: 100%; height: 100%; object-fit: cover; }
+.sw-about .por .fb { font-family: var(--gal); font-weight: 500; font-size: clamp(44px,4.6vw,72px); color: var(--steel); }
+.sw-about .idn { min-width: 0; flex: 1 1 320px; }
+.sw-about .idn .kick { font-family: var(--mono); font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--dot); margin-bottom: 12px; }
+.sw-about .idn .nm { font-family: var(--gal); font-weight: 500; font-size: clamp(38px,4.6vw,68px); line-height: 1.0;
+  letter-spacing: -0.012em; margin: 0; overflow-wrap: break-word; }
+.sw-about .idn .wall { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--faint); margin: 14px 0 0; }
+.sw-about .idn .acts { margin-top: 20px; display: flex; gap: 9px; flex-wrap: wrap; }
+.sw-about-body { display: grid; grid-template-columns: minmax(0,2fr) minmax(220px,1fr);
+  gap: clamp(28px,3.4vw,72px); padding-top: clamp(26px,3vw,44px); }
+.sw-about-body > * { min-width: 0; }
+.sw-about .bio { font-family: var(--serif); font-weight: 300; font-size: 17.5px; line-height: 1.72; color: var(--dim);
+  margin: 0; max-width: 66ch; white-space: pre-wrap; }
+.sw-about .bio.empty { color: var(--faint); font-style: italic; }
+.sw-about .sw-facts { grid-template-columns: 1fr; gap: 14px; }
+
+/* ---- the "in this gallery" ISLAND ----
+ * A horizontal, bordered plate at the foot of the profile. Its label rides the
+ * island's own top edge like a fieldset legend — the knockout uses `--wall`,
+ * which is exactly the ground here because the wallplane's radial wash has
+ * faded out long before the foot of the page. */
+.sw-about-island { position: relative; margin-top: clamp(30px,3.4vw,50px);
+  border: 1px solid var(--lineS); border-radius: 16px; background: var(--panel);
+  padding: clamp(26px,2.6vw,34px) clamp(22px,2.6vw,34px) clamp(22px,2.2vw,28px); }
+.sw-about-island > .sw-lbl { position: absolute; top: 0; left: clamp(22px,2.6vw,34px);
+  transform: translateY(-50%); margin: 0; padding: 0 11px; background: var(--wall);
+  font-size: 10px; letter-spacing: .18em; color: var(--steel); }
+.sw-about .sw-facts.row { display: flex; flex-wrap: wrap; align-items: flex-start;
+  gap: clamp(26px,5vw,84px); grid-template-columns: none; }
+.sw-about .sw-facts.row > div { min-width: 0; }
+.sw-about .sw-facts.row dt { white-space: nowrap; }
+.sw-about-body .sw-about-island:first-child { margin-top: 0; }
+.sw-about-body .bio { margin: 0; }
+.sw-about-body .sw-links { margin: 0; }
+.sw-about .sw-facts dt { font-family: var(--mono); font-size: 9px; letter-spacing: .15em; text-transform: uppercase;
+  color: var(--faint); margin: 0 0 4px; }
+.sw-about .sw-facts dd { margin: 0; font-family: var(--disp); font-weight: 600; font-size: 24px; color: var(--tx); }
+.sw-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 
 /* ===== Composer ===== */
-.sw-compose { max-width: 780px; margin: 0 auto; padding: 8px 0 40px; }
-.sw-compose .ct { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--dot); margin-bottom: 18px; }
-.sw-cgrid { display: grid; grid-template-columns: 0.8fr 1fr; gap: 26px; align-items: start; }
+.sw-compose { max-width: 1080px; margin: 0 auto; padding: 4px 0 48px; }
+.sw-compose .ct { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--dot); margin-bottom: 10px; }
+.sw-compose h1 { font-family: var(--gal); font-weight: 500; font-size: clamp(34px,3.6vw,54px); line-height: 1.02;
+  letter-spacing: -0.01em; margin: 0 0 8px; }
+.sw-compose .guide { font-family: var(--serif); font-weight: 300; font-size: 15.5px; line-height: 1.6; color: var(--dim);
+  margin: 0 0 26px; max-width: 62ch; }
+.sw-cgroup { border-top: 1px solid var(--line); padding-top: 22px; margin-top: 26px; }
+.sw-cgroup:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+.sw-cgroup > .sw-lbl { margin-bottom: 16px; }
+.sw-cfield .req { color: var(--dot); font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em;
+  text-transform: uppercase; }
+.sw-cgrid { display: grid; grid-template-columns: minmax(240px,0.8fr) minmax(0,1.2fr); gap: clamp(22px,2.6vw,44px); align-items: start; }
 .sw-drop { aspect-ratio: 4/5; border: 1.5px dashed var(--lineS); border-radius: 4px; background: var(--elev); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--dim); cursor: pointer; text-align: center; padding: 20px; position: relative; overflow: hidden; width: 100%; font-family: var(--ui); }
 .sw-drop:hover { border-color: var(--dot); color: var(--tx); }
 .sw-drop .di { width: 46px; height: 46px; border-radius: 12px; border: 1px solid var(--line); display: grid; place-items: center; color: var(--dot); background: var(--dotSoft); }
@@ -332,10 +835,14 @@
 .sw-drop.filled { border-style: solid; border-color: var(--line); padding: 0; }
 .sw-drop.filled .sw-art { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
 .sw-cfield { margin-bottom: 18px; }
-.sw-cfield .cl { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--dim); margin-bottom: 8px; }
+.sw-cfield .cl { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--dim); margin-bottom: 8px; flex-wrap: wrap; }
 .sw-cfield .cl .opt { font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+/* live length against the field's own durable bound */
+.sw-cfield .cl .ct { margin-left: auto; font-family: var(--mono); font-size: 9.5px; color: var(--faint); }
+.sw-cfield .hint { font-size: 11.5px; color: var(--faint); margin-top: 6px; line-height: 1.45; }
 .sw-cinput { width: 100%; background: var(--elev); border: 1px solid var(--line); border-radius: 11px; color: var(--tx); font-family: var(--ui); font-size: 15px; padding: 13px 15px; outline: none; transition: .14s; }
 .sw-cinput:focus { border-color: var(--dot); box-shadow: 0 0 0 3px var(--dotSoft); }
+.sw-cinput:focus-visible { outline: none; }
 .sw-cinput.title { font-family: var(--disp); font-weight: 600; font-size: 24px; letter-spacing: -0.02em; }
 .sw-cinput.stmt { font-family: var(--serif); font-size: 15px; min-height: 96px; resize: vertical; line-height: 1.55; }
 .sw-crow { display: flex; gap: 12px; flex-wrap: wrap; }
@@ -378,10 +885,12 @@
 .sw-vis.private { color: var(--warn); } .sw-vis.members { color: var(--slate); }
 
 /* empty states */
-.sw-empty { border: 1px dashed var(--lineS); border-radius: 16px; padding: 44px 30px; text-align: center; background: var(--panel); }
-.sw-empty .ei { width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--line); display: grid; place-items: center; margin: 0 auto 16px; color: var(--dot); background: var(--dotSoft); }
+.sw-empty { border: 1px dashed var(--lineS); border-radius: 18px; padding: clamp(38px,5vw,64px) 30px; text-align: center;
+  background: linear-gradient(180deg, rgba(23,23,28,0.55), var(--panel)); }
+.sw-empty .ei { width: 56px; height: 56px; border-radius: 14px; border: 1px solid var(--line); display: grid;
+  place-items: center; margin: 0 auto 18px; color: var(--steel); background: var(--elev); }
 .sw-empty .ei svg { flex-shrink: 0; }
-.sw-empty h3 { font-family: var(--disp); font-weight: 600; font-size: 24px; margin: 0 0 8px; letter-spacing: -0.02em; }
+.sw-empty h3 { font-family: var(--disp); font-weight: 600; font-size: 25px; margin: 0 0 10px; letter-spacing: -0.02em; }
 .sw-empty p { font-family: var(--serif); font-size: 15px; color: var(--dim); max-width: 46ch; margin: 0 auto 18px; line-height: 1.55; font-weight: 300; }
 .sw-empty .acts { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; }
 
@@ -393,7 +902,15 @@
 /* skeleton + states */
 .sw-skel { border-radius: 2px; background: linear-gradient(100deg,rgba(233,231,226,0.04),rgba(233,231,226,0.09),rgba(233,231,226,0.04)); background-size: 200% 100%; animation: swshimmer 1.5s linear infinite; }
 @keyframes swshimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-@media (prefers-reduced-motion: reduce) { .sw-skel { animation: none; } .sw-spin { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .sw-skel { animation: none; }
+  .sw-spin { animation: none; }
+  /* nonessential state transitions/lifts only — focus rings and colour changes
+   * still apply, they just apply instantly */
+  .sw-navcard, .sw-frame, .sw-frame .matte, .sw-mat, .sw-set, .sw-btn, .sw-ghostbtn, .sw-task { transition: none; }
+  .sw-frame:hover .matte { transform: none; }
+  .sw-navcard:active { transform: none; }
+}
 .sw-state { font-family: var(--serif); font-size: 14px; color: var(--dim); padding: 18px 4px; font-weight: 300; }
 .sw-spin { animation: swspin 0.8s linear infinite; }
 @keyframes swspin { to { transform: rotate(360deg); } }
@@ -417,44 +934,114 @@
    Mirrors the design spec [data-bp] device frames.
    ============================================================ */
 @media (max-width: 980px) {
-  .sw-spine { width: 74px; }
-  .sw-spine .brand { justify-content: center; padding: 16px 0; }
-  .sw-spine .brand .who { display: none; }
-  .sw-snav { padding: 14px 0; align-items: center; }
-  .sw-snav button { justify-content: center; padding: 11px 0; width: 46px; }
-  .sw-snav button .lab, .sw-snav button .ct { display: none; }
-  .sw-snav button.on::before { left: 0; }
-  .sw-spine .foot { padding: 12px 8px; align-items: center; }
-  .sw-spine .foot .who, .sw-spine .foot .ministats { display: none; }
-  .sw-pad { padding: 26px 26px; }
-  .sw-grid { grid-template-columns: repeat(2,1fr); gap: 26px 22px; }
-  .sw-grid.masonry > *:nth-child(3n+2) { transform: none; }
-  .sw-grid.masonry > *:nth-child(2n) { transform: translateY(24px); }
-  .sw-wv-grid { grid-template-columns: 1.2fr 1fr; gap: 30px; }
+  /* The compact rail keeps the SAME navigation architecture — it just drops to
+   * icons. The enlarged desktop card language is not squeezed in here. */
+  .sw-spine { width: 76px; }
+  .sw-spine .brand { padding: 16px 0; text-align: center; }
+  .sw-spine .brand .rail-h { font-size: 0; }
+  .sw-spine .brand .rail-h::after { content: "\2302"; font-size: 22px; color: var(--steel); font-family: var(--ui); }
+  .sw-snav { padding: 14px 0; align-items: center; gap: 8px; }
+  .sw-navcard { justify-content: center; padding: 11px 0; width: 48px; gap: 0; flex: 0 0 auto; min-height: 48px;
+    border-radius: 12px; }
+  .sw-navcard.idn { flex: 0 0 auto; align-items: center; padding-top: 11px; }
+  .sw-navcard.idn .av { width: 26px; height: 26px; font-size: 12px; }
+  .sw-navcard .tx { display: none; }
+  .sw-navcard.on::before { left: -6px; top: 10px; bottom: 10px; }
+  .sw-spine .foot { padding: 12px 8px; }
+  .sw-island { border: none; background: none; padding: 0; width: 100%; }
+  .sw-island .ih { display: none; }
+  .sw-btn.isl { padding: 10px 0; }
+  .sw-btn.isl .lab { display: none; }
+  .sw-btn.isl svg { margin: 0 auto; }
+
+  /* the artwork keeps the dominant share, the panel narrows */
+  .sw-wv-grid,
+  .sw-wv-grid[data-orient="portrait"],
+  .sw-wv-grid[data-orient="landscape"] { grid-template-columns: minmax(0,1.4fr) minmax(260px,1fr); gap: 30px; }
+  .sw-about-body { grid-template-columns: 1fr; }
+}
+
+/* Below this the two-column Work detail cannot hold both a dominant artwork and
+ * a readable panel, so it becomes the deliberate stacked reading order:
+ * artwork → title/story → metadata/actions → discussion. */
+@media (max-width: 860px) {
+  .sw-wv-grid,
+  .sw-wv-grid[data-orient="portrait"],
+  .sw-wv-grid[data-orient="landscape"] { grid-template-columns: minmax(0,1fr); gap: 26px; }
+  .sw-wv-side { position: static; }
+  .sw-wv-frame .sw-art, .sw-wv-frame .sw-art img { max-height: 62vh; }
 }
 
 @media (max-width: 599.98px) {
   .sw-spine { display: none; }
   .sw-pad { padding: 18px 16px 30px; }
   .sw-mast h1 { font-size: 40px; }
+  .sw-mast.wall h1 { font-size: clamp(34px,11vw,46px); max-width: none; }
+  .sw-mast.wall { padding-top: 6px; }
   .sw-mast .stmt { font-size: 16px; }
-  .sw-feat { min-height: 480px; }
+  /* the rail (and its action island) is gone here, so the page carries the
+   * create/share actions instead — one set of controls, never two */
+  .sw-mast .acts.sw-compact-acts { display: flex; }
+  .sw-feat { min-height: 440px; }
   .sw-feat .ctx { padding: 24px 22px; }
-  .sw-grid { grid-template-columns: repeat(2,1fr); gap: 18px 14px; }
-  .sw-grid.masonry > * { transform: none !important; }
+  .sw-recgrid { gap: 18px; }
+  .sw-reel .track { grid-auto-columns: 100%; gap: 16px; }
+  /* a tall image plate with a bottom information scrim */
+  .sw-frame.plate { aspect-ratio: var(--sw-plate-ratio-tall); border-radius: 13px; }
+  .sw-frame.plate .info { flex-direction: column; align-items: stretch; gap: 10px; padding: 16px; }
+  .sw-frame.plate .info .story { text-align: left; -webkit-line-clamp: 2; line-clamp: 2; flex: none; }
+  .sw-frame.plate .info .t { font-size: 22px; }
+  .sw-frame.plate .veil { background:
+    linear-gradient(180deg, rgba(8,8,10,0.06) 0%, rgba(8,8,10,0.04) 30%, rgba(8,8,10,0.80) 68%, rgba(8,8,10,0.96) 100%); }
+  .sw-sec.collection { margin-bottom: 16px; }
+  /* the caption bar is hidden on phone but the tab bar is not */
+  .sw-hang { left: 12px; right: 12px; top: 12px; max-width: none; }
+  .sw[data-hang="true"] .sw-pad { padding-top: 76px; }
+  .sw-hang-rail { max-width: none; flex: 1; }
+  .sw-hang-bubble { width: 50px; height: 50px; }
+  .sw-wv-story .body { padding: 16px; max-height: none; }
+  .sw-wv-side .stmt { font-size: 18px; }
+  .sw-wv-side { min-height: 0; padding-bottom: 20px; }
+  .sw-playlists { grid-template-columns: 1fr; gap: 18px; }
+  .sw-navcard.idn .av { width: 52px; height: 52px; font-size: 21px; }
+  .sw-wv-frame .sw-art, .sw-wv-frame .sw-art img { max-height: none; }
+  .sw-wv-stage { padding: 14px; }
+  .sw-facts.wv { grid-template-columns: 1fr 1fr; }
+  .sw-about-hd { gap: 18px; }
+  .sw-about .por { width: 92px; height: 92px; }
+  .sw-cmt.reply { padding-left: 12px; }
   .sw-sets { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
   .sw-sets::-webkit-scrollbar { display: none; }
   .sw-matcols { gap: 24px; }
-  .sw-wv-grid { grid-template-columns: 1fr; gap: 26px; }
-  .sw-wv-frame .sw-art, .sw-wv-frame .sw-art img { max-height: none; }
-  .sw-wv-side { position: static; }
-  .sw-wv-stage { padding: 20px; }
   .sw-cgrid { grid-template-columns: 1fr; }
   .sw-empty { padding: 32px 20px; }
   /* the caption bar is hidden on phone; the bottom tab bar replaces the spine */
   .sw-caption { display: none; }
-  .sw-tabbar { display: flex; flex: none; z-index: 7; background: rgba(17,17,21,0.95); backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding: 8px 6px; }
-  .sw-tabbar button { flex: 1; background: none; border: none; color: var(--faint); display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 0; cursor: pointer; font-family: var(--ui); font-size: 9.5px; width: 100%; }
-  .sw-tabbar button.on { color: var(--dot); }
+  .sw-tabbar { display: flex; flex: none; z-index: 7; background: var(--swz-compact-rail-bg, rgba(17,17,21,0.95)); backdrop-filter: blur(12px); border-top: 1px solid var(--swz-rail-line, var(--line)); padding: 8px 6px; }
+  .sw-tabbar button { position: relative; flex: 1; background: var(--swz-compact-section-bg, none); border: none; color: var(--swz-compact-section-title-color, var(--faint)); display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 0 5px; cursor: pointer; font-family: var(--swz-compact-section-title-font, var(--ui)); font-size: 9.5px; width: 100%; }
+  /* The active tab is marked by a SHAPE (the rail tick) plus full-strength ink.
+   * Tinting the 9.5px label itself with the accent read at 4.2:1 — under the
+   * 4.5:1 floor — so the accent moved to the indicator, where size is irrelevant. */
+  .sw-tabbar button.on { color: var(--tx); font-weight: 600; }
+  .sw-tabbar button.on::before { content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 18px; height: 2px; border-radius: 0 0 2px 2px; background: var(--dot); }
+  .sw-tabbar button.on svg { color: var(--dot); }
   .sw-tabbar button svg { flex-shrink: 0; }
+}
+
+/* ── Motion: ONE coherent Showcase language ────────────────────────────────
+ * A destination or Work change fades and lifts the stage content in place. It
+ * is a CSS animation on the stage only, so navigation state, focus and any
+ * error are already correct before the first frame — motion never gates
+ * authority or delays an error, and the shell is never remounted. */
+@keyframes sw-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+.sw-pad > * { animation: sw-enter var(--sw-motion) var(--sw-ease) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-pad > * { animation: none; }
+  .sw-frame.plate:hover { transform: none; }
+  /* the bubble stops dancing */
+  .sw-hang-bubble, .sw-hang-rail { animation: none; }
 }

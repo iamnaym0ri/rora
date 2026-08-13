@@ -618,6 +618,39 @@ const readerCuratorPrivacy = Object.freeze({
   profileFieldsContractKey: "none",
 });
 
+// The real Showcase recipe. Every declared surface has a transport-free,
+// synthetic production preview; the composition preview is compatible with
+// the complete ordered surface set so the generic Studio can select it without
+// knowing anything Showcase-specific.
+const SHOWCASE_RECIPE = "showcase_wall";
+const SHOWCASE_SURFACES = Object.freeze([
+  "showcase_shell",
+  "home_rail",
+  "rail_sections",
+  "wall_canvas",
+  "verse_identity",
+  "featuring_heading",
+  "works_heading",
+  "work_plate",
+  "work_detail_story",
+  "series",
+  "artist",
+  "studio_materials",
+  "composer",
+  "work_discussion",
+  "composition",
+]);
+const showcaseFrames = Object.freeze([
+  "desktop_1440", "desktop_1280", "tablet_1024", "tablet_768",
+  "phone_390", "phone_320", "zoom_200",
+]);
+const showcaseStates = Object.freeze([
+  "default", "selected", "featured", "populated", "empty", "longTitle",
+  "owner", "member", "public", "loading", "stale", "offline", "error",
+  "denied", "discussionEmpty", "discussionPopulated",
+]);
+const SHOWCASE_FIXTURE = "fixture.showcase.composition.v1";
+
 function preview(
   key,
   recipes,
@@ -716,6 +749,33 @@ const PRODUCTION_PREVIEW_DEFINITIONS = /* @__PURE__ */ (() => [
       testOnly: false,
     },
   ),
+  ...SHOWCASE_SURFACES.map((surfaceKey) =>
+    preview(
+      `showcase.preview.${surfaceKey}.v1`,
+      [SHOWCASE_RECIPE],
+      [surfaceKey],
+      SHOWCASE_FIXTURE,
+      {
+        states: showcaseStates,
+        frames: showcaseFrames,
+        targets: ["verse"],
+        status: "active",
+        testOnly: false,
+      },
+    )),
+  preview(
+    "showcase.compositionPreview.v1",
+    [SHOWCASE_RECIPE],
+    SHOWCASE_SURFACES,
+    SHOWCASE_FIXTURE,
+    {
+      states: showcaseStates,
+      frames: showcaseFrames,
+      targets: ["verse"],
+      status: "active",
+      testOnly: false,
+    },
+  ),
 ])();
 
 const PRODUCTION_RENDERER_DEFINITIONS = /* @__PURE__ */ (() => [
@@ -729,6 +789,12 @@ const PRODUCTION_RENDERER_DEFINITIONS = /* @__PURE__ */ (() => [
   ...READER_SURFACES.map((surfaceKey) => ({
     key: `reader.renderer.${surfaceKey}.v1`,
     recipeCompatibility: [READER_RECIPE],
+    testOnly: false,
+  })),
+  { key: "showcase.recipeRenderer.v1", recipeCompatibility: [SHOWCASE_RECIPE], testOnly: false },
+  ...SHOWCASE_SURFACES.map((surfaceKey) => ({
+    key: `showcase.renderer.${surfaceKey}.v1`,
+    recipeCompatibility: [SHOWCASE_RECIPE],
     testOnly: false,
   })),
 ])();

@@ -1,1266 +1,999 @@
-Rora Variant Layer — Showcase Gallery Logical Alignment & Authority Closure
+Showcase Wall — Design Studio Integration, Contract Freeze, and Certification Brief
 
-Execution type: implementation + certificationExecutor: Claude Code Opus 5Execution posture: one continuous run with three internal passes/checkpointsContext posture: fresh-chat safe; repository truth must be reconstructed before editingTarget recipe: current gallery_showcase.showcase_wall implementation — verify exact coordinates before relying on themPrimary predecessor: latest report titled “Showcase Gallery / Showcase Wall deep recon and Design Studio readiness” plus its showcase-deep-recon-evidence/Goal: close the material authority, privacy, persistence, read-model, identity, sharing, and product-truth defects found by recon so the owner can begin the final Showcase UI/UX polish with a logically trustworthy recipeNot this execution: final visual polish, final mutable-value ledger, Showcase Shape Contract freeze, Design Studio registration/binding, alternate layouts, Command Panel V2, Creator V2, deployment, commit, push, or live migration application
+Execution key: showcase_wall_design_studio_integration_and_freezeExecutor: Codex 5.6 SolMode: one continuous execution · three internal passes · stop only for a true authority/safety blockerRecipe identity: gallery_showcase.showcase_wall · recipe version 1 · shell showcaseWallProduct baseline: Showcase Logical Authority Closure GREEN + Showcase Owner Polish Rounds 1–5 GREENSuccess condition: a real, frozen, production-registered Showcase Shape Contract is fully ingestible by the generic Design Studio, every declared coordinate has a working control and deterministic preview, eight Showcase presets are certified, the shipped Showcase renderer consumes semantic runtime projection, and the exact contract is ready for one real canary binding.Production mutation boundary: do not bind, seal, rotate, suspend, mass-bind, deploy, commit, push, apply production SQL, or mutate a live Verse in this execution.
 
-0. Outcome
+0. Owner outcome
 
-Take Showcase from the current recon verdict:
+The Showcase Wall is now product-complete enough to become the third proof recipe in the Variant Layer, beside Channel Hub and Reader. This execution must connect the polished recipe to the existing global Design Studio without redesigning the Showcase UI, duplicating Config Core, adding a recipe-specific Studio, or turning layout/logic into visual controls.
 
-RED — material authority, privacy, and data-integrity failures make polish premature
+At the end:
 
-to:
+an eligible, exactly bound Showcase owner receives the server-issued Design Studio Command;
 
-LOGICAL GREEN — Showcase has one truthful recipe-specific publication/read boundary, protected Work media, explicit publication authority, safe Featured semantics, coherent Series semantics, canonical artist/wall identity, truthful sharing/setup behavior, and adversarial/concurrency proof. UI/UX polish and Design Studio integration may proceed separately.
+the generic Studio reads the frozen Showcase contract and materializes only its declared Showcase surfaces, controls, previews, and presets;
 
-This is not a redesign. Preserve the gallery-spine composition and every already-good capability identified by recon.
+all owner edits remain local until Dry-run/Review/Apply;
 
-The owner intends Showcase to be the third and final deeply completed MVP recipe alongside Channel Hub and Reader. Do not expand it into a social network or collection platform while closing it.
+Apply uses the existing Config Core CAS/idempotency/history/outbox/rollback path;
 
-1. Mandatory product decisions — treat these as owner direction
+an accepted or replayed Apply closes Design Studio and reloads the same deep Verse URL exactly once through the existing recipe-agnostic convergence boundary;
 
-The recon intentionally stopped on several owner decisions. They are resolved for this execution as follows.
+the reloaded Showcase renderer realizes the persisted semantic values;
 
-1.1 Publication and management authority
+unbound or ineligible Showcase instances retain the exact current polished presentation and receive no Design Studio authority or runtime projection;
 
-Showcase is a curated visual gallery, not an open community posting wall.
+no product content, Resource, Work, discussion, profile, membership, layout, or permission value becomes mutable through Design Studio.
 
-The Verse owner may publish and manage Works.
+The contract must describe what the polished renderer actually ships. Do not make the renderer imitate a speculative contract.
 
-An actor may additionally publish/manage only when an existing server-owned delegation/capability system explicitly grants Showcase curation/management authority.
+1. Mandatory context and conflict order
 
-Ordinary active membership alone never grants publication, edit, feature, or curation power.
+Before editing, read through EOF and reconcile current source against:
 
-Never derive mutation authority from a browser role label, canManageResources, a client boolean, or the author name.
+repository AGENTS.md files applicable to every touched path;
 
-Do not create a parallel role system.
+the Variant Layer context, blueprint, and complete decisions ledger;
 
-If no existing delegation primitive can express exact Showcase management safely, ship owner-only mutation authority for this MVP and record delegated-curator support as a future Command/role decision. Do not weaken the boundary to approximate delegation.
+DS-R0 through the current Design Studio reports, especially the registry/control/preview foundation, persistence/Apply boundary, Channel Hub real-contract freeze, Design Studio realignment/correction work, binding operator, and Reader Design Studio integration/certification;
 
-An authorized Showcase manager may manage any Work in that Showcase Verse; the generic author-only RPC must no longer define recipe-management truth.
+Channel Hub and Reader canary/fleet/default-binding reports for lifecycle precedent only;
 
-1.2 Featured semantics
+Showcase recon, logical closure, all five owner-polish reports, and the final report titled “Showcase Wall — Owner Polish Phase Closure”;
 
-Featured means zero or one lead Work per Showcase Verse.
+current Showcase backend/runtime/frontend/CSS/tests, including ShowcaseWorkPlate, Work detail, discussion, Artist, Series, Studio Materials, composer, runtime service/routes, runtime model and the shared task celebration;
 
-Zero featured Works is valid.
+current Shape Contract schema/canonicalization/hash/mirror/registry authorities;
 
-Featuring Work B atomically replaces Work A as the lead.
+current generic Design Studio control, preview, renderer, payload, recipe-copy, preset, draft, validation, contrast, target, Apply, rollback, runtime projection and bundle-isolation authorities;
 
-Unfeaturing the current lead produces zero featured Works.
+current Config Core and recipe-instance/binding/default-binding authorities;
 
-Concurrent feature attempts must leave a valid singleton result.
+the production font registry and the actual locally shipped font assets;
 
-Feature/unfeature must never alter Work visibility unless the request explicitly and separately changes visibility through an authorized Work edit.
+the current screenshot/live render of the final polished Showcase. If supplied screenshots are unavailable in the worktree, render the real current fixture at the required viewports and treat current computed styles as visual truth.
 
-The client must not determine the invariant by sorting multiple booleans.
+Use this conflict order:
 
-1.3 Work visibility and media
+this owner brief and its exact mutable ledger;
 
-Keep all three existing Work visibility modes:
+current owner-approved polished Showcase rendering;
 
-public
+locked Variant Layer/Design Studio architecture and decisions;
 
-members
+current executable repository truth;
 
-private / owner-only according to current canonical vocabulary
+predecessor reports;
 
-The main Work image must therefore move under sanctioned Resource/media authority.
+older design prose.
 
-New canonical Work media must not persist a permanent public/signed URL.
+If an identifier below is semantic rather than already shipped, map it to the repository's verified naming convention and record the mapping. Do not invent architecture to make a proposed filename or key look real.
 
-Reuse Resource Core and existing same-Verse Resource lifecycle/access infrastructure.
+2. Baseline truths that must not regress
 
-Prefer the already-existing canonical coverResourceId/Resource-ID semantics if repo truth supports them rather than inventing another descriptor vocabulary.
+The execution starts from these accepted truths:
 
-Public Works may resolve public-safe renditions through Resource Core.
+Recipe identity is exact: gallery_showcase.showcase_wall, version 1, active non-predefined recipe instance only.
 
-Members/private Works must resolve only through permission-gated access.
+Showcase management controls come from server-issued runtime.capabilities; CSS, visible role labels, client flags, or contract values grant no authority.
 
-Moderation, archive/removal, replacement, cleanup and retry semantics remain Resource-owned.
+One shared ShowcaseWorkPlate renders Work collection records across Wall, Works, and Series. No per-destination property may split its styling.
 
-Historical URL-backed media must be compatibility-only and receive an explicit safe migration/backfill posture (§8).
+Work Story is the existing showcase.statement; there is no second Story field.
 
-1.4 Series / Sets
+Discussion eligibility follows Work visibility. Design Studio must not introduce a Work discussion toggle.
 
-Do not build a new Set table or collection subsystem.
+Work discussions reuse shared rora_comments, shared block lists, and shared moderation hooks.
 
-For MVP, the actual feature is a Series facet:
+Work view counts reuse the existing rora_posts.view_count and explicit record_post_view write. Listing/previewing never records a view.
 
-series is a bounded Work field;
+Studio Materials remain Resource Core-owned. No Resource URL, path, object key, visibility rule, material identity, or Work attachment becomes Config Core presentation state.
 
-equal canonical Series values group Works;
+verseTaskCelebration is shared across four recipes. Showcase Design Studio may not restyle or fork it.
 
-no independent Set entity, Set permissions, empty Set, Set ownership, Set archive, or Set ordering exists.
+--sw-tap: 44px is a floor, not a preference.
 
-Make backend/contract truth consistently call this a Series facet. Product-facing false claims such as “Sets are rooms/boards” must be retired or corrected where necessary for truth. Full stylistic/copy polish may wait for the owner polish pass.
+reduced-motion zeroing remains authoritative even if motion is ever changed elsewhere;
 
-1.5 Artist identity
+focus visibility, dim/faint text and the Work plate scrim are contrast-critical;
 
-The Showcase artist/studio identity is the Verse owner’s Verse-scoped identity/subaccount projection, not whichever member authored the first or Featured Work.
+responsive architecture, rail/destination structure, 2×2 sliding reel, Work-detail composition, Series playlist behavior, Artist islands, and all current route/intent ownership remain unchanged;
 
-Reuse the platform’s canonical subaccount/membership identity authority.
+Showcase product/browser floor is currently 130/130 with zero serious/critical axe findings.
 
-Do not read private global account fields.
+The existing Showcase migrations must be treated as independent release gates, not as Design Studio storage:
 
-Individual Work attribution may still identify the actual Work author where appropriate.
+2026-08-08_showcase_work_mutation_authority.sql;
 
-The Wall/About artist identity remains anchored to the owner/studio.
+2026-08-10_showcase_discussion_authority.sql.
 
-Do not invent a deep new profile system in this pass.
+Inspect and report their current source and deployed status only through authorized existing mechanisms. Do not assume the polish report's “unapplied” statement is still current, and do not apply either migration here.
 
-1.6 Wall identity / statement
+3. Owner-approved mutable-value ledger
 
-There must be one canonical durable source for the wall title/statement.
+3.1 Scope rule
 
-Reuse the existing canonical Verse/recipe identity/config authority already present in the repo if it can represent this safely.
+Every required property below is Verse-scoped. There are no Work, Series, Resource, profile, member, group, entity, breakpoint, or user-personal targets in this contract. The existing generic Verse target is sufficient; do not add a Showcase target adapter unless current contract machinery demonstrably requires a thin generic registration.
 
-Do not create a second Showcase identity table merely to close this pass.
+3.2 Required semantic coordinates
 
-The old apparent builder_config.showcase/legacy design writer must not remain an active competing authority if the renderer does not consume it.
+The final contract must expose these 13 coordinates. Candidate keys are provided for clarity; use the current naming grammar discovered in recon.
 
-Preserve historical data where compatibility requires it, but retire misleading write reachability.
+#
 
-Presentation styling belongs to future Design Studio; identity/content does not.
+Surface
 
-The executor must document the exact selected existing owner before editing and prove there is only one reachable writer afterward.
+Candidate property
 
-1.7 Sharing / public gallery
+Control kind
 
-Keep real public Showcase sharing as an MVP capability.
+Owner intent
 
-Public Wall/Work links must be genuinely readable without manufacturing an active Verse subaccount merely to view public content.
+Required rendered reach
 
-Public projection includes public-safe Wall identity, artist identity, public Works and public-safe Resource renditions only.
+S-01
 
-Members/private Works and Materials must never leak through public projection or guessed IDs.
+Showcase shell
 
-Member/private Work links may remain authorization-gated; a share action never grants access.
+interfaceFontFamily
 
-Reload/back/deep-link behavior must preserve the intended public Work target.
+typography.family.v1
 
-Sharing must produce a stable canonical route/intent, not a transient local focusPostId that disappears on reload.
+general Verse font
 
-Do not add comments, likes, follows, recommendations, or other social features.
+navigation, buttons, form labels, ordinary facts/body/chrome; do not silently absorb Story prose or mono coordinates unless the pre-edit reach proves they are already the same role
 
-1.8 Setup truth
+R-01
 
-Setup tasks must measure actual state or a precisely defined successful action.
+Home Rail
 
-Data-backed tasks remain data-backed.
+railBackground
 
-“Add wall statement” completes only when the canonical wall statement exists according to the chosen identity authority.
+color.solid.v1
 
-“Share the wall” may complete when the application successfully produces/copies/displays a valid share link; it must not complete merely because an unrelated acknowledgement endpoint was called.
+entire rail background, any valid solid colour
 
-Setup writes remain server-owner-gated and idempotent.
+rail bed across every supported viewport/drawer expression
 
-2. Recon findings this execution must close
+R-02
 
-Treat the predecessor report as the issue ledger, then revalidate current source before touching code.
+Home Rail
 
-Blockers
+railTitleFontFamily
 
-SW-R01 — Feature/unfeature omits visibility and generic update defaults the Work to public.
+typography.family.v1
 
-SW-R02 — Active membership alone can reach Work create/Featured mutation.
+“Home Rail” title font
 
-SW-R06 — main Work media uses permanent public rora-media URLs regardless of Work visibility.
+rail title only; base appearance must remain exact
 
-High logical/authority/data findings in scope
+R-03
 
-SW-R03 — Showcase metadata not required; generic posts can contaminate the Wall and metadata can be erased.
+Rail sections
 
-SW-R04 — edit target lacks a sufficient exact target-Verse/recipe fence.
+sectionBackground
 
-SW-R05 — frontend management affordance and backend author-only truth disagree.
+color.solid.v1
 
-SW-R07 — upload happens before durable validation/write with no adequate cleanup/idempotent lifecycle.
+shared destination-card background
 
-Featured singleton/concurrency defect.
+all destination cards through one shared role; Artist/Wall-tools subordinate surfaces may derive compatible beds but must not gain hidden independent coordinates
 
-Sets/Series product-contract overclaim.
+R-04
 
-visitor/share claims do not match authenticated runtime reality.
+Rail sections
 
-artist/About derives from Work author instead of owner identity.
+sectionTitleFontFamily
 
-stale legacy wall/design writer/copy path.
+typography.family.v1
 
-generic heavy social-feed read path is side-effectful, capped at 48, no-store, incomplete for Showcase counts/facets.
+destination-card title font
 
-original-media delivery lacks sanctioned renditions and intrinsic sizing metadata.
+Wall, Works, Series, Studio Materials and Artist/About destination names
 
-setup tasks inherit false Work/Feature/Statement/Share truth.
+R-05
 
-old certification lacked real owner/member/manager/anonymous/foreign/stale/concurrency authority proof.
+Rail sections
 
-Explicitly not required for logical GREEN in this pass
+sectionTitleColor
 
-The predecessor also found visual/a11y/responsive defects. Do not turn this execution into the polish pass.
+color.solid.v1
 
-Unless a UI change is necessary to make new authority/product semantics truthful, defer:
+destination-card title colour
 
-whitespace/composition tuning;
+same titles as R-04; contrast checked against R-03
 
-microtype;
+W-01
 
-final 320px visual corrections;
+Wall canvas
 
-visual tablet navigation refinement;
+wallBackground
 
-comprehensive form/dialog/tab visual redesign;
+color.solid.v1
 
-final focus-animation polish;
+main Showcase canvas/wall background
 
-final color/contrast styling;
+all main Showcase destinations, not the rail and not media pixels
 
-final mutable controls/presets.
+V-01
 
-Record them for the next pass without fixing unrelated presentation.
+Verse identity
 
-3. Mandatory source/recon before edits
+verseTitleFontFamily
 
-This is an implementation run, but do not start by coding.
+typography.family.v1
 
-Read completely:
+official Verse title font
 
-AGENTS.md;
+the official Showcase Verse title wherever the polished renderer intentionally presents it; not dynamic destination headings or Work titles
 
-current Variant Layer context/blueprint/decisions;
+V-02
 
-latest Showcase deep recon report and its evidence;
+Verse identity
 
-all historical Showcase reports needed to understand compatibility promises;
+verseTitleColor
 
-Showcase catalog/compiler/metadata/backend/frontend/Command/setup sources;
+color.solid.v1
 
-generic post/feed writers/readers currently used by Showcase;
+official Verse title colour
 
-Resource Core model/service/routes/storage/access/moderation/cleanup APIs;
+official Verse title; contrast checked against W-01
 
-the Channel Hub profile Resource lifecycle only as an architectural reuse reference where staged/bound media is relevant;
+H-01
 
-Reader Resource/file publication patterns only where they expose a reusable Resource Core primitive;
+Works heading
 
-Verse membership/subaccount/role/capability authorities;
+worksTitleFontFamily
 
-Config Core mutation registry and the current wall/Verse identity authority;
+typography.family.v1
 
-current public Verse/read/share routing;
+“Works” destination/collection heading font
 
-migrations, RLS, grants, post RPCs and tests that can affect the changes;
+Works heading role only, consistently at supported frames
 
-current production binding registry only to prove Showcase remains unbound; do not register it.
+H-02
 
-3.1 Pre-edit integration map
+Works heading
 
-Before editing, write a short map into execution notes/report describing:
+worksTitleColor
 
-Concern
+color.solid.v1
 
-Current owner
+Works heading colour
 
-Post-closure owner
+contrast checked against W-01
 
-Reuse/extend/new
+F-01
 
-Migration?
+Featuring heading
 
-Required rows: Work read, Work create/edit, Featured, main image, attachments/Materials, visibility, Series, owner identity, wall statement, share/public projection, setup, audit/invalidation.
+featuringTitleFontFamily
 
-If a planned change would duplicate an existing canonical owner, stop and redesign the implementation to reuse the owner.
+typography.family.v1
 
-4. Internal Pass 1 — canonical Showcase authority and read model
+“Featuring” heading font
 
-4.1 Create one recipe-specific server boundary
+Featuring/Featured section heading only, not Work record titles
 
-Showcase must stop using the generic post mutation path as its authority definition.
+F-02
 
-Implement or narrowly extend a canonical Showcase service/router/model boundary that reuses the underlying post storage but owns Showcase rules.
+Featuring heading
 
-Every mutation must rederive on the server:
+featuringTitleColor
 
-authenticated actor;
+color.solid.v1
 
-exact Verse;
+Featuring heading colour
 
-active eligible gallery_showcase.showcase_wall recipe instance;
+contrast checked against W-01
 
-active membership when required;
+3.3 Meaning of “any valid colour”
 
-owner/delegated Showcase-management authority;
+Colour controls must provide:
 
-target Work existence;
+curated recipe swatches for fast use;
 
-target Work belongs to this exact Verse;
+a freely editable supported hexadecimal value through the existing solid-colour authority;
 
-target row is a valid Showcase Work;
+canonical normalization;
 
-requested visibility and metadata shape;
+live local preview when valid;
 
-Resource identities/visibility/moderation where referenced.
+refusal only for malformed values or a real legibility/semantic collision in an actual rendered pairing.
 
-No body-provided role, Verse authority, recipe identity, author identity, Resource visibility, or capability grants permission.
+Do not use narrow aesthetic allowlists. A background is not invalid because it is unusual. A title/background pair is invalid when it fails the current measured contrast authority. An accent/background pair is invalid only when the accent no longer performs its actual indicator/focus function. Preserve the current user-friendly Design Studio wording: explain the visible problem and the correction (“This title blends into the background. Choose a lighter or darker title colour.”), not internal terms such as “complete paint”, “contract floor”, coordinates, token ids, or authority keys.
 
-4.2 Require recipe identity for Work rows
+3.4 Font behavior
 
-Define the smallest exact canonical predicate that means “this post is a Showcase Work.”
+Use the existing generic typography.family.v1 control and production font registry whenever possible.
 
-New Showcase Work creation must require valid Showcase metadata.
+Every exposed family must be bundled/loaded through approved static font authority. Never accept a URL, CSS string, remote import, or contract-supplied module path.
 
-The recipe-specific list/detail path returns only rows satisfying it.
+Offer meaningfully distinct approved faces, not five nearly identical sans-serifs.
 
-Generic Verse posts in the same Verse must not fall back into gallery cards.
+A font must retain legibility at every certified frame and at 200% zoom.
 
-Generic post updates must not be able to erase the recipe identity/metadata of a Showcase Work through an overlapping reachable path.
+If a suitable already-shipped font is missing from the control registry, add it once to the global static registry with bundle/licensing/load proof; do not create a Showcase-only font loader.
 
-Preserve unknown unrelated metadata only when safe and architecture requires it; never preserve authority-bearing unknown keys.
+Changing a font must not change layout architecture, semantic heading order, tap size, or content bounds.
 
-Retire or gate overlapping generic writer routes for Showcase Works so there is one reachable canonical mutation owner.
+3.5 Optional additions — strict justification gate
 
-4.3 Canonical Work manager semantics
+The owner permits the executor to add zero to three additional coordinates only when recon proves material creative value and no duplication. Eligible candidates, in order, are:
 
-Centralize the server decision.
+Work/plate title font (--disp role), because Work titles are a major gallery voice not covered by the collection-heading controls;
 
-The frontend receives a server projection/capability such as “may manage this Showcase”/“available actions”; it does not infer mutation rights from Resource management, role label or authorship.
+Story reading font (--read role), because Story prose is a distinct long-form reading role;
 
-Rules:
+Showcase accent colour (--dot role), because it carries Featured/focus/indicator identity and is already conceptually owner-overridable.
 
-owner: manage;
+For every addition, the report must state:
 
-explicitly delegated canonical Showcase manager: manage if such an existing delegation primitive exists;
+the exact shipped consumers;
 
-ordinary member: read according to visibility, no management;
+why inheritance from a required coordinate would be wrong;
 
-public/anonymous: public read only;
+its control, base, safety dependency and preview;
 
-inactive/removed/foreign: fail closed according to current privacy policy.
+why it does not mutate content, logic, authority or layout;
 
-If the repository lacks an exact safe delegated-management primitive, owner-only is the accepted MVP fallback.
+the extra preset accounting and tests it introduces.
 
-4.4 Dedicated Showcase read projection
+If that proof is weak, implement exactly the 13 required coordinates. Do not add rail width, canvas width, gutters, breakpoints, plate ratio/radius, reel order, Story height, Featured height, shadow stops, motion, spacing, density, touch size, focus width, scrim strength, line opacity, dim/faint opacity, discussion behavior, visibility, or any content field. Those are deliberately excluded.
 
-Remove Showcase runtime dependence on the personalized social feed as its canonical Work list.
+4. Contract surface topology
 
-The read model must:
+Recon must map the final polished component tree into a complete ordered Shape Contract. The expected semantic topology is:
 
-query exact Verse + valid Showcase Work predicate;
+Mutable surfaces
 
-enforce visibility for the viewer;
+showcase_shell — S-01;
 
-have no impression writes, feed feature backfills, recommendation/taste/social side effects;
+home_rail — R-01, R-02;
 
-provide deterministic pagination/cursor behavior;
+rail_sections — R-03, R-04, R-05;
 
-support more than 48 Works without silently corrupting counts/facets/Featured selection;
+wall_canvas — W-01;
 
-return accurate or explicitly scoped Work count, Series facets and Featured identity;
+verse_identity — V-01, V-02;
 
-batch author/subaccount projection rather than N+1;
+works_heading — H-01, H-02;
 
-batch Resource identities needed for display rather than N+1;
+featuring_heading — F-01, F-02.
 
-use bounded page sizes and stable ordering;
+Protected/preview-only surfaces
 
-return private/no-store/public cache semantics appropriate to viewer scope.
+Declare protected surfaces where needed so the Studio composition honestly demonstrates inherited effects and protects important recipe regions. At minimum evaluate:
 
-Do not build a new works table merely because the generic feed is wrong. Reuse rora_posts if it remains the canonical durable content owner.
+Work plate/reel;
 
-4.5 Durable Work navigation
+Work detail and Story;
 
-Make Work detail selection addressable/reloadable using existing routing conventions.
+Series;
 
-Direct public Work link must survive reload.
+Artist;
 
-Back returns to the correct Showcase context.
+Studio Materials;
 
-Private/member link revalidates viewer access.
+composer;
 
-Unknown/foreign/hidden Work does not leak existence or content beyond current error-policy vocabulary.
+Work discussion;
 
-Do not create a whole new router subsystem if existing Verse route intents can encode this canonically.
+whole composition.
 
-Checkpoint A
+A protected surface has zero mutable properties. Do not create a fake property just to make the surface appear in the map. Use surfaceOrder from the current supported Shape Contract schema so Studio order matches the polished recipe's information hierarchy.
 
-Before Pass 2, prove:
+The contract must use the current production-supported schema version discovered in source. Do not downgrade the schema or mutate frozen predecessor bytes belonging to Channel Hub or Reader.
 
-ordinary membership cannot create/edit/feature;
+5. Eight-preset program
 
-target Verse/recipe is exact;
+Create exactly eight real Showcase presets, plus the canonical-base/reference presentation if the generic Studio represents it separately. Eight sits inside the owner's 6–10 range and is enough to prove light/dark, warm/cool, editorial/gallery, and restrained/expressive range without padding the catalog.
 
-generic posts do not appear;
+Use recipe-owned safe copy and ids under the verified Showcase namespace. Working creative directions may be renamed if the production namespace or copy ledger requires it:
 
-generic writer bypass is closed;
+Nocturne Gallery — current graphite/gallery character;
 
-dedicated Showcase GET has no write side effects;
+White Cube — cool light exhibition wall;
 
+Vermilion Salon — warm dramatic red/ink pairing;
 
+Cobalt Room — deep cool blue exhibition treatment;
 
-48 fixture/proof does not corrupt counts/facets/Featured;
+Paper Archive — warm light editorial treatment;
 
-public/private read projections behave distinctly;
+Moss Atelier — earthy green studio treatment;
 
-direct Work target survives reload.
+Ink Monochrome — strict high-contrast black/white treatment;
 
-If any of these require a product decision contrary to §1, stop and report rather than inventing a new product model.
+Lilac Exhibition — restrained violet/neutral treatment.
 
-5. Internal Pass 2 — Resource-owned Work media, Featured integrity, identity, sharing
+Preset rules:
 
-5.1 Canonical main Work media
+each preset accounts for every contract coordinate exactly once using set/inherit according to current schema;
 
-Move new main Work images under Resource Core.
+no preset changes layout, content, behavior, visibility, authority, media, comments, resources, task celebration, responsive architecture or motion;
 
-Use the narrowest existing sanctioned pattern. Prefer canonical Resource IDs already supported by Showcase metadata, especially coverResourceId, if executable truth confirms it fits.
+font choices come only from the approved static font registry;
 
-Requirements:
+light presets must derive readable subordinate chrome, borders, dim/faint roles, inputs and focus treatment from approved backgrounds; do not leave dark literal beds under light-polarity ink;
 
-upload/intake requires authorized Showcase publisher;
+explicit owner title colours remain explicit and are validated against their actual beds;
 
-image MIME/size rules come from Resource Core;
+selection is local preview only and performs zero write;
 
-Resource is Verse-scoped;
+Dry-run of every preset performs zero write;
 
-durable Work state stores stable Resource identity, not URL/path/bucket/key/token;
+granular edits/reset/preset-switching remain deterministic after selection;
 
-Work visibility determines or is compatible with Resource delivery posture;
+all unordered preset pairs must be measurably distinct in semantic coordinate signature and rendered appearance at desktop and phone. Require at least five meaningful coordinate differences per pair unless a stronger existing repository gate applies;
 
-public: public-safe rendition allowed;
+no preset may exist merely to recolour one token;
 
-members/private: authenticated/authorized rendition only;
+every preset clears dependency and contrast checks at every supported frame.
 
-moderation/removal makes media unavailable without leaking reason;
+Capture a preset coordinate matrix and pairwise distinction matrix in evidence.
 
-replace/remove has deterministic Resource lifecycle semantics;
+6. Control catalog requirements
 
-failed Work save does not leak or duplicate bytes indefinitely;
+The generic Design Studio must resolve every coordinate without a Showcase-specific branch in the Studio shell.
 
-retry does not create duplicate media for the same accepted attempt;
+Reuse color.solid.v1 and typography.family.v1 when their current descriptors satisfy the ledger.
 
-one Resource referenced by another valid object is not incorrectly destroyed.
+Add a new global control only if a required property cannot be represented safely by an existing generic kind.
 
-Reuse existing staged/bound/discard/cleanup semantics if available. Do not implement a second Resource Core inside Showcase.
+Any added control must be generic, statically registered, bounded, accessible, keyboard-operable, reset-capable, and tested with another synthetic/real consumer so it is not a disguised Showcase component.
 
-5.2 Historical main-media compatibility and backfill
+Recipe-specific labels, help text, surface blurbs, swatches, preset copy and font recommendations belong in recipe-owned copy/catalog data selected by recipe key—not hardcoded into DesignStudioRuntime.
 
-Current historical Showcase Works may contain public URL-backed main media.
+Unknown property/control kinds fail closed before a draft or write.
 
-Implement an explicit transition posture:
+No contract-supplied CSS, selector, URL, import path, font stack, arbitrary style object, or renderer module is accepted.
 
-canonical new writes never create that form;
+Control errors must be plain-language and actionable, preserve the draft, focus the failing control, and link the error summary to it.
 
-public legacy Works may remain readable through bounded compatibility while migration is pending if current URL policy declares them safe;
+Certify all controls at 1440, 1280, 1024, 768, 390, 320 and 200% zoom, keyboard-only and reduced motion.
 
-members/private legacy Works must fail closed rather than return a known public-media URL until converted;
+7. Preview and renderer catalog requirements
 
-provide a resumable, idempotent, auditable backfill/migration path if conversion requires fetching/moving existing bytes;
+Add production-safe Showcase preview/renderer definitions through the existing static registry architecture.
 
-never silently change private/member Work visibility to avoid migration;
+Every mutable surface gets a deterministic production preview that visibly proves every coordinate on that surface.
 
-never delete the old object before the new Resource and Work reference are durably accepted;
+Protected surfaces get a preview where required to demonstrate inheritance and composition honesty.
 
-rollback must preserve recoverability.
+Add a whole-composition preview that resembles the final polished Showcase hierarchy without importing the production application, fetching real data, recording a view, touching comments, or resolving Resource bytes.
 
-If moving existing bytes requires network/storage operations that are unsafe for automated migration, author a separate operator/backfill script with dry-run and explicit apply; do not run it against production in this execution.
+Use bounded synthetic-safe fixture identity/content. Never include a real username, Work, Resource URL, private material, discussion, profile, signed URL or production id.
 
-5.3 Featured singleton
+Preview construction must invoke zero lazy loaders.
 
-Implement Featured through the canonical Showcase mutation authority.
+Literal loader maps must use static specifiers; a contract value may select a registered key but may never supply an import path.
 
-The authoritative operation must atomically enforce zero-or-one per Verse.
+Loading one selected preview should load only its sanctioned lazy chunk(s), not all Showcase previews.
 
-Prefer a database transaction/RPC/constraint strategy consistent with repo conventions rather than application-side “unset then set” races.
+Fixture/harness definitions remain outside production inputs.
 
-Prove:
+The production registry must not import synthetic DS-RP/harness preview modules.
 
-feature first Work;
+Previews must make invalid contrast apparent but must not apply an invalid value to a way that destroys the inspector's usability.
 
-feature second replaces first;
+Every declared coordinate must change the intended specimen and nothing outside its declared reach.
 
-unfeature current -> zero;
+Record a coordinate → control → preview → runtime-consumer coverage table. Missing any link is a phase failure.
 
-unfeature non-current is safe/idempotent as appropriate;
+8. Semantic runtime projection
 
-visibility is byte/value preserved;
+Create or extend the recipe-owned Showcase presentation projection using the same architecture proven by Channel Hub and Reader.
 
-same-request replay is safe;
+Required behavior
 
-two concurrent feature attempts never leave two featured rows;
+The generic Design Studio and Config Core own persistence; Showcase owns only semantic-to-renderer token mapping.
 
-foreign/hidden/non-Showcase Work rejects;
+Project semantic values into a namespaced Showcase token layer (choose a collision-free prefix verified in source) and bridge those tokens into the existing --bg, --wall, --gal, --nav, or narrower final roles.
 
-failed audit/transaction produces no partial feature state.
+Do not persist CSS variable names, CSS strings, selectors, gradients, font stacks or component details in Config Core.
 
-5.4 Mutation revision/idempotency posture
+A clean but exactly bound Showcase must project all frozen contract base values, not an empty delta. Bound-clean must be visually identical to the accepted pre-binding polished Showcase.
 
-The recon found no meaningful duplicate/stale protection.
+An unbound, suspended, wrong-hash, wrong-version, deprecated, test-only, foreign-recipe or otherwise ineligible instance must receive no Showcase Design Studio projection and no binding marker. Its current CSS literals/fallbacks continue to render the accepted base.
 
-Use existing repository mutation conventions where possible. The exact solution need not copy Config Core, but must provide integrity proportional to Work mutation:
+Preset or custom overrides project only after exact contract/binding/config/revision validation.
 
-duplicate submission cannot create duplicate Works/bytes;
+Unknown values fail closed; no partial token application.
 
-lost-response retry has deterministic outcome;
+Responsive consumers share the same semantic coordinates. Do not create breakpoint-specific values unless the owner ledger explicitly names them (it does not).
 
-edit must not silently overwrite a newer edit if the repository has a canonical revision/CAS primitive available;
+Derived neutral ink, borders, hover, input beds and focus treatment may be generated from an approved background through one reviewed deterministic rule when necessary for accessibility. Document the derivation and prove it reproduces current base values closely enough to cause no visual regression.
 
-idempotency identity is scoped to actor + Verse + operation target;
+Explicit title colours are not silently replaced unless the existing contrast authority refuses them before Apply.
 
-idempotency never grants authority;
+Required reach audit
 
-all coupled database mutations/audit effects are atomic.
+Before finalizing, inspect every consumer of the existing typography roles (--gal, --disp, --nav, --read, --serif, --mono, --ui) and background roles. The new mappings must neither under-apply nor accidentally repaint unrelated recipe regions. Add narrower tokens where one current role now contains multiple owner semantics.
 
-If introducing a revision coordinate is necessary, keep it narrow and migration-backed. Do not create a generic new platform concurrency system in this recipe pass.
+The runtime projection must not alter:
 
-5.5 Canonical owner/artist identity
+Work media pixels/crops/scrim geometry;
 
-Change Wall/About artist derivation to the Verse owner's safe Verse-scoped identity projection.
+Work content, Story, credits, materials, view count or comment data;
 
-Do not depend on first/Featured Work author.
+capabilities or buttons;
 
-Do not expose email/auth/global-account secrets.
+rail/reel/layout geometry;
 
-Batch/reuse existing membership/subaccount reads.
+task celebration;
 
-A missing PFP/name/bio uses safe recipe fallbacks.
+touch/focus/reduced-motion floors.
 
-Individual Work attribution remains the actual author projection where shown.
+9. Contract construction, freeze and registry lifecycle
 
-Do not build member profile browsing in this pass.
+Build the first real Showcase Shape Contract from post-polish truth.
 
-5.6 Canonical wall identity/statement
+Reconcile exact archetype, recipe key/version, supported presentation capability version, current Shape Contract schema version, renderer/preview keys, property definitions, scopes, applicability, bases, dependencies, presets and surfaceOrder.
 
-Resolve the current renderer and writer graph, then choose one existing canonical authority.
+Canonicalize with the existing shared authority.
 
-Requirements:
+Freeze the contract and derive its deterministic SHA-256 digest.
 
-one reachable writer after closure;
+Mirror bytes only where current repository architecture still requires mirrored contract sources; prove exact byte/hash parity. Prefer the current single shared authority and do not introduce a third copy.
 
-owner-only or existing canonical config authority;
+Register the exact frozen contract in the production source registry as canonical-eligible and new-instance-eligible only after all pass gates clear.
 
-input bounded and plain-text/sanitized according to existing rules;
+Preserve Channel Hub and Reader frozen bytes, hashes, registry resolution and recipe isolation.
 
-setup reads the same canonical value;
+A Showcase instance resolves only the exact Showcase identity/version/hash. No nearest-version, first-recipe, archived, synthetic, wrong-archetype, or fallback resolution.
 
-renderer reads the same canonical value;
+Registration is source authority, not instance activation. Do not stamp any real runtime_flags.designStudio binding in this execution.
 
-public projection includes only safe wall identity fields;
+A test-owned exact binding may be used in fixtures/in-memory/disposable proof only; it must not leak into production bundles or data.
 
-stale builder_config.showcase or generic design writer cannot mutate a second value that the renderer ignores;
+If any canonical bytes change after initial freeze, increment/reseal according to the existing lifecycle rather than silently changing a published digest. Since no real Showcase binding exists yet, document whether this is the initial contract or a pre-activation successor.
 
-preserve dormant historical data rather than destructively rewriting it when not necessary.
+Design Studio persistence remains Config Core's existing typed presentation override region with CAS, idempotency, revision history, outbox/invalidation and current-rule rollback. No Showcase table/column/index/RLS/policy/migration is authorized for visual state.
 
-Do not implement Design Studio styling here.
+10. Apply, reload, rollback and invalidation
 
-5.7 Public Wall and share semantics
+Exercise Showcase through the real generic Studio flow:
 
-Implement a real safe public read boundary for public Showcase content.
+server owner descriptor
+  → private Bootstrap with exact binding
+  → frozen Showcase contract + previews + controls + presets
+  → local validated draft
+  → zero-write Dry-run
+  → explicit Review and confirmation
+  → one Config Core CAS/idempotent Apply
+  → existing invalidation
+  → close Studio + reload same deep Verse URL once
+  → canonical Showcase projection after reload
 
-Public viewer may receive:
+Required result matrix:
 
-safe Verse/Wall label and statement;
+Outcome
 
-safe owner/artist display projection;
+Write
 
-public Showcase Works;
+Close/reload
 
-public-safe Series facets/counts;
+Draft
 
-public-safe Resource renditions for public Works;
+Dry-run success
 
-public Studio Material metadata only if Resource Core visibility itself says public and the recipe intends to expose it.
+0
 
-Public viewer may never receive:
+never
 
-members/private Works;
+preserved
 
-private/member Resource URLs or descriptors that reveal storage internals;
+Apply accepted
 
-moderation reasons;
+1
 
-membership/private profile data;
+close + same deep URL reload exactly once
 
-write/manage capabilities;
+clears after canonical result
 
-hidden Resource existence.
+Apply replayed
 
-Share Wall should copy/return the canonical public wall link. Share Work should create a stable link to a public Work. For members/private Works, sharing may copy an authorization-gated link but the recipient must independently qualify; no share token grants access in this pass.
+0 additional
 
-5.8 Series truth
+close + same deep URL reload exactly once
 
-Keep storage as the existing bounded series field/facet.
+clears after canonical result
 
-Normalize consistently enough to avoid accidental duplicate facets where current data rules permit.
+validation/contrast/dependency refusal
 
-No Set CRUD/entity.
+0
 
-Correct backend capability/manifests/contracts that falsely imply boards/rooms/independent Sets.
+never
 
-Frontend may receive the minimal wording correction needed to stop promising nonexistent Set lifecycle. Leave visual redesign for polish.
+preserved
 
-5.9 Setup truth
+stale revision/binding/conflict
 
-Rewire completion to canonical post-closure state.
+0
 
-Verify all seven tasks. Data-derived tasks must use the dedicated Showcase read/identity/Featured truth, not the old generic feed behavior.
+never; offer explicit reload path
 
-For share completion, acknowledgement is accepted only after a successful canonical link-generation/copy/display event and must not imply the URL was visited.
+preserved
 
-Checkpoint B
+offline/network/server failure
 
-Pass 2 is complete only when disposable/fixture proof shows:
+0
 
-no new Work main image persists a public/signed URL;
+never
 
-members/private media fails closed to unauthorized viewers;
+preserved
 
-canonical Resource replacement/removal/retry is safe;
+failed transaction
 
-Featured is atomic singleton and visibility-preserving;
+0 partial
 
-owner/artist identity cannot be hijacked by a member-authored Work;
+never
 
-wall statement has one owner;
+preserved
 
-public Wall/Work share is actually publicly readable for public content;
+The post-Apply behavior must reuse the existing recipe-agnostic host callback introduced for Reader. Do not add a Showcase window.location.reload() branch. Prove duplicate accepted/replayed callbacks cannot trigger a second reload and that path/query/hash remain identical.
 
-private/member content does not leak;
+Rollback must revalidate current Showcase binding, contract, semantic and contrast rules. It must fail closed if the current contract cannot safely realize the historical presentation. Existing history/outbox ownership remains unchanged.
 
-Series claims match actual facet semantics;
+11. Authority, security and adversarial requirements
 
-setup tasks reflect canonical state.
+Prove at minimum:
 
-6. Internal Pass 3 — truthful frontend integration and certification
+unauthenticated, inactive, nonmember, ordinary member, moderator, delegated role, owner spoof and client role labels cannot obtain the owner Studio command or Bootstrap;
 
-This is not the final Showcase polish. Touch frontend only as necessary to consume the new logical truth safely.
+only the exact active Verse owner with active membership and active exact Showcase instance/binding can enter;
 
-6.1 Replace obsolete frontend assumptions
+predefined, archived, suspended, wrong-recipe, wrong-version, wrong-hash, missing-instance, test-only, deprecated and unbound cases fail closed without contract/content leakage;
 
-Update the Showcase runtime so it:
+a browser-supplied binding, recipe key, actor id, capability or contract body grants nothing;
 
-consumes the recipe-specific read model;
+unknown surface/property/control/preset/font/colour keys write nothing;
 
-uses server-issued management capabilities/actions;
+malformed hex, arbitrary CSS, URL, selector, font URL, module path and oversized payload write nothing;
 
-never infers Work authority from Resource-management booleans;
+a Channel Hub or Reader binding/contract/preset cannot resolve for Showcase, and Showcase cannot resolve for them;
 
-renders canonical Resource media/renditions;
+preview fixtures perform no network, Resource, comment, view-counter, profile or Config Core operation;
 
-does not retain/use raw legacy URL for protected Work media;
+design values cannot reveal buttons, change capabilities, enable discussion, change visibility, attach materials, edit Work content, move layout or alter touch/reduced-motion safety;
 
-handles pagination/load-more or equivalent complete-list behavior truthfully;
+stale CAS, idempotency mismatch and concurrent Apply have the established one-winner semantics;
 
-uses canonical Featured identity instead of selecting arbitrarily among booleans;
+failed Apply has no partial config/history/event/runtime state;
 
-resolves artist identity from owner projection;
+unbound runtime projection is absent.
 
-uses durable Work navigation/deep links;
+Public-safe errors only. No stack, SQL, raw contract body, Resource path, private identifier or internal authority detail reaches the client.
 
-displays public/member/private states based on server truth;
+12. Three-pass execution
 
-handles unavailable/removed/moderated main media calmly;
+Run continuously. Emit a concise Checkpoint A/B/C update in the report/evidence, but continue automatically when the gate passes. Stop and ask the owner only if a required choice would expand architecture, mutate production, alter an already-bound frozen contract, or conflict with another owner's dirty changes.
 
-preserves the existing good gallery composition.
+Pass 1 — Recon, exact ledger and catalog foundation
 
-6.2 Failure/draft behavior
+Tasks:
 
-Without redesigning Composer, certify:
+classify the dirty worktree and record file ownership; preserve all unrelated owner changes;
 
-failed upload preserves the draft;
+build a pre-edit authority/integration map from contract to registry to control/preview/preset catalogs to Config Core to runtime renderer;
 
-failed create preserves draft + staged media identity safely;
+capture current computed base values and typography/background consumer reach at all seven targets;
 
-retry reuses the same accepted upload/idempotency coordinate;
+finalize the exact 13-coordinate ledger and decide, with evidence, whether zero to three optional coordinates qualify;
 
-stale edit does not silently overwrite;
+define complete ordered mutable/protected surfaces;
 
-rejected authority does not erase local input;
+verify/reuse controls or add the narrow generic catalog extension;
 
-partial resource failure does not claim the Work was saved;
+implement static production preview/renderer entries and deterministic safe Showcase specimens;
 
-duplicate click does not duplicate Work or media;
+author the eight-preset semantic matrix without freezing yet;
 
-private media never flashes a public legacy image during failure/fallback.
+add coverage ledgers and contract/catalog unit tests.
 
-6.3 Public mode
+Checkpoint A exit: every coordinate has one owner, one control, one base, one preview, one runtime consumer, one validation/dependency rule and eight-preset accounting; no layout/logic/content coordinate exists; no missing control/preview remains; no conflicting dirty-path owner is touched.
 
-Public Wall/Work presentation must be read-only.
+Pass 2 — Runtime projection, contract freeze and generic ingestion
 
-no owner/editor actions rendered from optimistic client role;
+Tasks:
 
-no Command requirement for viewing;
+implement namespaced semantic projection and narrow CSS-role bridges while preserving exact unbound/current base;
 
-no forced subaccount creation merely to view public content;
+derive accessible subordinate chrome from approved backgrounds where necessary;
 
-auth-only/private content fails closed;
+build and freeze the real Showcase Shape Contract;
 
-sign-in/member prompts, if existing architecture supplies them, must not expose existence of private targets.
+derive and verify the deterministic digest and mirrors;
 
-6.4 Minimal truth/copy cleanup
+register the exact contract and Showcase recipe copy/presets/previews in production source;
 
-Correct only copy that would otherwise lie after this closure:
+materialize a test-owned exact binding through the generic Design Studio—no Showcase-specific Studio branch;
 
-Sets/Series lifecycle claims;
+exercise all coordinates, resets, presets, Dry-run, Apply/replay/conflict/failure, runtime result and recipe-agnostic reload convergence;
 
-public/share claims;
+exercise current-rule rollback and registry isolation;
 
-wall statement editor claims;
+reseal only if certification discovers genuine pre-activation contract incompleteness.
 
-palette/design claim pointing at a dead legacy editor;
+Checkpoint B exit: exact registry resolution; all controls and previews ingest; all eight presets expand; bound-clean emits the full canonical base; unbound emits nothing; accepted Apply persists once and reloads once; no production row or migration changed.
 
-artist/profile claim if it still says a different source of truth.
+Pass 3 — Certification, isolation and activation handoff
 
-Do not spend this pass on typography, spacing, layout art direction, theme polish or new visual systems.
+Tasks:
 
-7. Migration / SQL / backfill policy
+certify base, all eight presets and representative granular edits at 1440, 1280, 1024, 768, 390, 320 and 200% zoom;
 
-The predecessor recon predicted a migration is likely. That is acceptable in this implementation.
+prove keyboard, focus, error-summary targeting, reduced motion, no horizontal overflow, no clipped controls and zero serious/critical axe findings;
 
-Authorized
+prove every coordinate changes the intended real Showcase specimen and survives an Apply/reload in the production-shaped harness;
 
-author new migration SQL required for atomic Showcase mutation authority, revision/idempotency coordinate, constraints, or safe relational support;
+run preset pairwise semantic/rendered distinction evidence at desktop and phone;
 
-author indexes only when actual query plans show they are needed;
+run full Showcase logical/browser regressions, Design Studio/Config Core/binding/registry suites, and Channel Hub/Reader isolation regressions;
 
-author an explicit resumable media backfill/operator script if legacy media must move into Resource Core;
+run production build, lint, syntax, diff check, lazy-chunk proof and synthetic/harness marker scan;
 
-prove migrations against disposable PostgreSQL/storage fixtures;
+verify no preview/harness/synthetic fixture enters dist and unbound/unrelated recipes do not load Showcase Studio preview chunks;
 
-apply migration more than once in disposable proof when idempotence is expected;
+produce the final report, evidence index, exact canary commands and rollback handoff—commands documented only, not executed.
 
-document production application order and rollback.
+Checkpoint C exit: SCOPED_GREEN / SHOWCASE_DESIGN_STUDIO_READY_FOR_CANARY, or a precise non-green verdict naming the failed gate. “Mostly green” is not a verdict.
 
-Not authorized
+13. Required verification floor
 
-apply migration to production/shared Supabase;
+Run the repository's exact current commands discovered in recon. At minimum cover:
 
-mutate live Works/media;
+Showcase
 
-download/re-upload user media from production;
+all existing Showcase backend contracts and disposable PostgreSQL proofs;
 
-bind/register Showcase;
+the complete 130-test Showcase browser/polish floor;
 
-commit/push/deploy.
+Work adapter/metadata/wiring/command/catalog compiler/runtime contracts;
 
-Migration discipline
+discussion and view-count separation;
 
-Do not add a table just because a typed service is new. Reuse rora_posts, verse_resources, existing audits/events and existing subaccount/config owners where possible.
+Resource Core behavior used by Studio Materials;
 
-If a new database function is sufficient, prefer that over a duplicate durable model.
+new Showcase Design Studio contract, registry, preset, preview, runtime and Apply tests.
 
-8. Main-media migration acceptance
+Design Studio and Config Core
 
-This deserves explicit evidence because it is the largest privacy correction.
+contract schema/canonicalization/hash/mirror tests;
 
-The report must state exactly:
+production registry and isolation;
 
-current legacy media shape(s);
+control/preview/renderer/preset catalogs;
 
-new canonical media shape;
+authority/Bootstrap/target/Resource/dry-run/Apply/rollback;
 
-how new uploads enter Resource Core;
+CAS/idempotency/concurrency/failed-transaction proofs;
 
-how resource visibility aligns with Work visibility;
+recipe-agnostic post-Apply convergence;
 
-how a protected rendition is resolved;
+production bundle isolation and lazy loading.
 
-how moderation/removal behaves;
+Adjacent recipes
 
-how replacement/removal behaves;
+Channel Hub exact contract/registry/runtime/preset/Apply floors;
 
-how staged/failed uploads are cleaned or retained safely;
+Reader exact contract/registry/runtime/preset/Apply/reload floors;
 
-how retry avoids duplicate bytes;
+global Command owner descriptor floors;
 
-how historical public Work images remain compatible;
+shared verseTaskCelebration contract.
 
-how historical Members/Private Works fail closed before backfill;
+Browser/evidence matrix
 
-exact dry-run/backfill procedure;
+base plus all eight presets at desktop 1440 and phone 390;
 
-rollback procedure;
+base composition at all seven targets;
 
-whether old public objects can eventually be deleted and under what independently verified condition.
+every mutable surface/control at least once;
 
-No statement such as “wrapped URL in a descriptor” counts as Resource ownership.
+invalid colour pair, malformed hex, reset, preset switch, review, accepted Apply, replay, conflict, offline, authority loss;
 
-9. Required authority/adversarial matrix
+200% zoom, reduced motion, keyboard-only, focus containment/return and axe.
 
-Run server-level tests, not just mocked browser assertions.
+Assertions alone do not certify the phase. Capture screenshots, computed-style/token signatures, request/write counts, preset matrices and negative-security results.
 
-At minimum cover:
+14. Performance and bundle budgets
 
-Scenario
+unbound Showcase: no Design Studio command, Bootstrap, contract materialization, runtime token stamp or Showcase preview chunk;
 
-Required result
+registry construction: zero preview loader invocation;
 
-unauthenticated create/edit/feature
+one selected preview: only the sanctioned lazy preview chunk(s);
 
-deny
+no per-property, per-font, per-swatch, per-preset, per-plate, per-Work, per-comment, per-Resource or per-render request;
 
-ordinary active member create/edit/feature
+no polling or heartbeat;
 
-deny
+entering Studio after server descriptor: one bounded Bootstrap through the existing boundary;
 
-owner create/edit/feature
+Dry-run: one request, zero write;
 
-allow
+Apply: one canonical mutation attempt plus established post-commit invalidation/reload—no cascading recipe fetches added by this integration;
 
-explicitly delegated manager
+Showcase wall/runtime request counts remain at their accepted bounds outside the explicit reload;
 
-allow only if a real canonical delegation exists
+production build contains real Showcase contract/catalog/runtime code and sanctioned lazy previews, but no synthetic contract, fixture identity, harness app, evidence asset or test-only binding.
 
-spoofed browser role/capability
+15. Migration and deployment verdict
 
-ignore/deny
+Expected Design Studio verdict: NO_NEW_MIGRATION_REQUIRED. Visual overrides already belong to Config Core. If recon claims a migration is needed for Design Studio, stop before authoring it and prove why existing Config Core cannot own the value.
 
-foreign Verse Work ID
+The two existing Showcase SQL files are separate recipe release prerequisites. Report each as:
 
-deny without leak
+applied and verified;
 
-generic non-Showcase post in Showcase Verse
+authored/proven but unapplied;
 
-absent from Showcase read; cannot mutate through Showcase boundary
+absent/superseded; or
 
-Showcase Work via generic overlapping writer
+unknown because production inspection was not authorized.
 
-blocked/gated from recipe-destroying mutation
+Do not conflate a green Design Studio source certification with a deployed/comment-writable/edit-writable Showcase.
 
-foreign Verse Resource ID
+No commit, push, deploy, live migration, live binding, seal, rotation, default-binding mutation, mass binding, backfill or production data read/write is authorized by this brief unless the owner separately supplies explicit authority during execution.
 
-deny
+16. Exact post-execution canary handoff to document
 
-guessed same-Verse Resource not valid for actor/work
+The report must state the frozen digest and give exact commands using the existing operator, but must not execute them. Use one owner-selected Showcase Verse id later.
 
-deny according to Resource authority
+Document:
 
-removed/moderated Resource
+load the intended production environment through the repository's established secure method;
 
-fail closed
+inspect --verse-id <SHOWCASE_CANARY_ID>;
 
-private Work as anonymous
+dry-run bind to the exact certified hash;
 
-absent/denied without media leak
+reviewed bind --confirm, producing TESTING;
 
-member Work as anonymous
+post-bind inspect and live owner/non-owner checks;
 
-absent/denied without media leak
+open Studio and verify exact surface/control/preset counts;
 
-public Work as anonymous
+preview all eight presets and representative granular edits;
 
-safe projection only
+Dry-run and Apply; verify close + same deep URL reload once and persistence after a second manual reload;
 
-feature private/member Work
+verify existing Work/Series/Artist/Materials/discussion/view behavior remains correct;
 
-visibility unchanged
+seal with certification/release references only after owner approval;
 
-two concurrent feature attempts
+on canary failure in TESTING, use canonical unbind with a bounded reason; never edit JSONB directly.
 
-exactly zero-or-one final lead; never two
+After a successful canary, a separate fleet/default activation execution inventories all eligible Showcase instances, binds/seals them idempotently, and adds/proves the exact server-owned future-instance default binding atomically in the generic creation path. Do not pre-approve those writes here.
 
-stale edit
+17. Final report requirements
 
-no silent overwrite
+Produce one closure report containing:
 
-identical save retry
+executive verdict;
 
-one durable result
+baseline HEAD and dirty-worktree ownership;
 
-same idempotency key/different payload
+mandatory sources read;
 
-reject
+pre-edit authority/integration map;
 
-upload succeeds/work save fails
+final surface and coordinate ledger, including optional-addition justifications or explicit none;
 
-no duplicate Work; safe staged/cleanup posture
+exact base values and runtime reach;
 
-failed transaction/audit
+control/preview/renderer/payload catalog entries;
 
-no partial Work/feature/resource mutation
+eight-preset value and pairwise matrices;
 
-public share reload
+Shape Contract version, canonical bytes/digest and registry resolution;
 
-resolves same public target
+bound-clean, unbound and wrong-binding runtime proofs;
 
-private share reload unauthorized
+Apply/reload/rollback result matrix;
 
-no content/media leak
+security/adversarial matrix;
 
-Tests must assert database/storage effects where applicable, not merely HTTP status.
+browser/accessibility/performance/bundle evidence index;
 
-10. Required query/performance proof
+complete tests and counts;
 
-The dedicated read path is a correctness fix as much as performance work.
+migration-state classification for both existing Showcase SQL files;
 
-Prove:
+files changed;
 
-Wall GET performs no writes;
+fixed / partially fixed / deferred / residual-risk / audit-mismatch classification;
 
-pagination returns all eligible Works across pages without duplicate/missing rows under stable ordering;
+exact unexecuted canary commands;
 
-counts/facets are not silently capped to the first 48;
+explicit no-commit/no-push/no-deploy/no-live-mutation statement.
 
-Featured lookup is deterministic and bounded;
+The report must distinguish:
 
-author/owner identity is batched;
+source registered from instance bound;
 
-Work Resource media is batched/resolved without per-card database N+1;
+TESTING from SEALED;
 
-file/material access URLs are still generated only on actual access where appropriate;
+contract frozen from deployed;
 
-original full-size images are not blindly loaded for every card when Resource Core exposes sanctioned renditions;
+Design Studio certified from full Showcase release-ready;
 
-query plans use suitable indexes for Verse + Showcase predicate + ordering/visibility patterns;
+required completion work from optional product follow-ups.
 
-public and authenticated projection do not share unsafe cache state.
+18. Definition of done
 
-Do not add speculative indexes without EXPLAIN evidence.
+This execution is GREEN only if all are true:
 
-11. Regression floor
+final ledger contains the 13 owner-required coordinates plus no more than three justified additions;
 
-Run all existing relevant suites plus new closure coverage.
+all properties are Verse-scoped appearance only;
 
-Required families:
+complete ordered mutable/protected surfaces exist;
 
-Showcase metadata;
+every property resolves to one generic safe control;
 
-backend wiring;
+every property has a deterministic production-safe preview and intended runtime consumer;
 
-catalog/compiler;
+exactly eight real Showcase presets account for every coordinate and are pairwise distinct;
 
-Work adapter;
+current polished base is unchanged when unbound and visually identical when bound-clean;
 
-Command provider;
+exact frozen contract hash resolves only for gallery_showcase.showcase_wall v1;
 
-Resource packs;
+generic Studio ingests the contract without Showcase-specific shell logic;
 
-Resource Core contracts;
+Dry-run is zero-write; Apply is CAS/idempotent and atomic;
 
-private storage;
+accepted/replayed Apply closes and reloads the same deep URL exactly once;
 
-Resource moderation;
+rollback revalidates current Showcase rules;
 
-membership/subaccount/role authority touched by closure;
+Channel Hub and Reader contracts/hashes/runtime remain green;
 
-Config Core identity writer tests if touched;
+no content, authority, layout, Resource, discussion, view or task-celebration semantics changed;
 
-generic post/feed regression tests affected by bypass retirement;
+accessibility, responsive, performance and bundle gates pass;
 
-frontend Showcase contracts;
+no production mutation occurred;
 
-existing Phase 5/6 browser suites;
+final report gives an exact canary handoff.
 
-new Showcase authority/service/HTTP suite;
+If a required item fails, do not freeze/register a knowingly incomplete contract and do not label the phase green.
 
-new Featured concurrency proof;
+19. What remains after this brief
 
-new media Resource lifecycle proof;
+If this execution ends GREEN, no further Showcase contract-design or UI-polish phase should be necessary. The remaining work is operational activation:
 
-new public/private projection/share proof;
+review and apply the two existing Showcase migrations if production inspection confirms they remain unapplied;
 
-dedicated read-model pagination/count/query proof;
+commit/push and deploy the complete Showcase + Design Studio release through the normal pipeline;
 
-production build;
+bind one owner-selected Showcase canary into TESTING with the exact frozen hash;
 
-scoped lint/syntax/diff check.
+live-certify controls, previews, all eight presets, Apply/reload persistence and ordinary Showcase logic;
 
-Do not rewrite historical tests merely to align them with new behavior unless the old assertion explicitly encoded a superseded product rule from §1. When changing such an assertion, document the exact rule transition in the report and add stronger replacement coverage.
+seal the canary;
 
-The final polish/a11y suite may still legitimately remain YELLOW after this run. Logical/security/data suites may not.
+inventory, bind and seal the remaining eligible Showcase instances;
 
-12. Preserve these already-good Showcase properties
+deploy/prove the exact future-instance default-binding policy so new Showcase Verses are born with the certified binding in TESTING (not automatically SEALED before live truth is known);
 
-Do not accidentally destroy the parts recon found sound:
+monitor typed Apply failures, contrast refusals, registry mismatch, discussion writes, Work mutation outcomes and runtime projection after release.
 
-exact gallery_showcase.showcase_wall catalog/compiler branch;
+These are optional later product improvements, not blockers to this Design Studio integration unless the owner changes scope:
 
-dedicated full-bleed showcaseWall renderer;
+Works-reel behavior at 25+ Works;
 
-gallery-spine visual identity;
+anonymous public discussion reads;
 
-bounded metadata.showcase field normalization/projection where still appropriate;
+comment edit/delete and descriptor-driven in-thread moderation;
 
-progressive disclosure in Composer;
+revisiting the floating task-bubble reserved band.
 
-metadata-only edit preserving media when media is not changed;
+Once the operational activation list is complete, Showcase Wall joins Channel Hub and Reader as the third finished, Design-Studio-enabled proof recipe.
 
-Studio Materials fully owned by Resource Core;
+20. Final stop statement template
 
-same-Verse Resource validation;
-
-fresh access generation on file open rather than per-card URL minting;
-
-Resource Core moderation/removal/privacy semantics;
-
-exactly seven bounded Showcase Command actions unless a false action is explicitly retired by this brief;
-
-setup endpoint owner gate/task-key validation/idempotency/audit;
-
-recipe-specific official starter pack as opt-in Resource Core content;
-
-scoped .sw styling;
-
-Wall/Works/Detail/Materials composition as the baseline for the later owner polish.
-
-Do not import Channel Hub social/profile features or Reader publishing/discussion machinery.
-
-13. Explicitly deferred to the owner's polish pass
-
-After this logical closure the owner intends to inspect and polish Showcase personally.
-
-Leave these for that pass unless a logical change makes a tiny correction unavoidable:
-
-major desktop composition changes;
-
-spacing/whitespace/proportion changes;
-
-typography hierarchy;
-
-sidebar visual redesign;
-
-responsive art direction;
-
-final 320 layout;
-
-final accessibility remediation beyond controls touched here;
-
-animations/transitions;
-
-artist card visual redesign;
-
-Work frame/art treatment;
-
-Studio Material styling;
-
-onboarding styling;
-
-final mobile/tablet presentation;
-
-all mutable-value decisions;
-
-all preset themes.
-
-Do not write or freeze a Showcase Shape Contract while these remain owner-unreviewed.
-
-14. Design Studio isolation
-
-Showcase must remain unregistered/unbound throughout this run.
-
-Do not:
-
-add a production Shape Contract;
-
-add control catalog entries;
-
-add preview renderer entries;
-
-add preset families;
-
-add production registry entry;
-
-add default binding policy;
-
-stamp a real Showcase recipe instance;
-
-reuse the stale legacy design config as though it were Design Studio state.
-
-It is acceptable for the closure report to update the readiness handoff describing the new logical truth the future contract must respect.
-
-The expected future Design Studio work should remain implementable with existing global architecture. If this logical closure unexpectedly requires a new global control/preview/Config Core capability, report that as a blocker rather than smuggling it into this pass.
-
-15. Worktree and parallel-safety rules
-
-The worktree may already contain owner work.
-
-inspect status/diff before editing;
-
-classify pre-existing dirty files;
-
-preserve unrelated changes;
-
-no reset, clean, stash, checkout/revert of owner work;
-
-no broad formatting sweep;
-
-no broad staging;
-
-no commit/push/deploy;
-
-no production data mutation;
-
-if an existing dirty hunk overlaps required code, work around it or document the collision before proceeding.
-
-16. Final report requirements
-
-Write a durable report under the repository's existing Showcase/Variant Layer report convention.
-
-Required structure:
-
-16.1 Executive verdict
-
-Use:
-
-LOGICAL_GREEN / READY_FOR_OWNER_POLISH
-
-YELLOW / BOUNDED_LOGICAL_BLOCKER
-
-RED / MATERIAL_LOGICAL_BLOCKER
-
-Do not withhold logical GREEN merely because known visual polish/a11y work remains, but list that debt explicitly.
-
-16.2 Baseline and ownership
-
-HEAD, dirty worktree classification, files touched, authorization statement.
-
-16.3 Pre-edit integration map
-
-Current owner -> final owner for every domain.
-
-16.4 Canonical post-closure topology
-
-Show exact flow for:
-
-public Wall read;
-
-member/owner Wall read;
-
-Work create;
-
-Work edit;
-
-Featured mutation;
-
-Work media intake/access;
-
-share/deep link;
-
-wall/artist identity;
-
-setup completion.
-
-16.5 Writer graph
-
-Prove one reachable Showcase mutation authority and identify any intentionally retained generic non-Showcase writers.
-
-16.6 Media lifecycle
-
-Answer every item in §8.
-
-16.7 Authority matrix
-
-Exact results and evidence from §9.
-
-16.8 Featured/concurrency proof
-
-Database-backed if applicable.
-
-16.9 Public/private sharing proof
-
-No mocked “visitor” evidence may be described as anonymous production-style authority proof.
-
-16.10 Read-model/performance proof
-
-Request/query counts, pagination, counts/facets, side-effect absence, EXPLAIN evidence.
-
-16.11 Migration verdict
-
-NO_MIGRATION, NARROW_MIGRATION_REQUIRED, or BACKFILL_REQUIRED, with exact authored artifacts and unapplied status.
-
-16.12 Verification ledger
-
-Every suite with exact pass/fail counts.
-
-16.13 Recon finding disposition
-
-For each SW-R01…SW-R31 relevant to logic, mark:
-
-fixed;
-
-partially fixed;
-
-deferred to owner polish;
-
-superseded by explicit owner decision;
-
-still blocking.
-
-No finding may silently disappear.
-
-16.14 Residual risks
-
-Especially staged Resource cleanup/backfill operations, legacy public objects, and anything deployment-dependent.
-
-16.15 Updated polish handoff
-
-List only the remaining UI/UX/a11y/responsive work the owner can safely tackle next.
-
-16.16 Future Design Studio handoff
-
-State the stabilized product/authority semantics the eventual mutable ledger and Shape Contract must treat as fixed product truth.
-
-17. Exit gate
-
-Do not call this run logically GREEN unless all are true:
-
-ordinary membership no longer implies publication authority;
-
-server-owned Showcase management authority is exact;
-
-create/edit/feature target exact Verse + recipe + Work identity;
-
-generic post path can no longer contaminate or erase Showcase Work identity;
-
-main Work media is canonical Resource-owned for new writes;
-
-Members/Private media cannot leak by public URL;
-
-historical protected Work media has a fail-closed/backfill path;
-
-failed/retried media/work saves do not duplicate or silently orphan data beyond documented staged cleanup posture;
-
-Featured is zero-or-one, atomic, concurrency-proven, and visibility-preserving;
-
-dedicated Showcase reads have no social-feed write side effects;
-
-
-
-48 Works no longer silently corrupt recipe truth;
-
-Series is honestly represented as a Work facet, not a fake Set entity;
-
-Wall/About artist identity comes from safe owner Verse identity;
-
-wall statement has one canonical owner/writer;
-
-public Wall/Work sharing is genuinely public only for public content;
-
-private/member content fails closed;
-
-setup reflects canonical state;
-
-real server-level role/foreign/stale/replay/concurrency tests pass;
-
-any required SQL/backfill is authored and disposable-environment proven but not applied live;
-
-existing Resource Core, catalog/compiler, Command and unaffected Showcase regression floors remain green;
-
-Showcase remains unbound/unregistered in Design Studio;
-
-no deployment, commit, push, or production mutation occurred.
-
-If these conditions are met, stop with:
-
-SHOWCASE LOGICAL GREEN — READY FOR OWNER POLISH.
-
-The next execution is deliberately visual/product polish, not more hidden architecture work.
-
-18. Final executor instruction
-
-This is a closure pass, not an excuse to rebuild the recipe.
-
-Reuse existing Rora authorities aggressively. The earlier Showcase implementation predates the stricter modern standards proven by Channel Hub and Reader, so the goal is to align its seams with those standards while preserving Showcase's own distinct product identity.
-
-Fix the real cracks: authority, privacy, media ownership, target fencing, Featured integrity, read-model truth, identity, sharing, and retry/concurrency safety.
-
-Do not polish the gallery and do not start Design Studio work.
-
-When this report is GREEN, the owner should be able to open Showcase knowing that any remaining ugliness is presentation debt—not a hidden security or data-integrity problem.
+SHOWCASE DESIGN STUDIO [GREEN / NON-GREEN]. The polished gallery_showcase.showcase_wall v1 recipe [has / has not] been represented by an exact frozen Shape Contract with [N] Verse-scoped visual coordinates across [N] ordered surfaces, eight real presets, complete generic control/preview/runtime ingestion, Config Core Dry-run/Apply/rollback, and recipe-agnostic post-Apply reload certification. The exact digest is [hash]. No real Verse was bound or sealed, no migration was applied, and no deployment/commit/push occurred. The next authorized action is [one real Showcase canary / named blocker].
 

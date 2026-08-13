@@ -256,13 +256,24 @@ test.describe("Showcase Wall Phase 5 browser acceptance", () => {
     await expect(page.locator(".sw").first()).toBeVisible();
     await expect(page.locator(".sw-spine")).toBeVisible();
     await expect(page.locator('[data-role="masthead"]').first()).toContainText("Showcase Browser Proof");
-    await expect(page.locator(".sw-picrail")).toBeVisible();
+    // Round 4 removed the picture rail: the owner found the top divider and its
+    // works-count metadata noisy. The masthead below is the surviving identity.
+    await expect(page.locator(".sw-picrail")).toHaveCount(0);
     await expect(page.locator('[data-role="showcase-setup"]')).toBeVisible();
     await expect(page.locator('[data-role="featured"]')).toBeVisible();
     await expect(page.locator(".sw-feat")).toBeVisible();
     await expect(page.locator('[data-role="wall-grid"]')).toBeVisible();
     await expect(page.locator(".sw-frame.hung").first()).toBeVisible();
+    // Owner Polish R1: the duplicate Materials & Artist summary no longer sits at
+    // the bottom of the Wall — the canonical artist identity is in the rail, and
+    // the full artist strip lives on its own About destination.
+    await expect(page.locator('[data-role="artist-strip"]')).toHaveCount(0);
+    // Round 2 folded the rail's standalone artist strip into the About card.
+    await expect(page.locator('.sw-snav [data-nav-key="about"] .av')).toBeVisible();
+    await page.locator('.sw-snav [data-nav-key="about"]').click();
     await expect(page.locator('[data-role="artist-strip"]').first()).toBeVisible();
+    await page.locator('.sw-snav [data-nav-key="wall"]').click();
+    await expect(page.locator('[data-role="wall-grid"]')).toBeVisible();
     await expect(page.locator('[data-role="caption-bar"]')).toBeVisible();
     await expect(page.locator(".sw-btn.primary", { hasText: "New work" }).first()).toBeVisible();
     await page.screenshot({ path: "test-results/showcase-phase5/desktop-wall.png" });

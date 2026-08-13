@@ -33,6 +33,9 @@ import {
   makeReaderV2ContractSnapshot,
 } from "../core/recipes/reader/readerShapeContractV2.mjs";
 import {
+  makeShowcaseContractSnapshot,
+} from "../core/recipes/showcase/showcaseShapeContract.mjs";
+import {
   studioRecipeVocabulary,
 } from "../registries/studioRecipeCopy.js";
 import { createDesignControlRegistry } from "../registries/controlRegistry.js";
@@ -66,6 +69,9 @@ export const FIXTURE_CONTRACTS = Object.freeze({
   // Reader's final successor. Read-only fixture ingestion; no instance binding
   // or persistence authority is present in this harness.
   READER: "reader",
+  // Showcase's frozen production contract. The harness remains read-only and
+  // fixture-only; it creates no instance binding or persistence authority.
+  SHOWCASE: "showcase",
 });
 
 // Deliberate breakages, so every failure state in the atlas has a real cause
@@ -129,6 +135,8 @@ export function buildFixtureScene({
           ? makeChannelHubContractV2Snapshot()
           : contractKey === FIXTURE_CONTRACTS.READER
             ? makeReaderV2ContractSnapshot()
+            : contractKey === FIXTURE_CONTRACTS.SHOWCASE
+              ? makeShowcaseContractSnapshot()
             : makeSyntheticSwitchboardOrderedContractSnapshot();
 
   // The contract is always the sealed, validated one. Faults live in the
@@ -159,7 +167,8 @@ export function buildFixtureScene({
   const isChannelHub = contractKey === FIXTURE_CONTRACTS.CHANNEL_HUB
     || contractKey === FIXTURE_CONTRACTS.CHANNEL_HUB_V2;
   const isReader = contractKey === FIXTURE_CONTRACTS.READER;
-  const isRealRecipe = isChannelHub || isReader;
+  const isShowcase = contractKey === FIXTURE_CONTRACTS.SHOWCASE;
+  const isRealRecipe = isChannelHub || isReader || isShowcase;
   // The real recipe uses its own reviewed vocabulary — the very one the shipped
   // runtime looks up — so browser evidence reads exactly what an owner reads.
   const recipeVocabulary = studioRecipeVocabulary(sealed.identity.recipeKey);
@@ -177,6 +186,7 @@ export function buildFixtureScene({
     ? createStudioCopy(recipeVocabulary.dictionary, {
       fontStacks: recipeVocabulary.fontStacks,
       shadows: recipeVocabulary.shadows,
+      colorSwatches: recipeVocabulary.colorSwatches,
     })
     : createStudioCopy(isMinimal ? MINIMAL_COPY : SWITCHBOARD_COPY, {
       fontStacks: SWITCHBOARD_FONT_STACKS,
@@ -200,11 +210,15 @@ export function buildFixtureScene({
       ? "Sample Verse"
       : isReader
         ? "The Ink Archive"
+        : isShowcase
+          ? "Lumen Studies"
         : copy.label("verse.name"),
     compositionPreviewKey: isRealRecipe
       ? isReader
         ? "reader.compositionPreview.v1"
-        : "channelHub.compositionPreview.v1"
+        : isShowcase
+          ? "showcase.compositionPreview.v1"
+          : "channelHub.compositionPreview.v1"
       : isMinimal
         ? "synthetic.minimal.canvasPreview.v1"
         : "synthetic.switchboard.compositionPreview.v1",

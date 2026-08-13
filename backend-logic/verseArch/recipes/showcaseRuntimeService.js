@@ -27,6 +27,7 @@ import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import * as verseModel from "../verseModel.js";
 import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";
+import { designStudioService } from "../designStudio/designStudioService.js";
 import * as verseResourceModel from "../resources/verseResourceModel.js";
 import {
   SHOWCASE_WORK_IMAGE_AUTHORITY,
@@ -39,6 +40,10 @@ import {
   validateProfileImageResources,
 } from "../resources/verseResourceService.js";
 import { evaluateSelfVersePostVisibility } from "../shared/selfVerseVisibilityPolicy.js";
+// Shared, canonical primitives — the Showcase discussion adapter reuses these
+// rather than growing a second moderation or block-list policy of its own.
+import { filterComments, moderateSharedContent } from "../../moderationArch/moderationHooks.js";
+import { getBidirectionalBlockedIds } from "../../roraArch/models/blockModel.js";
 import {
   SHOWCASE_FEED_V2,
   SHOWCASE_FIELD_KEYS,
@@ -56,7 +61,7 @@ const PAGE_MAX = 48;
 const DEFAULT_PAGE = 24;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const WORK_COLUMNS =
-  "id, user_id, verse_id, verse_subaccount_id, text_content, media, hashtags, visibility, metadata, created_at, updated_at";
+  "id, user_id, verse_id, verse_subaccount_id, text_content, media, hashtags, visibility, metadata, created_at, updated_at, view_count";
 
 // The exact canonical predicate for "this post is a Showcase Work". Anything
 // that does not satisfy it is a generic Verse post: it never enters a Showcase
@@ -553,6 +558,9 @@ export function projectShowcaseWork(context, row, artist, imageInfo) {
     image: projectWorkImage(context, row, imageInfo),
     caption: String(row.text_content || "").slice(0, 1200),
     createdAt: row.created_at || null,
+    // The canonical shared counter on the post row. Read-only here: it is only
+    // ever moved by the shared `record_post_view` primitive.
+    viewCount: Math.max(0, Number(row.view_count) || 0),
     // The CAS coordinate an owner must echo back on the next edit. Present for
     // every viewer because it is a revision marker, not a capability.
     updatedAt: row.updated_at || null,
@@ -724,16 +732,28 @@ function shareTargets(context) {
   };
 }
 
+async function loadShowcasePresentation(verseId) {
+  try {
+    return await designStudioService.runtimePresentation({ verseId });
+  } catch (err) {
+    // Appearance must fail closed without taking the canonical Showcase read
+    // model down. Unbound and unavailable both mean "render polished literals".
+    logger.warn({ err, verseId, where: "showcase.runtime.presentation" }, "Showcase presentation could not be projected");
+    return null;
+  }
+}
+
 export async function getShowcaseRuntimeProjection({ verseId, userId }) {
   const context = await resolveShowcaseRuntimeAuthority({ verseId, userId });
   const identity = projectWallIdentity(context.verse);
-  const [artist, summary, page, setupRows] = await Promise.all([
+  const [artist, summary, page, setupRows, presentation] = await Promise.all([
     loadArtist(context),
     loadWallSummary(context),
     listShowcaseWorks(context, { limit: PAGE_MIN }),
     context.isOwner
       ? verseModel.listVerseSetupTasksForUser({ verseId: context.verseId, userId: context.userId }).catch(() => [])
       : Promise.resolve([]),
+    loadShowcasePresentation(context.verseId),
   ]);
   let resources = [];
   if (context.isOwner) {
@@ -755,6 +775,7 @@ export async function getShowcaseRuntimeProjection({ verseId, userId }) {
   return {
     verseId: context.verseId,
     recipeInstanceId: String(context.instance.id),
+    presentation,
     identity: { ...identity, artist },
     summary: summary || {
       countKind: "loaded",
@@ -1216,13 +1237,15 @@ export async function resolveShowcaseShare({ verseId, userId, target = "wall", w
 export async function getPublicShowcaseWall({ slug, limit, cursor, series }) {
   const context = await resolvePublicShowcaseContext({ slug });
   const identity = projectWallIdentity(context.verse);
-  const [artist, summary, page] = await Promise.all([
+  const [artist, summary, page, presentation] = await Promise.all([
     loadArtist(context),
     loadWallSummary(context),
     listShowcaseWorks(context, { limit, cursor, series }),
+    loadShowcasePresentation(context.verseId),
   ]);
   return {
     verseSlug: String(context.verse.slug || ""),
+    presentation,
     identity: { ...identity, artist },
     summary: summary || {
       countKind: "loaded", workCount: page.works.length, featuredWorkId: null, featuredOverflow: 0, series: [],
@@ -1246,6 +1269,231 @@ export async function getPublicShowcaseWork({ slug, workId }) {
 export async function getPublicShowcaseWorkImage({ slug, workId }) {
   const context = await resolvePublicShowcaseContext({ slug });
   return getShowcaseWorkImageAccess(context, workId);
+}
+
+// ── Work discussion ──────────────────────────────────────────────────────────
+//
+// A THIN Showcase adapter over the canonical shared comment store. It is not a
+// second comments system:
+//
+//   · storage is `rora_comments`, keyed by `post_id` — the same canonical row a
+//     Showcase Work already is. No Showcase-owned comment table exists;
+//   · read/write eligibility is the WORK's own visibility, re-proved on every
+//     call by `fetchWorkRow`, which fails closed and indistinguishably. There is
+//     no per-Work discussion flag, so every existing Work has a valid empty
+//     thread and no backfill is required;
+//   · moderation, block lists and the safe-author projection are the shared
+//     primitives every other surface uses;
+//   · the write goes through ONE SECURITY DEFINER function that re-derives the
+//     Verse membership, the Work and the nesting bound inside the transaction —
+//     the service never inserts a comment row directly.
+//
+// Anonymous reads are deliberately NOT exposed: the shared discussion authority
+// has no anonymous read primitive (Reader's route is `requireAuth` for the same
+// reason), so a public wall shows no discussion rather than a guessed one.
+
+const DISCUSSION_TEXT_MAX = 2000;
+const DISCUSSION_PAGE_MAX = 20;
+const DISCUSSION_REPLY_FANOUT = 100;
+
+function encodeDiscussionCursor(row) {
+  return encodeCursor({ createdAt: row.created_at, id: Number(row.id) });
+}
+
+function decodeDiscussionCursor(raw) {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(String(raw), "base64url").toString("utf8"));
+    const id = requirePositiveId(parsed.id, "SHOWCASE_DISCUSSION_CURSOR_INVALID");
+    if (!Number.isFinite(new Date(parsed.createdAt).getTime())) throw new Error("bad cursor date");
+    return { id, createdAt: String(parsed.createdAt) };
+  } catch {
+    throw new ShowcaseRuntimeError("SHOWCASE_DISCUSSION_CURSOR_INVALID", "Invalid discussion cursor.", 400);
+  }
+}
+
+/**
+ * Batch the safe author identity for a page of comments.
+ *
+ * TWO queries for the whole page regardless of how many comments it holds — the
+ * subaccount rows and the active memberships that prove those subaccounts still
+ * belong to this Verse. A comment whose author has left, been deactivated,
+ * purged or blocked resolves to a null author rather than a leaked identity.
+ */
+async function loadCommentAuthors(context, subaccountIds) {
+  const ids = [...new Set((subaccountIds || [])
+    .map(Number)
+    .filter((id) => Number.isSafeInteger(id) && id > 0))];
+  if (!ids.length) return new Map();
+  const [{ data: subaccounts, error: subError }, { data: memberships, error: memError }] = await Promise.all([
+    supabase.from("verse_sub_accounts")
+      .select("id, user_id, verse_id, profiledata, deactivated_at, purged_at")
+      .eq("verse_id", context.verseId).in("id", ids),
+    supabase.from("verse_memberships")
+      .select("id, user_id, verse_id, subaccount_id, status")
+      .eq("verse_id", context.verseId).eq("status", "active").in("subaccount_id", ids),
+  ]);
+  if (subError) throw subError;
+  if (memError) throw memError;
+  const activeSubIds = new Set((memberships || []).map((row) => Number(row.subaccount_id)));
+  const blocked = new Set(await getBidirectionalBlockedIds(context.userId));
+  return new Map((subaccounts || [])
+    .filter((row) => !row.deactivated_at && !row.purged_at)
+    .filter((row) => activeSubIds.has(Number(row.id)))
+    .filter((row) => !blocked.has(Number(row.user_id)))
+    .map((row) => [Number(row.id), {
+      // The SAME allowlist the artist projection uses — an auth id, an email or
+      // a storage path structurally cannot travel through it.
+      ...projectArtist(row, "A gallery member", { verseId: context.verseId }),
+      isOwner: Number(row.user_id) === Number(context.verse.owner_user_id),
+    }]));
+}
+
+function projectShowcaseComment(row, authors) {
+  const author = authors.get(Number(row.verse_subaccount_id)) || null;
+  return {
+    id: String(row.id),
+    parentId: row.parent_comment_id == null ? null : String(row.parent_comment_id),
+    // Rendered as text by the surface. No markup contract exists here.
+    text: String(row.text || ""),
+    createdAt: row.created_at || null,
+    author: author ? {
+      subaccountId: author.subaccountId,
+      displayName: author.displayName,
+      avatar: author.avatar,
+      isOwner: author.isOwner === true,
+    } : null,
+  };
+}
+
+async function visibleShowcaseComments(rows, viewerUserId) {
+  const blocked = new Set(await getBidirectionalBlockedIds(viewerUserId));
+  const unblocked = (rows || []).filter((row) => !blocked.has(Number(row.user_id)));
+  return filterComments(unblocked, viewerUserId);
+}
+
+/**
+ * One bounded page of a Work's discussion: newest root comments plus their
+ * replies, never an unbounded thread payload.
+ */
+export async function listShowcaseDiscussion({ verseId, userId, workId, limit = 10, cursor }) {
+  const context = await resolveShowcaseRuntimeAuthority({ verseId, userId });
+  // Re-proves Verse scope AND the Work's visibility for this exact viewer. A
+  // Work they may not read is a 404, so its thread is unaddressable.
+  const work = await fetchWorkRow(context, workId);
+  const pageSize = Math.max(1, Math.min(DISCUSSION_PAGE_MAX, Number(limit) || 10));
+  const decoded = decodeDiscussionCursor(cursor);
+
+  let rootQuery = supabase.from("rora_comments")
+    .select("id, post_id, parent_comment_id, user_id, text, created_at, verse_subaccount_id")
+    .eq("post_id", work.id).is("parent_comment_id", null)
+    .order("created_at", { ascending: false }).order("id", { ascending: false })
+    .limit(pageSize + 1);
+  if (decoded) {
+    rootQuery = rootQuery.or(
+      `created_at.lt.${decoded.createdAt},and(created_at.eq.${decoded.createdAt},id.lt.${decoded.id})`,
+    );
+  }
+  const { data: rootRows, error: rootError } = await rootQuery;
+  if (rootError) throw rootError;
+
+  const roots = (rootRows || []).slice(0, pageSize);
+  const rootIds = roots.map((row) => row.id);
+  let replies = [];
+  if (rootIds.length) {
+    const { data, error } = await supabase.from("rora_comments")
+      .select("id, post_id, parent_comment_id, user_id, text, created_at, verse_subaccount_id")
+      .eq("post_id", work.id).in("parent_comment_id", rootIds)
+      .order("created_at", { ascending: true }).order("id", { ascending: true })
+      .limit(DISCUSSION_REPLY_FANOUT);
+    if (error) throw error;
+    replies = data || [];
+  }
+
+  const visible = await visibleShowcaseComments([...roots, ...replies], context.userId);
+  const authors = await loadCommentAuthors(context, visible.map((row) => row.verse_subaccount_id));
+  const projected = visible.map((row) => projectShowcaseComment(row, authors));
+  const repliesByRoot = new Map();
+  for (const comment of projected.filter((row) => row.parentId)) {
+    if (!repliesByRoot.has(comment.parentId)) repliesByRoot.set(comment.parentId, []);
+    repliesByRoot.get(comment.parentId).push(comment);
+  }
+  const threads = projected
+    .filter((row) => !row.parentId)
+    .map((root) => ({ ...root, replies: repliesByRoot.get(root.id) || [] }));
+
+  const { count, error: countError } = await supabase.from("rora_comments")
+    .select("id", { count: "exact", head: true }).eq("post_id", work.id);
+  if (countError) throw countError;
+
+  const last = roots[roots.length - 1];
+  return {
+    workId: String(work.id),
+    threads,
+    total: Number(count) || 0,
+    nextCursor: (rootRows || []).length > pageSize && last ? encodeDiscussionCursor(last) : null,
+    // Server-issued, never inferred by the surface from a role label.
+    capabilities: { canComment: true, canReply: true },
+  };
+}
+
+export async function createShowcaseDiscussionComment({ verseId, userId, workId, text, parentId = null }) {
+  const context = await resolveShowcaseRuntimeAuthority({ verseId, userId });
+  const work = await fetchWorkRow(context, workId);
+  const value = String(text || "").trim();
+  if (!value || value.length > DISCUSSION_TEXT_MAX) {
+    throw new ShowcaseRuntimeError("SHOWCASE_COMMENT_INVALID", "Write a shorter comment.", 400);
+  }
+  const parent = parentId == null ? null : requirePositiveId(parentId, "SHOWCASE_COMMENT_INVALID");
+
+  const { data, error } = await supabase.rpc("create_showcase_comment_v1", {
+    p_verse_id: context.verseId,
+    p_work_id: Number(work.id),
+    p_actor_user_id: context.userId,
+    p_text: value,
+    p_parent_comment_id: parent,
+  });
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row?.id) {
+    throw new ShowcaseRuntimeError("SHOWCASE_COMMENT_FAILED", "Comment could not be published.", 500);
+  }
+
+  // The same shared moderation hook every other comment surface uses. It is
+  // fire-and-forget by design: a moderation outage must not swallow the write.
+  moderateSharedContent("comment", row, {
+    originArch: "verse", verseType: context.verse.template_key, verseId: context.verseId,
+  }).catch((moderationError) => logger.error(
+    { err: moderationError, context: "showcase.comment.moderation" },
+    "Showcase comment moderation hook failed",
+  ));
+
+  const authors = await loadCommentAuthors(context, [row.verse_subaccount_id]);
+  return { comment: projectShowcaseComment(row, authors) };
+}
+
+// ── Work views ───────────────────────────────────────────────────────────────
+//
+// A view is recorded ONLY by this explicit call — never as a side effect of
+// reading. It reuses the canonical shared primitive (`record_post_view` over
+// `rora_posts.view_count`), the same one the rest of the app already uses, so
+// Showcase adds no counter of its own and needs no migration.
+//
+// The shared function owns the deduplication, so a reload or a second open by
+// the same viewer does not inflate the number; `viewed` reports whether this
+// call was a new view or a repeat.
+export async function recordShowcaseWorkView({ verseId, userId, workId }) {
+  const context = await resolveShowcaseRuntimeAuthority({ verseId, userId });
+  // Re-proves Verse scope AND the Work's visibility for this exact viewer, so a
+  // Work they may not read cannot have its count moved, and a guessed
+  // cross-Verse id is indistinguishable from a missing one.
+  const work = await fetchWorkRow(context, workId);
+  const result = await verseModel.recordPostView({ postId: work.id, userId: context.userId });
+  return {
+    workId: String(work.id),
+    counted: result?.viewed === true,
+    viewCount: Math.max(0, Number(result?.view_count) || 0),
+  };
 }
 
 export { SHOWCASE_FIELD_KEYS };

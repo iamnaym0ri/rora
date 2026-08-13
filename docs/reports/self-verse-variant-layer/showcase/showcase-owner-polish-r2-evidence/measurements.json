@@ -1,0 +1,722 @@
+[
+  {
+    "kind": "rail",
+    "viewport": "1440",
+    "cards": 6,
+    "mastActions": 0,
+    "newWorkVisible": 1,
+    "shareWallVisible": 1,
+    "navCards": 5,
+    "island": 1,
+    "materialsArtistBlock": 0,
+    "railArtistStrip": 0,
+    "iconPlates": 0,
+    "railHeading": {
+      "text": "Home Rail",
+      "fontSize": "30px",
+      "fontFamily": "\"Cormorant Garamond\""
+    },
+    "navCardHeights": [
+      106,
+      106,
+      106,
+      106,
+      163
+    ]
+  },
+  {
+    "kind": "plate",
+    "viewport": "1920",
+    "grid": {
+      "w": 1485,
+      "cols": "730.406px 730.406px 730.406px",
+      "gap": "24px"
+    },
+    "card": {
+      "w": 730,
+      "h": 457,
+      "left": 378,
+      "right": 1108,
+      "maxWidth": "none",
+      "padLeft": "0px",
+      "padRight": "0px"
+    },
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "reel",
+    "viewport": "1920",
+    "columnsInView": 2,
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "plate",
+    "viewport": "1440",
+    "grid": {
+      "w": 1087,
+      "cols": "531.609px 531.609px 531.609px",
+      "gap": "24px"
+    },
+    "card": {
+      "w": 532,
+      "h": 332,
+      "left": 310,
+      "right": 841,
+      "maxWidth": "none",
+      "padLeft": "0px",
+      "padRight": "0px"
+    },
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "reel",
+    "viewport": "1440",
+    "columnsInView": 2,
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "plate",
+    "viewport": "1280",
+    "grid": {
+      "w": 963,
+      "cols": "469.609px 469.609px 469.609px",
+      "gap": "24px"
+    },
+    "card": {
+      "w": 470,
+      "h": 294,
+      "left": 278,
+      "right": 748,
+      "maxWidth": "none",
+      "padLeft": "0px",
+      "padRight": "0px"
+    },
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "reel",
+    "viewport": "1280",
+    "columnsInView": 2,
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "plate",
+    "viewport": "1024",
+    "grid": {
+      "w": 723,
+      "cols": "349.281px 349.281px 349.281px",
+      "gap": "24px"
+    },
+    "card": {
+      "w": 349,
+      "h": 218,
+      "left": 271,
+      "right": 620,
+      "maxWidth": "none",
+      "padLeft": "0px",
+      "padRight": "0px"
+    },
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "reel",
+    "viewport": "1024",
+    "columnsInView": 2,
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "plate",
+    "viewport": "768",
+    "grid": {
+      "w": 646,
+      "cols": "310.969px 310.969px 310.969px",
+      "gap": "24px"
+    },
+    "card": {
+      "w": 311,
+      "h": 194,
+      "left": 99,
+      "right": 410,
+      "maxWidth": "none",
+      "padLeft": "0px",
+      "padRight": "0px"
+    },
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "reel",
+    "viewport": "768",
+    "columnsInView": 2,
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "plate",
+    "viewport": "390",
+    "grid": {
+      "w": 358,
+      "cols": "358px 358px 358px",
+      "gap": "16px"
+    },
+    "card": {
+      "w": 358,
+      "h": 448,
+      "left": 16,
+      "right": 374,
+      "maxWidth": "none",
+      "padLeft": "0px",
+      "padRight": "0px"
+    },
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "reel",
+    "viewport": "390",
+    "columnsInView": 1,
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "plate",
+    "viewport": "320",
+    "grid": {
+      "w": 288,
+      "cols": "288px 288px 288px",
+      "gap": "16px"
+    },
+    "card": {
+      "w": 288,
+      "h": 360,
+      "left": 16,
+      "right": 304,
+      "maxWidth": "none",
+      "padLeft": "0px",
+      "padRight": "0px"
+    },
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "reel",
+    "viewport": "320",
+    "columnsInView": 1,
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "mast",
+    "viewport": "1440",
+    "padTop": 0,
+    "padBottom": 10.08,
+    "align": "center",
+    "h1Family": "\"Cormorant Garamond\"",
+    "h1Size": 109.44
+  },
+  {
+    "kind": "workdetail",
+    "state": "portrait",
+    "stageW": 494,
+    "sideW": 463,
+    "stageH": 732,
+    "fit": "contain",
+    "orient": "portrait"
+  },
+  {
+    "kind": "workdetail",
+    "state": "landscape",
+    "stageW": 729,
+    "sideW": 312,
+    "stageH": 439,
+    "fit": "contain",
+    "orient": "landscape"
+  },
+  {
+    "kind": "workdetail",
+    "state": "square",
+    "stageW": 675,
+    "sideW": 366,
+    "stageH": 675,
+    "fit": "contain",
+    "orient": "square"
+  },
+  {
+    "kind": "workdetail",
+    "state": "unavailable",
+    "stageW": 420,
+    "sideW": 366,
+    "stageH": 386,
+    "fit": null,
+    "orient": null
+  },
+  {
+    "kind": "workdetail",
+    "state": "featured-portrait",
+    "stageW": 465,
+    "sideW": 463,
+    "stageH": 732,
+    "fit": "contain",
+    "orient": "portrait"
+  },
+  {
+    "kind": "workdetail-stack",
+    "stage": 131,
+    "title": 687,
+    "story": 952,
+    "facts": 1431,
+    "disc": 2056,
+    "columns": "358px"
+  },
+  {
+    "kind": "axe",
+    "surface": "wall",
+    "viewport": "1440",
+    "violations": []
+  },
+  {
+    "kind": "axe",
+    "surface": "work-detail",
+    "viewport": "1440",
+    "violations": []
+  },
+  {
+    "kind": "axe",
+    "surface": "wall",
+    "viewport": "390",
+    "violations": []
+  },
+  {
+    "kind": "axe",
+    "surface": "work-detail",
+    "viewport": "390",
+    "violations": []
+  },
+  {
+    "kind": "requests",
+    "phase": "wall",
+    "distinct": [
+      "GET /verses/990701/showcase/runtime",
+      "GET /verses/990701/showcase/works?limit=24"
+    ]
+  },
+  {
+    "kind": "requests",
+    "phase": "work-detail",
+    "calls": [
+      "POST /verses/990701/showcase/works/8102/view",
+      "GET /verses/990701/showcase/works/8102/discussion?limit=10"
+    ]
+  },
+  {
+    "kind": "requests",
+    "phase": "about",
+    "calls": []
+  },
+  {
+    "kind": "requests",
+    "phase": "materials",
+    "calls": []
+  },
+  {
+    "kind": "requests",
+    "phase": "series",
+    "calls": []
+  },
+  {
+    "kind": "rail",
+    "viewport": "1440",
+    "cards": 6,
+    "mastActions": 0,
+    "newWorkVisible": 1,
+    "shareWallVisible": 1,
+    "navCards": 5,
+    "island": 1,
+    "materialsArtistBlock": 0,
+    "railArtistStrip": 0,
+    "iconPlates": 0,
+    "railHeading": {
+      "text": "Home Rail",
+      "fontSize": "30px",
+      "fontFamily": "\"Cormorant Garamond\""
+    },
+    "navCardHeights": [
+      106,
+      106,
+      106,
+      106,
+      163
+    ]
+  },
+  {
+    "kind": "plate",
+    "viewport": "1920",
+    "grid": {
+      "w": 1485,
+      "cols": "730.406px 730.406px 730.406px",
+      "gap": "24px"
+    },
+    "card": {
+      "w": 730,
+      "h": 457,
+      "left": 378,
+      "right": 1108,
+      "maxWidth": "none",
+      "padLeft": "0px",
+      "padRight": "0px"
+    },
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "reel",
+    "viewport": "1920",
+    "columnsInView": 2,
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "plate",
+    "viewport": "1440",
+    "grid": {
+      "w": 1087,
+      "cols": "531.609px 531.609px 531.609px",
+      "gap": "24px"
+    },
+    "card": {
+      "w": 532,
+      "h": 332,
+      "left": 310,
+      "right": 841,
+      "maxWidth": "none",
+      "padLeft": "0px",
+      "padRight": "0px"
+    },
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "reel",
+    "viewport": "1440",
+    "columnsInView": 2,
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "plate",
+    "viewport": "1280",
+    "grid": {
+      "w": 963,
+      "cols": "469.609px 469.609px 469.609px",
+      "gap": "24px"
+    },
+    "card": {
+      "w": 470,
+      "h": 294,
+      "left": 278,
+      "right": 748,
+      "maxWidth": "none",
+      "padLeft": "0px",
+      "padRight": "0px"
+    },
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "reel",
+    "viewport": "1280",
+    "columnsInView": 2,
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "plate",
+    "viewport": "1024",
+    "grid": {
+      "w": 723,
+      "cols": "349.281px 349.281px 349.281px",
+      "gap": "24px"
+    },
+    "card": {
+      "w": 349,
+      "h": 218,
+      "left": 271,
+      "right": 620,
+      "maxWidth": "none",
+      "padLeft": "0px",
+      "padRight": "0px"
+    },
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "reel",
+    "viewport": "1024",
+    "columnsInView": 2,
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "plate",
+    "viewport": "768",
+    "grid": {
+      "w": 646,
+      "cols": "310.969px 310.969px 310.969px",
+      "gap": "24px"
+    },
+    "card": {
+      "w": 311,
+      "h": 194,
+      "left": 99,
+      "right": 410,
+      "maxWidth": "none",
+      "padLeft": "0px",
+      "padRight": "0px"
+    },
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "reel",
+    "viewport": "768",
+    "columnsInView": 2,
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "plate",
+    "viewport": "390",
+    "grid": {
+      "w": 358,
+      "cols": "358px 358px 358px",
+      "gap": "16px"
+    },
+    "card": {
+      "w": 358,
+      "h": 448,
+      "left": 16,
+      "right": 374,
+      "maxWidth": "none",
+      "padLeft": "0px",
+      "padRight": "0px"
+    },
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "reel",
+    "viewport": "390",
+    "columnsInView": 1,
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "plate",
+    "viewport": "320",
+    "grid": {
+      "w": 288,
+      "cols": "288px 288px 288px",
+      "gap": "16px"
+    },
+    "card": {
+      "w": 288,
+      "h": 360,
+      "left": 16,
+      "right": 304,
+      "maxWidth": "none",
+      "padLeft": "0px",
+      "padRight": "0px"
+    },
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "reel",
+    "viewport": "320",
+    "columnsInView": 1,
+    "rows": [
+      3,
+      3
+    ]
+  },
+  {
+    "kind": "mast",
+    "viewport": "1440",
+    "padTop": 0,
+    "padBottom": 10.08,
+    "align": "center",
+    "h1Family": "\"Cormorant Garamond\"",
+    "h1Size": 109.44
+  },
+  {
+    "kind": "workdetail",
+    "state": "portrait",
+    "stageW": 494,
+    "sideW": 463,
+    "stageH": 732,
+    "fit": "contain",
+    "orient": "portrait"
+  },
+  {
+    "kind": "workdetail",
+    "state": "landscape",
+    "stageW": 729,
+    "sideW": 312,
+    "stageH": 439,
+    "fit": "contain",
+    "orient": "landscape"
+  },
+  {
+    "kind": "workdetail",
+    "state": "square",
+    "stageW": 675,
+    "sideW": 366,
+    "stageH": 675,
+    "fit": "contain",
+    "orient": "square"
+  },
+  {
+    "kind": "workdetail",
+    "state": "unavailable",
+    "stageW": 420,
+    "sideW": 366,
+    "stageH": 386,
+    "fit": null,
+    "orient": null
+  },
+  {
+    "kind": "workdetail",
+    "state": "featured-portrait",
+    "stageW": 465,
+    "sideW": 463,
+    "stageH": 732,
+    "fit": "contain",
+    "orient": "portrait"
+  },
+  {
+    "kind": "workdetail-stack",
+    "stage": 131,
+    "title": 687,
+    "story": 952,
+    "facts": 1431,
+    "disc": 2056,
+    "columns": "358px"
+  },
+  {
+    "kind": "axe",
+    "surface": "wall",
+    "viewport": "1440",
+    "violations": []
+  },
+  {
+    "kind": "axe",
+    "surface": "work-detail",
+    "viewport": "1440",
+    "violations": []
+  },
+  {
+    "kind": "axe",
+    "surface": "wall",
+    "viewport": "390",
+    "violations": []
+  },
+  {
+    "kind": "axe",
+    "surface": "work-detail",
+    "viewport": "390",
+    "violations": []
+  },
+  {
+    "kind": "requests",
+    "phase": "wall",
+    "distinct": [
+      "GET /verses/990701/showcase/runtime",
+      "GET /verses/990701/showcase/works?limit=24"
+    ]
+  },
+  {
+    "kind": "requests",
+    "phase": "work-detail",
+    "calls": [
+      "POST /verses/990701/showcase/works/8102/view",
+      "GET /verses/990701/showcase/works/8102/discussion?limit=10"
+    ]
+  },
+  {
+    "kind": "requests",
+    "phase": "about",
+    "calls": []
+  },
+  {
+    "kind": "requests",
+    "phase": "materials",
+    "calls": []
+  },
+  {
+    "kind": "requests",
+    "phase": "series",
+    "calls": []
+  }
+]

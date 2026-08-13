@@ -434,14 +434,30 @@ await check("the read model performs no feed side effects", () => {
   // signal is reachable from this module.
   const code = serviceSrc.split("\n").filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line)).join("\n");
   for (const forbidden of [
-    "verse_feed_post_features", "feed_impressions", "logFeedEvent", "recordPostView",
+    "verse_feed_post_features", "feed_impressions", "logFeedEvent",
     "upsertEmbeddingJob", "aestheticTracker", "recordImpression",
   ]) {
     assert.equal(code.includes(forbidden), false, `read model touches ${forbidden}`);
   }
-  // The only RPCs the module may call are the two closure functions.
+  // A Work view IS recorded now, but ONLY by its own explicit write function.
+  // Scope the no-side-effect rule to the READ functions rather than dropping it:
+  // listing or opening a Work must never move a counter by itself.
+  for (const readFn of ["listShowcaseWorks", "getShowcaseRuntimeProjection", "getShowcaseWork", "getPublicShowcaseWall"]) {
+    const start = code.indexOf(`export async function ${readFn}`);
+    assert.ok(start > -1, `${readFn} not found`);
+    const body = code.slice(start, code.indexOf("\n}\n", start) + 3);
+    assert.equal(body.includes("recordPostView"), false, `${readFn} records a view as a side effect`);
+  }
+  const writer = code.slice(code.indexOf("export async function recordShowcaseWorkView"));
+  assert.ok(writer.includes("verseModel.recordPostView"),
+    "the view counter must reuse the shared primitive, not a Showcase-owned one");
+  // The only RPCs the module may call are the two closure functions plus the
+  // Round 2 discussion write adapter. The list stays EXACT on purpose: a new
+  // server function reaching this service must be a deliberate decision.
   const rpcCalls = [...code.matchAll(/supabase\.rpc\(\s*"([^"]+)"/g)].map((m) => m[1]).sort();
-  assert.deepEqual(rpcCalls, ["mutate_showcase_work_v1", "showcase_wall_summary_v1"]);
+  assert.deepEqual(rpcCalls, [
+    "create_showcase_comment_v1", "mutate_showcase_work_v1", "showcase_wall_summary_v1",
+  ]);
   assert.ok(serviceSrc.includes("showcase_wall_summary_v1"), "counts come from the read-only aggregate");
 });
 

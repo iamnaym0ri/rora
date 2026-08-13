@@ -56,6 +56,40 @@ const PRODUCTION_PREVIEW_LOADERS = Object.freeze({
     import("../previews/reader/readerDiscussionPreview.jsx"),
   "loader.reader.compositionPreview.v1": () =>
     import("../previews/reader/readerCompositionPreview.jsx"),
+  // The real Showcase recipe. Literal specifiers keep contract data from ever
+  // selecting a path; each selected key invokes exactly one lazy import.
+  "loader.showcase.preview.showcase_shell.v1": () =>
+    import("../previews/showcase/showcaseShellPreview.jsx"),
+  "loader.showcase.preview.home_rail.v1": () =>
+    import("../previews/showcase/homeRailPreview.jsx"),
+  "loader.showcase.preview.rail_sections.v1": () =>
+    import("../previews/showcase/railSectionsPreview.jsx"),
+  "loader.showcase.preview.wall_canvas.v1": () =>
+    import("../previews/showcase/wallCanvasPreview.jsx"),
+  "loader.showcase.preview.verse_identity.v1": () =>
+    import("../previews/showcase/verseIdentityPreview.jsx"),
+  "loader.showcase.preview.featuring_heading.v1": () =>
+    import("../previews/showcase/featuringHeadingPreview.jsx"),
+  "loader.showcase.preview.works_heading.v1": () =>
+    import("../previews/showcase/worksHeadingPreview.jsx"),
+  "loader.showcase.preview.work_plate.v1": () =>
+    import("../previews/showcase/workPlatePreview.jsx"),
+  "loader.showcase.preview.work_detail_story.v1": () =>
+    import("../previews/showcase/workDetailStoryPreview.jsx"),
+  "loader.showcase.preview.series.v1": () =>
+    import("../previews/showcase/seriesPreview.jsx"),
+  "loader.showcase.preview.artist.v1": () =>
+    import("../previews/showcase/artistPreview.jsx"),
+  "loader.showcase.preview.studio_materials.v1": () =>
+    import("../previews/showcase/studioMaterialsPreview.jsx"),
+  "loader.showcase.preview.composer.v1": () =>
+    import("../previews/showcase/composerPreview.jsx"),
+  "loader.showcase.preview.work_discussion.v1": () =>
+    import("../previews/showcase/workDiscussionPreview.jsx"),
+  "loader.showcase.preview.composition.v1": () =>
+    import("../previews/showcase/compositionSurfacePreview.jsx"),
+  "loader.showcase.compositionPreview.v1": () =>
+    import("../previews/showcase/compositionPreview.jsx"),
 });
 
 export function createProductionPreviewLoaderMap() {

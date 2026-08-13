@@ -15,7 +15,11 @@ const NEUTRAL_SWATCHES = Object.freeze([
   "#6B7280", "#A3ABBA", "#E4E9F2", "#FFFFFF",
 ]);
 
-export function SolidColorControl({ value, onChange, disabled, describedBy }) {
+export function SolidColorControl({ value, copy, onChange, disabled, describedBy }) {
+  const recipeSwatches = copy?.colorSwatches?.();
+  const swatches = Array.isArray(recipeSwatches) && recipeSwatches.length > 0
+    ? recipeSwatches
+    : NEUTRAL_SWATCHES;
   return (
     <div aria-describedby={describedBy}>
       {/* "Shortcuts" rather than "Colours": the eight buttons are a starting
@@ -23,7 +27,7 @@ export function SolidColorControl({ value, onChange, disabled, describedBy }) {
           Naming the group honestly is the difference between a palette that
           looks like a limit and one that looks like a convenience. */}
       <div className="stc-swr" role="group" aria-label="Colour shortcuts — or type any hex value">
-        {NEUTRAL_SWATCHES.map((swatch) => {
+        {swatches.map((swatch) => {
           const selected = String(value).toUpperCase() === swatch;
           return (
             <button

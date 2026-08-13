@@ -231,6 +231,7 @@ export default function DesignStudioRuntime({
   const copy = createStudioCopy(vocabulary.dictionary, {
     fontStacks: vocabulary.fontStacks,
     shadows: vocabulary.shadows,
+    colorSwatches: vocabulary.colorSwatches,
   });
   const persistence = {
     enabled: true,

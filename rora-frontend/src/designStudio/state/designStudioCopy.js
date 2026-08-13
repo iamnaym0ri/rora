@@ -25,10 +25,14 @@ export function humanizeKey(key) {
 // elevation key means. Both are recipe-owned knowledge, so they are injected
 // here rather than imported — a global control family must never reach into a
 // recipe module.
-export function createStudioCopy(dictionary = {}, { fontStacks = {}, shadows = {} } = {}) {
+export function createStudioCopy(
+  dictionary = {},
+  { fontStacks = {}, shadows = {}, colorSwatches = [] } = {},
+) {
   const entries = Object.freeze({ ...dictionary });
   const faces = Object.freeze({ ...fontStacks });
   const elevations = Object.freeze({ ...shadows });
+  const swatches = Object.freeze(Array.isArray(colorSwatches) ? [...colorSwatches] : []);
   return Object.freeze({
     // Null means "this build cannot render that key", which the control shows
     // as an honest disabled row instead of a silent fallback.
@@ -37,6 +41,9 @@ export function createStudioCopy(dictionary = {}, { fontStacks = {}, shadows = {
     },
     shadow(key) {
       return typeof elevations[key] === "string" ? elevations[key] : "none";
+    },
+    colorSwatches() {
+      return swatches;
     },
     has(key) {
       return typeof key === "string" && Object.prototype.hasOwnProperty.call(entries, key);

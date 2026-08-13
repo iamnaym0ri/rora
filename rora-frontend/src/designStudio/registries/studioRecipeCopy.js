@@ -15,6 +15,12 @@ import {
 import {
   READER_FONT_STACKS,
 } from "../core/recipes/reader/readerTokenProjection.mjs";
+import {
+  SHOWCASE_FONT_STACKS,
+} from "../core/recipes/showcase/showcaseTokenProjection.mjs";
+import {
+  SHOWCASE_RECIPE_SWATCHES,
+} from "../core/recipes/showcase/showcasePresetCatalog.mjs";
 
 const CHANNEL_HUB_DICTIONARY = Object.freeze({
   "recipe.channel_hub": "Channel Hub",
@@ -239,6 +245,101 @@ const READER_DICTIONARY = Object.freeze({
   "reader.preset.emberStudy.description": "Warm dark study tones with a quiet archival glow.",
 });
 
+const SHOWCASE_DICTIONARY = Object.freeze({
+  "recipe.showcase_wall": "Showcase",
+  "class.all_frames": "every Showcase layout",
+
+  "font.specimen": "Gallery Aa 123",
+  "font.archivo": "Archivo",
+  "font.cormorantGaramond": "Cormorant Garamond",
+  "font.ibmPlexSans": "IBM Plex Sans",
+  "font.inter": "Inter",
+  "font.montserrat": "Montserrat",
+  "font.newsreader": "Newsreader",
+  "font.spaceGrotesk": "Space Grotesk",
+  "font.spectral": "Spectral",
+  "fontCategory.archivo": "grotesk",
+  "fontCategory.inter": "grotesk",
+  "fontCategory.ibmPlexSans": "humanist",
+  "fontCategory.montserrat": "geometric",
+  "fontCategory.spaceGrotesk": "geometric",
+  "fontCategory.newsreader": "serif",
+  "fontCategory.spectral": "serif",
+  "fontCategory.cormorantGaramond": "displaySerif",
+  "fontCategory.label.grotesk": "Neutral grotesk",
+  "fontCategory.label.humanist": "Humanist sans",
+  "fontCategory.label.geometric": "Geometric sans",
+  "fontCategory.label.serif": "Editorial serif",
+  "fontCategory.label.displaySerif": "Display serif",
+
+  "surface.showcase_shell": "Showcase shell",
+  "surface.home_rail": "Home Rail",
+  "surface.rail_sections": "Rail destinations",
+  "surface.wall_canvas": "Wall canvas",
+  "surface.verse_identity": "Verse identity",
+  "surface.featuring_heading": "Featuring heading",
+  "surface.works_heading": "Works heading",
+  "surface.work_plate": "Work plate & reel",
+  "surface.work_detail_story": "Work detail & Story",
+  "surface.series": "Series",
+  "surface.artist": "Artist / About",
+  "surface.studio_materials": "Studio Materials",
+  "surface.composer": "Composer",
+  "surface.work_discussion": "Work discussion",
+  "surface.composition": "Whole composition",
+
+  "blurb.surface.showcase_shell": "The compact interface voice shared by Showcase chrome.",
+  "blurb.surface.home_rail": "The full navigation rail and its identity title.",
+  "blurb.surface.rail_sections": "One shared visual role for every destination card.",
+  "blurb.surface.wall_canvas": "The exhibition wall behind every main destination.",
+  "blurb.surface.verse_identity": "The official Verse name; its words remain identity content.",
+  "blurb.surface.featuring_heading": "The Featuring label only, never a Work record title.",
+  "blurb.surface.works_heading": "The Works collection heading only.",
+  "blurb.surface.work_plate": "Protected composition inheriting wall and interface roles.",
+  "blurb.surface.work_detail_story": "Protected Work and long-form reading presentation.",
+  "blurb.surface.series": "Protected Series composition.",
+  "blurb.surface.artist": "Protected profile content and composition.",
+  "blurb.surface.studio_materials": "Protected Resource-backed material composition.",
+  "blurb.surface.composer": "Protected creation behavior and geometry.",
+  "blurb.surface.work_discussion": "Protected comments, moderation and discussion behavior.",
+  "blurb.surface.composition": "The complete gallery hierarchy using synthetic content.",
+
+  "showcase.label.interfaceFontFamily": "Interface font",
+  "help.showcase.label.interfaceFontFamily": "Navigation, buttons, form labels and ordinary Showcase chrome. Story prose stays fixed.",
+  "showcase.label.railBackground": "Home Rail background",
+  "help.showcase.label.railBackground": "Any solid hex colour; supporting rail ink and borders adapt automatically.",
+  "showcase.label.railTitleFontFamily": "Home Rail title font",
+  "showcase.label.sectionBackground": "Destination card background",
+  "showcase.label.sectionTitleFontFamily": "Destination title font",
+  "showcase.label.sectionTitleColor": "Destination title colour",
+  "help.showcase.label.sectionTitleColor": "Keep every destination name readable against its shared card background.",
+  "showcase.label.wallBackground": "Wall background",
+  "help.showcase.label.wallBackground": "The canvas behind main destinations; media pixels are never recoloured.",
+  "showcase.label.verseTitleFontFamily": "Verse title font",
+  "showcase.label.verseTitleColor": "Verse title colour",
+  "showcase.label.worksTitleFontFamily": "Works heading font",
+  "showcase.label.worksTitleColor": "Works heading colour",
+  "showcase.label.featuringTitleFontFamily": "Featuring heading font",
+  "showcase.label.featuringTitleColor": "Featuring heading colour",
+
+  "showcase.preset.nocturneGallery.label": "Nocturne Gallery",
+  "showcase.preset.nocturneGallery.description": "The polished graphite gallery character, tuned for night.",
+  "showcase.preset.whiteCube.label": "White Cube",
+  "showcase.preset.whiteCube.description": "Cool, clear exhibition walls with architectural type.",
+  "showcase.preset.vermilionSalon.label": "Vermilion Salon",
+  "showcase.preset.vermilionSalon.description": "Warm dramatic red and ink with an editorial voice.",
+  "showcase.preset.cobaltRoom.label": "Cobalt Room",
+  "showcase.preset.cobaltRoom.description": "A deep blue exhibition room with crisp labels.",
+  "showcase.preset.paperArchive.label": "Paper Archive",
+  "showcase.preset.paperArchive.description": "Warm paper planes and considered archival typography.",
+  "showcase.preset.mossAtelier.label": "Moss Atelier",
+  "showcase.preset.mossAtelier.description": "Earthy studio greens with quiet editorial headings.",
+  "showcase.preset.inkMonochrome.label": "Ink Monochrome",
+  "showcase.preset.inkMonochrome.description": "Strict black and white with one modern type voice.",
+  "showcase.preset.lilacExhibition.label": "Lilac Exhibition",
+  "showcase.preset.lilacExhibition.description": "Restrained violet rooms with soft editorial contrast.",
+});
+
 const RECIPE_VOCABULARIES = Object.freeze({
   channel_hub: Object.freeze({
     dictionary: CHANNEL_HUB_DICTIONARY,
@@ -250,12 +351,19 @@ const RECIPE_VOCABULARIES = Object.freeze({
     fontStacks: READER_FONT_STACKS,
     shadows: Object.freeze({}),
   }),
+  showcase_wall: Object.freeze({
+    dictionary: SHOWCASE_DICTIONARY,
+    fontStacks: SHOWCASE_FONT_STACKS,
+    shadows: Object.freeze({}),
+    colorSwatches: SHOWCASE_RECIPE_SWATCHES,
+  }),
 });
 
 const EMPTY = Object.freeze({
   dictionary: Object.freeze({}),
   fontStacks: Object.freeze({}),
   shadows: Object.freeze({}),
+  colorSwatches: Object.freeze([]),
 });
 
 /**

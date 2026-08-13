@@ -24,6 +24,7 @@
 // resource access is always re-fetched fresh through Resource Core at open time.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createVerseTaskWatcher } from "../../utils/verseTaskCelebration.js";
 import axios from "../../axios.jsx";
 import { useVerse, useVerseManifest, useVerseRuntime } from "../../verseContext.js";
 import { createVerseResourcesClient } from "../../api/verseResourcesCore.js";
@@ -268,6 +269,15 @@ export default function CollectionAtlasBlock({ verseId: verseIdProp, ui = {}, da
     }
     return { ...map, ...derivedSetup, ...pendingTasks };
   }, [recipeState?.setup_tasks, derivedSetup, pendingTasks]);
+
+  // The SHARED Verse celebration, identical across every recipe's checklist.
+  const celebrateRef = useRef(null);
+  if (celebrateRef.current === null) celebrateRef.current = createVerseTaskWatcher();
+  useEffect(() => {
+    celebrateRef.current((setupTasks || []).map((task) => ({
+      key: task.key, label: task.label || task.title, done: setupDone?.[task.key] === true,
+    })));
+  }, [setupTasks, setupDone]);
 
   // ── Actions ───────────────────────────────────────────────────────────────
   const showToast = useCallback((msg) => {

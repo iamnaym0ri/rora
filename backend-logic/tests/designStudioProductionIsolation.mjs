@@ -113,6 +113,9 @@ const SANCTIONED_RUNTIME_PROJECTION_CONSUMERS = [
   // not reach the overlay, the registries, the draft store, the Command intent,
   // or any transport, and the assertions below still prove all of that.
   "rora-frontend/src/blocks/features/reader/readerPresentationTokens.js",
+  // Showcase consumes only its mirrored recipe-owned semantic projector. Like
+  // the other real recipes it carries no Studio shell, transport or storage.
+  "rora-frontend/src/blocks/features/showcase/showcasePresentationTokens.js",
 ];
 
 // The Suspense fallback for the lazy Studio chunk. It is matched by the name
@@ -132,6 +135,7 @@ const SANCTIONED_BOOT_FRAME = [
 const RECIPE_DIRECTORY_BY_CONSUMER = Object.freeze({
   "rora-frontend/src/blocks/features/channel-hub/runtime/channelHubPresentationTokens.js": "channelHub",
   "rora-frontend/src/blocks/features/reader/readerPresentationTokens.js": "reader",
+  "rora-frontend/src/blocks/features/showcase/showcasePresentationTokens.js": "showcase",
 });
 
 function recipeDirectoryFor(path) {
@@ -316,7 +320,7 @@ test("loader maps use literal specifiers only — a contract can never supply a 
   // preview directory. The set is enumerated rather than pattern-matched, so a
   // new directory is a deliberate, reviewable addition.
   for (const [, specifier] of production.matchAll(/import\("([^"]+)"\)/g)) {
-    assert.match(specifier, /^\.\.\/previews\/(?:channelHub|reader)\//, specifier);
+    assert.match(specifier, /^\.\.\/previews\/(?:channelHub|reader|showcase)\//, specifier);
   }
 });
 

@@ -13,6 +13,9 @@ import {
 import {
   readerV2ContractInput,
 } from "./core/recipes/reader/readerShapeContractV2.mjs";
+import {
+  showcaseContractInput,
+} from "./core/recipes/showcase/showcaseShapeContract.mjs";
 import { DesignStudioError } from "./designStudioErrors.js";
 import {
   DESIGN_STUDIO_BINDING_STATES,
@@ -109,4 +112,5 @@ export const PRODUCTION_SHAPE_CONTRACT_REGISTRY =
     channelHubContractV2Input(),
     readerContractInput(),
     readerV2ContractInput(),
+    showcaseContractInput(),
   ]);

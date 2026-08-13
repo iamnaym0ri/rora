@@ -337,9 +337,21 @@ async function findOverflowers(page: Page, rootSelector: string, tol = 2) {
     if (!root) return [];
     const vw = window.innerWidth;
     const out: { cls: string; right: number; left: number; w: number }[] = [];
+    // Content inside a deliberately swipeable strip (the series chips) is bounded
+    // by its own scroller — only unbounded escape is a defect.
+    const insideHorizontalScroller = (el: Element) => {
+      let node: Element | null = el.parentElement;
+      while (node && node !== root) {
+        const ox = getComputedStyle(node).overflowX;
+        if ((ox === "auto" || ox === "scroll") && node.scrollWidth > node.clientWidth + 1) return true;
+        node = node.parentElement;
+      }
+      return false;
+    };
     root.querySelectorAll("*").forEach((el) => {
       const r = (el as HTMLElement).getBoundingClientRect();
       if (r.width === 0 || r.height === 0) return;
+      if (insideHorizontalScroller(el)) return;
       if (r.right > vw + tol || r.left < -tol) {
         const cls = (el as HTMLElement).className;
         out.push({ cls: typeof cls === "string" ? cls.slice(0, 60) : "", right: Math.round(r.right), left: Math.round(r.left), w: Math.round(r.width) });
@@ -478,7 +490,8 @@ test.describe("Showcase Wall Phase 6 — Work View (long content)", () => {
       await expect(page.locator('[data-role="showcase-workview"]')).toBeVisible();
       await expect(page.locator('[data-role="showcase-workview"] h1')).toContainText("An Extremely Long Work Title");
       // plaque specs present
-      await expect(page.locator(".sw-wv-spec").first()).toBeVisible();
+      // Round 2 replaced the bordered spec rows with quiet label/value facts.
+      await expect(page.locator(".sw-wv-side .sw-fact").first()).toBeVisible();
       await page.screenshot({ path: shot(`workview-long-${vp.name}.png`) });
       await expectNoDocumentOverflow(page);
       const overflowers = await findOverflowers(page, ".sw-work");
@@ -495,10 +508,13 @@ test.describe("Showcase Wall Phase 6 — Composer (device matrix)", () => {
   ]) {
     test(`composer create is usable at ${vp.name}`, async ({ page }) => {
       await openShowcase(page, vp, { role: "owner" });
-      // The masthead "New work" button is present + visible on every viewport
-      // (the spine's copy is display:none on phone, so scope to the masthead to
-      // avoid clicking a hidden control).
-      await page.locator('[data-role="masthead"] .sw-btn.primary', { hasText: "New work" }).click();
+      // Owner Polish R1: exactly ONE "New work" control is live per breakpoint —
+      // the rail action island where the rail exists, the page's compact action
+      // row where it does not. A role query only sees the rendered one, so this
+      // both clicks the right control and proves the pair is never doubled.
+      const newWork = page.getByRole("button", { name: "New work" });
+      await expect(newWork).toHaveCount(1);
+      await newWork.click();
       await expect(page.locator('[data-role="showcase-composer"]')).toBeVisible();
       await expect(page.locator(".sw-cinput.title")).toBeVisible();
       // publish gated until title + image

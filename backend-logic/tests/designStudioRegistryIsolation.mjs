@@ -93,6 +93,12 @@ const sanctionedRecipeProjectionConsumers = new Set([
     repoRoot,
     "rora-frontend/src/blocks/features/reader/readerPresentationTokens.js",
   ),
+  // Showcase is the third reviewed real recipe and consumes only its own
+  // mirrored semantic projection on the same terms.
+  resolve(
+    repoRoot,
+    "rora-frontend/src/blocks/features/showcase/showcasePresentationTokens.js",
+  ),
 ]);
 
 function walk(root, include = () => true) {
@@ -213,7 +219,7 @@ test("sanctioned recipe projection consumers reach ONLY their own recipe module"
     for (const specifier of coreImports) {
       assert.match(
         specifier,
-        /designStudio\/core\/recipes\/(?:channelHub|reader)\/[A-Za-z0-9]+\.mjs$/,
+        /designStudio\/core\/recipes\/(?:channelHub|reader|showcase)\/[A-Za-z0-9]+\.mjs$/,
         `${label} imports ${specifier}, which is not its own recipe projection`,
       );
     }
@@ -281,11 +287,12 @@ test("sanctioned paint consumers reach ONLY the pure logic module", () => {
 const REVIEWED_REAL_RECIPES = Object.freeze({
   channel_hub: "channelHub.",
   reader: "reader.",
+  showcase_wall: "showcase.",
 });
 
 test("the catalog registers only reviewed real recipes and everything else stays synthetic", () => {
   const canonical = canonicalRegistryJson(DESIGN_STUDIO_REGISTRY_CATALOG);
-  assert.doesNotMatch(canonical, /(?:media_social|boards_collections|gallery_showcase|hybrid_club)/);
+  assert.doesNotMatch(canonical, /(?:media_social|boards_collections|hybrid_club)/);
 
   const realPreviews = DESIGN_STUDIO_REGISTRY_CATALOG.previewDefinitions
     .filter((entry) => !entry.testOnly);
