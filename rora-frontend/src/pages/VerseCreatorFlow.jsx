@@ -11,9 +11,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Clock3,
   Eye,
-  Flame,
   Globe2,
   Layers3,
   Link2,
@@ -80,20 +78,6 @@ const DEFAULT_SHOWCASE_STATS = [
 ];
 
 const RECIPE_ACCENT_THEMES = {
-  hearth: {
-    accent: "#e8a24a",
-    soft: "rgba(232,162,74,0.16)",
-    line: "rgba(232,162,74,0.44)",
-    ink: "#120b02",
-    text: "#f0b45b",
-  },
-  open_hours: {
-    accent: "#8fdcff",
-    soft: "rgba(143,220,255,0.16)",
-    line: "rgba(143,220,255,0.42)",
-    ink: "#061119",
-    text: "#9fe2ff",
-  },
   channel_hub: {
     accent: "#050505",
     soft: "rgba(255,255,255,0.08)",
@@ -112,26 +96,6 @@ const PALETTE_PREVIEW_TOKENS = {
 const DEFAULT_RORA_ACCENT = "#d83a7b";
 
 const KNOWN_RECIPE_COPY = {
-  hearth: {
-    title: "Hearth",
-    outcome: "A cozy always-on room.",
-    memberBehavior: ["Answer a small prompt", "Leave light traces", "Feel who is around"],
-    ownerControls: ["Mood", "Prompt", "Pins", "Invites"],
-    bestFor: "Intimate communities, clubs, small rituals.",
-    notFor: "Busy servers or scheduled ritual rooms.",
-    structural: "Single shared room",
-    changeLater: "Mood, prompts, design, invites",
-  },
-  open_hours: {
-    title: "Open Hours",
-    outcome: "A scheduled ritual room.",
-    memberBehavior: ["Join live rituals", "Answer before close", "Build a soft rhythm"],
-    ownerControls: ["Cadence", "Ritual prompts", "Archive", "Featured responses"],
-    bestFor: "Weekly clubs, daily check-ins, structured rituals.",
-    notFor: "Always-on rooms with no rhythm.",
-    structural: "Ritual single room",
-    changeLater: "Cadence, design, prompts, invites",
-  },
   channel_hub: {
     title: "Channel Hub",
     outcome: "A structured community.",
@@ -428,7 +392,7 @@ function MobileStepBar({ step }) {
 
 function OutcomeRecipeCard({ recipe, selected, onSelect }) {
   const copy = getRecipeCopy(recipe);
-  const AccentIcon = recipe.key === "hearth" ? Flame : recipe.key === "open_hours" ? Clock3 : recipe.key === "channel_hub" ? Users : Sparkles;
+  const AccentIcon = recipe.key === "channel_hub" ? Users : Sparkles;
   const cardAccent = recipeAccent(recipe);
   return (
     <button
@@ -576,13 +540,7 @@ function BehaviorConfigurator({
   };
 
   const recipeKey = activeRecipe.key;
-  const heading = recipeKey === "hearth"
-    ? "Set the room's energy"
-    : recipeKey === "open_hours"
-      ? "Set the ritual rhythm"
-      : recipeKey === "channel_hub"
-        ? "Set the community shape"
-        : "Set the member loop";
+  const heading = recipeKey === "channel_hub" ? "Set the community shape" : "Set the member loop";
 
   return (
     <div className="vs-sectionStack">
@@ -619,7 +577,7 @@ function BehaviorConfigurator({
 
       {modes.length > 1 ? (
         <section className="vs-block">
-          <h3>{recipeKey === "open_hours" ? "Participation style" : "Community size"}</h3>
+          <h3>{recipeKey === "channel_hub" ? "Community size" : "Participation style"}</h3>
           <div className="vs-segmentRow">
             {modes.map((item) => (
               <button
@@ -655,16 +613,16 @@ function BehaviorConfigurator({
       ) : null}
 
       <section className="vs-block">
-        <h3>{recipeKey === "open_hours" ? "Ritual tuning" : recipeKey === "hearth" ? "Presence tuning" : "Participation tuning"}</h3>
+        <h3>Participation tuning</h3>
         <div className="vs-controlList">
           <SegmentControl
-            label={recipeKey === "open_hours" ? "Hosting style" : "Room feel"}
-            description={recipeKey === "open_hours" ? "Choose whether the host leads or the group carries the ritual." : "Choose whether the room opens quiet or active."}
+            label="Participation feel"
+            description="Choose whether the member loop opens quiet or active."
             value={behaviorProfile.energy}
             options={[
-              { key: "quiet", label: recipeKey === "open_hours" ? "Host-led" : "Quiet" },
+              { key: "quiet", label: "Quiet" },
               { key: "balanced", label: "Balanced" },
-              { key: "active", label: recipeKey === "open_hours" ? "Member-led" : "Active" },
+              { key: "active", label: "Active" },
             ]}
             onChange={(value) => setBehaviorProfile((prev) => ({ ...prev, energy: value }))}
           />
@@ -680,8 +638,8 @@ function BehaviorConfigurator({
             onChange={(value) => setBehaviorProfile((prev) => ({ ...prev, response: value }))}
           />
           <ToggleControl
-            label={recipeKey === "open_hours" ? "Show archive and streaks" : recipeKey === "hearth" ? "Emphasize traces and pinned drops" : "Start with stricter access checks"}
-            description={recipeKey === "open_hours" ? "The preview shows the room's memory and participation chips." : recipeKey === "hearth" ? "The preview makes the light presence layer more visible." : "The preview shows owner moderation and access surfaces."}
+            label="Start with stricter access checks"
+            description="The preview shows owner moderation and access surfaces."
             checked={behaviorProfile.supportVisible}
             onChange={(checked) => setBehaviorProfile((prev) => ({ ...prev, supportVisible: checked }))}
           />
@@ -1142,7 +1100,6 @@ function LivePreviewPanel({
   setPreviewRole,
   previewDevice,
   setPreviewDevice,
-  behaviorProfile,
   designProfile,
   lookProfile,
 }) {
@@ -1208,7 +1165,7 @@ function LivePreviewPanel({
             <strong>{name || "Your Verse"}</strong>
             <span>{privacy.replace("_", " ")}</span>
           </div>
-          <div className="vs-deviceBody">
+          <div className="vs-deviceBody" tabIndex={0} aria-label="Scrollable Verse preview">
             <div className="vs-previewIdentity">
               {hasRecipe ? <RecipeThumbnail recipe={activeRecipe} /> : <DefaultVerseThumbnail />}
               <div>
@@ -1220,10 +1177,6 @@ function LivePreviewPanel({
 
             {!hasRecipe ? (
               <DefaultVersePreview name={name} description={description} lookProfile={lookProfile} />
-            ) : recipeKey === "hearth" ? (
-              <HearthPreview role={previewRole} behaviorProfile={behaviorProfile} lookProfile={lookProfile} />
-            ) : recipeKey === "open_hours" ? (
-              <OpenHoursPreview role={previewRole} behaviorProfile={behaviorProfile} lookProfile={lookProfile} />
             ) : recipeKey === "channel_hub" ? (
               <ChannelHubPreview role={previewRole} activeStarter={activeStarter} activeMode={activeMode} lookProfile={lookProfile} />
             ) : (
@@ -1243,34 +1196,6 @@ function LivePreviewPanel({
         )}
       </div>
     </aside>
-  );
-}
-
-function HearthPreview({ role, behaviorProfile, lookProfile }) {
-  const active = behaviorProfile.energy === "active";
-  return (
-    <>
-      <div className="vs-moodBand">Tonight feels {active ? "bright and close" : "slow and golden"}</div>
-      <div className="vs-previewCard is-prompt">
-        <span>THE ROOM IS ASKING</span>
-        <strong>What is one small good thing today?</strong>
-        <div className="vs-previewChips">
-          <i>one tap</i><i>short note</i><i>wave</i>
-        </div>
-      </div>
-      <div className="vs-previewRows">
-        <div><span className="vs-avatarDot" /> Mina left a warm trace</div>
-        <div><span className="vs-avatarDot" /> Jae checked in quietly</div>
-        {active || lookProfile.emptyState === "active" ? <div><span className="vs-avatarDot" /> Three people are around</div> : null}
-      </div>
-      <div className="vs-previewCard">
-        <span>PINNED DROP</span>
-        <strong>Keep this note warm until tomorrow.</strong>
-      </div>
-      {role === "owner" ? (
-        <OwnerActionStrip actions={["Set mood", "Rotate prompt", "Pin drop", "Invite"]} />
-      ) : null}
-    </>
   );
 }
 
@@ -1300,31 +1225,6 @@ function DefaultVersePreview({ name, description, lookProfile }) {
         <div><span className="vs-avatarDot" /> The entry card updates as you type</div>
         {lookProfile.emptyState === "active" ? <div><span className="vs-avatarDot" /> Member loop unlocks after kind selection</div> : null}
       </div>
-    </>
-  );
-}
-
-function OpenHoursPreview({ role, behaviorProfile, lookProfile }) {
-  return (
-    <>
-      <div className="vs-moodBand is-indigo">Live ritual · closes in 4h 12m</div>
-      <div className="vs-previewCard is-prompt">
-        <span>TODAY'S RITUAL</span>
-        <strong>Three words for today</strong>
-        <div className="vs-previewChips">
-          <i>12 replies</i><i>streak 3</i><i>archive on</i>
-        </div>
-      </div>
-      <div className="vs-previewRows">
-        <div><span className="vs-avatarDot" /> still, bright, building</div>
-        <div><span className="vs-avatarDot" /> slow / open / here</div>
-        {behaviorProfile.supportVisible ? <div><span className="vs-avatarDot" /> featured: "tiny but real"</div> : null}
-        {lookProfile.emptyState === "active" ? <div><span className="vs-avatarDot" /> host is gathering the room</div> : null}
-      </div>
-      <div className="vs-weekStrip"><span>Mon ●</span><span>Wed ○</span><span>Fri ○</span></div>
-      {role === "owner" ? (
-        <OwnerActionStrip actions={["Set cadence", "Start now", "Skip", "Feature response"]} />
-      ) : null}
     </>
   );
 }
@@ -1597,7 +1497,7 @@ export default function VerseCreatorFlow({ onClose }) {
         setLivePreviewError("");
       } catch (err) {
         setLivePreview(null);
-        setLivePreviewError(err?.response?.data?.error || "Preview unavailable.");
+        setLivePreviewError(err?.response?.data?.message || err?.response?.data?.error || "Preview unavailable.");
       }
     }, 300);
     return () => {
@@ -1640,6 +1540,10 @@ export default function VerseCreatorFlow({ onClose }) {
       if (code === "SLUG_TAKEN") {
         setError("That address is already taken. Choose another address.");
         setStep(1);
+      } else if (code === "recipe_creation_retired") {
+        setError(err?.response?.data?.message || "This recipe is no longer available for new Verses.");
+        setRecipe(null);
+        setStep(2);
       } else {
         setError(err?.response?.data?.error || "Something went wrong. Try again.");
       }
@@ -1806,7 +1710,6 @@ export default function VerseCreatorFlow({ onClose }) {
       setPreviewRole={setPreviewRole}
       previewDevice={previewDevice}
       setPreviewDevice={setPreviewDevice}
-      behaviorProfile={behaviorProfile}
       designProfile={designProfile}
       lookProfile={lookProfile}
     />
@@ -1840,7 +1743,8 @@ export default function VerseCreatorFlow({ onClose }) {
         <MobileStepBar step={step} />
 
         <main className="vs-body">
-          <section className="vs-workPane">
+          <section className="vs-workPane" tabIndex={0} aria-label="Verse creation steps">
+            {error ? <div className="vs-error" role="alert">{error}</div> : null}
             {renderStep()}
           </section>
           <div className="vs-previewDesktop">{preview}</div>

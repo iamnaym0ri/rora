@@ -237,6 +237,17 @@ function sendConfigCoreError(res, traceId, err) {
   return sendError(res, traceId, 500, "Configuration update failed");
 }
 
+function sendRecipeCreationRetiredIfRequested(res, traceId, identity) {
+  const eligibility = templateCompiler.evaluateRecipeCreationEligibility(identity || {});
+  if (eligibility.eligible) return false;
+  return res.status(409).json({
+    error: eligibility.message,
+    code: eligibility.code,
+    message: eligibility.message,
+    traceId,
+  });
+}
+
 const AESTHETIC_VERSE_TYPE = "aesthetics";
 const USERNAME_COOLDOWN_DAYS = 7;
 const GLOBAL_ROOM_KEYS = new Set(TRACKER_CONFIG.chatRouting.globalAliases || ["aesthetic-global", "aesthetics-global"]);
@@ -306,7 +317,7 @@ function compileAndValidate(templateKey, builderConfig, compileOptions) {
   const compiled = compileVersePayload(templateKey, builderConfig, compileOptions);
   if (!compiled.valid) {
     const err = new Error("Template compilation failed");
-    err.code = "COMPILE_ERROR";
+    err.code = compiled.code || "COMPILE_ERROR";
     err.details = compiled.errors;
     throw err;
   }
@@ -15459,6 +15470,7 @@ export async function previewBuilderCompile(req, res) {
     if (!builder_config || typeof builder_config !== "object") {
       return res.status(400).json({ error: "builder_config is required and must be an object", traceId });
     }
+    if (sendRecipeCreationRetiredIfRequested(res, traceId, builder_config)) return;
 
     const resolution = templateCompiler.resolveRecipeSelection({
       archetype: builder_config.archetype,
@@ -15467,6 +15479,16 @@ export async function previewBuilderCompile(req, res) {
       variant:   builder_config.variant,
       starter:   builder_config.recipeStarter,
     });
+    if (resolution.error?.code === templateCompiler.RECIPE_CREATION_RETIRED_CODE) {
+      return res.status(409).json({
+        ok: false,
+        stage: "eligibility",
+        error: resolution.error.message,
+        code: resolution.error.code,
+        message: resolution.error.message,
+        traceId,
+      });
+    }
 
     const previewConfig = {
       tone:    "expressive",
@@ -15482,7 +15504,10 @@ export async function previewBuilderCompile(req, res) {
       recipeStarter: resolution.resolved.starter       || builder_config.recipeStarter,
     };
 
-    const compiled = templateCompiler.compileVersePayload(template_key, previewConfig, { previewMode: true });
+    const compiled = templateCompiler.compileVersePayload(template_key, previewConfig, {
+      previewMode: true,
+      enforceCreationEligibility: true,
+    });
     if (!compiled.valid) {
       return res.status(200).json({
         ok:       false,
@@ -15598,6 +15623,7 @@ export async function createVerseInstance(req, res) {
     if (!builder_config || typeof builder_config !== "object") {
       return res.status(400).json({ error: "builder_config is required and must be an object", traceId });
     }
+    if (sendRecipeCreationRetiredIfRequested(res, traceId, builder_config)) return;
     if (governancePatchResult.error) {
       return res.status(400).json({ error: governancePatchResult.error, traceId });
     }
@@ -15621,7 +15647,9 @@ export async function createVerseInstance(req, res) {
     // Compile & validate
     let compiled_payload;
     try {
-      compiled_payload = compileAndValidate(template_key, builder_config);
+      compiled_payload = compileAndValidate(template_key, builder_config, {
+        enforceCreationEligibility: true,
+      });
     } catch (compileErr) {
       return res.status(400).json({
         error: compileErr.message,
@@ -15639,6 +15667,11 @@ export async function createVerseInstance(req, res) {
       builderConfig: builder_config,
       compiledPayload: compiled_payload,
     });
+    if (sendRecipeCreationRetiredIfRequested(res, traceId, {
+      archetypeKey: identityFromCompile.archetypeKey,
+      recipeKey: identityFromCompile.recipeKey,
+      recipeVersion: builder_config.recipeVersion || builder_config.recipe_version || "1",
+    })) return;
     const recipeRuntimeFlags = identityFromCompile.hasRecipe
       ? defaultDesignStudioRuntimeFlagsForRecipeInstance({
           archetypeKey: identityFromCompile.archetypeKey,
@@ -18145,10 +18178,14 @@ export async function migrateVerseRecipeHandler(req, res) {
       ? canonicalToCompilerInput(vlAuthority.config)
       : (verse.builder_config || {});
     const mergedConfig = { ...baseBuilderConfig, ...incomingConfig };
+    if (sendRecipeCreationRetiredIfRequested(res, traceId, mergedConfig)) return;
 
     let compiled_payload;
     try {
-      compiled_payload = compileAndValidate(verse.template_key, mergedConfig, { verseId });
+      compiled_payload = compileAndValidate(verse.template_key, mergedConfig, {
+        verseId,
+        enforceCreationEligibility: true,
+      });
     } catch (compileErr) {
       return res.status(400).json({
         error: compileErr.message,
@@ -18169,6 +18206,11 @@ export async function migrateVerseRecipeHandler(req, res) {
         traceId,
       });
     }
+    if (sendRecipeCreationRetiredIfRequested(res, traceId, {
+      archetypeKey: newIdentity.archetypeKey,
+      recipeKey: newIdentity.recipeKey,
+      recipeVersion: "1",
+    })) return;
 
     const oldInstance = await getActiveRecipeInstanceForVerse(verseId);
 

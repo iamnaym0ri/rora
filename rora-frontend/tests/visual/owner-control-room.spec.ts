@@ -7,8 +7,8 @@ import {
 } from "./helpers";
 
 const VIEWPORT = { width: 1440, height: 900 };
-const EVIDENCE_DIR = "../docs/self-verse-rebuild/phase-10/screenshots";
-const PHASE11_EVIDENCE_DIR = "../docs/self-verse-rebuild/phase-11/screenshots";
+const EVIDENCE_DIR = "./test-results/recipe-era/self-verse-rebuild/phase-10/screenshots";
+const PHASE11_EVIDENCE_DIR = "./test-results/recipe-era/self-verse-rebuild/phase-11/screenshots";
 
 const CONTROL_NAVBAR_SLOTS = {
   left: [{ type: "title" }],

@@ -13,7 +13,7 @@ import path from "node:path";
 const SWITCHBOARD_KEY = "channel_hub_switchboard_v2";
 const EVIDENCE_DIR = path.resolve(
   process.cwd(),
-  "../docs/reports/self-verse-variant-layer/phase-04a-channel-hub-r5b-evidence",
+  "./test-results/recipe-era/self-verse-variant-layer/phase-04a-channel-hub-r5b-evidence",
 );
 fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
 

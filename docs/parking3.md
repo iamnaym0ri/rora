@@ -1,999 +1,1088 @@
-Showcase Wall — Design Studio Integration, Contract Freeze, and Certification Brief
+Rora — Retired Recipe Gate and Recipe-Era Documentation Archive
 
-Execution key: showcase_wall_design_studio_integration_and_freezeExecutor: Codex 5.6 SolMode: one continuous execution · three internal passes · stop only for a true authority/safety blockerRecipe identity: gallery_showcase.showcase_wall · recipe version 1 · shell showcaseWallProduct baseline: Showcase Logical Authority Closure GREEN + Showcase Owner Polish Rounds 1–5 GREENSuccess condition: a real, frozen, production-registered Showcase Shape Contract is fully ingestible by the generic Design Studio, every declared coordinate has a working control and deterministic preview, eight Showcase presets are certified, the shipped Showcase renderer consumes semantic runtime projection, and the exact contract is ready for one real canary binding.Production mutation boundary: do not bind, seal, rotate, suspend, mass-bind, deploy, commit, push, apply production SQL, or mutate a live Verse in this execution.
+Execution key: rora_retired_recipes_and_recipe_era_document_archive
+Executor: Codex 5.6 Sol
+Mode: one continuous execution · two internal parts · evidence-backed checkpoints
+Date: 2026-08-13
+Product decision: the active MVP recipe set is now Channel Hub, Reader, and Showcase Wall. Discovery Loop, Collection Atlas, Hearth, and Open Hours are retired from future creation while all existing instances remain supported.
+Mutation boundary: no existing Verse, recipe instance, membership, content row, Resource, Config Core revision, Design Studio binding, or production data may be deleted, archived, rewritten, suspended, or migrated by this execution.
 
-0. Owner outcome
+0. Outcome
 
-The Showcase Wall is now product-complete enough to become the third proof recipe in the Variant Layer, beside Channel Hub and Reader. This execution must connect the polished recipe to the existing global Design Studio without redesigning the Showcase UI, duplicating Config Core, adding a recipe-specific Studio, or turning layout/logic into visual controls.
+Complete two related cleanup operations without destroying product history.
 
-At the end:
+Part A — Retire four recipes from future creation
 
-an eligible, exactly bound Showcase owner receives the server-issued Design Studio Command;
+The following product recipes must disappear from every new-Verse creation/discovery surface and must be rejected by every authoritative creation path:
 
-the generic Studio reads the frozen Showcase contract and materializes only its declared Showcase surfaces, controls, previews, and presets;
+Discover — expected to map to Discovery Loop;
 
-all owner edits remain local until Dry-run/Review/Apply;
+Collector — expected to map to Collection Atlas;
 
-Apply uses the existing Config Core CAS/idempotency/history/outbox/rollback path;
+Hearth;
 
-an accepted or replayed Apply closes Design Studio and reloads the same deep Verse URL exactly once through the existing recipe-agnostic convergence boundary;
+Open Hours.
 
-the reloaded Showcase renderer realizes the persisted semantic values;
+Their source, runtime, serializers, routes, commands, migrations, tests, assets, fixtures and existing Verse instances remain intact. Existing Verses under those recipes must continue to open, read, write, share, moderate and otherwise behave exactly as they did before this execution. Only new instantiation and selection as a future recipe are retired.
 
-unbound or ineligible Showcase instances retain the exact current polished presentation and receive no Design Studio authority or runtime projection;
+Part B — Move completed recipe-era documentation out of the active Rora tree
 
-no product content, Resource, Work, discussion, profile, membership, layout, or permission value becomes mutable through Design Studio.
+Inventory the active repository documentation and move historical recipe recon, redesign, rebuild, polish, correction, one-off bug-fix reports, superseded execution briefs and their visual/evidence artifacts into the established Rora Archives location. Preserve everything, record every move, repair active references and leave the active Rora documentation tree focused on the upcoming phases:
 
-The contract must describe what the polished renderer actually ships. Do not make the renderer imitate a speculative contract.
+flagship layout variants;
 
-1. Mandatory context and conflict order
+Command Panel V2;
 
-Before editing, read through EOF and reconcile current source against:
+Verse Creator V2;
 
-repository AGENTS.md files applicable to every touched path;
+main Rora reconciliation;
 
-the Variant Layer context, blueprint, and complete decisions ledger;
+Admin alignment;
 
-DS-R0 through the current Design Studio reports, especially the registry/control/preview foundation, persistence/Apply boundary, Channel Hub real-contract freeze, Design Studio realignment/correction work, binding operator, and Reader Design Studio integration/certification;
+final MVP certification/release.
 
-Channel Hub and Reader canary/fleet/default-binding reports for lifecycle precedent only;
+This is an archive, not a deletion or rewrite.
 
-Showcase recon, logical closure, all five owner-polish reports, and the final report titled “Showcase Wall — Owner Polish Phase Closure”;
+1. Naming honesty and mandatory recon
 
-current Showcase backend/runtime/frontend/CSS/tests, including ShowcaseWorkPlate, Work detail, discussion, Artist, Series, Studio Materials, composer, runtime service/routes, runtime model and the shared task celebration;
+The owner-facing names above may not be exact shipped keys. Before editing, resolve the exact current identities from authoritative source. Expected mappings are only candidates:
 
-current Shape Contract schema/canonicalization/hash/mirror/registry authorities;
+Owner name
 
-current generic Design Studio control, preview, renderer, payload, recipe-copy, preset, draft, validation, contrast, target, Apply, rollback, runtime projection and bundle-isolation authorities;
+Candidate identity to verify
 
-current Config Core and recipe-instance/binding/default-binding authorities;
+Notes
 
-the production font registry and the actual locally shipped font assets;
+Discover
 
-the current screenshot/live render of the final polished Showcase. If supplied screenshots are unavailable in the worktree, render the real current fixture at the required viewports and treat current computed styles as visual truth.
+media_social.discovery_loop
+
+adaptive/social recipe; preserve generic non-recipe media_social behavior
+
+Collector
+
+boards_collections.collection_atlas
+
+Collection Atlas product recipe
+
+Hearth
+
+likely a hybrid_club recipe; exact key must be proven
+
+do not conflate an owner-facing display name with living_room or another shipped key without evidence
+
+Open Hours
+
+likely a hybrid_club recipe; exact key must be proven
+
+preserve live-row-by-verseId runtime behavior
+
+Do not begin source edits until all four exact archetype/recipe/version tuples are proven and every current creation entry point is mapped.
+
+Read through EOF before editing:
+
+all applicable AGENTS.md files;
+
+Variant Layer context, blueprint and complete DECISIONS.md;
+
+Phase 0/1 compatibility and legacy reports, including pinned-legacy and predefined-Verse rules;
+
+current recipe catalog/taxonomy/compiler/creator/instance creation/migration/default-binding authorities;
+
+every server and frontend entry capable of listing, recommending, previewing, compiling, selecting, creating, cloning, importing or migrating into a recipe;
+
+existing archived/retired recipe or Verse precedent in current source and reports;
+
+current runtime/read/write paths for all four recipes;
+
+Channel Hub, Reader and Showcase exact identities and future default-binding policies;
+
+active documentation indexes, report trees, archive conventions, Git worktree layout and any sibling Rora Archives repository/directory;
+
+source/test/docs references to every candidate document and evidence directory before moving it.
 
 Use this conflict order:
 
-this owner brief and its exact mutable ledger;
+this owner decision;
 
-current owner-approved polished Showcase rendering;
+current locked architecture and decisions;
 
-locked Variant Layer/Design Studio architecture and decisions;
+executable repository truth;
 
-current executable repository truth;
+current flagship certification/binding truth;
 
 predecessor reports;
 
-older design prose.
+older prose.
 
-If an identifier below is semantic rather than already shipped, map it to the repository's verified naming convention and record the mapping. Do not invent architecture to make a proposed filename or key look real.
+2. Definitions
 
-2. Baseline truths that must not regress
+Use these terms precisely in implementation and the final report.
 
-The execution starts from these accepted truths:
+Term
 
-Recipe identity is exact: gallery_showcase.showcase_wall, version 1, active non-predefined recipe instance only.
+Meaning
 
-Showcase management controls come from server-issued runtime.capabilities; CSS, visible role labels, client flags, or contract values grant no authority.
+Active flagship recipe
 
-One shared ShowcaseWorkPlate renders Work collection records across Wall, Works, and Series. No per-destination property may split its styling.
+selectable for new creation and supported for existing instances: Channel Hub, Reader, Showcase Wall
 
-Work Story is the existing showcase.statement; there is no second Story field.
+Creation-retired recipe
 
-Discussion eligibility follows Work visibility. Design Studio must not introduce a Work discussion toggle.
+absent from all new-creation surfaces and refused by server creation/migration authorities, but fully supported for existing exact instances
 
-Work discussions reuse shared rora_comments, shared block lists, and shared moderation hooks.
+Archived Verse
 
-Work view counts reuse the existing rora_posts.view_count and explicit record_post_view write. Listing/previewing never records a view.
+an individual Verse whose lifecycle was archived; not authorized here
 
-Studio Materials remain Resource Core-owned. No Resource URL, path, object key, visibility rule, material identity, or Work attachment becomes Config Core presentation state.
+Pinned legacy Verse
 
-verseTaskCelebration is shared across four recipes. Showcase Design Studio may not restyle or fork it.
+pre-existing legacy lane without recipe identity; untouched
 
---sw-tap: 44px is a floor, not a preference.
+Predefined Verse
 
-reduced-motion zeroing remains authoritative even if motion is ever changed elsewhere;
+separate sealed/predefined system; untouched
 
-focus visibility, dim/faint text and the Work plate scrim are contrast-critical;
+Archived document
 
-responsive architecture, rail/destination structure, 2×2 sliding reel, Work-detail composition, Series playlist behavior, Artist islands, and all current route/intent ownership remain unchanged;
+bytes preserved in Rora Archives with original path/hash recorded
 
-Showcase product/browser floor is currently 130/130 with zero serious/critical axe findings.
+Deleted
 
-The existing Showcase migrations must be treated as independent release gates, not as Design Studio storage:
+bytes or data removed without an archive copy; forbidden
 
-2026-08-08_showcase_work_mutation_authority.sql;
+The four recipes are creation-retired, not deleted, disabled globally, or converted into archived Verse instances.
 
-2026-08-10_showcase_discussion_authority.sql.
+3. Non-negotiable invariants
 
-Inspect and report their current source and deployed status only through authorized existing mechanisms. Do not assume the polish report's “unapplied” statement is still current, and do not apply either migration here.
+Existing instances of all four retired recipes continue to resolve by their exact identity/version.
 
-3. Owner-approved mutable-value ledger
+Existing runtime routes, content, profiles/subaccounts, permissions, Resources, moderation, commands, saved data, shares and deep links continue to work.
 
-3.1 Scope rule
+No live recipe-instance status, Verse status, runtime flag, binding, config or content row is changed.
 
-Every required property below is Verse-scoped. There are no Work, Series, Resource, profile, member, group, entity, breakpoint, or user-personal targets in this contract. The existing generic Verse target is sufficient; do not add a Showcase target adapter unless current contract machinery demonstrably requires a thin generic registration.
+No source module required by an existing runtime is deleted, moved out of import reach, stubbed, commented out or replaced with a tombstone.
 
-3.2 Required semantic coordinates
+No database table, column, row, migration history or production object is deleted.
 
-The final contract must expose these 13 coordinates. Candidate keys are provided for clarity; use the current naming grammar discovered in recon.
+No generic archetype behavior is retired merely because one recipe under it is retired.
 
-#
+Generic media_social behavior for non-Discovery-Loop Verses remains unchanged.
 
-Surface
+Hybrid Club live rows remain runtime truth by verseId; manifest bindings remain config/seeds, not render data.
 
-Candidate property
+Pinned legacy and predefined Verses remain isolated and unchanged.
 
-Control kind
+Channel Hub, Reader and Showcase creation, exact bindings, Design Studio commands, runtime projections and default-binding policies remain green.
 
-Owner intent
+Direct API/CLI/compiler requests cannot bypass retirement simply because the frontend option is hidden.
 
-Required rendered reach
+Retirement must be reversible by one reviewed source-policy change; it must not require reconstructing deleted code or data.
 
-S-01
+Documentation is moved, not erased. Git history and original-path discoverability must be preserved as far as the repository topology allows.
 
-Showcase shell
+Part A — Four-recipe creation retirement
 
-interfaceFontFamily
+4. Recon deliverable: complete creation and runtime graph
 
-typography.family.v1
+Before changing code, produce an exact matrix for each recipe:
 
-general Verse font
+Concern
 
-navigation, buttons, form labels, ordinary facts/body/chrome; do not silently absorb Story prose or mono coordinates unless the pre-edit reach proves they are already the same role
+Questions to answer
 
-R-01
+Identity
 
-Home Rail
+exact archetype key, recipe key, recipe version, display name and aliases
 
-railBackground
+Catalog
 
-color.solid.v1
+which server/client catalogs expose it and which catalog is authoritative
 
-entire rail background, any valid solid colour
+Creator
 
-rail bed across every supported viewport/drawer expression
+every card, filter, recommendation, starter, template, route and deep-link path
 
-R-02
+Compiler
 
-Home Rail
+how recipe selection reaches compilation and recipe-instance creation
 
-railTitleFontFamily
+API
 
-typography.family.v1
+every endpoint/RPC/service/CLI path capable of direct creation
 
-“Home Rail” title font
+Clone/import
 
-rail title only; base appearance must remain exact
+whether duplicating, importing or restoring can create a new instance
 
-R-03
+Migration
 
-Rail sections
+whether another instance can migrate/rotate into this recipe
 
-sectionBackground
+Defaults
 
-color.solid.v1
+archetype defaults, recipe defaults, featured/recommended selection and Design Studio default binding
 
-shared destination-card background
+Existing runtime
 
-all destination cards through one shared role; Artist/Wall-tools subordinate surfaces may derive compatible beds but must not gain hidden independent coordinates
+routes, resolvers, serializers, commands, Resources and current instance reads/writes
 
-R-04
+Tests
 
-Rail sections
+creation, catalog, compiler, runtime, privacy and existing-instance contracts
 
-sectionTitleFontFamily
+Live inventory
 
-typography.family.v1
+count/ids only if read-only production inspection is already authorized; otherwise state NOT_INSPECTED
 
-destination-card title font
+The matrix must identify one canonical new-instance eligibility authority. If the repository already has a retirement/archive lifecycle, reuse it. If retirement is currently scattered, introduce the narrowest server-owned declarative policy and make all projections consume it. Do not create four unrelated frontend deny lists.
 
-Wall, Works, Series, Studio Materials and Artist/About destination names
+Checkpoint A
 
-R-05
+Continue automatically only when:
 
-Rail sections
+all four exact identities are proven;
 
-sectionTitleColor
+all creation bypasses are named;
 
-color.solid.v1
+the existing-runtime dependency graph is known;
 
-destination-card title colour
+the retirement owner can be implemented without touching live instances;
 
-same titles as R-04; contrast checked against R-03
+no unrelated dirty-worktree owner conflict exists.
 
-W-01
+If “Hearth” or “Open Hours” maps ambiguously to more than one shipped key, stop and ask rather than guessing.
 
-Wall canvas
+5. Canonical retirement model
 
-wallBackground
+Use existing repository conventions, but the semantic result must be equivalent to:
 
-color.solid.v1
+recipe lifecycle: archived / creation_retired
+existingInstanceEligible: true
+newInstanceEligible: false
+creatorVisible: false
+catalogDiscoverable: false
+migrationTargetEligible: false
+cloneTargetEligible: false
+defaultSelectable: false
 
-main Showcase canvas/wall background
+The actual schema/key names must come from source. Do not invent flags when an established lifecycle field already exists.
 
-all main Showcase destinations, not the rail and not media pixels
+One source of truth
 
-V-01
+The backend/source catalog owns retirement. Frontend catalogs must receive or derive the filtered public creation projection from that authority. Test-only fixtures may explicitly include retired recipes to prove denial, but production UI must not hardcode a separate list.
 
-Verse identity
+If mirrored registries exist, preserve exact mirror rules and add parity tests. Prefer the current shared/canonical authority rather than adding another copy.
 
-verseTitleFontFamily
+Exact archived set
 
-typography.family.v1
+The source-owned set contains exactly the four verified recipe identities. Channel Hub, Reader and Showcase Wall remain new-instance eligible. Aesthetic-club/compiler internals, generic archetypes, pinned legacy and predefined entries are not silently added.
 
-official Verse title font
+Reason metadata
 
-the official Showcase Verse title wherever the polished renderer intentionally presents it; not dynamic destination headings or Work titles
+If current lifecycle vocabulary supports it, record a bounded source reason such as:
 
-V-02
+retired_from_mvp_creation_2026_08_13
 
-Verse identity
+This is audit metadata, not user-facing copy. Do not store a speculative product explanation or claim the recipes are broken.
 
-verseTitleColor
+6. Required removal from forward-facing product surfaces
 
-color.solid.v1
+After retirement, the four recipes must be absent from every path that helps a user make a new Verse:
 
-official Verse title colour
+Verse Creator recipe cards/options;
 
-official Verse title; contrast checked against W-01
+archetype recipe lists and empty archetype sections;
 
-H-01
+featured/recommended/quick-start choices;
 
-Works heading
+search and filtered recipe discovery;
 
-worksTitleFontFamily
+onboarding recipe suggestions;
 
-typography.family.v1
+template/starter selection where selecting the starter would instantiate that recipe;
 
-“Works” destination/collection heading font
+create-from-example/demo/clone/import surfaces;
 
-Works heading role only, consistently at supported frames
+admin/operator new Verse recipe selectors;
 
-H-02
+public recipe catalog responses intended for creation;
 
-Works heading
+direct create URLs and stale bookmarked Creator routes;
 
-worksTitleColor
+any mobile/tablet/desktop duplicate catalog;
 
-color.solid.v1
+test/dev production-shaped Creator fixtures that are expected to mirror selectable production choices.
 
-Works heading colour
+Do not remove them from:
 
-contrast checked against W-01
+existing Verse navigation/history;
 
-F-01
+existing Verse landing/runtime routes;
 
-Featuring heading
+owner/member/public rendering;
 
-featuringTitleFontFamily
+existing instance management and content tools;
 
-typography.family.v1
+share/deep-link resolution;
 
-“Featuring” heading font
+support/admin inspection of existing instances;
 
-Featuring/Featured section heading only, not Work record titles
+historical audit/reporting views.
 
-F-02
+If an archetype has no remaining active recipes, hide or mark that archetype unavailable only in new creation. Do not delete or rename the archetype.
 
-Featuring heading
+7. Server-authoritative creation denial
 
-featuringTitleColor
+Every path that can create a recipe instance must enforce new-instance eligibility immediately before mutation. UI hiding is not proof.
 
-color.solid.v1
+Cover at minimum:
 
-Featuring heading colour
+ordinary Verse Creator submission;
 
-contrast checked against W-01
+direct backend create endpoint;
 
-3.3 Meaning of “any valid colour”
+recipe-instance creation service/RPC;
 
-Colour controls must provide:
+compiler invocation from user-supplied recipe identity;
 
-curated recipe swatches for fast use;
+retry/idempotent creation;
 
-a freely editable supported hexadecimal value through the existing solid-colour authority;
+clone/duplicate/fork;
 
-canonical normalization;
+import/restore-as-new;
 
-live local preview when valid;
+migration/upgrade where the retired recipe is the target;
 
-refusal only for malformed values or a real legibility/semantic collision in an actual rendered pairing.
+admin/operator new-instance tooling;
 
-Do not use narrow aesthetic allowlists. A background is not invalid because it is unusual. A title/background pair is invalid when it fails the current measured contrast authority. An accent/background pair is invalid only when the accent no longer performs its actual indicator/focus function. Preserve the current user-friendly Design Studio wording: explain the visible problem and the correction (“This title blends into the background. Choose a lighter or darker title colour.”), not internal terms such as “complete paint”, “contract floor”, coordinates, token ids, or authority keys.
+archetype default resolution;
 
-3.4 Font behavior
+starter/template/blueprint compilation;
 
-Use the existing generic typography.family.v1 control and production font registry whenever possible.
+replay of a previously valid but now-retired creation request.
 
-Every exposed family must be bundled/loaded through approved static font authority. Never accept a URL, CSS string, remote import, or contract-supplied module path.
+Denial semantics
 
-Offer meaningfully distinct approved faces, not five nearly identical sans-serifs.
+Return a stable public-safe typed result using existing error conventions, semantically:
 
-A font must retain legibility at every certified frame and at 200% zoom.
+{
+  "code": "recipe_creation_retired",
+  "message": "This recipe is no longer available for new Verses."
+}
 
-If a suitable already-shipped font is missing from the control registry, add it once to the global static registry with bundle/licensing/load proof; do not create a Showcase-only font loader.
+Do not leak internal flags, stack traces, SQL, catalog bodies or existing instance counts. The denial performs zero Verse, recipe-instance, config, membership, default-binding or outbox write.
 
-Changing a font must not change layout architecture, semantic heading order, tap size, or content bounds.
+Do not silently substitute another recipe. A request for a retired exact recipe must fail explicitly.
 
-3.5 Optional additions — strict justification gate
+Race and replay
 
-The owner permits the executor to add zero to three additional coordinates only when recon proves material creative value and no duplication. Eligible candidates, in order, are:
+Eligibility must be checked within the current canonical creation boundary close enough to the mutation that a stale client cannot race retirement. Existing idempotent replay of a creation completed before retirement may return its original existing result if that is the established safe replay semantic; it must not create a second instance.
 
-Work/plate title font (--disp role), because Work titles are a major gallery voice not covered by the collection-heading controls;
+8. Existing-instance compatibility lane
 
-Story reading font (--read role), because Story prose is a distinct long-form reading role;
+Retirement affects creation, never runtime eligibility of existing rows.
 
-Showcase accent colour (--dot role), because it carries Featured/focus/indicator identity and is already conceptually owner-overridable.
+For each of the four exact recipes, prove with an existing-instance fixture or disposable database row:
 
-For every addition, the report must state:
+exact identity still resolves;
 
-the exact shipped consumers;
+owner/member/public access behavior is unchanged;
 
-why inheritance from a required coordinate would be wrong;
+runtime projection/serialization still works;
 
-its control, base, safety dependency and preview;
+content read/write paths remain available according to existing capabilities;
 
-why it does not mutate content, logic, authority or layout;
+commands and setup surfaces still resolve where previously supported;
 
-the extra preset accounting and tests it introduces.
+Resources and attachments remain accessible under their existing policy;
 
-If that proof is weak, implement exactly the 13 required coordinates. Do not add rail width, canvas width, gutters, breakpoints, plate ratio/radius, reel order, Story height, Featured height, shadow stops, motion, spacing, density, touch size, focus width, scrim strength, line opacity, dim/faint opacity, discussion behavior, visibility, or any content field. Those are deliberately excluded.
+share/deep links still open the same Verse/surface;
 
-4. Contract surface topology
+existing profile/subaccount behavior remains intact;
 
-Recon must map the final polished component tree into a complete ordered Shape Contract. The expected semantic topology is:
+no retirement banner or tombstone replaces the recipe;
 
-Mutable surfaces
+no forced migration, conversion or Design Studio binding occurs;
 
-showcase_shell — S-01;
+no background self-heal rewrites the instance into another recipe.
 
-home_rail — R-01, R-02;
+If any current runtime shares the same catalog lookup used for creation, split new-instance eligibility from existing-instance resolution rather than filtering the recipe out of the resolver entirely.
 
-rail_sections — R-03, R-04, R-05;
+9. Default binding and future policy interaction
 
-wall_canvas — W-01;
+The four retired recipes must never receive a future new-instance default Design Studio binding because they cannot be newly instantiated.
 
-verse_identity — V-01, V-02;
+Existing instances retain any current binding/config/runtime state unchanged.
 
-works_heading — H-01, H-02;
+Do not unbind, suspend or seal anything.
 
-featuring_heading — F-01, F-02.
+Channel Hub, Reader and Showcase default-binding policies must remain exact and atomic.
 
-Protected/preview-only surfaces
+Generic creation proof must show the three flagship recipes remain selectable/creatable and receive their established exact default bindings.
 
-Declare protected surfaces where needed so the Studio composition honestly demonstrates inherited effects and protects important recipe regions. At minimum evaluate:
+A retired-recipe create request must fail before any default-binding or Config Core initialization write.
 
-Work plate/reel;
+10. Part A verification
 
-Work detail and Story;
+Catalog and UI
 
-Series;
+production creation catalog contains the intended active set and none of the four retired recipes;
 
-Artist;
+retired options are absent at all supported viewports and in search/filter/recommendation states;
 
-Studio Materials;
+empty archetype groups do not appear as dead UI;
 
-composer;
+stale direct Creator URL produces a friendly unavailable state and a route back to active choices;
 
-Work discussion;
+keyboard/accessibility scans remain green.
 
-whole composition.
+Backend/adversarial
 
-A protected surface has zero mutable properties. Do not create a fake property just to make the surface appear in the map. Use surfaceOrder from the current supported Shape Contract schema so Studio order matches the polished recipe's information hierarchy.
+direct create for each retired identity: typed denial, zero write;
 
-The contract must use the current production-supported schema version discovered in source. Do not downgrade the schema or mutate frozen predecessor bytes belonging to Channel Hub or Reader.
+client-spoofed active, newInstanceEligible or alias: ignored;
 
-5. Eight-preset program
+wrong casing/alias/version cannot bypass exact retirement;
 
-Create exactly eight real Showcase presets, plus the canonical-base/reference presentation if the generic Studio represents it separately. Eight sits inside the owner's 6–10 range and is enough to prove light/dark, warm/cool, editorial/gallery, and restrained/expressive range without padding the catalog.
+clone/import/migration/default/starter paths cannot bypass;
 
-Use recipe-owned safe copy and ids under the verified Showcase namespace. Working creative directions may be renamed if the production namespace or copy ledger requires it:
+concurrent/replayed attempts create zero new retired instance;
 
-Nocturne Gallery — current graphite/gallery character;
+existing exact instance continues to resolve and mutate normally;
 
-White Cube — cool light exhibition wall;
+generic non-recipe archetype behavior remains unchanged;
 
-Vermilion Salon — warm dramatic red/ink pairing;
+pinned legacy and predefined lanes remain unchanged;
 
-Cobalt Room — deep cool blue exhibition treatment;
+flagship creation/default-binding tests remain green.
 
-Paper Archive — warm light editorial treatment;
+Build/isolation
 
-Moss Atelier — earthy green studio treatment;
+production build still contains runtime code required by existing instances;
 
-Ink Monochrome — strict high-contrast black/white treatment;
+no dead-code cleanup removes retired recipe chunks needed after navigation;
 
-Lilac Exhibition — restrained violet/neutral treatment.
+no runtime import errors from catalog filtering;
 
-Preset rules:
+no new migration unless source recon proves existing durable creation authority cannot enforce retirement. If a migration appears necessary, stop before authoring it and explain why a source policy is insufficient.
 
-each preset accounts for every contract coordinate exactly once using set/inherit according to current schema;
+Expected verdict
 
-no preset changes layout, content, behavior, visibility, authority, media, comments, resources, task celebration, responsive architecture or motion;
+NO_PRODUCTION_DATA_MIGRATION_REQUIRED and NO_EXISTING_INSTANCE_MUTATION_REQUIRED.
 
-font choices come only from the approved static font registry;
+Part B — Recipe-era documentation archive
 
-light presets must derive readable subordinate chrome, borders, dim/faint roles, inputs and focus treatment from approved backgrounds; do not leave dark literal beds under light-polarity ink;
+11. Locate and validate the archive destination
 
-explicit owner title colours remain explicit and are validated against their actual beds;
+Find the established Rora Archives destination from the filesystem, repository documentation or Git remotes. Record:
 
-selection is local preview only and performs zero write;
+absolute path;
 
-Dry-run of every preset performs zero write;
+whether it is inside the same Git worktree, a sibling Git repository, or a plain archive directory;
 
-granular edits/reset/preset-switching remain deterministic after selection;
+applicable AGENTS.md instructions;
 
-all unordered preset pairs must be measurably distinct in semantic coordinate signature and rendered appearance at desktop and phone. Require at least five meaningful coordinate differences per pair unless a stronger existing repository gate applies;
+existing folder taxonomy and naming conventions;
 
-no preset may exist merely to recolour one token;
+writeability and collision status;
 
-every preset clears dependency and contrast checks at every supported frame.
+whether archived content is expected to be committed separately.
 
-Capture a preset coordinate matrix and pairwise distinction matrix in evidence.
+Do not invent a new destination if multiple plausible “rora archive” locations exist. Stop and ask the owner if the destination is absent or ambiguous.
 
-6. Control catalog requirements
+Do not use rm, git clean, reset, checkout, stash, history rewriting, broad globs or a filesystem-wide move.
 
-The generic Design Studio must resolve every coordinate without a Showcase-specific branch in the Studio shell.
+12. Build a pre-move documentation inventory
 
-Reuse color.solid.v1 and typography.family.v1 when their current descriptors satisfy the ledger.
+Walk the active Rora repository documentation tree using rg --files and explicit metadata. Inventory candidate files/directories with:
 
-Add a new global control only if a required property cannot be represented safely by an existing generic kind.
+current path;
 
-Any added control must be generic, statically registered, bounded, accessible, keyboard-operable, reset-capable, and tested with another synthetic/real consumer so it is not a disguised Showcase component.
+type and size;
 
-Recipe-specific labels, help text, surface blurbs, swatches, preset copy and font recommendations belong in recipe-owned copy/catalog data selected by recipe key—not hardcoded into DesignStudioRuntime.
+Git state: tracked, modified, untracked, ignored;
 
-Unknown property/control kinds fail closed before a draft or write.
+owning recipe/system;
 
-No contract-supplied CSS, selector, URL, import path, font stack, arbitrary style object, or renderer module is accepted.
+document class;
 
-Control errors must be plain-language and actionable, preserve the draft, focus the failing control, and link the error summary to it.
+date/phase;
 
-Certify all controls at 1440, 1280, 1024, 768, 390, 320 and 200% zoom, keyboard-only and reduced motion.
+whether superseded;
 
-7. Preview and renderer catalog requirements
+inbound references from source/tests/docs;
 
-Add production-safe Showcase preview/renderer definitions through the existing static registry architecture.
+whether named by a binding certificationRef, release report or operator runbook;
 
-Every mutable surface gets a deterministic production preview that visibly proves every coordinate on that surface.
+proposed destination;
 
-Protected surfaces get a preview where required to demonstrate inheritance and composition honesty.
+move/keep decision and reason;
 
-Add a whole-composition preview that resembles the final polished Showcase hierarchy without importing the production application, fetching real data, recording a view, touching comments, or resolving Resource bytes.
+SHA-256 before move.
 
-Use bounded synthetic-safe fixture identity/content. Never include a real username, Work, Resource URL, private material, discussion, profile, signed URL or production id.
+Do not classify solely by filename. Read enough of every candidate to understand whether it is historical polish or active authority.
 
-Preview construction must invoke zero lazy loaders.
+Candidate archive classes
 
-Literal loader maps must use static specifiers; a contract value may select a registered key but may never supply an import path.
+Archive completed recipe-era material such as:
 
-Loading one selected preview should load only its sanctioned lazy chunk(s), not all Showcase previews.
+recipe recon packets whose recommendations are already implemented/superseded;
 
-Fixture/harness definitions remain outside production inputs.
+UI/UX redesign, reconstruction and realignment briefs;
 
-The production registry must not import synthetic DS-RP/harness preview modules.
+owner polish Round 1/2/3/etc. execution briefs and reports;
 
-Previews must make invalid contrast apparent but must not apply an invalid value to a way that destroys the inspector's usability.
+responsive-parity and visual-correction reports tied to completed polish;
 
-Every declared coordinate must change the intended specimen and nothing outside its declared reach.
+one-off recipe bug investigation/fix/closure reports from the polish era;
 
-Record a coordinate → control → preview → runtime-consumer coverage table. Missing any link is a phase failure.
+old profile-overlay or recipe-component design blueprints superseded by shipped truth;
 
-8. Semantic runtime projection
+standalone HTML design artifacts for completed recipe redesigns;
 
-Create or extend the recipe-owned Showcase presentation projection using the same architecture proven by Channel Hub and Reader.
+screenshot/evidence directories, viewport matrices, accessibility captures, CSV signatures and comparison artifacts tied to those completed phases;
 
-Required behavior
+obsolete handoff copies and duplicated pasted reports stored under docs;
 
-The generic Design Studio and Config Core own persistence; Showcase owns only semantic-to-renderer token mapping.
+documentation for the newly retired recipes that is purely historical build/polish evidence and not required to support their live runtime.
 
-Project semantic values into a namespaced Showcase token layer (choose a collision-free prefix verified in source) and bridge those tokens into the existing --bg, --wall, --gal, --nav, or narrower final roles.
+Keep active
 
-Do not persist CSS variable names, CSS strings, selectors, gradients, font stacks or component details in Config Core.
+Do not move these merely because they are Markdown:
 
-A clean but exactly bound Showcase must project all frozen contract base values, not an empty delta. Bound-clean must be visually identical to the accepted pre-binding polished Showcase.
+AGENTS.md;
 
-An unbound, suspended, wrong-hash, wrong-version, deprecated, test-only, foreign-recipe or otherwise ineligible instance must receive no Showcase Design Studio projection and no binding marker. Its current CSS literals/fallbacks continue to render the accepted base.
+current Variant Layer context, blueprint and DECISIONS.md;
 
-Preset or custom overrides project only after exact contract/binding/config/revision validation.
+canonical architecture specifications used by current code;
 
-Unknown values fail closed; no partial token application.
+current Config Core, Design Studio, binding lifecycle/operator and default-binding authorities/runbooks;
 
-Responsive consumers share the same semantic coordinates. Do not create breakpoint-specific values unless the owner ledger explicitly names them (it does not).
+migration application/runbooks and production health documents;
 
-Derived neutral ink, borders, hover, input beds and focus treatment may be generated from an approved background through one reviewed deterministic rule when necessary for accessibility. Document the derivation and prove it reproduces current base values closely enough to cause no visual regression.
+exact frozen Shape Contract/source files;
 
-Explicit title colours are not silently replaced unless the existing contrast authority refuses them before Apply.
+current final flagship certification/activation handoffs still needed for live operation;
 
-Required reach audit
+next-phase Command Panel V2, Creator V2, layout, main-app, Admin and final-certification work;
 
-Before finalizing, inspect every consumer of the existing typography roles (--gal, --disp, --nav, --read, --serif, --mono, --ui) and background roles. The new mappings must neither under-apply nor accidentally repaint unrelated recipe regions. Add narrower tokens where one current role now contains multiple owner semantics.
+active security/privacy/accessibility policies;
 
-The runtime projection must not alter:
+files read directly by tests, builds, scripts or packaging unless the dependency is intentionally and safely updated;
 
-Work media pixels/crops/scrim geometry;
+docs/parking*.md, owner notes or unrelated worktree files unless they unambiguously meet the owner’s archive rule;
 
-Work content, Story, credits, materials, view count or comment data;
+anything whose purpose cannot be determined confidently.
 
-capabilities or buttons;
+Compact-authority rule
 
-rail/reel/layout geometry;
+For each completed flagship recipe, the active tree may retain one compact current authority/handoff document if needed by production operations, frozen binding lifecycle, migration application or upcoming layout work. Intermediate polish/rebuild evidence should move. Do not retain dozens of historical files solely because one final report links to them; repair the link or point it through the archive index.
 
-task celebration;
+Checkpoint B
 
-touch/focus/reduced-motion floors.
+Before moving, create a machine-readable and human-readable move plan. Continue automatically only when:
 
-9. Contract construction, freeze and registry lifecycle
+every candidate has a deterministic destination;
 
-Build the first real Showcase Shape Contract from post-polish truth.
+no destination collision exists;
 
-Reconcile exact archetype, recipe key/version, supported presentation capability version, current Shape Contract schema version, renderer/preview keys, property definitions, scopes, applicability, bases, dependencies, presets and surfaceOrder.
+active dependencies are identified;
 
-Canonicalize with the existing shared authority.
+no canonical/next-phase authority is accidentally selected;
 
-Freeze the contract and derive its deterministic SHA-256 digest.
+all dirty/untracked files have explicit ownership;
 
-Mirror bytes only where current repository architecture still requires mirrored contract sources; prove exact byte/hash parity. Prefer the current single shared authority and do not introduce a third copy.
+the archive destination is verified.
 
-Register the exact frozen contract in the production source registry as canonical-eligible and new-instance-eligible only after all pass gates clear.
+13. Archive taxonomy
 
-Preserve Channel Hub and Reader frozen bytes, hashes, registry resolution and recipe isolation.
+Follow existing Rora Archives conventions. If the archive has no finer established taxonomy, use a reversible structure equivalent to:
 
-A Showcase instance resolves only the exact Showcase identity/version/hash. No nearest-version, first-recipe, archived, synthetic, wrong-archetype, or fallback resolution.
+Rora Archives/
+  recipe-era-2026/
+    channel-hub/
+      recon/
+      design-and-polish/
+      fixes-and-closures/
+      evidence/
+    reader/
+      recon/
+      design-and-polish/
+      fixes-and-closures/
+      evidence/
+    showcase-wall/
+      recon/
+      design-and-polish/
+      fixes-and-closures/
+      evidence/
+    retired-recipes/
+      discovery-loop/
+      collection-atlas/
+      hearth/
+      open-hours/
+    cross-recipe/
+      responsive-and-accessibility/
+      profile-and-subaccount/
+      shared-fixes/
+    manifests/
 
-Registration is source authority, not instance activation. Do not stamp any real runtime_flags.designStudio binding in this execution.
+Preserve meaningful relative grouping. Do not flatten hundreds of similarly named reports into one folder.
 
-A test-owned exact binding may be used in fixtures/in-memory/disposable proof only; it must not leak into production bundles or data.
+Use stable filenames. Resolve duplicate basenames by preserving source subpaths or adding a deterministic phase/date prefix—not (1), copy, final-final, or random suffixes.
 
-If any canonical bytes change after initial freeze, increment/reseal according to the existing lifecycle rather than silently changing a published digest. Since no real Showcase binding exists yet, document whether this is the initial contract or a pre-activation successor.
+14. Safe move procedure
 
-Design Studio persistence remains Config Core's existing typed presentation override region with CAS, idempotency, revision history, outbox/invalidation and current-rule rollback. No Showcase table/column/index/RLS/policy/migration is authorized for visual state.
+Same Git worktree
 
-10. Apply, reload, rollback and invalidation
+Use git mv for tracked files/directories. Preserve unrelated dirty changes. Do not stage or commit broadly.
 
-Exercise Showcase through the real generic Studio flow:
+Sibling archive repository
 
-server owner descriptor
-  → private Bootstrap with exact binding
-  → frozen Showcase contract + previews + controls + presets
-  → local validated draft
-  → zero-write Dry-run
-  → explicit Review and confirmation
-  → one Config Core CAS/idempotent Apply
-  → existing invalidation
-  → close Studio + reload same deep Verse URL once
-  → canonical Showcase projection after reload
+For each tracked/untracked item:
 
-Required result matrix:
+copy bytes to the verified archive destination;
 
-Outcome
+verify file count, byte size and SHA-256;
 
-Write
+only after verification, remove the source through a recoverable Git-aware operation;
 
-Close/reload
+record source repository/HEAD/path and destination repository/path;
 
-Draft
+do not commit or push either repository unless separately authorized.
 
-Dry-run success
+Never delete the source first. Never overwrite an existing destination with different bytes. Identical duplicates may be deduplicated only when the manifest records both original paths and the shared digest.
 
-0
+Directories and evidence
 
-never
+Move an evidence directory as one unit when its index/report and artifacts form one proof set. Verify:
 
-preserved
+pre/post file counts;
 
-Apply accepted
+total byte counts;
 
-1
+per-file or manifest hash coverage;
 
-close + same deep URL reload exactly once
+no symlink escapes;
 
-clears after canonical result
+no production secrets, .env, database dumps, credentials or signed URLs are being transferred.
 
-Apply replayed
+If historical evidence contains secrets or live private data, stop and report it; do not casually copy it into another repository.
 
-0 additional
+15. Archive manifests and discoverability
 
-close + same deep URL reload exactly once
+Create one durable archive manifest in Rora Archives and one compact pointer/index in active Rora docs.
 
-clears after canonical result
+Archive manifest fields
 
-validation/contrast/dependency refusal
+For every moved item record:
 
-0
+original repository and baseline HEAD;
 
-never
+original path;
 
-preserved
+archive path;
 
-stale revision/binding/conflict
+recipe/system;
 
-0
+category;
 
-never; offer explicit reload path
+date/phase if known;
 
-preserved
+SHA-256;
 
-offline/network/server failure
+byte size;
 
-0
+Git status at move time;
 
-never
+reason archived;
 
-preserved
+known replacement/current authority;
 
-failed transaction
+inbound references repaired or intentionally historical.
 
-0 partial
+Prefer JSON or CSV for machine use plus a concise Markdown index for humans.
 
-never
+Active pointer
 
-preserved
+Leave one small document, following current docs naming conventions, that explains:
 
-The post-Apply behavior must reuse the existing recipe-agnostic host callback introduced for Reader. Do not add a Showcase window.location.reload() branch. Prove duplicate accepted/replayed callbacks cannot trigger a second reload and that path/query/hash remain identical.
+recipe-era implementation/polish history moved to Rora Archives;
 
-Rollback must revalidate current Showcase binding, contract, semantic and contrast rules. It must fail closed if the current contract cannot safely realize the historical presentation. Existing history/outbox ownership remains unchanged.
+archive root and manifest location;
 
-11. Authority, security and adversarial requirements
+the three active flagship recipes;
 
-Prove at minimum:
+the four creation-retired recipes;
 
-unauthenticated, inactive, nonmember, ordinary member, moderator, delegated role, owner spoof and client role labels cannot obtain the owner Studio command or Bootstrap;
+where current Variant Layer/Design Studio/next-phase authority remains.
 
-only the exact active Verse owner with active membership and active exact Showcase instance/binding can enter;
+This pointer replaces scattered historical breadcrumbs; do not leave a stub at every old path unless a runtime/test/immutable audit reference truly requires it.
 
-predefined, archived, suspended, wrong-recipe, wrong-version, wrong-hash, missing-instance, test-only, deprecated and unbound cases fail closed without contract/content leakage;
+Certification references
 
-a browser-supplied binding, recipe key, actor id, capability or contract body grants nothing;
+Search for final binding certificationRef strings and operational docs pointing to moved paths. Production metadata is immutable under this brief. Preserve traceability by mapping the exact old path to the new archive path in the manifest. Do not edit sealed binding JSONB or historical audit rows.
 
-unknown surface/property/control/preset/font/colour keys write nothing;
+16. Reference and link repair
 
-malformed hex, arbitrary CSS, URL, selector, font URL, module path and oversized payload write nothing;
+After moves:
 
-a Channel Hub or Reader binding/contract/preset cannot resolve for Showcase, and Showcase cannot resolve for them;
+update active Markdown links to archive locations when the archive is link-addressable under repository conventions;
 
-preview fixtures perform no network, Resource, comment, view-counter, profile or Config Core operation;
+update active indexes and “read next” chains;
 
-design values cannot reveal buttons, change capabilities, enable discussion, change visibility, attach materials, edit Work content, move layout or alter touch/reduced-motion safety;
+update source/test fixture paths only when the artifact genuinely remains required and the new location is a supported input;
 
-stale CAS, idempotency mismatch and concurrent Apply have the established one-winner semantics;
+remove references to superseded briefs from current onboarding/context packets when a current authority replaces them;
 
-failed Apply has no partial config/history/event/runtime state;
+preserve historical content bytes; do not rewrite old reports just to make them sound current;
 
-unbound runtime projection is absent.
+run a docs link/reference scan for missing local targets;
 
-Public-safe errors only. No stack, SQL, raw contract body, Resource path, private identifier or internal authority detail reaches the client.
+use rg to prove no active path references a moved nonexistent location without a manifest mapping;
 
-12. Three-pass execution
+prove builds/tests do not depend on archived evidence.
 
-Run continuously. Emit a concise Checkpoint A/B/C update in the report/evidence, but continue automatically when the gate passes. Stop and ask the owner only if a required choice would expand architecture, mutate production, alter an already-bound frozen contract, or conflict with another owner's dirty changes.
+Do not turn Rora Archives into a runtime/build dependency. Product code must not import from it.
 
-Pass 1 — Recon, exact ledger and catalog foundation
+17. Part B verification
 
-Tasks:
+Prove:
 
-classify the dirty worktree and record file ownership; preserve all unrelated owner changes;
+every planned item exists at its archive destination;
 
-build a pre-edit authority/integration map from contract to registry to control/preview/preset catalogs to Config Core to runtime renderer;
+every source item selected for move is absent from the active tree only after byte/hash verification;
 
-capture current computed base values and typography/background consumer reach at all seven targets;
+file counts and hashes reconcile;
 
-finalize the exact 13-coordinate ledger and decide, with evidence, whether zero to three optional coordinates qualify;
+no file was lost, truncated or overwritten;
 
-define complete ordered mutable/protected surfaces;
+active docs now contain no orphaned recipe-polish/evidence directories outside explicit keep decisions;
 
-verify/reuse controls or add the narrow generic catalog extension;
+canonical architecture, decisions, migrations, current flagship operations and next-phase briefs remain active;
 
-implement static production preview/renderer entries and deterministic safe Showcase specimens;
+no broken local links in the active documentation set, except explicitly catalogued immutable historical references;
 
-author the eight-preset semantic matrix without freezing yet;
+no source/test/build/package import broke;
 
-add coverage ledgers and contract/catalog unit tests.
+git diff --check passes in each touched repository;
 
-Checkpoint A exit: every coordinate has one owner, one control, one base, one preview, one runtime consumer, one validation/dependency rule and eight-preset accounting; no layout/logic/content coordinate exists; no missing control/preview remains; no conflicting dirty-path owner is touched.
+no secrets/private production data were introduced into archives;
 
-Pass 2 — Runtime projection, contract freeze and generic ingestion
+no commit/push/deploy occurred.
 
-Tasks:
+The final report must include the counts:
 
-implement namespaced semantic projection and narrow CSS-role bridges while preserving exact unbound/current base;
+candidates inspected
+files kept active
+files moved
+directories moved
+total archived bytes
+links repaired
+historical references mapped
+collisions/deduplications
+uncertain files left untouched
 
-derive accessible subordinate chrome from approved backgrounds where necessary;
+Combined certification
 
-build and freeze the real Showcase Shape Contract;
+18. Two-part execution order
 
-derive and verify the deterministic digest and mirrors;
+Run continuously in this order.
 
-register the exact contract and Showcase recipe copy/presets/previews in production source;
+Internal Part 1 — Recipe retirement
 
-materialize a test-owned exact binding through the generic Design Studio—no Showcase-specific Studio branch;
+recon exact identities and the full creation/runtime graph;
 
-exercise all coordinates, resets, presets, Dry-run, Apply/replay/conflict/failure, runtime result and recipe-agnostic reload convergence;
+implement canonical source-owned creation retirement;
 
-exercise current-rule rollback and registry isolation;
+filter every forward-facing catalog/Creator path;
 
-reseal only if certification discovers genuine pre-activation contract incompleteness.
+enforce server-authoritative denial across direct/bypass paths;
 
-Checkpoint B exit: exact registry resolution; all controls and previews ingest; all eight presets expand; bound-clean emits the full canonical base; unbound emits nothing; accepted Apply persists once and reloads once; no production row or migration changed.
+prove existing-instance compatibility;
 
-Pass 3 — Certification, isolation and activation handoff
+prove flagship creation/default-binding and legacy/predefined isolation;
 
-Tasks:
+write Checkpoint A results.
 
-certify base, all eight presets and representative granular edits at 1440, 1280, 1024, 768, 390, 320 and 200% zoom;
+Do not start document movement until Part 1 tests are green. The documentation archive must describe the actual final retirement implementation, not a plan that later changed.
 
-prove keyboard, focus, error-summary targeting, reduced motion, no horizontal overflow, no clipped controls and zero serious/critical axe findings;
+Internal Part 2 — Documentation archive
 
-prove every coordinate changes the intended real Showcase specimen and survives an Apply/reload in the production-shaped harness;
+verify Rora Archives destination and instructions;
 
-run preset pairwise semantic/rendered distinction evidence at desktop and phone;
+inventory/classify all active docs/evidence candidates;
 
-run full Showcase logical/browser regressions, Design Studio/Config Core/binding/registry suites, and Channel Hub/Reader isolation regressions;
+write pre-move plan and Checkpoint B;
 
-run production build, lint, syntax, diff check, lazy-chunk proof and synthetic/harness marker scan;
+perform verified moves;
 
-verify no preview/harness/synthetic fixture enters dist and unbound/unrelated recipes do not load Showcase Studio preview chunks;
+create manifests and active pointer;
 
-produce the final report, evidence index, exact canary commands and rollback handoff—commands documented only, not executed.
+repair references;
 
-Checkpoint C exit: SCOPED_GREEN / SHOWCASE_DESIGN_STUDIO_READY_FOR_CANARY, or a precise non-green verdict naming the failed gate. “Mostly green” is not a verdict.
+run combined regression/build/docs checks;
 
-13. Required verification floor
+produce the final report.
 
-Run the repository's exact current commands discovered in recon. At minimum cover:
+19. Required combined regression floor
 
-Showcase
+Discover exact current commands from source. At minimum run:
 
-all existing Showcase backend contracts and disposable PostgreSQL proofs;
+recipe catalog/taxonomy/compiler/Creator contracts;
 
-the complete 130-test Showcase browser/polish floor;
+recipe-instance creation/idempotency/atomic creation proofs;
 
-Work adapter/metadata/wiring/command/catalog compiler/runtime contracts;
+default-binding policy and creation proofs for Channel Hub, Reader and Showcase;
 
-discussion and view-count separation;
+a retired-recipe denial matrix for all four identities and all bypasses;
 
-Resource Core behavior used by Studio Materials;
+existing runtime contracts for Discovery Loop, Collection Atlas, Hearth and Open Hours;
 
-new Showcase Design Studio contract, registry, preset, preview, runtime and Apply tests.
+Resource, membership, command and share/deep-link contracts used by those recipes;
 
-Design Studio and Config Core
+pinned legacy and predefined isolation tests;
 
-contract schema/canonicalization/hash/mirror tests;
+frontend Creator browser tests at 1440, 1024, 768, 390, 320 and 200% zoom;
 
-production registry and isolation;
+stale direct-link and typed-unavailable UX;
 
-control/preview/renderer/preset catalogs;
+production build, lint, backend syntax and scoped/full git diff --check;
 
-authority/Bootstrap/target/Resource/dry-run/Apply/rollback;
+docs link/reference checker and archive hash reconciliation;
 
-CAS/idempotency/concurrency/failed-transaction proofs;
+production bundle check proving existing retired-recipe runtime modules remain available while their Creator/catalog entries are absent.
 
-recipe-agnostic post-Apply convergence;
+If current coverage for an existing retired recipe is weak, add characterization tests before changing the catalog. Do not assume “code still exists” proves runtime safety.
 
-production bundle isolation and lazy loading.
+20. Security and adversarial matrix
 
-Adjacent recipes
+Scenario
 
-Channel Hub exact contract/registry/runtime/preset/Apply floors;
+Required result
 
-Reader exact contract/registry/runtime/preset/Apply/reload floors;
+ordinary user selects retired recipe
 
-global Command owner descriptor floors;
+option absent
 
-shared verseTaskCelebration contract.
+stale client submits retired exact key
 
-Browser/evidence matrix
+typed denial, zero write
 
-base plus all eight presets at desktop 1440 and phone 390;
+attacker spoofs recipe lifecycle flags
 
-base composition at all seven targets;
+ignored; server source truth wins
 
-every mutable surface/control at least once;
+alias/case/version manipulation
 
-invalid colour pair, malformed hex, reset, preset switch, review, accepted Apply, replay, conflict, offline, authority loss;
+cannot bypass exact retirement
 
-200% zoom, reduced motion, keyboard-only, focus containment/return and axe.
+direct RPC/service call
 
-Assertions alone do not certify the phase. Capture screenshots, computed-style/token signatures, request/write counts, preset matrices and negative-security results.
+denied before mutation
 
-14. Performance and bundle budgets
+clone/import/migrate into retired recipe
 
-unbound Showcase: no Design Studio command, Bootstrap, contract materialization, runtime token stamp or Showcase preview chunk;
+denied before mutation
 
-registry construction: zero preview loader invocation;
+archived recipe used as archetype default
 
-one selected preview: only the sanctioned lazy preview chunk(s);
+fails closed; no silent replacement
 
-no per-property, per-font, per-swatch, per-preset, per-plate, per-Work, per-comment, per-Resource or per-render request;
+existing retired-recipe Verse opens
 
-no polling or heartbeat;
+works normally
 
-entering Studio after server descriptor: one bounded Bootstrap through the existing boundary;
+existing owner edits content
 
-Dry-run: one request, zero write;
+existing authority works normally
 
-Apply: one canonical mutation attempt plus established post-commit invalidation/reload—no cascading recipe fetches added by this integration;
+existing share/deep link
 
-Showcase wall/runtime request counts remain at their accepted bounds outside the explicit reload;
+resolves normally
 
-production build contains real Showcase contract/catalog/runtime code and sanctioned lazy previews, but no synthetic contract, fixture identity, harness app, evidence asset or test-only binding.
+recipe retirement accidentally hides runtime resolver
 
-15. Migration and deployment verdict
+test fails; implementation is non-green
 
-Expected Design Studio verdict: NO_NEW_MIGRATION_REQUIRED. Visual overrides already belong to Config Core. If recon claims a migration is needed for Design Studio, stop before authoring it and prove why existing Config Core cannot own the value.
+archived docs contain credentials/private data
 
-The two existing Showcase SQL files are separate recipe release prerequisites. Report each as:
+stop before transfer
 
-applied and verified;
+archive destination collision
 
-authored/proven but unapplied;
+do not overwrite; resolve explicitly
 
-absent/superseded; or
+broad glob selects active architecture
 
-unknown because production inspection was not authorized.
+classification gate refuses move
 
-Do not conflate a green Design Studio source certification with a deployed/comment-writable/edit-writable Showcase.
+archive move fails mid-batch
 
-No commit, push, deploy, live migration, live binding, seal, rotation, default-binding mutation, mass binding, backfill or production data read/write is authorized by this brief unless the owner separately supplies explicit authority during execution.
+preserve verified results, stop, report exact partial state; never delete unverified source
 
-16. Exact post-execution canary handoff to document
+21. Files and systems forbidden from broad modification
 
-The report must state the frozen digest and give exact commands using the existing operator, but must not execute them. Use one owner-selected Showcase Verse id later.
+Unless a bounded hunk is proven necessary for retirement projection or link repair, do not alter:
 
-Document:
+Config Core persistence/history/outbox/rollback;
 
-load the intended production environment through the repository's established secure method;
+frozen Channel Hub, Reader or Showcase Shape Contracts/hashes;
 
-inspect --verse-id <SHOWCASE_CANARY_ID>;
+Design Studio binding lifecycle or operator;
 
-dry-run bind to the exact certified hash;
+existing recipe runtime/business logic;
 
-reviewed bind --confirm, producing TESTING;
+recipe database schemas/data;
 
-post-bind inspect and live owner/non-owner checks;
+Resource Core storage/visibility/moderation;
 
-open Studio and verify exact surface/control/preset counts;
+permissions/role vocabulary;
 
-preview all eight presets and representative granular edits;
+predefined Verse behavior;
 
-Dry-run and Apply; verify close + same deep URL reload once and persistence after a second manual reload;
+pinned-legacy compatibility;
 
-verify existing Work/Series/Artist/Materials/discussion/view behavior remains correct;
+Command Panel V2 or Creator V2 future architecture beyond removing retired options from current creation;
 
-seal with certification/release references only after owner approval;
+unrelated owner notes/parking files;
 
-on canary failure in TESTING, use canonical unbind with a bounded reason; never edit JSONB directly.
+Git history, branches, tags or remotes.
 
-After a successful canary, a separate fleet/default activation execution inventories all eligible Showcase instances, binds/seals them idempotently, and adds/proves the exact server-owned future-instance default binding atomically in the generic creation path. Do not pre-approve those writes here.
+Do not opportunistically refactor retired recipes. Their runtime is preservation-only in this execution.
 
-17. Final report requirements
+22. Final report
 
-Produce one closure report containing:
+Create one report containing:
 
-executive verdict;
+combined verdict;
 
-baseline HEAD and dirty-worktree ownership;
+baseline branch/HEAD and dirty-worktree ownership for both Rora and Rora Archives;
 
-mandatory sources read;
+exact verified four-recipe identity table;
 
-pre-edit authority/integration map;
+pre-edit creation/runtime graph;
 
-final surface and coordinate ledger, including optional-addition justifications or explicit none;
+canonical retirement authority and all consumers;
 
-exact base values and runtime reach;
+UI/API/compiler/clone/import/migration/default-binding disposition;
 
-control/preview/renderer/payload catalog entries;
+existing-instance compatibility evidence per recipe;
 
-eight-preset value and pairwise matrices;
+flagship/legacy/predefined regression results;
 
-Shape Contract version, canonical bytes/digest and registry resolution;
+migration verdict and explicit no-production-row-mutation proof;
 
-bound-clean, unbound and wrong-binding runtime proofs;
+archive destination topology;
 
-Apply/reload/rollback result matrix;
+complete keep/move classification summary;
 
-security/adversarial matrix;
+manifest/index paths;
 
-browser/accessibility/performance/bundle evidence index;
+counts and byte/hash reconciliation;
 
-complete tests and counts;
+broken-link/reference results;
 
-migration-state classification for both existing Showcase SQL files;
+files changed in each repository;
 
-files changed;
+tests and exact counts;
 
 fixed / partially fixed / deferred / residual-risk / audit-mismatch classification;
 
-exact unexecuted canary commands;
+no-delete/no-commit/no-push/no-deploy/no-live-data-mutation statement;
 
-explicit no-commit/no-push/no-deploy/no-live-mutation statement.
+post-execution active roadmap.
 
-The report must distinguish:
+Use one of these exact verdicts:
 
-source registered from instance bound;
+GREEN / RETIRED_RECIPE_AND_DOC_ARCHIVE_COMPLETE
 
-TESTING from SEALED;
+PART_A_GREEN / DOCUMENT_ARCHIVE_BLOCKED
 
-contract frozen from deployed;
+NON_GREEN / EXISTING_RUNTIME_REGRESSION
 
-Design Studio certified from full Showcase release-ready;
+NON_GREEN / CREATION_BYPASS_REMAINS
 
-required completion work from optional product follow-ups.
+another precise non-green blocker if necessary.
 
-18. Definition of done
+Do not call it GREEN merely because the four Creator cards disappeared.
 
-This execution is GREEN only if all are true:
+23. Definition of done
 
-final ledger contains the 13 owner-required coordinates plus no more than three justified additions;
+Part A
 
-all properties are Verse-scoped appearance only;
+exact identities for Discover, Collector, Hearth and Open Hours are proven;
 
-complete ordered mutable/protected surfaces exist;
+one canonical source-owned creation-retirement policy covers exactly those four;
 
-every property resolves to one generic safe control;
+all four are absent from every new-creation/discovery surface;
 
-every property has a deterministic production-safe preview and intended runtime consumer;
+every authoritative direct creation/bypass path refuses them with zero write;
 
-exactly eight real Showcase presets account for every coordinate and are pairwise distinct;
+clone/import/migration/default/starter paths cannot instantiate them;
 
-current polished base is unchanged when unbound and visually identical when bound-clean;
+existing instances of all four continue functioning unchanged;
 
-exact frozen contract hash resolves only for gallery_showcase.showcase_wall v1;
+no existing row, binding, config, content or status changed;
 
-generic Studio ingests the contract without Showcase-specific shell logic;
+Channel Hub, Reader and Showcase creation/default binding remain green;
 
-Dry-run is zero-write; Apply is CAS/idempotent and atomic;
+pinned legacy, predefined and generic archetype behavior remain unchanged;
 
-accepted/replayed Apply closes and reloads the same deep URL exactly once;
+no runtime source was deleted.
 
-rollback revalidates current Showcase rules;
+Part B
 
-Channel Hub and Reader contracts/hashes/runtime remain green;
+verified Rora Archives destination is used;
 
-no content, authority, layout, Resource, discussion, view or task-celebration semantics changed;
+every candidate was read/classified before movement;
 
-accessibility, responsive, performance and bundle gates pass;
+completed recipe polish/rebuild/fix/evidence clutter is moved;
 
-no production mutation occurred;
+active architecture, operations and next-phase docs remain;
 
-final report gives an exact canary handoff.
+archive manifest maps every original path to destination and hash;
 
-If a required item fails, do not freeze/register a knowingly incomplete contract and do not label the phase green.
+active pointer/index exists;
 
-19. What remains after this brief
+file/byte/hash reconciliation passes;
 
-If this execution ends GREEN, no further Showcase contract-design or UI-polish phase should be necessary. The remaining work is operational activation:
+no document/evidence was lost or overwritten;
 
-review and apply the two existing Showcase migrations if production inspection confirms they remain unapplied;
+active references are repaired or explicitly mapped;
 
-commit/push and deploy the complete Showcase + Design Studio release through the normal pipeline;
+build/tests do not depend on Rora Archives;
 
-bind one owner-selected Showcase canary into TESTING with the exact frozen hash;
+no secrets/private production data moved;
 
-live-certify controls, previews, all eight presets, Apply/reload persistence and ordinary Showcase logic;
+no commit, push or deploy occurred.
 
-seal the canary;
+24. What remains afterward
 
-inventory, bind and seal the remaining eligible Showcase instances;
+Once this execution is GREEN, the active recipe-development era is closed. The active product set is:
 
-deploy/prove the exact future-instance default-binding policy so new Showcase Verses are born with the certified binding in TESTING (not automatically SEALED before live truth is known);
+Channel Hub — communities and communication;
 
-monitor typed Apply failures, contrast refusals, registry mismatch, discussion writes, Work mutation outcomes and runtime projection after release.
+Reader — publishing and long-form work;
 
-These are optional later product improvements, not blockers to this Design Studio integration unless the owner changes scope:
+Showcase Wall — visual work and portfolios.
 
-Works-reel behavior at 25+ Works;
+The next roadmap becomes platform-level work:
 
-anonymous public discussion reads;
+two additional layout arrangements for each flagship recipe;
 
-comment edit/delete and descriptor-driven in-thread moderation;
+Command Panel V2;
 
-revisiting the floating task-bubble reserved band.
+Verse Creator V2;
 
-Once the operational activation list is complete, Showcase Wall joins Channel Hub and Reader as the third finished, Design-Studio-enabled proof recipe.
+main Rora reconciliation with the Self-Verse/Variant Layer;
 
-20. Final stop statement template
+Admin Panel alignment;
 
-SHOWCASE DESIGN STUDIO [GREEN / NON-GREEN]. The polished gallery_showcase.showcase_wall v1 recipe [has / has not] been represented by an exact frozen Shape Contract with [N] Verse-scoped visual coordinates across [N] ordered surfaces, eight real presets, complete generic control/preview/runtime ingestion, Config Core Dry-run/Apply/rollback, and recipe-agnostic post-Apply reload certification. The exact digest is [hash]. No real Verse was bound or sealed, no migration was applied, and no deployment/commit/push occurred. The next authorized action is [one real Showcase canary / named blocker].
+final MVP certification, deployment hardening and user release.
 
+The four retired recipes remain recoverable showpieces and supported existing experiences. Re-enabling one later is a separate explicit product decision requiring source eligibility review and current runtime certification—not reconstruction from deleted code.
+
+25. Final stop statement template
+
+RORA RETIRED-RECIPE AND DOCUMENT ARCHIVE [VERDICT]. The exact recipes [identities] are creation-retired through [canonical authority]: they are absent from all new-Verse surfaces and every authoritative creation path rejects them with zero write, while all existing instances remain unchanged and functional. [file count] historical recipe-era files and [directory count] evidence directories totaling [bytes] were moved to [archive root], with original paths and SHA-256 digests recorded in [manifest]. No recipe/runtime source or production row was deleted, no existing Verse was archived, and no commit/push/deploy/live-data mutation occurred. The active MVP recipe set is Channel Hub, Reader and Showcase Wall; the next phase is [next platform phase].

@@ -21,7 +21,7 @@
 // write only; reads always come from live rows by verseId.
 //
 // See: docs/blueprint.md §5.2.2 + §6.2 · docs/parkingLot.md §7 + §8
-//      docs/reports/self-verse-recipe-construction/phase-03-hearth-core-report.md
+//      docs/RECIPE_ERA_ARCHIVE.md (manifest maps the historical Hearth report)
 
 import { logger } from "../../shared/logger.js";
 import * as model from "./ambientRoomStateModel.js";

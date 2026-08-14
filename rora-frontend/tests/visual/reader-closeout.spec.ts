@@ -18,7 +18,7 @@ import {
 } from "./reader-closeout.fixture";
 
 const EVIDENCE = path.resolve(
-  "../docs/reports/self-verse-variant-layer/reader/reader-closeout-evidence",
+  "./test-results/recipe-era/self-verse-variant-layer/reader/reader-closeout-evidence",
 );
 fs.mkdirSync(EVIDENCE, { recursive: true });
 

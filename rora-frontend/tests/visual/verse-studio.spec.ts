@@ -1,4 +1,5 @@
 import { expect, Page, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 import { mockAuthenticatedApi, waitForAppReady } from "./helpers";
 
 const SUPPORT = {
@@ -89,40 +90,40 @@ function recipe(overrides: Record<string, unknown>) {
 }
 
 function catalogFixture() {
-  const hearth = recipe({
-    key: "hearth",
-    userFacingName: "Hearth",
-    shortDescription: "A warm room with mood, prompt, and presence.",
-    productPromise: "A single inhabited room with mood and traces.",
-    capabilities: ["promptEngine", "ambientMood", "presenceTraces", "dropsPins", "moderation", "analytics", "designControls", "commandPanelSetup"],
-    supportSystems: support(["promptEngine", "ambientMood", "presenceTraces", "dropsPins", "moderation", "analytics", "designControls", "commandPanelSetup"]),
-    visual: { accent: "#e8a24a", swatch: { primary: "#e8a24a", surface: "#000", rail: "#0c0d11" } },
+  const reader = recipe({
+    key: "reader",
+    userFacingName: "Reader",
+    shortDescription: "A focused home for publishing and long-form work.",
+    productPromise: "Readers can enter an intentional body of work and keep reading.",
+    capabilities: ["promptEngine", "archive", "moderation", "analytics", "designControls", "commandPanelSetup"],
+    supportSystems: support(["promptEngine", "archive", "moderation", "analytics", "designControls", "commandPanelSetup"]),
+    visual: { accent: "#c2a35e", swatch: { primary: "#c2a35e", surface: "#000", rail: "#0c0d11" } },
     variants: [
-      { key: "cozy", label: "Cozy", userFacingName: "Cozy", useCase: "Warm always-on room.", bestFor: "Small groups.", defaultMode: "intimate", defaultStarter: "cozy_hearth", designDefaults: { palette: "ember", surface: "black" }, visual: { accent: "#e8a24a" } },
+      { key: "publication", label: "Publication", userFacingName: "Publication", useCase: "Long-form publishing.", bestFor: "Writers and editorial teams.", defaultMode: "standard", defaultStarter: "publication", designDefaults: { palette: "ember", surface: "black" }, visual: { accent: "#c2a35e" } },
     ],
-    modes: [{ key: "intimate", label: "Intimate" }],
-    starters: [{ key: "cozy_hearth", label: "Cozy Hearth", userFacingName: "Cozy Hearth", shortDescription: "Mood, prompt, and first trace.", roomCount: 0, channelCount: 0, rooms: [] }],
-    defaultVariant: "cozy",
-    defaultMode: "intimate",
-    defaultStarter: "cozy_hearth",
+    modes: [{ key: "standard", label: "Standard" }],
+    starters: [{ key: "publication", label: "Publication", userFacingName: "Publication", shortDescription: "A first reading collection.", roomCount: 0, channelCount: 0, rooms: [] }],
+    defaultVariant: "publication",
+    defaultMode: "standard",
+    defaultStarter: "publication",
   });
 
-  const openHours = recipe({
-    key: "open_hours",
-    userFacingName: "Open Hours",
-    shortDescription: "A scheduled ritual room.",
-    productPromise: "A live ritual with cadence, responses, archive, and streaks.",
-    capabilities: ["promptEngine", "cadence", "scheduler", "archive", "streaks", "featuredResponses", "moderation", "analytics", "designControls", "commandPanelSetup"],
-    supportSystems: support(["promptEngine", "cadence", "scheduler", "archive", "streaks", "featuredResponses", "moderation", "analytics", "designControls", "commandPanelSetup"]),
+  const showcaseWall = recipe({
+    key: "showcase_wall",
+    userFacingName: "Showcase Wall",
+    shortDescription: "A visual home for work and portfolios.",
+    productPromise: "Visitors can scan, open, and understand a coherent body of work.",
+    capabilities: ["archive", "featuredResponses", "moderation", "analytics", "designControls", "commandPanelSetup"],
+    supportSystems: support(["archive", "featuredResponses", "moderation", "analytics", "designControls", "commandPanelSetup"]),
     visual: { accent: "#9aa6f5", swatch: { primary: "#9aa6f5", surface: "#080911", rail: "#0e1019" } },
     variants: [
-      { key: "daily_ritual", label: "Daily Ritual", userFacingName: "Daily Ritual", useCase: "Daily check-in rhythm.", bestFor: "Daily rituals.", defaultMode: "club", defaultStarter: "daily_room", designDefaults: { palette: "twilight", surface: "black" }, visual: { accent: "#9aa6f5" } },
+      { key: "portfolio", label: "Portfolio", userFacingName: "Portfolio", useCase: "Visual work presentation.", bestFor: "Artists and makers.", defaultMode: "standard", defaultStarter: "portfolio", designDefaults: { palette: "twilight", surface: "black" }, visual: { accent: "#9aa6f5" } },
     ],
-    modes: [{ key: "club", label: "Club" }, { key: "broadcast", label: "Broadcast" }],
-    starters: [{ key: "daily_room", label: "Daily Room", userFacingName: "Daily Room", shortDescription: "First live ritual.", roomCount: 0, channelCount: 0, rooms: [] }],
-    defaultVariant: "daily_ritual",
-    defaultMode: "club",
-    defaultStarter: "daily_room",
+    modes: [{ key: "standard", label: "Standard" }],
+    starters: [{ key: "portfolio", label: "Portfolio", userFacingName: "Portfolio", shortDescription: "A first visual collection.", roomCount: 0, channelCount: 0, rooms: [] }],
+    defaultVariant: "portfolio",
+    defaultMode: "standard",
+    defaultStarter: "portfolio",
   });
 
   const channelHub = recipe({
@@ -159,20 +160,12 @@ function catalogFixture() {
     defaultStarter: "community",
   });
 
-  const future = recipe({
-    key: "future_glow_room",
-    userFacingName: "Future Glow Room",
-    shortDescription: "A future recipe with only generic capability metadata.",
-    productPromise: "A prompt-led ritual preview generated from capabilities.",
-    capabilities: ["promptEngine", "cadence", "commandPanelSetup"],
-    supportSystems: support(["promptEngine", "cadence", "commandPanelSetup"]),
-  });
-
   return {
     catalog: {
       version: "test",
       archetypes: [
-        { key: "hybrid_club", userFacingName: "Mixed Club", defaults: { styleProfile: "social_dark", surface: "feed" }, recipes: [hearth, openHours, future] },
+        { key: "editorial_journal", userFacingName: "Editorial Journal", defaults: { styleProfile: "editorial", surface: "feed" }, recipes: [reader] },
+        { key: "gallery_showcase", userFacingName: "Gallery Showcase", defaults: { styleProfile: "gallery", surface: "feed" }, recipes: [showcaseWall] },
         { key: "chat_community", userFacingName: "Chat Community", defaults: { styleProfile: "dense_command", surface: "feed" }, recipes: [channelHub] },
       ],
       designOptions: {
@@ -201,7 +194,7 @@ function catalogFixture() {
 
 function previewFixture(body: Record<string, any>) {
   const config = body.builder_config || {};
-  const selected = String(config.recipe || "hearth");
+  const selected = String(config.recipe || "reader");
   const single = selected !== "channel_hub";
   const channelCount = single ? 0 : 4;
   const roomCount = single ? 0 : 2;
@@ -241,20 +234,24 @@ function previewFixture(body: Record<string, any>) {
         ],
       },
       visual: {
-        designTokens: { accent: selected === "open_hours" ? "#9aa6f5" : selected === "channel_hub" ? "#3dd1b3" : "#e8a24a" },
+        designTokens: { accent: selected === "showcase_wall" ? "#9aa6f5" : selected === "channel_hub" ? "#3dd1b3" : "#c2a35e" },
       },
       userExplanation: {
         launchState: single
           ? "Launches as one shared room with the selected member loop and owner setup tasks."
           : "Launches with rooms, channels, access checks, and owner setup tasks.",
-        memberExperience: selected === "open_hours" ? "Members answer the live ritual before it closes." : "Members know where to begin on day one.",
+        memberExperience: selected === "showcase_wall" ? "Visitors can scan and open a coherent body of work." : "Members know where to begin on day one.",
         ownerExperience: "Owner continues setup in Command Panel.",
       },
     },
   };
 }
 
-async function mockVerseStudioApi(page: Page, createBodies: Array<Record<string, any>> = []) {
+async function mockVerseStudioApi(
+  page: Page,
+  createBodies: Array<Record<string, any>> = [],
+  options: { retireOnCreate?: boolean } = {},
+) {
   await page.route("**/rora/main/verses/hub", async (route) => {
     await route.fulfill({
       status: 200,
@@ -285,6 +282,16 @@ async function mockVerseStudioApi(page: Page, createBodies: Array<Record<string,
   await page.route("**/verses/create", async (route) => {
     const body = route.request().postDataJSON() as Record<string, any>;
     createBodies.push(body);
+    if (options.retireOnCreate) {
+      return route.fulfill({
+        status: 409,
+        contentType: "application/json",
+        body: JSON.stringify({
+          code: "recipe_creation_retired",
+          message: "This recipe is no longer available for new Verses.",
+        }),
+      });
+    }
     await route.fulfill({
       status: 201,
       contentType: "application/json",
@@ -296,7 +303,7 @@ async function mockVerseStudioApi(page: Page, createBodies: Array<Record<string,
           name: body.builder_config?.name || "Studio Proof",
           defaultSurface: "feed",
           navigationModel: "single-room",
-          recipeKey: body.builder_config?.recipe || "hearth",
+          recipeKey: body.builder_config?.recipe || "reader",
         },
         recipe_instance: { id: "recipe-instance-test" },
         subAcc: { id: 9001 },
@@ -317,7 +324,7 @@ async function openVerseStudio(page: Page) {
 }
 
 test.describe("Verse Studio phase 5B", () => {
-  test("renders catalog-driven studio, known previews, future fallback, and clean launch handoff", async ({ page }) => {
+  test("renders the exact active recipe set and a clean launch handoff", async ({ page }, testInfo) => {
     const createBodies: Array<Record<string, any>> = [];
     await page.setViewportSize({ width: 1440, height: 900 });
     await mockAuthenticatedApi(page);
@@ -333,10 +340,11 @@ test.describe("Verse Studio phase 5B", () => {
 
     const studio = page.locator("[data-testid='verse-studio']");
     await expect(page.locator("[data-testid='dynamic-recipe-gallery']")).toBeVisible();
-    await expect(studio).toContainText("Hearth");
-    await expect(studio).toContainText("Open Hours");
+    await expect(studio).toContainText("Reader");
+    await expect(studio).toContainText("Showcase Wall");
     await expect(studio).toContainText("Channel Hub");
-    await expect(studio).toContainText("Future Glow Room");
+    await expect(studio).not.toContainText("Hearth");
+    await expect(studio).not.toContainText("Open Hours");
     await expect(studio).toContainText("Members");
     await expect(studio).toContainText("Owner");
     await expect(studio).toContainText("Prompt Engine");
@@ -349,17 +357,16 @@ test.describe("Verse Studio phase 5B", () => {
     expect(text).not.toContain("0 rooms");
     expect(text).not.toContain("0 channels");
 
-    await page.screenshot({ path: "../docs/reports/platform-reconstruction/verse-studio-desktop-gallery.png", fullPage: true });
+    await page.screenshot({ path: testInfo.outputPath("verse-studio-desktop-gallery.png"), fullPage: true });
 
-    await page.getByRole("button", { name: /Open Hours/i }).click();
-    await expect(page.locator(".vs-root")).toHaveAttribute("data-recipe-key", "open_hours");
-    await expect.poll(async () => page.locator(".vs-root").evaluate((node) => getComputedStyle(node).getPropertyValue("--vs-accent").trim())).toBe("#8fdcff");
-    await expect(page.locator("[data-testid='live-preview-panel']")).toContainText("Live ritual");
-    await expect(page.locator("[data-testid='live-preview-panel']")).toContainText("Three words for today");
-    await page.screenshot({ path: "../docs/reports/platform-reconstruction/verse-studio-open-hours-preview.png", fullPage: true });
+    await page.getByRole("button", { name: /Showcase Wall/i }).click();
+    await expect(page.locator(".vs-root")).toHaveAttribute("data-recipe-key", "showcase_wall");
+    await expect.poll(async () => page.locator(".vs-root").evaluate((node) => getComputedStyle(node).getPropertyValue("--vs-accent").trim())).toBe("#9aa6f5");
+    await expect(page.locator("[data-testid='live-preview-panel']")).toContainText("Visitors can scan");
+    await page.screenshot({ path: testInfo.outputPath("verse-studio-showcase-wall-preview.png"), fullPage: true });
 
     await page.getByRole("button", { name: /Next/i }).click();
-    await expect(studio).toContainText("Set the ritual rhythm");
+    await expect(studio).toContainText("Set the member loop");
     await page.getByRole("button", { name: /Next/i }).click();
     await expect(studio).toContainText("Safe design controls");
     const previewDevice = page.locator("[data-testid='live-preview-panel'] .vs-device").first();
@@ -399,11 +406,11 @@ test.describe("Verse Studio phase 5B", () => {
     await page.locator("[data-testid='verse-studio-create']").click();
     await expect.poll(() => createBodies.length).toBe(1);
     expect(createBodies[0].template_key).toBe("aesthetic_club");
-    expect(createBodies[0].builder_config.recipe).toBe("open_hours");
+    expect(createBodies[0].builder_config.recipe).toBe("showcase_wall");
     expect(createBodies[0].builder_config.defaultSurface).toBe("feed");
   });
 
-  test("keeps live preview reachable through the mobile drawer", async ({ page }) => {
+  test("keeps live preview reachable through the mobile drawer", async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 1180, height: 820 });
     await mockAuthenticatedApi(page);
     await mockVerseStudioApi(page);
@@ -419,6 +426,73 @@ test.describe("Verse Studio phase 5B", () => {
     await expect(page.locator(".vs-mobileDrawer")).toBeVisible();
     await expect(page.locator(".vs-mobileDrawer [data-testid='live-preview-panel']")).toContainText("Live Preview");
     await expect(page.locator(".vs-mobileDrawer [data-testid='live-preview-panel']")).toContainText("Verse preview");
-    await page.screenshot({ path: "../docs/reports/platform-reconstruction/verse-studio-mobile-preview-drawer.png", fullPage: true });
+    await page.screenshot({ path: testInfo.outputPath("verse-studio-mobile-preview-drawer.png"), fullPage: true });
+  });
+
+  const creationViewports = [
+    { name: "desktop-1440", width: 1440, height: 900 },
+    { name: "tablet-1024", width: 1024, height: 820 },
+    { name: "tablet-768", width: 768, height: 1024 },
+    { name: "phone-390", width: 390, height: 844 },
+    { name: "phone-320", width: 320, height: 690 },
+    { name: "zoom-200", width: 720, height: 900, zoom: 2 },
+  ];
+
+  for (const viewport of creationViewports) {
+    test(`shows only the three active recipes at ${viewport.name}`, async ({ page }) => {
+      await page.setViewportSize(viewport.zoom
+        ? { width: 1180, height: 820 }
+        : { width: viewport.width, height: viewport.height });
+      await mockAuthenticatedApi(page);
+      await mockVerseStudioApi(page);
+      if (viewport.width < 600) {
+        await page.goto("/main/verses");
+        await waitForAppReady(page, ".main-verses-section.is-phone-verses");
+        await page.getByRole("tab", { name: "Create" }).click();
+        await expect(page.locator("[data-testid='verse-studio']")).toBeVisible({ timeout: 20000 });
+      } else {
+        await openVerseStudio(page);
+      }
+      await page.getByLabel("Verse name").fill(`Active Set ${viewport.name}`);
+      await expect(page.locator("[data-testid='verse-studio'] .vs-field small.is-ok")).toBeVisible({ timeout: 5000 });
+      await page.getByRole("button", { name: /Next/i }).click();
+      if (viewport.zoom) {
+        await page.setViewportSize({ width: viewport.width, height: viewport.height });
+        await page.locator("html").evaluate((node, zoom) => { node.style.zoom = String(zoom); }, viewport.zoom);
+      }
+
+      const gallery = page.locator("[data-testid='dynamic-recipe-gallery']");
+      await expect(gallery.locator(".vs-recipeCard")).toHaveCount(3);
+      await expect(gallery).toContainText("Channel Hub");
+      await expect(gallery).toContainText("Reader");
+      await expect(gallery).toContainText("Showcase Wall");
+      for (const retiredName of ["Discovery Loop", "Collection Atlas", "Hearth", "Open Hours"]) {
+        await expect(gallery).not.toContainText(retiredName);
+      }
+
+      const serious = (await new AxeBuilder({ page }).include("[data-testid='verse-studio']").analyze())
+        .violations
+        .filter((violation) => violation.impact === "serious" || violation.impact === "critical");
+      expect(serious.flatMap((violation) => violation.nodes.map((node) =>
+        `${violation.id}:${violation.impact}:${node.target.join(" ")}:${node.failureSummary}`))).toEqual([]);
+    });
+  }
+
+  test("stale typed retirement denial returns to the active recipe choices", async ({ page }) => {
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await mockAuthenticatedApi(page);
+    await mockVerseStudioApi(page, [], { retireOnCreate: true });
+    await openVerseStudio(page);
+    await page.getByLabel("Verse name").fill("Stale Client Proof");
+    await expect(page.locator("[data-testid='verse-studio'] .vs-field small.is-ok")).toBeVisible({ timeout: 5000 });
+    await page.getByRole("button", { name: /Next/i }).click();
+    await page.getByRole("button", { name: /Reader/i }).click();
+    for (let step = 0; step < 4; step += 1) {
+      await page.getByRole("button", { name: /Next/i }).click();
+    }
+    await page.locator("[data-testid='verse-studio-create']").click();
+    await expect(page.locator("[data-testid='verse-studio']")).toContainText("This recipe is no longer available for new Verses.");
+    await expect(page.locator("[data-testid='dynamic-recipe-gallery']")).toBeVisible();
+    await expect(page.locator("[data-testid='dynamic-recipe-gallery'] .vs-recipeCard")).toHaveCount(3);
   });
 });

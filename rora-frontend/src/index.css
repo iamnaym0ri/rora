@@ -260,7 +260,7 @@ button:focus:not(:focus-visible) {
   --vs-border-soft: rgba(255,255,255,0.05);
   --vs-text-primary: #f6f8fc;
   --vs-text-secondary: rgba(232,238,250,0.62);
-  --vs-text-muted: rgba(232,238,250,0.40);
+  --vs-text-muted: rgba(232,238,250,0.64);
 
   /* One restrained Rora accent (logo pink). Used only for selected / primary CTA
      / active step / focus / key status — never as a decorative fill. */
@@ -488,6 +488,17 @@ button:focus:not(:focus-visible) {
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
   padding: 26px 26px 34px;
+}
+
+.vs-error {
+  margin-bottom: 16px;
+  padding: 11px 13px;
+  border: 1px solid rgba(255,139,139,0.48);
+  border-radius: 8px;
+  color: #ffb1b1;
+  background: var(--vs-danger-soft);
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .vs-previewDesktop {

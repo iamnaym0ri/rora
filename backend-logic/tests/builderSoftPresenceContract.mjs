@@ -65,7 +65,10 @@ function usesAffirmativeChannelLanguage(text) {
   return /channel/.test(stripped);
 }
 
-const catalog = listBuilderCatalog();
+// Existing-instance characterization explicitly includes creation-retired
+// recipes; the production Creator projection is covered by the retirement
+// contract and intentionally omits these entries.
+const catalog = listBuilderCatalog({ includeCreationRetired: true });
 const hybridClub = catalog.archetypes.find((a) => a.key === "hybrid_club");
 const SOFT_RECIPES = ["hearth", "open_hours"];
 
@@ -224,7 +227,7 @@ function compilePreview(builderConfig, currentStep = null) {
     mode:      builderConfig.mode,
     variant:   builderConfig.variant,
     starter:   builderConfig.recipeStarter,
-  });
+  }, { includeCreationRetired: true });
   const previewConfig = {
     tone: "expressive",
     privacy: "invite_only",

@@ -25,7 +25,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // test-results/ is wiped on every Playwright run, so the durable evidence lands
 // under the Showcase report tree instead.
 const SHOT_DIR = path.resolve(
-  __dirname, "../../../docs/reports/self-verse-variant-layer/showcase/showcase-owner-polish-r1-evidence",
+  __dirname, "../../test-results/recipe-era/self-verse-variant-layer/showcase/showcase-owner-polish-r1-evidence",
 );
 const LEDGER = path.join(SHOT_DIR, "measurements.json");
 

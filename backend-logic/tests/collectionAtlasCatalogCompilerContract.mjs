@@ -79,11 +79,15 @@ assert("primitive binding collectionAtlas exists", declared?.primitiveBindings?.
 assert("primitive binding carries projection/resource scope", declared?.primitiveBindings?.collectionAtlas?.projectionKey === "collectionAtlas" && declared.primitiveBindings.collectionAtlas.resourceScope?.scopeId === null);
 assert("primitive binding disables saved import/social chrome", declared?.primitiveBindings?.collectionAtlas?.features?.savedImport === false && declared.primitiveBindings.collectionAtlas.features.socialEngagementChrome === false);
 
-const catalog = listBuilderCatalog();
+const creationCatalog = listBuilderCatalog();
+const catalog = listBuilderCatalog({ includeCreationRetired: true });
 const boards = catalog.archetypes.find((entry) => entry.key === "boards_collections");
 const atlas = boards?.recipes?.find((entry) => entry.key === "collection_atlas");
-assert("boards_collections archetype present in builder catalog", !!boards);
-assert("Collection Atlas appears as live builder recipe", !!atlas);
+const creationBoards = creationCatalog.archetypes.find((entry) => entry.key === "boards_collections");
+assert("boards_collections archetype remains present in runtime catalog", !!boards);
+assert("Collection Atlas remains available for existing-instance characterization", !!atlas);
+assert("Collection Atlas is absent from the production creation catalog",
+  !creationBoards?.recipes?.some((entry) => entry.key === "collection_atlas"));
 assert("Collection Atlas is not roadmap-only", boards?.recipeRoadmap?.plannedCount === 0);
 assert("builder recipe copy is user-facing", /source-aware atlas/i.test(atlas?.shortDescription || ""));
 assert("builder variants expose section presets", atlas?.variants?.some((variant) => variant.key === "reference_library" && variant.sectionPresets?.includes("Sources")));
@@ -204,7 +208,7 @@ assert("CollectionAtlasBlock source exists", fs.existsSync(atlasBlockPath));
 // the block now fetches the feed + verse.library and owns the atlas views.
 assert("Phase 3 surface replaced the pending scaffold", !atlasBlockSource.includes("Phase 3 frontend surface pending"));
 assert("Phase 3 block fetches feed/resources", /\baxios\b/.test(atlasBlockSource) && atlasBlockSource.includes("/verses/feed"));
-assert("frontend static fallback includes Collection Atlas", staticFallbackSource.includes("collection_atlas") && staticFallbackSource.includes("Collection Atlas"));
+assert("frontend static fallback does not expose Collection Atlas for creation", !staticFallbackSource.includes("collection_atlas"));
 
 // Phase 4 flipped these from Phase 2's "no provider/pack yet" negatives to
 // positive assertions: the command provider is registered and the Resource Pack

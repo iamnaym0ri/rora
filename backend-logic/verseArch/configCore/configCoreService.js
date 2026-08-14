@@ -21,6 +21,7 @@
 // Deps are injectable so the service's own logic is unit-tested with a fake
 // model; the RPC↔SQL end-to-end path is proven separately on ephemeral PG.
 
+import { createRequire } from "module";
 import { configHash } from "./canonicalJson.js";
 import {
   validateConfigL0,
@@ -49,6 +50,9 @@ import {
 import {
   validateDesignStudioRollback,
 } from "../designStudio/designStudioRollbackValidator.js";
+
+const requireCjs = createRequire(import.meta.url);
+const recipeCreationPolicy = requireCjs("../templateCompiler/recipeCreationPolicy.cjs");
 
 // Node primary rate-limit windows (the DB backstop sits behind these).
 const RATE = Object.freeze({
@@ -645,6 +649,18 @@ export function makeConfigCoreService(deps = {}) {
       if (!recipeInstance || typeof recipeInstance !== "object" || Array.isArray(recipeInstance)
           || !recipeInstance.recipe_key || !recipeInstance.archetype_key) {
         throw new ConfigCoreError("invalid_recipe_identity", "recipe migration requires a valid target recipe instance");
+      }
+      try {
+        recipeCreationPolicy.assertRecipeCreationEligible({
+          archetypeKey: recipeInstance.archetype_key,
+          recipeKey: recipeInstance.recipe_key,
+          recipeVersion: recipeInstance.recipe_version || "1",
+        });
+      } catch (eligibilityError) {
+        if (eligibilityError?.code === recipeCreationPolicy.RECIPE_CREATION_RETIRED_CODE) {
+          throw new ConfigCoreError("recipe_creation_retired");
+        }
+        throw eligibilityError;
       }
 
       await requireOwner(verseId, actorUserId);

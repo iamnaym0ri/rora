@@ -22,7 +22,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const SCREENSHOT_DIR = path.resolve(
   __dirname,
-  "../../../docs/reports/self-verse-recipe-construction",
+  "../../test-results/recipe-era/self-verse-recipe-construction",
 );
 
 const VERSE_ID = 501;

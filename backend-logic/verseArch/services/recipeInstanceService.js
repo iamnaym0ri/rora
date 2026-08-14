@@ -172,7 +172,15 @@ export async function insertRecipeInstance({
   recipeVersion = "1",
   catalogVersion = CATALOG_VERSION,
   runtimeFlags = {},
+  eligibilityContext = "new_instance",
 }) {
+  if (eligibilityContext !== "existing_instance_backfill") {
+    templateCompiler.assertRecipeCreationEligible({
+      archetypeKey: identity?.archetypeKey,
+      recipeKey: identity?.recipeKey,
+      recipeVersion,
+    });
+  }
   const row = {
     verse_id:                 Number(verseId),
     archetype_key:            identity.archetypeKey,
@@ -482,6 +490,11 @@ export async function createRecipeInstanceForNewVerse({
   if (!identity.hasRecipe) {
     return { instance: null, identity, starterIndex: null };
   }
+  templateCompiler.assertRecipeCreationEligible({
+    archetypeKey: identity.archetypeKey,
+    recipeKey: identity.recipeKey,
+    recipeVersion: "1",
+  });
 
   let instance = null;
   try {

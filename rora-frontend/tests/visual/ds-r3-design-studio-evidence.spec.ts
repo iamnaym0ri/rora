@@ -17,7 +17,7 @@ const SPEC_DIR = path.dirname(new URL(import.meta.url).pathname);
 // directory stays on disk as the historical record of the design this replaced.
 const EVIDENCE_DIR = path.resolve(
   SPEC_DIR,
-  "../../../docs/reports/self-verse-variant-layer/design-studio/production-realignment-evidence-2026-08-03",
+  "../../test-results/recipe-era/self-verse-variant-layer/design-studio/production-realignment-evidence-2026-08-03",
 );
 fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
 

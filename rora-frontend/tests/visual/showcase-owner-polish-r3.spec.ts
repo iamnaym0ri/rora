@@ -24,7 +24,7 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SHOT_DIR = path.resolve(
-  __dirname, "../../../docs/reports/self-verse-variant-layer/showcase/showcase-owner-polish-r3-evidence",
+  __dirname, "../../test-results/recipe-era/self-verse-variant-layer/showcase/showcase-owner-polish-r3-evidence",
 );
 const LEDGER = path.join(SHOT_DIR, "measurements.json");
 

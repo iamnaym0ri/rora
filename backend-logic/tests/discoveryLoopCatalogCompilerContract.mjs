@@ -119,11 +119,15 @@ assert("command panel capabilities enable MVP groups",
 assert("command panel capabilities disable room/channel/chat/gathering groups",
   ["rooms", "channels", "chat", "gathering"].every((key) => declaredCaps[key] === false));
 
-const catalog = listBuilderCatalog();
+const creationCatalog = listBuilderCatalog();
+const catalog = listBuilderCatalog({ includeCreationRetired: true });
 const media = catalog.archetypes.find((entry) => entry.key === "media_social");
 const loop = media?.recipes?.find((entry) => entry.key === "discovery_loop");
-assert("media_social archetype present in builder catalog", !!media);
-assert("Discovery Loop appears as live builder recipe", !!loop);
+const creationMedia = creationCatalog.archetypes.find((entry) => entry.key === "media_social");
+assert("media_social archetype remains present in runtime catalog", !!media);
+assert("Discovery Loop remains available for existing-instance characterization", !!loop);
+assert("Discovery Loop is absent from the production creation catalog",
+  !creationMedia?.recipes?.some((entry) => entry.key === "discovery_loop"));
 assert("Discovery Loop is not roadmap-only", media?.recipeRoadmap?.plannedCount === 0 && Array.isArray(media.recipeRoadmap.planned) && media.recipeRoadmap.planned.length === 0);
 assert("builder recipe copy is user-facing", /media-first social loop/i.test(loop?.shortDescription || ""));
 assert("builder variants exposed", loop?.variants?.some((variant) => variant.key === "signal_room"));

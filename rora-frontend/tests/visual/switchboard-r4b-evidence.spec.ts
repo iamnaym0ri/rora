@@ -7,7 +7,7 @@ import path from "node:path";
 // the required scene set at the reference width plus responsive parity across
 // all seven required widths.
 
-const EVIDENCE_DIR = path.resolve(process.cwd(), "../docs/reports/self-verse-variant-layer/phase-04a-channel-hub-r4b-evidence");
+const EVIDENCE_DIR = path.resolve(process.cwd(), "./test-results/recipe-era/self-verse-variant-layer/phase-04a-channel-hub-r4b-evidence");
 fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
 
 const VP: Record<string, { w: number; h: number }> = {

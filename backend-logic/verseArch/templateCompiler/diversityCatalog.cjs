@@ -1,5 +1,9 @@
 'use strict';
 
+const {
+  evaluateRecipeCreationEligibility,
+} = require('./recipeCreationPolicy.cjs');
+
 const ARCHETYPE_DEFINITIONS = Object.freeze({
   hybrid_club: {
     label: 'Hybrid Club',
@@ -1871,9 +1875,17 @@ function getStyleProfileDefinition(id, fallbackArchetypeId = 'hybrid_club') {
 // run preview endpoint all agree on what "valid" means.
 // ──────────────────────────────────────────────────────────────────────────
 
-function listArchetypeOptions() {
+function listArchetypeOptions({ includeCreationRetired = false } = {}) {
   return ARCHETYPE_IDS.map((id) => {
     const def = ARCHETYPE_DEFINITIONS[id];
+    const recipeKeys = Object.keys(def.recipes || {});
+    const selectableRecipeCount = includeCreationRetired
+      ? recipeKeys.length
+      : recipeKeys.filter((recipeKey) => evaluateRecipeCreationEligibility({
+          archetypeKey: id,
+          recipeKey,
+          recipeVersion: '1',
+        }).eligible).length;
     return {
       key:                id,
       label:              def.label,
@@ -1886,15 +1898,21 @@ function listArchetypeOptions() {
       defaultNavbarPreset:def.defaultNavbarPreset,
       defaultUseDrawer:   def.defaultUseDrawer === true,
       defaultFeatures:    { ...def.defaultFeatures },
-      hasRecipes:         !!def.recipes && Object.keys(def.recipes || {}).length > 0,
+      hasRecipes:         selectableRecipeCount > 0,
     };
   });
 }
 
-function listRecipeOptions(archetypeId) {
+function listRecipeOptions(archetypeId, { includeCreationRetired = false } = {}) {
   const arch = ARCHETYPE_DEFINITIONS[archetypeId];
   if (!arch || !arch.recipes) return [];
-  return Object.entries(arch.recipes).map(([key, def]) => ({
+  return Object.entries(arch.recipes)
+    .filter(([key]) => includeCreationRetired || evaluateRecipeCreationEligibility({
+      archetypeKey: archetypeId,
+      recipeKey: key,
+      recipeVersion: '1',
+    }).eligible)
+    .map(([key, def]) => ({
     key,
     label:           def.label || key,
     userFacingName:  def.userFacingName || def.label || key,
@@ -2003,14 +2021,14 @@ function listRecipeOptions(archetypeId) {
         ? def.regionPolicy.regions.map((r) => ({ id: r.id, role: r.role }))
         : [],
     } : null,
-  }));
+    }));
 }
 
-function listBuilderCatalog() {
+function listBuilderCatalog({ includeCreationRetired = false } = {}) {
   return {
-    archetypes: listArchetypeOptions().map((arch) => ({
+    archetypes: listArchetypeOptions({ includeCreationRetired }).map((arch) => ({
       ...arch,
-      recipes: listRecipeOptions(arch.key),
+      recipes: listRecipeOptions(arch.key, { includeCreationRetired }),
     })),
     styleProfiles: STYLE_PROFILE_IDS.map((id) => ({
       key:   id,
@@ -2025,18 +2043,41 @@ function listBuilderCatalog() {
 // the builder UI's preview can never disagree with what `compileVersePayload`
 // will actually emit. Returns `{ resolved, warnings }`. Warnings are
 // renderable strings the builder can display next to the offending field.
-function resolveRecipeSelection({ archetype, recipe, mode, variant, starter } = {}) {
+function resolveRecipeSelection(
+  { archetype, recipe, mode, variant, starter } = {},
+  { includeCreationRetired = false } = {},
+) {
   const warnings = [];
   const archKey = ARCHETYPE_DEFINITIONS[archetype] ? archetype : 'hybrid_club';
   if (archetype && archKey !== archetype) {
     warnings.push(`archetype '${archetype}' unknown; using '${archKey}'`);
   }
   const arch = ARCHETYPE_DEFINITIONS[archKey];
-  if (!arch.recipes || !Object.keys(arch.recipes).length) {
+  if (recipe && !includeCreationRetired) {
+    const eligibility = evaluateRecipeCreationEligibility({
+      archetypeKey: archKey,
+      recipeKey: recipe,
+      recipeVersion: '1',
+    });
+    if (!eligibility.eligible) {
+      return {
+        resolved: { archetype: archKey, recipe: null, mode: null, variant: null, starter: null },
+        warnings,
+        error: { code: eligibility.code, message: eligibility.message },
+        eligibility,
+      };
+    }
+  }
+  const recipeKeys = Object.keys(arch.recipes || {}).filter((recipeKey) =>
+    includeCreationRetired || evaluateRecipeCreationEligibility({
+      archetypeKey: archKey,
+      recipeKey,
+      recipeVersion: '1',
+    }).eligible);
+  if (!recipeKeys.length) {
     return { resolved: { archetype: archKey, recipe: null, mode: null, variant: null, starter: null }, warnings };
   }
-  const recipeKeys = Object.keys(arch.recipes);
-  const recipeKey = recipe && arch.recipes[recipe] ? recipe : recipeKeys[0];
+  const recipeKey = recipe && recipeKeys.includes(recipe) ? recipe : recipeKeys[0];
   if (recipe && recipeKey !== recipe) {
     warnings.push(`recipe '${recipe}' not declared on archetype '${archKey}'; using '${recipeKey}'`);
   }

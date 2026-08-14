@@ -49,7 +49,7 @@ const VERSE_FIXTURE = JSON.parse(fs.readFileSync(FIXTURE_PATH, "utf8")) as {
 
 const SCREENSHOT_DIR = path.resolve(
   __dirname,
-  "../../../docs/self-verse-design/chat-community/recipes/channel_hub/screenshots/after",
+  "../../test-results/recipe-era/self-verse-design/chat-community/recipes/channel_hub/screenshots/after",
 );
 
 const VIEWPORTS = {
@@ -528,7 +528,7 @@ test.describe("channel_hub recipe — visual + interactive QA", () => {
 });
 
 // PHASE 11UX v2 — Core-contract gate assertions per
-// docs/self-verse-design/chat-community/channel_hub_claude_design_gap_report.md §11
+// Historical design-gap source: docs/RECIPE_ERA_ARCHIVE.md (manifest), §11.
 // + docs/parkingLot.md §7. These tests measure the recipe's CONTRACTS,
 // not selector shape, and are the hard gates that the recursive
 // completion pass must clear before declaring COMPLETE.

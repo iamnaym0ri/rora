@@ -85,6 +85,7 @@ export const CONFIG_CORE_MESSAGES = Object.freeze({
   // is not securely configured, so the owner-only capability path FAILS CLOSED
   // (a public fallback salt is not permitted). Node-level; not a SQLSTATE.
   invalidation_unavailable: "Live configuration updates are temporarily unavailable.",
+  recipe_creation_retired: "This recipe is no longer available for new Verses.",
 });
 
 export class ConfigCoreError extends Error {
@@ -131,6 +132,7 @@ export const DEFAULT_HTTP_STATUS = Object.freeze({
   invalid_idempotency_key: 400,
   invalid_operations: 400,
   invalidation_unavailable: 503,
+  recipe_creation_retired: 409,
 });
 
 /**

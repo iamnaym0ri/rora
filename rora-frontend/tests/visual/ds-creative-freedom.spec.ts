@@ -22,7 +22,7 @@ const HARNESS = "/designStudioHarness.html";
 // of every run, so evidence written there is destroyed by the next unrelated
 // suite. It goes beside the report, where the previous Studio evidence sets live.
 const EVIDENCE =
-  "../docs/reports/self-verse-variant-layer/design-studio/creative-freedom-evidence-2026-08-03";
+  "./test-results/recipe-era/self-verse-variant-layer/design-studio/creative-freedom-evidence-2026-08-03";
 
 async function openStudio(
   page: Page,

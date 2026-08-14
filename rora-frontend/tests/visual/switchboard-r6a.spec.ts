@@ -21,7 +21,7 @@ import path from "node:path";
 const SWITCHBOARD_KEY = "channel_hub_switchboard_v2";
 const EVIDENCE_DIR = path.resolve(
   process.cwd(),
-  "../docs/reports/self-verse-variant-layer/phase-04a-channel-hub-r6a-evidence",
+  "./test-results/recipe-era/self-verse-variant-layer/phase-04a-channel-hub-r6a-evidence",
 );
 fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
 const shot = (page: Page, name: string) => page.screenshot({ path: path.join(EVIDENCE_DIR, `${name}.png`) });

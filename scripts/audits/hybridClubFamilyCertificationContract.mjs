@@ -100,11 +100,11 @@ const SRC_VERSE_REF = read("backend-logic/verseArch/shared/verseInstanceRef.js")
 
 // Case 1 — Recipe inventory
 {
-  const catalog = listBuilderCatalog();
+  const catalog = listBuilderCatalog({ includeCreationRetired: true });
   const hybrid = catalog.archetypes.find((a) => a.key === "hybrid_club");
   ok("1: hybrid_club.hearth exists", !!getRecipeDefinition("hybrid_club", "hearth"));
   ok("1: hybrid_club.open_hours exists", !!getRecipeDefinition("hybrid_club", "open_hours"));
-  ok("1: both recipes are in builder catalog", ["hearth", "open_hours"].every((key) => (hybrid?.recipes || []).some((r) => r.key === key)));
+  ok("1: both recipes remain in the existing-instance catalog", ["hearth", "open_hours"].every((key) => (hybrid?.recipes || []).some((r) => r.key === key)));
   ok("1: Hearth compiles and validates", validateCompiledPayload("aesthetic_club", hearth.payload).valid === true);
   ok("1: Open Hours compiles and validates", validateCompiledPayload("aesthetic_club", openHours.payload).valid === true);
   eq("1: Hearth default mode/variant", [hearth.payload.manifest.recipe.mode.key, hearth.payload.manifest.recipe.variant.key], ["intimate", "cozy"]);

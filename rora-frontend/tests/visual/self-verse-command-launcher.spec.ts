@@ -18,7 +18,7 @@ const require = createRequire(import.meta.url);
 const { compileVersePayload } = require("../../../backend-logic/verseArch/templateCompiler/index.cjs");
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const SCREENSHOT_DIR = path.resolve(__dirname, "../../../docs/reports/self-verse-recipe-construction");
+const SCREENSHOT_DIR = path.resolve(__dirname, "../../test-results/recipe-era/self-verse-recipe-construction");
 const CHANNEL_HUB_FIXTURE = JSON.parse(
   fs.readFileSync(path.resolve(__dirname, "channel-hub.fixture.json"), "utf8"),
 );

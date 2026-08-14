@@ -45,6 +45,15 @@ const { listBuilderCatalog, CATALOG_VERSION } = require('./builderCatalog.cjs');
 //   preview`. The frontend uses this to render the accumulated build
 //   preview at every step without walking the raw manifest.
 const { buildProgressBuild } = require('./builderPreview.cjs');
+const {
+  RECIPE_CREATION_RETIRED_CODE,
+  RECIPE_CREATION_RETIRED_MESSAGE,
+  RECIPE_CREATION_RETIREMENT_REASON,
+  RETIRED_RECIPE_IDENTITIES,
+  RecipeCreationRetiredError,
+  evaluateRecipeCreationEligibility,
+  assertRecipeCreationEligible,
+} = require('./recipeCreationPolicy.cjs');
 
 module.exports = {
   compileVersePayload,
@@ -62,4 +71,11 @@ module.exports = {
   CATALOG_VERSION,
   resolveRecipeSelection,
   buildProgressBuild,
+  RECIPE_CREATION_RETIRED_CODE,
+  RECIPE_CREATION_RETIRED_MESSAGE,
+  RECIPE_CREATION_RETIREMENT_REASON,
+  RETIRED_RECIPE_IDENTITIES,
+  RecipeCreationRetiredError,
+  evaluateRecipeCreationEligibility,
+  assertRecipeCreationEligible,
 };

@@ -14,7 +14,7 @@
 // `subaccountId`; aesthetic_club is NEVER identity.
 //
 // See: docs/blueprint.md §5.2.3 · docs/parkingLot.md §9
-//      docs/reports/self-verse-recipe-construction/phase-03-hearth-core-report.md
+//      docs/RECIPE_ERA_ARCHIVE.md (manifest maps the historical Hearth report)
 
 import { SELF_VERSE_TEMPLATE_KEY } from "../shared/verseInstanceRef.js";
 

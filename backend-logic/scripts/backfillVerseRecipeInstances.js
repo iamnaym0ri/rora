@@ -87,6 +87,7 @@ async function backfillVerse({ verse, dryRun }) {
         builderConfig:   verse.builder_config,
         compiledPayload: verse.compiled_payload,
         createdBy:       verse.owner_user_id,
+        eligibilityContext: "existing_instance_backfill",
       });
     } catch (err) {
       logger.error({ err, verseId }, "Backfill insertRecipeInstance failed");

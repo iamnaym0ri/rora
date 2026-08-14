@@ -18,7 +18,7 @@
 // token resolver is bounded by `maxTokenDelta` with a contrast guard.
 //
 // See: docs/blueprint.md §5.2.2 + §6.2 · docs/parkingLot.md §7 + §8
-//      docs/reports/self-verse-recipe-construction/phase-03-hearth-core-report.md
+//      docs/RECIPE_ERA_ARCHIVE.md (manifest maps the historical Hearth report)
 
 import { SELF_VERSE_TEMPLATE_KEY } from "../shared/verseInstanceRef.js";
 

@@ -26,12 +26,12 @@
 process.env.SUPABASE_URL ||= "http://localhost:9/offline-test";
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= "offline-test-key";
 
-import assert from "node:assert/strict";
-import fs from "node:fs";
-import { makeConfigCoreService } from "../verseArch/configCore/configCoreService.js";
-import { configHash } from "../verseArch/configCore/canonicalJson.js";
-import { compilePersistedProjection } from "../verseArch/configCore/runtimeProjection.js";
-import { translateLegacyToCanonical, canonicalToCompilerInput } from "../verseArch/configCore/legacyTranslator.js";
+const { default: assert } = await import("node:assert/strict");
+const { default: fs } = await import("node:fs");
+const { makeConfigCoreService } = await import("../verseArch/configCore/configCoreService.js");
+const { configHash } = await import("../verseArch/configCore/canonicalJson.js");
+const { compilePersistedProjection } = await import("../verseArch/configCore/runtimeProjection.js");
+const { translateLegacyToCanonical, canonicalToCompilerInput } = await import("../verseArch/configCore/legacyTranslator.js");
 
 let pass = 0, fail = 0;
 const failures = [];
@@ -53,17 +53,17 @@ const OWNER = 4242;
 // Target (post-migration) legacy config -> canonical, and its validated real-ID
 // projection (compilePersistedProjection is the sanctioned D-026 boundary).
 const targetBc = {
-  archetype: "media_social", recipe: "discovery_loop", name: "Signal Room", slug: "signal",
+  archetype: "editorial_journal", recipe: "reader", name: "Reference Room", slug: "reference",
   tone: "electric", privacy: "public", hero: { type: "palette", value: "#101014" },
   designProfile: { accent: "cyan" }, behaviorOverrides: {},
 };
-const targetRi = { archetype_key: "media_social", recipe_key: "discovery_loop", variant_key: null, mode_key: null, recipe_version: "1" };
+const targetRi = { archetype_key: "editorial_journal", recipe_key: "reader", variant_key: null, mode_key: null, recipe_version: "1" };
 const { config: targetConfig } = translateLegacyToCanonical({ builderConfig: targetBc, recipeInstance: targetRi, manifest: null });
 const targetProjection = compilePersistedProjection({ templateKey: "aesthetic_club", compilerInput: canonicalToCompilerInput(targetConfig), verseId: VID });
 
 // A well-formed target recipe-instance payload (server-derived fields).
 const recipeInstance = () => ({
-  archetype_key: "media_social", recipe_key: "discovery_loop", variant_key: null, mode_key: null,
+  archetype_key: "editorial_journal", recipe_key: "reader", variant_key: null, mode_key: null,
   starter_key: null, recipe_version: "1", catalog_version: "cat-1", compiled_recipe_hash: "abc",
   created_by: OWNER, source_builder_config: targetBc, compiled_recipe_snapshot: {}, design_profile: { accent: "cyan" }, runtime_flags: {},
 });
@@ -85,7 +85,7 @@ const noRate = async () => ({ allowed: true });
 
 const baseInput = () => ({
   verseId: VID, actorUserId: OWNER, expectedRevision: 2,
-  afterConfig: targetConfig, patch: { migrateToRecipe: "discovery_loop" },
+  afterConfig: targetConfig, patch: { migrateToRecipe: "reader" },
   touchedPaths: [""], sideEffectClass: "compensable", idempotencyKey: `w3:${VID}:t1`,
   compiledPayload: targetProjection, payloadVersion: 3,
   events: [{ eventType: "config.applied", subjectType: "verse", subjectId: String(VID), privacyClass: "internal", payload: {} }],
@@ -112,7 +112,7 @@ await ok("A1 sends migration-class args + target instance + real-ID projection; 
   assert.equal(a.afterConfigHash, configHash(targetConfig));  // service-derived hash
   assert.match(a.effectiveHash, /^[0-9a-f]{64}$/);            // service-derived effective
   assert.equal(a.compiledPayload, targetProjection);         // validated projection passed through
-  assert.equal(a.recipeInstance.recipe_key, "discovery_loop");
+  assert.equal(a.recipeInstance.recipe_key, "reader");
   assert.ok(a.idempotencyFingerprint && a.idempotencyFingerprint.length > 0);
   assert.ok(a.impact && a.impact.mutationClass === "migration"); // migration-class impact scaffold
 });
@@ -176,6 +176,21 @@ await expectCode("A10 DB VL015 (hash mismatch) maps to hash_mismatch", async () 
   const service = makeConfigCoreService({ model, rateLimit: noRate });
   await service.applyRecipeMigration(baseInput());
 }, "hash_mismatch");
+
+await expectCode("A11 creation-retired target fails before owner/RPC reads", async () => {
+  const model = fakeModel();
+  const service = makeConfigCoreService({ model, rateLimit: noRate });
+  await service.applyRecipeMigration({
+    ...baseInput(),
+    recipeInstance: {
+      ...recipeInstance(),
+      archetype_key: "media_social",
+      recipe_key: "discovery_loop",
+    },
+  });
+  assert.equal(model.state.ownershipVerseId, null);
+  assert.equal(model.state.migrationArgs, null);
+}, "recipe_creation_retired");
 
 console.log("\nB. Handler wiring source-gates (migrateVerseRecipeHandler)");
 

@@ -90,7 +90,7 @@ function instanceRef(cfg, payload, verseId, recipeKey) {
   return buildVerseInstanceRefFromVerseRow(row, { recipeInstance, source: "verse_row" });
 }
 
-const catalog = listBuilderCatalog();
+const catalog = listBuilderCatalog({ includeCreationRetired: true });
 const hybridCatalog = catalog.archetypes.find((a) => a.key === "hybrid_club");
 
 // ════════════════════════════════════════════════════════════════════════
@@ -266,7 +266,10 @@ ok("2: open_hours has mode + variant definitions", !!openHoursDef.modes && !!ope
     (ohHearthMode.c.warnings || []).some((w) => /mode 'intimate'/.test(w)));
 
   // resolveRecipeSelection agrees (builder preview path cannot drift)
-  const rs = resolveRecipeSelection({ archetype: "hybrid_club", recipe: "open_hours", mode: "intimate" });
+  const rs = resolveRecipeSelection(
+    { archetype: "hybrid_club", recipe: "open_hours", mode: "intimate" },
+    { includeCreationRetired: true },
+  );
   eq("5: resolveRecipeSelection coerces Open Hours intimate → club", rs.resolved.mode, "club");
 }
 

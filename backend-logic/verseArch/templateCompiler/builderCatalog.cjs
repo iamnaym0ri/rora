@@ -592,10 +592,10 @@ function buildDesignControls(allowedDesignControls) {
 
 // ─── Public listBuilderCatalog ──────────────────────────────────────────────
 
-function listBuilderCatalog() {
-  const compilerArchetypes = listArchetypeCompilerOptions().map((arch) => ({
+function listBuilderCatalog({ includeCreationRetired = false } = {}) {
+  const compilerArchetypes = listArchetypeCompilerOptions({ includeCreationRetired }).map((arch) => ({
     ...arch,
-    recipes: listRecipeCompilerOptions(arch.key),
+    recipes: listRecipeCompilerOptions(arch.key, { includeCreationRetired }),
   }));
 
   const archetypes = compilerArchetypes.map(materializeArchetype);

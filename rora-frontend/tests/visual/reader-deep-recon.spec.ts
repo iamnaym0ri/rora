@@ -24,7 +24,7 @@ const compiler = require("../../../backend-logic/verseArch/templateCompiler/inde
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const EVIDENCE_DIR = path.resolve(
   HERE,
-  "../../../docs/reports/self-verse-variant-layer/reader/reader-deep-recon-evidence",
+  "../../test-results/recipe-era/self-verse-variant-layer/reader/reader-deep-recon-evidence",
 );
 const FRAMES_DIR = path.join(EVIDENCE_DIR, "frames");
 fs.mkdirSync(FRAMES_DIR, { recursive: true });

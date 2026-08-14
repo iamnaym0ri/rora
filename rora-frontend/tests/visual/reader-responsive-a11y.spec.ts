@@ -14,7 +14,7 @@ import {
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const EVIDENCE_DIR = path.resolve(
-  HERE, "../../../docs/reports/self-verse-variant-layer/reader/reader-stabilization-evidence",
+  HERE, "../../test-results/recipe-era/self-verse-variant-layer/reader/reader-stabilization-evidence",
 );
 fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
 

@@ -4,11 +4,15 @@
 // Future-phase repair: Phase 3 (feed/post isolation) — post helpers and the post-creation contract; Phase 7 (main-system) — any instance-aware data shape evolutions.
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 
+import { createRequire } from "module";
 import { supabase } from "../shared/db.js";
 import * as sharedModels from "../shared/sharedModels.js";
 import { moderateVerseProfile } from "../moderationArch/moderationHooks.js";
 import { logger } from "../shared/logger.js";
 import { selectVerseBoundSubaccountIds } from "./services/channelHubChatAuthority.js";
+
+const requireCjs = createRequire(import.meta.url);
+const recipeCreationPolicy = requireCjs("./templateCompiler/recipeCreationPolicy.cjs");
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -2972,6 +2976,11 @@ export async function createVerseWithRecipeInstance({
   recipeIdentity = null,
   roomSeeds = [],
 }) {
+  recipeCreationPolicy.assertRecipeCreationEligible({
+    archetypeKey: recipeIdentity?.archetype_key,
+    recipeKey: recipeIdentity?.recipe_key,
+    recipeVersion: recipeIdentity?.recipe_version || "1",
+  });
   const { data, error } = await supabase.rpc("create_verse_with_recipe_instance", {
     p_owner_user_id:    ownerUserId != null ? Number(ownerUserId) : null,
     p_slug:             slug,

@@ -14,7 +14,7 @@
 //     and the live proof can inject the real model.
 //   * Discovery Loop metadata lives under `metadata.discoveryLoop` on existing
 //     rora_posts / Feed V2 rows. No new table, no new scope. See
-//     docs/recipes/media-social/discovery-loop/draft_recipe_definition.md and
+//     docs/RECIPE_ERA_ARCHIVE.md (manifest maps the historical recipe definition) and
 //     docs/parking3.md (Phase 1 brief).
 //   * Discovery Loop posts are media-first fast-discovery entries:
 //       contentFamily = image_dominant, layoutFamily = masonry,

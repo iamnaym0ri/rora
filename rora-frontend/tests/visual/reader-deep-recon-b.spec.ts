@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url);
 const compiler = require("../../../backend-logic/verseArch/templateCompiler/index.cjs");
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
-const EVIDENCE_DIR = path.resolve(HERE, "../../../docs/reports/self-verse-variant-layer/reader/reader-deep-recon-evidence");
+const EVIDENCE_DIR = path.resolve(HERE, "../../test-results/recipe-era/self-verse-variant-layer/reader/reader-deep-recon-evidence");
 const VERSE_ID = 990_778;
 const SLUG = "reader-deep-recon-b";
 const out: Record<string, unknown>[] = [];

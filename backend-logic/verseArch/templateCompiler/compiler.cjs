@@ -28,6 +28,9 @@ const {
   getStyleProfileDefinition,
   getRecipeDefinition,
 } = require('./diversityCatalog.cjs');
+const {
+  evaluateRecipeCreationEligibility,
+} = require('./recipeCreationPolicy.cjs');
 
 // PHASE-6: behaviors live in `manifest.behaviors`. The compiler reads
 // canonical defaults from the registry and routes chat presence and
@@ -64,6 +67,17 @@ function compileVersePayload(templateKey, builderConfig, options) {
   // marks `payload.previewMode = true`. The slug remains declaratively
   // available at `manifest.identity.slug`.
   const compileOpts = (options && typeof options === 'object') ? options : {};
+  if (compileOpts.enforceCreationEligibility === true) {
+    const eligibility = evaluateRecipeCreationEligibility(builderConfig);
+    if (!eligibility.eligible) {
+      return {
+        valid: false,
+        code: eligibility.code,
+        errors: [eligibility.message],
+        eligibility,
+      };
+    }
+  }
   const compileVerseId =
     compileOpts.verseId != null && Number.isFinite(Number(compileOpts.verseId))
       ? Number(compileOpts.verseId)

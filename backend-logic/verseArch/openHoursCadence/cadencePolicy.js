@@ -26,7 +26,7 @@
 //   DST. daily/weekly recurrence is computed from that instant.
 //
 // See: docs/blueprint.md §5.2.4 + §8.3 · docs/parkingLot.md §6–§16
-//      docs/reports/self-verse-recipe-construction/phase-05-open-hours-cadence-report.md
+//      docs/RECIPE_ERA_ARCHIVE.md (manifest maps the historical Open Hours report)
 
 import { SELF_VERSE_TEMPLATE_KEY } from "../shared/verseInstanceRef.js";
 

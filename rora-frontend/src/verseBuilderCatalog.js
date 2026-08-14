@@ -89,32 +89,6 @@ export const VERSE_ARCHETYPE_OPTIONS = [
       feedSort: "latest",
     },
     capabilities: ["boards-heavy", "archive-first", "feed-secondary"],
-    recipes: [
-      {
-        key: "collection_atlas",
-        label: "Collection Atlas",
-        userFacingName: "Collection Atlas",
-        shortDescription: "Build a source-aware atlas of references, notes, links, files, and visual material.",
-        defaultSurfaceKey: "board",
-        defaultSurfaceLabel: "Atlas",
-        defaultVariant: "moodboard_studio",
-        defaultStarter: "moodboard_studio",
-        variants: [
-          { key: "moodboard_studio", label: "Moodboard Studio", sectionPresets: ["Palette", "Texture", "Shape", "Scenes", "References"], libraryLabel: "Studio Sources" },
-          { key: "reference_library", label: "Reference Library", sectionPresets: ["Sources", "People", "Places", "Terms", "Open Questions"], libraryLabel: "Reference Library" },
-          { key: "research_collection", label: "Research Collection", sectionPresets: ["Evidence", "Notes", "Papers", "Leads", "Decisions"], libraryLabel: "Research Sources" },
-        ],
-        setupTasks: [
-          "add-atlas-description",
-          "add-first-entry",
-          "create-first-section",
-          "add-first-source",
-          "pin-or-feature-entry",
-          "import-starter-kit",
-          "share-atlas",
-        ],
-      },
-    ],
   },
   {
     key: "chat_community",

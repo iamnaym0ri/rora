@@ -20,7 +20,7 @@ import path from "node:path";
 const SWITCHBOARD_KEY = "channel_hub_switchboard_v2";
 const EVIDENCE_DIR = path.resolve(
   process.cwd(),
-  "../docs/reports/self-verse-variant-layer/channel-hub-profile-avatar-sidecar-evidence",
+  "./test-results/recipe-era/self-verse-variant-layer/channel-hub-profile-avatar-sidecar-evidence",
 );
 fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
 

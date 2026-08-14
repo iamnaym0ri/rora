@@ -24,7 +24,7 @@ import fs from "node:fs";
 const HARNESS = "";
 const EVIDENCE_DIR = path.resolve(
   process.cwd(),
-  "../docs/reports/self-verse-variant-layer/channel-hub/responsive-parity-evidence",
+  "./test-results/recipe-era/self-verse-variant-layer/channel-hub/responsive-parity-evidence",
 );
 fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
 

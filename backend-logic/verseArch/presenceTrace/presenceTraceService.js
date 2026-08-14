@@ -19,7 +19,7 @@
 // channel messages — there are no replies, threads, or unread counts here.
 //
 // See: docs/blueprint.md §5.2.3 · docs/parkingLot.md §9
-//      docs/reports/self-verse-recipe-construction/phase-03-hearth-core-report.md
+//      docs/RECIPE_ERA_ARCHIVE.md (manifest maps the historical Hearth report)
 
 import { logger } from "../../shared/logger.js";
 import * as model from "./presenceTraceModel.js";

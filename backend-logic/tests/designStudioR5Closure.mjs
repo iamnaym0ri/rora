@@ -82,7 +82,7 @@ function test(name, fn) {
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const evidenceDir = resolve(
   repoRoot,
-  "docs/reports/self-verse-variant-layer/design-studio/ds-r5-closure-evidence",
+  "backend-logic/test-results/recipe-era/design-studio/ds-r5-closure-evidence",
 );
 mkdirSync(evidenceDir, { recursive: true });
 

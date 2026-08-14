@@ -12,7 +12,7 @@ import fs from "node:fs";
 
 const EVIDENCE_DIR = path.resolve(
   process.cwd(),
-  "../docs/reports/self-verse-variant-layer/phase-04a-channel-hub-r3a-evidence",
+  "./test-results/recipe-era/self-verse-variant-layer/phase-04a-channel-hub-r3a-evidence",
 );
 fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
 

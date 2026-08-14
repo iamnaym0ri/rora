@@ -13,7 +13,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const EVIDENCE = "../docs/reports/self-verse-variant-layer/phase-04a-channel-hub-profile-overlay-v1-evidence";
+const EVIDENCE = "./test-results/recipe-era/self-verse-variant-layer/phase-04a-channel-hub-profile-overlay-v1-evidence";
 
 const VIEWPORTS = {
   desktop1440: { width: 1440, height: 900 },

@@ -418,7 +418,8 @@ absent.
   **101 passed**.
 - Focused post-audit DS-R4 Apply rerun: **6 passed**.
 - Evidence regeneration: 33 DS-R3 frames plus accessibility assertions;
-  see [evidence index](./ds-r3-design-studio-evidence/INDEX.md).
+  see the [recipe-era archive pointer](../../../RECIPE_ERA_ARCHIVE.md), whose manifest
+  maps the original DS-R3 evidence index and frames.
 
 The browser floor covered desktop 1440/1280, tablet 1024/768, phone 390/320, 200% zoom,
 reduced motion, keyboard-only flows, focus containment/return, axe checks, review,

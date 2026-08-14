@@ -26,7 +26,7 @@
 // out of scope here.
 //
 // See: docs/blueprint.md §5.2.4 + §8.3 · docs/parkingLot.md §7–§16
-//      docs/reports/self-verse-recipe-construction/phase-05-open-hours-cadence-report.md
+//      docs/RECIPE_ERA_ARCHIVE.md (manifest maps the historical Open Hours report)
 
 import { logger } from "../../shared/logger.js";
 import * as model from "./cadenceModel.js";

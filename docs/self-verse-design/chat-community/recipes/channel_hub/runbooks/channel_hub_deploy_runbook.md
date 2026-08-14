@@ -60,7 +60,7 @@ git commit -m "Channel hub v2: first-class channels + write enforcement + recipe
 git push origin phase11ux/chat-community
 gh pr create --base main --head phase11ux/chat-community \
   --title "Channel hub v2 — promote channels to first-class data" \
-  --body  "See docs/self-verse-design/chat-community/recipes/channel_hub/reports/channel_hub_v2_consolidated_report.md"
+  --body  "See docs/self-verse-design/chat-community/recipes/channel_hub/references/channel_hub_reference_index.md"
 ```
 
 CI (`rora-baseline.yml`) will:
@@ -162,7 +162,5 @@ The v2 work has three safe rollback levers:
 |-------------------------------------|---------------------------------------------------------------------------------------------------------------------|
 | Schema reference                    | `docs/self-verse-design/chat-community/recipes/channel_hub/references/channel_hub_db_contract.md`                   |
 | API reference + error codes         | `docs/self-verse-design/chat-community/recipes/channel_hub/references/channel_hub_api_contract.md`                  |
-| Mint loop transcript                | `docs/self-verse-design/chat-community/recipes/channel_hub/qa/channel_hub_mint_acceptance.md`                       |
-| Consolidated v2 report              | `docs/self-verse-design/chat-community/recipes/channel_hub/reports/channel_hub_v2_consolidated_report.md`           |
-| Implementation report (incremental) | `docs/self-verse-design/chat-community/recipes/channel_hub/implementation/channel_hub_implementation_report_v2.md`  |
-| Compiler / manifest contract        | `docs/self-verse-design/chat-community/recipes/channel_hub/implementation/channel_hub_implementation_report.md` (v1)|
+| Current authority index             | `docs/self-verse-design/chat-community/recipes/channel_hub/references/channel_hub_reference_index.md`               |
+| Historical recipe-era evidence      | `docs/RECIPE_ERA_ARCHIVE.md`                                                                                         |

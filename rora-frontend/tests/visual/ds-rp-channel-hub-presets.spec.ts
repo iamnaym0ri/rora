@@ -31,7 +31,7 @@ import {
 const SPEC_DIR = path.dirname(new URL(import.meta.url).pathname);
 const EVIDENCE_DIR = path.resolve(
   SPEC_DIR,
-  "../../../docs/reports/self-verse-variant-layer/design-studio/ds-rp-channel-hub-preset-evidence",
+  "../../test-results/recipe-era/self-verse-variant-layer/design-studio/ds-rp-channel-hub-preset-evidence",
 );
 fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
 
