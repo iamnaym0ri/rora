@@ -1,0 +1,70 @@
+{
+  "coarse": true,
+  "navClientWidth": 250,
+  "navScrollWidth": 300,
+  "title": {
+    "text": "The Ink Archive",
+    "left": 16,
+    "right": 143,
+    "clientWidth": 127,
+    "scrollWidth": 127,
+    "clipped": false,
+    "overlapsActions": true
+  },
+  "actions": {
+    "left": 96,
+    "right": 322,
+    "width": 226
+  },
+  "buttons": [
+    {
+      "text": "Archive",
+      "width": 44,
+      "clientWidth": 42,
+      "scrollWidth": 47,
+      "contentOverflows": true
+    },
+    {
+      "text": "Saved",
+      "width": 44,
+      "clientWidth": 42,
+      "scrollWidth": 42,
+      "contentOverflows": false
+    },
+    {
+      "text": "References",
+      "width": 44,
+      "clientWidth": 42,
+      "scrollWidth": 58,
+      "contentOverflows": true
+    },
+    {
+      "text": "Curator",
+      "width": 44,
+      "clientWidth": 42,
+      "scrollWidth": 46,
+      "contentOverflows": true
+    },
+    {
+      "text": "Archived",
+      "width": 44,
+      "clientWidth": 42,
+      "scrollWidth": 50,
+      "contentOverflows": true
+    },
+    {
+      "text": "Profile",
+      "width": 44,
+      "clientWidth": 42,
+      "scrollWidth": 45,
+      "contentOverflows": true
+    }
+  ],
+  "overflowingLabels": [
+    "Archive",
+    "References",
+    "Curator",
+    "Archived",
+    "Profile"
+  ]
+}

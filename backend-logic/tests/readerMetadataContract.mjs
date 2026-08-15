@@ -51,6 +51,7 @@ function eq(label, actual, expected) {
     excerpt: "  An essay.  ",
     topic: "Essays",
     featured: "true",
+    discussionEnabled: true,
     sourceLabel: "  Working Paper No. 4  ",
     resourceIds: ["r1", "r1", "r2", null, ""],
     coverResourceId: " r2 ",
@@ -65,6 +66,7 @@ function eq(label, actual, expected) {
   eq("create: topic kept", reader.topic, "Essays");
   eq("create: topicKey derived", reader.topicKey, "essays");
   eq("create: featured coerced", reader.featured, true);
+  eq("create: discussion enabled", reader.discussionEnabled, true);
   eq("create: sourceLabel trimmed", reader.sourceLabel, "Working Paper No. 4");
   eq("create: resourceIds unique+clean", reader.resourceIds, ["r1", "r2"]);
   eq("create: coverResourceId trimmed", reader.coverResourceId, "r2");
@@ -84,6 +86,7 @@ function eq(label, actual, expected) {
   const { reader } = normalizeReaderMetadata({ title: "X" }, { mode: "create", nowIso: "2026-06-26T00:00:00.000Z" });
   eq("create: publishedAt defaults to now", reader.publishedAt, "2026-06-26T00:00:00.000Z");
   eq("create: featured default false", reader.featured, false);
+  eq("create: discussion default false", reader.discussionEnabled, false);
   eq("create: resourceIds default empty", reader.resourceIds, []);
   eq("create: coverResourceId default null", reader.coverResourceId, null);
 }
@@ -113,6 +116,12 @@ function eq(label, actual, expected) {
   eq("update: publishedAt preserved", reader.publishedAt, "2026-01-01T00:00:00.000Z");
   eq("update: resourceIds preserved", reader.resourceIds, ["r1"]);
   eq("update: sourceLabel preserved", reader.sourceLabel, "Preprint");
+}
+
+{
+  const existing = { kind: "work", title: "T", discussionEnabled: true };
+  const { reader } = mergeReaderMetadata(existing, { discussionEnabled: false });
+  eq("update: publication-time discussion choice stays immutable", reader.discussionEnabled, true);
 }
 
 {
@@ -172,13 +181,21 @@ function eq(label, actual, expected) {
 
 // ─── projectReaderMetadata ─────────────────────────────────────────────────
 {
-  const md = { reader: { kind: "work", title: "T", excerpt: "E", topic: "Essays", topicKey: "essays", featured: true, publishedAt: "2026-01-01T00:00:00.000Z", resourceIds: ["r1"], coverResourceId: "r1", sourceLabel: "L" } };
+  const md = { reader: { kind: "work", title: "T", excerpt: "E", topic: "Essays", topicKey: "essays", featured: true, discussionEnabled: true, publishedAt: "2026-01-01T00:00:00.000Z", resourceIds: ["r1"], coverResourceId: "r1", sourceLabel: "L", privateModerationNote: "drop-me" } };
   const p = projectReaderMetadata(md);
   eq("project: title", p.title, "T");
   eq("project: featured bool", p.featured, true);
+  eq("project: discussion enabled bool", p.discussionEnabled, true);
   eq("project: resourceIds", p.resourceIds, ["r1"]);
   assert("project: only safe keys", Object.keys(p).sort().join(",") ===
-    "archivedAt,coverResourceId,excerpt,featured,kind,publishedAt,resourceIds,sourceLabel,title,topic,topicKey");
+    "archivedAt,coverResourceId,discussionEnabled,excerpt,featured,kind,publishedAt,resourceIds,sourceLabel,title,topic,topicKey");
+  assert("project: unknown metadata remains dropped", !("privateModerationNote" in p));
+}
+{
+  for (const value of [false, undefined, null, "true", "1", 1, {}, []]) {
+    const p = projectReaderMetadata({ reader: { kind: "work", title: "T", discussionEnabled: value } });
+    eq(`project: ${JSON.stringify(value)} fails closed`, p.discussionEnabled, false);
+  }
 }
 {
   const archivedAt = "2026-08-04T12:00:00.123Z";

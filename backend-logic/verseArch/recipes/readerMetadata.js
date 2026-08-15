@@ -321,6 +321,9 @@ export function projectReaderMetadata(metadata) {
     topic: trimStr(reader.topic) || null,
     topicKey: trimStr(reader.topicKey) || null,
     featured: toBool(reader.featured),
+    // Persisted Reader v1 works carry a real boolean here. Historical absence
+    // and malformed values fail closed instead of becoming truthy authority.
+    discussionEnabled: reader.discussionEnabled === true,
     archivedAt: reader.archivedAt || null,
     publishedAt: reader.publishedAt || null,
     resourceIds: Array.isArray(reader.resourceIds) ? reader.resourceIds.map(String) : [],
