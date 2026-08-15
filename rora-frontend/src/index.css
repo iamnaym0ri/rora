@@ -905,6 +905,123 @@ button:focus:not(:focus-visible) {
   gap: 10px;
 }
 
+/* Channel Hub structural layout selector — a native radio group wearing card
+   chrome. The real <input type="radio"> stays in the accessibility tree (one
+   tab stop, arrow-key roving, programmatic group label and checked state) and
+   is only visually replaced by the card. Selection is never signalled by colour
+   alone: the checked card also gains a mark and a doubled inset border. */
+.vs-layoutGroup {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.vs-layoutGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.vs-layoutCard {
+  min-width: 0;
+  min-height: 44px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--vs-line);
+  border-radius: 8px;
+  background: var(--vs-bg-card);
+  color: var(--vs-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.vs-layoutCard:hover {
+  border-color: var(--vs-line-strong);
+  background: var(--vs-bg-card-hover);
+}
+
+/* The real control, made invisible rather than removed. It covers the whole
+   card so the card IS the radio's hit target — a 1px clipped input would leave
+   the visible text intercepting every pointer event, which is a defect a
+   pointer-driven user hits before any test does. The card holds no other
+   interactive element, so nothing is covered that needed clicking. */
+.vs-layoutCard input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: transparent;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.vs-layoutCard:has(input:checked) {
+  border-color: var(--vs-accent);
+  box-shadow: inset 0 0 0 1px var(--vs-accent-line);
+  background: var(--vs-bg-card-selected);
+}
+
+.vs-layoutCard:has(input:focus-visible) {
+  outline: 2px solid var(--vs-accent);
+  outline-offset: 2px;
+}
+
+.vs-layoutHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.vs-layoutHead strong {
+  margin: 0;
+  color: var(--vs-text);
+}
+
+.vs-layoutMark {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--vs-line-strong);
+  border-radius: 999px;
+  color: var(--vs-accent);
+}
+
+.vs-layoutCard:has(input:checked) .vs-layoutMark {
+  border-color: var(--vs-accent);
+}
+
+.vs-layoutCard span {
+  color: var(--vs-dim);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.vs-layoutDefault {
+  color: var(--vs-dim);
+  font-size: 12px;
+}
+
+@media (pointer: coarse) {
+  .vs-layoutCard {
+    min-height: 56px;
+  }
+}
+
 .vs-segment,
 .vs-segmented button,
 .vs-previewToggles button,
@@ -1902,6 +2019,7 @@ button:focus:not(:focus-visible) {
 
   .vs-recipeGallery,
   .vs-choiceGrid,
+  .vs-layoutGrid,
   .vs-launchGrid,
   .vs-cardGrid,
   .vs-changePanel,

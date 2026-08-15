@@ -75,26 +75,55 @@ export function isModalPosition(position) {
   return position === "absolute" || position === "fixed";
 }
 
-// Return the Switchboard-owned background regions that must be inert while the
-// context pane is modal. The pane sits inside `.sbw-body`, so isolating the
-// entire body would also isolate the dialog. Instead, isolate the shell's other
-// direct children (mast) and the body's other direct children (wall/ribbon/
-// stage). External portal owners remain outside this bounded set.
-export function collectModalBackgroundElements(pane) {
+// The layout roots whose background this helper may isolate. Each registered
+// Channel Hub presentation root is listed explicitly — a modal surface can only
+// ever make ITS OWN layout inert, never the page, never another recipe, and
+// never an external portal owner (Command / account / Resource overlays).
+export const MODAL_ISOLATION_ROOT_SELECTOR = ".sbw-shell";
+
+// Return the layout-owned background regions that must be inert while a surface
+// is modal. Walking from the ROOT down to the surface's own parent yields, at
+// every level, the siblings the surface is layered over — and never the surface
+// itself or anything inside it. For the canonical Switchboard (root > [mast,
+// body] and body > [ribbon, wall, stage, pane]) that is exactly the accepted
+// set, in the accepted order: the mast, then the body's other children.
+export function collectModalBackgroundElements(pane, rootSelector = MODAL_ISOLATION_ROOT_SELECTOR) {
   if (!pane || typeof pane.closest !== "function") return [];
-  const shell = pane.closest(".sbw-shell");
-  const body = pane.parentElement;
-  if (!shell || !body || body.parentElement !== shell) return [];
-  return [
-    ...Array.from(shell.children).filter((element) => element !== body),
-    ...Array.from(body.children).filter((element) => element !== pane),
-  ];
+  const root = pane.closest(rootSelector);
+  if (!root || root === pane) return [];
+
+  // Ancestor chain from the pane's parent up to (but excluding) the root.
+  const chain = [];
+  let current = pane.parentElement;
+  while (current && current !== root) {
+    chain.push(current);
+    current = current.parentElement;
+  }
+  // The pane must actually be inside the root; a detached chain isolates nothing.
+  if (current !== root) return [];
+
+  const out = [];
+  // Top-down: root first, then each ancestor, so the returned order reads from
+  // the outermost band inwards.
+  const levels = [root, ...chain.reverse()];
+  for (let i = 0; i < levels.length; i += 1) {
+    const held = i + 1 < levels.length ? levels[i + 1] : pane;
+    for (const child of Array.from(levels[i].children || [])) {
+      if (child === held) continue;
+      // A surface's own scrim belongs to the surface, not to the background:
+      // it is `aria-hidden`, holds no focusable content, and is the dismiss
+      // target. Making it inert would only break dismissal.
+      if (typeof child.hasAttribute === "function" && child.hasAttribute("data-modal-scrim")) continue;
+      out.push(child);
+    }
+  }
+  return out;
 }
 
 // Apply reversible modal isolation and return its exact cleanup. Existing
 // `inert` / `aria-hidden` attributes are preserved rather than assumed absent.
-export function isolateModalBackground(pane) {
-  const prior = collectModalBackgroundElements(pane).map((element) => ({
+export function isolateModalBackground(pane, rootSelector = MODAL_ISOLATION_ROOT_SELECTOR) {
+  const prior = collectModalBackgroundElements(pane, rootSelector).map((element) => ({
     element,
     inert: element.hasAttribute("inert"),
     ariaHidden: element.getAttribute("aria-hidden"),

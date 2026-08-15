@@ -16,7 +16,16 @@ const CH = path.resolve(here, "../.."); // .../channel-hub
 const read = (rel) => fs.readFileSync(path.join(CH, rel), "utf8");
 
 const runtime = read("runtime/SwitchboardRuntime.jsx");
-const shell = read("switchboard/SwitchboardShell.jsx");
+// The presentation-session owner. Since the alternative-layouts phase the
+// open/close/exit/focus-return rules live here, ABOVE the layout branch, so all
+// three registered roots share exactly one owner instead of each holding a copy.
+const session = read("presentation/useChannelHubPresentationSession.js");
+// The three registered presentation roots. Each must reach the ONE context
+// surface owner and must NOT hold context state of its own.
+const canonicalRoot = read("switchboard/SwitchboardLayoutRoot.jsx");
+const stageRailRoot = read("presentation/layouts/stageRail/StageRailLayoutRoot.jsx");
+const communityMapRoot = read("presentation/layouts/communityMap/CommunityMapLayoutRoot.jsx");
+const layoutRoots = [canonicalRoot, stageRailRoot, communityMapRoot];
 const stage = read("switchboard/SwitchboardStage.jsx");
 // The People / Material / Refer triggers live in the domain mast's context
 // island, stacked above the dock island they open.
@@ -85,8 +94,21 @@ check(!adapter.includes("atob") && !adapter.includes("btoa") && !adapter.include
 
 // 4 — one contextual surface owner; controller drives open/close; scope safety
 check(runtime.includes("context={contextForShell}"), "the runtime passes one context object to the shell");
-check(shell.includes("actions?.open?.(id)") && shell.includes("actions?.close?.()"), "the shell drives the one controller open/close from its single surface owner");
-check(shell.includes('if (nextView === "floor")') && shell.includes("setOpenContext(null)"), "the shell drops the surface when the channel scope is gone (the Floor)");
+check(session.includes("actions?.open?.(id)") && session.includes("actions?.close?.()"), "the one session owner drives the one controller open/close");
+check(session.includes('if (nextView === "floor")') && session.includes("setOpenContext(null)"), "the session drops the surface when the channel scope is gone (the Floor)");
+// No layout root may hold context state of its own — that is exactly the
+// duplication the shared session owner exists to prevent, and it is what makes a
+// layout switch a re-arrangement rather than a reset.
+check(
+  layoutRoots.every((root) => !/useState\([^)]*\)\s*;?\s*\/\/\s*context/i.test(root)
+    && !root.includes("setOpenContext")
+    && !root.includes("setClosingContext")),
+  "no layout root owns context open/closing state",
+);
+check(
+  layoutRoots.every((root) => root.includes("handleContext")),
+  "every layout root drives context through the shared session's handleContext",
+);
 // Switching between channels keeps the surface open but must never show the
 // previous channel's content: the controller clears every pane when its owner
 // re-binds, and the re-open is issued by that owner AFTER the re-bind, keyed on
@@ -97,11 +119,30 @@ check(
   && runtime.includes("contextRoomId, contextChannelId, requestedPane"),
   "the surface re-opens only after the controller re-binds the new scope (no stale cross-scope content)",
 );
-check((pane.match(/SwitchboardContextPane/g) || []).length >= 1 && shell.includes("<SwitchboardContextPane"), "exactly one contextual surface owner (SwitchboardContextPane)");
+check(
+  (pane.match(/SwitchboardContextPane/g) || []).length >= 1
+    && layoutRoots.every((root) => root.includes("<SwitchboardContextPane")),
+  "exactly one contextual surface owner (SwitchboardContextPane) in every registered layout root",
+);
+// Each root renders that owner exactly once: a layout that mounted two would be
+// two context surfaces over one controller.
+check(
+  layoutRoots.every((root) => (root.match(/<SwitchboardContextPane/g) || []).length === 1),
+  "no layout root mounts a second context surface",
+);
+// P-3 — the alternative layouts declare modality SEMANTICALLY. Neither may infer
+// `aria-modal` or inertness from computed CSS; the canonical arrangement keeps
+// the bounded observer fallback.
+check(
+  [stageRailRoot, communityMapRoot].every((root) => /placement=\{contextPlacement\}/.test(root))
+    && [stageRailRoot, communityMapRoot].every((root) => !root.includes("getComputedStyle")),
+  "both alternative layouts pass a semantic context placement and read no computed style",
+);
 
 // 5 — focus + keyboard discipline lives at the surface owner
 check(pane.includes('e.key === "Escape"') && pane.includes("closeRef.current.focus()"), "Escape closes and focus enters the surface");
-check(shell.includes("returnFocusRef") && shell.includes("el.focus"), "closing restores focus to the initiating trigger");
+check(session.includes("returnFocusRef") && session.includes("el.focus"), "closing restores focus to the initiating trigger");
+check(session.includes("CONTEXT_EXIT_MS = 240"), "the two-phase context exit keeps its 240ms parity for every layout");
 check(mast.includes("aria-expanded={active}"), "context triggers expose expanded/selected state");
 check(!stage.includes("ContextToggle"), "the stage masthead owns no context trigger (one trigger group, in the mast island)");
 

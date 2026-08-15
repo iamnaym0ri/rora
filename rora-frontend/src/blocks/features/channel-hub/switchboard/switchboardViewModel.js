@@ -223,6 +223,20 @@ export function channelKindLabel(kind) {
   }
 }
 
+// The accessible name of a channel node, identical in every layout. A node's
+// visible density changes between a card, a row and a chip; what it ANNOUNCES
+// must not, so every navigator composes its name here.
+export function channelNodeAccessibleName(channel) {
+  const postingLabel = postingStateLabel(channel?.postingState);
+  return [
+    channel?.name,
+    channelKindLabel(channel?.kind),
+    unreadAccessibleSuffix(channel?.unreadCount || 0),
+    presenceAccessibleSuffix(channel?.presence),
+    postingLabel ? `, ${postingLabel}` : "",
+  ].join("");
+}
+
 // Membership vs presence are ALWAYS distinct (VR-05). This returns the display
 // label for a per-member presence state, non-color paired.
 export function memberPresenceLabel(presenceState) {

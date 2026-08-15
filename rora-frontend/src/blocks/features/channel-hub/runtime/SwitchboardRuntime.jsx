@@ -9,7 +9,8 @@ import { createVerseResourcesClient } from "../../../../api/verseResourcesCore.j
 import ChannelStageBlock from "../../channelStageBlock.jsx";
 import { createHubFloorState, createHubResumeStorageAdapter } from "../contracts/semanticState.js";
 import { HUB_ACTION_INTENT } from "../contracts/adapterContracts.js";
-import { SwitchboardShell } from "../switchboard/index.js";
+import ChannelHubPresentationHost from "../presentation/ChannelHubPresentationHost.jsx";
+import { channelHubLayoutIdFromProjection } from "../presentation/channelHubLayoutCatalog.js";
 import { mapChatRuntimeToStage } from "./stageAdapter.js";
 import { CHANNEL_HUB_PUBLIC_PRESENTATION } from "./presentationSelection.js";
 import { channelHubPresentationStyle } from "./channelHubPresentationTokens.js";
@@ -523,7 +524,17 @@ export default function SwitchboardRuntime({ payload }) {
   );
 
   const shell = (
-    <SwitchboardShell
+    <ChannelHubPresentationHost
+      /* PRODUCTION AUTHORITY: the server. `recipeState.layoutKey` is projected
+         by the canonical Verse bootstrap from this Verse's own recipe instance,
+         which the create boundary validated and wrote. This container adds NO
+         authority of its own — it reads no storage, no cookie, no query
+         parameter, no owner preference, no role and no viewport, and it names no
+         alternative layout. An absent projection resolves to the canonical
+         Switchboard (so every Verse created before this coordinate existed is
+         unchanged); anything the fixed registry does not recognize fails closed
+         onto the typed unavailable surface. */
+      layoutId={channelHubLayoutIdFromProjection(recipeState?.layoutKey)}
       designStyle={designStyle}
       domain={domain}
       wall={wallForShell}
@@ -538,6 +549,11 @@ export default function SwitchboardRuntime({ payload }) {
       inviteControl={null}
       createControl={null}
       ownerSetupControl={ownerSetupControl}
+      /* No self-profile entry is offered by the recipe. Opening a profile needs
+         a real subaccount identity, which this container does not resolve, and a
+         control with no real effect must be ABSENT rather than dead. The global
+         Command Panel remains the viewer's own entry point. */
+      selfProfileControl={null}
       onIntent={onShellIntent}
       onMarkChannelRead={onMarkChannelRead}
       /* The Switchboard owns NO Command button and NO Exit button. The global

@@ -15,6 +15,9 @@ import BlockShell from "./blocks/blockShell.jsx";
 import SelfVerseCommandLauncher from "./blocks/features/selfVerseCommandLauncher.jsx";
 import { SwitchboardRuntime } from "./blocks/features/channel-hub/runtime/index.js";
 import ChannelHubPresentationUnavailable from "./blocks/features/channel-hub/runtime/ChannelHubPresentationUnavailable.jsx";
+import { CHANNEL_HUB_PRODUCTION_LAUNCHER_KEY } from "./blocks/features/channel-hub/presentation/channelHubLauncherGeometry.js";
+import { channelHubLayoutIdFromProjection } from "./blocks/features/channel-hub/presentation/channelHubLayoutCatalog.js";
+import { channelHubLauncherKeyForLayout } from "./blocks/features/channel-hub/presentation/channelHubLayoutRegistry.js";
 import {
   CHANNEL_HUB_PRESENTATION_FAMILY,
   selectChannelHubPresentation,
@@ -458,6 +461,16 @@ export default function Verse({ payload }) {
     presentationStatus: recipeStateStatus,
   });
 
+  // P-4 — the launcher anchor follows the SAME server-projected layout the
+  // presentation host mounts, resolved through the SAME fixed registry, so the
+  // stamped attribute and the rendered root can never disagree. An absent
+  // projection keeps the canonical anchor, which is what every existing Verse
+  // gets. `CHANNEL_HUB_PRODUCTION_LAUNCHER_KEY` remains the floor for any state
+  // in which no layout has been resolved yet.
+  const channelHubLauncherKey = channelHubLauncherKeyForLayout(
+    channelHubLayoutIdFromProjection(recipeState?.layoutKey),
+  ) || CHANNEL_HUB_PRODUCTION_LAUNCHER_KEY;
+
   // Phase 4A-R7C — active recipe-backed Channel Hubs have one presentation.
   // Missing/malformed public authority renders honest typed truth and never
   // falls through to the protected pinned-legacy/predefined renderer below.
@@ -499,6 +512,16 @@ export default function Verse({ payload }) {
           data-navigation-skin={compiledTheme.navigationSkin || undefined}
           data-member-rail-layout={compiledTheme.designTokens?.memberRailLayout || undefined}
           data-channel-hub-presentation="switchboard"
+          /* P-4 — the ONE channel through which the globally injected Command
+             launcher learns which Channel Hub chrome it is anchoring against.
+             A `position: fixed` puck cannot inherit a custom property published
+             by the layout root (they are siblings), so the layout's identity —
+             not its variables — is what selfVerseCommandLauncher.css reads.
+             A Verse with no stored layout stamps the canonical key, so the
+             accepted puck geometry is byte-identical for every existing Verse.
+             No launcher behaviour, ownership, eligibility or access logic is
+             touched. */
+          data-channel-hub-layout={channelHubLauncherKey}
           style={switchboardDesignStyle}
         >
           <SwitchboardRuntime payload={payload} />

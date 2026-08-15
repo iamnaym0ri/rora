@@ -193,6 +193,12 @@ import {
   projectRecipeStatePresentation,
   summarizeRecipeInstanceForPublic,
 } from "./channelHub/presentationSelection.js";
+import {
+  channelHubLayoutRuntimeFlags,
+  projectRecipeStateLayout,
+  resolveChannelHubLayoutSelection,
+  validateChannelHubLayoutSelection,
+} from "./channelHub/layoutSelection.js";
 import { buildChannelHubSetupControl } from "./channelHub/context/setupControl.js";
 import { designStudioService } from "./designStudio/designStudioService.js";
 
@@ -15672,15 +15678,49 @@ export async function createVerseInstance(req, res) {
       recipeKey: identityFromCompile.recipeKey,
       recipeVersion: builder_config.recipeVersion || builder_config.recipe_version || "1",
     })) return;
+    // Channel Hub structural layout selection. The browser may OFFER the three
+    // registered arrangements; this is where the choice is actually decided.
+    // A layout that does not belong to `chat_community.channel_hub/1`, is not a
+    // bounded semantic identifier, or is not on the exact allowlist rejects the
+    // whole create request — no partially created Verse, no silent coercion.
+    // An omitted selection resolves to the canonical Switchboard.
+    const layoutSelection = validateChannelHubLayoutSelection({
+      archetypeKey: identityFromCompile.archetypeKey,
+      recipeKey: identityFromCompile.recipeKey,
+      recipeVersion: "1",
+      requestedLayoutId: builder_config.recipeLayout,
+    });
+    if (!layoutSelection.ok) {
+      return res.status(400).json({
+        error: layoutSelection.message,
+        code: layoutSelection.code,
+        traceId,
+      });
+    }
+
     const recipeRuntimeFlags = identityFromCompile.hasRecipe
-      ? defaultDesignStudioRuntimeFlagsForRecipeInstance({
-          archetypeKey: identityFromCompile.archetypeKey,
-          recipeKey: identityFromCompile.recipeKey,
-          recipeVersion: "1",
-          instanceStatus: "active",
-          isPredefined: false,
-          isSynthetic: false,
-        })
+      ? {
+          ...defaultDesignStudioRuntimeFlagsForRecipeInstance({
+            archetypeKey: identityFromCompile.archetypeKey,
+            recipeKey: identityFromCompile.recipeKey,
+            recipeVersion: "1",
+            instanceStatus: "active",
+            isPredefined: false,
+            isSynthetic: false,
+          }),
+          // Sibling namespace on the SAME existing jsonb column, written by the
+          // SAME atomic writer. Empty for every lane outside the rule, so no
+          // other recipe ever receives the coordinate.
+          ...channelHubLayoutRuntimeFlags({
+            archetypeKey: identityFromCompile.archetypeKey,
+            recipeKey: identityFromCompile.recipeKey,
+            recipeVersion: "1",
+            layoutId: layoutSelection.layoutId,
+            instanceStatus: "active",
+            isPredefined: false,
+            isSynthetic: false,
+          }),
+        }
       : {};
 
     // Variant Layer W-2. Gate G (D-028): ID-FIRST birth for eligible
@@ -16078,6 +16118,12 @@ export async function createVerseInstance(req, res) {
         defaultSurface: compiled_payload?.manifest?.runtime?.defaultSurface || "feed",
         navigationModel: compiled_payload?.manifest?.runtime?.navigationModel || null,
         recipeKey: compiled_payload?.manifest?.recipe?.key || null,
+        // Server-projected structural layout, read back from the durable recipe
+        // instance this request just wrote — not echoed from the request body.
+        // It is creation-response TRUTH for the caller; the runtime still reads
+        // the layout from the canonical Verse bootstrap, so there is exactly one
+        // rendering authority.
+        layoutKey: resolveChannelHubLayoutSelection({ instance: recipeInstance }),
         governance: normalizeVerseGovernance(newVerse.governance),
       },
       recipe_instance: recipeInstance
@@ -18214,6 +18260,23 @@ export async function migrateVerseRecipeHandler(req, res) {
 
     const oldInstance = await getActiveRecipeInstanceForVerse(verseId);
 
+    // Carry a Channel Hub structural layout forward across a recipe migration.
+    // The value is read from the OUTGOING instance's durable runtime flags —
+    // never from the request body — and `channelHubLayoutRuntimeFlags` drops it
+    // unless the INCOMING identity is Channel Hub and the value is registered.
+    // Migrating away from Channel Hub therefore clears the coordinate, and a
+    // corrupted stored value is not propagated. This preserves an owner's
+    // creation-time choice; it is not a post-creation layout editor.
+    const carriedLayoutFlags = channelHubLayoutRuntimeFlags({
+      archetypeKey: newIdentity.archetypeKey,
+      recipeKey: newIdentity.recipeKey,
+      recipeVersion: "1",
+      layoutId: resolveChannelHubLayoutSelection({ instance: oldInstance }),
+      instanceStatus: "active",
+      isPredefined: false,
+      isSynthetic: false,
+    });
+
     let newInstance = null;
     let archivedInstanceId = oldInstance?.id || null;
     let migrationReplayed = false;
@@ -18268,14 +18331,17 @@ export async function migrateVerseRecipeHandler(req, res) {
         source_builder_config:    mergedConfig,
         compiled_recipe_snapshot: compiled_payload?.manifest?.recipe || {},
         design_profile:           newIdentity.designProfile || {},
-        runtime_flags:            defaultDesignStudioRuntimeFlagsForRecipeInstance({
-          archetypeKey: newIdentity.archetypeKey,
-          recipeKey: newIdentity.recipeKey,
-          recipeVersion: "1",
-          instanceStatus: "active",
-          isPredefined: false,
-          isSynthetic: false,
-        }),
+        runtime_flags:            {
+          ...defaultDesignStudioRuntimeFlagsForRecipeInstance({
+            archetypeKey: newIdentity.archetypeKey,
+            recipeKey: newIdentity.recipeKey,
+            recipeVersion: "1",
+            instanceStatus: "active",
+            isPredefined: false,
+            isSynthetic: false,
+          }),
+          ...carriedLayoutFlags,
+        },
       };
 
       const idempotencyKey = (body && typeof body.idempotencyKey === "string" && body.idempotencyKey.trim())
@@ -18352,6 +18418,9 @@ export async function migrateVerseRecipeHandler(req, res) {
         builderConfig:   mergedConfig,
         compiledPayload: compiled_payload,
         createdBy:       userId,
+        // Only the carried layout. This lane's pre-existing Design Studio
+        // runtime-flag behaviour is deliberately unchanged.
+        runtimeFlags:    carriedLayoutFlags,
       });
     }
 
@@ -18540,6 +18609,10 @@ export async function getVerseRecipeStateHandler(req, res) {
       // only: no contract, no override document, no authority.
       presentation: null,
       presentationKey: null,
+      // Structural layout for a Channel Hub recipe instance. Absent everywhere
+      // else, and absent-on-the-instance resolves to the canonical Switchboard,
+      // so every Verse created before this coordinate existed is unchanged.
+      layoutKey: null,
       rooms_live_count: 0,
       channels_live_count: 0,
       starter_expected_count: { rooms: 0, channels: 0 },
@@ -18606,6 +18679,7 @@ export async function getVerseRecipeStateHandler(req, res) {
         });
         out.recipe_instance      = summarizeRecipeInstanceForPublic(instance);
         out.presentationKey      = projectRecipeStatePresentation(instance).presentationKey;
+        out.layoutKey            = projectRecipeStateLayout(instance).layoutKey;
         out.rooms_live_count     = liveRooms.length;
         out.channels_live_count  = liveChannels.length;
         out.starter_expected_count = drift.starter_expected;

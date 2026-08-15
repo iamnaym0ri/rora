@@ -32,10 +32,8 @@ import {
   latestIsTombstone,
   formatCount,
   formatActivityTime,
-  channelKindLabel,
+  channelNodeAccessibleName,
   postingStateLabel,
-  unreadAccessibleSuffix,
-  presenceAccessibleSuffix,
   makeIntent,
   INTENT,
 } from "./switchboardViewModel.js";
@@ -130,13 +128,7 @@ const SwitchboardChannelNode = forwardRef(function SwitchboardChannelNode(
 
   const postingLabel = postingStateLabel(postingState);
   const hasUnread = unreadCount > 0;
-  const accessibleName = [
-    name,
-    channelKindLabel(kind),
-    unreadAccessibleSuffix(unreadCount),
-    presenceAccessibleSuffix(presence),
-    postingLabel ? `, ${postingLabel}` : "",
-  ].join("");
+  const accessibleName = channelNodeAccessibleName(channel);
 
   return (
     <li className="sbw-node-wrap" data-unread={hasUnread ? "true" : "false"}>

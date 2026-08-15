@@ -1,0 +1,83 @@
+/* Channel Hub alternative layouts — FIXTURE-ONLY harness chrome.
+ * TEST-ONLY. Never imported by a production route. Deliberately plain: it is a
+ * development viewer, not a Creator V2 control. */
+
+.chxh {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: #0a0a0b;
+  color: #eaedf3;
+  font: 13px/1.5 "IBM Plex Sans", system-ui, sans-serif;
+}
+.chxh-watermark {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 999;
+  padding: 3px 8px;
+  font: 600 9px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  color: #180c06;
+  background: #f07a4b;
+  pointer-events: none;
+}
+.chxh-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 10px 18px 10px 150px;
+  border-bottom: 1px solid #212124;
+  background: #0e0e10;
+}
+.chxh-brand { font-size: 12px; font-weight: 600; }
+.chxh-field { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #9aa0af; }
+.chxh-field select {
+  background: #17171a;
+  color: #eaedf3;
+  border: 1px solid #2a2a30;
+  border-radius: 6px;
+  padding: 4px 6px;
+  font: inherit;
+  max-width: 320px;
+}
+.chxh-meta {
+  margin-left: auto;
+  font: 9.5px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  color: #7d838f;
+}
+.chxh-stage {
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  overflow: auto;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.chxh-frame {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  background: #0c0c0d;
+  position: relative;
+  flex: none;
+}
+.chxh-log {
+  border-top: 1px solid #212124;
+  background: #0e0e10;
+  padding: 8px 18px;
+  max-height: 132px;
+  overflow-y: auto;
+}
+.chxh-log-title {
+  margin: 0 0 4px;
+  font: 9.5px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  color: #7d838f;
+}
+.chxh-log ol { margin: 0; padding-left: 18px; font-size: 11px; color: #9aa0af; }
+.chxh-log code { color: #f07a4b; }

@@ -1,0 +1,1329 @@
+{
+  "generatedFrom": "repository-owned fixture harnesses at current HEAD",
+  "baseScene": "SB-CORE-OWNER-NORMAL-1440",
+  "targets": [
+    {
+      "target": "320",
+      "cssPixelCondition": "320px",
+      "phoneView": "channel",
+      "designBound": "false",
+      "regions": {
+        "shell": {
+          "x": 290,
+          "y": 53,
+          "width": 320,
+          "height": 720,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "mast": {
+          "x": 290,
+          "y": 53,
+          "width": 320,
+          "height": 157.25,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "mastIdentity": {
+          "x": 290,
+          "y": 53,
+          "width": 320,
+          "height": 54,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "1"
+        },
+        "contextIsland": {
+          "x": 304,
+          "y": 115,
+          "width": 292,
+          "height": 81.25,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "1"
+        },
+        "body": {
+          "x": 290,
+          "y": 210.25,
+          "width": 320,
+          "height": 562.75,
+          "display": "grid",
+          "position": "relative",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "wall": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "display": "none",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "ribbon": {
+          "x": 290,
+          "y": 210.25,
+          "width": 320,
+          "height": 49,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "stageWrap": {
+          "x": 290,
+          "y": 259.25,
+          "width": 320,
+          "height": 513.75,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "stage": {
+          "x": 290,
+          "y": 259.25,
+          "width": 320,
+          "height": 513.75,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "stageMast": {
+          "x": 290,
+          "y": 259.25,
+          "width": 320,
+          "height": 89.25,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "messageScroll": {
+          "x": 290,
+          "y": 348.5,
+          "width": 320,
+          "height": 324.25,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "zIndex": "auto"
+        },
+        "composer": {
+          "x": 290,
+          "y": 672.75,
+          "width": 320,
+          "height": 100.25,
+          "display": "block",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "firstChannelCard": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "firstMessage": {
+          "x": 302,
+          "y": 360.5,
+          "width": 296,
+          "height": 54.42,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        }
+      },
+      "bodyGridColumns": "320px",
+      "bodyGridRows": "49px 0px 513.75px",
+      "shellOverflow": {
+        "horizontal": 0,
+        "vertical": 0
+      },
+      "documentOverflow": {
+        "horizontal": 0,
+        "vertical": 0
+      },
+      "visibleControlMinimum": {
+        "width": 31,
+        "height": 28
+      },
+      "contextOpen": {
+        "role": "dialog",
+        "modal": "true",
+        "ariaModal": "true",
+        "position": "absolute",
+        "x": 304,
+        "y": 297.55,
+        "width": 292,
+        "height": 461.45,
+        "maxHeight": "82%",
+        "overflowY": "hidden",
+        "zIndex": "40"
+      }
+    },
+    {
+      "target": "390",
+      "cssPixelCondition": "390px",
+      "phoneView": "channel",
+      "designBound": "false",
+      "regions": {
+        "shell": {
+          "x": 255,
+          "y": 53,
+          "width": 390,
+          "height": 780,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "mast": {
+          "x": 255,
+          "y": 53,
+          "width": 390,
+          "height": 161.63,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "mastIdentity": {
+          "x": 255,
+          "y": 53,
+          "width": 390,
+          "height": 58.38,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "1"
+        },
+        "contextIsland": {
+          "x": 269,
+          "y": 119.38,
+          "width": 362,
+          "height": 81.25,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "1"
+        },
+        "body": {
+          "x": 255,
+          "y": 214.63,
+          "width": 390,
+          "height": 618.38,
+          "display": "grid",
+          "position": "relative",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "wall": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "display": "none",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "ribbon": {
+          "x": 255,
+          "y": 214.63,
+          "width": 390,
+          "height": 49,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "stageWrap": {
+          "x": 255,
+          "y": 263.63,
+          "width": 390,
+          "height": 569.38,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "stage": {
+          "x": 255,
+          "y": 263.63,
+          "width": 390,
+          "height": 569.38,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "stageMast": {
+          "x": 255,
+          "y": 263.63,
+          "width": 390,
+          "height": 67,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "messageScroll": {
+          "x": 255,
+          "y": 330.63,
+          "width": 390,
+          "height": 402.13,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "zIndex": "auto"
+        },
+        "composer": {
+          "x": 255,
+          "y": 732.75,
+          "width": 390,
+          "height": 100.25,
+          "display": "block",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "firstChannelCard": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "firstMessage": {
+          "x": 267,
+          "y": 342.63,
+          "width": 366,
+          "height": 54.42,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        }
+      },
+      "bodyGridColumns": "390px",
+      "bodyGridRows": "49px 0px 569.375px",
+      "shellOverflow": {
+        "horizontal": 0,
+        "vertical": 0
+      },
+      "documentOverflow": {
+        "horizontal": 0,
+        "vertical": 0
+      },
+      "visibleControlMinimum": {
+        "width": 31,
+        "height": 28
+      },
+      "contextOpen": {
+        "role": "dialog",
+        "modal": "true",
+        "ariaModal": "true",
+        "position": "absolute",
+        "x": 269,
+        "y": 311.94,
+        "width": 362,
+        "height": 507.06,
+        "maxHeight": "82%",
+        "overflowY": "hidden",
+        "zIndex": "40"
+      }
+    },
+    {
+      "target": "768",
+      "cssPixelCondition": "768px",
+      "phoneView": "channel",
+      "designBound": "false",
+      "regions": {
+        "shell": {
+          "x": 66,
+          "y": 53,
+          "width": 768,
+          "height": 900,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "mast": {
+          "x": 66,
+          "y": 53,
+          "width": 768,
+          "height": 124,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "mastIdentity": {
+          "x": 66,
+          "y": 88,
+          "width": 368,
+          "height": 54,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "1"
+        },
+        "contextIsland": {
+          "x": 500,
+          "y": 76.38,
+          "width": 320,
+          "height": 77.25,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "1"
+        },
+        "body": {
+          "x": 66,
+          "y": 177,
+          "width": 768,
+          "height": 776,
+          "display": "grid",
+          "position": "relative",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "wall": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "display": "none",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "ribbon": {
+          "x": 66,
+          "y": 177,
+          "width": 768,
+          "height": 49,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "stageWrap": {
+          "x": 66,
+          "y": 226,
+          "width": 768,
+          "height": 727,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "stage": {
+          "x": 66,
+          "y": 226,
+          "width": 768,
+          "height": 727,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "stageMast": {
+          "x": 66,
+          "y": 226,
+          "width": 768,
+          "height": 71,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "messageScroll": {
+          "x": 66,
+          "y": 297,
+          "width": 768,
+          "height": 555.75,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "zIndex": "auto"
+        },
+        "composer": {
+          "x": 66,
+          "y": 852.75,
+          "width": 768,
+          "height": 100.25,
+          "display": "block",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "firstChannelCard": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "firstMessage": {
+          "x": 84,
+          "y": 311,
+          "width": 732,
+          "height": 54.42,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        }
+      },
+      "bodyGridColumns": "768px",
+      "bodyGridRows": "49px 727px",
+      "shellOverflow": {
+        "horizontal": 0,
+        "vertical": 0
+      },
+      "documentOverflow": {
+        "horizontal": 0,
+        "vertical": 0
+      },
+      "visibleControlMinimum": {
+        "width": 31,
+        "height": 28
+      },
+      "contextOpen": {
+        "role": "dialog",
+        "modal": "true",
+        "ariaModal": "true",
+        "position": "absolute",
+        "x": 400,
+        "y": 191,
+        "width": 420,
+        "height": 748,
+        "maxHeight": "none",
+        "overflowY": "hidden",
+        "zIndex": "20"
+      }
+    },
+    {
+      "target": "1024",
+      "cssPixelCondition": "1024px",
+      "phoneView": "channel",
+      "designBound": "false",
+      "regions": {
+        "shell": {
+          "x": 40,
+          "y": 53,
+          "width": 1024,
+          "height": 800,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "mast": {
+          "x": 40,
+          "y": 53,
+          "width": 1024,
+          "height": 124,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "mastIdentity": {
+          "x": 40,
+          "y": 88,
+          "width": 563,
+          "height": 54,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "1"
+        },
+        "contextIsland": {
+          "x": 685,
+          "y": 74.38,
+          "width": 365,
+          "height": 81.25,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "1"
+        },
+        "body": {
+          "x": 40,
+          "y": 177,
+          "width": 1024,
+          "height": 676,
+          "display": "grid",
+          "position": "relative",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "wall": {
+          "x": 40,
+          "y": 177,
+          "width": 332,
+          "height": 676,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "ribbon": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "display": "none",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "stageWrap": {
+          "x": 372,
+          "y": 177,
+          "width": 692,
+          "height": 676,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "stage": {
+          "x": 372,
+          "y": 177,
+          "width": 692,
+          "height": 676,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "stageMast": {
+          "x": 372,
+          "y": 177,
+          "width": 692,
+          "height": 71,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "messageScroll": {
+          "x": 372,
+          "y": 248,
+          "width": 692,
+          "height": 504.75,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "zIndex": "auto"
+        },
+        "composer": {
+          "x": 372,
+          "y": 752.75,
+          "width": 692,
+          "height": 100.25,
+          "display": "block",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "firstChannelCard": {
+          "x": 48,
+          "y": 286,
+          "width": 315,
+          "height": 164,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "firstMessage": {
+          "x": 390,
+          "y": 262,
+          "width": 656,
+          "height": 54.42,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        }
+      },
+      "bodyGridColumns": "332px 692px",
+      "bodyGridRows": "676px",
+      "shellOverflow": {
+        "horizontal": 0,
+        "vertical": 0
+      },
+      "documentOverflow": {
+        "horizontal": 0,
+        "vertical": 0
+      },
+      "visibleControlMinimum": {
+        "width": 30.61,
+        "height": 20
+      },
+      "contextOpen": {
+        "role": "dialog",
+        "modal": "true",
+        "ariaModal": "true",
+        "position": "absolute",
+        "x": 746,
+        "y": 191,
+        "width": 304,
+        "height": 648,
+        "maxHeight": "none",
+        "overflowY": "hidden",
+        "zIndex": "20"
+      }
+    },
+    {
+      "target": "1280",
+      "cssPixelCondition": "1280px",
+      "phoneView": "channel",
+      "designBound": "false",
+      "regions": {
+        "shell": {
+          "x": 40,
+          "y": 53,
+          "width": 1280,
+          "height": 860,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "mast": {
+          "x": 40,
+          "y": 53,
+          "width": 1280,
+          "height": 124,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "mastIdentity": {
+          "x": 40,
+          "y": 88,
+          "width": 819,
+          "height": 54,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "1"
+        },
+        "contextIsland": {
+          "x": 941,
+          "y": 74.38,
+          "width": 365,
+          "height": 81.25,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "1"
+        },
+        "body": {
+          "x": 40,
+          "y": 177,
+          "width": 1280,
+          "height": 736,
+          "display": "grid",
+          "position": "relative",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "wall": {
+          "x": 40,
+          "y": 177,
+          "width": 332,
+          "height": 736,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "ribbon": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "display": "none",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "stageWrap": {
+          "x": 372,
+          "y": 177,
+          "width": 948,
+          "height": 736,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "stage": {
+          "x": 372,
+          "y": 177,
+          "width": 948,
+          "height": 736,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "stageMast": {
+          "x": 372,
+          "y": 177,
+          "width": 948,
+          "height": 71,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "messageScroll": {
+          "x": 372,
+          "y": 248,
+          "width": 948,
+          "height": 564.75,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "zIndex": "auto"
+        },
+        "composer": {
+          "x": 372,
+          "y": 812.75,
+          "width": 948,
+          "height": 100.25,
+          "display": "block",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "firstChannelCard": {
+          "x": 48,
+          "y": 286,
+          "width": 315,
+          "height": 164,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "firstMessage": {
+          "x": 390,
+          "y": 262,
+          "width": 912,
+          "height": 54.42,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        }
+      },
+      "bodyGridColumns": "332px 948px",
+      "bodyGridRows": "736px",
+      "shellOverflow": {
+        "horizontal": 0,
+        "vertical": 0
+      },
+      "documentOverflow": {
+        "horizontal": 0,
+        "vertical": 0
+      },
+      "visibleControlMinimum": {
+        "width": 30.61,
+        "height": 20
+      },
+      "contextOpen": {
+        "role": "dialog",
+        "modal": "true",
+        "ariaModal": "true",
+        "position": "absolute",
+        "x": 1002,
+        "y": 191,
+        "width": 304,
+        "height": 708,
+        "maxHeight": "none",
+        "overflowY": "hidden",
+        "zIndex": "20"
+      }
+    },
+    {
+      "target": "1440",
+      "cssPixelCondition": "1440px",
+      "phoneView": "channel",
+      "designBound": "false",
+      "regions": {
+        "shell": {
+          "x": 40,
+          "y": 53,
+          "width": 1440,
+          "height": 900,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "mast": {
+          "x": 40,
+          "y": 53,
+          "width": 1440,
+          "height": 124,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "mastIdentity": {
+          "x": 40,
+          "y": 81.55,
+          "width": 979,
+          "height": 66.89,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "1"
+        },
+        "contextIsland": {
+          "x": 1101,
+          "y": 74.38,
+          "width": 365,
+          "height": 81.25,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "1"
+        },
+        "body": {
+          "x": 40,
+          "y": 177,
+          "width": 1440,
+          "height": 776,
+          "display": "grid",
+          "position": "relative",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "wall": {
+          "x": 40,
+          "y": 177,
+          "width": 332,
+          "height": 776,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "ribbon": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "display": "none",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "stageWrap": {
+          "x": 372,
+          "y": 177,
+          "width": 1108,
+          "height": 776,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "stage": {
+          "x": 372,
+          "y": 177,
+          "width": 1108,
+          "height": 776,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "stageMast": {
+          "x": 372,
+          "y": 177,
+          "width": 1108,
+          "height": 71,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "messageScroll": {
+          "x": 372,
+          "y": 248,
+          "width": 1108,
+          "height": 604.75,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "zIndex": "auto"
+        },
+        "composer": {
+          "x": 372,
+          "y": 852.75,
+          "width": 1108,
+          "height": 100.25,
+          "display": "block",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "firstChannelCard": {
+          "x": 48,
+          "y": 286,
+          "width": 315,
+          "height": 164,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "firstMessage": {
+          "x": 390,
+          "y": 262,
+          "width": 1072,
+          "height": 54.42,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        }
+      },
+      "bodyGridColumns": "332px 1108px 0px",
+      "bodyGridRows": "776px",
+      "shellOverflow": {
+        "horizontal": 0,
+        "vertical": 0
+      },
+      "documentOverflow": {
+        "horizontal": 0,
+        "vertical": 0
+      },
+      "visibleControlMinimum": {
+        "width": 30.61,
+        "height": 20
+      },
+      "contextOpen": {
+        "role": "complementary",
+        "modal": "false",
+        "ariaModal": null,
+        "position": "relative",
+        "x": 1162,
+        "y": 185,
+        "width": 304,
+        "height": 754,
+        "maxHeight": "none",
+        "overflowY": "hidden",
+        "zIndex": "20"
+      }
+    },
+    {
+      "target": "zoom_200",
+      "cssPixelCondition": "640px equivalent certified 200% target",
+      "phoneView": "channel",
+      "designBound": "false",
+      "regions": {
+        "shell": {
+          "x": 130,
+          "y": 53,
+          "width": 640,
+          "height": 820,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "mast": {
+          "x": 130,
+          "y": 53,
+          "width": 640,
+          "height": 157.25,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "mastIdentity": {
+          "x": 130,
+          "y": 53,
+          "width": 640,
+          "height": 54,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "1"
+        },
+        "contextIsland": {
+          "x": 391,
+          "y": 115,
+          "width": 365,
+          "height": 81.25,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "1"
+        },
+        "body": {
+          "x": 130,
+          "y": 210.25,
+          "width": 640,
+          "height": 662.75,
+          "display": "grid",
+          "position": "relative",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "wall": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "display": "none",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "ribbon": {
+          "x": 130,
+          "y": 210.25,
+          "width": 640,
+          "height": 49,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "stageWrap": {
+          "x": 130,
+          "y": 259.25,
+          "width": 640,
+          "height": 613.75,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "zIndex": "auto"
+        },
+        "stage": {
+          "x": 130,
+          "y": 259.25,
+          "width": 640,
+          "height": 613.75,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "stageMast": {
+          "x": 130,
+          "y": 259.25,
+          "width": 640,
+          "height": 71,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "messageScroll": {
+          "x": 130,
+          "y": 330.25,
+          "width": 640,
+          "height": 442.5,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "zIndex": "auto"
+        },
+        "composer": {
+          "x": 130,
+          "y": 772.75,
+          "width": 640,
+          "height": 100.25,
+          "display": "block",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "firstChannelCard": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "display": "flex",
+          "position": "relative",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        },
+        "firstMessage": {
+          "x": 148,
+          "y": 344.25,
+          "width": 604,
+          "height": 54.42,
+          "display": "flex",
+          "position": "static",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": "auto"
+        }
+      },
+      "bodyGridColumns": "640px",
+      "bodyGridRows": "49px 613.75px",
+      "shellOverflow": {
+        "horizontal": 0,
+        "vertical": 0
+      },
+      "documentOverflow": {
+        "horizontal": 0,
+        "vertical": 0
+      },
+      "visibleControlMinimum": {
+        "width": 31,
+        "height": 28
+      },
+      "contextOpen": {
+        "role": "dialog",
+        "modal": "true",
+        "ariaModal": "true",
+        "position": "absolute",
+        "x": 336,
+        "y": 224.25,
+        "width": 420,
+        "height": 634.75,
+        "maxHeight": "none",
+        "overflowY": "hidden",
+        "zIndex": "20"
+      }
+    }
+  ]
+}

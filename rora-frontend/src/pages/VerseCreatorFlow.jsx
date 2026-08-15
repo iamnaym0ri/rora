@@ -29,6 +29,13 @@ import {
 } from "lucide-react";
 import axios from "../axios.jsx";
 import useBodyScrollLock from "../main/mobile/useBodyScrollLock.js";
+import {
+  CHANNEL_HUB_CANONICAL_LAYOUT,
+  CHANNEL_HUB_LAYOUT_CATALOG,
+  CHANNEL_HUB_LAYOUT_RECIPE_KEY,
+  channelHubLayoutLabel,
+  isRegisteredChannelHubLayoutId,
+} from "../blocks/features/channel-hub/presentation/channelHubLayoutCatalog.js";
 import "../index.css";
 
 const INTERNAL_TEMPLATE_KEY = "aesthetic_club";
@@ -514,6 +521,48 @@ function ChoiceButton({ selected, onClick, title, description, meta, accent }) {
   );
 }
 
+// A Channel Hub Verse's structural layout. This is arrangement, not appearance:
+// every layout keeps the same rooms, channels, messages, permissions, members,
+// moderation, resources and Design Studio styling — only the shape of the room
+// changes. The server independently validates the choice, so this control is an
+// offer, never an authority.
+//
+// Native radios inside the cards keep the group to one tab stop with arrow-key
+// movement, a programmatic group name from the <legend>, and a real checked
+// state — none of which a button/aria-pressed grid gives for free.
+function LayoutSelector({ value, onChange }) {
+  return (
+    <fieldset className="vs-layoutGroup" data-testid="channel-hub-layout-selector">
+      <legend className="vs-inlineHead">
+        <strong>Layout</strong>
+      </legend>
+      <p>Choose how the community and the conversation are arranged. The rooms, channels, members, and tools are the same in every layout.</p>
+      <div className="vs-layoutGrid">
+        {CHANNEL_HUB_LAYOUT_CATALOG.map((entry) => {
+          const selected = value === entry.id;
+          return (
+            <label className="vs-layoutCard" key={entry.id} data-layout-id={entry.id}>
+              <input
+                type="radio"
+                name="channel-hub-layout"
+                value={entry.id}
+                checked={selected}
+                onChange={() => onChange(entry.id)}
+              />
+              <span className="vs-layoutHead">
+                <strong>{entry.label}</strong>
+                <span className="vs-layoutMark" aria-hidden="true">{selected ? <Check size={12} /> : null}</span>
+              </span>
+              <span>{entry.summary}</span>
+              {entry.canonical ? <span className="vs-layoutDefault">Default</span> : null}
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
 function BehaviorConfigurator({
   activeRecipe,
   activeVariant,
@@ -525,6 +574,8 @@ function BehaviorConfigurator({
   setDesignProfile,
   behaviorProfile,
   setBehaviorProfile,
+  recipeLayout,
+  setRecipeLayout,
 }) {
   if (!activeRecipe) return <div className="vs-callout">Choose a kind of place first.</div>;
   const variants = activeRecipe.variants || [];
@@ -574,6 +625,12 @@ function BehaviorConfigurator({
           <CapabilityControls activeRecipe={activeRecipe} />
         )}
       </section>
+
+      {recipeKey === CHANNEL_HUB_LAYOUT_RECIPE_KEY ? (
+        <section className="vs-block">
+          <LayoutSelector value={recipeLayout} onChange={setRecipeLayout} />
+        </section>
+      ) : null}
 
       {modes.length > 1 ? (
         <section className="vs-block">
@@ -1004,6 +1061,7 @@ function LaunchReview({
   livePreview,
   livePreviewError,
   privacy,
+  recipeLayout,
   create,
   creating,
   error,
@@ -1017,6 +1075,10 @@ function LaunchReview({
       ? "Launches as one shared room with the selected member loop and owner setup tasks."
       : "Launches with a structured community shape and owner setup tasks.");
   const tasks = generated.firstRunTasks || livePreview?.summary?.firstRunTasks || [];
+  // Only a Channel Hub carries a layout; every other recipe shows no row at all.
+  const layoutLabel = activeRecipe?.key === CHANNEL_HUB_LAYOUT_RECIPE_KEY
+    ? channelHubLayoutLabel(recipeLayout)
+    : null;
 
   return (
     <div className="vs-sectionStack">
@@ -1055,6 +1117,12 @@ function LaunchReview({
           <h3>Day-one setup</h3>
           <p>{activeStarter?.userFacingName || activeStarter?.label || "Selected setup"} continues in Command Panel.</p>
         </div>
+        {layoutLabel ? (
+          <div className="vs-block" data-testid="channel-hub-layout-summary">
+            <h3>Layout</h3>
+            <p>{layoutLabel}</p>
+          </div>
+        ) : null}
       </section>
 
       {tasks.length ? (
@@ -1335,6 +1403,10 @@ export default function VerseCreatorFlow({ onClose }) {
   const [variant, setVariant] = useState(null);
   const [mode, setMode] = useState(null);
   const [recipeStarter, setRecipeStarter] = useState(null);
+  // Channel Hub-only structural layout. It defaults to the canonical
+  // arrangement, is reset the moment the chosen recipe is not Channel Hub, and
+  // never reaches another recipe's payload.
+  const [recipeLayout, setRecipeLayout] = useState(CHANNEL_HUB_CANONICAL_LAYOUT);
   const [styleProfile, setStyleProfile] = useState("social_dark");
   const [designProfile, setDesignProfile] = useState({});
   const [behaviorProfile, setBehaviorProfile] = useState({
@@ -1396,6 +1468,10 @@ export default function VerseCreatorFlow({ onClose }) {
     setMode(getDefaultMode(nextRecipe, nextVariant));
     setRecipeStarter(getDefaultStarter(nextRecipe, nextVariant));
     setDesignProfile(getDefaultDesignProfile(nextRecipe, nextVariant));
+    // Leaving Channel Hub discards the Channel Hub-only choice; returning to it
+    // starts from the canonical default again. Either way the value can never
+    // leak into another recipe's create payload.
+    setRecipeLayout(CHANNEL_HUB_CANONICAL_LAYOUT);
   }, []);
 
   useEffect(() => {
@@ -1462,6 +1538,12 @@ export default function VerseCreatorFlow({ onClose }) {
     ...(activeVariant ? { variant: activeVariant.key } : {}),
     ...(activeMode ? { mode: activeMode.key } : (mode ? { mode } : {})),
     ...(activeStarter ? { recipeStarter: activeStarter.key } : {}),
+    // Channel Hub-only. The key is absent from every other recipe's payload,
+    // and an unregistered local value is never sent — the server rejects one
+    // anyway, but the client must not offer it.
+    ...(activeRecipe?.key === CHANNEL_HUB_LAYOUT_RECIPE_KEY && isRegisteredChannelHubLayoutId(recipeLayout)
+      ? { recipeLayout }
+      : {}),
     ...(Object.keys(designProfile || {}).length ? { designProfile } : {}),
     chatRooms: [],
   }), [
@@ -1477,6 +1559,7 @@ export default function VerseCreatorFlow({ onClose }) {
     mode,
     name,
     privacy,
+    recipeLayout,
     singleRoom,
     slug,
     styleProfile,
@@ -1544,6 +1627,12 @@ export default function VerseCreatorFlow({ onClose }) {
         setError(err?.response?.data?.message || "This recipe is no longer available for new Verses.");
         setRecipe(null);
         setStep(2);
+      } else if (typeof code === "string" && code.startsWith("channel_hub_layout_")) {
+        // The server refused the layout. Nothing was created, so fall back to
+        // the canonical arrangement and send the owner back to the choice.
+        setError(err?.response?.data?.error || "That layout is not available. The default layout was restored.");
+        setRecipeLayout(CHANNEL_HUB_CANONICAL_LAYOUT);
+        setStep(3);
       } else {
         setError(err?.response?.data?.error || "Something went wrong. Try again.");
       }
@@ -1640,6 +1729,8 @@ export default function VerseCreatorFlow({ onClose }) {
             setDesignProfile={setDesignProfile}
             behaviorProfile={behaviorProfile}
             setBehaviorProfile={setBehaviorProfile}
+            recipeLayout={recipeLayout}
+            setRecipeLayout={setRecipeLayout}
           />
         </div>
       );
@@ -1684,6 +1775,7 @@ export default function VerseCreatorFlow({ onClose }) {
           livePreview={livePreview}
           livePreviewError={livePreviewError}
           privacy={privacy}
+          recipeLayout={recipeLayout}
           create={create}
           creating={creating}
           error={error}

@@ -172,6 +172,36 @@
   }
 }
 
+/* ── Channel Hub ALTERNATIVE layouts (P-4) ─────────────────────────────────
+ * Neither alternative renders an entry point for this launcher — it stays the
+ * one globally injected puck, with unchanged behaviour, ownership, eligibility
+ * and access logic. What changes is only where it lands, because neither layout
+ * has the canonical 124px mast whose island the rules above are measured
+ * against.
+ *
+ * The anchor is the top inline-end corner of the shell in BOTH alternatives,
+ * and each layout keeps that corner clear with its own reserved gutter
+ * (`--chx-launcher-gutter`, mirrored in channelHubLauncherGeometry.js). These
+ * rules carry one more attribute than the canonical rules above, so they win on
+ * specificity wherever they apply and the canonical anchor is left byte-identical
+ * — production stamps the canonical key, so no live Verse is affected today.
+ *
+ * Declared after the `min-width` media rules above so they also override the
+ * canonical tablet/desktop island offsets. */
+.verse-surface[data-channel-hub-presentation="switchboard"][data-channel-hub-layout="stage_forward_rail"] .rora-cmd-launcher,
+.verse-surface[data-channel-hub-presentation="switchboard"][data-channel-hub-layout="community_map"] .rora-cmd-launcher {
+  top: calc(env(safe-area-inset-top, 0px) + 6px);
+  right: calc(env(safe-area-inset-right, 0px) + 16px);
+}
+
+@media (max-width: 640px) {
+  .verse-surface[data-channel-hub-presentation="switchboard"][data-channel-hub-layout="stage_forward_rail"] .rora-cmd-launcher,
+  .verse-surface[data-channel-hub-presentation="switchboard"][data-channel-hub-layout="community_map"] .rora-cmd-launcher {
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    right: calc(env(safe-area-inset-right, 0px) + 12px);
+  }
+}
+
 @keyframes rora-cmd-launcher-drift {
   0%, 100% {
     transform: translate3d(0, 0, 0) rotate(0deg);

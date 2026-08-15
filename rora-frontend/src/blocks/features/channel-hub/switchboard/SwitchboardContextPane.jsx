@@ -11,10 +11,18 @@
 // (forward wraps last->first, reverse wraps first->last); while docked it is
 // never trapped.
 //
-// Modality is SELF-DETECTED from the pane's own computed `position` so focus
-// modality always matches the visual modality the responsive container queries
-// produced — no JS breakpoint constant, no shell change. An explicit `modal`
-// boolean overrides detection (used only by the deterministic harness).
+// MODALITY (blueprint P-3). A layout may declare its placement SEMANTICALLY
+// through the `placement` prop — `docked` | `modal` | `sheet` — and that
+// declaration is authoritative: it decides role, aria-modal, focus trapping and
+// background inertness without consulting any computed style. Both alternative
+// layouts always supply it, because neither can be described by geometry alone
+// (Community map SWAPS its context with the map column on the other side).
+//
+// When no placement is supplied — the canonical Switchboard — modality stays
+// SELF-DETECTED from the pane's own computed `position`, so focus modality keeps
+// matching the visual modality its responsive container queries produce. That
+// bounded fallback is retained deliberately and is not used by a new layout. An
+// explicit `modal` boolean still overrides everything (deterministic harness).
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
@@ -26,14 +34,29 @@ import {
   resolveWrapTarget,
   isModalPosition,
   isolateModalBackground,
+  MODAL_ISOLATION_ROOT_SELECTOR,
 } from "./focusContainment.js";
 
 const TITLES = { people: "People", material: "Material", reference: "Reference" };
 
+export const CONTEXT_PLACEMENT = Object.freeze({
+  DOCKED: "docked",
+  MODAL: "modal",
+  SHEET: "sheet",
+});
+
+const PLACEMENT_IS_MODAL = Object.freeze({
+  [CONTEXT_PLACEMENT.DOCKED]: false,
+  [CONTEXT_PLACEMENT.MODAL]: true,
+  [CONTEXT_PLACEMENT.SHEET]: true,
+});
+
 export default function SwitchboardContextPane({
   openContext,
   mode = "pane", // "pane" (desktop) | "sheet" (compact/phone) — CSS class hint only
-  modal = null, // optional explicit override; null => self-detect from layout
+  placement = null, // semantic: "docked" | "modal" | "sheet" (alternative layouts)
+  modal = null, // optional explicit override; null => placement, else self-detect
+  isolationRoot = MODAL_ISOLATION_ROOT_SELECTOR,
   people,
   material,
   reference,
@@ -48,7 +71,12 @@ export default function SwitchboardContextPane({
   const titleId = `sbw-ctx-title-${openContext}`;
   const [detectedModal, setDetectedModal] = useState(false);
   const detectedModalRef = useRef(false);
-  const isModal = typeof modal === "boolean" ? modal : detectedModal;
+  const semanticModal = placement ? PLACEMENT_IS_MODAL[placement] : null;
+  const isModal = typeof modal === "boolean"
+    ? modal
+    : typeof semanticModal === "boolean"
+      ? semanticModal
+      : detectedModal;
 
   // A modal must receive focus because its mast controls are inert. The docked
   // desktop pane intentionally keeps focus on the mast trigger; its duplicate
@@ -75,7 +103,7 @@ export default function SwitchboardContextPane({
   // readers never see the wrong role; re-read when the shell container or the
   // pane crosses the dock boundary. Skipped when an explicit override is given.
   useLayoutEffect(() => {
-    if (!openContext || typeof modal === "boolean") return undefined;
+    if (!openContext || typeof modal === "boolean" || placement) return undefined;
     const el = paneRef.current;
     if (!el || typeof window === "undefined" || typeof window.getComputedStyle !== "function") return undefined;
     let disposed = false;
@@ -104,7 +132,7 @@ export default function SwitchboardContextPane({
       if (observer) observer.disconnect();
       window.removeEventListener("resize", read);
     };
-  }, [openContext, modal]);
+  }, [openContext, modal, placement]);
 
   // `aria-modal` is truthful only when the background cannot be interacted
   // with. Isolate the Switchboard-owned mast/wall/ribbon/stage before paint,
@@ -112,8 +140,8 @@ export default function SwitchboardContextPane({
   // External portal owners are intentionally outside this bounded shell set.
   useLayoutEffect(() => {
     if (!openContext || !isModal || !paneRef.current) return undefined;
-    return isolateModalBackground(paneRef.current);
-  }, [openContext, isModal]);
+    return isolateModalBackground(paneRef.current, isolationRoot);
+  }, [openContext, isModal, isolationRoot]);
 
   // While modal, a state change that removes the focused row (denial, scope
   // clear, pagination replace) can drop focus to <body>. Pull it back to the
@@ -174,8 +202,9 @@ export default function SwitchboardContextPane({
     // Using <div> avoids the implicit aside-landmark vs dialog-role conflict.
     <div
       ref={paneRef}
-      className={`sbw-context sbw-context-${mode}`}
+      className={`sbw-context sbw-context-${mode}${placement ? ` sbw-context-placed sbw-context-at-${placement}` : ""}`}
       data-modal={isModal ? "true" : "false"}
+      data-placement={placement || undefined}
       role={isModal ? "dialog" : "complementary"}
       aria-modal={isModal ? "true" : undefined}
       aria-labelledby={titleId}

@@ -8,6 +8,7 @@
 
 import SwitchboardMessageList from "./SwitchboardMessageList.jsx";
 import SwitchboardComposerFrame from "./SwitchboardComposerFrame.jsx";
+import SwitchboardSendPending from "./SwitchboardSendPending.jsx";
 import SwitchboardControl from "./SwitchboardControl.jsx";
 import { KindGlyph, PolicyChip } from "./switchboardBits.jsx";
 import { channelKindLabel, postingStateLabel } from "./switchboardViewModel.js";
@@ -113,18 +114,7 @@ export default function SwitchboardStage({
         />
       </div>
 
-      {composerState?.composer?.pending && (
-        <div
-          className={`sbw-stage-pending sbw-stage-pending-${composerState.composer.pending.tone || "progress"}`}
-          role="status"
-          aria-live="polite"
-        >
-          {composerState.composer.pending.text && (
-            <span className="sbw-stage-pending-body">{composerState.composer.pending.text}</span>
-          )}
-          <span className="sbw-stage-pending-status">{composerState.composer.pending.deliveryLabel}</span>
-        </div>
-      )}
+      <SwitchboardSendPending pending={composerState?.composer?.pending} />
 
       <div className="sbw-stage-foot">
         {composerState ? (

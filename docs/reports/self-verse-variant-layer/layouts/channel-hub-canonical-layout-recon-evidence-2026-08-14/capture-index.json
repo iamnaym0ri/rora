@@ -1,0 +1,72 @@
+{
+  "captures": [
+    {
+      "filename": "01-desktop-default-overview-1440.png",
+      "proves": "Populated canonical Floor overview with vertical wall and desktop mast."
+    },
+    {
+      "filename": "02-desktop-active-conversation-composer-1440.png",
+      "proves": "Selected conversation, message history, and focused composer in the desktop grid."
+    },
+    {
+      "filename": "03-desktop-context-people-docked-1440.png",
+      "proves": "People context as the >=1300px docked third column and its mast island trigger."
+    },
+    {
+      "filename": "04-compact-desktop-selected-1280.png",
+      "proves": "Selected conversation at the compact visual-contract boundary with wall retained."
+    },
+    {
+      "filename": "05-tablet-landscape-selected-1024.png",
+      "proves": "Wall-plus-stage tablet/compact-desktop arrangement with floating-context capacity."
+    },
+    {
+      "filename": "06-tablet-portrait-ribbon-selected-768.png",
+      "proves": "Tablet portrait live ribbon replacing the wall while retaining the selected stage."
+    },
+    {
+      "filename": "07-tablet-context-overlay-768.png",
+      "proves": "Modal context overlay, background isolation, and retained tablet ribbon."
+    },
+    {
+      "filename": "08-phone-floor-390.png",
+      "proves": "Sequential phone Floor/home state with channel wall visible and stage hidden."
+    },
+    {
+      "filename": "09-phone-active-channel-390.png",
+      "proves": "Sequential phone channel state with conversation and composer visible."
+    },
+    {
+      "filename": "10-phone-context-sheet-390.png",
+      "proves": "Phone People context as a bounded bottom sheet over the channel state."
+    },
+    {
+      "filename": "11-small-phone-active-channel-320.png",
+      "proves": "Small-phone selected channel, condensed context labels, message gutter, and composer fit."
+    },
+    {
+      "filename": "12-owner-self-profile-view-1440.png",
+      "proves": "Self profile view with server-authorized Edit action, media, identity, facts, and music."
+    },
+    {
+      "filename": "13-profile-edit-inspector-1440.png",
+      "proves": "Desktop profile edit model: live preview, tabbed inspector, single inspector scroll owner, and save bar."
+    },
+    {
+      "filename": "14-profile-edit-stacked-390.png",
+      "proves": "Narrow profile edit model: Preview/Edit segment, accordion editor, and reachable save bar."
+    },
+    {
+      "filename": "15-loading-skeleton-1440.png",
+      "proves": "Canonical mast plus bounded wall/stage skeleton state."
+    },
+    {
+      "filename": "16-offline-known-content-1440.png",
+      "proves": "Offline status banner and preserved wall/stage geometry; this fixture has no cached wall rows despite its cached-view copy."
+    },
+    {
+      "filename": "17-zoom-200-equivalent-channel-640.png",
+      "proves": "Certified 200% equivalent: a 640 CSS-pixel shell adopts the compact stacked-mast, ribbon-plus-stage composition (not the <620 sequential phone model)."
+    }
+  ]
+}

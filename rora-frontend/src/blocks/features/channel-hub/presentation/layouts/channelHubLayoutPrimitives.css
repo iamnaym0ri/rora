@@ -1,0 +1,350 @@
+/* Channel Hub alternative layouts — shared presentation primitives.
+ * ISOLATED under `.chx`. No layout arrangement lives here: both alternative
+ * roots consume this file for the small vocabulary they have in common
+ * (buttons, signage, tags, unread marks, scroll regions, overlay scaffolding),
+ * so neither authors its own version of a control.
+ *
+ * Every value resolves from channelHubLayoutTokens.css. No literal colour, font
+ * or radius is introduced. */
+
+/* The layout roots own their own box model rather than depending on a global
+ * reset. Production supplies one, but a fixture page or an embedding host may
+ * not — and a `width: 100%` element with padding is exactly what overflows a
+ * shell when `content-box` is in force. */
+.chx,
+.chx *,
+.chx *::before,
+.chx *::after {
+  box-sizing: border-box;
+}
+
+/* ── Focus ─────────────────────────────────────────────────────────────────
+ * Always visible, always with clearance at every edge. The two-ring form keeps
+ * the ring legible on any owner-selected bed. */
+.chx :is(button, a, textarea, input, select, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--chx-focus);
+  border-radius: var(--chx-r2);
+}
+
+/* A full-bleed scroll region reaches the shell's own edges, so an OUTSET ring
+ * would be clipped by the shell's overflow. These carry an inset ring instead —
+ * equally visible, never cut off. */
+.chx .chx-scr[tabindex="0"]:focus-visible {
+  box-shadow: none;
+  outline: 2px solid var(--chx-em);
+  outline-offset: -3px;
+}
+
+/* The button reset is wrapped in `:where()` so it contributes NO specificity of
+ * its own. It still outranks a bare `button { … }` rule leaking in from an outer
+ * stylesheet — which is what `width` is defending against; the Verse runtime
+ * sheet sets `button { width: fit-content }`, and that silently collapses any
+ * width-less grid/flex button. But it must never outrank this layout's OWN
+ * class rules, which is exactly what a plain `.chx button` selector did: it beat
+ * `.chxr-room-toggle { width: 100% }` and overflowed the rail by 4px. */
+.chx :where(button) {
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  width: auto;
+}
+
+/* ── Scroll regions ────────────────────────────────────────────────────────
+ * Every one of these is a NAVIGATION or GROUND scroller. The single message
+ * scroller each layout mounts is a labelled tab stop of its own. */
+.chx-scr {
+  overflow-y: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.chx-scr::-webkit-scrollbar { width: 8px; height: 8px; }
+.chx-scr::-webkit-scrollbar-thumb { background: var(--chx-line-strong); border-radius: 4px; }
+.chx-scr::-webkit-scrollbar-track { background: transparent; }
+
+/* ── Signage / display roles ───────────────────────────────────────────────*/
+.chx-mono { font-family: var(--chx-mono); }
+.chx-sig {
+  font-family: var(--chx-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--chx-tx3);
+}
+.chx-display {
+  font-family: var(--chx-verse-font);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+  color: var(--chx-verse-color);
+}
+
+/* ── Verse identity (the placement adapter's base) ─────────────────────────
+ * The same identity content at two placements. Each layout re-scales the
+ * display; nothing here fixes a placement-specific measurement. */
+.chx-identity { display: flex; flex-direction: column; min-width: 0; }
+.chx-identity-titles { min-width: 0; }
+.chx-identity-kicker {
+  font-family: var(--chx-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--chx-tx3);
+  margin: 0 0 8px;
+}
+.chx-identity-name {
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  margin: 0;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.chx-identity-descriptor {
+  font-size: 11.5px;
+  color: var(--chx-tx2);
+  margin: 3px 0 0;
+  text-wrap: pretty;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.chx-identity-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 9px;
+}
+.chx-identity-presence { flex: none; }
+
+/* ── Controls ──────────────────────────────────────────────────────────────*/
+.chx-btn {
+  font-family: var(--chx-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--chx-tx2);
+  border: 1px solid var(--chx-line);
+  border-radius: var(--chx-r2);
+  padding: 6px 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  line-height: 1;
+  transition: color var(--chx-t1) var(--chx-ease),
+    border-color var(--chx-t1) var(--chx-ease),
+    background-color var(--chx-t1) var(--chx-ease);
+}
+.chx-btn:hover { color: var(--chx-tx); border-color: var(--chx-line-strong); background: var(--chx-hov); }
+.chx-btn[aria-pressed="true"],
+.chx-btn.is-on {
+  color: var(--chx-em);
+  border-color: var(--chx-em-line);
+  background: var(--chx-em-wash);
+}
+.chx-btn.is-ghost { border-color: transparent; }
+.chx-btn.is-sm { padding: 4px 7px; font-size: 9px; }
+.chx-btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+/* A control rendered icon-only keeps its accessible name: the label is hidden
+ * visually, never removed. `SwitchboardControl` supplies `aria-label`. */
+.chx .chx-iconly .sbw-control-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Marks ─────────────────────────────────────────────────────────────────
+ * Unread is shape + count, never colour alone. The pill carries its own ink,
+ * projected as a pair so it stays legible on any approved bed. */
+.chx-unread {
+  font-family: var(--chx-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--chx-un-ink);
+  background: var(--chx-un);
+  border-radius: var(--chx-r1);
+  padding: 1px 5px;
+  line-height: 1.45;
+  flex: none;
+}
+.chx-here {
+  font-family: var(--chx-mono);
+  font-size: 9px;
+  color: var(--chx-tx3);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.chx-pdot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--chx-live);
+}
+
+/* Policy signage: a real system fact, stated in words. */
+.chx-tag {
+  font-family: var(--chx-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.11em;
+  padding: 2px 6px;
+  border-radius: var(--chx-r1);
+  flex: none;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--chx-tx2);
+  background: var(--chx-hov2);
+}
+.chx-tag[data-tone="locked"] { color: var(--chx-tx2); background: var(--chx-hov2); }
+.chx-tag[data-tone="policy"] { color: var(--chx-iris); background: var(--chx-iris-w); }
+.chx-tag[data-tone="posting"] { color: var(--chx-gold); background: var(--chx-gold-w); }
+
+/* Channel-kind glyph tints. Kind is ALSO carried by the accessible name, so the
+ * tint is reinforcement and never the only signal. */
+.chx-glyph { flex: none; line-height: 1; color: var(--chx-tx2); }
+.chx-glyph[data-kind="talk"] { color: var(--chx-live); }
+.chx-glyph[data-kind="media"] { color: var(--chx-iris); }
+.chx-glyph[data-kind="announcement"] { color: var(--chx-gold); }
+.chx-glyph[data-kind="contribution"] { color: var(--chx-rose); }
+.chx-glyph[data-kind="notes"] { color: var(--chx-tx2); }
+
+/* The paginated-wall affordance. When no pager owner is wired into the
+ * presentation it states the fact as inert signage rather than offering a
+ * control that cannot act. */
+.chx-loadmore {
+  display: block;
+  margin: 10px 0 0;
+  padding: 8px 9px;
+  border: 1px dashed var(--chx-line);
+  border-radius: var(--chx-r2);
+  font-family: var(--chx-mono);
+  font-size: 9px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--chx-tx3);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.chx-loadmore[data-inert="true"] { cursor: default; }
+
+/* ── Typed empty / denial bodies ───────────────────────────────────────────*/
+.chx-empty {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  text-align: center;
+  padding: 28px 20px;
+  gap: 2px;
+  min-height: 220px;
+}
+.chx-empty h4 { font-family: var(--chx-id); font-size: 14px; font-weight: 600; margin: 0; }
+.chx-empty p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--chx-tx2);
+  max-width: 340px;
+  text-wrap: pretty;
+}
+.chx-empty .chx-empty-mark {
+  font-family: var(--chx-mono);
+  font-size: 15px;
+  color: var(--chx-tx3);
+  margin-bottom: 8px;
+}
+
+/* ── Skeletons ─────────────────────────────────────────────────────────────*/
+.chx-skel {
+  border-radius: var(--chx-r2);
+  background: linear-gradient(90deg, var(--chx-hov), var(--chx-hov2), var(--chx-hov));
+  background-size: 200% 100%;
+  animation: chx-shimmer 1.6s linear infinite;
+}
+@keyframes chx-shimmer {
+  0% { background-position: 180% 0; }
+  100% { background-position: -20% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chx-skel { animation: none; background: var(--chx-hov2); }
+}
+
+/* ── Overlay scaffolding ───────────────────────────────────────────────────
+ * Every surface built on these is MODAL: the layout root supplies the semantic
+ * placement, traps Tab, makes its own background inert, and returns focus to the
+ * exact trigger after the exit phase. A non-modal docked surface never uses a
+ * scrim and is never built from `.chx-dialog` / `.chx-sheet`. */
+.chx-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--chx-scrim);
+  z-index: 40;
+  animation: chx-fade-in var(--chx-t2) var(--chx-ease) both;
+}
+.chx-dialog {
+  position: absolute;
+  background: var(--chx-elev);
+  border: 1px solid var(--chx-line-strong);
+  border-radius: var(--chx-r4);
+  box-shadow: var(--chx-shadow);
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: chx-rise var(--chx-t2) var(--chx-ease) both;
+}
+.chx-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* Canonical parity: a phone sheet never covers more than 82% of the shell, so
+   * the conversation it belongs to always stays visible behind it. */
+  max-height: 82%;
+  background: var(--chx-elev);
+  border-top: 1px solid var(--chx-line-strong);
+  border-radius: var(--chx-r4) var(--chx-r4) 0 0;
+  box-shadow: 0 -14px 44px rgba(0, 0, 0, 0.5);
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  animation: chx-sheet-in var(--chx-t2) var(--chx-ease) both;
+}
+.chx-grab {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--chx-line-strong);
+  margin: 8px auto 4px;
+  flex: none;
+}
+@keyframes chx-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes chx-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes chx-sheet-in { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ── Coarse pointer ────────────────────────────────────────────────────────
+ * Gated on the INPUT DEVICE, not on width, so every fine-pointer density stays
+ * exactly as designed while touch gets the accepted 44px floor. */
+@media (hover: none) and (pointer: coarse) {
+  .chx :is(.chx-btn, .chx-node, .chx-tap) {
+    min-height: var(--chx-touch);
+  }
+  .chx .chx-btn { padding-top: 0; padding-bottom: 0; }
+}

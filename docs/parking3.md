@@ -1,1088 +1,1029 @@
-Rora — Retired Recipe Gate and Recipe-Era Documentation Archive
+Channel Hub — Alternative Layouts — Frontend Implementation Brief
 
-Execution key: rora_retired_recipes_and_recipe_era_document_archive
-Executor: Codex 5.6 Sol
-Mode: one continuous execution · two internal parts · evidence-backed checkpoints
-Date: 2026-08-13
-Product decision: the active MVP recipe set is now Channel Hub, Reader, and Showcase Wall. Discovery Loop, Collection Atlas, Hearth, and Open Hours are retired from future creation while all existing instances remain supported.
-Mutation boundary: no existing Verse, recipe instance, membership, content row, Resource, Config Core revision, Design Studio binding, or production data may be deleted, archived, rewritten, suspended, or migrated by this execution.
+Execution key: channel_hub_alternative_layouts_frontend_implementation
 
-0. Outcome
+Executor: Claude Code Opus 5
 
-Complete two related cleanup operations without destroying product history.
+Mode: one continuous execution with three internal phases and checkpoint gates
 
-Part A — Retire four recipes from future creation
+Recipe: chat_community.channel_hub/1
 
-The following product recipes must disappear from every new-Verse creation/discovery surface and must be rejected by every authoritative creation path:
+Current canonical presentation: channel_hub_switchboard_v2
 
-Discover — expected to map to Discovery Loop;
+Scope verdict: FRONTEND_PRESENTATION_ONLY
 
-Collector — expected to map to Collection Atlas;
+Backend verdict: NO_BACKEND_LOGIC_CHANGE_EXPECTED
 
-Hearth;
+Design Studio verdict: styling compatibility only; Design Studio does not select layouts
 
-Open Hours.
+1. Outcome
 
-Their source, runtime, serializers, routes, commands, migrations, tests, assets, fixtures and existing Verse instances remain intact. Existing Verses under those recipes must continue to open, read, write, share, moderate and otherwise behave exactly as they did before this execution. Only new instantiation and selection as a future recipe are retired.
+Implement the two approved Channel Hub alternative layouts as production-quality frontend presentations of the existing recipe:
 
-Part B — Move completed recipe-era documentation out of the active Rora tree
+Stage rail — channel_hub.layout.stage_forward_rail.v1
 
-Inventory the active repository documentation and move historical recipe recon, redesign, rebuild, polish, correction, one-off bug-fix reports, superseded execution briefs and their visual/evidence artifacts into the established Rora Archives location. Preserve everything, record every move, repair active references and leave the active Rora documentation tree focused on the upcoming phases:
+Community map — channel_hub.layout.community_map.v1
 
-flagship layout variants;
+The existing Switchboard remains the canonical third presentation:
 
-Command Panel V2;
+Switchboard — channel_hub.layout.switchboard.v1
 
-Verse Creator V2;
+All three presentations must arrange the exact same Channel Hub systems differently. They must share:
 
-main Rora reconciliation;
+one Channel Hub runtime;
 
-Admin alignment;
+one set of controllers and transports;
 
-final MVP certification/release.
+one selected-channel/Floor state;
 
-This is an archive, not a deletion or rewrite.
+one wall pager;
 
-1. Naming honesty and mandatory recon
+one message history and message scroller;
 
-The owner-facing names above may not be exact shipped keys. Before editing, resolve the exact current identities from authoritative source. Expected mappings are only candidates:
+one composer;
 
-Owner name
+one context-surface owner;
 
-Candidate identity to verify
+one profile system;
 
-Notes
+the same permission, moderation, membership, Resource, and Command truth;
 
-Discover
+the same existing Design Studio style values and runtime CSS-variable projection.
 
-media_social.discovery_loop
+This execution does not add new Channel Hub capabilities or backend logic. It builds two alternative frontend compositions with the same polished quality, responsive completeness, state coverage, and accessibility as the canonical Switchboard.
 
-adaptive/social recipe; preserve generic non-recipe media_social behavior
+The production runtime continues to choose Switchboard by default. Layout choice will ultimately belong to Creator V2. This execution adds only a fixture/development selector for local testing and certification; that selector must not become production authority.
 
-Collector
+2. Required source pack
 
-boards_collections.collection_atlas
+Locate and read these files completely before editing. They may be in docs/, the repository root, or another owner-provided documentation path; use the exact filenames rather than assuming a path.
 
-Collection Atlas product recipe
+CHANNEL_HUB_ALTERNATIVE_LAYOUTS_BLUEPRINT.md
 
-Hearth
+Channel Hub Layout A - Stage Forward Rail (standalone).html
 
-likely a hybrid_club recipe; exact key must be proven
+Channel Hub Layout B - Community Map (standalone).html
 
-do not conflate an owner-facing display name with living_room or another shipped key without evidence
+Also read:
 
-Open Hours
+AGENTS.md and any nested repository instructions;
 
-likely a hybrid_club recipe; exact key must be proven
+the current Channel Hub/Switchboard source and tests;
 
-preserve live-row-by-verseId runtime behavior
+the latest Channel Hub responsive parity, profile, and frontend closure reports still retained by the repository;
 
-Do not begin source edits until all four exact archetype/recipe/version tuples are proven and every current creation entry point is mapped.
+the current frontend fixture/browser harnesses;
 
-Read through EOF before editing:
+the existing Design Studio runtime-token application boundary for Channel Hub;
 
-all applicable AGENTS.md files;
+current production-build and fixture-isolation rules.
 
-Variant Layer context, blueprint and complete DECISIONS.md;
+How to use the standalone HTML files
 
-Phase 0/1 compatibility and legacy reports, including pinned-legacy and predefined-Verse rules;
+The standalone files are interactive design specifications. They are self-contained bundles with embedded fixture logic and fonts. They are not production source.
 
-current recipe catalog/taxonomy/compiler/creator/instance creation/migration/default-binding authorities;
+Use them to understand and verify:
 
-every server and frontend entry capable of listing, recommending, previewing, compiling, selecting, creating, cloning, importing or migrating into a recipe;
+geometry and hierarchy;
 
-existing archived/retired recipe or Verse precedent in current source and reports;
+responsive transformations;
 
-current runtime/read/write paths for all four recipes;
+interaction and focus intent;
 
-Channel Hub, Reader and Showcase exact identities and future default-binding policies;
+state composition;
 
-active documentation indexes, report trees, archive conventions, Git worktree layout and any sibling Rora Archives repository/directory;
+dark and light treatments;
 
-source/test/docs references to every candidate document and evidence directory before moving it.
+motion and reduced motion;
 
-Use this conflict order:
+annotations and component placement.
 
-this owner decision;
+Do not copy their bundler runtime, embedded fonts, fixture data, state harness, generated payloads, or complete stylesheets into production. Rebuild the layouts with current repository components, tokens, semantics, and production data.
 
-current locked architecture and decisions;
+Conflict order
 
-executable repository truth;
+Resolve conflicts in this order:
 
-current flagship certification/binding truth;
+current repository behavior, accessibility, and authority truth;
 
-predecessor reports;
+this implementation brief;
 
-older prose.
+CHANNEL_HUB_ALTERNATIVE_LAYOUTS_BLUEPRINT.md;
 
-2. Definitions
+the two standalone visual specifications;
 
-Use these terms precisely in implementation and the final report.
+inferred design preference.
 
-Term
+The following instructions override any contrary text in the supplied blueprint:
 
-Meaning
+do not construct or modify a Shape Contract;
 
-Active flagship recipe
+do not add layout selection to Design Studio;
 
-selectable for new creation and supported for existing instances: Channel Hub, Reader, Showcase Wall
+do not persist a layout through Config Core;
 
-Creation-retired recipe
+do not update default-binding policy;
 
-absent from all new-creation surfaces and refused by server creation/migration authorities, but fully supported for existing exact instances
+do not bind, rotate, seal, or migrate any Verse;
 
-Archived Verse
+do not implement Creator V2 in this execution;
 
-an individual Verse whose lifecycle was archived; not authorized here
+do not add backend layout authority.
 
-Pinned legacy Verse
+3. Execution discipline
 
-pre-existing legacy lane without recipe identity; untouched
+Run this as one continuous implementation with three internal phases. At each checkpoint:
 
-Predefined Verse
+record findings and evidence in the final report;
 
-separate sealed/predefined system; untouched
+repair failures that fall within scope;
 
-Archived document
+continue automatically once the checkpoint is green.
 
-bytes preserved in Rora Archives with original path/hash recorded
+Do not wait for owner confirmation between green checkpoints. Stop only for a genuine blocker:
 
-Deleted
+the designs require a missing backend capability rather than rearrangement;
 
-bytes or data removed without an archive copy; forbidden
+the current frontend architecture cannot share runtime state without a broad logical rewrite;
 
-The four recipes are creation-retired, not deleted, disabled globally, or converted into archived Verse instances.
+a dirty-worktree overlap cannot be isolated safely;
 
-3. Non-negotiable invariants
+the supplied artifacts are missing or corrupt;
 
-Existing instances of all four retired recipes continue to resolve by their exact identity/version.
+a security, permission, privacy, or data-integrity regression cannot be avoided.
 
-Existing runtime routes, content, profiles/subaccounts, permissions, Resources, moderation, commands, saved data, shares and deep links continue to work.
+Preserve the dirty worktree. Do not reset, clean, stash, rebase, amend, broadly stage, or overwrite unrelated owner work. Classify every intended file before editing.
 
-No live recipe-instance status, Verse status, runtime flag, binding, config or content row is changed.
+Do not commit, push, deploy, apply migrations, mutate production data, or operate Verse bindings.
 
-No source module required by an existing runtime is deleted, moved out of import reach, stubbed, commented out or replaced with a tombstone.
+4. Exact scope boundary
 
-No database table, column, row, migration history or production object is deleted.
+Area
 
-No generic archetype behavior is retired merely because one recipe under it is retired.
+Required action
 
-Generic media_social behavior for non-Discovery-Loop Verses remains unchanged.
+Canonical Switchboard
 
-Hybrid Club live rows remain runtime truth by verseId; manifest bindings remain config/seeds, not render data.
+Preserve visually and behaviorally
 
-Pinned legacy and predefined Verses remain isolated and unchanged.
+Stage rail
 
-Channel Hub, Reader and Showcase creation, exact bindings, Design Studio commands, runtime projections and default-binding policies remain green.
+Implement as a new frontend presentation root
 
-Direct API/CLI/compiler requests cannot bypass retirement simply because the frontend option is hidden.
+Community map
 
-Retirement must be reversible by one reviewed source-policy change; it must not require reconstructing deleted code or data.
+Implement as a new frontend presentation root
 
-Documentation is moved, not erased. Git history and original-path discoverability must be preserved as far as the repository topology allows.
+Runtime/controllers/transports
 
-Part A — Four-recipe creation retirement
+Reuse unchanged; adapter-only refactor if necessary
 
-4. Recon deliverable: complete creation and runtime graph
+Backend routes/services/models
 
-Before changing code, produce an exact matrix for each recipe:
+Do not change
 
-Concern
+Database/schema/migrations
 
-Questions to answer
+Do not change
 
-Identity
+Shape Contract registry/hash
 
-exact archetype key, recipe key, recipe version, display name and aliases
+Do not change
 
-Catalog
+Config Core
 
-which server/client catalogs expose it and which catalog is authoritative
+Do not change
 
-Creator
+Design Studio controls/previews
 
-every card, filter, recommendation, starter, template, route and deep-link path
+Do not add a layout control or layout preview catalog
 
-Compiler
+Existing Design Studio style variables
 
-how recipe selection reaches compilation and recipe-instance creation
+Consume correctly in every layout
 
-API
+Creator/Creator V2
 
-every endpoint/RPC/service/CLI path capable of direct creation
+Do not implement; prepare a clean future frontend seam only
 
-Clone/import
+Layout persistence
 
-whether duplicating, importing or restoring can create a new instance
+None in this execution
 
-Migration
+Layout testing selector
 
-whether another instance can migrate/rotate into this recipe
+Fixture/development-only, non-persistent, stripped from production
 
-Defaults
+Existing profile/message/resource logic
 
-archetype defaults, recipe defaults, featured/recommended selection and Design Studio default binding
+Reuse unchanged
 
-Existing runtime
+If recon finds that a backend or frozen-contract change is truly unavoidable, do not improvise it. Stop and report the exact call graph, missing coordinate, and smallest future change required.
 
-routes, resolvers, serializers, commands, Resources and current instance reads/writes
+5. Product invariants
 
-Tests
+The three layouts are different arrangements of one recipe. A layout is not allowed to become a reduced Channel Hub.
 
-creation, catalog, compiler, runtime, privacy and existing-instance contracts
+Same capabilities
 
-Live inventory
+Every layout must preserve:
 
-count/ids only if read-only production inspection is already authorized; otherwise state NOT_INSPECTED
+Floor destination and room/channel navigation;
 
-The matrix must identify one canonical new-instance eligibility authority. If the repository already has a retirement/archive lifecycle, reuse it. If retirement is currently scattered, introduce the narrowest server-owned declarative policy and make all projections consume it. Do not create four unrelated frontend deny lists.
+paginated channel wall and Load more behavior;
 
-Checkpoint A
+selected channel identity even when its node is not on the current wall page;
 
-Continue automatically only when:
+message history and exactly one message scroller;
 
-all four exact identities are proven;
+exactly one active composer;
 
-all creation bypasses are named;
+text, media, read-only, restricted, and posting-disabled channel behavior;
 
-the existing-runtime dependency graph is known;
+unread, tombstone, empty, loading, stale, offline, typed denial, and presentation-unavailable states;
 
-the retirement owner can be implemented without touching live instances;
+People, Material, and Reference context surfaces;
 
-no unrelated dirty-worktree owner conflict exists.
+profile open, view, edit, save, failure, conflict, and authority-loss flows;
 
-If “Hearth” or “Open Hours” maps ambiguously to more than one shipped key, stop and ask rather than guessing.
+Resource Core and moderation boundaries;
 
-5. Canonical retirement model
+owner/member permission truth;
 
-Use existing repository conventions, but the semantic result must be equivalent to:
+current Command launcher behavior and eligibility;
 
-recipe lifecycle: archived / creation_retired
-existingInstanceEligible: true
-newInstanceEligible: false
-creatorVisible: false
-catalogDiscoverable: false
-migrationTargetEligible: false
-cloneTargetEligible: false
-defaultSelectable: false
+current formatting and accessibility semantics.
 
-The actual schema/key names must come from source. Do not invent flags when an established lifecycle field already exists.
+If an alternative layout lacks space for an existing capability, express it through the approved drawer, modal, sheet, or context placement. Do not hide or archive the capability.
 
-One source of truth
+Same authority
 
-The backend/source catalog owns retirement. Frontend catalogs must receive or derive the filtered public creation projection from that authority. Test-only fixtures may explicitly include retired recipes to prove denial, but production UI must not hardcode a separate list.
+Layout code must not calculate permissions or invent actions. It receives and renders the same server-issued descriptors and existing frontend model truth as Switchboard.
 
-If mirrored registries exist, preserve exact mirror rules and add parity tests. Prefer the current shared/canonical authority rather than adding another copy.
+Same request topology
 
-Exact archived set
+Switching layouts inside the test harness must not:
 
-The source-owned set contains exactly the four verified recipe identities. Channel Hub, Reader and Showcase Wall remain new-instance eligible. Aesthetic-club/compiler internals, generic archetypes, pinned legacy and predefined entries are not silently added.
+refetch Channel Hub data;
 
-Reason metadata
+recreate the Channel Hub runtime;
 
-If current lifecycle vocabulary supports it, record a bounded source reason such as:
+duplicate subscriptions;
 
-retired_from_mvp_creation_2026_08_13
+reset selected room/channel state;
 
-This is audit metadata, not user-facing copy. Do not store a speculative product explanation or claim the recipes are broken.
+discard an open profile or draft;
 
-6. Required removal from forward-facing product surfaces
+instantiate a second wall pager;
 
-After retirement, the four recipes must be absent from every path that helps a user make a new Verse:
+issue per-layout Resource or membership queries;
 
-Verse Creator recipe cards/options;
+create a cache or persistence layer.
 
-archetype recipe lists and empty archetype sections;
+Same Design Studio styling
 
-featured/recommended/quick-start choices;
+The existing Channel Hub Design Studio contract and its sanctioned style variables remain unchanged. Each alternative layout must consume the same resolved tokens/surface variables appropriately.
 
-search and filtered recipe discovery;
+Design Studio may continue changing the Channel Hub's sanctioned colors, fonts, and surface treatments. It must not display Stage rail or Community map as layout choices.
 
-onboarding recipe suggestions;
+Do not add new mutable values merely because the new layouts contain different geometry.
 
-template/starter selection where selecting the starter would instantiate that recipe;
+6. Frontend architecture
 
-create-from-example/demo/clone/import surfaces;
+6.1 Stable host above layout presentation
 
-admin/operator new Verse recipe selectors;
+Keep the Channel Hub runtime, data model, controllers, transports, and durable interaction state above the layout branch.
 
-public recipe catalog responses intended for creation;
+Preserve one stable owner for at least:
 
-direct create URLs and stale bookmarked Creator routes;
+view;
 
-any mobile/tablet/desktop duplicate catalog;
+selectedChannelId;
 
-test/dev production-shaped Creator fixtures that are expected to mirror selectable production choices.
+openContext;
 
-Do not remove them from:
+closingContext;
 
-existing Verse navigation/history;
+wall pagination;
 
-existing Verse landing/runtime routes;
+profile intent/draft state;
 
-owner/member/public rendering;
+composer state.
 
-existing instance management and content tools;
+The expected topology is semantically:
 
-share/deep-link resolution;
+Channel Hub runtime/controllers/transports
+  -> stable presentation-session state
+  -> allowlisted frontend layout registry
+     -> canonical Switchboard root
+     -> Stage rail root
+     -> Community map root
 
-support/admin inspection of existing instances;
+Exactly one presentation root is mounted at a time. Alternative roots receive the same model, state, actions, and descriptors. They do not create competing authorities.
 
-historical audit/reporting views.
+If current Switchboard owns some presentation-session state internally, extract the smallest stable hook/controller required for the alternatives while preserving canonical behavior. Do not rewrite unrelated Channel Hub logic.
 
-If an archetype has no remaining active recipes, hide or mark that archetype unavailable only in new creation. Do not delete or rename the archetype.
+6.2 Fixed frontend layout registry
 
-7. Server-authoritative creation denial
+Create one static allowlisted frontend registry:
 
-Every path that can create a recipe instance must enforce new-instance eligibility immediately before mutation. UI hiding is not proof.
+Semantic id
 
-Cover at minimum:
+Label
 
-ordinary Verse Creator submission;
+Root
 
-direct backend create endpoint;
+channel_hub.layout.switchboard.v1
 
-recipe-instance creation service/RPC;
+Switchboard
 
-compiler invocation from user-supplied recipe identity;
+current canonical root
 
-retry/idempotent creation;
+channel_hub.layout.stage_forward_rail.v1
 
-clone/duplicate/fork;
+Stage rail
 
-import/restore-as-new;
+new Layout A root
 
-migration/upgrade where the retired recipe is the target;
+channel_hub.layout.community_map.v1
 
-admin/operator new-instance tooling;
+Community map
 
-archetype default resolution;
+new Layout B root
 
-starter/template/blueprint compilation;
+Do not use request-controlled dynamic import paths. Alternative roots may be lazy-loaded through fixed imports.
 
-replay of a previously valid but now-retired creation request.
+The production caller continues passing the canonical identifier. An absent identifier resolves to canonical. An invalid identifier produces the current typed presentation-unavailable state rather than mounting arbitrary code.
 
-Denial semantics
+This registry is a future-compatible frontend seam for Creator V2. Creator V2 integration and persistent selection remain out of scope.
 
-Return a stable public-safe typed result using existing error conventions, semantically:
+6.3 Fixture/development selector
 
-{
-  "code": "recipe_creation_retired",
-  "message": "This recipe is no longer available for new Verses."
-}
+Extend the existing FIXTURE_ONLY/browser harness with a simple three-option layout selector so the executor and owner can test all roots locally.
 
-Do not leak internal flags, stack traces, SQL, catalog bodies or existing instance counts. The denial performs zero Verse, recipe-instance, config, membership, default-binding or outbox write.
+Requirements:
 
-Do not silently substitute another recipe. A request for a retired exact recipe must fail explicitly.
+available only in the fixture/development harness;
 
-Race and replay
+passes the selected semantic id as a prop to the stable host;
 
-Eligibility must be checked within the current canonical creation boundary close enough to the mutation that a stale client cannot race retirement. Existing idempotent replay of a creation completed before retirement may return its original existing result if that is the established safe replay semantic; it must not create a second instance.
+does not write to the database, Config Core, localStorage, sessionStorage, cookies, URL/query parameters, or Design Studio;
 
-8. Existing-instance compatibility lane
+causes zero Channel Hub data requests;
 
-Retirement affects creation, never runtime eligibility of existing rows.
+preserves current fixture state while switching where technically safe;
 
-For each of the four exact recipes, prove with an existing-instance fixture or disposable database row:
+does not ship in the production bundle;
 
-exact identity still resolves;
+is visually functional, not a polished Creator V2 control.
 
-owner/member/public access behavior is unchanged;
+6.4 Shared component seams
 
-runtime projection/serialization still works;
+Reuse current components. Add narrow presentation variants or semantic placement props only where the approved layouts require them.
 
-content read/write paths remain available according to existing capabilities;
+Likely seams include:
 
-commands and setup surfaces still resolve where previously supported;
+mast placement/scale: banner versus edge treatment;
 
-Resources and attachments remain accessible under their existing policy;
+wall-node presentation: row, card, or chip while retaining one semantic model;
 
-share/deep links still open the same Verse/surface;
+stage frame: flush or card;
 
-existing profile/subaccount behavior remains intact;
+context placement: docked, modal, or sheet;
 
-no retirement banner or tombstone replaces the recipe;
+launcher geometry published from the active root;
 
-no forced migration, conversion or Design Studio binding occurs;
+shared profile, context, composer, and status components;
 
-no background self-heal rewrites the instance into another recipe.
+shared formatters and permission descriptors.
 
-If any current runtime shares the same catalog lookup used for creation, split new-instance eligibility from existing-instance resolution rather than filtering the recipe out of the resolver entirely.
+For context modality, use an explicit semantic placement value. Preserve a bounded compatibility fallback for canonical Switchboard if current code still relies on geometry observation. Do not infer aria-modal or inertness solely from computed CSS in the new layouts.
 
-9. Default binding and future policy interaction
+For the launcher, publish existing geometry variables from the active root. Do not change launcher authority, logic, or invocation behavior.
 
-The four retired recipes must never receive a future new-instance default Design Studio binding because they cannot be newly instantiated.
+6.5 CSS isolation
 
-Existing instances retain any current binding/config/runtime state unchanged.
+Give each alternative a unique root namespace and dedicated style entry. Do not place alternative roots under broad legacy .sbw ancestry merely to inherit CSS.
 
-Do not unbind, suspend or seal anything.
+Add leak tests proving:
 
-Channel Hub, Reader and Showcase default-binding policies must remain exact and atomic.
+Switchboard selectors do not accidentally style either alternative;
 
-Generic creation proof must show the three flagship recipes remain selectable/creatable and receive their established exact default bindings.
+alternative selectors do not alter Switchboard;
 
-A retired-recipe create request must fail before any default-binding or Config Core initialization write.
+shared token/component rules cross the boundary only intentionally.
 
-10. Part A verification
+Do not clone the full Switchboard stylesheet. Reuse shared semantic tokens/components and author only the new orchestration and layout-specific rules.
 
-Catalog and UI
+7. Layout A — Stage rail
 
-production creation catalog contains the intended active set and none of the four retired recipes;
+Implement channel_hub.layout.stage_forward_rail.v1 according to the approved standalone artifact and blueprint.
 
-retired options are absent at all supported viewports and in search/filter/recommendation states;
+Desktop intent
 
-empty archetype groups do not appear as dead UI;
+Conversation is primary.
 
-stale direct Creator URL produces a friendly unavailable state and a route back to active choices;
+Replace the canonical full-width mast composition with the approved compact orientation treatment.
 
-keyboard/accessibility scans remain green.
+Use a narrow utility spine beside a channel rail.
 
-Backend/adversarial
+Keep the selected channel stage dominant.
 
-direct create for each retired identity: typed denial, zero write;
+At the widest band, context docks beside the stage without covering it.
 
-client-spoofed active, newInstanceEligible or alias: ignored;
+Preserve Floor as a real stage destination.
 
-wrong casing/alias/version cannot bypass exact retirement;
+Responsive behavior
 
-clone/import/migration/default/starter paths cannot bypass;
+Target
 
-concurrent/replayed attempts create zero new retired instance;
+Required composition
 
-existing exact instance continues to resolve and mutate normally;
+1440
 
-generic non-recipe archetype behavior remains unchanged;
+spine + rail + dominant stage + docked context
 
-pinned legacy and predefined lanes remain unchanged;
+1280
 
-flagship creation/default-binding tests remain green.
+same hierarchy; context becomes a modal island
 
-Build/isolation
+1024
 
-production build still contains runtime code required by existing instances;
+compressed rail/stage; modal context
 
-no dead-code cleanup removes retired recipe chunks needed after navigation;
+768
 
-no runtime import errors from catalog filtering;
+persistent spine; channel rail becomes a modal drawer
 
-no new migration unless source recon proves existing durable creation authority cannot enforce retirement. If a migration appears necessary, stop before authoring it and explain why a source policy is insufficient.
+640 at 200%
 
-Expected verdict
+tablet architecture, not phone architecture; no horizontal overflow
 
-NO_PRODUCTION_DATA_MIGRATION_REQUIRED and NO_EXISTING_INSTANCE_MUTATION_REQUIRED.
+390
 
-Part B — Recipe-era documentation archive
+full-bleed stage, compact dock bar, navigation and context as sheets
 
-11. Locate and validate the archive destination
+320
 
-Find the established Rora Archives destination from the filesystem, repository documentation or Git remotes. Record:
+same phone model with icon-first compression and accessible labels
 
-absolute path;
+Behavioral requirements
 
-whether it is inside the same Git worktree, a sibling Git repository, or a plain archive directory;
+Floor closes context.
 
-applicable AGENTS.md instructions;
+Switching channels keeps an allowed context surface open and re-scopes it.
 
-existing folder taxonomy and naming conventions;
+Context close preserves the existing two-phase exit and returns focus only after the current 240ms exit phase.
 
-writeability and collision status;
+Rail pagination and current-stage identity remain independent.
 
-whether archived content is expected to be committed separately.
+Drawer/sheet modality, inert background, Escape behavior, and exact focus restoration are semantic and testable.
 
-Do not invent a new destination if multiple plausible “rora archive” locations exist. Stop and ask the owner if the destination is absent or ambiguous.
+Phone navigation and context sheets stay inside the Channel Hub shell.
 
-Do not use rm, git clean, reset, checkout, stash, history rewriting, broad globs or a filesystem-wide move.
+One composer and one message scroller remain mounted for the selected stage.
 
-12. Build a pre-move documentation inventory
+The production result must look like the approved Stage rail artifact, not like Switchboard squeezed into a rail and not like the standalone demo pasted into the repository.
 
-Walk the active Rora repository documentation tree using rg --files and explicit metadata. Inventory candidate files/directories with:
+8. Layout B — Community map
 
-current path;
+Implement channel_hub.layout.community_map.v1 according to the approved standalone artifact and blueprint.
 
-type and size;
+Desktop intent
 
-Git state: tracked, modified, untracked, ignored;
+Community/Floor is the primary spatial view.
 
-owning recipe/system;
+Channels read as a community map rather than a vertical chat rail.
 
-document class;
+A selected conversation is summoned into a focused stage card.
 
-date/phase;
+At the widest band, context replaces the map-side column without resizing the stage.
 
-whether superseded;
+Floor remains fully usable as the unselected/default state.
 
-inbound references from source/tests/docs;
+Responsive behavior
 
-whether named by a binding certificationRef, release report or operator runbook;
+Target
 
-proposed destination;
+Required composition
 
-move/keep decision and reason;
+1440
 
-SHA-256 before move.
+community map + summoned stage; context replaces map-side column
 
-Do not classify solely by filename. Read enough of every candidate to understand whether it is historical polish or active authority.
+1280
 
-Candidate archive classes
+same conceptual hierarchy with compressed measures
 
-Archive completed recipe-era material such as:
+1024
 
-recipe recon packets whose recommendations are already implemented/superseded;
+compact room towers; context is modal
 
-UI/UX redesign, reconstruction and realignment briefs;
+768
 
-owner polish Round 1/2/3/etc. execution briefs and reports;
+stage card over the ground plane with the approved seam
 
-responsive-parity and visual-correction reports tied to completed polish;
+640 at 200%
 
-one-off recipe bug investigation/fix/closure reports from the polish era;
+tablet composition with zoom-safe reading order
 
-old profile-overlay or recipe-component design blueprints superseded by shipped truth;
+390
 
-standalone HTML design artifacts for completed recipe redesigns;
+Floor-first; channel selection promotes a full-frame stage; context is a sheet
 
-screenshot/evidence directories, viewport matrices, accessibility captures, CSV signatures and comparison artifacts tied to those completed phases;
+320
 
-obsolete handoff copies and duplicated pasted reports stored under docs;
+same phone model with bounded controls and no clipped state
 
-documentation for the newly retired recipes that is purely historical build/polish evidence and not required to support their live runtime.
+Behavioral requirements
 
-Keep active
+Use the shared wall pager, selected channel, message scroller, composer, and context owner.
 
-Do not move these merely because they are Markdown:
+The map must expose restricted, empty, unread, and pagination truth.
 
-AGENTS.md;
+Channel selection preserves focus, existing intent behavior, and runtime identity.
 
-current Variant Layer context, blueprint and DECISIONS.md;
+Wide-desktop context replacement must not cause stage-width jitter.
 
-canonical architecture specifications used by current code;
+Modal/sheet modes use the same containment, Escape ladder, exit phase, and restoration guarantees as Stage rail and Switchboard.
 
-current Config Core, Design Studio, binding lifecycle/operator and default-binding authorities/runbooks;
+Floor and selected-stage transitions must remain understandable without motion.
 
-migration application/runbooks and production health documents;
+9. Complete state and accessibility floor
 
-exact frozen Shape Contract/source files;
+Both alternatives must implement the blueprint's state catalog, including:
 
-current final flagship certification/activation handoffs still needed for live operation;
+Floor and selected channel;
 
-next-phase Command Panel V2, Creator V2, layout, main-app, Admin and final-certification work;
+unread;
 
-active security/privacy/accessibility policies;
+dense/long content;
 
-files read directly by tests, builds, scripts or packaging unless the dependency is intentionally and safely updated;
+private/restricted/posting disabled;
 
-docs/parking*.md, owner notes or unrelated worktree files unless they unambiguously meet the owner’s archive rule;
+empty;
 
-anything whose purpose cannot be determined confidently.
+tombstone;
 
-Compact-authority rule
+loading;
 
-For each completed flagship recipe, the active tree may retain one compact current authority/handoff document if needed by production operations, frozen binding lifecycle, migration application or upcoming layout work. Intermediate polish/rebuild evidence should move. Do not retain dozens of historical files solely because one final report links to them; repair the link or point it through the archive index.
+stale;
 
-Checkpoint B
+offline with cached content;
 
-Before moving, create a machine-readable and human-readable move plan. Continue automatically only when:
+typed 503 and 403;
 
-every candidate has a deterministic destination;
+presentation unavailable;
 
-no destination collision exists;
+People, Material, and Reference content/loading/empty/error;
 
-active dependencies are identified;
+context dock/modal/sheet;
 
-no canonical/next-phase authority is accidentally selected;
+profile self/other;
 
-all dirty/untracked files have explicit ownership;
+profile edit clean/dirty;
 
-the archive destination is verified.
+profile save pending/failure/conflict/authority loss;
 
-13. Archive taxonomy
+composer pending/retry/offline/read-only.
 
-Follow existing Rora Archives conventions. If the archive has no finer established taxonomy, use a reversible structure equivalent to:
+Accessibility requirements:
 
-Rora Archives/
-  recipe-era-2026/
-    channel-hub/
-      recon/
-      design-and-polish/
-      fixes-and-closures/
-      evidence/
-    reader/
-      recon/
-      design-and-polish/
-      fixes-and-closures/
-      evidence/
-    showcase-wall/
-      recon/
-      design-and-polish/
-      fixes-and-closures/
-      evidence/
-    retired-recipes/
-      discovery-loop/
-      collection-atlas/
-      hearth/
-      open-hours/
-    cross-recipe/
-      responsive-and-accessibility/
-      profile-and-subaccount/
-      shared-fixes/
-    manifests/
+coherent source and heading order;
 
-Preserve meaningful relative grouping. Do not flatten hundreds of similarly named reports into one folder.
+existing keyboard navigation or appropriate roving navigation for channel collections;
 
-Use stable filenames. Resolve duplicate basenames by preserving source subpaths or adding a deterministic phase/date prefix—not (1), copy, final-final, or random suffixes.
+correct tablist semantics where the design truly behaves as tabs;
 
-14. Safe move procedure
+no nested interactive controls;
 
-Same Git worktree
+44px minimum coarse-pointer targets;
 
-Use git mv for tracked files/directories. Preserve unrelated dirty changes. Do not stage or commit broadly.
+fully visible focus rings;
 
-Sibling archive repository
+semantic state words, never color alone;
 
-For each tracked/untracked item:
+background inertness only when semantically modal;
 
-copy bytes to the verified archive destination;
+exact trigger focus return after the exit phase;
 
-verify file count, byte size and SHA-256;
+existing profile/composer Escape ladders preserved;
 
-only after verification, remove the source through a recoverable Git-aware operation;
+reduced motion makes layout, pane, sheet, and scrim transitions immediate;
 
-record source repository/HEAD/path and destination repository/path;
+200% zoom has no horizontal page scroll or lost controls.
 
-do not commit or push either repository unless separately authorized.
+Use current 150/200ms motion roles and current easing. Do not add decorative layout-shifting animation.
 
-Never delete the source first. Never overwrite an existing destination with different bytes. Identical duplicates may be deduplicated only when the manifest records both original paths and the shared digest.
+10. Three internal phases
 
-Directories and evidence
+Phase 1 — Frontend recon and shared presentation architecture
 
-Move an evidence directory as one unit when its index/report and artifacts form one proof set. Verify:
+Recon before edits
 
-pre/post file counts;
+Map and record:
 
-total byte counts;
+current Channel Hub runtime and render call graph;
 
-per-file or manifest hash coverage;
+Switchboard state ownership;
 
-no symlink escapes;
+wall pagination and selected-channel identity;
 
-no production secrets, .env, database dumps, credentials or signed URLs are being transferred.
+context placement, close phase, inertness, and focus restoration;
 
-If historical evidence contains secrets or live private data, stop and report it; do not casually copy it into another repository.
+profile host and draft ownership;
 
-15. Archive manifests and discoverability
+composer/message-scroller ownership;
 
-Create one durable archive manifest in Rora Archives and one compact pointer/index in active Rora docs.
+launcher geometry coupling;
 
-Archive manifest fields
+current Channel Hub Design Studio CSS-variable application point;
 
-For every moved item record:
+CSS roots and production bundle boundaries;
 
-original repository and baseline HEAD;
+fixture/harness entry points;
 
-original path;
+current responsive breakpoint ownership.
 
-archive path;
+Classify intended files as:
 
-recipe/system;
+REUSE_UNCHANGED;
 
-category;
+REUSE_WITH_PRESENTATION_ADAPTER;
 
-date/phase if known;
+NEW_LAYOUT_PRESENTATION;
 
-SHA-256;
+FIXTURE_ONLY;
 
-byte size;
+FORBIDDEN_BACKEND_OR_AUTHORITY_CHANGE.
 
-Git status at move time;
+Implement
 
-reason archived;
+Establish the stable presentation host/state boundary above layout selection.
 
-known replacement/current authority;
+Add the fixed three-root frontend registry.
 
-inbound references repaired or intentionally historical.
+Keep the production caller pinned to canonical Switchboard.
 
-Prefer JSON or CSV for machine use plus a concise Markdown index for humans.
+Add the fixture/development-only selector.
 
-Active pointer
+Add semantic context-placement and launcher-geometry presentation seams.
 
-Leave one small document, following current docs naming conventions, that explains:
+Establish isolated root/style entries for Stage rail and Community map.
 
-recipe-era implementation/polish history moved to Rora Archives;
+Wire all three roots to the existing Design Studio style-variable scope without modifying Design Studio or its contract.
 
-archive root and manifest location;
+Prove fixture layout switching causes zero data requests and preserves the stable runtime.
 
-the three active flagship recipes;
+Capture canonical before-edit evidence at all seven targets and key states.
 
-the four creation-retired recipes;
+Checkpoint A gate
 
-where current Variant Layer/Design Studio/next-phase authority remains.
+Continue only when:
 
-This pointer replaces scattered historical breadcrumbs; do not leave a stub at every old path unless a runtime/test/immutable audit reference truly requires it.
+no backend, schema, migration, Config Core, Shape Contract, binding-policy, or Creator file is required;
 
-Certification references
+canonical Switchboard remains the production default;
 
-Search for final binding certificationRef strings and operational docs pointing to moved paths. Production metadata is immutable under this brief. Preserve traceability by mapping the exact old path to the new archive path in the manifest. Do not edit sealed binding JSONB or historical audit rows.
+exactly one presentation root mounts;
 
-16. Reference and link repair
+fixture switching does not recreate runtime/controllers/transports;
 
-After moves:
+the selector is fixture-only and non-persistent;
 
-update active Markdown links to archive locations when the archive is link-addressable under repository conventions;
+existing Design Studio style values resolve on all three root scopes;
 
-update active indexes and “read next” chains;
+canonical visual and behavior baselines remain stable;
 
-update source/test fixture paths only when the artifact genuinely remains required and the new location is a supported input;
+dirty-worktree ownership is safe.
 
-remove references to superseded briefs from current onboarding/context packets when a current authority replaces them;
+If any backend change appears necessary, stop here and report it. Otherwise continue automatically.
 
-preserve historical content bytes; do not rewrite old reports just to make them sound current;
+Phase 2 — Stage rail implementation
 
-run a docs link/reference scan for missing local targets;
+Build Layout A with the shared components/state/actions from Phase 1.
 
-use rg to prove no active path references a moved nonexistent location without a manifest mapping;
+Implement all seven responsive targets.
 
-prove builds/tests do not depend on archived evidence.
+Implement the complete state catalog.
 
-Do not turn Rora Archives into a runtime/build dependency. Product code must not import from it.
+Integrate context, profiles, composer, launcher, wall pagination, Floor, status, and Resource surfaces without duplicating them.
 
-17. Part B verification
+Match dark/light, focus, motion, reduced motion, and overflow behavior from the artifact.
+
+Add deterministic fixtures and browser evidence without shipping fixture identities.
+
+Add isolation, state-continuity, Design Studio-token, and request-count tests.
+
+Checkpoint B gate
+
+Continue only when Stage rail:
+
+is capability-complete relative to Switchboard;
+
+passes all seven responsive targets;
+
+passes state, focus, accessibility, and request-ledger floors;
+
+consumes existing Design Studio values correctly;
+
+introduces no duplicate logical system;
+
+does not alter canonical Switchboard;
+
+contains no copied standalone bundler/harness/font payload.
+
+Continue automatically when green.
+
+Phase 3 — Community map and combined certification
+
+Build Layout B with the same shared state, components, and seams.
+
+Implement all seven responsive targets and the complete state catalog.
+
+Add deterministic fixtures and evidence.
+
+Run the combined three-layout certification.
+
+Prove the production build still defaults to Switchboard and contains no fixture selector.
+
+Document the narrow frontend API Creator V2 will later use to provide an authoritative layout id. Do not implement that authority.
+
+Write the final implementation report.
+
+Checkpoint C gate
+
+The execution is green only when every certification item in §11 passes.
+
+11. Verification and evidence
+
+Discover and run the repository's real commands. Do not invent suite names or claim uncaptured evidence.
+
+Frontend architecture
 
 Prove:
 
-every planned item exists at its archive destination;
+exactly one layout root mounted;
 
-every source item selected for move is absent from the active tree only after byte/hash verification;
+one runtime/controller/transport graph;
 
-file counts and hashes reconcile;
+fixture switching causes zero network requests;
 
-no file was lost, truncated or overwritten;
+selected channel, Floor state, context state, wall page, profile intent, and composer state remain coherent;
 
-active docs now contain no orphaned recipe-polish/evidence directories outside explicit keep decisions;
+invalid test identifier renders typed unavailable;
 
-canonical architecture, decisions, migrations, current flagship operations and next-phase briefs remain active;
+production caller always resolves canonical Switchboard;
 
-no broken local links in the active documentation set, except explicitly catalogued immutable historical references;
+no browser persistence or URL authority was introduced.
 
-no source/test/build/package import broke;
+Existing Design Studio compatibility
 
-git diff --check passes in each touched repository;
+Using existing safe test projection/fixtures, prove that every sanctioned Channel Hub style value reaches the correct surfaces in:
 
-no secrets/private production data were introduced into archives;
+Switchboard;
 
-no commit/push/deploy occurred.
+Stage rail;
 
-The final report must include the counts:
+Community map.
 
-candidates inspected
-files kept active
-files moved
-directories moved
-total archived bytes
-links repaired
-historical references mapped
-collisions/deduplications
-uncertain files left untouched
+Verify at minimum existing background/surface, channel/stage, typography, title, card, island, and responsive restrictions represented by the current frozen contract.
 
-Combined certification
+Do not add a layout control, layout preview card, contract term, or layout persistence test to Design Studio.
 
-18. Two-part execution order
+If accepted Design Studio Apply already triggers an authoritative Verse reload, ensure the behavior still works when either alternative is mounted in the harness. Treat this as regression coverage only; do not change layout selection through Apply.
 
-Run continuously in this order.
+Responsive and state matrix
 
-Internal Part 1 — Recipe retirement
+Run automated invariant coverage across:
 
-recon exact identities and the full creation/runtime graph;
+all three layouts;
 
-implement canonical source-owned creation retirement;
+1440, 1280, 1024, 768, 640 at 200% zoom, 390, and 320;
 
-filter every forward-facing catalog/Creator path;
+the complete board/state catalog supplied by the blueprint.
 
-enforce server-authoritative denial across direct/bypass paths;
+Capture bounded evidence:
 
-prove existing-instance compatibility;
+all states at representative desktop, tablet, and phone widths for both alternatives;
 
-prove flagship creation/default-binding and legacy/predefined isolation;
+all seven targets for default, selected, context, profile, offline, and restricted states;
 
-write Checkpoint A results.
+canonical before/after captures at 1440, 768, and 390.
 
-Do not start document movement until Part 1 tests are green. The documentation archive must describe the actual final retirement implementation, not a plan that later changed.
+Assert:
 
-Internal Part 2 — Documentation archive
+no page-level horizontal overflow;
 
-verify Rora Archives destination and instructions;
+no clipped focus ring;
 
-inventory/classify all active docs/evidence candidates;
+no covered close/back/composer control;
 
-write pre-move plan and Checkpoint B;
+stage/current-channel identity survives pagination;
 
-perform verified moves;
+phone sheets stay inside the Channel Hub shell;
 
-create manifests and active pointer;
+640 at 200% follows tablet rather than phone architecture;
 
-repair references;
+touch targets meet the accepted floor.
 
-run combined regression/build/docs checks;
+Interaction and accessibility
 
-produce the final report.
+Exercise keyboard-only journeys for:
 
-19. Required combined regression floor
+Floor → channel → context → close;
 
-Discover exact current commands from source. At minimum run:
+channel switch with context open;
 
-recipe catalog/taxonomy/compiler/Creator contracts;
+profile view/edit/cancel/save/failure/conflict;
 
-recipe-instance creation/idempotency/atomic creation proofs;
+composer submit/pending/retry/read-only/offline;
 
-default-binding policy and creation proofs for Channel Hub, Reader and Showcase;
+wall pagination and current-stage retention;
 
-a retired-recipe denial matrix for all four identities and all bypasses;
+fixture layout switching with runtime state preserved.
 
-existing runtime contracts for Discovery Loop, Collection Atlas, Hearth and Open Hours;
+Run automated accessibility scans at 1024, 768, 390, and 320 for each layout with context closed and open. Target zero serious and zero critical findings, then manually verify focus order, inertness, Escape, announcements, and exact restoration.
 
-Resource, membership, command and share/deep-link contracts used by those recipes;
+Regression floor
 
-pinned legacy and predefined isolation tests;
+Run:
 
-frontend Creator browser tests at 1440, 1024, 768, 390, 320 and 200% zoom;
+all Channel Hub frontend contracts;
 
-stale direct-link and typed-unavailable UX;
+current Switchboard integrated browser suites;
 
-production build, lint, backend syntax and scoped/full git diff --check;
+profile browser/controller/editing suites;
 
-docs link/reference checker and archive hash reconciliation;
+relevant frontend Resource/context/member contracts;
 
-production bundle check proving existing retired-recipe runtime modules remain available while their Creator/catalog entries are absent.
+Design Studio frontend runtime/token regression tests only;
 
-If current coverage for an existing retired recipe is weak, add characterization tests before changing the catalog. Do not assume “code still exists” proves runtime safety.
+scoped lint and syntax checks;
 
-20. Security and adversarial matrix
+production frontend build;
 
-Scenario
+bundle-isolation checks.
 
-Required result
+Backend suites may be run read-only as regression evidence if normal repository certification requires them, but backend files must remain untouched.
 
-ordinary user selects retired recipe
+Pre-existing failures must be reproduced against the untouched baseline and isolated precisely. Do not weaken assertions merely to make the alternatives green.
 
-option absent
+Production isolation
 
-stale client submits retired exact key
+Prove the production output contains:
 
-typed denial, zero write
+the three allowlisted production presentation roots as intended;
 
-attacker spoofs recipe lifecycle flags
+no fixture selector or fixture route;
 
-ignored; server source truth wins
+no standalone HTML artifact;
 
-alias/case/version manipulation
+no board/state harness;
 
-cannot bypass exact retirement
+no embedded sample member/content;
 
-direct RPC/service call
+no annotation system;
 
-denied before mutation
+no bundled font payload from the standalone artifacts;
 
-clone/import/migrate into retired recipe
+no unrestricted dynamic import path.
 
-denied before mutation
+12. Forbidden changes
 
-archived recipe used as archetype default
+Do not add or modify:
 
-fails closed; no silent replacement
+backend routes, handlers, services, models, tests, or policies;
 
-existing retired-recipe Verse opens
+database schema, migrations, grants, RLS, RPCs, or production data;
 
-works normally
+Shape Contracts, frozen hashes, contract registries, or binding policy;
 
-existing owner edits content
+Config Core persistence or presentation history;
 
-existing authority works normally
+Design Studio layout controls, layout previews, Apply payloads, or persistence;
 
-existing share/deep link
+Creator/Creator V2 selection UI or storage;
 
-resolves normally
+Verse bindings, rotations, sealing, or mass activation;
 
-recipe retirement accidentally hides runtime resolver
+a second Channel Hub runtime, controller, transport, or cache;
 
-test fails; implementation is non-green
+layout-specific message/profile/member/resource APIs;
 
-archived docs contain credentials/private data
+a new permission or role system;
 
-stop before transfer
+localStorage, sessionStorage, cookies, or query-string layout authority;
 
-archive destination collision
+request-controlled dynamic module imports;
 
-do not overwrite; resolve explicitly
+hidden capabilities used to simplify a layout;
 
-broad glob selects active architecture
+new mutable Design Studio values;
 
-classification gate refuses move
+cloned full Switchboard stylesheets;
 
-archive move fails mid-batch
+a global cross-recipe layout framework.
 
-preserve verified results, stop, report exact partial state; never delete unverified source
+Do not alter message, profile, Resource Core, moderation, membership, permission, or Command semantics.
 
-21. Files and systems forbidden from broad modification
+13. Expected file ownership
 
-Unless a bounded hunk is proven necessary for retirement projection or link repair, do not alter:
+Exact paths must come from recon, but changes should remain in frontend presentation boundaries such as:
 
-Config Core persistence/history/outbox/rollback;
+Channel Hub presentation host/selector;
 
-frozen Channel Hub, Reader or Showcase Shape Contracts/hashes;
+new Stage rail root and namespaced styles;
 
-Design Studio binding lifecycle or operator;
+new Community map root and namespaced styles;
 
-existing recipe runtime/business logic;
+narrow shared presentation variants/adapters;
 
-recipe database schemas/data;
+fixture/harness layout selector and scenes;
 
-Resource Core storage/visibility/moderation;
+frontend contract/browser/accessibility tests;
 
-permissions/role vocabulary;
+evidence and final report.
 
-predefined Verse behavior;
+Any proposed change under backend-logic/**, SQL/migrations, Config Core, Shape Contracts, Design Studio control/preview registries, or Creator must trigger a scope stop rather than an edit.
 
-pinned-legacy compatibility;
+14. Final report
 
-Command Panel V2 or Creator V2 future architecture beyond removing retired options from current creation;
+Write:
 
-unrelated owner notes/parking files;
+docs/reports/self-verse-variant-layer/layouts/channel-hub-alternative-layouts-frontend-implementation-report.md
 
-Git history, branches, tags or remotes.
+Include:
 
-Do not opportunistically refactor retired recipes. Their runtime is preservation-only in this execution.
+executive verdict;
 
-22. Final report
+branch/HEAD and dirty-worktree ownership;
 
-Create one report containing:
+artifacts and repository authority read;
 
-combined verdict;
+Phase 1 runtime/state/component map;
 
-baseline branch/HEAD and dirty-worktree ownership for both Rora and Rora Archives;
+exact frontend registry and production-default behavior;
 
-exact verified four-recipe identity table;
+component reuse versus new presentation code;
 
-pre-edit creation/runtime graph;
+Stage rail implementation and responsive proof;
 
-canonical retirement authority and all consumers;
+Community map implementation and responsive proof;
 
-UI/API/compiler/clone/import/migration/default-binding disposition;
+canonical Switchboard stability proof;
 
-existing-instance compatibility evidence per recipe;
+Design Studio style-token compatibility across all three roots;
 
-flagship/legacy/predefined regression results;
+request and runtime-identity ledger;
 
-migration verdict and explicit no-production-row-mutation proof;
+state/accessibility/browser evidence index;
 
-archive destination topology;
+production bundle-isolation proof;
 
-complete keep/move classification summary;
+exact test commands and results;
 
-manifest/index paths;
+fixed, partially fixed, deferred, and pre-existing items;
 
-counts and byte/hash reconciliation;
+Creator V2 future integration seam, without implementing it;
 
-broken-link/reference results;
+explicit proof that no backend, contract, Config Core, Design Studio selection, binding, or migration change occurred;
 
-files changed in each repository;
+authorization statement confirming no commit, push, deploy, production mutation, or binding operation.
 
-tests and exact counts;
+Allowed final verdicts
 
-fixed / partially fixed / deferred / residual-risk / audit-mismatch classification;
+GREEN / FRONTEND_LAYOUTS_COMPLETE
 
-no-delete/no-commit/no-push/no-deploy/no-live-data-mutation statement;
+SCOPED_GREEN / CREATOR_V2_INTEGRATION_DEFERRED
 
-post-execution active roadmap.
+YELLOW / FOLLOW_UP_REQUIRED
 
-Use one of these exact verdicts:
+RED / ARCHITECTURE_OR_REGRESSION_FAILURE
 
-GREEN / RETIRED_RECIPE_AND_DOC_ARCHIVE_COMPLETE
+Do not declare GREEN if either alternative omits a capability, canonical Switchboard regresses, fixture switching recreates the runtime, Design Studio styles fail to project, responsive/accessibility floors fail, or fixture artifacts reach production.
 
-PART_A_GREEN / DOCUMENT_ARCHIVE_BLOCKED
+15. What remains after GREEN
 
-NON_GREEN / EXISTING_RUNTIME_REGRESSION
+This execution intentionally ends before persistent layout selection.
 
-NON_GREEN / CREATION_BYPASS_REMAINS
+Later, Creator V2 will:
 
-another precise non-green blocker if necessary.
+present the three Channel Hub layouts during Verse creation;
 
-Do not call it GREEN merely because the four Creator cards disappeared.
+own the polished selection UI and explanatory previews;
 
-23. Definition of done
+provide the chosen semantic layout id through the platform's authoritative creation configuration;
 
-Part A
+pass that resolved id into the frontend seam built here;
 
-exact identities for Discover, Collector, Hearth and Open Hours are proven;
+define whether layout choice is immutable after creation or changeable later through Command Panel V2.
 
-one canonical source-owned creation-retirement policy covers exactly those four;
+Design Studio will continue styling the chosen layout but will not choose it.
 
-all four are absent from every new-creation/discovery surface;
+No Creator V2, binding, persistence, or rollout work is authorized in this execution.
 
-every authoritative direct creation/bypass path refuses them with zero write;
+16. Final stop statement
 
-clone/import/migration/default/starter paths cannot instantiate them;
+The execution is complete when Channel Hub has two production-quality alternative frontend layouts sharing the canonical recipe's exact runtime and capabilities; all three roots render existing Design Studio styling correctly; the alternatives pass the full responsive, state, accessibility, and request-count floors; Switchboard remains unchanged and production-default; the local fixture selector can test all three without persistence or network work; and the frontend seam is ready for Creator V2 without any backend, contract, Config Core, Design Studio-selection, binding, migration, deployment, or production mutation being performed.
 
-existing instances of all four continue functioning unchanged;
-
-no existing row, binding, config, content or status changed;
-
-Channel Hub, Reader and Showcase creation/default binding remain green;
-
-pinned legacy, predefined and generic archetype behavior remain unchanged;
-
-no runtime source was deleted.
-
-Part B
-
-verified Rora Archives destination is used;
-
-every candidate was read/classified before movement;
-
-completed recipe polish/rebuild/fix/evidence clutter is moved;
-
-active architecture, operations and next-phase docs remain;
-
-archive manifest maps every original path to destination and hash;
-
-active pointer/index exists;
-
-file/byte/hash reconciliation passes;
-
-no document/evidence was lost or overwritten;
-
-active references are repaired or explicitly mapped;
-
-build/tests do not depend on Rora Archives;
-
-no secrets/private production data moved;
-
-no commit, push or deploy occurred.
-
-24. What remains afterward
-
-Once this execution is GREEN, the active recipe-development era is closed. The active product set is:
-
-Channel Hub — communities and communication;
-
-Reader — publishing and long-form work;
-
-Showcase Wall — visual work and portfolios.
-
-The next roadmap becomes platform-level work:
-
-two additional layout arrangements for each flagship recipe;
-
-Command Panel V2;
-
-Verse Creator V2;
-
-main Rora reconciliation with the Self-Verse/Variant Layer;
-
-Admin Panel alignment;
-
-final MVP certification, deployment hardening and user release.
-
-The four retired recipes remain recoverable showpieces and supported existing experiences. Re-enabling one later is a separate explicit product decision requiring source eligibility review and current runtime certification—not reconstruction from deleted code.
-
-25. Final stop statement template
-
-RORA RETIRED-RECIPE AND DOCUMENT ARCHIVE [VERDICT]. The exact recipes [identities] are creation-retired through [canonical authority]: they are absent from all new-Verse surfaces and every authoritative creation path rejects them with zero write, while all existing instances remain unchanged and functional. [file count] historical recipe-era files and [directory count] evidence directories totaling [bytes] were moved to [archive root], with original paths and SHA-256 digests recorded in [manifest]. No recipe/runtime source or production row was deleted, no existing Verse was archived, and no commit/push/deploy/live-data mutation occurred. The active MVP recipe set is Channel Hub, Reader and Showcase Wall; the next phase is [next platform phase].

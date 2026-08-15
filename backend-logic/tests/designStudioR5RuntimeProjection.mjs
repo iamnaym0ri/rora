@@ -478,7 +478,12 @@ test("the immutable message-body face is pinned, not inherited", () => {
 });
 
 test("the recipe stylesheet is loaded by the shell and paints no non-descendant", () => {
-  const shell = readFileSync(resolve(switchboardRoot, "SwitchboardShell.jsx"), "utf8");
+  // The canonical presentation shell is `SwitchboardLayoutRoot.jsx`. The
+  // alternative-layouts pass turned `SwitchboardShell.jsx` into a thin binding
+  // onto the presentation host and moved every stylesheet import — unchanged and
+  // in the same order — into that root. This assertion follows the imports to
+  // their real owner; what it proves is unchanged.
+  const shell = readFileSync(resolve(switchboardRoot, "SwitchboardLayoutRoot.jsx"), "utf8");
   assert.match(shell, /import "\.\/switchboard\.design\.css";/);
   // The design sheet is imported LAST so its declarations win.
   const order = ["switchboard.responsive.css", "switchboard.design.css"];
