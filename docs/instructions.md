@@ -1,429 +1,333 @@
-# Channel Hub — Two Alternative Layouts — Implementation-Grade Blueprint
+# Reader recipe — two alternative layouts
 
-**Commission:** `channel_hub_two_alternative_layouts_design_commission`
-**Recipe:** `chat_community.channel_hub/1`
-**Canonical presentation (unchanged):** Channel Hub Switchboard — public key `channel_hub_switchboard_v2`
-**Design date:** 2026-08-14
-**Design verdict:** two complete alternatives delivered
-**Implementation authority (unchanged by this document):** `NARROW_PRESENTATION_CONTRACT_EXTENSION_REQUIRED`
-
-Deliverables in this project:
-
-| File | What it is |
-| --- | --- |
-| `Channel Hub Layout A - Stage Forward Rail.html` | Standalone interactive design specification for Alternative A (7 targets × 33 state boards × dark/light × reduced motion × annotations) |
-| `Channel Hub Layout B - Community Map.html` | Same for Alternative B |
-| `alt/ch.css` | Shared semantic token + primitive layer consumed by both (no layout in it) |
-| `alt/ch-data.jsx` | Shared fixture data, state registry, and the **shared** message stream / composer / context / profile / status primitives |
-| `alt/ch-harness.jsx` | Shared specification harness (identical for both, so they compare 1:1) |
-| `alt/a.css` + `alt/ch-a.jsx`, `alt/b.css` + `alt/ch-b.jsx` | The only per-alternative code: one layout root each |
-
-The file split is itself the handoff claim: **everything that is not the layout root is shared.**
+**Design key** `reader_alternative_layouts_design_v1` · **Recipe** `editorial_journal.reader/1`
+**Artifacts** this blueprint · `Reader Layout A - Reading Room.html` · `Reader Layout B - Broadsheet.html`
+(both also written as `… (standalone).html` single-file builds)
+**Phase** design blueprint only. No production code, backend, contract, Creator or Design Studio change.
 
 ---
 
-## 1. Naming honesty and source authority
+## 1. Source and authority statement
 
-### 1.1 Names
+Designed against current executable source at `iamnaym0ri/rora@main` (`rora-frontend/src`), not prose:
 
-“Stage-forward rail” and “Community map with summoned stage” are the commission’s working names and are retained. Proposed user-facing names for Design Studio are in §14. Proposed semantic identifiers (`channel_hub.layout.stage_forward_rail.v1`, `channel_hub.layout.community_map.v1`) are **proposals only**. No frozen contract supports them today; nothing in this document asserts otherwise.
+| Read | Used for |
+|---|---|
+| `src/verse-reader.css` (1,794 lines) | the whole visual system: token layer, mast/nav vocabulary, topic rail, work row, featured card, curator card, stats, noteboard, setup panel, reading view, Paper mode, Focus, discussion, composer, dialog, responsive rules at 1024/900/680/380 and the coarse-pointer floor |
+| `blocks/features/reader/readerPresentationTokens.js` | the `--rdz-*` emit allowlist and the "unbound ⇒ change nothing" rule |
+| `blocks/features/reader/readerWork.js` | normalized work shape, topic facets, sorting, reading minutes |
+| `designStudio/core/recipes/reader/readerPresetCatalog.mjs` + `…V2.mjs` | canonical base, the six frozen presets, the eighth surface, coordinate accounting |
+| `designStudio/core/recipes/reader/readerTokenProjection.mjs` + `…V2.mjs` | polarity, derived chrome/curator/rail ladders, delta-only emission, paint serialization |
+| supplied deep-recon report + blocker-closure verdict | measured canonical geometry, request/timer ledger, state machine, R-11 defect, Channel Hub selection precedent |
+| supplied canonical captures (13) | current owner/member archive, setup, composer, curator, saved, references, work, profile dialog, phone frames |
 
-### 1.2 What was read
+Both HTML specs **port** the real projection (colour maths, six presets, derived ladders, delta-only emission) so an appearance change in the spec repaints exactly what production would repaint. Nothing invented: 8 surfaces, 12 coordinates, `sha256:bee5d89a…`, schema `1.3.0` / capability `1.1.0`.
 
-Authority order applied: owner commission → executable repository → recon measurements → supplied screenshots → design judgement.
+**No contradiction with the brief was found.** Two notes for the implementation pass: (a) the recon's fail-closed unknown-layout precedent (`channelHub/layoutSelection.js`) is the behaviour these designs assume — absent ⇒ canonical, unknown-stored ⇒ typed unavailable, never silent repair; (b) the token-projection header comment still says "eleven-coordinate map" while the successor emits twelve — documentation only.
 
-- The full commission and the full canonical layout recon report (through EOF), including the geometry, computed-visual and capture ledgers described in its §18.
-- The 16 owner-supplied captures of the current polished recipe, including the light Design-Studio appearance.
-- Live read-only source from `iamnaym0ri/rora@main`:
-  - `rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardShell.jsx`
-  - `rora-frontend/src/blocks/features/channel-hub/switchboard/switchboardViewModel.js`
-  - `rora-frontend/src/blocks/features/channel-hub/runtime/presentationSelection.js`
+## 2. Canonical Reader summary — what stays exactly as it is
 
-No production file, contract, fixture, test, or configuration was modified. Nothing was committed.
+Canonical ("Ink Archive") remains the **third** option and the default for existing Verses. Unchanged by both alternatives:
 
-### 1.3 Findings from the live read that this design is bound to
+* one compiled `readerArchive` feature in a `one_region` full-bleed shell; the Verse shell keeps the single `SelfVerseCommandLauncher` (fixed 48px puck, `right:16px`, z 220; 44px/`right:12px` on phones). Both roots only **reserve** its gutter — 72–76px trailing padding on their chrome, 66–68px on phones.
+* exactly one `useReaderRuntime` mount above layout resolution; one request coordinator, one 25s presence heartbeat, one 30s supplementary refresh, one Verse-keyed draft `Map`, one abort/generation model.
+* four separate identities: official Verse title · archive display name + description · curator subaccount · ordinary member profile.
+* authority: entry requires active membership + active Verse subaccount; owner is only `verse.owner_user_id`; **no public visitor state**; visibility/lifecycle/denied-is-missing/rate limits unchanged; Resource access only through Resource Core grants; discussion enablement is a fixed publication choice.
+* URL truth: `section` ∈ {archive, saved, references, curator, archived}, `topic`, `work`; semantic history seal, reload, back/forward, dirty-draft guard, exact return from an open Work. Paper/Ink, Focus, dialogs and discussion composition stay local.
+* the frozen appearance envelope and its six presets.
+* the reading primitive: one semantic body, measured page stride, Ink/Paper, Focus modal, attached files/references, bounded discussion (roots 10/20, replies ≤100), 12 MB files, 250,000-character body, ≤50 references.
 
-These are the load-bearing facts taken from source rather than from the report, and they changed the design:
-
-1. **Presentation selection is already a fail-closed allowlist.** `selectChannelHubPresentation` accepts exactly one public value (`channel_hub_switchboard_v2`) and otherwise returns family `unavailable` with a typed diagnostic (`canonical_presentation_loading` / `canonical_presentation_unavailable` / `canonical_public_value_missing` / `canonical_public_value_invalid`). A future layout coordinate belongs **inside that same decision**, with new diagnostics in the same shape (e.g. `canonical_layout_value_invalid`). State board 12b renders that surface for both alternatives.
-2. **The shell already owns exactly the state a layout root may own.** `SwitchboardShell` holds only `view` (floor/channel), `selectedChannelId`, `openContext`, and `closingContext`, publishing `data-phone-view`, `data-context`, `data-context-phase`, `data-network` for tests. Both alternative roots are specified to own the same four things and publish the same attributes — nothing more.
-3. **Context close is a two-phase transition with a hard focus rule.** `CONTEXT_EXIT_MS = 240`; the pane keeps rendering while it animates out, and focus returns to the trigger **only after the surface is really gone** (a modal pane makes the mast inert; returning focus mid-exit lands on `<body>`). Both alternatives inherit this rule verbatim, including B’s map-column swap.
-4. **Leaving to the Floor drops context; switching channels re-scopes it.** Both alternatives implement exactly this (A’s Floor spine/dock-bar button and B’s “← The Floor” clear context; channel→channel keeps the surface open).
-5. **The wall is paginated and the stage identity is independent of it** (`wall.nextCursor`, `stageIdentity`, `findChannel` returns null when the open channel is off-page). Therefore neither alternative may derive stage identity from its navigator, and both must show a “load more” affordance. Both do (dense-list boards).
-6. **Design Studio paint arrives as a bounded `{"--chdz-*": value}` map applied to the root element’s `style`, with `data-design-bound="true"`.** The shell branches on nothing in it. Both alternative roots take the same map on their own root and consume it only through tokens; this is why the light board works without a single new visual property.
-7. **Vocabulary is fixed and was wrong in the first draft of this design.** Channel kinds are `announcement | media | contribution | notes | talk`; access is `readable | locked`; posting is `read_only | disabled`; presence is `active | recent | offline`; network state is the eight-value `NETWORK_STATE`; typed HTTP copy comes from `HTTP_ERROR_PRESENTATION`; control truth is `real | permission_hidden | honestly_unavailable | deferred | retry | error`. Both artifacts were corrected to this vocabulary — including the rule that a `permission_hidden` control is **absent**, never disabled-looking, and that counts render through `formatCount` (`1240 → 1.2k`).
-
-### 1.4 Discrepancies recorded, not silently absorbed
-
-| # | Discrepancy | Handling here |
-| --- | --- | --- |
-| D-1 | Recon reports the active Shape Contract index pointing at a nonexistent path. | Documentation drift only; not re-pointed by this design pass. |
-| D-2 | Recon reports the `zoom_200` fixture labelled “phone-equivalent” while executable CSS puts 640 CSS px in the ribbon/overlay band. | Both artifacts expose **640 @200%** as its own target with its own band and never as the `<620` phone topology. |
-| D-3 | Recon reports the offline fixture proving status only, with no cached wall rows. | Both alternatives specify and render *offline **with** cached rows* (board 10) as the real requirement. |
-| D-4 | Recon lists “ember accent” and font roles as canonical, but Design Studio can repaint them. | Neither alternative hard-codes ember; every accent resolves from a token. Proven by the light board. |
-| D-5 | Recon’s component census predates nothing here, but the paginated-wall constraint (§1.3.5) is not called out in it. | Added to both designs as an explicit navigation rule. |
+Canonical geometry that the alternatives are free to reinterpret (and do): the three-track 104px mast → two-row mast at 900; the 95% page canvas; identity → setup → curator/notes (7fr/3fr) → Featured → Works order; the 44px horizontal topic rail under the Works heading; the 880/680px reading sheet; destinations as top pills.
 
 ---
 
-## 2. Canonical baseline, in one page
+## 3. The two alternatives
 
-One presentation, one arrangement: a full-width 124px identity mast above a 332px Floor wall of multi-line channel cards and a stage; context docks as a third column only at ≥1300; the wall becomes a 49px ribbon below 1000; below 620 the Floor and the selected channel are sequential views of one semantic state and context becomes an 82%-capped bottom sheet. Seven certified targets, 12 semantic regions, 28 production components, 13 style authorities, 24 certified state classes, zero horizontal overflow, no serious/critical axe findings in scan scope.
+### A — **Reading Room** · proposed `reader.layout.reading_room.v1`
 
-What that baseline gets right and both alternatives keep: one semantic navigation model; controllers/transports separated from presentation; context that is inline-complementary *or* modal with exact focus restoration; one profile portal with server-derived capability; typed loading/stale/offline/denial/unavailable/tombstone/conflict surfaces; explicit token, focus, coarse-pointer and reduced-motion behaviour.
+**Thesis.** Orientation before consumption. A **standing editorial index** owns the left edge at every desktop band: official Verse identity at its head, the sanctioned rooms as ruled index entries with folio numerals and counts, then the *whole* topic vocabulary as permanent orientation, then the curator as a footer entry. The canvas is a **reading-room spread**: the archive's own identity, Featured and the Works catalogue in the main column, with the curator dossier, the noteboard and the reference shelf standing **beside** them as persistent context.
 
-What it constrains and both alternatives change: the arrangement is owned by one shell; identity consumes a full-width band; navigation is one wide card wall; context can only appear to the right of the stage.
+**Benefit.** A reader always knows whose archive this is, how it is filed, and where to continue — a promoted work can never hide the catalogue, and a topic switch is one click from anywhere, including from inside a work.
 
----
+**Audience.** Archives with breadth: many topics, a real reference apparatus, a curator whose voice is part of the value.
 
-## 3. Shared capability and component inventory
+### B — **Broadsheet** · proposed `reader.layout.broadsheet.v1`
 
-Both alternatives consume the identical set. “Shared” below means literally the same module in the artifacts, and the same production component after implementation.
+**Thesis.** The publication leads. The only chrome is a **56px ribbon** (official title · where-you-are · Index · New work · Share). The featured work then opens the archive at full editorial scale — folio margin rail, 44–66px title, standfirst, byline with curator/date/reading time/live presence, and a **Begin reading** path inside the first viewport — with "Also in this edition" and the curator's notes as marginalia beside it. Everything that orients follows in **printed-sheet order**: archive identity strip, the dense three-column catalogue, the curator colophon, the sources. The destination index is **summoned** (right sheet), never standing.
 
-| Capability | Shared implementation | Classification for both layouts |
-| --- | --- | --- |
-| Runtime, controllers, adapters, transports | `SwitchboardRuntime` + wall/context/send/profile controllers | `REUSE_UNCHANGED` — mounted **above** the layout branch |
-| Semantic navigation, URL/history | `semanticNavigation.js` | `REUSE_UNCHANGED` |
-| Presentation selection / fail-closed | `presentationSelection.js` + `ChannelHubPresentationUnavailable` | `CONTRACT_EXTENSION_REQUIRED` (layout value validated in the same decision) |
-| Room grouping, channel nodes, unread/access | `SwitchboardWall`, `SwitchboardRoomGroup`, `SwitchboardChannelNode` | `REUSE_UNCHANGED` semantics; `NEW_LAYOUT_CSS` for node geometry |
-| Compact channel switching | `SwitchboardChannelRibbon` | `RESPONSIVE_ADAPTER` — reused as A’s summoned drawer list and B’s channel strip |
-| Message history | `SwitchboardMessageList` | `REUSE_UNCHANGED`, one scroller |
-| Composer + attachments/GIF/retry | `SwitchboardComposerFrame`, `SwitchboardControl` | `REUSE_UNCHANGED` |
-| Context shell + People/Material/Reference | `SwitchboardContextPane` + 3 views + `SwitchboardContextStates` | `REUSE_WITH_PLACEMENT_ADAPTER` |
-| Status / skeleton / typed states | `SwitchboardStatus`, `SwitchboardSkeleton`, `switchboardBits` | `REUSE_UNCHANGED` |
-| Domain identity | `SwitchboardDomainMast` | `REUSE_WITH_PLACEMENT_ADAPTER` (placement + scale variant only) |
-| Stage composition | `SwitchboardStage` | `REUSE_WITH_PLACEMENT_ADAPTER` |
-| Profile view / edit | `ChannelHubProfileHost` → overlay → editor + part families | `GLOBAL_PRIMITIVE`, one portal |
-| Command launcher | `selfVerseCommandLauncher`, injected Verse-wide **above** the layout root | `GLOBAL_PRIMITIVE` — **neither alternative hosts an entry point for it**; layout work only, no new access logic |
-| Design Studio entry | `designStudioRuntimeHost` | `GLOBAL_PRIMITIVE` |
-| Layout root | — | `NEW_LAYOUT_ORCHESTRATION` + `NEW_LAYOUT_CSS`, one per alternative |
-| Second controller / composer / message list / profile host / context controller / permission check | — | `FORBIDDEN_DUPLICATION` |
+**Benefit.** The archive reads like an edition: the reason to be here is the first thing on screen, and one control begins reading. Browsing is a dense, scannable catalogue rather than a card list.
 
-Nothing in either alternative needs a component that does not exist. No component was judged un-reusable.
+**Audience.** Publication-shaped archives: a lead essay or paper per cycle, readers who arrive for the current piece and stay for the back catalogue.
 
----
+## 4. Why they are structurally distinct (blur test)
 
-## 4. Alternative A — Stage-forward rail
+| Axis | Canonical | A · Reading Room | B · Broadsheet |
+|---|---|---|---|
+| First-viewport hierarchy | official title mast → archive identity → setup → curator/notes | standing index + archive identity + Featured shelf side-by-side with context | one publication at editorial scale + begin-reading |
+| Primary navigation topology | top pill row → two-row at 900 | persistent left index (rooms + topics) → left sheet + bottom dock bar on phones | 56px ribbon + summoned right index sheet at every width |
+| Featured ↔ Works | Featured band above a dense index | **parallel shelves** in one spread, catalogue never below a promotion | Featured **is** the stage; Works is a 3-column catalogue below the identity strip |
+| Archive ↔ curator | curator/notes band once, above Works | curator dossier + notes **stand** in the context column all the way down | curator is a **colophon** that closes the sheet; notes are marginalia beside the lead |
+| Open-Work transition | body replaced under persistent mast | canvas swaps, **the index stays** (desk model): topic/room switching stays live while reading | full-canvas takeover with restrained 180ms rise, ribbon shows the work as crumb, ends in "Next in the archive" |
+| Compact information order | every region stacked | identity row (title only) + **bottom dock bar**, index as left sheet, context after Works | ribbon (title + Index) + **lead first**, catalogue, colophon; index as full-height right sheet |
+| Scroll owner | `.rd-scroll` | the canvas (`.rd-scroll`); the index column does not scroll, its topic list is a bounded labelled scrollport | the sheet (`.rd-scroll`) |
 
-### 4.1 Thesis
+Screenshots with text blurred read as: a two-plus-one column indexed room (A) versus a single-column broadsheet with one huge block up top and three ruled columns below (B).
 
-The conversation is the primary spatial anchor. **There is no full-width identity mast.** Identity, Floor and the whole navigation model live on a two-part left edge — a 56px domain spine plus a 248px single-line navigator — so the stage runs edge-to-edge from the top of the window to the composer. Orientation is carried by a 34px breadcrumb strip that belongs to the stage, not to the window.
-
-Why this is not the canonical Switchboard: the canonical arrangement spends its top band and 332px of width on identity and multi-line cards; A spends 304px of edge on *everything* navigational and gives the rest to history. Density inverts: canonical nodes are ~315×164px cards; A’s nodes are 32px rows.
-
-### 4.2 Region hierarchy
+## 5. Shared host / runtime topology
 
 ```
-A root  [NEW_LAYOUT_ORCHESTRATION · one active root · owns view/selectedChannelId/openContext/closingContext only]
-├── R1  Domain spine 56                                  NEW_LAYOUT_ORCHESTRATION
-│     crest · Floor · (Channels, when the rail is summoned) · Unread · Jump · Self
-├── R3  Navigator rail 248 / 220                         NEW_LAYOUT_CSS
-│   ├── R2  Domain identity block                        REUSE_WITH_PLACEMENT_ADAPTER (Cormorant 23px, 2-line clamp)
-│   ├── Jump-to-channel field (channel filter, not the Verse command panel)  REUSE_UNCHANGED
-│   ├── R4  Room groups → channel rows                   REUSE_UNCHANGED semantics · NEW_LAYOUT_CSS
-│   │        glyph · name · access tag · unread(formatCount) | presence
-│   ├── “↓ Load more channels”                           REUSE_UNCHANGED (wall.nextCursor)
-│   └── R12 Self entry (profile)                         GLOBAL_PRIMITIVE
-├── R7  Stage column
-│   ├── R1b Orientation strip 34                         NEW_LAYOUT_ORCHESTRATION
-│   │        verse › room › #channel  ·  context tabs (People/Material/Reference)
-│   ├── R6  Floor surface (when view=floor)              REUSE_UNCHANGED wall model
-│   │        display identity · status · “Needs you” digest · quiet channels · here-now · rooms
-│   ├── R7b Stage mast                                   REUSE_WITH_PLACEMENT_ADAPTER
-│   ├── R8  Message scroller (ONE)                       REUSE_UNCHANGED
-│   └── R9  Composer                                     REUSE_UNCHANGED
-├── R10 Context: dock 336 | modal 336 | phone sheet      REUSE_WITH_PLACEMENT_ADAPTER
-├── R5  Summoned navigator: 288 left drawer | phone sheet RESPONSIVE_ADAPTER
-├── R5b Phone dock bar 56 (Floor · Channels · Context · You)  NEW_LAYOUT_ORCHESTRATION
-└── R11 Profile portal (one)                             GLOBAL_PRIMITIVE
+Verse shell (Verse.jsx)                 official identity · one SelfVerseCommandLauncher
+└─ ReaderArchiveHost                    NEW thin host — one useReaderRuntime, design-style
+   │                                    resolution, Paper state, global overlays, refs
+   ├─ readerLayoutRegistry (static)     absent → canonical · unknown stored → typed unavailable
+   └─ exactly ONE resolved root
+        ├─ ReaderInkArchiveRoot         canonical geometry, extracted verbatim
+        ├─ ReaderReadingRoomRoot        Alternative A
+        └─ ReaderBroadsheetRoot         Alternative B
+             └─ shared primitives: ReaderView · ReaderComposer · ReaderReferenceShelf ·
+                ReaderDialog · work row/featured/topic rail/curator/stats/noteboard/setup ·
+                WorksSkeleton · ScopedFailure · ReaderAvatarEditor
 ```
 
-### 4.3 Per-target geometry (CSS px, measured in the artifact)
+Every root receives the same grouped model — `{server, semantic, presentation, actions}` plus `{paperMode,setPaperMode}`, resolved design style and focus refs. No root owns transport, cache, polling, drafts, normalization, timers or authority. Layout resolution happens **above** the roots and **below** the runtime, so switching layouts is a creation/reload concern, never a live remount of dirty runtime state.
 
-| Target | Band | Spine | Navigator | Stage column | Context | Message measure | Composer |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1440×900 | W1 | 56 | 248 rail | 1136 → 800 with dock | dock 336, non-modal | 820 max (756 with dock) | 820 max, 22px gutters |
-| 1280×820 | W2 | 56 | 248 rail | 976 | modal panel 336, inset top 44 / right 14 / bottom 14 | 820 | 820 |
-| 1024×768 | W3 | 56 | 220 rail | 748 | modal panel 336 | 704 (18px gutters) | 704 |
-| 768×1024 | W4 | 56 | summoned 288 drawer (modal) | 712 | modal panel 336 | full width, 16px gutters | full width |
-| 640×800 @200% | W5 | 56 | summoned 288 drawer (modal) | 584 | modal panel 336 | full width, 16px gutters | full width |
-| 390×844 | W6 | — | summoned sheet ≤82% | 390 full-bleed | sheet ≤82% | full width, 14px gutters | 12px gutters |
-| 320×568 | W7 | — | summoned sheet ≤82% | 320 full-bleed | sheet ≤82% | full width, 14px gutters | 12px gutters; send hint hidden, `aria-label` retained |
+## 6. Component trees
 
-Fixed vertical geometry: orientation strip 34; stage mast 58–66 (wraps at W6/W7); phone dock bar 56 with 44px minimum targets; context sheet capped at 82% of shell height (canonical parity).
+**Canonical (for reference)** — `.rd` → `renderChrome` → `.rd-scroll` → `main#rd-main` → `renderBody` (composer | ReaderView | fatal | destination) → overlays.
 
-### 4.4 Responsive transformation rules
-
-| Boundary | Transformation |
-| --- | --- |
-| ≥1360 (W1) | Context becomes the third region — an adjacent, non-modal workbench (`role=complementary`), 336 wide. Stage narrows; **no re-request, no remount.** |
-| 1200–1359 (W2) | Context is a modal panel inset in the stage: scrim, focus trap, outside `inert`. The rail stays. |
-| 980–1199 (W3) | Rail 248 → 220; gutters 22 → 18. Nothing is dropped. |
-| 700–979 (W4) | Rail leaves the flow and becomes a summoned 288 drawer from the left, modal. The spine remains, so Floor/Unread/Jump/Command/Self stay one tap away. Stage is primary. |
-| 620–699 (W5) | Identical composition to W4 at a smaller measure. **This is the 200%-zoom band, not the phone band.** |
-| <620 (W6) | Spine and rail both leave; the stage is full-bleed and a 56px dock bar (Floor · Channels · Context · You) takes over. The navigator becomes a bottom sheet; context becomes a bottom sheet. The conversation stays mounted underneath. |
-| ≤360 (W7) | Dock-bar labels become icon-only with accessible names retained; the stage mast wraps to two lines; composer hint text is hidden (the behaviour is unchanged). |
-| coarse pointer | 44px interactive floor across spine, rows, tabs, dock bar. |
-| reduced motion | Drawer/sheet/skeleton animation collapses to effectively immediate. |
-
-A’s phone model is deliberately *not* canonical: canonical phones sequence Floor↔channel through a top ribbon; A keeps the conversation resident and summons everything else.
-
----
-
-## 5. Alternative B — Community map with summoned stage
-
-### 5.1 Thesis
-
-The community is the primary spatial anchor. The Floor is a **ground plane** — room terraces of channel cards carrying topic, access, unread, presence and an activity profile — and it keeps the large Cormorant domain display as part of its content, not as window chrome. Opening a channel **summons** the stage as an inset focus card above that ground. On wide screens the map never leaves; below 980 the card covers the ground with a visible 10px seam; on phones it pushes as a full view. Returning is always one control (“← The Floor”), and the return is what closes context.
-
-Why this is not the canonical Switchboard: canonical Floor is a permanent 332px wall column *beside* a stage; B’s Floor is a full-window composition that the stage is invited into. Canonical context appears to the right of the stage; B’s context takes the **map column on the left**, so the stage width never changes when context opens.
-
-### 5.2 Region hierarchy
-
+**A · Reading Room**
 ```
-B root  [NEW_LAYOUT_ORCHESTRATION · one active root · same four pieces of state as A]
-├── R1  Ground plane (map) — the scroller for view=floor      NEW_LAYOUT_ORCHESTRATION
-│   ├── R2  Domain header (scrolls with the map)              REUSE_WITH_PLACEMENT_ADAPTER
-│   │        Cormorant clamp(40px,3.6vw,54px) · topic · here-now · Invite · Self
-│   ├── R13 Status region (loading skeleton / stale / offline / error)  REUSE_UNCHANGED
-│   └── R4  Room terraces: signage column 184 + card grid     REUSE_UNCHANGED semantics · NEW_LAYOUT_CSS
-│            card = glyph · name · access · unread · 2-line topic · presence beads · last · activity profile
-│            “↓ Load more channels · wall is paginated”       REUSE_UNCHANGED (wall.nextCursor)
-├── R3  Map column 352 / 320 (view=stage, W1–W2)              NEW_LAYOUT_CSS
-│        “← The Floor” · verse label · Self · room tabs · mini cards for the active room
-├── R3b Room towers 92 (W3) → room-map dialog                 NEW_LAYOUT_CSS + RESPONSIVE_ADAPTER
-├── R7  Summoned stage card                                   REUSE_WITH_PLACEMENT_ADAPTER
-│   ├── R5  Channel strip (W4–W7): ← Floor · channel chips · Self   RESPONSIVE_ADAPTER
-│   ├── R7b Stage mast + context tabs                         REUSE_WITH_PLACEMENT_ADAPTER
-│   ├── R13 Status row                                        REUSE_UNCHANGED
-│   ├── R8  Message scroller (ONE)                            REUSE_UNCHANGED
-│   └── R9  Composer                                          REUSE_UNCHANGED
-├── R10 Context: workbench 352 replacing the map column (W1–W2) | modal 420 (W3–W5) | sheet (W6–W7)
-└── R11 Profile portal (one)                                  GLOBAL_PRIMITIVE
+.rd.ra[data-b]                                      token layer + --rdz-* envelope
+├─ .rd-skip                                          → #rd-main
+├─ .ra-topbar                 (b4–b6 only)           official title (+ b4: Index/New work/Share)
+├─ OfflineStrip / BusyStrip    shared state primitives
+├─ .ra-shell
+│  ├─ aside.ra-index          (b1–b3)                top_mast surface
+│  │  ├─ .ra-ihead            official title · New work · Share
+│  │  ├─ nav.ra-rooms         section coordinate as ruled entries (folio · label · count)
+│  │  ├─ TopicIndex orient=column   topic_rail surface · bounded scrollport
+│  │  └─ .ra-ifoot            curator mini → section=curator
+│  └─ .ra-canvas.rd-scroll ← SOLE NORMAL SCROLL OWNER
+│     └─ main#rd-main.ra-page
+│        ├─ view=compose → draft strip + ReaderComposer
+│        ├─ view=work    → ReaderView (index still standing)
+│        └─ .ra-spread
+│           ├─ .ra-main   archive identity band · SetupPanel · Featured shelf · Works index
+│           └─ .ra-ctx    NoteBoard · curator dossier (curator_card) · reference rail
+├─ nav.ra-dockbar             (b5–b6)                Index · where-you-are · New work/Share
+├─ .rd-sheet.ra-sheet         (b4–b6)                the index, as a left ReaderDialog sheet
+├─ Overlays (ReaderDialog)    profile · member · discard · note · identity · unavailable
+└─ Launcher reserve (shell-owned)
 ```
 
-### 5.3 Per-target geometry (CSS px, measured in the artifact)
+**B · Broadsheet**
+```
+.rd.rb[data-b]
+├─ .rd-skip
+├─ header.rb-ribbon                                  top_mast surface — the entire chrome
+│   official title · crumb (Edition/Reading/Composer) · Back · Index · New work · Share
+├─ OfflineStrip / BusyStrip
+├─ .rd-scroll ← SOLE NORMAL SCROLL OWNER
+│  └─ main#rd-main.rb-page
+│     ├─ view=work    → ReaderView + .rb-next continuation
+│     ├─ view=compose → draft strip + ReaderComposer
+│     └─ section=archive
+│        ├─ .rb-stage      featured_work: folio rail · lead · Begin reading · 4-line preview
+│        │                 .rb-side: Also in this edition · NoteBoard
+│        ├─ .rb-idstrip    archive_identity + counts + Edit identity
+│        ├─ SetupPanel     collapsed by default, after the lead
+│        ├─ .rb-cat        heading · TopicIndex orient=row (topic_rail) · .rb-cols 3/2/1
+│        └─ .rb-colophon   curator_card · Sources (3-up) → reference shelf
+├─ .rd-sheet.rb-sheet      summoned index: rooms · topics · publish · sources
+├─ Overlays (ReaderDialog)
+└─ Launcher reserve
+```
 
-| Target | Band | Map / towers | Stage card | Context | Message measure |
-| --- | --- | --- | --- | --- | --- |
-| 1440×900 | W1 | column 352, inset 12, gap 12 | 1052 × (900−24), radius 14, elevated | workbench 352 **replacing** the column — stage width unchanged | 780 max, 20px gutters |
-| 1280×820 | W2 | column 320 | 924 × (820−24) | workbench 320, same swap | 780 |
-| 1024×768 | W3 | towers 92 (Floor + one per room, unread badge) | 900 × (768−20) | modal 420 × 78% | 780 |
-| 768×1024 | W4 | ground behind, 10px seam visible | 768 × (1024−10), top corners 14 | modal 420 | full width, 20px gutters |
-| 640×800 @200% | W5 | ground behind, 10px seam | 640 × (800−10) | modal 420 | full width |
-| 390×844 | W6 | Floor is the default view; stage pushes | 390 × 844, no radius | sheet ≤82% | full width, 14px gutters |
-| 320×568 | W7 | Floor default; stage pushes | 320 × 568 | sheet ≤82% | full width; strip chips compress, hint hidden |
+## 7. Reuse / placement / new-root classification
 
-Card grid: `repeat(auto-fill, minmax(258px, 1fr))` at W1–W2, `minmax(236px,1fr)` at W3, single column at W6–W7. Terrace signage becomes an inline header row below 980.
+| Repository unit | A | B | Note |
+|---|---|---|---|
+| `useReaderRuntime` + `readerRuntimeModel` + `readerWork` | REUSE_UNCHANGED | REUSE_UNCHANGED | one mount above root selection; never forked |
+| `readerPresentationTokens.js` | REUSE_UNCHANGED | REUSE_UNCHANGED | same style envelope applied outside root selection |
+| `ReaderView.jsx` | REUSE_UNCHANGED | REUSE_WITH_PLACEMENT_WRAPPER | B wraps it in the takeover canvas and appends a continuation strip; paging/Focus/presence/discussion logic untouched |
+| `ReaderComposer.jsx` | REUSE_WITH_PLACEMENT_WRAPPER | REUSE_WITH_PLACEMENT_WRAPPER | placement only (canvas swap); fields, validation, fixed discussion choice, upload retry unchanged |
+| `ReaderReferenceShelf.jsx` | REUSE_WITH_PLACEMENT_WRAPPER | REUSE_WITH_PLACEMENT_WRAPPER | A: rail preview in context column + full shelf room. B: 3-up Sources + full shelf room + rail inside the index sheet |
+| `ReaderDialog.jsx` | REUSE_UNCHANGED | REUSE_UNCHANGED | mandatory for every overlay **and** for both index sheets |
+| work index row / actions | REUSE_WITH_PLACEMENT_WRAPPER | REUSE_WITH_PLACEMENT_WRAPPER | same normalized work + same action meanings; A single column, B column-ruled |
+| Featured | REUSE_WITH_PLACEMENT_WRAPPER | LAYOUT_ROOT_NEW (geometry) | B's stage is new geometry; semantics and protected DS status unchanged |
+| topic rail | REUSE_WITH_PLACEMENT_WRAPPER | REUSE_UNCHANGED | one primitive, two orientations (`orient=row|column`); every topic reachable + keyboard operable in both |
+| curator summary + stats | REUSE_WITH_PLACEMENT_WRAPPER | REUSE_WITH_PLACEMENT_WRAPPER | A context column / B colophon; content, actions and ownership fixed |
+| noteboard | REUSE_WITH_PLACEMENT_WRAPPER | REUSE_WITH_PLACEMENT_WRAPPER | all seven notes exposed; hand faces unchanged |
+| setup tasks | REUSE_WITH_PLACEMENT_WRAPPER | REUSE_WITH_PLACEMENT_WRAPPER | same six derived tasks; B collapses by default so it cannot delay the lead |
+| skeleton / scoped failure / avatar editor | REUSE_UNCHANGED | REUSE_UNCHANGED | never redrawn |
+| `verse-reader.css` | split: shared primitives/tokens + `reader-layout-reading-room.css` | + `reader-layout-broadsheet.css` | canonical-only geometry stays in the canonical root's sheet |
+| canonical `ReaderArchiveBlock` placement | CANONICAL_ONLY | CANONICAL_ONLY | extract as the canonical root; not a primitive to copy |
+| `VerseReaderBlock` (compat) | forbidden | forbidden | never a Reader layout root; its raw `.rd-note-scrim` is out of bounds |
 
-### 5.4 Responsive transformation rules
+## 8. Exact geometry (7 certified targets)
 
-| Boundary | Transformation |
-| --- | --- |
-| ≥1200 (W1–W2) | Map column + summoned card coexist. Room tabs let you browse another room’s cards **without leaving the open conversation**. Context swaps with the map column; the stage never resizes, so the message measure and scroll position are stable. |
-| 980–1199 (W3) | The map compresses to 92px room towers; a tower opens that room’s cards as a modal room-map dialog. Context becomes a 420 modal over the card. |
-| 700–979 (W4) | The card is summoned over the ground with a 10px seam; a channel strip appears inside the card for one-tap switching plus “← Floor”. Ground scroll position is preserved behind. |
-| 620–699 (W5) | Same as W4 at a smaller measure. **Zoom band, not phone band.** |
-| <620 (W6) | Floor-first: the map is the default surface; opening a channel pushes the stage full-frame with the strip retained. Context is a bottom sheet. |
-| ≤360 (W7) | Domain display steps to 29px; terrace headers stack; strip chips compress; icon-only controls keep accessible names. |
-| coarse pointer | 44px floor on cards, chips, tabs, towers. |
-| reduced motion | The summon becomes an immediate swap; no slide, no fade, no scale. |
+**A · Reading Room** (bands: ≥1360 · ≥1180 · ≥980 · ≥700 · ≥380 · <380)
 
----
+| Target | Composition |
+|---|---|
+| 1440 | index **300** (head 20/20/17, official ramp `clamp(30px, 3.1vw, 44px)`, wrapping masthead) · canvas 34px gutters · spread `1fr + 340` gap 34 · Featured 2-up · Works single list |
+| 1280 | index **276** · spread `1fr + 306` gap 28 · Featured 1-up (previews retained) |
+| 1024 | index **238** (title ×0.84) · canvas single column · context becomes a 2-up band after Works · coarse floors on |
+| 768 | index → **left sheet**; identity row 56 with Index / New work / Share; single column; context band 2-up |
+| 390 | identity row carries **only** the official title (68px launcher reserve); bottom **dock bar** = Index · where-you-are · New/Share; context stacks after Works; setup collapsed to header + next step |
+| 320 | same model, ramp 20px, title may wrap to 2 lines, page gutters 12px |
+| 200% (640) | resolves to the phone model — one main, sole scroller, no horizontal document scroll |
 
-## 6. State and viewer board index
+**B · Broadsheet** (bands: ≥1400 · ≥1200 · ≥1000 · ≥700 · ≥360 · <360)
 
-Both artifacts carry the identical 33-board registry (`alt/ch-data.jsx`), covering the commission’s 24-row floor. Each board renders in the live composition at any of the seven targets and in either appearance — no board is a static picture.
+| Target | Composition |
+|---|---|
+| 1440 | ribbon 56 (`clamp(22px,1.9vw,30px)` title, 76px reserve) · stage `74 + 1fr + 304` · lead title `clamp(30px,4.6vw,66px)` · 4-line preview · identity strip · catalogue **3 columns** (26px rules) · colophon · sources 3-up |
+| 1280 | folio rail drops; stage `1fr + 288`; catalogue 3 columns |
+| 1024 | stage single column; side band 2-up (Also / Notes); catalogue **2 columns**; sources 2-up |
+| 768 | same as 1024 with 22px gutters; ribbon keeps Index + New work |
+| 390 | ribbon 52 = title + Back/Index only; lead stacked, actions full-width, preview retained; catalogue **1 column**; colophon stacked; index = full-height right sheet |
+| 320 | ribbon becomes **two rows** (title row, then control row, wrapped, intrinsic widths) — no shrink-clipping; lead 30px |
+| 200% (640) | phone model with 1-column catalogue; one main, sole scroller, no horizontal document scroll |
 
-| Board | Covers commission row | A expression | B expression |
-| --- | --- | --- | --- |
-| 01 Floor / home | 1 | Floor surface inside the stage canvas; rail persists | Ground plane, full window |
-| 02 Selected channel | 2 | rail + stage | map column + summoned card |
-| 03 Selected + unread elsewhere | 3 | unread badges on rows + spine unread | unread on cards, room tabs, strip |
-| 04 Dense / long list | 4 | 4th room, 12 rows, own scroll region + load-more | 4th terrace + load-more, stage untouched |
-| 05 Restricted / posting-off | 5 | typed lock row replaces composer | same, inside the card |
-| 06 Empty channel | 6 | typed empty in the scroller, composer live | same |
-| 07 Tombstone | 7 | stable dashed rows in place | same |
-| 08 Loading skeleton | 8 | spine + rail retained, stage skeleton | header retained, terraces skeleton |
-| 09 Stale known content | 9 | status above the measure | status inside the card |
-| 10 Offline **with cached rows** | 10 | banner + cached history + kept draft | same (fixes D-3) |
-| 11 Recoverable error (503 copy) | 11 | retry in the owning region | same |
-| 12 Typed denial (403 copy) | 12 | addressable channel, no content | card keeps its place on the map |
-| 12b Presentation unavailable | 12 | fail-closed root surface | identical surface |
-| 13–18 Context People/Material/Reference × content/loading/empty/error | 13,14,15 | dock/modal/sheet | workbench/modal/sheet |
-| 19 Context as adjacent workbench | 16 | 336 dock right of stage | 352 workbench left, replacing map |
-| 20 Context as modal | 17 | inset panel + scrim | 420 dialog + scrim |
-| 21 Context as phone sheet | 18 | 82% sheet | 82% sheet |
-| 22 Self/owner profile | 19 | one portal | same portal |
-| 23 Other member | 20 | descriptor-driven actions | same |
-| 24 Edit clean | 21 | preview + inspector | same |
-| 25 Edit dirty | 21 | per-field + action-bar dirty marks | same |
-| 26 Save pending | 22 | save blocked, editor readable | same |
-| 27 Save failure | 22 | draft kept + retry | same |
-| 28 Save conflict | 22 | review/reload reconciliation | same |
-| 29 Authority loss | 23 | read-only degrade + copy-draft | same |
-| 30–33 Composer pending / retry / offline / read-only | 24 | in the stage composer | in the card composer |
+Reading geometry (both, from the shared primitive): sheet ≤880px, measure 68ch, column gap 54px (30px on phones), body 18.5px/1.78 (17px/1.72 phone), Focus body `clamp(560px,84vh,1200px)`, Paper re-declares the whole token layer.
 
-Boards 22–29 render the **same component** in both files. That is the proof of “one profile host”.
+## 9. Navigation and URL/history model
 
----
+| Coordinate | A | B |
+|---|---|---|
+| `section` | ruled index entries in the standing column (desktop) / index sheet + dock bar (compact); `aria-current="page"` | rows in the summoned index sheet; the ribbon crumb states the current room |
+| `topic` | permanent vertical index; horizontal rail also rendered above Works on compact bands | horizontal rail in the catalogue header; vertical list in the index sheet |
+| `work` | canvas swaps, index persists; Back to archive returns to the exact section+topic and restores focus to the invoking title | full canvas takeover; ribbon Back + in-view Back to archive; "Next in the archive" moves the `work` coordinate, not history depth |
+| topic change while a work is open | closes the work using existing semantics, keeps the topic | same |
+| dirty draft | any room/topic/work/back transition raises the discard `alertdialog`; Escape keeps the draft | same |
+| Back-seal | outer Verse seal untouched; both roots only read/write the same semantic coordinates | same |
+| index sheet | local state only — never a URL coordinate; Escape closes it and returns focus to the Index control | same |
 
-## 7. Keyboard, focus, scroll, touch, motion
+## 10. Destination compositions
 
-Identical for both alternatives unless stated.
+| Destination | A | B |
+|---|---|---|
+| Archive | spread: identity band → setup → Featured shelf → Works; context column standing | lead stage → identity strip → setup → catalogue → colophon → sources |
+| Saved | canvas room reusing the Works index primitive, own empty copy | sub-page reusing the catalogue (columns) |
+| References | full `ReaderReferenceShelf` room; rail preview always visible in context | Sources 3-up on the archive sheet + full shelf room + rail in the index sheet |
+| Curator | full curator page (148px portrait, bio, favourites, stats, both archive actions) | same primitive, entered from the colophon or the index sheet |
+| Archived (owner) | index room with Restore actions, read-only reading | same |
+| Profile | `ReaderDialog` — own editor (managed avatar only) or other-member view with bounded saved works | same |
+| Composer | canvas swap, 680px column, index standing, draft strip | canvas swap, 680px column, draft strip, ribbon crumb "Composer" |
+| Work | canvas swap beside the index | full takeover + continuation strip |
+| Focus | fixed modal over everything incl. the index column; siblings inert; exit restores trigger | identical primitive; visually the ribbon is also demoted, so ordinary open Work and Focus stay clearly different states |
+| Discussion | inside the reading primitive; `discussionBackground` surface; roots + two-level replies + server paging + moderation by descriptor | same |
 
-**Keyboard and order.** Source order equals a sensible reading order at every target: A = spine → navigator identity → jump → rooms/channels → command/self → orientation → mast → history → composer → context. B = domain header → utilities → terraces (room by room) → (when summoned) strip → mast → history → composer → context. Visual reordering never reorders the DOM. Room groups are `aria-expanded` buttons; channel lists use roving `tabIndex` with Arrow/Home/End inside the navigation scope and one tab stop for the whole group. B’s room tabs are a `tablist`; B’s cards are ordinary buttons in a grid (Arrow keys move within a terrace, Tab leaves it).
+## 11. State and content-extreme matrix (all rendered in both specs)
 
-**Focus return.** Every summoned surface stores its trigger and returns focus to it **after the exit transition completes** (240ms parity with `CONTEXT_EXIT_MS`; immediate under reduced motion). If the trigger is gone (e.g. an owner refresh invalidated the channel), focus recovers to the first visible navigation control inside the layout root — A: spine Floor button; B: “← The Floor”, else the Floor header.
+| Family | States | Placement |
+|---|---|---|
+| Authority | owner · active member · permission denied/unavailable (no visitor) | chrome + action sets; denial via alertdialog with coordinate removal |
+| Dependency | initial loading · refreshing over content · stale/offline · scoped Works failure · scoped References failure · fatal runtime failure · retry | A: skeleton/failure inside the Works region, context regions independent. B: stage-scoped failure while identity strip/colophon/sources survive |
+| Content | empty archive · featured absent/1/2 · 12 topics · dense catalogue · long identity · 7 notes · long reference titles | A: empty keeps context + owner next action. B: empty replaces the stage with the empty state, catalogue heading retained |
+| Work | short (1 page) · 3 pages · book length (9) · hostile unbroken token · archived read-only · attached file + references · presence | one measured body in both; hostile token wraps inside the measure, document width never grows |
+| Reading modes | Ink · Paper · Focus | shared primitive, all three in both roots |
+| Discussion | enabled empty · roots+replies · reply paging · index-row preview · disabled/archived absence | absence means the surface does not exist |
+| Composer | create · edit · dirty draft dialog · upload pending · upload failure + retry · offline | Resource-first save, retained upload id, fixed discussion choice |
+| Overlays | own profile · member profile · identity/curator editor · text note · discard · unavailable | all through `ReaderDialog`; both index sheets use the same contract |
 
-**Modality.** `inert` + focus trap + scrim only when the surface is modal: A’s summoned navigator, A’s context at W2–W5, A’s phone sheets, B’s room-map dialog, B’s context at W3–W7, and the profile portal in both. Never modal: A’s W1 context dock and B’s W1–W2 context workbench (`role=complementary`, no scrim, no inert). Placement is passed to the pane **semantically** — no adapter may infer modality from computed `position` (see §13, P-3).
+## 12. Accessibility, keyboard, touch, focus, motion
 
-**Escape ladder.** profile editor (dirty → confirm) → profile view → context sheet/modal → room-map dialog / summoned navigator → nothing. Escape never navigates away from a channel and never discards a draft.
+* one `<main id="rd-main">` per normal state in both roots; skip link to it; landmark set: `header`/`aside`+`nav`/`main`/dialog.
+* one modal focus owner at a time: Focus, dialogs and both index sheets inert their siblings, trap Tab/Shift+Tab, close on safe Escape/backdrop, and restore the exact trigger (fallback: main).
+* every destination, topic, work action, page control and reading mode is keyboard reachable; selection is text+shape (`aria-pressed`/`aria-current` + filled bed + check glyph or a 2px folio marker), never colour alone.
+* coarse-pointer floor ≥44px on every control at ≤1024 (the spec applies the same rule set as `verse-reader.css`'s coarse block, extended to the new index entries and dock buttons).
+* authored focus ring `#efdcae` + 4px halo; `outline-offset:-2px` inside clipping beds (stats, noteboard, rails, index column, ribbon); `scroll-padding-block:12px` on the scroll owner so a focused control's ring is never cut at the port edge.
+* one normal scroll owner per state; the only additional scrollports are deliberate, labelled and bounded (A's topic list, the horizontal topic rail, sheet bodies) — no nested uncontrolled scrolling.
+* motion: hover/press ≤140ms, page turn 280ms, B's stage→reading rise 180ms, sheet slide 200ms; nothing ornamental, nothing continuous. Under `prefers-reduced-motion` (and the spec's REDUCED MOTION switch) all of it becomes immediate — skeleton shimmer, spinner, page settle and the rise are removed, not shortened.
+* 200% zoom = the 640 CSS-px reflow; both roots resolve to their phone composition with no horizontal document scroll.
 
-**Scroll.** Exactly one message scroller per layout root (`tabIndex=0`, labelled). A’s Floor digest, A’s navigator, B’s ground, and B’s map column are separate scroll regions that never contain the message list. B’s ground keeps its scroll position while the stage is summoned and restores on return. No nested competing message scrollers; no page-level scroll on the root.
+## 13. Design Studio mapping — the same 8 surfaces / 12 coordinates
 
-**Touch.** 44px floor on coarse pointers for spine buttons, channel rows, cards, chips, tabs, towers, dock bar, sheet handles. A’s 32px rows expand to 44 on coarse pointers; that is why the rail is 248 rather than narrower.
+| Surface · coordinate | A · Reading Room | B · Broadsheet |
+|---|---|---|
+| `reader_shell.readerBackground` | canvas + index bed derive from it | sheet + stage bed |
+| `reader_shell.interfaceFontFamily` | index entries, chips, meta, state copy | ribbon, catalogue meta, state copy |
+| `top_mast.mastBackground` | **index column head** (and the compact identity row / dock bar) | **the 56px ribbon** |
+| `top_mast.verseTitleColor` | official title in the index head / identity row | official title in the ribbon |
+| `archive_identity.displayNameFontFamily / Color / Scale` | canvas identity band, `≤` official title by construction (same ramp × scale) | identity strip below the lead, same construction |
+| `topic_rail.railBackground` | the standing vertical topic index (and the compact horizontal rail) | the catalogue's horizontal rail (and the sheet's vertical list) |
+| `curator_card.cardBackground` (solid / two-stop) | context-column dossier + curator room | colophon band + curator room |
+| `curator_card.curatorNameFontFamily` | dossier name | colophon name |
+| `works.workTitleFontFamily` | work index titles + Featured titles | catalogue titles + **the lead title** |
+| `discussion.discussionBackground` | discussion surface inside the reading primitive | same |
+| `featured_work` (previewable, no coordinate) | Featured shelf cards | the lead stage |
 
-**Motion.** Two transitions only: surface entry/exit (`200ms`, shared eased curve) and hover/state (`150ms`). Under `prefers-reduced-motion` both collapse to `.001ms`: A’s drawer and B’s summon become immediate swaps, skeleton shimmer becomes a flat fill. Nothing conveys meaning through motion alone.
+Derived roles (text ladder, hairlines, panel beds, curator button/avatar beds, rail chip roles, discussion ink) stay recipe-fixed and are recomputed from the approved background exactly as `deriveReaderChrome/Curator/TopicRail` do — delta-only, so a bound-clean archive is visually identical to an unbound one. No layout property, spacing, width, position, breakpoint or visibility toggle is added, and layout selection is **not** a Studio control.
 
----
+## 14. Preset / custom compatibility notes
 
-## 8. Tokens, type, radius, shadow, theme robustness
+Both specs ship all six frozen presets plus a representative in-bounds custom set (`montserrat` interface, `newsreader` identity/works, scale 0.72, two-stop curator paint, moved discussion bed) — switchable in the inspector.
 
-Both alternatives consume the same token layer and add **no new mutable visual property**. Surfaces: app/shell, wall, stage, panel, elevated, sunken. Lines: strong/default/soft + outer frame. Text: primary/secondary/muted/support. Accent: ember + dim + wash + line, resolved from tokens (never a literal). Semantic roles: live/gold/rose/iris/danger, each paired with a text or shape token — never colour alone. Radii 5/8/11/14/pill. Transitions 150/200ms with the shared curve. Focus ring: `0 0 0 2px` shell + `0 0 0 4px` ember, with clearance at every edge (A’s spine buttons are inset 9px from the border for exactly this reason).
+* *Ivory Dossier* / *High Legibility* (light polarity): A's index column and B's ribbon become paper planes; the derived ink ladder flips, hairlines become `rgba(24,22,18,…)`, the rail's selected bed inverts and its ink is repaired against it. Both compositions keep hierarchy because identity size is a **ratio of one ramp**, not a second clamp.
+* *Scholarly Slate* / *Ember Study*: two-stop curator paint proves A's context dossier and B's wide colophon both survive a gradient — contrast is judged across the whole field, and the card's own button beds/borders are derived, so Share/Edit never dissolve.
+* *Independent Press*: an expressive identity face (`deliusSwashCaps`) at the archive name with `archivo` for scanning — B's lead title takes the **works** face, so the identity voice and the scanning voice stay separate in both roots.
+* *Field Notes*: the rail is the most distinct plane — A shows why (the standing index becomes the filing instrument); B keeps it a horizontal band, so the same value reads differently without breaking either.
 
-Type roles are unchanged: Cormorant Garamond for the domain display (A: 23px in the rail; B: `clamp(40px,3.6vw,54px)` in the map header — the same role at two scales, which is the honest expression of the two theses), Space Grotesk for channel/stage/author identity, IBM Plex Sans for body and composer, IBM Plex Mono for signage, counts, coordinates and state labels.
+## 15. Error, empty, offline, loading, stale, permission, dirty draft
 
-**Theme robustness.** Each artifact ships a `DARK` / `LIGHT` switch that repaints via the token layer only — the same mechanism as the `--chdz-*` projection map, applied to the layout root. The light board reproduces the owner-supplied cream appearance class, including the contrast-corrected accent for text-on-light. Both alternatives were reviewed in both appearances at every target; nothing in either layout depends on a specific polarity, and no gradient, shadow or hairline is defined outside the tokens. Two notes for review, not fixes made here:
+Identity and chrome resolve first in both roots; a region never claims to be empty while loading. Refresh over known content leaves it readable (a scoped `refreshing` marker on the region only). Scoped failures stay attached to their region with a local retry; a fatal runtime failure keeps the shell and states that authority was unreachable without fabricating content or revealing denied existence. Offline shows one singular status strip, disables mutations, keeps drafts. Permission denial is one unavailable result plus coordinate removal. A dirty draft blocks room/topic/work/back transitions through the shared `alertdialog`, and Escape protects it.
 
-- the profile banner is the only decorative fill in the system and is defined per appearance; it should become a projected surface token rather than a layout literal;
-- B’s activity profile uses `--lineS` and the accent for its bars, so it inherits paint correctly, but a future contract may want an explicit “activity” role instead of borrowing the line token.
+## 16. Canonical R-11 avoidance — and the canonical correction note
 
----
+The compact defect (390/320 title/action rectangles overlapping by 47px; 5–6 mast labels overflowing their own flex-shrunk pills) is avoided **structurally**, not by tuning:
 
-## 9. Component reuse and semantic placement mapping
+* **A** — on both phone bands the identity row carries the official title and nothing else (68px launcher reserve), so there is no rectangle to collide with; all controls move to a bottom dock bar whose buttons are `flex:none` (intrinsic width, never shrunk) with one ellipsising *status* label between them.
+* **B** — the ribbon holds at most title + Back + Index on phones with `flex:none` controls; at <360 it wraps into two rows (title row, then a wrapped control row) rather than compressing.
+* Both — no control label may shrink: every action is `flex:none` or wraps; ellipsis is allowed only on non-control metadata; ≥44px coarse targets; `outline-offset:-2px` in clipping beds; launcher clearance at every band. Verified in-spec: at 320/390/640 the root and the scroll owner report `scrollWidth == clientWidth` and no element with `overflow:visible` exceeds its box.
 
-| Region | A placement | B placement | Classification | Narrowest seam required |
-| --- | --- | --- | --- | --- |
-| Domain mast | rail-mounted identity block, 23px display, 2-line clamp | map header, 40–54px display, scrolls with the ground | `REUSE_WITH_PLACEMENT_ADAPTER` | a `placement` prop (`edge` \| `banner`) + a scale variant; identity content, presence and Invite unchanged |
-| Wall | compact rows in a persistent rail; summoned drawer below 980 | cards in terraces; mini cards in the map column; strip chips when summoned | `REUSE_UNCHANGED` semantics, `NEW_LAYOUT_CSS` node geometry | node presentation variant (`row` \| `card` \| `chip`); selection, unread, access, roving focus and `nextCursor` untouched |
-| Room group | collapsible header + rows | terrace signage / room tab / tower | `REUSE_UNCHANGED` | grouping variant only |
-| Ribbon | drawer list + phone sheet list | channel strip | `RESPONSIVE_ADAPTER` | none — same channel model, no second state |
-| Stage | fills the column, no card | inset elevated card | `REUSE_WITH_PLACEMENT_ADAPTER` | a `frame` prop (`flush` \| `card`); no change to the stage adapter |
-| Message list | one scroller, 820 measure | one scroller, 780 measure | `REUSE_UNCHANGED` | measure token only |
-| Composer | anchored to the column bottom | anchored inside the card | `REUSE_UNCHANGED` | none; controller identity must survive both |
-| Context pane | dock right / modal / sheet | workbench left (replacing the map) / modal / sheet | `REUSE_WITH_PLACEMENT_ADAPTER` | **semantic** `placement` prop (`docked` \| `modal` \| `sheet`) replacing computed-position inference |
-| Status / skeleton / typed states | stage-scoped | card-scoped (and ground-scoped on the Floor) | `REUSE_UNCHANGED` | none |
-| Profile host | one portal | one portal | `GLOBAL_PRIMITIVE` | none |
-| Command launcher | not rendered by the layout (globally injected) | not rendered by the layout (globally injected) | `GLOBAL_PRIMITIVE` | root-published geometry variables so the injected launcher never collides with either chrome (§13 P-4) |
-| Design Studio host | unchanged entry | unchanged entry | `GLOBAL_PRIMITIVE` | none |
-| Layout root | new | new | `NEW_LAYOUT_ORCHESTRATION` + `NEW_LAYOUT_CSS` | isolated root selectors; no legacy `verse-channel-hub.css` layout ancestry |
+**Recommended canonical parity correction (not applied here):** recompose `.rd-chrome` at ≤680 into a title row plus a separate control row (or move the actions into the nav scroller), give every `.rd-nav button` intrinsic room inside the horizontal scroller, and add two assertions to `reader-responsive-a11y.spec.ts` — title/action rectangle non-overlap, and per-control `scrollWidth <= clientWidth` at 390/320. Close it deliberately in the implementation pass, not inside the layout work.
 
----
+## 17. Implementation-pressure map (later Opus pass)
 
-## 10. Side-by-side distinction matrix
+1. **Host extraction with zero canonical diff** — lift `useReaderRuntime`, design-style resolution, Paper state, overlays and refs above a static registry; move canonical placement into `ReaderInkArchiveRoot` unchanged (`readerArchiveBlock.jsx:151-185,231-827`).
+2. **Stable root contract** — grouped `{server, semantic, presentation, actions}`; no parallel action bus, DOM events or per-root normalization.
+3. **CSS isolation** — split `verse-reader.css` into shared tokens/primitives (+ Focus/Dialog/a11y) and three layout sheets; alternative selectors must not reach canonical output. Note the vw-clamp ramps: they stay CSS in production (the specs only re-evaluate them per frame because a spec frame is not a viewport).
+4. **Registry** — one root; absent ⇒ canonical; unknown stored ⇒ typed unavailable surface; lazy loaders are static literals, never a path from stored data.
+5. **Creator/server generalization** — recipe-aware catalog + validator; persist `runtime_flags.reader.layoutId` in the existing instance JSONB through the atomic create path; project via generic `recipeState.layoutKey`; Channel Hub behaviour byte-stable; non-Reader recipes omit and reject Reader layout fields.
+6. **Proof** — create real Verses under canonical/A/B; verify response → `recipeState.layoutKey` → reload → deep link → one runtime mount → one request/timer ledger → identical 12-token consumption.
+7. **Parity** — run every authority/destination/extreme board through all three roots: no layout-specific server call, role inference, raw Resource URL, visibility change or lost draft.
+8. **Sequencing** — layout switching only at creation/reload; R-11 canonical correction as its own commit; R-02/R-03 remain separately scheduled.
 
-| Axis | Canonical Switchboard | A — Stage-forward rail | B — Community map |
-| --- | --- | --- | --- |
-| Primary spatial anchor | balanced wall + stage | **conversation** | **community** |
-| Identity treatment | full-width 124px mast | no mast; 23px display inside the rail | 40–54px display inside the scrolling map |
-| Floor placement | permanent 332px column | a destination **inside the stage canvas**, reachable from the spine/dock bar | the **ground plane** the whole layout sits on |
-| Channel navigation | multi-line cards, ~315×164 | single-line 32px rows in a 248 rail; drawer below 980 | cards in room terraces; mini cards in a map column; chips in a strip |
-| Stage entry | in-place swap in a fixed column | in-place swap, stage always resident | **summoned** above the ground; reversible with one control |
-| Stage persistence | always present | always present, always largest | present until you return to the Floor |
-| Context placement | right of stage; docks ≥1300 | right of stage; docks ≥1360 (336) | **left, replacing the map column** (352); stage width never changes |
-| Composer anchoring | column bottom, 780 measure | column bottom, 820 measure, edge-to-edge gutters | inside the card, 780 measure, inset from the card edge |
-| Desktop → tablet | wall → 49px ribbon | rail → summoned 288 drawer; spine stays | map → 92px towers → ground-behind + 10px seam |
-| Tablet → phone | sequential Floor/channel via ribbon | conversation resident + 56px dock bar; everything else summoned | Floor-first; stage pushes full-frame with a strip |
-| Focus/modal boundary | modal context below 1300 | modal navigator + modal context below 1360 | non-modal workbench swap; modal only below 980 |
-| Empty / loading / offline geometry | mast + skeleton body | spine + rail retained; stage skeleton | header retained; terrace skeletons |
-| Risk it deliberately absorbs | — | Floor latency: solved by the spine button, the digest surface and unread on the spine | stage triviality: solved by a full-chrome card, strip switching and a persistent map |
+## 18. Test / evidence matrix
 
-They share tokens, type, components and every capability. They share no layout thesis, no region arrangement, and no responsive sequence.
+| Check | Targets | Both roots |
+|---|---|---|
+| document + scroller overflow, launcher clearance | 1440/1280/1024/768/390/320/200% | required |
+| per-control label containment (`scrollWidth <= clientWidth`) and title/action non-overlap | 390/320/200% | required (new assertion) |
+| one `main`, one scroll owner, landmark + heading order | all 7 | required |
+| axe (owner archive, member archive, loading, empty, scoped failure, Ink, Paper, composer, references, curator, archived, dialog, note dialog, index sheet, 200%) | 15 targets | zero serious/critical |
+| focus: trap, restore, ring never clipped, inert background (Focus, dialogs, both index sheets) | 1440/768/390 | required |
+| coarse floors ≥44px | 1024/768/390/320 | required |
+| paging truth: 1/3/9 pages, hostile token, wheel/swipe pass-through at ends | 1440/390 | required |
+| appearance: 6 presets + custom × both roots, contrast of derived roles, gradient whole-field | 1440/390 | required |
+| history: deep link `section/topic/work`, reload, back/forward, work↔archive return, dirty guard | 1440/390 | required |
+| request/timer ledger unchanged (3 initial calls, 25s presence, 30s refresh, batched extras) | — | required |
 
----
+## 19. Out of scope / forbidden duplication
 
-## 11. Long, dense, empty and error content rules
+No production implementation, backend, migration, contract/hash/preset/preview/control/registry/Apply change, no Creator V2 redesign, no live layout switching, no Design Studio layout selector, no new capability, field, route, permission, state or coordinate. Never duplicated: the runtime hook, the request coordinator, presence/refresh timers, the draft store, the paging controller, Focus state, the discussion controller, the Command launcher, the dialog contract. Never used: `VerseReaderBlock` or its raw note scrim. R-02 writer convergence, stale docs/tests and platform chunking stay untouched.
 
-| Case | Rule (both alternatives) |
-| --- | --- |
-| Long channel name | A: single line, ellipsis, full name as accessible name and in the stage mast. B: card name ellipsis at one line; the stage mast wraps rather than truncates. Never horizontal overflow. |
-| Long topic | A: not shown in rows; 2-line clamp in the Floor digest; wraps in the mast. B: 2-line clamp on cards with a fixed 34px min so the grid stays even; wraps in the mast. |
-| Dense list (≥40 channels) | Navigation scrolls in its own region only. A’s rail and B’s terrace/map column each expose “load more” for `wall.nextCursor`. Stage measure and composer never compress. |
-| Big counts | `formatCount`: 128, 1.2k, 999k+. Badge width is content-driven; rows and chips never reflow the layout. |
-| Empty room | Room header remains with a typed “no channels here yet” row; the room stays operable. |
-| Empty channel | Typed empty inside the scroller; composer stays live if posting is allowed. |
-| Tombstone | Dashed row in place with time; never a silent removal and never invented content or author (`messageIsTombstone` has no author). |
-| Locked channel | Rendered with a LOCK tag and remains addressable; opening yields the 403 surface with no content, member or material read. |
-| `permission_hidden` control | **Absent**, not disabled. `honestly_unavailable` / `deferred` render as visibly inert reference, never clickable. |
-| 503 / recoverable | One aggregate wall error — never a per-card failure state. |
-| Stale / offline | Cached rows retained with an explicit status; drafts kept; sending disabled with a reason. |
+## 20. Creator selection handoff metadata
 
----
+Layout choice is a **structural creation choice** persisted on the recipe instance (`runtime_flags.reader.layoutId`), projected as `recipeState.layoutKey`. Appearance stays fully editable in Design Studio afterwards; changing layout later is not a Studio action. Recommended selector order beside canonical:
 
-## 12. Shared runtime invariants (design-side proof)
+| Order | Layout | Proposed ID | One-line benefit | Three bullets | Desktop / tablet / phone |
+|---|---|---|---|---|---|
+| 1 | **Ink Archive** (canonical, proposed id from recon — unconfirmed) | `reader.layout.ink_archive.v1` | The published archive as it reads today: masthead, curator, featured, then the works index. | Familiar top navigation · Curator and notes above the index · Proven at every certified frame | Wide masthead / two-row mast / stacked archive |
+| 2 | **Reading Room** | `reader.layout.reading_room.v1` | A standing index keeps the whole archive — rooms, topics, curator, sources — beside the reading canvas. | Persistent editorial index and topic list · Featured and Works as parallel shelves · Curator, notes and sources always in view | Index + spread / index + single column / title row + dock bar with a summoned index |
+| 3 | **Broadsheet** | `reader.layout.broadsheet.v1` | The current publication leads the page, with the catalogue, curator and sources following like a printed sheet. | One work at full editorial scale with Begin reading · Dense multi-column catalogue · Index summoned, never in the way | 56px ribbon + lead stage + 3 columns / lead + 2 columns / lead first, 1 column |
 
-One active layout root; one semantic navigation model; one selected-channel state; one wall model; one stage and message scroller; one composer; one context controller; one profile host; one Design Studio host. The command launcher stays exactly where it already is — injected once per Self Verse above the layout root; **neither alternative renders, wraps, re-hosts or duplicates it**, and no alternative introduces new access logic of any kind.
-
-How the artifacts demonstrate it: both layout files import the same `MsgStream`, `Composer`, `CtxBody`, `ProfileSurface`, `StatusRow` and `Unavailable`; neither defines a message row, composer, context body or profile surface of its own; neither stores a channel id outside the single harness-owned state object; no alternative renders two histories or two composers at any target; responsive movement in both is a re-parent of the same slot, never a second instance.
-
-Explicitly designed against: per-breakpoint fetching, per-node requests, remount-on-placement-change, per-layout profile or context hosts, layout-local permission inference, and any durable layout choice held in the client.
-
----
-
-## 13. Implementation pressure points and bounded seams
-
-| # | Pressure point | Bounded seam | Proof required |
-| --- | --- | --- | --- |
-| P-1 | No certified layout coordinate exists; `layoutProfile` in Config Core is reserved, uncertified compatibility data. | Versioned Shape Contract successor with one enumerated coordinate + canonical fallback (§15). | frontend/backend registry + hash parity tests; adversarial unknown-value cases. |
-| P-2 | Both registered Channel Hub Shape Contracts freeze layout/responsive topology, spacing and density. | Never mutate a frozen hash; add a successor and preserve v1 `sha256:5c820bd9…55c0c` and v2 `sha256:a6862aa5…6ac1` byte-for-byte. | contract freeze tests unchanged and still passing. |
-| P-3 | Context modality is inferred from computed `position` via `ResizeObserver`. B **moves context to the other side** and swaps it with the map column, which that inference cannot express. | Add a semantic `placement` prop (`docked` \| `modal` \| `sheet`) supplied by the layout root; keep the observer only as a legacy fallback for the canonical arrangement. | the full context browser matrix at all seven targets × three placements, including trap/inert/Escape/focus-return. |
-| P-4 | The globally injected command launcher positions itself with CSS offsets that encode the *canonical* mast/launcher geometry. A has **no mast**; B’s identity scrolls away and B’s stage is an inset card. Neither alternative adds its own launcher entry — the collision is purely geometric. | The layout root publishes geometry variables (e.g. `--chx-launcher-inset-*`) that the existing launcher stylesheet consumes, instead of hard-coded Switchboard offsets. No change to launcher behaviour, ownership or access logic. | launcher collision + reachability tests at all seven targets in all three layouts, launcher open and closed. |
-| P-5 | Retired legacy layout selectors still live in `verse-channel-hub.css`. | Isolate both new roots; consume only the intentional outer reset/token inputs. | a selector-leak test asserting no legacy Switchboard layout selector matches inside a new root. |
-| P-6 | Wall pagination + off-page open channel. | Both navigators expose “load more”; both stage masts read `stageIdentity`, never the navigator. | open a channel, page the wall past it, assert the mast and composer are unaffected. |
-| P-7 | Context exit is two-phase (240ms) with focus return after exit. | Both alternatives reuse the same timing and rule, including B’s column swap. | focus-return tests during exit, with reduced motion on and off. |
-| P-8 | Design Studio Apply must reconcile without a manual refresh. | Reuse the existing Config Core invalidation/reload path; a layout change is just another resolved value. | Apply → re-render with no duplicate profile/context reads and no message refetch. |
-| P-9 | 640 CSS px at 200% is not the phone band. | Both artifacts certify W5 separately from W6/W7. | separate parity rows for 640 and for <620. |
-
----
-
-## 14. Design Studio layout-choice handoff
-
-Do not redesign Design Studio. When layout selection becomes certified, these three entries are what it should offer — a bounded presentation coordinate, listed apart from the mutable colour/font values.
-
-| Field | Canonical | Alternative A | Alternative B |
-| --- | --- | --- | --- |
-| User-facing name | Switchboard | Stage rail | Community map |
-| One-sentence purpose | The balanced default: community wall beside the conversation. | Puts the conversation first — navigation compresses to a slim rail so history and composing get the room. | Puts the community first — rooms and activity are the home view, and a conversation opens above it. |
-| Proposed semantic id | `channel_hub.layout.switchboard.v1` | `channel_hub.layout.stage_forward_rail.v1` | `channel_hub.layout.community_map.v1` |
-| Preview thumbnail / state | 1440, Floor + selected channel with context docked | 1440, selected channel with context docked (board 19) | 1440, Floor ground plane (board 01) |
-| Second preview | 390 phone Floor | 390 conversation + dock bar | 390 Floor-first map |
-| What changes visually | — | identity moves to the rail; no full-width mast; nodes become rows; phone gains a dock bar | Floor becomes the ground plane; stage becomes a summoned card; context swaps with the map |
-| What explicitly does not change | — | permissions, message semantics, profile, context contents, statuses, API/service signatures, mutable colour/font values, accessibility floor | same |
-| Fallback | is the fallback | unknown/removed → canonical | unknown/removed → canonical |
-
-Selection is one enumerated coordinate. It is not a preset, not a colour, not a font, and it must not be bundled into the existing mutable visual values.
-
----
-
-## 15. Later implementation and certification plan
-
-1. **Contract successor.** New versioned Channel Hub Shape Contract (frontend + backend) adding one enumerated layout coordinate with the canonical Switchboard as fallback. Existing frozen hashes untouched; exact-binding compatibility preserved.
-2. **Registry parity.** Mirror the allowlist and hash on both sides; a value absent from either side is invalid.
-3. **Persistence.** Mutation descriptor/control through existing Config Core CAS, idempotency, history, rollback, authorization and invalidation. No owner patch, no client write, no local storage, no query parameter, no role or viewport inference.
-4. **Projection.** Resolve once and project one semantic layout id to recipe presentation — alongside, not inside, the `--chdz-*` token map.
-5. **Selection.** Extend `selectChannelHubPresentation` (or its successor) so the layout value is validated in the same fail-closed decision that already guards the presentation key, with typed diagnostics in the existing shape. Reject unknown values **before** any import or class selection. Board 12b is the required surface.
-6. **Roots.** Exactly three registered roots; exactly one mounted. `SwitchboardRuntime` and every controller identity stay above the branch.
-7. **Seams.** Land P-3 (semantic context placement), P-4 (launcher geometry variables), P-6 (paginated wall + independent stage identity), P-5 (root isolation) as separate, testable changes.
-8. **Certification.** Per layout: the 32 focused frontend contract files; the responsive parity suite extended to 3 layouts × 7 targets (overflow probes + axe at 1024/768/390/320 with context closed and open); the profile P1/P2 suites; a request-ledger test proving no duplicate reads across layout switch, breakpoint change and Apply/reload; a focus-return test across the 240ms context exit; and the fail-closed adversarial cases.
-9. **Rollout.** Canonical remains the default. A layout change is reconciled by the existing invalidation path immediately after an accepted Apply.
+Selector thumbnails: capture each spec at 1440 in state **A1 · Owner, populated archive** with annotations off (16:9 crop of the frame) — the two HTML artifacts are built to be captured directly. Selector copy must carry the warning: *"Layout is chosen when the Verse is created and changes the structure of the Reader. Colours, faces and the curator card stay editable in Design Studio."* All names above are **proposed**; only repository identities (recipe id, contract hash, coordinate names, component names) are confirmed truth.
 
 ---
 
-## 16. Out of scope and forbidden duplication
+## Appendix — the spec artifacts
 
-**Out of scope of this commission:** implementing either layout; changing message, profile, context, resource, moderation, membership or permission logic; adding capabilities; changing API/service signatures; registering, freezing, binding, sealing or deploying a Shape Contract; changing Design Studio mutable values or presets; redesigning Design Studio or the Command Panel; touching the canonical Switchboard; using production data; creating a third alternative.
-
-**Forbidden duplication (both alternatives):** a second controller, adapter or transport; a second wall/selection model; a second message list or scroller; a second composer; a second context controller or request ledger; a second profile host or portal; a second command launcher or Design Studio host; a per-layout permission check; a layout-local durable layout value; a dynamic import or class name built from an unvalidated string; copying retired `verse-channel-hub.css` layout selectors into a new root.
-
-**Nothing was changed in the repository by this design pass.** No commit, push, contract change, binding, migration, deployment or production data access occurred.
-
+Both HTML files are inspectable design specifications, not mockups: a 7-target frame selector, the eight-preset appearance switcher running the **ported production projection**, a reduced-motion switch, an annotation layer naming surfaces and coordinates, and 36 states across six groups (authority, destinations, work lifecycle, reading, discussion, dependency/system). Shared kernel: `rdl/rdl.css` (token layer + primitive vocabulary transcribed from `verse-reader.css`), `rdl/rdl-tokens.jsx` (projection port + presets), `rdl/rdl-data.jsx` (deterministic archive + state ledger), `rdl/rdl-shared.jsx` (primitives), `rdl/rdl-harness.jsx` (inspector), plus one layout root and one layout stylesheet per alternative.

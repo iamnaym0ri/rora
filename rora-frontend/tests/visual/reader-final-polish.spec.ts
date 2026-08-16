@@ -179,7 +179,26 @@ test.describe("mast composition", () => {
       const clearance = await page.evaluate(() => {
         const chrome = document.querySelector(".rd-chrome") as HTMLElement;
         const controls = Array.from(chrome.querySelectorAll("button"));
-        const rightMost = Math.max(...controls.map((c) => c.getBoundingClientRect().right));
+        // Measure the PAINTED extent, not the raw layout box. `.rd-nav` is a
+        // bounded horizontal scrollport by design (R-11 closure gives every nav
+        // control intrinsic width so no label can shrink into clipping), so a
+        // control scrolled out of view has layout coordinates past the scroller
+        // while painting nothing there. What "clears the launcher gutter" means
+        // is that nothing is PAINTED under the puck — which is the intersection
+        // of each control with the scrollport that clips it.
+        const visibleRight = (el: HTMLElement) => {
+          let right = el.getBoundingClientRect().right;
+          let node: HTMLElement | null = el.parentElement;
+          while (node && node !== document.documentElement) {
+            const style = getComputedStyle(node);
+            if (/(auto|scroll|hidden)/.test(style.overflowX)) {
+              right = Math.min(right, node.getBoundingClientRect().right);
+            }
+            node = node.parentElement;
+          }
+          return right;
+        };
+        const rightMost = Math.max(...controls.map(visibleRight));
         return { rightMost, viewport: window.innerWidth };
       });
       // The phone launcher is a 44px puck at right:12 → 56px; desktop is

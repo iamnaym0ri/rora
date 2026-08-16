@@ -1,0 +1,283 @@
+/* READER LAYOUT — "Ink Archive" (reader.layout.ink_archive.v1).
+ *
+ * The CANONICAL arrangement's own geometry, and nothing else. Every rule here is
+ * scoped to `.rd-ink`, the class only `ReaderInkArchiveRoot` stamps, so no
+ * alternative layout can inherit canonical chrome and — just as importantly —
+ * no alternative sheet can reach canonical output. The shared token layer,
+ * primitive vocabulary, dialogs, Focus, reading behaviour and accessibility
+ * floors all stay in `verse-reader.css`.
+ *
+ * Everything below was moved out of `verse-reader.css` unchanged, in source
+ * order, with a `.rd-ink` prefix added. Prefixing is a behavioural no-op: these
+ * selectors name markup only the canonical root renders. The ONE deliberate
+ * change is the bounded R-11 compact-mast correction at the end of this file.
+ */
+
+/* ── Top mast ─────────────────────────────────────────────────────────────
+ *
+ * Desktop composition (owner direction §3.2):
+ *
+ *   [ OFFICIAL VERSE TITLE ]   [ Archive | References | Curator | Archived ]   [ New work | Share ]
+ *
+ * A three-track grid rather than a flex row with an `auto` spacer: the centre
+ * track is optically centred in the mast's own content box no matter how wide
+ * the title or the actions grow, and the outer tracks stay equal. Everything
+ * sits on ONE vertical axis (`align-items: center` on the mast and on each
+ * track).
+ *
+ * The mast is `position: sticky` but — since `.rd-scroll` owns the scroll — it
+ * is never actually inside the scrolling box, so its top can no longer move.
+ * The declaration is kept as belt-and-braces for the composer/reading routes. */
+.rd-ink .rd-chrome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  /* D-035 §4 — a recipe whose chrome would collide with the global Command
+   * launcher reserves space for it rather than re-creating the control. The
+   * launcher is a fixed 48px puck at `right: 16px` (44px at `right: 12px` on
+   * phones); the end padding is that footprint plus clearance, so no Reader
+   * control is ever painted underneath it. Changing the launcher's anchor in
+   * selfVerseCommandLauncher.css means changing this with it. */
+  padding: 14px 72px 14px 26px;
+  border-bottom: 1px solid var(--rd-line);
+  background: color-mix(in srgb, var(--rdz-mast-bg, var(--rd-panel)) 92%, transparent);
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  backdrop-filter: blur(10px);
+  flex: none;
+}
+/* The official Verse title. It is the dominant identity on the surface — the
+ * body archive display name is deliberately smaller (see `.rd-mast h1`), so the
+ * two never read as competing titles. */
+.rd-ink .rd-chrome .nm {
+  font-family: var(--rd-italic);
+  font-style: italic;
+  font-weight: 600;
+  font-size: var(--rd-verse-title-size);
+  line-height: 1.1;
+  color: var(--rdz-verse-title, var(--rd-tx));
+  min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  justify-self: start;
+}
+.rd-ink .rd-chrome .rd-mast-acts {
+  display: flex; align-items: center; gap: 10px;
+  justify-self: end; min-width: 0;
+}
+
+/* Mast block-size. The mast is a plain fixed-height row of the shell (it is not
+ * inside `.rd-scroll`), so raising it moves nothing else: the three grid tracks
+ * stay centred on one Y axis and the scrollport below simply starts lower. */
+.rd-ink .rd-chrome { min-height: 104px; padding-top: 21px; padding-bottom: 21px; }
+/* Scroll without a scroll gutter: a visible bar on a chip rail is chrome that
+ * competes with the chips themselves, and on a horizontal rail it eats block
+ * size rather than inline size. Every chip stays in the tab order, so the
+ * hidden overflow is still fully reachable by keyboard, wheel and touch. */
+.rd-ink .rd-nav { max-width: min(64vw, 760px); overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; padding: 3px; }
+.rd-ink .rd-nav::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+/* While a Focus layer exists the mast drops below `.rd-scroll`, so there is
+ * exactly one scroll owner and nothing behind the modal can be reached. */
+.rd-ink:has(.rd-readerview.focus) .rd-chrome { z-index: 0; }
+
+/* ── Page column ──────────────────────────────────────────────────────────
+ * Desktop Reader pages use ~95% of the available content width (owner
+ * direction §3.5). The reading body keeps its own certified long-form measure
+ * (`--rd-measure`) — only the archive composition widens. */
+.rd-ink .rd-page { padding: 34px 0 96px; width: 95%; max-width: 95%; margin: 0 auto; }
+
+/* ── Masthead — the ARCHIVE DISPLAY NAME ─────────────────────────────────
+ * Distinct from the official Verse name in the mast: this is archive content
+ * the owner edits through "Edit archive identity", and it is deliberately the
+ * SECOND voice on the page. See `--rd-archive-name-scale` for the size cap. */
+.rd-ink .rd-mast { padding-bottom: 24px; border-bottom: 1px solid var(--rd-line); margin-bottom: 30px; }
+.rd-ink .rd-mast .lbl {
+  font-family: var(--rd-mono);
+  font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--rd-brass);
+  display: inline-flex; align-items: center; gap: 7px;
+  margin-bottom: 14px;
+}
+.rd-ink .rd-mast .lbl::before { content: ""; width: 18px; height: 1px; background: var(--rd-brass); display: inline-block; }
+.rd-ink .rd-mast h1 {
+  font-family: var(--rdz-archive-name-font, var(--rd-italic));
+  font-style: italic; font-weight: 600;
+  font-size: calc(var(--rd-verse-title-size) * var(--rd-archive-name-scale));
+  line-height: 1.08; letter-spacing: -0.01em;
+  color: var(--rdz-archive-name-color, var(--rd-tx));
+  margin: 0 0 12px; max-width: 30ch;
+}
+.rd-ink .rd-mast .desc {
+  font-family: var(--rd-serif);
+  font-size: 17px; line-height: 1.5;
+  color: var(--rd-dim);
+  max-width: 62ch; margin: 0 0 16px; font-weight: 300;
+}
+.rd-ink .rd-mast .line {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  font-size: 13px; color: var(--rd-faint); margin: 0;
+}
+.rd-ink .rd-mast .line .sep { width: 3px; height: 3px; border-radius: 50%; background: var(--rd-faint); }
+.rd-ink .rd-mast .line b { color: var(--rd-dim); font-weight: 500; }
+
+/* ── Owner setup panel width ──────────────────────────────────────────────
+ * Wider than the original 720px cap — six task cards at 316px read as a cramped
+ * two-column list on a desktop page — but still a PANEL: the 92% term keeps a
+ * visible gutter either side at the widths where 1020px would otherwise become
+ * a full-bleed band. */
+.rd-ink .rd-setup { inline-size: min(92%, 1020px); margin: 0 auto 34px; }
+
+/* ── Works heading + the compact topic viewport ───────────────────────────
+ * The rail is a WINDOW, not a track that consumes the rest of the header row:
+ * it stops at a bounded inline size so roughly three topics past the pinned
+ * "All" are visible at once and the rest are reached by horizontal scroll. */
+.rd-ink .rd-works-heading { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
+.rd-ink .rd-works-heading .rd-sec { flex: none; margin: 0; }
+.rd-ink .rd-works-heading .rd-topics {
+  flex: 0 1 auto; min-width: 0;
+  /* px, not rem: the shell scales the root font size per breakpoint, so a rem
+   * window silently changed size between 1440 and 1280 and dropped the third
+   * visible topic. */
+  inline-size: min(100%, 420px);
+}
+/* The heading re-labels itself with the selection, so it moves with the list. */
+.rd-ink .rd-works-heading .rd-sec.major h2 { transition: color .16s; }
+@media (prefers-reduced-motion: reduce) {
+  .rd-ink .rd-works-heading .rd-sec.major h2 { transition: none; }
+}
+
+/* ── Featured region ──────────────────────────────────────────────────────
+ * ONE intentional rule between the Featured spotlight and the Works header. */
+.rd-ink .rd-featured-region { margin: 0 0 30px; padding-bottom: 30px; border-bottom: 1px solid var(--rd-line); }
+/* The Featured heading carries the same editorial weight as Works, and its
+ * marker participates in the heading instead of reading as metadata beside it. */
+.rd-ink .rd-feat-heading h2 { display: inline-flex; align-items: center; gap: 14px; }
+.rd-ink .rd-feat-heading .mk {
+  color: var(--rd-brass); display: inline-flex; align-items: center;
+  flex: none; margin-block-start: -0.06em;
+}
+
+/* ── The canonical index row density ──────────────────────────────────────
+ * An index row is a piece of editorial furniture, not a table row: it gets the
+ * block size to seat a topic kicker, a display title, a real excerpt and its
+ * lifecycle controls without any of them crowding the next. */
+.rd-ink .rd-work { min-height: 232px; padding: 38px 2px; gap: 13px; align-content: center; }
+.rd-ink .rd-work .excerpt { font-size: 15.5px; line-height: 1.65; }
+.rd-ink .rd-work .foot { margin-top: 3px; }
+
+/* ── Curator + notes band ─────────────────────────────────────────────── */
+.rd-ink .rd-curator-notes-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(240px, 3fr); gap: 18px; align-items: stretch; }
+.rd-ink .rd-curator-notes-grid .rd-author { margin: 0; }
+
+/* ── Responsive — tablet landscape ─────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .rd-ink .rd-page { width: 94%; max-width: 94%; padding: 26px 0 84px; }
+}
+
+/* ── Responsive — tablet portrait ─────────────────────────────────────────
+ * The mast recomposes to TWO rows so nothing is hidden, ellipsised or clipped:
+ *   row 1 = official Verse title + actions
+ *   row 2 = full-width nav with every section visible
+ * The hierarchy from §3.2 is preserved — the official title still leads, the
+ * nav is still one contiguous group, the actions are still trailing — but the
+ * desktop row is not forced onto a narrow screen. Both rows inherit the mast's
+ * reserved launcher gutter, so neither can sit under the puck. */
+@media (max-width: 900px) {
+  .rd-ink .rd-chrome {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title actions" "nav nav";
+    row-gap: 11px;
+  }
+  .rd-ink .rd-chrome .nm { grid-area: title; }
+  .rd-ink .rd-chrome .rd-mast-acts { grid-area: actions; }
+  .rd-ink .rd-nav {
+    grid-area: nav; justify-self: stretch;
+    gap: 6px; flex-wrap: nowrap; overflow-x: auto;
+    padding-block: 3px; overscroll-behavior-x: contain;
+  }
+  .rd-ink .rd-nav::-webkit-scrollbar { display: none; }
+  .rd-ink .rd-nav button { flex: 1 1 auto; min-width: 0; justify-content: center; min-height: 40px; padding: 9px 10px; }
+  .rd-ink .rd-curator-notes-grid { grid-template-columns: 1fr; }
+  .rd-ink .rd-works-heading { align-items: stretch; flex-direction: column; }
+  /* Stacked under the heading the rail may use the full column, but it stays a
+   * bounded, explicitly scrollable window rather than a wrapping chip cloud. */
+  .rd-ink .rd-works-heading .rd-topics { inline-size: 100%; }
+}
+
+/* ── Responsive — phone ───────────────────────────────────────────────────
+ *
+ * R-11 CLOSURE (bounded canonical parity correction).
+ *
+ * Measured defect: at 390 and 320 the two-row composition inherited from the
+ * 900px block kept the title and the action group on the SAME grid row. The
+ * `auto` action track takes its max-content width, the `minmax(0, 1fr)` title
+ * track collapses toward zero, and the two painted rectangles overlapped by
+ * 47px at 390 while five to six `.rd-nav` labels overflowed their own
+ * flex-shrunk pills.
+ *
+ * It is closed STRUCTURALLY rather than by tuning: below 680px the mast
+ * composes as THREE stacked full-width rows — title, then actions, then the
+ * nav scroller — so there is no second rectangle on the title's row to collide
+ * with, and every control becomes `flex: none` so no label can shrink into
+ * clipping. Desktop and tablet composition above 680px is untouched, and the
+ * reserved launcher gutter still applies to every row.
+ *
+ * `reader-responsive-a11y.spec.ts` asserts both properties directly at 390 and
+ * 320: title/action rectangle non-overlap, and `scrollWidth <= clientWidth` on
+ * every mast control. */
+@media (max-width: 680px) {
+  /* Phone launcher footprint: 44px puck at `right: 12px`. */
+  .rd-ink .rd-chrome {
+    padding: 10px 68px 10px 16px;
+    gap: 9px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "actions" "nav";
+    row-gap: 10px;
+  }
+  .rd-ink .rd-chrome .nm {
+    grid-area: title;
+    justify-self: stretch;
+    /* The row carries the title and NOTHING else, so a legitimate long Verse
+     * name wraps instead of being ellipsed away or colliding with an action. */
+    white-space: normal; overflow: visible; text-overflow: clip;
+    overflow-wrap: anywhere;
+    font-size: 22px;
+  }
+  .rd-ink .rd-chrome .rd-mast-acts {
+    grid-area: actions;
+    justify-self: stretch;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  /* Intrinsic width, never shrunk: a control label may not become ambiguous. */
+  .rd-ink .rd-chrome .rd-mast-acts .rd-mastbtn { flex: 0 0 auto; min-width: 0; }
+  .rd-ink .rd-nav button { flex: 0 0 auto; min-width: 0; }
+  /* Phone/tablet keep sensible safe margins — "95%" is a desktop target, not a
+   * requirement to make phone content touch the glass. */
+  .rd-ink .rd-page { width: 100%; max-width: 100%; padding: 18px 16px 96px; }
+  .rd-ink .rd-mast .desc { font-size: 16px; }
+  .rd-ink .rd-setup { inline-size: 100%; }
+}
+
+/* ── Responsive — 320 / deep zoom ─────────────────────────────────────── */
+@media (max-width: 380px) {
+  .rd-ink .rd-chrome { padding: 9px 62px 9px 12px; }
+  .rd-ink .rd-chrome .nm { font-size: 20px; }
+  .rd-ink .rd-page { padding: 14px 12px 88px; }
+}
+
+/* ── Coarse-pointer touch floor, re-asserted for this sheet ───────────────
+ * The shared floor in `verse-reader.css` and this sheet's own tablet rule
+ * (`.rd-ink .rd-nav button { min-height: 40px }`) carry EQUAL specificity, and
+ * this sheet loads later — so without re-asserting it here the 40px density
+ * would win on a coarse-pointer tablet and phone. Same rule, same values as the
+ * shared floor; only the scope is the canonical root. */
+@media (max-width: 1024px) and (pointer: coarse), (max-width: 1024px) and (hover: none) {
+  .rd-ink .rd-nav button,
+  .rd-ink .rd-mastbtn,
+  .rd-ink .rd-iconbtn { min-height: 44px; }
+  .rd-ink .rd-nav button,
+  .rd-ink .rd-iconbtn { min-width: 44px; }
+}

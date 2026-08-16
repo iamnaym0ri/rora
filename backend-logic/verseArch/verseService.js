@@ -195,10 +195,19 @@ import {
 } from "./channelHub/presentationSelection.js";
 import {
   channelHubLayoutRuntimeFlags,
-  projectRecipeStateLayout,
+  isChannelHubLayoutIdentity,
   resolveChannelHubLayoutSelection,
   validateChannelHubLayoutSelection,
 } from "./channelHub/layoutSelection.js";
+import {
+  isReaderLayoutIdentity,
+  readerLayoutRuntimeFlags,
+  resolveReaderLayoutSelection,
+  validateReaderLayoutSelection,
+} from "./reader/layoutSelection.js";
+// The ONE generic read-side composition over the two per-recipe authorities. It
+// merges no vocabulary: each authority answers only for its own recipe.
+import { projectRecipeStateLayout } from "./recipeLayoutSelection.js";
 import { buildChannelHubSetupControl } from "./channelHub/context/setupControl.js";
 import { designStudioService } from "./designStudio/designStudioService.js";
 
@@ -15678,18 +15687,59 @@ export async function createVerseInstance(req, res) {
       recipeKey: identityFromCompile.recipeKey,
       recipeVersion: builder_config.recipeVersion || builder_config.recipe_version || "1",
     })) return;
-    // Channel Hub structural layout selection. The browser may OFFER the three
-    // registered arrangements; this is where the choice is actually decided.
-    // A layout that does not belong to `chat_community.channel_hub/1`, is not a
-    // bounded semantic identifier, or is not on the exact allowlist rejects the
-    // whole create request — no partially created Verse, no silent coercion.
-    // An omitted selection resolves to the canonical Switchboard.
-    const layoutSelection = validateChannelHubLayoutSelection({
+    // Structural layout selection. TWO recipes carry one — Channel Hub and
+    // Reader — and each has its OWN authority, its own identifier shape and its
+    // own runtime-flags namespace. The two calls below mask by identity, so
+    // exactly one of them ever sees a submitted value:
+    //
+    //   · a Channel Hub id on Channel Hub    -> accepted by the Channel Hub gate;
+    //   · a Reader id on Reader              -> accepted by the Reader gate;
+    //   · a Reader id on Channel Hub         -> refused by the Channel Hub gate
+    //                                           (wrong identifier shape);
+    //   · a Channel Hub id on Reader         -> refused by the Reader gate;
+    //   · any layout on any OTHER recipe     -> refused, so a layout can never be
+    //                                           smuggled onto a recipe that has none.
+    //
+    // Either refusal rejects the whole create request — no partially created
+    // Verse, no silent coercion. An omitted selection resolves to that recipe's
+    // canonical arrangement, which is what keeps every pre-existing Verse
+    // unchanged.
+    const layoutIdentityArgs = {
       archetypeKey: identityFromCompile.archetypeKey,
       recipeKey: identityFromCompile.recipeKey,
       recipeVersion: "1",
-      requestedLayoutId: builder_config.recipeLayout,
-    });
+    };
+    const channelHubLayoutEligible = isChannelHubLayoutIdentity(layoutIdentityArgs);
+    const readerLayoutEligible = isReaderLayoutIdentity(layoutIdentityArgs);
+
+    // A Channel Hub instance's layout is the Channel Hub authority's to decide,
+    // so the Reader gate stands down for it (and vice versa below). The two
+    // eligibility predicates are mutually exclusive, so exactly one authority
+    // ever inspects a submitted value.
+    const readerLayoutSelection = channelHubLayoutEligible
+      ? { ok: true, layoutId: null }
+      : validateReaderLayoutSelection({
+        archetypeKey: identityFromCompile.archetypeKey,
+        recipeKey: identityFromCompile.recipeKey,
+        recipeVersion: "1",
+        requestedLayoutId: builder_config.recipeLayout,
+      });
+    if (!readerLayoutSelection.ok) {
+      return res.status(400).json({
+        error: readerLayoutSelection.message,
+        code: readerLayoutSelection.code,
+        traceId,
+      });
+    }
+
+    const layoutSelection = readerLayoutEligible
+      ? { ok: true, layoutId: null }
+      : validateChannelHubLayoutSelection({
+        archetypeKey: identityFromCompile.archetypeKey,
+        recipeKey: identityFromCompile.recipeKey,
+        recipeVersion: "1",
+        requestedLayoutId: builder_config.recipeLayout,
+      });
     if (!layoutSelection.ok) {
       return res.status(400).json({
         error: layoutSelection.message,
@@ -15716,6 +15766,18 @@ export async function createVerseInstance(req, res) {
             recipeKey: identityFromCompile.recipeKey,
             recipeVersion: "1",
             layoutId: layoutSelection.layoutId,
+            instanceStatus: "active",
+            isPredefined: false,
+            isSynthetic: false,
+          }),
+          // The Reader's own sibling namespace, under the same rule. The two can
+          // never both be non-empty: each drops its contribution unless the
+          // instance identity is its own recipe.
+          ...readerLayoutRuntimeFlags({
+            archetypeKey: identityFromCompile.archetypeKey,
+            recipeKey: identityFromCompile.recipeKey,
+            recipeVersion: "1",
+            layoutId: readerLayoutSelection.layoutId,
             instanceStatus: "active",
             isPredefined: false,
             isSynthetic: false,
@@ -16122,8 +16184,10 @@ export async function createVerseInstance(req, res) {
         // instance this request just wrote — not echoed from the request body.
         // It is creation-response TRUTH for the caller; the runtime still reads
         // the layout from the canonical Verse bootstrap, so there is exactly one
-        // rendering authority.
-        layoutKey: resolveChannelHubLayoutSelection({ instance: recipeInstance }),
+        // rendering authority. Each authority answers only for its own recipe,
+        // so at most one of the two can produce a value for a given row.
+        layoutKey: resolveChannelHubLayoutSelection({ instance: recipeInstance })
+          ?? resolveReaderLayoutSelection({ instance: recipeInstance }),
         governance: normalizeVerseGovernance(newVerse.governance),
       },
       recipe_instance: recipeInstance
@@ -18267,15 +18331,30 @@ export async function migrateVerseRecipeHandler(req, res) {
     // Migrating away from Channel Hub therefore clears the coordinate, and a
     // corrupted stored value is not propagated. This preserves an owner's
     // creation-time choice; it is not a post-creation layout editor.
-    const carriedLayoutFlags = channelHubLayoutRuntimeFlags({
-      archetypeKey: newIdentity.archetypeKey,
-      recipeKey: newIdentity.recipeKey,
-      recipeVersion: "1",
-      layoutId: resolveChannelHubLayoutSelection({ instance: oldInstance }),
-      instanceStatus: "active",
-      isPredefined: false,
-      isSynthetic: false,
-    });
+    const carriedLayoutFlags = {
+      ...channelHubLayoutRuntimeFlags({
+        archetypeKey: newIdentity.archetypeKey,
+        recipeKey: newIdentity.recipeKey,
+        recipeVersion: "1",
+        layoutId: resolveChannelHubLayoutSelection({ instance: oldInstance }),
+        instanceStatus: "active",
+        isPredefined: false,
+        isSynthetic: false,
+      }),
+      // The Reader's own coordinate, under the identical rule: read from the
+      // OUTGOING instance's durable flags, dropped unless the INCOMING identity
+      // is Reader and the value is registered. Migrating away from Reader
+      // therefore clears it, and a corrupted stored value is not propagated.
+      ...readerLayoutRuntimeFlags({
+        archetypeKey: newIdentity.archetypeKey,
+        recipeKey: newIdentity.recipeKey,
+        recipeVersion: "1",
+        layoutId: resolveReaderLayoutSelection({ instance: oldInstance }),
+        instanceStatus: "active",
+        isPredefined: false,
+        isSynthetic: false,
+      }),
+    };
 
     let newInstance = null;
     let archivedInstanceId = oldInstance?.id || null;

@@ -1,0 +1,381 @@
+/* READER LAYOUT — "Broadsheet" (reader.layout.broadsheet.v1).
+ *
+ * Layout-owned geometry only. Every rule is scoped to `.rd-broadsheet`, the class
+ * only `ReaderBroadsheetRoot` stamps, so nothing here can reach canonical output
+ * and nothing canonical can reach here. The token layer, the primitive
+ * vocabulary, the dialog/Focus/reading behaviour and the accessibility floors
+ * all come from `verse-reader.css`.
+ *
+ * Bands are declared as `data-b` on the root because the root recomposes against
+ * its OWN inline size (see `readerLayoutBands.js`), not the viewport.
+ * Boundaries: b1 ≥1400 · b2 ≥1200 · b3 ≥1000 · b4 ≥700 · b5 ≥360 · b6 <360.
+ * Content pressure: the lead stage loses its folio rail at 1200, its marginalia
+ * column at 1000, and becomes a single editorial column at 700; the catalogue
+ * steps 3 → 2 → 1 columns.
+ */
+
+/* ── The official Verse title ramp ─────────────────────────────────────── */
+.rd.rd-broadsheet { --rd-verse-title-size: clamp(22px, 1.9vw, 30px); }
+.rd.rd-broadsheet[data-b="b4"],
+.rd.rd-broadsheet[data-b="b5"] { --rd-verse-title-size: 22px; }
+.rd.rd-broadsheet[data-b="b6"] { --rd-verse-title-size: 20px; }
+/* The lead title ramp. It takes the WORKS face, so an expressive identity voice
+ * and the scanning voice stay separate exactly as they do in canonical. */
+.rd.rd-broadsheet { --rb-lead-size: clamp(30px, 4.6vw, 66px); }
+.rd.rd-broadsheet[data-b="b5"] { --rb-lead-size: 32px; }
+.rd.rd-broadsheet[data-b="b6"] { --rb-lead-size: 30px; }
+
+/* ── The ribbon: this layout's ENTIRE application chrome (top_mast) ─────── */
+.rd-broadsheet .rb-ribbon {
+  flex: none; display: flex; align-items: center; gap: 12px;
+  min-height: 56px;
+  /* Launcher reserve: a fixed 48px puck at `right: 16px`. */
+  padding: 8px 76px 8px 26px;
+  border-bottom: 1px solid var(--rd-line);
+  background: var(--rdz-mast-bg, var(--rd-panel));
+  position: relative;
+}
+.rd-broadsheet[data-b="b5"] .rb-ribbon,
+.rd-broadsheet[data-b="b6"] .rb-ribbon {
+  /* Phone launcher footprint: a 44px puck at `right: 12px`. */
+  min-height: 52px; padding: 8px 66px 8px 14px;
+}
+.rd-broadsheet .rb-ribbon .nm {
+  font-family: var(--rd-italic); font-style: italic; font-weight: 600;
+  font-size: var(--rd-verse-title-size); line-height: 1.1; letter-spacing: -.01em;
+  color: var(--rdz-verse-title, var(--rd-tx));
+  min-width: 0; flex: 0 1 auto; margin: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* R-11 avoidance, structural: below 360 the ribbon WRAPS into a title row and a
+ * wrapped control row rather than compressing. No control label is ever shrunk. */
+.rd-broadsheet[data-b="b6"] .rb-ribbon { flex-wrap: wrap; row-gap: 8px; }
+.rd-broadsheet[data-b="b6"] .rb-ribbon .nm { flex: 1 1 100%; white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+.rd-broadsheet[data-b="b6"] .rb-ribbon .sp { display: none; }
+.rd-broadsheet[data-b="b6"] .rb-racts { flex: 1 1 100%; flex-wrap: wrap; }
+.rd-broadsheet[data-b="b6"] .rb-racts .rd-mastbtn { flex: 0 0 auto; justify-content: center; }
+.rd-broadsheet .rb-ribbon .sp { flex: 1 1 auto; min-width: 8px; }
+.rd-broadsheet .rb-racts { display: flex; align-items: center; gap: 8px; flex: none; }
+.rd-broadsheet .rb-racts .rd-mastbtn { flex: 0 0 auto; }
+.rd-broadsheet .rb-ribbon .rule { width: 1px; align-self: stretch; background: var(--rd-line); margin: 2px; flex: none; }
+.rd-broadsheet .rb-crumb {
+  font-family: var(--rd-mono); font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--rd-faint); display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden;
+}
+/* Ellipsis is allowed here and ONLY here: the crumb is non-control metadata. */
+.rd-broadsheet .rb-crumb b {
+  color: var(--rd-bone); font-weight: 500;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+/* The ribbon clips, so the authored ring is pulled inside it. */
+.rd-broadsheet .rb-ribbon :where(button, a):focus-visible { outline-offset: -2px; }
+
+/* ── The sheet: this layout's SOLE normal scroll owner ─────────────────── */
+.rd-broadsheet .rb-page { width: 100%; padding: 0 0 90px; }
+.rd-broadsheet .rb-noticewrap:not(:empty) { padding: 18px 40px 0; }
+.rd-broadsheet[data-b="b3"] .rb-noticewrap:not(:empty),
+.rd-broadsheet[data-b="b4"] .rb-noticewrap:not(:empty) { padding-inline: 26px; }
+.rd-broadsheet[data-b="b5"] .rb-noticewrap:not(:empty) { padding-inline: 16px; }
+.rd-broadsheet[data-b="b6"] .rb-noticewrap:not(:empty) { padding-inline: 12px; }
+
+/* ── The lead stage: the first viewport ────────────────────────────────── */
+.rd-broadsheet .rb-stage {
+  display: grid; grid-template-columns: 74px minmax(0, 1fr) 304px;
+  gap: 0 32px; padding: 38px 40px 34px;
+  border-bottom: 1px solid var(--rd-line); position: relative;
+}
+.rd-broadsheet[data-b="b2"] .rb-stage { grid-template-columns: minmax(0, 1fr) 288px; gap: 0 28px; padding: 32px 32px 30px; }
+.rd-broadsheet[data-b="b3"] .rb-stage { grid-template-columns: minmax(0, 1fr); padding: 28px 28px 26px; }
+.rd-broadsheet[data-b="b4"] .rb-stage { grid-template-columns: minmax(0, 1fr); padding: 24px 22px 24px; }
+.rd-broadsheet[data-b="b5"] .rb-stage { grid-template-columns: minmax(0, 1fr); padding: 20px 16px 22px; }
+.rd-broadsheet[data-b="b6"] .rb-stage { grid-template-columns: minmax(0, 1fr); padding: 16px 12px 20px; }
+.rd-broadsheet .rb-stage-failed { grid-template-columns: minmax(0, 1fr); }
+
+.rd-broadsheet .rb-folio {
+  border-right: 1px solid var(--rd-line); padding-right: 18px;
+  display: flex; flex-direction: column; gap: 12px; align-items: flex-start;
+}
+.rd-broadsheet[data-b="b2"] .rb-folio,
+.rd-broadsheet[data-b="b3"] .rb-folio,
+.rd-broadsheet[data-b="b4"] .rb-folio,
+.rd-broadsheet[data-b="b5"] .rb-folio,
+.rd-broadsheet[data-b="b6"] .rb-folio { display: none; }
+.rd-broadsheet .rb-folio .no {
+  font-family: var(--rd-italic); font-style: italic; font-weight: 600;
+  font-size: 46px; line-height: .9; color: var(--rd-brass);
+}
+.rd-broadsheet .rb-folio .lb {
+  font-family: var(--rd-mono); font-size: 8.5px; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--rd-faint); line-height: 1.7;
+}
+.rd-broadsheet .rb-folio .dt { margin-top: auto; }
+
+.rd-broadsheet .rb-lead { min-width: 0; }
+.rd-broadsheet .rb-lead h1 {
+  font-family: var(--rdz-work-title-font, var(--rd-italic));
+  font-style: italic; font-weight: 600;
+  font-size: var(--rb-lead-size); line-height: 1.02; letter-spacing: -.016em;
+  margin: 14px 0 0; max-width: 26ch; text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.rd-broadsheet .rb-lead .deck {
+  font-family: var(--rd-serif); font-size: 20.5px; line-height: 1.5; font-weight: 300;
+  color: var(--rd-dim); max-width: 60ch; margin: 16px 0 0;
+}
+.rd-broadsheet[data-b="b5"] .rb-lead .deck,
+.rd-broadsheet[data-b="b6"] .rb-lead .deck { font-size: 17px; margin-top: 12px; }
+.rd-broadsheet .rb-byline {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  margin-top: 18px; padding: 12px 0;
+  border-top: 1px solid var(--rd-line); border-bottom: 1px solid var(--rd-line);
+  font-size: 13px; color: var(--rd-faint);
+}
+.rd-broadsheet .rb-byline .au { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.rd-broadsheet .rb-byline .au b { color: var(--rd-tx); font-weight: 500; font-size: 13.5px; }
+.rd-broadsheet .rb-byline .au .av {
+  width: 26px; height: 26px; border-radius: 50%; flex: none; overflow: hidden;
+  display: grid; place-items: center;
+  background: var(--rdz-curator-avatar-bed, var(--rd-brass-soft));
+  color: var(--rdz-curator-ink, var(--rd-brass));
+  font-family: var(--rd-italic); font-style: italic; font-weight: 600; font-size: 12px;
+}
+.rd-broadsheet .rb-byline .au .av img { width: 100%; height: 100%; object-fit: cover; }
+.rd-broadsheet .rb-byline .pr { margin-left: auto; }
+.rd-broadsheet .rb-acts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.rd-broadsheet .rb-acts .rd-mastbtn { flex: 0 0 auto; }
+.rd-broadsheet[data-b="b5"] .rb-acts .rd-mastbtn,
+.rd-broadsheet[data-b="b6"] .rb-acts .rd-mastbtn { flex: 1 1 auto; justify-content: center; }
+/* A bounded four-line lead-in that fades to the sheet bed. The bound is CSS as
+ * well as DOM, so a book-length body can never push the stage past a viewport. */
+.rd-broadsheet .rb-pv {
+  position: relative; font-family: var(--rd-serif); font-size: 16px; line-height: 1.68;
+  font-weight: 300; color: var(--rd-faint); max-width: 70ch;
+  margin: 20px 0 0; max-height: calc(1.68em * 4); overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.rd-broadsheet .rb-pv::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2em;
+  background: linear-gradient(180deg, transparent, var(--rd-bg));
+}
+.rd-broadsheet[data-b="b5"] .rb-pv,
+.rd-broadsheet[data-b="b6"] .rb-pv { font-size: 15px; }
+
+.rd-broadsheet .rb-side {
+  min-width: 0; display: grid; gap: 14px; align-content: start;
+  border-left: 1px solid var(--rd-line); padding-left: 28px;
+}
+.rd-broadsheet[data-b="b2"] .rb-side { padding-left: 24px; }
+.rd-broadsheet[data-b="b3"] .rb-side,
+.rd-broadsheet[data-b="b4"] .rb-side,
+.rd-broadsheet[data-b="b5"] .rb-side,
+.rd-broadsheet[data-b="b6"] .rb-side {
+  border-left: none; padding-left: 0; margin-top: 26px;
+  border-top: 1px solid var(--rd-line); padding-top: 22px;
+}
+.rd-broadsheet[data-b="b3"] .rb-side,
+.rd-broadsheet[data-b="b4"] .rb-side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.rd-broadsheet .rb-sh {
+  font-family: var(--rd-mono); font-size: 9px; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--rd-faint); display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+}
+.rd-broadsheet .rb-sh::after { content: ""; flex: 1; height: 1px; background: var(--rd-line); }
+.rd-broadsheet .rb-sh-sp { margin-top: 22px; }
+.rd-broadsheet .rb-also { display: grid; gap: 2px; }
+.rd-broadsheet .rb-alsoempty {
+  font-family: var(--rd-serif); font-size: 13.5px; color: var(--rd-faint); font-weight: 300; margin: 0;
+}
+.rd-broadsheet .rb-alsoe {
+  display: grid; gap: 5px; padding: 11px 0;
+  border-top: 1px solid var(--rd-line-xs); text-align: left;
+  background: none; cursor: pointer; width: 100%; color: inherit;
+}
+.rd-broadsheet .rb-alsoe:first-of-type { border-top: none; }
+.rd-broadsheet .rb-alsoe .k {
+  font-family: var(--rd-mono); font-size: 9px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--rd-brass);
+}
+.rd-broadsheet .rb-alsoe .t {
+  font-family: var(--rdz-work-title-font, var(--rd-italic));
+  font-style: italic; font-weight: 600; font-size: 19px; line-height: 1.1;
+  color: var(--rd-tx);
+}
+.rd-broadsheet .rb-alsoe:hover .t { color: var(--rd-brass); }
+.rd-broadsheet .rb-alsoe .m { font-size: 11.5px; color: var(--rd-faint); }
+.rd-broadsheet .rb-lede-empty { padding: 34px 40px; border-bottom: 1px solid var(--rd-line); }
+.rd-broadsheet[data-b="b5"] .rb-lede-empty,
+.rd-broadsheet[data-b="b6"] .rb-lede-empty { padding: 24px 14px; }
+
+/* ── The archive identity strip: colophon-position, not the front page ─── */
+.rd-broadsheet .rb-idstrip {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 30px;
+  align-items: end; padding: 20px 40px;
+  border-bottom: 1px solid var(--rd-line);
+  background: color-mix(in srgb, var(--rd-panel) 62%, transparent);
+}
+.rd-broadsheet[data-b="b3"] .rb-idstrip,
+.rd-broadsheet[data-b="b4"] .rb-idstrip { padding: 18px 26px; }
+.rd-broadsheet[data-b="b5"] .rb-idstrip,
+.rd-broadsheet[data-b="b6"] .rb-idstrip { grid-template-columns: minmax(0, 1fr); padding: 16px 14px; }
+.rd-broadsheet .rb-idcopy { min-width: 0; }
+.rd-broadsheet .rb-idstrip h2 {
+  font-family: var(--rdz-archive-name-font, var(--rd-italic));
+  font-style: italic; font-weight: 600;
+  /* The SAME construction as canonical: one ramp × the bounded scale. */
+  font-size: calc(var(--rd-verse-title-size) * var(--rd-archive-name-scale));
+  line-height: 1.1; letter-spacing: -.01em;
+  color: var(--rdz-archive-name-color, var(--rd-tx));
+  margin: 0 0 6px;
+}
+.rd-broadsheet .rb-idstrip .d {
+  font-family: var(--rd-serif); font-size: 15.5px; line-height: 1.5; font-weight: 300;
+  color: var(--rd-dim); max-width: 64ch; margin: 0;
+}
+.rd-broadsheet .rb-counts {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  font-family: var(--rd-mono); font-size: 9.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--rd-faint);
+}
+.rd-broadsheet .rb-counts b {
+  font-family: var(--rd-italic); font-style: italic; font-size: 19px;
+  letter-spacing: 0; color: var(--rd-tx); margin-right: 6px;
+}
+
+/* ── The catalogue: a dense broadsheet index ───────────────────────────── */
+.rd-broadsheet .rb-cat { padding: 30px 40px 0; }
+.rd-broadsheet[data-b="b3"] .rb-cat,
+.rd-broadsheet[data-b="b4"] .rb-cat { padding: 26px 26px 0; }
+.rd-broadsheet[data-b="b5"] .rb-cat { padding: 22px 16px 0; }
+.rd-broadsheet[data-b="b6"] .rb-cat { padding: 18px 12px 0; }
+.rd-broadsheet .rb-cath { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.rd-broadsheet .rb-cath h2 {
+  font-family: var(--rd-italic); font-style: italic; font-weight: 600;
+  font-size: clamp(30px, 3.2vw, 40px); line-height: 1.04; letter-spacing: -.012em;
+  color: var(--rd-tx); margin: 0;
+}
+.rd-broadsheet .rb-cath .ct {
+  font-family: var(--rd-mono); font-size: 10px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--rd-faint);
+}
+.rd-broadsheet .rb-cath .ct.rf { display: inline-flex; align-items: center; gap: 7px; }
+.rd-broadsheet .rb-catrail { margin-left: auto; max-width: min(560px, 100%); min-width: 0; }
+.rd-broadsheet[data-b="b5"] .rb-catrail,
+.rd-broadsheet[data-b="b6"] .rb-catrail { margin-left: 0; width: 100%; }
+.rd-broadsheet .rb-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 26px; margin-top: 6px; }
+.rd-broadsheet .rb-cols[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
+.rd-broadsheet .rb-cols[data-columns="1"] { grid-template-columns: minmax(0, 1fr); }
+.rd-broadsheet .rb-col { min-width: 0; padding-left: 26px; border-left: 1px solid var(--rd-line); }
+.rd-broadsheet .rb-col:first-child { padding-left: 0; border-left: none; }
+.rd-broadsheet .rb-cols[data-columns="2"] .rb-col:not(:first-child) { padding-left: 22px; }
+.rd-broadsheet .rb-cols[data-columns="1"] .rb-col { padding-left: 0; border-left: none; }
+
+/* ── Colophon (curator) + sources close the sheet ──────────────────────── */
+.rd-broadsheet .rb-colophon { padding: 34px 40px 0; }
+.rd-broadsheet[data-b="b3"] .rb-colophon,
+.rd-broadsheet[data-b="b4"] .rb-colophon { padding: 30px 26px 0; }
+.rd-broadsheet[data-b="b5"] .rb-colophon,
+.rd-broadsheet[data-b="b6"] .rb-colophon { padding: 26px 14px 0; }
+.rd-broadsheet .rb-colophon .rd-author { border-radius: 20px; }
+.rd-broadsheet .rb-srcs { margin-top: 14px; }
+.rd-broadsheet .rb-srcs [data-role="reference-rail"] { display: grid; }
+.rd-broadsheet .rb-srcs .rd-sec { grid-column: 1 / -1; }
+.rd-broadsheet .rb-srcs .rd-railref { border-bottom: none; padding: 12px 14px; border: 1px solid var(--rd-line); border-radius: 11px; background: var(--rd-panel); }
+.rd-broadsheet .rb-srcs .rd-state,
+.rd-broadsheet .rb-srcs .rd-railskel { grid-column: 1 / -1; }
+.rd-broadsheet .rb-srcs [data-role="reference-rail"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.rd-broadsheet[data-b="b3"] .rb-srcs [data-role="reference-rail"],
+.rd-broadsheet[data-b="b4"] .rb-srcs [data-role="reference-rail"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rd-broadsheet[data-b="b5"] .rb-srcs [data-role="reference-rail"],
+.rd-broadsheet[data-b="b6"] .rb-srcs [data-role="reference-rail"] { grid-template-columns: minmax(0, 1fr); }
+
+/* ── Sub-pages (saved / references / curator / archived) ───────────────── */
+.rd-broadsheet .rb-sub { padding-top: 34px; }
+.rd-broadsheet .rb-subhead {
+  padding-bottom: 18px; border-bottom: 1px solid var(--rd-line); margin-bottom: 22px;
+}
+.rd-broadsheet .rb-subhead h2 {
+  font-family: var(--rd-italic); font-style: italic; font-weight: 600;
+  font-size: clamp(30px, 3.2vw, 40px); line-height: 1.05; margin: 10px 0 8px;
+  color: var(--rd-tx); overflow-wrap: anywhere;
+}
+.rd-broadsheet .rb-subhead .d {
+  font-family: var(--rd-serif); font-size: 16px; font-weight: 300;
+  color: var(--rd-dim); max-width: 62ch; margin: 0;
+}
+.rd-broadsheet .rb-setup { padding: 26px 40px 0; }
+.rd-broadsheet[data-b="b3"] .rb-setup,
+.rd-broadsheet[data-b="b4"] .rb-setup { padding: 24px 26px 0; }
+.rd-broadsheet[data-b="b5"] .rb-setup { padding: 20px 16px 0; }
+.rd-broadsheet[data-b="b6"] .rb-setup { padding: 18px 12px 0; }
+/* Collapsed by default so it can never delay the lead: the checklist is opened
+   on request in every band, not only on phones. No setup truth is removed. */
+.rd-broadsheet .rd-setup.is-collapsible .steps-toggle { display: inline-flex; align-items: center; }
+.rd-broadsheet .rd-setup.is-collapsible .rd-tasks { display: none; }
+.rd-broadsheet .rd-setup.is-collapsible.is-open .rd-tasks { display: grid; }
+
+/* ── Reading takeover + continuation ───────────────────────────────────── */
+.rd-broadsheet .rb-read { padding: 16px 34px 80px; }
+.rd-broadsheet[data-b="b4"] .rb-read { padding: 14px 20px 80px; }
+.rd-broadsheet[data-b="b5"] .rb-read,
+.rd-broadsheet[data-b="b6"] .rb-read { padding: 10px 14px 80px; }
+.rd-broadsheet .rb-compose { padding: 20px 34px 80px; }
+.rd-broadsheet[data-b="b5"] .rb-compose,
+.rd-broadsheet[data-b="b6"] .rb-compose { padding: 14px 14px 80px; }
+.rd-broadsheet .rb-draftstrip {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 14px; border: 1px solid rgba(194, 163, 94, .3); border-radius: 10px;
+  background: var(--rd-brass-soft); font-size: 12.5px; color: var(--rd-bone);
+  margin: 0 0 18px;
+}
+/* The restrained rise that distinguishes a takeover from a page swap. Under
+ * reduced motion it is REMOVED, not shortened. */
+.rd-broadsheet .rb-enter { animation: rb-rise .18s ease-out; }
+@keyframes rb-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rd-broadsheet .rb-enter { animation: none; } }
+.rd-broadsheet .rb-next { margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--rd-line); }
+.rd-broadsheet .rb-nextrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.rd-broadsheet[data-b="b5"] .rb-nextrow,
+.rd-broadsheet[data-b="b6"] .rb-nextrow { grid-template-columns: minmax(0, 1fr); }
+
+/* ── The summoned index sheet ──────────────────────────────────────────── */
+.rd-note.rd-sheet.rb-sheet { width: min(404px, 92%); }
+.rd-broadsheet .rb-ixrow {
+  display: grid; grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center; gap: 12px; width: 100%; text-align: left;
+  background: none; border: none; border-top: 1px solid var(--rd-line-xs);
+  padding: 13px 4px; cursor: pointer; color: inherit;
+}
+.rd-broadsheet .rb-ixrow:first-of-type { border-top: none; }
+.rd-broadsheet .rb-ixrow i { font-family: var(--rd-mono); font-style: normal; font-size: 9.5px; color: var(--rd-faint); }
+.rd-broadsheet .rb-ixrow .lb {
+  font-family: var(--rd-italic); font-style: italic; font-weight: 600;
+  font-size: 20px; line-height: 1.1; color: var(--rd-tx);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+}
+.rd-broadsheet .rb-ixrow .ct {
+  font-family: var(--rd-mono); font-size: 9.5px; color: var(--rd-faint);
+  display: inline-flex; align-items: center;
+}
+.rd-broadsheet .rb-ixrow:hover .lb { color: var(--rd-brass); }
+.rd-broadsheet .rb-ixrow.on .lb,
+.rd-broadsheet .rb-ixrow.on i { color: var(--rd-brass); }
+/* Selection is text + shape, never colour alone: the current room also carries a
+   folio marker on its leading edge. */
+.rd-broadsheet .rb-ixrow.on { position: relative; }
+.rd-broadsheet .rb-ixrow.on::before {
+  content: ""; position: absolute; left: -4px; top: 10px; bottom: 10px;
+  width: 2px; border-radius: 2px; background: var(--rd-brass);
+}
+.rd-broadsheet .rb-ixrow:disabled { opacity: .5; cursor: default; }
+.rd-broadsheet .rb-sheetpublish { width: 100%; justify-content: center; }
+
+/* While a Focus layer exists the ribbon is demoted, so an ordinary open work
+ * and Focus stay clearly different states and nothing behind the modal is
+ * reachable by pointer, keyboard or wheel. */
+.rd-broadsheet:has(.rd-readerview.focus) .rb-ribbon { z-index: 0; }
+
+/* ── Coarse-pointer floor for this layout's own controls ───────────────── */
+@media (max-width: 1024px) and (pointer: coarse), (max-width: 1024px) and (hover: none) {
+  .rd-broadsheet .rb-ixrow,
+  .rd-broadsheet .rb-alsoe,
+  .rd-broadsheet .rd-vtx { min-height: 44px; }
+}

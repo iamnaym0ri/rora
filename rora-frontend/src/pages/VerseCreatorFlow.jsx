@@ -36,6 +36,16 @@ import {
   channelHubLayoutLabel,
   isRegisteredChannelHubLayoutId,
 } from "../blocks/features/channel-hub/presentation/channelHubLayoutCatalog.js";
+// The Reader's own layout vocabulary. It is a SEPARATE namespace from the
+// Channel Hub's on purpose: the two recipes share the create-request field and
+// nothing else, and the server validates each against its own allowlist.
+import {
+  READER_CANONICAL_LAYOUT,
+  READER_LAYOUT_CATALOG,
+  READER_LAYOUT_RECIPE_KEY,
+  isRegisteredReaderLayoutId,
+  readerLayoutLabel,
+} from "../blocks/features/reader/presentation/readerLayoutCatalog.js";
 import "../index.css";
 
 const INTERNAL_TEMPLATE_KEY = "aesthetic_club";
@@ -563,6 +573,61 @@ function LayoutSelector({ value, onChange }) {
   );
 }
 
+// A Reader Verse's structural layout. Like the Channel Hub's, this is
+// ARRANGEMENT, not appearance: every layout keeps the same works, topics,
+// references, discussions, members, permissions and Design Studio styling —
+// only the shape of the archive changes. The server independently validates the
+// choice, so this control is an offer, never an authority.
+//
+// Native radios inside the cards keep the group to one tab stop with arrow-key
+// movement, a programmatic group name from the <legend>, and a real checked
+// state. Selection is stated in text and shape (the "Selected" word plus the
+// check glyph), never in colour alone.
+function ReaderLayoutSelector({ value, onChange }) {
+  return (
+    <fieldset className="vs-layoutGroup" data-testid="reader-layout-selector">
+      <legend className="vs-inlineHead">
+        <strong>Layout</strong>
+      </legend>
+      <p>
+        Layout is chosen when the Verse is created and changes the structure of the Reader.
+        Colours, type, and Reader surfaces remain editable in Design Studio.
+      </p>
+      <div className="vs-layoutGrid">
+        {READER_LAYOUT_CATALOG.map((entry) => {
+          const selected = value === entry.id;
+          return (
+            <label className="vs-layoutCard" key={entry.id} data-layout-id={entry.id}>
+              <input
+                type="radio"
+                name="reader-layout"
+                value={entry.id}
+                checked={selected}
+                onChange={() => onChange(entry.id)}
+              />
+              <span className="vs-layoutHead">
+                <strong>{entry.label}</strong>
+                <span className="vs-layoutMark" aria-hidden="true">{selected ? <Check size={12} /> : null}</span>
+              </span>
+              <span>{entry.summary}</span>
+              <span className="vs-layoutBullets">
+                {entry.highlights.map((line) => <span key={line}>{line}</span>)}
+              </span>
+              <span className="vs-layoutResponsive">
+                <span><b>Desktop</b> {entry.responsive.desktop}</span>
+                <span><b>Tablet</b> {entry.responsive.tablet}</span>
+                <span><b>Phone</b> {entry.responsive.phone}</span>
+              </span>
+              {entry.canonical ? <span className="vs-layoutDefault">Default</span> : null}
+              {selected ? <span className="vs-srOnly">Selected</span> : null}
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
 function BehaviorConfigurator({
   activeRecipe,
   activeVariant,
@@ -576,6 +641,8 @@ function BehaviorConfigurator({
   setBehaviorProfile,
   recipeLayout,
   setRecipeLayout,
+  readerLayout,
+  setReaderLayout,
 }) {
   if (!activeRecipe) return <div className="vs-callout">Choose a kind of place first.</div>;
   const variants = activeRecipe.variants || [];
@@ -629,6 +696,12 @@ function BehaviorConfigurator({
       {recipeKey === CHANNEL_HUB_LAYOUT_RECIPE_KEY ? (
         <section className="vs-block">
           <LayoutSelector value={recipeLayout} onChange={setRecipeLayout} />
+        </section>
+      ) : null}
+
+      {recipeKey === READER_LAYOUT_RECIPE_KEY ? (
+        <section className="vs-block">
+          <ReaderLayoutSelector value={readerLayout} onChange={setReaderLayout} />
         </section>
       ) : null}
 
@@ -1062,6 +1135,7 @@ function LaunchReview({
   livePreviewError,
   privacy,
   recipeLayout,
+  readerLayout,
   create,
   creating,
   error,
@@ -1075,10 +1149,14 @@ function LaunchReview({
       ? "Launches as one shared room with the selected member loop and owner setup tasks."
       : "Launches with a structured community shape and owner setup tasks.");
   const tasks = generated.firstRunTasks || livePreview?.summary?.firstRunTasks || [];
-  // Only a Channel Hub carries a layout; every other recipe shows no row at all.
+  // Only a Channel Hub or a Reader carries a layout; every other recipe shows no
+  // row at all. Each label comes from its OWN catalogue, so an id can never be
+  // named by the wrong recipe's vocabulary.
   const layoutLabel = activeRecipe?.key === CHANNEL_HUB_LAYOUT_RECIPE_KEY
     ? channelHubLayoutLabel(recipeLayout)
-    : null;
+    : activeRecipe?.key === READER_LAYOUT_RECIPE_KEY
+      ? readerLayoutLabel(readerLayout)
+      : null;
 
   return (
     <div className="vs-sectionStack">
@@ -1118,7 +1196,7 @@ function LaunchReview({
           <p>{activeStarter?.userFacingName || activeStarter?.label || "Selected setup"} continues in Command Panel.</p>
         </div>
         {layoutLabel ? (
-          <div className="vs-block" data-testid="channel-hub-layout-summary">
+          <div className="vs-block" data-testid="channel-hub-layout-summary" data-role="recipe-layout-summary">
             <h3>Layout</h3>
             <p>{layoutLabel}</p>
           </div>
@@ -1407,6 +1485,10 @@ export default function VerseCreatorFlow({ onClose }) {
   // arrangement, is reset the moment the chosen recipe is not Channel Hub, and
   // never reaches another recipe's payload.
   const [recipeLayout, setRecipeLayout] = useState(CHANNEL_HUB_CANONICAL_LAYOUT);
+  // Reader-only structural layout, kept in its OWN state beside the Channel
+  // Hub's. It defaults to the canonical Ink Archive, is reset the moment the
+  // chosen recipe is not Reader, and never reaches another recipe's payload.
+  const [readerLayout, setReaderLayout] = useState(READER_CANONICAL_LAYOUT);
   const [styleProfile, setStyleProfile] = useState("social_dark");
   const [designProfile, setDesignProfile] = useState({});
   const [behaviorProfile, setBehaviorProfile] = useState({
@@ -1470,8 +1552,10 @@ export default function VerseCreatorFlow({ onClose }) {
     setDesignProfile(getDefaultDesignProfile(nextRecipe, nextVariant));
     // Leaving Channel Hub discards the Channel Hub-only choice; returning to it
     // starts from the canonical default again. Either way the value can never
-    // leak into another recipe's create payload.
+    // leak into another recipe's create payload. The Reader's own choice follows
+    // exactly the same rule.
     setRecipeLayout(CHANNEL_HUB_CANONICAL_LAYOUT);
+    setReaderLayout(READER_CANONICAL_LAYOUT);
   }, []);
 
   useEffect(() => {
@@ -1544,6 +1628,12 @@ export default function VerseCreatorFlow({ onClose }) {
     ...(activeRecipe?.key === CHANNEL_HUB_LAYOUT_RECIPE_KEY && isRegisteredChannelHubLayoutId(recipeLayout)
       ? { recipeLayout }
       : {}),
+    // Reader-only, under the identical rule and through the SAME create-request
+    // field. The two are mutually exclusive by recipe, so only one can ever be
+    // present, and an unregistered local value is never sent.
+    ...(activeRecipe?.key === READER_LAYOUT_RECIPE_KEY && isRegisteredReaderLayoutId(readerLayout)
+      ? { recipeLayout: readerLayout }
+      : {}),
     ...(Object.keys(designProfile || {}).length ? { designProfile } : {}),
     chatRooms: [],
   }), [
@@ -1559,6 +1649,7 @@ export default function VerseCreatorFlow({ onClose }) {
     mode,
     name,
     privacy,
+    readerLayout,
     recipeLayout,
     singleRoom,
     slug,
@@ -1632,6 +1723,11 @@ export default function VerseCreatorFlow({ onClose }) {
         // the canonical arrangement and send the owner back to the choice.
         setError(err?.response?.data?.error || "That layout is not available. The default layout was restored.");
         setRecipeLayout(CHANNEL_HUB_CANONICAL_LAYOUT);
+        setStep(3);
+      } else if (typeof code === "string" && code.startsWith("reader_layout_")) {
+        // Same rule for the Reader's own layout authority.
+        setError(err?.response?.data?.error || "That layout is not available. The default layout was restored.");
+        setReaderLayout(READER_CANONICAL_LAYOUT);
         setStep(3);
       } else {
         setError(err?.response?.data?.error || "Something went wrong. Try again.");
@@ -1731,6 +1827,8 @@ export default function VerseCreatorFlow({ onClose }) {
             setBehaviorProfile={setBehaviorProfile}
             recipeLayout={recipeLayout}
             setRecipeLayout={setRecipeLayout}
+            readerLayout={readerLayout}
+            setReaderLayout={setReaderLayout}
           />
         </div>
       );
@@ -1776,6 +1874,7 @@ export default function VerseCreatorFlow({ onClose }) {
           livePreviewError={livePreviewError}
           privacy={privacy}
           recipeLayout={recipeLayout}
+          readerLayout={readerLayout}
           create={create}
           creating={creating}
           error={error}

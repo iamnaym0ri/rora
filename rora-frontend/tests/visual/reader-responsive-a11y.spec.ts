@@ -609,3 +609,62 @@ test.describe("Reader reduced motion", () => {
     await expect(page.locator(".rd-curator h1")).toBeVisible();
   });
 });
+
+/* ── R-11 closure: the canonical compact mast ────────────────────────────────
+ *
+ * The measured defect: at 390 and 320 the canonical mast kept the official Verse
+ * title and the action group on the SAME grid row. The `auto` action track took
+ * its max-content width, the `minmax(0, 1fr)` title track collapsed toward zero,
+ * and the two painted rectangles overlapped by 47px at 390 while five to six
+ * `.rd-nav` labels overflowed their own flex-shrunk pills.
+ *
+ * It is closed STRUCTURALLY in `verse-reader-ink-archive.css`: below 680px the
+ * mast composes as three stacked full-width rows — title, actions, then the nav
+ * scroller — and every control becomes `flex: none`. These two assertions are
+ * what keep it closed; they are deliberately measured from real rendered
+ * geometry rather than from the stylesheet.
+ */
+test.describe("Reader canonical mast (R-11)", () => {
+  for (const viewport of [{ name: "phone-390", width: 390, height: 844 }, { name: "phone-320", width: 320, height: 690 }]) {
+    test(`the title and action rectangles do not overlap at ${viewport.name}`, async ({ page }) => {
+      await openReader(page, { width: viewport.width, height: viewport.height }, "owner");
+      const geometry = await page.evaluate(() => {
+        const title = document.querySelector<HTMLElement>(".rd-chrome .nm");
+        const acts = document.querySelector<HTMLElement>(".rd-chrome .rd-mast-acts");
+        if (!title || !acts) return null;
+        const t = title.getBoundingClientRect();
+        const a = acts.getBoundingClientRect();
+        return {
+          title: { x: Math.round(t.x), y: Math.round(t.y), w: Math.round(t.width), h: Math.round(t.height) },
+          acts: { x: Math.round(a.x), y: Math.round(a.y), w: Math.round(a.width), h: Math.round(a.height) },
+          overlapX: Math.round(Math.max(0, Math.min(t.right, a.right) - Math.max(t.left, a.left))),
+          overlapY: Math.round(Math.max(0, Math.min(t.bottom, a.bottom) - Math.max(t.top, a.top))),
+        };
+      });
+      record({ kind: "r11-mast-overlap", viewport: viewport.name, geometry });
+      expect(geometry, "the canonical mast must render a title and an action group").not.toBeNull();
+      // Two rectangles intersect only if they overlap on BOTH axes.
+      expect(
+        Math.min(geometry!.overlapX, geometry!.overlapY),
+        `title/action overlap at ${viewport.name}`,
+      ).toBe(0);
+    });
+
+    test(`no mast control label is clipped at ${viewport.name}`, async ({ page }) => {
+      await openReader(page, { width: viewport.width, height: viewport.height }, "owner");
+      const clipped = await page.evaluate(() =>
+        Array.from(document.querySelectorAll<HTMLElement>(
+          ".rd-chrome .rd-nav button, .rd-chrome .rd-mastbtn, .rd-chrome .rd-iconbtn",
+        ))
+          .filter((el) => el.offsetParent !== null)
+          .map((el) => ({
+            label: (el.textContent || "").trim().slice(0, 24),
+            scrollWidth: el.scrollWidth,
+            clientWidth: el.clientWidth,
+          }))
+          .filter((row) => row.scrollWidth > row.clientWidth + 1));
+      record({ kind: "r11-mast-clip", viewport: viewport.name, clipped });
+      expect(clipped, `clipped mast controls at ${viewport.name}`).toEqual([]);
+    });
+  }
+});

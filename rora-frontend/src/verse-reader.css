@@ -276,63 +276,15 @@
  * Any element that genuinely needs a positioning context declares it itself. */
 .rd > * { z-index: 1; }
 
-/* ── Top mast ─────────────────────────────────────────────────────────────
+/* ── Mast control vocabulary (SHARED) ─────────────────────────────────────
  *
- * Desktop composition (owner direction §3.2):
- *
- *   [ OFFICIAL VERSE TITLE ]   [ Archive | References | Curator | Archived ]   [ New work | Share ]
- *
- * A three-track grid rather than a flex row with an `auto` spacer: the centre
- * track is optically centred in the mast's own content box no matter how wide
- * the title or the actions grow, and the outer tracks stay equal. Everything
- * sits on ONE vertical axis (`align-items: center` on the mast and on each
- * track).
- *
- * The mast is `position: sticky` but — since `.rd-scroll` now owns the scroll —
- * it is never actually inside the scrolling box, so its top can no longer move.
- * The declaration is kept as belt-and-braces for the composer/reading routes. */
-.rd-chrome {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 14px;
-  /* D-035 §4 — a recipe whose chrome would collide with the global Command
-   * launcher reserves space for it rather than re-creating the control. The
-   * launcher is a fixed 48px puck at `right: 16px` (44px at `right: 12px` on
-   * phones); the end padding is that footprint plus clearance, so no Reader
-   * control is ever painted underneath it. Changing the launcher's anchor in
-   * selfVerseCommandLauncher.css means changing this with it. */
-  padding: 14px 72px 14px 26px;
-  border-bottom: 1px solid var(--rd-line);
-  background: color-mix(in srgb, var(--rdz-mast-bg, var(--rd-panel)) 92%, transparent);
-  position: sticky;
-  top: 0;
-  z-index: 6;
-  backdrop-filter: blur(10px);
-  flex: none;
-}
-/* The official Verse title. It is now the dominant identity on the surface —
- * the body archive display name is deliberately smaller (see `.rd-mast h1`), so
- * the two never read as competing titles. */
-.rd-chrome .nm {
-  font-family: var(--rd-italic);
-  font-style: italic;
-  font-weight: 600;
-  font-size: var(--rd-verse-title-size);
-  line-height: 1.1;
-  color: var(--rdz-verse-title, var(--rd-tx));
-  min-width: 0;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  justify-self: start;
-}
-.rd-chrome .rd-mast-acts {
-  display: flex; align-items: center; gap: 10px;
-  justify-self: end; min-width: 0;
-}
-
-/* One interaction vocabulary for every mast control: own border, pill radius,
- * hover, focus, press and pending. `.rd-nav button` and `.rd-mastbtn` share it
- * so a nav tab and an action never look like two different systems. */
+ * The chrome CONTAINERS are layout-owned: the canonical three-track mast lives
+ * in `verse-reader-ink-archive.css`, the Reading Room's standing index head and
+ * dock bar in `verse-reader-reading-room.css`, the Broadsheet ribbon in
+ * `verse-reader-broadsheet.css`. What stays here is the one interaction
+ * vocabulary every chrome control shares: own border, pill radius, hover,
+ * focus, press and pending. `.rd-nav button` and `.rd-mastbtn` share it so a
+ * nav tab and an action never look like two different systems. */
 .rd-nav { display: flex; align-items: center; gap: 8px; justify-self: center; }
 .rd-nav button,
 .rd-mastbtn {
@@ -416,44 +368,36 @@
   scroll-padding-block: 12px;
 }
 
-/* Desktop Reader pages use ~95% of the available content width (owner
- * direction §3.5). The reading body keeps its own certified long-form measure
- * (`--rd-measure`) — only the archive composition widens. */
-.rd-page { padding: 34px 0 96px; width: 95%; max-width: 95%; margin: 0 auto; }
+/* The archive PAGE column and the canonical masthead are layout-owned; see
+ * `verse-reader-ink-archive.css` for `.rd-page` and `.rd-mast`. The alternative
+ * roots declare their own page column (`.ra-page`, `.rb-page`) and their own
+ * archive-identity band (`.ra-idband`, `.rb-idstrip`), each constructed from
+ * the SAME `--rd-verse-title-size` ramp × `--rd-archive-name-scale`, so the
+ * "archive display name ≤ official Verse title" relationship holds in all
+ * three by construction rather than by three sets of hand-kept clamps.
+ *
+ * The one exception is the LEGACY compatibility block (`verseReaderBlock.jsx`,
+ * the `OPEN_VERSE_READER` modal). It is not a Reader layout root and never
+ * becomes one, but it does render a `.rd-page` column of its own — so it keeps
+ * the exact geometry it had before the canonical sheet was extracted. */
+[data-reader-modal="true"] .rd-page { padding: 34px 0 96px; width: 95%; max-width: 95%; margin: 0 auto; }
+@media (max-width: 1024px) {
+  [data-reader-modal="true"] .rd-page { width: 94%; max-width: 94%; padding: 26px 0 84px; }
+}
+@media (max-width: 680px) {
+  [data-reader-modal="true"] .rd-page { width: 100%; max-width: 100%; padding: 18px 16px 96px; }
+}
+@media (max-width: 380px) {
+  [data-reader-modal="true"] .rd-page { padding: 14px 12px 88px; }
+}
 
-/* ── Masthead — the ARCHIVE DISPLAY NAME ─────────────────────────────────
- * Distinct from the official Verse name in the mast: this is archive content
- * the owner edits through "Edit archive identity", and it is deliberately the
- * SECOND voice on the page. See `--rd-archive-name-scale` for the size cap. */
-.rd-mast { padding-bottom: 24px; border-bottom: 1px solid var(--rd-line); margin-bottom: 30px; }
-.rd-mast .lbl {
+/* ── One editorial kicker, shared by every root ─────────────────────────── */
+.rd-kick {
   font-family: var(--rd-mono);
-  font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+  font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase;
   color: var(--rd-brass);
   display: inline-flex; align-items: center; gap: 7px;
-  margin-bottom: 14px;
 }
-.rd-mast .lbl::before { content: ""; width: 18px; height: 1px; background: var(--rd-brass); display: inline-block; }
-.rd-mast h1 {
-  font-family: var(--rdz-archive-name-font, var(--rd-italic));
-  font-style: italic; font-weight: 600;
-  font-size: calc(var(--rd-verse-title-size) * var(--rd-archive-name-scale));
-  line-height: 1.08; letter-spacing: -0.01em;
-  color: var(--rdz-archive-name-color, var(--rd-tx));
-  margin: 0 0 12px; max-width: 30ch;
-}
-.rd-mast .desc {
-  font-family: var(--rd-serif);
-  font-size: 17px; line-height: 1.5;
-  color: var(--rd-dim);
-  max-width: 62ch; margin: 0 0 16px; font-weight: 300;
-}
-.rd-mast .line {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  font-size: 13px; color: var(--rd-faint); margin: 0;
-}
-.rd-mast .line .sep { width: 3px; height: 3px; border-radius: 50%; background: var(--rd-faint); }
-.rd-mast .line b { color: var(--rd-dim); font-weight: 500; }
 
 /* ── Section header inside archive ──────────────────────────────────────── */
 .rd-sec { margin-bottom: 16px; display: flex; align-items: baseline; gap: 12px; }
@@ -810,12 +754,12 @@
  *
  * This is fixed chrome. Nothing here is, or becomes, a Studio coordinate. */
 .rd-setup {
-  /* Wider than the original 720px cap — six task cards at 316px read as a
-   * cramped two-column list on a desktop page — but still a PANEL: the 92% term
-   * keeps a visible gutter either side at the widths where 1020px would
-   * otherwise become a full-bleed band. */
-  inline-size: min(92%, 1020px);
-  margin: 0 auto 34px;
+  /* The panel's OWN width is layout-owned — the canonical page centres it at
+   * `min(92%, 1020px)` (see the Ink Archive sheet), while the alternatives place
+   * it inside a column that already has a gutter. What is shared is everything
+   * that makes it a panel rather than a band. */
+  inline-size: 100%;
+  margin: 0 0 34px;
   border: 1px solid rgba(194, 163, 94, 0.32);
   border-radius: 16px;
   background: var(--rd-panel);
@@ -1315,49 +1259,13 @@
 @media (prefers-reduced-motion: reduce) { .rd-skel-spin { animation: none; } }
 
 /* ── Reader expansion: profiles, notes, presence, discussion + longform ─── */
-/* Mast block-size. The mast is a plain fixed-height row of the shell (it is not
- * inside `.rd-scroll`), so raising it moves nothing else: the three grid tracks
- * stay centred on one Y axis and the scrollport below simply starts lower. */
-.rd-chrome { min-height: 104px; padding-top: 21px; padding-bottom: 21px; }
-/* Scroll without a scroll gutter: a visible bar on a chip rail is chrome that
- * competes with the chips themselves, and on a horizontal rail it eats block
- * size rather than inline size. Every chip stays in the tab order, so the
- * hidden overflow is still fully reachable by keyboard, wheel and touch. */
-.rd-nav { max-width: min(64vw, 760px); overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; padding: 3px; }
-.rd-nav::-webkit-scrollbar { width: 0; height: 0; display: none; }
-.rd-works-heading { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
-.rd-works-heading .rd-sec { flex: none; margin: 0; }
-/* ── The compact topic viewport (owner direction) ─────────────────────────
- * The rail is a WINDOW, not a track that consumes the rest of the header row:
- * it stops at a bounded inline size so roughly three topics past the pinned
- * "All" are visible at once and the rest are reached by horizontal scroll.
- * `flex: 0 1 auto` is what stops the flex row from stretching it back to the
- * full page width; the cap is what keeps the window compact once it has room. */
-.rd-works-heading .rd-topics {
-  flex: 0 1 auto; min-width: 0;
-  /* px, not rem: the shell scales the root font size per breakpoint, so a rem
-   * window silently changed size between 1440 and 1280 and dropped the third
-   * visible topic. */
-  inline-size: min(100%, 420px);
-}
-/* ONE intentional rule between the Featured spotlight and the Works header. */
-.rd-featured-region { margin: 0 0 30px; padding-bottom: 30px; border-bottom: 1px solid var(--rd-line); }
-/* The Featured heading carries the same editorial weight as Works, and its
- * marker participates in the heading instead of reading as metadata beside it. */
-.rd-feat-heading h2 { display: inline-flex; align-items: center; gap: 14px; }
-.rd-feat-heading .mk {
-  color: var(--rd-brass); display: inline-flex; align-items: center;
-  flex: none; margin-block-start: -0.06em;
-}
-/* An index row is a piece of editorial furniture, not a table row: it gets the
- * block size to seat a topic kicker, a display title, a real excerpt and its
- * lifecycle controls without any of them crowding the next. */
-.rd-work { min-height: 232px; padding: 38px 2px; gap: 13px; align-content: center; }
-/* The work index owns its own separation rhythm: one rule BETWEEN rows and
- * never a leading rule stacked under the section that precedes the list. */
+/* The canonical mast block-size, the nav scroller, the Works heading row, the
+ * Featured region rule and the canonical index-row density are all layout-owned
+ * geometry; they live in `verse-reader-ink-archive.css` under `.rd-ink`. What
+ * stays here is the index row's own separation rhythm, which every root shares:
+ * one rule BETWEEN rows and never a leading rule stacked under the section that
+ * precedes the list. */
 .rd-worklist > .rd-work:first-child { border-top: none; }
-.rd-work .excerpt { font-size: 15.5px; line-height: 1.65; }
-.rd-work .foot { margin-top: 3px; }
 
 /* ── Applying a filter ────────────────────────────────────────────────────
  * The index used to swap contents in a single frame: every title, kicker and
@@ -1379,8 +1287,6 @@
 .rd-worklist > .rd-work:nth-child(4) { animation-delay: .105s; }
 .rd-worklist > .rd-work:nth-child(5) { animation-delay: .14s; }
 .rd-worklist > .rd-work:nth-child(n + 6) { animation-delay: .175s; }
-/* The heading re-labels itself with the selection, so it moves with the list. */
-.rd-works-heading .rd-sec.major h2 { transition: color .16s; }
 .rd-profile-link { border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; width: auto; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; }
 .rd-profile-link:hover { color: var(--rd-brass); text-decoration-color: currentColor; }
 .rd-presence { display: inline-flex; align-items: center; gap: 5px; color: var(--rd-sage); }
@@ -1389,8 +1295,6 @@
 .rd-discussion-preview { border-left: 2px solid var(--rdz-discussion-line, var(--rd-line-s)); padding: 2px 0 2px 12px; color: var(--rdz-discussion-dim, var(--rd-dim)); max-width: min(72ch, 100%); min-width: 0; }
 .rd-discussion-preview p { margin: 2px 0; font-family: var(--rd-serif); font-size: 12.5px; line-height: 1.5; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .rd-discussion-preview b { color: var(--rdz-discussion-ink, var(--rd-tx)); font-weight: 500; }
-.rd-curator-notes-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(240px, 3fr); gap: 18px; align-items: stretch; }
-.rd-curator-notes-grid .rd-author { margin: 0; }
 /* ── Curator noteboard ────────────────────────────────────────────────────
  * A casual board pinned to the archive, not a diagnostics card. The whole
  * board is centred, the heading is set in the approved playful face, and the
@@ -1524,12 +1428,13 @@
  * control disappeared behind it (it stayed hit-testable only because the mast
  * is also made inert, which is precisely the invisible-but-clickable failure).
  *
- * The fix is to demote the mast for the duration, not to raise the layer
+ * The fix is to demote the chrome for the duration, not to raise the layer
  * higher inside a context that can never win. While a Focus layer exists the
- * mast drops below `.rd-scroll` and the archive's own scroll is frozen, so
- * there is exactly one scroll owner and nothing behind the modal can be
- * reached by pointer, keyboard or wheel. */
-.rd:has(.rd-readerview.focus) .rd-chrome { z-index: 0; }
+ * chrome drops below the scroll owner and the archive's own scroll is frozen,
+ * so there is exactly one scroll owner and nothing behind the modal can be
+ * reached by pointer, keyboard or wheel. Each layout sheet demotes ITS OWN
+ * chrome row (`.rd-chrome`, `.ra-topbar`/`.ra-index`/`.ra-dockbar`,
+ * `.rb-ribbon`); the frozen scroll owner is shared. */
 .rd:has(.rd-readerview.focus) .rd-scroll { overflow: hidden; }
 .rd-readerview.focus {
   position: fixed; inset: 0; z-index: 1200;
@@ -1614,7 +1519,6 @@
 
 /* ── Responsive — tablet landscape ──────────────────────────────────────── */
 @media (max-width: 1024px) {
-  .rd-page { width: 94%; max-width: 94%; padding: 26px 0 84px; }
   .rd-feat { grid-template-columns: minmax(0, 1fr); }
   .rd-author { padding: 22px 22px; gap: 18px 20px; }
   .rd-curator {
@@ -1630,39 +1534,8 @@
   .rd-curator .rd-cpfp { width: 120px; height: 120px; font-size: 48px; }
 }
 
-/* ── Responsive — tablet portrait ─────────────────────────────────────────
- * The mast recomposes to TWO rows so nothing is hidden, ellipsised or clipped:
- *   row 1 = official Verse title + actions
- *   row 2 = full-width nav with every section visible
- * The hierarchy from §3.2 is preserved — the official title still leads, the
- * nav is still one contiguous group, the actions are still trailing — but the
- * desktop row is not forced onto a narrow screen. Both rows inherit the mast's
- * reserved launcher gutter, so neither can sit under the puck. */
-@media (max-width: 900px) {
-  .rd-chrome {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "title actions" "nav nav";
-    row-gap: 11px;
-  }
-  .rd-chrome .nm { grid-area: title; }
-  .rd-chrome .rd-mast-acts { grid-area: actions; }
-  .rd-nav {
-    grid-area: nav; justify-self: stretch;
-    gap: 6px; flex-wrap: nowrap; overflow-x: auto;
-    padding-block: 3px; overscroll-behavior-x: contain;
-  }
-  .rd-nav::-webkit-scrollbar { display: none; }
-  .rd-nav button { flex: 1 1 auto; min-width: 0; justify-content: center; min-height: 40px; padding: 9px 10px; }
-}
-
 /* ── Responsive — phone ─────────────────────────────────────────────────── */
 @media (max-width: 680px) {
-  /* Phone launcher footprint: 44px puck at `right: 12px`. */
-  .rd-chrome { padding: 10px 68px 10px 16px; gap: 9px; }
-  /* Phone/tablet keep sensible safe margins — "95%" is a desktop target, not a
-   * requirement to make phone content touch the glass. */
-  .rd-page { width: 100%; max-width: 100%; padding: 18px 16px 96px; }
-  .rd-mast .desc { font-size: 16px; }
   .rd-feat { grid-template-columns: 1fr; }
   .rd-featc { padding: 20px 20px 18px; }
   .rd-guide-grid { grid-template-columns: 1fr; }
@@ -1685,9 +1558,10 @@
   .rd-workfile-remove { min-height: 44px; }
   .rd-workfile-pick .pick { display: none; }
   .rd-offline { padding: 9px 16px; }
+  .rd-busystrip { padding: 9px 16px; }
   /* The identity relationship is preserved, not abandoned: both sides still
-   * read the same ramp, so the archive name stays the smaller voice. */
-  .rd-chrome .nm { font-size: 22px; }
+   * read the same ramp, so the archive name stays the smaller voice. Each
+   * layout root re-declares this ramp for its own chrome. */
   .rd { --rd-verse-title-size: 22px; }
 
   /* The curator card stacks: picture over identity, then bio, actions, stats. */
@@ -1712,9 +1586,7 @@
 
   /* Setup keeps every task, but on phone it opens on request so the archive
    * itself is reachable within the first viewport. */
-  /* The desktop panel keeps a gutter either side; on phone the page already
-   * supplies one, so a second inset would only narrow the checklist. */
-  .rd-setup { inline-size: 100%; margin-bottom: 22px; padding: 14px 15px; }
+  .rd-setup { margin-bottom: 22px; padding: 14px 15px; }
   .rd-setup .steps-toggle { display: inline-flex; align-items: center; }
   .rd-setup .rd-tasks { display: none; }
   .rd-setup.is-open .rd-tasks { display: grid; }
@@ -1722,13 +1594,11 @@
 }
 
 /* ── Responsive — 320 / deep zoom ─────────────────────────────────────────
- * At the narrowest certified frame the mast title is allowed to wrap to two
- * lines rather than ellipsing a legitimate Verse name away to nothing. */
+ * At the narrowest certified frame the chrome title is allowed to wrap to two
+ * lines rather than ellipsing a legitimate Verse name away to nothing. Each
+ * layout sheet applies that rule to its own title element. */
 @media (max-width: 380px) {
   .rd { --rd-verse-title-size: 20px; }
-  .rd-chrome { padding: 9px 62px 9px 12px; }
-  .rd-chrome .nm { font-size: 20px; white-space: normal; overflow-wrap: anywhere; }
-  .rd-page { padding: 14px 12px 88px; }
   .rd-nav button, .rd-mastbtn { padding: 9px 12px; font-size: 12.5px; }
   .rd-sec.major h2 { font-size: 27px; }
 }
@@ -1771,12 +1641,7 @@
 }
 
 @media (max-width: 900px) {
-  .rd-curator-notes-grid { grid-template-columns: 1fr; }
   .rd-note-board { min-block-size: 200px; }
-  .rd-works-heading { align-items: stretch; flex-direction: column; }
-  /* Stacked under the heading the rail may use the full column, but it stays a
-   * bounded, explicitly scrollable window rather than a wrapping chip cloud. */
-  .rd-works-heading .rd-topics { inline-size: 100%; }
   .rd-readerview, .rd-readerview.paper, .rd-readerview.focus { width: 100%; }
   /* One line for seven controls needs a line to put them on. Below this width
    * the toolbar wraps rather than overflowing the sheet, and the leading/trailing
@@ -1791,3 +1656,160 @@
   .rd-comment-compose { grid-template-columns: 1fr; }
   .rd-page-turner { flex-wrap: wrap; }
 }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   SHARED PRIMITIVES ADDED FOR MULTI-LAYOUT PLACEMENT
+
+   Everything below is recipe-shared vocabulary that more than one layout root
+   renders. None of it is a Design Studio coordinate: each rule reads the SAME
+   `--rdz-*` roles the canonical arrangement reads, with the same per-role
+   accepted literal as its fallback, so an unbound archive is byte-identical to
+   today in every root and a bound one repaints identically in all three.
+   ═════════════════════════════════════════════════════════════════════════ */
+
+/* ── Busy strip ───────────────────────────────────────────────────────────
+ * The alternatives resolve identity before content, so the arrival of the
+ * archive itself is stated as one bounded status row rather than as an empty
+ * canvas. Canonical keeps its screen-reader-only live region and renders none. */
+.rd-busystrip {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 22px; font-size: 12.5px; color: var(--rd-tx);
+  background: var(--rd-brass-soft); border-bottom: 1px solid var(--rd-line);
+  flex: none;
+}
+.rd-busystrip svg { flex: none; color: var(--rd-brass); }
+
+/* ── Topic navigation, column orientation ────────────────────────────────
+ * The SAME semantic control set as `.rd-topics`, in a bounded, LABELLED
+ * vertical scrollport. It is the standing index the Reading Room keeps beside
+ * its canvas and the list both alternatives put inside their index sheet.
+ * Selection stays text + shape (`aria-pressed`, a filled bed and a check
+ * glyph), never colour alone, exactly as the horizontal rail does. */
+.rd-vtopics {
+  padding: 11px 10px;
+  border: 1px solid var(--rdz-topicrail-line, var(--rd-line));
+  border-radius: 14px;
+  background: var(--rdz-topicrail-bed, var(--rd-elev));
+  display: flex; flex-direction: column; min-height: 0; min-width: 0;
+}
+.rd-vtopics-h {
+  font-family: var(--rd-mono); font-size: 9px; letter-spacing: .2em;
+  text-transform: uppercase; margin-bottom: 8px;
+  color: var(--rdz-topicrail-dim, var(--rd-faint));
+}
+/* A DELIBERATE, bounded, labelled scrollport — the one additional scroll owner
+ * the Reading Room's index column is allowed. `overscroll-behavior` keeps the
+ * canvas behind it from being dragged when the list reaches an end. */
+.rd-vtopics-list {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: 1px;
+  overflow-y: auto; max-height: 224px;
+  overscroll-behavior: contain; min-width: 0;
+}
+.rd-vtopics-list > li { min-width: 0; display: flex; }
+.rd-vtx {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; text-align: left; background: none;
+  border: 1px solid transparent; border-radius: 8px;
+  padding: 7px 9px; cursor: pointer;
+  font-family: var(--rd-ui); font-size: 13px;
+  color: var(--rdz-topicrail-dim, var(--rd-dim)); min-width: 0;
+  transition: color .14s, background-color .14s, border-color .14s;
+}
+.rd-vtx .lb { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.rd-vtx .ct { font-family: var(--rd-mono); font-size: 10px; flex: none; }
+.rd-vtx:hover {
+  color: var(--rdz-topicrail-ink, var(--rd-tx));
+  border-color: var(--rdz-topicrail-line, var(--rd-line));
+}
+.rd-vtx.on {
+  background: var(--rdz-topicrail-sel, var(--rd-brass));
+  border-color: var(--rdz-topicrail-sel, var(--rd-brass));
+  color: var(--rdz-topicrail-sel-ink, var(--rd-brass-ink));
+  font-weight: 600;
+}
+.rd-vtx.on .lb::before { content: "✓ "; font-size: 11px; }
+/* A clipping bed: the ring is pulled inside so a focused topic at either end of
+ * the scrollport can never have its ring cut by the port edge. */
+.rd-vtopics :where(button):focus-visible { outline-offset: -2px; }
+.rd-vtopics-list { scroll-padding-block: 6px; }
+@media (prefers-reduced-motion: reduce) { .rd-vtx { transition: none; } }
+
+/* ── Compact curator entry ────────────────────────────────────────────────
+ * The SAME destination as the curator card's name control, expressed as one
+ * ruled row for the Reading Room's index footer. */
+.rd-curmini {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  background: none; border: 1px solid var(--rd-line); border-radius: 12px;
+  padding: 9px 10px; cursor: pointer; text-align: left;
+  color: var(--rd-dim); transition: border-color .14s, color .14s;
+}
+.rd-curmini:hover { border-color: var(--rd-line-s); color: var(--rd-tx); }
+.rd-curmini .av {
+  width: 34px; height: 34px; border-radius: 50%; flex: none; overflow: hidden;
+  display: grid; place-items: center;
+  background: var(--rdz-curator-avatar-bed, var(--rd-brass-soft));
+  color: var(--rdz-curator-ink, var(--rd-brass));
+  font-family: var(--rd-italic); font-style: italic; font-weight: 600; font-size: 15px;
+}
+.rd-curmini .av img { width: 100%; height: 100%; object-fit: cover; }
+.rd-curmini .who { min-width: 0; flex: 1 1 auto; display: grid; }
+.rd-curmini .r {
+  font-family: var(--rd-mono); font-size: 8.5px; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--rd-faint);
+}
+.rd-curmini .n {
+  font-family: var(--rd-italic); font-style: italic; font-size: 16px; line-height: 1.1;
+  color: var(--rd-tx);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.rd-curmini > svg { flex: none; }
+@media (prefers-reduced-motion: reduce) { .rd-curmini { transition: none; } }
+
+/* ── Index sheet — the SAME `ReaderDialog` contract, side-anchored ────────
+ * Both alternatives summon their destination index through `ReaderDialog`, so
+ * the sheet inherits the one modal contract already certified for every Reader
+ * overlay: a real dialog role with an accessible name, contained Tab/Shift+Tab,
+ * safe Escape, an inert background and exact trigger restoration. Only the
+ * geometry differs, and only through this class. */
+.rd-note-scrim:has(.rd-sheet) { padding: 0; place-items: stretch; }
+.rd-note.rd-sheet {
+  width: min(348px, 88%); max-width: none;
+  max-height: 100%; height: 100%;
+  border-radius: 0; margin: 0;
+  animation: rd-sheet-in .2s cubic-bezier(.22, .61, .36, 1);
+}
+.rd-note.rd-sheet.at-start { margin-right: auto; border-right: 1px solid var(--rd-line-s); border-left: none; }
+.rd-note.rd-sheet.at-end { margin-left: auto; border-left: 1px solid var(--rd-line-s); border-right: none; }
+.rd-note.rd-sheet .rd-note-head { flex: none; }
+.rd-note.rd-sheet .rd-note-body { flex: 1 1 auto; min-height: 0; overscroll-behavior: contain; }
+@keyframes rd-sheet-in { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+.rd-note.rd-sheet.at-end { animation-name: rd-sheet-in-end; }
+@keyframes rd-sheet-in-end { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  /* Removed, not shortened. */
+  .rd-note.rd-sheet, .rd-note.rd-sheet.at-end { animation: none; }
+}
+@media (max-width: 680px) {
+  .rd-note.rd-sheet { width: min(320px, 92%); }
+}
+
+/* ── Column-ruled index rows (Broadsheet catalogue) ──────────────────────
+ * The SAME normalized work and the SAME action meanings as every other index
+ * row; only the density changes, and the excerpt clamps rather than pushing the
+ * column. */
+.rd-work.col { padding: 16px 0; gap: 7px; min-height: 0; align-content: start; }
+.rd-work.col .rd-work-open { font-size: 20px; }
+.rd-work.col .excerpt {
+  font-size: 13.5px; line-height: 1.5; max-width: none;
+  display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
+.rd-work.col .foot { font-size: 11.5px; margin-top: 0; }
+.rd-work.col .rd-discussion-preview p { font-size: 12px; }
+
+/* ── Layout-unavailable surface ──────────────────────────────────────────
+ * The typed fail-closed state for a stored layout this build does not register.
+ * It reuses the shared empty-state primitive, so it can neither fabricate
+ * archive content nor reveal a stored value. */
+.rd-layout-unavailable .rd-page { padding: 46px 24px; width: 100%; max-width: 720px; margin: 0 auto; }

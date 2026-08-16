@@ -195,6 +195,23 @@ export type ReaderMockOptions = {
    */
   worksOverride?: Array<Record<string, unknown>>;
   notesOverride?: Array<{ id: string; text: string; createdAt: string }>;
+  /**
+   * The structural layout the server projects on the canonical Verse bootstrap
+   * (`recipeState.layoutKey`). `undefined` omits the coordinate entirely, which
+   * is what every Reader Verse created before layout selection existed looks
+   * like — the client must resolve that to canonical Ink Archive. Any other
+   * value is projected verbatim so the fixed registry, and only the registry,
+   * decides whether it names a real root.
+   */
+  layoutKey?: string | null;
+  /**
+   * The resolved Design Studio presentation the server projects for a BOUND
+   * recipe instance (`recipeState.presentation.surfaces`). Absent means UNBOUND,
+   * which is what every archive without an exact frozen contract binding looks
+   * like — the recipe emits no `--rdz-*` at all and renders its accepted
+   * literals untouched.
+   */
+  presentationSurfaces?: Record<string, Record<string, unknown>> | null;
 };
 
 const never = new Promise<void>(() => {});
@@ -248,7 +265,19 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
   await page.route(`**/verses/${VERSE_ID}/recipeState`, (route: Route) =>
     route.fulfill({
       status: 200, contentType: "application/json",
-      body: JSON.stringify({ recipe_state: { setup_tasks: [], reads: [], latest_message_at: [], pins: [], dismissed_suggestions: [] } }),
+      body: JSON.stringify({
+        recipe_state: {
+          setup_tasks: [], reads: [], latest_message_at: [], pins: [], dismissed_suggestions: [],
+          // Omitted unless the scenario asks for one — an absent coordinate is
+          // exactly what a pre-existing Reader Verse projects.
+          ...(options.layoutKey === undefined ? {} : { layoutKey: options.layoutKey }),
+          ...(options.presentationSurfaces === undefined
+            ? {}
+            : { presentation: options.presentationSurfaces === null
+              ? null
+              : { surfaces: options.presentationSurfaces } }),
+        },
+      }),
     }));
 
   await page.route(`**/verses/${VERSE_ID}/reader/runtime`, async (route: Route) => {

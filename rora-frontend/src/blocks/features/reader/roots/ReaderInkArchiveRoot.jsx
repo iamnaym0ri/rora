@@ -1,0 +1,365 @@
+// READER LAYOUT — "Ink Archive" (reader.layout.ink_archive.v1).
+//
+// The CANONICAL arrangement and the compatibility default: every Reader Verse
+// created before layout selection existed resolves here, and nothing about its
+// composition is redesigned by this pass. The placement below was lifted
+// verbatim out of `readerArchiveBlock.jsx` — the three-track mast, the ~95%
+// page canvas, the identity → setup → curator/notes → Featured → Works reading
+// order, and the four destination pages — so a canonical archive renders exactly
+// what it rendered before the host existed.
+//
+// The ONE deliberate change is the bounded R-11 parity correction: at ≤680px the
+// mast now composes as a title row above a separate control row, and every mast
+// control keeps intrinsic width. That lives entirely in
+// `verse-reader-ink-archive.css`; desktop and tablet geometry is untouched.
+//
+// This root owns no transport, cache, timer, draft, permission or normalization.
+// It receives the already-authorized grouped model from `ReaderArchiveHost`.
+
+import {
+  Archive, Bookmark, Library, ListFilter, Loader2, PenLine, Share2, Star, User,
+} from "lucide-react";
+
+import ReaderComposer from "../ReaderComposer.jsx";
+import ReaderReferenceShelf from "../ReaderReferenceShelf.jsx";
+import ReaderView from "../ReaderView.jsx";
+import {
+  OfflineStrip, ReaderCuratorCard, ReaderCuratorPage, ReaderFatal, ReaderFeaturedCard,
+  ReaderNoteBoard, ReaderNotice, ReaderSetupPanel, ReaderTopicIndex, ReaderWorkRow,
+  ReaderWorksIndex,
+} from "../parts/ReaderParts.jsx";
+
+// The four Reader sections, in their fixed reading order. `Curator` replaced
+// `About` everywhere in this pass; the legacy `section=about` URL still resolves
+// (readerRuntimeModel.canonicalReaderSection) but is never written back.
+const READER_SECTIONS = [
+  { key: "archive", label: "Archive" },
+  { key: "saved", label: "Saved" },
+  { key: "references", label: "References" },
+  { key: "curator", label: "Curator" },
+];
+
+export const INK_ARCHIVE_FOCUS_RECOVERY = "#rd-main";
+
+export default function ReaderInkArchiveRoot({
+  server, semantic, presentation, actions, derived, identity,
+  paperMode, setPaperMode, resolvedDesignStyle, focusRefs, overlays, ui,
+  setupOpen, onToggleSetupOpen, workRowCtx,
+}) {
+  const {
+    works, archivedWorks, savedWorks, resources, loading, paging, nextCursor,
+    archivedCursor, archivedPaging, resourceCursor, resourcesPaging,
+    error, worksError, resourcesError, online,
+  } = server;
+  const { capabilities, topicPresets, setupTasks } = semantic;
+  const { nav, activeWork, compose, draft, draftError, pending, discussion, setupVisible, toast, notice } = presentation;
+  const {
+    featured, topics, filteredWorks, attachedResources, stats, countsKnown, referenceCountKnown,
+    worksState, resourcesState, archivedState, worksPending, fatal, activeMutationPending,
+  } = derived;
+  const { verseTitle, archiveTitle, archiveDescription, curator, notes } = identity;
+
+  const focusMain = () => {
+    const node = focusRefs.mainRef.current;
+    if (node) { node.focus(); node.scrollIntoView({ block: "start" }); }
+  };
+
+  // The mast: official Verse title far left, sections centred, actions far
+  // right, everything on one vertical axis. The decorative mark beside the
+  // title is gone — the title itself is now the identity.
+  const renderChrome = () => (
+    <div className="rd-chrome">
+      <span className="nm" title={verseTitle}>{verseTitle}</span>
+      <nav className="rd-nav" aria-label="Reader sections">
+        {[
+          ...READER_SECTIONS,
+          ...(capabilities.canManageWorks ? [{ key: "archived", label: "Archived" }] : []),
+        ].map((section) => (
+          <button key={section.key} type="button" className={nav.section === section.key ? "on" : ""}
+            aria-current={nav.section === section.key ? "page" : undefined}
+            onClick={() => actions.setSection(section.key)}>{section.label}</button>
+        ))}
+        <button type="button" className={!capabilities.canEditOwnProfile ? "is-muted" : ""}
+          disabled={!capabilities.canEditOwnProfile}
+          title={!capabilities.canEditOwnProfile ? "Your Reader profile is the curator profile." : undefined}
+          onClick={() => actions.openProfile(server.runtime?.viewer?.subaccountId)}>
+          <User size={13} aria-hidden="true" /> Profile
+        </button>
+      </nav>
+      <div className="rd-mast-acts">
+        {capabilities.canManageWorks ? (
+          <button type="button" className="rd-mastbtn primary" onClick={() => actions.beginCompose(null)}>
+            <PenLine size={14} strokeWidth={1.9} aria-hidden="true" /> New work
+          </button>
+        ) : null}
+        <button type="button" className="rd-mastbtn" onClick={actions.shareArchive}>
+          <Share2 size={14} strokeWidth={1.8} aria-hidden="true" /> Share
+        </button>
+      </div>
+    </div>
+  );
+
+  const renderSetup = () => {
+    if (!capabilities.canManageWorks || !setupVisible || !setupTasks.length) return null;
+    // Setup truth is derived from canonical state, so it must not be shown
+    // while that state is still arriving.
+    if (worksState === "loading" || resourcesState === "loading") return null;
+    const complete = setupTasks.filter((task) => task.done).length;
+    if (complete === setupTasks.length) return null;
+    return (
+      // A bounded onboarding PANEL, not a full-width band: the width cap and the
+      // centred task grid live in the layout sheet so no screenshot resolution
+      // is hard-coded here.
+      <ReaderSetupPanel
+        setupTasks={setupTasks}
+        open={setupOpen}
+        onToggleOpen={onToggleSetupOpen}
+        onDismiss={() => actions.setSetupVisible(false)}
+        onActivate={actions.activateSetupTask}
+      />
+    );
+  };
+
+  const renderTopicRail = () => (
+    <ReaderTopicIndex
+      topics={topics}
+      totalCount={works.length}
+      activeTopic={nav.topic}
+      onSelect={actions.setTopic}
+      orient="row"
+    />
+  );
+
+  // The Featured spotlight. It sits ABOVE the Works heading/rail so the archive
+  // reads Curator → Featured → the full index, and its heading carries the same
+  // editorial weight as Works rather than a mono metadata kicker.
+  //
+  // The topic rail filters the INDEX, not the spotlight. Featuring a work is a
+  // standing curatorial statement about the archive as a whole; a reader
+  // narrowing the index to one topic has not withdrawn it.
+  const renderFeatured = () => {
+    if (!featured.length) return null;
+    const shown = featured.slice(0, 4);
+    return (
+      <section className="rd-block rd-featured-region" data-role="featured" aria-labelledby="rd-featured-title">
+        <div className="rd-sec major rd-feat-heading">
+          <h2 id="rd-featured-title">
+            <span className="mk" aria-hidden="true"><Star size={26} fill="currentColor" strokeWidth={1.3} /></span>
+            Featured
+          </h2>
+        </div>
+        <div className={`rd-feat${shown.length === 1 ? " solo" : ""}`}>
+          {shown.map((work) => (
+            <ReaderFeaturedCard key={work.id} work={work} onOpen={actions.openWork} />
+          ))}
+        </div>
+      </section>
+    );
+  };
+
+  const renderWorksIndex = () => (
+    <ReaderWorksIndex
+      works={filteredWorks}
+      state={worksState}
+      errorMessage={worksError}
+      ctx={workRowCtx}
+      topic={nav.topic}
+      onClearTopic={() => actions.setTopic("all")}
+      onCompose={() => actions.beginCompose(null)}
+      nextCursor={nextCursor}
+      paging={paging}
+      onLoadMore={actions.loadMore}
+    />
+  );
+
+  const renderHome = () => (
+    <>
+      <header className="rd-mast" data-role="masthead">
+        <div className="lbl"><Library size={12} aria-hidden="true" /> {ui.recipeLabel || "Reader"} · {ui.surfaceLabel || "Archive"}</div>
+        <h1>{archiveTitle}</h1><p className="desc">{archiveDescription}</p>
+        <p className="line">
+          <b>{curator.displayName}</b><span className="sep" aria-hidden="true" />
+          <span>{countsKnown ? `${stats.works} works loaded` : "Counting works…"}</span>
+          <span className="sep" aria-hidden="true" /><span>{countsKnown ? `${stats.topics} topics loaded` : "Counting topics…"}</span>
+          <span className="sep" aria-hidden="true" /><span>{referenceCountKnown ? `${stats.references} references loaded` : "Counting references…"}</span>
+        </p>
+      </header>
+      {renderSetup()}
+      {/* Curator card, then References, then the full-width Works index. The
+          profile/reference region sits ABOVE Works so the works list can span
+          the whole content width beneath it. */}
+      <div className="rd-block rd-curator-notes-grid">
+        <ReaderCuratorCard
+          identity={identity}
+          capabilities={capabilities}
+          actions={actions}
+          stats={stats}
+          countsKnown={countsKnown}
+          referenceCountKnown={referenceCountKnown}
+        />
+        <ReaderNoteBoard notes={notes} canEditNotes={capabilities.canEditNotes} onEdit={actions.openIdentityEditor} />
+      </div>
+      {/* Owner-intended reading order: Curator + Notes, then the Featured
+          spotlight, then the Works heading/rail and the full index. Feature-first
+          SERVER ordering inside the works projection is untouched. */}
+      {renderFeatured()}
+      <div className="rd-block" data-role="works-index">
+        <div className="rd-works-heading">
+          <div className="rd-sec major">
+            <h2>{nav.topic === "all" ? "Works" : topics.find((topic) => topic.topicKey === nav.topic)?.topic || "Works"}</h2>
+            {nav.topic !== "all" ? <button type="button" className="more" onClick={() => actions.setTopic("all")}>
+              <ListFilter size={13} aria-hidden="true" /> Clear filter
+            </button> : null}
+          </div>
+          {renderTopicRail()}
+        </div>
+        {/* Keyed on the topic so React replaces the subtree rather than
+            reconciling row-by-row. */}
+        <div className="rd-worklist" key={nav.topic} data-role="worklist">{renderWorksIndex()}</div>
+      </div>
+    </>
+  );
+
+  const renderCurator = () => (
+    <div className="rd-block">
+      <ReaderCuratorPage
+        identity={identity}
+        capabilities={capabilities}
+        actions={actions}
+        stats={stats}
+        countsKnown={countsKnown}
+        referenceCountKnown={referenceCountKnown}
+      />
+    </div>
+  );
+
+  const renderReferences = () => <>
+    <header className="rd-mast"><div className="lbl"><Library size={12} aria-hidden="true" /> Reference Shelf</div><h1>References</h1>
+      <p className="desc">PDFs, source links, files, and notes. Access remains governed by Resource Core.</p></header>
+    <ReaderReferenceShelf resources={resources} state={resourcesState} errorMessage={resourcesError}
+      onRetry={actions.retryResources} retrying={pending.retryResources === true}
+      canManage={capabilities.canManageReferences}
+      onOpenResource={actions.openResource} onAddReference={actions.openAddReference} />
+    {resourceCursor ? (
+      <div className="rd-cactions">
+        <button type="button" className="rd-btn" disabled={resourcesPaging} aria-busy={resourcesPaging || undefined}
+          onClick={actions.loadMoreResources}>
+          {resourcesPaging ? <Loader2 size={14} className="rd-skel-spin" aria-hidden="true" /> : null}
+          {resourcesPaging ? "Loading more references…" : "Load more references"}
+        </button>
+      </div>
+    ) : null}
+  </>;
+
+  const renderArchived = () => <>
+    <header className="rd-mast"><div className="lbl"><Archive size={12} aria-hidden="true" /> Owner archive</div><h1>Archived works</h1>
+      <p className="desc">Soft-archived works are hidden from the published archive and can be restored after current checks pass.</p></header>
+    <div className="rd-block">
+      {/* The list carries h3 work titles, so it needs its own section heading
+          for the level ladder to stay unbroken under the h1 above. */}
+      <div className="rd-sec"><h2>Archived works</h2></div>
+      <div className="rd-worklist">
+        <ReaderWorksIndex
+          works={archivedWorks}
+          state={archivedState}
+          errorMessage={worksError}
+          ctx={workRowCtx}
+          topic="all"
+          archived
+          emptyKind="archived"
+          skeletonRows={2}
+          nextCursor={archivedCursor}
+          paging={archivedPaging}
+          onLoadMore={actions.loadMoreArchived}
+          renderRows={(rows) => rows.map((work) => (
+            <ReaderWorkRow key={work.id} work={work} ctx={workRowCtx} archived />
+          ))}
+        />
+      </div>
+    </div>
+  </>;
+
+  const renderSaved = () => <>
+    <header className="rd-mast"><div className="lbl"><Bookmark size={12} aria-hidden="true" /> Your shelf</div><h1>Saved works</h1>
+      <p className="desc">Works you saved from this Reader. Archived or inaccessible work is omitted.</p></header>
+    <div className="rd-block">
+      <div className="rd-sec"><h2>Saved works</h2></div>
+      <div className="rd-worklist">
+        {savedWorks.length ? savedWorks.map((work) => <ReaderWorkRow key={work.id} work={work} ctx={workRowCtx} />)
+          : <div className="rd-empty"><div className="ei" aria-hidden="true"><Bookmark size={22} /></div>
+            <h3>No saved works</h3><p>Save a work from the archive or reading view to keep it here.</p></div>}
+      </div>
+    </div>
+  </>;
+
+  const renderBody = () => {
+    if (compose) {
+      return (
+        <ReaderComposer mode={compose.mode} draft={draft} topicPresets={topicPresets} resources={resources}
+          busy={pending.save === true} offline={!online} error={draftError} onChange={actions.setDraft}
+          onCancel={actions.closeCompose} onSubmit={actions.saveDraft} />
+      );
+    }
+    if (activeWork) {
+      return (
+        <ReaderView work={activeWork} resources={attachedResources}
+          resourcesLoading={resourcesState === "loading"} onBack={actions.closeWork}
+          onShare={activeWork.archivedAt ? null : actions.shareWork} onOpenResource={actions.openResource}
+          paperMode={paperMode} onTogglePaper={setPaperMode}
+          onEdit={capabilities.canManageWorks ? actions.beginCompose : null}
+          onArchive={capabilities.canManageWorks ? actions.requestArchive : null}
+          onRestore={capabilities.canManageWorks ? actions.requestRestore : null}
+          onOpenProfile={actions.openProfile}
+          onToggleSave={actions.toggleSave}
+          savePending={pending[`save-work:${activeWork.id}`] === true}
+          discussion={discussion}
+          onDiscussionChange={(text) => actions.setDiscussion({ ...discussion, text })}
+          onDiscussionSubmit={actions.postDiscussion}
+          onDiscussionReply={(replyTo) => actions.setDiscussion({ ...discussion, replyTo })}
+          onDiscussionMore={() => actions.fetchDiscussion(activeWork.id, discussion.cursor, true)}
+          mutationPending={activeMutationPending} />
+      );
+    }
+    if (fatal) {
+      return <ReaderFatal message={error} onRetry={actions.retryAll} retrying={pending.retryAll === true} />;
+    }
+    if (nav.section === "references") return renderReferences();
+    if (nav.section === "saved") return renderSaved();
+    if (nav.section === "curator") return renderCurator();
+    if (nav.section === "archived") return renderArchived();
+    return renderHome();
+  };
+
+  return (
+    <section className="rd rd-ink" data-recipe="reader" data-reader-surface="true"
+      data-reader-layout="ink_archive"
+      data-works-state={worksState} data-resources-state={resourcesState}
+      // The recipe's own semantic projection. `recipeState.presentation` is
+      // null for every unbound archive, so the style is null and the accepted
+      // presentation renders untouched. A BOUND archive is marked in the DOM so
+      // "bound and clean" is observable and never mistaken for unbound.
+      data-design-bound={resolvedDesignStyle ? "true" : undefined}
+      style={resolvedDesignStyle || undefined}>
+      <a className="rd-skip" href="#rd-main" onClick={(event) => { event.preventDefault(); focusMain(); }}>
+        Skip to the archive
+      </a>
+      {renderChrome()}
+      {!online ? <OfflineStrip /> : null}
+      <div className="rd-scroll">
+        {/* The Verse shell's one_region stack renders no landmark of its own,
+            so Reader owns the single main landmark for this route. */}
+        <main className="rd-page" id="rd-main" ref={focusRefs.mainRef} tabIndex={-1} aria-busy={loading || undefined}>
+          <div className="rd-live" role="status" aria-live="polite">
+            {worksPending ? "Loading the archive…" : ""}
+          </div>
+          <ReaderNotice notice={notice} onDismiss={actions.clearNotice} />
+          {renderBody()}
+        </main>
+      </div>
+
+      {toast ? <div className="rd-toast" role="status">{toast}</div> : null}
+
+      {overlays}
+    </section>
+  );
+}

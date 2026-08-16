@@ -1,1494 +1,1134 @@
-Reader Recipe — Alternative Layouts Deep Recon Brief
+Reader Alternative Layouts — Production Implementation + Creator Integration
 
-Execution key: reader_alternative_layouts_deep_frontend_recon
-Executor: Codex Sol 5.6
-Mode: read-only investigation, live rendering, measurement, and evidence capture
-Recipe: editorial_journal.reader · recipe version 1
-Purpose: produce the authoritative design-input packet for two genuinely different Reader layouts
-Implementation status: no alternative-layout implementation is authorized by this brief
-Downstream consumers: Claude Design, then Claude Code Opus 5
+Execution key: reader_alternative_layouts_production_implementation_v1
+Recommended executor: Claude Code Opus 5
+Execution mode: one continuous run with internal checkpoints; continue automatically after a green checkpoint and stop only for a real architectural contradiction, unsafe migration requirement, or irreconcilable test failure
+Recipe: editorial_journal.reader/1
+Work type: frontend-heavy production implementation plus one narrowly bounded Creator/create-path persistence adapter
+Target outcome: three selectable Reader layouts—canonical Ink Archive, Reading Room, and Broadsheet—running on the same Reader runtime and selectable when an actual Reader Verse is created
 
-0. Assignment
+0. Start here: mandatory source packet
 
-Perform a complete, source-grounded recon of the current polished Reader recipe at every supported viewport and meaningful product state. Reduce the recipe to its semantic regions, runtime authorities, reusable presentation primitives, layout-owned geometry, responsive adaptations, visual system, Design Studio projection, accessibility behavior, and real Creator/runtime selection seams.
+Read these files completely before editing anything:
 
-The output must be detailed enough that Claude Design can create two structurally different layouts without guessing, removing capability, duplicating logic, weakening authority, or accidentally designing a skin instead of a layout.
+READER_ALTERNATIVE_LAYOUTS_BLUEPRINT.md
 
-This is not a redesign and not an implementation pass. Do not change Reader production code, backend logic, contracts, Design Studio, Creator, migrations, bindings, or live data. The only permitted writes are the recon report and its evidence directory.
+Reader Layout A - Reading Room (standalone).html
 
-The recon is successful when it answers, with exact source and browser evidence:
+Reader Layout B - Broadsheet (standalone).html
 
-What the Reader can do today.
+the current Reader deep-recon report and its logical-blocker closure report
 
-Which module owns every behavior and every durable field.
+the latest Reader stabilization, polish, Design Studio integration, binding, and certification reports
 
-Which presentation pieces may be moved, wrapped, or recomposed.
+the Channel Hub alternative-layout implementation report and its Creator-selector follow-up report
 
-Which pieces must remain singular and behaviorally unchanged.
+current Creator, recipe-instance creation, runtime projection, and Channel Hub layout-selection source/tests
 
-What changes at desktop, tablet, phone, and 200% zoom.
+the frozen Reader Design Studio descriptor, preset catalogue, token projection, preview catalogue, control catalogue, binding policy, and associated tests
 
-What the frozen Reader Shape Contract and Design Studio currently control.
+AGENTS.md and the current Variant Layer architecture/decision documents
 
-How every future layout can consume the same 12 semantic appearance values.
+The supplied blueprint is the composition and behavior specification. The two HTML files are interactive, inspectable design specifications. Open and inspect them at all included frames and states; do not copy their bundled implementation into production.
 
-How a future Creator selection can persist a Reader layout without turning Design Studio into a layout selector.
+Authority order
 
-What the two future design blueprints must specify before implementation is safe.
+When sources disagree, resolve them in this order:
 
-1. Product intent
+current production authority, privacy, persistence, Resource Core, and Reader runtime contracts;
 
-Reader is the polished editorial/publishing Self Verse. Its defining experience is not merely a list of posts. It combines:
+the post-closure Reader logical truth and frozen Design Studio contract;
 
-an archive identity and official Verse mast;
+this execution brief;
 
-an owner/curator presence with notes and favourites;
+READER_ALTERNATIVE_LAYOUTS_BLUEPRINT.md;
 
-topic browsing and a featured-first publication index;
+the two standalone HTML design specifications;
 
-long-form works with a dedicated reading canvas, pages, and Focus mode;
+old reports, captures, and prose.
 
-references and attached Resource Core work files;
+Do not turn a stale report into production truth. Record every name mapping discovered during recon.
 
-saved works and compact Verse-local member profiles;
+1. Required result
 
-bounded live-reading presence;
+Implement the two supplied alternatives as real layouts of the existing Reader recipe:
 
-optional work discussions;
+Order
 
-owner composition/editing and work lifecycle controls;
+Layout
 
-sharing for the archive and individual works;
+Target identifier
 
-recipe-specific Design Studio appearance controls.
+Role
 
-The canonical polished arrangement is authoritative as the baseline layout, not as the only possible arrangement. The two future alternatives may reorder and reframe semantic regions, but they may not become weaker Readers.
+1
 
-The future layout set must prove that one recipe, one runtime, one authority model, and one frozen appearance contract can support multiple high-quality arrangements.
+Ink Archive
 
-1.1 What “two different layouts” means
+reader.layout.ink_archive.v1
 
-A valid alternative must change meaningful composition and interaction flow, for example:
+current canonical layout and compatibility default
 
-hierarchy and first viewport emphasis;
+2
 
-location and form of primary navigation;
+Reading Room
 
-relationship among archive identity, curator, notes, featured work, topic rail, and works;
+reader.layout.reading_room.v1
 
-reading-entry flow and work discovery;
+persistent editorial index plus reading-room spread
 
-desktop region topology and responsive recomposition;
+3
 
-placement and presentation of saved/profile/references/archived destinations.
+Broadsheet
 
-A different background, font, radius, card style, spacing tweak, or reordered CSS grid with the same visual hierarchy is not a different layout.
+reader.layout.broadsheet.v1
 
-The alternatives must still expose all sanctioned capabilities and all required states. A design may move a lower-priority feature into a drawer, sheet, tab, popover, overlay, or secondary route, but it may not silently remove it.
+publication-led stage plus summoned index
 
-2. Current truths to verify, not blindly assume
+The identifiers above are the intended public identifiers. Confirm they do not collide with shipped identifiers before freezing them in code. If the repository already contains an authoritative canonical Reader layout identifier, reuse it and document the mapping; do not create a duplicate alias.
 
-The following are the latest known facts from the completed Reader work. Reconcile each against the current repository and record any drift. Executable source and active tests win over old prose.
+At completion:
 
-Concern
+all existing Reader Verses with no layout value still render canonical Ink Archive without a data rewrite;
 
-Latest known truth to verify
+Creator displays the three Reader layout choices only when the Reader recipe is selected;
 
-Recipe identity
+creating a real Reader Verse with Reading Room or Broadsheet persists that choice atomically;
 
-editorial_journal.reader, version 1
+reload, deep links, back/forward navigation, Design Studio Apply, and subsequent sessions keep the chosen layout;
 
-Production presentation
+every layout consumes the same Reader data, actions, permissions, routes, drafts, files, discussions, presence, profiles, and Design Studio appearance envelope;
 
-one polished canonical Reader arrangement
+no layout is selectable inside Design Studio;
 
-Runtime
+Channel Hub selection and every non-Reader recipe remain behaviorally unchanged;
 
-one Reader runtime/model and one canonical publication authority
+unknown stored layout identifiers fail closed to a typed unavailable state, never silently repair to canonical.
 
-Current main destinations
+This is not three Reader recipes and not three copies of Reader. It is one recipe, one runtime, one semantic model, and three presentation roots.
 
-Archive, Saved, References, Curator, Archived, own Profile
+2. Architectural invariants
 
-Work states
+2.1 Exactly one runtime
 
-featured-first index, open work, compose/edit, archived handling, attachment presentation
+There must be exactly one mount of the canonical Reader runtime above layout resolution:
 
-Reading
+one useReaderRuntime;
 
-one semantic article body, measured page flow, Previous/Next and keyboard navigation, Focus mode
+one request coordinator;
 
-Participation
+one normalization path;
 
-compact member profile, saves, curator favourites, notes, active-reading presence, optional discussion
+one Verse-keyed draft store;
 
-Resource path
+one abort/generation model;
 
-Resource Core-backed work files/attachments; safe text import; permission-gated open
+one presence heartbeat;
 
-Design Studio
+one supplementary refresh timer;
 
-exact active Reader successor, 12 semantic coordinates, eight declared surfaces, six presets
+one Reader paging/focus controller;
 
-Apply convergence
+one discussion controller;
 
-accepted/replayed Apply closes Studio and reloads the exact current deep Verse URL once
+one Resource/file authority path;
 
-Layout selection
+one SelfVerseCommandLauncher owned by the Verse shell.
 
-Reader has no certified multi-layout catalogue yet; inspect the current Channel Hub precedent
+No layout root may fetch, poll, normalize, authorize, persist, cache, or infer permissions.
 
-Do not preserve a known fact merely because it appears here. Confirm its exact identifier, owner, behavior, bounds, and current source path.
+2.2 Stable root contract
 
-3. Authority order
+Resolve the runtime and presentation model once, then pass every root the same grouped contract, equivalent to:
 
-Use this evidence order whenever sources conflict:
+{
+  server,
+  semantic,
+  presentation,
+  actions,
+  paperMode,
+  setPaperMode,
+  resolvedDesignStyle,
+  focusRefs
+}
 
-Current executable source and database/RPC contracts.
+Use the repository's actual names. The important rule is ownership: roots receive already-authorized state and emit existing actions. They do not introduce a second action bus, DOM-event protocol, or layout-specific normalization layer.
 
-Active frontend/backend tests and current production registries.
+2.3 Static layout registry
 
-Current Variant Layer decisions and recipe specifications.
+Use a static Reader layout registry. Stored data may select only a known literal key; it must never become a dynamic import path.
 
-The latest Reader closure, Design Studio, binding, and fleet reports.
+absent layout key   → canonical Ink Archive
+known layout key    → corresponding static root
+unknown layout key  → typed Reader layout unavailable surface
 
-Older Reader recon and historical implementation reports.
+Unknown must not silently fall back, self-heal, or mutate storage.
 
-Owner screenshots as visual evidence of a real state, not architectural authority.
+2.4 Same semantic URL and history
 
-Never use archived prose to override current code. Record audit drift instead.
+All three roots preserve the existing coordinates and history seal:
 
-3.1 Mandatory source families
+section in the sanctioned Reader section vocabulary;
 
-Locate and read the exact current paths rather than assuming the historical filenames still exist:
+topic;
 
-AGENTS.md and all applicable repository-local agent instructions;
+work;
 
-Variant Layer context, blueprint, decisions, recipe identity, and presentation authority documents;
+exact work-to-archive return;
 
-Reader core spec, current active Shape Contract documents/modules, hashes, preset catalog, preview catalog, token projection, and production registry entries;
+reload and deep-link truth;
 
-the latest Reader logical closure, frontend stabilization, participation/discussion, UI closeout, work-file upload, Design Studio certification, binding/default-policy, and fleet reports;
+back/forward behavior;
 
-Reader entry selection in verseNav, Verse, recipe state/bootstrap, runtime provider, runtime model, adapters, transports, commands, and share helpers;
+dirty-draft protection.
 
-every current Reader production component and stylesheet;
+Index sheets, local dock states, Paper/Ink, and similar presentational states remain local and must not become new URL coordinates.
 
-profile, saved-work, presence, notes, favourites, discussion, Resource Core, and work-mutation authorities used by Reader;
+2.5 Design Studio stays appearance-only
 
-current Creator layout selection code and the completed Channel Hub layout catalogue, selection validation, persistence, projection, and layout-root registry;
+Reader layout selection belongs to Creator/recipe-instance configuration. Do not add a layout dropdown, layout coordinate, spacing coordinate, or visibility toggle to Design Studio.
 
-all active Reader frontend/backend/browser tests and fixture harnesses;
+All layouts must consume the existing frozen Reader appearance contract exactly. The active frozen hash is expected to remain:
 
-the global command launcher and Design Studio host only where they interact with Reader geometry or lifecycle.
+sha256:bee5d89ae4206f2cd0b6fd4e3d9fa35899dedcab15ea22b06f1ca30f76442d25
 
-The report must list the exact files actually read. If a referenced document is missing or moved, report the pointer drift and identify the active authority.
+Confirm it from repository truth. If implementation appears to require changing that hash or adding a coordinate, stop and report the contradiction. Alternative placement is not a reason to version the appearance contract.
 
-4. Hard scope boundary
+2.6 No capability drift
 
-4.1 Permitted
+Do not add or remove Reader fields, permissions, endpoints, workflows, states, or product abilities. In particular, preserve:
 
-read source, docs, tests, migrations, and reports;
+archive identity and curator identity as separate things;
 
-run read-only source searches and static analysis;
+ordinary member profiles and saved-work lists;
 
-run existing tests and production builds;
-
-run existing fixture-only Reader browser harnesses;
-
-render the current Reader locally at required viewports;
-
-capture screenshots, computed styles, DOM measurements, focus journeys, and request counts;
-
-create one report and one evidence directory;
-
-identify defects, test gaps, and future implementation seams;
-
-recommend two high-level layout opportunity axes without designing the layouts.
-
-4.2 Forbidden
-
-production Reader implementation edits;
-
-backend or database changes;
-
-Shape Contract edits, successor creation, re-freezing, hash changes, or registry edits;
-
-Design Studio control, preview, preset, copy, runtime, or token changes;
-
-Creator changes or a temporary production selector;
-
-binding, sealing, unbinding, rotation, suspension, migration application, deployment, commit, push, or live mutation;
-
-local storage, query strings, browser role flags, or fixture switches presented as a future durable layout authority;
-
-a second Reader runtime, data adapter, route model, profile service, discussion system, save store, presence store, or Resource path;
-
-changing tests to make an observed defect disappear.
-
-4.3 Dirty worktree discipline
-
-The worktree may already contain owner work. Before doing anything:
-
-capture branch, HEAD, and git status --short;
-
-classify dirty paths by likely owner/scope;
-
-never reset, clean, stash, rebase, broadly checkout, or overwrite unrelated evidence;
-
-use unique ports and evidence paths;
-
-list every file written by the recon;
-
-do not alter a dirty source file even if it contains an obvious defect—record it.
-
-5. Deliverables
-
-Create:
-
-docs/reports/self-verse-variant-layer/layouts/reader-alternative-layouts-deep-recon-report.md
-
-docs/reports/self-verse-variant-layer/layouts/reader-alternative-layouts-recon-evidence/
-
-The evidence directory should contain only useful, indexed evidence: screenshots, a compact measurement ledger, computed-style or region data, focus/request ledgers, and test output summaries. Do not dump uncontrolled browser traces or duplicate historical evidence.
-
-The final report must follow the structure in §22 and end with one exact readiness verdict from §23.
-
-6. Continuous execution with internal checkpoints
-
-Run this as one continuous recon. Pause only for a genuine authority or environment blocker. Do not pause merely because one internal pass finishes.
-
-Checkpoint A — baseline and authority
-
-Before browser capture, prove:
-
-exact Reader recipe identity and active production entry path;
-
-canonical current layout root and runtime owner;
-
-current Shape Contract identity/hash and binding/default policy;
-
-known dirty-path ownership;
-
-no source mutation is required to gather evidence.
-
-If the current Reader cannot be rendered without changing production source, stop with a precise blocker. Do not build a substitute Reader.
-
-Checkpoint B — complete topology and reuse boundary
-
-Before making design recommendations, complete:
-
-exact component census;
-
-semantic region map;
-
-route/section/state topology;
-
-reader/writer/request graph;
-
-component classification;
-
-CSS/token ownership map;
-
-singular global/overlay authorities.
-
-Every production component relevant to layout must have an owner and a reuse classification.
-
-Checkpoint C — browser and responsive truth
-
-Before declaring design readiness, render and measure all required targets and state families. Confirm that screenshots use the same semantic content/identity while only viewport or state changes.
-
-Checkpoint D — Variant Layer and future selection seam
-
-Before final verdict, reconcile:
-
-the 12-coordinate Reader appearance contract;
-
-all surface previews and presets;
-
-current token consumers;
-
-layout invariants;
-
-the Channel Hub real-Verse layout selection precedent;
-
-the smallest future Reader selection architecture.
-
-Checkpoint E — handoff completeness
-
-The report is not complete until Claude Design could answer “what may move, what must stay, what must appear, and how every breakpoint behaves” without opening the repo for basic facts.
-
-7. Canonical render and route topology
-
-Trace the real path from entering a Reader Verse to every presentation state. Include exact modules and state coordinates.
-
-At minimum map:
-
-Verse navigation / recipe selection
-  → Reader host
-    → runtime/model/controllers
-      → canonical Reader layout root
-        → top mast and section navigation
-        → Archive/home composition
-        → Saved
-        → References
-        → Curator
-        → Archived
-        → own Profile
-        → open Work
-        → Focus mode
-        → Compose / Edit work
-        → profile overlay for self/other
-        → notes editor / setup / confirmation surfaces
-        → discussion and reply presentation
-
-Answer precisely:
-
-Is section navigation local state, URL state, query state, or runtime state?
-
-Which deep links survive reload?
-
-What opens as an in-layout surface versus a portal/overlay?
-
-Which route owns browser history and focus restoration?
-
-Does open Work replace the archive composition or overlay it?
-
-Which layout regions remain mounted during section/work transitions?
-
-Where do loading, stale, offline, denial, unavailable, and tombstone states render?
-
-Which behavior is provided by global Verse infrastructure rather than Reader?
-
-Produce one compact topology diagram and one exact route/state table.
-
-8. Complete semantic surface catalog
-
-Inventory every meaningful production surface. Do not stop at the Archive screenshot.
-
-8.1 Required page and surface families
-
-Family
-
-Required recon coverage
-
-Top mast/chrome
-
-official Verse name, primary destinations, owner actions, profile entry, share, command launcher relationship, sticky/scroll behavior
-
-Archive identity
-
-display name, description, creator/count metadata, long/absent values
-
-Setup/recommendations
-
-incomplete, nearly complete, dismissed, owner-only, narrow layouts
-
-Curator + Notes
-
-populated/empty bio, avatar fallback, notes empty/one/maximum, owner edit actions, favourites relationship
-
-Works heading/topic rail
-
-default, selected topic, long labels, many topics, horizontal scroll, empty filtered result
-
-Featured work
-
-image/text/file variations if supported, presence/save/discussion signals, long title/abstract
-
-Work index
-
-feature-first order, ordinary rows, archived/private/member states, discussion preview, active viewers, save state
-
-Saved
-
-populated, empty, inaccessible/archived saved item omission, deep-link behavior
-
-References
-
-all supported Resource types, empty, long labels, permission badges, open failures
-
-Curator page
-
-bio/links absent and populated, favourites 0–3, owner actions, responsive composition
-
-Archived
-
-empty and populated, restore/control authority if present
-
-Member profile
-
-self/other, avatar present/absent, bio/links absent/populated, saved works, permission and failure states
-
-Work detail
-
-title/deck/metadata/body, attachments, active viewers, save/share/owner controls, discussion disabled/empty/populated
-
-Reading pages
-
-short work, long work, exact page count, Previous/Next, keyboard/wheel/touch behavior, Paper/Ink if still present
-
-Focus mode
-
-entry, exit, background inertness, all controls reachable, phone behavior, reduced motion
-
-Composer/editor
-
-create/edit, file select/import, attachments, visibility, discussion decision, validation, dirty guard, success/failure/retry
-
-Share flows
-
-archive and work, Web Share, clipboard fallback, cancellation/failure copy
-
-Global typed states
-
-initial loading, refresh/stale, offline, recoverable error, permanent denial, unavailable, empty Verse
-
-For every surface list:
-
-component and CSS owner;
-
-source of data;
-
-viewer visibility;
-
-actions and server authority;
-
-current placement;
-
-scroll owner;
-
-responsive adaptation;
-
-whether it is reusable unchanged, reusable with a placement API, or layout-owned;
-
-Design Studio coordinates consumed;
-
-absence behavior;
-
-content bounds and overflow rules.
-
-9. Component census and reuse classification
-
-Create an exact census of meaningful production components/modules. Do not inflate the count with icons, and do not hide major leaf components inside a vague “Reader component” row.
-
-Classify each as exactly one primary type:
-
-Classification
-
-Meaning
-
-LOGIC_AUTHORITY
-
-runtime, controller, adapter, transport, serializer, request ledger, or semantic navigation that layouts must share
-
-GLOBAL_PRIMITIVE
-
-command launcher, Design Studio host, global portal/focus owner; never cloned by a layout
-
-RECIPE_OVERLAY_PRIMITIVE
-
-Reader profile/editor/dialog surface that remains singular above layout roots
-
-REUSABLE_UNCHANGED
-
-may be placed in any layout without behavioral or markup changes
-
-REUSABLE_WITH_PLACEMENT_API
-
-behavior stays singular, but a thin placement/variant/slot API may be required
-
-RESPONSIVE_ADAPTER
-
-compact navigation, sheet, or alternate presentation of the same semantic state
-
-CANONICAL_LAYOUT_OWNED
-
-current arrangement/root geometry; future alternatives should not inherit it accidentally
-
-PRESENTATION_LEAF
-
-safe visual leaf that can be reused or restyled within certified semantics
-
-FIXTURE_ONLY
-
-must never ship in production or become an authority
-
-For each component answer:
-
-Can both future layouts reuse it?
-
-Does it contain hidden layout assumptions?
-
-Does it read contexts/controllers directly?
-
-Would moving it remount a controller, refetch data, lose draft state, or break focus?
-
-What is the smallest safe seam: slot, variant prop, portal target, CSS region, or wrapper?
-
-Which props/state identities must stay stable across layout changes?
-
-Explicitly identify any component that currently mixes logic and placement enough to pressure implementation into duplication.
-
-10. Runtime, data, and authority graph
-
-Alternative layouts must be presentation variants of the same Reader, not three Reader products. Map all runtime and durable authorities.
-
-10.1 Required domains
-
-Verse recipe identity and bootstrap;
-
-Reader work fetch/projection/pagination;
-
-work create/edit/archive/feature and concurrency/idempotency;
-
-topic derivation/filtering;
-
-owner/curator identity and profile projection;
-
-member profile projection/editing;
-
-saved works;
-
-curator favourites;
+live presence semantics;
 
 notes;
 
-active-reading presence and refresh cadence;
+references and files through Resource Core;
 
-discussion enablement, previews, roots, replies, moderation, and pagination;
+work visibility/lifecycle;
 
-Resource Core work-file upload/import/open/attachment lifecycle;
+fixed-at-publication discussion choice;
 
-setup task truth;
+discussion bounds, replies, moderation descriptors, and paging;
 
-archive/work sharing;
+composer validation and upload retry behavior;
 
-Design Studio semantic presentation values;
+Ink, Paper, Focus, and measured pagination;
 
-layout selection, once added later.
+owner/member/denial boundaries;
 
-10.2 Required graphs
+existing automatic Reader Design Studio binding policy.
 
-Produce:
+R-02 writer convergence and R-03 legacy compatibility work remain outside this execution unless current repository truth shows they were already closed. Do not expand this layout pass to solve them.
 
-one reader graph for Archive bootstrap;
+3. Bounded persistence and Creator topology
 
-one writer graph for every mutating action;
+This is frontend-heavy work, but actual Creator selection requires a narrow server seam. Reuse the proven Channel Hub pattern and generalize it by recipe rather than copying it.
 
-one request-count ledger per major surface/action;
+3.1 Creation flow
 
-one viewer/role/authority matrix;
+Creator recipe selection
+  → recipe-aware Reader layout catalogue
+  → selected literal layout id
+  → existing create request field / builder configuration
+  → server validates layout against selected recipe+version
+  → same atomic recipe-instance creation
+  → runtime_flags.reader.layoutId
+  → generic recipeState.layoutKey projection
+  → Reader static registry
+  → exactly one presentation root
 
-one durable field ownership table.
+The repository may use different request names. Reuse the existing Channel Hub request envelope where possible, and record the exact mapping. Do not create a Reader-only HTTP endpoint.
 
-For every request identify trigger, endpoint/service, bounds, cache owner, late-response handling, refresh behavior, and whether changing layouts may remount it.
+3.2 Durable home
 
-Prove or flag:
+Persist the Reader layout identifier inside the existing recipe-instance JSONB/configuration structure, expected as:
 
-no per-work presence, discussion, profile, or Resource N+1;
+runtime_flags.reader.layoutId
 
-no duplicate Archive fetch caused by two layout regions;
+Project it through the existing generic runtime surface, expected as:
 
-no second profile/save/discussion writer;
+recipeState.layoutKey
 
-no owner controls derived from client role labels;
+Use current shipped names if they differ. No new table, column, index, policy, grant, or migration is expected or authorized. If repository recon proves this cannot be done atomically without a migration, stop at Checkpoint A and explain why.
 
-no layout value mixed into profile/content metadata;
+3.3 Validation rules
 
-no raw storage URL/path becoming presentation state;
+The server must:
 
-no controller identity loss when a responsive region moves.
+derive the selected recipe and version from the canonical creation flow;
 
-This pass does not fix logic defects. Classify any discovered defect and explain whether it blocks design or only later implementation.
+accept only the three exact Reader identifiers for editorial_journal.reader/1;
 
-11. Visual-system inventory
+default an omitted Reader layout selection to canonical;
 
-Capture the current polished Reader visual language as roles, not as a screenshot description.
+reject a Reader layout id for Channel Hub or any other recipe;
 
-11.1 Required inventory
+reject a Channel Hub layout id for Reader;
 
-all Reader-owned CSS files and their responsibility;
+reject unknown ids with a typed public-safe error;
 
-outer compatibility/global CSS affecting Reader;
+store the selected id in the same transaction as instance creation;
 
-token sources and fallback literals;
+return/project the selected id without a second writer or client repair;
 
-background/surface/text/accent/status roles;
+preserve automatic Reader Design Studio default binding behavior independently of layout choice.
 
-all font families and role assignments;
+Do not auto-seal a new instance as part of layout selection unless the existing approved global binding policy already does so. Do not alter binding lifecycle policy in this pass.
 
-exact typography scale at every target;
+3.4 Creator UI
 
-spacing scale and max-width rules;
+Add a bounded layout step/section to the current Creator only when Reader is selected. This is not Creator V2 redesign work.
 
-border/radius/shadow language;
+The selector must include:
 
-icon and control treatment;
+Ink Archive first and selected by default;
 
-focus rings;
+Reading Room second;
 
-motion durations/easing;
+Broadsheet third;
 
-reduced-motion behavior;
+a desktop/tablet/phone preview or concise responsive summary for each;
 
-scrollbars and overscroll behavior;
+clear selection state beyond color;
 
-sticky/fixed/portal z-index ownership;
+keyboard and coarse-pointer operation;
 
-image/artwork aspect-ratio and object-fit rules;
+the chosen layout in the final review summary;
 
-paper/ink reading modes if still active;
+reset to canonical if the user changes from Reader to another recipe;
 
-mobile touch floors.
+exact preservation when navigating backward/forward within the Creator draft.
 
-Use computed browser values for representative nodes at 1440, 768, and 390. Source literals alone are insufficient where variables, clamps, inheritance, or Design Studio tokens intervene.
+Use this user-facing explanation:
 
-11.2 Separate identity from arrangement
+Layout is chosen when the Verse is created and changes the structure of the Reader. Colours, type, and Reader surfaces remain editable in Design Studio.
 
-The report must distinguish:
+Use thumbnails captured from the supplied specifications at 1440 in the populated owner state with annotations off, or produce equivalent repository-native thumbnails. Do not ship the standalone HTML files or their scripts in the production bundle.
 
-recipe identity: editorial hierarchy, long-form legibility, approved type roles, restrained surfaces, focus style, status vocabulary;
+4. Production component topology
 
-canonical arrangement: current header, section order, grid, region positions, rail widths, max-widths;
+The intended topology is:
 
-Design Studio appearance: the 12 sanctioned semantic values;
+Verse shell
+└─ ReaderArchiveHost
+   ├─ one Reader runtime
+   ├─ frozen Design Studio style resolution
+   ├─ Reader layout resolution
+   ├─ shared global overlays and focus refs
+   └─ exactly one root
+      ├─ ReaderInkArchiveRoot
+      ├─ ReaderReadingRoomRoot
+      └─ ReaderBroadsheetRoot
 
-responsive adaptation: current legitimate topology changes;
+Names are directional; conform to repository conventions.
 
-content: names, bios, works, notes, resources, comments;
+4.1 Reuse classification
 
-authority: permissions and lifecycle, never visual design.
+Unit
 
-Claude Design must know what it may reinterpret and what would turn Reader into a different recipe.
+Required treatment
 
-12. Responsive and layout behavior
+Reader runtime/model/work normalization
 
-Render these exact targets:
+reuse unchanged above layout selection
+
+Design Studio token projection
+
+reuse unchanged
+
+Reader view/paging/Focus/presence/discussion
+
+reuse unchanged or placement wrapper only
+
+Reader composer
+
+placement wrapper only; fields, validation, uploads, retry, discussion choice unchanged
+
+Reference shelf
+
+placement wrapper only
+
+Reader dialog
+
+reuse unchanged for all modal surfaces and compact index sheets
+
+Work actions and normalized work shape
+
+reuse unchanged
+
+Topic navigation
+
+one shared primitive supporting row/column placement
+
+Curator, stats, notes, setup, profile, failures, skeletons
+
+shared primitives, placement wrappers only
+
+Canonical Reader placement
+
+extract into canonical root without redesign
+
+Alternative roots
+
+new presentation roots only
+
+Legacy compatibility Reader block/raw note scrim
+
+forbidden as a layout root
+
+4.2 CSS isolation
+
+Split or layer Reader styling so that:
+
+shared tokens, primitives, dialogs, Focus, a11y, and reading behavior remain shared;
+
+canonical-only geometry is scoped to the canonical root;
+
+Reading Room selectors are scoped to its root;
+
+Broadsheet selectors are scoped to its root;
+
+no alternative selector changes canonical computed styles;
+
+no root emits a second global token layer;
+
+reduced motion, Paper mode, high zoom, focus rings, and coarse-pointer floors work in every root.
+
+Do not copy the standalone HTML CSS wholesale. Port its composition into production classes and existing tokens.
+
+5. Layout A — Reading Room implementation contract
+
+Identifier: reader.layout.reading_room.v1
+Thesis: orientation before consumption
+
+Desktop
+
+A standing editorial index owns the left edge.
+
+The index contains official Verse identity, sanctioned Reader rooms with folio/count treatment, the complete topic vocabulary, and curator access.
+
+The canvas is the sole normal scroll owner.
+
+The main spread keeps archive identity, setup, Featured, and Works in the primary column.
+
+Curator dossier, noteboard, and references occupy a persistent context column where width permits.
+
+Opening a Work swaps the canvas while the index remains; all reading, paging, Paper/Ink, Focus, files, references, presence, and discussion stay the shared primitive.
+
+Certified geometry
 
 Target
 
-Required purpose
+Required composition
 
 1440
 
-full desktop composition
+300px index; 34px canvas gutters; 1fr + 340px spread; 34px gap; Featured 2-up; Works list
 
 1280
 
-desktop compression without topology change
+276px index; 1fr + 306px; 28px gap; Featured 1-up with preview
 
 1024
 
-landscape tablet / narrow desktop boundary
+238px index; single canvas column; context becomes a 2-up band after Works
 
 768
 
-portrait tablet recomposition
+index becomes a modal left sheet; 56px identity row; single column; context 2-up
 
 390
 
-mainstream phone
+identity row carries only official title with launcher reserve; bottom dock provides Index, location, and creation/share actions; context stacks
 
 320
 
-minimum phone stress case
+same phone model; 12px page gutters; title may wrap to two lines
 
 200% zoom
 
-WCAG reflow and effective narrow layout
+phone composition; no horizontal document scroll
 
-For each target record:
+The bounded topic list is a deliberate labelled scrollport. Aside from it and sanctioned modal/sheet bodies, there is one normal scroll owner.
 
-visible regions and their order;
+Destination placement
 
-hidden/collapsed/moved regions and replacement affordances;
+Archive: identity → setup → Featured shelf → Works; contextual column/band.
 
-navigation form;
+Saved: the shared Works index primitive with Saved-specific empty copy.
 
-layout columns/rows and measured widths;
+References: full shared reference shelf; compact/context preview may remain present.
 
-scroll containers and chaining;
+Curator: full shared curator page.
 
-sticky/fixed elements;
+Archived: read-only index with existing restore actions for authorized owner.
 
-modal/sheet behavior;
+Composer: 680px placement in the canvas with draft strip.
 
-minimum touch target and focus clearance;
+Work: shared Reader view inside the canvas.
 
-long-content wrapping/truncation;
+Profile and member profile: shared Reader dialog.
 
-page-level horizontal overflow;
+6. Layout B — Broadsheet implementation contract
 
-command launcher/overlay collision risk;
+Identifier: reader.layout.broadsheet.v1
+Thesis: the publication leads
 
-reading-page and Focus geometry;
+Desktop
 
-whether functional parity is preserved.
+A restrained 56px ribbon is the only standing chrome.
 
-12.1 Responsive-owned differences
+The first viewport is a full editorial lead: folio treatment, lead work title, standfirst/body preview, byline/date/reading time/live presence, and a clear Begin reading action.
 
-Classify each difference as:
+“Also in this edition” and curator notes behave as marginalia beside the lead where width permits.
 
-RESPONSIVE_OWNED_DIFFERENCE — intentional and should inform both new layouts;
+Archive identity follows as an identity strip rather than preceding the publication.
 
-CANONICAL_LAYOUT_ARTIFACT — tied only to the current arrangement;
+The catalogue is dense and column-led, then the curator colophon and sources close the sheet.
 
-PARITY_DEFECT — capability or state disappears unintentionally;
+Rooms and topics are available through a summoned right index sheet, not a permanent rail.
 
-ACCESSIBILITY_DEFECT — touch/focus/reflow problem;
+Opening a Work becomes a full-canvas takeover using the shared Reader view, plus a bounded continuation/next-in-archive strip.
 
-CONTENT_PRESSURE_DEFECT — fails only under long/dense content.
+Certified geometry
 
-Do not demand pixel sameness. Demand semantic and quality parity.
+Target
 
-13. State, content-extreme, and interaction matrix
+Required composition
 
-Use deterministic fixtures or safe local data so only the intended variable changes.
+1440
 
-13.1 Viewer scopes
+56px ribbon; 74px + 1fr + 304px stage; 44–66px lead title; four-line preview; 3-column catalogue; 3-up sources
 
-owner/curator;
+1280
 
-ordinary active member;
+folio rail drops; 1fr + 288px stage; 3-column catalogue
 
-member viewing self profile;
+1024
 
-member viewing another member;
+single-column lead; Also/Notes 2-up band; 2-column catalogue; 2-up sources
 
-public/limited viewer if Reader permits one;
+768
 
-inactive/restricted/removed target where relevant.
+same structural model with 22px gutters; ribbon retains Index and New work where authorized
 
-13.2 Content extremes
+390
 
-empty archive;
+ribbon title plus Back/Index only; stacked lead; full-width actions; 1-column catalogue; stacked colophon; full-height right sheet
 
-one work;
+320
 
-dense archive at the current page bound;
+ribbon wraps into title row and intrinsic-width control row; never shrink control labels
 
-no featured work and multiple featured works if allowed;
+200% zoom
 
-short and maximum Verse/archive names;
+phone model; no horizontal document scroll
 
-absent and maximum description/bio/links;
+Ordinary open Work and Focus must remain visibly and semantically distinct. Focus is still the shared modal reading state; it must not become merely another Broadsheet page.
 
-no avatar and managed avatar;
+Destination placement
 
-zero/one/three favourites;
+Archive: lead stage → identity strip → collapsed-by-default setup → catalogue → colophon → sources.
 
-notes empty/one/max;
+Saved: catalogue/sub-page using the same normalized Works primitive.
 
-few and many topics, long topic labels;
+References: archive sources preview plus full reference room and index-sheet access.
 
-work with no body but file attachment;
+Curator: shared full curator page entered from colophon or index.
 
-large text work near current body/page limits;
+Archived: same authoritative read-only/restoration behavior.
 
-long title, abstract/deck, metadata, and Resource name;
+Composer: 680px canvas placement with a “Composer” ribbon crumb.
 
-discussion disabled, empty, populated, nested, and previewed;
+Work: shared Reader view takeover plus next-in-archive continuation.
 
-no active readers and bounded multi-reader copy;
+Profile and member profile: shared Reader dialog.
 
-saved list empty/populated with omitted inaccessible items;
+7. Frozen Design Studio compatibility
 
-References empty and mixed Resource types;
+All roots must consume the same eight surfaces and twelve editable coordinates. Do not rename or broaden them.
 
-Archived empty/populated.
+Surface / coordinate
 
-13.3 Interaction journeys
+Reading Room placement
 
-Capture keyboard and pointer journeys for:
+Broadsheet placement
 
-enter Verse and switch every primary destination;
+reader_shell.readerBackground
 
-filter topics and restore All;
+index/canvas beds derived from Reader background
 
-open featured/ordinary work and return;
+sheet/stage bed
 
-paginate by buttons, keyboard, wheel, and touch where supported;
+reader_shell.interfaceFontFamily
 
-enter/exit Focus and restore exact focus;
+index, chips, metadata, status copy
 
-open self/other profile and follow a saved-work deep link;
+ribbon, catalogue metadata, status copy
 
-Save/Unsave;
+top_mast.mastBackground
 
-share Archive and work;
+standing index head; compact identity/dock chrome
 
-open a Resource-backed work file;
+56px ribbon
 
-create and edit a work, including file upload/import and dirty dismissal;
+top_mast.verseTitleColor
 
-open discussion, reply, paginate, and handle disabled/empty states;
+official title in index/compact row
 
-reduced-motion transitions.
+official title in ribbon
 
-Record capability and focus behavior; do not mutate production.
+archive_identity.displayNameFontFamily
 
-14. Accessibility recon
+archive identity band
 
-This is not an axe-only exercise. Evaluate:
+post-lead identity strip
 
-landmark and heading hierarchy on every primary destination;
+archive_identity.displayNameColor
 
-accessible names for icon-only actions;
+archive identity band
 
-current navigation semantics and selected-state announcement;
+identity strip
 
-topic rail semantics;
+archive_identity.displayNameScale
 
-reading region/article semantics;
+shared sanctioned ramp
 
-discussion hierarchy and reply relationships;
+shared sanctioned ramp
 
-profile, composer, setup, confirmation, and Focus dialog semantics;
+topic_rail.railBackground
 
-focus containment and exact restoration;
+vertical index and compact rail
 
-Escape ladders;
+catalogue rail and sheet list
 
-keyboard reachability of horizontal scrollers;
+curator_card.cardBackground
 
-44px coarse-pointer targets where required;
+dossier/context room
 
-focus rings inside clipped regions;
+colophon/curator room
 
-status/error announcement behavior;
+curator_card.curatorNameFontFamily
 
-non-color state cues;
+dossier name
 
-contrast under canonical and representative Design Studio values;
+colophon name
+
+works.workTitleFontFamily
+
+Works and Featured titles
+
+catalogue and lead titles
+
+discussion.discussionBackground
+
+shared reading discussion
+
+shared reading discussion
+
+featured_work remains previewable but has no mutable coordinate. Derived text, hairline, selected, contrast, button, avatar, and panel roles continue to come from the existing projection. Never hardcode a preset-specific foreground merely to make an artboard look correct.
+
+Certify:
+
+clean/unbound appearance;
+
+all six frozen Reader presets;
+
+representative valid custom appearance;
+
+light and dark polarity;
+
+two-stop curator paint;
+
+Ink and Paper;
+
+apply → automatic Verse refresh → same layout, exact semantic location, updated appearance;
+
+no layout option anywhere in Design Studio.
+
+8. Responsive, accessibility, motion, and content extremes
+
+Required targets
+
+Certify every root at:
+
+1440 desktop;
+
+1280 desktop;
+
+1024 tablet landscape/coarse pointer;
+
+768 tablet portrait;
+
+390 phone;
+
+320 phone;
+
+200% zoom / approximately 640 CSS-pixel reflow.
+
+Required invariants
+
+one <main id="rd-main"> in normal states;
+
+one normal scroll owner;
+
+no document-level horizontal overflow;
+
+shell launcher clearance at every target;
+
+every coarse-pointer target at least 44px;
+
+no control label flex-shrinks into clipping;
+
+visible focus ring that is not cut by a scroller or panel;
+
+exact trigger focus restoration after sheets/dialogs/Focus;
+
+inert background and focus trap for every modal owner;
+
+skip link and valid heading/landmark order;
+
+selection uses text/shape/state, not color alone;
+
+reduced motion removes shimmer, spinner motion, sheet slide, stage rise, and page settle rather than merely shortening them.
+
+Content/state matrix
+
+Run both layouts through:
+
+owner, active member, denied/unavailable;
+
+initial loading, refresh over known content, stale, offline;
+
+scoped Works failure, scoped References failure, fatal runtime failure, retry;
+
+empty archive, no featured work, one/two featured works;
+
+twelve topics, dense catalogue, long identity, seven notes, long reference names;
+
+short, three-page, book-length, and hostile-unbroken-token works;
+
+archived read-only work, attached file/references, presence;
+
+Ink, Paper, Focus;
+
+discussion disabled, empty enabled, roots/replies, reply paging, index-row preview;
+
+create/edit composer, dirty-discard guard, upload pending, upload failure/retry, offline draft;
+
+own profile, other-member profile, identity/curator editor, note editor, unavailable, and index sheet.
+
+Unknown or absent content must never be fabricated to satisfy layout geometry.
+
+Canonical R-11 closure
+
+Fix the known canonical compact mast overlap as an explicitly bounded parity correction while extracting the canonical root:
+
+at <=680px, separate title and controls or move controls into the nav scroller;
+
+give every nav/action control intrinsic room;
+
+add assertions for title/action rectangle non-overlap at 390/320;
+
+add assertions that each control's scrollWidth <= clientWidth at 390/320;
+
+preserve canonical desktop/tablet appearance and behavior.
+
+Do not use this correction as permission to redesign canonical Ink Archive.
+
+9. Continuous internal execution phases
+
+Phase 0 — recon and change map
+
+Before editing:
+
+inspect current dirty worktree and classify ownership;
+
+trace Reader mount → runtime → rendering → overlays → Design Studio style application;
+
+trace Channel Hub Creator selection end-to-end, including request validation, JSONB persistence, projection, runtime registry, tests, and production isolation;
+
+identify every Reader canonical placement region that must be extracted without semantic change;
+
+confirm the authoritative Reader recipe id/version, active contract hash, binding policy, and current create transaction;
+
+confirm no migration is required;
+
+define exact owned files and test/evidence paths;
+
+render both standalone specifications at all seven frames and compare their state boards.
+
+Checkpoint A
+
+Record:
+
+name/identifier mapping;
+
+writer/projection path for layout selection;
+
+one-runtime proof plan;
+
+file ownership plan;
+
+migration verdict;
+
+any contradiction.
+
+Continue automatically only if the verdict is NO_MIGRATION_REQUIRED, the three layout identifiers can be validated without collision, and no frozen Design Studio coordinate must change.
+
+Phase 1 — shared host and canonical parity
+
+extract the thin Reader host and stable root contract;
+
+move canonical placement into the canonical root with zero intended desktop/tablet visual change;
+
+keep overlays and global refs above/beside root selection as architecture requires;
+
+introduce the static Reader layout registry with canonical only initially;
+
+implement absent→canonical and unknown→typed-unavailable behavior;
+
+isolate shared/canonical CSS;
+
+close R-11 narrowly;
+
+prove request/timer/draft/history/authority parity before alternatives are registered.
+
+Checkpoint B
+
+Required green evidence:
+
+canonical visual/computed-style comparison at 1440/1280/1024/768;
+
+no request or timer delta;
+
+no draft/history/permission delta;
+
+R-11 assertions pass at 390/320;
+
+registry unknown-state test passes;
+
+existing Reader contract and browser floors pass.
+
+If canonical parity is not green, repair it before proceeding.
+
+Phase 2 — Reading Room production root
+
+implement Reading Room from the supplied blueprint/spec;
+
+use only the shared runtime and sanctioned placement wrappers;
+
+implement its desktop index, compact sheet, bottom dock, spread/context behavior, and all destinations;
+
+certify all states, extremes, breakpoints, DS presets, focus, and motion;
+
+ensure work reading never forks the shared paging/Focus/discussion behavior.
+
+Checkpoint C
+
+Reading Room must be independently green at all seven targets with the full state matrix, zero serious/critical accessibility issues, and no additional server call or timer.
+
+Phase 3 — Broadsheet production root
+
+implement Broadsheet from the supplied blueprint/spec;
+
+implement the ribbon, lead stage, identity strip, catalogue, colophon, sources, and summoned index;
+
+reuse Reader view/composer/dialog/reference/profile primitives;
+
+preserve a clear difference between open Work and Focus;
+
+certify all states, extremes, breakpoints, DS presets, focus, and motion.
+
+Checkpoint D
+
+Broadsheet must be independently green at all seven targets with the full state matrix, zero serious/critical accessibility issues, and no additional server call or timer.
+
+Phase 4 — Creator and create-path integration
+
+add a recipe-aware Reader layout catalogue;
+
+generalize shared Creator layout selection without merging Reader and Channel Hub namespaces;
+
+expose the three Reader options only for Reader;
+
+preserve the selection in the Creator draft and review step;
+
+reuse the current create request seam;
+
+add strict server validation by recipe/version;
+
+persist the selection atomically under the existing Reader runtime flags/configuration;
+
+project it as the generic layout key;
+
+register Reading Room and Broadsheet in the static Reader registry;
+
+prove existing absent Reader instances remain canonical;
+
+prove Channel Hub Creator/layout behavior is byte- or behaviorally stable;
+
+prove noneligible recipes omit/reject layout input.
+
+Checkpoint E
+
+Using fixtures or a disposable database only, create canonical, Reading Room, and Broadsheet Reader instances through the real Creator/create path. Reload each and deep-link to at least one work and one non-archive section. The persisted layout must remain stable.
+
+Do not create, bind, seal, rotate, or delete a production Verse during implementation.
+
+Phase 5 — integrated certification and closure report
+
+Run the complete matrix:
+
+all three Reader layouts;
+
+all certified viewports and zoom;
+
+owner/member/denial;
+
+all Reader destinations;
+
+work/composer/profile/dialog/index/Focus states;
+
+six presets plus custom;
+
+create → persist → project → reload;
+
+Design Studio apply → automatic reload without layout change;
+
+deep link/back/forward/dirty guard;
+
+request/timer ledger;
+
+production build and bundle isolation;
+
+Channel Hub and Creator regression floors;
+
+Reader backend, frontend, Resource Core, discussion, presence, profile, and Design Studio contracts.
+
+Produce one final report with exact commands, counts, evidence paths, residual risks, and a scoped verdict.
+
+10. Verification floor
+
+Unit/contract
+
+Reader layout catalogue has exactly three unique ids in the intended order;
+
+absent selection resolves canonical;
+
+unknown selection resolves typed unavailable;
+
+cross-recipe ids reject;
+
+create request cannot smuggle an arbitrary stored key/path;
+
+projection exposes only the sanctioned generic layout key;
+
+every root consumes the same grouped contract;
+
+no root imports transport/service code;
+
+exact 12-coordinate Design Studio parity across all roots;
+
+Channel Hub registry/catalogue unchanged.
+
+Runtime/controller
+
+one Reader runtime mount;
+
+initial request count unchanged;
+
+25-second presence and 30-second refresh ownership unchanged;
+
+no layout-specific request, cache, timer, draft store, or abort controller;
+
+target/Verse changes clear state once;
+
+dirty draft survives the same failures and blocks the same transitions;
+
+offline and stale behavior remain honest;
+
+applying Design Studio changes reloads/reprojects once and keeps layout plus semantic location.
+
+Browser
+
+seven targets × three roots × authority/destination/state matrix;
+
+no horizontal overflow;
+
+launcher never covers controls;
+
+one main and one normal scroller;
+
+coarse target floor;
+
+focus containment/restoration;
 
 reduced motion;
 
-200% zoom reflow;
+200% zoom;
 
-screen-reader duplication risk in paged longform;
+Ink/Paper/Focus;
 
-inert background correctness in Focus/overlays;
+file/reference access;
 
-reading order after responsive CSS rearrangement.
+pagination and hostile token;
 
-Run axe on the root surface at 1024, 768, 390, and 320 for the main Archive, open Work, Focus, profile overlay, and composer states where practical. Report serious/critical findings separately from manual defects.
+discussion roots/replies/paging/disabled absence;
 
-15. Design Studio and frozen-contract reconciliation
+Creator keyboard journey and final review;
 
-Design Studio is appearance authority, not layout selection authority. Prove the current boundary.
+actual post-create reload for all three layouts.
 
-15.1 Exact current coordinate ledger
+Accessibility
 
-Reconcile the current active/final Reader contract against source. The latest certified ledger is:
+zero serious/critical automated findings;
 
-Surface
+valid dialog/sheet names and modal semantics;
 
-Coordinate
+no clipped focus ring;
 
-Kind
+control labels never truncate into ambiguity;
 
-reader_shell
+status/selection not color-only;
 
-interfaceFontFamily
+heading and landmark order coherent in each structurally different root.
 
-font
+Security/privacy
 
-reader_shell
+no public visitor state introduced;
 
-readerBackground
+no role/editability inference in roots;
 
-solid colour
+no raw Resource URL or storage identifier added;
 
-top_mast
+no cross-Verse content;
 
-mastBackground
+denied-is-missing behavior preserved;
 
-solid colour
+Creator layout value grants no authority;
 
-top_mast
+unknown keys cannot select imports/components;
 
-verseTitleColor
+no layout-specific server data projection.
 
-solid colour
+Build/isolation
 
-archive_identity
+production frontend build passes;
 
-displayNameColor
+backend syntax/contracts pass for the bounded validator change;
 
-solid colour
+no design-spec, fixture, harness, annotation, or standalone HTML symbol ships in the production bundle;
 
-archive_identity
+scoped lint/diff checks pass;
 
-displayNameFontFamily
+unrelated dirty work remains untouched.
 
-font
+11. Explicit out of scope
 
-archive_identity
+Creator V2 redesign or general polish;
 
-displayNameScale
+live layout switching after Verse creation;
 
-bounded number
+layout selection in Design Studio;
 
-topic_rail
+new Reader appearance coordinates, presets, controls, previews, or contract successor;
 
-railBackground
+new Reader content fields or backend capability;
 
-solid colour
+new tables, columns, indexes, policies, grants, or migrations;
 
-curator_card
+production binding, sealing, rotation, migration, deployment, or data backfill;
 
-cardBackground
+R-02/R-03 closure unless separately authorized;
 
-structured paint
+Showcase layout work;
 
-curator_card
+changes to archived recipes;
 
-curatorNameFontFamily
+copying or shipping the standalone design-spec runtime.
 
-font
+12. Dirty-worktree and authorization discipline
 
-works
+Inspect before editing.
 
-workTitleFontFamily
+Preserve all owner and parallel changes.
 
-font
+Do not reset, clean, stash, checkout, rebase, amend, or broad-stage.
 
-discussion
+Do not edit unrelated reports/evidence.
 
-discussionBackground
+Use unique ports and evidence paths.
 
-solid colour
+Do not commit, push, deploy, bind, seal, rotate, or run a live migration unless the owner separately authorizes it.
 
-featured_work is expected to remain a protected preview-only surface that inherits its title voice from works. Verify this exact truth, the contract hash, schema/capability versions, and source registry.
+Never use production data to manufacture implementation evidence.
 
-If the current repository differs, do not “correct” the frozen contract. Report the drift and determine the active truth.
+If a test is already failing, isolate it against the pre-edit baseline and report it; do not weaken it merely to make the gate green.
 
-15.2 Required mapping
+13. Stop conditions
 
-For each coordinate record:
+Stop and report instead of improvising if:
 
-canonical base value;
+a migration appears required;
 
-control descriptor;
+implementing either layout requires a new Reader capability or data field;
 
-validation/contrast dependency;
+the frozen appearance contract must change;
 
-preset coverage;
+the only implementation would duplicate the Reader runtime, discussion, paging, Focus, Resource, draft, or permission authority;
 
-semantic projection value;
+current authoritative behavior contradicts the design in a way that affects privacy, persistence, or capability;
 
-CSS token emitted;
+Creator cannot persist layout atomically through the existing instance configuration;
 
-every real canonical consumer;
+a third layout cannot be introduced without regressing Channel Hub;
 
-current preview and loader;
+unknown stored layout values cannot fail closed;
 
-responsive behavior;
+canonical parity cannot be restored after extraction.
 
-absence/inheritance/reset behavior;
+Visual differences caused solely by alternative composition are expected. Semantic, authority, request, persistence, and Design Studio differences are not.
 
-whether a future layout can consume it directly;
+14. Final report format
 
-any current consumer tied too narrowly to canonical selectors.
+Return one report containing:
 
-15.3 Presets and previews
+final verdict: GREEN, YELLOW, or RED;
 
-Verify:
+branch/HEAD and dirty-worktree classification;
 
-six Reader presets and their exact names;
+exact source documents/specs read;
 
-explicit set/inherit coverage of every coordinate;
+identifier and field-name mapping;
 
-eight declared surface previews plus whole-composition preview;
+files changed, grouped by host/shared, Reading Room, Broadsheet, Creator/server, tests/evidence;
 
-production/static loader isolation;
+canonical extraction and R-11 parity proof;
 
-no fixture data in the main bundle;
+one-runtime/request/timer/draft proof;
 
-accepted Apply one-shot reload behavior;
+Creator → validation → persistence → projection → registry proof;
 
-rejected/conflict/offline Apply retains the draft and does not reload.
+Design Studio 12-coordinate and Apply/reload proof;
 
-15.4 Alternative-layout rule
+viewport/state/authority/accessibility matrices;
 
-All three eventual Reader layouts must consume the same semantic appearance envelope. The layout must not:
+production build and bundle-isolation result;
 
-invent a layout-specific Design Studio property;
+pre-existing failures isolated from this scope;
 
-hardcode over a certified token;
+deferred risks and explicit out-of-scope items;
 
-turn content into presentation state;
+authorization statement confirming no production mutation, commit, push, or deployment unless separately authorized.
 
-change readability protections;
+Completion definition
 
-add a second preset/control/preview registry;
+The phase is complete only when a test-created Reader Verse can be created in each of the three layouts through the real Creator path, reload into the same layout, navigate every Reader capability through the same runtime, accept the same frozen Design Studio appearance changes, and pass the full responsive/accessibility/security/regression floor.
 
-make Apply behave differently by layout.
+After that, the owner can perform visual inspection, deploy through the normal workflow, create one production test Reader Verse if desired, and then proceed to the Showcase alternative-layout cycle.
 
-Flag any current token projection or selector shape that would prevent one semantic value from painting all future roots.
-
-16. Layout invariants
-
-Produce an explicit invariant ledger. At minimum prove or classify:
-
-16.1 Behavioral invariants
-
-one Reader runtime/model/controller graph;
-
-one canonical work authority;
-
-exact owner/member/public capabilities unchanged;
-
-the same section/work/profile deep links;
-
-the same Save, share, presence, discussion, notes, favourites, archive, feature, and Resource behaviors;
-
-the same create/edit validation and dirty-draft protection;
-
-the same reading page count and Focus semantics;
-
-the same Design Studio token envelope and Apply convergence;
-
-no layout-specific request cascade;
-
-no capability dependent on a hidden canonical-only control.
-
-16.2 Presentation invariants
-
-Reader editorial identity remains recognizable;
-
-long-form body readability remains protected;
-
-official Verse identity and archive display identity retain their semantic distinction;
-
-Featured remains clearly featured;
-
-works remain browseable and topic filtering remains reachable;
-
-curator/notes, Saved, References, Curator, Archived, and Profile remain discoverable;
-
-owner publication actions stay distinct from member participation actions;
-
-status, empty, unavailable, and permission states stay honest;
-
-global command launcher and overlays remain singular.
-
-16.3 Responsive invariants
-
-every desktop capability has an intentional tablet/phone path;
-
-no desktop-only hover dependency;
-
-no clipped profile/composer/Focus surface;
-
-touch, focus, reduced motion, and 200% zoom remain certified;
-
-responsive presentation never changes server authority.
-
-17. Future Creator and durable layout-selection seam
-
-This recon must inspect—not implement—the now-shipped Channel Hub precedent.
-
-Known precedent to verify:
-
-Creator exposes a recipe-scoped layout choice;
-
-the selection is sent in builder_config.recipeLayout;
-
-the server validates a semantic layout ID for the selected recipe;
-
-durable truth lives in existing recipe-instance runtime flags, not browser storage;
-
-recipe state projects the layout back to the real Verse runtime;
-
-absent/unknown values fail to the canonical layout;
-
-Design Studio remains appearance-only;
-
-the layout value is written atomically with Verse creation;
-
-no new table/column is required.
-
-17.1 Reader questions
-
-Answer with source evidence:
-
-Is the current Channel Hub catalogue generic enough to register Reader without duplicating policy?
-
-Is server validation hardcoded to Channel Hub, and what is the narrowest safe generalization?
-
-Should durable runtime flags remain recipe-namespaced, and what existing convention controls the key?
-
-Which recipe-state field should carry the resolved Reader layout?
-
-Where should the Reader layout root registry live?
-
-What is the canonical Reader layout ID under existing semantic-ID conventions?
-
-How should unknown/retired IDs degrade?
-
-How should existing Reader Verses with no value remain canonical?
-
-How should current Creator V1 show the three choices without pretending to be Creator V2 polish?
-
-Which fields/options must be absent for non-Reader recipes?
-
-Does any migration or new durable schema appear necessary? Prove the answer.
-
-What tests will prove create → response → recipeState → reload → runtime preservation?
-
-Do not name the two alternatives before Claude Design names them. The report may recommend placeholder semantic slots and a canonical ID, but must distinguish a recommendation from a shipped identifier.
-
-17.2 Expected architecture direction
-
-The likely safe direction is:
-
-Creator recipe choice
-  → recipe-aware layout catalogue
-  → server validation
-  → existing recipe-instance runtime flags
-  → recipeState projection
-  → Reader presentation registry
-  → one of three layout roots
-  → one shared Reader runtime and one shared Design Studio envelope
-
-Validate or correct that direction. Do not create a second layout authority.
-
-18. Defect and risk classification
-
-Every finding must receive one classification:
-
-Class
-
-Meaning
-
-CANONICAL_INVARIANT
-
-must remain true in all layouts
-
-REUSABLE_SHARED_RUNTIME
-
-shared logic/data authority
-
-REUSABLE_PRESENTATION_PRIMITIVE
-
-reusable UI with no new logic
-
-LAYOUT_OWNED
-
-arrangement/geometry legitimately differs
-
-RESPONSIVE_OWNED_DIFFERENCE
-
-intentional breakpoint adaptation
-
-DESIGN_STUDIO_TOKEN
-
-sanctioned appearance coordinate/derived role
-
-CREATOR_SELECTION_SEAM
-
-future recipe-aware selection/persistence work
-
-LOGIC_DEFECT
-
-current behavior contradicts its contract
-
-VISUAL_DEFECT
-
-current visual quality/overflow/alignment problem
-
-ACCESSIBILITY_DEFECT
-
-keyboard, semantics, focus, contrast, touch, or reflow issue
-
-PERFORMANCE_DEFECT
-
-unbounded request/render/reflow problem
-
-TEST_GAP
-
-behavior lacks trustworthy proof
-
-DOCUMENTATION_DRIFT
-
-prose/pointer differs from current authority
-
-PRE_EXISTING_NONBLOCKER
-
-real but outside design readiness
-
-OUT_OF_SCOPE
-
-intentionally unrelated to alternative layouts
-
-Assign severity P0–P3, owning file, evidence, design impact, and recommended disposition. Do not hide a logic defect inside “polish.”
-
-19. Design opportunity analysis
-
-Do not design the final layouts. Instead, give Claude Design a constrained opportunity map.
-
-Identify at least four independent axes, such as:
-
-archive-first vs work-first entry;
-
-curator-led vs publication-led identity;
-
-persistent editorial rail vs top navigation vs contextual index;
-
-featured-canvas emphasis vs dense catalogue emphasis;
-
-integrated references/profile vs deliberate secondary surfaces;
-
-continuous archive scroll vs sectioned editorial rooms;
-
-reading transition as route, overlay, or stage replacement while preserving semantics.
-
-Then recommend two non-overlapping composition directions that are plausible for Claude Design to explore. For each direction state:
-
-the product tension it solves;
-
-what first viewport emphasizes;
-
-which canonical regions likely move;
-
-what must remain singular;
-
-how tablet/phone might recompose conceptually;
-
-the primary implementation pressure point;
-
-why it would be more than a skin.
-
-These are prompts, not blueprints. Claude Design retains creative authority.
-
-Avoid prescribing a color palette, exact dimensions, or final component geometry unless it is an invariant or measured constraint.
-
-20. Claude Design handoff requirements
-
-The recon report must end with a self-contained handoff section telling Claude Design to return:
-
-one corrected/verified Reader alternative-layout blueprint;
-
-one standalone interactive HTML design spec for Alternative A;
-
-one standalone interactive HTML design spec for Alternative B;
-
-exact desktop/tablet/phone and 200%-zoom compositions;
-
-state boards for every required surface/state family;
-
-component placement/reuse map tied to real current components;
-
-navigation, scroll, focus, and transition behavior;
-
-long-content/empty/error/permission behavior;
-
-Design Studio token consumption for both layouts;
-
-implementation notes that preserve the shared runtime and future real Creator selection.
-
-The handoff must tell Claude Design:
-
-use the current repo and recon packet as authority;
-
-visually inspect/render the canonical Reader when possible;
-
-use supplied screenshots as grounding, not as the only source;
-
-design two alternatives plus preserve canonical as the third option;
-
-not add product capabilities, backend fields, permissions, or Design Studio coordinates;
-
-not remove any existing capability;
-
-not turn Design Studio into a layout selector;
-
-not produce two reskins;
-
-not copy another product or the Channel Hub layouts;
-
-name both layouts with clear user-facing names and semantic intent;
-
-design all screen sizes, not desktop first with collapsed leftovers.
-
-21. Verification required during recon
-
-Use current commands discovered from the repository. Do not copy stale commands from old reports without verifying paths.
-
-21.1 Source/static
-
-current Reader frontend contract suites;
-
-current Reader backend contract suites;
-
-current Reader Shape Contract hash/registry tests;
-
-current Design Studio Reader certification tests;
-
-current Resource Core dependency tests relevant to work files;
-
-syntax/lint for files read only if a standard non-mutating command exists;
-
-production frontend build and bundle-isolation check.
-
-21.2 Browser
-
-At minimum run the active Reader stabilization, closeout, participation/discussion, work-file, responsive/accessibility, and Design Studio certification floors relevant to current source. Do not regenerate unrelated committed evidence without a unique output path.
-
-21.3 Evidence minimum
-
-full canonical screenshots at all seven targets;
-
-each primary destination at desktop plus representative tablet/phone;
-
-open Work, Focus, profile, composer, discussion, and empty/loading/error states;
-
-computed-style role table;
-
-semantic region/scroll-owner measurements;
-
-focus journey ledger;
-
-request-count ledger;
-
-axe results;
-
-layout-overflow and clipped-control assertions;
-
-test/build totals and any pre-existing failures isolated.
-
-Screenshots alone do not certify behavior. Assertions alone do not certify visual composition. Supply both.
-
-22. Required report structure
-
-The final recon report must contain these sections in this order:
-
-Executive verdict
-
-Baseline, HEAD, dirty-worktree ownership, and authorization statement
-
-Sources read and authority order
-
-Recipe identity, lifecycle, and active render path
-
-Complete route/state/surface topology
-
-Exact component census and reuse classification
-
-Runtime/controller/data ownership graph
-
-Writer and viewer-authority matrices
-
-Request/query/performance ledger
-
-CSS, token, typography, spacing, motion, and geometry inventory
-
-Responsive comparison at seven targets
-
-State/content-extreme matrix
-
-Accessibility and interaction journeys
-
-Frozen Reader Shape Contract and 12-coordinate reconciliation
-
-Control, preview, preset, token-projection, and Apply convergence certification
-
-Layout invariants
-
-Current canonical layout-owned assumptions
-
-Channel Hub precedent and future Reader Creator-selection seam
-
-Defect/risk ledger
-
-Two high-level design opportunity directions
-
-Claude Design handoff packet
-
-Implementation pressure points for the later Opus pass
-
-Test/build/evidence index
-
-Fixed / partially proven / deferred / blocker classification
-
-Final readiness verdict and exact stop statement
-
-Every architectural statement must cite an exact current file/module, test, browser measurement, or contract identity within the report. Do not use vague phrases such as “the system handles it.”
-
-23. Verdicts
-
-Choose exactly one:
-
-GREEN / READY_FOR_CLAUDE_DESIGN
-
-Use only when:
-
-the current Reader runtime is coherent and testable;
-
-all semantic regions and authority boundaries are mapped;
-
-two layouts can be designed without unresolved product meaning;
-
-the 12-coordinate appearance envelope is reconciled;
-
-the future Creator/runtime selection seam is understood;
-
-any remaining defects are clearly non-blocking for design.
-
-YELLOW / DESIGN_INPUT_INCOMPLETE
-
-Use when the current Reader is functional but one or more essential design inputs remain ambiguous, unrenderable, or unowned. Name the exact missing input and whether a narrow recon follow-up can resolve it.
-
-RED / READER_LOGIC_NOT_STABLE
-
-Use when a current logic, authority, privacy, persistence, or lifecycle defect makes layout design unsafe because the UI would be designed around behavior that cannot be trusted.
-
-Do not mark red for ordinary polish defects. Do not mark green merely because tests pass.
-
-24. Expected later implementation shape — recon only
-
-The recon should assess, not perform, this likely later topology:
-
-Reader shared runtime
-  → resolved semantic layout id
-    → Reader presentation registry
-      → canonical Reader root
-      → alternative A root
-      → alternative B root
-
-all roots
-  → same runtime/controllers/transports
-  → same profile/discussion/Resource primitives
-  → same 12-value Design Studio envelope
-  → same deep links and authority
-
-Creator
-  → recipe-aware layout catalogue
-  → validated durable recipe-instance flag
-  → recipeState projection
-
-The implementation should eventually be one continuous Opus execution with internal checkpoints, including the real Creator selector in the same phase so the user can create and inspect actual Reader Verses under each layout. This recon does not authorize that work; it only makes it safe and accurately scoped.
-
-25. Final stop statement
-
-End the report with an explicit statement confirming:
-
-no production source was modified;
-
-no backend or database logic was changed;
-
-no contract/hash/registry/preset/preview/control was changed;
-
-no Creator selection was implemented;
-
-no migration, binding, seal, deploy, commit, push, or live mutation occurred;
-
-only the report and named evidence directory were written;
-
-the exact next authorized step is either Claude Design or a named blocker closure.
-
-Do not proceed into design or implementation automatically.
-
-End of execution brief.
