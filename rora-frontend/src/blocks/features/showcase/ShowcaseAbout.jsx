@@ -39,7 +39,7 @@ export default function ShowcaseAbout({
         </div>
         <div className="idn">
           <div className="kick">Artist</div>
-          <h1 className="nm">{name}</h1>
+          <h1 className="nm" data-showcase-destination-heading tabIndex={-1}>{name}</h1>
           <p className="wall">
             {wallTitle}
             {stats?.works ? <> · {stats.works} work{stats.works === 1 ? "" : "s"}</> : null}

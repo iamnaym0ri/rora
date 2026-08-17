@@ -27,6 +27,7 @@ import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import * as verseModel from "../verseModel.js";
 import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";
+import { resolveShowcaseLayoutSelection } from "../showcase/layoutSelection.js";
 import { designStudioService } from "../designStudio/designStudioService.js";
 import * as verseResourceModel from "../resources/verseResourceModel.js";
 import {
@@ -775,6 +776,7 @@ export async function getShowcaseRuntimeProjection({ verseId, userId }) {
   return {
     verseId: context.verseId,
     recipeInstanceId: String(context.instance.id),
+    layoutKey: resolveShowcaseLayoutSelection({ instance: context.instance }),
     presentation,
     identity: { ...identity, artist },
     summary: summary || {
@@ -1245,6 +1247,10 @@ export async function getPublicShowcaseWall({ slug, limit, cursor, series }) {
   ]);
   return {
     verseSlug: String(context.verse.slug || ""),
+    // Public pages have no authenticated Verse bootstrap. Project the same
+    // bounded layout coordinate from the canonical instance so public/member
+    // rendering cannot diverge and a corrupt stored value still fails closed.
+    layoutKey: resolveShowcaseLayoutSelection({ instance: context.instance }),
     presentation,
     identity: { ...identity, artist },
     summary: summary || {

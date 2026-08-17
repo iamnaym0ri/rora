@@ -37,6 +37,18 @@ const CREATOR_LABEL: Record<keyof typeof LAYOUT, string> = {
   broad: "Broadsheet",
 };
 
+const SHOWCASE_LAYOUT = {
+  home: "showcase.layout.homeRail.v1",
+  promenade: "showcase.layout.promenade.v1",
+  cabinet: "showcase.layout.cabinet.v1",
+} as const;
+
+const SHOWCASE_LABEL: Record<keyof typeof SHOWCASE_LAYOUT, string> = {
+  home: "Home Rail",
+  promenade: "Exhibition Promenade",
+  cabinet: "Catalogue Cabinet",
+};
+
 const ALL_ROOTS = Object.values(ROOT_SELECTOR).join(", ");
 
 const EVIDENCE_DIR = path.resolve(
@@ -117,6 +129,19 @@ function creatorCatalog() {
             capabilities: ["roomsChannels", "designControls", "commandPanelSetup"],
           })],
         },
+        {
+          key: "gallery_showcase",
+          userFacingName: "Gallery Showcase",
+          defaults: { styleProfile: "archival", surface: "feed" },
+          recipes: [creatorRecipe("showcase_wall", "Showcase Wall", {
+            variants: [{
+              key: "artist_portfolio", label: "Artist Portfolio", userFacingName: "Artist Portfolio",
+              useCase: "A curated wall.", defaultMode: "standard", defaultStarter: "research_archive",
+              designDefaults: { palette: "ember", surface: "black" }, visual: { accent: "#cf4a3a" },
+            }],
+            defaultVariant: "artist_portfolio",
+          })],
+        },
       ],
       designOptions: {
         palettes: [{ key: "ember", label: "Ember", accent: "#e8a24a" }, { key: "twilight", label: "Twilight", accent: "#9aa6f5" }],
@@ -175,7 +200,9 @@ async function mockCreator(page: Page, calls: CreateCall[], options: { rejectLay
           // Server-projected truth read back from the durable row.
           layoutKey: body.builder_config?.recipe === "reader"
             ? (body.builder_config?.recipeLayout || LAYOUT.ink)
-            : null,
+            : body.builder_config?.recipe === "showcase_wall"
+              ? (body.builder_config?.recipeLayout || SHOWCASE_LAYOUT.home)
+              : null,
         },
         recipe_instance: { id: "recipe-instance-test" },
         subAcc: { id: 9001 },
@@ -374,6 +401,32 @@ test.describe("Creator — Reader layout selection", () => {
     const blocking = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
     expect(blocking.map((v) => `${v.id}[${v.impact}]`)).toEqual([]);
   });
+});
+
+test.describe("Creator — Showcase layout selection", () => {
+  for (const layout of ["home", "promenade", "cabinet"] as const) {
+    test(`selecting ${SHOWCASE_LABEL[layout]} sends exactly ${SHOWCASE_LAYOUT[layout]}`, async ({ page }) => {
+      const calls: CreateCall[] = [];
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await mockAuthenticatedApi(page);
+      await mockCreator(page, calls);
+      await openCreator(page);
+      await nameAndPickRecipe(page, `Showcase layout ${layout}`, "showcase_wall");
+
+      const selector = page.locator("[data-testid='showcase-layout-selector']");
+      await expect(selector).toBeVisible();
+      await expect(selector.locator(".vs-layoutCard")).toHaveCount(3);
+      await expect(selector.getByRole("radio", { name: /Home Rail/i })).toBeChecked();
+      await selector.getByRole("radio", { name: new RegExp(SHOWCASE_LABEL[layout], "i") }).check();
+
+      await advanceToLaunch(page);
+      await expect(page.locator("[data-role='recipe-layout-summary']")).toContainText(SHOWCASE_LABEL[layout]);
+      await page.locator("[data-testid='verse-studio-create']").click();
+      await expect.poll(() => calls.length).toBe(1);
+      expect(calls[0].body.builder_config.recipe).toBe("showcase_wall");
+      expect(calls[0].body.builder_config.recipeLayout).toBe(SHOWCASE_LAYOUT[layout]);
+    });
+  }
 });
 
 /* ═══════════ 2. Persisted layout → exactly one root, across reload ════════ */

@@ -59,12 +59,14 @@ function Comment({ comment, canReply, onReply, isReply = false }) {
 /**
  * @param {object}   props
  * @param {object}   props.state    { threads, cursor, loading, error, text, replyTo, busy, total }
- * @param {boolean}  props.canWrite server-issued write capability
+ * @param {boolean}  props.canComment server-issued top-level write capability
+ * @param {boolean}  props.canReply server-issued reply capability
  * @param {string}   props.notice   server-issued reason the composer is absent
  */
 export default function ShowcaseDiscussion({
   state,
-  canWrite = false,
+  canComment = false,
+  canReply = false,
   notice = "",
   onChange,
   onSubmit,
@@ -93,7 +95,7 @@ export default function ShowcaseDiscussion({
         </span>
       </div>
 
-      {canWrite ? (
+      {canComment || (state?.replyTo && canReply) ? (
         <div className="sw-disc-compose">
           {state?.replyTo ? (
             <div className="rt" data-role="discussion-reply-target">
@@ -146,14 +148,14 @@ export default function ShowcaseDiscussion({
       ) : empty ? (
         <div className="sw-disc-empty" data-role="discussion-empty">
           <span className="ei"><MessageSquare size={20} strokeWidth={1.6} aria-hidden="true" /></span>
-          <p>{canWrite ? "No one has written about this work yet. Start the conversation." : "No one has written about this work yet."}</p>
+          <p>{canComment ? "No one has written about this work yet. Start the conversation." : "No one has written about this work yet."}</p>
         </div>
       ) : (
         <ul className="sw-threads">
           {threads.map((thread) => (
             <li key={thread.id} className="sw-thread">
               <ul className="sw-cmts">
-                <Comment comment={thread} canReply={canWrite} onReply={onReply} />
+                <Comment comment={thread} canReply={canReply} onReply={onReply} />
                 {(thread.replies || []).map((reply) => (
                   <Comment key={reply.id} comment={reply} canReply={false} onReply={onReply} isReply />
                 ))}

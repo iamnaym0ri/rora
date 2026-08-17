@@ -1,8 +1,8 @@
 // Structural layout selection — the ONE generic seam over the per-recipe
 // authorities.
 //
-// Two recipes now carry a creation-time structural layout: Channel Hub and
-// Reader. Each owns its OWN vocabulary, its own identifier shape, its own
+// Three recipes carry a creation-time structural layout: Channel Hub, Reader
+// and Showcase. Each owns its OWN vocabulary, its own identifier shape, its own
 // runtime-flags namespace and its own typed errors, in its own module. That
 // separation is deliberate — a Channel Hub layout must never be applicable to a
 // Reader instance and vice versa — so this file merges nothing. It only:
@@ -22,6 +22,10 @@ import {
   isReaderLayoutIdentity,
   resolveReaderLayoutSelection,
 } from "./reader/layoutSelection.js";
+import {
+  isShowcaseLayoutIdentity,
+  resolveShowcaseLayoutSelection,
+} from "./showcase/layoutSelection.js";
 
 /**
  * Does the recipe identity carry a structural layout coordinate at all?
@@ -29,7 +33,9 @@ import {
  * is refused by the owning authority at the create boundary.
  */
 export function recipeSupportsStructuralLayout(identity) {
-  return isChannelHubLayoutIdentity(identity) || isReaderLayoutIdentity(identity);
+  return isChannelHubLayoutIdentity(identity)
+    || isReaderLayoutIdentity(identity)
+    || isShowcaseLayoutIdentity(identity);
 }
 
 /**
@@ -42,6 +48,7 @@ export function recipeSupportsStructuralLayout(identity) {
  */
 export function projectRecipeStateLayout(instance) {
   const layoutKey = resolveChannelHubLayoutSelection({ instance })
-    ?? resolveReaderLayoutSelection({ instance });
+    ?? resolveReaderLayoutSelection({ instance })
+    ?? resolveShowcaseLayoutSelection({ instance });
   return { layoutKey: layoutKey || null };
 }

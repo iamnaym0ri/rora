@@ -1,333 +1,1158 @@
-# Reader recipe — two alternative layouts
+Showcase recipe — two alternative layouts
 
-**Design key** `reader_alternative_layouts_design_v1` · **Recipe** `editorial_journal.reader/1`
-**Artifacts** this blueprint · `Reader Layout A - Reading Room.html` · `Reader Layout B - Broadsheet.html`
-(both also written as `… (standalone).html` single-file builds)
-**Phase** design blueprint only. No production code, backend, contract, Creator or Design Studio change.
+Blueprint · design key showcase_alternative_layouts_design_v1
+Recipe gallery_showcase.showcase_wall/1 · schema 1.3.0 / capability 1.1.0
+Frozen appearance contract sha256:bc84f2ec375f25aeac1112de278345fc4b6d657265a5c9747d1fd3719c056936 · applicability all_frames
+Artifacts Showcase Layout A - Exhibition Promenade.html · Showcase Layout B - Catalogue Cabinet.html (+ (standalone) bundles) · this document
+Phase design and implementation blueprint only. No production source, contract, Creator, registry, runtime flag or Verse was changed.
 
----
+1. Source and authority statement
 
-## 1. Source and authority statement
+Read at repository HEAD 4b5fd41cbabd3bfeb22efb56bf6bacdb04c17231 (branch main):
 
-Designed against current executable source at `iamnaym0ri/rora@main` (`rora-frontend/src`), not prose:
+Source
 
-| Read | Used for |
-|---|---|
-| `src/verse-reader.css` (1,794 lines) | the whole visual system: token layer, mast/nav vocabulary, topic rail, work row, featured card, curator card, stats, noteboard, setup panel, reading view, Paper mode, Focus, discussion, composer, dialog, responsive rules at 1024/900/680/380 and the coarse-pointer floor |
-| `blocks/features/reader/readerPresentationTokens.js` | the `--rdz-*` emit allowlist and the "unbound ⇒ change nothing" rule |
-| `blocks/features/reader/readerWork.js` | normalized work shape, topic facets, sorting, reading minutes |
-| `designStudio/core/recipes/reader/readerPresetCatalog.mjs` + `…V2.mjs` | canonical base, the six frozen presets, the eighth surface, coordinate accounting |
-| `designStudio/core/recipes/reader/readerTokenProjection.mjs` + `…V2.mjs` | polarity, derived chrome/curator/rail ladders, delta-only emission, paint serialization |
-| supplied deep-recon report + blocker-closure verdict | measured canonical geometry, request/timer ledger, state machine, R-11 defect, Channel Hub selection precedent |
-| supplied canonical captures (13) | current owner/member archive, setup, composer, curator, saved, references, work, profile dialog, phone frames |
+Used for
 
-Both HTML specs **port** the real projection (colour maths, six presets, derived ladders, delta-only emission) so an appearance change in the spec repaints exactly what production would repaint. Nothing invented: 8 surfaces, 12 coordinates, `sha256:bee5d89a…`, schema `1.3.0` / capability `1.1.0`.
+rora-frontend/src/verse-showcase.css (1,048 lines)
 
-**No contradiction with the brief was found.** Two notes for the implementation pass: (a) the recon's fail-closed unknown-layout precedent (`channelHub/layoutSelection.js`) is the behaviour these designs assume — absent ⇒ canonical, unknown-stored ⇒ typed unavailable, never silent repair; (b) the token-projection header comment still says "eleven-coordinate map" while the successor emits twelve — documentation only.
-
-## 2. Canonical Reader summary — what stays exactly as it is
-
-Canonical ("Ink Archive") remains the **third** option and the default for existing Verses. Unchanged by both alternatives:
-
-* one compiled `readerArchive` feature in a `one_region` full-bleed shell; the Verse shell keeps the single `SelfVerseCommandLauncher` (fixed 48px puck, `right:16px`, z 220; 44px/`right:12px` on phones). Both roots only **reserve** its gutter — 72–76px trailing padding on their chrome, 66–68px on phones.
-* exactly one `useReaderRuntime` mount above layout resolution; one request coordinator, one 25s presence heartbeat, one 30s supplementary refresh, one Verse-keyed draft `Map`, one abort/generation model.
-* four separate identities: official Verse title · archive display name + description · curator subaccount · ordinary member profile.
-* authority: entry requires active membership + active Verse subaccount; owner is only `verse.owner_user_id`; **no public visitor state**; visibility/lifecycle/denied-is-missing/rate limits unchanged; Resource access only through Resource Core grants; discussion enablement is a fixed publication choice.
-* URL truth: `section` ∈ {archive, saved, references, curator, archived}, `topic`, `work`; semantic history seal, reload, back/forward, dirty-draft guard, exact return from an open Work. Paper/Ink, Focus, dialogs and discussion composition stay local.
-* the frozen appearance envelope and its six presets.
-* the reading primitive: one semantic body, measured page stride, Ink/Paper, Focus modal, attached files/references, bounded discussion (roots 10/20, replies ≤100), 12 MB files, 250,000-character body, ≤50 references.
-
-Canonical geometry that the alternatives are free to reinterpret (and do): the three-track 104px mast → two-row mast at 900; the 95% page canvas; identity → setup → curator/notes (7fr/3fr) → Featured → Works order; the 44px horizontal topic rail under the Works heading; the 880/680px reading sheet; destinations as top pills.
-
----
-
-## 3. The two alternatives
-
-### A — **Reading Room** · proposed `reader.layout.reading_room.v1`
-
-**Thesis.** Orientation before consumption. A **standing editorial index** owns the left edge at every desktop band: official Verse identity at its head, the sanctioned rooms as ruled index entries with folio numerals and counts, then the *whole* topic vocabulary as permanent orientation, then the curator as a footer entry. The canvas is a **reading-room spread**: the archive's own identity, Featured and the Works catalogue in the main column, with the curator dossier, the noteboard and the reference shelf standing **beside** them as persistent context.
-
-**Benefit.** A reader always knows whose archive this is, how it is filed, and where to continue — a promoted work can never hide the catalogue, and a topic switch is one click from anywhere, including from inside a work.
-
-**Audience.** Archives with breadth: many topics, a real reference apparatus, a curator whose voice is part of the value.
-
-### B — **Broadsheet** · proposed `reader.layout.broadsheet.v1`
-
-**Thesis.** The publication leads. The only chrome is a **56px ribbon** (official title · where-you-are · Index · New work · Share). The featured work then opens the archive at full editorial scale — folio margin rail, 44–66px title, standfirst, byline with curator/date/reading time/live presence, and a **Begin reading** path inside the first viewport — with "Also in this edition" and the curator's notes as marginalia beside it. Everything that orients follows in **printed-sheet order**: archive identity strip, the dense three-column catalogue, the curator colophon, the sources. The destination index is **summoned** (right sheet), never standing.
-
-**Benefit.** The archive reads like an edition: the reason to be here is the first thing on screen, and one control begins reading. Browsing is a dense, scannable catalogue rather than a card list.
-
-**Audience.** Publication-shaped archives: a lead essay or paper per cycle, readers who arrive for the current piece and stay for the back catalogue.
-
-## 4. Why they are structurally distinct (blur test)
-
-| Axis | Canonical | A · Reading Room | B · Broadsheet |
-|---|---|---|---|
-| First-viewport hierarchy | official title mast → archive identity → setup → curator/notes | standing index + archive identity + Featured shelf side-by-side with context | one publication at editorial scale + begin-reading |
-| Primary navigation topology | top pill row → two-row at 900 | persistent left index (rooms + topics) → left sheet + bottom dock bar on phones | 56px ribbon + summoned right index sheet at every width |
-| Featured ↔ Works | Featured band above a dense index | **parallel shelves** in one spread, catalogue never below a promotion | Featured **is** the stage; Works is a 3-column catalogue below the identity strip |
-| Archive ↔ curator | curator/notes band once, above Works | curator dossier + notes **stand** in the context column all the way down | curator is a **colophon** that closes the sheet; notes are marginalia beside the lead |
-| Open-Work transition | body replaced under persistent mast | canvas swaps, **the index stays** (desk model): topic/room switching stays live while reading | full-canvas takeover with restrained 180ms rise, ribbon shows the work as crumb, ends in "Next in the archive" |
-| Compact information order | every region stacked | identity row (title only) + **bottom dock bar**, index as left sheet, context after Works | ribbon (title + Index) + **lead first**, catalogue, colophon; index as full-height right sheet |
-| Scroll owner | `.rd-scroll` | the canvas (`.rd-scroll`); the index column does not scroll, its topic list is a bounded labelled scrollport | the sheet (`.rd-scroll`) |
-
-Screenshots with text blurred read as: a two-plus-one column indexed room (A) versus a single-column broadsheet with one huge block up top and three ruled columns below (B).
-
-## 5. Shared host / runtime topology
-
-```
-Verse shell (Verse.jsx)                 official identity · one SelfVerseCommandLauncher
-└─ ReaderArchiveHost                    NEW thin host — one useReaderRuntime, design-style
-   │                                    resolution, Paper state, global overlays, refs
-   ├─ readerLayoutRegistry (static)     absent → canonical · unknown stored → typed unavailable
-   └─ exactly ONE resolved root
-        ├─ ReaderInkArchiveRoot         canonical geometry, extracted verbatim
-        ├─ ReaderReadingRoomRoot        Alternative A
-        └─ ReaderBroadsheetRoot         Alternative B
-             └─ shared primitives: ReaderView · ReaderComposer · ReaderReferenceShelf ·
-                ReaderDialog · work row/featured/topic rail/curator/stats/noteboard/setup ·
-                WorksSkeleton · ScopedFailure · ReaderAvatarEditor
-```
-
-Every root receives the same grouped model — `{server, semantic, presentation, actions}` plus `{paperMode,setPaperMode}`, resolved design style and focus refs. No root owns transport, cache, polling, drafts, normalization, timers or authority. Layout resolution happens **above** the roots and **below** the runtime, so switching layouts is a creation/reload concern, never a live remount of dirty runtime state.
-
-## 6. Component trees
-
-**Canonical (for reference)** — `.rd` → `renderChrome` → `.rd-scroll` → `main#rd-main` → `renderBody` (composer | ReaderView | fatal | destination) → overlays.
-
-**A · Reading Room**
-```
-.rd.ra[data-b]                                      token layer + --rdz-* envelope
-├─ .rd-skip                                          → #rd-main
-├─ .ra-topbar                 (b4–b6 only)           official title (+ b4: Index/New work/Share)
-├─ OfflineStrip / BusyStrip    shared state primitives
-├─ .ra-shell
-│  ├─ aside.ra-index          (b1–b3)                top_mast surface
-│  │  ├─ .ra-ihead            official title · New work · Share
-│  │  ├─ nav.ra-rooms         section coordinate as ruled entries (folio · label · count)
-│  │  ├─ TopicIndex orient=column   topic_rail surface · bounded scrollport
-│  │  └─ .ra-ifoot            curator mini → section=curator
-│  └─ .ra-canvas.rd-scroll ← SOLE NORMAL SCROLL OWNER
-│     └─ main#rd-main.ra-page
-│        ├─ view=compose → draft strip + ReaderComposer
-│        ├─ view=work    → ReaderView (index still standing)
-│        └─ .ra-spread
-│           ├─ .ra-main   archive identity band · SetupPanel · Featured shelf · Works index
-│           └─ .ra-ctx    NoteBoard · curator dossier (curator_card) · reference rail
-├─ nav.ra-dockbar             (b5–b6)                Index · where-you-are · New work/Share
-├─ .rd-sheet.ra-sheet         (b4–b6)                the index, as a left ReaderDialog sheet
-├─ Overlays (ReaderDialog)    profile · member · discard · note · identity · unavailable
-└─ Launcher reserve (shell-owned)
-```
-
-**B · Broadsheet**
-```
-.rd.rb[data-b]
-├─ .rd-skip
-├─ header.rb-ribbon                                  top_mast surface — the entire chrome
-│   official title · crumb (Edition/Reading/Composer) · Back · Index · New work · Share
-├─ OfflineStrip / BusyStrip
-├─ .rd-scroll ← SOLE NORMAL SCROLL OWNER
-│  └─ main#rd-main.rb-page
-│     ├─ view=work    → ReaderView + .rb-next continuation
-│     ├─ view=compose → draft strip + ReaderComposer
-│     └─ section=archive
-│        ├─ .rb-stage      featured_work: folio rail · lead · Begin reading · 4-line preview
-│        │                 .rb-side: Also in this edition · NoteBoard
-│        ├─ .rb-idstrip    archive_identity + counts + Edit identity
-│        ├─ SetupPanel     collapsed by default, after the lead
-│        ├─ .rb-cat        heading · TopicIndex orient=row (topic_rail) · .rb-cols 3/2/1
-│        └─ .rb-colophon   curator_card · Sources (3-up) → reference shelf
-├─ .rd-sheet.rb-sheet      summoned index: rooms · topics · publish · sources
-├─ Overlays (ReaderDialog)
-└─ Launcher reserve
-```
-
-## 7. Reuse / placement / new-root classification
-
-| Repository unit | A | B | Note |
-|---|---|---|---|
-| `useReaderRuntime` + `readerRuntimeModel` + `readerWork` | REUSE_UNCHANGED | REUSE_UNCHANGED | one mount above root selection; never forked |
-| `readerPresentationTokens.js` | REUSE_UNCHANGED | REUSE_UNCHANGED | same style envelope applied outside root selection |
-| `ReaderView.jsx` | REUSE_UNCHANGED | REUSE_WITH_PLACEMENT_WRAPPER | B wraps it in the takeover canvas and appends a continuation strip; paging/Focus/presence/discussion logic untouched |
-| `ReaderComposer.jsx` | REUSE_WITH_PLACEMENT_WRAPPER | REUSE_WITH_PLACEMENT_WRAPPER | placement only (canvas swap); fields, validation, fixed discussion choice, upload retry unchanged |
-| `ReaderReferenceShelf.jsx` | REUSE_WITH_PLACEMENT_WRAPPER | REUSE_WITH_PLACEMENT_WRAPPER | A: rail preview in context column + full shelf room. B: 3-up Sources + full shelf room + rail inside the index sheet |
-| `ReaderDialog.jsx` | REUSE_UNCHANGED | REUSE_UNCHANGED | mandatory for every overlay **and** for both index sheets |
-| work index row / actions | REUSE_WITH_PLACEMENT_WRAPPER | REUSE_WITH_PLACEMENT_WRAPPER | same normalized work + same action meanings; A single column, B column-ruled |
-| Featured | REUSE_WITH_PLACEMENT_WRAPPER | LAYOUT_ROOT_NEW (geometry) | B's stage is new geometry; semantics and protected DS status unchanged |
-| topic rail | REUSE_WITH_PLACEMENT_WRAPPER | REUSE_UNCHANGED | one primitive, two orientations (`orient=row|column`); every topic reachable + keyboard operable in both |
-| curator summary + stats | REUSE_WITH_PLACEMENT_WRAPPER | REUSE_WITH_PLACEMENT_WRAPPER | A context column / B colophon; content, actions and ownership fixed |
-| noteboard | REUSE_WITH_PLACEMENT_WRAPPER | REUSE_WITH_PLACEMENT_WRAPPER | all seven notes exposed; hand faces unchanged |
-| setup tasks | REUSE_WITH_PLACEMENT_WRAPPER | REUSE_WITH_PLACEMENT_WRAPPER | same six derived tasks; B collapses by default so it cannot delay the lead |
-| skeleton / scoped failure / avatar editor | REUSE_UNCHANGED | REUSE_UNCHANGED | never redrawn |
-| `verse-reader.css` | split: shared primitives/tokens + `reader-layout-reading-room.css` | + `reader-layout-broadsheet.css` | canonical-only geometry stays in the canonical root's sheet |
-| canonical `ReaderArchiveBlock` placement | CANONICAL_ONLY | CANONICAL_ONLY | extract as the canonical root; not a primitive to copy |
-| `VerseReaderBlock` (compat) | forbidden | forbidden | never a Reader layout root; its raw `.rd-note-scrim` is out of bounds |
-
-## 8. Exact geometry (7 certified targets)
-
-**A · Reading Room** (bands: ≥1360 · ≥1180 · ≥980 · ≥700 · ≥380 · <380)
-
-| Target | Composition |
-|---|---|
-| 1440 | index **300** (head 20/20/17, official ramp `clamp(30px, 3.1vw, 44px)`, wrapping masthead) · canvas 34px gutters · spread `1fr + 340` gap 34 · Featured 2-up · Works single list |
-| 1280 | index **276** · spread `1fr + 306` gap 28 · Featured 1-up (previews retained) |
-| 1024 | index **238** (title ×0.84) · canvas single column · context becomes a 2-up band after Works · coarse floors on |
-| 768 | index → **left sheet**; identity row 56 with Index / New work / Share; single column; context band 2-up |
-| 390 | identity row carries **only** the official title (68px launcher reserve); bottom **dock bar** = Index · where-you-are · New/Share; context stacks after Works; setup collapsed to header + next step |
-| 320 | same model, ramp 20px, title may wrap to 2 lines, page gutters 12px |
-| 200% (640) | resolves to the phone model — one main, sole scroller, no horizontal document scroll |
-
-**B · Broadsheet** (bands: ≥1400 · ≥1200 · ≥1000 · ≥700 · ≥360 · <360)
-
-| Target | Composition |
-|---|---|
-| 1440 | ribbon 56 (`clamp(22px,1.9vw,30px)` title, 76px reserve) · stage `74 + 1fr + 304` · lead title `clamp(30px,4.6vw,66px)` · 4-line preview · identity strip · catalogue **3 columns** (26px rules) · colophon · sources 3-up |
-| 1280 | folio rail drops; stage `1fr + 288`; catalogue 3 columns |
-| 1024 | stage single column; side band 2-up (Also / Notes); catalogue **2 columns**; sources 2-up |
-| 768 | same as 1024 with 22px gutters; ribbon keeps Index + New work |
-| 390 | ribbon 52 = title + Back/Index only; lead stacked, actions full-width, preview retained; catalogue **1 column**; colophon stacked; index = full-height right sheet |
-| 320 | ribbon becomes **two rows** (title row, then control row, wrapped, intrinsic widths) — no shrink-clipping; lead 30px |
-| 200% (640) | phone model with 1-column catalogue; one main, sole scroller, no horizontal document scroll |
-
-Reading geometry (both, from the shared primitive): sheet ≤880px, measure 68ch, column gap 54px (30px on phones), body 18.5px/1.78 (17px/1.72 phone), Focus body `clamp(560px,84vh,1200px)`, Paper re-declares the whole token layer.
-
-## 9. Navigation and URL/history model
-
-| Coordinate | A | B |
-|---|---|---|
-| `section` | ruled index entries in the standing column (desktop) / index sheet + dock bar (compact); `aria-current="page"` | rows in the summoned index sheet; the ribbon crumb states the current room |
-| `topic` | permanent vertical index; horizontal rail also rendered above Works on compact bands | horizontal rail in the catalogue header; vertical list in the index sheet |
-| `work` | canvas swaps, index persists; Back to archive returns to the exact section+topic and restores focus to the invoking title | full canvas takeover; ribbon Back + in-view Back to archive; "Next in the archive" moves the `work` coordinate, not history depth |
-| topic change while a work is open | closes the work using existing semantics, keeps the topic | same |
-| dirty draft | any room/topic/work/back transition raises the discard `alertdialog`; Escape keeps the draft | same |
-| Back-seal | outer Verse seal untouched; both roots only read/write the same semantic coordinates | same |
-| index sheet | local state only — never a URL coordinate; Escape closes it and returns focus to the Index control | same |
-
-## 10. Destination compositions
-
-| Destination | A | B |
-|---|---|---|
-| Archive | spread: identity band → setup → Featured shelf → Works; context column standing | lead stage → identity strip → setup → catalogue → colophon → sources |
-| Saved | canvas room reusing the Works index primitive, own empty copy | sub-page reusing the catalogue (columns) |
-| References | full `ReaderReferenceShelf` room; rail preview always visible in context | Sources 3-up on the archive sheet + full shelf room + rail in the index sheet |
-| Curator | full curator page (148px portrait, bio, favourites, stats, both archive actions) | same primitive, entered from the colophon or the index sheet |
-| Archived (owner) | index room with Restore actions, read-only reading | same |
-| Profile | `ReaderDialog` — own editor (managed avatar only) or other-member view with bounded saved works | same |
-| Composer | canvas swap, 680px column, index standing, draft strip | canvas swap, 680px column, draft strip, ribbon crumb "Composer" |
-| Work | canvas swap beside the index | full takeover + continuation strip |
-| Focus | fixed modal over everything incl. the index column; siblings inert; exit restores trigger | identical primitive; visually the ribbon is also demoted, so ordinary open Work and Focus stay clearly different states |
-| Discussion | inside the reading primitive; `discussionBackground` surface; roots + two-level replies + server paging + moderation by descriptor | same |
-
-## 11. State and content-extreme matrix (all rendered in both specs)
-
-| Family | States | Placement |
-|---|---|---|
-| Authority | owner · active member · permission denied/unavailable (no visitor) | chrome + action sets; denial via alertdialog with coordinate removal |
-| Dependency | initial loading · refreshing over content · stale/offline · scoped Works failure · scoped References failure · fatal runtime failure · retry | A: skeleton/failure inside the Works region, context regions independent. B: stage-scoped failure while identity strip/colophon/sources survive |
-| Content | empty archive · featured absent/1/2 · 12 topics · dense catalogue · long identity · 7 notes · long reference titles | A: empty keeps context + owner next action. B: empty replaces the stage with the empty state, catalogue heading retained |
-| Work | short (1 page) · 3 pages · book length (9) · hostile unbroken token · archived read-only · attached file + references · presence | one measured body in both; hostile token wraps inside the measure, document width never grows |
-| Reading modes | Ink · Paper · Focus | shared primitive, all three in both roots |
-| Discussion | enabled empty · roots+replies · reply paging · index-row preview · disabled/archived absence | absence means the surface does not exist |
-| Composer | create · edit · dirty draft dialog · upload pending · upload failure + retry · offline | Resource-first save, retained upload id, fixed discussion choice |
-| Overlays | own profile · member profile · identity/curator editor · text note · discard · unavailable | all through `ReaderDialog`; both index sheets use the same contract |
-
-## 12. Accessibility, keyboard, touch, focus, motion
-
-* one `<main id="rd-main">` per normal state in both roots; skip link to it; landmark set: `header`/`aside`+`nav`/`main`/dialog.
-* one modal focus owner at a time: Focus, dialogs and both index sheets inert their siblings, trap Tab/Shift+Tab, close on safe Escape/backdrop, and restore the exact trigger (fallback: main).
-* every destination, topic, work action, page control and reading mode is keyboard reachable; selection is text+shape (`aria-pressed`/`aria-current` + filled bed + check glyph or a 2px folio marker), never colour alone.
-* coarse-pointer floor ≥44px on every control at ≤1024 (the spec applies the same rule set as `verse-reader.css`'s coarse block, extended to the new index entries and dock buttons).
-* authored focus ring `#efdcae` + 4px halo; `outline-offset:-2px` inside clipping beds (stats, noteboard, rails, index column, ribbon); `scroll-padding-block:12px` on the scroll owner so a focused control's ring is never cut at the port edge.
-* one normal scroll owner per state; the only additional scrollports are deliberate, labelled and bounded (A's topic list, the horizontal topic rail, sheet bodies) — no nested uncontrolled scrolling.
-* motion: hover/press ≤140ms, page turn 280ms, B's stage→reading rise 180ms, sheet slide 200ms; nothing ornamental, nothing continuous. Under `prefers-reduced-motion` (and the spec's REDUCED MOTION switch) all of it becomes immediate — skeleton shimmer, spinner, page settle and the rise are removed, not shortened.
-* 200% zoom = the 640 CSS-px reflow; both roots resolve to their phone composition with no horizontal document scroll.
-
-## 13. Design Studio mapping — the same 8 surfaces / 12 coordinates
-
-| Surface · coordinate | A · Reading Room | B · Broadsheet |
-|---|---|---|
-| `reader_shell.readerBackground` | canvas + index bed derive from it | sheet + stage bed |
-| `reader_shell.interfaceFontFamily` | index entries, chips, meta, state copy | ribbon, catalogue meta, state copy |
-| `top_mast.mastBackground` | **index column head** (and the compact identity row / dock bar) | **the 56px ribbon** |
-| `top_mast.verseTitleColor` | official title in the index head / identity row | official title in the ribbon |
-| `archive_identity.displayNameFontFamily / Color / Scale` | canvas identity band, `≤` official title by construction (same ramp × scale) | identity strip below the lead, same construction |
-| `topic_rail.railBackground` | the standing vertical topic index (and the compact horizontal rail) | the catalogue's horizontal rail (and the sheet's vertical list) |
-| `curator_card.cardBackground` (solid / two-stop) | context-column dossier + curator room | colophon band + curator room |
-| `curator_card.curatorNameFontFamily` | dossier name | colophon name |
-| `works.workTitleFontFamily` | work index titles + Featured titles | catalogue titles + **the lead title** |
-| `discussion.discussionBackground` | discussion surface inside the reading primitive | same |
-| `featured_work` (previewable, no coordinate) | Featured shelf cards | the lead stage |
-
-Derived roles (text ladder, hairlines, panel beds, curator button/avatar beds, rail chip roles, discussion ink) stay recipe-fixed and are recomputed from the approved background exactly as `deriveReaderChrome/Curator/TopicRail` do — delta-only, so a bound-clean archive is visually identical to an unbound one. No layout property, spacing, width, position, breakpoint or visibility toggle is added, and layout selection is **not** a Studio control.
-
-## 14. Preset / custom compatibility notes
-
-Both specs ship all six frozen presets plus a representative in-bounds custom set (`montserrat` interface, `newsreader` identity/works, scale 0.72, two-stop curator paint, moved discussion bed) — switchable in the inspector.
-
-* *Ivory Dossier* / *High Legibility* (light polarity): A's index column and B's ribbon become paper planes; the derived ink ladder flips, hairlines become `rgba(24,22,18,…)`, the rail's selected bed inverts and its ink is repaired against it. Both compositions keep hierarchy because identity size is a **ratio of one ramp**, not a second clamp.
-* *Scholarly Slate* / *Ember Study*: two-stop curator paint proves A's context dossier and B's wide colophon both survive a gradient — contrast is judged across the whole field, and the card's own button beds/borders are derived, so Share/Edit never dissolve.
-* *Independent Press*: an expressive identity face (`deliusSwashCaps`) at the archive name with `archivo` for scanning — B's lead title takes the **works** face, so the identity voice and the scanning voice stay separate in both roots.
-* *Field Notes*: the rail is the most distinct plane — A shows why (the standing index becomes the filing instrument); B keeps it a horizontal band, so the same value reads differently without breaking either.
-
-## 15. Error, empty, offline, loading, stale, permission, dirty draft
-
-Identity and chrome resolve first in both roots; a region never claims to be empty while loading. Refresh over known content leaves it readable (a scoped `refreshing` marker on the region only). Scoped failures stay attached to their region with a local retry; a fatal runtime failure keeps the shell and states that authority was unreachable without fabricating content or revealing denied existence. Offline shows one singular status strip, disables mutations, keeps drafts. Permission denial is one unavailable result plus coordinate removal. A dirty draft blocks room/topic/work/back transitions through the shared `alertdialog`, and Escape protects it.
-
-## 16. Canonical R-11 avoidance — and the canonical correction note
-
-The compact defect (390/320 title/action rectangles overlapping by 47px; 5–6 mast labels overflowing their own flex-shrunk pills) is avoided **structurally**, not by tuning:
-
-* **A** — on both phone bands the identity row carries the official title and nothing else (68px launcher reserve), so there is no rectangle to collide with; all controls move to a bottom dock bar whose buttons are `flex:none` (intrinsic width, never shrunk) with one ellipsising *status* label between them.
-* **B** — the ribbon holds at most title + Back + Index on phones with `flex:none` controls; at <360 it wraps into two rows (title row, then a wrapped control row) rather than compressing.
-* Both — no control label may shrink: every action is `flex:none` or wraps; ellipsis is allowed only on non-control metadata; ≥44px coarse targets; `outline-offset:-2px` in clipping beds; launcher clearance at every band. Verified in-spec: at 320/390/640 the root and the scroll owner report `scrollWidth == clientWidth` and no element with `overflow:visible` exceeds its box.
-
-**Recommended canonical parity correction (not applied here):** recompose `.rd-chrome` at ≤680 into a title row plus a separate control row (or move the actions into the nav scroller), give every `.rd-nav button` intrinsic room inside the horizontal scroller, and add two assertions to `reader-responsive-a11y.spec.ts` — title/action rectangle non-overlap, and per-control `scrollWidth <= clientWidth` at 390/320. Close it deliberately in the implementation pass, not inside the layout work.
-
-## 17. Implementation-pressure map (later Opus pass)
-
-1. **Host extraction with zero canonical diff** — lift `useReaderRuntime`, design-style resolution, Paper state, overlays and refs above a static registry; move canonical placement into `ReaderInkArchiveRoot` unchanged (`readerArchiveBlock.jsx:151-185,231-827`).
-2. **Stable root contract** — grouped `{server, semantic, presentation, actions}`; no parallel action bus, DOM events or per-root normalization.
-3. **CSS isolation** — split `verse-reader.css` into shared tokens/primitives (+ Focus/Dialog/a11y) and three layout sheets; alternative selectors must not reach canonical output. Note the vw-clamp ramps: they stay CSS in production (the specs only re-evaluate them per frame because a spec frame is not a viewport).
-4. **Registry** — one root; absent ⇒ canonical; unknown stored ⇒ typed unavailable surface; lazy loaders are static literals, never a path from stored data.
-5. **Creator/server generalization** — recipe-aware catalog + validator; persist `runtime_flags.reader.layoutId` in the existing instance JSONB through the atomic create path; project via generic `recipeState.layoutKey`; Channel Hub behaviour byte-stable; non-Reader recipes omit and reject Reader layout fields.
-6. **Proof** — create real Verses under canonical/A/B; verify response → `recipeState.layoutKey` → reload → deep link → one runtime mount → one request/timer ledger → identical 12-token consumption.
-7. **Parity** — run every authority/destination/extreme board through all three roots: no layout-specific server call, role inference, raw Resource URL, visibility change or lost draft.
-8. **Sequencing** — layout switching only at creation/reload; R-11 canonical correction as its own commit; R-02/R-03 remain separately scheduled.
-
-## 18. Test / evidence matrix
-
-| Check | Targets | Both roots |
-|---|---|---|
-| document + scroller overflow, launcher clearance | 1440/1280/1024/768/390/320/200% | required |
-| per-control label containment (`scrollWidth <= clientWidth`) and title/action non-overlap | 390/320/200% | required (new assertion) |
-| one `main`, one scroll owner, landmark + heading order | all 7 | required |
-| axe (owner archive, member archive, loading, empty, scoped failure, Ink, Paper, composer, references, curator, archived, dialog, note dialog, index sheet, 200%) | 15 targets | zero serious/critical |
-| focus: trap, restore, ring never clipped, inert background (Focus, dialogs, both index sheets) | 1440/768/390 | required |
-| coarse floors ≥44px | 1024/768/390/320 | required |
-| paging truth: 1/3/9 pages, hostile token, wheel/swipe pass-through at ends | 1440/390 | required |
-| appearance: 6 presets + custom × both roots, contrast of derived roles, gradient whole-field | 1440/390 | required |
-| history: deep link `section/topic/work`, reload, back/forward, work↔archive return, dirty guard | 1440/390 | required |
-| request/timer ledger unchanged (3 initial calls, 25s presence, 30s refresh, batched extras) | — | required |
-
-## 19. Out of scope / forbidden duplication
-
-No production implementation, backend, migration, contract/hash/preset/preview/control/registry/Apply change, no Creator V2 redesign, no live layout switching, no Design Studio layout selector, no new capability, field, route, permission, state or coordinate. Never duplicated: the runtime hook, the request coordinator, presence/refresh timers, the draft store, the paging controller, Focus state, the discussion controller, the Command launcher, the dialog contract. Never used: `VerseReaderBlock` or its raw note scrim. R-02 writer convergence, stale docs/tests and platform chunking stay untouched.
-
-## 20. Creator selection handoff metadata
-
-Layout choice is a **structural creation choice** persisted on the recipe instance (`runtime_flags.reader.layoutId`), projected as `recipeState.layoutKey`. Appearance stays fully editable in Design Studio afterwards; changing layout later is not a Studio action. Recommended selector order beside canonical:
-
-| Order | Layout | Proposed ID | One-line benefit | Three bullets | Desktop / tablet / phone |
-|---|---|---|---|---|---|
-| 1 | **Ink Archive** (canonical, proposed id from recon — unconfirmed) | `reader.layout.ink_archive.v1` | The published archive as it reads today: masthead, curator, featured, then the works index. | Familiar top navigation · Curator and notes above the index · Proven at every certified frame | Wide masthead / two-row mast / stacked archive |
-| 2 | **Reading Room** | `reader.layout.reading_room.v1` | A standing index keeps the whole archive — rooms, topics, curator, sources — beside the reading canvas. | Persistent editorial index and topic list · Featured and Works as parallel shelves · Curator, notes and sources always in view | Index + spread / index + single column / title row + dock bar with a summoned index |
-| 3 | **Broadsheet** | `reader.layout.broadsheet.v1` | The current publication leads the page, with the catalogue, curator and sources following like a printed sheet. | One work at full editorial scale with Begin reading · Dense multi-column catalogue · Index summoned, never in the way | 56px ribbon + lead stage + 3 columns / lead + 2 columns / lead first, 1 column |
-
-Selector thumbnails: capture each spec at 1440 in state **A1 · Owner, populated archive** with annotations off (16:9 crop of the frame) — the two HTML artifacts are built to be captured directly. Selector copy must carry the warning: *"Layout is chosen when the Verse is created and changes the structure of the Reader. Colours, faces and the curator card stay editable in Design Studio."* All names above are **proposed**; only repository identities (recipe id, contract hash, coordinate names, component names) are confirmed truth.
-
----
-
-## Appendix — the spec artifacts
-
-Both HTML files are inspectable design specifications, not mockups: a 7-target frame selector, the eight-preset appearance switcher running the **ported production projection**, a reduced-motion switch, an annotation layer naming surfaces and coordinates, and 36 states across six groups (authority, destinations, work lifecycle, reading, discussion, dependency/system). Shared kernel: `rdl/rdl.css` (token layer + primitive vocabulary transcribed from `verse-reader.css`), `rdl/rdl-tokens.jsx` (projection port + presets), `rdl/rdl-data.jsx` (deterministic archive + state ledger), `rdl/rdl-shared.jsx` (primitives), `rdl/rdl-harness.jsx` (inspector), plus one layout root and one layout stylesheet per alternative.
+the entire token layer, primitive vocabulary, scroll/z ownership, motion, reduced-motion and responsive topology transcribed into swl/swl.css
+
+blocks/features/showcase/ShowcaseWorkPlate.jsx
+
+the plate contract (one activation target, scrim sibling, visibility rule)
+
+blocks/features/showcase/ShowcaseWorkView.jsx
+
+detail composition, action bar, facts that emit nothing when absent, attached-material references
+
+blocks/features/showcase/ShowcaseDiscussion.jsx
+
+thread/reply/draft/notice/paging presentation over the shared comment authority
+
+blocks/features/showcase/ShowcaseMaterialsShelf.jsx
+
+Resource rows, the four type filters, rail preview, empty/locked states
+
+blocks/features/showcase/ShowcaseAbout.jsx
+
+Artist islands, aggregates, links, identity separation
+
+blocks/features/showcase/showcaseWork.js
+
+normalizeWork, sortWorks, buildSeriesFacets, worksForSeries, mediumYearLine, slugifySeries
+
+blocks/features/showcase/showcaseImage.js
+
+the three descriptor kinds and orientation/focal derivation
+
+blocks/features/showcase/showcasePresentationTokens.js
+
+the emit allowlist and the "complete or nothing" rule
+
+designStudio/core/recipes/showcase/showcaseTokenProjection.mjs
+
+ported verbatim: font stacks, contrast gate, accessibleTone, deriveSurface, delta-only aliases
+
+designStudio/core/recipes/showcase/showcasePresetCatalog.mjs
+
+canonical base + all eight frozen presets at their exact values
+
+designStudio/core/recipes/showcase/showcaseShapeContract.mjs
+
+archetype/recipe/version, schema/capability, surface order, hash
+
+supplied deep-recon report + owner screenshots
+
+semantic truth, request/timer ledger, measured seven-target geometry, findings SLR-01…SLR-20
+
+Discrepancies found: none that alter semantic architecture or the appearance envelope. Two recon statements were re-verified against source and are carried forward as written: the frozen contract's series structure is declarative grouping only (runtime has a Work facet — SLR-13), and the canonical Wall is a two-row horizontal reel rather than "two per row" (SLR-12). Authority order used: owner commission → executable source at HEAD → frozen contract/registry → recon → tests → screenshots.
+
+Every module, endpoint, field, token and control name below is repository truth. Anything not yet in the repository is marked proposed.
+
+2. Canonical Showcase, and what does not change
+
+Canonical reads as standing Home Rail (clamp(240px,18.5vw,320px)) + centred full-canvas Featured stage + two-row horizontal Works/Series reels + bottom caption bar, compacting to a 76px icon rail at ≤980px and five bottom tabs below 600px.
+
+Unchanged by both alternatives:
+
+one gallery_showcase.showcase_wall/1 recipe, one useShowcaseRuntime instance, one runtime model;
+
+URL coordinates sw=wall|works|series|materials|about, series=<slug>, work=<int>; Wall canonicalised to omission; legacy section=sets, set, focusPostId read once and canonicalised away; __showcaseSemanticV1 history entries;
+
+viewer visibility, owner-only publication, shared comment authority, the single 404 posture, rate limits, idempotency, CAS, zero-or-one Featured;
+
+normalized Work / Series-facet / Resource / Artist / Comment shapes; Resource-owned images and grants; view recording; share semantics; server-derived setup truth;
+
+all 15 Design Studio surfaces, the same 13 mutable coordinates, the eight presets, token projection, binding policy and Apply→reload;
+
+exactly one shell-owned Command launcher, and a reachable exit/control plane;
+
+one main semantic region, clear scroll ownership, focus containment/restoration, reduced motion, reflow at 200%, and a 44×44 coarse-pointer floor.
+
+Absent capabilities stay absent: no Series CRUD, no archive/restore/delete, no save/bookmark, no delegated curator, no Showcase-local comment moderation, no member-profile overlay, no invented stale/offline authority.
+
+3. The two alternatives
+
+Alternative A — Exhibition Promenade
+
+Proposed id showcase.layout.promenade.v1 · user-facing "Exhibition Promenade"
+
+Thesis. The art is the first spatial anchor and the route through the body of work is a walk, not a dashboard. A 56px lintel is the only standing chrome; navigation is a summoned labelled Rooms sheet. One resolved Featured work bleeds across the stage beside its wall text (official name, wall name, statement, curatorial signature, plaque, actions). Along the foot of the stage runs the promenade: a bounded horizontal strip of aspect-honest panels hung from a picture rail — a portrait piece is narrow and tall, a landscape piece wide, nothing is cropped into a common rectangle. Opening a work replaces the stage in place and keeps the promenade as neighbouring context.
+
+Benefit. For an artist whose work must be met before it is indexed: the wall opens like a room, and every other destination is one labelled step away instead of permanently occupying 240px of canvas.
+
+Alternative B — Catalogue Cabinet
+
+Proposed id showcase.layout.cabinet.v1 · user-facing "Catalogue Cabinet"
+
+Thesis. The archive orients first. An archive front-matter masthead carries identity plus a provenance line (artist · works · series · materials · wall statement); a destination strip sits directly beneath it; a standing index column holds series, medium and year facets, a materials index and an artist provenance card. The canvas is a catalogue of records — aspect-honest plate plus structured label/value provenance — led by one bounded lead band for the Featured work. Opening a work turns the canvas into an inspection desk while the index stays exactly where it was.
+
+Benefit. For an artist with a deep, grouped body of work: breadth, provenance and comparison are legible in the first viewport, and filtering never loses your place.
+
+Canonical, offered third
+
+Proposed id showcase.layout.homeRail.v1 — "Home Rail (canonical)". Absent stored value must resolve to it.
+
+4. Blur test — structural distinction
+
+Axis
+
+Canonical
+
+A · Exhibition Promenade
+
+B · Catalogue Cabinet
+
+First-viewport hierarchy
+
+rail + centred Featured stage + reel headings
+
+one bleeding work + wall text column + promenade strip
+
+masthead + provenance + destination strip + index + lead band + records
+
+Primary navigation topology
+
+standing left rail of destination cards
+
+56px lintel + summoned Rooms sheet (modal, focus-trapped)
+
+top destination strip + standing left facet index (sheet below 1024)
+
+Featured / Works relationship
+
+Featured owns the canvas; Works is a separate reel below
+
+Featured is the stage; Works is the same promenade given the whole room
+
+Featured is one marked, bounded lead record; the catalogue is the canvas
+
+Series expression
+
+horizontal playlist rack of stacked covers
+
+doorways → walking into a room (filtered promenade)
+
+a facet table with counts, year span, medium and thumb strip → filters the catalogue
+
+Artist / Materials placement
+
+rail Artist card + About page; Materials a rail destination
+
+curatorial signature beside the stage; Materials a labelled room
+
+provenance card + materials index in the standing column
+
+Work-detail transition
+
+destination swap into a two-column view
+
+stage replacement, neighbours retained beneath
+
+canvas becomes an inspection desk under a sticky record bar; index retained
+
+Compact information order
+
+five bottom tabs; caption hidden
+
+one art promise → scrim plaque → promenade → one labelled Rooms summoner
+
+compressed masthead → scrolling strip → filter bar → generous single records
+
+Scroll ownership
+
+one vertical .sw-scroll + reel horizontal
+
+Wall: no vertical scroll (bounded horizontal promenade); rooms: one vertical canvas
+
+one vertical catalogue canvas; strip/filter bars bounded horizontal
+
+Blurred, A is a wide dark plane with a ribbon of unequal rectangles; B is a masthead, a column and a dense ledger of paired blocks; canonical is a tall left stack with a centred block and two equal rows.
+
+5. Shared host / runtime topology
+
+Verse shell (one_region / full bleed)
+  ├─ resolve slug · enter Verse · recipeState · Verse settings
+  ├─ resolve Design Studio presentation  → showcasePresentationStyle()
+  ├─ resolve recipeState.layoutKey       → showcase layout registry (static imports)
+  └─ ShowcaseHost  (PROPOSED thin host, extracted from ShowcaseWallBlock — SLR-01)
+       ├─ useShowcaseRuntime({verseId|publicSlug})   ← exactly one
+       ├─ URL/history/semantic route state + legacy inbound aliases
+       ├─ Work pages · active Work · Series facets · normalized models
+       ├─ discussion load/mutation (server canComment/canReply carried — SLR-04)
+       ├─ Resource Core list · access grants · rora:resource-changed listener
+       ├─ Composer draft + idempotency · setup · toast · dialog state
+       ├─ focus-return registry + one scroll-transition contract
+       ├─ request generation / AbortController (SLR-06)
+       └─ ONE selected root:  HomeRailRoot | PromenadeRoot | CabinetRoot
+  └─ SelfVerseCommandLauncher (shell sibling, z=220, exactly one)
+
+The root receives one grouped contract and nothing else:
+
+server        { verse, artist, stats, phase, materialsLoading, materialsError }
+semantic      { dest, seriesKey, work, composer, url }
+presentation  resolved --swz-* style object + data-design-bound
+actions       { canEdit, canFeature, canCompose, canManageMaterials, canShare,
+                canDiscuss, showVisibility, showMaterials } + bound action set
+uiState       { setup, dialog, toast, upload, stale, denied, sheet, tasks }
+
+No root may call Axios, useShowcaseRuntime, Resource Core, comments, Config Core, profile services or Design Studio. In the HTML specifications the harness plays the host (swl/swl-harness.jsx) and each root is swl/swl-a.jsx / swl/swl-b.jsx — placement only.
+
+6. Component trees
+
+Canonical (HomeRailRoot, extracted from today's ShowcaseWallBlock)
+
+.sw → .sw-body[ .sw-spine[brand · sw-navcard ×5 · sw-island(New work, Share wall)] ,
+      .sw-stagecol[ .sw-scroll[ .sw-pad[ mast.wall · sw-feat · reel(Works 2×2) · reel(Series) ] ] , .sw-caption ] ]
+      + .sw-hang (setup) + toast + note scrim
+
+A · PromenadeRoot
+
+.sx.sxa
+ ├─ .sxa-lintel        Rooms summoner · trail · New work · Share · launcher reserve
+ ├─ .sxa-setupband     SetupRegion (server tasks, one instance)
+ ├─ Wall: .sxa-body[ .sxa-stage[ .sxa-walltext[ identity · ArtistSignature · FeaturedBody|NoFeatured ] ,
+ │                              .sxa-artpane[ art · wash · open ] ] ,
+ │                   Promenade(.sxa-prom[ head · .sxa-track[ PromPanel ×n ] ]) ]
+ ├─ Works / Series-room: .sxa-galleryscroll[ room head · FacetChips · ActiveFacet ·
+ │                        .sxa-bigtrack[ big panel + plaque ×n ] · .sxa-rail · position line ]
+ ├─ Series index: .sxa-room-canvas[ .sxa-doorways[ .sxa-door ×n + Ungrouped ] ]
+ ├─ Materials / Artist / Composer / WorkDetail: .sxa-room-canvas[ .sxa-pad[ shared primitive ] ]
+ ├─ WorkDetail: WorkDetail + Promenade(neighbours, active marked)
+ ├─ .sxa-bottom (phone: one labelled Rooms summoner + now-showing)
+ ├─ .sxa-sheet (Rooms: destinations + series facets + owner tools)
+ └─ Dialog · Toast · Launcher
+
+B · CabinetRoot
+
+.sx.sxb
+ ├─ .sxb-mast          kick · identity h1 · provenance line · owner tools · launcher reserve
+ ├─ .sxb-strip         destination tabs (aria-current=page) [+ Index & filters below 1024]
+ ├─ .sxb-filterbar     compact only: the persisting series coordinate, with clear
+ ├─ .sxb-body[ .sxb-index[ series · medium · year · materials index · artist card ] ,
+ │             .sxb-canvas[ Wall/Works: cat head · SetupRegion · .sxb-lead · sort line · .sxb-records[ Record ×n ] · Load more
+ │                          Series: .sxb-grouprow ×n (facet table)
+ │                          Materials / Artist / Composer: shared primitives
+ │                          WorkDetail: .sxb-deskbar (sticky) + WorkDetail + Discussion ] ]
+ ├─ .sxb-sheet (Index & filters, compact)
+ └─ Dialog · Toast · Launcher
+
+7. Reuse / placement classification
+
+Existing unit
+
+Class
+
+A placement
+
+B placement
+
+ShowcaseWallBlock
+
+ALTERNATIVE_ROOT_MAY_RECOMPOSE (monolith to split first)
+
+not copied
+
+not copied
+
+useShowcaseRuntime, showcaseRuntimeModel
+
+RUNTIME_SHARED_UNCHANGED + FORBIDDEN_TO_DUPLICATE
+
+host only
+
+host only
+
+semantic rail destinations
+
+CANONICAL_PLACEMENT_ONLY → extract one nav model (DESTS)
+
+Rooms sheet rows + phone summoner
+
+destination strip tabs + sheet rows
+
+Featured renderer
+
+REUSE_WITH_PLACEMENT_WRAPPER
+
+full-bleed stage + wall-text plaque
+
+bounded lead band with fact grid
+
+ShowcaseWorkPlate
+
+SEMANTIC_PRIMITIVE_REUSABLE
+
+reused as-is in room canvases; promenade adds an aspect-honest wrapper (proposed ShowcasePromenadePanel)
+
+proposed ShowcaseWorkRecord wrapper over the same normalized Work
+
+2×2 reels
+
+CANONICAL_PLACEMENT_ONLY
+
+replaced by promenade geometry, same list/cursor/actions
+
+replaced by record grid, same list/cursor/actions
+
+Series rack/detail
+
+ALTERNATIVE_ROOT_MAY_RECOMPOSE
+
+doorways → filtered room
+
+facet table → filtered catalogue
+
+ShowcaseMaterialsShelf (+ MaterialsRailPreview)
+
+SEMANTIC_PRIMITIVE_REUSABLE
+
+Materials room, 1–2 columns
+
+Materials destination + rail preview in the index column
+
+ShowcaseAbout
+
+REUSE_WITH_PLACEMENT_WRAPPER
+
+Artist room; signature card beside the stage
+
+Artist destination; provenance card in index; provenance line in masthead
+
+ShowcaseWorkView
+
+REUSE_WITH_PLACEMENT_WRAPPER
+
+stage replacement, media-dominant
+
+inspection desk under sticky bar
+
+ShowcaseComposer + Resource picker
+
+RUNTIME_SHARED_UNCHANGED + FORBIDDEN_TO_DUPLICATE
+
+room canvas container
+
+canvas container
+
+ShowcaseDiscussion
+
+SEMANTIC_PRIMITIVE_REUSABLE
+
+below detail
+
+below desk, full canvas width
+
+setup bubble/task rail
+
+REUSE_WITH_PLACEMENT_WRAPPER
+
+integrated band under the lintel (collapses to a bubble)
+
+band above the catalogue head
+
+caption / "now showing"
+
+CANONICAL_PLACEMENT_ONLY
+
+lintel trail + phone now-showing
+
+masthead provenance + desk record line
+
+toast / note scrim
+
+CANONICAL_PLACEMENT_ONLY → proposed ShowcaseDialog
+
+shared dialog
+
+shared dialog
+
+image/work helpers
+
+SEMANTIC_PRIMITIVE_REUSABLE
+
+unchanged
+
+unchanged
+
+loading/empty/failure blocks
+
+REUSE_WITH_PLACEMENT_WRAPPER → extract LoadingRegion/EmptyWall/FatalRegion/ScopedFailure
+
+placed per room
+
+placed per canvas
+
+Command launcher
+
+SHELL_OWNED + FORBIDDEN_TO_DUPLICATE
+
+74px reserve on the lintel
+
+74px reserve on masthead + desk bar
+
+legacy sets/set/focusPostId
+
+LEGACY_COMPATIBILITY_ONLY
+
+never emitted
+
+never emitted
+
+8. Seven-target geometry
+
+A · Exhibition Promenade
+
+Target
+
+Chrome
+
+Stage
+
+Promenade
+
+Notes
+
+1440×900
+
+lintel 56
+
+wall text 400 + bleeding art (gutter 34)
+
+196 (art ≈141 + caption)
+
+identity cap 60px; setup band 10px pad
+
+1280×800
+
+lintel 56
+
+wall text 360 + art
+
+186
+
+identity cap 54
+
+1024×768
+
+lintel 56
+
+wall text 320 + art
+
+172
+
+identity cap 46; canonical still shows a 240px rail here — A does not
+
+768×1024
+
+lintel 56
+
+one vertical canvas: art panel 420 then wall text in flow
+
+158
+
+Rooms sheet full-width overlay; setup collapses to a bounded chip
+
+390×844
+
+lintel 52 + bottom rooms bar 56
+
+one vertical canvas: art panel 388 then wall text, identity 36
+
+136
+
+one labelled summoner; no five-tab bar
+
+320×720
+
+lintel 52 + bottom bar 56
+
+art panel 331 then wall text, gutter 14, identity 32
+
+120
+
+every target ≥44×44; nothing truncated
+
+zoom 200% (720×450)
+
+lintel 56
+
+short-frame art panel 135 then wall text
+
+126
+
+one main, no horizontal document scroll
+
+Work detail: 1.55fr / 0.95fr (1440–1280), 1.35fr / 1fr (1024), single column ≤768; media capped at 52% of frame height (42% when stacked).
+
+B · Catalogue Cabinet
+
+Target
+
+Chrome
+
+Index
+
+Catalogue
+
+Notes
+
+1440×900
+
+masthead (identity ≤54 + provenance) + strip 44
+
+260 standing
+
+lead band 0.9fr/1.1fr + 2 record columns, thumb 140
+
+gutter 32
+
+1280×800
+
+same
+
+240
+
+2 record columns, thumb 130
+
+gutter 28
+
+1024×768
+
+same
+
+224
+
+1 record column, thumb 120
+
+records get full measure
+
+768×1024
+
+masthead + strip 44 + "Index & filters"
+
+sheet (bottom, 88% max)
+
+1 column, thumb 118
+
+active facet stays on a filter bar outside the sheet
+
+390×844
+
+compressed masthead (identity 30) + scrolling strip
+
+sheet
+
+1 generous column, thumb 104
+
+lead band stacks
+
+320×720
+
+as 390, gutter 14
+
+sheet
+
+thumb 92
+
+no truncation; metadata wraps to its own rows
+
+zoom 200% (720×450)
+
+masthead + strip
+
+sheet
+
+1 column, thumb 118
+
+reflow proof
+
+Inspection desk: 1.15fr / 1fr (1440–1280), 1fr / .95fr (1024), single column ≤768; sticky record bar; discussion full canvas width; media capped at 54% frame height (44% compact).
+
+9. Navigation, URL, history, return position, focus
+
+Coordinates are unchanged and remain the only route state. Local panels (Rooms sheet, Index sheet, material filters, setup expansion, toast, dialog, Composer fields) never enter the URL.
+
+Opening a Series sets sw=series&series=<key>; moving to Works keeps the coordinate — both roots keep the active filter visible with a one-tap clear (A: ActiveFacet line; B: sort line + compact filter bar) — SLR-18 made honest without a silent clear.
+
+Public Work share copies the complete canonical URL including ?work= (SLR-05).
+
+Focus contract (one rule, layout-aware): destination change → focus the destination heading (tabIndex=-1); Work open → focus the Work h1; Back/close → requestAnimationFrame then focus the exact invoking [data-work-id] panel/record; Composer open → focus Title; Composer cancel → focus the invoker when one was supplied, else the destination heading; dialog → initial focus inside, Tab trapped, Escape closes, focus returns to [data-mat-id]; browser Back is treated as a destination/Work change and recovers focus the same way (SLR-03).
+
+One modal focus owner at a time: Rooms sheet (A), Index sheet (B) and the material dialog are role="dialog" aria-modal="true"; background is inert only for those.
+
+A promenade/track is a focusable horizontal group (tabIndex=0, role=group); every panel and record is a real <button> with no nested interactive element.
+
+10. Region compositions
+
+Wall. A: identity (official kick + wall h1 + statement) → curatorial signature → Featured plaque with Approach/Share/Edit → bleeding art → promenade with "Every work →". B: masthead front matter → "Featuring" heading + lead band (art, h3, story excerpt, four provenance facts, Open/Share/Edit) → sort line → records.
+Works. A: room head + facet chips + active facet + full-height promenade + picture rail + position line. B: catalogue head + records grid + cursor "Load more records" with "24 of n shown".
+Series. A: doorway portals (stacked lead art, name, count) + an "Ungrouped" doorway + "Walk every work". B: facet rows (name, count, year span, mediums, 4 thumbs) + ungrouped row; both filter the same list.
+Studio Materials. Shared shelf: type filters (All / Files & PDFs / Links / Notes), rows with visibility tags, owner "Add material", scoped empty and scoped failure. B additionally shows a four-row index preview with "All n materials".
+Artist. Shared AboutPanel: portrait, kick, name, wall line, Share wall, Biography island, About-this-wall island, Elsewhere links, "In this gallery" aggregates.
+Work detail. Shared WorkDetail: back + Feature/Edit/Share, intrinsic-aspect alcove in a matte, h1, plaque line (medium · year · series · visibility · views), Story panel, facts that emit nothing when absent, attached materials, then discussion.
+Composer. One instance: image drop (busy/filled), Title (required, autofocused), Story with counter, Medium/Year, Visibility segmented, plaque group (Series with the "no series object" hint, Credits), material attachment checkboxes with the 50-id note, publish/cancel, stale-conflict and upload-failure notices.
+Discussion. Compose (or a server-issued notice), error with draft retained, roots + replies, empty, loading, "Load earlier comments".
+Setup. A: band under the lintel — a horizontal task row at 1440–1024, and a bounded labelled chip (n/7 · Set up your wall) that expands on demand at and below 768, so the art promise keeps the stage. B: band above the catalogue head. Server-derived count, session-local dismissal, absent when complete.
+Status. A: lintel trail + phone now-showing. B: masthead provenance + desk record line.
+
+11. Viewer, state and content-extreme matrix
+
+Every board in the specs (swl/swl-data.jsx STATES) maps to a destination and component:
+
+Board
+
+Destination · component
+
+Behaviour
+
+A1 owner
+
+all · full action set
+
+setup, New work, Edit, Feature, visibility chips, Materials management
+
+A2 member
+
+all · read/share/comment
+
+owner affordances absent, not disabled
+
+A3 public
+
+wall/works/series · no Materials, no discussion
+
+shelf and thread projections never rendered
+
+A4 denied/missing
+
+Work · DeniedWork
+
+one unavailable posture; existence never revealed
+
+A5 owner sees restricted
+
+Works · plate/record chips
+
+Private/Members chips only in the owner projection
+
+B1–B11
+
+Wall, Works, Series index, selected facet, persisting facet, Materials, Artist, Work detail, portrait+long Story, New/Edit Composer
+
+one URL coordinate each; Composer/detail single-instance
+
+C1–C2 featured / none
+
+Featured wrapper
+
+zero-or-one invariant; owner "choose a work", non-owner "No featured work"; A never promotes another work into the stage
+
+C3–C4 empty owner / member
+
+EmptyWall
+
+h1 → h2 → h3 preserved (SLR-20); no owner promise for members
+
+C5 one work
+
+collection
+
+collapses to one honest record, no phantom grid
+
+C6 dense 24
+
+Works
+
+cursor page + Load more; page-local order stated as such (SLR-08)
+
+C7 mixed + unavailable media
+
+plate/panel/record/alcove
+
+calm tombstone, never a broken picture or raw URL
+
+C8 many series + ungrouped
+
+Series
+
+four facets + ungrouped route
+
+C9–C10 no / dense materials
+
+Materials
+
+scoped empty and 12-row dense with filters
+
+D1–D6 discussion
+
+detail
+
+empty, populated+replies, loading, failure with draft, reply focus, absent projection
+
+E1–E2 loading / fatal
+
+canvas
+
+honest region status; retry with shell reachable
+
+E3 scoped Materials failure
+
+Materials
+
+scoped retry, other destinations intact
+
+E4–E6 upload pending / failure / stale
+
+Composer
+
+busy, retry with same idempotency coordinate, typed SHOWCASE_STALE_WRITE
+
+E7 text-note dialog
+
+Materials
+
+shared accessible dialog
+
+E8–E9 setup partial / complete
+
+setup region
+
+server-derived; complete removes the region
+
+E10 offline/stale
+
+—
+
+honest absence: no fabricated freshness state (SLR-09)
+
+12. Accessibility, keyboard, touch, scroll, motion
+
+One <main>-equivalent content region per state; landmark headings per destination; aria-current=page on the active destination in both roots.
+
+Coarse-pointer floor: every control is authored at ≥44×44 (--sw-tap) — tabs, facet rows, chips, shelf filters, ghost buttons, dialog close, task chips (canonical's 24–34px controls are not reproduced — SLR-10).
+
+Focus rings: 2px accent with 2–4px offset, never clipped; tracks and cards show the ring on the art element so overflow cannot cut it.
+
+Scroll ownership: A — at 1440–1024 the Wall has no ordinary vertical scroller (the promenade is a bounded horizontal group and the wall-text column takes the stage height); at and below 768 the Wall becomes one vertical canvas carrying the art panel then the wall text in normal flow, with the promenade still pinned — no nested vertical scroller and no clipped plaque. Every other destination uses one vertical canvas. B — one vertical catalogue canvas; strip, filter bar and thumbs are bounded horizontal. The Story panel is the only nested scroller (bounded, overscroll-behavior:contain).
+
+Motion: 180ms stage/enter, 140ms controls, 180–200ms sheet; no parallax, no endless motion, no animation carrying information. prefers-reduced-motion removes entry animation, hover lift, shimmer and spinner (the harness exposes a REDUCED MOTION switch that applies the same result).
+
+Hover is polish only: every open/action is click and keyboard reachable.
+
+Text: mono plaque labels ≥9px only for uppercase metadata on their own bed at ≥4.5:1; prose ≥13px; text-wrap and overflow-wrap:break-word on long identity, title and Story.
+
+13. Design Studio — the same 13 coordinates in both roots
+
+Surface.coordinate
+
+Token
+
+A role
+
+B role
+
+showcase_shell.interfaceFontFamily
+
+--swz-interface-font (+ -nav-font alias when moved)
+
+all interface text
+
+all interface text
+
+home_rail.railBackground
+
+--swz-rail-bg (+ ink/dim/faint/line/compact ladder when moved)
+
+lintel, Rooms sheet, phone rooms bar
+
+masthead, destination strip, index column, filters sheet
+
+home_rail.railTitleFontFamily
+
+--swz-rail-title-font
+
+lintel trail wall name + "Rooms" sheet title
+
+sheet title "Index & filters"
+
+rail_sections.sectionBackground
+
+--swz-section-bg (+ elevated/selected/artist/compact when moved)
+
+Rooms sheet room cards, lintel Rooms button
+
+destination tab bed, index facet rows, artist provenance card
+
+rail_sections.sectionTitleFontFamily
+
+--swz-section-title-font (+ compact alias)
+
+room labels
+
+destination tab labels
+
+rail_sections.sectionTitleColor
+
+--swz-section-title-color (+ compact alias)
+
+room labels
+
+destination tab labels
+
+wall_canvas.wallBackground
+
+--swz-wall-bg (+ ink/dim/faint/line/panel/elevated when moved)
+
+every destination canvas, stage bed, promenade bed
+
+catalogue canvas, records, desk
+
+verse_identity.verseTitleFontFamily/Color
+
+--swz-verse-title-*
+
+wall h1 in the wall text; Artist name
+
+masthead h1; Artist name
+
+works_heading.worksTitleFontFamily/Color
+
+--swz-works-title-* (+ destination aliases when moved)
+
+Series/collection display headings and the Works room h1
+
+catalogue heading "…'s catalogue / Works"
+
+featuring_heading.featuringTitleFontFamily/Color
+
+--swz-featuring-title-*
+
+Featured plaque title on the stage
+
+"Featuring" + lead-record title
+
+Rules honoured verbatim: unbound → null, no marker, no tokens; bound-clean → the 13 mandatory properties; derived aliases emitted only when their governing base moved; malformed or sub-4.5:1 projections dropped atomically (the harness shows the refusal message rather than a partial paint); no gradients; no coordinate, spacing, width, position, breakpoint or visibility control added; layout selection is not a Design Studio control.
+
+Protected surfaces stay protected: Work plate, Work detail/Story, Series, Artist, Studio Materials, Composer, discussion, composition — media pixels, spacing, layout, motion, focus, story/mono roles, Resources, comments, identity content and lifecycle.
+
+14. Preset and custom appearance compatibility
+
+Both specs ship all eight frozen presets plus one in-bounds custom set, switchable live:
+
+Nocturne Gallery / Ink Monochrome / Cobalt Room / Moss Atelier / Lilac Exhibition / Vermilion Salon — dark polarity; derived ladders recompute, plate veils and stage washes continue to carry the information zone.
+
+White Cube / Paper Archive — light polarity (luminance ≥ 0.18): derived ink repairs toward black, hairlines flip to rgba(24,22,18,…), the primary button inks from the wall background so it never renders dark-on-dark, and the empty-state bed derives from --swz-wall-elevated. Scrims over artwork remain dark because they sit over media, not over the wall.
+
+Custom (owner values) — montserrat interface, warm rail #1A1712 / section #241F17 / wall #0F0D0A, ink #F6EEDF, newsreader/spectral heading roles: 13 coordinates, no preset, every title colour above 4.5:1.
+
+Hierarchy, legibility and navigation survive every set because each root maps roles, not literals: the navigation region is always painted by home_rail, its entries by rail_sections, the canvas by wall_canvas, and the three heading roles keep their meaning wherever they moved.
+
+15. Loading, empty, failure, denial, upload, conflict, unsupported
+
+Region-level honesty: chrome + identity always render; the collection region carries the status. Fatal runtime/Works failure gives "Could not load this wall" + retry with the shell and launcher reachable. Materials failure is scoped (and, in B, reported in the index column without stealing the canvas). Empty owner keeps one truthful first action; empty member/public promises nothing. Denied/missing/foreign Work share one posture. Upload pending/failure and stale-write keep the draft and the submission coordinate. Unsupported states (archive/restore/delete, save/bookmark, Series CRUD, comment moderation, profile overlay, offline/stale badges) are not drawn anywhere.
+
+16. Mandatory defect-avoidance ledger
+
+Finding
+
+How the design accounts for it
+
+SLR-01 monolithic 1,154-line host
+
+both roots are placement-only; the host contract in §5 is the extraction target, canonical root first
+
+SLR-02 note dialog not accessible
+
+one shared Dialog: initial focus, Tab trap, Escape, exact trigger restoration
+
+SLR-03 focus not moved/recovered
+
+the single focus contract in §9, applied to destinations, Work open/close, Back, Composer, dialogs
+
+SLR-04 canDiscuss derived locally
+
+discussion capability arrives in actions from the server projection; roots never infer it from viewer shape
+
+SLR-05 public share drops ?work=
+
+share copies the canonical URL with search intact
+
+SLR-06 no abort/generation guard
+
+host-level request generation stated in the topology; roots cannot fetch
+
+SLR-07 duplicate reads
+
+one runtime, one Resource list, one presentation for all three roots
+
+SLR-08 page-local displayOrder
+
+ordering stated honestly ("featured, then newest… page-local order hint only")
+
+SLR-09 no refreshing/stale/offline authority
+
+no freshness or connectivity UI invented
+
+SLR-10 sub-44px controls
+
+every control authored at ≥44×44
+
+SLR-11 session-local setup dismissal
+
+placement changes only; no persistence claim
+
+SLR-12 stale prose
+
+geometry taken from measured source, not historical shorthand
+
+SLR-13 contract calls Series an entity
+
+runtime truth followed: facet only, with "a facet, not a folder" stated in the UI
+
+SLR-14 preview-coverage drift
+
+state boards live in the layout specs; no contract/preview change
+
+SLR-15 no delegated curator
+
+not designed
+
+SLR-16 no renditions
+
+descriptor gate preserved; tombstones calm
+
+SLR-17 absent lifecycle
+
+not designed
+
+SLR-18 persisting Series coordinate
+
+always visible with a one-tap clear
+
+SLR-19 launcher gutter
+
+explicit 74px reserve at every band (--sx-launch), never title-width dependent
+
+SLR-20 owner-empty heading skip
+
+h1 → h2 → h3 preserved in both empty compositions
+
+Also not reproduced: clipped focus rings, hover-dependent actions, multiple active details/discussions/Composers/listeners, cropped artwork without a full-image route (the detail alcove always shows the whole piece at its intrinsic aspect), and any public UI exposing Materials or discussion the server does not project.
+
+17. Implementation-pressure map (for the later Opus pass)
+
+Extract the host (ShowcaseHost + HomeRailRoot) and prove canonical parity before adding roots; close SLR-01…06 in that pass.
+
+Extract shared primitives in this order: navigation model (DESTS) → collection primitive separate from the reel → Featured wrapper → destination header → Artist context card → loading/empty/failure blocks → ShowcaseDialog → Work-detail shell.
+
+Aspect-honest geometry is the only genuinely new maths: A computes panel width from the recorded intrinsic size (clamped 84–360 strip / whole-room height × ratio), B computes thumb width from the same ratio (clamped 72–230). Both must fall back to a 1.28 default ratio when the descriptor has no dimensions (legacy media).
+
+Bounded horizontal scrollers need keyboard parity (group focus + arrow keys) and overscroll-behavior-x: contain.
+
+Sheets (A Rooms, B Index) share one modal implementation with the dialog.
+
+Light-polarity presets need the inverted primary-button ink and derived beds shown in §14 — verify against White Cube and Paper Archive at every target.
+
+Layout registry with literal static imports; absent → canonical, unknown → typed unavailable.
+
+18. Seven-target test / evidence matrix
+
+Target
+
+A boards to certify
+
+B boards to certify
+
+1440×900
+
+Wall (owner/member/public), Works dense, Series doorways, detail, Composer, setup band
+
+Wall + lead band, Works dense 2-col, Series facet table, desk, Composer, index
+
+1280×800
+
+Wall, Works, detail
+
+Wall, records 2-col, desk
+
+1024×768
+
+Wall (no rail), Works room, detail 1.35/1fr
+
+Wall, records 1-col, desk 1fr/.95fr
+
+768×1024
+
+stacked stage + scrim wall text, Rooms sheet, detail single column
+
+Index sheet, filter bar, records, desk single column
+
+390×844
+
+art promise, rooms bar + sheet, promenade, detail, discussion, Composer, dialog
+
+compressed masthead, scrolling strip, records, desk, discussion, Composer, dialog
+
+320×720
+
+no truncation/collision, 44px targets
+
+no truncation/collision, 44px targets
+
+zoom 200%
+
+one main, no horizontal document scroll
+
+one main, no horizontal document scroll
+
+Per target also certify: all 8 presets + custom (13 tokens, derived aliases, refusal path), reduced motion, owner/member/public authority, URL/history/return-focus, request counts unchanged, Resource grant on open, discussion capability from server, upload/stale flows, and Axe with zero serious/critical findings.
+
+19. Out of scope / forbidden duplication
+
+Out of scope here: production React/CSS, backend, migrations, shape changes, new fields or capabilities, route/writer/permission changes, Series CRUD, save/archive/curator/moderation/profile-overlay features, Resource Core changes, any change to the frozen contract/hash/presets/previews/controls/projection/binding/Apply, making Design Studio choose layouts, Creator V2 redesign, production registry or selector implementation, and fixing source/tests/docs.
+
+Never duplicated: useShowcaseRuntime, the runtime model, the Resource listener, the Composer/draft, the active Work detail, the Work discussion, the Design Studio projection, and the shell Command launcher/Exit.
+
+20. Creator selection handoff metadata
+
+Layout choice belongs to Verse creation and recipe-instance configuration, not Design Studio. Durable namespace (proposed, per shipped Channel Hub/Reader precedent): verse_recipe_instances.runtime_flags.showcase.layoutId; create field builder_config.recipeLayout (payload key recipeLayout); read projection the existing generic recipeState.layoutKey via projectRecipeStateLayout(instance); atomic writer the existing create_verse_with_recipe_instance. No migration or RPC change indicated. Absent → canonical; present-unknown → bounded typed unavailable (proposed diagnostic showcase.layout.unrecognized), never a silent fallback; malformed, wrong-recipe and cross-recipe values rejected.
+
+Order
+
+Name
+
+Proposed id
+
+Benefit (one line)
+
+Three bullets
+
+Desktop / tablet / phone
+
+1
+
+Home Rail (canonical)
+
+showcase.layout.homeRail.v1
+
+A standing index beside a featured stage — the balanced default.
+
+Standing rail of destinations · Featured stage leads · two-row work reels
+
+rail + stage / icon rail / five bottom tabs
+
+2
+
+Exhibition Promenade
+
+showcase.layout.promenade.v1
+
+Your work opens like a room and the collection is a walk, not a grid.
+
+One work fills the first viewport · summoned Rooms navigation · aspect-honest promenade
+
+bleeding stage + promenade / stacked stage + sheet / one art promise + rooms bar
+
+3
+
+Catalogue Cabinet
+
+showcase.layout.cabinet.v1
+
+Breadth first: an indexed catalogue with provenance on every record.
+
+Series/medium/year index · one bounded lead record · inspection-desk detail
+
+masthead + index + records / filters sheet / generous single records
+
+Layout controls structure; Design Studio controls appearance. The same eight presets and any in-bounds custom values repaint all three layouts identically in meaning.
+
+16:9 selector thumbnails: capture the Wall board of each spec at 1440×900 with ANNOTATIONS off (Showcase Layout A…html / Showcase Layout B…html, board B1) — both files are artboard-ready.
+
+21. Responsive art direction for media
+
+Media
+
+A
+
+B
+
+Both
+
+landscape (ratio ≥ 1.15)
+
+wide promenade panel; stage crop centred
+
+wide record plate; lead band fills its cell
+
+detail alcove shows the whole piece, object-fit: contain
+
+portrait (ratio ≤ 0.87)
+
+narrow, tall panel — never letterboxed into a common box
+
+tall plate, metadata takes the freed width
+
+focal 50% 26% on cropped surfaces only
+
+square
+
+balanced panel
+
+balanced plate
+
+focal 50% 40%
+
+no recorded dimensions (legacy)
+
+default 1.28 ratio, centred crop
+
+same
+
+no opinion invented
+
+unavailable descriptor
+
+calm tombstone panel with reason text
+
+tombstone plate + "Image unavailable" chip on the record
+
+never a broken picture, never a derived URL; the plaque still reads
+
+owner-restricted
+
+Private/Members chip in the owner projection only
+
+same, on the record tag row
+
+member/visitor projections never receive the row
+
+Cropping rule: any surface that crops (panel, plate, lead band, stage) is accompanied by a route to the uncropped piece — the detail alcove, which frames the work to its own intrinsic aspect inside a matte.
+
+22. Series: facet, not entity
+
+A Series is a bounded string on a Work, aggregated server-side into counts (buildSeriesFacets / worksForSeries). Therefore, in both alternatives: series appear as facets (A: doorways and sheet chips; B: index rows and a facet table); selecting one only changes series=<slug> and filters the same cursor-backed list; ungrouped works always keep an honest route; the Composer's Series field is the only place a series name is authored, with the hint that typing the same name on two works groups them; and no surface offers create, rename, reorder, archive or delete. Copy avoids "collection", "folder" and "album" for series in favour of "group" and "room/facet".
+
+End of blueprint.

@@ -23,7 +23,7 @@
  *     creation writer — no new table, RPC, endpoint or authority;
  *   · layout selection is not a Design Studio property and touches no Shape
  *     Contract, hash or presentation override;
- *   · the generic dispatcher composes the two per-recipe authorities without
+ *   · the generic dispatcher composes the per-recipe authorities without
  *     merging their vocabularies, and returns the Channel Hub result unchanged
  *     for every Channel Hub instance.
  *
@@ -411,7 +411,7 @@ test("the dispatcher returns the Channel Hub result unchanged for a Channel Hub 
 
 test("the dispatcher yields null for a recipe that carries no layout", () => {
   const other = {
-    id: "2", verse_id: 2, archetype_key: "gallery_showcase", recipe_key: "showcase_wall",
+    id: "2", verse_id: 2, archetype_key: "media_social", recipe_key: "discovery_loop",
     status: "active", runtime_flags: { reader: { layoutId: READER_LAYOUT.BROADSHEET } },
   };
   assert.deepEqual(projectRecipeStateLayout(other), { layoutKey: null });
@@ -446,7 +446,7 @@ test("the selection reaches the durable row through the EXISTING atomic writer o
 
 test("the canonical Verse bootstrap projects the stored layout beside the presentation key", () => {
   assert.match(verseService, /out\.layoutKey\s+= projectRecipeStateLayout\(instance\)\.layoutKey;/);
-  assert.match(verseService, /layoutKey: resolveChannelHubLayoutSelection\(\{ instance: recipeInstance \}\)\s*\n?\s*\?\? resolveReaderLayoutSelection\(\{ instance: recipeInstance \}\)/);
+  assert.match(verseService, /layoutKey: projectRecipeStateLayout\(recipeInstance\)\.layoutKey/);
 });
 
 // Assert on real CODE, not on the prose that documents the ban.

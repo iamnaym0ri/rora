@@ -351,7 +351,7 @@ test("the create boundary validates BEFORE any write and rejects with no partial
   assert.ok(validateAt > 0, "the create handler validates the selection");
   assert.ok(writeAt > 0);
   assert.ok(validateAt < writeAt, "validation runs before the atomic writer");
-  assert.match(verseService, /if \(!layoutSelection\.ok\) \{[\s\S]{0,240}res\.status\(400\)/);
+  assert.match(verseService, /if \(!channelHubLayoutSelection\.ok\) \{[\s\S]{0,280}res\.status\(400\)/);
   assert.match(verseService, /requestedLayoutId: builder_config\.recipeLayout/);
 });
 
@@ -378,7 +378,7 @@ test("the canonical Verse bootstrap projects the stored layout beside the presen
   const layoutAt = verseService.indexOf("out.layoutKey            = projectRecipeStateLayout(instance)");
   assert.ok(presentationAt > 0 && layoutAt > presentationAt);
   // The creation response carries server-projected truth read back from the row.
-  assert.match(verseService, /layoutKey: resolveChannelHubLayoutSelection\(\{ instance: recipeInstance \}\)/);
+  assert.match(verseService, /layoutKey: projectRecipeStateLayout\(recipeInstance\)\.layoutKey/);
 });
 
 // Assert on real CODE, not on the prose that documents the ban.

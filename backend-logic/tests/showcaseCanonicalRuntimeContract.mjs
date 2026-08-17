@@ -50,7 +50,7 @@ const serviceSrc = read("backend-logic/verseArch/recipes/showcaseRuntimeService.
 const routesSrc = read("backend-logic/verseArch/recipes/showcaseRoutes.js");
 const controllerSrc = read("backend-logic/verseArch/verseController.js");
 const composerSrc = read("rora-frontend/src/blocks/features/showcase/ShowcaseComposer.jsx");
-const blockSrc = read("rora-frontend/src/blocks/features/showcaseWallBlock.jsx");
+const blockSrc = read("rora-frontend/src/blocks/features/showcase/ShowcaseHost.jsx");
 const hookSrc = read("rora-frontend/src/blocks/features/showcase/useShowcaseRuntime.js");
 
 let passed = 0;

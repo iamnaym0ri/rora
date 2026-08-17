@@ -66,7 +66,8 @@ export default function ShowcaseWorkView({
   backLabel = "Back to wall",
   discussion = null,
   discussionActions = null,
-  canDiscuss = false,
+  canComment = false,
+  canReply = false,
   discussionNotice = "",
 }) {
   if (!work) return null;
@@ -133,7 +134,7 @@ export default function ShowcaseWorkView({
           {work.featured ? (
             <div className="lead"><span className="sw-seldot"><span className="d" />Featured work</span></div>
           ) : null}
-          <h1>{work.title}</h1>
+          <h1 data-showcase-work-heading tabIndex={-1}>{work.title}</h1>
           <div className="sw-wv-line">
             {mediumYearLine(work) ? <span>{mediumYearLine(work)}</span> : null}
             {mediumYearLine(work) && work.series ? <span className="sep" /> : null}
@@ -210,7 +211,8 @@ export default function ShowcaseWorkView({
       {discussion?.available && discussionActions ? (
         <ShowcaseDiscussion
           state={discussion}
-          canWrite={canDiscuss}
+          canComment={canComment}
+          canReply={canReply}
           notice={discussionNotice}
           onChange={discussionActions.setText}
           onSubmit={discussionActions.post}

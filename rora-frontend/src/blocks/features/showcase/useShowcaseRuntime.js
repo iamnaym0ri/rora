@@ -43,6 +43,10 @@ function errorCode(err) {
   return err?.response?.data?.code || "";
 }
 
+function isCancelledRequest(err) {
+  return err?.name === "CanceledError" || err?.name === "AbortError" || err?.code === "ERR_CANCELED";
+}
+
 /**
  * @param {object} options
  * @param {number|string|null} options.verseId  authenticated Verse coordinate
@@ -61,6 +65,21 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
+  const collectionGenerationRef = useRef(0);
+  const collectionAbortRef = useRef(null);
+
+  const beginCollectionRequest = useCallback(() => {
+    collectionGenerationRef.current += 1;
+    collectionAbortRef.current?.abort();
+    const controller = new AbortController();
+    collectionAbortRef.current = controller;
+    return { controller, generation: collectionGenerationRef.current };
+  }, []);
+
+  const isCurrentCollectionRequest = useCallback(
+    ({ controller, generation }) => !controller.signal.aborted && generation === collectionGenerationRef.current,
+    [],
+  );
 
   // ── URL-owned navigation state ────────────────────────────────────────────
   const initialUrl = useMemo(
@@ -129,16 +148,21 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
 
   const load = useCallback(async () => {
     if (!ready) return;
+    const request = beginCollectionRequest();
     setLoading(true);
     setError("");
     try {
       if (isPublic) {
-        const res = await axios.get(`${base}/wall`, { params: { limit: PAGE_SIZE } });
+        const res = await axios.get(`${base}/wall`, {
+          params: { limit: PAGE_SIZE }, signal: request.controller.signal,
+        });
+        if (!isCurrentCollectionRequest(request)) return;
         const data = res.data || {};
         setRuntime({
           identity: data.identity, summary: data.summary,
           capabilities: data.capabilities, viewer: data.viewer,
           presentation: data.presentation || null,
+          layoutKey: data.layoutKey || null,
           share: { slug: data.verseSlug, wallPath: `/showcase/${data.verseSlug}`, publiclyReadable: true },
           setup: [],
         });
@@ -146,58 +170,78 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
         setCursor(data.nextCursor || null);
       } else {
         const [runtimeRes, worksRes] = await Promise.all([
-          axios.get(`${base}/runtime`),
-          axios.get(`${base}/works`, { params: { limit: PAGE_SIZE } }),
+          axios.get(`${base}/runtime`, { signal: request.controller.signal }),
+          axios.get(`${base}/works`, { params: { limit: PAGE_SIZE }, signal: request.controller.signal }),
         ]);
+        if (!isCurrentCollectionRequest(request)) return;
         setRuntime(runtimeRes.data?.runtime || null);
         setWorks(normalizeRuntimeWorks(worksRes.data?.works));
         setCursor(worksRes.data?.nextCursor || null);
       }
     } catch (err) {
-      setError(errorMessage(err, "Could not load this wall."));
+      if (isCurrentCollectionRequest(request) && !isCancelledRequest(err)) {
+        setError(errorMessage(err, "Could not load this wall."));
+      }
     } finally {
-      setLoading(false);
+      if (isCurrentCollectionRequest(request)) setLoading(false);
     }
-  }, [ready, isPublic, base]);
+  }, [ready, isPublic, base, beginCollectionRequest, isCurrentCollectionRequest]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    return () => {
+      collectionGenerationRef.current += 1;
+      collectionAbortRef.current?.abort();
+    };
+  }, [load]);
 
   // A series filter is a server query, not a client slice, so a filtered view is
   // complete across the whole Verse rather than only across loaded works.
   const applySeriesFilter = useCallback(async (nextKey, label) => {
     navigate({ seriesKey: nextKey, workId: null });
     if (!ready) return;
+    const request = beginCollectionRequest();
     setLoading(true);
+    setError("");
     try {
       const path = isPublic ? `${base}/wall` : `${base}/works`;
       const res = await axios.get(path, {
         params: { limit: PAGE_SIZE, ...(nextKey && nextKey !== "all" && label ? { series: label } : {}) },
+        signal: request.controller.signal,
       });
+      if (!isCurrentCollectionRequest(request)) return;
       setWorks(normalizeRuntimeWorks(res.data?.works));
       setCursor(res.data?.nextCursor || null);
     } catch (err) {
-      setError(errorMessage(err, "Could not load this set of works."));
+      if (isCurrentCollectionRequest(request) && !isCancelledRequest(err)) {
+        setError(errorMessage(err, "Could not load this set of works."));
+      }
     } finally {
-      setLoading(false);
+      if (isCurrentCollectionRequest(request)) setLoading(false);
     }
-  }, [navigate, ready, isPublic, base]);
+  }, [navigate, ready, isPublic, base, beginCollectionRequest, isCurrentCollectionRequest]);
 
   const loadMore = useCallback(async () => {
     if (!cursor || loadingMore) return;
+    const request = beginCollectionRequest();
     setLoadingMore(true);
     try {
       const path = isPublic ? `${base}/wall` : `${base}/works`;
       const res = await axios.get(path, {
         params: { limit: PAGE_SIZE, cursor, ...(seriesLabel ? { series: seriesLabel } : {}) },
+        signal: request.controller.signal,
       });
+      if (!isCurrentCollectionRequest(request)) return;
       setWorks((prev) => mergeShowcasePages(prev, normalizeRuntimeWorks(res.data?.works)));
       setCursor(res.data?.nextCursor || null);
     } catch (err) {
-      setError(errorMessage(err, "Could not load more works."));
+      if (isCurrentCollectionRequest(request) && !isCancelledRequest(err)) {
+        setError(errorMessage(err, "Could not load more works."));
+      }
     } finally {
-      setLoadingMore(false);
+      if (isCurrentCollectionRequest(request)) setLoadingMore(false);
     }
-  }, [cursor, loadingMore, isPublic, base, seriesLabel]);
+  }, [cursor, loadingMore, isPublic, base, seriesLabel, beginCollectionRequest, isCurrentCollectionRequest]);
 
   // The open Work. It is fetched on demand when a deep link names a Work that is
   // not in the loaded page, so a reloaded share link resolves the same target.
@@ -208,21 +252,23 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     const loaded = works.find((work) => String(work.id) === String(workId));
     if (loaded) { setActiveWork(loaded); setActiveWorkError(""); return undefined; }
     if (!ready) return undefined;
-    let cancelled = false;
+    const controller = new AbortController();
     (async () => {
       try {
-        const res = await axios.get(`${base}/works/${encodeURIComponent(String(workId))}`);
-        if (cancelled) return;
+        const res = await axios.get(`${base}/works/${encodeURIComponent(String(workId))}`, {
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
         setActiveWork(normalizeRuntimeWork(res.data?.work));
         setActiveWorkError("");
       } catch (err) {
-        if (cancelled) return;
+        if (controller.signal.aborted || isCancelledRequest(err)) return;
         setActiveWork(null);
         // A hidden, foreign or missing Work is one indistinguishable state.
         setActiveWorkError(errorMessage(err, "This work is not available."));
       }
     })();
-    return () => { cancelled = true; };
+    return () => controller.abort();
   }, [workId, works, ready, base]);
 
   // ── Writes ────────────────────────────────────────────────────────────────
@@ -311,7 +357,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
    */
   const share = useCallback(async (target = "wall", targetWorkId = null) => {
     if (isPublic) {
-      const path = `${window.location.origin}${window.location.pathname}`;
+      const path = `${window.location.origin}${window.location.pathname}${window.location.search}`;
       return { url: path, publiclyReadable: true };
     }
     const res = await axios.post(`${base}/share`, {
@@ -362,6 +408,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
   const EMPTY_DISCUSSION = useMemo(() => ({
     workId: null, threads: [], total: 0, cursor: null,
     loading: false, error: "", text: "", replyTo: null, busy: false, available: false,
+    capabilities: { canComment: false, canReply: false },
   }), []);
   const [discussion, setDiscussion] = useState(EMPTY_DISCUSSION);
 
@@ -385,6 +432,10 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
           threads: cursor ? [...prev.threads, ...(data.threads || [])] : (data.threads || []),
           total: Number(data.total) || 0,
           cursor: data.nextCursor || null,
+          capabilities: {
+            canComment: data.capabilities?.canComment === true,
+            canReply: data.capabilities?.canReply === true,
+          },
           loading: false,
           error: "",
         };
@@ -397,6 +448,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
         // as an absent discussion rather than a scary failure.
         error: err?.response?.status === 404 ? "" : errorMessage(err, "Discussion could not be loaded."),
         available: err?.response?.status !== 404,
+        capabilities: { canComment: false, canReply: false },
       }));
     }
   }, [ready, isPublic, base, EMPTY_DISCUSSION]);
@@ -411,13 +463,20 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
   }, []);
 
   const setDiscussionReplyTo = useCallback((target) => {
-    setDiscussion((prev) => ({ ...prev, replyTo: target || null }));
+    setDiscussion((prev) => ({
+      ...prev,
+      replyTo: target && prev.capabilities?.canReply === true ? target : null,
+    }));
   }, []);
 
   const postDiscussionComment = useCallback(async () => {
     const target = discussion.workId;
     const value = String(discussion.text || "").trim();
-    if (!target || !value || discussion.busy) return;
+    const writingReply = Boolean(discussion.replyTo);
+    const allowed = writingReply
+      ? discussion.capabilities?.canReply === true
+      : discussion.capabilities?.canComment === true;
+    if (!target || !value || discussion.busy || !allowed) return;
     setDiscussion((prev) => ({ ...prev, busy: true, error: "" }));
     try {
       await axios.post(`${base}/works/${encodeURIComponent(String(target))}/discussion`, {
@@ -433,7 +492,10 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
         ...prev, busy: false, error: errorMessage(err, "Comment could not be published."),
       }));
     }
-  }, [base, discussion.workId, discussion.text, discussion.busy, discussion.replyTo, fetchDiscussion]);
+  }, [
+    base, discussion.workId, discussion.text, discussion.busy, discussion.replyTo,
+    discussion.capabilities?.canComment, discussion.capabilities?.canReply, fetchDiscussion,
+  ]);
 
   const loadMoreDiscussion = useCallback(() => {
     if (!discussion.cursor || discussion.loading) return;

@@ -37,7 +37,7 @@ import {
   isRegisteredChannelHubLayoutId,
 } from "../blocks/features/channel-hub/presentation/channelHubLayoutCatalog.js";
 // The Reader's own layout vocabulary. It is a SEPARATE namespace from the
-// Channel Hub's on purpose: the two recipes share the create-request field and
+// Channel Hub's on purpose: layout-bearing recipes share the create-request field and
 // nothing else, and the server validates each against its own allowlist.
 import {
   READER_CANONICAL_LAYOUT,
@@ -46,6 +46,13 @@ import {
   isRegisteredReaderLayoutId,
   readerLayoutLabel,
 } from "../blocks/features/reader/presentation/readerLayoutCatalog.js";
+import {
+  SHOWCASE_CANONICAL_LAYOUT,
+  SHOWCASE_LAYOUT_CATALOG,
+  SHOWCASE_LAYOUT_RECIPE_KEY,
+  isRegisteredShowcaseLayoutId,
+  showcaseLayoutLabel,
+} from "../blocks/features/showcase/presentation/showcaseLayoutCatalog.js";
 import "../index.css";
 
 const INTERNAL_TEMPLATE_KEY = "aesthetic_club";
@@ -628,6 +635,49 @@ function ReaderLayoutSelector({ value, onChange }) {
   );
 }
 
+function ShowcaseLayoutSelector({ value, onChange }) {
+  return (
+    <fieldset className="vs-layoutGroup" data-testid="showcase-layout-selector">
+      <legend className="vs-inlineHead"><strong>Layout</strong></legend>
+      <p>
+        Choose how visitors move through the Showcase. Works, permissions,
+        materials, discussion, and Design Studio styling stay the same.
+      </p>
+      <div className="vs-layoutGrid">
+        {SHOWCASE_LAYOUT_CATALOG.map((entry) => {
+          const selected = value === entry.id;
+          return (
+            <label className="vs-layoutCard" key={entry.id} data-layout-id={entry.id}>
+              <input
+                type="radio"
+                name="showcase-layout"
+                value={entry.id}
+                checked={selected}
+                onChange={() => onChange(entry.id)}
+              />
+              <span className="vs-layoutHead">
+                <strong>{entry.label}</strong>
+                <span className="vs-layoutMark" aria-hidden="true">{selected ? <Check size={12} /> : null}</span>
+              </span>
+              <span>{entry.summary}</span>
+              <span className="vs-layoutBullets">
+                {entry.highlights.map((line) => <span key={line}>{line}</span>)}
+              </span>
+              <span className="vs-layoutResponsive">
+                <span><b>Desktop</b> {entry.responsive.desktop}</span>
+                <span><b>Tablet</b> {entry.responsive.tablet}</span>
+                <span><b>Phone</b> {entry.responsive.phone}</span>
+              </span>
+              {entry.canonical ? <span className="vs-layoutDefault">Default</span> : null}
+              {selected ? <span className="vs-srOnly">Selected</span> : null}
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
 function BehaviorConfigurator({
   activeRecipe,
   activeVariant,
@@ -643,6 +693,8 @@ function BehaviorConfigurator({
   setRecipeLayout,
   readerLayout,
   setReaderLayout,
+  showcaseLayout,
+  setShowcaseLayout,
 }) {
   if (!activeRecipe) return <div className="vs-callout">Choose a kind of place first.</div>;
   const variants = activeRecipe.variants || [];
@@ -702,6 +754,12 @@ function BehaviorConfigurator({
       {recipeKey === READER_LAYOUT_RECIPE_KEY ? (
         <section className="vs-block">
           <ReaderLayoutSelector value={readerLayout} onChange={setReaderLayout} />
+        </section>
+      ) : null}
+
+      {recipeKey === SHOWCASE_LAYOUT_RECIPE_KEY ? (
+        <section className="vs-block">
+          <ShowcaseLayoutSelector value={showcaseLayout} onChange={setShowcaseLayout} />
         </section>
       ) : null}
 
@@ -1136,6 +1194,7 @@ function LaunchReview({
   privacy,
   recipeLayout,
   readerLayout,
+  showcaseLayout,
   create,
   creating,
   error,
@@ -1149,14 +1208,14 @@ function LaunchReview({
       ? "Launches as one shared room with the selected member loop and owner setup tasks."
       : "Launches with a structured community shape and owner setup tasks.");
   const tasks = generated.firstRunTasks || livePreview?.summary?.firstRunTasks || [];
-  // Only a Channel Hub or a Reader carries a layout; every other recipe shows no
-  // row at all. Each label comes from its OWN catalogue, so an id can never be
-  // named by the wrong recipe's vocabulary.
+  // Each layout-bearing recipe names the selection through its OWN catalogue.
   const layoutLabel = activeRecipe?.key === CHANNEL_HUB_LAYOUT_RECIPE_KEY
     ? channelHubLayoutLabel(recipeLayout)
     : activeRecipe?.key === READER_LAYOUT_RECIPE_KEY
       ? readerLayoutLabel(readerLayout)
-      : null;
+      : activeRecipe?.key === SHOWCASE_LAYOUT_RECIPE_KEY
+        ? showcaseLayoutLabel(showcaseLayout)
+        : null;
 
   return (
     <div className="vs-sectionStack">
@@ -1489,6 +1548,7 @@ export default function VerseCreatorFlow({ onClose }) {
   // Hub's. It defaults to the canonical Ink Archive, is reset the moment the
   // chosen recipe is not Reader, and never reaches another recipe's payload.
   const [readerLayout, setReaderLayout] = useState(READER_CANONICAL_LAYOUT);
+  const [showcaseLayout, setShowcaseLayout] = useState(SHOWCASE_CANONICAL_LAYOUT);
   const [styleProfile, setStyleProfile] = useState("social_dark");
   const [designProfile, setDesignProfile] = useState({});
   const [behaviorProfile, setBehaviorProfile] = useState({
@@ -1556,6 +1616,7 @@ export default function VerseCreatorFlow({ onClose }) {
     // exactly the same rule.
     setRecipeLayout(CHANNEL_HUB_CANONICAL_LAYOUT);
     setReaderLayout(READER_CANONICAL_LAYOUT);
+    setShowcaseLayout(SHOWCASE_CANONICAL_LAYOUT);
   }, []);
 
   useEffect(() => {
@@ -1634,6 +1695,9 @@ export default function VerseCreatorFlow({ onClose }) {
     ...(activeRecipe?.key === READER_LAYOUT_RECIPE_KEY && isRegisteredReaderLayoutId(readerLayout)
       ? { recipeLayout: readerLayout }
       : {}),
+    ...(activeRecipe?.key === SHOWCASE_LAYOUT_RECIPE_KEY && isRegisteredShowcaseLayoutId(showcaseLayout)
+      ? { recipeLayout: showcaseLayout }
+      : {}),
     ...(Object.keys(designProfile || {}).length ? { designProfile } : {}),
     chatRooms: [],
   }), [
@@ -1651,6 +1715,7 @@ export default function VerseCreatorFlow({ onClose }) {
     privacy,
     readerLayout,
     recipeLayout,
+    showcaseLayout,
     singleRoom,
     slug,
     styleProfile,
@@ -1728,6 +1793,10 @@ export default function VerseCreatorFlow({ onClose }) {
         // Same rule for the Reader's own layout authority.
         setError(err?.response?.data?.error || "That layout is not available. The default layout was restored.");
         setReaderLayout(READER_CANONICAL_LAYOUT);
+        setStep(3);
+      } else if (typeof code === "string" && code.startsWith("showcase_layout_")) {
+        setError(err?.response?.data?.error || "That layout is not available. The default layout was restored.");
+        setShowcaseLayout(SHOWCASE_CANONICAL_LAYOUT);
         setStep(3);
       } else {
         setError(err?.response?.data?.error || "Something went wrong. Try again.");
@@ -1829,6 +1898,8 @@ export default function VerseCreatorFlow({ onClose }) {
             setRecipeLayout={setRecipeLayout}
             readerLayout={readerLayout}
             setReaderLayout={setReaderLayout}
+            showcaseLayout={showcaseLayout}
+            setShowcaseLayout={setShowcaseLayout}
           />
         </div>
       );
@@ -1875,6 +1946,7 @@ export default function VerseCreatorFlow({ onClose }) {
           privacy={privacy}
           recipeLayout={recipeLayout}
           readerLayout={readerLayout}
+          showcaseLayout={showcaseLayout}
           create={create}
           creating={creating}
           error={error}

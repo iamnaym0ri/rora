@@ -194,6 +194,8 @@ export interface DiscussionSeed {
 
 export interface MockOpts {
   role: Role;
+  /** Canonical recipeState structural layout; undefined models a pre-layout Verse. */
+  layoutKey?: string | null;
   /** seeded comments for work 8102, keyed thread-first */
   discussion?: DiscussionSeed[];
   discussionFails?: boolean;
@@ -230,6 +232,7 @@ function showcaseRuntime(opts: MockOpts, works: FixtureWork[]) {
   return {
     verseId: SHOWCASE_VERSE_ID,
     recipeInstanceId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    ...(opts.layoutKey === undefined ? {} : { layoutKey: opts.layoutKey }),
     identity: {
       verseTitle: "Atelier North",
       title: "Atelier North",
@@ -321,7 +324,10 @@ export async function mockShowcaseApi(page: Page, opts: MockOpts, log?: RequestL
       });
     }
     if (p === `/verses/${SHOWCASE_VERSE_ID}/recipeState`) {
-      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ recipe_state: { setup_tasks: [], reads: [], latest_message_at: [], pins: [], dismissed_suggestions: [] } }) });
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ recipe_state: {
+        setup_tasks: [], reads: [], latest_message_at: [], pins: [], dismissed_suggestions: [],
+        ...(opts.layoutKey === undefined ? {} : { layoutKey: opts.layoutKey }),
+      } }) });
     }
     if (p === `/verses/${SHOWCASE_VERSE_ID}/members`) {
       return route.fulfill({
@@ -434,6 +440,14 @@ export async function openShowcase(
   // the resolved surface, or a measurement taken under load reads a wall that has
   // not finished arriving.
   if (query.includes("work=")) return;
+  await page.locator("[data-showcase-layout-root]").waitFor({ state: "visible" });
+  if (opts.layoutKey !== undefined && opts.layoutKey !== "showcase.layout.homeRail.v1") {
+    if (["showcase.layout.promenade.v1", "showcase.layout.cabinet.v1"].includes(String(opts.layoutKey))
+      && (opts.works ?? WORKS).length > 0) {
+      await page.locator("[data-work-id]").first().waitFor({ state: "visible" });
+    }
+    return;
+  }
   // A deliberately empty collection has no plate to wait for; the capability
   // control is the readiness signal in every case.
   const expectsWorks = (opts.works ?? WORKS).length > 0;

@@ -205,7 +205,13 @@ import {
   resolveReaderLayoutSelection,
   validateReaderLayoutSelection,
 } from "./reader/layoutSelection.js";
-// The ONE generic read-side composition over the two per-recipe authorities. It
+import {
+  isShowcaseLayoutIdentity,
+  showcaseLayoutRuntimeFlags,
+  resolveShowcaseLayoutSelection,
+  validateShowcaseLayoutSelection,
+} from "./showcase/layoutSelection.js";
+// The ONE generic read-side composition over the per-recipe authorities. It
 // merges no vocabulary: each authority answers only for its own recipe.
 import { projectRecipeStateLayout } from "./recipeLayoutSelection.js";
 import { buildChannelHubSetupControl } from "./channelHub/context/setupControl.js";
@@ -15687,9 +15693,9 @@ export async function createVerseInstance(req, res) {
       recipeKey: identityFromCompile.recipeKey,
       recipeVersion: builder_config.recipeVersion || builder_config.recipe_version || "1",
     })) return;
-    // Structural layout selection. TWO recipes carry one — Channel Hub and
-    // Reader — and each has its OWN authority, its own identifier shape and its
-    // own runtime-flags namespace. The two calls below mask by identity, so
+    // Structural layout selection. Channel Hub, Reader and Showcase each have
+    // their OWN authority, identifier shape and runtime-flags namespace. The
+    // calls below mask by identity, so
     // exactly one of them ever sees a submitted value:
     //
     //   · a Channel Hub id on Channel Hub    -> accepted by the Channel Hub gate;
@@ -15711,12 +15717,13 @@ export async function createVerseInstance(req, res) {
     };
     const channelHubLayoutEligible = isChannelHubLayoutIdentity(layoutIdentityArgs);
     const readerLayoutEligible = isReaderLayoutIdentity(layoutIdentityArgs);
+    const showcaseLayoutEligible = isShowcaseLayoutIdentity(layoutIdentityArgs);
 
     // A Channel Hub instance's layout is the Channel Hub authority's to decide,
     // so the Reader gate stands down for it (and vice versa below). The two
     // eligibility predicates are mutually exclusive, so exactly one authority
     // ever inspects a submitted value.
-    const readerLayoutSelection = channelHubLayoutEligible
+    const readerLayoutSelection = channelHubLayoutEligible || showcaseLayoutEligible
       ? { ok: true, layoutId: null }
       : validateReaderLayoutSelection({
         archetypeKey: identityFromCompile.archetypeKey,
@@ -15732,7 +15739,7 @@ export async function createVerseInstance(req, res) {
       });
     }
 
-    const layoutSelection = readerLayoutEligible
+    const channelHubLayoutSelection = readerLayoutEligible || showcaseLayoutEligible
       ? { ok: true, layoutId: null }
       : validateChannelHubLayoutSelection({
         archetypeKey: identityFromCompile.archetypeKey,
@@ -15740,10 +15747,26 @@ export async function createVerseInstance(req, res) {
         recipeVersion: "1",
         requestedLayoutId: builder_config.recipeLayout,
       });
-    if (!layoutSelection.ok) {
+    if (!channelHubLayoutSelection.ok) {
       return res.status(400).json({
-        error: layoutSelection.message,
-        code: layoutSelection.code,
+        error: channelHubLayoutSelection.message,
+        code: channelHubLayoutSelection.code,
+        traceId,
+      });
+    }
+
+    const showcaseLayoutSelection = channelHubLayoutEligible || readerLayoutEligible
+      ? { ok: true, layoutId: null }
+      : validateShowcaseLayoutSelection({
+        archetypeKey: identityFromCompile.archetypeKey,
+        recipeKey: identityFromCompile.recipeKey,
+        recipeVersion: "1",
+        requestedLayoutId: builder_config.recipeLayout,
+      });
+    if (!showcaseLayoutSelection.ok) {
+      return res.status(400).json({
+        error: showcaseLayoutSelection.message,
+        code: showcaseLayoutSelection.code,
         traceId,
       });
     }
@@ -15765,19 +15788,28 @@ export async function createVerseInstance(req, res) {
             archetypeKey: identityFromCompile.archetypeKey,
             recipeKey: identityFromCompile.recipeKey,
             recipeVersion: "1",
-            layoutId: layoutSelection.layoutId,
+            layoutId: channelHubLayoutSelection.layoutId,
             instanceStatus: "active",
             isPredefined: false,
             isSynthetic: false,
           }),
           // The Reader's own sibling namespace, under the same rule. The two can
-          // never both be non-empty: each drops its contribution unless the
-          // instance identity is its own recipe.
+          // never overlap another layout namespace: it drops its contribution
+          // unless the instance identity is its own recipe.
           ...readerLayoutRuntimeFlags({
             archetypeKey: identityFromCompile.archetypeKey,
             recipeKey: identityFromCompile.recipeKey,
             recipeVersion: "1",
             layoutId: readerLayoutSelection.layoutId,
+            instanceStatus: "active",
+            isPredefined: false,
+            isSynthetic: false,
+          }),
+          ...showcaseLayoutRuntimeFlags({
+            archetypeKey: identityFromCompile.archetypeKey,
+            recipeKey: identityFromCompile.recipeKey,
+            recipeVersion: "1",
+            layoutId: showcaseLayoutSelection.layoutId,
             instanceStatus: "active",
             isPredefined: false,
             isSynthetic: false,
@@ -16185,9 +16217,8 @@ export async function createVerseInstance(req, res) {
         // It is creation-response TRUTH for the caller; the runtime still reads
         // the layout from the canonical Verse bootstrap, so there is exactly one
         // rendering authority. Each authority answers only for its own recipe,
-        // so at most one of the two can produce a value for a given row.
-        layoutKey: resolveChannelHubLayoutSelection({ instance: recipeInstance })
-          ?? resolveReaderLayoutSelection({ instance: recipeInstance }),
+        // so at most one can produce a value for a given row.
+        layoutKey: projectRecipeStateLayout(recipeInstance).layoutKey,
         governance: normalizeVerseGovernance(newVerse.governance),
       },
       recipe_instance: recipeInstance
@@ -18350,6 +18381,15 @@ export async function migrateVerseRecipeHandler(req, res) {
         recipeKey: newIdentity.recipeKey,
         recipeVersion: "1",
         layoutId: resolveReaderLayoutSelection({ instance: oldInstance }),
+        instanceStatus: "active",
+        isPredefined: false,
+        isSynthetic: false,
+      }),
+      ...showcaseLayoutRuntimeFlags({
+        archetypeKey: newIdentity.archetypeKey,
+        recipeKey: newIdentity.recipeKey,
+        recipeVersion: "1",
+        layoutId: resolveShowcaseLayoutSelection({ instance: oldInstance }),
         instanceStatus: "active",
         isPredefined: false,
         isSynthetic: false,

@@ -61,6 +61,9 @@
   --steel: #b9c2cb; --steelSoft: rgba(185,194,203,0.12); --steelLn: rgba(185,194,203,0.40); --steelInk: #0c0e11;
   /* the single accent — the gallery red dot — stays owner-overridable */
   --dot: var(--rora-accent, #cf4a3a); --dotSoft: var(--rora-accent-soft, rgba(207,74,58,0.13)); --dotLn: rgba(207,74,58,0.45);
+  /* Small accent-coloured text needs a stable AA ink even when the owner accent
+   * is tuned for large marks and borders rather than 9–10px labels. */
+  --sw-accent-ink: #e27668;
   --sage: #7bb089; --sageSoft: rgba(123,176,137,0.13);
   --slate: #8aa4c8; --slateSoft: rgba(138,164,200,0.14);
   --warn: #caa14e; --warnSoft: rgba(202,161,78,0.14);
@@ -99,6 +102,7 @@
   --sw-focus: var(--dot);                             /* focus ring colour     */
   --sw-focus-w: 2px;
   --sw-tap: 44px;                                     /* touch target floor    */
+  --sw-launcher-gutter: 74px;
 
   position: relative;
   height: 100%;
@@ -925,6 +929,23 @@
 .sw-note-body { padding: 16px; font-family: var(--serif); font-size: 15px; line-height: 1.6; color: var(--dim); white-space: pre-wrap; font-weight: 300; }
 .sw-iconbtn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); background: none; color: var(--faint); cursor: pointer; display: grid; place-items: center; }
 .sw-iconbtn svg { flex-shrink: 0; }
+
+/* The shell's one fixed Command launcher occupies the top-right band. Member
+ * layouts reserve it explicitly; the anonymous public wall does not render it. */
+.sw[data-launcher-reserve="true"] .sw-mast,
+.sw[data-launcher-reserve="true"] .sp-lintel,
+.sw[data-launcher-reserve="true"] .sc-mast { padding-right: var(--sw-launcher-gutter); }
+.sw[data-launcher-reserve="true"] .sc-strip { padding-right: var(--sw-launcher-gutter); scroll-padding-right: var(--sw-launcher-gutter); }
+
+.sw-layout-unavailable { margin: auto; width: min(620px,calc(100% - 32px)); padding: 34px; border: 1px solid var(--lineS);
+  background: var(--panel); text-align: center; }
+.sw-layout-unavailable h1 { margin: 12px 0 8px; font: 500 clamp(32px,5vw,54px)/1 var(--gal); }
+.sw-layout-unavailable p { margin: 0; color: var(--dim); font: 300 16px/1.55 var(--serif); }
+
+@media (pointer: coarse) {
+  .sw :is(.sw-btn,.sw-ghostbtn,.sw-wv-back,.sw-alink,.sw-set,.sw-ref,.sp-rooms-button,.sp-phone-rooms,.sc-index-trigger) { min-height: 44px; }
+  .sw :is(.sw-iconbtn,.sw-hang-rail .hd .x) { min-width: 44px; min-height: 44px; }
+}
 
 /* mobile bottom nav (hidden until phone) */
 .sw-tabbar { display: none; }
