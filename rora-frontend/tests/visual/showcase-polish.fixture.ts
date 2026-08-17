@@ -444,7 +444,13 @@ export async function openShowcase(
   if (opts.layoutKey !== undefined && opts.layoutKey !== "showcase.layout.homeRail.v1") {
     if (["showcase.layout.promenade.v1", "showcase.layout.cabinet.v1"].includes(String(opts.layoutKey))
       && (opts.works ?? WORKS).length > 0) {
-      await page.locator("[data-work-id]").first().waitFor({ state: "visible" });
+      // Readiness for the alternative roots: a Work plate on collection
+      // destinations, a Series door/register row on the Series index, the empty
+      // board, or — for Materials/Artist, which have none of those — the
+      // destination heading every root renders. Waiting only for
+      // `[data-work-id]` hangs on `?sw=series`, `?sw=materials` and `?sw=about`.
+      await page.locator('[data-work-id], [data-series-key], [data-role="collection-empty"], [data-showcase-destination-heading]')
+        .first().waitFor({ state: "visible" });
     }
     return;
   }

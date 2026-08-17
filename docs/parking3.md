@@ -1,57 +1,52 @@
-Showcase Alternative Layouts — Production Implementation and Creator Activation
+Showcase Alternative Layouts — Independent Fidelity and Implementation Audit
 
-Execution key: showcase_alternative_layouts_production_implementation_v1
-Executor: GPT-5.6 Sol
-Mode: one continuous execution with internal checkpoints
+Execution key: showcase_alternative_layouts_fidelity_audit_v1
+Executor: Claude Opus 5
+Mode: read-only production/design comparison with durable evidence
 Recipe: gallery_showcase.showcase_wall/1
-Baseline design: current polished Home Rail layout
-Alternatives: Exhibition Promenade and Catalogue Cabinet
-Expected migration verdict: NO_MIGRATION_REQUIRED
-Deployment / commit / push / live Verse mutation: not authorized
+Layouts under audit: Exhibition Promenade and Catalogue Cabinet
+Production editing: forbidden in this pass
+Commit / push / deploy / migration / live mutation: forbidden
 
 1. Outcome
 
-Implement the two approved Showcase layouts as production layout roots over the existing Showcase runtime, then expose all three Showcase layouts in the current Verse Creator so a newly created Showcase Verse persists and renders the selected layout.
+Independently determine whether the two production Showcase layout implementations faithfully reproduce their approved blueprint and standalone interactive design specifications.
 
-The completed system must offer:
+Do not trust the prior implementation report as proof. Treat it as a set of claims to verify against executable source, live renders, computed styles, DOM/semantic structure, and the design artifacts.
 
-Home Rail — the current polished Showcase, preserved as the canonical default.
+The audit must answer, separately for each layout:
 
-Exhibition Promenade — showcase.layout.promenade.v1.
+Does the production root preserve the design's actual composition, hierarchy, density, typography, geometry, responsive transformations, motion, interactions, and state-specific presentation?
 
-Catalogue Cabinet — showcase.layout.cabinet.v1.
+Which visible differences are caused by comparing an empty new Verse with a populated prototype, and which remain when the same content/state is used in both?
 
-This is a structural presentation expansion of one recipe. It is not three recipes and must not create three runtimes, three permission systems, three Resource paths, or three Design Studio contracts.
+Which mismatches are harmless production adaptations, which are polish defects, and which materially contradict the approved layout thesis?
 
-At completion:
+Did implementation flatten or brute-force the designs through generic containers, fixed sizing, shared empty states, missing data, broad CSS, or canonical-layout assumptions?
 
-existing Showcase Verses with no stored layout continue rendering Home Rail;
+Is the underlying one-host architecture still sound even if the visual roots are not faithful?
 
-new Showcase Verses can select any of the three layouts in the current Creator;
+Can each layout be corrected through bounded CSS/component refinement, or does either root require structural recomposition?
 
-the selection persists atomically with the recipe instance and projects through the existing generic recipeState.layoutKey seam;
+This pass produces findings and a correction handoff only. It must not fix production code, rewrite tests, change the layout registry, or alter any contract.
 
-all three roots consume exactly the same Showcase data, actions, URLs, comments, Resources, permissions, and frozen Design Studio appearance envelope;
+2. Required inputs
 
-the two alternatives match the supplied blueprint and interactive HTML specifications at desktop, tablet, phone, and 200% zoom;
+Read all of the following before drawing conclusions:
 
-no layout choice appears in Design Studio;
+Governing repository context
 
-no existing Verse or production binding is changed during this execution.
+repository AGENTS.md and nearer-scoped instructions;
 
-Run all phases continuously. Pause internally at each checkpoint, record the evidence, and continue automatically when the gate is green. Stop only for a genuine authority conflict, a missing required artifact, a migration requirement, or a design contradiction that cannot be resolved from the declared authority order.
+current branch, HEAD, git status, and dirty-path ownership;
 
-2. Required source packet and authority order
+Variant Layer context, blueprint, and decisions;
 
-Read these before editing:
+current Showcase source, runtime, shared primitives, all three roots, layout registry/catalogue, CSS, Creator integration, tests, fixtures, and reports;
 
-repository AGENTS.md and all nearer-scoped instructions;
+current shell and Command-launcher geometry that can overlap recipe layouts.
 
-current git status, branch, and HEAD;
-
-Variant Layer context, blueprint, and decisions documents;
-
-Pasted markdown(20260816-203200).md — Showcase deep production recon;
+Design and recon authority
 
 SHOWCASE_ALTERNATIVE_LAYOUTS_BLUEPRINT.md;
 
@@ -59,524 +54,257 @@ Showcase Layout A - Exhibition Promenade (standalone).html;
 
 Showcase Layout B - Catalogue Cabinet (standalone).html;
 
-current Showcase production source, styles, tests, runtime, backend authorities, Creator flow, and Design Studio integration;
+Pasted markdown(20260816-203200).md or its repository copy — deep production recon;
 
-the shipped Channel Hub and Reader alternative-layout implementations, registries, Creator selectors, server validation, recipe-state projection, and reports as precedent.
+the original owner screenshots used during design;
 
-Authority order:
+the design's state boards, annotations, seven-target measurements, component maps, focus rules, and Design Studio preset boards.
 
-this execution brief;
+Implementation claims under audit
 
-owner intent in the supplied commission;
+SHOWCASE_ALTERNATIVE_LAYOUTS_PRODUCTION_IMPLEMENTATION_BRIEF.md;
 
-current executable repository truth and server authority;
+Pasted markdown(20260817-013304).md or the final repository implementation report;
 
-the approved Showcase alternative-layout blueprint;
+implementation evidence directory and measurements.ndjson;
 
-the two standalone HTML specifications;
+all implementation-era Showcase layout tests and screenshot fixtures.
 
-the deep recon and its evidence;
+Owner-observed current renders
 
-historical reports and screenshots.
+b70a7a47-85e7-4e60-b0f2-614351a69515.png — current Catalogue Cabinet empty/new-Verse render;
 
-The standalone HTML files are visual, responsive, interaction, and state specifications. They are not production source. Do not ship their harness, fixtures, bundled React/Babel runtime, annotations, board switcher, or invented sample data.
+63143861-d2ab-4c5e-bc16-313206e8d2da.png — current Exhibition Promenade empty/new-Verse render.
 
-The blueprint's §19 production exclusions described the earlier design-only phase. This implementation brief explicitly supersedes those exclusions only for the production React/CSS roots, the closed layout registry, bounded Creator selector, recipe-scoped layout validation/persistence/projection, and tests required here. Every other exclusion remains in force.
+The latest production source and server authority own logic. The approved blueprint and standalone HTML own layout thesis, visual hierarchy, geometry, responsive composition, motion, and intended interaction expression. The production implementation report owns nothing by assertion alone.
 
-The blueprint's proposed identifiers must be reconciled against current HEAD before use. If current shipped naming conventions require a mechanically different module or field name, record the mapping; do not change the semantic IDs without a true collision.
+3. Non-negotiable audit rules
 
-Editorial corrections to carry into the implementation report:
+3.1 Match state before comparing appearance
 
-blueprint §7 contains a duplicated ShowcaseWorkPlate row; treat it as one semantic primitive;
+The supplied production screenshots show new/empty Showcase Verses. The standalone designs contain populated and empty boards. Never compare a populated prototype directly with an empty production Verse and call every difference a fidelity defect.
 
-blueprint §17 says “later Opus pass”; GPT-5.6 Sol is the implementation executor;
+For every comparison, hold constant:
 
-prototype viewer state must never determine comment authority: production uses server-issued canComment / canReply capability truth.
+layout ID;
 
-3. Non-negotiable architecture
+viewport and zoom;
 
-3.1 One host, one runtime, three roots
+owner/member/public relationship;
 
-The target topology is:
+Work count and pagination state;
 
-Verse shell
-  ├─ resolves Verse + recipe instance
-  ├─ resolves frozen Showcase Design Studio presentation
-  ├─ resolves recipeState.layoutKey through a closed static registry
-  └─ ShowcaseHost
-       ├─ exactly one useShowcaseRuntime(...)
-       ├─ exactly one URL/history owner
-       ├─ exactly one Resource list/listener/access path
-       ├─ exactly one Composer and draft authority
-       ├─ exactly one active Work/detail/discussion authority
-       ├─ exactly one setup/toast/dialog owner
-       ├─ one focus-return registry
-       ├─ request generation/abort protection
-       └─ one selected presentation root
-            ├─ HomeRailRoot
-            ├─ PromenadeRoot
-            └─ CabinetRoot
+Featured state;
 
-SelfVerseCommandLauncher remains a shell sibling and appears exactly once.
+Series facets;
 
-The layout roots are placement-only. They may arrange semantic primitives, maintain bounded local presentation state such as a sheet being open, and emit intents. They may not call Axios, mount useShowcaseRuntime, query Resource Core, own a comment service, calculate permissions, access Config Core, read Design Studio directly, or write durable state.
+wall/artist identity;
 
-3.2 Shared root contract
+setup-task progress and dismissal state;
 
-Use one grouped contract equivalent to the approved blueprint:
+Materials data;
 
-server
-  { verse, artist, stats, phase, materialsLoading, materialsError }
+Work media aspect/dimensions/availability;
 
-semantic
-  { dest, seriesKey, work, composer, url }
+discussion state;
 
-presentation
-  resolved Showcase token/style projection + data-design-bound state
+Design Studio preset/custom tokens;
 
-actions
-  { canEdit, canFeature, canCompose, canManageMaterials, canShare,
-    canDiscuss, canComment, canReply, showVisibility, showMaterials,
-    ...bound server-derived handlers }
+selected destination, Series coordinate, and active Work;
 
-uiState
-  { setup, dialog, toast, upload, denied, sheet, tasks }
+reduced-motion preference.
 
-Do not force the exact grouping above if the current source has a cleaner equivalent. The invariant is one explicit semantic contract and no independent authority inside a root.
+At minimum, compare empty-to-empty and populated-to-populated independently.
 
-3.3 Semantic truth that cannot change
+3.2 Do not let the implementation define its own success criteria
 
-A Work remains the existing typed Showcase post.
+Existing tests may prove that a root renders, avoids overflow, or mounts one runtime while still missing the intended composition. Passing tests are evidence of the property they assert, not proof of visual fidelity.
 
-A Series remains a bounded Work string facet, never a CRUD entity, folder, collection, or album.
+Inspect what each test actually measures. Mark implementation-report statements as:
 
-Resource Core remains the sole image/file/access authority.
+PROVEN;
 
-The existing shared comments system remains the sole discussion authority.
+PARTIALLY_PROVEN;
 
-Work publication/edit/feature remains server-authorized and owner-only as currently shipped.
+UNSUPPORTED_BY_EVIDENCE;
 
-Public/member/private visibility and the shared 404 posture remain unchanged.
+CONTRADICTED.
 
-Existing URLs remain sw, series, and work, with Wall canonicalized to omission and legacy aliases read only for compatibility.
+3.3 No production edits
 
-Existing create/edit draft, idempotency, CAS, upload, retry, and conflict behavior remains unchanged.
+Do not modify React, CSS, backend, Creator, Design Studio, tests, contracts, fixtures used by production, migrations, or registry data.
 
-Existing setup truth remains server-derived; dismissal remains session-local.
+Recon-only scripts and evidence may be created under the dedicated audit evidence directory. They must not enter the production bundle or rewrite existing evidence. Preserve the user's dirty worktree.
 
-Existing share behavior remains permission-neutral and must preserve a Work's canonical ?work= coordinate.
+3.4 Separate visual fidelity from logical safety
 
-Exactly one Featured Work remains the current rule.
+A root may be logically correct yet visually wrong. Report these axes separately:
 
-4. Authorized scope
+shared-host/runtime integrity;
 
-The executor may change only what current repository truth proves necessary for:
+data/authority correctness;
 
-extracting a thin shared Showcase host and canonical Home Rail root;
+layout-structure fidelity;
 
-extracting shared semantic/presentation primitives without changing their authority;
+styling/token fidelity;
 
-implementing Promenade and Cabinet roots and responsive CSS;
+responsive fidelity;
 
-adding a literal static Showcase layout catalogue/registry;
+interaction/motion fidelity;
 
-adding a functional Showcase layout selector to the current Creator, following the Channel Hub/Reader precedent;
+empty/error/state fidelity;
 
-validating and persisting the selection in the existing creation transaction;
+accessibility and focus fidelity.
 
-projecting it through the existing generic recipe-state layout seam;
+4. Visible hypotheses to investigate, not assume
 
-carrying already-server-owned comment capabilities into the host if the frontend currently drops or replaces them;
+The owner screenshots suggest possible defects. Verify each against matched design states and source:
 
-correcting the bounded recon defects SLR-01 through SLR-06, SLR-10, SLR-19, and SLR-20;
+The circular setup-progress indicator appears to overlap and obscure the upper-left layout identity in both roots.
 
-adding focused unit, contract, integration, browser, accessibility, and bundle-isolation tests;
+Layout titles appear clipped against the left viewport edge rather than occupying the designed masthead/lintel region.
 
-producing implementation evidence and a closure report.
+Promenade's 56px lintel appears sparse and may omit or compress the designed wall-text/trail/owner-action hierarchy.
 
-A narrow backend change is authorized only for the recipe-scoped Showcase layout allowlist/composition and, if proven necessary, preserving existing server comment capability fields in the projection. No new permission, endpoint, database domain, comment authority, or product capability is authorized.
+Cabinet's archive masthead/provenance hierarchy may have been reduced to a clipped title, a centered statistics line, and a generic action row.
 
-5. Forbidden scope
+Both empty states occupy a very large generic dashed rectangle and may be reusing a broad shared empty-state treatment rather than their layout-specific empty compositions.
 
-Do not:
+The setup indicator's 0/7 and 1/7 placement may come from a canonical fixed-position assumption that was not remapped for the alternative roots.
 
-create a second Showcase runtime, service, API, Resource path, comment model, cache, or permission model;
+The current screenshots may be missing expected identity, Artist, wall statement, or actions because the new Verse projection is empty—not because the root omitted them.
 
-copy the monolithic host into each root;
+Production fonts, weights, title sizes, hairlines, whitespace, and vertical rhythm may be materially different from the standalone artifacts even though the correct dark token family is present.
 
-derive canDiscuss, canComment, or canReply from relationship, visibility, membership, or DOM state;
+Shared primitives may have been used at too coarse a level, flattening the distinct Promenade and Cabinet compositions into generic headers plus generic canvas cards.
 
-change the frozen Showcase Shape Contract, hash, schema/capability version, 13 coordinates, 15 surfaces, eight presets, token projection, controls, previews, default binding, sealing, or Apply→reload behavior;
+CSS may pass overflow tests while achieving that result through excessive clamping, fixed heights, hidden overflow, or undersized content.
 
-put layout selection inside Design Studio;
+These are starting questions. Add any additional mismatch discovered during source and render comparison.
 
-redesign Creator V2; add only the bounded selector needed to create a real Showcase Verse with a chosen layout;
+5. Internal investigation phases
 
-introduce Series CRUD, saves/bookmarks, archive/restore/delete, delegated curator, local moderation tools, member-profile overlays, new profile fields, or invented stale/offline truth;
+Run the audit continuously through the following phases. Do not pause for ordinary findings. Stop only if a required artifact is missing or the current source cannot be rendered at all.
 
-add a database table, column, index, RLS rule, grant, SQL migration, or RPC unless a hard contradiction is found and reported before editing;
+Phase 0 — baseline, ownership, and source reconstruction
 
-change Resource Core ownership, storage, rendition, access, visibility, or moderation behavior;
+Record current branch, HEAD, dirty paths, deployment status if knowable, and the exact implementation commit/diff range.
 
-crop artwork without a clear route to the full aspect-honest Work detail;
+Locate the production files named by the implementation report and verify they exist at current HEAD:
 
-build a module path dynamically from persisted data;
+ShowcaseHost.jsx;
 
-silently fall back when a present layout ID is unknown;
+ShowcaseHomeRailRoot.jsx;
 
-ship fixture data, prototype annotations, screenshot controls, standalone HTML runtime code, or test harness symbols;
+ShowcasePromenadeRoot.jsx;
 
-commit, push, deploy, apply migrations, bind/seal/rotate a Verse, or mutate production data;
+ShowcaseCabinetRoot.jsx;
 
-reset, clean, stash, rebase, amend, or overwrite unrelated dirty-worktree changes.
+ShowcaseLayoutParts.jsx;
 
-6. Continuous internal execution phases
+ShowcaseDialog.jsx;
 
-Phase 0 — current-HEAD recon and implementation map
+Promenade/Cabinet/canonical CSS;
 
-Before any edit:
+layout registry/catalogue/unavailable root;
 
-Record branch, HEAD, dirty paths, and ownership. Preserve all unrelated work.
+Creator and backend selection seams.
 
-Locate every current Showcase frontend/backend/Design Studio/Creator/layout-selection source and test path; do not assume paths from the design-time HEAD still match.
+Map every design-spec region to the actual component and selector that renders it.
 
-Read the shipped Channel Hub and Reader layout catalogues, static registries, Creator selectors, validators, runtime-flag composers, create/migrate call sites, generic projectRecipeStateLayout(instance) projection, typed-unavailable roots, and tests.
+Trace the setup-progress indicator from state owner to DOM placement and CSS/z-index owner.
 
-Trace the Showcase writer/read graph and prove the existing JSONB seam can persist runtime_flags.showcase.layoutId without DDL or RPC changes.
+Trace wall title, official Verse title, Artist identity, wall statement, stats, Featured Work, Work collection, Series facets, Materials, owner tools, and setup tasks from projection to both roots.
 
-Trace comment capability projection from server to ShowcaseDiscussion. Identify exactly where canComment and canReply are currently lost or replaced.
+Inspect the implementation diff for signs of brute-force construction:
 
-Capture baseline test/build status and isolate pre-existing failures with evidence.
+large duplicated JSX blocks;
 
-Produce a mapping table from every proposed blueprint unit/identifier to its actual current-HEAD implementation path.
+root-specific copies of canonical markup;
 
-Enumerate all files this execution expects to edit and classify them as shared host, layout A, layout B, Creator/selection seam, test/evidence, or report.
+broad descendant selectors;
+
+!important;
+
+excessive absolute/fixed positioning;
+
+viewport-specific magic numbers without tokens;
+
+negative margins or transform nudges;
+
+hidden overflow used to mask bad geometry;
+
+inline styles replacing the design token system;
+
+hard-coded colors/fonts outside approved tokens;
+
+generic empty/error blocks forced into every root;
+
+root code reconstructing data already normalized by the host;
+
+CSS selectors that leak between Home Rail, Promenade, and Cabinet.
+
+Compare the actual source mapping with the implementation report. Record any missing, inaccurately described, or unexpectedly broad change.
 
 Checkpoint A
 
-Proceed only when all are true:
+Before rendering, produce a source ownership map with:
 
-current source supports one host above a static layout registry;
+Design region
 
-no migration or new endpoint is required;
+Spec selector/board
 
-the exact comment-capability source is known;
+Production component
 
-no frozen Design Studio file needs a semantic change;
+Production selector
 
-dirty-path ownership is safe;
+State/data source
 
-no required design artifact is missing;
+Suspected drift
 
-baseline failures are classified.
+This checkpoint is evidence only; continue automatically.
 
-If a migration, new permission vocabulary, new durable field outside existing runtime flags, or Shape Contract successor appears necessary, stop and report the contradiction. Do not improvise it.
+Phase 1 — deterministic matched-state render harness
 
-Phase 1 — shared host extraction and canonical parity
+Build a recon-only comparison harness or use the existing fixture infrastructure without changing production behavior.
 
-Extract the current monolithic Showcase surface into one shared host plus HomeRailRoot before implementing alternatives.
+Required render pairs
 
-Required work:
+For each layout, render the standalone design and production root with equivalent data for:
 
-Move runtime, server state, URL/history, Resource, discussion, Composer, setup, dialog, toast, focus, and request ownership into ShowcaseHost or the current equivalent.
+owner empty/new Verse;
 
-Move current Home Rail placement into HomeRailRoot without changing its accepted visual composition or behavior except for the explicitly authorized recon closures.
+owner populated with one Featured Work;
 
-Extract shared primitives in this order where current code supports it:
+owner dense with mixed portrait, landscape, square, legacy-no-dimensions, and unavailable media;
 
-one destination model;
+member populated;
 
-collection/list primitive independent of Home Rail reels;
+anonymous/public populated;
 
-Featured wrapper;
+Works destination;
 
-destination heading;
+Series index and active filtered Series;
 
-Artist context card;
+Materials populated and empty;
 
-loading, empty, fatal, and scoped-failure regions;
+Artist/About;
 
-one accessible shared dialog/sheet primitive;
+Work detail with optional facts and Materials;
 
-Work-detail shell.
+Work detail with populated discussion/replies;
 
-Close the bounded implementation defects:
+Composer create and edit;
 
-SLR-01: one thin host; no root duplicates runtime ownership;
+setup incomplete, partially complete, dismissed, and fully complete;
 
-SLR-02: dialog initial focus, Tab trap, Escape, close, and exact trigger restoration;
+loading, scoped failure, fatal failure, denial, and unknown-layout unavailable;
 
-SLR-03: destination, Work, Composer, dialog, and browser-Back focus recovery;
+long identity/title/story/metadata.
 
-SLR-04: use server canComment / canReply; no viewer-derived capability;
+Use the same sample strings, counts, image assets, dimensions, focal points, and permission descriptors in each pair wherever the contracts permit.
 
-SLR-05: public Work share retains canonical path and search, including ?work=;
-
-SLR-06: host-level AbortController/generation guard so late target responses cannot win;
-
-SLR-10: new/shared actionable controls meet a 44×44 coarse-pointer floor; correct canonical instances touched by the extraction;
-
-SLR-19: reserve an explicit 74px launcher gutter at every applicable band;
-
-SLR-20: owner-empty heading order remains logical (h1 → h2 → h3).
-
-Keep request/listener counts unchanged or lower. Root selection must not trigger additional runtime, Resource, membership, presentation, or discussion reads.
-
-Checkpoint B — canonical parity gate
-
-Before adding either alternative, prove:
-
-Home Rail matches the pre-extraction canonical layout at all seven target widths;
-
-current URLs, Work detail, Series facet, Materials, About/Artist, Composer, setup, sharing, discussions, upload/retry/conflict, and public/member/owner projections still work;
-
-exactly one runtime, Resource listener, Composer draft, active Work detail, discussion instance, and Command launcher exists;
-
-baseline Showcase, Resource, comments, Design Studio, and Creator tests remain green or only retain isolated pre-existing failures;
-
-no serious/critical Axe finding and no new document overflow was introduced.
-
-Do not continue with alternatives on top of a regressed canonical root.
-
-Phase 2 — Exhibition Promenade root
-
-Implement showcase.layout.promenade.v1 from the approved blueprint and Layout A HTML specification.
-
-Desktop composition
-
-A 56px lintel is the only persistent layout chrome.
-
-It carries a labelled Rooms summoner, current trail, owner actions when authorized, Share, and the explicit launcher reserve.
-
-Wall opens with one resolved Featured Work as the primary spatial anchor: a bleeding art stage plus wall text containing official/wall identity, statement, Artist signature, plaque, and allowed actions.
-
-A bounded aspect-honest promenade runs along the stage foot. Portrait, square, and landscape work panels retain distinct proportions rather than being forced into one crop.
-
-Opening a Work replaces the stage in place and retains the promenade as neighbour/context navigation.
-
-Works and filtered Series rooms use the same cursor-backed Work collection in larger aspect-honest horizontal panels.
-
-Series index is a doorway/facet surface, not an entity manager.
-
-Materials, Artist, Composer, Work detail, discussion, loading, failure, denial, and empty states reuse shared primitives.
-
-Responsive composition
-
-At 1024, keep the lintel and no standing canonical rail.
-
-At 768, stack art and wall text into one vertical canvas and present Rooms as a modal sheet.
-
-At 390/320, present one strong art promise, a labelled bottom Rooms bar, a bounded promenade, and no five-tab clone of Home Rail.
-
-At 200% zoom, retain one main region and no document-level horizontal scroll.
-
-Horizontal Work scrollers own only their bounded axis, use overscroll-behavior-x: contain, support keyboard entry and arrow navigation, and expose current position without color alone.
-
-Media geometry
-
-Compute panel width from recorded intrinsic dimensions, clamped to the blueprint's target geometry.
-
-Use the approved default ratio 1.28 only when legacy media has no dimensions.
-
-Cropped stage/panel surfaces always link to an uncropped object-fit: contain detail presentation.
-
-Unavailable media renders a calm tombstone and retains readable plaque/context; never show a broken image or derive a raw URL.
-
-Checkpoint C — Promenade gate
-
-Certify the required Layout A boards at 1440, 1280, 1024, 768, 390, 320, and 200% zoom, including owner/member/public, dense Works, Series, Materials, Artist, Work detail, discussion, Composer, setup, empty, failure, denial, dialog, reduced motion, and long content.
-
-Continue only when Promenade remains a presentation root over the shared host and introduces no extra network/listener authority.
-
-Phase 3 — Catalogue Cabinet root and closed registry
-
-Implement showcase.layout.cabinet.v1 from the approved blueprint and Layout B HTML specification.
-
-Desktop composition
-
-An archive/front-matter masthead carries identity and a provenance line.
-
-A destination strip sits directly below the masthead.
-
-A standing index column provides Series, medium, and year facets, a Materials preview/index, and Artist provenance.
-
-The Wall/Works canvas is a catalogue: one bounded Featured lead band followed by structured Work records.
-
-Each Work record pairs an aspect-honest plate with readable label/value provenance.
-
-Opening a Work turns the canvas into an inspection desk while the index remains stable.
-
-Discussion appears below the shared Work detail only when the server projection authorizes it.
-
-Responsive composition
-
-At 1024, the catalogue becomes one record column while the bounded index remains only where the blueprint permits.
-
-At 768 and below, the index becomes a shared accessible sheet and a visible compact filter bar retains the active Series coordinate with a one-tap clear.
-
-At 390/320, use a compressed masthead, bounded scrolling destination strip, generous single records, and single-column inspection desk.
-
-At 200% zoom, retain one main region, correct reading order, and no document-level horizontal scroll.
-
-Media geometry
-
-Derive record/lead plate geometry from the same intrinsic ratio source and the blueprint clamps.
-
-Preserve the 1.28 legacy fallback.
-
-Full detail remains aspect-honest and uncropped.
-
-Closed static registry
-
-Create or extend a Showcase-specific catalogue and production registry with literal static imports for exactly:
-
-Label
-
-ID
-
-Default behavior
-
-Home Rail (canonical)
-
-showcase.layout.homeRail.v1
-
-absent stored layout resolves here
-
-Exhibition Promenade
-
-showcase.layout.promenade.v1
-
-explicit selection only
-
-Catalogue Cabinet
-
-showcase.layout.cabinet.v1
-
-explicit selection only
-
-Rules:
-
-no dynamic import path from stored data;
-
-absent layout resolves to Home Rail;
-
-a present unknown ID renders a bounded typed-unavailable surface, proposed diagnostic showcase.layout.unrecognized;
-
-a present unknown ID never silently becomes Home Rail;
-
-layout-root failure must not expose internals or mount a different recipe;
-
-the registry itself performs no network call.
-
-Checkpoint D — three-root gate
-
-Prove all three roots render from the same host contract and that switching the persisted key changes only structure. Verify no root contains a service call, permission calculation, Resource resolver, comment model, or Design Studio projection.
-
-Phase 4 — current Creator selector and atomic layout persistence
-
-Integrate Showcase layout selection into the current Creator using the already-shipped Channel Hub and Reader pattern. This is a bounded functional addition, not the Creator V2 redesign.
-
-Creator behavior
-
-Show the selector only when the chosen recipe is Showcase.
-
-List Home Rail first and mark it canonical/default.
-
-Provide the three names, one-line benefits, three short behavior bullets, and desktop/tablet/phone summaries from blueprint §20.
-
-Use static 16:9 preview assets or repository-native selector specimens derived from the approved Wall boards. Do not embed the standalone HTML or its fixture runtime.
-
-Default a new Showcase draft to showcase.layout.homeRail.v1.
-
-Preserve selection through Creator review/back/forward state.
-
-Include recipeLayout in the existing creation request only through the established generic field.
-
-The final review names the chosen layout.
-
-A malformed or cross-recipe layout fails with a clear bounded error; the Creator does not rewrite it silently.
-
-Server and persistence behavior
-
-Follow current Channel Hub/Reader conventions, reconfirmed against HEAD:
-
-durable namespace: verse_recipe_instances.runtime_flags.showcase.layoutId;
-
-allowed IDs: the three closed IDs above;
-
-creation input: builder_config.recipeLayout / request recipeLayout through the existing composer;
-
-writer: the existing create_verse_with_recipe_instance transaction;
-
-read projection: existing projectRecipeStateLayout(instance) → generic recipeState.layoutKey;
-
-default Design Studio binding data is merged beside the Showcase layout namespace, never overwritten by it;
-
-existing Showcase Verses without the key project Home Rail;
-
-wrong-recipe IDs and Showcase IDs supplied to another recipe are rejected;
-
-present unknown stored IDs project typed unavailable;
-
-no post-creation layout editor is introduced here;
-
-no migration, SQL, RPC, or new public endpoint.
-
-If current implementation uses a more generic validated helper after the prior recipes, extend that one source of truth rather than creating a parallel Showcase-only JSONB writer.
-
-Checkpoint E — real creation contract gate
-
-Prove at the contract/integration level:
-
-each Creator option emits the exact ID;
-
-each ID is accepted only for Showcase;
-
-the selected ID and Design Studio default binding persist together in the same recipe-instance creation operation;
-
-projection returns the exact layout key;
-
-absent remains canonical;
-
-unknown becomes typed unavailable;
-
-creation retry/idempotency behavior is unchanged;
-
-Channel Hub, Reader, and non-layout recipes do not regress.
-
-Do not create or mutate a production Verse during this phase.
-
-Phase 5 — Design Studio compatibility, certification, and closure
-
-Frozen Design Studio invariants
-
-All three layouts must consume the existing Showcase presentation resolver and preserve:
-
-frozen hash sha256:bc84f2ec375f25aeac1112de278345fc4b6d657265a5c9747d1fd3719c056936;
-
-schema 1.3.0, capability 1.1.0, applicability all_frames;
-
-15 declared surfaces and the same 13 mutable coordinates;
-
-all eight frozen presets plus valid custom values;
-
-atomic contrast refusal and derived-alias behavior;
-
-unbound → no Design Studio marker/tokens;
-
-bound → the same semantic token meaning in every root;
-
-Apply→immediate Verse reload behavior already shipped;
-
-no gradients or layout/spacing/position/visibility coordinates;
-
-no layout selector in Design Studio.
-
-Verify every root under all eight presets and one valid custom appearance, including the light-polarity White Cube and Paper Archive presets. Primary ink, derived beds, focus rings, dividers, and text must remain legible. A malformed or insufficient-contrast projection must be dropped atomically, never partially painted.
-
-Mandatory browser matrix
-
-Test Home Rail, Promenade, and Cabinet at:
+Required targets
 
 1440×900;
 
@@ -590,261 +318,448 @@ Test Home Rail, Promenade, and Cabinet at:
 
 320×720;
 
-200% zoom with an equivalent 720×450 CSS viewport.
+200% browser zoom using the blueprint's 720×450 CSS-viewport equivalent.
 
-For each relevant root/target certify:
+Record the actual browser zoom and CSS viewport separately. Do not substitute a narrower ordinary viewport and call it the same proof.
 
-Wall owner/member/public;
+Render controls
 
-Works sparse/dense/paginated;
+turn prototype annotations off;
 
-Series index, active facet, ungrouped route, and clear-filter behavior;
+wait for repository fonts to load;
 
-Materials populated/empty/denied/unavailable;
+use the same appearance preset and color-scheme polarity;
 
-Artist/About;
+disable incidental animation for screenshot diffing, then test motion separately;
 
-Work detail with and without optional facts/materials;
+normalize browser/device scale and scrollbar behavior;
 
-discussion populated/empty/replies/paging/denied/rate-limited/disabled;
+capture viewport and full-page images where relevant;
 
-Composer create/edit, file/resource selection, upload, validation, retry, conflict, cancel, and dirty guard;
+capture the DOM outline, semantic roles/headings, and computed-style ledger;
 
-setup incomplete/complete/dismissed;
+use image overlays or difference heatmaps as supporting evidence, not as the sole verdict.
 
-initial loading, scoped failure, fatal failure, empty owner, empty member, unavailable media, and typed unknown layout;
+Measurement ledger
 
-long title/story/identity/metadata and missing dimensions;
+For every compared board measure:
 
-keyboard-only navigation, browser Back, focus restoration, sheet/dialog trap, Escape, exact trigger return;
+region bounds and relative proportions;
 
-reduced motion;
+header/lintel/masthead height;
 
-44×44 coarse-pointer controls;
+side/index width;
 
-no horizontal document overflow, clipped focus ring, covered action, or hover-only requirement;
+canvas gutters and maximum width;
 
-one logical heading tree and one main region;
+title/font family/size/weight/line-height/letter spacing;
 
-zero serious/critical Axe findings.
+vertical rhythm and first-viewport occupancy;
 
-Request, authority, and isolation proofs
+Work image aspect handling;
 
-Capture evidence that:
+empty-state width/height/padding;
 
-root selection adds zero network requests;
+setup-progress position and collision clearance;
 
-one runtime open retains the pre-implementation request ledger or improves it;
+Command-launcher reserve;
 
-target changes abort/suppress late results;
+scroll owners and overflow behavior;
 
-one Resource list/listener exists;
+touch-target dimensions;
 
-one detail/discussion/Composer exists;
+z-index/modal/scrim behavior.
 
-Resource access remains through current grants and no raw storage/signed URL is persisted or leaked;
+Do not use one global pixel-similarity percentage as the acceptance criterion. Structural ratios, typography roles, content order, interaction, and responsive topology matter more than incidental antialiasing.
 
-server comment capabilities control the UI and client spoofing gains nothing;
+Phase 2 — Exhibition Promenade fidelity audit
 
-public/member/private Work visibility is unchanged;
+Compare ShowcasePromenadeRoot to Layout A and blueprint sections 3–18.
 
-roots cannot expose Materials or discussion absent from projection;
+Composition requirements to verify
 
-Series remains a facet and no writer was introduced;
+one 56px lintel as the standing chrome on desktop;
 
-production bundles contain no fixture-only, annotation, harness, Babel, or standalone-spec symbols;
+wall/trail identity and a labelled Rooms summoner;
 
-production uses literal root imports;
+authorized New Work/Share actions placed exactly as designed;
 
-the frontend production build succeeds.
+explicit Command-launcher reserve without identity clipping;
 
-Regression floor
+Featured art as the first spatial anchor;
 
-Run, at minimum, the current equivalents of:
+a genuine wall-text region containing the designed identity, statement, Artist signature, plaque, and actions;
 
-Showcase canonical runtime/model contracts;
+a bounded aspect-honest promenade with visibly different portrait/landscape/square widths;
 
-Showcase discussion contracts;
+Work detail replacing the stage in place while retaining neighbouring Work context;
 
-Showcase Resource/media/visibility/security contracts;
+Works/Series rooms expressed as the specified walking/gallery composition;
 
-Showcase Creator/create/migration projection contracts;
+Series expressed as doorways/facets, never an entity;
 
-generic recipe layout-selection contracts;
+Materials, Artist, Composer, discussion, failure, and empty states adapted to the Promenade language rather than dropped into a generic dashboard shell.
 
-Channel Hub and Reader layout-selection regressions;
+Responsive requirements to verify
 
-Showcase Design Studio contract, ingestion, token-projection, preset, default-binding, and Apply/reload suites;
+desktop/tablet lintel and stage proportions;
 
-Showcase owner/member/public browser suites;
+768 stacked art then wall text, with a modal Rooms sheet;
 
-accessibility scans;
+390/320 one strong art promise, labelled bottom Rooms bar, bounded promenade, and no Home Rail five-tab clone;
 
-targeted lint and syntax checks;
+200% zoom with one main and usable room navigation;
 
-production frontend build and bundle-isolation scan;
+horizontal scroller keyboard parity and contained overscroll;
 
-git diff --check over owned changes.
+reduced-motion transitions.
 
-Do not weaken a stale assertion merely to obtain green. Determine whether the implementation or assertion is wrong, record the evidence, and update a test only when current accepted behavior proves it stale.
+Promenade-specific defect questions
 
-Checkpoint F — completion gate
+Is the upper-left title genuinely clipped, or is an expected identity layer hidden under the setup indicator?
 
-The execution is complete only when:
+Is the setup-progress indicator layout-owned, host-owned, or incorrectly fixed to canonical coordinates?
 
-all three layouts are selectable for a new Showcase Verse;
+Does the empty state preserve the “room/promenade” thesis, or is it the same generic dashed panel used elsewhere?
 
-all three render from one runtime and the correct persisted key;
+Are missing owner actions explained by permission projection, empty state, or implementation omission?
 
-Home Rail has no material regression;
+Does populated production still lead with art and wall text, or with a generic header and card?
 
-Promenade and Cabinet match their approved specs across the seven targets;
+Were aspect calculations actually used in rendered CSS geometry, or only calculated in data while cards remain visually uniform?
 
-Creator persistence/projection and unknown-value behavior are proven;
+Does opening a Work preserve neighbouring context as the design requires?
 
-Design Studio repainting works identically by meaning across all layouts without changing the frozen contract;
+Produce a separate Promenade mismatch ledger and provisional verdict.
 
-all scoped tests/build/a11y/security/request/bundle gates are green;
+Phase 3 — Catalogue Cabinet fidelity audit
 
-any pre-existing failure is reproduced independently and classified;
+Compare ShowcaseCabinetRoot to Layout B and blueprint sections 3–18.
 
-no migration, deployment, binding, commit, or push occurred.
+Composition requirements to verify
 
-7. Exact navigation, focus, scroll, and motion contract
+a legible archive/front-matter masthead with identity and provenance line;
 
-Destination change focuses the destination heading with tabIndex=-1.
+destination strip directly beneath the masthead;
 
-Work open focuses the Work h1.
+explicit Command-launcher reserve and no overlap with setup state;
 
-Work close/back uses the shared registry and focuses the exact invoking [data-work-id] after layout restoration.
+standing desktop index containing Series, medium, year, Materials preview/index, and Artist provenance;
 
-Composer open focuses Title; cancel returns to the supplied invoker or destination heading.
+one bounded Featured lead record rather than an unbounded hero or generic card;
 
-Dialog/sheet sets meaningful initial focus, traps Tab/Shift+Tab, closes on Escape, and restores the exact trigger.
+a catalogue of structured Work records pairing aspect-honest plates with label/value provenance;
 
-Browser Back follows the same Work/destination focus contract.
+Series register/facet table based on current Work strings;
 
-Series navigation retains the existing series=<slug> coordinate; both alternatives visibly show the active facet with one-tap clear rather than silently erasing it.
+Work detail becoming an inspection desk while the index remains stable;
 
-Public Work share includes the complete canonical URL/search.
+compact index becoming a shared accessible sheet;
 
-No root creates a second page scroll owner.
+state-specific Cabinet empty/failure/denial treatments rather than one generic canvas placeholder.
 
-Bounded horizontal regions contain overscroll and provide keyboard parity.
+Responsive requirements to verify
 
-Reduced motion removes layout/sheet/dialog transitions immediately without hiding state.
+1440/1280 index widths and two-column record geometry;
 
-No navigation result is represented by color alone.
+1024 single record column without losing provenance hierarchy;
 
-8. Appearance and media rules
+768 and below index sheet plus persistent visible active-filter line;
 
-Layout controls structure. Design Studio controls only the existing appearance coordinates. Content controls neither.
+390/320 compressed masthead, bounded destination strip, generous single records, and single-column inspection desk;
 
-Protected from layout-specific mutation:
+200% zoom reflow;
 
-Work content and Story text;
+reduced motion and focus restoration.
 
-media pixels and resource identity;
+Cabinet-specific defect questions
 
-Artist/profile content;
+Why is the title in the owner screenshot clipped to what appears to be only part of the wall name?
 
-Series value;
+Does the setup-progress ring occupy space the blueprint reserved for the archive masthead?
 
-Studio Materials;
+Is the centered metadata line a faithful provenance line or a simplified substitute?
 
-discussion content and authority;
+Does the standing index contain the intended information, or only whatever was easiest to reuse from canonical navigation?
 
-Composer data/lifecycle;
+Does the huge dashed empty panel preserve the Cabinet's indexed/front-matter character?
 
-focus, semantic order, permissions, and visibility;
+Are populated records actually structured catalogue entries, or generic horizontal cards under new class names?
 
-Design Studio contract meaning.
+Does the inspection desk retain the index and put Story/provenance in the intended hierarchy?
 
-Media rules:
+Produce a separate Cabinet mismatch ledger and provisional verdict.
 
-landscape ratio ≥1.15, portrait ratio ≤0.87, square otherwise;
+Phase 4 — cross-layout systems and design-envelope audit
 
-recorded dimensions are authoritative for layout geometry;
+The two roots must differ structurally without diverging logically.
 
-missing legacy dimensions use only the documented 1.28 fallback;
+Verify:
 
-crop focal behavior follows the existing descriptor/helper;
+Shared-host integrity
 
-unavailable/withheld imagery never exposes a reason beyond the existing safe state;
+one useShowcaseRuntime mount;
 
-cropped overview surfaces always lead to an uncropped detail surface;
+one Resource subscription/list;
 
-owner-only visibility badges never appear in projections that do not contain the Work.
+one Composer draft;
 
-9. Deliverables
+one active Work detail;
 
-Produce:
+one discussion authority;
 
-production Showcase host/root/registry/Creator/selection implementation;
+one URL/history owner;
 
-focused tests and durable evidence for all checkpoints;
+one setup/dialog/toast owner;
 
-selector preview assets/specimens if current Creator precedent requires them;
+one shell Command launcher;
 
-one closure report under the repository's established layout-report hierarchy, for example:
-docs/reports/self-verse-variant-layer/layouts/showcase-alternative-layouts-production-implementation-report.md;
+zero root-owned fetches or permission inference.
 
-an explicit migration verdict;
+Design Studio integrity and visual compatibility
 
-a complete file-ownership list and dirty-worktree classification;
+frozen Showcase contract/hash is unchanged;
 
-a final status of one of:
+all 13 existing coordinates reach both roots semantically;
 
-GREEN / READY_FOR_OWNER_DEPLOYMENT_AND_REAL_VERSE_TEST;
+no root hard-codes over tokenized backgrounds, title fonts, or title colors;
 
-SCOPED_GREEN_WITH_PREEXISTING_FAILURES;
+all eight frozen presets and one valid custom treatment render on both roots;
 
-BLOCKED, naming the exact unmet gate.
+White Cube and Paper Archive correctly invert polarity and control ink;
 
-The report must include:
+invalid/low-contrast treatment is refused atomically;
 
-baseline and final HEAD/worktree state;
+layout selection remains outside Design Studio;
 
-proposed-to-actual source mapping;
+Apply→reload remains unchanged.
 
-architectural extraction proof;
+Accessibility and motion
 
-SLR-01…SLR-20 disposition table;
+one main and logical heading order;
 
-per-layout responsive evidence index;
+full keyboard traversal;
 
-Creator/persistence/projection proof;
+initial focus and exact restoration;
 
-request/listener ledger before and after;
+shared dialog/sheet focus trap and Escape behavior;
 
-authority/security negative proofs;
+44×44 coarse-pointer targets;
 
-Design Studio compatibility evidence;
+no clipped focus rings or hover-only actions;
 
-accessibility results;
+reduced motion removes spatial transitions;
 
-build/bundle-isolation results;
+state is never expressed by color alone.
 
-fixed, partially fixed, deferred, and pre-existing items;
+CSS isolation
 
-authorization statement confirming no commit, push, deploy, migration, binding, sealing, or live Verse mutation.
+Home Rail styles do not leak into Promenade/Cabinet;
 
-10. Final handoff boundary
+Promenade and Cabinet styles do not collide;
 
-After a green report, stop. The owner will separately:
+common primitives are shared at semantic granularity, not visually flattened;
 
-review the diff and evidence;
+no layout relies on document-wide selectors or import order accidents;
 
-commit and push;
+light/dark preset behavior is not patched separately with uncontrolled exceptions.
 
-allow the normal frontend/backend deployment workflow to run;
+Phase 5 — root-cause synthesis and correction handoff
 
-create one real Showcase Verse for each alternative in production;
+Every mismatch must be classified by both severity and cause.
 
-visually inspect desktop/tablet/phone behavior and Design Studio repainting;
+Severity
 
-request a bounded polish closure if necessary.
+Level
 
-Do not pre-empt those operations.
+Meaning
 
-End of execution brief.
+F0
+
+architecture/authority/accessibility failure or unusable layout; blocks deployment
+
+F1
+
+major contradiction of the approved layout thesis or responsive topology
+
+F2
+
+meaningful geometry, typography, state, interaction, or polish drift
+
+F3
+
+minor finish difference unlikely to change perceived layout identity
+
+N/A
+
+matched-state/content difference, accepted production adaptation, or spec ambiguity—not a defect
+
+Cause
+
+CONTENT_STATE_MISMATCH;
+
+MISSING_OR_DIFFERENT_PROJECTION;
+
+COMPONENT_STRUCTURE_DRIFT;
+
+SHARED_PRIMITIVE_TOO_COARSE;
+
+CSS_TOKEN_DRIFT;
+
+CSS_CASCADE_LEAK;
+
+HARDCODED_GEOMETRY;
+
+RESPONSIVE_RULE_DRIFT;
+
+MOTION_OR_FOCUS_DRIFT;
+
+EMPTY_STATE_FLATTENING;
+
+SHELL_OR_SETUP_COLLISION;
+
+SPEC_AMBIGUITY;
+
+ACCEPTED_PRODUCTION_ADAPTATION;
+
+TEST_COVERAGE_BLIND_SPOT.
+
+Required mismatch-ledger fields
+
+ID
+
+Layout
+
+State/target
+
+Severity
+
+Expected design
+
+Actual production
+
+Delta
+
+Root cause
+
+Owning component/selector
+
+Correct owner
+
+Fix class
+
+Proof
+
+Fix class must be one of:
+
+CSS/token correction;
+
+bounded component recomposition;
+
+shared primitive split;
+
+host placement correction;
+
+missing safe projection wiring;
+
+responsive rewrite;
+
+motion/focus correction;
+
+test/evidence correction only;
+
+no change.
+
+Do not write the fix. Provide enough precision that a later executor cannot reinterpret the finding loosely.
+
+6. Required deliverables
+
+Create:
+
+docs/reports/self-verse-variant-layer/layouts/showcase-alternative-layouts-fidelity-audit.md;
+
+docs/reports/self-verse-variant-layer/layouts/showcase-alternative-layouts-fidelity-evidence/ containing:
+
+matched screenshot pairs;
+
+overlays/difference images where useful;
+
+computed-style/geometry ledger;
+
+DOM/semantic outline;
+
+source ownership map;
+
+mismatch ledger in machine-readable form;
+
+exact commands and environment information;
+
+a short correction handoff organized into the smallest safe phases, but no implementation brief and no production edits.
+
+The main report must contain:
+
+executive verdict for Promenade;
+
+executive verdict for Cabinet;
+
+combined architecture verdict;
+
+matched-state methodology;
+
+implementation-report claim audit;
+
+complete mismatch ledger ordered F0→F3;
+
+source/CSS root-cause analysis;
+
+seven-target comparison summary;
+
+Design Studio/preset comparison;
+
+empty-state analysis;
+
+accessibility/motion/focus analysis;
+
+which differences came solely from the owner's empty new Verses;
+
+exact recommended correction scope;
+
+tests that passed but failed to detect visual drift;
+
+a statement confirming no production code, contract, migration, deployment, or live data was changed.
+
+7. Final verdict vocabulary
+
+Issue a separate verdict for each layout and one combined verdict:
+
+FIDELITY_GREEN — materially matches the approved design in matched states;
+
+GREEN_WITH_MINOR_POLISH — recognizably faithful with only F3 drift;
+
+LOGIC_GREEN_VISUAL_CLOSURE_REQUIRED — architecture is sound but F1/F2 visual/state work remains;
+
+STRUCTURAL_REIMPLEMENTATION_REQUIRED — production root contradicts the approved composition and cannot be corrected safely through bounded polish;
+
+BLOCKED_NOT_COMPARABLE — required state/artifact/render could not be produced.
+
+Do not issue FIDELITY_GREEN merely because tests/build pass. Do not issue STRUCTURAL_REIMPLEMENTATION_REQUIRED merely because the owner's current Verse is empty. The verdict must come from state-matched evidence.
+
+8. Authorization statement
+
+This is an investigative pass only. It authorizes reading source, running local tests and render harnesses, and writing the audit report/evidence. It does not authorize:
+
+production React/CSS/backend/Creator edits;
+
+test weakening or baseline replacement;
+
+Design Studio contract/preset/control/preview changes;
+
+migrations or database writes;
+
+creating, binding, sealing, or deleting a Verse;
+
+deployment, commit, push, staging, stash, reset, rebase, or clean operations.
+
+Stop after the report and evidence are complete. The owner will use the findings to commission a separate correction execution.
+
+End of investigation brief.

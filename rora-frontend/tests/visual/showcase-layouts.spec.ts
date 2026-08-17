@@ -44,6 +44,29 @@ async function geometry(page: Page) {
     const unbounded = Array.from(root.querySelectorAll<HTMLElement>("*"))
       .filter((node) => node.scrollWidth > node.clientWidth + 2 && getComputedStyle(node).overflowX === "visible")
       .map((node) => `${node.tagName}.${node.className}`.slice(0, 100));
+
+    // The axis the original geometry matrix never measured. `overflow: auto hidden`
+    // is `overflow-x: auto; overflow-y: hidden` — it PASSES every horizontal probe
+    // above while silently destroying everything below the fold. Decorative
+    // clipping (line clamps, ellipsis, screen-reader text) is excluded by name.
+    const decorative = (node: HTMLElement, style: CSSStyleDeclaration) =>
+      style.webkitLineClamp !== "none"
+      || style.textOverflow === "ellipsis"
+      || node.classList.contains("sw-sr")
+      || node.tagName === "LABEL";
+    const clipped = Array.from(root.querySelectorAll<HTMLElement>("*"))
+      .filter((node) => {
+        const style = getComputedStyle(node);
+        if (style.overflowY !== "hidden") return false;
+        if (node.scrollHeight <= node.clientHeight + 4) return false;
+        return !decorative(node, style);
+      })
+      .map((node) => ({
+        el: `${node.tagName}.${String(node.className).slice(0, 60)}`,
+        lost: node.scrollHeight - node.clientHeight,
+      }));
+
+    const owner = root.querySelector<HTMLElement>("[data-showcase-scroll-owner]");
     return {
       docClient: document.documentElement.clientWidth,
       docScroll: document.documentElement.scrollWidth,
@@ -52,7 +75,9 @@ async function geometry(page: Page) {
       mains: root.querySelectorAll("main").length,
       scrollOwners: root.querySelectorAll("[data-showcase-scroll-owner]").length,
       roots: root.querySelectorAll("[data-showcase-layout-root]").length,
+      ownerOverflowY: owner ? getComputedStyle(owner).overflowY : null,
       unbounded,
+      clipped,
     };
   });
 }
@@ -102,10 +127,26 @@ test("all three layouts issue the same single-runtime request ledger", async ({ 
   record({ kind: "request-ledgers", ledgers });
 });
 
+// Every destination, not just the wall: the Series register's unavailable-media
+// thumbnails clipped their placeholder while a wall-only matrix stayed green.
+const DESTINATIONS = ["", "?sw=works", "?sw=series", "?sw=materials", "?sw=about"];
+
 for (const [name, id, signature] of [
   ["promenade", LAYOUT.PROMENADE, ".sp-root"],
   ["cabinet", LAYOUT.CABINET, ".sc-root"],
 ] as const) {
+  for (const query of DESTINATIONS) {
+    test(`${name} clips no content on ${query || "the wall"}`, async ({ page }) => {
+      for (const target of [TARGETS[0], TARGETS[3], TARGETS[4]]) {
+        await openLayout(page, id, target, query);
+        const measured = await geometry(page);
+        record({ kind: "destination-clip", layout: id, target: target.name, query, clipped: measured.clipped });
+        expect(measured.clipped, `${name} ${query || "wall"} @${target.name}`).toEqual([]);
+        expect(measured.ownerOverflowY).toBe("auto");
+      }
+    });
+  }
+
   test.describe(`${name} geometry`, () => {
     for (const target of TARGETS) {
       test(`${target.name}: one root, main, and scroll owner with no document overflow`, async ({ page }) => {
@@ -118,6 +159,11 @@ for (const [name, id, signature] of [
         expect(measured.scrollOwners).toBe(1);
         expect(measured.roots).toBe(1);
         expect(measured.unbounded).toEqual([]);
+        // SX-F0-01 regression floor: nothing below the layout root may hide an
+        // axis that still carries content, and the designated scroll owner must
+        // actually own the VERTICAL axis.
+        expect(measured.clipped).toEqual([]);
+        expect(measured.ownerOverflowY).toBe("auto");
         await expect(page.locator(signature)).toBeVisible();
         if (target.name === "1440" || target.name === "390") {
           fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
@@ -131,31 +177,86 @@ for (const [name, id, signature] of [
 test("Promenade is art-first with a summoned Rooms model and aspect-honest panels", async ({ page }) => {
   await openLayout(page, LAYOUT.PROMENADE);
   await expect(page.locator(".sp-lintel")).toBeVisible();
-  await expect(page.locator(".sp-room")).toBeVisible();
-  await expect(page.locator(".sp-promenade")).toBeVisible();
+  // the bounded stage: bleeding art beside the wall text, promenade pinned below
+  await expect(page.locator(".sp-stage")).toBeVisible();
+  await expect(page.locator(".sp-artpane")).toBeVisible();
+  await expect(page.locator(".sp-prom")).toBeVisible();
   await expect(page.locator(".sw-spine, .sw-tabbar")).toHaveCount(0);
+  // the lintel carries the trail and the authorized tools, not a bare title
+  await expect(page.locator(".sp-trail")).toContainText("The wall");
+  await expect(page.locator(".sp-lintel").getByRole("button", { name: /New work/ })).toBeVisible();
+  await expect(page.locator(".sp-lintel").getByRole("button", { name: /Share this wall/ })).toBeVisible();
   const widths = await page.locator(".sp-panel").evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().width)));
   expect(new Set(widths).size).toBeGreaterThan(2);
-  await page.getByRole("button", { name: "Rooms" }).click();
+  // the featured art BLEEDS rather than being letterboxed on a card
+  expect(await page.locator(".sp-artpane .sw-alt-art img").evaluate((node) => getComputedStyle(node).objectFit)).toBe("cover");
+  const rooms = page.locator(".sp-lintel").getByRole("button", { name: /Rooms/ });
+  await rooms.click();
   const dialog = page.getByRole("dialog", { name: "Rooms" });
   await expect(dialog).toBeVisible();
   expect(await dialog.evaluate((node) => node.contains(document.activeElement))).toBe(true);
+  // initial focus lands on the first destination, not the header Close button
+  expect(await dialog.evaluate((node) => document.activeElement?.getAttribute("data-nav-key"))).toBe("wall");
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Rooms" })).toBeFocused();
-  await page.getByRole("button", { name: "Rooms" }).click();
-  await page.getByRole("dialog", { name: "Rooms" }).getByRole("button", { name: /Works/ }).click();
+  await expect(rooms).toBeFocused();
+  await rooms.click();
+  await page.getByRole("dialog", { name: "Rooms" }).locator('[data-nav-key="works"]').click();
   await expect(page.locator("[data-showcase-destination-heading]")).toContainText("Works");
   await expect(page.locator("[data-showcase-destination-heading]")).toBeFocused();
+  // the Works room is the large-track composition, with its facets and rail
+  await expect(page.locator(".sp-bigtrack")).toBeVisible();
+  await expect(page.locator(".sp-chiprow")).toBeVisible();
+  await expect(page.locator(".sp-position")).toBeVisible();
 });
 
-test("Cabinet is index-first with provenance and structured records", async ({ page }) => {
+test("Promenade Series rooms are arched portals carrying the lead work", async ({ page }) => {
+  await openLayout(page, LAYOUT.PROMENADE, TARGETS[0], "?sw=series");
+  const door = page.locator(".sp-door").first();
+  await expect(door).toBeVisible();
+  await expect(door.locator(".portal img")).toBeVisible();
+  await expect(door.locator(".portal .cnt")).toBeVisible();
+  expect(await door.locator(".portal").evaluate((node) => getComputedStyle(node).borderTopLeftRadius)).not.toBe("0px");
+});
+
+test("Cabinet is index-first with provenance and aspect-honest records", async ({ page }) => {
   await openLayout(page, LAYOUT.CABINET);
   await expect(page.locator(".sc-mast")).toBeVisible();
   await expect(page.locator(".sc-index")).toBeVisible();
-  await expect(page.locator(".sc-record.lead")).toHaveCount(1);
-  await expect(page.locator(".sc-record-copy dl").first()).toBeVisible();
+  await expect(page.locator(".sc-lead")).toHaveCount(1);
+  await expect(page.locator(".sc-featuring-title")).toHaveText("Featuring");
+  await expect(page.locator(".sc-sortline")).toBeVisible();
+  await expect(page.locator(".sc-rec .meta").first()).toBeVisible();
   await expect(page.locator(".sw-spine, .sw-tabbar")).toHaveCount(0);
+  // one semantic h1 — the masthead identity — above the catalogue h2 and record h3s
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator("h1")).toHaveText("Atelier North");
+  // the provenance line carries the REAL statement, a linked artist and counts
+  await expect(page.locator(".sc-prov .stmt")).toHaveText("Paintings and works on paper from a coastal studio.");
+  await expect(page.locator(".sc-prov-artist").first()).toHaveText("Mara Vale");
+  // the index carries the artist provenance card and the materials index
+  await expect(page.locator(".sc-idxcard .nm")).toHaveText("Mara Vale");
+  await expect(page.locator(".sc-idxmat").first()).toBeVisible();
+  // plates are aspect-honest: a landscape record is wider than a portrait one
+  const plates = await page.locator(".sc-rec .plate").evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().width)));
+  expect(new Set(plates).size).toBeGreaterThan(1);
+});
+
+test("Cabinet keeps the active Series filter visible and clearable at every band", async ({ page }) => {
+  for (const target of [TARGETS[0], TARGETS[3], TARGETS[4]]) {
+    await openLayout(page, LAYOUT.CABINET, target, "?sw=works&series=tidewrack");
+    // the facet itself is named somewhere outside the (possibly closed) sheet…
+    await expect(page.locator('.sc-filterbar[data-role="active-facet"], .sc-sortline .active').first()).toBeVisible();
+    // …and a one-tap clear is reachable at the same band
+    await expect(page.locator(".sc-filterbar .sw-set, .sc-sortline .sw-alink").first()).toBeVisible();
+  }
+});
+
+test("Cabinet work detail is an inspection desk while the index stays put", async ({ page }) => {
+  await openLayout(page, LAYOUT.CABINET, TARGETS[0], "?work=8101");
+  await expect(page.locator(".sc-deskbar")).toBeVisible();
+  expect(await page.locator(".sc-deskbar").evaluate((node) => getComputedStyle(node).position)).toBe("sticky");
+  await expect(page.locator(".sc-index")).toBeVisible();
 });
 
 for (const [name, id] of [["promenade", LAYOUT.PROMENADE], ["cabinet", LAYOUT.CABINET]] as const) {
@@ -172,24 +273,72 @@ for (const [name, id] of [["promenade", LAYOUT.PROMENADE], ["cabinet", LAYOUT.CA
   });
 }
 
-test("compact Cabinet index dialog traps, escapes, and returns focus", async ({ page }) => {
+test("compact Cabinet index sheet traps, escapes, and returns focus", async ({ page }) => {
   await openLayout(page, LAYOUT.CABINET, { name: "390", width: 390, height: 844 });
-  const trigger = page.getByRole("button", { name: "Index" });
+  const trigger = page.getByRole("button", { name: /Index & filters/ });
   await trigger.click();
-  const dialog = page.getByRole("dialog", { name: "Catalogue index" });
+  const dialog = page.getByRole("dialog", { name: /Index & filters/ });
   await expect(dialog).toBeVisible();
+  // the approved compact surface is a bottom SHEET, not a centred note modal
+  await expect(dialog).toHaveAttribute("data-sheet", "true");
+  const box = await dialog.boundingBox();
+  expect(Math.round((box?.y || 0) + (box?.height || 0))).toBeGreaterThanOrEqual(840);
   expect(await dialog.evaluate((node) => node.contains(document.activeElement))).toBe(true);
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(trigger).toBeFocused();
 });
 
+// The onboarding surface: never rendered in the original layout matrix, which is
+// exactly why its collision with the layout identity was never observed.
+for (const [name, id, identity] of [
+  ["promenade", LAYOUT.PROMENADE, ".sp-trail"],
+  ["cabinet", LAYOUT.CABINET, ".sc-title"],
+] as const) {
+  test(`${name} places setup itself and never covers its identity`, async ({ page }) => {
+    for (const target of TARGETS) {
+      await openShowcase(page, target, { role: "owner", onboarding: true, layoutKey: id });
+      await expect(page.locator('[data-role="showcase-setup"]')).toBeVisible();
+      await expect(page.locator(".sw-hang")).toHaveCount(0);
+      const overlap = await page.evaluate((selector) => {
+        const setup = document.querySelector<HTMLElement>('[data-role="showcase-setup"]');
+        const mark = document.querySelector<HTMLElement>(selector);
+        if (!setup || !mark) return 0;
+        const a = setup.getBoundingClientRect();
+        const b = mark.getBoundingClientRect();
+        const w = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+        const h = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+        return Math.round(w * h);
+      }, identity);
+      record({ kind: "setup-collision", layout: id, target: target.name, overlap });
+      expect(overlap, `${name} setup overlaps its identity at ${target.name}`).toBe(0);
+    }
+  });
+
+  test(`${name} keeps identity and one h1 on an empty owner wall`, async ({ page }) => {
+    for (const target of TARGETS) {
+      await openShowcase(page, target, { role: "owner", onboarding: true, works: [], layoutKey: id });
+      await expect(page.locator("h1")).toHaveCount(1);
+      await expect(page.locator("h1")).toHaveText("Atelier North");
+      await expect(page.locator("[data-showcase-destination-heading]")).toHaveCount(1);
+      await expect(page.locator('[data-role="collection-empty"]')).toBeVisible();
+    }
+  });
+}
+
 for (const [name, id] of [["promenade", LAYOUT.PROMENADE], ["cabinet", LAYOUT.CABINET]] as const) {
   test(`${name} representative frames have no serious automatic accessibility violations`, async ({ page }) => {
     await openLayout(page, id);
     const results = await new AxeBuilder({ page }).include(".sw").analyze();
     const serious = results.violations.filter((violation) => ["serious", "critical"].includes(violation.impact || ""));
-    record({ kind: "axe", layout: id, violations: serious.map(({ id: rule, impact, nodes }) => ({ rule, impact, nodes: nodes.length })) });
+    record({
+      kind: "axe",
+      layout: id,
+      violations: serious.map(({ id: rule, impact, nodes }) => ({
+        rule, impact, count: nodes.length,
+        targets: nodes.map((node) => String(node.target?.[0] ?? "")).slice(0, 12),
+      })),
+    });
     expect(serious).toEqual([]);
   });
 }

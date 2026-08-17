@@ -23,7 +23,11 @@ export default function ShowcaseAbout({
   showMaterials = true,
   canShare = false,
   onShare,
+  // A root that already owns the page's h1 (the Cabinet masthead) demotes this
+  // destination heading so the document keeps one logical heading order.
+  headingLevel = 1,
 }) {
+  const NameHeading = headingLevel === 2 ? "h2" : "h1";
   const name = artist?.displayName || "Artist";
   const avatarSrc = typeof artist?.avatar?.src === "string" ? artist.avatar.src : "";
   const bio = artist?.bio || "";
@@ -39,7 +43,7 @@ export default function ShowcaseAbout({
         </div>
         <div className="idn">
           <div className="kick">Artist</div>
-          <h1 className="nm" data-showcase-destination-heading tabIndex={-1}>{name}</h1>
+          <NameHeading className="nm" data-showcase-destination-heading tabIndex={-1}>{name}</NameHeading>
           <p className="wall">
             {wallTitle}
             {stats?.works ? <> · {stats.works} work{stats.works === 1 ? "" : "s"}</> : null}

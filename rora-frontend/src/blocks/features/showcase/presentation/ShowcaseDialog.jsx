@@ -17,6 +17,10 @@ export default function ShowcaseDialog({
   returnFocus = null,
   restoreFocusRef = null,
   className = "",
+  // Compact navigation surfaces (the Promenade Rooms sheet, the Cabinet index)
+  // are bottom sheets in the approved designs, not centred note modals. The
+  // focus contract below is identical either way.
+  sheet = false,
   children,
 }) {
   const dialogRef = useRef(null);
@@ -39,8 +43,16 @@ export default function ShowcaseDialog({
       : [];
     const previousInert = background.map((node) => node.inert === true);
     background.forEach((node) => { node.inert = true; });
+    // Initial focus goes to the dialog's first MEANINGFUL control, not to the
+    // header Close button that merely happens to come first in the DOM. An
+    // explicit `[data-autofocus]` still wins; otherwise the first focusable
+    // outside the header body is used, and Close remains the fallback.
     const candidates = [...dialog.querySelectorAll(FOCUSABLE)];
-    const first = dialog.querySelector("[data-autofocus]") || candidates[0] || dialog;
+    const head = dialog.querySelector(".sw-note-head");
+    const first = dialog.querySelector("[data-autofocus]")
+      || candidates.find((node) => !head || !head.contains(node))
+      || candidates[0]
+      || dialog;
     first.focus();
 
     const onKeyDown = (event) => {
@@ -79,12 +91,13 @@ export default function ShowcaseDialog({
   }, []);
 
   return (
-    <div className="sw-note-scrim" onMouseDown={(event) => {
+    <div className="sw-note-scrim" data-sheet={sheet ? "true" : undefined} onMouseDown={(event) => {
       if (event.target === event.currentTarget) onClose?.();
     }}>
       <div
         ref={dialogRef}
         className={`sw-note ${className}`.trim()}
+        data-sheet={sheet ? "true" : undefined}
         role="dialog"
         aria-modal="true"
         aria-label={title}

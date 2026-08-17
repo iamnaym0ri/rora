@@ -617,6 +617,39 @@
 .sw-task .lab { font-size: 13.5px; color: var(--tx); }
 .sw-task.done .lab { color: var(--faint); text-decoration: line-through; }
 
+/* ---- the LAYOUT-OWNED onboarding slot ----
+ * Same tasks, same host truth as `.sw-hang`; the difference is that a root
+ * places this one in its own composition instead of the host pinning it to a
+ * fixed top-left coordinate that only the canonical `.sw-pad` reserves for. */
+.sw-setup { display: block; }
+.sw-setup .hd { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+.sw-setup .hd .t { font-family: var(--mono); font-size: 11px; letter-spacing: .15em; text-transform: uppercase;
+  color: var(--tx); display: inline-flex; align-items: center; gap: 9px; }
+.sw-setup .hd .t::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dot); flex: none; }
+.sw-setup .hd .pg { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--dim); }
+.sw-setup-pill { width: auto; display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 15px 6px 7px;
+  border: 1px solid var(--dotLn); border-radius: 999px; background: rgba(23,23,28,0.52); color: var(--tx); cursor: pointer; }
+.sw-setup-pill .pg { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; flex: none;
+  background: var(--elev2); font-family: var(--disp); font-weight: 600; font-size: 13px; }
+.sw-setup-pill .pg .of { font-family: var(--mono); font-size: 9px; color: var(--faint); font-weight: 400; }
+.sw-setup-pill .lab { font-family: var(--nav); font-size: 13px; white-space: nowrap; }
+.sw-setup-pill:hover { border-color: var(--dot); }
+.sw-setup-pill:focus-visible { outline: var(--sw-focus-w) solid var(--sw-focus); outline-offset: 3px; }
+
+/* ---- the shared aspect-honest artwork plate ----
+ * Owned here, not by one layout's stylesheet: `ShowcaseArtwork` is a shared
+ * primitive that both alternative roots render, so neither may depend on the
+ * other's stylesheet being loaded first. */
+.sw .sw-alt-art { position: relative; display: flex; align-items: center; justify-content: center;
+  min-width: 0; min-height: 0; overflow: hidden; background: #09090b; }
+.sw .sw-alt-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sw .sw-alt-art[data-fit="contain"] img { object-fit: contain; }
+.sw .sw-alt-art[data-orient="portrait"] img { object-position: 50% 26%; }
+.sw .sw-alt-art[data-orient="square"] img { object-position: 50% 38%; }
+.sw .sw-alt-art .ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 8px; padding: 10px; text-align: center; color: var(--faint);
+  background: linear-gradient(180deg,#141418,#0c0c0f); font-family: var(--mono); font-size: 9px; letter-spacing: .1em; }
+
 /* ---- the bottom CAPTION bar (gallery wall-text) ---- */
 .sw-caption { flex: none; height: 48px; border-top: 1px solid var(--line); background: rgba(17,17,21,0.92); backdrop-filter: blur(10px); display: flex; align-items: center; gap: 14px; padding: 0 22px; position: relative; z-index: 5; }
 .sw-caption .now { font-family: var(--mono); font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--faint); flex: none; }
@@ -925,6 +958,19 @@
 /* note scrim (text material) */
 .sw-note-scrim { position: absolute; inset: 0; z-index: 40; background: rgba(6,6,8,0.7); display: grid; place-items: center; padding: 24px; }
 .sw-note { width: min(560px,100%); max-height: 80%; overflow: auto; background: var(--panel); border: 1px solid var(--lineS); border-radius: 14px; }
+/* The BOTTOM SHEET variant. The alternative layouts' compact navigation is a
+ * sheet in the approved designs, not a centred note. Only the presentation
+ * differs — trap, Escape, inert background and exact restoration are shared. */
+.sw-note-scrim[data-sheet="true"] { place-items: end stretch; padding: 0; }
+.sw-note[data-sheet="true"] { width: 100%; max-height: 88%; display: flex; flex-direction: column;
+  border-radius: 18px 18px 0 0; border-bottom: 0; box-shadow: 0 -30px 70px -24px rgba(0,0,0,0.9);
+  animation: sw-sheet-rise 180ms var(--sw-ease) both; }
+.sw-note[data-sheet="true"] > .sw-note-head { flex: none; }
+.sw-note[data-sheet="true"] > :not(.sw-note-head) { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+@keyframes sw-sheet-rise { from { transform: translateY(18px); opacity: .5; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .sw-note[data-sheet="true"] { animation: none; }
+}
 .sw-note-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--line); font-family: var(--disp); font-weight: 600; }
 .sw-note-body { padding: 16px; font-family: var(--serif); font-size: 15px; line-height: 1.6; color: var(--dim); white-space: pre-wrap; font-weight: 300; }
 .sw-iconbtn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); background: none; color: var(--faint); cursor: pointer; display: grid; place-items: center; }
@@ -935,6 +981,15 @@
 .sw[data-launcher-reserve="true"] .sw-mast,
 .sw[data-launcher-reserve="true"] .sp-lintel,
 .sw[data-launcher-reserve="true"] .sc-mast { padding-right: var(--sw-launcher-gutter); }
+/* The canonical WALL masthead centres its identity, statement and actions, so a
+ * one-sided reserve would slide all three left by half the gutter. Reserve both
+ * sides there: the launcher is still cleared and the centre stays the canvas
+ * centre. Left-aligned mastheads keep the one-sided reserve. */
+.sw[data-launcher-reserve="true"] .sw-mast.wall { padding-left: var(--sw-launcher-gutter); }
+/* The shell launcher sits below the 56px lintel, so the band that follows the
+ * Promenade lintel has to reserve for it too or its dismiss control lands
+ * underneath. */
+.sw[data-launcher-reserve="true"] .sp-setupband { padding-right: var(--sw-launcher-gutter); }
 .sw[data-launcher-reserve="true"] .sc-strip { padding-right: var(--sw-launcher-gutter); scroll-padding-right: var(--sw-launcher-gutter); }
 
 .sw-layout-unavailable { margin: auto; width: min(620px,calc(100% - 32px)); padding: 34px; border: 1px solid var(--lineS);
@@ -943,7 +998,9 @@
 .sw-layout-unavailable p { margin: 0; color: var(--dim); font: 300 16px/1.55 var(--serif); }
 
 @media (pointer: coarse) {
-  .sw :is(.sw-btn,.sw-ghostbtn,.sw-wv-back,.sw-alink,.sw-set,.sw-ref,.sp-rooms-button,.sp-phone-rooms,.sc-index-trigger) { min-height: 44px; }
+  .sw :is(.sw-btn,.sw-ghostbtn,.sw-wv-back,.sw-alink,.sw-set,.sw-ref,.sw-setup-pill,
+          .sp-rooms-button,.sp-phone-rooms,.sp-mark,.sp-trail-room,.sp-tool,
+          .sc-index-trigger,.sc-index-content button,.sc-index-row,.sc-strip button,.sc-prov-artist) { min-height: 44px; }
   .sw :is(.sw-iconbtn,.sw-hang-rail .hd .x) { min-width: 44px; min-height: 44px; }
 }
 

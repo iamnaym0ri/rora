@@ -10,7 +10,7 @@ import { showcasePresentationStyle } from "./showcasePresentationTokens.js";
 import { createVerseTaskWatcher } from "../../../utils/verseTaskCelebration.js";
 import ShowcaseDialog from "./presentation/ShowcaseDialog.jsx";
 import { showcaseLayoutIdFromProjection } from "./presentation/showcaseLayoutCatalog.js";
-import { resolveShowcaseLayoutRoot } from "./presentation/showcaseLayoutRegistry.js";
+import { resolveShowcaseLayoutRoot, showcaseLayoutOwnsSetup } from "./presentation/showcaseLayoutRegistry.js";
 import "../../../verse.css";
 import "../../../verse-showcase.css";
 import "../../../verse-showcase-promenade.css";
@@ -65,6 +65,11 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
   );
   const materialsLabel = identity.materialsLabel || ui.materialsLabel || data.materialsLabel || "Materials";
   const wallTitle = identity.title || ui.title || manifest?.identity?.name || "Showcase Wall";
+  // The Verse's own durable name, which the server projects separately from the
+  // wall display name (the same split Reader uses for its archive). Layouts that
+  // show an official-title kicker above the wall name read this; when an owner
+  // has not renamed the wall the two are simply equal.
+  const verseName = identity.verseTitle || wallTitle;
   const wallStatement = identity.statement || ui.subtitle || ui.description || "";
   const artist = identity.artist || null;
 
@@ -368,7 +373,28 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
   }, [activeWork, resources]);
   const activeSeriesFacet = seriesFacets.find((facet) => facet.seriesKey === seriesKey) || null;
 
+  // ── the one onboarding surface ─────────────────────────────────────────────
+  // Truth stays here. `setup.visible` is the same predicate `renderSetup()` used
+  // to gate the canonical bubble, so a layout-owned slot and the canonical
+  // bubble can never both appear and can never disagree about completion.
+  const setupCompleted = setupTasks.filter((task) => task.done).length;
+  const setupVisible = isOwnerView && !setupDismissed && setupTasks.length > 0
+    && setupCompleted < setupTasks.length;
+  const dismissSetup = useCallback(() => { setSetupDismissed(true); setSetupOpen(false); }, []);
+  const setup = useMemo(() => ({
+    visible: setupVisible,
+    tasks: orderedSetupTasks,
+    total: setupTasks.length,
+    completed: setupCompleted,
+    open: setupOpen,
+    setOpen: setSetupOpen,
+    dismiss: dismissSetup,
+    onTaskClick,
+  }), [setupVisible, orderedSetupTasks, setupTasks.length, setupCompleted, setupOpen, dismissSetup, onTaskClick]);
+  const layoutOwnsSetup = showcaseLayoutOwnsSetup(layoutId);
+
   const model = {
+    setup, verseName,
     activeSeriesFacet, activeWork, activeWorkError, artist, attachedResources,
     canEdit, canFeature, canManageMaterials, canPublish, canShare,
     closeCompose, composer, discussion, discussionActions, draftForWork,
@@ -381,10 +407,11 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     works, worksError, worksOwnerLabel, section, backToWall,
   };
 
+  // The canonical, host-POSITIONED onboarding bubble. Roots that place setup
+  // themselves render `ShowcaseSetupRegion` from their own slot instead.
   const renderSetup = () => {
-    if (!isOwnerView || setupDismissed || !setupTasks.length) return null;
-    const completed = setupTasks.filter((task) => task.done).length;
-    if (completed >= setupTasks.length) return null;
+    if (layoutOwnsSetup || !setupVisible) return null;
+    const completed = setupCompleted;
     return <div className={`sw-hang${setupOpen ? " open" : ""}`} data-role="showcase-setup">
       {setupOpen ? <div className="sw-hang-rail" id="sw-hang-rail" role="group" aria-label="Hang this wall">
         <div className="hd"><span className="t">Onboarding task list</span><span className="pg">{completed} / {setupTasks.length}</span>
@@ -408,7 +435,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     data-showcase-mode={isPublic ? "public" : "member"} data-showcase-layout={layoutId}
     data-launcher-reserve={!isPublic ? "true" : undefined}
     data-design-bound={designStyle ? "true" : undefined} style={designStyle || undefined}
-    data-hang={isOwnerView && !setupDismissed && setupTasks.some((task) => !task.done) ? "true" : undefined}>
+    data-hang={setupVisible && !layoutOwnsSetup ? "true" : undefined}>
     <LayoutRoot model={model} />
     {renderSetup()}
     {toast ? <div className="sw-toast" role="status">{toast}</div> : null}

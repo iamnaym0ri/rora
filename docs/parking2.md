@@ -1,614 +1,656 @@
-Channel Hub Alternative Layouts — Current Creator Selection and Real-Verse Activation
+Showcase Alternative Layouts — Design-Fidelity Realignment and Certification
 
-Execution key: channel_hub_creator_layout_selection_real_verse_activation
-Executor: Claude Code Opus 5, fresh chat
+Execution key: showcase_alternative_layouts_fidelity_reimplementation_v1
+Executor: Claude Opus 5
 Mode: one continuous execution with internal checkpoints
-Target: current Creator + canonical Verse creation/configuration/bootstrap path
-Starting point: the three Channel Hub presentation roots already exist and are certified
-Expected verdict: GREEN / REAL_VERSE_LAYOUT_SELECTION_ACTIVE
+Target recipe: gallery_showcase.showcase_wall/1
+Layouts:
 
-0. Outcome
+showcase.layout.promenade.v1 — Exhibition Promenade
 
-Close the one missing path in the Channel Hub alternative-layout phase:
+showcase.layout.cabinet.v1 — Catalogue Cabinet
 
-A user creating an ordinary Channel Hub Verse in the current Creator must be able
-to choose one of the three registered Channel Hub layouts. That semantic choice
-must be validated by server authority, durably attached to the created Verse,
-returned by the canonical Verse projection, and used by the real Channel Hub
-runtime after navigation, reload, logout/login, and deployment.
+0. Mission
 
-This is not a fixture, query-string override, local preference, Design Studio
-control, or Creator V2 redesign. It is the minimally finished production seam needed
-to prove that multiple real Verses under the same recipe can use different layouts.
+Realign both shipped Showcase alternative-layout presentation roots to the approved blueprint and standalone interactive specifications. The current implementation established the correct selection/runtime architecture, but its production presentation is not sufficiently faithful:
 
-The three supported layouts are:
+Exhibition Promenade requires a structural presentation reimplementation.
 
-User-facing label
+Catalogue Cabinet requires a substantial but bounded visual and responsive closure.
 
-Semantic layout ID
+Both layouts have an F0 vertical-content-loss defect.
 
-Status
+Complete the correction without changing the recipe's backend behavior, public contracts, frozen Design Studio contract/hash, layout identifiers, Creator selection seam, permissions, request topology, Resource subscriptions, canonical Showcase layout, or persistence model.
 
-Switchboard
+This is not a redesign and not an invitation to reinterpret the approved layouts. It is an implementation-fidelity closure.
 
-channel_hub.layout.switchboard.v1
+Run continuously through the phases below. Pause only if an actual authority conflict, missing mandatory artifact, unavoidable contract change, or shared-worktree collision makes safe continuation impossible. Internal checkpoint failures should be corrected and re-run rather than handed back unfinished.
 
-canonical default
+1. Mandatory authorities and reading order
 
-Stage Forward Rail
+Read these before editing:
 
-channel_hub.layout.stage_forward_rail.v1
+Repository instructions, including AGENTS.md and applicable nested instructions.
 
-alternative A
+The current Variant Layer context, decisions, and Showcase recipe documentation.
 
-Community Map
+SHOWCASE_ALTERNATIVE_LAYOUTS_BLUEPRINT.md.
 
-channel_hub.layout.community_map.v1
+Showcase Layout A - Exhibition Promenade (standalone).html.
 
-alternative B
+Showcase Layout B - Catalogue Cabinet (standalone).html.
 
-After this execution, the owner must be able to create three Channel Hub Verses with
-the same recipe and choose a different layout for each. Each Verse must open directly
-into its selected arrangement while retaining the same Channel Hub logic, data,
-permissions, Design Studio styling, profile system, resources, moderation, context
-surfaces, composer, and Command launcher.
+The original Showcase alternative-layout recon and implementation reports.
 
-1. Why this follow-up exists
+showcase-alternative-layouts-fidelity-audit.md and its complete evidence directory.
 
-The completed frontend layout implementation introduced and certified:
+The current Showcase host, layout registry/catalog, canonical root, alternative roots, shared layout parts, runtime model, Design Studio projection, Creator layout selection, stylesheets, fixtures, and tests.
 
-channel_hub.layout.switchboard.v1 → canonical SwitchboardLayoutRoot;
+Use the exact filenames above to locate the repository copies. If an artifact is not present in the repository, use the owner-provided attachment with that exact filename. Do not substitute memory or screenshots for an available source artifact.
 
-channel_hub.layout.stage_forward_rail.v1 → StageRailLayoutRoot;
+Authority order
 
-channel_hub.layout.community_map.v1 → CommunityMapLayoutRoot;
+Resolve ambiguity in this order:
 
-one ChannelHubPresentationHost above a static, fail-closed layout registry;
+Owner direction in this brief.
 
-shared presentation-session state, wall model, conversation stage, composer,
-context surfaces, profiles, Design Studio projection, and runtime identity;
+Approved standalone HTML artifacts and their responsive/state boards.
 
-fixture-only visual switching through channel-hub-layouts-harness.html.
+SHOWCASE_ALTERNATIVE_LAYOUTS_BLUEPRINT.md.
 
-That execution deliberately pinned production to the canonical Switchboard. It did
-not add a current-Creator selector, persist a selection, or resolve the choice in a
-real Verse. Therefore its SCOPED_GREEN / CREATOR_V2_INTEGRATION_DEFERRED verdict was
-technically accurate but incomplete for the owner's actual phase goal.
+The independent fidelity audit's measured source and browser evidence.
 
-This follow-up supplies the missing production connection now. Creator V2 will later
-improve the UI and broader variant workflow; it must not be required merely to test a
-real alternative-layout Verse.
+Existing canonical Showcase semantics, authority boundaries, and accessibility behavior.
 
-2. Mandatory source gathering
+Current alternative-layout production code only as integration evidence.
 
-Before editing, read the repository's active instructions and then inspect the actual
-current implementation. Do not rely on names in this brief when the repository has a
-different canonical name.
+The standalone artifacts are visual/compositional authority, not permission or data authority. Production continues to obtain all data, availability, permissions, actions, and lifecycle state from the existing Showcase runtime model.
 
-Read, at minimum:
+2. Established truth — preserve it
 
-AGENTS.md and any nested instructions governing edited paths.
+The following implementation results are already correct and are not to be reconstructed:
 
-docs/variant-layer-docs/variantContext.md.
+ShowcaseHost remains the sole useShowcaseRuntime mount.
 
-docs/blueprint.md and docs/variant-layer/DECISIONS.md.
+The host remains the sole Resource subscription, request, URL/history, setup, dialog, toast, and focus-return owner.
 
-docs/instructions.md — approved Channel Hub alternative-layout blueprint.
+Layout roots remain pure presentation consumers of the existing model and callbacks.
 
-docs/parking.html and docs/parking2.html — standalone layout specifications.
+No layout root may call a Showcase endpoint, import the runtime hook, derive permissions, inspect authentication, or subscribe independently.
 
-docs/parking3.md — the prior implementation brief.
+The closed static registry retains exactly the approved canonical, Promenade, and Cabinet layout identifiers.
 
-The newest report under
-docs/reports/self-verse-variant-layer/layouts/ whose execution key is
-channel_hub_alternative_layouts_frontend_implementation.
+Creator selection and recipe-state persistence retain the existing validated layout-selection seam.
 
-The full current Creator flow: recipe catalogue, recipe selection, step state,
-validation, summary/review, submit payload, failure/retry, success navigation,
-responsive UI, and its tests.
+The three layouts retain an identical request ledger for the same state and interaction.
 
-The complete Verse creation path from HTTP boundary through service/model/RPC or
-canonical writer, including builder_config, recipe-instance creation, default
-Design Studio binding policy, idempotency, audit, and response projection.
+Existing work, series, materials, artist, sharing, composer, discussion, setup, denial, and lifecycle semantics remain authoritative.
 
-All current readers and writers of the likely durable configuration locations.
+The canonical Showcase layout is not redesigned by this execution.
 
-ChannelHubPresentationHost, channelHubLayoutRegistry, SwitchboardRuntime,
-Verse.jsx, selfVerseCommandLauncher.css, and all current layout contracts.
+The frozen Showcase Design Studio contract and hash remain unchanged.
 
-The current Verse bootstrap/context projection that supplies recipe identity,
-builder configuration, presentation state, and Design Studio projection.
+No migration is required or authorized.
 
-Use rg to build the complete writer/reader graph before selecting a durable field.
-Do not invent a field because its name sounds reasonable.
+Do not move presentation choices into the backend merely to simplify React. Do not create layout-specific endpoints or payloads. If a safe field already exists in the model, wire it. If a designed field truly does not exist, record that fact and use the blueprint's sanctioned absence behavior; do not invent private data or a second projection.
 
-3. Non-negotiable architecture
+3. Authorized production scope
 
-3.1 Layout selection is structural configuration
+Expected primary owners:
 
-Layout selection determines arrangement. It is not a Design Studio visual property.
+ShowcasePromenadeRoot.jsx
 
-Therefore:
+ShowcaseCabinetRoot.jsx
 
-do not add a layout picker to Design Studio;
+verse-showcase-promenade.css
 
-do not add a layout value to the frozen Channel Hub Shape Contract;
+verse-showcase-cabinet.css
 
-do not revise or rotate the DS-R5 contract hash;
+Bounded supporting edits are allowed only where proved necessary:
 
-do not route the layout through presentation overrides;
+ShowcaseHost.jsx and shared Showcase CSS for a layout-owned onboarding/setup slot.
 
-do not make Design Studio Apply capable of changing the layout;
+ShowcaseLayoutParts.jsx or new presentation-only primitives when Promenade and Cabinet require different work-detail or compact-sheet compositions.
 
-do ensure the selected layout continues consuming the same Design Studio styling
-projection as the canonical root.
+ShowcaseDialog.jsx for the proven initial-focus correction without weakening its otherwise-correct trap, Escape, inert-background, and exact-restoration behavior.
 
-3.2 One canonical configuration authority
+Showcase fixtures, visual/contract tests, and evidence tooling.
 
-The Creator may collect a semantic selection, but it must not become a second
-persistence owner. Follow the existing creation/configuration writer all the way to
-its durable home.
+Forbidden without stopping and reporting a blocker:
 
-Preferred posture:
+backend routes, services, schemas, or migrations;
 
-reuse an existing recipe-instance or builder_config variant/layout coordinate;
+Config Core or Design Studio contract mutation;
 
-extend its existing schema, writer, serializer, audit, and projection narrowly;
+changing the frozen contract hash;
 
-preserve the Phase 1 requirement that every builder_config write uses the
-canonical writer;
+layout-id changes or an open/dynamic registry;
 
-preserve predefined-Verse isolation and pinned-legacy behavior.
+Creator UX redesign or a new selection authority;
 
-If no sanctioned durable coordinate exists, identify that at Checkpoint A. Add the
-smallest architecture-consistent coordinate only if absolutely required. Do not add a
-new layout table, layout service, client-side database, or parallel configuration
-writer. A database migration, new RPC, or authority change is a stop condition:
-author the finding and ask the owner before proceeding with that expansion.
+canonical Showcase presentation redesign;
 
-3.3 Server validation is authoritative
+direct database writes or live Verse mutation;
 
-The browser may offer the three registered choices. The server must independently
-validate:
+permission, moderation, Resource, work, discussion, or sharing semantics changes;
 
-the selected recipe is exactly chat_community.channel_hub/1 or its verified
-canonical identity;
+duplicating runtime state or request ownership inside a layout root.
 
-the value is one of the three exact semantic IDs;
+Preserve unrelated dirty work. Do not reset, clean, stash, checkout, rebase, amend, broadly stage, commit, push, deploy, bind, seal, or mutate production data unless separately authorized.
 
-the value is a semantic identifier, never a path, module name, CSS class, arbitrary
-string, or component import;
+4. Audit findings that must be closed
 
-a layout belonging to one recipe cannot be applied to another recipe;
+Treat the independent audit ledger as a required correction checklist, not optional advice:
 
-missing selection resolves to the canonical Switchboard for compatibility.
+1 F0: both scroll owners invert the axes with overflow: auto hidden, making vertical content unreachable.
 
-Do not trust labels, array positions, role claims, query parameters, local storage,
-cookies, or client-computed authority.
+10 F1: setup collision, empty-state flattening, missing or substituted composition, hardcoded projection gaps, and Design Studio consumption failures.
 
-3.4 Existing Verse compatibility
+10 F2: responsive breakpoint drift, compact navigation/dialog drift, heading-order defects, missing record/series/detail composition, and touch-size issues.
 
-Every existing Channel Hub Verse with no stored selection must continue rendering
-the canonical Switchboard.
+5 F3: typography/caption drift, hardcoded layout text, CSS cascade leakage, undersized touch target, and dialog initial-focus drift.
 
-Pinned legacy and predefined Verses must not change behavior.
+The audit identified 84 of 138 matched frames with lost vertical content. All ledger entries must be closed or explicitly classified with evidence as an owner-approved production adaptation. Do not silently lower a severity or declare a design element unnecessary.
 
-Existing archived recipes and non-Channel-Hub recipes must not receive the field,
-selector, or runtime branch.
+The following are legitimate empty-Verse differences and are not defects:
 
-Unknown or malformed durable values must follow the existing fail-closed typed
-unavailable behavior; they must not trigger a dynamic import or silently select an
-attacker-controlled root.
+no Featured artwork or lead record when no Work exists;
 
-This execution adds creation-time selection but does not declare the property
-permanently immutable. A future canonical Config Core/Creator V2/Command workflow
-may manage it. Do not create an unsanctioned post-creation editor here.
+no promenade panels or catalogue records when the collection is empty;
 
-3.5 One runtime
+zero counts;
 
-Do not create another Channel Hub runtime, controller, transport, cache, permission
-model, message system, profile host, Resource client, or context implementation.
+no Series portals/register rows when no Series exists;
 
-The real runtime must resolve the server-projected semantic ID and pass it into the
-already-built ChannelHubPresentationHost. The existing host and registry must select
-exactly one presentation root while all shared logic remains singular.
+empty previews inside Rooms/index surfaces.
 
-4. Current Creator selector specification
+Emptiness does not justify removing the layout identity, statement, heading hierarchy, destination framing, setup placement, or surrounding empty-board composition.
 
-The selector is intentionally modest but must look and behave like a normal part of
-the existing Creator—not an internal debug control.
+5. Phase R0 — reconfirm baseline and freeze the edit plan
 
-4.1 Placement and visibility
+Before production edits:
 
-Show a Layout section only after the selected recipe resolves to Channel Hub.
+Capture branch, HEAD, and dirty-worktree ownership.
 
-Place it in the current recipe-configuration step where structural recipe choices
-naturally belong, based on repository recon.
+Re-run or inspect the audit's matched-state harness and confirm the F0 reproduction.
 
-Reflect the selected layout in the Creator review/summary before submission.
+Read both JSX roots and stylesheets line by line against the blueprint region map.
 
-If the user changes away from Channel Hub, remove or reset the Channel Hub-only
-value so it cannot leak into another recipe's payload.
+Confirm which fields already exist in the safe presentation model: official title, wall statement, artist identity/avatar/bio/link target, work dimensions/aspect, Series facts, materials, visibility/availability labels, actions, setup state, active facet, and discussion state.
 
-Default to Switchboard when the user makes no explicit change.
+Produce an internal file-ownership map for every correction.
 
-4.2 Choices and copy
+Verify that no backend or contract edit is required.
 
-Use accessible radio-card semantics or the Creator's existing equivalent:
+Confirm the two standalone artifacts render at scale 1 and can be exercised across their state boards.
 
-Label
+Checkpoint R0
 
-Short explanation
+Proceed automatically only when:
 
-Switchboard
+every audit mismatch has a source owner;
 
-Balanced community wall and conversation stage. Default.
+there is no unresolved conflict between the blueprint and standalone artifacts;
 
-Stage Forward Rail
+the existing runtime model can support the intended composition without new authority;
 
-Conversation-forward layout with a compact navigation rail.
+no unrelated dirty file must be overwritten.
 
-Community Map
+If the safe model lacks a designed datum, document the exact field and its approved absence treatment. Do not create an unauthorized transport extension during this presentation closure.
 
-Spatial community overview with a summoned conversation stage.
+6. Phase R1 — stop content loss and restore state framing
 
-The copy may be adjusted slightly to match existing product voice, but the semantic
-meaning and IDs may not change.
+Close the cross-layout F0/F1 foundation before aesthetic recomposition.
 
-No “experimental,” “fixture,” “harness,” implementation filename, hash, or internal
-identifier should be shown to ordinary users.
+6.1 Scroll ownership
 
-4.3 Minimum UX floor
+Replace the inverted shorthand on .sp-scroll and .sc-scroll with explicit overflow-y: auto; overflow-x: hidden where those elements are the intended vertical owners.
 
-complete keyboard operation with one selected option;
+Preserve flex: 1 and min-height: 0 through every parent needed for bounded scrolling.
 
-programmatic group label and selected state;
+Where the Promenade design intentionally uses a bounded stage rather than a tall document, reproduce that composition rather than merely making the incorrect stack scrollable.
 
-visible focus and selected treatment without relying on color alone;
+Add a regression assertion that no element beneath [data-showcase-layout-root] with overflow-y: hidden has scrollHeight > clientHeight + 4, excluding only documented decorative clipping.
 
-no nested interactive controls;
+Verify pointer, wheel, touch, keyboard, and focus-driven reachability for non-focusable content as well as controls.
 
-touch targets at least 44px on coarse pointers;
+6.2 Setup placement
 
-no horizontal overflow at 320px, 390px, 768px, 1024px, 1280px, or 1440px;
+Remove the fixed host-level collision between .sw-hang and .sp-mark/.sc-title.
 
-the existing Creator's loading, back, cancel, retry, duplicate-submit, and dirty
-draft protections remain intact;
+Provide a layout-owned setup slot while keeping setup truth and behavior in ShowcaseHost.
 
-the selected value survives moving backward and forward through Creator steps and a
-failed submission retry.
+Promenade should use the approved band beneath the lintel or its explicitly designed bounded bubble adaptation.
 
-Do not build elaborate preview art in this pass. A clean text-led card selector is
-sufficient. Creator V2 owns the later visual refinement.
+Cabinet should use the approved bounded setup placement within its canvas hierarchy.
 
-5. Durable and runtime contract
+Add onboarding frames and zero-intersection assertions at all targets.
 
-Use repository truth for the concrete field name and durable location. Regardless of
-that naming, the semantic lifecycle must be:
+6.3 Identity and empty states
 
-Creator selection
-  → bounded create payload
-  → server recipe/layout validation
-  → canonical Verse/configuration writer
-  → durable semantic layout ID
-  → canonical Verse bootstrap projection
-  → Channel Hub runtime resolution
-  → ChannelHubPresentationHost(layoutId)
-  → exactly one registered presentation root
+Treat the shared empty panel as a region inside each destination, not a replacement for the entire destination.
 
-5.1 Creation behavior
+Preserve layout chrome, official identity, statement, semantic h1, collection/destination title, setup context, and action availability around it.
 
-The chosen layout and Verse creation must commit under the existing atomic creation
-semantics. Do not create the Verse first and patch the layout in a second blind
-request.
+Ensure denied, fatal, loading, unavailable, and empty states retain the identity framing required by the designs without exposing unauthorized content.
 
-Existing idempotency/replay semantics must return the same created Verse and layout;
-retries must not create duplicates.
+Restore a valid [data-showcase-destination-heading] focus target in empty states.
 
-A rejected layout must reject the create request cleanly—no partially created Verse.
+Checkpoint R1
 
-The creation response should contain enough server-projected truth for the first
-navigation to use the selected layout without a race or manual refresh.
+At all seven certified targets:
 
-5.2 Bootstrap behavior
+no vertical content is clipped or unreachable;
 
-The runtime must use the server-resolved stored value, not the original Creator
-state.
+setup never covers identity or controls;
 
-A hard reload, new tab, logout/login, and later visit must produce the same layout.
+empty roots contain one logical h1 and retain designed framing;
 
-The layout must not change based on viewport. Each selected root owns its documented
-responsive recomposition internally.
+the canonical layout and request ledger are unchanged.
 
-The selected registry entry's launcherKey must be stamped as
-data-channel-hub-layout on .verse-surface so the global Command launcher uses the
-correct geometry.
+Do not start visual certification until R1 is green.
 
-Applying a Design Studio preset or custom appearance must retain the selected layout
-and update the same real Verse automatically through the existing invalidation path.
+7. Phase R2 — Exhibition Promenade structural reimplementation
 
-Opening/closing Command, profile, People, Material, and Reference surfaces must not
-alter the durable layout selection.
+Rebuild the production presentation around the approved Promenade spatial thesis. Preserve current semantics and callbacks, but do not preserve the simplified composition merely because it already exists.
 
-5.3 Shared identifier source
+7.1 Standing lintel
 
-Avoid hand-maintained allowlists drifting between Creator, backend validation, and the
-frontend registry.
+Implement the approved lintel hierarchy:
 
-First search for the repository's existing neutral recipe/variant contract catalogue.
-If one exists, extend it. If none exists, introduce one small data-only shared module
-that can be consumed by both backend validation and frontend metadata without importing
-React or presentation modules into the backend. The frontend registry may bind those
-semantic records to static component imports.
+Rooms summoner;
 
-Do not move component ownership into the shared package and do not introduce dynamic
-module resolution.
+contextual trail for wall → room → work;
 
-6. Internal execution phases
+New work and Share actions when the model authorizes them;
 
-Execute continuously. Record each checkpoint in the final report. Continue
-automatically unless a stop condition explicitly listed below is reached.
+launcher reserve;
 
-Phase 0 — Recon and authority decision
+official identity in the specified typographic role.
 
-Capture branch, HEAD, dirty paths, and ownership before editing.
+Do not replace the trail with a title button. Do not hardcode Exhibition promenade where the official title belongs.
 
-Trace Creator state → create request → server validation → durable writer → response
-→ Verse bootstrap → Channel Hub runtime.
+7.2 Wall stage
 
-Inventory every reader/writer of the selected durable JSON/configuration object.
+Recreate the first viewport as:
 
-Identify whether the existing writer can atomically accept the layout selection.
+one bleeding Featured-work art pane;
 
-Identify the one neutral allowlist/registry source or justify a narrow shared one.
+object-fit: cover with the approved orientation/focal behavior;
 
-Baseline the Creator, Verse creation, Channel Hub layout, Design Studio, and build
-suites that will be used for comparison.
+the designed wash/scrim for text legibility;
 
-Checkpoint A deliverable: a short ledger naming the exact files, durable field,
-writer, projection path, runtime consumer, and migration verdict.
+a bounded wall-text column containing identity, statement, artist signature, Featured plaque, Series/provenance context, and authorized Open/Share/Edit actions;
 
-Continue automatically only if the result reuses an existing durable structure and
-canonical writer. Stop and report if it requires a new table, column, RPC, permission,
-public endpoint, or second authority.
+a promenade band pinned to the foot of the stage rather than placed arbitrarily below a growing card.
 
-Phase 1 — Canonical selection and creation integration
+Do not letterbox the Featured image on a generic dark card. Absence of a Featured work must use the approved empty-stage composition.
 
-Establish the shared semantic layout vocabulary without duplicating authority.
+7.3 Promenade band and Works room
 
-Add strict server-side recipe/layout validation to the canonical create boundary.
+Implement the per-breakpoint promenade-height ladder from the blueprint rather than one fixed 224px value.
 
-Extend the existing atomic writer/configuration payload with the selected layout.
+Restore the mono label row and Every work → affordance.
 
-Preserve omission → canonical default.
+Use recorded media dimensions to retain varied panel widths and aspect character.
 
-Add the Channel Hub-only selector and review summary to the current Creator.
+Build the Works room's large-track composition, room heading, facet chips, visible active facet, position rail, and position/status line.
 
-Preserve all current Creator draft, validation, retry, back-navigation, and
-responsive behavior.
+Preserve selected/focused/active state without relying on color alone.
 
-Add negative tests for unknown IDs, cross-recipe IDs, paths, oversized strings, and
-client payload tampering.
+7.4 Series rooms
 
-Checkpoint B: prove one create request produces one Verse with the exact selected
-semantic ID and that rejected selections produce no Verse.
+Restore the arched doorway/portal metaphor.
 
-Phase 2 — Real runtime activation
+Use the Series lead work image when safely available.
 
-Project the stored selection through the canonical authenticated Verse bootstrap.
+Include count and required Series context.
 
-Resolve the projected value into ChannelHubPresentationHost in the real runtime.
+Preserve empty/unavailable behavior without generic icon-card substitution.
 
-Stamp the selected registry entry's launcher key on .verse-surface.
+7.5 Rooms sheet, phone bar, and work detail
 
-Keep missing existing values on the canonical Switchboard.
+At compact widths, use the approved bottom sheet rather than the shared centered note modal.
 
-Prove navigation and reload do not reset the choice.
+Include destinations, Series rooms, New work, and Share according to capability.
 
-Prove all three roots consume the same live runtime, permissions, profile,
-Resource, moderation, context, composer, and Design Studio projection.
+Restore the in-flow phone bar containing Rooms and Now showing …; do not float an unlabeled absolute pill over content.
 
-Do not edit the approved layout geometry unless a real-runtime integration defect
-requires a bounded correction; document any such correction explicitly.
+Implement Promenade-specific work-detail stage replacement and neighboring context, with the active neighbor marked semantically.
 
-Checkpoint C: create or fixture-create one real Verse per layout through the
-ordinary Creator path and assert the corresponding production root after navigation
-and reload. The fixture harness alone is not acceptable evidence.
+Preserve discussion, materials, story, facts, sharing, and owner actions from the existing model.
 
-Phase 3 — Certification and handoff
+7.6 Responsive model
 
-Run the full scoped gate, capture actual-runtime screenshots, and write the closure
-report.
+Use the approved composition bands: stacked model below 1000px, phone model below 700px, plus the exact intermediate and 200%-zoom behavior in the artifact.
 
-At minimum certify:
+Do not squeeze the desktop stage into a narrow viewport.
 
-Creator selector and review summary at 1440, 1024, 768, 390, and 320;
+Ensure both portrait and landscape media remain coherent.
 
-one real created Channel Hub Verse for each of the three layout IDs;
+Checkpoint R2
 
-immediate post-create navigation selects the right root;
+Compare Promenade to the artifact using matched populated, empty, owner, member, public, filtered, dense, work-detail, discussion, composer, loading, denial, failure, and onboarding states. Promenade may proceed only when its structure, not just its colors, matches the approved composition at all seven targets.
 
-hard reload, new tab, and revisit select the same root;
+8. Phase R3 — Catalogue Cabinet visual and responsive closure
 
-existing Channel Hub Verse with no field remains canonical;
+Retain the existing Cabinet topology while completing its approved contents and geometry.
 
-non-Channel-Hub Creator flows have no selector and no leaked payload key;
+8.1 Masthead and destination strip
 
-unknown/tampered value is rejected server-side;
+Render the approved kicker: official title plus Catalogue of works.
 
-canonical Switchboard regression floor remains green;
+Make the Cabinet identity a semantic h1.
 
-Stage Forward Rail and Community Map certification floors remain green;
+Place provenance beneath the identity, including the linked artist, counts, and actual projected wall statement.
 
-Design Studio custom Apply changes appearance without changing layout and the Verse
-reconciles without a manual refresh;
+Remove the literal placeholder wall statement.
 
-Command launcher geometry follows launcherKey in all three roots;
+Restore authorized masthead tools.
 
-profile, People, Material, Reference, composer, message sending, attachment, and
-moderation paths still use the same authorities;
+Add destination-strip icons, labels, and counts.
 
-production build contains the three roots and excludes every fixture/harness symbol.
+At compact widths, surface the approved Index & filters entry.
 
-7. Required verification families
+8.2 Standing index and compact filter behavior
 
-Use exact repository commands discovered during recon. The final report must list the
-commands and numeric results rather than saying “tests passed.” Include:
+Restore Series, Medium, and Year facets with correct selected/pressed state.
 
-Current Creator unit/contract/browser tests.
+Include the facet note, materials index list, and artist provenance card with safe avatar, bio/absence behavior, and profile/provenance action.
 
-Verse creation request/schema/service/model/RPC and idempotency tests.
+Fix index rows to their intended two-column structure; do not allow a third child to wrap the count beneath the icon.
 
-New layout-selection server adversarial tests.
+Meet the 44px coarse-pointer floor.
 
-New Creator → create → navigate → reload browser proof for all three IDs.
+Below the standing-index breakpoint, preserve the active filter in a persistent external filter bar with one-tap clear.
 
-Every Channel Hub frontend *.contract.mjs test.
+Use the approved bottom sheet with an 88% maximum height and rise behavior, not the generic centered modal.
 
-channel-hub-alt-layouts.spec.ts.
+8.3 Catalogue records and Featured section
 
-Canonical Switchboard r3a/r6a/r6b plus the responsive parity floor.
+Use showcaseAspectRatio or the existing sanctioned aspect authority for aspect-honest media plates.
 
-Design Studio Channel Hub projection/Apply/reconciliation tests.
+Restore availability/visibility tags where allowed, story excerpt, metadata, and facts without inventing accession data that the blueprint does not specify.
 
-Accessibility scans for the Creator selector and all three actual Verse roots.
+Add the Featuring heading and lead-record context.
 
-Scoped lint and syntax checks.
+Restore sort line: count, active filter, clear, and ordering state.
 
-Production frontend build and bundle-isolation sweep.
+Restore Open/Share/Edit actions on the lead record when authorized.
 
-Diff check proving no unauthorized fixture, test switch, local storage key, query
-override, or dynamic import reached production.
+Maintain a logical heading order: masthead h1, catalogue/section h2, records h3.
 
-Pre-existing failures must be reproduced against baseline and isolated. Do not weaken,
-skip, delete, or rewrite an assertion merely to obtain green.
+8.4 Series register and work inspection desk
 
-8. Explicitly forbidden
+Replace the simplified table with register rows containing Series name/count, year span, medium summary, and thumbnail strip.
 
-A Creator-only visual state that is not durably persisted.
+Implement the Cabinet-specific inspection desk and sticky record bar using the approved responsive grid.
 
-Testing the result solely through channel-hub-layouts-harness.html.
+Preserve the existing work lifecycle, materials, story, discussion, action descriptors, and uncropped-detail media behavior.
 
-Query-string, cookie, localStorage, sessionStorage, environment-variable, role, or
-viewport layout authority.
+8.5 Responsive model
 
-Any public or user-authored module path, component name, CSS class, or import.
+Retain index widths 260/240/224 according to the approved bands.
 
-Dynamic import based on the stored value.
+Move the index into its compact sheet below 1000px.
 
-A second Verse creation or builder_config writer.
+Change records to one column at 1024px and below.
 
-A second Channel Hub runtime/controller/transport/cache.
+Verify 1024–1150px and 769–999px explicitly; these are known drift bands.
 
-Adding the layout choice to Design Studio or its frozen Shape Contract.
+Checkpoint R3
 
-Rotating or rewriting the Channel Hub Design Studio contract hash.
+The Cabinet must retain its valid architecture while matching the artifact's masthead, index, records, register, work inspection, compact navigation, and responsive geometry. A generic catalogue that merely contains the right data is not sufficient.
 
-Rebuilding or redesigning the three approved layouts.
+9. Phase R4 — Design Studio, typography, interaction, and shared primitives
 
-Changing message, membership, moderation, Resource, profile, or Command authority.
+9.1 Frozen Design Studio consumption
 
-Changing predefined or pinned-legacy Verse behavior.
+Do not change the Showcase Design Studio contract or hash. Correct production consumption:
 
-Automatically sealing a new Verse as part of layout selection.
+all 13 frozen mutable coordinates must reach their documented Promenade and Cabinet roles;
 
-Committing, pushing, deploying, applying a migration, binding/sealing a Verse, or
-mutating production data.
+introduce role-scoped CSS aliases where necessary;
 
-9. Dirty-worktree discipline
+home_rail.* must paint the Promenade lintel/sheet/phone bar and Cabinet mast/strip/index/sheet according to the existing ledger;
 
-The previous layout execution occurred in a dirty worktree and accidentally invoked a
-pre-existing stash while troubleshooting. That incident did not affect product code,
-but it must not recur.
+rail_sections.* must paint their entries;
 
-Do not run git stash, git stash pop, git reset --hard, git clean, checkout
-restoration, rebase, or broad staging.
+existing verse, Works, and Featured heading font/color roles must reach the correct headings;
 
-Do not edit .claude/settings.local.json.
+general typography and surface roles must flow through both roots;
 
-Treat every pre-existing dirty path as owner work unless the path is explicitly
-required by this brief.
+remove hardcoded chrome literals that bypass the projection;
 
-Use bounded patches and record every edited path.
+verify all existing Showcase presets plus one valid custom configuration at both light and dark polarities.
 
-If an owned change overlaps unrelated work in the same file, preserve both and
-explain the bounded hunk.
+The alternative layouts may arrange the roles differently, but they may not silently ignore the contract.
 
-Use unique ports and evidence directories.
+9.2 Shared-style ownership
 
-10. Final report requirements
+Move .sw-alt-art or any other truly shared primitive styling into a shared Showcase owner.
 
-Write a report under the established Variant Layer layout-report directory with:
+Keep .sp-* and .sc-* rules isolated.
 
-executive verdict;
+Do not rely on one layout's stylesheet being loaded to make the other layout render correctly.
 
-branch, HEAD, dirty-worktree classification, and authorization statement;
+9.3 Accessibility and interaction
 
-the full recon reader/writer graph;
+Correct Cabinet heading order and preserve exactly one relevant h1.
 
-the chosen durable field and why it is canonical;
+Meet the 44px coarse-pointer target floor, including .sp-mark and Cabinet index rows.
 
-migration verdict;
+The Rooms/index dialog should initially focus the first destination or designed first actionable item, not always the Close button.
 
-semantic layout allowlist and validation boundaries;
+Preserve focus containment, Escape, inert background, exact restoration, and dirty-draft protections.
 
-Creator UX implemented;
+Keep every status available without color alone.
 
-creation transaction/idempotency behavior;
+Verify keyboard access to all content, not just all buttons.
 
-runtime/bootstrap resolution path;
+9.4 Motion
 
-existing-Verse compatibility proof;
+Match the artifacts' restrained transitions for destination changes, sheet rise, active state, and stage replacement.
 
-real Creator-created Verse evidence for all three layouts;
+No content-reflow animation or delayed authority state.
 
-Design Studio separation and Apply stability proof;
+Reduced motion must make transitions immediate while preserving state clarity.
 
-responsive and accessibility evidence;
+Checkpoint R4
 
-request/runtime identity ledger showing no duplicate runtime or network cascade;
+Run token-consumption, style-isolation, accessibility, focus, touch, reduced-motion, and interaction proofs. The frozen contract/hash and request ledger must remain unchanged.
 
-production bundle-isolation evidence;
+10. Phase R5 — matched-state certification
 
-files changed, classified by ownership;
+Certification must compare production and design under the same data and state. Do not use a populated design against an empty Verse.
 
-exact test commands and numeric outcomes;
+10.1 Required state matrix
 
-fixed, partially fixed, deferred, and pre-existing items;
+Exercise both layouts across the audit's nineteen states:
 
-the narrow Creator V2 handoff seam;
+emptyOwner
 
-explicit statement that no commit, push, deployment, migration application, live
-Verse creation, binding, sealing, or production mutation occurred.
+wall
 
-The desired final verdict is:
+works
 
-GREEN / REAL_VERSE_LAYOUT_SELECTION_ACTIVE — the current Creator can create a
-real Channel Hub Verse using any registered Channel Hub layout; the server validates
-and durably owns the selection; the real runtime preserves it across navigation and
-reload; old Verses remain canonical; Design Studio remains appearance-only; and
-Creator V2 refinement is the only deferred selection work.
+series
 
-Use a yellow or blocked verdict if any part of that statement is not proven.
+seriesSel
 
-11. Owner acceptance after execution
+materials
 
-Once the implementation report is green, the owner will:
+artist
 
-run the current Creator locally;
+work
 
-create at least one Channel Hub Verse with Stage Forward Rail;
+discPop
 
-create at least one Channel Hub Verse with Community Map;
+composeNew
 
-inspect both across desktop, tablet, and phone;
+public
 
-test conversation, context, profile, Command, resources, and Design Studio Apply;
+member
 
-approve or request bounded visual corrections;
+dense
 
-only then commit, push, deploy, and repeat the creation proof against production.
+media
 
-Do not substitute harness screenshots for this owner acceptance.
+denied
 
-End of execution brief.
+loading
+
+fatal
+
+setupPartial
+
+setupDone
+
+Targets:
+
+1440×900
+
+1280×800
+
+1024×768
+
+768×1024
+
+390×844
+
+320×720
+
+720×450 as the documented 200%-zoom CSS-viewport equivalent
+
+10.2 Required automated and manual proofs
+
+one host, one root, one main, one Showcase vertical scroll owner;
+
+no document/root horizontal overflow;
+
+no clipped vertical content or hidden overflow ancestor with unreachable descendants;
+
+exact request-ledger parity across canonical, Promenade, and Cabinet roots;
+
+no extra request on layout selection, destination changes, compact-sheet opening, or Design Studio projection;
+
+setup never intersects layout identity or controls;
+
+empty-state identity and heading assertions;
+
+Promenade varied-aspect assertion and Cabinet aspect-honest record assertion;
+
+active Series filter remains visible and clearable at every breakpoint;
+
+focus containment, initial focus, destination-change focus, and exact restoration;
+
+44px touch targets on coarse pointers;
+
+reduced-motion proof;
+
+axe with zero serious/critical findings plus explicit heading-order and accessible-name assertions not covered by axe;
+
+all existing Showcase contracts and browser suites;
+
+Creator layout-selection regression;
+
+Design Studio Showcase contract and runtime-projection regression;
+
+production build, lint, syntax, and bundle isolation;
+
+no backend, migration, contract, or canonical-layout diff outside the authorized boundary.
+
+10.3 Visual evidence
+
+Capture paired design and production frames for every required state/target. Include concise before/after headline comparisons for:
+
+Promenade populated wall;
+
+Promenade Works room;
+
+Promenade Series portals;
+
+Promenade work + discussion;
+
+Promenade phone bar and Rooms sheet;
+
+Cabinet masthead/index/catalogue;
+
+Cabinet active compact filter;
+
+Cabinet Series register;
+
+Cabinet inspection desk;
+
+both empty-owner/setup states;
+
+at least two Design Studio presets and one custom configuration per layout.
+
+Screenshots must show the complete reachable composition, not a viewport silently clipped by overflow.
+
+11. Exit criteria and verdict discipline
+
+The execution is complete only when:
+
+SX-F0-01 is closed at every target and state.
+
+Every F1, F2, and F3 audit entry has evidence of closure or an explicit owner-approved acceptance.
+
+Exhibition Promenade faithfully implements the approved spatial thesis and receives FIDELITY_GREEN.
+
+Catalogue Cabinet faithfully implements the approved composition and receives FIDELITY_GREEN.
+
+Empty, loading, denial, failure, setup, populated, dense, work, discussion, and composer states remain functional.
+
+All 13 frozen Design Studio coordinates have verified consumers in both roots according to their layout-specific roles.
+
+Canonical Showcase behavior and styling do not regress.
+
+Layout selection, Creator persistence, backend validation, contract hash, request bounds, permissions, and Resource authority remain unchanged.
+
+Accessibility, responsive, build, bundle, and regression floors pass.
+
+Do not use GREEN_WITH_MINOR_POLISH while any F0/F1 remains or while a layout's defining composition is absent. Do not call the work green merely because tests pass; the visual evidence and matched-state ledger are part of certification.
+
+If complete fidelity is blocked, return the precise non-green verdict and blocker. Never weaken a test or silently reinterpret the design to manufacture a green result.
+
+12. Required final report
+
+Write a final closure report containing:
+
+branch, HEAD, and dirty-worktree classification;
+
+sources read and authority resolution;
+
+files changed with ownership justification;
+
+audit-ledger closure table for every F0–F3 item;
+
+Promenade composition mapping: design region → production component/selector;
+
+Cabinet composition mapping: design region → production component/selector;
+
+Design Studio 13-coordinate consumer matrix for both layouts;
+
+responsive breakpoint and scroll-ownership proof;
+
+architecture-invariance and request-ledger proof;
+
+accessibility, focus, touch, motion, and state results;
+
+exact commands and pass/fail counts;
+
+evidence index with matched before/after frames;
+
+fixed, partially fixed, deferred, and accepted-adaptation sections;
+
+migration verdict (NO_MIGRATION_REQUIRED unless an unexpected blocker is discovered and execution stops);
+
+authorization statement confirming no commit, push, deploy, live binding/sealing, or database mutation unless separately authorized;
+
+final verdict for each layout and the combined architecture.
+
+13. Expected final outcome
+
+The owner should be able to create or open Showcase Verses using either alternative layout and see the approved designs—not simplified approximations—while every existing Showcase capability, permission boundary, Design Studio customization, Creator selection, request bound, and backend contract continues to behave exactly as before.
+

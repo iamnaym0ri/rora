@@ -1,7 +1,8 @@
 /* eslint-disable react-refresh/only-export-components -- this module is the deliberate shared presentation primitive seam. */
+import { useEffect, useState } from "react";
 import {
-  FolderOpen, Frame, GalleryVerticalEnd, Image as ImageIcon, Layers,
-  LayoutGrid, PencilLine, Plus, Share2, Star, User,
+  Check, FolderOpen, Frame, GalleryVerticalEnd, Image as ImageIcon, Layers,
+  LayoutGrid, PencilLine, Plus, Share2, Star, User, X,
 } from "lucide-react";
 import ShowcaseAbout from "../ShowcaseAbout.jsx";
 import ShowcaseComposer from "../ShowcaseComposer.jsx";
@@ -76,16 +77,51 @@ export function ShowcaseFeaturedHero({ work, canEdit, onOpen, onEdit, onShare })
   );
 }
 
-export function ShowcaseArtwork({ work, alt = "", className = "" }) {
+export function ShowcaseArtwork({ work, alt = "", className = "", fit = "cover", icon = 28 }) {
   const src = workImageSrc(work?.image);
   const unavailable = workImageUnavailableReason(work?.image);
   return (
-    <span className={`sw-alt-art ${className}`.trim()} data-orient={workImageOrientation(work?.image) || undefined}>
+    <span
+      className={`sw-alt-art ${className}`.trim()}
+      data-orient={workImageOrientation(work?.image) || undefined}
+      data-fit={fit === "contain" ? "contain" : undefined}
+    >
       {src
         ? <img src={src} alt={alt} {...workImageSizing(work.image)} />
-        : <span className="ph"><ImageIcon size={28} strokeWidth={1.3} />{unavailable ? <span>{unavailable}</span> : null}</span>}
+        : <span className="ph"><ImageIcon size={icon} strokeWidth={1.3} />{unavailable ? <span>{unavailable}</span> : null}</span>}
     </span>
   );
+}
+
+// The approved composition bands, shared by both alternative roots so their
+// JS-side composition switches and their CSS breakpoints can never disagree:
+// stacked below 1000px, phone below 700px, short frames (the 200%-zoom target)
+// below 480px tall. Purely presentational — no capability depends on it.
+const STACKED_QUERY = "(max-width: 999.98px)";
+const PHONE_QUERY = "(max-width: 699.98px)";
+
+function matches(query) {
+  return typeof window !== "undefined" && typeof window.matchMedia === "function"
+    ? window.matchMedia(query).matches
+    : false;
+}
+
+export function useShowcaseBands() {
+  const [bands, setBands] = useState(() => ({ stacked: matches(STACKED_QUERY), phone: matches(PHONE_QUERY) }));
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+    const stacked = window.matchMedia(STACKED_QUERY);
+    const phone = window.matchMedia(PHONE_QUERY);
+    const sync = () => setBands({ stacked: stacked.matches, phone: phone.matches });
+    sync();
+    stacked.addEventListener("change", sync);
+    phone.addEventListener("change", sync);
+    return () => {
+      stacked.removeEventListener("change", sync);
+      phone.removeEventListener("change", sync);
+    };
+  }, []);
+  return bands;
 }
 
 export function showcaseAspectRatio(work) {
@@ -121,13 +157,16 @@ export function ShowcaseLoadMore({ model }) {
   </div>;
 }
 
-export function ShowcaseMaterialsDestination({ model }) {
+// `header` lets a root that already owns a semantic h1 (the Cabinet masthead)
+// supply its own destination header at the right level instead of nesting a
+// second h1 inside the page.
+export function ShowcaseMaterialsDestination({ model, header = true }) {
   return <>
-    <header className="sw-mast">
+    {header ? <header className="sw-mast">
       <div className="lbl"><FolderOpen size={11} /> {model.materialsLabel}</div>
       <h1 data-showcase-destination-heading tabIndex={-1}>{model.materialsLabel}</h1>
       <p className="stmt">Press notes, files, links, and credits that support this wall. Private materials stay limited to people with access.</p>
-    </header>
+    </header> : null}
     {model.resourcesError ? <div className="sw-empty" data-role="materials-error">
       <div className="ei"><FolderOpen size={22} strokeWidth={1.6} /></div>
       <h2>Could not load {model.materialsLabel.toLowerCase()}</h2>
@@ -144,8 +183,9 @@ export function ShowcaseMaterialsDestination({ model }) {
   </>;
 }
 
-export function ShowcaseAboutDestination({ model }) {
+export function ShowcaseAboutDestination({ model, headingLevel = 1 }) {
   return <ShowcaseAbout
+    headingLevel={headingLevel}
     artist={model.artist}
     wallTitle={model.wallTitle}
     wallStatement={model.wallStatement}
@@ -157,9 +197,79 @@ export function ShowcaseAboutDestination({ model }) {
   />;
 }
 
+// Which semantic surface `ShowcaseStageGate` will render for the current model.
+// Roots need this BEFORE the gate runs so they can wrap the Work surface in
+// their own composition (the Promenade's in-place stage, the Cabinet's
+// inspection desk) without duplicating the gate's decision.
+export function showcaseStagePhase(model) {
+  if (model.composer) return "composer";
+  if (model.workId) return "work";
+  if (model.worksError) return "error";
+  return "destination";
+}
+
+// The one onboarding surface, POSITIONED by the layout root that renders it.
+// Every value and callback comes from the host's `model.setup`; this component
+// owns no truth, only the band/pill composition the designs specify.
+export function ShowcaseSetupRegion({ setup, collapsed = false, className = "" }) {
+  if (!setup?.visible) return null;
+  const { tasks, total, completed, open, setOpen, dismiss, onTaskClick } = setup;
+  // On compact bands the band collapses to a bounded pill so the art promise
+  // keeps the first viewport; the owner can always expand it in place.
+  if (collapsed && !open) {
+    return (
+      <button
+        type="button"
+        className={`sw-setup-pill ${className}`.trim()}
+        data-role="showcase-setup"
+        aria-expanded="false"
+        onClick={() => setOpen(true)}
+      >
+        <span className="pg">{completed}<span className="of">/{total}</span></span>
+        <span className="lab">Set up your wall</span>
+      </button>
+    );
+  }
+  return (
+    <div className={`sw-setup ${className}`.trim()} role="region" aria-label="Wall setup" data-role="showcase-setup">
+      <div className="hd">
+        <span className="t">Set up your wall</span>
+        <span className="pg">{completed} / {total}</span>
+        {/* One control per context: compact bands collapse back to the pill,
+            wide bands keep the canonical session dismissal. */}
+        {collapsed ? (
+          <button type="button" className="sw-iconbtn" onClick={() => setOpen(false)} aria-label="Collapse the onboarding task list">
+            <X size={14} strokeWidth={2} />
+          </button>
+        ) : (
+          <button type="button" className="sw-iconbtn" onClick={dismiss} aria-label="Dismiss onboarding task list">
+            <X size={14} strokeWidth={2} />
+          </button>
+        )}
+      </div>
+      <div className="sw-tasks">
+        {tasks.map((task) => (
+          <button
+            key={task.key}
+            type="button"
+            className={`sw-task${task.done ? " done" : ""}`}
+            data-task-key={task.key}
+            onClick={() => onTaskClick(task)}
+            disabled={task.done}
+            title={task.hint || ""}
+          >
+            <span className="cb"><Check size={12} strokeWidth={3} /></span>
+            <span className="lab">{task.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // Composer, Work detail, and fatal load state are shared semantic surfaces.
 // Each root supplies only the destination placement rendered as `children`.
-export function ShowcaseStageGate({ model, children }) {
+export function ShowcaseStageGate({ model, children, workHeadingLevel = 1 }) {
   if (model.composer) return <ShowcaseComposer
     mode={model.composer.mode}
     seedWork={model.composer.seed}
@@ -177,6 +287,7 @@ export function ShowcaseStageGate({ model, children }) {
     </div>;
     if (!model.activeWork) return <div className="sw-state">Opening work…</div>;
     return <ShowcaseWorkView
+      headingLevel={workHeadingLevel}
       work={model.activeWork}
       resources={model.attachedResources}
       resourcesLoading={model.resourcesLoading}

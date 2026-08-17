@@ -190,7 +190,9 @@ function Series({ model }) {
         ? `${model.activeSeriesFacet.count} work${model.activeSeriesFacet.count === 1 ? "" : "s"} in this series.`
         : "Every work in this series."}</p>
     </header>
-    <div className="sw-block">{model.loading ? <div className="sw-state">Loading works…</div> : <WorksReel model={model} works={model.sortedWorks} />}</div>
+    {/* `data-role="series-works"` is canonical contract surface (Owner Polish R3);
+        it was dropped when this root was extracted from ShowcaseWallBlock. */}
+    <div className="sw-block" data-role="series-works">{model.loading ? <div className="sw-state">Loading works…</div> : <WorksReel model={model} works={model.sortedWorks} />}</div>
     <ShowcaseLoadMore model={model} />
   </>;
 }

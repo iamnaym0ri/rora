@@ -69,7 +69,11 @@ export default function ShowcaseWorkView({
   canComment = false,
   canReply = false,
   discussionNotice = "",
+  // A root whose standing chrome already owns the page's h1 (the Cabinet
+  // masthead) demotes this title so the document keeps one logical order.
+  headingLevel = 1,
 }) {
+  const WorkHeading = headingLevel === 2 ? "h2" : "h1";
   if (!work) return null;
   const heroSrc = workImageSrc(work.image);
   const heroUnavailable = workImageUnavailableReason(work.image);
@@ -134,7 +138,7 @@ export default function ShowcaseWorkView({
           {work.featured ? (
             <div className="lead"><span className="sw-seldot"><span className="d" />Featured work</span></div>
           ) : null}
-          <h1 data-showcase-work-heading tabIndex={-1}>{work.title}</h1>
+          <WorkHeading data-showcase-work-heading tabIndex={-1}>{work.title}</WorkHeading>
           <div className="sw-wv-line">
             {mediumYearLine(work) ? <span>{mediumYearLine(work)}</span> : null}
             {mediumYearLine(work) && work.series ? <span className="sep" /> : null}
