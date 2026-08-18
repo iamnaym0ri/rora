@@ -29,7 +29,12 @@ function safeSource(value) {
 
 export function workImageSrc(image) {
   if (!image || typeof image !== "object") return "";
-  if (image.kind === "resource") return safeSource(image.src);
+  // The gate path is relative to the API ORIGIN, not to the app origin. Those are
+  // the same host only under the dev proxy; in production the app is served from
+  // its own domain, where an unresolved `/verses/…/image` is swallowed by the SPA
+  // rewrite and every work renders as a broken picture. Validate the path first
+  // (it must stay a clean absolute path), then resolve it against the API base.
+  if (image.kind === "resource") return resolveMediaUrl(safeSource(image.src));
   if (image.kind === "legacy_public") return safeSource(resolveMediaUrl(image.src));
   return "";
 }

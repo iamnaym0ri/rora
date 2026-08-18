@@ -99,6 +99,9 @@ export function ShowcaseArtwork({ work, alt = "", className = "", fit = "cover",
 // below 480px tall. Purely presentational — no capability depends on it.
 const STACKED_QUERY = "(max-width: 999.98px)";
 const PHONE_QUERY = "(max-width: 699.98px)";
+// The SHORT frame. 720x450 is the documented 200%-zoom equivalent, where an
+// expanded onboarding band costs more vertical room than the destination has.
+const SHORT_QUERY = "(max-height: 560px)";
 
 function matches(query) {
   return typeof window !== "undefined" && typeof window.matchMedia === "function"
@@ -107,19 +110,17 @@ function matches(query) {
 }
 
 export function useShowcaseBands() {
-  const [bands, setBands] = useState(() => ({ stacked: matches(STACKED_QUERY), phone: matches(PHONE_QUERY) }));
+  const [bands, setBands] = useState(() => ({
+    stacked: matches(STACKED_QUERY), phone: matches(PHONE_QUERY), short: matches(SHORT_QUERY),
+  }));
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
-    const stacked = window.matchMedia(STACKED_QUERY);
-    const phone = window.matchMedia(PHONE_QUERY);
-    const sync = () => setBands({ stacked: stacked.matches, phone: phone.matches });
+    const queries = [STACKED_QUERY, PHONE_QUERY, SHORT_QUERY].map((query) => window.matchMedia(query));
+    const [stacked, phone, short] = queries;
+    const sync = () => setBands({ stacked: stacked.matches, phone: phone.matches, short: short.matches });
     sync();
-    stacked.addEventListener("change", sync);
-    phone.addEventListener("change", sync);
-    return () => {
-      stacked.removeEventListener("change", sync);
-      phone.removeEventListener("change", sync);
-    };
+    queries.forEach((query) => query.addEventListener("change", sync));
+    return () => queries.forEach((query) => query.removeEventListener("change", sync));
   }, []);
   return bands;
 }
@@ -129,6 +130,96 @@ export function showcaseAspectRatio(work) {
   const height = Number(work?.image?.height);
   if (width > 0 && height > 0) return Math.max(0.55, Math.min(2.2, width / height));
   return 1.28;
+}
+
+/**
+ * Which ABSENCE the current model is in, for the collection surfaces.
+ *
+ * Five conditions that must never share one message: the truth is not known
+ * yet; content exists and is on screen; content may exist but the active facet
+ * matches none of it; the wall reports works this viewer may not open; nothing
+ * has been created at all. Derived only from values the server already
+ * projected — this decides no permission and infers no privacy reason.
+ */
+export function showcaseAbsence(model) {
+  if (model.loading && !model.works.length) return "loading";
+  if (model.works.length) return "present";
+  if (model.seriesKey && model.seriesKey !== "all") return "filtered";
+  if (Number(model.stats?.works) > 0) return "withheld";
+  return "empty";
+}
+
+/**
+ * Move focus after a branch swap, and only while it is actually lost.
+ *
+ * Clearing a filtered-empty facet destroys the very control that was clicked —
+ * the empty board is replaced by the collection — and a browser drops focus to
+ * `<body>` when the focused node leaves the document. React has not committed
+ * that replacement yet when the click handler runs, and the collection arrives
+ * over the network, so a single `requestAnimationFrame` lands too early and its
+ * work is undone. This re-asserts across a few frames, but only when focus is on
+ * `<body>` or on a detached node, so it can never steal focus the viewer moved.
+ */
+export function showcaseRefocus(selectors, frames = 4) {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  const step = (left) => {
+    const active = document.activeElement;
+    const held = active && active !== document.body && document.contains(active);
+    if (!held) {
+      const target = selectors
+        .map((selector) => document.querySelector(selector))
+        .find((node) => node && node.getClientRects().length > 0);
+      target?.focus();
+    }
+    if (left > 0) window.requestAnimationFrame(() => step(left - 1));
+  };
+  window.requestAnimationFrame(() => step(frames));
+}
+
+/**
+ * The one SEMANTIC empty board the two alternative layouts share.
+ *
+ * It owns only the honest half of an absence — a state label, one heading, one
+ * sentence of ordinary-language explanation, and at most one authorized primary
+ * plus one quiet secondary. The layout supplies its own architecture through
+ * `children`, which is why Promenade and Cabinet can share this primitive and
+ * still look nothing like each other.
+ *
+ * `data-role="collection-empty"` stays on whichever board renders, because the
+ * certification floors already treat it as the durable hook, and
+ * `data-empty-state` keeps empty / filtered / withheld / unavailable
+ * distinguishable to a test rather than only to a reader.
+ */
+export function ShowcaseEmptyBoard({
+  label = "", heading, headingLevel = 2, body, note = "",
+  action = null, secondary = null, className = "", state = "empty", children = null,
+}) {
+  const Heading = headingLevel === 3 ? "h3" : "h2";
+  return (
+    <div className={`sw-eb ${className}`.trim()} data-role="collection-empty" data-empty-state={state}>
+      <div className="say">
+        {label ? <p className="lbl">{label}</p> : null}
+        <Heading className="h" data-showcase-empty-heading tabIndex={-1}>{heading}</Heading>
+        <p className="p">{body}</p>
+        {note ? <p className="note">{note}</p> : null}
+        {action || secondary ? (
+          <div className="acts">
+            {action ? (
+              <button type="button" className="sw-btn primary" data-focus-key={action.focusKey || "empty-primary"}
+                onClick={action.on}>
+                {action.icon === undefined ? <Plus size={15} strokeWidth={2} /> : action.icon}
+                {action.label}
+              </button>
+            ) : null}
+            {secondary ? (
+              <button type="button" className="sw-alink second" onClick={secondary.on}>{secondary.label}</button>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+      {children}
+    </div>
+  );
 }
 
 export function ShowcaseCollectionEmpty({ model, icon: Icon = Frame, title, body, action, headingLevel = 2 }) {

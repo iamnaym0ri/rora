@@ -37,6 +37,14 @@ export const OWNER_AUDIT_ACTIONS = Object.freeze({
   CAPABILITY_CHANGED:    "owner.capability.changed",
   MEMBER_JOINED:         "owner.member.joined",
   MEMBER_LEFT:           "owner.member.left",
+  // Translation Layer V2 / workstream A — Verse lifecycle. `verse_events` is
+  // written only from inside the Config Core apply RPCs (there is no JS-side
+  // writer for it), so the owner audit log is the supported durable record for
+  // a lifecycle transition. DISCARDED is platform-initiated, not owner-initiated,
+  // and is recorded with the owner as actor only when a reroll caused it.
+  LIFECYCLE_ARCHIVED:    "owner.lifecycle.archived",
+  LIFECYCLE_RESTORED:    "owner.lifecycle.restored",
+  LIFECYCLE_DISCARDED:   "owner.lifecycle.discarded",
 });
 
 const MAX_FIELD_BYTES = 64 * 1024;          // 64KB per before/after JSON

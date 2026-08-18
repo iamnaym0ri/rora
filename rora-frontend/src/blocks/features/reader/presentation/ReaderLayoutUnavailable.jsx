@@ -17,7 +17,7 @@ export default function ReaderLayoutUnavailable({ diagnostic = null, onRetry = n
   return (
     <section className="rd rd-layout-unavailable" data-recipe="reader" data-reader-surface="true"
       data-reader-layout="unavailable" data-diagnostic={diagnostic || undefined}>
-      <div className="rd-scroll">
+      <div className="rd-scroll" role="region" aria-label="Scrollable reader content" tabIndex={0}>
         <main className="rd-page" id="rd-main" tabIndex={-1}>
           <div className="rd-empty" data-role="reader-layout-unavailable">
             <div className="ei" aria-hidden="true"><TriangleAlert size={22} /></div>

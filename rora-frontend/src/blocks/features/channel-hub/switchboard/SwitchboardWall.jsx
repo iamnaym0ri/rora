@@ -26,6 +26,7 @@ export default function SwitchboardWall({
   onIntent,
   onOpenCommand,
   hasNextPage = false,
+  suggestedStructure = false,
 }) {
   // The ONE wall/selection model, shared with every alternative layout's
   // navigator. Ordering, roving focus, collapse and the selection intent live
@@ -44,7 +45,7 @@ export default function SwitchboardWall({
   return (
     <nav className="sbw-wall" aria-label="The Floor — channels">
       <div className="sbw-wall-head">
-        <span className="sbw-wall-title">The Floor</span>
+        <span className="sbw-wall-title">{suggestedStructure ? "Suggested Floor" : "The Floor"}</span>
         {createControl && (
           <SwitchboardControl
             control={createControl}
@@ -60,6 +61,10 @@ export default function SwitchboardWall({
           />
         )}
       </div>
+
+      {suggestedStructure ? (
+        <p className="sbw-wall-suggestion">Generated structure · rename or ignore</p>
+      ) : null}
 
       <div className="sbw-wall-scroll">
         {isEmpty ? (

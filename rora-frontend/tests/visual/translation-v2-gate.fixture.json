@@ -1,0 +1,2092 @@
+{
+  "exportedAt": "2026-08-18T09:33:16.376Z",
+  "verses": [
+    {
+      "verseId": 227,
+      "slug": "the-salt-line-g6tmc",
+      "status": "active",
+      "recipeKey": "reader",
+      "name": "The Salt Line",
+      "tagline": "Dispatches from a retreating coast",
+      "description": "A working archive of shoreline survey notes, erosion reports and correspondence from fifteen winters on the same twelve kilometres of coast.",
+      "defaultSurface": "feed",
+      "presentationSurfaces": {
+        "archive_identity": {
+          "displayNameColor": "#FFFFFF",
+          "displayNameFontFamily": "deliusSwashCaps",
+          "displayNameScale": 0.94
+        },
+        "curator_card": {
+          "cardBackground": {
+            "mode": "solid",
+            "color": "#16151C"
+          },
+          "curatorNameFontFamily": "deliusSwashCaps"
+        },
+        "discussion": {
+          "discussionBackground": "#15141B"
+        },
+        "featured_work": {},
+        "reader_shell": {
+          "interfaceFontFamily": "archivo",
+          "readerBackground": "#08070A"
+        },
+        "top_mast": {
+          "mastBackground": "#0F0E13",
+          "verseTitleColor": "#FFFFFF"
+        },
+        "topic_rail": {
+          "railBackground": "#15141B"
+        },
+        "works": {
+          "workTitleFontFamily": "archivo"
+        }
+      },
+      "presentationKey": null,
+      "layoutKey": "reader.layout.broadsheet.v1",
+      "runtime": {
+        "verseId": 227,
+        "recipeInstanceId": "48d300b1-dd2b-4646-9312-ce840f8676f7",
+        "identity": {
+          "verseTitle": "The Salt Line",
+          "title": "The Salt Line",
+          "description": "Dispatches from a retreating coast",
+          "curator": {
+            "displayName": "Wren Alcott",
+            "avatar": null,
+            "bio": "Field notes and survey records from one stretch of coast. Kept for the people who live behind it and the people who plan for it.",
+            "links": [],
+            "subaccountId": 303,
+            "favouriteWorkIds": []
+          },
+          "notes": []
+        },
+        "viewer": {
+          "subaccountId": "303",
+          "displayName": "Wren Alcott",
+          "avatar": null,
+          "bio": "Field notes and survey records from one stretch of coast. Kept for the people who live behind it and the people who plan for it.",
+          "links": [],
+          "role": "owner"
+        },
+        "capabilities": {
+          "canManageWorks": true,
+          "canEditArchiveIdentity": true,
+          "canEditCuratorProfile": true,
+          "canEditNotes": true,
+          "canEditFavourites": true,
+          "canEditOwnProfile": false,
+          "canShare": true
+        }
+      },
+      "works": [
+        {
+          "id": "2931",
+          "body": "",
+          "media": [],
+          "hashtags": [],
+          "visibility": "private",
+          "reader": {
+            "kind": "work",
+            "title": "Correspondence",
+            "excerpt": null,
+            "topic": "Correspondence",
+            "topicKey": "correspondence",
+            "featured": false,
+            "discussionEnabled": true,
+            "archivedAt": null,
+            "publishedAt": "2026-08-18T09:16:16.094Z",
+            "resourceIds": [],
+            "coverResourceId": null,
+            "sourceLabel": null
+          },
+          "author": {
+            "name": "Wren Alcott",
+            "avatar": null,
+            "subaccountId": 303
+          },
+          "saved": false,
+          "presence": {
+            "total": 0,
+            "members": []
+          },
+          "discussion": {
+            "enabled": true,
+            "total": 0,
+            "preview": []
+          },
+          "createdAt": "2026-08-18T09:16:16.033148",
+          "updatedAt": "2026-08-18T09:16:16.033148"
+        },
+        {
+          "id": "2930",
+          "body": "",
+          "media": [],
+          "hashtags": [],
+          "visibility": "private",
+          "reader": {
+            "kind": "work",
+            "title": "Surveys",
+            "excerpt": null,
+            "topic": "Surveys",
+            "topicKey": "surveys",
+            "featured": false,
+            "discussionEnabled": true,
+            "archivedAt": null,
+            "publishedAt": "2026-08-18T09:16:14.878Z",
+            "resourceIds": [],
+            "coverResourceId": null,
+            "sourceLabel": null
+          },
+          "author": {
+            "name": "Wren Alcott",
+            "avatar": null,
+            "subaccountId": 303
+          },
+          "saved": false,
+          "presence": {
+            "total": 0,
+            "members": []
+          },
+          "discussion": {
+            "enabled": true,
+            "total": 0,
+            "preview": []
+          },
+          "createdAt": "2026-08-18T09:16:14.923209",
+          "updatedAt": "2026-08-18T09:16:14.923209"
+        },
+        {
+          "id": "2929",
+          "body": "",
+          "media": [],
+          "hashtags": [],
+          "visibility": "private",
+          "reader": {
+            "kind": "work",
+            "title": "Structures",
+            "excerpt": null,
+            "topic": "Structures",
+            "topicKey": "structures",
+            "featured": false,
+            "discussionEnabled": true,
+            "archivedAt": null,
+            "publishedAt": "2026-08-18T09:16:14.202Z",
+            "resourceIds": [],
+            "coverResourceId": null,
+            "sourceLabel": null
+          },
+          "author": {
+            "name": "Wren Alcott",
+            "avatar": null,
+            "subaccountId": 303
+          },
+          "saved": false,
+          "presence": {
+            "total": 0,
+            "members": []
+          },
+          "discussion": {
+            "enabled": true,
+            "total": 0,
+            "preview": []
+          },
+          "createdAt": "2026-08-18T09:16:13.846523",
+          "updatedAt": "2026-08-18T09:16:13.846523"
+        },
+        {
+          "id": "2928",
+          "body": "",
+          "media": [],
+          "hashtags": [],
+          "visibility": "private",
+          "reader": {
+            "kind": "work",
+            "title": "Erosion",
+            "excerpt": null,
+            "topic": "Erosion",
+            "topicKey": "erosion",
+            "featured": false,
+            "discussionEnabled": true,
+            "archivedAt": null,
+            "publishedAt": "2026-08-18T09:16:12.914Z",
+            "resourceIds": [],
+            "coverResourceId": null,
+            "sourceLabel": null
+          },
+          "author": {
+            "name": "Wren Alcott",
+            "avatar": null,
+            "subaccountId": 303
+          },
+          "saved": false,
+          "presence": {
+            "total": 0,
+            "members": []
+          },
+          "discussion": {
+            "enabled": true,
+            "total": 0,
+            "preview": []
+          },
+          "createdAt": "2026-08-18T09:16:12.679717",
+          "updatedAt": "2026-08-18T09:16:12.679717"
+        }
+      ],
+      "containerCount": 4,
+      "publicWorkCount": 0
+    },
+    {
+      "verseId": 228,
+      "slug": "quiet-machines-g6tmc",
+      "status": "active",
+      "recipeKey": "reader",
+      "name": "Quiet Machines",
+      "tagline": "Notes on systems that are supposed to be boring",
+      "description": "A reading room for papers, notes and postmortems about scheduling, storage and the unglamorous parts of distributed systems.",
+      "defaultSurface": "feed",
+      "presentationSurfaces": {
+        "archive_identity": {
+          "displayNameColor": "#E7EDF5",
+          "displayNameFontFamily": "spaceGrotesk",
+          "displayNameScale": 0.72
+        },
+        "curator_card": {
+          "cardBackground": {
+            "mode": "linear_gradient",
+            "angle": 180,
+            "stops": [
+              {
+                "position": 0,
+                "color": "#1A222D"
+              },
+              {
+                "position": 1,
+                "color": "#111820"
+              }
+            ]
+          },
+          "curatorNameFontFamily": "spaceGrotesk"
+        },
+        "discussion": {
+          "discussionBackground": "#161C25"
+        },
+        "featured_work": {},
+        "reader_shell": {
+          "interfaceFontFamily": "ibmPlexMono",
+          "readerBackground": "#0D1014"
+        },
+        "top_mast": {
+          "mastBackground": "#131820",
+          "verseTitleColor": "#E7EDF5"
+        },
+        "topic_rail": {
+          "railBackground": "#161C25"
+        },
+        "works": {
+          "workTitleFontFamily": "spaceGrotesk"
+        }
+      },
+      "presentationKey": null,
+      "layoutKey": "reader.layout.reading_room.v1",
+      "runtime": {
+        "verseId": 228,
+        "recipeInstanceId": "6582480d-90fc-4af6-bd64-72ec3e5808c8",
+        "identity": {
+          "verseTitle": "Quiet Machines",
+          "title": "Quiet Machines",
+          "description": "Notes on systems that are supposed to be boring",
+          "curator": {
+            "displayName": "H. Nakagawa",
+            "avatar": null,
+            "bio": "A reading room for the unglamorous parts of systems work. Papers, notes and postmortems, filed where they can be found again.",
+            "links": [],
+            "subaccountId": 304,
+            "favouriteWorkIds": []
+          },
+          "notes": []
+        },
+        "viewer": {
+          "subaccountId": "304",
+          "displayName": "H. Nakagawa",
+          "avatar": null,
+          "bio": "A reading room for the unglamorous parts of systems work. Papers, notes and postmortems, filed where they can be found again.",
+          "links": [],
+          "role": "owner"
+        },
+        "capabilities": {
+          "canManageWorks": true,
+          "canEditArchiveIdentity": true,
+          "canEditCuratorProfile": true,
+          "canEditNotes": true,
+          "canEditFavourites": true,
+          "canEditOwnProfile": false,
+          "canShare": true
+        }
+      },
+      "works": [
+        {
+          "id": "2934",
+          "body": "",
+          "media": [],
+          "hashtags": [],
+          "visibility": "private",
+          "reader": {
+            "kind": "work",
+            "title": "Queues",
+            "excerpt": null,
+            "topic": "Queues",
+            "topicKey": "queues",
+            "featured": false,
+            "discussionEnabled": true,
+            "archivedAt": null,
+            "publishedAt": "2026-08-18T09:16:35.396Z",
+            "resourceIds": [],
+            "coverResourceId": null,
+            "sourceLabel": null
+          },
+          "author": {
+            "name": "H. Nakagawa",
+            "avatar": null,
+            "subaccountId": 304
+          },
+          "saved": false,
+          "presence": {
+            "total": 0,
+            "members": []
+          },
+          "discussion": {
+            "enabled": true,
+            "total": 0,
+            "preview": []
+          },
+          "createdAt": "2026-08-18T09:16:35.373599",
+          "updatedAt": "2026-08-18T09:16:35.373599"
+        },
+        {
+          "id": "2933",
+          "body": "",
+          "media": [],
+          "hashtags": [],
+          "visibility": "private",
+          "reader": {
+            "kind": "work",
+            "title": "Storage",
+            "excerpt": null,
+            "topic": "Storage",
+            "topicKey": "storage",
+            "featured": false,
+            "discussionEnabled": true,
+            "archivedAt": null,
+            "publishedAt": "2026-08-18T09:16:34.401Z",
+            "resourceIds": [],
+            "coverResourceId": null,
+            "sourceLabel": null
+          },
+          "author": {
+            "name": "H. Nakagawa",
+            "avatar": null,
+            "subaccountId": 304
+          },
+          "saved": false,
+          "presence": {
+            "total": 0,
+            "members": []
+          },
+          "discussion": {
+            "enabled": true,
+            "total": 0,
+            "preview": []
+          },
+          "createdAt": "2026-08-18T09:16:34.003803",
+          "updatedAt": "2026-08-18T09:16:34.003803"
+        },
+        {
+          "id": "2932",
+          "body": "",
+          "media": [],
+          "hashtags": [],
+          "visibility": "private",
+          "reader": {
+            "kind": "work",
+            "title": "Scheduling",
+            "excerpt": null,
+            "topic": "Scheduling",
+            "topicKey": "scheduling",
+            "featured": false,
+            "discussionEnabled": true,
+            "archivedAt": null,
+            "publishedAt": "2026-08-18T09:16:33.215Z",
+            "resourceIds": [],
+            "coverResourceId": null,
+            "sourceLabel": null
+          },
+          "author": {
+            "name": "H. Nakagawa",
+            "avatar": null,
+            "subaccountId": 304
+          },
+          "saved": false,
+          "presence": {
+            "total": 0,
+            "members": []
+          },
+          "discussion": {
+            "enabled": true,
+            "total": 0,
+            "preview": []
+          },
+          "createdAt": "2026-08-18T09:16:32.954559",
+          "updatedAt": "2026-08-18T09:16:32.954559"
+        }
+      ],
+      "containerCount": 3,
+      "publicWorkCount": 0
+    },
+    {
+      "verseId": 229,
+      "slug": "the-long-field-g6tmc",
+      "status": "active",
+      "recipeKey": "reader",
+      "name": "The Long Field",
+      "tagline": "One farm, written down",
+      "description": "Season records, weather notes and the accumulated small decisions of a single upland farm, kept so the next person does not have to guess.",
+      "defaultSurface": "feed",
+      "presentationSurfaces": {
+        "archive_identity": {
+          "displayNameColor": "#221F18",
+          "displayNameFontFamily": "spectral",
+          "displayNameScale": 0.86
+        },
+        "curator_card": {
+          "cardBackground": {
+            "mode": "solid",
+            "color": "#E8E0CE"
+          },
+          "curatorNameFontFamily": "spectral"
+        },
+        "discussion": {
+          "discussionBackground": "#E0D6C2"
+        },
+        "featured_work": {},
+        "reader_shell": {
+          "interfaceFontFamily": "ibmPlexSans",
+          "readerBackground": "#EFE9DC"
+        },
+        "top_mast": {
+          "mastBackground": "#DED3BC",
+          "verseTitleColor": "#221F18"
+        },
+        "topic_rail": {
+          "railBackground": "#E0D6C2"
+        },
+        "works": {
+          "workTitleFontFamily": "newsreader"
+        }
+      },
+      "presentationKey": null,
+      "layoutKey": "reader.layout.ink_archive.v1",
+      "runtime": {
+        "verseId": 229,
+        "recipeInstanceId": "610eb9d7-62ea-4ae0-83fc-b9cfffb4c53a",
+        "identity": {
+          "verseTitle": "The Long Field",
+          "title": "The Long Field",
+          "description": "One farm, written down",
+          "curator": {
+            "displayName": "Maeve Corrigan",
+            "avatar": null,
+            "bio": "Season records and working notes from one upland farm. Kept so the next person does not have to start from nothing.",
+            "links": [],
+            "subaccountId": 305,
+            "favouriteWorkIds": []
+          },
+          "notes": []
+        },
+        "viewer": {
+          "subaccountId": "305",
+          "displayName": "Maeve Corrigan",
+          "avatar": null,
+          "bio": "Season records and working notes from one upland farm. Kept so the next person does not have to start from nothing.",
+          "links": [],
+          "role": "owner"
+        },
+        "capabilities": {
+          "canManageWorks": true,
+          "canEditArchiveIdentity": true,
+          "canEditCuratorProfile": true,
+          "canEditNotes": true,
+          "canEditFavourites": true,
+          "canEditOwnProfile": false,
+          "canShare": true
+        }
+      },
+      "works": [],
+      "containerCount": 0,
+      "publicWorkCount": 0
+    },
+    {
+      "verseId": 230,
+      "slug": "kitchen-table-g6tmc",
+      "status": "active",
+      "recipeKey": "showcase_wall",
+      "name": "Kitchen Table",
+      "tagline": "Ordinary objects, photographed slowly",
+      "description": "Still-life photographs made over four years on one kitchen table, in whatever light the morning gave. Shown as a body of work rather than a feed.",
+      "defaultSurface": "feed",
+      "presentationSurfaces": {
+        "artist": {},
+        "composer": {},
+        "composition": {},
+        "featuring_heading": {
+          "featuringTitleColor": "#17191D",
+          "featuringTitleFontFamily": "ibmPlexSans"
+        },
+        "home_rail": {
+          "railBackground": "#F3F5F7",
+          "railTitleFontFamily": "spaceGrotesk"
+        },
+        "rail_sections": {
+          "sectionBackground": "#FFFFFF",
+          "sectionTitleColor": "#17191D",
+          "sectionTitleFontFamily": "archivo"
+        },
+        "series": {},
+        "showcase_shell": {
+          "interfaceFontFamily": "archivo"
+        },
+        "studio_materials": {},
+        "verse_identity": {
+          "verseTitleColor": "#17191D",
+          "verseTitleFontFamily": "spaceGrotesk"
+        },
+        "wall_canvas": {
+          "wallBackground": "#EAEEF2"
+        },
+        "work_detail_story": {},
+        "work_discussion": {},
+        "work_plate": {},
+        "works_heading": {
+          "worksTitleColor": "#17191D",
+          "worksTitleFontFamily": "archivo"
+        }
+      },
+      "presentationKey": null,
+      "layoutKey": "showcase.layout.homeRail.v1",
+      "runtime": {
+        "verseId": 230,
+        "recipeInstanceId": "5ac999c8-750d-47cd-b3ca-2f41934e58f7",
+        "layoutKey": "showcase.layout.homeRail.v1",
+        "presentation": {
+          "version": "channel_hub_runtime_presentation_v1",
+          "binding": {
+            "archetypeKey": "gallery_showcase",
+            "recipeKey": "showcase_wall",
+            "recipeVersion": "1",
+            "contractSchemaVersion": "1.3.0",
+            "presentationCapabilityVersion": "1.1.0",
+            "contractHash": "sha256:bc84f2ec375f25aeac1112de278345fc4b6d657265a5c9747d1fd3719c056936"
+          },
+          "surfaces": {
+            "artist": {},
+            "composer": {},
+            "composition": {},
+            "featuring_heading": {
+              "featuringTitleColor": "#17191D",
+              "featuringTitleFontFamily": "ibmPlexSans"
+            },
+            "home_rail": {
+              "railBackground": "#F3F5F7",
+              "railTitleFontFamily": "spaceGrotesk"
+            },
+            "rail_sections": {
+              "sectionBackground": "#FFFFFF",
+              "sectionTitleColor": "#17191D",
+              "sectionTitleFontFamily": "archivo"
+            },
+            "series": {},
+            "showcase_shell": {
+              "interfaceFontFamily": "archivo"
+            },
+            "studio_materials": {},
+            "verse_identity": {
+              "verseTitleColor": "#17191D",
+              "verseTitleFontFamily": "spaceGrotesk"
+            },
+            "wall_canvas": {
+              "wallBackground": "#EAEEF2"
+            },
+            "work_detail_story": {},
+            "work_discussion": {},
+            "work_plate": {},
+            "works_heading": {
+              "worksTitleColor": "#17191D",
+              "worksTitleFontFamily": "archivo"
+            }
+          }
+        },
+        "identity": {
+          "verseTitle": "Kitchen Table",
+          "title": "Kitchen Table",
+          "statement": "Ordinary objects, photographed slowly",
+          "recipeLabel": "Showcase Wall",
+          "surfaceLabel": "The Wall",
+          "materialsLabel": "Press Kit",
+          "artist": {
+            "subaccountId": "306",
+            "displayName": "createTester",
+            "avatar": null,
+            "bio": null,
+            "links": []
+          }
+        },
+        "summary": {
+          "countKind": "exact",
+          "workCount": 0,
+          "featuredWorkId": null,
+          "featuredOverflow": 0,
+          "series": []
+        },
+        "capabilities": {
+          "canPublishWorks": true,
+          "canEditWorks": true,
+          "canFeatureWorks": true,
+          "canEditWallIdentity": true,
+          "canManageMaterials": true,
+          "canCompleteSetup": true,
+          "canShare": true
+        },
+        "viewer": {
+          "scope": "owner",
+          "subaccountId": "306"
+        },
+        "share": {
+          "slug": "kitchen-table-g6tmc",
+          "wallPath": "/showcase/kitchen-table-g6tmc",
+          "publiclyReadable": false
+        },
+        "setup": [
+          {
+            "key": "add-wall-statement",
+            "done": true,
+            "hint": "Tell visitors what this wall presents.",
+            "label": "Add a wall statement",
+            "intent": "SHOWCASE_EDIT_STATEMENT"
+          },
+          {
+            "key": "publish-first-work",
+            "done": false,
+            "hint": "Add an image work with a title and statement.",
+            "label": "Publish your first work",
+            "intent": "SHOWCASE_NEW_WORK"
+          },
+          {
+            "key": "add-work-details",
+            "done": false,
+            "hint": "Add medium, year, credits, or process notes.",
+            "label": "Add work details",
+            "intent": "SHOWCASE_EDIT_WORK"
+          },
+          {
+            "key": "feature-first-work",
+            "done": false,
+            "hint": "Choose the piece visitors should open first.",
+            "label": "Feature one work",
+            "intent": "SHOWCASE_FEATURE_WORK"
+          },
+          {
+            "key": "add-first-material",
+            "done": false,
+            "hint": "Keep a press note, file, or link near the wall.",
+            "label": "Add a material",
+            "intent": "SHOWCASE_ADD_MATERIAL"
+          },
+          {
+            "key": "create-first-series",
+            "done": false,
+            "hint": "Group related works under a series name.",
+            "label": "Create a series",
+            "intent": "SHOWCASE_MANAGE_SETS"
+          },
+          {
+            "key": "share-showcase",
+            "done": false,
+            "hint": "Copy a link to invite visitors into the wall.",
+            "label": "Share the wall",
+            "intent": "SHOWCASE_SHARE_WALL"
+          }
+        ]
+      },
+      "works": [],
+      "containerCount": 0,
+      "publicWorkCount": 0
+    },
+    {
+      "verseId": 231,
+      "slug": "cast-and-weld-g6tmc",
+      "status": "active",
+      "recipeKey": "showcase_wall",
+      "name": "Cast and Weld",
+      "tagline": "Concrete and steel, in series",
+      "description": "Cast concrete and welded steel sculpture, exhibited in series. Dimensions, materials and provenance travel with each piece.",
+      "defaultSurface": "feed",
+      "presentationSurfaces": {
+        "artist": {},
+        "composer": {},
+        "composition": {},
+        "featuring_heading": {
+          "featuringTitleColor": "#F2F0E8",
+          "featuringTitleFontFamily": "spectral"
+        },
+        "home_rail": {
+          "railBackground": "#101014",
+          "railTitleFontFamily": "cormorantGaramond"
+        },
+        "rail_sections": {
+          "sectionBackground": "#1A1A22",
+          "sectionTitleColor": "#F2F0E8",
+          "sectionTitleFontFamily": "ibmPlexSans"
+        },
+        "series": {},
+        "showcase_shell": {
+          "interfaceFontFamily": "inter"
+        },
+        "studio_materials": {},
+        "verse_identity": {
+          "verseTitleColor": "#F2F0E8",
+          "verseTitleFontFamily": "cormorantGaramond"
+        },
+        "wall_canvas": {
+          "wallBackground": "#0B0B0D"
+        },
+        "work_detail_story": {},
+        "work_discussion": {},
+        "work_plate": {},
+        "works_heading": {
+          "worksTitleColor": "#F2F0E8",
+          "worksTitleFontFamily": "cormorantGaramond"
+        }
+      },
+      "presentationKey": null,
+      "layoutKey": "showcase.layout.promenade.v1",
+      "runtime": {
+        "verseId": 231,
+        "recipeInstanceId": "ac60b16c-58cd-4a77-b298-c31afaebb937",
+        "layoutKey": "showcase.layout.promenade.v1",
+        "presentation": {
+          "version": "channel_hub_runtime_presentation_v1",
+          "binding": {
+            "archetypeKey": "gallery_showcase",
+            "recipeKey": "showcase_wall",
+            "recipeVersion": "1",
+            "contractSchemaVersion": "1.3.0",
+            "presentationCapabilityVersion": "1.1.0",
+            "contractHash": "sha256:bc84f2ec375f25aeac1112de278345fc4b6d657265a5c9747d1fd3719c056936"
+          },
+          "surfaces": {
+            "artist": {},
+            "composer": {},
+            "composition": {},
+            "featuring_heading": {
+              "featuringTitleColor": "#F2F0E8",
+              "featuringTitleFontFamily": "spectral"
+            },
+            "home_rail": {
+              "railBackground": "#101014",
+              "railTitleFontFamily": "cormorantGaramond"
+            },
+            "rail_sections": {
+              "sectionBackground": "#1A1A22",
+              "sectionTitleColor": "#F2F0E8",
+              "sectionTitleFontFamily": "ibmPlexSans"
+            },
+            "series": {},
+            "showcase_shell": {
+              "interfaceFontFamily": "inter"
+            },
+            "studio_materials": {},
+            "verse_identity": {
+              "verseTitleColor": "#F2F0E8",
+              "verseTitleFontFamily": "cormorantGaramond"
+            },
+            "wall_canvas": {
+              "wallBackground": "#0B0B0D"
+            },
+            "work_detail_story": {},
+            "work_discussion": {},
+            "work_plate": {},
+            "works_heading": {
+              "worksTitleColor": "#F2F0E8",
+              "worksTitleFontFamily": "cormorantGaramond"
+            }
+          }
+        },
+        "identity": {
+          "verseTitle": "Cast and Weld",
+          "title": "Cast and Weld",
+          "statement": "Concrete and steel, in series",
+          "recipeLabel": "Showcase Wall",
+          "surfaceLabel": "The Wall",
+          "materialsLabel": "Press Kit",
+          "artist": {
+            "subaccountId": "307",
+            "displayName": "createTester",
+            "avatar": null,
+            "bio": null,
+            "links": []
+          }
+        },
+        "summary": {
+          "countKind": "exact",
+          "workCount": 0,
+          "featuredWorkId": null,
+          "featuredOverflow": 0,
+          "series": []
+        },
+        "capabilities": {
+          "canPublishWorks": true,
+          "canEditWorks": true,
+          "canFeatureWorks": true,
+          "canEditWallIdentity": true,
+          "canManageMaterials": true,
+          "canCompleteSetup": true,
+          "canShare": true
+        },
+        "viewer": {
+          "scope": "owner",
+          "subaccountId": "307"
+        },
+        "share": {
+          "slug": "cast-and-weld-g6tmc",
+          "wallPath": "/showcase/cast-and-weld-g6tmc",
+          "publiclyReadable": false
+        },
+        "setup": [
+          {
+            "key": "add-wall-statement",
+            "done": true,
+            "hint": "Tell visitors what this wall presents.",
+            "label": "Add a wall statement",
+            "intent": "SHOWCASE_EDIT_STATEMENT"
+          },
+          {
+            "key": "publish-first-work",
+            "done": false,
+            "hint": "Add an image work with a title and statement.",
+            "label": "Publish your first work",
+            "intent": "SHOWCASE_NEW_WORK"
+          },
+          {
+            "key": "add-work-details",
+            "done": false,
+            "hint": "Add medium, year, credits, or process notes.",
+            "label": "Add work details",
+            "intent": "SHOWCASE_EDIT_WORK"
+          },
+          {
+            "key": "feature-first-work",
+            "done": false,
+            "hint": "Choose the piece visitors should open first.",
+            "label": "Feature one work",
+            "intent": "SHOWCASE_FEATURE_WORK"
+          },
+          {
+            "key": "add-first-material",
+            "done": false,
+            "hint": "Keep a press note, file, or link near the wall.",
+            "label": "Add a material",
+            "intent": "SHOWCASE_ADD_MATERIAL"
+          },
+          {
+            "key": "create-first-series",
+            "done": false,
+            "hint": "Group related works under a series name.",
+            "label": "Create a series",
+            "intent": "SHOWCASE_MANAGE_SETS"
+          },
+          {
+            "key": "share-showcase",
+            "done": false,
+            "hint": "Copy a link to invite visitors into the wall.",
+            "label": "Share the wall",
+            "intent": "SHOWCASE_SHARE_WALL"
+          }
+        ]
+      },
+      "works": [],
+      "containerCount": 0,
+      "publicWorkCount": 0
+    },
+    {
+      "verseId": 232,
+      "slug": "the-civic-survey-g6tmc",
+      "status": "active",
+      "recipeKey": "showcase_wall",
+      "name": "The Civic Survey",
+      "tagline": "Postwar civic buildings, city by city",
+      "description": "An indexed photographic catalogue of postwar civic architecture, organised by city, with the record for each building kept beside the picture.",
+      "defaultSurface": "feed",
+      "presentationSurfaces": {
+        "artist": {},
+        "composer": {},
+        "composition": {},
+        "featuring_heading": {
+          "featuringTitleColor": "#241E16",
+          "featuringTitleFontFamily": "cormorantGaramond"
+        },
+        "home_rail": {
+          "railBackground": "#E9DFC9",
+          "railTitleFontFamily": "newsreader"
+        },
+        "rail_sections": {
+          "sectionBackground": "#EDE6D6",
+          "sectionTitleColor": "#241E16",
+          "sectionTitleFontFamily": "spectral"
+        },
+        "series": {},
+        "showcase_shell": {
+          "interfaceFontFamily": "ibmPlexSans"
+        },
+        "studio_materials": {},
+        "verse_identity": {
+          "verseTitleColor": "#241E16",
+          "verseTitleFontFamily": "newsreader"
+        },
+        "wall_canvas": {
+          "wallBackground": "#F2E9D7"
+        },
+        "work_detail_story": {},
+        "work_discussion": {},
+        "work_plate": {},
+        "works_heading": {
+          "worksTitleColor": "#2B2620",
+          "worksTitleFontFamily": "spectral"
+        }
+      },
+      "presentationKey": null,
+      "layoutKey": "showcase.layout.cabinet.v1",
+      "runtime": {
+        "verseId": 232,
+        "recipeInstanceId": "cd023f27-6c33-427d-868d-48d00e0f06ba",
+        "layoutKey": "showcase.layout.cabinet.v1",
+        "presentation": {
+          "version": "channel_hub_runtime_presentation_v1",
+          "binding": {
+            "archetypeKey": "gallery_showcase",
+            "recipeKey": "showcase_wall",
+            "recipeVersion": "1",
+            "contractSchemaVersion": "1.3.0",
+            "presentationCapabilityVersion": "1.1.0",
+            "contractHash": "sha256:bc84f2ec375f25aeac1112de278345fc4b6d657265a5c9747d1fd3719c056936"
+          },
+          "surfaces": {
+            "artist": {},
+            "composer": {},
+            "composition": {},
+            "featuring_heading": {
+              "featuringTitleColor": "#241E16",
+              "featuringTitleFontFamily": "cormorantGaramond"
+            },
+            "home_rail": {
+              "railBackground": "#E9DFC9",
+              "railTitleFontFamily": "newsreader"
+            },
+            "rail_sections": {
+              "sectionBackground": "#EDE6D6",
+              "sectionTitleColor": "#241E16",
+              "sectionTitleFontFamily": "spectral"
+            },
+            "series": {},
+            "showcase_shell": {
+              "interfaceFontFamily": "ibmPlexSans"
+            },
+            "studio_materials": {},
+            "verse_identity": {
+              "verseTitleColor": "#241E16",
+              "verseTitleFontFamily": "newsreader"
+            },
+            "wall_canvas": {
+              "wallBackground": "#F2E9D7"
+            },
+            "work_detail_story": {},
+            "work_discussion": {},
+            "work_plate": {},
+            "works_heading": {
+              "worksTitleColor": "#2B2620",
+              "worksTitleFontFamily": "spectral"
+            }
+          }
+        },
+        "identity": {
+          "verseTitle": "The Civic Survey",
+          "title": "The Civic Survey",
+          "statement": "Postwar civic buildings, city by city",
+          "recipeLabel": "Showcase Wall",
+          "surfaceLabel": "The Wall",
+          "materialsLabel": "Press Kit",
+          "artist": {
+            "subaccountId": "308",
+            "displayName": "createTester",
+            "avatar": null,
+            "bio": null,
+            "links": []
+          }
+        },
+        "summary": {
+          "countKind": "exact",
+          "workCount": 0,
+          "featuredWorkId": null,
+          "featuredOverflow": 0,
+          "series": []
+        },
+        "capabilities": {
+          "canPublishWorks": true,
+          "canEditWorks": true,
+          "canFeatureWorks": true,
+          "canEditWallIdentity": true,
+          "canManageMaterials": true,
+          "canCompleteSetup": true,
+          "canShare": true
+        },
+        "viewer": {
+          "scope": "owner",
+          "subaccountId": "308"
+        },
+        "share": {
+          "slug": "the-civic-survey-g6tmc",
+          "wallPath": "/showcase/the-civic-survey-g6tmc",
+          "publiclyReadable": false
+        },
+        "setup": [
+          {
+            "key": "add-wall-statement",
+            "done": true,
+            "hint": "Tell visitors what this wall presents.",
+            "label": "Add a wall statement",
+            "intent": "SHOWCASE_EDIT_STATEMENT"
+          },
+          {
+            "key": "publish-first-work",
+            "done": false,
+            "hint": "Add an image work with a title and statement.",
+            "label": "Publish your first work",
+            "intent": "SHOWCASE_NEW_WORK"
+          },
+          {
+            "key": "add-work-details",
+            "done": false,
+            "hint": "Add medium, year, credits, or process notes.",
+            "label": "Add work details",
+            "intent": "SHOWCASE_EDIT_WORK"
+          },
+          {
+            "key": "feature-first-work",
+            "done": false,
+            "hint": "Choose the piece visitors should open first.",
+            "label": "Feature one work",
+            "intent": "SHOWCASE_FEATURE_WORK"
+          },
+          {
+            "key": "add-first-material",
+            "done": false,
+            "hint": "Keep a press note, file, or link near the wall.",
+            "label": "Add a material",
+            "intent": "SHOWCASE_ADD_MATERIAL"
+          },
+          {
+            "key": "create-first-series",
+            "done": false,
+            "hint": "Group related works under a series name.",
+            "label": "Create a series",
+            "intent": "SHOWCASE_MANAGE_SETS"
+          },
+          {
+            "key": "share-showcase",
+            "done": false,
+            "hint": "Copy a link to invite visitors into the wall.",
+            "label": "Share the wall",
+            "intent": "SHOWCASE_SHARE_WALL"
+          }
+        ]
+      },
+      "works": [],
+      "containerCount": 0,
+      "publicWorkCount": 0
+    },
+    {
+      "verseId": 233,
+      "slug": "the-spoke-shed-g6tmc",
+      "status": "active",
+      "recipeKey": "channel_hub",
+      "name": "The Spoke Shed",
+      "tagline": "For people bringing old bicycles back",
+      "description": "A small community for restoring old bicycles — finding parts, arguing about bottom brackets, and showing what came out the other side.",
+      "defaultSurface": "messages",
+      "presentationSurfaces": {
+        "channel_node": {
+          "cardBackground": {
+            "mode": "solid",
+            "color": "#FDFAF5"
+          },
+          "cardTitleColor": "#2A2118",
+          "cardTitleFontFamily": "spectral",
+          "cardTitleSize": 15.5
+        },
+        "composer": {},
+        "context_pane": {
+          "islandBackground": "#F5EDE2"
+        },
+        "domain_mast": {
+          "verseTitleColor": "#2A2118",
+          "verseTitleFontFamily": "spectral"
+        },
+        "floor": {
+          "floorBackground": {
+            "mode": "solid",
+            "color": "#F7F2EA"
+          }
+        },
+        "profile_overlay": {},
+        "stage": {
+          "channelTitleColor": "#2A2118",
+          "channelTitleFontFamily": "spectral",
+          "stageBackground": {
+            "mode": "solid",
+            "color": "#FDFAF5"
+          }
+        },
+        "verse_shell": {
+          "compactBackground": "#EFE7DB",
+          "hubBackground": {
+            "mode": "solid",
+            "color": "#EFE7DB"
+          },
+          "interfaceFontFamily": "inter"
+        }
+      },
+      "presentationKey": null,
+      "layoutKey": "channel_hub.layout.switchboard.v1",
+      "wall": {
+        "summary": {
+          "version": 1,
+          "kind": "wall",
+          "verseId": 233,
+          "generatedAt": "2026-08-18T09:33:10.079Z",
+          "cursor": null,
+          "nextCursor": null,
+          "rooms": [
+            {
+              "id": 93,
+              "name": "Welcome",
+              "channels": [
+                {
+                  "access": "readable",
+                  "id": 132,
+                  "roomId": 93,
+                  "slug": "workshop-tips",
+                  "name": "workshop_tips",
+                  "kind": "text",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:26.229Z"
+                },
+                {
+                  "access": "readable",
+                  "id": 131,
+                  "roomId": 93,
+                  "slug": "problems",
+                  "name": "problems",
+                  "kind": "text",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:25.425Z"
+                },
+                {
+                  "access": "readable",
+                  "id": 130,
+                  "roomId": 93,
+                  "slug": "progress",
+                  "name": "progress",
+                  "kind": "text",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:24.610Z"
+                },
+                {
+                  "access": "readable",
+                  "id": 129,
+                  "roomId": 93,
+                  "slug": "parts",
+                  "name": "parts",
+                  "kind": "text",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:23.779Z"
+                },
+                {
+                  "access": "readable",
+                  "id": 124,
+                  "roomId": 93,
+                  "slug": "rules",
+                  "name": "rules",
+                  "kind": "rules",
+                  "topic": "Read before posting.",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:18.707Z"
+                },
+                {
+                  "access": "readable",
+                  "id": 123,
+                  "roomId": 93,
+                  "slug": "announcements",
+                  "name": "announcements",
+                  "kind": "announcements",
+                  "topic": "Owner posts only.",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:18.707Z"
+                },
+                {
+                  "access": "readable",
+                  "id": 122,
+                  "roomId": 93,
+                  "slug": "start-here",
+                  "name": "start-here",
+                  "kind": "text",
+                  "topic": "Get oriented.",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:18.707Z"
+                }
+              ]
+            },
+            {
+              "id": 95,
+              "name": "Media",
+              "channels": [
+                {
+                  "access": "readable",
+                  "id": 128,
+                  "roomId": 95,
+                  "slug": "drops",
+                  "name": "drops",
+                  "kind": "media",
+                  "topic": "Share things.",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:18.707Z"
+                }
+              ]
+            },
+            {
+              "id": 94,
+              "name": "Community",
+              "channels": [
+                {
+                  "access": "readable",
+                  "id": 127,
+                  "roomId": 94,
+                  "slug": "questions",
+                  "name": "questions",
+                  "kind": "text",
+                  "topic": "Ask anything.",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:18.707Z"
+                },
+                {
+                  "access": "readable",
+                  "id": 126,
+                  "roomId": 94,
+                  "slug": "introductions",
+                  "name": "introductions",
+                  "kind": "text",
+                  "topic": "Say hi.",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:18.707Z"
+                },
+                {
+                  "access": "readable",
+                  "id": 125,
+                  "roomId": 94,
+                  "slug": "general",
+                  "name": "general",
+                  "kind": "text",
+                  "topic": "Open chat.",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:18.707Z"
+                }
+              ]
+            }
+          ]
+        },
+        "meta": {
+          "queryCount": 15,
+          "pageSize": 11,
+          "omittedCount": 0
+        }
+      },
+      "channels": [
+        {
+          "id": 122,
+          "room_id": 93,
+          "slug": "start-here",
+          "name": "start-here",
+          "kind": "text",
+          "sort_index": 0,
+          "status": "active",
+          "recipe_origin_kind": "starter_seed"
+        },
+        {
+          "id": 129,
+          "room_id": 93,
+          "slug": "parts",
+          "name": "parts",
+          "kind": "text",
+          "sort_index": 0,
+          "status": "active",
+          "recipe_origin_kind": "owner_created"
+        },
+        {
+          "id": 130,
+          "room_id": 93,
+          "slug": "progress",
+          "name": "progress",
+          "kind": "text",
+          "sort_index": 0,
+          "status": "active",
+          "recipe_origin_kind": "owner_created"
+        },
+        {
+          "id": 131,
+          "room_id": 93,
+          "slug": "problems",
+          "name": "problems",
+          "kind": "text",
+          "sort_index": 0,
+          "status": "active",
+          "recipe_origin_kind": "owner_created"
+        },
+        {
+          "id": 132,
+          "room_id": 93,
+          "slug": "workshop-tips",
+          "name": "workshop_tips",
+          "kind": "text",
+          "sort_index": 0,
+          "status": "active",
+          "recipe_origin_kind": "owner_created"
+        },
+        {
+          "id": 125,
+          "room_id": 94,
+          "slug": "general",
+          "name": "general",
+          "kind": "text",
+          "sort_index": 0,
+          "status": "active",
+          "recipe_origin_kind": "starter_seed"
+        },
+        {
+          "id": 128,
+          "room_id": 95,
+          "slug": "drops",
+          "name": "drops",
+          "kind": "media",
+          "sort_index": 0,
+          "status": "active",
+          "recipe_origin_kind": "starter_seed"
+        },
+        {
+          "id": 123,
+          "room_id": 93,
+          "slug": "announcements",
+          "name": "announcements",
+          "kind": "announcements",
+          "sort_index": 1,
+          "status": "active",
+          "recipe_origin_kind": "starter_seed"
+        },
+        {
+          "id": 126,
+          "room_id": 94,
+          "slug": "introductions",
+          "name": "introductions",
+          "kind": "text",
+          "sort_index": 1,
+          "status": "active",
+          "recipe_origin_kind": "starter_seed"
+        },
+        {
+          "id": 124,
+          "room_id": 93,
+          "slug": "rules",
+          "name": "rules",
+          "kind": "rules",
+          "sort_index": 2,
+          "status": "active",
+          "recipe_origin_kind": "starter_seed"
+        },
+        {
+          "id": 127,
+          "room_id": 94,
+          "slug": "questions",
+          "name": "questions",
+          "kind": "text",
+          "sort_index": 2,
+          "status": "active",
+          "recipe_origin_kind": "starter_seed"
+        }
+      ],
+      "containerCount": 11,
+      "messageCount": 0
+    },
+    {
+      "verseId": 234,
+      "slug": "paper-two-g6tmc",
+      "status": "active",
+      "recipeKey": "channel_hub",
+      "name": "Paper Two",
+      "tagline": "Studying for the same exam, together",
+      "description": "A study group for people preparing for the same professional exam. One channel per subject, and somewhere to ask the question you are embarrassed by.",
+      "defaultSurface": "messages",
+      "presentationSurfaces": {
+        "channel_node": {
+          "cardBackground": {
+            "mode": "solid",
+            "color": "#121C25"
+          },
+          "cardTitleColor": "#E6F1F5",
+          "cardTitleFontFamily": "ibmPlexMono",
+          "cardTitleSize": 15.5
+        },
+        "composer": {},
+        "context_pane": {
+          "islandBackground": "#0E171F"
+        },
+        "domain_mast": {
+          "verseTitleColor": "#E6F1F5",
+          "verseTitleFontFamily": "cormorantGaramond"
+        },
+        "floor": {
+          "floorBackground": {
+            "mode": "solid",
+            "color": "#0D141B"
+          }
+        },
+        "profile_overlay": {},
+        "stage": {
+          "channelTitleColor": "#E6F1F5",
+          "channelTitleFontFamily": "ibmPlexMono",
+          "stageBackground": {
+            "mode": "solid",
+            "color": "#0A1116"
+          }
+        },
+        "verse_shell": {
+          "compactBackground": "#080D12",
+          "hubBackground": {
+            "mode": "solid",
+            "color": "#080D12"
+          },
+          "interfaceFontFamily": "ibmPlexMono"
+        }
+      },
+      "presentationKey": null,
+      "layoutKey": "channel_hub.layout.stage_forward_rail.v1",
+      "wall": {
+        "summary": {
+          "version": 1,
+          "kind": "wall",
+          "verseId": 234,
+          "generatedAt": "2026-08-18T09:33:12.538Z",
+          "cursor": null,
+          "nextCursor": null,
+          "rooms": [
+            {
+              "id": 96,
+              "name": "Welcome",
+              "channels": [
+                {
+                  "access": "readable",
+                  "id": 141,
+                  "roomId": 96,
+                  "slug": "case-law",
+                  "name": "case_law",
+                  "kind": "text",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:36.034Z"
+                },
+                {
+                  "access": "readable",
+                  "id": 140,
+                  "roomId": 96,
+                  "slug": "statute",
+                  "name": "statute",
+                  "kind": "text",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:35.290Z"
+                },
+                {
+                  "access": "readable",
+                  "id": 135,
+                  "roomId": 96,
+                  "slug": "rules",
+                  "name": "rules",
+                  "kind": "rules",
+                  "topic": "Read before posting.",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:30.767Z"
+                },
+                {
+                  "access": "readable",
+                  "id": 134,
+                  "roomId": 96,
+                  "slug": "announcements",
+                  "name": "announcements",
+                  "kind": "announcements",
+                  "topic": "Owner posts only.",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:30.767Z"
+                },
+                {
+                  "access": "readable",
+                  "id": 133,
+                  "roomId": 96,
+                  "slug": "start-here",
+                  "name": "start-here",
+                  "kind": "text",
+                  "topic": "Get oriented.",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:30.767Z"
+                }
+              ]
+            },
+            {
+              "id": 98,
+              "name": "Media",
+              "channels": [
+                {
+                  "access": "readable",
+                  "id": 139,
+                  "roomId": 98,
+                  "slug": "drops",
+                  "name": "drops",
+                  "kind": "media",
+                  "topic": "Share things.",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:30.767Z"
+                }
+              ]
+            },
+            {
+              "id": 97,
+              "name": "Community",
+              "channels": [
+                {
+                  "access": "readable",
+                  "id": 138,
+                  "roomId": 97,
+                  "slug": "questions",
+                  "name": "questions",
+                  "kind": "text",
+                  "topic": "Ask anything.",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:30.767Z"
+                },
+                {
+                  "access": "readable",
+                  "id": 137,
+                  "roomId": 97,
+                  "slug": "introductions",
+                  "name": "introductions",
+                  "kind": "text",
+                  "topic": "Say hi.",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:30.767Z"
+                },
+                {
+                  "access": "readable",
+                  "id": 136,
+                  "roomId": 97,
+                  "slug": "general",
+                  "name": "general",
+                  "kind": "text",
+                  "topic": "Open chat.",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:30.767Z"
+                }
+              ]
+            }
+          ]
+        },
+        "meta": {
+          "queryCount": 15,
+          "pageSize": 9,
+          "omittedCount": 0
+        }
+      },
+      "channels": [
+        {
+          "id": 133,
+          "room_id": 96,
+          "slug": "start-here",
+          "name": "start-here",
+          "kind": "text",
+          "sort_index": 0,
+          "status": "active",
+          "recipe_origin_kind": "starter_seed"
+        },
+        {
+          "id": 136,
+          "room_id": 97,
+          "slug": "general",
+          "name": "general",
+          "kind": "text",
+          "sort_index": 0,
+          "status": "active",
+          "recipe_origin_kind": "starter_seed"
+        },
+        {
+          "id": 139,
+          "room_id": 98,
+          "slug": "drops",
+          "name": "drops",
+          "kind": "media",
+          "sort_index": 0,
+          "status": "active",
+          "recipe_origin_kind": "starter_seed"
+        },
+        {
+          "id": 140,
+          "room_id": 96,
+          "slug": "statute",
+          "name": "statute",
+          "kind": "text",
+          "sort_index": 0,
+          "status": "active",
+          "recipe_origin_kind": "owner_created"
+        },
+        {
+          "id": 141,
+          "room_id": 96,
+          "slug": "case-law",
+          "name": "case_law",
+          "kind": "text",
+          "sort_index": 0,
+          "status": "active",
+          "recipe_origin_kind": "owner_created"
+        },
+        {
+          "id": 134,
+          "room_id": 96,
+          "slug": "announcements",
+          "name": "announcements",
+          "kind": "announcements",
+          "sort_index": 1,
+          "status": "active",
+          "recipe_origin_kind": "starter_seed"
+        },
+        {
+          "id": 137,
+          "room_id": 97,
+          "slug": "introductions",
+          "name": "introductions",
+          "kind": "text",
+          "sort_index": 1,
+          "status": "active",
+          "recipe_origin_kind": "starter_seed"
+        },
+        {
+          "id": 135,
+          "room_id": 96,
+          "slug": "rules",
+          "name": "rules",
+          "kind": "rules",
+          "sort_index": 2,
+          "status": "active",
+          "recipe_origin_kind": "starter_seed"
+        },
+        {
+          "id": 138,
+          "room_id": 97,
+          "slug": "questions",
+          "name": "questions",
+          "kind": "text",
+          "sort_index": 2,
+          "status": "active",
+          "recipe_origin_kind": "starter_seed"
+        }
+      ],
+      "containerCount": 9,
+      "messageCount": 0
+    },
+    {
+      "verseId": 235,
+      "slug": "the-back-room-g6tmc",
+      "status": "active",
+      "recipeKey": "channel_hub",
+      "name": "The Back Room",
+      "tagline": "Where the moderators talk to each other",
+      "description": "A closed back room for the people who moderate a much larger community: decisions, handovers, and the conversations that should not happen in public.",
+      "defaultSurface": "messages",
+      "presentationSurfaces": {
+        "channel_node": {
+          "cardBackground": {
+            "mode": "solid",
+            "color": "#16161C"
+          },
+          "cardTitleColor": "#FFFFFF",
+          "cardTitleFontFamily": "cormorantGaramond",
+          "cardTitleSize": 16.5
+        },
+        "composer": {},
+        "context_pane": {
+          "islandBackground": "#111116"
+        },
+        "domain_mast": {
+          "verseTitleColor": "#E8E2D6",
+          "verseTitleFontFamily": "cormorantGaramond"
+        },
+        "floor": {
+          "floorBackground": {
+            "mode": "solid",
+            "color": "#0B0B10"
+          }
+        },
+        "profile_overlay": {},
+        "stage": {
+          "channelTitleColor": "#FFFFFF",
+          "channelTitleFontFamily": "cormorantGaramond",
+          "stageBackground": {
+            "mode": "solid",
+            "color": "#121116"
+          }
+        },
+        "verse_shell": {
+          "compactBackground": "#0A0A0C",
+          "hubBackground": {
+            "mode": "solid",
+            "color": "#050507"
+          },
+          "interfaceFontFamily": "inter"
+        }
+      },
+      "presentationKey": null,
+      "layoutKey": "channel_hub.layout.community_map.v1",
+      "wall": {
+        "summary": {
+          "version": 1,
+          "kind": "wall",
+          "verseId": 235,
+          "generatedAt": "2026-08-18T09:33:15.097Z",
+          "cursor": null,
+          "nextCursor": null,
+          "rooms": [
+            {
+              "id": 101,
+              "name": "Media",
+              "channels": [
+                {
+                  "access": "readable",
+                  "id": 148,
+                  "roomId": 101,
+                  "slug": "drops",
+                  "name": "drops",
+                  "kind": "media",
+                  "topic": "Share things.",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:40.506Z"
+                }
+              ]
+            },
+            {
+              "id": 100,
+              "name": "Community",
+              "channels": [
+                {
+                  "access": "readable",
+                  "id": 147,
+                  "roomId": 100,
+                  "slug": "questions",
+                  "name": "questions",
+                  "kind": "text",
+                  "topic": "Ask anything.",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:40.506Z"
+                },
+                {
+                  "access": "readable",
+                  "id": 146,
+                  "roomId": 100,
+                  "slug": "introductions",
+                  "name": "introductions",
+                  "kind": "text",
+                  "topic": "Say hi.",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:40.506Z"
+                },
+                {
+                  "access": "readable",
+                  "id": 145,
+                  "roomId": 100,
+                  "slug": "general",
+                  "name": "general",
+                  "kind": "text",
+                  "topic": "Open chat.",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:40.506Z"
+                }
+              ]
+            },
+            {
+              "id": 99,
+              "name": "Welcome",
+              "channels": [
+                {
+                  "access": "readable",
+                  "id": 144,
+                  "roomId": 99,
+                  "slug": "rules",
+                  "name": "rules",
+                  "kind": "rules",
+                  "topic": "Read before posting.",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:40.506Z"
+                },
+                {
+                  "access": "readable",
+                  "id": 143,
+                  "roomId": 99,
+                  "slug": "announcements",
+                  "name": "announcements",
+                  "kind": "announcements",
+                  "topic": "Owner posts only.",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:40.506Z"
+                },
+                {
+                  "access": "readable",
+                  "id": 142,
+                  "roomId": 99,
+                  "slug": "start-here",
+                  "name": "start-here",
+                  "kind": "text",
+                  "topic": "Get oriented.",
+                  "readPolicy": "members",
+                  "postingState": "enabled",
+                  "unreadCount": 0,
+                  "presence": {
+                    "activeCount": 0
+                  },
+                  "activityAt": "2026-08-18T09:17:40.506Z"
+                }
+              ]
+            }
+          ]
+        },
+        "meta": {
+          "queryCount": 15,
+          "pageSize": 7,
+          "omittedCount": 0
+        }
+      },
+      "channels": [
+        {
+          "id": 145,
+          "room_id": 100,
+          "slug": "general",
+          "name": "general",
+          "kind": "text",
+          "sort_index": 0,
+          "status": "active",
+          "recipe_origin_kind": "starter_seed"
+        },
+        {
+          "id": 142,
+          "room_id": 99,
+          "slug": "start-here",
+          "name": "start-here",
+          "kind": "text",
+          "sort_index": 0,
+          "status": "active",
+          "recipe_origin_kind": "starter_seed"
+        },
+        {
+          "id": 148,
+          "room_id": 101,
+          "slug": "drops",
+          "name": "drops",
+          "kind": "media",
+          "sort_index": 0,
+          "status": "active",
+          "recipe_origin_kind": "starter_seed"
+        },
+        {
+          "id": 146,
+          "room_id": 100,
+          "slug": "introductions",
+          "name": "introductions",
+          "kind": "text",
+          "sort_index": 1,
+          "status": "active",
+          "recipe_origin_kind": "starter_seed"
+        },
+        {
+          "id": 143,
+          "room_id": 99,
+          "slug": "announcements",
+          "name": "announcements",
+          "kind": "announcements",
+          "sort_index": 1,
+          "status": "active",
+          "recipe_origin_kind": "starter_seed"
+        },
+        {
+          "id": 147,
+          "room_id": 100,
+          "slug": "questions",
+          "name": "questions",
+          "kind": "text",
+          "sort_index": 2,
+          "status": "active",
+          "recipe_origin_kind": "starter_seed"
+        },
+        {
+          "id": 144,
+          "room_id": 99,
+          "slug": "rules",
+          "name": "rules",
+          "kind": "rules",
+          "sort_index": 2,
+          "status": "active",
+          "recipe_origin_kind": "starter_seed"
+        }
+      ],
+      "containerCount": 7,
+      "messageCount": 0
+    }
+  ]
+}

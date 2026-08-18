@@ -1155,6 +1155,16 @@
 .rd-empty p { font-family: var(--rd-serif); font-size: 15px; color: var(--rd-dim); max-width: 46ch; margin: 0 auto 18px; line-height: 1.55; font-weight: 300; }
 .rd-empty .acts { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; }
 
+/* First-run identity shared only at the typographic level. Each registered
+ * layout supplies a different composition in its own stylesheet; there is no
+ * cross-layout empty panel. */
+.rd-first-label {
+  margin: 0; color: var(--rd-faint); font-family: var(--rd-mono); font-size: 9.5px;
+  letter-spacing: .18em; line-height: 1.5; text-transform: uppercase;
+}
+.rd [data-role="reader-first-run"] .rd-btn,
+.rd [data-role="reader-first-run"] .rd-mastbtn { min-height: 44px; }
+
 /* Furnished empty archive — the hero leads, a calm guide fills the column so a
  * brand-new Reader reads as intentional rather than barren. */
 .rd-empty-hero { margin-bottom: 30px; }

@@ -31,7 +31,11 @@ import {
   emitVerseImpressionOnce,
 } from "../verses/verseEvents.js";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
-import VerseCreatorFlow from "../../pages/VerseCreatorFlow.jsx";
+// Translation Layer V1 — the describe-first Creator is now the entry point.
+// It still reaches the multi-step Verse Studio through its own "build one by
+// hand" affordance, which is the only way to create the five recipes that have
+// no generation adapter yet.
+import VerseGenerateFlow from "../../pages/VerseGenerateFlow.jsx";
 import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
 import useMobileViewport from "../mobile/useMobileViewport.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
@@ -1850,7 +1854,7 @@ export default function VersesSection({ versePriorityContext = null }) {
           onClose={() => setPhoneActions(null)}
         />
 
-        {creatorFlowOpen ? <VerseCreatorFlow onClose={() => setCreatorFlowOpen(false)} /> : null}
+        {creatorFlowOpen ? <VerseGenerateFlow onClose={() => setCreatorFlowOpen(false)} /> : null}
       </section>
     );
   }
@@ -1988,7 +1992,7 @@ export default function VersesSection({ versePriorityContext = null }) {
           )}
         </div>
 
-        {creatorFlowOpen ? <VerseCreatorFlow onClose={() => setCreatorFlowOpen(false)} /> : null}
+        {creatorFlowOpen ? <VerseGenerateFlow onClose={() => setCreatorFlowOpen(false)} /> : null}
       </section>
     );
   }
@@ -2450,7 +2454,7 @@ export default function VersesSection({ versePriorityContext = null }) {
       ) : null}
 
       {creatorFlowOpen ? (
-        <VerseCreatorFlow onClose={() => setCreatorFlowOpen(false)} />
+        <VerseGenerateFlow onClose={() => setCreatorFlowOpen(false)} />
       ) : null}
     </section>
   );

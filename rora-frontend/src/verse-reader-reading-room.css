@@ -200,6 +200,55 @@
 .rd-reading-room[data-b="b6"] .ra-feat { grid-template-columns: minmax(0, 1fr); }
 .rd-reading-room .ra-featempty { padding: 22px 20px; text-align: left; }
 .rd-reading-room .ra-featempty p { margin: 0; max-width: 62ch; }
+
+/* ── Reserved desk: the room before its first work ─────────────────────── */
+.rd-reading-room .ra-first {
+  display: grid; grid-template-columns: minmax(220px, .8fr) minmax(0, 1.2fr);
+  gap: clamp(24px, 4vw, 48px); align-items: center; margin: 0 0 42px;
+  padding: clamp(24px, 3vw, 38px); border: 1px solid var(--rd-line);
+  background: color-mix(in srgb, var(--rd-panel) 84%, transparent);
+}
+.rd-reading-room .ra-first-desk {
+  position: relative; min-height: 250px; border: 1px solid var(--rd-line-s);
+  background: linear-gradient(155deg, var(--rd-elev), var(--rd-panel)); overflow: hidden;
+}
+.rd-reading-room .ra-first-desk .lamp {
+  position: absolute; left: 50%; top: 15%; width: 1px; height: 29%; background: var(--rd-line-s);
+}
+.rd-reading-room .ra-first-desk .lamp::before {
+  content: ""; position: absolute; left: -40px; top: -1px; width: 80px; height: 32px;
+  border: 1px solid var(--rd-line-s); border-bottom: 0; border-radius: 60px 60px 0 0;
+}
+.rd-reading-room .ra-first-desk .blotter {
+  position: absolute; left: 11%; right: 11%; bottom: 11%; height: 37%;
+  border: 1px solid var(--rd-line); background: var(--rd-bg);
+}
+.rd-reading-room .ra-first-desk .page {
+  position: absolute; left: 25%; right: 25%; bottom: 17%; height: 27%;
+  border: 1px solid var(--rd-line-s); background: var(--rd-paper, var(--rd-bone));
+}
+.rd-reading-room .ra-first-copy h2 {
+  margin: 9px 0 12px; color: var(--rd-tx);
+  font: 600 italic clamp(29px, 3vw, 41px)/1.04 var(--rd-italic);
+}
+.rd-reading-room .ra-first-copy > p:not(.rd-first-label) {
+  max-width: 46ch; margin: 0 0 20px; color: var(--rd-dim); font: 300 15.5px/1.6 var(--rd-serif);
+}
+.rd-reading-room .ra-first-index { margin: 0 0 22px; border-top: 1px solid var(--rd-line); }
+.rd-reading-room .ra-first-index > span {
+  display: block; padding: 9px 0; color: var(--rd-faint);
+  font: 9px/1.5 var(--rd-mono); letter-spacing: .15em; text-transform: uppercase;
+}
+.rd-reading-room .ra-first-index ol { list-style: none; margin: 0; padding: 0; }
+.rd-reading-room .ra-first-index li {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px;
+  padding: 7px 0; border-top: 1px solid var(--rd-line-xs); color: var(--rd-dim); font: 14px/1.4 var(--rd-serif);
+}
+.rd-reading-room .ra-first-index i { color: var(--rd-brass); font: normal 9px/1.8 var(--rd-mono); }
+@media (max-width: 760px) {
+  .rd-reading-room .ra-first { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+  .rd-reading-room .ra-first-desk { min-height: 170px; }
+}
 .rd-reading-room .ra-shelfnote {
   font-family: var(--rd-mono); font-size: 9.5px; letter-spacing: .14em;
   text-transform: uppercase; color: var(--rd-faint); margin: 12px 0 0;

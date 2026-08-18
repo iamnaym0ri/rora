@@ -315,6 +315,188 @@
   .sw .sp-verse-title { font-size: clamp(32px, 11vw, 46px); }
 }
 
+/* ============================================================================
+   EMPTY-STATE SYSTEM — the hall before the hanging
+
+   An empty Promenade keeps the whole layout: lintel, trail, bounded stage, wall
+   text, picture rail and promenade band. What changes is that the art pane holds
+   PREPARED ARCHITECTURE instead of a work — a rail, empty frames at numbered
+   hanging positions, and the floor light beneath them — and the band holds
+   hanging positions instead of panels.
+
+   Every mark below derives from the wall's own `--line`/`--lineS`/`--faint`
+   roles, which alias `--swz-wall-*`, so a light Design Studio preset repaints
+   the empty hall exactly as it repaints the populated stage. Nothing here is a
+   hardcoded colour, nothing takes a pointer, and everything decorative is
+   `aria-hidden` in the markup.
+   ========================================================================== */
+
+/* the stage gives the explanation real breadth when there is no art to promise */
+.sw .sp-stage[data-empty="true"] { grid-template-columns: minmax(0,0.94fr) minmax(0,1.06fr); }
+@media (max-width: 999.98px) { .sw .sp-stage[data-empty="true"] { grid-template-columns: minmax(0,1fr); } }
+.sw .sp-artpane[data-empty="true"] { background: var(--wall); }
+/* Stacked bands put the words FIRST — there is no art promise to keep, so the
+   sequence becomes identity → explanation → architecture → navigation band. */
+/* Sized so the whole prepared hall lands INSIDE the stacked scroller's first
+   view rather than being cut in half by the pinned promenade band below it. */
+.sw .sp-root[data-stacked="true"] .sp-artpane[data-empty="true"] { height: clamp(180px, 26vh, 300px); }
+.sw .sp-root[data-phone="true"] .sp-artpane[data-empty="true"] { height: clamp(140px, 20vh, 200px); }
+
+/* ── the prepared hall ────────────────────────────────────────────────────── */
+.sw .sp-hall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+/* PAINT COMES FROM ROLES, NOT LITERALS. Every wash below is built from the
+   wall's own `--line` / `--lineS` / `--panel` / `--elev` tokens, which alias
+   `--swz-wall-*`, so the prepared hall repaints with the preset instead of
+   staying a light-ink film that disappears on a white canvas. Only the drop
+   shadows stay literal black, because a shadow is a shadow in both polarities. */
+.sw .sp-hall .light { position: absolute; inset: 0;
+  background:
+    radial-gradient(118% 82% at 50% -12%, var(--lineS), transparent 62%),
+    linear-gradient(180deg, transparent 42%, var(--line) 100%); }
+.sw .sp-hall .rail { position: absolute; left: 7%; right: 7%; top: 21%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--lineS) 7%, var(--lineS) 93%, transparent); }
+/* The frames HANG: the rail is the top of this strip, the floor is its foot, and
+   each frame's wire stretches between them. That is what keeps a tall pane from
+   opening a void between the frames and the floor — the wall above the rail is
+   wall, exactly as in a real hall, and the pictures always sit at eye level just
+   above the floor line. */
+.sw .sp-hall .hang { position: absolute; left: 7%; right: 7%; top: 21%; bottom: 20%;
+  display: flex; align-items: stretch; justify-content: center; gap: clamp(14px, 2.4vw, 40px); }
+/* `height: 100%` is load-bearing: it is what makes the frame's height DEFINITE,
+   which is what lets the matte's `min()` resolve at all. `flex: 0 1 auto` with
+   `min-width: 0` is the shrink path that makes horizontal overflow impossible on
+   a pane too narrow for the ratio set. */
+.sw .sp-hall .frame { position: relative; flex: 0 1 auto; min-width: 0; height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.sw .sp-hall .wire { flex: 1 1 auto; width: 1px; min-height: var(--sp-wire, 22px); background: var(--lineS); }
+/* SIZING, and why it is a `min()` of two axes.
+ *
+ * An `aspect-ratio` box needs a DEFINITE size on one axis before it can derive
+ * the other, which is what `height: 100%` on `.frame` above provides — without
+ * it this `min()` is indefinite and every frame collapses to a hairline. The
+ * height is then capped by BOTH the strip it hangs in and a `vmin` ceiling, so
+ * the derived widths cannot grow without bound on a tall, narrow pane; the
+ * ceiling rises as the frame count falls. Whatever the two caps still miss is
+ * absorbed by the shrink path on `.frame` plus `max-width` here, so no ratio set
+ * can overrun the pane at any target.
+ */
+.sw .sp-hall { --sp-mh: 22vmin; }
+.sw .sp-hall[data-count="1"] { --sp-mh: 40vmin; }
+.sw .sp-hall[data-count="2"] { --sp-mh: 30vmin; }
+.sw .sp-hall[data-count="4"] { --sp-mh: 18vmin; }
+.sw .sp-hall .matte { flex: none; width: auto; aspect-ratio: var(--sp-hf, 1); max-width: 100%;
+  height: min(calc(100% - var(--sp-wire, 22px) - 26px), var(--sp-mh));
+  border: 1px solid var(--lineS); border-radius: 2px;
+  background: var(--panel) linear-gradient(158deg, var(--lineS), transparent 62%);
+  box-shadow: 0 20px 40px -26px rgba(0,0,0,.55), inset 0 0 0 5px var(--elev),
+    inset 0 0 0 6px var(--line); }
+.sw .sp-hall .pos { flex: none; margin-top: 8px; color: var(--faint);
+  font: 9px/1 var(--mono); letter-spacing: .22em; }
+/* the floor: a lit plane the frames stand against, not an unlit remainder */
+.sw .sp-hall .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 18%;
+  border-top: 1px solid var(--lineS);
+  background: var(--panel)
+    radial-gradient(80% 130% at 50% 0%, var(--lineS), transparent 70%); }
+/* short frames (the 200%-zoom target) and phones give the hanging strip more of
+   the pane and shorten the wire, rather than squeezing the frames away */
+@media (max-height: 470px) {
+  .sw .sp-hall { --sp-wire: 12px; }
+  .sw .sp-hall .hang { top: 20%; bottom: 18%; gap: 14px; }
+  .sw .sp-hall .pos { margin-top: 5px; }
+}
+@media (max-width: 699.98px) {
+  .sw .sp-hall { --sp-wire: 14px; }
+  .sw .sp-hall .hang { top: 21%; bottom: 21%; gap: 18px; }
+}
+
+/* one closed doorway — the Series destination's own architecture, drawn empty */
+.sw .sp-hall.doorway { position: relative; inset: auto; min-height: clamp(230px, 34vh, 380px); }
+.sw .sp-hall.doorway .portal { position: absolute; left: 50%; bottom: 24%; transform: translateX(-50%);
+  width: min(58%, 220px); aspect-ratio: 3/4; border: 1px solid var(--lineS);
+  border-radius: 120px 120px 4px 4px; overflow: hidden;
+  background: var(--panel) linear-gradient(180deg, var(--line), transparent 74%);
+  box-shadow: inset 0 0 80px -20px rgba(0,0,0,.45), 0 26px 50px -32px rgba(0,0,0,.55); }
+.sw .sp-hall.doorway .portal .inner { position: absolute; inset: 13% 15% 0; border: 1px solid var(--line);
+  border-bottom: 0; border-radius: 92px 92px 0 0; }
+
+/* ── the promenade band in its VACANT posture ─────────────────────────────── */
+/* The band header is the only sentence in this region, so it takes `--dim`
+   rather than the shared `--faint`: at 9px mono, `--faint` measures 4.35–4.4:1
+   on the lightest presets, just under the floor. The populated band keeps its
+   own inherited ink — this is scoped to the vacant posture alone. */
+.sw .sp-vacant .sp-promhd { color: var(--dim); }
+.sw .sp-vacant .sp-slots { flex: 1; min-height: 0; display: flex; align-items: stretch; gap: 14px;
+  padding: 0 var(--sp-gut) 12px; overflow: hidden; }
+.sw .sp-slot { position: relative; flex: none; display: flex; flex-direction: column; align-items: center;
+  width: clamp(60px, calc((var(--sp-prom-h) - 76px) * var(--sp-ar, 1.28)), 220px); }
+.sw .sp-slot .hook { flex: none; width: 1px; height: 10px; background: var(--lineS); }
+/* An empty POSITION, never a placeholder card: a hairline outline with an inset
+   rule where a matte would sit, and no fill worth mistaking for content. */
+.sw .sp-slot .box { flex: 1; min-height: 0; width: 100%; border: 1px solid var(--line); border-radius: 3px;
+  background: none; box-shadow: inset 0 0 0 5px var(--elev), inset 0 0 0 6px var(--line); }
+
+/* ── the honest board, in the Promenade's voice ───────────────────────────── */
+.sw .sp-eb { gap: 18px; padding-top: 4px; }
+.sw .sp-eb .h { font-family: var(--swz-works-title-font, var(--gal));
+  color: var(--swz-works-title-color, var(--tx)); font-weight: 500;
+  font-size: clamp(25px, 2.3vw, 38px); line-height: 1.02; letter-spacing: -.014em; }
+/* The state label is `--faint`, never the accent. `--sw-accent-ink` is tuned for
+   this wall's graphite and drops to 2.5:1 on the light presets, and a state that
+   is announced by colour alone is not announced at all — the words and
+   `data-empty-state` carry the distinction. */
+.sw .sp-eb .lbl { color: var(--faint); }
+
+/* The Works/Series rooms: the board and the architecture share the room, and the
+   composition takes the room's remaining height exactly as the populated
+   `.sp-bigtrack` does — otherwise a tall canvas trails off into blank page below
+   a short board. */
+.sw .sp-emptyroom { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0,34ch) minmax(0,1fr);
+  gap: clamp(26px, 3vw, 54px); align-items: stretch;
+  padding: clamp(22px,2vw,36px) var(--sp-gut) 40px; max-width: 1560px; margin: 0 auto; width: 100%; }
+.sw .sp-emptyroom > .sp-hall { position: relative; inset: auto; align-self: stretch;
+  min-height: clamp(200px, 30vh, 420px); border-left: 1px solid var(--line); }
+/* The Series destination already sits inside `.sp-pad`, so it must not pay the
+   gutter twice — and its pad becomes a column that fills the canvas, so the
+   doorway composition reaches the foot of the room instead of stopping halfway
+   down a tall desktop frame. */
+.sw .sp-pad > .sp-emptyroom { padding: 0; max-width: none; }
+.sw .sp-room-canvas:has(> .sp-pad > .sp-emptyroom) > .sp-pad {
+  min-height: 100%; display: flex; flex-direction: column; }
+.sw .sp-eb.wide .p { max-width: 44ch; }
+@media (max-width: 999.98px) {
+  .sw .sp-emptyroom { grid-template-columns: minmax(0,1fr); gap: 24px; }
+  .sw .sp-emptyroom > .sp-hall { min-height: clamp(180px, 26vh, 300px); border-left: 0;
+    border-top: 1px solid var(--line); }
+}
+@media (max-height: 470px) {
+  .sw .sp-emptyroom > .sp-hall, .sw .sp-hall.doorway { min-height: 160px; }
+}
+
+/* ── no lead work, but the collection exists ──────────────────────────────── */
+.sw .sp-nofeat { display: flex; flex-direction: column; gap: 11px;
+  padding: 15px 0 0; border-top: 1px solid var(--line); }
+.sw .sp-nofeat .sw-lbl { display: inline-flex; align-items: center; gap: 6px; color: var(--faint); }
+.sw .sp-nofeat h2 { margin: 0; font-family: var(--swz-featuring-title-font, var(--gal));
+  color: var(--swz-featuring-title-color, var(--tx)); font-weight: 500;
+  font-size: clamp(22px,2vw,32px); line-height: 1.04; letter-spacing: -.016em; }
+.sw .sp-nofeat p { margin: 0; max-width: 46ch; color: var(--dim); font: 300 14.5px/1.6 var(--serif); }
+.sw .sp-nofeat .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ── the shared surfaces that still reach this root ───────────────────────── */
+/* Materials, About and the work-not-available posture render the canonical
+   `.sw-empty` panel. Inside the Promenade it takes the hall's grammar — a ruled
+   plaque, left-aligned, no dashed rectangle — while the Home Rail's own panel is
+   untouched because this selector never applies outside `.sp-root`. */
+.sw .sp-root .sw-empty { border: 0; border-top: 1px solid var(--lineS); border-radius: 0;
+  padding: 26px 0 0; text-align: left; background: none; }
+.sw .sp-root .sw-empty .ei { margin: 0 0 16px; border-radius: 0; border: 0; border-left: 1px solid var(--lineS);
+  width: auto; height: auto; padding: 0 0 0 14px; justify-items: start; background: none; color: var(--faint); }
+.sw .sp-root .sw-empty h2, .sw .sp-root .sw-empty h3 { font-family: var(--swz-works-title-font, var(--gal));
+  color: var(--swz-works-title-color, var(--tx)); font-weight: 500; font-size: clamp(23px,2vw,32px);
+  line-height: 1.04; letter-spacing: -.014em; }
+.sw .sp-root .sw-empty p { margin-left: 0; margin-right: 0; }
+.sw .sp-root .sw-empty .acts { justify-content: flex-start; }
+
 @media (prefers-reduced-motion: reduce) {
   .sw .sp-panel:hover .sw-alt-art, .sw .sp-big:hover .sw-alt-art { transform: none; }
   .sw .sp-panel .sw-alt-art, .sw .sp-big .sw-alt-art { transition: none; }

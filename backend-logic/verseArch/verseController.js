@@ -70,6 +70,8 @@ import channelHubDockRoutes from "./channelHub/dock/dockRoutes.js";
 // Read-only in Pass 1; the patch and member-action dispatch join it in Pass 2.
 import channelHubProfileRoutes from "./channelHub/profile/profileRoutes.js";
 import readerRoutes from "./recipes/readerRoutes.js";
+import translationRoutes from "./translation/translationRoutes.js";
+import verseLifecycleRoutes from "./lifecycle/verseLifecycleRoutes.js";
 import showcaseRoutes from "./recipes/showcaseRoutes.js";
 
 function rateLimit(prefix, windowSec, limit) {
@@ -183,6 +185,21 @@ router.use("/", selfVerseMediaFeatureRoutes);
 // typed unavailable response and no Command descriptor. The route exists now
 // so future reviewed contracts do not require a new authority path.
 router.use("/", designStudioRoutes);
+
+// Translation Layer V1 — `POST /verses/generate`. A description in, a live
+// populated Reader Verse out. It runs BESIDE `/verses/create` and calls it;
+// `/verses/create` is unchanged and remains the only creation authority.
+// Same posture as every route above: `requireAuth`, owner-derived, no service
+// actor. Unconfigured deployments (no model credential) answer 503 from the
+// route itself rather than failing partway through creation.
+router.use("/", translationRoutes);
+
+// Translation Layer V2 — Verse lifecycle authority (archive / restore / the
+// owner's archived list). D-7 of the V1 report: there was no supported way to
+// remove a Verse at all, so every failed generation and every reroll was
+// permanent. Mounted BEFORE the generic `/:id/...` handlers below so
+// `/verses/archived` is never swallowed by a parameterised route.
+router.use("/", verseLifecycleRoutes);
 
 // Variant Layer Phase 2 — Config Core (owner-only mutation/rollback). Mounted
 // ONLY behind an OFF-by-default rollout flag so it is unreachable in production

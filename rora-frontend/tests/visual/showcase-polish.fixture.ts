@@ -159,6 +159,43 @@ export const WORKS: FixtureWork[] = [
   },
 ];
 
+// The canonical PRODUCTION descriptor. Every work composed since the Resource
+// media closure carries `kind: "resource"` with a RELATIVE backend gate path —
+// never a public object URL. The polish fixtures above all use `legacy_public`,
+// which is why an unresolved gate path could pass every visual gate and still
+// render a broken picture on the live wall. This set exercises the real shape.
+// workId → art key, so the gate route below can serve the same bytes the
+// `legacy_public` set serves directly.
+const GATED_ART: Record<string, string> = {};
+
+export const RESOURCE_WORKS: FixtureWork[] = WORKS.map((work) => {
+  if (work.image.kind !== "legacy_public") return work;
+  GATED_ART[String(work.id)] = String(work.image.src || "").replace(/^.*\/fixture-art\//, "").replace(/\.svg$/, "");
+  return {
+    ...work,
+    image: {
+      kind: "resource",
+      src: `/verses/${SHOWCASE_VERSE_ID}/showcase/works/${work.id}/image`,
+      width: work.image.width,
+      height: work.image.height,
+    },
+  };
+});
+
+// A wall with works but no lead record — the "no Featured, ordinary works exist"
+// posture, which must not reserve a hero-sized void.
+export const UNFEATURED_WORKS: FixtureWork[] = WORKS.map((work) => ({
+  ...work,
+  showcase: { ...work.showcase, featured: false },
+}));
+
+// Works that carry no series name at all — the zero-Series posture with a
+// non-empty collection.
+export const UNGROUPED_WORKS: FixtureWork[] = WORKS.map((work) => ({
+  ...work,
+  showcase: { ...work.showcase, series: "" },
+}));
+
 // A portrait Featured hero — proves the hero crops without distortion when the
 // lead work is taller than it is wide.
 export const PORTRAIT_FEATURED: FixtureWork[] = WORKS.map((work, index) =>
@@ -204,6 +241,48 @@ export interface MockOpts {
   /** false → every setup task done, so the onboarding strip is not rendered. */
   onboarding?: boolean;
   statement?: string;
+  /**
+   * Live identity overrides, added for Translation Layer V2 evidence: the gate
+   * screenshots must show the GENERATED wall's own name and artist, not the
+   * fixture's "Atelier North" / "Mara Vale". Optional, so every existing caller
+   * is unchanged.
+   */
+  verseTitle?: string;
+  wallTitle?: string;
+  artistDisplayName?: string;
+  /**
+   * The applied Design Studio presentation this Verse projects
+   * (`recipeState.presentation.surfaces`). Absent means UNBOUND, which is what
+   * a Showcase without an exact frozen contract binding looks like — the recipe
+   * emits no `--swz-*` and renders its accepted literals untouched. The Reader
+   * fixture has carried this since DS-R5; Showcase did not, which is why three
+   * differently-dressed generated galleries all rendered the same shell.
+   */
+  presentationSurfaces?: Record<string, Record<string, unknown>> | null;
+  /** Mount the genuinely anonymous public wall (`/showcase/:slug`) instead. */
+  anonymous?: boolean;
+  /**
+   * Force the projected `summary.workCount` away from the served page. The one
+   * honest use is the WITHHELD posture: identity and counts project safely while
+   * no work is open to this viewer.
+   */
+  summaryWorkCount?: number;
+  /** Fail the collection load — a recoverable error, a denial, or a fatal state. */
+  loadFails?: { status: number; error?: string; code?: string };
+  /** Never answer the collection load, so the layout stays in its loading state. */
+  hangLoad?: boolean;
+  /** Fail the Resource listing, so the materials index shows its error posture. */
+  resourcesFail?: boolean;
+  /**
+   * Answer a SERIES-filtered collection request with no works while the wall
+   * summary still lists that series. This is the genuine filtered-empty posture:
+   * the facet is real, so the surface sends it, and the page it gets back is
+   * empty. Filtering on a series the summary never listed is not the same thing —
+   * the surface sends no filter at all and the whole collection comes back.
+   */
+  emptyFilter?: boolean;
+  /** Absent artist biography and avatar — the composed-absence provenance path. */
+  artistBio?: string | null;
 }
 
 function runtimeWork(work: FixtureWork) {
@@ -234,20 +313,21 @@ function showcaseRuntime(opts: MockOpts, works: FixtureWork[]) {
     recipeInstanceId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
     ...(opts.layoutKey === undefined ? {} : { layoutKey: opts.layoutKey }),
     identity: {
-      verseTitle: "Atelier North",
-      title: "Atelier North",
+      verseTitle: opts.verseTitle ?? "Atelier North",
+      title: opts.wallTitle ?? opts.verseTitle ?? "Atelier North",
       statement: opts.statement ?? "Paintings and works on paper from a coastal studio.",
       recipeLabel: "Showcase Wall",
       surfaceLabel: "The Wall",
       materialsLabel: "Studio Materials",
       artist: {
-        subaccountId: "9601", displayName: "Mara Vale", avatar: null,
-        bio: "Painter working between the studio and the shoreline.", links: [],
+        subaccountId: "9601", displayName: opts.artistDisplayName ?? "Mara Vale", avatar: null,
+        bio: opts.artistBio === undefined ? "Painter working between the studio and the shoreline." : opts.artistBio,
+        links: [],
       },
     },
     summary: {
       countKind: "exact",
-      workCount: works.length,
+      workCount: opts.summaryWorkCount ?? works.length,
       featuredWorkId: featured ? String(featured.id) : null,
       featuredOverflow: 0,
       series: [...seriesCounts.entries()].map(([series, count]) => ({ series, count })),
@@ -327,6 +407,11 @@ export async function mockShowcaseApi(page: Page, opts: MockOpts, log?: RequestL
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ recipe_state: {
         setup_tasks: [], reads: [], latest_message_at: [], pins: [], dismissed_suggestions: [],
         ...(opts.layoutKey === undefined ? {} : { layoutKey: opts.layoutKey }),
+        ...(opts.presentationSurfaces === undefined
+          ? {}
+          : { presentation: opts.presentationSurfaces === null
+            ? null
+            : { surfaces: opts.presentationSurfaces } }),
       } }) });
     }
     if (p === `/verses/${SHOWCASE_VERSE_ID}/members`) {
@@ -341,9 +426,54 @@ export async function mockShowcaseApi(page: Page, opts: MockOpts, log?: RequestL
         }),
       });
     }
+    // ── the genuinely anonymous public wall ──
+    // One call carries identity, summary, capabilities, viewer, layout and the
+    // first page of PUBLIC works. Declared before the authenticated matchers for
+    // the same reason the router declares it first.
+    if (p.includes("/showcase/public/") && p.endsWith("/wall")) {
+      if (opts.hangLoad) return new Promise(() => {});
+      if (opts.loadFails) {
+        return route.fulfill({
+          status: opts.loadFails.status, contentType: "application/json",
+          body: JSON.stringify({ ok: false, error: opts.loadFails.error || "Denied.", code: opts.loadFails.code }),
+        });
+      }
+      const runtime = showcaseRuntime(opts, works);
+      return route.fulfill({
+        status: 200, contentType: "application/json",
+        body: JSON.stringify({
+          ok: true, verseSlug: SHOWCASE_SLUG,
+          identity: runtime.identity, summary: runtime.summary,
+          capabilities: { canPublishWorks: false, canEditWorks: false, canFeatureWorks: false,
+            canEditWallIdentity: false, canManageMaterials: false, canCompleteSetup: false, canShare: true },
+          viewer: { scope: "public", subaccountId: null },
+          presentation: null, layoutKey: opts.layoutKey ?? null,
+          works: works.map(runtimeWork), nextCursor: null,
+        }),
+      });
+    }
     if (p.includes("/showcase/runtime")) {
+      if (opts.hangLoad) return new Promise(() => {});
+      if (opts.loadFails) {
+        return route.fulfill({
+          status: opts.loadFails.status, contentType: "application/json",
+          body: JSON.stringify({ ok: false, error: opts.loadFails.error || "Denied.", code: opts.loadFails.code }),
+        });
+      }
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, runtime: showcaseRuntime(opts, works) }) });
     }
+    // ── the Resource-owned image GATE ──
+    // Declared before the generic `/showcase/works` matcher, which would
+    // otherwise answer this with JSON. The real gate 302s to a short-lived
+    // object URL; serving the bytes directly proves the same thing here — the
+    // descriptor's path must have resolved to a reachable origin.
+    const imageMatch = p.match(/\/works\/(\d+)\/image$/);
+    if (imageMatch) {
+      const spec = ART[GATED_ART[imageMatch[1]] || ""];
+      if (!spec) return route.fulfill({ status: 404, body: "" });
+      return route.fulfill({ status: 200, contentType: "image/svg+xml", body: artSvg(spec) });
+    }
+
     // ── Work views ──
     const viewMatch = p.match(/\/showcase\/works\/(\d+)\/view$/);
     if (viewMatch) {
@@ -399,8 +529,17 @@ export async function mockShowcaseApi(page: Page, opts: MockOpts, log?: RequestL
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, work: runtimeWork(found) }) });
     }
     if (p.includes("/showcase/works")) {
+      if (opts.hangLoad) return new Promise(() => {});
+      if (opts.loadFails) {
+        return route.fulfill({
+          status: opts.loadFails.status, contentType: "application/json",
+          body: JSON.stringify({ ok: false, error: opts.loadFails.error || "Denied.", code: opts.loadFails.code }),
+        });
+      }
       const series = url.searchParams.get("series");
-      const shown = series ? works.filter((w) => w.showcase.series === series) : works;
+      const shown = series
+        ? (opts.emptyFilter ? [] : works.filter((w) => w.showcase.series === series))
+        : works;
       return route.fulfill({
         status: 200, contentType: "application/json",
         body: JSON.stringify({ ok: true, works: shown.map(runtimeWork), nextCursor: null, meta: { loaded: shown.length, pageSize: 24, series } }),
@@ -409,6 +548,9 @@ export async function mockShowcaseApi(page: Page, opts: MockOpts, log?: RequestL
     if (p.includes("/resources")) {
       if (p.endsWith("/access")) {
         return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, access: { url: "https://example.com/press" } }) });
+      }
+      if (opts.resourcesFail) {
+        return route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ ok: false, error: "Could not load materials." }) });
       }
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, resources, viewer: { viewerCanManage: opts.role === "owner" } }) });
     }
@@ -433,8 +575,21 @@ export async function openShowcase(
   await mockAuthenticatedApi(page);
   await mockFixtureArt(page);
   await mockShowcaseApi(page, opts, log);
-  await page.goto(`/verse/${SHOWCASE_SLUG}/feed${query}`);
+  await page.goto(opts.anonymous ? `/showcase/${SHOWCASE_SLUG}${query}` : `/verse/${SHOWCASE_SLUG}/feed${query}`);
+  // A HELD load can never reach `networkidle` — the whole point is that one
+  // request stays open — so its readiness contract is the mounted surface alone.
+  if (opts.hangLoad) {
+    await page.locator(".sw").first().waitFor({ state: "visible" });
+    await page.locator("[data-showcase-layout-root]").waitFor({ state: "visible" });
+    return;
+  }
   await waitForAppReady(page, ".sw");
+  // A failed collection load never reaches a resolved surface either. `.sw` plus
+  // the root is the whole readiness contract for that posture.
+  if (opts.loadFails) {
+    await page.locator("[data-showcase-layout-root]").waitFor({ state: "visible" });
+    return;
+  }
   // `.sw` mounts before the runtime projection lands, and every capability-driven
   // control (the action island, the record grid) appears only afterwards. Wait for
   // the resolved surface, or a measurement taken under load reads a wall that has
@@ -458,7 +613,10 @@ export async function openShowcase(
   // control is the readiness signal in every case.
   const expectsWorks = (opts.works ?? WORKS).length > 0;
   if (expectsWorks) await page.locator(".sw-frame").first().waitFor({ state: "visible" });
-  await page.getByRole("button", { name: "Share wall" }).first().waitFor({ state: "visible" });
+  else await page.locator('[data-role="collection-empty"]').first().waitFor({ state: "visible" });
+  if (expectsWorks) {
+    await page.getByRole("button", { name: "Share wall" }).first().waitFor({ state: "visible" });
+  }
 }
 
 // ── shared probes ──────────────────────────────────────────────────────────

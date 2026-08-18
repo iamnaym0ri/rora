@@ -10,6 +10,7 @@ import * as sharedModels from "../shared/sharedModels.js";
 import { moderateVerseProfile } from "../moderationArch/moderationHooks.js";
 import { logger } from "../shared/logger.js";
 import { selectVerseBoundSubaccountIds } from "./services/channelHubChatAuthority.js";
+import { TERMINAL_STATUS_IN_LIST } from "./lifecycle/verseLifecycleStatus.js";
 
 const requireCjs = createRequire(import.meta.url);
 const recipeCreationPolicy = requireCjs("./templateCompiler/recipeCreationPolicy.cjs");
@@ -446,10 +447,15 @@ export async function fetchSubAccountUser(userId, verseType, verseId) {
 export async function resolveVerseIdByName(verseName) {
   const rawName = String(verseName || "").trim();
   const lookupName = rawName.toLowerCase() === "aesthetic" ? "aesthetics" : rawName;
+  // A3: slug resolution is a ROUTING path — an archived or discarded Verse must
+  // not resolve to an id. This is distinct from `fetchVerseBySlug`, which answers
+  // "is this slug taken" for uniqueness and must therefore still see terminal
+  // rows (their slugs remain reserved).
   const { data, error } = await supabase
     .from("verses")
     .select("verse_id")
     .eq("slug", lookupName)
+    .not("status", "in", TERMINAL_STATUS_IN_LIST)
     .single();
 
   if (error) {
@@ -2999,16 +3005,37 @@ export async function createVerseWithRecipeInstance({
   return data || null;
 }
 
-export async function fetchVerseById(verseId) {
-  const { data, error } = await supabase
+// A0/A3 (Translation Layer V2): the single chokepoint that makes an archived or
+// discarded Verse non-resolvable. ~25 call sites read a Verse through here —
+// including all three recipe runtime authorities (`resolveReaderRuntimeAuthority`,
+// `resolveShowcaseRuntimeAuthority`, `resolvePublicShowcaseContext`), the shared
+// `_userCanReadVerse` gate behind eight handlers, moderation, and invite preview.
+// Filtering HERE covers every one of them without editing a recipe runtime file.
+//
+// TERMINAL statuses only. The ID-first birth statuses (`provisioning`/`failed`)
+// are deliberately NOT filtered: `createVerseInstance` reads back its own
+// `provisioning` row immediately after the create RPC, and the entry/list gates
+// already exclude them by their own rules.
+//
+// `includeTerminal: true` is the explicit opt-in for the paths that must see a
+// terminal Verse — the lifecycle authority (which has to load an archived Verse
+// in order to restore it) and nothing else by default.
+export async function fetchVerseById(verseId, { includeTerminal = false } = {}) {
+  let req = supabase
     .from("verses")
     .select("*")
-    .eq("verse_id", verseId)
-    .maybeSingle();
+    .eq("verse_id", verseId);
+  if (!includeTerminal) req = req.not("status", "in", TERMINAL_STATUS_IN_LIST);
+  const { data, error } = await req.maybeSingle();
   if (error) throw error;
   return data;
 }
 
+// Slug UNIQUENESS, not routing. A terminal Verse keeps its slug reserved — the
+// row is still there and the unique index still applies — so this read must see
+// archived/discarded rows or a generation would happily plan a slug that then
+// fails at insert. `resolveVerseIdByName` is the routing counterpart and DOES
+// exclude terminal rows.
 export async function fetchVerseBySlug(slug) {
   const { data, error } = await supabase
     .from("verses")
@@ -3151,7 +3178,7 @@ export async function fetchDiscoverUserVerses({ query, templateKey, limit = 30 }
     .from("verses")
     .select("verse_id, slug, template_key, visibility, status, builder_config, compiled_payload, is_predefined")
     .not("visibility", "eq", "private")
-    .not("status", "in", '("archived","deleted","removed","provisioning","failed")')
+    .not("status", "in", `(${TERMINAL_STATUS_IN_LIST.slice(1, -1)},"provisioning","failed")`)
     .order("verse_id", { ascending: false })
     .limit(Math.max(1, Math.min(Number(limit) || 30, 60)));
 
@@ -3218,6 +3245,42 @@ export async function setVerseStatus(verseId, status) {
     .single();
   if (error) throw error;
   return data;
+}
+
+// A3: the owner's archived list. `get_my_verses` is a database function that
+// hard-filters `status = 'active'` for owned AND joined rows, so the restorable
+// list cannot come from the RPC without a migration — and no migration was
+// authorised. This is a plain owner-scoped read of the same table instead.
+//
+// Owner-scoped by `owner_user_id` at the query, never by a caller-supplied
+// filter, and it returns ONLY the statuses asked for — `discarded` is never
+// passed by the lifecycle authority, so a discarded Verse cannot appear here.
+export async function fetchOwnedVersesByStatus(ownerUserId, statuses = []) {
+  const list = (Array.isArray(statuses) ? statuses : [])
+    .map((s) => String(s || "").trim().toLowerCase())
+    .filter(Boolean);
+  if (!Number.isFinite(Number(ownerUserId)) || Number(ownerUserId) <= 0) return [];
+  if (list.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from("verses")
+    .select("verse_id, slug, template_key, visibility, status, builder_config, compiled_payload")
+    .eq("owner_user_id", Number(ownerUserId))
+    .in("status", list)
+    .order("verse_id", { ascending: false })
+    .limit(200);
+  if (error) throw error;
+
+  return (data || []).map((row) => ({
+    verse_id: Number(row.verse_id),
+    slug: row.slug,
+    name: row.compiled_payload?.name || row.builder_config?.name || row.slug,
+    template_key: row.template_key,
+    visibility: row.visibility,
+    status: row.status,
+    tagline: row.builder_config?.tagline || null,
+    recipe_key: row.compiled_payload?.manifest?.recipe?.key || null,
+  }));
 }
 
 export async function insertVerseInvite(row) {

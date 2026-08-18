@@ -8,6 +8,7 @@ import SettingsErrorBanner from "../settings/components/SettingsErrorBanner.jsx"
 import SettingsFooterBar from "../settings/components/SettingsFooterBar.jsx";
 import BlocksSection from "./components/BlocksSection.jsx";
 import LeaveVerseModal from "./components/LeaveVerseModal.jsx";
+import OwnedVerseLifecycleSection from "./components/OwnedVerseLifecycleSection.jsx";
 import { toastApiError } from "./components/SettingsToastErrors.jsx";
 import VerseJoinedManager from "./components/VerseJoinedManager.jsx";
 import VerseOverridesSection from "./components/VerseOverridesSection.jsx";
@@ -16,6 +17,7 @@ import VerseSettingsRail from "./components/VerseSettingsRail.jsx";
 import VerseSystemSection from "./components/VerseSystemSection.jsx";
 import useBlocks from "./hooks/useBlocks.js";
 import useJoinedVerseList from "./hooks/useJoinedVerseList.js";
+import useOwnedVerseLifecycle from "./hooks/useOwnedVerseLifecycle.js";
 import useVerseRootSettings from "./hooks/useVerseRootSettings.js";
 import LoadingState from "../../components/LoadingState.jsx";
 import {
@@ -33,6 +35,14 @@ const OVERRIDES_SECTION = {
 const JOINED_SECTION = {
   key: "joined-manager",
   label: "Joined Manager",
+};
+
+// Translation Layer V2 / A4 — owner archive + restore. Placed here because this
+// is where Verse settings already live; it is deliberately not a new surface and
+// not the Command Panel.
+const LIFECYCLE_SECTION = {
+  key: "verse-lifecycle",
+  label: "Your Verses",
 };
 
 const BLOCKS_SECTION = {
@@ -136,6 +146,16 @@ export default function VerseSettingsPage() {
     reload: reloadJoined,
   } = useJoinedVerseList();
   const {
+    loading: lifecycleLoading,
+    error: lifecycleError,
+    ownedRows,
+    archivedRows,
+    busyVerseId,
+    archiveVerse,
+    restoreVerse,
+    reload: reloadLifecycle,
+  } = useOwnedVerseLifecycle();
+  const {
     loading: blocksLoading,
     loadError: blocksLoadError,
     blocks,
@@ -154,6 +174,7 @@ export default function VerseSettingsPage() {
     () => [
       ...VERSE_SYSTEM_GROUPS.map((group) => ({ key: group.key, label: group.label })),
       OVERRIDES_SECTION,
+      LIFECYCLE_SECTION,
       JOINED_SECTION,
       BLOCKS_SECTION,
     ],
@@ -163,6 +184,7 @@ export default function VerseSettingsPage() {
   const [activeSection, setActiveSection] = useState(sections[0]?.key || "data");
   const sectionRefs = useRef(new Map());
   const [leaveTarget, setLeaveTarget] = useState(null);
+  const [archiveConfirmId, setArchiveConfirmId] = useState(null);
   const [leavingBusy, setLeavingBusy] = useState(false);
   const [backerBadgeLoading, setBackerBadgeLoading] = useState(false);
   const [backerBadgeError, setBackerBadgeError] = useState("");
@@ -286,6 +308,25 @@ export default function VerseSettingsPage() {
     }
   }, [leaveVerse, loadBackerBadgeRows, reload, reloadJoined]);
 
+  const handleArchiveVerse = useCallback(async (row) => {
+    try {
+      await archiveVerse(row.verseId);
+      setArchiveConfirmId(null);
+      toast.success(`${row.name} archived`);
+    } catch (error) {
+      toastApiError(error, "Failed to archive this Verse.");
+    }
+  }, [archiveVerse]);
+
+  const handleRestoreVerse = useCallback(async (row) => {
+    try {
+      await restoreVerse(row.verseId);
+      toast.success(`${row.name} restored`);
+    } catch (error) {
+      toastApiError(error, "Failed to restore this Verse.");
+    }
+  }, [restoreVerse]);
+
   const handleAddBlock = useCallback(async (targetUserId) => {
     try {
       const ok = await addBlock(targetUserId);
@@ -396,6 +437,14 @@ export default function VerseSettingsPage() {
         <strong>{joinedRows.length}</strong>
       </p>
       <p>
+        <span>Verses you own</span>
+        <strong>{ownedRows.length}</strong>
+      </p>
+      <p>
+        <span>Archived</span>
+        <strong>{archivedRows.length}</strong>
+      </p>
+      <p>
         <span>Blocked users</span>
         <strong>{blocks.length}</strong>
       </p>
@@ -457,6 +506,23 @@ export default function VerseSettingsPage() {
           onResetOverride={resetOverrideForVerse}
           allowReset
           registerSectionRef={registerSectionRef}
+        />
+
+        <OwnedVerseLifecycleSection
+          sectionKey={LIFECYCLE_SECTION.key}
+          title={LIFECYCLE_SECTION.label}
+          innerRef={(node) => registerSectionRef(LIFECYCLE_SECTION.key, node)}
+          loading={lifecycleLoading}
+          error={lifecycleError}
+          ownedRows={ownedRows}
+          archivedRows={archivedRows}
+          busyVerseId={busyVerseId}
+          confirmingVerseId={archiveConfirmId}
+          onRequestArchive={(row) => setArchiveConfirmId(row.verseId)}
+          onCancelArchive={() => setArchiveConfirmId(null)}
+          onConfirmArchive={(row) => { void handleArchiveVerse(row); }}
+          onRestore={(row) => { void handleRestoreVerse(row); }}
+          onRetry={reloadLifecycle}
         />
 
         <VerseJoinedManager

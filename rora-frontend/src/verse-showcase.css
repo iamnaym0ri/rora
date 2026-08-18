@@ -931,6 +931,84 @@
 .sw-empty p { font-family: var(--serif); font-size: 15px; color: var(--dim); max-width: 46ch; margin: 0 auto 18px; line-height: 1.55; font-weight: 300; }
 .sw-empty .acts { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; }
 
+/* ── Home Rail first run: a prepared route awaiting its first stop ─────────
+ * Canonical owns this composition. It deliberately does not reuse the generic
+ * `.sw-empty` panel or either alternative layout's architecture. */
+.sw .sw-home-first {
+  display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr);
+  gap: clamp(28px, 4vw, 58px); align-items: center; padding: clamp(30px, 5vw, 66px);
+  border-top: 1px solid var(--lineS); border-bottom: 1px solid var(--lineS);
+  background: color-mix(in srgb, var(--panel) 74%, transparent);
+}
+.sw .sw-home-first-copy .lbl {
+  margin: 0; color: var(--faint); font: 9px/1.5 var(--mono); letter-spacing: .2em; text-transform: uppercase;
+}
+.sw .sw-home-first-copy h2 {
+  max-width: 15ch; margin: 12px 0 14px; color: var(--tx);
+  font: 500 clamp(34px, 4.2vw, 58px)/.98 var(--gal); letter-spacing: -.025em;
+}
+.sw .sw-home-first-copy > p:not(.lbl) {
+  max-width: 45ch; margin: 0 0 24px; color: var(--dim); font: 300 15.5px/1.62 var(--serif);
+}
+.sw .sw-home-first-copy .sw-btn.primary { min-height: 44px; color: var(--wall); }
+.sw .sw-home-first-rail {
+  position: relative; min-width: 0; display: grid; gap: 12px; padding: 22px 0;
+}
+.sw .sw-home-first-rail > .line {
+  position: absolute; left: 22px; top: 0; bottom: 0; width: 1px;
+  background: linear-gradient(180deg, transparent, var(--lineS) 10%, var(--lineS) 90%, transparent);
+}
+.sw .sw-home-first-rail .stop {
+  position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr);
+  gap: 4px 16px; min-height: 82px; padding: 16px 18px 16px 0;
+  border: 1px solid var(--line); border-left: 0; background: var(--wall);
+}
+.sw .sw-home-first-rail .stop::before {
+  content: ""; position: absolute; left: 18px; top: 50%; width: 9px; height: 9px;
+  border: 1px solid var(--lineS); border-radius: 50%; background: var(--wall); transform: translateY(-50%);
+}
+.sw .sw-home-first-rail .no {
+  grid-row: 1 / 3; align-self: center; text-align: right; color: var(--faint);
+  font: 9px/1 var(--mono); letter-spacing: .1em;
+}
+.sw .sw-home-first-rail b { color: var(--tx); font: 500 19px/1.15 var(--disp); }
+.sw .sw-home-first-rail .stop > span:last-child { color: var(--faint); font: 9px/1.4 var(--mono); letter-spacing: .09em; text-transform: uppercase; }
+@media (max-width: 760px) {
+  .sw .sw-home-first { grid-template-columns: minmax(0, 1fr); padding: 28px 20px 34px; }
+  .sw .sw-home-first-copy h2 { font-size: clamp(34px, 10vw, 48px); }
+  .sw .sw-home-first-rail .stop { min-height: 72px; }
+}
+
+/* ── the shared SEMANTIC empty board (alternative layouts) ─────────────────
+ * Structure and ink only: a state label, one heading, one sentence, an optional
+ * mono note and up to two actions. It deliberately owns no border, no
+ * background, no radius and no alignment, because those are exactly where the
+ * Promenade and the Cabinet must differ — each root skins it through `.sp-eb` /
+ * `.sc-eb` and supplies its own architecture beside it. The canonical
+ * `.sw-empty` panel above is untouched and still owns the Home Rail. */
+.sw .sw-eb { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.sw .sw-eb .say { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sw .sw-eb .lbl { margin: 0; color: var(--faint); font: 9px/1.4 var(--mono);
+  letter-spacing: .2em; text-transform: uppercase; }
+.sw .sw-eb .h { margin: 0; overflow-wrap: break-word; }
+.sw .sw-eb .h:focus-visible { outline: var(--sw-focus-w) solid var(--sw-focus); outline-offset: 5px; }
+.sw .sw-eb .p { margin: 0; max-width: 50ch; color: var(--dim); font: 300 15px/1.6 var(--serif); }
+.sw .sw-eb .note { margin: 0; max-width: 52ch; color: var(--faint); font: 9.5px/1.7 var(--mono);
+  letter-spacing: .1em; text-transform: uppercase; }
+.sw .sw-eb .acts { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+/* POLARITY. Two shared controls are painted with literals that only work on this
+ * recipe's default graphite:
+ *   `.sw-btn.primary` prints `#161616` on `--chalk`, and `--chalk` aliases
+ *   `--swz-wall-ink` — so a LIGHT preset gives it a dark fill and dark ink;
+ *   `.sw-alink` is a fixed `--slate`, which reads ~2.3:1 on a light canvas.
+ * The empty board's action is the one thing on an empty page that must stay
+ * legible, so both are re-derived from roles HERE. The scope is `.sw-eb`, which
+ * only the two alternative roots render, so canonical Home Rail output is
+ * untouched — the same defect in canonical is recorded as a separate finding. */
+.sw .sw-eb .acts .sw-btn.primary { color: var(--wall); }
+.sw .sw-eb .acts .second { color: var(--tx); border-color: var(--lineS); }
+.sw .sw-eb .acts .second:hover { border-color: var(--tx); }
+
 /* warning */
 .sw-warn { display: flex; gap: 9px; align-items: flex-start; font-size: 12.5px; padding: 11px 13px; border-radius: 10px; border: 1px solid rgba(202,161,78,0.34); background: var(--warnSoft); color: var(--tx); }
 .sw-warn .wi { color: var(--warn); flex: none; }
@@ -999,9 +1077,17 @@
 
 @media (pointer: coarse) {
   .sw :is(.sw-btn,.sw-ghostbtn,.sw-wv-back,.sw-alink,.sw-set,.sw-ref,.sw-setup-pill,
+          .sw-eb .acts button,
           .sp-rooms-button,.sp-phone-rooms,.sp-mark,.sp-trail-room,.sp-tool,
           .sc-index-trigger,.sc-index-content button,.sc-index-row,.sc-strip button,.sc-prov-artist) { min-height: 44px; }
   .sw :is(.sw-iconbtn,.sw-hang-rail .hd .x) { min-width: 44px; min-height: 44px; }
+  /* Setup tasks measure 42px. The Promenade never shows them on a compact band —
+     it collapses setup to `.sw-setup-pill`, which is already on this list — but
+     the Cabinet's setup slot renders the full band at every width, so its tasks
+     fall 2px under the floor. Scoped to the two alternative roots: the canonical
+     Home Rail's own `.sw-hang-rail` tasks are recorded as a separate finding
+     rather than changed here. */
+  .sw :is(.sp-root,.sc-root) .sw-task { min-height: 44px; }
 }
 
 /* mobile bottom nav (hidden until phone) */

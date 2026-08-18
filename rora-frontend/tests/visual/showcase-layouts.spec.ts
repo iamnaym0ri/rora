@@ -5,7 +5,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
-import { openShowcase } from "./showcase-polish.fixture";
+import {
+  openShowcase, RESOURCE_WORKS, UNFEATURED_WORKS, UNGROUPED_WORKS,
+} from "./showcase-polish.fixture";
 
 const EVIDENCE_DIR = path.resolve(
   path.dirname(new URL(import.meta.url).pathname),
@@ -323,6 +325,215 @@ for (const [name, id, identity] of [
       await expect(page.locator("[data-showcase-destination-heading]")).toHaveCount(1);
       await expect(page.locator('[data-role="collection-empty"]')).toBeVisible();
     }
+  });
+}
+
+// ── EMPTY-STATE SYSTEM ──────────────────────────────────────────────────────
+// The absence postures are part of the feature, so they carry the same floors as
+// the populated ones: layout identity survives, the five conditions never share
+// a message, an unauthorized viewer is offered nothing, and the one authorized
+// action stays reachable.
+
+const EMPTY_ARCHITECTURE = {
+  [LAYOUT.PROMENADE]: '[data-role="prepared-hall"], [data-role="promenade-vacant"]',
+  [LAYOUT.CABINET]: '[data-role="empty-sheet"]',
+} as const;
+
+for (const [name, id] of [["promenade", LAYOUT.PROMENADE], ["cabinet", LAYOUT.CABINET]] as const) {
+  test(`${name} composes its own architecture on an empty wall at every target`, async ({ page }) => {
+    for (const target of TARGETS) {
+      await openShowcase(page, target, { role: "owner", onboarding: false, works: [], resources: [], layoutKey: id });
+      // the layout's OWN empty architecture, not a shared panel
+      await expect(page.locator(EMPTY_ARCHITECTURE[id]).first()).toBeVisible();
+      // the canonical dashed board is superseded inside these roots
+      const dashed = await page.locator(".sw-eb, .sw-empty").evaluateAll((nodes) =>
+        nodes.filter((node) => getComputedStyle(node).borderTopStyle === "dashed").length);
+      expect(dashed, `${name} @${target.name} still renders a dashed empty panel`).toBe(0);
+      // identity, geometry and scroll ownership are unchanged by absence
+      const measured = await geometry(page);
+      record({ kind: "empty-geometry", layout: id, target: target.name, ...measured });
+      expect(measured.docScroll).toBeLessThanOrEqual(measured.docClient + 1);
+      expect(measured.scrollOwners).toBe(1);
+      expect(measured.mains).toBe(1);
+      expect(measured.unbounded).toEqual([]);
+      expect(measured.clipped).toEqual([]);
+      expect(measured.ownerOverflowY).toBe("auto");
+      // the one authorized action, above the fold, exactly once in the board
+      const primary = page.locator('[data-role="collection-empty"] .sw-btn.primary');
+      await expect(primary).toHaveCount(1);
+      const box = await primary.boundingBox();
+      expect(box, `${name} @${target.name} has no primary action box`).not.toBeNull();
+      expect(Math.round((box?.y || 0) + (box?.height || 0)),
+        `${name} primary action below the fold @${target.name}`).toBeLessThanOrEqual(target.height);
+      expect(Math.round(box?.height || 0)).toBeGreaterThanOrEqual(40);
+    }
+  });
+
+  test(`${name} gives a member no owner action on an empty wall`, async ({ page }) => {
+    for (const target of [TARGETS[0], TARGETS[3], TARGETS[4]]) {
+      await openShowcase(page, target, { role: "member", works: [], resources: [], layoutKey: id });
+      await expect(page.locator(EMPTY_ARCHITECTURE[id]).first()).toBeVisible();
+      await expect(page.locator('[data-role="collection-empty"]')).toBeVisible();
+      // no create path, no setup surface, and nothing disabled sitting in the way
+      await expect(page.locator('[data-role="collection-empty"] .sw-btn.primary')).toHaveCount(0);
+      await expect(page.locator('[data-role="showcase-setup"]')).toHaveCount(0);
+      await expect(page.getByRole("button", { name: /New work|Hang the first work|Add the first record/ })).toHaveCount(0);
+      const disabled = await page.locator(".sw button[disabled]").count();
+      expect(disabled, `${name} shows a disabled ghost control to a member @${target.name}`).toBe(0);
+    }
+  });
+
+  // The filtered posture is reached the way a viewer reaches it: through the
+  // layout's own facet control. Entering `?series=` in the URL does NOT filter —
+  // the initial collection load sends no series param — so a URL-only setup would
+  // silently exercise the populated path instead.
+  const selectSeriesFacet = async (page: Page) => {
+    const control = id === LAYOUT.PROMENADE
+      ? page.locator(".sp-chiprow .sw-set").filter({ hasText: "Tidewrack" })
+      : page.locator(".sc-index .sc-facet, .sc-index-sheet .sc-facet").filter({ hasText: "Tidewrack" });
+    await control.first().click();
+  };
+
+  test(`${name} distinguishes empty, filtered and withheld`, async ({ page }) => {
+    const said: Record<string, string> = {};
+    for (const [state, opts, query] of [
+      ["empty", { role: "owner", onboarding: false, works: [], resources: [] }, ""],
+      ["filtered", { role: "owner", onboarding: false, emptyFilter: true }, "?sw=works"],
+      ["withheld", { role: "member", works: [], resources: [], summaryWorkCount: 6 }, ""],
+    ] as const) {
+      await openShowcase(page, TARGETS[0], { ...opts, layoutKey: id }, query);
+      if (state === "filtered") await selectSeriesFacet(page);
+      const board = page.locator('[data-role="collection-empty"]').first();
+      await expect(board).toHaveAttribute("data-empty-state", state);
+      said[state] = ((await board.locator("h2, h3").first().textContent()) || "").trim();
+    }
+    record({ kind: "empty-copy", layout: id, said });
+    expect(new Set(Object.values(said)).size, `${name} reuses one message across states`).toBe(3);
+  });
+
+  test(`${name} clears a filtered-empty facet and restores focus`, async ({ page }) => {
+    await openShowcase(page, TARGETS[0], { role: "owner", onboarding: false, emptyFilter: true, layoutKey: id }, "?sw=works");
+    await selectSeriesFacet(page);
+    // the active facet stays named outside any sheet, and the clear is one tap
+    await expect(page.locator('[data-role="active-facet"], .sc-sortline .active').first()).toBeVisible();
+    const clear = page.locator('[data-focus-key="empty-clear"]');
+    await expect(clear).toHaveCount(1);
+    await clear.click();
+    // the collection comes back over the network, so focus is restored on the
+    // frame after that commit — check it once the branch has actually flipped
+    await expect(page.locator("[data-work-id]").first()).toBeVisible();
+    await expect(page.locator('[data-role="collection-empty"]')).toHaveCount(0);
+    const focused = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      if (!el) return "";
+      return `${el.className}|${el.hasAttribute("data-showcase-destination-heading") ? "heading" : ""}`;
+    });
+    expect(focused).toMatch(/sw-set|sc-facet|heading/);
+  });
+
+  test(`${name} keeps a lead-less wall composed without an empty hero`, async ({ page }) => {
+    await openShowcase(page, TARGETS[0], { role: "owner", onboarding: false, works: UNFEATURED_WORKS, layoutKey: id });
+    // works exist, so this is NOT an empty collection
+    await expect(page.locator('[data-role="collection-empty"]')).toHaveCount(0);
+    await expect(page.locator("[data-work-id]").first()).toBeVisible();
+    const measured = await geometry(page);
+    expect(measured.clipped).toEqual([]);
+    expect(measured.scrollOwners).toBe(1);
+  });
+
+  test(`${name} composes a zero-Series register`, async ({ page }) => {
+    await openShowcase(page, TARGETS[0], { role: "owner", onboarding: false, works: UNGROUPED_WORKS, layoutKey: id }, "?sw=series");
+    await expect(page.locator('[data-role="collection-empty"]')).toBeVisible();
+    await expect(page.locator(EMPTY_ARCHITECTURE[id]).first()).toBeVisible();
+    const measured = await geometry(page);
+    expect(measured.clipped).toEqual([]);
+    expect(measured.docScroll).toBeLessThanOrEqual(measured.docClient + 1);
+  });
+
+  test(`${name} hides its empty architecture from assistive technology`, async ({ page }) => {
+    await openShowcase(page, TARGETS[0], { role: "owner", onboarding: false, works: [], resources: [], layoutKey: id });
+    const exposed = await page.locator(EMPTY_ARCHITECTURE[id]).evaluateAll((nodes) =>
+      nodes.filter((node) => node.getAttribute("aria-hidden") !== "true"
+        && !node.classList.contains("sp-vacant")).length);
+    expect(exposed, "decorative empty architecture must be aria-hidden").toBe(0);
+    const results = await new AxeBuilder({ page }).include(".sw").analyze();
+    const serious = results.violations.filter((violation) => ["serious", "critical"].includes(violation.impact || ""));
+    record({ kind: "axe-empty", layout: id, violations: serious.map((v) => ({ rule: v.id, count: v.nodes.length })) });
+    expect(serious).toEqual([]);
+  });
+}
+
+// The 44px floor lives behind `@media (pointer: coarse)`, which a default desktop
+// context never matches — so it has to be proven in a touch context or it is not
+// proven at all.
+test.describe("empty states on a coarse pointer", () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  for (const [name, id] of [["promenade", LAYOUT.PROMENADE], ["cabinet", LAYOUT.CABINET]] as const) {
+    test(`${name} keeps every empty-state control at the 44px floor`, async ({ page }) => {
+      expect(await page.evaluate(() => window.matchMedia("(pointer: coarse)").matches),
+        "the touch context must actually match `pointer: coarse`").toBe(true);
+      for (const target of [TARGETS[4], TARGETS[5]]) {
+        for (const query of ["", "?sw=works", "?sw=series"]) {
+          await openShowcase(page, target, { role: "owner", onboarding: true, works: [], resources: [], layoutKey: id }, query);
+          const small = await page.locator(".sw button, .sw a[href]").evaluateAll((nodes) => nodes
+            .filter((node) => {
+              const r = node.getBoundingClientRect();
+              return r.width > 0 && r.height > 0 && r.height < 43.5;
+            })
+            .map((node) => `${node.tagName}.${String(node.className).slice(0, 44)}=${Math.round(node.getBoundingClientRect().height)}`));
+          record({ kind: "coarse-floor", layout: id, target: target.name, query, small });
+          expect(small, `${name} @${target.name}${query} has sub-44px controls`).toEqual([]);
+        }
+      }
+    });
+  }
+});
+
+// The canonical root now owns its own prepared rail. Alternative architecture
+// must still remain isolated from it.
+test("canonical Home Rail keeps its own prepared rail and none of the alternative structure", async ({ page }) => {
+  for (const target of [TARGETS[0], TARGETS[4]]) {
+    await openShowcase(page, target, { role: "owner", onboarding: false, works: [], resources: [], layoutKey: LAYOUT.HOME });
+    await expect(page.locator('[data-showcase-layout-root="home-rail"]')).toHaveCount(1);
+    await expect(page.locator(".sw-home-first")).toBeVisible();
+    await expect(page.locator(".sw-home-first-rail .stop")).toHaveCount(3);
+    await expect(page.locator('[data-role="showcase-setup"]')).toHaveCount(0);
+    // none of the alternative-layout empty structure exists here
+    for (const selector of [
+      ".sp-hall", ".sp-vacant", ".sp-slot", ".sp-eb", ".sp-nofeat",
+      ".sc-sheet", ".sc-empty", ".sc-eb", ".sc-emptyreg",
+    ]) {
+      await expect(page.locator(selector), `${selector} leaked into the canonical root`).toHaveCount(0);
+    }
+    await expect(page.locator(".sw-home-first .sw-btn.primary")).toHaveCount(1);
+  }
+});
+
+// The production media descriptor. Every fixture above serves `legacy_public`,
+// which is resolved against the API base; `resource` carries a RELATIVE gate path
+// that must be resolved the same way or the picture never loads off the dev proxy.
+for (const [name, id] of [
+  ["home rail", LAYOUT.HOME], ["promenade", LAYOUT.PROMENADE], ["cabinet", LAYOUT.CABINET],
+] as const) {
+  test(`${name} renders Resource-owned work media`, async ({ page }) => {
+    await openShowcase(page, TARGETS[0], { role: "owner", onboarding: false, works: RESOURCE_WORKS, layoutKey: id });
+    const images = page.locator(".sw img");
+    await expect(images.first()).toBeVisible();
+    const broken = await images.evaluateAll((nodes) => nodes
+      .filter((node) => {
+        const img = node as HTMLImageElement;
+        return Boolean(img.getAttribute("src")) && img.complete && img.naturalWidth === 0;
+      })
+      .map((node) => (node as HTMLImageElement).getAttribute("src")));
+    record({ kind: "resource-media", layout: id, images: await images.count(), broken });
+    expect(broken, `${name} left a Resource-owned image unresolved`).toEqual([]);
+    // and the src actually points at the API origin, not the app's own
+    const srcs = await images.evaluateAll((nodes) => nodes
+      .map((node) => (node as HTMLImageElement).getAttribute("src") || "")
+      .filter((src) => src.includes("/showcase/works/")));
+    expect(srcs.length).toBeGreaterThan(0);
+    for (const src of srcs) expect(src).toMatch(/^https?:\/\//);
   });
 }
 

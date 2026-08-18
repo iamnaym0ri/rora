@@ -12,18 +12,20 @@
 // into an inspection desk while the index stays exactly where it was.
 import { useMemo, useRef, useState } from "react";
 import {
-  Archive, ArrowRight, File as FileIcon, FileText, Filter, Layers,
+  ArrowRight, File as FileIcon, FileText, Filter,
   Link2, Lock, PencilLine, Plus, Share2, Users, X,
 } from "lucide-react";
 import ShowcaseDialog from "../presentation/ShowcaseDialog.jsx";
 import {
+  showcaseAbsence,
   showcaseAspectRatio,
+  showcaseRefocus,
   showcaseDestinations,
   showcaseStagePhase,
   useShowcaseBands,
   ShowcaseAboutDestination,
   ShowcaseArtwork,
-  ShowcaseCollectionEmpty,
+  ShowcaseEmptyBoard,
   ShowcaseLoadMore,
   ShowcaseMaterialsDestination,
   ShowcaseSetupRegion,
@@ -48,6 +50,112 @@ function yearSpan(works) {
   const years = works.map((work) => work.year).filter(Boolean).sort();
   if (!years.length) return "";
   return years[0] === years[years.length - 1] ? years[0] : `${years[0]}–${years[years.length - 1]}`;
+}
+
+/* ══ THE UNFILLED CATALOGUE SHEET ════════════════════════════════════════════
+ * An empty Cabinet is a catalogue opened before its first accession, not a blank
+ * database. The structure that carries it is the RECORD'S OWN SHAPE drawn
+ * unfilled: the column headings a catalogue carries (its field names, never
+ * data), then ruled record slots whose value cells are explicitly blank. It
+ * invents no accession number, no title, no date, no thumbnail and no filter —
+ * every rule is drawn from the wall's line role, and the whole sheet is hidden
+ * from assistive technology because the honest words sit in the front matter
+ * beside it. */
+const SHEET_COLUMNS = ["Plate", "Record", "Medium", "Year"];
+
+function CabinetSheet({ rules = 3 }) {
+  return (
+    <div className="sc-sheet" data-role="empty-sheet" aria-hidden="true">
+      <div className="sc-sheet-hd">
+        {SHEET_COLUMNS.map((column) => <span key={column}>{column}</span>)}
+      </div>
+      {Array.from({ length: Math.max(1, rules) }, (_, index) => (
+        <div className="sc-sheet-rule" key={index}>
+          <span className="plate" />
+          <span className="lines"><span className="l1" /><span className="l2" /></span>
+          <span className="v">—</span>
+          <span className="v">—</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* The Series register drawn unfilled — the same ruled rows, no fabricated group
+ * names, no thumbnail strip. */
+function CabinetEmptyRegister({ rules = 2 }) {
+  return (
+    <div className="sc-sheet register" data-role="empty-sheet" aria-hidden="true">
+      <div className="sc-sheet-hd"><span>Group</span><span>Works</span><span>Years</span></div>
+      {Array.from({ length: Math.max(1, rules) }, (_, index) => (
+        <div className="sc-sheet-rule row" key={index}>
+          <span className="lines"><span className="l1" /></span>
+          <span className="v">—</span>
+          <span className="v">—</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ══ THE COPY LEDGER ═════════════════════════════════════════════════════════
+ * The Cabinet's own voice — a catalogue, a register, a record. One heading, one
+ * sentence, action labels that name their result, and a different message for
+ * every one of empty / filtered / withheld. Nothing owner-directed reaches a
+ * viewer who is not the owner, and no privacy or moderation reason is named. */
+function firstRecordAction(model) {
+  if (!model.canPublish) return null;
+  return {
+    label: "Add the first record",
+    focusKey: "empty-create",
+    on: () => model.openCompose(null, '[data-focus-key="empty-create"]'),
+  };
+}
+
+function catalogueEmptyCopy(model, absence, onClear) {
+  if (absence === "withheld") {
+    const count = Number(model.stats.works) || 0;
+    return {
+      label: "Catalogue",
+      heading: "These records are not open to you",
+      body: `The catalogue lists ${count} record${count === 1 ? "" : "s"}, and none of them are open at your level of access.`,
+    };
+  }
+  if (absence === "filtered") {
+    const name = model.activeSeriesFacet?.series || model.seriesLabel || "";
+    return {
+      label: "Filtered",
+      heading: "No records under this filter",
+      body: name
+        ? `No record in this catalogue carries the series name “${name}”.`
+        : "No record in this catalogue carries the series name you are filtering by.",
+      action: { label: "Show every record", icon: null, focusKey: "empty-clear", on: onClear },
+    };
+  }
+  if (model.canPublish) {
+    return {
+      label: "Catalogue · no records",
+      heading: "The catalogue is open and empty",
+      body: "Add the first record and the register begins. An image and a title are enough; medium, year and dimensions can be filled in afterwards.",
+      action: firstRecordAction(model),
+    };
+  }
+  return {
+    label: "Catalogue",
+    heading: "Nothing has been accessioned yet",
+    body: "This catalogue is prepared and its front matter is complete, but no record has been published into it.",
+  };
+}
+
+function registerEmptyCopy(model) {
+  return {
+    label: "Series register",
+    heading: "The register has no groups",
+    body: model.canPublish
+      ? "A group is a series name repeated across records — write the same name on two of them and it appears here. There is no group to create."
+      : "No series name is repeated across this catalogue's records yet.",
+    action: model.canPublish && !model.works.length ? firstRecordAction(model) : null,
+  };
 }
 
 /* ── the standing index (and the same body inside the compact sheet) ───────── */
@@ -77,27 +185,31 @@ function CabinetIndex({ model, close = null }) {
         <p className="sc-facetnote">A series is a name repeated on works — a facet, not a folder.</p>
       </section>
 
-      {mediums.length ? (
-        <section>
-          <div className="grp">Medium</div>
+      {/* The Medium and Year registers stay in the index even before anything is
+          recorded in them. Dropping the headings entirely was what left an empty
+          catalogue's index a near-blank column; a stated empty register is front
+          matter, and it fabricates no row. */}
+      <section>
+        <div className="grp">Medium</div>
+        {mediums.length ? (
           <div className="sc-facetlist">
             {mediums.slice(0, 5).map((row) => (
               <div key={row.value} className="sc-index-row"><span>{row.value}</span><span className="n">{row.count}</span></div>
             ))}
           </div>
-        </section>
-      ) : null}
+        ) : <p className="sc-emptyreg">No medium recorded yet</p>}
+      </section>
 
-      {years.length ? (
-        <section>
-          <div className="grp">Year</div>
+      <section>
+        <div className="grp">Year</div>
+        {years.length ? (
           <div className="sc-yearrow">
             {years.slice(0, 6).map((row) => (
               <span key={row.value} className="sc-yearchip">{row.value}<span className="ct">{row.count}</span></span>
             ))}
           </div>
-        </section>
-      ) : null}
+        ) : <p className="sc-emptyreg">No year recorded yet</p>}
+      </section>
 
       {!model.isPublic ? (
         <section>
@@ -244,42 +356,76 @@ function LeadRecord({ model, work }) {
   );
 }
 
-function CabinetCatalogue({ model, heading, blurb, includeLead }) {
+function CabinetCatalogue({ model, heading, blurb, includeLead, stacked = false, phone = false, short = false }) {
   const works = model.sortedWorks;
   const lead = includeLead ? model.featured : null;
   const records = lead ? works.filter((work) => String(work.id) !== String(lead.id)) : works;
+  const absence = showcaseAbsence(model);
+  // The filter is cleared where it was set: the compact filter bar's chip, the
+  // standing index's All-works facet, or the catalogue heading as the fallback.
+  const clearFilter = () => {
+    model.selectSeries(null);
+    showcaseRefocus([
+      ".sc-filterbar .sw-set",
+      '.sc-index .sc-facet[aria-pressed="true"]',
+      ".sc-index .sc-facet",
+      "[data-showcase-destination-heading]",
+    ]);
+  };
   return (
     <div className="sc-pad">
       <header className="sc-cathd">
         <div className="tx">
           <h2 data-showcase-destination-heading tabIndex={-1} className="sc-works-title">{heading}</h2>
-          <p>{blurb}</p>
+          {/* When the catalogue is absent, the empty board's own explanation
+              says everything this blurb says and more. Keeping both pushed the
+              one authorized action below the fold at 320px. */}
+          {absence === "present" ? <p>{blurb}</p> : null}
         </div>
         <span className="sc-sp" />
-        {model.canPublish ? (
+        {/* The masthead already carries the standing New work control. On an
+            absent catalogue the empty board owns the one contextual primary, so
+            this header does not offer a third copy of the same action. */}
+        {model.canPublish && absence === "present" ? (
           <button type="button" className="sw-btn sm" data-focus-key="new-work"
             onClick={() => model.openCompose(null, '[data-focus-key="new-work"]')}><Plus size={14} /> New work</button>
         ) : null}
       </header>
 
-      {model.setup.visible ? <div className="sc-setupslot"><ShowcaseSetupRegion setup={model.setup} /></div> : null}
+      {/* On a SHORT frame the onboarding band collapses to its bounded pill —
+          the same move the Promenade makes on compact bands — so the catalogue's
+          one authorized action still lands above the fold at 200% zoom. */}
+      {model.setup.visible
+        ? <div className="sc-setupslot"><ShowcaseSetupRegion setup={model.setup} collapsed={short} /></div>
+        : null}
 
-      {model.loading && !works.length ? <div className="sw-state">Opening the catalogue…</div>
-        : !works.length && model.seriesKey !== "all" ? (
-          // A filter that matches nothing is not an empty archive.
-          <div className="sw-empty" data-role="collection-empty">
-            <div className="ei"><Filter size={22} strokeWidth={1.6} /></div>
-            <h3>Nothing under this filter</h3>
-            <p>No works carry this series name yet.</p>
-            <div className="acts"><button type="button" className="sw-btn sm" onClick={() => model.selectSeries(null)}>Show every work</button></div>
-          </div>
-        ) : !works.length ? (
-          <ShowcaseCollectionEmpty model={model} icon={Archive}
-            title={model.canPublish ? "No catalogue records yet" : "This archive is empty"}
-            body={model.canPublish
-              ? "The cabinet is ready for its first accession. An image and a title are all you need."
-              : "The artist has not published any work here yet."}
-            action="New work" headingLevel={3} />
+      {absence === "loading" ? <div className="sw-state">Opening the catalogue…</div>
+        : absence !== "present" ? (
+          <>
+            {/* the catalogue's own sort line survives an empty register, stating
+                the count it actually has rather than reserving a void */}
+            <div className="sc-sortline">
+              <span>{absence === "filtered" ? "no records under this filter" : "no records"}</span>
+              {/* The active facet stays NAMED here — that is the persistent
+                  coordinate — but its clear does not: the board's own primary
+                  sits directly below, and the compact filter bar already carries
+                  a chip, so a third copy would be the duplication the brief
+                  forbids. */}
+              {absence === "filtered" ? (
+                <>
+                  <span className="sep" />
+                  <span className="active">{model.activeSeriesFacet?.series || model.seriesLabel || "Ungrouped"}</span>
+                </>
+              ) : <><span className="sep" /><span>nothing to filter</span></>}
+            </div>
+            <div className="sc-empty" data-empty={absence}>
+              <ShowcaseEmptyBoard className="sc-eb" state={absence} headingLevel={3}
+                {...catalogueEmptyCopy(model, absence, clearFilter)} />
+              {/* the sheet is sized to the band, so a wide canvas is composed
+                  rather than trailing off into blank page */}
+              <CabinetSheet rules={phone ? 2 : (stacked ? 3 : 4)} />
+            </div>
+          </>
         ) : (
           <>
             {lead ? <LeadRecord model={model} work={lead} /> : null}
@@ -345,11 +491,12 @@ function CabinetSeries({ model }) {
           })}
         </div>
       ) : (
-        <ShowcaseCollectionEmpty model={model} icon={Layers} title="No series yet"
-          body={model.canPublish
-            ? "Type the same series name on two works and they group. There is no series object to create."
-            : "The archive has no series records yet."}
-          action="New work" headingLevel={3} />
+        // A register with no groups keeps the register's rules and heading rather
+        // than becoming a full-page void.
+        <div className="sc-empty" data-empty="empty">
+          <ShowcaseEmptyBoard className="sc-eb" state="empty" headingLevel={3} {...registerEmptyCopy(model)} />
+          <CabinetEmptyRegister rules={2} />
+        </div>
       )}
     </div>
   );
@@ -359,10 +506,11 @@ export default function ShowcaseCabinetRoot({ model }) {
   const [indexOpen, setIndexOpen] = useState(false);
   const indexTriggerRef = useRef(null);
   const restoreIndexFocusRef = useRef(true);
-  const { stacked } = useShowcaseBands();
+  const { stacked, phone, short } = useShowcaseBands();
   const phase = showcaseStagePhase(model);
   const nav = showcaseDestinations(model);
   const artistName = model.artist?.displayName || "";
+  const firstRun = phase === "destination" && model.section === "wall" && showcaseAbsence(model) === "empty";
 
   const openIndex = (event) => {
     indexTriggerRef.current = event.currentTarget;
@@ -414,6 +562,9 @@ export default function ShowcaseCabinetRoot({ model }) {
     return (
       <CabinetCatalogue
         model={model}
+        stacked={stacked}
+        phone={phone}
+        short={short}
         includeLead={model.section === "wall"}
         heading={model.section === "wall" ? `${model.worksOwnerLabel}Catalogue` : `${model.worksOwnerLabel}Works`}
         blurb={model.section === "wall"
@@ -445,11 +596,11 @@ export default function ShowcaseCabinetRoot({ model }) {
           </div>
         </div>
         <div className="sc-mast-actions">
-          {model.canPublish ? (
+          {!firstRun && model.canPublish ? (
             <button type="button" className="sw-btn primary sm" data-focus-key="new-work"
               onClick={() => model.openCompose(null, '[data-focus-key="new-work"]')}><Plus size={14} /> New work</button>
           ) : null}
-          {model.canShare ? (
+          {!firstRun && model.canShare ? (
             <button type="button" className="sw-ghostbtn" onClick={() => void model.shareWall()}><Share2 size={13} /> Share wall</button>
           ) : null}
         </div>

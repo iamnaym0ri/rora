@@ -1,0 +1,231 @@
+{
+  "ranAt": "2026-08-18T09:14:30.599Z",
+  "ownerId": 50,
+  "contracts": {
+    "editorial_journal.reader": "sha256:bee5d89ae4206f2cd0b6fd4e3d9fa35899dedcab15ea22b06f1ca30f76442d25",
+    "gallery_showcase.showcase_wall": "sha256:bc84f2ec375f25aeac1112de278345fc4b6d657265a5c9747d1fd3719c056936",
+    "chat_community.channel_hub": "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c"
+  },
+  "results": [
+    {
+      "key": "broadsheet-press",
+      "recipeId": "editorial_journal.reader",
+      "ok": false,
+      "step": "scaffold",
+      "code": "scaffold_failed",
+      "message": "new row for relation \"rora_posts\" violates check constraint \"rora_posts_visibility_check\"",
+      "verseId": 221,
+      "detail": {
+        "index": 0,
+        "code": null
+      },
+      "discarded": true,
+      "discardAttempted": true,
+      "elapsedMs": 11711
+    },
+    {
+      "key": "reading-room-slate",
+      "recipeId": "editorial_journal.reader",
+      "ok": false,
+      "step": "scaffold",
+      "code": "scaffold_failed",
+      "message": "new row for relation \"rora_posts\" violates check constraint \"rora_posts_visibility_check\"",
+      "verseId": 222,
+      "detail": {
+        "index": 0,
+        "code": null
+      },
+      "discarded": true,
+      "discardAttempted": true,
+      "elapsedMs": 10221
+    },
+    {
+      "key": "ink-archive-ivory",
+      "recipeId": "editorial_journal.reader",
+      "ok": true,
+      "verseId": 223,
+      "slug": "the-long-field-g38fv",
+      "navigateTo": "/verse/the-long-field-g38fv/feed",
+      "summary": {
+        "name": "The Long Field",
+        "layoutId": "reader.layout.ink_archive.v1",
+        "layoutKey": "reader.layout.ink_archive.v1",
+        "presetKey": "reader.preset.ivoryDossier.v1",
+        "overrideCount": 3,
+        "presentation": {
+          "operationCount": 11,
+          "configRevision": 2,
+          "presentationDigest": "57151a5c80489d7e1405ee48da2d0750a7e3daf1ef3bafe9ddf12bbd1e9dd871",
+          "affectedSurfaces": [
+            "archive_identity",
+            "curator_card",
+            "discussion",
+            "reader_shell",
+            "top_mast",
+            "topic_rail",
+            "works"
+          ]
+        },
+        "scaffold": [],
+        "identity": "Maeve Corrigan",
+        "tagline": "One farm, written down"
+      },
+      "elapsedMs": 9944
+    },
+    {
+      "key": "home-rail-white-cube",
+      "recipeId": "gallery_showcase.showcase_wall",
+      "ok": false,
+      "step": "create",
+      "code": "create_failed",
+      "message": "Template compilation failed",
+      "verseId": null,
+      "detail": "COMPILE_ERROR",
+      "discarded": false,
+      "discardAttempted": false,
+      "elapsedMs": 4459
+    },
+    {
+      "key": "promenade-nocturne",
+      "recipeId": "gallery_showcase.showcase_wall",
+      "ok": false,
+      "step": "create",
+      "code": "create_failed",
+      "message": "Template compilation failed",
+      "verseId": null,
+      "detail": "COMPILE_ERROR",
+      "discarded": false,
+      "discardAttempted": false,
+      "elapsedMs": 4377
+    },
+    {
+      "key": "cabinet-paper-archive",
+      "recipeId": "gallery_showcase.showcase_wall",
+      "ok": false,
+      "step": "create",
+      "code": "create_failed",
+      "message": "Template compilation failed",
+      "verseId": null,
+      "detail": "COMPILE_ERROR",
+      "discarded": false,
+      "discardAttempted": false,
+      "elapsedMs": 4363
+    },
+    {
+      "key": "switchboard-terrace",
+      "recipeId": "chat_community.channel_hub",
+      "ok": true,
+      "verseId": 224,
+      "slug": "the-spoke-shed-g38fv",
+      "navigateTo": "/verse/the-spoke-shed-g38fv/messages",
+      "summary": {
+        "name": "The Spoke Shed",
+        "layoutId": "channel_hub.layout.switchboard.v1",
+        "layoutKey": "channel_hub.layout.switchboard.v1",
+        "presetKey": "channelHub.preset.terrace.v1",
+        "overrideCount": 0,
+        "presentation": {
+          "operationCount": 14,
+          "configRevision": 2,
+          "presentationDigest": "439a6f158bfd095059be2d0e339ed8819a25e172df301e460af6c51aa4114444",
+          "affectedSurfaces": [
+            "channel_node",
+            "context_pane",
+            "domain_mast",
+            "floor",
+            "stage",
+            "verse_shell"
+          ]
+        },
+        "scaffold": [
+          {
+            "label": "parts"
+          },
+          {
+            "label": "progress"
+          },
+          {
+            "label": "problems"
+          },
+          {
+            "label": "workshop_tips"
+          }
+        ],
+        "identity": "The Spoke Shed",
+        "tagline": "For people bringing old bicycles back"
+      },
+      "elapsedMs": 16128
+    },
+    {
+      "key": "stage-rail-signal",
+      "recipeId": "chat_community.channel_hub",
+      "ok": true,
+      "verseId": 225,
+      "slug": "paper-two-g38fv",
+      "navigateTo": "/verse/paper-two-g38fv/messages",
+      "summary": {
+        "name": "Paper Two",
+        "layoutId": "channel_hub.layout.stage_forward_rail.v1",
+        "layoutKey": "channel_hub.layout.stage_forward_rail.v1",
+        "presetKey": "channelHub.preset.signal.v1",
+        "overrideCount": 1,
+        "presentation": {
+          "operationCount": 13,
+          "configRevision": 2,
+          "presentationDigest": "f0ed41714087f99d62a57d24a2906e8a74ed3ba96ac2b1d6f639987489ed47d1",
+          "affectedSurfaces": [
+            "channel_node",
+            "context_pane",
+            "domain_mast",
+            "floor",
+            "stage",
+            "verse_shell"
+          ]
+        },
+        "scaffold": [
+          {
+            "label": "statute"
+          },
+          {
+            "label": "case_law"
+          }
+        ],
+        "identity": "Paper Two",
+        "tagline": "Studying for the same exam, together"
+      },
+      "elapsedMs": 10735
+    },
+    {
+      "key": "community-map-midnight",
+      "recipeId": "chat_community.channel_hub",
+      "ok": true,
+      "verseId": 226,
+      "slug": "the-back-room-g38fv",
+      "navigateTo": "/verse/the-back-room-g38fv/messages",
+      "summary": {
+        "name": "The Back Room",
+        "layoutId": "channel_hub.layout.community_map.v1",
+        "layoutKey": "channel_hub.layout.community_map.v1",
+        "presetKey": "channelHub.preset.midnight.v1",
+        "overrideCount": 3,
+        "presentation": {
+          "operationCount": 14,
+          "configRevision": 2,
+          "presentationDigest": "66acee53c246a7b64aec67397e1db8f8b632c520a6a2b277f6ae4befd2106f7b",
+          "affectedSurfaces": [
+            "channel_node",
+            "context_pane",
+            "domain_mast",
+            "floor",
+            "stage",
+            "verse_shell"
+          ]
+        },
+        "scaffold": [],
+        "identity": "The Back Room",
+        "tagline": "Where the moderators talk to each other"
+      },
+      "elapsedMs": 8332
+    }
+  ]
+}

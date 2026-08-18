@@ -34,6 +34,7 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.117.1",
     "@supabase/supabase-js": "^2.91.1",
     "axios": "1.18.0",
     "bcrypt": "^6.0.0",

@@ -128,6 +128,7 @@ export default function CommunityMapLayoutRoot({
     stageView,
     wallSelection,
     hasNextPage,
+    quietStart,
   } = model;
 
   const band = useChannelHubLayoutBand(rootRef);
@@ -245,6 +246,29 @@ export default function CommunityMapLayoutRoot({
     />
   ) : null;
 
+  const firstRunIntro = quietStart ? (
+    <section className="chxm-first" data-role="channel-hub-first-run"
+      data-owner={ownerSetupControl ? "true" : "false"} aria-labelledby="chxm-first-title">
+      <div className="chxm-first-copy">
+        <p className="chx-sig">Community map · ground plan</p>
+        <h2 id="chxm-first-title">{ownerSetupControl ? "Mark the first gathering place" : "The ground is prepared and quiet"}</h2>
+        <p>{ownerSetupControl
+          ? "These rooms and channels are suggested structure. Accept, rename or ignore them before the first conversation."
+          : "The community has a visible shape, but no public conversation has begun."}</p>
+        {ownerSetupControl ? (
+          <SwitchboardControl
+            control={ownerSetupControl}
+            onIntent={() => { if (typeof onOpenCommand === "function") onOpenCommand("setup"); }}
+            label="Set up the first channel"
+            variant="button"
+            className="chxm-setup"
+          />
+        ) : null}
+      </div>
+      <div className="chxm-first-compass" aria-hidden="true"><span /><span /><span /><i /></div>
+    </section>
+  ) : null;
+
   /* ── R1 / R4 · the ground plane ─────────────────────────────────────────*/
   // While the card is summoned over it, the ground keeps its scroll position and
   // its place in the composition but stops being reachable: it is covered, so
@@ -262,7 +286,7 @@ export default function CommunityMapLayoutRoot({
           <ChannelHubDomainIdentity
             domain={domain}
             presence={presence}
-            inviteControl={inviteControl}
+            inviteControl={quietStart ? null : inviteControl}
             placement="ground"
             onIntent={onIntent}
           >
@@ -297,11 +321,12 @@ export default function CommunityMapLayoutRoot({
             ))}
           </div>
         ) : showFullStatusPanel ? null : wallModel.isEmpty ? (
-          <TypedEmpty mark="—" title="No channels to show here yet">
+          quietStart ? firstRunIntro : <TypedEmpty mark="—" title="No channels to show here yet">
             When channels are created in this Verse they appear here as rooms of cards.
           </TypedEmpty>
         ) : (
           <div className="chxm-terraces">
+            {firstRunIntro}
             {wallModel.rooms.map((room) => {
               const readable = (room.channels || []).filter(channelIsReadable);
               const unread = readable.reduce((sum, ch) => sum + (ch.unreadCount || 0), 0);
@@ -313,7 +338,7 @@ export default function CommunityMapLayoutRoot({
                     <h2 id={headingId} className="chxm-signage-name">{room.name}</h2>
                     <p className="chxm-signage-meta chx-mono">
                       <span>{readable.length} channels</span>
-                      <span>{unread > 0 ? `${formatCount(unread)} unread` : "all read"}</span>
+                      <span>{quietStart ? "suggested structure" : unread > 0 ? `${formatCount(unread)} unread` : "all read"}</span>
                       {here > 0 && <span>{here} here</span>}
                     </p>
                   </div>
@@ -338,7 +363,7 @@ export default function CommunityMapLayoutRoot({
             })}
             <div className="chxm-groundfoot">
               <LoadMoreChannels hasNextPage={hasNextPage} />
-              {createControl && (
+              {createControl && !quietStart && (
                 <SwitchboardControl
                   control={createControl}
                   onIntent={(intent) => {
@@ -351,7 +376,7 @@ export default function CommunityMapLayoutRoot({
                   ariaLabel="Create a channel"
                 />
               )}
-              {ownerSetupControl && (
+              {ownerSetupControl && !quietStart && (
                 <SwitchboardControl
                   control={ownerSetupControl}
                   onIntent={() => {

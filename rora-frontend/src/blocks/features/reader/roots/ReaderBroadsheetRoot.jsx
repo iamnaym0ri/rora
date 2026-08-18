@@ -62,6 +62,9 @@ export default function ReaderBroadsheetRoot({
     worksPending, fatal, activeMutationPending,
   } = derived;
   const { verseTitle, archiveTitle, archiveDescription, curator, notes } = identity;
+  const isFirstRun = nav.section === "archive" && nav.topic === "all"
+    && worksState === "empty" && works.length === 0;
+  const suggestedTopics = topicPresets.slice(0, 3);
 
   const rootRef = useRef(null);
   const band = useReaderLayoutBand(rootRef, BROADSHEET_BAND_MIN);
@@ -131,13 +134,30 @@ export default function ReaderBroadsheetRoot({
     }
     if (!lead) {
       return (
-        <section className="rb-lede-empty" aria-label="Featured publication">
-          <ReaderWorksEmpty
-            topic={nav.topic}
-            canManage={capabilities.canManageWorks}
-            onClearTopic={() => actions.setTopic("all")}
-            onCompose={() => actions.beginCompose(null)}
-          />
+        <section className="rb-first" data-role="reader-first-run" data-owner={capabilities.canManageWorks ? "true" : "false"}
+          aria-labelledby="rb-first-title">
+          <div className="rb-first-folio" aria-hidden="true"><b>00</b><span>Opening<br />edition</span></div>
+          <div className="rb-first-copy">
+            <p className="rd-first-label">Edition zero · ready for press</p>
+            <h1 id="rb-first-title">{capabilities.canManageWorks ? "Set the first story" : "This edition has not gone to press"}</h1>
+            <p>{capabilities.canManageWorks
+              ? "A title and a body will establish the lead. The rest of the edition can grow around it."
+              : "The publication has its name and editorial shape, but no work has been issued yet."}</p>
+            {capabilities.canManageWorks ? (
+              <button type="button" className="rd-mastbtn primary" onClick={() => actions.beginCompose(null)}>
+                <PenLine size={14} aria-hidden="true" /> Publish the first work
+              </button>
+            ) : null}
+          </div>
+          <div className="rb-first-columns">
+            <span className="rule" aria-hidden="true" /><span className="rule" aria-hidden="true" />
+            {suggestedTopics.length ? (
+              <div className="rb-first-index">
+                <span>Suggested desks · rename or ignore</span>
+                <ul>{suggestedTopics.map((topic) => <li key={topic}>{topic}</li>)}</ul>
+              </div>
+            ) : null}
+          </div>
         </section>
       );
     }
@@ -357,6 +377,7 @@ export default function ReaderBroadsheetRoot({
   );
 
   const renderSetup = () => {
+    if (isFirstRun) return null;
     if (!capabilities.canManageWorks || !setupVisible || !setupTasks.length) return null;
     if (worksState === "loading" || resourcesState === "loading") return null;
     const complete = setupTasks.filter((task) => task.done).length;
@@ -517,7 +538,7 @@ export default function ReaderBroadsheetRoot({
           </div>
         </section>
         {renderSetup()}
-        {renderCatalogue({
+        {isFirstRun ? null : renderCatalogue({
           heading: "The catalogue",
           rows: filteredWorks,
           state: worksState,
@@ -570,12 +591,12 @@ export default function ReaderBroadsheetRoot({
           <button type="button" className="rd-mastbtn sm" aria-expanded={sheetOpen} onClick={() => setSheetOpen(true)}>
             Index
           </button>
-          {capabilities.canManageWorks && !phone ? (
+          {capabilities.canManageWorks && !phone && !isFirstRun ? (
             <button type="button" className="rd-mastbtn sm primary" onClick={() => actions.beginCompose(null)}>
               <PenLine size={13} aria-hidden="true" /> New work
             </button>
           ) : null}
-          {!phone ? (
+          {!phone && !isFirstRun ? (
             <button type="button" className="rd-mastbtn sm" onClick={actions.shareArchive}>
               <Share2 size={13} aria-hidden="true" /> Share
             </button>
@@ -588,7 +609,7 @@ export default function ReaderBroadsheetRoot({
         <BusyStrip label="Resolving this publication — identity first, then the edition." />
       ) : null}
 
-      <div className="rd-scroll">
+      <div className="rd-scroll" role="region" aria-label="Scrollable reader content" tabIndex={0}>
         <main id="rd-main" className="rb-page" ref={focusRefs.mainRef} tabIndex={-1} aria-busy={loading || undefined}>
           <div className="rd-live" role="status" aria-live="polite">
             {worksPending ? "Loading the archive…" : ""}
@@ -638,7 +659,7 @@ export default function ReaderBroadsheetRoot({
             label="Topics"
           />
 
-          {capabilities.canManageWorks ? (
+          {capabilities.canManageWorks && !isFirstRun ? (
             <>
               <div className="rb-sh rb-sh-sp">Publish</div>
               <button type="button" className="rd-mastbtn primary rb-sheetpublish"

@@ -59,6 +59,9 @@ export default function ReaderReadingRoomRoot({
     worksState, resourcesState, archivedState, worksPending, fatal, activeMutationPending,
   } = derived;
   const { verseTitle, archiveTitle, archiveDescription, curator, notes } = identity;
+  const isFirstRun = nav.section === "archive" && nav.topic === "all"
+    && worksState === "empty" && works.length === 0;
+  const suggestedTopics = topicPresets.slice(0, 3);
 
   const rootRef = useRef(null);
   const indexTriggerRef = useRef(null);
@@ -144,14 +147,16 @@ export default function ReaderReadingRoomRoot({
       <div className="rd-kick"><Library size={11} aria-hidden="true" /> {ui.recipeLabel || "Reader"} · {ui.surfaceLabel || "Archive"}</div>
       <h2 className="nm" title={verseTitle}>{verseTitle}</h2>
       <div className="ra-iacts">
-        {capabilities.canManageWorks ? (
+        {capabilities.canManageWorks && !isFirstRun ? (
           <button type="button" className="rd-mastbtn primary" onClick={() => actions.beginCompose(null)}>
             <PenLine size={14} strokeWidth={1.9} aria-hidden="true" /> New work
           </button>
         ) : null}
-        <button type="button" className="rd-mastbtn" onClick={actions.shareArchive}>
-          <Share2 size={13} strokeWidth={1.8} aria-hidden="true" /> Share
-        </button>
+        {!isFirstRun ? (
+          <button type="button" className="rd-mastbtn" onClick={actions.shareArchive}>
+            <Share2 size={13} strokeWidth={1.8} aria-hidden="true" /> Share
+          </button>
+        ) : null}
       </div>
     </div>
   );
@@ -223,7 +228,32 @@ export default function ReaderReadingRoomRoot({
           ) : null}
         </p>
       </header>
-      {renderSetup()}
+      {isFirstRun ? (
+        <section className="ra-first" data-role="reader-first-run" data-owner={capabilities.canManageWorks ? "true" : "false"}
+          aria-labelledby="ra-first-title">
+          <div className="ra-first-desk" aria-hidden="true">
+            <span className="lamp" /><span className="blotter" /><span className="page" />
+          </div>
+          <div className="ra-first-copy">
+            <p className="rd-first-label">Reading desk · reserved</p>
+            <h2 id="ra-first-title">{capabilities.canManageWorks ? "Place the first work on the desk" : "The reading desk is waiting"}</h2>
+            <p>{capabilities.canManageWorks
+              ? "Publish one work and it will enter the standing index, the desk and the archive together."
+              : "The room is prepared for reading, but the curator has not placed a work here yet."}</p>
+            {suggestedTopics.length ? (
+              <div className="ra-first-index">
+                <span>Suggested index · rename or ignore</span>
+                <ol>{suggestedTopics.map((topic, index) => <li key={topic}><i>{String(index + 1).padStart(2, "0")}</i>{topic}</li>)}</ol>
+              </div>
+            ) : null}
+            {capabilities.canManageWorks ? (
+              <button type="button" className="rd-btn primary" onClick={() => actions.beginCompose(null)}>
+                <PenLine size={14} aria-hidden="true" /> Publish the first work
+              </button>
+            ) : null}
+          </div>
+        </section>
+      ) : <>{renderSetup()}
       <section className="ra-block" data-role="featured">
         <div className="ra-sec">
           <h2>Featured</h2>
@@ -246,11 +276,12 @@ export default function ReaderReadingRoomRoot({
           Featured and Works are parallel shelves in this room — the catalogue is never below the fold of a promoted work.
         </p>
       </section>
-      {worksRegion}
+      {worksRegion}</>}
     </>
   );
 
   function renderSetup() {
+    if (isFirstRun) return null;
     if (!capabilities.canManageWorks || !setupVisible || !setupTasks.length) return null;
     if (worksState === "loading" || resourcesState === "loading") return null;
     const complete = setupTasks.filter((task) => task.done).length;
@@ -484,14 +515,14 @@ export default function ReaderReadingRoomRoot({
                 aria-expanded={sheetOpen} onClick={() => setSheetOpen(true)}>
                 Index
               </button>
-              {capabilities.canManageWorks ? (
+              {capabilities.canManageWorks && !isFirstRun ? (
                 <button type="button" className="rd-mastbtn sm primary" onClick={() => actions.beginCompose(null)}>
                   <PenLine size={13} aria-hidden="true" /> New work
                 </button>
               ) : null}
-              <button type="button" className="rd-mastbtn sm" onClick={actions.shareArchive}>
+              {!isFirstRun ? <button type="button" className="rd-mastbtn sm" onClick={actions.shareArchive}>
                 <Share2 size={13} aria-hidden="true" /> Share
-              </button>
+              </button> : null}
             </div>
           ) : null}
         </header>
@@ -509,7 +540,7 @@ export default function ReaderReadingRoomRoot({
             {indexBody}
           </aside>
         ) : null}
-        <div className="ra-canvas rd-scroll">
+        <div className="ra-canvas rd-scroll" role="region" aria-label="Scrollable reader content" tabIndex={0}>
           <main id="rd-main" className="ra-page" ref={focusRefs.mainRef} tabIndex={-1} aria-busy={loading || undefined}>
             <div className="rd-live" role="status" aria-live="polite">
               {worksPending ? "Loading the archive…" : ""}
@@ -527,15 +558,15 @@ export default function ReaderReadingRoomRoot({
             <span className="lb">Index</span>
           </button>
           <span className="ra-dock-where"><b>{whereLabel}</b></span>
-          {capabilities.canManageWorks ? (
+          {capabilities.canManageWorks && !isFirstRun ? (
             <button type="button" className="rd-mastbtn sm primary" onClick={() => actions.beginCompose(null)}>
               <PenLine size={14} aria-hidden="true" /><span className="lb">New</span>
             </button>
-          ) : (
+          ) : !capabilities.canManageWorks && !isFirstRun ? (
             <button type="button" className="rd-mastbtn sm" onClick={actions.shareArchive}>
               <Share2 size={14} aria-hidden="true" /><span className="lb">Share</span>
             </button>
-          )}
+          ) : null}
         </nav>
       ) : null}
 

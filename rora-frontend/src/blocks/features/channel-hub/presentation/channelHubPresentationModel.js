@@ -51,6 +51,24 @@ export function wallHasReadableChannels(wall) {
 }
 
 /**
+ * Generated rooms/channels are structure, not activity. A first-run floor can
+ * therefore contain readable navigation without pretending that anyone has
+ * spoken. Only already-projected message/activity material closes this state.
+ */
+export function wallHasConversationActivity(wall) {
+  return (wall?.rooms || []).some((room) => (room.channels || []).some((channel) => {
+    if (!channelIsReadable(channel)) return false;
+    return Boolean(
+      channel?.latest
+      || (Array.isArray(channel?.recent) && channel.recent.length > 0)
+      || channel?.mediaPreview
+      || channel?.activityAt
+      || Number(channel?.unreadCount || 0) > 0
+    );
+  }));
+}
+
+/**
  * Trigger availability for People / Material / Reference. Scope-driven from the
  * one context controller; the legacy harness path falls back to envelope
  * presence. Identical rule in all three layouts.
@@ -119,5 +137,6 @@ export function deriveChannelHubPresentation({
     stageView: view === "channel" && identity ? "channel" : "floor",
     wallSelection: view === "channel" ? selectedChannelId : null,
     hasNextPage: !!wall?.nextCursor,
+    quietStart: !wallHasConversationActivity(wall) && (stage?.messages?.length || 0) === 0,
   };
 }

@@ -506,8 +506,10 @@ for (const [key, id] of Object.entries(LAYOUT)) {
 
     test(`an empty archive keeps the owner's next action (${key})`, async ({ page }) => {
       await openLayout(page, id, TARGETS[0], "owner", { emptyWorks: true, emptyResources: true });
-      await expect(page.locator(".rd-empty").first()).toBeVisible();
-      await expect(page.getByRole("button", { name: /New work/ }).first()).toBeVisible();
+      const firstRun = page.locator('[data-role="reader-first-run"]');
+      await expect(firstRun).toBeVisible();
+      await expect(firstRun.getByRole("button", { name: /Publish the first work/ })).toBeVisible();
+      await expect(page.locator('[data-role="reader-setup"]')).toHaveCount(0);
     });
 
     test(`a fatal runtime failure keeps the shell and states the truth (${key})`, async ({ page }) => {

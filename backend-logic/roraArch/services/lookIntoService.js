@@ -34,6 +34,7 @@ import {
 } from "../../verseArch/verseModel.js";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
 import { parseAndValidateGif } from "./gifProxyService.js";
+import { TERMINAL_STATUS_IN_LIST } from "../../verseArch/lifecycle/verseLifecycleStatus.js";
 import { filterVerseDmMessages, moderateVerseDm } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
 
@@ -185,14 +186,30 @@ export async function getLookIntoSummaries(req, res) {
       const { data: verseRows } = await supabase
         .from("verses")
         .select("verse_id, slug, is_predefined, template_key, compiled_payload")
-        .in("verse_id", verseIdSet);
+        .in("verse_id", verseIdSet)
+        // A3 (Translation Layer V2): an archived or discarded Verse must not be
+        // offered as somewhere to look into. The seat survives archiving, so the
+        // seat is dropped below rather than the Verse being rendered routeless.
+        .not("status", "in", TERMINAL_STATUS_IN_LIST);
       for (const v of verseRows || []) {
         versesById.set(Number(v.verse_id), v);
       }
     }
 
+    // Drop every seat bound to a Verse that did not come back — it is archived
+    // or discarded. A seat with no `verse_id` at all is a legacy predefined seat
+    // and keeps the template-keyed path.
+    const servableSubaccounts = subaccounts.filter((sa) => {
+      const vid = Number(sa?.verse_id);
+      if (!Number.isFinite(vid) || vid <= 0) return true;
+      return versesById.has(vid);
+    });
+    if (servableSubaccounts.length === 0) {
+      return res.json({ summaries: [] });
+    }
+
     // 2. Batch: get ALL memberships for all subaccounts at once
-    const allSubAccIds = subaccounts.map((sa) => sa.id);
+    const allSubAccIds = servableSubaccounts.map((sa) => sa.id);
     const { data: allMemberships } = await supabase
       .from("dm_members")
       .select("thread_id, subaccount_id, last_read_at")
@@ -263,7 +280,7 @@ export async function getLookIntoSummaries(req, res) {
     // Use a single query per subaccount instead of per-thread
     const summaries = [];
 
-    for (const sa of subaccounts) {
+    for (const sa of servableSubaccounts) {
       const verseMeta = await getVerseMetadata(sa.versetype);
       const memberships = membershipsBySa.get(String(sa.id)) || [];
       const verseRow = versesById.get(Number(sa.verse_id)) || null;

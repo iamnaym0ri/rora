@@ -134,9 +134,18 @@ export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data
     : false;
 
   // The SHARED Verse celebration, identical across every recipe's checklist.
+  // Seed it only after the owner-facing projections have settled. Otherwise an
+  // async identity load looks like a completed task and leaks owner setup copy
+  // into a visitor's quiet first-run state.
   const celebrateRef = useRef(null);
   if (celebrateRef.current === null) celebrateRef.current = createVerseTaskWatcher();
-  useEffect(() => { celebrateRef.current(setupTasks); }, [setupTasks]);
+  const setupCelebrationReady = capabilities.canManageWorks
+    && Boolean(runtime)
+    && worksState !== "loading"
+    && resourcesState !== "loading";
+  useEffect(() => {
+    if (setupCelebrationReady) celebrateRef.current(setupTasks);
+  }, [setupCelebrationReady, setupTasks]);
 
   const derived = useMemo(() => ({
     sortedWorks, featured, topics, filteredWorks, attachedResources,

@@ -57,6 +57,10 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
   const canFeature = capabilities.canFeatureWorks === true;
   const canManageMaterials = capabilities.canManageMaterials === true;
   const canShare = capabilities.canShare === true;
+  // Server-issued, and the only authority behind an empty state's "write a wall
+  // statement" path. Surfaced so a layout never has to approximate it from
+  // `viewer.scope`.
+  const canEditWallIdentity = capabilities.canEditWallIdentity === true;
   const isOwnerView = runtime?.viewer?.scope === "owner";
   const identity = runtime?.identity || {};
   const summary = useMemo(
@@ -379,7 +383,11 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
   // bubble can never both appear and can never disagree about completion.
   const setupCompleted = setupTasks.filter((task) => task.done).length;
   const setupVisible = isOwnerView && !setupDismissed && setupTasks.length > 0
-    && setupCompleted < setupTasks.length;
+    && setupCompleted < setupTasks.length
+    // At true zero the layout-native first-run composition owns the one clear
+    // activation. Showing the general task rail beside it would turn a prepared
+    // wall back into a checklist and duplicate the publish action.
+    && (loading || works.length > 0);
   const dismissSetup = useCallback(() => { setSetupDismissed(true); setSetupOpen(false); }, []);
   const setup = useMemo(() => ({
     visible: setupVisible,
@@ -396,7 +404,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
   const model = {
     setup, verseName,
     activeSeriesFacet, activeWork, activeWorkError, artist, attachedResources,
-    canEdit, canFeature, canManageMaterials, canPublish, canShare,
+    canEdit, canEditWallIdentity, canFeature, canManageMaterials, canPublish, canShare,
     closeCompose, composer, discussion, discussionActions, draftForWork,
     featured, fetchResources, goSection, hasMore, isOwnerView, isPublic,
     loadMore, loading, loadingMore, materialsLabel, navigate, newIdempotencyKey: sc.newIdempotencyKey,

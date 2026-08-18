@@ -272,6 +272,100 @@
   .sw .sc-rec .plate { width: 100%; height: auto; aspect-ratio: var(--sc-ar, 1.3); }
 }
 
+/* ============================================================================
+   EMPTY-STATE SYSTEM — the catalogue before its first accession
+
+   An empty Cabinet keeps every piece of its front matter: the provenance
+   masthead, the destination strip, the standing index with its (stated-empty)
+   registers, the catalogue heading and the sort line. What carries the absence is
+   the RECORD'S OWN SHAPE drawn unfilled — the column headings a catalogue
+   carries, then ruled record slots whose value cells are explicitly blank.
+
+   No accession number, title, date, thumbnail or selectable filter is invented.
+   Every rule derives from `--line`/`--lineS`/`--faint`, which alias
+   `--swz-wall-*`, so the sheet repaints under every preset in both polarities.
+   ========================================================================== */
+
+/* the front matter and the sheet share the canvas rather than leaving one small
+   card in a wide, empty page */
+.sw .sc-empty { display: grid; grid-template-columns: minmax(0,36ch) minmax(0,1fr);
+  gap: clamp(24px,2.6vw,46px); align-items: start; }
+@media (max-width: 1199.98px) { .sw .sc-empty { grid-template-columns: minmax(0,1fr); gap: 22px; } }
+
+.sw .sc-eb .h { font-family: var(--swz-works-title-font, var(--gal));
+  color: var(--swz-works-title-color, var(--tx)); font-weight: 500;
+  font-size: clamp(23px, 2.1vw, 32px); line-height: 1.04; letter-spacing: -.012em; }
+.sw .sc-eb .p { font-size: 14.5px; max-width: 42ch; }
+/* `--faint`, never the accent: `--sw-accent-ink` is tuned for the graphite wall
+   and reads at 2.5:1 on the light presets, and a state distinguished by colour
+   alone is not distinguished. */
+.sw .sc-eb .lbl { color: var(--faint); }
+
+/* ── the unfilled sheet ───────────────────────────────────────────────────── */
+.sw .sc-sheet { min-width: 0; border-top: 1px solid var(--lineS); }
+.sw .sc-sheet-hd, .sw .sc-sheet-rule {
+  display: grid; grid-template-columns: var(--sc-thumb) minmax(0,1fr) minmax(64px,88px) minmax(48px,68px);
+  gap: 16px; align-items: center; padding: 11px 4px; border-bottom: 1px solid var(--line); }
+.sw .sc-sheet-hd { padding: 8px 4px; color: var(--faint);
+  font: 8.5px/1.4 var(--mono); letter-spacing: .18em; text-transform: uppercase; }
+.sw .sc-sheet-rule { min-height: calc(var(--sc-thumb) * 0.62); }
+/* An unfilled PLATE: a hairline frame with the inset rule a mounted plate would
+   carry, and no fill dense enough to read as a picture that failed to load. */
+.sw .sc-sheet-rule .plate { height: calc(var(--sc-thumb) * 0.5); width: 100%; border: 1px solid var(--line);
+  border-radius: 3px; background: none;
+  box-shadow: inset 0 0 0 5px var(--elev), inset 0 0 0 6px var(--line); }
+.sw .sc-sheet-rule .lines { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sw .sc-sheet-rule .lines .l1, .sw .sc-sheet-rule .lines .l2 { height: 1px; background: var(--line); }
+.sw .sc-sheet-rule .lines .l1 { width: 62%; }
+.sw .sc-sheet-rule .lines .l2 { width: 38%; }
+.sw .sc-sheet-rule .v { color: var(--faint); font: 12px/1 var(--mono); }
+/* the Series register variant: no plate column, one ruled name line */
+.sw .sc-sheet.register .sc-sheet-hd, .sw .sc-sheet.register .sc-sheet-rule {
+  grid-template-columns: minmax(0,1fr) minmax(56px,80px) minmax(56px,88px); }
+.sw .sc-sheet.register .sc-sheet-rule { min-height: 56px; }
+@media (max-width: 699.98px) {
+  /* a phone sheet is a compact archival strip, never a screen-high block */
+  .sw .sc-sheet-hd, .sw .sc-sheet-rule { grid-template-columns: 56px minmax(0,1fr) minmax(40px,56px);
+    gap: 12px; padding: 9px 2px; }
+  .sw .sc-sheet-hd span:last-child, .sw .sc-sheet-rule .v:last-child { display: none; }
+  .sw .sc-sheet-rule { min-height: 52px; }
+  .sw .sc-sheet-rule .plate { height: 40px; }
+  .sw .sc-sheet.register .sc-sheet-hd, .sw .sc-sheet.register .sc-sheet-rule {
+    grid-template-columns: minmax(0,1fr) minmax(40px,56px); }
+}
+
+/* Short frames — the 200%-zoom target is 720×450 — compact the catalogue's front
+   matter so the one authorized action still lands above the fold. Nothing is
+   removed; the rhythm tightens. */
+@media (max-height: 560px) {
+  .sw .sc-root .sc-pad { padding-top: 16px; padding-bottom: 28px; }
+  .sw .sc-cathd { margin-bottom: 10px; }
+  .sw .sc-sortline { margin-bottom: 12px; padding: 6px 0 8px; }
+  .sw .sc-empty { gap: 16px; }
+  .sw .sc-eb { gap: 14px; }
+  .sw .sc-eb .say { gap: 8px; }
+  .sw .sc-eb .h { font-size: clamp(20px, 2vw, 26px); }
+  .sw .sc-setupslot { margin-bottom: 12px; }
+}
+
+/* ── the index's stated-empty registers ───────────────────────────────────── */
+.sw .sc-emptyreg { margin: 0; padding: 8px 10px; border-left: 1px solid var(--line);
+  color: var(--faint); font: 9px/1.6 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+
+/* ── the shared surfaces that still reach this root ───────────────────────── */
+/* Materials, About and the work-not-available posture render the canonical
+   `.sw-empty` panel. Inside the Cabinet it becomes ruled archival front matter;
+   the Home Rail's own panel is untouched because this never applies outside
+   `.sc-root`. */
+.sw .sc-root .sw-empty { border: 0; border-top: 1px solid var(--lineS); border-radius: 0;
+  padding: 22px 0 0; text-align: left; background: none; }
+.sw .sc-root .sw-empty .ei { display: none; }
+.sw .sc-root .sw-empty h2, .sw .sc-root .sw-empty h3 { font-family: var(--swz-works-title-font, var(--gal));
+  color: var(--swz-works-title-color, var(--tx)); font-weight: 500; font-size: clamp(22px,2vw,30px);
+  line-height: 1.04; letter-spacing: -.012em; }
+.sw .sc-root .sw-empty p { margin-left: 0; margin-right: 0; font-size: 14.5px; }
+.sw .sc-root .sw-empty .acts { justify-content: flex-start; }
+
 @media (prefers-reduced-motion: reduce) {
   .sw .sc-rec { transition: none; }
 }

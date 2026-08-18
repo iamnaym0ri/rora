@@ -1,0 +1,166 @@
+{
+  "ranAt": "2026-08-18T04:50:01.002Z",
+  "ownerId": 50,
+  "contractHash": "sha256:bee5d89ae4206f2cd0b6fd4e3d9fa35899dedcab15ea22b06f1ca30f76442d25",
+  "results": [
+    {
+      "key": "broadsheet-press",
+      "ok": true,
+      "verseId": 218,
+      "slug": "the-salt-line-6n89b",
+      "navigateTo": "/verse/the-salt-line-6n89b/feed",
+      "summary": {
+        "name": "The Salt Line",
+        "layoutId": "reader.layout.broadsheet.v1",
+        "layoutKey": "reader.layout.broadsheet.v1",
+        "presetKey": "reader.preset.independentPress.v1",
+        "overrideCount": 0,
+        "presentation": {
+          "operationCount": 12,
+          "configRevision": 2,
+          "presentationDigest": "7f0c4b0858a1d952db2381c1547fc78b1eaa6fd210c04a3b314ef6268729b5fe",
+          "affectedSurfaces": [
+            "archive_identity",
+            "curator_card",
+            "discussion",
+            "reader_shell",
+            "top_mast",
+            "topic_rail",
+            "works"
+          ]
+        },
+        "works": [
+          {
+            "workId": "2916",
+            "title": "The Retreating Berm",
+            "topic": "Erosion",
+            "featured": true
+          },
+          {
+            "workId": "2917",
+            "title": "Notes on Groyne Failure",
+            "topic": "Structures",
+            "featured": false
+          },
+          {
+            "workId": "2918",
+            "title": "Winter Survey, Section Four",
+            "topic": "Surveys",
+            "featured": false
+          }
+        ],
+        "featuredWorkId": "2916",
+        "curator": "Wren Alcott"
+      },
+      "elapsedMs": 27153
+    },
+    {
+      "key": "reading-room-slate",
+      "ok": true,
+      "verseId": 219,
+      "slug": "quiet-machines-6n89b",
+      "navigateTo": "/verse/quiet-machines-6n89b/feed",
+      "summary": {
+        "name": "Quiet Machines",
+        "layoutId": "reader.layout.reading_room.v1",
+        "layoutKey": "reader.layout.reading_room.v1",
+        "presetKey": "reader.preset.scholarlySlate.v1",
+        "overrideCount": 1,
+        "presentation": {
+          "operationCount": 12,
+          "configRevision": 2,
+          "presentationDigest": "1da8f7d9bfaf3ca974e7bf232a5e5e855cdb11f4e0e202bc6e15d1e54c9fc274",
+          "affectedSurfaces": [
+            "archive_identity",
+            "curator_card",
+            "discussion",
+            "reader_shell",
+            "top_mast",
+            "topic_rail",
+            "works"
+          ]
+        },
+        "works": [
+          {
+            "workId": "2919",
+            "title": "Backpressure Is a Design Decision",
+            "topic": "Queues",
+            "featured": false
+          },
+          {
+            "workId": "2920",
+            "title": "The Scheduler Is Lying to You",
+            "topic": "Scheduling",
+            "featured": true
+          },
+          {
+            "workId": "2921",
+            "title": "Storage Engines and the Cost of Forgetting",
+            "topic": "Storage",
+            "featured": false
+          },
+          {
+            "workId": "2922",
+            "title": "On-Call Notebooks, 2009–2024",
+            "topic": "Practice",
+            "featured": false
+          }
+        ],
+        "featuredWorkId": "2920",
+        "curator": "H. Nakagawa"
+      },
+      "elapsedMs": 26071
+    },
+    {
+      "key": "ink-archive-ivory",
+      "ok": true,
+      "verseId": 220,
+      "slug": "the-long-field-6n89b",
+      "navigateTo": "/verse/the-long-field-6n89b/feed",
+      "summary": {
+        "name": "The Long Field",
+        "layoutId": "reader.layout.ink_archive.v1",
+        "layoutKey": "reader.layout.ink_archive.v1",
+        "presetKey": "reader.preset.ivoryDossier.v1",
+        "overrideCount": 3,
+        "presentation": {
+          "operationCount": 11,
+          "configRevision": 2,
+          "presentationDigest": "9bb67ace21c9b867df539b4c900d147c0dde9144d46bcad859611def35ca26f7",
+          "affectedSurfaces": [
+            "archive_identity",
+            "curator_card",
+            "discussion",
+            "reader_shell",
+            "top_mast",
+            "topic_rail",
+            "works"
+          ]
+        },
+        "works": [
+          {
+            "workId": "2923",
+            "title": "The Year the Barley Went Down",
+            "topic": "Seasons",
+            "featured": true
+          },
+          {
+            "workId": "2924",
+            "title": "Hedgerows as Infrastructure",
+            "topic": "Land",
+            "featured": false
+          },
+          {
+            "workId": "2925",
+            "title": "What the Ledgers Say About Weather",
+            "topic": "Records",
+            "featured": false
+          }
+        ],
+        "featuredWorkId": "2923",
+        "curator": "Maeve Corrigan"
+      },
+      "elapsedMs": 20780
+    }
+  ]
+}

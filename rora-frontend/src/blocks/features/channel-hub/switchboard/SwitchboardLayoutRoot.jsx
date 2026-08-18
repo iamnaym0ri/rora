@@ -95,6 +95,7 @@ export default function SwitchboardLayoutRoot({
     stageView,
     wallSelection,
     hasNextPage,
+    quietStart,
   } = model;
 
   return (
@@ -111,7 +112,7 @@ export default function SwitchboardLayoutRoot({
       <SwitchboardDomainMast
         domain={domain}
         presence={presence}
-        inviteControl={inviteControl}
+        inviteControl={quietStart ? null : inviteControl}
         contextLabel={stageView === "channel" ? identity?.name : "The Floor"}
         /* The island is the mast-level head of the dock island below it: it
            names the channel every panel it opens belongs to. */
@@ -139,7 +140,8 @@ export default function SwitchboardLayoutRoot({
             wall={wall}
             verseId={verseId}
             selectedChannelId={wallSelection}
-            createControl={createControl}
+            createControl={quietStart ? null : createControl}
+            suggestedStructure={quietStart}
             nowMs={nowMs}
             onOpenCommand={onOpenCommand}
             hasNextPage={hasNextPage}
@@ -170,6 +172,7 @@ export default function SwitchboardLayoutRoot({
                 attachmentAccess={attachmentAccess}
                 domain={domain}
                 ownerSetupControl={ownerSetupControl}
+                quietStart={quietStart}
                 onIntent={onIntent}
                 onOpenCommand={onOpenCommand}
                 nowMs={nowMs}

@@ -21,6 +21,7 @@ export default function SwitchboardStage({
   attachmentAccess = null,
   domain = null,
   ownerSetupControl = null,
+  quietStart = false,
   onOpenCommand,
   nowMs = null,
 }) {
@@ -29,19 +30,27 @@ export default function SwitchboardStage({
     // refresh invalidates the open channel, the shell recovers focus here
     // instead of dropping it on the document body.
     return (
-      <main className="sbw-stage sbw-stage-floor" aria-label="Verse floor" tabIndex={-1}>
+      <main className="sbw-stage sbw-stage-floor" aria-label="Verse floor" tabIndex={-1}
+        data-role={quietStart ? "channel-hub-first-run" : undefined}
+        data-owner={quietStart ? (ownerSetupControl ? "true" : "false") : undefined}>
         <div className="sbw-floor-home">
-          <p className="sbw-floor-kicker">The Floor</p>
+          <p className="sbw-floor-kicker">{quietStart ? "Switchboard · standing by" : "The Floor"}</p>
           <h2 className="sbw-floor-title">{domain?.name || "This Verse"}</h2>
           {domain?.descriptor && <p className="sbw-floor-descriptor">{domain.descriptor}</p>}
           <p className="sbw-floor-guide">
             <span className="sbw-floor-guide-wall">
-              Pick a channel from The Floor to open the conversation. The wall keeps the
-              rest of the community in view while you talk.
+              {quietStart
+                ? (ownerSetupControl
+                  ? "The proposed channels are on The Floor. Open setup to accept, rename or ignore them before the first conversation."
+                  : "The community structure is in place. No public conversation has begun yet.")
+                : "Pick a channel from The Floor to open the conversation. The wall keeps the rest of the community in view while you talk."}
             </span>
             <span className="sbw-floor-guide-ribbon">
-              Pick a channel from the ribbon to open the conversation. The ribbon keeps
-              the community within reach while you talk.
+              {quietStart
+                ? (ownerSetupControl
+                  ? "The proposed channels are in the ribbon. Open setup to accept, rename or ignore them before the first conversation."
+                  : "The community structure is in place. No public conversation has begun yet.")
+                : "Pick a channel from the ribbon to open the conversation. The ribbon keeps the community within reach while you talk."}
             </span>
           </p>
           {ownerSetupControl && (

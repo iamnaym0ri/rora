@@ -1,9 +1,10 @@
 import { useMemo } from "react";
-import { FolderOpen, Frame, Layers, LayoutGrid, Plus, Share2, Star } from "lucide-react";
+import { Layers, LayoutGrid, Plus, Share2, Star } from "lucide-react";
 import ShowcaseWorkPlate from "../ShowcaseWorkPlate.jsx";
 import { workImageSrc } from "../showcaseImage.js";
 import { mediumYearLine } from "../showcaseWork.js";
 import {
+  showcaseAbsence,
   showcaseDestinations,
   ShowcaseAboutDestination,
   ShowcaseCollectionEmpty,
@@ -95,30 +96,40 @@ function SeriesStrip({ model }) {
 }
 
 function Wall({ model }) {
-  const isEmpty = !model.loading && model.works.length === 0;
+  const isEmpty = showcaseAbsence(model) === "empty";
   return <>
     <header className="sw-mast wall" data-role="masthead">
       <h1 className="sw-verse-title" data-showcase-destination-heading tabIndex={-1}>{model.wallTitle}</h1>
       {model.wallStatement ? <p className="stmt">{model.wallStatement}</p> : null}
       <div className="acts sw-compact-acts" data-role="compact-actions">
-        {model.canPublish ? <button type="button" className="sw-btn primary sm" data-focus-key="new-work"
+        {model.canPublish && !isEmpty ? <button type="button" className="sw-btn primary sm" data-focus-key="new-work"
           onClick={() => model.openCompose(null, '[data-focus-key="new-work"]')}><Plus size={14} /> New work</button> : null}
-        {model.canShare ? <button type="button" className="sw-btn sm" onClick={() => void model.shareWall()}><Share2 size={14} /> Share wall</button> : null}
+        {model.canShare && !isEmpty ? <button type="button" className="sw-btn sm" onClick={() => void model.shareWall()}><Share2 size={14} /> Share wall</button> : null}
       </div>
     </header>
     <div style={{ height: 8 }} />
-    {isEmpty ? <div className="sw-empty" data-role="empty-wall">
-      <div className="ei"><Frame size={22} /></div>
-      <h2>{model.canPublish ? "Your wall is ready for its first work" : "This wall has not published its first work yet"}</h2>
-      <p>{model.canPublish
-        ? "Add an image, title, and statement to begin shaping the showcase."
-        : "Check back soon — the artist is still hanging the first pieces."}</p>
-      {model.canPublish ? <div className="acts">
-        <button type="button" className="sw-btn primary" data-focus-key="publish-first"
-          onClick={() => model.openCompose(null, '[data-focus-key="publish-first"]')}><Plus size={15} /> Publish first work</button>
-        {model.canManageMaterials ? <button type="button" className="sw-btn" onClick={model.openAddMaterial}><FolderOpen size={15} /> Add material</button> : null}
-      </div> : null}
-    </div> : model.loading ? <div className="sw-state">Hanging the wall…</div> : <>
+    {isEmpty ? <section className="sw-home-first" data-role="collection-empty" data-empty-state="empty"
+      data-owner={model.canPublish ? "true" : "false"} aria-labelledby="sw-home-first-title">
+      <div className="sw-home-first-copy">
+        <p className="lbl">Home rail · prepared wall</p>
+        <h2 id="sw-home-first-title">{model.canPublish ? "Give the rail its first work" : "The rail is prepared and quiet"}</h2>
+        <p>{model.canPublish
+          ? "An image and a title are enough to establish the first stop. The wall statement, materials and series can follow."
+          : "This wall has its identity and destinations, but the artist has not hung a work yet."}</p>
+        {model.canPublish ? <button type="button" className="sw-btn primary" data-focus-key="publish-first"
+          onClick={() => model.openCompose(null, '[data-focus-key="publish-first"]')}><Plus size={15} /> Hang the first work</button> : null}
+      </div>
+      <div className="sw-home-first-rail" aria-label="Prepared showcase destinations">
+        <span className="line" aria-hidden="true" />
+        {[
+          ["01", "Wall identity"],
+          ["02", "Works rail"],
+          ["03", "Series rooms"],
+        ].map(([number, label]) => <div className="stop" key={number}>
+          <span className="no">{number}</span><b>{label}</b><span>Ready when a work is published</span>
+        </div>)}
+      </div>
+    </section> : model.loading ? <div className="sw-state">Hanging the wall…</div> : <>
       <div className="sw-block" data-role="featured">
         <div className="sw-sec collection tight"><h2 className="sw-collh sw-featuring-title">Featuring</h2></div>
         {model.featured ? <ShowcaseFeaturedHero
@@ -208,6 +219,7 @@ function Destination({ model }) {
 export default function ShowcaseHomeRailRoot({ model }) {
   const nav = showcaseDestinations(model);
   const captionWork = model.activeWork || model.featured;
+  const firstRun = model.section === "wall" && !model.workId && showcaseAbsence(model) === "empty";
   return <>
     <div className="sw-body" data-showcase-layout-root="home-rail">
       <aside className="sw-spine">
@@ -225,7 +237,7 @@ export default function ShowcaseHomeRailRoot({ model }) {
           </button>)}
         </nav>
         <div className="spacer" />
-        <div className="foot">{model.canPublish || model.canShare ? <div className="sw-island" data-role="rail-island">
+        <div className="foot">{!firstRun && (model.canPublish || model.canShare) ? <div className="sw-island" data-role="rail-island">
           <div className="ih">Wall tools</div>
           {model.canPublish ? <button type="button" className="sw-btn primary sm isl" data-focus-key="new-work" aria-label="New work"
             onClick={() => model.openCompose(null, '[data-focus-key="new-work"]')}><Plus size={14} /><span className="lab">New work</span></button> : null}

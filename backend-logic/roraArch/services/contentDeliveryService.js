@@ -17,6 +17,7 @@ import { annotatePacketsForFeed } from "../../moderationArch/moderationHooks.js"
 import { logger } from "../../shared/logger.js";
 import { planJoinedVerseFeedQuery, selfVerseScopeKey } from "./feedInstancePlan.js";
 import { buildVerseRouteTarget, buildVerseInstanceRefFromVerseRow } from "../../verseArch/shared/verseInstanceRef.js";
+import { TERMINAL_STATUS_IN_LIST } from "../../verseArch/lifecycle/verseLifecycleStatus.js";
 
 // Self-verse content is scoped by instance (`rora_posts.verse_id`), not by the
 // shared `aesthetic_club` template key. A predefined verse-type key is only ever
@@ -83,14 +84,29 @@ export async function getJoinedVerseFeed(req, res) {
         // in compiled_payload.name / builder_config.name (see verseModel.js).
         // Selecting a non-existent `name` here makes PostgREST 500 the whole feed.
         .select("verse_id, slug, template_key, is_predefined, compiled_payload, builder_config")
-        .in("verse_id", joinedVerseIds);
+        .in("verse_id", joinedVerseIds)
+        // A3 (Translation Layer V2): an archived or discarded Verse must not
+        // feed content anywhere. The viewer's seat in it survives archiving —
+        // that is what makes archiving reversible — so the seat, not the Verse,
+        // is what has to be dropped here.
+        .not("status", "in", TERMINAL_STATUS_IN_LIST);
       if (verseErr) throw verseErr;
       for (const v of verseRows || []) verseRowsById.set(Number(v.verse_id), v);
     }
 
+    // Drop every seat whose Verse did not come back. `isSelfVerseSubaccount`
+    // falls back to `versetype === 'aesthetic_club'` when the row is missing, so
+    // filtering the verse READ alone would still have queried the archived
+    // Verse's posts — the seat itself is what must go.
+    const servableSubaccounts = subaccounts.filter((sa) => {
+      const vid = Number(sa?.verse_id);
+      if (!Number.isFinite(vid) || vid <= 0) return true; // legacy seat with no verse row
+      return verseRowsById.has(vid);
+    });
+
     // 1c. Plan the feed query: self-verse posts scope by the verse instance id
     //     (`rora_posts.verse_id`); predefined verses keep legacy key scoping.
-    const feedPlan = planJoinedVerseFeedQuery(subaccounts, verseRowsById);
+    const feedPlan = planJoinedVerseFeedQuery(servableSubaccounts, verseRowsById);
     // Self-verse posts scope by the verse INSTANCE id (`rora_posts.verse_id`, a
     // text column holding String(verseId)) — every member of a self-verse posts
     // into that shared instance, so scoping by the viewer's own seat id would

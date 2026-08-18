@@ -160,6 +160,16 @@ export type ReaderMockOptions = {
   longIdentity?: boolean;
   /** Archive display name, deliberately distinct from the official Verse name. */
   archiveDisplayName?: string;
+  /**
+   * The official VERSE name. Translation Layer V2 evidence needs it: V1's gate
+   * screenshots showed the base fixture's "The Ink Archive" over a generated
+   * archive, which the V1 report recorded as a limitation of the evidence.
+   */
+  verseTitle?: string;
+  /** The archive description shown under the identity. */
+  archiveDescription?: string;
+  /** The curator's display name. Same reason as `verseTitle`. */
+  curatorDisplayName?: string;
   /** Curator profile CONTENT — subaccount profile fields, never presentation. */
   curatorBio?: string;
   curatorLinks?: Array<{ label: string; url: string }>;
@@ -227,7 +237,8 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
   const works = options.emptyWorks ? [] : visible;
   const resourceSet = role === "owner" ? RESOURCES : RESOURCES.filter((r) => r.visibility === "public");
   const resources = options.emptyResources ? [] : resourceSet;
-  let profileName = role === "owner" ? "E. Marchetti" : "Reader Guest";
+  let profileName = options.curatorDisplayName
+    ?? (role === "owner" ? "E. Marchetti" : "Reader Guest");
   let profileAvatar = options.profileAvatar ? { src: options.profileAvatar } : null;
 
   await page.route("**/reader-fixture-avatar.png**", (route: Route) => route.fulfill({
@@ -297,9 +308,11 @@ export async function mockReaderApi(page: Page, role: ReaderRole = "owner", opti
           identity: {
             // The two identities are deliberately DIFFERENT in the fixture so
             // a regression that collapses them back into one is visible.
-            verseTitle: options.longIdentity ? LONG_NAME : "The Ink Archive",
+            verseTitle: options.longIdentity ? LONG_NAME : (options.verseTitle ?? "The Ink Archive"),
             title: options.longIdentity ? LONG_NAME : (options.archiveDisplayName ?? "Marginalia"),
-            description: options.longIdentity ? LONG_DESC : "A quiet archive of essays, papers and the sources behind them.",
+            description: options.longIdentity
+              ? LONG_DESC
+              : (options.archiveDescription ?? "A quiet archive of essays, papers and the sources behind them."),
             curator: {
               displayName: profileName,
               avatar: profileAvatar,

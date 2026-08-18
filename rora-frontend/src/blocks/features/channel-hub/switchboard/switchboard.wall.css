@@ -23,6 +23,12 @@
   text-align: center;
   color: var(--sbw-text);
 }
+.sbw-wall-suggestion {
+  flex: 0 0 auto; margin: -4px 14px 7px; padding: 0 0 8px;
+  border-bottom: 1px solid var(--sbw-line);
+  color: var(--sbw-text-faint); text-align: center;
+  font: 9px/1.45 var(--sbw-font-mono); letter-spacing: .11em; text-transform: uppercase;
+}
 .sbw-wall-scroll {
   flex: 1 1 auto; min-height: 0;
   overflow-y: auto;

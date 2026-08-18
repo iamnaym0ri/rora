@@ -58,6 +58,9 @@ export default function ReaderInkArchiveRoot({
     worksState, resourcesState, archivedState, worksPending, fatal, activeMutationPending,
   } = derived;
   const { verseTitle, archiveTitle, archiveDescription, curator, notes } = identity;
+  const isFirstRun = nav.section === "archive" && nav.topic === "all"
+    && worksState === "empty" && works.length === 0;
+  const suggestedTopics = topicPresets.slice(0, 3);
 
   const focusMain = () => {
     const node = focusRefs.mainRef.current;
@@ -87,19 +90,22 @@ export default function ReaderInkArchiveRoot({
         </button>
       </nav>
       <div className="rd-mast-acts">
-        {capabilities.canManageWorks ? (
+        {capabilities.canManageWorks && !isFirstRun ? (
           <button type="button" className="rd-mastbtn primary" onClick={() => actions.beginCompose(null)}>
             <PenLine size={14} strokeWidth={1.9} aria-hidden="true" /> New work
           </button>
         ) : null}
-        <button type="button" className="rd-mastbtn" onClick={actions.shareArchive}>
-          <Share2 size={14} strokeWidth={1.8} aria-hidden="true" /> Share
-        </button>
+        {!isFirstRun ? (
+          <button type="button" className="rd-mastbtn" onClick={actions.shareArchive}>
+            <Share2 size={14} strokeWidth={1.8} aria-hidden="true" /> Share
+          </button>
+        ) : null}
       </div>
     </div>
   );
 
   const renderSetup = () => {
+    if (isFirstRun) return null;
     if (!capabilities.canManageWorks || !setupVisible || !setupTasks.length) return null;
     // Setup truth is derived from canonical state, so it must not be shown
     // while that state is still arriving.
@@ -184,7 +190,38 @@ export default function ReaderInkArchiveRoot({
           <span className="sep" aria-hidden="true" /><span>{referenceCountKnown ? `${stats.references} references loaded` : "Counting references…"}</span>
         </p>
       </header>
-      {renderSetup()}
+      {isFirstRun ? (
+        <section className="rd-first rd-ink-first" data-role="reader-first-run" data-owner={capabilities.canManageWorks ? "true" : "false"}
+          aria-labelledby="rd-ink-first-title">
+          <div className="rd-ink-first-copy">
+            <p className="rd-first-label">Opening leaf · the archive is prepared</p>
+            <h2 id="rd-ink-first-title">{capabilities.canManageWorks ? "File the first work" : "The first leaf is still open"}</h2>
+            <p>{capabilities.canManageWorks
+              ? "One title and a body are enough to open this archive. References, featuring and further filing can follow."
+              : "This archive has its identity and filing structure, but no work has been published yet."}</p>
+            {capabilities.canManageWorks ? (
+              <button type="button" className="rd-btn primary" data-focus-key="reader-first-work"
+                onClick={() => actions.beginCompose(null)}>
+                <PenLine size={14} aria-hidden="true" /> Publish the first work
+              </button>
+            ) : null}
+          </div>
+          <div className="rd-ink-first-file" aria-label="Prepared archive filing">
+            <span className="rd-first-spine" aria-hidden="true" />
+            <div className="rd-first-file-copy">
+              <span>Archive description</span>
+              <b>{archiveDescription}</b>
+            </div>
+            {suggestedTopics.length ? (
+              <div className="rd-first-suggestions">
+                <span>Suggested filing · rename or ignore</span>
+                <ul>{suggestedTopics.map((topic) => <li key={topic}>{topic}</li>)}</ul>
+              </div>
+            ) : null}
+          </div>
+        </section>
+      ) : renderSetup()}
+      {isFirstRun ? null : (<>
       {/* Curator card, then References, then the full-width Works index. The
           profile/reference region sits ABOVE Works so the works list can span
           the whole content width beneath it. */}
@@ -216,7 +253,8 @@ export default function ReaderInkArchiveRoot({
         {/* Keyed on the topic so React replaces the subtree rather than
             reconciling row-by-row. */}
         <div className="rd-worklist" key={nav.topic} data-role="worklist">{renderWorksIndex()}</div>
-      </div>
+      </div></>
+      )}
     </>
   );
 
@@ -345,7 +383,7 @@ export default function ReaderInkArchiveRoot({
       </a>
       {renderChrome()}
       {!online ? <OfflineStrip /> : null}
-      <div className="rd-scroll">
+      <div className="rd-scroll" role="region" aria-label="Scrollable reader content" tabIndex={0}>
         {/* The Verse shell's one_region stack renders no landmark of its own,
             so Reader owns the single main landmark for this route. */}
         <main className="rd-page" id="rd-main" ref={focusRefs.mainRef} tabIndex={-1} aria-busy={loading || undefined}>

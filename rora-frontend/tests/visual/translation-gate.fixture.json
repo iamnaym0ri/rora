@@ -1,0 +1,533 @@
+{
+  "exportedAt": "2026-08-18T04:54:10.323Z",
+  "archives": [
+    {
+      "verseId": 218,
+      "slug": "the-salt-line-6n89b",
+      "name": "The Salt Line",
+      "layoutKey": "reader.layout.broadsheet.v1",
+      "archiveDisplayName": "The Salt Line",
+      "tagline": "Dispatches from a retreating coast",
+      "curator": {
+        "displayName": "Wren Alcott",
+        "bio": "Coastal geographer. I have walked the same shoreline every winter since 2011 and written down what moved."
+      },
+      "presentationSurfaces": {
+        "archive_identity": {
+          "displayNameColor": "#FFFFFF",
+          "displayNameFontFamily": "deliusSwashCaps",
+          "displayNameScale": 0.94
+        },
+        "curator_card": {
+          "cardBackground": {
+            "mode": "solid",
+            "color": "#16151C"
+          },
+          "curatorNameFontFamily": "deliusSwashCaps"
+        },
+        "discussion": {
+          "discussionBackground": "#15141B"
+        },
+        "featured_work": {},
+        "reader_shell": {
+          "interfaceFontFamily": "archivo",
+          "readerBackground": "#08070A"
+        },
+        "top_mast": {
+          "mastBackground": "#0F0E13",
+          "verseTitleColor": "#FFFFFF"
+        },
+        "topic_rail": {
+          "railBackground": "#15141B"
+        },
+        "works": {
+          "workTitleFontFamily": "archivo"
+        }
+      },
+      "works": [
+        {
+          "id": "2916",
+          "body": "The berm at Section 4 has moved landward by eleven metres since the first survey. That number is not remarkable on its own — shorelines move, and eleven metres over fifteen winters is an unhurried retreat by any measure.\n\nWhat is remarkable is the shape of the movement. It did not happen evenly. Nine of those eleven metres arrived in three winters, and the other six years did almost nothing at all. A shoreline does not erode; it waits, and then it goes.\n\nThis matters for anyone planning against it. An averaged rate of retreat suggests you have a decade of margin. The real record suggests you have until the next bad winter, and no way of knowing which one that is.",
+          "media": [],
+          "hashtags": [],
+          "visibility": "public",
+          "reader": {
+            "kind": "work",
+            "title": "The Retreating Berm",
+            "excerpt": "What fifteen winters of survey stakes say about a shoreline that will not hold.",
+            "topic": "Erosion",
+            "topicKey": "erosion",
+            "featured": true,
+            "discussionEnabled": true,
+            "archivedAt": null,
+            "publishedAt": "2026-08-18T04:49:06.768Z",
+            "resourceIds": [],
+            "coverResourceId": null,
+            "sourceLabel": null
+          },
+          "author": {
+            "name": "Wren Alcott",
+            "avatar": null,
+            "subaccountId": 293
+          },
+          "saved": false,
+          "presence": {
+            "total": 0,
+            "members": []
+          },
+          "discussion": {
+            "enabled": true,
+            "total": 0,
+            "preview": []
+          },
+          "createdAt": "2026-08-18T04:49:04.550535",
+          "updatedAt": "2026-08-18T04:49:13.514372"
+        },
+        {
+          "id": "2918",
+          "body": "Section Four is the most instrumented stretch of this coast and the one I trust least. It has been surveyed by four different bodies using three different datums, and reconciling them has consumed more of my time than the walking ever did.\n\nThis entry is the reconciliation. It gives the conversion I use, the assumptions behind it, and the places where I think the older records are simply wrong. Anyone using the historic series should read it before trusting a trend line.",
+          "media": [],
+          "hashtags": [],
+          "visibility": "public",
+          "reader": {
+            "kind": "work",
+            "title": "Winter Survey, Section Four",
+            "excerpt": null,
+            "topic": "Surveys",
+            "topicKey": "surveys",
+            "featured": false,
+            "discussionEnabled": true,
+            "archivedAt": null,
+            "publishedAt": "2026-08-18T04:49:10.307Z",
+            "resourceIds": [],
+            "coverResourceId": null,
+            "sourceLabel": null
+          },
+          "author": {
+            "name": "Wren Alcott",
+            "avatar": null,
+            "subaccountId": 293
+          },
+          "saved": false,
+          "presence": {
+            "total": 0,
+            "members": []
+          },
+          "discussion": {
+            "enabled": true,
+            "total": 0,
+            "preview": []
+          },
+          "createdAt": "2026-08-18T04:49:08.002382",
+          "updatedAt": "2026-08-18T04:49:08.002382"
+        },
+        {
+          "id": "2917",
+          "body": "The groyne field north of the harbour was built in 1974 and has been failing since roughly 1998. Failure in a timber groyne is not a collapse; it is a slow loss of the ability to hold sediment on the updrift side.\n\nThe sequence is consistent. Fastenings corrode first, then individual planks work loose in storms, then the structure begins passing sediment through rather than over. By the time a groyne looks broken it has been functionally absent for years.\n\nI record plank counts each winter for this reason. The visible condition of a groyne lags its actual condition by a long way, and the plank count is the earlier signal.",
+          "media": [],
+          "hashtags": [],
+          "visibility": "public",
+          "reader": {
+            "kind": "work",
+            "title": "Notes on Groyne Failure",
+            "excerpt": "Timber groynes fail in a sequence, and the sequence is legible.",
+            "topic": "Structures",
+            "topicKey": "structures",
+            "featured": false,
+            "discussionEnabled": true,
+            "archivedAt": null,
+            "publishedAt": "2026-08-18T04:49:08.497Z",
+            "resourceIds": [],
+            "coverResourceId": null,
+            "sourceLabel": null
+          },
+          "author": {
+            "name": "Wren Alcott",
+            "avatar": null,
+            "subaccountId": 293
+          },
+          "saved": false,
+          "presence": {
+            "total": 0,
+            "members": []
+          },
+          "discussion": {
+            "enabled": true,
+            "total": 0,
+            "preview": []
+          },
+          "createdAt": "2026-08-18T04:49:06.10171",
+          "updatedAt": "2026-08-18T04:49:06.10171"
+        }
+      ]
+    },
+    {
+      "verseId": 219,
+      "slug": "quiet-machines-6n89b",
+      "name": "Quiet Machines",
+      "layoutKey": "reader.layout.reading_room.v1",
+      "archiveDisplayName": "Quiet Machines",
+      "tagline": "Notes on systems that do not announce themselves",
+      "curator": {
+        "displayName": "H. Nakagawa",
+        "bio": "Systems engineer. Twenty years of on-call notebooks, rewritten into something readable."
+      },
+      "presentationSurfaces": {
+        "archive_identity": {
+          "displayNameColor": "#E7EDF5",
+          "displayNameFontFamily": "spaceGrotesk",
+          "displayNameScale": 0.98
+        },
+        "curator_card": {
+          "cardBackground": {
+            "mode": "linear_gradient",
+            "angle": 180,
+            "stops": [
+              {
+                "position": 0,
+                "color": "#1A222D"
+              },
+              {
+                "position": 1,
+                "color": "#111820"
+              }
+            ]
+          },
+          "curatorNameFontFamily": "spaceGrotesk"
+        },
+        "discussion": {
+          "discussionBackground": "#161C25"
+        },
+        "featured_work": {},
+        "reader_shell": {
+          "interfaceFontFamily": "ibmPlexMono",
+          "readerBackground": "#0D1014"
+        },
+        "top_mast": {
+          "mastBackground": "#131820",
+          "verseTitleColor": "#E7EDF5"
+        },
+        "topic_rail": {
+          "railBackground": "#161C25"
+        },
+        "works": {
+          "workTitleFontFamily": "spaceGrotesk"
+        }
+      },
+      "works": [
+        {
+          "id": "2920",
+          "body": "Most schedulers report the time between a task becoming runnable and the scheduler dispatching it. This is a real number and it is not the number you want.\n\nThe number you want is the time between a task becoming necessary and its effect being observable. That interval contains the scheduler, the queue in front of it, the work itself, and every retry — and it is the only interval a user experiences.\n\nThe gap between the two is where most capacity planning goes wrong. A scheduler reporting single-digit milliseconds can sit inside a system where useful work takes minutes.",
+          "media": [],
+          "hashtags": [],
+          "visibility": "public",
+          "reader": {
+            "kind": "work",
+            "title": "The Scheduler Is Lying to You",
+            "excerpt": "Reported scheduling latency is a measurement of the scheduler's own optimism.",
+            "topic": "Scheduling",
+            "topicKey": "scheduling",
+            "featured": true,
+            "discussionEnabled": true,
+            "archivedAt": null,
+            "publishedAt": "2026-08-18T04:49:32.139Z",
+            "resourceIds": [],
+            "coverResourceId": null,
+            "sourceLabel": null
+          },
+          "author": {
+            "name": "H. Nakagawa",
+            "avatar": null,
+            "subaccountId": 294
+          },
+          "saved": false,
+          "presence": {
+            "total": 0,
+            "members": []
+          },
+          "discussion": {
+            "enabled": true,
+            "total": 0,
+            "preview": []
+          },
+          "createdAt": "2026-08-18T04:49:30.343377",
+          "updatedAt": "2026-08-18T04:49:37.20458"
+        },
+        {
+          "id": "2922",
+          "body": "This is an index rather than an essay. Fifteen years of on-call notebooks, transcribed, with the identifying details removed and the mistakes left in.\n\nThe pattern that surprised me on re-reading is how few incidents were novel. The same six failure shapes recur, wearing different technology each decade. The notebooks are mostly a record of relearning them.",
+          "media": [],
+          "hashtags": [],
+          "visibility": "public",
+          "reader": {
+            "kind": "work",
+            "title": "On-Call Notebooks, 2009–2024",
+            "excerpt": null,
+            "topic": "Practice",
+            "topicKey": "practice",
+            "featured": false,
+            "discussionEnabled": true,
+            "archivedAt": null,
+            "publishedAt": "2026-08-18T04:49:34.912Z",
+            "resourceIds": [],
+            "coverResourceId": null,
+            "sourceLabel": null
+          },
+          "author": {
+            "name": "H. Nakagawa",
+            "avatar": null,
+            "subaccountId": 294
+          },
+          "saved": false,
+          "presence": {
+            "total": 0,
+            "members": []
+          },
+          "discussion": {
+            "enabled": true,
+            "total": 0,
+            "preview": []
+          },
+          "createdAt": "2026-08-18T04:49:32.86933",
+          "updatedAt": "2026-08-18T04:49:32.86933"
+        },
+        {
+          "id": "2921",
+          "body": "Compaction is the part of a log-structured store that nobody budgets for and everybody eventually pays for. It is not a background task; it is the actual write path, deferred.\n\nTreating compaction as background work leads to systems that appear to have enormous write headroom right up until the moment they do not. The headroom was borrowed, and compaction is the repayment schedule.\n\nThese notes cover what I now measure before trusting a write benchmark, and why steady-state numbers are the only ones worth reading.",
+          "media": [],
+          "hashtags": [],
+          "visibility": "public",
+          "reader": {
+            "kind": "work",
+            "title": "Storage Engines and the Cost of Forgetting",
+            "excerpt": null,
+            "topic": "Storage",
+            "topicKey": "storage",
+            "featured": false,
+            "discussionEnabled": true,
+            "archivedAt": null,
+            "publishedAt": "2026-08-18T04:49:33.329Z",
+            "resourceIds": [],
+            "coverResourceId": null,
+            "sourceLabel": null
+          },
+          "author": {
+            "name": "H. Nakagawa",
+            "avatar": null,
+            "subaccountId": 294
+          },
+          "saved": false,
+          "presence": {
+            "total": 0,
+            "members": []
+          },
+          "discussion": {
+            "enabled": true,
+            "total": 0,
+            "preview": []
+          },
+          "createdAt": "2026-08-18T04:49:31.426628",
+          "updatedAt": "2026-08-18T04:49:31.426628"
+        },
+        {
+          "id": "2919",
+          "body": "A queue without an explicit backpressure policy still has one. It is whatever happens when memory runs out, and it is almost never the behaviour anyone would have chosen deliberately.\n\nThe useful question is not whether to apply backpressure but where the pain should land. Rejecting at the edge is legible and unpopular. Buffering until the process dies is invisible and much worse, because the failure arrives detached from its cause.\n\nI have come to prefer systems that refuse work loudly and early. They are harder to sell and much easier to operate.",
+          "media": [],
+          "hashtags": [],
+          "visibility": "public",
+          "reader": {
+            "kind": "work",
+            "title": "Backpressure Is a Design Decision",
+            "excerpt": "Every queue has a backpressure policy. Most of them have it by accident.",
+            "topic": "Queues",
+            "topicKey": "queues",
+            "featured": false,
+            "discussionEnabled": true,
+            "archivedAt": null,
+            "publishedAt": "2026-08-18T04:49:30.637Z",
+            "resourceIds": [],
+            "coverResourceId": null,
+            "sourceLabel": null
+          },
+          "author": {
+            "name": "H. Nakagawa",
+            "avatar": null,
+            "subaccountId": 294
+          },
+          "saved": false,
+          "presence": {
+            "total": 0,
+            "members": []
+          },
+          "discussion": {
+            "enabled": true,
+            "total": 0,
+            "preview": []
+          },
+          "createdAt": "2026-08-18T04:49:28.976689",
+          "updatedAt": "2026-08-18T04:49:28.976689"
+        }
+      ]
+    },
+    {
+      "verseId": 220,
+      "slug": "the-long-field-6n89b",
+      "name": "The Long Field",
+      "layoutKey": "reader.layout.ink_archive.v1",
+      "archiveDisplayName": "The Long Field",
+      "tagline": "One farm, written down",
+      "curator": {
+        "displayName": "Maeve Corrigan",
+        "bio": "Third-generation smallholder. Writing this down so the fourth generation does not have to guess."
+      },
+      "presentationSurfaces": {
+        "archive_identity": {
+          "displayNameColor": "#221F18",
+          "displayNameFontFamily": "spectral",
+          "displayNameScale": 0.86
+        },
+        "curator_card": {
+          "cardBackground": {
+            "mode": "solid",
+            "color": "#E9E0CE"
+          },
+          "curatorNameFontFamily": "spectral"
+        },
+        "discussion": {
+          "discussionBackground": "#E0D6C2"
+        },
+        "featured_work": {},
+        "reader_shell": {
+          "interfaceFontFamily": "ibmPlexSans",
+          "readerBackground": "#EFE9DC"
+        },
+        "top_mast": {
+          "mastBackground": "#DED3BC",
+          "verseTitleColor": "#221F18"
+        },
+        "topic_rail": {
+          "railBackground": "#E0D6C2"
+        },
+        "works": {
+          "workTitleFontFamily": "newsreader"
+        }
+      },
+      "works": [
+        {
+          "id": "2923",
+          "body": "The barley went down in the second week of August, flattened over about four hours of wind and rain. Lodged barley is not lost barley, but it is barley that costs three times as much to bring in and yields less when it arrives.\n\nI have written this entry mainly for the arithmetic. The instinct in the field was to cut immediately and salvage what stood. The numbers, worked out afterwards at the kitchen table, said to wait eight days. The numbers were right, and I did not believe them at the time.\n\nWhat I would tell myself: a lodged crop looks like an emergency and is usually a scheduling problem.",
+          "media": [],
+          "hashtags": [],
+          "visibility": "public",
+          "reader": {
+            "kind": "work",
+            "title": "The Year the Barley Went Down",
+            "excerpt": "A wet August, a late harvest, and the arithmetic of a lost crop.",
+            "topic": "Seasons",
+            "topicKey": "seasons",
+            "featured": true,
+            "discussionEnabled": true,
+            "archivedAt": null,
+            "publishedAt": "2026-08-18T04:49:53.138Z",
+            "resourceIds": [],
+            "coverResourceId": null,
+            "sourceLabel": null
+          },
+          "author": {
+            "name": "Maeve Corrigan",
+            "avatar": null,
+            "subaccountId": 295
+          },
+          "saved": false,
+          "presence": {
+            "total": 0,
+            "members": []
+          },
+          "discussion": {
+            "enabled": true,
+            "total": 0,
+            "preview": []
+          },
+          "createdAt": "2026-08-18T04:49:52.099451",
+          "updatedAt": "2026-08-18T04:49:58.766424"
+        },
+        {
+          "id": "2925",
+          "body": "The farm ledgers run back to 1948, and they are a better weather record than any I can obtain officially, because they record consequence rather than measurement.\n\nAn official record says the rainfall in a given October. The ledger says whether the beet came out. These are different questions and the second is the one that governs decisions here.\n\nThis entry indexes the ledgers by year and by consequence, which is how they are actually useful.",
+          "media": [],
+          "hashtags": [],
+          "visibility": "public",
+          "reader": {
+            "kind": "work",
+            "title": "What the Ledgers Say About Weather",
+            "excerpt": null,
+            "topic": "Records",
+            "topicKey": "records",
+            "featured": false,
+            "discussionEnabled": true,
+            "archivedAt": null,
+            "publishedAt": "2026-08-18T04:49:56.206Z",
+            "resourceIds": [],
+            "coverResourceId": null,
+            "sourceLabel": null
+          },
+          "author": {
+            "name": "Maeve Corrigan",
+            "avatar": null,
+            "subaccountId": 295
+          },
+          "saved": false,
+          "presence": {
+            "total": 0,
+            "members": []
+          },
+          "discussion": {
+            "enabled": true,
+            "total": 0,
+            "preview": []
+          },
+          "createdAt": "2026-08-18T04:49:54.883959",
+          "updatedAt": "2026-08-18T04:49:54.883959"
+        },
+        {
+          "id": "2924",
+          "body": "Every hedge on this farm was planted for a reason that has since been forgotten, and most of those reasons turn out to be drainage.\n\nThe hedges follow the wet lines. Where a hedge was grubbed out in the sixties to make a bigger field, the field is now the one that floods. The correlation is total across eleven fields.\n\nReplanting is slow and unglamorous and the single highest-return thing done here in thirty years.",
+          "media": [],
+          "hashtags": [],
+          "visibility": "public",
+          "reader": {
+            "kind": "work",
+            "title": "Hedgerows as Infrastructure",
+            "excerpt": "The hedge is not decoration and it is not a fence.",
+            "topic": "Land",
+            "topicKey": "land",
+            "featured": false,
+            "discussionEnabled": true,
+            "archivedAt": null,
+            "publishedAt": "2026-08-18T04:49:54.843Z",
+            "resourceIds": [],
+            "coverResourceId": null,
+            "sourceLabel": null
+          },
+          "author": {
+            "name": "Maeve Corrigan",
+            "avatar": null,
+            "subaccountId": 295
+          },
+          "saved": false,
+          "presence": {
+            "total": 0,
+            "members": []
+          },
+          "discussion": {
+            "enabled": true,
+            "total": 0,
+            "preview": []
+          },
+          "createdAt": "2026-08-18T04:49:53.647824",
+          "updatedAt": "2026-08-18T04:49:53.647824"
+        }
+      ]
+    }
+  ]
+}

@@ -95,6 +95,45 @@
 }
 .chxm-groundfoot { display: flex; align-items: center; gap: 10px; padding-top: 18px; flex-wrap: wrap; }
 
+/* First entry keeps the map's spatial grammar: copy is a legend beside an
+ * unoccupied compass, and generated terraces remain visible as suggestions. */
+.chxm-first {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .62fr);
+  gap: clamp(24px, 4vw, 56px); align-items: center; margin: 0 0 24px;
+  padding: clamp(24px, 3vw, 38px); border: 1px solid var(--chx-line);
+  background: var(--chx-panel);
+}
+.chxm-first-copy h2 {
+  max-width: 15ch; margin: 9px 0 13px; color: var(--chx-tx);
+  font: 500 clamp(32px, 3.4vw, 48px)/1 var(--chx-verse-font); letter-spacing: -.025em;
+}
+.chxm-first-copy > p:not(.chx-sig) {
+  max-width: 50ch; margin: 0 0 20px; color: var(--chx-tx2); font-size: 14px; line-height: 1.62;
+}
+.chxm-first .chxm-setup { min-height: 44px; }
+.chxm-first-compass {
+  position: relative; min-height: 240px; border: 1px solid var(--chx-line); border-radius: 50%;
+  background: radial-gradient(circle at center, var(--chx-em-wash) 0 2px, transparent 3px);
+}
+.chxm-first-compass > span {
+  position: absolute; border: 1px solid var(--chx-line); border-radius: 50%; inset: 15%;
+}
+.chxm-first-compass > span:nth-child(2) { inset: 31%; }
+.chxm-first-compass > span:nth-child(3) { inset: 45%; border-color: var(--chx-em-line); }
+.chxm-first-compass::before,
+.chxm-first-compass::after {
+  content: ""; position: absolute; background: var(--chx-line); left: 50%; top: 8%; bottom: 8%; width: 1px;
+}
+.chxm-first-compass::after { left: 8%; right: 8%; top: 50%; bottom: auto; width: auto; height: 1px; }
+.chxm-first-compass > i {
+  position: absolute; left: 68%; top: 27%; width: 10px; height: 10px; border-radius: 50%;
+  border: 1px solid var(--chx-em); background: var(--chx-bg);
+}
+@container chx (max-width: 619.98px) {
+  .chxm-first { grid-template-columns: minmax(0, 1fr); padding: 22px 18px; }
+  .chxm-first-compass { min-height: 180px; }
+}
+
 /* Terrace card */
 .chx-map .chx-node-wrap[data-variant="card"],
 .chx-map .chx-node-wrap[data-variant="mini"] { position: relative; display: block; }

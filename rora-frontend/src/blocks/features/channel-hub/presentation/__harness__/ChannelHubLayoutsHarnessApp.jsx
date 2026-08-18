@@ -96,7 +96,32 @@ function withSyntheticScenes(rows) {
     : row));
   const populated = withSelf.find((row) => row.id === "SB-CORE-OWNER-NORMAL-1440");
   const offline = withSelf.find((row) => row.id === "SB-NET-OFFLINE");
-  if (!populated || !offline) return withSelf;
+  const ownerEmpty = withSelf.find((row) => row.id === "SB-CORE-FIRST-ENTRY-OWNER-EMPTY");
+  const visitorEmpty = withSelf.find((row) => row.id === "SB-CORE-FIRST-ENTRY-VISITOR-SPARSE");
+  if (!populated || !offline || !ownerEmpty || !visitorEmpty) return withSelf;
+  const sample = populated.props?.wall?.rooms?.[0]?.channels?.[0] || null;
+  const withActivityCount = (base, count) => ({
+    ...base,
+    network: { ...base.network, state: "ready" },
+    wall: {
+      ...base.wall,
+      rooms: (base.wall?.rooms || []).map((room, roomIndex) => ({
+        ...room,
+        channels: (room.channels || []).map((channel, channelIndex) => (
+          roomIndex === 0 && channelIndex === 0 && sample
+            ? {
+                ...channel,
+                latest: sample.latest,
+                recent: count === 1
+                  ? (sample.latest ? [sample.latest] : [])
+                  : (sample.recent || []).slice(-count),
+                activityAt: sample.activityAt || sample.latest?.createdAt || null,
+              }
+            : channel
+        )),
+      })),
+    },
+  });
   return [
     ...withSelf,
     {
@@ -109,6 +134,34 @@ function withSyntheticScenes(rows) {
         network: { ...offline.props.network, state: "offline" },
         composerState: offline.props.composerState || populated.props.composerState,
       },
+    },
+    {
+      id: "CHX-FIRST-OWNER-ONE",
+      title: "First-entry owner · one real activity",
+      group: "activation",
+      reference: false,
+      props: withActivityCount(ownerEmpty.props, 1),
+    },
+    {
+      id: "CHX-FIRST-VISITOR-ONE",
+      title: "First-entry visitor · one real activity",
+      group: "activation",
+      reference: false,
+      props: withActivityCount(visitorEmpty.props, 1),
+    },
+    {
+      id: "CHX-FIRST-OWNER-TWO",
+      title: "First-entry owner · two real activities",
+      group: "activation",
+      reference: false,
+      props: withActivityCount(ownerEmpty.props, 2),
+    },
+    {
+      id: "CHX-FIRST-VISITOR-TWO",
+      title: "First-entry visitor · two real activities",
+      group: "activation",
+      reference: false,
+      props: withActivityCount(visitorEmpty.props, 2),
     },
   ];
 }

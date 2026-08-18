@@ -18,17 +18,19 @@
 import { useRef, useState } from "react";
 import {
   ArrowRight, DoorOpen, Eye, FolderOpen, Image as ImageIcon, Layers,
-  LayoutGrid, PencilLine, Plus, Share2, Star, User, X,
+  PencilLine, Plus, Share2, Star, User, X,
 } from "lucide-react";
 import ShowcaseDialog from "../presentation/ShowcaseDialog.jsx";
 import {
+  showcaseAbsence,
   showcaseAspectRatio,
+  showcaseRefocus,
   showcaseDestinations,
   showcaseStagePhase,
   useShowcaseBands,
   ShowcaseAboutDestination,
   ShowcaseArtwork,
-  ShowcaseCollectionEmpty,
+  ShowcaseEmptyBoard,
   ShowcaseLoadMore,
   ShowcaseMaterialsDestination,
   ShowcaseSetupRegion,
@@ -171,58 +173,230 @@ function FeaturedBody({ model, work }) {
   );
 }
 
+/* No lead work, but the collection exists. This is NOT an empty wall, so it
+ * reserves no hero-sized void and carries no empty-collection semantics: the
+ * stage keeps its prepared architecture and the plaque promotes the room where
+ * the collection actually is. */
 function NoFeatured({ model }) {
   return (
-    <div className="sw-empty" data-role="no-featured">
-      <div className="ei"><Star size={22} strokeWidth={1.6} /></div>
-      <h2>{model.canFeature ? "Choose a work to feature" : "No featured work"}</h2>
+    <div className="sp-nofeat" data-role="no-featured">
+      <span className="sw-lbl"><Star size={11} strokeWidth={2.2} aria-hidden="true" /> No lead work</span>
+      <h2>{model.canFeature ? "This wall has no lead work" : "No lead work"}</h2>
       <p>
         {model.canFeature
-          ? "One work can lead this wall. Open any work and mark it as featured."
-          : "The artist has not chosen a work to lead this wall."}
+          ? "One work can lead the stage. Open any work and mark it as the lead; until then the promenade carries the collection."
+          : "The artist has not chosen a work to lead the stage. The promenade below carries the collection."}
       </p>
-      {model.canFeature ? (
-        <div className="acts"><button type="button" className="sw-btn sm" onClick={() => model.goSection("works")}>Browse the works</button></div>
-      ) : null}
+      <div className="acts">
+        <button type="button" className="sw-btn sm" onClick={() => model.goSection("works")}>Walk every work</button>
+      </div>
     </div>
   );
+}
+
+/* ══ THE PREPARED HALL ═══════════════════════════════════════════════════════
+ * An empty Promenade is an exhibition hall between shows, not an error page. The
+ * architecture that carries it is drawn in CSS from the wall's own line and ink
+ * roles: a picture rail, empty frames at numbered hanging positions, and the
+ * floor light beneath them. It invents no work, no thumbnail and no count, it
+ * takes no pointer, and it is hidden from assistive technology — the honest
+ * words sit beside it in the wall text, never inside it. */
+const HALL_FRAMES = [
+  { key: "portrait", ar: "0.74" },
+  { key: "landscape", ar: "1.42" },
+  { key: "square", ar: "1" },
+  { key: "wide", ar: "1.72" },
+  { key: "tall", ar: "0.68" },
+];
+const HANGING_POSITIONS = ["I", "II", "III", "IV", "V"];
+
+function PromenadeHall({ positions = 3 }) {
+  const frames = HALL_FRAMES.slice(0, Math.max(1, Math.min(positions, HALL_FRAMES.length)));
+  return (
+    <div className="sp-hall" data-role="prepared-hall" data-count={frames.length} aria-hidden="true">
+      <span className="light" />
+      <span className="rail" />
+      <span className="hang">
+        {frames.map((frame, index) => (
+          <span key={frame.key} className="frame" data-shape={frame.key} style={{ "--sp-hf": frame.ar }}>
+            <span className="wire" />
+            <span className="matte" />
+            <span className="pos">{HANGING_POSITIONS[index]}</span>
+          </span>
+        ))}
+      </span>
+      <span className="floor" />
+    </div>
+  );
+}
+
+/* One arched doorway, closed. The Series destination's own architecture, drawn
+ * empty rather than replaced by a panel. Decorative for the same reasons. */
+function PromenadeDoorway() {
+  return (
+    <div className="sp-hall doorway" data-role="prepared-hall" aria-hidden="true">
+      <span className="light" />
+      <span className="portal"><span className="inner" /></span>
+      <span className="floor" />
+    </div>
+  );
+}
+
+/* The promenade band in its VACANT posture. The band is the layout's signature,
+ * so absence keeps it: the picture rail, the labelled header and its honest
+ * count survive, and the panels simply do not exist yet. */
+function PromenadeVacant({ label = "The promenade", note, slots = 7 }) {
+  return (
+    <section className="sp-prom sp-vacant" data-role="promenade-vacant" aria-labelledby="sp-prom-title">
+      <div className="sp-picture-rail" aria-hidden="true" />
+      <div className="sp-promhd">
+        <span id="sp-prom-title">{label}</span>
+        <span>{note}</span>
+      </div>
+      <div className="sp-slots" aria-hidden="true">
+        {HALL_FRAMES.concat(HALL_FRAMES).slice(0, slots).map((frame, index) => (
+          <span key={`${frame.key}-${index}`} className="sp-slot" style={{ "--sp-ar": frame.ar }}>
+            <span className="hook" />
+            <span className="box" />
+          </span>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ══ THE COPY LEDGER ═════════════════════════════════════════════════════════
+ * One heading, one sentence of ordinary language, and action labels that name
+ * their result. Empty, filtered and withheld never share a message; nothing
+ * owner-directed is composed for a viewer who is not the owner; no privacy or
+ * moderation reason is ever named; and no sentence promises content or timing.
+ * The voice is the Promenade's — a hall, a hanging, a room. */
+function hangFirstAction(model) {
+  if (!model.canPublish) return null;
+  return {
+    label: "Hang the first work",
+    focusKey: "empty-create",
+    on: () => model.openCompose(null, '[data-focus-key="empty-create"]'),
+  };
+}
+
+function withheldCopy(model, label) {
+  const count = Number(model.stats.works) || 0;
+  return {
+    label,
+    heading: "These works are not open to you",
+    body: `This wall holds ${count} work${count === 1 ? "" : "s"}, and none of them are open at your level of access.`,
+  };
+}
+
+function filteredCopy(model, onClear) {
+  const name = model.activeSeriesFacet?.series || model.seriesLabel || "";
+  return {
+    label: "Filtered",
+    heading: "Nothing hangs in this room",
+    body: name
+      ? `No work on this wall carries the series name “${name}”.`
+      : "No work on this wall carries the series name you are filtering by.",
+    action: { label: "Walk every work", icon: null, focusKey: "empty-clear", on: onClear },
+  };
+}
+
+function wallEmptyCopy(model, absence, onClear) {
+  if (absence === "withheld") return withheldCopy(model, "The wall");
+  if (absence === "filtered") return filteredCopy(model, onClear);
+  if (model.canPublish) {
+    return {
+      label: "The wall · nothing hung",
+      heading: "The hall is ready to hang",
+      body: "Your first work sets the tone of this wall. An image and a title are enough — medium, year and series can follow later.",
+      note: "Each work you hang joins the promenade along the foot of the stage",
+      action: hangFirstAction(model),
+    };
+  }
+  return {
+    label: "The wall",
+    heading: "The exhibition has not opened",
+    body: "This hall is prepared, but no work has been hung on it yet.",
+    note: "Works appear along the promenade at the foot of the stage",
+  };
+}
+
+function roomEmptyCopy(model, absence, inRoom, onClear) {
+  if (absence === "withheld") return withheldCopy(model, inRoom ? "This room" : "Works");
+  if (absence === "filtered") return filteredCopy(model, onClear);
+  if (model.canPublish) {
+    return {
+      label: "Works · nothing hung",
+      heading: "The walls of this room are bare",
+      body: "Every work you publish walks this room end to end. Hang one and the promenade begins.",
+      action: hangFirstAction(model),
+    };
+  }
+  return {
+    label: "Works",
+    heading: "No works are on view",
+    body: "The artist has not hung any work in this room yet.",
+  };
+}
+
+function seriesEmptyCopy(model) {
+  const canStart = model.canPublish && !model.works.length;
+  return {
+    label: "Rooms",
+    heading: "No rooms have opened",
+    body: model.canPublish
+      ? "A room opens when two works carry the same series name — type the same name on both and they collect here. There is no room to create."
+      : "The artist has not grouped any works into a room yet.",
+    action: canStart ? hangFirstAction(model) : null,
+  };
 }
 
 /* ── the wall: one bleeding work, its wall text, and the pinned promenade ──── */
 function PromenadeWall({ model, stacked }) {
   const lead = model.featured;
+  const absence = showcaseAbsence(model);
 
-  if (!model.works.length) {
-    // Emptiness removes the collection, never the identity: the kicker, the
-    // wall name, the statement and the collection heading all stay, and the
-    // shared empty panel is a REGION inside the destination.
-    return (
-      <div className="sp-room-canvas" data-showcase-scroll-owner>
-        <div className="sp-pad">
-          <header className="sp-roomhd">
-            <div className="tx">
-              <div className="sp-kicker">{model.verseName}</div>
-              <h1 data-showcase-destination-heading tabIndex={-1} className="sp-verse-title">{model.wallTitle}</h1>
-              {model.wallStatement ? <p>{model.wallStatement}</p> : null}
-            </div>
-          </header>
-          <h2 className="sp-collh">Works</h2>
-          <ShowcaseCollectionEmpty
-            model={model}
-            title={model.canPublish ? "Nothing is hanging yet" : "This wall is empty"}
-            body={model.canPublish
-              ? "Hang your first work. An image and a title are all you need — everything else can follow."
-              : "The artist has not published any work here yet."}
-            action="New work"
-            headingLevel={3}
-          />
+  if (absence !== "present") {
+    // Absence removes the collection, never the identity or the architecture.
+    // The stage, the wall text, the picture rail and the promenade band all
+    // stay; what changes is that the art pane holds a prepared hall instead of
+    // a work, and the band holds hanging positions instead of panels.
+    const copy = wallEmptyCopy(model, absence, () => {
+      model.selectSeries(null);
+      showcaseRefocus(["[data-showcase-destination-heading]"]);
+    });
+    const wallText = (
+      <div className="sp-walltext" data-showcase-scroll-owner={stacked ? undefined : true}>
+        <div className="sp-ident">
+          <span className="sp-kicker">{model.verseName}</span>
+          <h1 data-showcase-destination-heading tabIndex={-1} className="sp-verse-title">{model.wallTitle}</h1>
+          {model.wallStatement ? <p>{model.wallStatement}</p> : null}
         </div>
+        <ArtistSignature model={model} />
+        <ShowcaseEmptyBoard className="sp-eb" state={absence} headingLevel={2} {...copy} />
+      </div>
+    );
+    return (
+      <div className="sp-body">
+        {stacked
+          ? <div className="sp-stackscroll" data-showcase-scroll-owner>
+            {wallText}
+            <div className="sp-artpane" data-empty="true"><PromenadeHall positions={2} /></div>
+          </div>
+          : <div className="sp-stage" data-empty="true">
+            {wallText}
+            <div className="sp-artpane" data-empty="true"><PromenadeHall positions={2} /></div>
+          </div>}
+        <PromenadeVacant
+          note={absence === "withheld" ? "nothing on view to you" : "nothing hung yet"}
+          slots={stacked ? 4 : 7}
+        />
       </div>
     );
   }
 
   const artPane = (
-    <div className="sp-artpane" data-role="promenade-featured">
+    <div className="sp-artpane" data-role="promenade-featured" data-empty={lead ? undefined : "true"}>
       {lead ? (
         <>
           <ShowcaseArtwork work={lead} alt={lead.title} icon={30} />
@@ -231,10 +405,9 @@ function PromenadeWall({ model, stacked }) {
             aria-label={`Approach ‘${lead.title}’`} onClick={() => model.openWork(lead)} />
         </>
       ) : (
-        <span className="sp-artempty">
-          <ImageIcon size={30} strokeWidth={1.3} aria-hidden="true" />
-          <span>The lead of this wall is unset. The promenade below carries the collection.</span>
-        </span>
+        // The unfeatured stage: prepared architecture rather than a black void.
+        // The honest sentence is the plaque in the wall text beside it.
+        <PromenadeHall positions={2} />
       )}
     </div>
   );
@@ -265,6 +438,13 @@ function PromenadeWall({ model, stacked }) {
 function PromenadeWorks({ model }) {
   const inRoom = model.section === "series" && model.seriesKey !== "all";
   const works = model.sortedWorks;
+  const absence = showcaseAbsence(model);
+  // A filter is cleared where it was set: focus returns to the facet control the
+  // viewer used, or to the room heading when the chips are not on screen.
+  const clearFilter = () => {
+    model.selectSeries(null);
+    showcaseRefocus([".sp-chiprow .sw-set", "[data-showcase-destination-heading]"]);
+  };
   return (
     <div className="sp-galleryscroll" data-showcase-scroll-owner>
       <div className="sp-roomhead">
@@ -283,7 +463,9 @@ function PromenadeWorks({ model }) {
             </p>
           </div>
           <span className="sp-sp" />
-          {model.canPublish ? (
+          {/* On an absent collection the empty board owns the one primary
+              action, so the header does not offer a second copy of it. */}
+          {model.canPublish && absence === "present" ? (
             <button type="button" className="sw-btn sm" data-focus-key="new-work"
               onClick={() => model.openCompose(null, '[data-focus-key="new-work"]')}><Plus size={14} /> New work</button>
           ) : null}
@@ -291,11 +473,12 @@ function PromenadeWorks({ model }) {
         {!inRoom ? <FacetChips model={model} /> : null}
         <ActiveFacet model={model} />
       </div>
-      {model.loading ? <div className="sp-pad"><div className="sw-state">Hanging works…</div></div>
-        : !works.length ? (
-          <div className="sp-pad">
-            <ShowcaseCollectionEmpty model={model} icon={LayoutGrid} title="No works on view"
-              body="The promenade has not been hung yet." action="New work" headingLevel={2} />
+      {absence === "loading" ? <div className="sp-pad"><div className="sw-state">Hanging works…</div></div>
+        : absence !== "present" ? (
+          <div className="sp-emptyroom">
+            <ShowcaseEmptyBoard className="sp-eb wide" state={absence} headingLevel={2}
+              {...roomEmptyCopy(model, absence, inRoom, clearFilter)} />
+            <PromenadeHall positions={4} />
           </div>
         ) : (
           <>
@@ -366,11 +549,10 @@ function PromenadeSeries({ model }) {
             })}
           </div>
         ) : (
-          <ShowcaseCollectionEmpty model={model} icon={Layers} title="No series yet"
-            body={model.canPublish
-              ? "Type the same series name on two works and they become a room. There is nothing to create or delete."
-              : "The artist has not opened a series room yet."}
-            action="New work" headingLevel={2} />
+          <div className="sp-emptyroom">
+            <ShowcaseEmptyBoard className="sp-eb wide" state="empty" headingLevel={2} {...seriesEmptyCopy(model)} />
+            <PromenadeDoorway />
+          </div>
         )}
       </div>
     </div>
@@ -384,6 +566,7 @@ export default function ShowcasePromenadeRoot({ model }) {
   const { stacked, phone } = useShowcaseBands();
   const phase = showcaseStagePhase(model);
   const nav = showcaseDestinations(model);
+  const firstRun = phase === "destination" && model.section === "wall" && showcaseAbsence(model) === "empty";
 
   const openRooms = (event) => {
     roomsTriggerRef.current = event.currentTarget;
@@ -441,11 +624,11 @@ export default function ShowcasePromenadeRoot({ model }) {
           {model.activeWork ? <><span className="sep" aria-hidden="true" /><span className="work">{model.activeWork.title}</span></> : null}
         </span>
         <span className="sp-sp" />
-        {!phone && model.canPublish ? (
+        {!firstRun && !phone && model.canPublish ? (
           <button type="button" className="sp-tool" data-focus-key="new-work"
             onClick={() => model.openCompose(null, '[data-focus-key="new-work"]')}><Plus size={14} /> New work</button>
         ) : null}
-        {model.canShare ? (
+        {!firstRun && model.canShare ? (
           <button type="button" className="sp-tool icon" aria-label="Share this wall" onClick={() => void model.shareWall()}>
             <Share2 size={15} />
           </button>

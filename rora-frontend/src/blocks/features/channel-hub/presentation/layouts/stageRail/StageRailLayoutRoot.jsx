@@ -100,6 +100,7 @@ function StageRailNavigator({
   onIntent,
   onMarkChannelRead,
   selfProfileControl,
+  suggestedStructure = false,
 }) {
   const { rooms, collapsed, toggleRoom, registerNode, getTabIndex, onKeyNav, isEmpty, hasNextPage } = wallModel;
   return (
@@ -125,6 +126,8 @@ function StageRailNavigator({
           onChange={(event) => onFilterText(event.target.value)}
         />
       </div>
+
+      {suggestedStructure ? <p className="chxr-nav-suggestion">Suggested routes · rename or ignore</p> : null}
 
       <nav className="chxr-navscroll chx-scr" aria-label="The Floor — channels">
         {isEmpty ? (
@@ -254,6 +257,7 @@ export default function StageRailLayoutRoot({
     stageView,
     wallSelection,
     hasNextPage,
+    quietStart,
   } = model;
 
   const band = useChannelHubLayoutBand(rootRef);
@@ -323,10 +327,11 @@ export default function StageRailLayoutRoot({
       onFilterText={setFilterText}
       domain={domain}
       presence={presence}
-      inviteControl={inviteControl}
+      inviteControl={quietStart ? null : inviteControl}
       onIntent={onIntent}
       onMarkChannelRead={onMarkChannelRead}
       selfProfileControl={selfProfileControl}
+      suggestedStructure={quietStart}
     />
   );
 
@@ -456,7 +461,7 @@ export default function StageRailLayoutRoot({
                 <ChannelHubDomainIdentity
                   domain={domain}
                   presence={presence}
-                  inviteControl={inviteControl}
+                  inviteControl={quietStart ? null : inviteControl}
                   placement="ground"
                   onIntent={onIntent}
                 />
@@ -474,7 +479,36 @@ export default function StageRailLayoutRoot({
                   </div>
                 )}
 
-                {!showFullStatusPanel && (
+                {!showFullStatusPanel && (quietStart ? (
+                  <section className="chxr-first" data-role="channel-hub-first-run"
+                    data-owner={ownerSetupControl ? "true" : "false"} aria-labelledby="chxr-first-title">
+                    <div className="chxr-first-runway" aria-hidden="true">
+                      <span /><span /><span /><i />
+                    </div>
+                    <div className="chxr-first-copy">
+                      <p className="chx-sig">Stage rail · line open</p>
+                      <h2 id="chxr-first-title">{ownerSetupControl ? "Route the first conversation" : "The line is open and quiet"}</h2>
+                      <p>{ownerSetupControl
+                        ? "The rail already carries the proposed rooms. Accept, rename or ignore them, then open the first channel."
+                        : "The community has a route and a stage, but no public conversation has begun."}</p>
+                      {(wall?.rooms || []).length ? (
+                        <div className="chxr-first-routes">
+                          <span>Suggested rooms</span>
+                          <ul>{(wall?.rooms || []).slice(0, 3).map((room) => <li key={room.id}>{room.name}</li>)}</ul>
+                        </div>
+                      ) : null}
+                      {ownerSetupControl ? (
+                        <SwitchboardControl
+                          control={ownerSetupControl}
+                          onIntent={() => { if (typeof onOpenCommand === "function") onOpenCommand("setup"); }}
+                          label="Set up the first channel"
+                          variant="button"
+                          className="chxr-floor-setup"
+                        />
+                      ) : null}
+                    </div>
+                  </section>
+                ) : (
                   <div className="chxr-floor-grid">
                     <section className="chxr-floor-card" aria-labelledby="chxr-digest-needs">
                       <h3 id="chxr-digest-needs" className="chx-sig">Needs you</h3>
@@ -545,7 +579,7 @@ export default function StageRailLayoutRoot({
                       )}
                     </section>
                   </div>
-                )}
+                ))}
               </div>
             </main>
           ) : (

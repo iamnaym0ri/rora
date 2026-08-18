@@ -1,0 +1,2154 @@
+{
+  "startedAt": "2026-08-18T09:28:05.790Z",
+  "model": "claude-opus-5",
+  "plans": [
+    {
+      "key": "erosion",
+      "expected": "editorial_journal.reader",
+      "ok": true,
+      "recipeId": "editorial_journal.reader",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 2150,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 822,
+          "outputTokens": 82
+        },
+        "structure": {
+          "wallMs": 2879,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1819,
+          "outputTokens": 155
+        },
+        "content": {
+          "wallMs": 4818,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1181,
+          "outputTokens": 219
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "reader.layout.reading_room.v1",
+      "presetKey": "reader.preset.fieldNotes.v1",
+      "overrides": 0,
+      "scaffold": [
+        "Field Notes",
+        "Survey Data",
+        "Letters from Residents",
+        "Maps and Measurements"
+      ],
+      "taglineLength": 52,
+      "bioLength": 187,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "editorial_journal.reader",
+          "contractHash": "sha256:bee5d89ae4206f2cd0b6fd4e3d9fa35899dedcab15ea22b06f1ca30f76442d25"
+        },
+        "structure": {
+          "layoutId": "reader.layout.reading_room.v1",
+          "tone": "archival",
+          "heroPalette": "ocean"
+        },
+        "presentation": {
+          "presetKey": "reader.preset.fieldNotes.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "A shoreline archive, kept as the ground it describes",
+          "description": "A place to gather essays on coastal erosion as it happens: field notes taken at the edge, survey data, and letters from the people who live where the land is going.",
+          "identity": {
+            "displayName": "Keeper of the Shoreline",
+            "bio": "This archive collects writing on coastal erosion — field notes, survey data, letters from residents. It exists for those watching land change underfoot, and those who want a record of it."
+          },
+          "scaffold": [
+            {
+              "label": "Field Notes"
+            },
+            {
+              "label": "Survey Data"
+            },
+            {
+              "label": "Letters from Residents"
+            },
+            {
+              "label": "Maps and Measurements"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "distsys",
+      "expected": "editorial_journal.reader",
+      "ok": true,
+      "recipeId": "editorial_journal.reader",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1812,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 814,
+          "outputTokens": 93
+        },
+        "structure": {
+          "wallMs": 10800,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1811,
+          "outputTokens": 143
+        },
+        "content": {
+          "wallMs": 4344,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1171,
+          "outputTokens": 213
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "reader.layout.reading_room.v1",
+      "presetKey": "reader.preset.scholarlySlate.v1",
+      "overrides": 0,
+      "scaffold": [
+        "Consensus & Replication",
+        "Storage Systems",
+        "Reading Notes",
+        "Foundational Papers"
+      ],
+      "taglineLength": 53,
+      "bioLength": 186,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "editorial_journal.reader",
+          "contractHash": "sha256:bee5d89ae4206f2cd0b6fd4e3d9fa35899dedcab15ea22b06f1ca30f76442d25"
+        },
+        "structure": {
+          "layoutId": "reader.layout.reading_room.v1",
+          "tone": "archival",
+          "heroPalette": "mono"
+        },
+        "presentation": {
+          "presetKey": "reader.preset.scholarlySlate.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "Papers on distributed systems, read closely and noted",
+          "description": "A shelf for distributed systems papers as they are read, each one held alongside the notes made while working through it. Built slowly, one paper at a time.",
+          "identity": {
+            "displayName": "The Reading Shelf",
+            "bio": "This archive collects papers on distributed systems together with notes made while reading them. It exists for whoever wants to trace how a paper was actually understood, not just cited."
+          },
+          "scaffold": [
+            {
+              "label": "Consensus & Replication"
+            },
+            {
+              "label": "Storage Systems"
+            },
+            {
+              "label": "Reading Notes"
+            },
+            {
+              "label": "Foundational Papers"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "restaurants",
+      "expected": "editorial_journal.reader",
+      "ok": true,
+      "recipeId": "editorial_journal.reader",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1972,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 820,
+          "outputTokens": 76
+        },
+        "structure": {
+          "wallMs": 5346,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1817,
+          "outputTokens": 159
+        },
+        "content": {
+          "wallMs": 5574,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1183,
+          "outputTokens": 231
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "reader.layout.broadsheet.v1",
+      "presetKey": "reader.preset.independentPress.v1",
+      "overrides": 0,
+      "scaffold": [
+        "Reviews",
+        "Kitchen Interviews",
+        "Closures"
+      ],
+      "taglineLength": 24,
+      "bioLength": 248,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "editorial_journal.reader",
+          "contractHash": "sha256:bee5d89ae4206f2cd0b6fd4e3d9fa35899dedcab15ea22b06f1ca30f76442d25"
+        },
+        "structure": {
+          "layoutId": "reader.layout.broadsheet.v1",
+          "tone": "expressive",
+          "heroPalette": "ember"
+        },
+        "presentation": {
+          "presetKey": "reader.preset.independentPress.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "One city, plate by plate",
+          "description": "An empty room set aside for restaurant writing from one city: long reviews, kitchen interviews, and a running account of what has closed. Nothing is here yet. What gets kept is up to the person filling the shelves.",
+          "identity": {
+            "displayName": "The Local Table",
+            "bio": "This archive collects restaurant writing tied to a single city. It holds long reviews, interviews conducted in kitchens, and a recurring column tracking closures. It exists for readers who want depth on one place rather than coverage of everywhere."
+          },
+          "scaffold": [
+            {
+              "label": "Reviews"
+            },
+            {
+              "label": "Kitchen Interviews"
+            },
+            {
+              "label": "Closures"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "recipes",
+      "expected": "editorial_journal.reader",
+      "ok": true,
+      "recipeId": "editorial_journal.reader",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1719,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 811,
+          "outputTokens": 61
+        },
+        "structure": {
+          "wallMs": 3029,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1808,
+          "outputTokens": 192
+        },
+        "content": {
+          "wallMs": 5707,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1168,
+          "outputTokens": 238
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "reader.layout.ink_archive.v1",
+      "presetKey": "reader.preset.ivoryDossier.v1",
+      "overrides": 0,
+      "scaffold": [
+        "Recipes",
+        "Stories",
+        "Ingredients & Substitutions",
+        "Occasions"
+      ],
+      "taglineLength": 54,
+      "bioLength": 220,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "editorial_journal.reader",
+          "contractHash": "sha256:bee5d89ae4206f2cd0b6fd4e3d9fa35899dedcab15ea22b06f1ca30f76442d25"
+        },
+        "structure": {
+          "layoutId": "reader.layout.ink_archive.v1",
+          "tone": "intimate",
+          "heroPalette": "sunset"
+        },
+        "presentation": {
+          "presetKey": "reader.preset.ivoryDossier.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "Recipes written up properly, with the stories attached",
+          "description": "A place to keep my grandmother's recipes in full: quantities, method, and the stories that explain why each one matters. Nothing here yet — it fills as each dish gets written up.",
+          "identity": {
+            "displayName": "Keeper of the Recipe Box",
+            "bio": "This archive collects a grandmother's recipes, written out properly and kept with the stories behind them. It exists so the dishes and their occasions aren't separated. For family, and anyone who ends up cooking from it."
+          },
+          "scaffold": [
+            {
+              "label": "Recipes"
+            },
+            {
+              "label": "Stories"
+            },
+            {
+              "label": "Ingredients & Substitutions"
+            },
+            {
+              "label": "Occasions"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "poetry",
+      "expected": "editorial_journal.reader",
+      "ok": true,
+      "recipeId": "editorial_journal.reader",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1258,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 818,
+          "outputTokens": 84
+        },
+        "structure": {
+          "wallMs": 15427,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1815,
+          "outputTokens": 176
+        },
+        "content": {
+          "wallMs": 5774,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1174,
+          "outputTokens": 266
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "reader.layout.ink_archive.v1",
+      "presetKey": "reader.preset.independentPress.v1",
+      "overrides": 0,
+      "scaffold": [
+        "Pamphlets",
+        "Essays on Poets",
+        "Notes from the Press"
+      ],
+      "taglineLength": 59,
+      "bioLength": 216,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "editorial_journal.reader",
+          "contractHash": "sha256:bee5d89ae4206f2cd0b6fd4e3d9fa35899dedcab15ea22b06f1ca30f76442d25"
+        },
+        "structure": {
+          "layoutId": "reader.layout.ink_archive.v1",
+          "tone": "intimate",
+          "heroPalette": "violet"
+        },
+        "presentation": {
+          "presetKey": "reader.preset.independentPress.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "A small press for poems and the essays that sit beside them",
+          "description": "An archive for a small poetry press: a handful of pamphlets each year, alongside essays on the poets they come from. Nothing here yet — the shelves wait for what gets published.",
+          "identity": {
+            "displayName": "The Press Keeper",
+            "bio": "This archive holds the output of a small poetry press: pamphlets published a few times a year, and essays written about the poets behind them. It exists for readers who follow the press closely, pamphlet by pamphlet."
+          },
+          "scaffold": [
+            {
+              "label": "Pamphlets"
+            },
+            {
+              "label": "Essays on Poets"
+            },
+            {
+              "label": "Notes from the Press"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "tribunal",
+      "expected": "editorial_journal.reader",
+      "ok": true,
+      "recipeId": "editorial_journal.reader",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1857,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 817,
+          "outputTokens": 77
+        },
+        "structure": {
+          "wallMs": 2545,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1814,
+          "outputTokens": 159
+        },
+        "content": {
+          "wallMs": 6051,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1177,
+          "outputTokens": 366
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "reader.layout.reading_room.v1",
+      "presetKey": "reader.preset.highLegibility.v1",
+      "overrides": 0,
+      "scaffold": [
+        "Repairs and Disrepair",
+        "Eviction and Possession",
+        "Deposits and Deductions",
+        "Rent Increases and Arrears"
+      ],
+      "taglineLength": 57,
+      "bioLength": 191,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "editorial_journal.reader",
+          "contractHash": "sha256:bee5d89ae4206f2cd0b6fd4e3d9fa35899dedcab15ea22b06f1ca30f76442d25"
+        },
+        "structure": {
+          "layoutId": "reader.layout.reading_room.v1",
+          "tone": "archival",
+          "heroPalette": "ocean"
+        },
+        "presentation": {
+          "presetKey": "reader.preset.highLegibility.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "Housing tribunal decisions, explained plainly for tenants",
+          "description": "An archive of housing tribunal decisions, translated out of legal language so tenants can find a case that resembles their own and understand how it was decided.",
+          "identity": {
+            "displayName": "The Tribunal Reader",
+            "bio": "This archive collects housing tribunal decisions and restates them in plain language. It exists so a tenant can find a case that resembles theirs and see how such matters are usually decided."
+          },
+          "scaffold": [
+            {
+              "label": "Repairs and Disrepair"
+            },
+            {
+              "label": "Eviction and Possession"
+            },
+            {
+              "label": "Deposits and Deductions"
+            },
+            {
+              "label": "Rent Increases and Arrears"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "zine",
+      "expected": "editorial_journal.reader",
+      "ok": true,
+      "recipeId": "editorial_journal.reader",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1460,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 813,
+          "outputTokens": 91
+        },
+        "structure": {
+          "wallMs": 2970,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1810,
+          "outputTokens": 138
+        },
+        "content": {
+          "wallMs": 4231,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1173,
+          "outputTokens": 194
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "reader.layout.broadsheet.v1",
+      "presetKey": "reader.preset.independentPress.v1",
+      "overrides": 0,
+      "scaffold": [
+        "Reviews",
+        "Scene Reports",
+        "Arguments"
+      ],
+      "taglineLength": 60,
+      "bioLength": 175,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "editorial_journal.reader",
+          "contractHash": "sha256:bee5d89ae4206f2cd0b6fd4e3d9fa35899dedcab15ea22b06f1ca30f76442d25"
+        },
+        "structure": {
+          "layoutId": "reader.layout.broadsheet.v1",
+          "tone": "expressive",
+          "heroPalette": "ember"
+        },
+        "presentation": {
+          "presetKey": "reader.preset.independentPress.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "A shelf for underground music writing, kept with zine energy",
+          "description": "An empty room waiting for reviews, scene reports, and arguments about underground music. What gets filed here will build its own record over time.",
+          "identity": {
+            "displayName": "The Keeper of the Stacks",
+            "bio": "This archive collects writing on underground music: reviews, scene reports, and arguments. It exists for readers who want a record kept close to the ground, not smoothed over."
+          },
+          "scaffold": [
+            {
+              "label": "Reviews"
+            },
+            {
+              "label": "Scene Reports"
+            },
+            {
+              "label": "Arguments"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "bookbinding",
+      "expected": "editorial_journal.reader",
+      "ok": true,
+      "recipeId": "editorial_journal.reader",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1657,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 803,
+          "outputTokens": 66
+        },
+        "structure": {
+          "wallMs": 3314,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1800,
+          "outputTokens": 186
+        },
+        "content": {
+          "wallMs": 3955,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1156,
+          "outputTokens": 203
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "reader.layout.ink_archive.v1",
+      "presetKey": "reader.preset.fieldNotes.v1",
+      "overrides": 0,
+      "scaffold": [
+        "Structures",
+        "Materials",
+        "Tools & Setup",
+        "Repairs"
+      ],
+      "taglineLength": 20,
+      "bioLength": 176,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "editorial_journal.reader",
+          "contractHash": "sha256:bee5d89ae4206f2cd0b6fd4e3d9fa35899dedcab15ea22b06f1ca30f76442d25"
+        },
+        "structure": {
+          "layoutId": "reader.layout.ink_archive.v1",
+          "tone": "archival",
+          "heroPalette": "mono"
+        },
+        "presentation": {
+          "presetKey": "reader.preset.fieldNotes.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "Notes on bookbinding",
+          "description": "An archive for notes on bookbinding: structures tried, materials tested, and the small failures that taught something. Empty for now, waiting for the first entry.",
+          "identity": {
+            "displayName": "The Bindery Notes",
+            "bio": "This archive collects notes on bookbinding — techniques, materials, and the odd mistake worth remembering. It exists for whoever wants to think slowly about how books are made."
+          },
+          "scaffold": [
+            {
+              "label": "Structures"
+            },
+            {
+              "label": "Materials"
+            },
+            {
+              "label": "Tools & Setup"
+            },
+            {
+              "label": "Repairs"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "memory",
+      "expected": "editorial_journal.reader",
+      "ok": true,
+      "recipeId": "editorial_journal.reader",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 2021,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 811,
+          "outputTokens": 88
+        },
+        "structure": {
+          "wallMs": 2585,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1808,
+          "outputTokens": 131
+        },
+        "content": {
+          "wallMs": 4871,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1167,
+          "outputTokens": 279
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "reader.layout.ink_archive.v1",
+      "presetKey": "reader.preset.scholarlySlate.v1",
+      "overrides": 0,
+      "scaffold": [
+        "Barrios",
+        "Ruinas y demoliciones",
+        "Mapas y recorridos",
+        "Archivos personales"
+      ],
+      "taglineLength": 39,
+      "bioLength": 171,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "editorial_journal.reader",
+          "contractHash": "sha256:bee5d89ae4206f2cd0b6fd4e3d9fa35899dedcab15ea22b06f1ca30f76442d25"
+        },
+        "structure": {
+          "layoutId": "reader.layout.ink_archive.v1",
+          "tone": "archival",
+          "heroPalette": "mono"
+        },
+        "presentation": {
+          "presetKey": "reader.preset.scholarlySlate.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "Essays on memory and cities, in Spanish",
+          "description": "Un espacio para ensayos en español sobre la memoria y las ciudades: cómo se recuerdan los lugares, cómo los lugares nos recuerdan a nosotros. Archivo vacío, a la espera de lo que se escriba aquí.",
+          "identity": {
+            "displayName": "El Archivo de la Memoria Urbana",
+            "bio": "Reúne ensayos en español que piensan la ciudad como lugar de memoria. Interesa lo que permanece y lo que se borra en el espacio urbano. Escrito para quienes leen despacio."
+          },
+          "scaffold": [
+            {
+              "label": "Barrios"
+            },
+            {
+              "label": "Ruinas y demoliciones"
+            },
+            {
+              "label": "Mapas y recorridos"
+            },
+            {
+              "label": "Archivos personales"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "birds",
+      "expected": "editorial_journal.reader",
+      "ok": true,
+      "recipeId": "editorial_journal.reader",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1577,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 813,
+          "outputTokens": 61
+        },
+        "structure": {
+          "wallMs": 2652,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1810,
+          "outputTokens": 155
+        },
+        "content": {
+          "wallMs": 4946,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1170,
+          "outputTokens": 226
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "reader.layout.ink_archive.v1",
+      "presetKey": "reader.preset.fieldNotes.v1",
+      "overrides": 0,
+      "scaffold": [
+        "Field Notes",
+        "Seasonal Sightings",
+        "Species Records",
+        "Patterns Over Years"
+      ],
+      "taglineLength": 43,
+      "bioLength": 171,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "editorial_journal.reader",
+          "contractHash": "sha256:bee5d89ae4206f2cd0b6fd4e3d9fa35899dedcab15ea22b06f1ca30f76442d25"
+        },
+        "structure": {
+          "layoutId": "reader.layout.ink_archive.v1",
+          "tone": "archival",
+          "heroPalette": "ocean"
+        },
+        "presentation": {
+          "presetKey": "reader.preset.fieldNotes.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "Twenty years of birds, written down at last",
+          "description": "A quiet place to gather two decades of field notes on birds — sightings, seasons, and the small patterns noticed along the way. Empty for now; the notes will arrive in their own time.",
+          "identity": {
+            "displayName": "Keeper of the Field Notes",
+            "bio": "This archive collects one observer's long record of birds — what was seen, where, and when. It exists to hold field notes that might otherwise stay scattered in notebooks."
+          },
+          "scaffold": [
+            {
+              "label": "Field Notes"
+            },
+            {
+              "label": "Seasonal Sightings"
+            },
+            {
+              "label": "Species Records"
+            },
+            {
+              "label": "Patterns Over Years"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "stilllife",
+      "expected": "gallery_showcase.showcase_wall",
+      "ok": true,
+      "recipeId": "gallery_showcase.showcase_wall",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1675,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 812,
+          "outputTokens": 79
+        },
+        "structure": {
+          "wallMs": 3040,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1878,
+          "outputTokens": 168
+        },
+        "content": {
+          "wallMs": 4220,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1077,
+          "outputTokens": 169
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "showcase.layout.cabinet.v1",
+      "presetKey": "showcase.preset.paperArchive.v1",
+      "overrides": 0,
+      "scaffold": [],
+      "taglineLength": 47,
+      "bioLength": 157,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "gallery_showcase.showcase_wall",
+          "contractHash": "sha256:bc84f2ec375f25aeac1112de278345fc4b6d657265a5c9747d1fd3719c056936"
+        },
+        "structure": {
+          "layoutId": "showcase.layout.cabinet.v1",
+          "tone": "archival",
+          "heroPalette": "mono"
+        },
+        "presentation": {
+          "presetKey": "showcase.preset.paperArchive.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "Four years, one kitchen, still-life photographs",
+          "description": "An empty wall waiting to hold still-life photographs made in a single kitchen over four years — the same light, the same table, whatever sat still long enough to be seen.",
+          "identity": {
+            "displayName": "The Kitchen Table Wall",
+            "bio": "Holds still-life photographs shot in one kitchen across four seasons of light. Objects, food, and shadow on a familiar table. No other rooms, no other years."
+          },
+          "scaffold": []
+        }
+      }
+    },
+    {
+      "key": "ceramics",
+      "expected": "gallery_showcase.showcase_wall",
+      "ok": true,
+      "recipeId": "gallery_showcase.showcase_wall",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1800,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 818,
+          "outputTokens": 87
+        },
+        "structure": {
+          "wallMs": 3328,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1884,
+          "outputTokens": 152
+        },
+        "content": {
+          "wallMs": 4219,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1086,
+          "outputTokens": 196
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "showcase.layout.cabinet.v1",
+      "presetKey": "showcase.preset.paperArchive.v1",
+      "overrides": 0,
+      "scaffold": [],
+      "taglineLength": 73,
+      "bioLength": 170,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "gallery_showcase.showcase_wall",
+          "contractHash": "sha256:bc84f2ec375f25aeac1112de278345fc4b6d657265a5c9747d1fd3719c056936"
+        },
+        "structure": {
+          "layoutId": "showcase.layout.cabinet.v1",
+          "tone": "archival",
+          "heroPalette": "none_black"
+        },
+        "presentation": {
+          "presetKey": "showcase.preset.paperArchive.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "A wall for thrown vessels, glaze tests, and the logs kept beside the kiln",
+          "description": "An empty gallery wall reserved for one potter's work: thrown vessels, glaze test tiles, and the kiln logs recording how each firing went. Nothing hangs here yet.",
+          "identity": {
+            "displayName": "Vessels & Kiln Logs",
+            "bio": "Shows thrown ceramic vessels alongside their glaze test tiles and the kiln logs recording temperatures, timings, and firing notes. The focus is process as much as object."
+          },
+          "scaffold": []
+        }
+      }
+    },
+    {
+      "key": "posters",
+      "expected": "gallery_showcase.showcase_wall",
+      "ok": true,
+      "recipeId": "gallery_showcase.showcase_wall",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1930,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 816,
+          "outputTokens": 80
+        },
+        "structure": {
+          "wallMs": 2361,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1882,
+          "outputTokens": 156
+        },
+        "content": {
+          "wallMs": 4752,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1081,
+          "outputTokens": 198
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "showcase.layout.cabinet.v1",
+      "presetKey": "showcase.preset.vermilionSalon.v1",
+      "overrides": 0,
+      "scaffold": [],
+      "taglineLength": 46,
+      "bioLength": 205,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "gallery_showcase.showcase_wall",
+          "contractHash": "sha256:bc84f2ec375f25aeac1112de278345fc4b6d657265a5c9747d1fd3719c056936"
+        },
+        "structure": {
+          "layoutId": "showcase.layout.cabinet.v1",
+          "tone": "expressive",
+          "heroPalette": "ember"
+        },
+        "presentation": {
+          "presetKey": "showcase.preset.vermilionSalon.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "Empty walls, waiting for the first pull of ink",
+          "description": "A gallery reserved for gig poster prints — screenprints and their process shots — belonging to an artist who has not yet hung anything here.",
+          "identity": {
+            "displayName": "Pressroom Wall",
+            "bio": "Shows gig posters made mostly by screenprint, alongside the process shots that document their making — proofs, registration tests, ink drawdowns. The remit is print-based work tied to live shows and tours."
+          },
+          "scaffold": []
+        }
+      }
+    },
+    {
+      "key": "textiles",
+      "expected": "gallery_showcase.showcase_wall",
+      "ok": true,
+      "recipeId": "gallery_showcase.showcase_wall",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1359,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 817,
+          "outputTokens": 76
+        },
+        "structure": {
+          "wallMs": 2104,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1883,
+          "outputTokens": 129
+        },
+        "content": {
+          "wallMs": 3806,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1079,
+          "outputTokens": 163
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "showcase.layout.cabinet.v1",
+      "presetKey": "showcase.preset.paperArchive.v1",
+      "overrides": 0,
+      "scaffold": [],
+      "taglineLength": 64,
+      "bioLength": 166,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "gallery_showcase.showcase_wall",
+          "contractHash": "sha256:bc84f2ec375f25aeac1112de278345fc4b6d657265a5c9747d1fd3719c056936"
+        },
+        "structure": {
+          "layoutId": "showcase.layout.cabinet.v1",
+          "tone": "archival",
+          "heroPalette": "mono"
+        },
+        "presentation": {
+          "presetKey": "showcase.preset.paperArchive.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "A wall for woven series, shown alongside the loom that made them",
+          "description": "An empty gallery wall waiting for its first hanging: woven textile series, presented together with the materials and loom setups behind each piece.",
+          "identity": {
+            "displayName": "The Loom Wall",
+            "bio": "Shows woven textiles grouped in series, each hung with notes on yarn, fiber, and the loom setup used to make it. The focus stays on process as much as finished cloth."
+          },
+          "scaffold": []
+        }
+      }
+    },
+    {
+      "key": "arch",
+      "expected": "gallery_showcase.showcase_wall",
+      "ok": true,
+      "recipeId": "gallery_showcase.showcase_wall",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1732,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 810,
+          "outputTokens": 74
+        },
+        "structure": {
+          "wallMs": 2060,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1876,
+          "outputTokens": 156
+        },
+        "content": {
+          "wallMs": 4914,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1076,
+          "outputTokens": 182
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "showcase.layout.cabinet.v1",
+      "presetKey": "showcase.preset.paperArchive.v1",
+      "overrides": 0,
+      "scaffold": [],
+      "taglineLength": 48,
+      "bioLength": 203,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "gallery_showcase.showcase_wall",
+          "contractHash": "sha256:bc84f2ec375f25aeac1112de278345fc4b6d657265a5c9747d1fd3719c056936"
+        },
+        "structure": {
+          "layoutId": "showcase.layout.cabinet.v1",
+          "tone": "archival",
+          "heroPalette": "none_black"
+        },
+        "presentation": {
+          "presetKey": "showcase.preset.paperArchive.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "A wall for postwar civic buildings, city by city",
+          "description": "An empty gallery awaiting architectural photographs of postwar civic buildings, arranged by the cities that built them. The walls are bare until the artist begins hanging work.",
+          "identity": {
+            "displayName": "Civic Forms",
+            "bio": "Photographs of postwar civic architecture — town halls, libraries, courts, transit stations — grouped by city. Concrete, brick, glass, and the plans behind them. No interiors invented, no captions added."
+          },
+          "scaffold": []
+        }
+      }
+    },
+    {
+      "key": "illustration",
+      "expected": "gallery_showcase.showcase_wall",
+      "ok": true,
+      "recipeId": "gallery_showcase.showcase_wall",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1229,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 809,
+          "outputTokens": 73
+        },
+        "structure": {
+          "wallMs": 3510,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1875,
+          "outputTokens": 157
+        },
+        "content": {
+          "wallMs": 4389,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1072,
+          "outputTokens": 141
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "showcase.layout.homeRail.v1",
+      "presetKey": "showcase.preset.paperArchive.v1",
+      "overrides": 0,
+      "scaffold": [],
+      "taglineLength": 48,
+      "bioLength": 168,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "gallery_showcase.showcase_wall",
+          "contractHash": "sha256:bc84f2ec375f25aeac1112de278345fc4b6d657265a5c9747d1fd3719c056936"
+        },
+        "structure": {
+          "layoutId": "showcase.layout.homeRail.v1",
+          "tone": "expressive",
+          "heroPalette": "sunset"
+        },
+        "presentation": {
+          "presetKey": "showcase.preset.paperArchive.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "A wall reserved for children's book illustration",
+          "description": "An empty gallery wall waiting to hold children's book illustration, framed for publishers to walk in and look.",
+          "identity": {
+            "displayName": "The Storybook Wall",
+            "bio": "This wall holds children's book illustration — spreads, spot art, and character studies made for print. The work here is meant to be read as much as seen, page by page."
+          },
+          "scaffold": []
+        }
+      }
+    },
+    {
+      "key": "tattoo",
+      "expected": "gallery_showcase.showcase_wall",
+      "ok": true,
+      "recipeId": "gallery_showcase.showcase_wall",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": -9626,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 815,
+          "outputTokens": 77
+        },
+        "structure": {
+          "wallMs": 3193,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1881,
+          "outputTokens": 148
+        },
+        "content": {
+          "wallMs": 4228,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1078,
+          "outputTokens": 187
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "showcase.layout.cabinet.v1",
+      "presetKey": "showcase.preset.paperArchive.v1",
+      "overrides": 0,
+      "scaffold": [],
+      "taglineLength": 51,
+      "bioLength": 212,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "gallery_showcase.showcase_wall",
+          "contractHash": "sha256:bc84f2ec375f25aeac1112de278345fc4b6d657265a5c9747d1fd3719c056936"
+        },
+        "structure": {
+          "layoutId": "showcase.layout.cabinet.v1",
+          "tone": "archival",
+          "heroPalette": "mono"
+        },
+        "presentation": {
+          "presetKey": "showcase.preset.paperArchive.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "Flash sheets and healed work, hung as they came out",
+          "description": "An empty wall waiting to hold one tattoo artist's flash sheets and healed pieces, so visitors can see the work as it actually turned out, not just as it was drawn.",
+          "identity": {
+            "displayName": "Flash & Healed",
+            "bio": "Holds flash sheet drawings alongside photographs of the same designs healed on skin. Ink on paper, then ink settled into skin months later. No studio shots, no process, just the drawn and the healed side by side."
+          },
+          "scaffold": []
+        }
+      }
+    },
+    {
+      "key": "sculpture",
+      "expected": "gallery_showcase.showcase_wall",
+      "ok": true,
+      "recipeId": "gallery_showcase.showcase_wall",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1663,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 815,
+          "outputTokens": 74
+        },
+        "structure": {
+          "wallMs": 2479,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1881,
+          "outputTokens": 145
+        },
+        "content": {
+          "wallMs": 3513,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1087,
+          "outputTokens": 175
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "showcase.layout.cabinet.v1",
+      "presetKey": "showcase.preset.paperArchive.v1",
+      "overrides": 0,
+      "scaffold": [],
+      "taglineLength": 63,
+      "bioLength": 163,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "gallery_showcase.showcase_wall",
+          "contractHash": "sha256:bc84f2ec375f25aeac1112de278345fc4b6d657265a5c9747d1fd3719c056936"
+        },
+        "structure": {
+          "layoutId": "showcase.layout.cabinet.v1",
+          "tone": "archival",
+          "heroPalette": "none_black"
+        },
+        "presentation": {
+          "presetKey": "showcase.preset.paperArchive.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "A wall for cast concrete and steel, waiting on its first series",
+          "description": "An empty gallery reserved for sculpture in cast concrete and steel, hung by series, each piece to be recorded with dimensions and provenance once the artist arrives.",
+          "identity": {
+            "displayName": "Concrete and Steel Room",
+            "bio": "This gallery holds sculpture worked in cast concrete and steel. Pieces are grouped by series and listed with dimensions and provenance. No other media appear here."
+          },
+          "scaffold": []
+        }
+      }
+    },
+    {
+      "key": "gallery-news",
+      "expected": "gallery_showcase.showcase_wall",
+      "ok": true,
+      "recipeId": "gallery_showcase.showcase_wall",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 2222,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 816,
+          "outputTokens": 63
+        },
+        "structure": {
+          "wallMs": 2548,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1882,
+          "outputTokens": 148
+        },
+        "content": {
+          "wallMs": 4167,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1084,
+          "outputTokens": 162
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "showcase.layout.homeRail.v1",
+      "presetKey": "showcase.preset.paperArchive.v1",
+      "overrides": 0,
+      "scaffold": [],
+      "taglineLength": 45,
+      "bioLength": 167,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "gallery_showcase.showcase_wall",
+          "contractHash": "sha256:bc84f2ec375f25aeac1112de278345fc4b6d657265a5c9747d1fd3719c056936"
+        },
+        "structure": {
+          "layoutId": "showcase.layout.homeRail.v1",
+          "tone": "intimate",
+          "heroPalette": "rora_teal"
+        },
+        "presentation": {
+          "presetKey": "showcase.preset.paperArchive.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "An empty wall, waiting for the first painting",
+          "description": "A gallery wall for one painter's work. Nothing hangs here yet. Paintings will be added over time, one at a time, as they are finished.",
+          "identity": {
+            "displayName": "Wall for Paintings",
+            "bio": "Holds paintings, one at a time, as they are made. Works in paint on canvas or panel, hung as they arrive. No other media, no commentary, just the paintings themselves."
+          },
+          "scaffold": []
+        }
+      }
+    },
+    {
+      "key": "film-stills",
+      "expected": "gallery_showcase.showcase_wall",
+      "ok": true,
+      "recipeId": "gallery_showcase.showcase_wall",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 2272,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 818,
+          "outputTokens": 104
+        },
+        "structure": {
+          "wallMs": 2653,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1884,
+          "outputTokens": 132
+        },
+        "content": {
+          "wallMs": 4334,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1080,
+          "outputTokens": 159
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "showcase.layout.cabinet.v1",
+      "presetKey": "showcase.preset.paperArchive.v1",
+      "overrides": 0,
+      "scaffold": [],
+      "taglineLength": 49,
+      "bioLength": 180,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "gallery_showcase.showcase_wall",
+          "contractHash": "sha256:bc84f2ec375f25aeac1112de278345fc4b6d657265a5c9747d1fd3719c056936"
+        },
+        "structure": {
+          "layoutId": "showcase.layout.cabinet.v1",
+          "tone": "archival",
+          "heroPalette": "mono"
+        },
+        "presentation": {
+          "presetKey": "showcase.preset.paperArchive.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "Frames pulled from motion, held still on the wall",
+          "description": "An empty wall waiting to hold stills drawn from short films — single frames chosen from moving work and presented as images in their own right, before any are hung.",
+          "identity": {
+            "displayName": "Stillframe Room",
+            "bio": "Shows single frames drawn from short films, printed and hung as standalone images rather than clips. The work here concerns light, composition, and the moment isolated from motion."
+          },
+          "scaffold": []
+        }
+      }
+    },
+    {
+      "key": "bicycles",
+      "expected": "chat_community.channel_hub",
+      "ok": true,
+      "recipeId": "chat_community.channel_hub",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1332,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 817,
+          "outputTokens": 81
+        },
+        "structure": {
+          "wallMs": 4347,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1972,
+          "outputTokens": 165
+        },
+        "content": {
+          "wallMs": 4932,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1162,
+          "outputTokens": 203
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "channel_hub.layout.switchboard.v1",
+      "presetKey": "channelHub.preset.foundry.v1",
+      "overrides": 0,
+      "scaffold": [
+        "parts",
+        "progress",
+        "problems",
+        "introductions"
+      ],
+      "taglineLength": 42,
+      "bioLength": 170,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "chat_community.channel_hub",
+          "contractHash": "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c"
+        },
+        "structure": {
+          "layoutId": "channel_hub.layout.switchboard.v1",
+          "tone": "intimate",
+          "heroPalette": "none_black"
+        },
+        "presentation": {
+          "presetKey": "channelHub.preset.foundry.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "For people bringing old bikes back to life",
+          "description": "A community for people restoring old bicycles. Come here to talk parts, share progress, and work through problems on whatever frame or groupset you're wrestling with.",
+          "identity": {
+            "displayName": "Old Bike Restorers",
+            "bio": "For anyone restoring an old bicycle, whatever the era or state of rust. This is where you talk sourcing, swap parts leads, and figure out what's wrong before you give up."
+          },
+          "scaffold": [
+            {
+              "label": "parts"
+            },
+            {
+              "label": "progress"
+            },
+            {
+              "label": "problems"
+            },
+            {
+              "label": "introductions"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "study",
+      "expected": "chat_community.channel_hub",
+      "ok": true,
+      "recipeId": "chat_community.channel_hub",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1764,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 815,
+          "outputTokens": 79
+        },
+        "structure": {
+          "wallMs": 3070,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1970,
+          "outputTokens": 127
+        },
+        "content": {
+          "wallMs": 6344,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1160,
+          "outputTokens": 351
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "channel_hub.layout.switchboard.v1",
+      "presetKey": "channelHub.preset.kiosk.v1",
+      "overrides": 0,
+      "scaffold": [
+        "general",
+        "resources",
+        "study-schedule",
+        "practice-questions"
+      ],
+      "taglineLength": 63,
+      "bioLength": 128,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "chat_community.channel_hub",
+          "contractHash": "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c"
+        },
+        "structure": {
+          "layoutId": "channel_hub.layout.switchboard.v1",
+          "tone": "archival",
+          "heroPalette": "ocean"
+        },
+        "presentation": {
+          "presetKey": "channelHub.preset.kiosk.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "A shared space to prepare for the same exam, subject by subject",
+          "description": "For people studying for the same professional exam. Organize by subject, share resources, and track progress together as you prepare.",
+          "identity": {
+            "displayName": "Exam Study Collective",
+            "bio": "For a group preparing for the same professional exam. This is where study plans, subject questions, and shared resources belong."
+          },
+          "scaffold": [
+            {
+              "label": "general"
+            },
+            {
+              "label": "resources"
+            },
+            {
+              "label": "study-schedule"
+            },
+            {
+              "label": "practice-questions"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "neighbours",
+      "expected": "chat_community.channel_hub",
+      "ok": true,
+      "recipeId": "chat_community.channel_hub",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1914,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 820,
+          "outputTokens": 88
+        },
+        "structure": {
+          "wallMs": 2602,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1975,
+          "outputTokens": 162
+        },
+        "content": {
+          "wallMs": 4471,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1162,
+          "outputTokens": 226
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "channel_hub.layout.switchboard.v1",
+      "presetKey": "channelHub.preset.terrace.v1",
+      "overrides": 0,
+      "scaffold": [
+        "garden",
+        "tools",
+        "noise",
+        "general"
+      ],
+      "taglineLength": 34,
+      "bioLength": 126,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "chat_community.channel_hub",
+          "contractHash": "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c"
+        },
+        "structure": {
+          "layoutId": "channel_hub.layout.switchboard.v1",
+          "tone": "intimate",
+          "heroPalette": "mono"
+        },
+        "presentation": {
+          "presetKey": "channelHub.preset.terrace.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "Street business, sorted by subject",
+          "description": "For neighbours on the street sorting out shared concerns. Talk about the garden, borrow and lend tools, flag noise problems, and handle whatever else comes up living side by side.",
+          "identity": {
+            "displayName": "The Street",
+            "bio": "For everyone living on the street. Garden upkeep, tool sharing, noise concerns, and the ordinary business of being neighbours."
+          },
+          "scaffold": [
+            {
+              "label": "garden"
+            },
+            {
+              "label": "tools"
+            },
+            {
+              "label": "noise"
+            },
+            {
+              "label": "general"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "fandom",
+      "expected": "chat_community.channel_hub",
+      "ok": true,
+      "recipeId": "chat_community.channel_hub",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 2389,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 817,
+          "outputTokens": 88
+        },
+        "structure": {
+          "wallMs": 2937,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1972,
+          "outputTokens": 177
+        },
+        "content": {
+          "wallMs": 4399,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1163,
+          "outputTokens": 193
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "channel_hub.layout.switchboard.v1",
+      "presetKey": "channelHub.preset.meridian.v1",
+      "overrides": 0,
+      "scaffold": [
+        "episode-threads",
+        "theories",
+        "fan-art",
+        "general-chat"
+      ],
+      "taglineLength": 37,
+      "bioLength": 152,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "chat_community.channel_hub",
+          "contractHash": "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c"
+        },
+        "structure": {
+          "layoutId": "channel_hub.layout.switchboard.v1",
+          "tone": "intimate",
+          "heroPalette": "rora_teal"
+        },
+        "presentation": {
+          "presetKey": "channelHub.preset.meridian.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "A home base for one long-running show",
+          "description": "For people following the same long-running show, week to week or rewatch to rewatch. Break down episodes, trade theories, and share art inspired by it.",
+          "identity": {
+            "displayName": "The Watch Room",
+            "bio": "For viewers of the show who want somewhere to talk episodes, argue theories, and post the art it inspires. Bring your takes, half-formed or fully baked."
+          },
+          "scaffold": [
+            {
+              "label": "episode-threads"
+            },
+            {
+              "label": "theories"
+            },
+            {
+              "label": "fan-art"
+            },
+            {
+              "label": "general-chat"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "recovery",
+      "expected": "chat_community.channel_hub",
+      "ok": true,
+      "recipeId": "chat_community.channel_hub",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1704,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 813,
+          "outputTokens": 96
+        },
+        "structure": {
+          "wallMs": 2835,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1968,
+          "outputTokens": 148
+        },
+        "content": {
+          "wallMs": 3990,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1155,
+          "outputTokens": 178
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "channel_hub.layout.switchboard.v1",
+      "presetKey": "channelHub.preset.meridian.v1",
+      "overrides": 0,
+      "scaffold": [
+        "daily check-in",
+        "general",
+        "venting",
+        "wins"
+      ],
+      "taglineLength": 43,
+      "bioLength": 139,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "chat_community.channel_hub",
+          "contractHash": "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c"
+        },
+        "structure": {
+          "layoutId": "channel_hub.layout.switchboard.v1",
+          "tone": "intimate",
+          "heroPalette": "rora_teal"
+        },
+        "presentation": {
+          "presetKey": "channelHub.preset.meridian.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "A quiet place to check in and speak plainly",
+          "description": "For a small group who want to check in daily and be honest about how things are going. No performance, no advice-giving pressure, just a steady place to land.",
+          "identity": {
+            "displayName": "Daily Check-In",
+            "bio": "A small private space for people who want to check in regularly and talk honestly about how they're doing. For steadiness, not performance."
+          },
+          "scaffold": [
+            {
+              "label": "daily check-in"
+            },
+            {
+              "label": "general"
+            },
+            {
+              "label": "venting"
+            },
+            {
+              "label": "wins"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "band",
+      "expected": "chat_community.channel_hub",
+      "ok": true,
+      "recipeId": "chat_community.channel_hub",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 2345,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 814,
+          "outputTokens": 93
+        },
+        "structure": {
+          "wallMs": 3221,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1969,
+          "outputTokens": 141
+        },
+        "content": {
+          "wallMs": 5137,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1161,
+          "outputTokens": 208
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "channel_hub.layout.switchboard.v1",
+      "presetKey": "channelHub.preset.foundry.v1",
+      "overrides": 0,
+      "scaffold": [
+        "tour-dates",
+        "setlists",
+        "gear",
+        "logistics"
+      ],
+      "taglineLength": 44,
+      "bioLength": 145,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "chat_community.channel_hub",
+          "contractHash": "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c"
+        },
+        "structure": {
+          "layoutId": "channel_hub.layout.switchboard.v1",
+          "tone": "expressive",
+          "heroPalette": "ember"
+        },
+        "presentation": {
+          "presetKey": "channelHub.preset.foundry.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "Tour dates, setlists, and gear, in one place",
+          "description": "A space for the band and crew to coordinate upcoming tours, plan setlists, and keep track of gear. Built for the people actually playing and hauling equipment, not for fans or outside chatter.",
+          "identity": {
+            "displayName": "Band HQ",
+            "bio": "For band members and crew only. This is where tour logistics get planned, setlists get drafted, and gear questions get answered. Not a fan space."
+          },
+          "scaffold": [
+            {
+              "label": "tour-dates"
+            },
+            {
+              "label": "setlists"
+            },
+            {
+              "label": "gear"
+            },
+            {
+              "label": "logistics"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "moderators",
+      "expected": "chat_community.channel_hub",
+      "ok": true,
+      "recipeId": "chat_community.channel_hub",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1853,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 814,
+          "outputTokens": 62
+        },
+        "structure": {
+          "wallMs": 6784,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1969,
+          "outputTokens": 132
+        },
+        "content": {
+          "wallMs": 4757,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1155,
+          "outputTokens": 252
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "channel_hub.layout.switchboard.v1",
+      "presetKey": "channelHub.preset.basalt.v1",
+      "overrides": 0,
+      "scaffold": [
+        "general",
+        "flagged-content",
+        "policy-discussion",
+        "off-topic"
+      ],
+      "taglineLength": 43,
+      "bioLength": 158,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "chat_community.channel_hub",
+          "contractHash": "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c"
+        },
+        "structure": {
+          "layoutId": "channel_hub.layout.switchboard.v1",
+          "tone": "intimate",
+          "heroPalette": "mono"
+        },
+        "presentation": {
+          "presetKey": "channelHub.preset.basalt.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "Where the moderators talk shop, out of view",
+          "description": "A private space for the moderators of the main community to coordinate, compare notes, and hash out decisions without an audience.",
+          "identity": {
+            "displayName": "Mod Back Room",
+            "bio": "For moderators of the main community only. This is where day-to-day coordination, tricky calls, and internal discussion happen, away from the public channels."
+          },
+          "scaffold": [
+            {
+              "label": "general"
+            },
+            {
+              "label": "flagged-content"
+            },
+            {
+              "label": "policy-discussion"
+            },
+            {
+              "label": "off-topic"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "language",
+      "expected": "chat_community.channel_hub",
+      "ok": true,
+      "recipeId": "chat_community.channel_hub",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1994,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 813,
+          "outputTokens": 69
+        },
+        "structure": {
+          "wallMs": -8336,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1968,
+          "outputTokens": 163
+        },
+        "content": {
+          "wallMs": -6232,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1154,
+          "outputTokens": 185
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "channel_hub.layout.switchboard.v1",
+      "presetKey": "channelHub.preset.meridian.v1",
+      "overrides": 0,
+      "scaffold": [
+        "introductions",
+        "spanish",
+        "japanese",
+        "french"
+      ],
+      "taglineLength": 48,
+      "bioLength": 154,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "chat_community.channel_hub",
+          "contractHash": "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c"
+        },
+        "structure": {
+          "layoutId": "channel_hub.layout.switchboard.v1",
+          "tone": "intimate",
+          "heroPalette": "ocean"
+        },
+        "presentation": {
+          "presetKey": "channelHub.preset.meridian.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "Practice a language, help someone practice yours",
+          "description": "For people learning a new language and willing to help others learn theirs. Pick a channel for the language you're practising, post attempts, ask questions, correct each other.",
+          "identity": {
+            "displayName": "Language Exchange",
+            "bio": "For learners trading skills across languages. If you're practising one and can help with another, you belong here. Corrections welcome, patience expected."
+          },
+          "scaffold": [
+            {
+              "label": "introductions"
+            },
+            {
+              "label": "spanish"
+            },
+            {
+              "label": "japanese"
+            },
+            {
+              "label": "french"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "hub-library",
+      "expected": "chat_community.channel_hub",
+      "ok": true,
+      "recipeId": "chat_community.channel_hub",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 1666,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 823,
+          "outputTokens": 89
+        },
+        "structure": {
+          "wallMs": 3526,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1978,
+          "outputTokens": 170
+        },
+        "content": {
+          "wallMs": 4806,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1166,
+          "outputTokens": 233
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "channel_hub.layout.switchboard.v1",
+      "presetKey": "channelHub.preset.meridian.v1",
+      "overrides": 0,
+      "scaffold": [
+        "find-a-game",
+        "general-chat",
+        "house-rules-library",
+        "introductions"
+      ],
+      "taglineLength": 54,
+      "bioLength": 167,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "chat_community.channel_hub",
+          "contractHash": "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c"
+        },
+        "structure": {
+          "layoutId": "channel_hub.layout.switchboard.v1",
+          "tone": "expressive",
+          "heroPalette": "rora_teal"
+        },
+        "presentation": {
+          "presetKey": "channelHub.preset.meridian.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "Find a table, talk shop, keep the house rules straight",
+          "description": "For tabletop RPG players looking for games, discussing systems and sessions, and keeping a shared library of house rules for reference.",
+          "identity": {
+            "displayName": "The Table Hub",
+            "bio": "For tabletop RPG players finding groups, discussing games, and keeping track of house rules. If you run games, play them, or just want to talk shop, this is the place."
+          },
+          "scaffold": [
+            {
+              "label": "find-a-game"
+            },
+            {
+              "label": "general-chat"
+            },
+            {
+              "label": "house-rules-library"
+            },
+            {
+              "label": "introductions"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "makers",
+      "expected": "chat_community.channel_hub",
+      "ok": true,
+      "recipeId": "chat_community.channel_hub",
+      "attempts": 1,
+      "calls": {
+        "recipe": {
+          "wallMs": 2186,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 820,
+          "outputTokens": 89
+        },
+        "structure": {
+          "wallMs": 3018,
+          "model": "claude-haiku-4-5-20251001",
+          "inputTokens": 1975,
+          "outputTokens": 164
+        },
+        "content": {
+          "wallMs": 4008,
+          "model": "claude-sonnet-5",
+          "inputTokens": 1164,
+          "outputTokens": 210
+        }
+      },
+      "code": null,
+      "errors": null,
+      "layoutId": "channel_hub.layout.switchboard.v1",
+      "presetKey": "channelHub.preset.foundry.v1",
+      "overrides": 0,
+      "scaffold": [
+        "whos-in",
+        "broken-and-fixed",
+        "need-a-hand",
+        "tools-and-supplies"
+      ],
+      "taglineLength": 37,
+      "bioLength": 185,
+      "plan": {
+        "planVersion": 1,
+        "contractBinding": {
+          "recipe": "chat_community.channel_hub",
+          "contractHash": "sha256:5c820bd9b0b839204f924c1d71e49be4ce695ce7888a16c6063909139cb55c0c"
+        },
+        "structure": {
+          "layoutId": "channel_hub.layout.switchboard.v1",
+          "tone": "intimate",
+          "heroPalette": "ocean"
+        },
+        "presentation": {
+          "presetKey": "channelHub.preset.foundry.v1",
+          "overrides": []
+        },
+        "content": {
+          "tagline": "The online half of the workshop floor",
+          "description": "For makerspace members coordinating around the physical shop: who's in tonight, what tools are down, who could use an extra pair of hands on a build.",
+          "identity": {
+            "displayName": "The Shop Floor",
+            "bio": "For members of the makerspace. Say when you're in, flag what's broken, ask for help or lend it. This is the coordination layer for the physical space, not a place for finished projects."
+          },
+          "scaffold": [
+            {
+              "label": "whos-in"
+            },
+            {
+              "label": "broken-and-fixed"
+            },
+            {
+              "label": "need-a-hand"
+            },
+            {
+              "label": "tools-and-supplies"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
