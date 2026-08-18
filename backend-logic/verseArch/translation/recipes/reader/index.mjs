@@ -121,6 +121,7 @@ export function buildReaderChoiceSpace({ contractHash } = {}) {
       id: entry.id,
       label: entry.label,
       summary: entry.summary,
+      intent: entry.intent,
       isCanonical: entry.canonical === true,
     })),
     canonicalLayoutId: READER_CANONICAL_LAYOUT,

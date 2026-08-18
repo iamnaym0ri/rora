@@ -132,6 +132,7 @@ export function buildShowcaseChoiceSpace({ contractHash } = {}) {
       id: entry.id,
       label: entry.label,
       summary: entry.summary,
+      intent: entry.intent,
       isCanonical: entry.canonical === true,
     })),
     canonicalLayoutId: SHOWCASE_CANONICAL_LAYOUT,

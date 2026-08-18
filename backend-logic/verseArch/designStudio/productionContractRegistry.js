@@ -16,6 +16,9 @@ import {
 import {
   showcaseContractInput,
 } from "./core/recipes/showcase/showcaseShapeContract.mjs";
+import {
+  showcaseContractV2Input,
+} from "./core/recipes/showcase/showcaseShapeContractV2.mjs";
 import { DesignStudioError } from "./designStudioErrors.js";
 import {
   DESIGN_STUDIO_BINDING_STATES,
@@ -113,4 +116,5 @@ export const PRODUCTION_SHAPE_CONTRACT_REGISTRY =
     readerContractInput(),
     readerV2ContractInput(),
     showcaseContractInput(),
+    showcaseContractV2Input(),
   ]);

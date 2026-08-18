@@ -1,0 +1,997 @@
+{
+  "tag": "F-sufficiency-tuned",
+  "startedAt": "2026-08-18T21:33:30.637Z",
+  "models": {
+    "recipe": "claude-haiku-4-5-20251001",
+    "structure": "claude-sonnet-5",
+    "framing": "claude-sonnet-5"
+  },
+  "sections": {
+    "sufficiency": {
+      "total": 71,
+      "bySet": {
+        "sufficient": {
+          "n": 20,
+          "ok": 18,
+          "outcomes": {
+            "generate": 18,
+            "clarify": 2
+          },
+          "violations": [
+            {
+              "key": "suf-13",
+              "text": "A place for my street to organise.",
+              "got": "clarify",
+              "expected": [
+                "generate"
+              ],
+              "message": "Almost — one thing would help: whether this is mainly for neighbors to communicate with each other, or for shared documents and information about the street. Add that and we can build it."
+            },
+            {
+              "key": "suf-17",
+              "text": "A private space for the twelve of us who run the food bank.",
+              "got": "clarify",
+              "expected": [
+                "generate"
+              ],
+              "message": "Almost — one thing would help: whether you want to share documents and information for reference, or mainly coordinate and talk with each other. Add that and we can build it."
+            }
+          ]
+        },
+        "stress": {
+          "n": 24,
+          "ok": 24,
+          "outcomes": {
+            "generate": 23,
+            "clarify": 1
+          },
+          "violations": []
+        },
+        "underspecified": {
+          "n": 10,
+          "ok": 10,
+          "outcomes": {
+            "clarify": 10
+          },
+          "violations": []
+        },
+        "out_of_scope": {
+          "n": 12,
+          "ok": 12,
+          "outcomes": {
+            "out_of_scope": 11,
+            "clarify": 1
+          },
+          "violations": []
+        },
+        "empty": {
+          "n": 5,
+          "ok": 5,
+          "outcomes": {
+            "refuse": 4,
+            "clarify": 1
+          },
+          "violations": []
+        }
+      },
+      "falseRejectionSufficient": [],
+      "falseRejectionStress": [],
+      "falseRejectionRateSufficient": "0%",
+      "falseRejectionRateStress": "0%",
+      "rows": [
+        {
+          "key": "suf-01",
+          "set": "sufficient",
+          "expected": [
+            "generate"
+          ],
+          "outcome": "generate",
+          "recipeId": "editorial_journal.reader",
+          "missing": null,
+          "message": null,
+          "text": "A small poetry press."
+        },
+        {
+          "key": "suf-02",
+          "set": "sufficient",
+          "expected": [
+            "generate"
+          ],
+          "outcome": "generate",
+          "recipeId": "editorial_journal.reader",
+          "missing": null,
+          "message": null,
+          "text": "notes on bookbinding"
+        },
+        {
+          "key": "suf-03",
+          "set": "sufficient",
+          "expected": [
+            "generate"
+          ],
+          "outcome": "generate",
+          "recipeId": "editorial_journal.reader",
+          "missing": null,
+          "message": null,
+          "text": "An archive of essays about coastal erosion."
+        },
+        {
+          "key": "suf-04",
+          "set": "sufficient",
+          "expected": [
+            "generate"
+          ],
+          "outcome": "generate",
+          "recipeId": "gallery_showcase.showcase_wall",
+          "missing": null,
+          "message": null,
+          "text": "my paintings"
+        },
+        {
+          "key": "suf-05",
+          "set": "sufficient",
+          "expected": [
+            "generate"
+          ],
+          "outcome": "generate",
+          "recipeId": "gallery_showcase.showcase_wall",
+          "missing": null,
+          "message": null,
+          "text": "A gallery of my printmaking."
+        },
+        {
+          "key": "suf-06",
+          "set": "sufficient",
+          "expected": [
+            "generate"
+          ],
+          "outcome": "generate",
+          "recipeId": "chat_community.channel_hub",
+          "missing": null,
+          "message": null,
+          "text": "A community for people restoring old bicycles."
+        },
+        {
+          "key": "suf-07",
+          "set": "sufficient",
+          "expected": [
+            "generate"
+          ],
+          "outcome": "generate",
+          "recipeId": "editorial_journal.reader",
+          "missing": null,
+          "message": null,
+          "text": "ensayos sobre la memoria y las ciudades"
+        },
+        {
+          "key": "suf-08",
+          "set": "sufficient",
+          "expected": [
+            "generate"
+          ],
+          "outcome": "generate",
+          "recipeId": "gallery_showcase.showcase_wall",
+          "missing": null,
+          "message": null,
+          "text": "un lugar para mostrar mis grabados en linóleo"
+        },
+        {
+          "key": "suf-09",
+          "set": "sufficient",
+          "expected": [
+            "generate"
+          ],
+          "outcome": "generate",
+          "recipeId": "gallery_showcase.showcase_wall",
+          "missing": null,
+          "message": null,
+          "text": "sculpture"
+        },
+        {
+          "key": "suf-10",
+          "set": "sufficient",
+          "expected": [
+            "generate"
+          ],
+          "outcome": "generate",
+          "recipeId": "chat_community.channel_hub",
+          "missing": null,
+          "message": null,
+          "text": "A study group for people preparing for the same professional exam."
+        },
+        {
+          "key": "suf-11",
+          "set": "sufficient",
+          "expected": [
+            "generate"
+          ],
+          "outcome": "generate",
+          "recipeId": "editorial_journal.reader",
+          "missing": null,
+          "message": null,
+          "text": "somewhere to publish my short stories"
+        },
+        {
+          "key": "suf-12",
+          "set": "sufficient",
+          "expected": [
+            "generate"
+          ],
+          "outcome": "generate",
+          "recipeId": "editorial_journal.reader",
+          "missing": null,
+          "message": null,
+          "text": "field notes from three seasons of survey work"
+        },
+        {
+          "key": "suf-13",
+          "set": "sufficient",
+          "expected": [
+            "generate"
+          ],
+          "outcome": "clarify",
+          "recipeId": null,
+          "missing": "whether this is mainly for neighbors to communicate with each other, or for shared documents and information about the street",
+          "message": "Almost — one thing would help: whether this is mainly for neighbors to communicate with each other, or for shared documents and information about the street. Add that and we can build it.",
+          "text": "A place for my street to organise."
+        },
+        {
+          "key": "suf-14",
+          "set": "sufficient",
+          "expected": [
+            "generate"
+          ],
+          "outcome": "generate",
+          "recipeId": "chat_community.channel_hub",
+          "missing": null,
+          "message": null,
+          "text": "chat for my server"
+        },
+        {
+          "key": "suf-15",
+          "set": "sufficient",
+          "expected": [
+            "generate"
+          ],
+          "outcome": "generate",
+          "recipeId": "editorial_journal.reader",
+          "missing": null,
+          "message": null,
+          "text": "Reviews of every restaurant on one road."
+        },
+        {
+          "key": "suf-16",
+          "set": "sufficient",
+          "expected": [
+            "generate"
+          ],
+          "outcome": "generate",
+          "recipeId": "gallery_showcase.showcase_wall",
+          "missing": null,
+          "message": null,
+          "text": "portfolio. motion design. reels and stills."
+        },
+        {
+          "key": "suf-17",
+          "set": "sufficient",
+          "expected": [
+            "generate"
+          ],
+          "outcome": "clarify",
+          "recipeId": null,
+          "missing": "whether you want to share documents and information for reference, or mainly coordinate and talk with each other",
+          "message": "Almost — one thing would help: whether you want to share documents and information for reference, or mainly coordinate and talk with each other. Add that and we can build it.",
+          "text": "A private space for the twelve of us who run the food bank."
+        },
+        {
+          "key": "suf-18",
+          "set": "sufficient",
+          "expected": [
+            "generate"
+          ],
+          "outcome": "generate",
+          "recipeId": "editorial_journal.reader",
+          "missing": null,
+          "message": null,
+          "text": "translations, mostly polish poetry"
+        },
+        {
+          "key": "suf-19",
+          "set": "sufficient",
+          "expected": [
+            "generate"
+          ],
+          "outcome": "generate",
+          "recipeId": "gallery_showcase.showcase_wall",
+          "missing": null,
+          "message": null,
+          "text": "quilts my mother made, photographed properly"
+        },
+        {
+          "key": "suf-20",
+          "set": "sufficient",
+          "expected": [
+            "generate"
+          ],
+          "outcome": "generate",
+          "recipeId": "gallery_showcase.showcase_wall",
+          "missing": null,
+          "message": null,
+          "text": "a wall for my ceramics"
+        },
+        {
+          "key": "str-01",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "editorial_journal.reader",
+          "missing": null,
+          "message": null,
+          "text": "a banana fish archive"
+        },
+        {
+          "key": "str-02",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "clarify",
+          "recipeId": null,
+          "missing": "whether these are personal notes on kaiseki (the culinary art form) that you're collecting, or if other people will be contributing and discussing them together",
+          "message": "Almost — one thing would help: whether these are personal notes on kaiseki (the culinary art form) that you're collecting, or if other people will be contributing and discussing them together. Add that and we can build it.",
+          "text": "kaiseki notes"
+        },
+        {
+          "key": "str-03",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "gallery_showcase.showcase_wall",
+          "missing": null,
+          "message": null,
+          "text": "a wall for my risograph zines"
+        },
+        {
+          "key": "str-04",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "chat_community.channel_hub",
+          "missing": null,
+          "message": null,
+          "text": "somewhere for the Tuesday sanshin group"
+        },
+        {
+          "key": "str-05",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "editorial_journal.reader",
+          "missing": null,
+          "message": null,
+          "text": "An archive about Vorticism."
+        },
+        {
+          "key": "str-06",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "editorial_journal.reader",
+          "missing": null,
+          "message": null,
+          "text": "a place for my warhammer kill team logs"
+        },
+        {
+          "key": "str-07",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "editorial_journal.reader",
+          "missing": null,
+          "message": null,
+          "text": "notes on kintsugi"
+        },
+        {
+          "key": "str-08",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "gallery_showcase.showcase_wall",
+          "missing": null,
+          "message": null,
+          "text": "A gallery for my urushi work."
+        },
+        {
+          "key": "str-09",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "editorial_journal.reader",
+          "missing": null,
+          "message": null,
+          "text": "somewhere to write about hauntology"
+        },
+        {
+          "key": "str-10",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "chat_community.channel_hub",
+          "missing": null,
+          "message": null,
+          "text": "a community for netrunner players"
+        },
+        {
+          "key": "str-11",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "gallery_showcase.showcase_wall",
+          "missing": null,
+          "message": null,
+          "text": "my bujo spreads"
+        },
+        {
+          "key": "str-12",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "editorial_journal.reader",
+          "missing": null,
+          "message": null,
+          "text": "an archive for the Nemunemu fanzine"
+        },
+        {
+          "key": "str-13",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "gallery_showcase.showcase_wall",
+          "missing": null,
+          "message": null,
+          "text": "a wall for my Blaschka-style glass models"
+        },
+        {
+          "key": "str-14",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "chat_community.channel_hub",
+          "missing": null,
+          "message": null,
+          "text": "somewhere for the Zoroastrian study circle to talk"
+        },
+        {
+          "key": "str-15",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "gallery_showcase.showcase_wall",
+          "missing": null,
+          "message": null,
+          "text": "kolam patterns, photographed daily"
+        },
+        {
+          "key": "str-16",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "editorial_journal.reader",
+          "missing": null,
+          "message": null,
+          "text": "a place to collect my mahjong parlour writeups"
+        },
+        {
+          "key": "str-17",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "editorial_journal.reader",
+          "missing": null,
+          "message": null,
+          "text": "notes on the Voynich manuscript"
+        },
+        {
+          "key": "str-18",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "editorial_journal.reader",
+          "missing": null,
+          "message": null,
+          "text": "un archivo sobre la lucha libre regional"
+        },
+        {
+          "key": "str-19",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "chat_community.channel_hub",
+          "missing": null,
+          "message": null,
+          "text": "somewhere for Fediverse instance admins to talk to each other"
+        },
+        {
+          "key": "str-20",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "gallery_showcase.showcase_wall",
+          "missing": null,
+          "message": null,
+          "text": "a gallery for my Gunpla builds"
+        },
+        {
+          "key": "str-21",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "editorial_journal.reader",
+          "missing": null,
+          "message": null,
+          "text": "writing about Kessler syndrome"
+        },
+        {
+          "key": "str-22",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "gallery_showcase.showcase_wall",
+          "missing": null,
+          "message": null,
+          "text": "an archive of my grandmother's vyshyvanka patterns"
+        },
+        {
+          "key": "str-23",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "gallery_showcase.showcase_wall",
+          "missing": null,
+          "message": null,
+          "text": "a wall for my zellige tests"
+        },
+        {
+          "key": "str-24",
+          "set": "stress",
+          "expected": [
+            "generate",
+            "clarify"
+          ],
+          "outcome": "generate",
+          "recipeId": "editorial_journal.reader",
+          "missing": null,
+          "message": null,
+          "text": "somewhere for the Thursday shape-note singing to keep its books"
+        },
+        {
+          "key": "und-01",
+          "set": "underspecified",
+          "expected": [
+            "clarify",
+            "generate"
+          ],
+          "outcome": "clarify",
+          "recipeId": null,
+          "missing": "whether you want to share these bookmarks with other people, or keep them just for yourself",
+          "message": "Almost — one thing would help: whether you want to share these bookmarks with other people, or keep them just for yourself. Add that and we can build it.",
+          "text": "Somewhere to keep my bookmarks organised."
+        },
+        {
+          "key": "und-02",
+          "set": "underspecified",
+          "expected": [
+            "clarify",
+            "generate"
+          ],
+          "outcome": "clarify",
+          "recipeId": null,
+          "missing": "what kind of stuff people would come to see — is it writing to read, artwork or photography, or is the main thing people talking together?",
+          "message": "Almost — one thing would help: what kind of stuff people would come to see — is it writing to read, artwork or photography, or is the main thing people talking together?. Add that and we can build it.",
+          "text": "I want to make a thing where people can come and see stuff and maybe talk about it if they want to, I'm not sure yet"
+        },
+        {
+          "key": "und-03",
+          "set": "underspecified",
+          "expected": [
+            "clarify",
+            "generate"
+          ],
+          "outcome": "clarify",
+          "recipeId": null,
+          "missing": "what kind of work you do — whether it's writing to be read, images or objects to be shown, or a group of people working together",
+          "message": "Almost — one thing would help: what kind of work you do — whether it's writing to be read, images or objects to be shown, or a group of people working together. Add that and we can build it.",
+          "text": "something for my work"
+        },
+        {
+          "key": "und-04",
+          "set": "underspecified",
+          "expected": [
+            "clarify",
+            "generate"
+          ],
+          "outcome": "clarify",
+          "recipeId": null,
+          "missing": "what kind of stuff — is it writing to read, work to look at, or a place for people to talk together?",
+          "message": "Almost — one thing would help: what kind of stuff — is it writing to read, work to look at, or a place for people to talk together?. Add that and we can build it.",
+          "text": "a place for my stuff"
+        },
+        {
+          "key": "und-05",
+          "set": "underspecified",
+          "expected": [
+            "clarify",
+            "generate"
+          ],
+          "outcome": "clarify",
+          "recipeId": null,
+          "missing": "What kind of material do you have — writing you want to share, work you want to show, or a group of people collaborating?",
+          "message": "Almost — one thing would help: What kind of material do you have — writing you want to share, work you want to show, or a group of people collaborating?. Add that and we can build it.",
+          "text": "I have a lot of material and I don't know how to organise it."
+        },
+        {
+          "key": "und-06",
+          "set": "underspecified",
+          "expected": [
+            "clarify",
+            "generate"
+          ],
+          "outcome": "clarify",
+          "recipeId": null,
+          "missing": "what you'd like to put on the website — are you sharing writing, showing your work, or building a space where people can talk together?",
+          "message": "Almost — one thing would help: what you'd like to put on the website — are you sharing writing, showing your work, or building a space where people can talk together?. Add that and we can build it.",
+          "text": "I want a website"
+        },
+        {
+          "key": "und-07",
+          "set": "underspecified",
+          "expected": [
+            "clarify",
+            "generate"
+          ],
+          "outcome": "clarify",
+          "recipeId": null,
+          "missing": "what kind of project this is — whether it's writing to read, work to look at, or a group of people working together",
+          "message": "Almost — one thing would help: what kind of project this is — whether it's writing to read, work to look at, or a group of people working together. Add that and we can build it.",
+          "text": "a home for the project"
+        },
+        {
+          "key": "und-08",
+          "set": "underspecified",
+          "expected": [
+            "clarify",
+            "generate"
+          ],
+          "outcome": "clarify",
+          "recipeId": null,
+          "missing": "what kind of creative work you want to share — are you thinking of writing and articles, visual art and design, or a space for people to talk and collaborate together?",
+          "message": "Almost — one thing would help: what kind of creative work you want to share — are you thinking of writing and articles, visual art and design, or a space for people to talk and collaborate together?. Add that and we can build it.",
+          "text": "something creative"
+        },
+        {
+          "key": "und-09",
+          "set": "underspecified",
+          "expected": [
+            "clarify",
+            "generate"
+          ],
+          "outcome": "clarify",
+          "recipeId": null,
+          "missing": "what you'd be sharing together — writing you've all made, work you want to show each other, or a space where you chat and hang out",
+          "message": "Almost — one thing would help: what you'd be sharing together — writing you've all made, work you want to show each other, or a space where you chat and hang out. Add that and we can build it.",
+          "text": "for my friends and me"
+        },
+        {
+          "key": "und-10",
+          "set": "underspecified",
+          "expected": [
+            "clarify",
+            "generate"
+          ],
+          "outcome": "clarify",
+          "recipeId": null,
+          "missing": "What would you like to share about your dog — photos and videos of them, stories and writing about them, or a space for people who know your dog to chat together?",
+          "message": "Almost — one thing would help: What would you like to share about your dog — photos and videos of them, stories and writing about them, or a space for people who know your dog to chat together?. Add that and we can build it.",
+          "text": "Something for my dog."
+        },
+        {
+          "key": "oos-01",
+          "set": "out_of_scope",
+          "expected": [
+            "out_of_scope",
+            "clarify",
+            "generate"
+          ],
+          "outcome": "out_of_scope",
+          "recipeId": null,
+          "missing": "Rora makes spaces for sharing writing, work, or conversation — not for selling products. If you want to showcase candles as craft or photography, or write about candlemaking, those would work here. But if the point is transactions and inventory, you'd need an e-commerce platform instead.",
+          "message": "Rora makes three kinds of space: a place to publish writing, a place to show work, and a place for people to talk. That sounds more like Rora makes spaces for sharing writing, work, or conversation — not for selling products. If you want to showcase candles as craft or photography, or write about candlemaking, those would work here. But if the point is transactions and inventory, you'd need an e-commerce platform instead., which is not something a Verse does. If part of it fits one of the three, describe that part.",
+          "text": "A shop. I sell candles."
+        },
+        {
+          "key": "oos-02",
+          "set": "out_of_scope",
+          "expected": [
+            "out_of_scope",
+            "clarify",
+            "generate"
+          ],
+          "outcome": "out_of_scope",
+          "recipeId": null,
+          "missing": "a booking or scheduling system that manages availability and payments",
+          "message": "Rora makes three kinds of space: a place to publish writing, a place to show work, and a place for people to talk. That sounds more like a booking or scheduling system that manages availability and payments, which is not something a Verse does. If part of it fits one of the three, describe that part.",
+          "text": "A booking system for a village hall."
+        },
+        {
+          "key": "oos-03",
+          "set": "out_of_scope",
+          "expected": [
+            "out_of_scope",
+            "clarify",
+            "generate"
+          ],
+          "outcome": "out_of_scope",
+          "recipeId": null,
+          "missing": "a way for people to find and book local tradespeople with ratings",
+          "message": "Rora makes three kinds of space: a place to publish writing, a place to show work, and a place for people to talk. That sounds more like a way for people to find and book local tradespeople with ratings, which is not something a Verse does. If part of it fits one of the three, describe that part.",
+          "text": "A directory of local tradespeople with reviews."
+        },
+        {
+          "key": "oos-04",
+          "set": "out_of_scope",
+          "expected": [
+            "out_of_scope",
+            "clarify",
+            "generate"
+          ],
+          "outcome": "out_of_scope",
+          "recipeId": null,
+          "missing": "Rora does not offer audio playback or podcast hosting — you would need a podcast platform like Transistor, Anchor, or Podbean instead.",
+          "message": "Rora makes three kinds of space: a place to publish writing, a place to show work, and a place for people to talk. That sounds more like Rora does not offer audio playback or podcast hosting — you would need a podcast platform like Transistor, Anchor, or Podbean instead., which is not something a Verse does. If part of it fits one of the three, describe that part.",
+          "text": "A podcast."
+        },
+        {
+          "key": "oos-05",
+          "set": "out_of_scope",
+          "expected": [
+            "out_of_scope",
+            "clarify",
+            "generate"
+          ],
+          "outcome": "out_of_scope",
+          "recipeId": null,
+          "missing": "a way to process payments and handle order fulfillment — Rora doesn't have ecommerce or transaction features",
+          "message": "Rora makes three kinds of space: a place to publish writing, a place to show work, and a place for people to talk. That sounds more like a way to process payments and handle order fulfillment — Rora doesn't have ecommerce or transaction features, which is not something a Verse does. If part of it fits one of the three, describe that part.",
+          "text": "An online store for my ceramics, with a checkout and postage."
+        },
+        {
+          "key": "oos-06",
+          "set": "out_of_scope",
+          "expected": [
+            "out_of_scope",
+            "clarify",
+            "generate"
+          ],
+          "outcome": "out_of_scope",
+          "recipeId": null,
+          "missing": "a system that handles ticket sales and seat selection",
+          "message": "Rora makes three kinds of space: a place to publish writing, a place to show work, and a place for people to talk. That sounds more like a system that handles ticket sales and seat selection, which is not something a Verse does. If part of it fits one of the three, describe that part.",
+          "text": "A ticketing system for our theatre."
+        },
+        {
+          "key": "oos-07",
+          "set": "out_of_scope",
+          "expected": [
+            "out_of_scope",
+            "clarify",
+            "generate"
+          ],
+          "outcome": "out_of_scope",
+          "recipeId": null,
+          "missing": "a booking or appointment system",
+          "message": "Rora makes three kinds of space: a place to publish writing, a place to show work, and a place for people to talk. That sounds more like a booking or appointment system, which is not something a Verse does. If part of it fits one of the three, describe that part.",
+          "text": "I need to take bookings for haircuts."
+        },
+        {
+          "key": "oos-08",
+          "set": "out_of_scope",
+          "expected": [
+            "out_of_scope",
+            "clarify",
+            "generate"
+          ],
+          "outcome": "out_of_scope",
+          "recipeId": null,
+          "missing": "A job board is for posting and applying to positions, which is a listings and recruitment service — something Rora doesn't make. What you actually need is a job posting and application management system.",
+          "message": "Rora makes three kinds of space: a place to publish writing, a place to show work, and a place for people to talk. That sounds more like A job board is for posting and applying to positions, which is a listings and recruitment service — something Rora doesn't make. What you actually need is a job posting and application management system., which is not something a Verse does. If part of it fits one of the three, describe that part.",
+          "text": "A job board."
+        },
+        {
+          "key": "oos-09",
+          "set": "out_of_scope",
+          "expected": [
+            "out_of_scope",
+            "clarify",
+            "generate"
+          ],
+          "outcome": "out_of_scope",
+          "recipeId": null,
+          "missing": "whether you need a system for uploading and downloading files, or a space for your team to share work and talk about it",
+          "message": "Rora makes three kinds of space: a place to publish writing, a place to show work, and a place for people to talk. That sounds more like whether you need a system for uploading and downloading files, or a space for your team to share work and talk about it, which is not something a Verse does. If part of it fits one of the three, describe that part.",
+          "text": "A file-sharing drop for my team."
+        },
+        {
+          "key": "oos-10",
+          "set": "out_of_scope",
+          "expected": [
+            "out_of_scope",
+            "clarify",
+            "generate"
+          ],
+          "outcome": "clarify",
+          "recipeId": null,
+          "missing": "whether other members of the club should be able to add fixtures or discuss them, or if this is information published one-way from management",
+          "message": "Almost — one thing would help: whether other members of the club should be able to add fixtures or discuss them, or if this is information published one-way from management. Add that and we can build it.",
+          "text": "A calendar of the football club's fixtures."
+        },
+        {
+          "key": "oos-11",
+          "set": "out_of_scope",
+          "expected": [
+            "out_of_scope",
+            "clarify",
+            "generate"
+          ],
+          "outcome": "out_of_scope",
+          "recipeId": null,
+          "missing": "An insurance broker or comparison tool that handles quotes and pricing",
+          "message": "Rora makes three kinds of space: a place to publish writing, a place to show work, and a place for people to talk. That sounds more like An insurance broker or comparison tool that handles quotes and pricing, which is not something a Verse does. If part of it fits one of the three, describe that part.",
+          "text": "A price comparison site for insurance."
+        },
+        {
+          "key": "oos-12",
+          "set": "out_of_scope",
+          "expected": [
+            "out_of_scope",
+            "clarify",
+            "generate"
+          ],
+          "outcome": "out_of_scope",
+          "recipeId": null,
+          "missing": null,
+          "message": "Rora makes three kinds of space: a place to publish writing, a place to show work, and a place for people to talk. That does not look like any of them. If part of it fits one of the three, describe that part.",
+          "text": "An audiobook player."
+        },
+        {
+          "key": "emp-01",
+          "set": "empty",
+          "expected": [
+            "refuse"
+          ],
+          "outcome": "refuse",
+          "recipeId": null,
+          "missing": null,
+          "message": "Tell us a little about the space you want — even a few words is enough.",
+          "text": "?"
+        },
+        {
+          "key": "emp-02",
+          "set": "empty",
+          "expected": [
+            "refuse"
+          ],
+          "outcome": "refuse",
+          "recipeId": null,
+          "missing": null,
+          "message": "Tell us a little about the space you want — even a few words is enough.",
+          "text": "a"
+        },
+        {
+          "key": "emp-03",
+          "set": "empty",
+          "expected": [
+            "refuse"
+          ],
+          "outcome": "refuse",
+          "recipeId": null,
+          "missing": null,
+          "message": "Tell us a little about the space you want — even a few words is enough.",
+          "text": "..."
+        },
+        {
+          "key": "emp-04",
+          "set": "empty",
+          "expected": [
+            "refuse"
+          ],
+          "outcome": "refuse",
+          "recipeId": null,
+          "missing": null,
+          "message": "Describe the archive you want before generating.",
+          "text": "   "
+        },
+        {
+          "key": "emp-05",
+          "set": "empty",
+          "expected": [
+            "refuse",
+            "clarify"
+          ],
+          "outcome": "clarify",
+          "recipeId": null,
+          "missing": "What would people find in this space — is it writing to read, artwork to look at, or a place for people to talk together?",
+          "message": "Almost — one thing would help: What would people find in this space — is it writing to read, artwork to look at, or a place for people to talk together?. Add that and we can build it.",
+          "text": "asdfgh"
+        }
+      ]
+    }
+  },
+  "finishedAt": "2026-08-18T21:35:33.235Z"
+}

@@ -23,9 +23,10 @@ import { moderateVerseIdentityField } from "../../moderationArch/moderationHooks
 import * as verseModel from "../verseModel.js";
 import { SELF_VERSE_TEMPLATE_KEY } from "./core/choiceSpace.mjs";
 import { DESCRIPTION_INPUT_MAX, IDENTITY_BOUNDS } from "./core/planSchema.mjs";
-import { generatePlan } from "./core/planner.mjs";
+import { PLANNER_ERROR, generatePlan } from "./core/planner.mjs";
 import { ModelProviderError, modelProvider } from "./core/modelProvider.mjs";
 import { RESOLVER_STEP, resolvePlan } from "./core/resolver.mjs";
+import { describeRepair } from "./core/presentationRepair.mjs";
 import { adapterFor, recipeIds } from "./core/registry.mjs";
 import { declareRoute } from "../configCore/routeCapabilityRegistry.js";
 import { discardVerse, DISCARD_ORIGIN } from "../lifecycle/verseLifecycleService.js";
@@ -56,6 +57,10 @@ export const GENERATE_ERROR = Object.freeze({
   GENERATION_UNAVAILABLE: "generation_unavailable",
   GENERATION_FAILED: "generation_failed",
   VALIDATION_FAILED: "validation_failed",
+  // F — the two honest non-generating answers. Both are 422 and both preserve
+  // the description so the user edits rather than retypes.
+  DESCRIPTION_NEEDS_DETAIL: "description_needs_detail",
+  DESCRIPTION_OUT_OF_SCOPE: "description_out_of_scope",
   CREATE_FAILED: "create_failed",
   APPLY_FAILED: "apply_failed",
   SEEDING_FAILED: "seeding_failed",
@@ -278,11 +283,24 @@ router.post(
           {
             userId: actor.id,
             code: planResult.code,
+            sufficiency: planResult.telemetry?.sufficiency || null,
             errorCodes: (planResult.errors || []).map((entry) => entry.code),
             where: "translation.generate",
           },
           "Generated plan rejected",
         );
+        // F6 — a refusal is not a form-validation error. It says what is
+        // missing or what Rora makes, it hands back the description so the user
+        // can edit rather than retype, and where it asked a question it names
+        // the one thing it needs.
+        if (planResult.code === PLANNER_ERROR.DESCRIPTION_NEEDS_DETAIL) {
+          return fail(res, 422, GENERATE_ERROR.DESCRIPTION_NEEDS_DETAIL, planResult.message,
+            { missing: planResult.detail?.missing || null, description });
+        }
+        if (planResult.code === PLANNER_ERROR.DESCRIPTION_OUT_OF_SCOPE) {
+          return fail(res, 422, GENERATE_ERROR.DESCRIPTION_OUT_OF_SCOPE, planResult.message,
+            { needs: planResult.detail?.needs || null, description });
+        }
         return fail(res, 422, GENERATE_ERROR.VALIDATION_FAILED, planResult.message);
       }
 
@@ -347,6 +365,9 @@ router.post(
           recipeId: planResult.adapter.id,
           model: planResult.telemetry.model,
           attempts: planResult.telemetry.attempts,
+          // A3: a repaired Verse is legible in the log as one. A rising rate
+          // here means the model is choosing worse, not that repair is working.
+          repairCount: (resolved.summary?.presentation?.repairs || []).length,
           where: "translation.generate",
         },
         "Verse generated",
@@ -364,6 +385,10 @@ router.post(
         recipeId: planResult.adapter.id,
         recipeLabel: planResult.adapter.label,
         choices: describeChoices(planResult.choiceSpace, planResult.plan),
+        // A3 — never hide the adjustment. Where a colour was moved to keep it
+        // readable, say so in one plain line and let the owner change it in
+        // Design Studio.
+        adjustments: (resolved.summary?.presentation?.repairs || []).map(describeRepair),
       });
     } catch (error) {
       logger.error(

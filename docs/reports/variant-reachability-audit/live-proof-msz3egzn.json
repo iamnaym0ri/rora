@@ -1,0 +1,134 @@
+{
+  "startedAt": "2026-08-18T20:05:45.731Z",
+  "ownerId": 50,
+  "runs": [
+    {
+      "coordinate": "top_mast.verseTitleColor",
+      "recipeId": "editorial_journal.reader",
+      "baselineRatio": "1.20/4.5",
+      "stage": "resolve",
+      "ok": true,
+      "verseId": 238,
+      "slug": "vramsz3egzn0",
+      "step": null,
+      "code": null,
+      "detail": null,
+      "overrideOnTarget": "#E8D9A0",
+      "layoutId": "reader.layout.ink_archive.v1",
+      "presetKey": "reader.preset.emberStudy.v1",
+      "overrides": [
+        "top_mast.verseTitleColor=\"#E8D9A0\"",
+        "top_mast.mastBackground=\"#2B2313\""
+      ]
+    },
+    {
+      "coordinate": "featuring_heading.featuringTitleColor",
+      "recipeId": "gallery_showcase.showcase_wall",
+      "baselineRatio": "1.58/4.5",
+      "stage": "resolve",
+      "ok": true,
+      "verseId": 239,
+      "slug": "vramsz3egzn1",
+      "step": null,
+      "code": null,
+      "detail": null,
+      "overrideOnTarget": "#FFB300",
+      "layoutId": "showcase.layout.homeRail.v1",
+      "presetKey": "showcase.preset.nocturneGallery.v1",
+      "overrides": [
+        "featuring_heading.featuringTitleColor=\"#FFB300\""
+      ]
+    },
+    {
+      "coordinate": "rail_sections.sectionTitleColor",
+      "recipeId": "gallery_showcase.showcase_wall",
+      "baselineRatio": "1.43/4.5",
+      "stage": "resolve",
+      "ok": true,
+      "verseId": 240,
+      "slug": "vramsz3egzn2",
+      "step": null,
+      "code": null,
+      "detail": null,
+      "overrideOnTarget": "#B6F2E0",
+      "layoutId": "showcase.layout.homeRail.v1",
+      "presetKey": "showcase.preset.cobaltRoom.v1",
+      "overrides": [
+        "rail_sections.sectionBackground=\"#123536\"",
+        "rail_sections.sectionTitleColor=\"#B6F2E0\""
+      ]
+    },
+    {
+      "coordinate": "verse_identity.verseTitleColor",
+      "recipeId": "gallery_showcase.showcase_wall",
+      "baselineRatio": "2.25/4.5",
+      "stage": "resolve",
+      "ok": true,
+      "verseId": 241,
+      "slug": "vramsz3egzn3",
+      "step": null,
+      "code": null,
+      "detail": null,
+      "overrideOnTarget": null,
+      "layoutId": "showcase.layout.homeRail.v1",
+      "presetKey": "showcase.preset.vermilionSalon.v1",
+      "overrides": []
+    },
+    {
+      "coordinate": "works_heading.worksTitleColor",
+      "recipeId": "gallery_showcase.showcase_wall",
+      "baselineRatio": "1.18/4.5",
+      "stage": "resolve",
+      "ok": true,
+      "verseId": 242,
+      "slug": "vramsz3egzn4",
+      "step": null,
+      "code": null,
+      "detail": null,
+      "overrideOnTarget": "#B3E0F2",
+      "layoutId": "showcase.layout.homeRail.v1",
+      "presetKey": "showcase.preset.nocturneGallery.v1",
+      "overrides": [
+        "works_heading.worksTitleColor=\"#B3E0F2\""
+      ]
+    }
+  ],
+  "cleanup": [
+    {
+      "verseId": 238,
+      "discarded": true,
+      "code": null,
+      "stillReadable": false,
+      "status": null
+    },
+    {
+      "verseId": 239,
+      "discarded": true,
+      "code": null,
+      "stillReadable": false,
+      "status": null
+    },
+    {
+      "verseId": 240,
+      "discarded": true,
+      "code": null,
+      "stillReadable": false,
+      "status": null
+    },
+    {
+      "verseId": 241,
+      "discarded": true,
+      "code": null,
+      "stillReadable": false,
+      "status": null
+    },
+    {
+      "verseId": 242,
+      "discarded": true,
+      "code": null,
+      "stillReadable": false,
+      "status": null
+    }
+  ],
+  "finishedAt": "2026-08-18T20:07:20.054Z"
+}

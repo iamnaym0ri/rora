@@ -63,18 +63,28 @@ export const READER_LAYOUT_ENTRIES = Object.freeze([
     id: READER_LAYOUT.INK_ARCHIVE,
     label: "Ink Archive",
     summary: "The published archive as it reads today: masthead, curator, featured, then the works index.",
+    intent: "Suits an archive with a clear front \u2014 something to lead with, and a body of past "
+      + "work behind it. Prefer it when new pieces matter more than old ones, and a reader "
+      + "arriving cold should be handed one thing to read first.",
     canonical: true,
   }),
   Object.freeze({
     id: READER_LAYOUT.READING_ROOM,
     label: "Reading Room",
     summary: "A standing index keeps the whole archive — rooms, topics, curator, sources — beside the reading canvas.",
+    intent: "Suits an archive whose value is the whole collection rather than the latest entry "
+      + "— reference writing, long-running research, anything read by looking things up. "
+      + "Prefer it when readers arrive knowing what they want, and losing your place in the "
+      + "index would be the real cost.",
     canonical: false,
   }),
   Object.freeze({
     id: READER_LAYOUT.BROADSHEET,
     label: "Broadsheet",
     summary: "The current publication leads the page, with the catalogue, curator and sources following like a printed sheet.",
+    intent: "Suits an archive that publishes in issues or on a rhythm \u2014 a column, a "
+      + "newsletter, a periodical. Prefer it when \"the current one\" is a meaningful idea and "
+      + "readers come back for what is new rather than to search what came before.",
     canonical: false,
   }),
 ]);

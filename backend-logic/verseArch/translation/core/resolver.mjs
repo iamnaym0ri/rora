@@ -45,6 +45,10 @@ import { randomUUID } from "node:crypto";
 import { designStudioService } from "../../designStudio/designStudioService.js";
 import { createVerseInstance } from "../../verseService.js";
 import { findPreset } from "./choiceSpace.mjs";
+import {
+  MAX_REPAIR_ROUNDS,
+  repairBlockingDiagnostics,
+} from "./presentationRepair.mjs";
 import { isValidatedPlan } from "./planValidator.mjs";
 import { callHandler } from "./requestBridge.mjs";
 import {
@@ -142,6 +146,16 @@ function choiceSpaceTemplateKey(adapter) {
   return adapter.templateKey;
 }
 
+// Contrast repair is pure and lives in its own module so the audit harness can
+// measure the repair rate without importing anything that writes. Re-exported so
+// callers keep a single entry point.
+export {
+  MAX_REPAIR_ROUNDS,
+  REPAIR_OUTCOME,
+  describeRepair,
+  repairBlockingDiagnostics,
+} from "./presentationRepair.mjs";
+
 // ------------------------------------------------------- create + dress -----
 
 async function stepCreate({ plan, identity, actor, adapter }) {
@@ -228,33 +242,68 @@ async function stepPresentation({ plan, choiceSpace, actor, verseId }) {
     );
   }
 
-  const operations = expandPresentationOperations({ plan, choiceSpace });
+  let operations = expandPresentationOperations({ plan, choiceSpace });
 
   // Zero-write preflight. Server-side contrast validation lives here, so an
   // unreadable colour pairing is caught BEFORE anything durable is written.
-  let dry;
-  try {
-    dry = await designStudioService.dryRun({
-      verseId,
-      actorUserId: actor.id,
-      binding,
-      expectedRevision,
+  const runDryRun = async () => {
+    try {
+      return await designStudioService.dryRun({
+        verseId,
+        actorUserId: actor.id,
+        binding,
+        expectedRevision,
+        operations,
+      });
+    } catch (error) {
+      throw new ResolverFailure(
+        RESOLVER_STEP.PRESENTATION,
+        RESOLVER_ERROR.PRESENTATION_FAILED,
+        error?.message || "The chosen appearance could not be checked.",
+        { verseId, detail: error?.code || null },
+      );
+    }
+  };
+
+  let dry = await runDryRun();
+
+  // A1 — repair, don't discard. Each round walks the failing FOREGROUNDS to the
+  // floor the contract already demands and re-runs the preflight. The bed is
+  // never touched: it is likelier to be the thing the description asked for.
+  const repairs = [];
+  let unrepaired = [];
+  for (let round = 1; dry.status === "blocked" && round <= MAX_REPAIR_ROUNDS; round += 1) {
+    const attempt = repairBlockingDiagnostics({
+      diagnostics: dry.diagnostics || [],
       operations,
+      choiceSpace,
+      plan,
     });
-  } catch (error) {
-    throw new ResolverFailure(
-      RESOLVER_STEP.PRESENTATION,
-      RESOLVER_ERROR.PRESENTATION_FAILED,
-      error?.message || "The chosen appearance could not be checked.",
-      { verseId, detail: error?.code || null },
-    );
+    unrepaired = attempt.blocked;
+    // Nothing moved — another round would send the identical operations and get
+    // the identical verdict.
+    if (attempt.repairs.length === 0) break;
+    operations = attempt.operations;
+    repairs.push(...attempt.repairs.map((entry) => ({ ...entry, round })));
+    dry = await runDryRun();
   }
+
   if (dry.status === "blocked") {
     throw new ResolverFailure(
       RESOLVER_STEP.PRESENTATION,
       RESOLVER_ERROR.PRESENTATION_BLOCKED,
       "The chosen appearance did not pass validation.",
-      { verseId, detail: dry.diagnostics || null },
+      {
+        verseId,
+        // `unrepaired` names which outcome class defeated the repair, so an
+        // operator can tell a shipped-preset defect from a colour that simply
+        // cannot be walked to its floor.
+        detail: {
+          diagnostics: dry.diagnostics || null,
+          repairAttempts: repairs,
+          unrepaired,
+        },
+      },
     );
   }
 
@@ -282,6 +331,9 @@ async function stepPresentation({ plan, choiceSpace, actor, verseId }) {
     configRevision: applied.configRevision,
     presentationDigest: applied.presentationDigest,
     affectedSurfaces: dry.affectedSurfaces || [],
+    // A3 — a silently repaired Verse is a Verse whose owner does not know their
+    // colour moved. This travels all the way to the result screen.
+    repairs,
   };
 }
 

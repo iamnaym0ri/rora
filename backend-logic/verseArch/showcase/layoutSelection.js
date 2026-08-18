@@ -22,6 +22,17 @@ export const SHOWCASE_LAYOUT_UNRECOGNIZED = "showcase.layout.unrecognized";
 export const SHOWCASE_LAYOUT_FLAG_NAMESPACE = "showcase";
 export const SHOWCASE_LAYOUT_FLAG_KEY = "layoutId";
 
+// NO `intent` HERE, DELIBERATELY, AND IT WAS MEASURED BOTH WAYS.
+//
+// The E1 audit found Showcase's three summaries already state what each layout
+// FAVOURS — "a walk, not a grid", "breadth first ... provenance on every record"
+// — rather than merely what it looks like, which is why Showcase was the one
+// recipe that never converged on its canonical. Intent copy was drafted for it
+// anyway, on a hypothesis that the other recipes having it left Showcase at a
+// disadvantage. The hypothesis was wrong: the canonical rate was 50% with the
+// copy and 50% without it. It moved no number, so it was reverted.
+//
+// Do not add it back without a measurement that says it helps.
 export const SHOWCASE_LAYOUT_ENTRIES = Object.freeze([
   Object.freeze({
     id: SHOWCASE_LAYOUT.HOME_RAIL,

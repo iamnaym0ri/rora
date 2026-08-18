@@ -439,9 +439,37 @@ export function makeDesignStudioService(deps = {}) {
 
     const diagnostics = [];
     const seenDiagnostics = new Set();
+    // The candidate is resolved once per touched scope AND once per declared
+    // surface, so the same diagnostic legitimately arrives more than once and
+    // has to be collapsed. What identifies a diagnostic, though, is not the
+    // coordinate alone: one foreground can fail on TWO different beds — its
+    // property-level `contrastAgainst` and a per-class `contrastPairs` entry —
+    // and those are two separate facts about two separate compositions.
+    //
+    // Keying on `code:surface:property` collapsed them into one and kept
+    // whichever arrived first, which is a real loss: for a Channel Hub mast
+    // title it reported 3.34:1 on the wide bed while suppressing 1.19:1 on the
+    // compact bed. Every consumer downstream — the owner-facing issue model in
+    // `logic/designIssues.mjs`, which exists precisely to name every failing
+    // bed, and the colour-repair suggestions computed from the required and
+    // measured ratios — was then reasoning from the friendlier of two real
+    // failures, and a repair computed against the wrong bed still fails.
+    //
+    // The key below is the same identity `designIssues.observationKey` uses:
+    // code, coordinate, background coordinate, class. It can only ever ADD
+    // diagnostics, never remove one, so no verdict changes — `blocking` is
+    // computed from severity and every group already contributed at least one
+    // entry.
     const collect = (result) => {
       for (const entry of result?.diagnostics || []) {
-        const key = `${entry.code}:${entry.surfaceKey}:${entry.propertyKey}`;
+        const background = entry.detail?.background;
+        const key = [
+          entry.code,
+          entry.surfaceKey,
+          entry.propertyKey,
+          background ? `${background.surfaceKey}:${background.propertyKey}` : "-",
+          entry.detail?.classKey || "*",
+        ].join("|");
         if (seenDiagnostics.has(key)) continue;
         seenDiagnostics.add(key);
         diagnostics.push(entry);

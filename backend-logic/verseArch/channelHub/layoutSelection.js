@@ -58,18 +58,29 @@ export const CHANNEL_HUB_LAYOUT_ENTRIES = Object.freeze([
     id: CHANNEL_HUB_LAYOUT.SWITCHBOARD,
     label: "Switchboard",
     summary: "Balanced community wall and conversation stage.",
+    intent: "Suits a community where browsing and talking matter equally \u2014 people arrive, "
+      + "look around the wall, then join a conversation. Prefer it when several channels are "
+      + "active and no single one is the heart of the place.",
     canonical: true,
   }),
   Object.freeze({
     id: CHANNEL_HUB_LAYOUT.STAGE_RAIL,
     label: "Stage Forward Rail",
     summary: "Conversation-forward layout with a compact navigation rail.",
+    intent: "Suits a community that is really one ongoing conversation \u2014 a small group, a "
+      + "support space, a team \u2014 where people come to talk rather than to browse. Prefer it "
+      + "when one channel carries most of the life of the place, or when messages arrive faster "
+      + "than anyone reads a wall.",
     canonical: false,
   }),
   Object.freeze({
     id: CHANNEL_HUB_LAYOUT.COMMUNITY_MAP,
     label: "Community Map",
     summary: "Spatial community overview with a summoned conversation stage.",
+    intent: "Suits a community with many distinct areas people move between \u2014 a large space, "
+      + "or one organised by topic, region or interest rather than by chronology. Prefer it when "
+      + "the shape of the community is itself worth showing, and a newcomer's first question is "
+      + "\"where do I belong here?\" rather than \"what is being said right now?\".",
     canonical: false,
   }),
 ]);

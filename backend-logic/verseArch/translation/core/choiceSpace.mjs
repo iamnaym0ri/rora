@@ -104,12 +104,63 @@ export function contractFor({ archetypeKey, recipeKey, recipeVersion, contractHa
     && contract.identity.contractHash === wanted) || null;
 }
 
+/**
+ * Every contrast relationship the contract declares, flattened into one list of
+ * `{ foreground, background, minimumRatio, classKey }`.
+ *
+ * There are TWO places a relationship can be declared and both are normative:
+ * a property's own `accessibility.contrastAgainst`, which names one bed; and
+ * `presentation.responsiveApplicability.contrastPairs`, which names the beds a
+ * foreground lands on once a composition recomposes. A choice space that
+ * carried only the first would understate the constraint on exactly the
+ * coordinates that have more than one bed.
+ */
+function contrastRelationshipsFromContract(contract) {
+  const out = [];
+  for (const surface of contract.presentation.surfaces) {
+    for (const property of surface.properties || []) {
+      const accessibility = property.accessibility;
+      if (!accessibility?.contrastAgainst) continue;
+      out.push({
+        foreground: { surfaceKey: surface.surfaceKey, propertyKey: property.propertyKey },
+        background: {
+          surfaceKey: accessibility.contrastAgainst.surfaceKey || surface.surfaceKey,
+          propertyKey: accessibility.contrastAgainst.propertyKey,
+        },
+        minimumRatio: accessibility.minimumContrastRatio,
+        classKey: null,
+      });
+    }
+  }
+  for (const pair of contract.presentation.responsiveApplicability?.contrastPairs || []) {
+    out.push({
+      foreground: { ...pair.foreground },
+      background: { ...pair.background },
+      minimumRatio: pair.minimumContrastRatio,
+      classKey: pair.classKey,
+    });
+  }
+  return out;
+}
+
 function coordinatesFromContract(contract) {
+  const relationships = contrastRelationshipsFromContract(contract);
+  const at = (coordinate, side) => relationships
+    .filter((entry) => entry[side].surfaceKey === coordinate.surfaceKey
+      && entry[side].propertyKey === coordinate.propertyKey)
+    .map((entry) => Object.freeze({
+      surfaceKey: entry[side === "foreground" ? "background" : "foreground"].surfaceKey,
+      propertyKey: entry[side === "foreground" ? "background" : "foreground"].propertyKey,
+      minimumRatio: entry.minimumRatio,
+      classKey: entry.classKey,
+    }));
+
   const out = [];
   for (const surface of contract.presentation.surfaces) {
     const baseValues = surface.baseValues || {};
     for (const property of surface.properties || []) {
       const schema = property.valueSchema || {};
+      const identity = { surfaceKey: surface.surfaceKey, propertyKey: property.propertyKey };
       out.push(Object.freeze({
         surfaceKey: surface.surfaceKey,
         propertyKey: property.propertyKey,
@@ -125,6 +176,19 @@ function coordinatesFromContract(contract) {
         step: typeof schema.step === "number" ? schema.step : null,
         unit: typeof schema.unit === "string" ? schema.unit : null,
         base: baseValues[property.propertyKey] ?? null,
+        // The declared contrast constraints this coordinate participates in.
+        //
+        // These were previously dropped, and dropping them was expensive: the
+        // model was shown a colour coordinate as a free `#RRGGBB` choice with no
+        // hint that a relationship existed, chose one, and the FIRST thing that
+        // ever checked was Design Studio's dry-run inside the resolver — where
+        // a blocking diagnostic does not produce a retry, it discards the whole
+        // Verse. `readsOn` is where this coordinate is the text; `bedFor` is
+        // where it is the surface something else has to read on. A background
+        // override is the dangerous one precisely because the failure lands on
+        // a coordinate the plan never mentioned.
+        readsOn: Object.freeze(at(identity, "foreground")),
+        bedFor: Object.freeze(at(identity, "background")),
       }));
     }
   }
@@ -256,6 +320,13 @@ export function assembleChoiceSpace({
       id: entry.id,
       label: entry.label,
       summary: entry.summary,
+      // What the layout FAVOURS, as opposed to what it looks like. Authored in
+      // the recipe's own layout catalog, never here: a summary that describes
+      // only an arrangement gives a model nothing to choose on, and it converges
+      // on the canonical because the canonical is the one described as
+      // "balanced". Optional — a recipe whose summaries already carry intent
+      // supplies none, and nothing is synthesised to fill the gap.
+      intent: typeof entry.intent === "string" && entry.intent.trim() ? entry.intent : null,
       isCanonical: entry.isCanonical === true,
     }))),
     canonicalLayoutId,
@@ -270,6 +341,59 @@ export function assembleChoiceSpace({
     scaffold: Object.freeze({ ...scaffold }),
     maxOverrides,
   });
+}
+
+/**
+ * The CHOSEN preset, spelled out: every coordinate it sets with its concrete
+ * value, and every coordinate it leaves at the recipe base.
+ *
+ * This exists because "use an override only where the preset does not already
+ * give it" is an unanswerable instruction unless the model can see what the
+ * preset gives. Measured, not assumed: serializing all of them in one call costs
+ * 8.2k / 9.8k / 12.5k characters against a 6,000 budget, so the choice is made
+ * first and only the winner is spelled out.
+ */
+export function serializePresetForPrompt(choiceSpace, presetKey) {
+  const preset = findPreset(choiceSpace, presetKey);
+  if (!preset) return "";
+  const byCoordinate = new Map(preset.entries.map((entry) =>
+    [`${entry.surfaceKey}.${entry.propertyKey}`, entry.value]));
+  const lines = [`THE CHOSEN PRESET — "${preset.label}" (${preset.presetKey})`, preset.description, ""];
+  lines.push("It already sets these. An override here REPLACES the value shown:");
+  for (const coordinate of choiceSpace.coordinates) {
+    const id = `${coordinate.surfaceKey}.${coordinate.propertyKey}`;
+    if (!byCoordinate.has(id)) continue;
+    lines.push(`  ${id} = ${JSON.stringify(byCoordinate.get(id))}`);
+  }
+  const inherited = choiceSpace.coordinates
+    .map((coordinate) => `${coordinate.surfaceKey}.${coordinate.propertyKey}`)
+    .filter((id) => !byCoordinate.has(id));
+  if (inherited.length > 0) {
+    lines.push("", "It leaves these at the recipe's own base value, untouched:");
+    for (const id of inherited) {
+      const coordinate = findCoordinate(choiceSpace, ...id.split("."));
+      lines.push(`  ${id} = ${JSON.stringify(coordinate?.base)}`);
+    }
+  }
+  return lines.join("\n");
+}
+
+/**
+ * The overridable coordinates, with their bounds and their contrast
+ * consequences. Split out from the full choice space because the override call
+ * has already been told the layout and the preset and does not need the menu
+ * again.
+ */
+export function serializeCoordinatesForPrompt(choiceSpace) {
+  const lines = ["COORDINATES — the ONLY overridable presentation values:"];
+  for (const coordinate of choiceSpace.coordinates) {
+    const contrast = describeCoordinateContrast(coordinate);
+    lines.push(
+      `  ${coordinate.surfaceKey}.${coordinate.propertyKey} — ${describeCoordinateBounds(coordinate)}`
+      + (contrast ? `\n    CONTRAST: ${contrast}` : ""),
+    );
+  }
+  return lines.join("\n");
 }
 
 /**
@@ -296,9 +420,44 @@ function describeCoordinateBounds(coordinate) {
     return `a number ${coordinate.min}–${coordinate.max} (step ${coordinate.step}${coordinate.unit ? `, ${coordinate.unit}` : ""})`;
   }
   if (coordinate.kind === "paint") {
-    return `{"mode":"solid","color":"#RRGGBB"} or a two-stop {"mode":"linear_gradient",...}`;
+    // Deliberately NOT the contract's full paint vocabulary. The contract
+    // permits gradients and three presets ship one, but `planValidator` accepts
+    // only a solid from a generated plan and the structure schema has no shape
+    // that can even express a gradient. Advertising one here was a straight
+    // contradiction: the model was invited to produce a value that the schema
+    // could not carry and the validator would refuse, costing a retry to learn
+    // something this line could have said. Gradients reach a Verse through a
+    // preset, which is the supported route.
+    return `{"mode":"solid","color":"#RRGGBB"} — solid only, gradients come from presets`;
   }
   return coordinate.kind;
+}
+
+/**
+ * The contrast constraints one coordinate carries, in the terms a model can act
+ * on: which coordinate it has to read against, or which foregrounds have to
+ * read against it.
+ *
+ * Stated on BOTH sides on purpose. Naming only the foreground side would leave
+ * a background override looking free, and a background override is the one that
+ * breaks a coordinate the plan never mentioned.
+ */
+function describeCoordinateContrast(coordinate) {
+  const parts = [];
+  const name = (entry) => `${entry.surfaceKey}.${entry.propertyKey}`;
+  if (coordinate.readsOn.length > 0) {
+    const ratio = Math.max(...coordinate.readsOn.map((entry) => entry.minimumRatio));
+    const beds = [...new Set(coordinate.readsOn.map(name))];
+    parts.push(`must reach ${ratio}:1 contrast against ${beds.join(" AND ")}`);
+  }
+  if (coordinate.bedFor.length > 0) {
+    const grouped = new Map();
+    for (const entry of coordinate.bedFor) {
+      grouped.set(name(entry), Math.max(grouped.get(name(entry)) ?? 0, entry.minimumRatio));
+    }
+    parts.push(`${[...grouped].map(([key, ratio]) => `${key} must reach ${ratio}:1 on it`).join("; ")}`);
+  }
+  return parts.join("; ");
 }
 
 /**
@@ -311,10 +470,18 @@ export function serializeChoiceSpaceForPrompt(choiceSpace) {
 
   lines.push(`RECIPE: ${choiceSpace.recipe} (contract ${choiceSpace.contract.contractHash})`);
 
+  // NOTE: a blanket "choose on what the space is FOR, not on which is the
+  // default" line lived here for one measured run and was REVERTED. It moved
+  // Showcase's canonical rate from 32% to 11% — a recipe this pass never
+  // touched and whose distribution was already healthy. A global instruction
+  // cannot be aimed at the one recipe that converges, so the correction belongs
+  // in the per-layout intent copy, which is aimed, and in the shape call's own
+  // rules, which are balanced.
   lines.push("", "LAYOUTS — choose exactly one `layoutId`:");
   for (const layout of choiceSpace.layouts) {
     lines.push(`  ${layout.id}`);
     lines.push(`    "${layout.label}"${layout.isCanonical ? " (canonical)" : ""} — ${layout.summary}`);
+    if (layout.intent) lines.push(`    ${layout.intent}`);
   }
 
   lines.push("", "PRESETS — choose exactly one `presetKey`:");
@@ -323,10 +490,15 @@ export function serializeChoiceSpaceForPrompt(choiceSpace) {
     lines.push(`    "${preset.label}" — ${preset.description}`);
   }
 
-  lines.push("", "COORDINATES — the ONLY overridable presentation values:");
+  lines.push("", "COORDINATES — the ONLY overridable presentation values.");
+  lines.push("Some carry a CONTRAST constraint. It is checked after your plan is applied, and a");
+  lines.push("failure is fatal: the Verse is discarded, not corrected. If you move one side of a");
+  lines.push("stated pair, move the other side with it so the pair still clears its ratio.");
   for (const coordinate of choiceSpace.coordinates) {
+    const contrast = describeCoordinateContrast(coordinate);
     lines.push(
-      `  ${coordinate.surfaceKey}.${coordinate.propertyKey} — ${describeCoordinateBounds(coordinate)}`,
+      `  ${coordinate.surfaceKey}.${coordinate.propertyKey} — ${describeCoordinateBounds(coordinate)}`
+      + (contrast ? `\n    CONTRAST: ${contrast}` : ""),
     );
   }
 

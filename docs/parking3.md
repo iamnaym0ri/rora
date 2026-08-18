@@ -1,231 +1,313 @@
-# BLUEPRINT — Translation Layer V2 (revision 2)
+# BRIEF — Translation Layer Alignment and Tuning
 
-**Supersedes:** both prior V2 drafts.
-**Executor:** Claude Code (Opus). Logic only.
-**Parallel work:** the empty-state and first-run pass across all nine layouts is a **separate brief executed by a different agent** — see `empty_state_activation_brief.md`. File ownership boundaries in §0.3 are binding.
-**Grounding:** `doc_key='translation_layer_v1_report'`, `doc_key='translation_layer_readiness_recon'`.
-**Output report:** `doc_key='translation_layer_v2_report'`
+**Executor:** Claude Code (Opus)
+**Grounding:** `doc_key='variant_reachability_audit'`, `doc_key='translation_layer_v2_report'`
+**Output report:** `doc_key='translation_layer_alignment_report'`
+**Instrument:** the harness built in the audit (`tests/runVariantReachabilityAudit.mjs`, `tests/variantReachabilityCorpus.mjs`). Every claim in this brief is measurable with it. **Re-measure after every change; a change that does not move its number is reverted.**
+
+**The governing principle, from the owner:** the model must know what every decision it makes affects — including what each preset actually sets and what each layout favours. All data laid out cleanly for it; then it translates; then the platform assembles. Nothing the model needs to reason with should be withheld from it.
 
 ---
 
-## 0. Doctrine, scope, boundaries
+## 0. Scope and rules
 
-### 0.1 Generation furnishes the room; the user brings the work
+### The six workstreams
 
-V1 generated published Works — model-authored essays published under the owner's real curator name. That is now prohibited.
+| # | Workstream | Source finding | Risk |
+|---|---|---|---|
+| A | Repair-not-discard in the resolver | G-1 | low |
+| B | Bind Channel Hub v2 | G-3 | low, operator-gated |
+| C | Showcase verse-title successor | G-4 | **high — normative contract bytes** |
+| D | Full presentation payload → overrides become reachable | G-2 / D.3 | medium |
+| E | Layout intent payload → convergence correction | D.2 | medium |
+| F | Description sufficiency and honest refusal | G-5 | **high — false rejections are the worst outcome** |
 
-| Generated | Never generated |
+### Out of scope
+
+Command Panel V2 and any variants it may introduce. New presets, layouts, or recipes. Gradient reachability (G-6). The advisory diagnostic tier (G-7). The stale boundary counts and three pre-existing red suites (G-8) — report only.
+
+### Hard rules
+
+1. **No threshold is lowered anywhere.** C corrects a role's *classification* under WCAG so it is held to the floor its rendered size earns. That is not a loosening, and nothing else in this brief touches a floor.
+2. **Do not invent product copy.** Where D and E need descriptive text that does not exist, author it in the product surface it belongs to (layout catalog, preset catalog) as a deliberate, reviewed addition — never as strings synthesised inside the prompt builder. The audit's own rule stands: the translation layer must not quietly disagree with the product.
+3. **Measure before, measure after.** Every workstream states its metric. Report both numbers.
+4. Repository truth beats this document. Report drift.
+5. No deploys, commits, pushes, or contract binding without explicit authorization. Preserve unrelated dirty work. Another agent may be active — no state-changing git commands.
+
+---
+
+## A. Repair, don't discard
+
+**Approved.** The platform already repairs foregrounds to their floor on derived beds via `accessibleOnAll`, unsupervised, deterministically. On declared relationships it discards the entire Verse. This closes that asymmetry — the two-tier architecture the audit identified in C.4 becomes one behaviour.
+
+### A1 — Behaviour
+
+On a blocking contrast diagnostic during `resolvePlan`'s presentation step:
+
+1. Compute repairs via `colorRepair.repairSuggestions` at the **unchanged** required ratio.
+2. Apply the repaired value to the failing coordinate.
+3. Re-run the dry-run.
+4. If clean, apply and continue. If still blocking, repeat **at most twice more**, then discard as today.
+
+Repair is a **resolver** behaviour, not a Design Studio behaviour. Design Studio's owner-facing path is unchanged — an owner choosing an illegible colour still gets a blocking diagnostic and a suggestion, because an owner is present to decide. A generating model is not.
+
+### A2 — Constraints
+
+- Repair only the **foreground** of a failing pair, never the bed. The bed is likelier to be the thing the description asked for ("a deep green background"), and repairing it would silently overwrite the user's stated intent.
+- If a bed-only failure is unrepairable by that rule, discard as today and record it as a distinct outcome class.
+- Never repair a value the plan did not override. If the failure is between two preset-supplied values, that is a **shipped preset failing on its own** — a platform defect, not a generation defect. Record it loudly; the corpus asserts all 24 presets are clean, so this should never fire.
+- Record every repair on the result: coordinate, original value, repaired value, measured ratio before and after, and how many attempts. A silently repaired Verse is a Verse whose owner does not know their colour moved.
+
+### A3 — Surface it
+
+The result screen already shows the chosen layout and preset in plain language. Where a repair occurred, say so in one line — *"The title colour was deepened slightly so it stays readable on that background"* — and let the owner adjust it in Design Studio. Do not hide the adjustment.
+
+**Metric:** directed coordinate plans blocked by the dry-run. Baseline post-audit is 2.6% (1/39). Target: **0%**, with the one remaining case (`featuring_heading` at 4.16/4.5) repaired rather than discarded.
+
+---
+
+## B. Bind Channel Hub v2
+
+**Approved.** `sha256:a6862aa5…` is registered, reviewed, frozen, and bound to nothing. It moves `domain_mast.verseTitleColor` to `text.readable.large` at 3:1 — the floor a 24px weight-500 role earns under WCAG 2.2 — and widens four font enums. It carries a guard that reads the real stylesheets and fails if any band drops below 24px.
+
+### B1 — Sequence
+
+1. Confirm the successor is complete and its guard passes on current stylesheets.
+2. Confirm `designStudioDefaultBindingPolicy` currently stamps v1 for Channel Hub and identify the exact change to stamp v2.
+3. **Report and stop for authorization.** Binding is an operator action.
+4. On authorization: bind, then verify — a new Channel Hub Verse carries the v2 hash; `#6B7280` on the mast title passes where it blocked at 4.04/4.5 under v1; the choice space rebuilds against v2 and now describes 3:1 for that relationship.
+
+### B2 — Existing Verses
+
+Determine what happens to Channel Hub Verses already bound to v1. Report the migration posture — do they stay on v1, is rotation supported, is it required? **Do not rotate anything without separate authorization.**
+
+**Metric:** `domain_mast.verseTitleColor` colour space freed. The audit measured 8.7% for that coordinate and 9.7% for `verse_shell.hubBackground`. Verify against the sweep after binding.
+
+---
+
+## C. Showcase verse-title successor
+
+**Approved, and this is the highest-risk item in the brief.** It authors normative contract bytes.
+
+`verse_identity.verseTitleColor` renders 30–116px at weight 500 in every layout and every band — unambiguously large-scale everywhere — and is held to 4.5:1 with no reviewed successor.
+
+### C1 — Mirror Channel Hub v2 exactly
+
+Do not invent a treatment. Read how `sha256:a6862aa5…` was authored and reproduce that shape for Showcase: the `text.readable.large` classification at 3:1, the same contract-successor mechanics, the same versioning and hash discipline, **and the same stylesheet-reading guard** that fails if the role ever stops rendering as large text.
+
+Change **only** that one relationship. Any other difference between the Showcase v1 and v2 contracts is out of scope and must be reported, not included.
+
+### C2 — Verify the premise independently
+
+Before authoring, re-derive the rendered sizes from the stylesheets yourself rather than trusting the audit's table. Report the measured size and weight per layout and per responsive band. **If any band renders below 24px, or the weight is below 500 anywhere, stop and report — the premise fails and the successor must not be written.**
+
+### C3 — Gate
+
+Author the successor, register it, and **stop.** Do not bind it. Report the hash, the diff against v1, the guard, and the verification. Binding is a separate authorization, as in B.
+
+**Metric:** after binding, [3.0, 4.5) failures on that coordinate — 17.4% of its failures in the audit — become passes. Verify with the sweep.
+
+---
+
+## D. Show the model what it is choosing
+
+**The finding:** 0 of 120 organic plans carried a single coordinate override. The continuous space — five to six orders of magnitude larger than the discrete space — is entirely unused unless a colour is named.
+
+**Two causes**, both fixable:
+
+1. Structure rule 4 says *"Zero overrides is the common, correct answer."*
+2. The model is never shown what the chosen preset sets, so *"something the preset does not already give"* is unanswerable, and the safe reading of an unanswerable condition is no.
+
+### D1 — The shape problem
+
+Layout, preset and overrides are decided in **one** structure call, so the preset's values are not known when the prompt is built. Three options; choose on evidence and report the reasoning:
+
+| Option | Cost |
 |---|---|
-| Layout selection | Published Works, posts, or their bodies |
-| Preset and presentation coordinates | Anything appearing publicly under the owner's authorship |
-| Tagline, archive/wall/community description | Fabricated portfolio, exhibition or conversation content |
-| Curator / artist / community identity **framing** | Images or media of any kind |
-| Structural scaffolding (topics, series, channels) | |
+| **(a)** Serialize every preset's full entries in one call | Prompt budget. 10 presets × 14 coordinates is likely 4–5k characters against a 6,000 budget already carrying 3.7–4.3k. Probably infeasible — measure before dismissing. |
+| **(b)** Split the structure call: choose layout + preset, then a second call given that preset's actual entries chooses overrides | One extra call, ~4s. Flow is at 6.5s against a 20s target, so this fits. |
+| **(c)** Raise the prompt budget and take (a) | Measure quality and latency impact; a bloated prompt degrades selection. |
 
-Preserve this reasoning for future agents: **configuration is a choice the user cannot make well without understanding the platform — that is what the translation layer is for. Content is authorship, and authorship is the entire point of the recipe.**
+**(b) is the expected answer** — it is the only option that shows the model the *actual* values it is deciding against — but measure rather than assume.
 
-Structural scaffolding is a boundary case and the rule is: **containers yes, contents no.** A generated Channel Hub may arrive with named channels; it must not arrive with messages in them. A generated Showcase may arrive with named series; it must not arrive with works hung in them. A generated Reader may arrive with topic scaffolding; it must not arrive with essays.
+### D2 — What the payload must carry
 
-### 0.2 Scope
+For the chosen preset: every coordinate it sets, with its concrete value, and every coordinate it **inherits** (so the model knows which are at recipe base and therefore untouched by the preset). For every coordinate: its bounds, its own font allowlist where applicable, and — from the audit's F-2 — the contrast relationships it participates in, on both sides.
 
-Six workstreams, strict order.
+The audit already added `readsOn` / `bedFor`. This extends the same principle: **the model should be able to reason about the consequence of any value it sets.**
 
-| # | Workstream | Why |
+### D3 — Retune rule 4
+
+Rule 4 exists to stop a model restating an entire preset, which is a real risk. Replace the blanket discouragement with a bounded invitation: overrides are appropriate where the description names or strongly implies a specific quality the preset does not carry; cap remains at 6; **moving one side of a contrast pair means moving both** (rule 6, already added).
+
+Do not swing to the opposite failure. A model overriding eight coordinates on every Verse has replaced curated presets with noise.
+
+### D4 — Measure
+
+Re-run the 60 organic briefs.
+
+| Metric | Baseline | Target |
+|---|---:|---|
+| Plans carrying any override | 0/60 | **a real rate — report it, do not force it** |
+| Mean overrides per plan | 0 | between 0 and 3; above 3 sustained is over-correction |
+| Blocking dry-run rate | measure | **must not rise** — with A in place, repairs absorb misses, but a rising raw rate means the model is choosing worse |
+| Distinct presets appearing | 19/24 | should not fall |
+
+**No target rate is prescribed for override usage**, deliberately. Report what emerges and let the owner judge whether generated Verses now carry the right amount of individuality. This is a product judgement, and the number is the input to it.
+
+---
+
+## E. Layout intent
+
+**The finding:** Channel Hub gives 75–80% of briefs Switchboard; Community Map appeared once in forty. Reader mildly converges. Showcase does not converge at all and under-selects its own canonical.
+
+That asymmetry is the diagnostic: convergence is not a global model habit, it is **per recipe**, which points at the layout descriptions rather than the model.
+
+### E1 — Audit the descriptions first
+
+Read all nine layout catalog entries. For each, determine whether it describes **what the layout favours** — the kind of space it suits, the shape of use it rewards, when to prefer it over its siblings — or merely what it looks like.
+
+Compare across recipes. The hypothesis worth testing: Showcase's three read as genuinely different *purposes*, while Channel Hub's alternatives read as visual variations of the canonical. Report per recipe.
+
+### E2 — Author intent where it is missing
+
+Where a layout lacks a statement of what it favours, **author it in the layout catalog** — the product surface it belongs to — not in the prompt builder. Each should say what kind of community, archive or gallery it suits and what it is better at than its siblings.
+
+**This is product copy and must be reviewed.** Draft it, report it in full, and flag it for the owner's approval before treating it as final. Do not rewrite descriptions that are already adequate; the audit's F3 lesson stands — an untested assumption that copy is the problem cost a revert last time.
+
+### E3 — Serialize it
+
+Confirm the layout intent statements reach the serialized prompt intact, uncapped and untruncated.
+
+### E4 — Measure
+
+Re-run the 60 organic briefs.
+
+| Metric | Baseline | Target |
+|---|---:|---|
+| Channel Hub canonical rate | 75% | **toward 40–55%.** Not 33% — canonical layouts are canonical for a reason and some over-selection is correct. |
+| Community Map appearances | 1/40 | non-trivially above zero |
+| Reader canonical rate | 38% | hold |
+| Showcase canonical rate | 32% | hold — do not "fix" a recipe that is not converging |
+| Layout coverage, directed | 9/9 | must hold at 100% |
+
+**Do not tune toward uniformity.** A layout that is genuinely right for most briefs should win most briefs. The defect is a layout that is never chosen despite being right for some briefs — that is what Community Map at 1/40 suggests and what E is correcting.
+
+---
+
+## F. Description sufficiency and honest refusal
+
+**The finding:** `recipe_unresolved` fired zero times in 80 classification calls. "A shop. I sell candles." → Showcase. "A booking system for a village hall." → Channel Hub. "Something for my dog." → Showcase. Six of twenty ambiguous briefs described products Rora does not make; every one produced a confident Verse of the wrong kind.
+
+**This is the most delicate workstream in the brief, and the failure modes are asymmetric.**
+
+### F1 — The asymmetry, stated plainly
+
+A wrongly-accepted description produces a Verse the user can reroll or discard. Cost: seconds, and one discarded row.
+
+A wrongly-**rejected** description tells a real person their idea does not belong on the platform. Cost: that person leaves, and you never learn why.
+
+**Therefore: when uncertain, generate.** Refusal is a last resort, and every threshold in this workstream must be tuned to that asymmetry rather than to a balanced error rate.
+
+### F2 — The axis is determinability, not recognisability
+
+The criterion is **"does this determine a shape?"** — never *"do I recognise this subject?"*
+
+This distinction is load-bearing and easy to get wrong. *"banana fish"* is a real manga; someone wanting an archive about it is making an unremarkable request. Any rule shaped like *if I do not recognise this, refuse* rejects them — and with them every niche interest, every non-English subject, every in-group term, and every subject that postdates the model's training. That rejection surface **grows over time** and skews hardest against exactly the users worth having: people with specific, unusual obsessions who cannot find a home for them elsewhere.
+
+Shape is frequently determinable without knowing the subject at all. *"A banana fish archive"* — the word **archive** alone determines Reader. The subject is irrelevant to the decision.
+
+**The inversion to hold onto:** out-of-scope requires *more* understanding than generation does, not less. *"A booking system for a village hall"* is refusable precisely because it is perfectly clear. Therefore **confusion routes to a question; only clarity may route to a refusal.** A classifier that refuses because it is confused has the logic exactly backwards.
+
+### F2a — Mechanism: judge in the call you already make
+
+Do **not** build a separate gate, heuristic, or scoring pass. The recipe classification call already reads the description; extend its structured output to carry the determinability judgment as an additional field.
+
+This costs no extra latency and no extra call. More importantly, it is the only place in the pipeline that reads the description **for meaning** — any gate placed before it is deciding without looking.
+
+The field should carry: the outcome (§F3), and where the outcome is *clarify*, the specific thing that is missing, so the question asked of the user is concrete rather than generic.
+
+### F2b — Length: a noise floor, not a policy
+
+**Word or character minimums are prohibited as a sufficiency gate.** Length and determinability are not correlated in the direction such a rule requires:
+
+- *"A small poetry press"* — four words, fully determinable. Subject, scale and recipe all fall out of it.
+- *"I want to make a thing where people can come and see stuff and maybe talk about it if they want to, I'm not sure yet"* — twenty-eight words, determines nothing.
+
+A minimum rejects the first and passes the second, which is precisely backwards. The failure is structural: a length rule fires **before anything reads the description**, so it cannot distinguish terse-and-clear from rambling-and-empty.
+
+Retain only a **noise floor** — a few characters, sized to catch `"?"`, `"a"` and empty submissions and nothing else. That is a sanity check on the input field, not a judgement about the request. Report the exact floor chosen and confirm against the corpus that it rejects nothing in the genuine-and-sufficient set.
+
+### F3 — The three outcomes
+
+| Outcome | When | Response |
 |---|---|---|
-| A | Verse lifecycle authority (archive/discard) | D-7. Reroll crippled, failures litter permanently. Blocks everything. |
-| B | Content-generation removal | Doctrine made real in code and tests. |
-| C | Core generalization | Recipe-agnostic core + per-recipe adapters. The load-bearing refactor. |
-| D | Showcase and Channel Hub adapters | All three creatable recipes behind one door. |
-| E | Latency | 75s median is a product defect. Re-measure after B. |
-| F | Certification and live captures | Closes V1's open items; produces the external asset. |
+| **Generate** | a shape is determinable, even loosely | proceed |
+| **Clarify** | a real intent is present but underspecified | one specific question naming what is missing, then generate on the answer |
+| **Out of scope** | a determinable intent Rora does not serve — commerce, scheduling, directories, audio | say plainly what Rora makes and what this would need, without pretending it was nonsense |
 
-**Not in scope:** Command Panel V2, main shell, Admin, durable orchestrator, idempotency on Verse creation, plan provenance table, archived recipes (Discovery, Collection Atlas, Hearth, Open Hours stay archived from creation), **and all empty-state and first-run work** — that belongs to the parallel brief.
+**Clarify is the important middle**, and it is where most of the six ambiguous briefs belong. "Somewhere to keep my bookmarks organised" is not nonsense and is not out of scope — it needs one question about whether they want it readable by others.
 
-### 0.3 File ownership — binding
+Every refusal must say **why**, in the user's terms, and offer the nearest thing Rora can do. Never *"invalid description."*
 
-Another agent is working the empty-state brief concurrently in this repository.
+### F4 — Build the corpus before tuning
 
-**This executor owns:** `backend-logic/verseArch/translation/**`, `backend-logic/tests/translation*`, `backend-logic/scripts/*Translation*`, the new lifecycle authority files, `rora-frontend/src/pages/VerseGenerateFlow.jsx` and `verse-generate.css`.
+Assemble and label, before changing anything:
 
-**This executor must not modify:** any recipe layout root component, any recipe empty-state component or its parts, or any `verse-*.css` belonging to a recipe.
+- **Genuine-and-sufficient**, including terse ones — "a small poetry press", "notes on bookbinding", non-English, lowercase, no punctuation, no capitals. These **must** generate. Any rejection here is a P0 failure.
+- **Recognisability stress set** — this is the set that catches the F2 failure mode, and it must be substantial. Real but obscure subjects, fandom and in-group terms, non-English subjects, invented project names, and subjects that plausibly postdate the model's training: *"a banana fish archive"*, *"kaiseki notes"*, *"a wall for my risograph zines"*, *"somewhere for the Tuesday sanshin group"*. Every one **must** generate or clarify. **A refusal here is the specific defect F2 exists to prevent** and blocks the workstream exactly as a P0 does.
+- **Genuine-but-underspecified** — should clarify. Include descriptions whose subject is clear but whose shape is not.
+- **Out of scope** — the six from the audit plus more commerce, scheduling, directory and audio cases. Note that each is *determinable*; that is why it can be refused at all.
+- **Genuinely empty of content** — "?", "asdfgh", a single character, pure punctuation. These may refuse, and this set should be **small**, because it is the only set where refusal is unambiguously right.
 
-**Neither agent modifies:** contracts, the compiler, Config Core, Design Studio internals, Resource Core, or recipe runtime authorities.
+Report the corpus in full. Its composition determines what gets tuned, so it must be visible for the owner to argue with.
 
-Do not run state-changing git commands (including stash, checkout, restore, branch switch). If a file appears mid-edit, note it rather than treating it as repository truth.
+**The corpus is the real safeguard.** No rule chosen here is trusted on its own reasoning — the labelled set is what would catch a wrong one regardless of how it was implemented. Build it before changing any behaviour, and never adjust a label to make an implementation pass.
 
-### 0.4 Standing rules
+### F5 — Tune, and measure both errors
 
-Repository truth beats this document — report drift, do not adapt silently. No migrations, binds, seals, deploys, commits or pushes without explicit authorization. Model output is hostile input. The translation layer never touches the database directly.
+Implement the three-outcome classification. Then measure on the corpus:
 
----
+| Metric | Requirement |
+|---|---|
+| False rejection rate on genuine-and-sufficient | **0%. Non-negotiable.** Any single failure blocks this workstream. |
+| False rejection rate on the recognisability stress set | **0%. Non-negotiable.** A refusal here means the classifier is judging the subject rather than the shape. |
+| Noise floor rejects nothing outside the empty set | must hold |
+| Out-of-scope correctly identified | report; a miss here is cheap |
+| Underspecified routed to clarify | report |
+| Empty correctly refused | report |
 
-## A. Verse lifecycle authority
+If 0% false rejection cannot be achieved without accepting most out-of-scope descriptions, **accept them.** Ship the loose version and report the trade-off. The audit's own framing holds: a description with no home is a **product finding**, and evidence of what users want that Rora does not do is worth more than a clean rejection rate.
 
-**Problem.** No `DELETE /verses/:id`, no owner-facing archive. `verseModel.setVerseStatus` is reachable only from the ID-first creation finalizer. Every failed generation, reroll and abandoned experiment is permanent, removable only at database level. Verse 217 is orphaned now.
+### F6 — What refusal must never be
 
-### A0 — Recon (read-only, gate)
-
-Report before any code:
-
-1. Exact `verses.status` value set; which values the platform treats as active, hidden or non-resolvable. Does a hiding status already exist?
-2. Every read path filtering on status — slug resolution, My Verses, discovery, deep links, search, admin. Which honour a new terminal status; which leak.
-3. What `setVerseStatus` does, its call sites, whether it is safe behind an owner-gated route.
-4. Whether membership, subaccount, resource and content reads are status-aware, or whether archived content stays reachable by direct ID.
-5. Whether a status change suffices or a migration is required. **If a migration is required, stop and report — do not write one.**
-
-**Gate: do not proceed until reported and the migration question is answered.**
-
-### A1 — Two operations
-
-**Archive** — owner-initiated, reversible, preserves everything. Non-resolvable and non-listed; content, members, resources and config intact. Owner-restorable.
-
-**Discard** — the generation-failure and reroll path. Same mechanism, flagged discarded-at-creation so it never appears in the owner's archived list as something they meant to keep. Never user-facing as a concept.
-
-Both **soft**. No hard delete in V2.
-
-### A2 — Authority
-
-Owner-gated service function plus route, following the existing Verse authority pattern:
-
-- Authenticated actor must be Verse owner; non-owner and unauthenticated fail closed.
-- Already-terminal state is an idempotent no-op.
-- Status change through the canonical writer, never directly.
-- `verse_events` record consistent with existing shapes.
-- Structured errors.
-- **Predefined and pinned-legacy Verses rejected outright.** Confirm the guard.
-
-### A3 — Read-path enforcement
-
-Every path from A0 excludes archived and discarded Verses. A status column nobody filters on is not an archive. Cover: slug resolution, My Verses, discovery and listing surfaces, direct-ID fetch, all three recipe runtime entry points.
-
-Archived Verse fetched by direct ID returns a clean not-found or archived state, **never** its content.
-
-### A4 — Wire into the translation layer
-
-- **Resolver failure:** any post-creation step failing discards the created Verse before returning. Keep `verseId` in the error payload.
-- **Reroll:** discard prior Verse, then generate. Remove the cap of 3 and the UI copy explaining Verses cannot be deleted.
-- **Owner archive/restore:** expose wherever Verse settings live today. Minimal entry point is fine — do not start Command Panel V2 here.
-
-### A5 — Certification
-
-- Owner archives → gone from every A0 read path; direct ID leaks nothing; restore returns it intact.
-- Non-owner and unauthenticated rejected over HTTP.
-- Predefined and pinned-legacy rejected.
-- Forced resolver failure at each post-creation step → discarded, structured error, no orphan.
-- Five consecutive rerolls → exactly one surviving Verse.
-- **Clean up verse 217** and record it.
-
----
-
-## B. Content-generation removal
-
-### B1 — Schema
-
-Remove `content.works[]` and `featured` entirely. Rescope `content` to:
-
-- `tagline`
-- `description`
-- identity **framing** — display name plus a bio describing the space's purpose or remit, **not fabricated biography**. Prompt explicitly for framing.
-- `scaffold[]` — recipe-appropriate container names and keys (topics / series / channels), **not materialized as content**.
-
-The validator must **reject** a plan containing `works`, `posts`, `messages`, or any authored `body`, rather than ignoring it. A model emitting content is a prompt regression that should fail loudly.
-
-### B2 — Resolver
-
-Delete the Work publication and feature steps. Sequence becomes: create → presentation → identity framing → scaffold (where the recipe supports container creation) → return. Confirm removal does not disturb Design Studio apply idempotency or the profile writer.
-
-### B3 — Draft-state investigation
-
-Determine whether any recipe has an owner-only draft or unpublished state. **If it does**, seeding drafts — titles and scaffolding, owner-visible, never public, never authored bodies — is permissible and preferable; report the finding and cost. **If it does not**, configuration-only stands; do not build a draft system for this.
-
-### B4 — Tests
-
-Update every V1 assertion touching Works. Add: plans containing `works`/`posts`/`messages` rejected; authored `body` at any path rejected; no reachable publication call in the resolver. Re-run all V1 suites and report the delta honestly.
-
----
-
-## C. Core generalization
-
-**This is the load-bearing refactor and its success is measured by how little the third adapter costs relative to the second.** If Reader assumptions leak into the core, every adapter becomes a fight.
-
-```
-translation/
-  ├─ core/       schema, validator, planner, provider, routes, resolver framework
-  └─ recipes/
-       ├─ reader/
-       ├─ showcase/
-       └─ channelHub/
-```
-
-Each adapter exposes a uniform interface: build its choice space from live catalogs and contract; declare its framing-plan shape and bounds; declare its ordered resolver steps against its own writers; declare its scaffold semantics.
-
-**Core must contain zero recipe-specific identifiers, bounds, or step ordering.** Assert this — a test that greps core for recipe keys is crude and effective.
-
-**Reader behaviour must not change.** Re-run all Reader suites unchanged as proof.
-
----
-
-## D. Showcase and Channel Hub adapters
-
-### D1 — Recon, per recipe
-
-Mirror the V1 recon for each: minimum builder payload, layout registry and IDs, preset catalog, contract coordinates and hash, default binding on programmatic creation, supported writers for identity and containers. Confirm what a new instance gets at creation and what it does not.
-
-**Showcase note:** no image generation, ever. A generated Showcase is a prepared gallery with artist framing and named series awaiting first hanging.
-
-**Channel Hub note:** channels and rooms are containers and may be created. Messages, members and presence may not be fabricated. Verify whether channel creation has a supported programmatic writer or only a UI action — if only UI, report it as a gap rather than working around it.
-
-### D2 — Adapters
-
-Choice space from live catalogs and contract per recipe. Framing plan per recipe. Resolver steps through each recipe's own writers. Validator bounds pinned to each recipe's own metadata authority — **never copied from Reader's**. The V1 recon found per-coordinate font allowlists differ within a single recipe; assume they differ more across recipes.
-
-### D3 — Creator
-
-Recipe is now selected by the description, not by the user. Confirm the model can classify across all three recipes reliably — this is a harder classification than layout-within-Reader and deserves its own matrix. If cross-recipe classification proves unreliable, a single non-technical recipe hint in the form is an acceptable fallback; report before adding it.
-
-Remove the "build one by hand instead" escape hatch only once all three adapters certify. Keep `VerseCreatorFlow.jsx` unmodified until then.
-
-### D4 — Certification
-
-Ten descriptions per recipe → thirty plans; recipe, layout and preset diversity reported. Three live Verses per recipe through the gate. **Adversarial matrix repeated per adapter** — injection resistance is per-adapter, not inherited. Confirm Reader unaffected throughout.
-
----
-
-## E. Latency
-
-**Target:** under 20s end to end, visible progress before 5s. Measure after B — the framing-only call should already be far cheaper.
-
-1. **Instrument.** Per-call wall time, tokens, time-to-first-token, ten runs. Report the new baseline.
-2. **Call A → fast model.** Classification against a closed menu, now across three recipes. Compare selection quality case by case against V1's ten; V1 was sensible in all ten and that is the bar.
-3. **Call B → bake-off.** Now short framing copy. Five descriptions × at least three configurations; report wall time, length adherence, hand-graded quality. Pick on evidence, record reasoning.
-4. **Parallelism.** Determine whether framing still depends on Call A's output. If not, run concurrently.
-5. **Streaming.** Only if the above leave the flow above target. Report the assessment rather than building reflexively.
-
----
-
-## F. Certification and live captures
-
-1. **Live authenticated captures** — one genuinely live generated Verse per recipe, real session, real identity, at desktop, tablet and phone. V1's evidence used a mocked fixture showing fixture identity. **This is the external asset; treat it as the deliverable.** Coordinate timing with the empty-state agent so captures show finished first-run states.
-2. **Non-owner and unauthenticated HTTP rejection** against the running server, for `/verses/generate` and the lifecycle routes.
-3. **Ember Study** was selected 0/6 across ten descriptions. Construct a description that should select it; if still avoided, check whether its contract description is weaker than the other five. Report either way.
-4. **Bound adherence** re-verified after E's model changes.
+Not a lecture, not a form-validation error, not a judgement on the subject. One or two sentences, specific about what is missing or what Rora makes, and the description preserved so the user can edit rather than retype.
 
 ---
 
 ## Execution order
 
-1. **A0** recon → report → migration decision
-2. **A1–A5** lifecycle authority, including verse 217
-3. **B1–B4** content removal
-4. **C** core generalization — Reader suites unchanged as proof
-5. **D1–D4** Showcase and Channel Hub adapters
-6. **E** latency, measured after B
-7. **F** certification and live captures
+1. **A** — repair-not-discard. Contained, immediate value, no authorization needed beyond this brief.
+2. **B** — Channel Hub v2. Report, gate for binding authorization, then verify.
+3. **C** — Showcase successor. Verify the premise, author, register, **stop before binding.**
+4. **E** — layout intent. Audit first, draft copy for review, then measure.
+5. **D** — presentation payload. After E, so the two prompt changes are measured separately rather than confounded.
+6. **F** — sufficiency and refusal. Last, because it changes what reaches the pipeline at all and should be measured against a pipeline that is otherwise stable.
 
-**A blocks everything. C must precede D.** E can interleave with D once B lands.
+Re-run the full audit harness after D, E and F. Report each workstream's metric against its baseline.
 
 ---
 
 ## Reporting
 
-`doc_key='translation_layer_v2_report'`: files created and modified with reasons; A0 findings and migration decision; B3's draft-state finding; C's proof that core is recipe-agnostic and the cost delta between the second and third adapters; D's per-recipe matrices; E's baseline and bake-off with reasoning; F's live captures; every deferral restated; anything suggesting this blueprint is wrong.
+`doc_key='translation_layer_alignment_report'`:
+
+- Files created and modified, with reasons
+- **A:** repair rate, outcome classes, what a repaired Verse looks like end to end
+- **B:** binding readiness, existing-Verse posture, post-binding verification
+- **C:** independently re-derived sizes, the successor hash and diff, the guard, and the explicit statement that it is registered and unbound
+- **D:** which option was chosen and why, latency delta, override rate and distribution
+- **E:** the per-recipe description audit, every line of drafted copy in full for review, convergence before and after
+- **F:** the full labelled corpus, both error rates, the trade-off taken, and the exact user-facing copy for each refusal path
+- Every metric before and after; anything reverted for not moving its number
+- Anything suggesting this brief is wrong
