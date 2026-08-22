@@ -316,7 +316,7 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
   t("H03: the account surface renders inline",
     /data-role="command-panel-member-preview"/.test(members));
   t("H03: the inline account is explicitly recipe-neutral",
-    /Recipe-neutral member account/.test(members));
+    /data-account-neutrality="recipe-neutral"/.test(members));
   t("H03: the recipe-specific account intent is no longer emitted",
     !/OPEN_CHANNEL_HUB_ACCOUNT/.test(members));
   const transport = read(FRONTEND("blocks/features/channel-hub/profile/profileTransport.js"));

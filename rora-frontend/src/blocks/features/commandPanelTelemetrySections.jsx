@@ -38,7 +38,7 @@ function WindowPicker({ value, onChange, onReload, label }) {
   return (
     <div className="v-command-panel-insights-controls" data-role={`${label}-controls`}>
       <label className="v-command-panel-insights-note">
-        <span>History window</span>
+        <span>Show</span>
         <select value={value} onChange={(event) => onChange(event.target.value)} data-role={`${label}-window`}>
           {OPERATIONAL_TELEMETRY_WINDOWS.map((option) => <option key={option} value={option}>{option}</option>)}
         </select>
@@ -86,7 +86,7 @@ export function CommandPanelAnalyticsSection() {
     return (
       <div className="v-command-panel-insights" data-role="command-panel-analytics">
         <div className="v-command-panel-insights-note is-unavailable" data-value-state="unavailable">
-          You cannot view Verse analytics.
+          The owner hasn’t given you access to this Verse’s numbers.
         </div>
       </div>
     );
@@ -100,9 +100,9 @@ export function CommandPanelAnalyticsSection() {
       </div>
 
       {telemetryState.status !== "ready" ? (
-        <TelemetryReadState status={telemetryState.status} error={telemetryState.error} onRetry={telemetryState.reload} label="Verse analytics" />
+        <TelemetryReadState status={telemetryState.status} error={telemetryState.error} onRetry={telemetryState.reload} label="these numbers" />
       ) : telemetryState.telemetry?.available === false ? (
-        <TelemetryAvailabilityState telemetry={telemetryState.telemetry} onRetry={telemetryState.reload} label="Verse analytics" />
+        <TelemetryAvailabilityState telemetry={telemetryState.telemetry} onRetry={telemetryState.reload} label="these numbers" />
       ) : (
         <>
           <div className="v-command-panel-insights-metrics" data-role="verse-stats-list">
@@ -118,7 +118,7 @@ export function CommandPanelAnalyticsSection() {
             })}
           </div>
 
-          <div className="v-command-panel-insights-subhead">By channel</div>
+          <div className="v-command-panel-insights-subhead">Broken down by channel</div>
           {!channelDimension ? (
             // NOT ZERO. A recipe with no channels has no channel numbers, and
             // rendering "0" per channel would be the absence-as-a-number defect
@@ -161,7 +161,7 @@ export function CommandPanelAnalyticsSection() {
           )}
 
           <HistoryPresence historyStartsAt={telemetryState.telemetry?.historyStartsAt}>
-            <div className="v-command-panel-insights-note">Detailed retained series are available in Insights.</div>
+            <div className="v-command-panel-insights-note">The full history is under Insights.</div>
           </HistoryPresence>
         </>
       )}
@@ -199,7 +199,7 @@ export function CommandPanelDiagnosticsSection() {
   return (
     <div className="v-command-panel-insights" data-role="command-panel-diagnostics">
       <div className="v-command-panel-insights-note" data-role="recipe-diagnostics-hint">
-        Server-observed health facts for this Verse. Quiet time is not treated as healthy coverage without a platform heartbeat.
+        How this Verse has been running, measured on our side. A quiet stretch only counts as healthy if we can confirm we were watching.
       </div>
       <WindowPicker value={window} onChange={setWindow} onReload={telemetryState.reload} label="diagnostics" />
       {telemetryState.status !== "ready" ? (

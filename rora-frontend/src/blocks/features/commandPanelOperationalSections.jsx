@@ -20,7 +20,7 @@ function CommandButton({ command, onRunCommand }) {
       onClick={() => { void onRunCommand?.(command); }}
     >
       <span>{command.label}</span>
-      <small>{command.disabledReason || command.description || "Open this control in its owning surface."}</small>
+      <small>{command.disabledReason || command.description || "Opens where this lives."}</small>
     </button>
   );
 }
@@ -64,7 +64,7 @@ export function CommandPanelRecipeControlsSection({
         Controls are declared by this Verse&apos;s recipe. Content authoring stays in the recipe surface; these rows open or focus it.
       </div>
       {sectionControls.length === 0 ? (
-        <div className="v-command-panel-empty">This recipe declares no operational controls.</div>
+        <div className="v-command-panel-empty">This kind of Verse doesn’t add any extra controls here.</div>
       ) : sectionControls.map((control) => {
         const surfaceByCommandId = new Map(
           (Array.isArray(control.surfaces) ? control.surfaces : []).map((surface) => [surface.commandId, surface]),
@@ -154,12 +154,12 @@ export function CommandPanelSetupSection({
   return (
     <div className="v-command-panel-setup" data-role="command-panel-setup">
       <section className="v-command-panel-control-group">
-        <div className="v-command-panel-insights-subhead">Setup tasks</div>
+        <div className="v-command-panel-insights-subhead">Getting set up</div>
         <div className="v-command-panel-insights-note">
-          Configuration state, not telemetry. “Not done” is never inferred from an analytics read.
+          We only tick these off when you actually do them.
         </div>
         {tasks.length === 0 ? (
-          <div className="v-command-panel-empty">No setup tasks are declared for this Verse.</div>
+          <div className="v-command-panel-empty">No set-up steps for this kind of Verse.</div>
         ) : (
           <ul className="v-command-panel-setup-tasks">
             {tasks.map((task) => {
@@ -168,7 +168,7 @@ export function CommandPanelSetupSection({
               return (
                 <li key={task.key} data-task-state={isDone ? "done" : "not_done"}>
                   <span className={`v-command-panel-setup-state is-${isDone ? "done" : "pending"}`}>
-                    {isDone ? "Done" : "Not done"}
+                    {isDone ? "Done" : "To do"}
                   </span>
                   <span className="v-command-panel-setup-task-copy">
                     <strong>{task.label || task.title || task.key}</strong>
@@ -189,9 +189,9 @@ export function CommandPanelSetupSection({
 
       <section className="v-command-panel-control-group" data-role="command-panel-setup-pins">
         <div className="v-command-panel-insights-subhead">Pins</div>
-        <div className="v-command-panel-insights-note">Loaded placement records; these are not telemetry totals.</div>
+        <div className="v-command-panel-insights-note">Where things are pinned in this Verse.</div>
         {pins.length === 0 ? (
-          <div className="v-command-panel-empty">No pin records are loaded for the current context.</div>
+          <div className="v-command-panel-empty">Nothing is pinned here yet.</div>
         ) : (
           <ul className="v-command-panel-setup-list">
             {pins.map((pin) => <li key={pin.id || `${pin.channel_id}:${pinLabel(pin)}`}>{pinLabel(pin)}</li>)}
@@ -205,7 +205,7 @@ export function CommandPanelSetupSection({
           <CommandButton command={inviteCommand} onRunCommand={onRunCommand} />
         ) : (
           <div className="v-command-panel-insights-note">
-            No invite control is declared for this actor. Active-invite listing is not available from the current contract.
+            You can’t invite people to this Verse, and we can’t show you who has been invited.
           </div>
         )}
       </section>

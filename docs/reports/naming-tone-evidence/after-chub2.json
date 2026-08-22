@@ -1,0 +1,12 @@
+{
+  "chatc": {
+    "recipe": "channel_hub",
+    "tier": "operator",
+    "sections": {
+      "VERSE HOME": "ESC\nEXIT VERSE\nVERSE HOME\nINSIGHTS\nRESOURCES\nRECIPE CONTROLS\nANALYTICS\nMEMBERS\nMODERATION\n3\nDESIGN\n1\nSETUP\nDIAGNOSTICS\nVERSE HOME\nHOW YOUR VERSE IS DOING RIGHT NOW\nREFRESH\n7\nCHANNELS\n6\nMESSAGES\n3\nROOMS\n2\nPEOPLE HERE\n0\nREPORTS NEEDING YOU\n0\nJOIN REQUESTS WAITING\nAug 4, 2026, 10:46 AM\nLAST TIME SOMETHING HAPPENED\nTHINGS YOU CAN DO\nOpen member directory\nBrowse and search everyone in this Verse, then open a member's profile.\nOpen resource library\nManage shared Verse materials: links, text notes, and files (private signed-access or public).\nCreate room\nowner\nOpen moderation queue\nLive queue: review, resolve, dismiss, escalate.\nOpen Design Studio\nPreview and apply this Verse’s authorized visual contract.\n↑ ↓ NAVIGATE · ⏎ RUN · @ MEMBER · # CHANNEL · ESC CLOSE"
+    },
+    "tones": {
+      "ok": 14
+    }
+  }
+}

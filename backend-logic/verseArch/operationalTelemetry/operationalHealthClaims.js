@@ -138,7 +138,7 @@ export const HEALTH_CLAIM_DECLARATION = Object.freeze({
   claims: Object.freeze([
     Object.freeze({
       token: CLAIM_TOKEN.DEPENDENCY_LAST_OBSERVED_UNAVAILABLE,
-      label: "A dependency was last observed unavailable",
+      label: "Something this Verse relies on wasn\u2019t answering",
       category: "state",
       // The wording is load-bearing. Phase 7: do NOT call it active until a
       // freshness or probe contract exists. "Last observed unavailable" is
@@ -151,7 +151,7 @@ export const HEALTH_CLAIM_DECLARATION = Object.freeze({
     }),
     Object.freeze({
       token: CLAIM_TOKEN.WRITE_FAILURE_RATE_ELEVATED,
-      label: "Write failures are elevated for this Verse",
+      label: "More saves are failing than usual",
       category: "rate",
       text: "In the last 24 hours, a materially higher share of observed writes failed than in this Verse's own recent covered history.",
       falsePositive: "A low-volume burst, a deployment or client retry storm, or a deliberate maintenance window all produce this shape. The rule compares only against this Verse's own past, so a genuine change in how the Verse is used can raise it once and then settle.",
@@ -161,7 +161,7 @@ export const HEALTH_CLAIM_DECLARATION = Object.freeze({
     }),
     Object.freeze({
       token: CLAIM_TOKEN.READ_DEGRADATION_RATE_ELEVATED,
-      label: "Read degradation is elevated for this Verse",
+      label: "More things are loading badly than usual",
       category: "rate",
       text: "In the current UTC hour, a materially higher share of observed reads was degraded than in this Verse's own recent covered history.",
       falsePositive: "One shared dependency outage duplicates its evidence across every route and every retry that touched it, so a single underlying fault can present as broad read degradation rather than as the one thing that broke.",
@@ -171,7 +171,7 @@ export const HEALTH_CLAIM_DECLARATION = Object.freeze({
     }),
     Object.freeze({
       token: CLAIM_TOKEN.DEPENDENCY_PROBE_UNAVAILABLE,
-      label: "A scheduled check of a dependency is failing",
+      label: "An automatic check is failing",
       category: "state",
       // THE WORDING FOLLOWS THE FRESHNESS FACT RATHER THAN LEADING IT — §8.
       //
@@ -372,10 +372,10 @@ export function evaluateOperationalHealthClaims({
       window: probeWindow,
       evidenceRows: [
         evidence("declared_dependencies_failing_a_check",
-          "Declared dependencies whose shared substrate did not answer its scheduled check",
+          "Things this Verse depends on that did not answer their automatic check",
           okValue(failingProbes.length), probeWindow,
           { metricKeys: Object.freeze(failingProbes.map((record) => record.metricKey)) }),
-        evidence("substrates_not_answering", "Shared substrates that did not answer",
+        evidence("substrates_not_answering", "Shared parts that did not answer",
           okValue(new Set(failedTargets).size), probeWindow,
           { probeKeys: Object.freeze([...new Set(failedTargets)]) }),
         // The freshness fact the wording rests on, carried WITH the claim so the
@@ -383,7 +383,7 @@ export function evaluateOperationalHealthClaims({
         evidence("observation_age_seconds", "How old the observation this rests on is",
           ages.length ? okValue(Math.max(...ages)) : unavailableValue("not_computed"), probeWindow),
         evidence("max_observation_age_seconds",
-          "The declared maximum age an observation may have before this rule is withdrawn",
+          "How old a check can be before we stop trusting it for this",
           okValue(Math.min(...failingProbes.map((record) => record.maxObservationAgeSeconds))), probeWindow),
       ],
       extra: {

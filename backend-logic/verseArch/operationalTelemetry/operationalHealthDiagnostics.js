@@ -73,11 +73,11 @@ export const HEALTH_MEASURE = Object.freeze({
 });
 
 const MEASURE_LABEL = Object.freeze({
-  [HEALTH_MEASURE.LAST_SUCCESSFUL_WRITE]: "Last successful write",
-  [HEALTH_MEASURE.FAILED_WRITES]: "Failed writes observed",
-  [HEALTH_MEASURE.DEGRADED_READS]: "Degraded reads observed",
-  [HEALTH_MEASURE.DEPENDENCIES_UNAVAILABLE]: "Dependencies last observed unavailable",
-  [HEALTH_MEASURE.SLOWEST_READ_HOUR]: "Slowest observed read hour (95th percentile)",
+  [HEALTH_MEASURE.LAST_SUCCESSFUL_WRITE]: "Last thing saved successfully",
+  [HEALTH_MEASURE.FAILED_WRITES]: "Saves that failed",
+  [HEALTH_MEASURE.DEGRADED_READS]: "Things that loaded badly",
+  [HEALTH_MEASURE.DEPENDENCIES_UNAVAILABLE]: "Parts that weren\u2019t answering",
+  [HEALTH_MEASURE.SLOWEST_READ_HOUR]: "Slowest hour for loading",
 });
 
 const HISTORY_FIELD = Object.freeze({
@@ -87,8 +87,8 @@ const HISTORY_FIELD = Object.freeze({
 });
 
 const HISTORY_LABEL = Object.freeze({
-  write: "Failed observations",
-  read: "Degraded observations",
+  write: "Saves that failed",
+  read: "Loads that went badly",
   dependency: "Unavailable observations",
 });
 
@@ -542,8 +542,8 @@ function historySeries({ signal, rows, window, readReason = null }) {
       metricKey,
       label: signal.label,
       signalKind: signal.kind,
-      issueLabel: HISTORY_LABEL[signal.kind] || "Observed issues",
-      latencyLabel: "95th percentile duration",
+      issueLabel: HISTORY_LABEL[signal.kind] || "Problems we recorded",
+      latencyLabel: "how long the slowest 5% took",
       availability: unavailableValue(reason),
       source: source([metricKey], field, window),
       points: Object.freeze([]),
@@ -596,8 +596,8 @@ function historySeries({ signal, rows, window, readReason = null }) {
     metricKey,
     label: signal.label,
     signalKind: signal.kind,
-    issueLabel: HISTORY_LABEL[signal.kind] || "Observed issues",
-    latencyLabel: "95th percentile duration",
+    issueLabel: HISTORY_LABEL[signal.kind] || "Problems we recorded",
+    latencyLabel: "how long the slowest 5% took",
     availability: okValue(points.length),
     source: source([metricKey], field, window),
     points: Object.freeze(points),
@@ -762,7 +762,7 @@ export function buildOperationalHealthDiagnostics({
   });
 
   const coverageRecord = Object.freeze({
-    label: "Telemetry coverage",
+    label: "Were we watching?",
     scope: "platform",
     // The §4.2 decision, carried in the payload rather than assumed by a
     // reader. `claimText` is the ONLY sentence a surface may render for it.
@@ -795,7 +795,7 @@ export function buildOperationalHealthDiagnostics({
   // be able to see, on the same surface, that nothing checked whether a write
   // would succeed — and why nothing did.
   const probeRecord = Object.freeze({
-    label: "Scheduled checks",
+    label: "Automatic check-ins",
     scope: "platform",
     claim: PROBE_CLAIM.SHARED_SUBSTRATE_REACHABLE,
     claimText: PROBE_CLAIM_TEXT[PROBE_CLAIM.SHARED_SUBSTRATE_REACHABLE],

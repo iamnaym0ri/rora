@@ -149,7 +149,7 @@ function AttachedService({ service, lifecycle = null, canManage = false }) {
       <div className="v-command-panel-insights-note" data-role="attached-service-boundary">
         {lastResult
           ? `Last result ${lastResult}${service.boundaryHealth?.lastResultOutcome ? ` (${humanizeToken(service.boundaryHealth.lastResultOutcome)})` : ""}.`
-          : "No result has been produced yet."}
+          : "This hasn’t reported anything yet."}
         {Array.isArray(service.taps) && service.taps.length > 0 && (
           <>
             {" "}
@@ -273,7 +273,7 @@ export function AttachedServicesSection({ state, transport = null, verseId = nul
   if (status !== "ready") {
     return (
       <div className="v-command-panel-control-group" data-role="command-panel-services">
-        <div className="v-command-panel-insights-subhead">Attached services</div>
+        <div className="v-command-panel-insights-subhead">Add-ons</div>
         <TelemetryReadState status={status} error={error} onRetry={reload} label="attached services" />
       </div>
     );
@@ -282,7 +282,7 @@ export function AttachedServicesSection({ state, transport = null, verseId = nul
   if (services?.state === "unavailable") {
     return (
       <div className="v-command-panel-control-group" data-role="command-panel-services">
-        <div className="v-command-panel-insights-subhead">Attached services</div>
+        <div className="v-command-panel-insights-subhead">Add-ons</div>
         <div
           className="v-command-panel-insights-note is-unavailable"
           data-role="services-source-unavailable"
@@ -303,7 +303,7 @@ export function AttachedServicesSection({ state, transport = null, verseId = nul
 
   return (
     <div className="v-command-panel-control-group" data-role="command-panel-services">
-      <div className="v-command-panel-insights-subhead">Attached services</div>
+      <div className="v-command-panel-insights-subhead">Add-ons</div>
       <div className="v-command-panel-insights-note">
         Platform services reading this Verse through its outlet, and what each has said. Labels and statements come from each service's own declaration.
       </div>
@@ -332,7 +332,7 @@ export function AttachedServicesSection({ state, transport = null, verseId = nul
       )}
       {available.length > 0 && (
         <div data-role="services-available">
-          <div className="v-command-panel-insights-subhead">Available to attach</div>
+          <div className="v-command-panel-insights-subhead">Available to switch on</div>
           <ul className="v-command-panel-setup-list">
             {available.map((service) => {
               const classes = Array.isArray(service.classLabels) ? service.classLabels : [];

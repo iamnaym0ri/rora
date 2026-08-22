@@ -466,6 +466,24 @@ httpServer = app.listen(PORT, "0.0.0.0", () => {
   // one whose absence is itself the signal — if this line never runs, the gap
   // it leaves is exactly what Diagnostics is supposed to show. Wrapped for the
   // same reason as the three above.
+  //
+  // CORRECTIVE PASS F1 — the one env gate on this pair.
+  //
+  // Both writers are unconditional, so ANY `node server.js` writes into the
+  // production health plane: a developer's laptop appears in
+  // `platform_heartbeats` as `local.<pid>`, and the coverage attestation — "at
+  // least one backend instance was alive and recorded it" — then counts it.
+  // That is a false claim about production made by a machine that is not
+  // production, and it has already happened three times in this repository.
+  //
+  // The gate is opt-OUT rather than opt-in on purpose: production sets nothing
+  // and keeps working, and only a developer who knows they are not production
+  // has to say so. It gates the WRITERS, not the readers, so Diagnostics still
+  // renders locally and correctly reports that nothing is checking in.
+  if (process.env.DISABLE_PLATFORM_TELEMETRY_WRITERS === "1") {
+    logger.warn({ context: "platform.telemetry" },
+      "Platform heartbeat and probe writers are DISABLED by DISABLE_PLATFORM_TELEMETRY_WRITERS=1");
+  } else {
   try {
     startPlatformHeartbeat();
   } catch (err) {
@@ -488,6 +506,7 @@ httpServer = app.listen(PORT, "0.0.0.0", () => {
     startPlatformProbe();
   } catch (err) {
     logger.warn({ err: String(err && err.message), context: "platform.probe" }, "Platform probe failed to start (non-fatal)");
+  }
   }
 });
 httpServer.on("error", (err) => {

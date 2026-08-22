@@ -19,6 +19,20 @@ const LIMITS = Object.freeze({
 
 const READ_POLICIES = new Set(["members", "mod", "owner"]);
 const POSTING_STATES = new Set(["enabled", "read_only", "disabled"]);
+// PHASE 7.2 §5.3 widened `switchboardReadableChannelSummarySchema` with the
+// REASON a composer is read-only, and its own comment reasoned that "a client
+// that ignores these two behaves precisely as it did before". THIS PARSER DOES
+// NOT IGNORE UNKNOWN KEYS — `exactObject` rejects them — so the widening threw
+// `WALL_SUMMARY_CONTRACT_INVALID` on every payload that carried one, the
+// transport mapped that to a synthetic 503, and the whole wall rendered
+// "temporarily unavailable" with zero channels.
+//
+// It was invisible to an OWNER, who is never restricted and therefore never
+// receives the field, and invisible to every backend suite, because the server
+// was correct. Only a MEMBER of a Verse with an owner-write channel could see
+// it — which is every Channel Hub instance, since the starter manifest ships
+// `start-here`, `announcements` and `rules` as `write_policy: owner`.
+const POSTING_RESTRICTIONS = new Set(["channel_policy", "muted", "role_cannot_post"]);
 const MEDIA_KINDS = new Set(["image", "video", "audio", "document", "other"]);
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ISO_OFFSET_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
@@ -161,7 +175,8 @@ function parseChannel(value, path, expectedRoomId) {
   }
   const row = exactObject(value, new Set([
     "access", "id", "roomId", "slug", "name", "kind", "topic",
-    "readPolicy", "postingState", "latest", "recent", "unreadCount", "presence",
+    "readPolicy", "postingState", "postingRestriction", "postingRestrictedUntil",
+    "latest", "recent", "unreadCount", "presence",
     "mediaPreview", "activityAt",
   ]), path);
   if (row.access !== "readable") fail(`${path}.access:invalid_access`);
@@ -179,6 +194,20 @@ function parseChannel(value, path, expectedRoomId) {
     readPolicy: row.readPolicy,
     postingState: row.postingState,
   };
+  // Both are optional by the server's design: a restriction only exists when
+  // `postingState` is `read_only`, and the expiry only when it lifts by itself.
+  // They are carried through rather than dropped because
+  // `switchboardViewModel.postingRestrictionLabel` already reads them — until
+  // now it never received one.
+  if (row.postingRestriction != null) {
+    if (!POSTING_RESTRICTIONS.has(row.postingRestriction)) {
+      fail(`${path}.postingRestriction:invalid_posting_restriction`);
+    }
+    out.postingRestriction = row.postingRestriction;
+  }
+  if (row.postingRestrictedUntil != null) {
+    out.postingRestrictedUntil = timestamp(row.postingRestrictedUntil, `${path}.postingRestrictedUntil`);
+  }
   if (row.topic != null) out.topic = boundedText(row.topic, LIMITS.TOPIC, `${path}.topic`);
   if (row.latest != null) out.latest = parseLatest(row.latest, `${path}.latest`);
   if (row.recent != null) {

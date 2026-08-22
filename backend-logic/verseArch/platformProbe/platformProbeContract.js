@@ -156,13 +156,13 @@ export const PROBE_FRESHNESS_REASON = Object.freeze({
 
 export const PROBE_FRESHNESS_TEXT = Object.freeze({
   [PROBE_FRESHNESS.FRESH]:
-    "Every substrate this signal depends on was checked within its declared maximum observation age, so a claim about it is current rather than last-observed.",
+    "We checked everything this depends on recently enough that this describes how things are right now, not just the last time we looked.",
   [PROBE_FRESHNESS.STALE]:
-    "The latest scheduled check of at least one substrate this signal depends on is older than its declared maximum observation age. Nothing here is current; it is the last thing that was seen.",
+    "Our last check of at least one thing this depends on is too old to speak for right now. This is the last thing we saw, not the current state.",
   [PROBE_FRESHNESS.NEVER_RAN]:
-    "No scheduled check of this signal's substrates has ever been retained. This is not a failed check — it is the absence of one.",
+    "We have never run an automatic check on the things this depends on. Nothing failed \u2014 nothing was checked.",
   [PROBE_FRESHNESS.READ_FAILED]:
-    "The probe store could not be read, so nothing here can say whether a check ran, succeeded or failed.",
+    "We couldn't read the check results, so we can't tell you whether a check ran, worked or failed.",
   [PROBE_FRESHNESS.NOT_PROBED]:
     "This signal is not probed. Write health remains traffic-only: a write probe would have to write something into a real Verse that a real member could see, so none was built and none is implied by the checks that were.",
 });
@@ -171,7 +171,7 @@ export const PROBE_FRESHNESS_TEXT = Object.freeze({
 export const PROBE_FRESHNESS_REASON_TEXT = Object.freeze({
   [PROBE_FRESHNESS_REASON.NOT_PROBED]: PROBE_FRESHNESS_TEXT[PROBE_FRESHNESS.NOT_PROBED],
   [PROBE_FRESHNESS_REASON.UNDECLARED]:
-    "No scheduled check is declared for this signal. That is a gap in the probe declaration rather than a decision about it, and nothing here should be read as evidence that this signal's substrates are fine.",
+    "Nothing checks this automatically yet. That is a gap on our side rather than a decision, so please don't read it as evidence that this part is fine.",
 });
 
 /**

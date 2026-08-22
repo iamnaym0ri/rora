@@ -99,19 +99,37 @@
   color: var(--cmd-text);
   font: 600 1.24rem/1 ui-monospace, "JetBrains Mono", monospace;
 }
+/* ── NAMING AND TONE PASS — a neutral fact must not be painted as a failure ──
+   Before this, EVERY non-ok value rendered pink: the reason line was pink, the
+   stand-in word was pink, and the card was dimmed to 46%. A brand-new Verse that
+   had simply recorded nothing yet looked exactly like a Verse whose database was
+   down. `data-value-tone` splits those apart — `failed` keeps the warm treatment
+   because it is the one that is genuinely wrong; `pending` and `not_here` are
+   quiet and neutral. The three `data-value-state` values are unchanged. */
 .v-command-panel-telemetry-reason {
-  color: rgba(255, 190, 190, 0.82);
-  font-size: 0.66rem;
+  color: var(--cmd-muted);
+  font-size: 0.72rem;
   font-weight: 400;
-  line-height: 1.35;
+  line-height: 1.4;
+}
+.v-command-panel-telemetry-value.is-tone-failed .v-command-panel-telemetry-reason {
+  color: rgba(255, 190, 190, 0.82);
 }
 .v-command-panel-telemetry-value.is-unavailable .v-command-panel-telemetry-number {
+  color: var(--cmd-muted);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+.v-command-panel-telemetry-value.is-tone-failed .v-command-panel-telemetry-number {
   color: rgba(255, 184, 184, 0.9);
-  font-size: 0.78rem;
+}
+.v-command-panel-telemetry-value.is-tone-pending .v-command-panel-telemetry-number,
+.v-command-panel-telemetry-value.is-tone-not_here .v-command-panel-telemetry-number {
+  color: var(--cmd-muted);
 }
 .v-command-panel-telemetry-value.is-not_applicable .v-command-panel-telemetry-number {
   color: var(--cmd-dim);
-  font-size: 0.78rem;
+  font-size: 0.86rem;
   font-weight: 400;
 }
 .v-command-panel-telemetry-value.is-compact {
@@ -123,12 +141,18 @@
 .v-command-panel-telemetry-value.is-compact .v-command-panel-telemetry-reason {
   display: none;
 }
-.v-command-panel-insights-state.is-unavailable,
-.v-command-panel-insights-note.is-unavailable {
+/* Only a real failure gets the warm panel. `pending` and `not_here` keep the
+   ordinary dashed neutral treatment they would have had with no state at all. */
+.v-command-panel-insights-state.is-unavailable.is-tone-failed,
+.v-command-panel-insights-note.is-unavailable.is-tone-failed {
   border-color: rgba(255, 107, 107, 0.3);
   background: rgba(255, 107, 107, 0.06);
   color: rgba(255, 190, 190, 0.9);
 }
+.v-command-panel-insights-state.is-tone-pending strong,
+.v-command-panel-insights-state.is-tone-not_here strong { color: var(--cmd-text); }
+.v-command-panel-insights-state.is-tone-pending,
+.v-command-panel-insights-state.is-tone-not_here { color: var(--cmd-muted); }
 .v-command-panel-insights-metric-secondary {
   color: var(--cmd-dim);
   font: 0.64rem/1.4 ui-monospace, "JetBrains Mono", monospace;
@@ -4762,7 +4786,12 @@ select.v-sheet-input {
   padding: 12px 12px 11px;
   min-height: 64px;
 }
-.v-command-panel-insights-metric.is-unavailable { opacity: 0.46; }
+/* A card with nothing in it yet is still worth reading — it says what will
+   appear there. Only a card we genuinely failed to read recedes. */
+.v-command-panel-insights-metric.is-unavailable,
+.v-command-panel-insights-metric.is-tone-failed { opacity: 0.62; }
+.v-command-panel-insights-metric.is-tone-pending,
+.v-command-panel-insights-metric.is-tone-not_here { opacity: 1; }
 .v-command-panel-insights-metric-value {
   font-size: 1.32rem;
   line-height: 1;
@@ -5816,3 +5845,36 @@ select.v-sheet-input {
     min-height: var(--rora-density-row-touch, 44px);
   }
 }
+
+/* ── NAMING AND TONE PASS — the verdict line, and the four tones on health ──
+   The verdict sits ABOVE the detail and repeats what the rules below already
+   concluded. `pending` is the brand-new-Verse case and must not read as a
+   fault. */
+.v-command-panel-health-verdict {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--cmd-line);
+  border-left-width: 3px;
+  border-left-color: var(--cmd-line-strong);
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 3px;
+}
+.v-command-panel-health-verdict strong {
+  color: var(--cmd-text);
+  font: 600 0.98rem/1.25 ui-monospace, "JetBrains Mono", monospace;
+}
+.v-command-panel-health-verdict span {
+  color: var(--cmd-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+.v-command-panel-health-verdict.is-tone-ok { border-left-color: rgba(150, 220, 170, 0.55); }
+.v-command-panel-health-verdict.is-tone-failed { border-left-color: rgba(255, 140, 140, 0.65); }
+.v-command-panel-health-verdict.is-tone-pending { border-left-color: var(--cmd-line-strong); }
+
+/* Only a genuine read failure warms the health card border. `pending` and
+   `not_here` keep the ordinary one. */
+.v-command-panel-health-measure.is-unavailable { border-color: var(--cmd-line); }
+.v-command-panel-health-measure.is-tone-failed { border-color: rgba(255, 184, 107, 0.28); }

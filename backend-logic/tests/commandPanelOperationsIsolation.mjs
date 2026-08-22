@@ -72,7 +72,7 @@ assert.match(resources, /attachDeclaredScope\(/, "resource attachment must use t
 
 const members = stripComments(readFileSync(resolve(PANEL_DIR, "commandPanelMembersSection.jsx"), "utf8"));
 assert.match(members, /data-role="command-panel-member-preview"/, "the Phase 4 member account must render inside the panel");
-assert.match(members, /Recipe-neutral member account/, "the in-panel account must stay recipe-neutral");
+assert.match(members, /data-account-neutrality="recipe-neutral"/, "the in-panel account must stay recipe-neutral");
 assert.doesNotMatch(members, /OPEN_CHANNEL_HUB_ACCOUNT/, "the neutral account must not fall back to a recipe overlay");
 
 const compiler = stripComments(readFileSync(

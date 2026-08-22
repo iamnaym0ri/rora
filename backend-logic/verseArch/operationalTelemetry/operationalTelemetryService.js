@@ -532,8 +532,8 @@ function labelForMetric(vocabulary, metricKey) {
   }
   const platform = PLATFORM_METRIC_DEFINITIONS.find((item) => item.metricKey === metricKey);
   if (platform) return platform.label;
-  if (metricKey === "activity.requests") return "Observed activity";
-  if (metricKey === "command.results") return "Command results";
+  if (metricKey === "activity.requests") return "Activity we recorded";
+  if (metricKey === "command.results") return "Commands you've run";
   return metricKey;
 }
 

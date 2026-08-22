@@ -900,6 +900,50 @@ check("§5.3 L8 — both wire contracts widened ADDITIVELY, and both services ca
     "an older payload with no token degrades to exactly what it said before, not to nothing");
 });
 
+// CORRECTIVE PASS O8 — the clause the check above could not reach.
+//
+// The check above proved the server widened additively, the services carry the
+// reason, and the frontend has prose for it. It never looked at the code BETWEEN
+// the wire and that prose. `wallSummaryContract.parseWallSummaryPayload` is a
+// hand-written allow-list parser: `exactObject` REJECTS an unknown key rather
+// than ignoring it. So the widening threw `WALL_SUMMARY_CONTRACT_INVALID` on
+// every payload that carried the new field, the transport mapped that to a
+// synthetic 503, and the wall rendered "temporarily unavailable" with zero
+// channels — for members only, because an owner is never restricted and never
+// receives the field. Live for every Channel Hub member in production.
+//
+// This asserts the SUPERSET RELATION rather than the two field names, so the
+// next server-side widening fails here instead of blanking a member's wall.
+check("§5.3 L8 — and the CLIENT parser accepts every field the wall schema can send", () => {
+  const schema = source("backend-logic/verseArch/channelHub/contracts/switchboardAdapterSchemas.js");
+  const parser = source("rora-frontend/src/blocks/features/channel-hub/runtime/wallSummaryContract.js");
+
+  const schemaBlock = schema.split("export const switchboardReadableChannelSummarySchema = z.object({")[1];
+  assert.ok(schemaBlock, "the readable-channel schema is where this test thinks it is");
+  const declared = new Set(
+    [...schemaBlock.split("}).strict();")[0].matchAll(/^\s{2}([A-Za-z][A-Za-z0-9_]*):/gm)].map((m) => m[1]),
+  );
+  assert.ok(declared.size >= 12, `expected the full readable-channel field set, saw ${declared.size}`);
+
+  // `parseChannel` holds two allow-lists — the locked placeholder's and the
+  // readable channel's. Reading the whole function covers both, which is what
+  // matters: a field the parser accepts anywhere in it does not throw.
+  const parseChannelBody = parser.split("function parseChannel(")[1]?.split("\nfunction ")[0];
+  assert.ok(parseChannelBody, "parseChannel is where this test thinks it is");
+  const allowed = new Set([...parseChannelBody.matchAll(/"([A-Za-z][A-Za-z0-9_]*)"/g)].map((m) => m[1]));
+
+  const missing = [...declared].filter((field) => !allowed.has(field));
+  assert.deepEqual(missing, [],
+    `the client parser rejects ${missing.join(", ")} — a payload carrying one blanks the whole wall`);
+
+  // And the two fields this defect was actually about survive parsing rather
+  // than being silently dropped, since the view model reads them by name.
+  assert.match(parser, /out\.postingRestriction = row\.postingRestriction/,
+    "the reason is carried through to the view model, not merely tolerated");
+  assert.match(parser, /out\.postingRestrictedUntil = timestamp\(row\.postingRestrictedUntil/,
+    "the expiry is carried through and validated as a timestamp");
+});
+
 check("§5.4 L4 — `runtime.commandPanel.enabled` has a writer, and it cannot produce the trap", () => {
   const compiler = source("backend-logic/verseArch/templateCompiler/compiler.cjs");
   assert.match(compiler, /enabled:\s*resolveCommandPanelEnabled\(/,

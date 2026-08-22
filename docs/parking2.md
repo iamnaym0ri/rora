@@ -1,11 +1,10 @@
-# BRIEF — Hardening Pass: Security, Authenticated E2E, and In-Panel Confirmation
+# BRIEF — Command Panel Corrective Pass: Diagnosis, Consolidation, and Legibility
 
-**Executor:** fresh session, Opus. This crosses a security boundary and touches a live production database.
-**Output report:** `doc_key='hardening_pass_report'`
-**Grounding, in the repository:** `doc_key='command_panel_phase_8_report'`, `doc_key='health_probes_report'` (7.2), `doc_key='health_extension_report'` (7.1), `doc_key='command_panel_phase_6_report'`, `doc_key='command_panel_phase_0_report'`.
-**Read 7.1 §A in full before planning.** It repaired one table of this class and its consumer recon is the pattern for all of them.
+**Executor:** fresh session, Opus for §3–§6. **§7 is design work and may warrant a separate session or a design-capable agent** — see §0.5.
+**Output report:** `doc_key='command_panel_corrective_report'`
+**Grounding, in the repository:** `doc_key='sheet_elimination_report'`, `doc_key='recursive_closure_report'`, `doc_key='hardening_pass_report'`, `doc_key='command_panel_phase_8_report'`, `doc_key='command_panel_phase_7_report'`, `doc_key='health_probes_report'`, `doc_key='command_panel_phase_4_report'`, `doc_key='command_panel_phase_2_report'`, `doc_key='command_panel_phase_0_report'`.
 
-**Three workstreams. §3 is the dominant one and carries a gate.**
+**This brief has a gate (§4). Diagnose everything first, produce a plan, then execute recursively.**
 
 ---
 
@@ -13,250 +12,371 @@
 
 ### 0.1 The product
 
-Rora is a platform where people create self-contained social spaces called Verses, each instantiating a Recipe. The Command Panel is the operational surface inside a Verse. Ten phases rebuilt it — a typed execution seam, one authorization model with capabilities and custom roles, a recipe-agnostic operations contract, telemetry, two attached services, tiered access, a health surface with probes, and a terminal.
+Rora is a platform where people create self-contained social spaces called Verses, each instantiating a Recipe — Channel Hub (community and chat), Reader (publishing and archive), Showcase (visual gallery), plus four retired from new creation whose instances still run.
 
-**Nothing has been deployed.** `origin/main` is still at the commit the program started from and every service directory is untracked. That is deliberate — the owner is shipping the panel whole — and this pass is what precedes it.
+The Command Panel is the operational surface inside a Verse. Ten phases plus four passes rebuilt it: a typed execution seam, one authorization model, a recipe-agnostic operations contract, telemetry, two attached services, custom roles and tiered access, health with probes, a terminal, a security closure, and the elimination of all 32 panel sheets in favour of controls rendered from the contract.
 
-### 0.2 What this pass is
+**It is now deployed and the owner has used it for the first time.** This pass is what that produced.
 
-The program's closing ledger holds nineteen items. Three block a release and this pass addresses them:
+### 0.2 The owner's verdict
 
-- **L1** — 35 public tables a browser can write to.
-- **L2** — 68 tables with RLS policies nobody has audited.
-- **L16** — nobody has driven the panel against a real authenticated account.
+> The UX and user-friendliness needs massive polish and shouldn't treat the user like a senior engineer — maybe they just want to post poems. The Command Panel should be like a general telling their captain how the ship is doing and if there's anything they need to do, not the other way around.
+>
+> As much as the user can do in the Verse's UI they should be able to do the same and more in the Command Panel, without it closing off or delegating. **The Command Panel is the ultimate authority of the Verse and an owner should feel that when they use it.**
 
-Plus one product change the owner asked for: **destructive actions should confirm inside the panel**, not through a browser dialog.
+That is the standard. Everything below serves it.
 
-### 0.3 How the exposure arose, and why a grant is not evidence
+### 0.3 What is actually wrong, from first use
 
-7.1 §A4 established this and it governs the whole of §3:
+Seven observations, each needing diagnosis rather than an assumed cause:
 
-> This project sits at Supabase's blanket default — `GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated` — so effectively **every** table carries `anon=arwdDxtm`. A grant is therefore not evidence of intent and its absence is not evidence of safety. **RLS is the only real gate.**
+**O1 — Channel Hub Insights render entirely `Unavailable`.** Every countable, every gauge, every moderation status. Reader on the same deployment renders real values — topics, works, observed activity. **So this is recipe-specific.** Could be a metric declared with no producer, a countable whose source does not resolve, a read failure, or a coordinate mismatch. Diagnose it.
 
-Three classes came out of the survey:
+**O2 — "Create room" opened an external modal.** The panel closed and the recipe's own modal appeared over the Verse.
 
-| Class | Count | Meaning |
-|---|---:|---|
-| `EXPOSED` | **35** | RLS off + `anon` DML. A browser holding only the public key can write these |
-| `POLICY_GATED` | **68** | RLS on **with** policies. Reachable; correctness lives in the policy bodies — **never audited** |
-| `SERVICE_ONLY` | **39** | RLS on, zero policies. Refused to every non-`BYPASSRLS` role |
+**This is not a leftover sheet.** The sheet elimination removed 32 *panel* sheets. **34 rows have always dispatched into the recipe runtime**, which then opens its own UI, and Phase 8 preserved that deliberately. The owner's expectation is that this no longer happens. See §6 — it is the largest item in this pass.
 
-`scripts/auditPublicSchemaExposure.mjs` is re-runnable with `--json` and `--fail-on-exposed`.
+**O3 — Recipe Controls is empty.** Work creation, channel creation and editing should live there. Determine where those rows actually are and why the section renders nothing.
 
-### 0.4 The pattern 7.1 established, which §3 follows
+**O4 — Service attach lives on Verse Home.** Moderation attach belongs under Moderation; analytics attach belongs under Analytics. A generic "attached services" block on the home screen is the wrong home for both.
 
-For `system_settings`, 7.1 did this and it is the template:
+**O5 — Commands close the panel and report a handoff via toast.** Same root as O2. The owner's rule: **no handing off. Everything except Design Studio happens in the panel.**
 
-1. **Found every consumer** — backend services, frontend, admin portal, migrations, scripts, database functions, views, triggers, realtime publications. Each checked live rather than inferred.
-2. **Reported what would break.** In that case: nothing, because `service_role` is `rolbypassrls = true`.
-3. **Chose the posture**: RLS enabled, **zero policies**, narrow `service_role` grants, `anon`/`authenticated` holding nothing. Zero policies is the load-bearing half — with RLS on and no policy, every non-`BYPASSRLS` role is refused every row, so the grant becomes belt without suspenders rather than the gate itself.
-4. **Revoked before granting.** The first apply granted without revoking, so `service_role` kept the `arwdDxtm` it inherited from the blanket default. The catalog said `arwdDxtm` while the migration's prose said "narrow grants", and the read-back is what noticed.
-5. **Proved it from outside**, holding only the public browser key: `401 / 42501` on SELECT, INSERT, UPDATE and DELETE. A grants-table read is not evidence.
-6. Also revoked `TRUNCATE` — **RLS does not filter TRUNCATE.**
+**O6 — The surface is illegible.** Text too small. Backend identifiers on screen — `platform_heartbeat`, `platform_probe_observations`, `declared maximum 900s`, `0/35 covered days`. Seven identical "Unavailable — the source could not be read right now" cards in a row. Too much shown at once, and none of it says why it matters.
+
+**O7 — Charts consume disproportionate space.** Two-bar graphs occupying full-width cards, overflowing, and pushing everything else off screen.
+
+**O8 — A member of someone else's Verse cannot see its channels. TREAT THIS AS URGENT.**
+
+The owner joined another Verse as an ordinary member and channels that were previously visible are not. Panel access and the correct refusal of operations both behave correctly; the channels themselves are missing.
+
+**The most likely cause is a regression from the recursive security closure.** That pass repaired `verse_chat_channels`, whose SELECT policy previously admitted everyone — it compared `read_policy <> 'owner'` and **no row in the table carries `'owner'`** (`members` 123, `mod` 2, `owner` 0), so the predicate was true for all 125 channels. The repair uses `is_active_verse_member()`.
+
+**Candidate causes, all needing checking:**
+
+- The membership's `status` is not `active`, so the helper correctly returns false for a legitimately joined member. **Check what a normal join actually writes.**
+- The frontend reads channels through a path that now goes through RLS where it previously did not.
+- The helper's own semantics differ from what the read needs — for example a member of the *Verse* who is not a member of the *room* the channel belongs to.
+- The repair is correct and something else regressed alongside it.
+
+**This may affect every member of every Channel Hub in production right now, not only the owner's test.** Determine the blast radius first: how many memberships exist, how many are `active`, and how many members currently cannot see channels they should.
+
+**If diagnosis shows a live access regression, fix it in this session without waiting for §4's gate**, and report it separately. Restoring legitimate access is not a scope decision. **But do not restore access by reverting to the old predicate** — that predicate exposed 125 channels, 118 of them in non-public Verses, to any signed-in account. The fix is a *correct* predicate, not a looser one.
+
+**O9 — A member sees a Command Panel when they should see something else.**
+
+Phase 6 built tiering — `data-tier` = `operator | member | visitor`, derived from capabilities — and changed the launcher label from "Command" to "Verse menu" for members, because hiding the launcher entirely would trap a member in a Verse whose browser Back is sealed and whose Exit control lives in the panel header.
+
+**The owner wants this taken further.** For a member-tier actor the surface should be a **settings panel**, not a command panel: a settings icon rather than a terminal glyph, and content oriented to a person who is a guest in someone else's space — their account details, their own resources, information about the Verse they are in, what they can and cannot do here, and how to leave.
+
+**Same visual language, different purpose.** It is not a lesser command panel and should not read as one.
+
+See §5A.
+
+### 0.4 The honesty discipline is not the cause of O6, and must survive it
+
+Every phase enforced that a failed read never renders as a zero, a value always names its window, and a claim is always reconstructible. **That discipline was about not lying. It was never about rendering raw states.**
+
+`Unavailable — the source could not be read right now`, seven times, is honest and illegible. `No data yet — this Verse started recording yesterday` is honest and human. **The second is better on both counts.**
+
+So: **the legibility work does not relax any guarantee.** It changes what is *said*, not what is *true*. If a change would require asserting something the data does not support, it is the wrong change.
+
+Specifically preserved, verbatim where the prior phases pinned exact text: the coverage claim (`at least one backend instance was alive`), the probe claim (`the shared substrate answered — not this Verse's own content, path or permissions`), `score: null`, `summable: false` on percentiles, and the four distinguishable kinds of silence.
+
+**Those are claims, not copy.** They may be *presented* better — progressively disclosed, plainer worded — but they may not be strengthened, averaged, summarised into a grade, or dropped.
+
+### 0.5 Two kinds of work, and they are not the same session
+
+**§5 and §6 are engineering.** Diagnosis, consolidation, moving control logic into the panel.
+
+**§7 is design.** Information hierarchy, density, tone, typography, progressive disclosure. It is judgement about a human reading a screen, not about correctness.
+
+They can run in one session, but the design work should not be squeezed into the tail of an engineering pass. **If §5 and §6 consume the session, report and stop rather than rushing §7** — a half-done legibility pass is worse than none, because it looks addressed.
 
 ---
 
 ## 1. Rules
 
-1. **Repository truth beats this brief.** Every prior phase found errors in its own: 7.1 found the composer repair as specified would have shipped as a live no-op, 7.2 found the database already refused a value the brief said it accepted, Phase 8 found the brief's row arithmetic was stale. Contradicting this document is a valuable finding.
-2. **Gather your own context before planning.** Read 7.1 §A, the survey script, and Phase 0's `commandConfirmation.js`.
-3. **A security change that breaks the product is not a security change.** §3.2's gate exists for this.
-4. **Do not regress Phases 0–8.** Run their suites and report. The freeze must stay green or produce a justified diff.
-5. **Migrations are authorized under §3.4**, following the standard sequence: design and write it down; interrogate it; apply idempotently; verify by reading the schema back; **exercise the real client, not the design's claim about it**; record any difference between the design and what landed.
-6. Another agent may be active. If a file appears mid-edit, note it rather than treating it as truth.
+1. **Repository truth beats this brief.** Every phase found errors in its own. The seven observations in §0.3 are symptoms reported from a screen, not diagnoses. **Do not fix a cause this brief guessed at.**
+2. **Gather your own context before planning.** Read the sheet elimination report, then Phase 4's sections, then Phase 7/7.1/7.2's health surface, then the live Channel Hub contract.
+3. **No recipe knowledge in panel code.** `commandPanelOperationsIsolation.mjs` covers the panel, the compiler and the renderer. Everything here obeys it.
+4. **Do not regress any prior guarantee.** §0.4, plus typed results, the confirmation boundary, suggestion/row parity, the shared authority, the three row states, and the security posture. Run their suites and report.
+5. **Contract extensions are additive.** A recipe that has not declared a new thing must keep working exactly as it does.
+6. **Migrations only if diagnosis proves one is needed**, under the standard sequence.
+7. **Ask the owner when a decision is genuinely ambiguous.** This pass carries more judgement than any prior one — control classification (§6.2), what belongs in a member's surface (§5A), and every legibility trade-off. **A question costs one exchange; a wrong assumption costs a rebuild.** Ask when the rule does not decide, when two readings of the owner's intent are both defensible, or when a fix would remove something someone might be using. Do not ask about things the grounding documents already answer.
+8. Another agent may be active. If a file appears mid-edit, note it rather than treating it as truth.
 
 ---
 
-## 2. Order
+## 2. This is a recursive pass
 
-**§5 (confirmation) is independent and can go first or in parallel.** It touches no database.
+**Diagnose everything before fixing anything.** §0.3 is seven symptoms the owner happened to see in one session. The purpose of §3 is to find the rest.
 
-**§3 (security) is the dominant workstream** and has a gate in the middle.
+**Then recurse.** After each round of fixes, re-examine the whole surface. Every corrective pass in this program has surfaced something adjacent — the hardening pass was sent for 35 tables and found an impersonation function; the recursive closure ran five sweeps.
 
-**§4 (L16) can run** — credentials are in `backend-logic/.env`. It requires one production write (§4.2) and its cleanup.
+**Where to stop, and it is not a depth limit:**
 
----
+- **Same class, fix it.** A section that renders nothing, a control that leaves the panel, a value with no explanation, a chart that overflows.
+- **Needs a product decision, report and stop.** §6.2's authoring boundary is the main one.
+- **Different system, report and stop.** A recipe runtime's own internals, Config Core, the admin portal.
+- **Requires surface that does not exist, report and stop.**
 
-## 3. The security pass
-
-### 3.1 — Consumer recon, per table
-
-**35 tables, and each needs 7.1 §A1's treatment before its posture is chosen.** Per table:
-
-- Every backend service, script, migration and route that touches it.
-- Every database function, view and trigger whose body mentions it.
-- Whether it appears in the `supabase_realtime` publication — a browser subscription drops silently when RLS closes.
-- Whether any browser client names it. Note 7.1's finding: `rora-frontend` has exactly one Supabase client; `rora-landing`, `rora-waitlist` and `embed-worker` have none; **the admin portal has no `supabase-js` dependency at all** and speaks to the backend over HTTP.
-- Which role each consumer connects as.
-
-**Most will have zero anonymous consumers**, and those are the straightforward majority. Report the recon compactly — a table per table — rather than at 7.1's depth for all 35.
-
-**The ones that matter are the exceptions**, and they need naming loudly: any table where an `anon` or `authenticated` consumer looks load-bearing, and any table in the realtime publication.
-
-Three that 7.2 named as deserving attention regardless: **`verse_prompt_responses`** holds member-authored content and is anonymously deletable; the **Hearth and Open Hours runtime tables** hold recipe state a browser could rewrite; **`session`** is a session store that happens to be empty.
-
-### 3.2 — GATE
-
-**Apply the clear ones. Stop on the ambiguous ones.**
-
-- A table with **zero non-`service_role` consumers** gets 7.1's posture and is applied under §3.4. That is the expected majority and it does not need to wait.
-- A table where **anonymous or authenticated access looks legitimate** — a public read, a realtime subscription, an unauthenticated write path — **stops and is reported**, with what the consumer is and what closing it would cost. Do not guess a policy for it.
-
-**Report the split before applying anything**, so the owner sees which tables are about to close and which are being held. Then proceed with the clear set.
-
-### 3.3 — The policy-gated 68
-
-**A policy that exists but is wrong is more dangerous than no policy, because it reads as safe.**
-
-Auditing all 68 is its own project. **Audit the ones holding real data**, and say plainly which you did not: `verses`, `verse_memberships`, `verse_chat_messages`, `rora_posts`, `dm_messages`, `user_profiles`, and any other table whose rows are member content or identity.
-
-Per audited table, read the policy bodies and answer: what does an anonymous client get, what does an arbitrary authenticated client get, and is a row's owner or Verse scope actually enforced or merely referenced? **Report findings; do not rewrite a policy in this pass** unless one is outright open, in which case stop and report before touching it.
-
-The 68 that are not audited stay explicitly unaudited in the ledger. Counting them as safe because they have policies would be the same mistake in a different place.
-
-### 3.4 — Application
-
-One artifact, or a small number grouped by posture, under the standard sequence. **Prove every repair from outside** with the public browser key — a grants-table read is not evidence.
-
-**Measure witness row counts before and after.** Every migration in this program has done it and it is how nothing has been lost.
-
-**Re-run `auditPublicSchemaExposure.mjs` after**, and report the before/after counts. `--fail-on-exposed` should be wired into CI if it is not already, so the regression is catchable rather than rediscovered.
-
-### 3.5 — Anything else
-
-While in there: report any other exposure of the same class. Publicly-readable functions, `SECURITY DEFINER` functions with `EXECUTE` granted to `anon`, storage bucket policies, or a table whose RLS is on but whose `FORCE` posture lets its owner bypass it. **Report; do not fix outside §3.4's scope.**
+**Record each round separately.** The number of rounds is a finding.
 
 ---
 
-## 4. L16 — the authenticated end-to-end run
+## 3. Diagnosis
 
-**Nobody has driven the Command Panel against a real authenticated account.** Every phase has proven its work against contracts, real database reads, and a fixture-only browser harness. None has logged in.
+**Do this exhaustively before §4. Nothing is fixed in this section.**
 
-**Credentials are available.** The owner has placed a real account's credentials in `backend-logic/.env`. Read them from there; **never print them, never echo them into a report, never commit them**, and if the run script needs them, it reads the env rather than taking them as arguments.
+### 3.1 — Every section, every recipe, every tier
 
-### 4.1 — What to build and run
+Eleven sections × seven recipes × three tiers. For each cell: what renders, what is empty, what is unavailable, and **why**.
 
-An end-to-end run against a real Verse with a real session, exercising the panel as four actors: **owner, custom-role member, ordinary member, outsider.**
+**Do not sample.** O1 and O3 were both found by a person looking at two screens, and both are systemic.
 
-Per actor: the launcher appears (or does not) and carries the right label, the correct tier renders, the rail shows the right sections, rows render in the right three states, a typed command executes and reports, a destructive action confirms and reports without the panel closing, and the terminal's suggestions match the rows exactly.
+### 3.2 — O1: the Channel Hub data failure
 
-**This is the first time the certification matrix meets a real session**, and it is the most likely place in the whole program to find something every prior phase's fixtures agreed about and production does not.
+Trace it end to end. Reader works on the same deployment, so compare the two paths directly: what Channel Hub declares, what produces each metric, what the read returns, what the panel receives, and where it becomes `unavailable`.
 
-### 4.2 — The custom-role actor requires a production write
+**Establish whether every other recipe is affected**, and whether the failure is per-metric or wholesale.
 
-**No live Verse has a custom role.** Phase 6 measured it: zero memberships carry `metadata.custom_role` and zero Verses carry `governance.roles`. So the fourth actor does not exist and cannot be tested without creating it.
+### 3.3 — O3: the empty Recipe Controls section
 
-**Create it, and clean up after**, following the pattern every live smoke in this program has used — 5b bound a service to a real Verse and removed every row it wrote, verified count by count; 7.2 did the same for probes. Measure witness counts before, restore them after, and assert the restoration rather than assuming it.
+Where do work creation, channel creation and channel editing actually live — which group, which section, which command ids? Determine whether the section's derivation is wrong, the declarations are wrong, or the rows are correctly elsewhere and the section is genuinely empty for this recipe.
 
-**Report what was written and what was removed**, per row. A production write that is not accounted for is worse than an untested actor.
+**Check all seven recipes.** A section that is empty for one may be correct; empty for all is a derivation bug.
 
-If creating it would touch a Verse with real members, **choose one that does not** or report why none is suitable.
+### 3.4 — O2/O5: the full handoff inventory
 
-### 4.3 — Note the environment
+**Every command that causes the panel to close.** Per row: its destination shape, what opens instead, whether that surface is a recipe modal, a navigation, a focus target, or something else, and what it would take to render its function inside the panel body.
 
-7.1 §H7 and 7.2 §H1: Node's `fetch` cannot reach Supabase from a WSL2 environment at all — undici's non-configurable 10s connect timeout against ~15s DNS. Use `node:https` or an IPv4-pinned agent as 5c, 5d, 7.1 and 7.2 did.
+Phase 0a's frozen `destinationShape` is the starting point, not the answer — the sheet elimination changed the distribution and the freeze was regenerated. **Read the current freeze.**
 
-And 7.2's probe recorded a **false outage written to production** when run from that environment. Anything here that writes should know where it is running, and a failure that is the network's should be reported as a skip by name rather than as a product defect.
+**Classify each:**
+- `IN_PANEL_POSSIBLE` — a form, a list, a read; the declarative renderer can host it
+- `IN_PANEL_HARD` — carries heavy state, a live editor, a canvas, or a rich composer
+- `NAVIGATION` — the point *is* to go somewhere; the panel closing is correct
+- `EXEMPT` — Design Studio
 
-### 4.4 — Leave a script behind
+### 3.5 — O4: where service controls live and where they belong
 
-Whatever runs here, the owner should be able to re-run in one command. `npm run e2e:panel` or equivalent, reading the env, with the four actors as named cases so a single failing actor is legible.
+The attach, pause and detach controls, their capabilities, and what moving them under Moderation and Analytics costs.
 
----
+### 3.6 — O6/O7: the legibility audit
 
-## 5. In-panel confirmation
+Per section, per state — populated, empty, unavailable, insufficient history:
 
-### 5.1 — What exists
+- Every internal identifier visible on screen. `platform_heartbeat`, `platform_probe_observations`, `declared maximum 900s`, `0/35 covered days`, metric keys, doc keys, service keys.
+- Every place a state is shown without saying what it means for the person reading it.
+- Repeated identical messages, and how many in a row.
+- Type sizes below a legible floor.
+- Anything that overflows, scrolls unexpectedly, or consumes space disproportionate to its information.
+- **What a first-time owner would not understand.**
 
-Phase 0 built one boundary — `commandConfirmation.js` — with a catalogue of destructive actions, each carrying copy that states the consequence. An unregistered destructive action is **refused**, not waved through. A manifest row may raise confirmation and can never lower it. A declined confirmation leaves the panel open and reports `cancelled`, because the operator was mid-task and did not ask to leave.
+### 3.6a — O8: the access regression, FIRST
 
-The catalogue has grown since: Phase 6 added `ROLE_DELETE`, `MEMBER_SET_ROLE`, `SERVICE_PAUSE` and `SERVICE_DETACH`.
+**Diagnose this before anything else in §3**, per O8. Establish the blast radius, the cause, and whether it is live in production for users other than the owner.
 
-**And Phase 0 chose `window.confirm` deliberately**, with its reasoning recorded:
+Check every access path the recursive closure touched, not only channels — that pass closed policies on `rora_posts`, `user_profiles`, `verse_invites`, `verse_chat_channels`, `verse_saved_posts`, `verse_events` and more. **If one predicate is wrong, others written in the same session may be too.**
 
-> The panel is already `role="dialog" aria-modal="true"`, and a nested modal dialog is a recorded trap in this codebase. `window.confirm` is synchronous, focus-safe, screen-reader-native and already the repository's idiom. **What Phase 0 fixes is the boundary, not the widget** — a later phase can replace it behind `confirmDestructive` without touching a single call site. That substitutability is the point of centralising it.
+Per repaired table: what a legitimate member can now read, what they could read before, and whether the difference is the intended tightening or a regression. The E2E's member and outsider actors are the instrument.
 
-**This is that later phase.**
+### 3.7 — Everything else
 
-### 5.2 — What to build
-
-A panel-native confirmation, behind the existing `confirmDestructive` interface. **Call sites do not change.**
-
-The hard part is what Phase 0 named: **the panel is already a modal dialog.** A nested modal needs focus containment inside a container that already contains focus, correct restoration to the exact trigger on both accept and decline, an escape path that resolves as `cancelled` rather than closing the panel, and a screen reader announcement that does not fight the panel's own.
-
-**Find the recorded trap before building.** Phase 0 called nested modals "a recorded trap in this codebase" — locate what it was referring to and design against it rather than rediscovering it.
-
-### 5.3 — What must not change
-
-- **The boundary.** One function, one catalogue, unregistered actions refused.
-- **Raise-only from manifests.**
-- **A declined confirmation leaves the panel open and reports `cancelled`.**
-- **The copy states the consequence.** Phase 6's detach copy says *everything it produced here is removed*, because that is what the authority does.
-- **Synchronous safety.** `window.confirm` blocks; a React modal does not. Determine what happens if a second command is issued while a confirmation is open, and make it impossible rather than unlikely.
-
-### 5.4 — The three outside the panel
-
-Phase 0 §K-8: `channelResourceShelf.jsx` and `RecipeResourceMaterials.jsx` (×2) confirm resource detach with bare `window.confirm` calls. They are recipe runtime surfaces rather than panel destinations, so they were out of scope then and the catalogue already has `RESOURCE_DETACH`.
-
-**Bring them onto the boundary.** They are the last three destructive actions in the product that confirm outside it.
+Screens the owner did not reach. Every empty state. Every error path. Every tier. Report anything of the same class as §0.3, whether or not it was named.
 
 ---
 
-## 6. What must not regress
+## 4. GATE — the plan
 
-- **Typed results**, **the parser never constructing an intent**, **suggestion/row parity**.
-- **The shared authority** — `verseAuthorityParity.mjs` (61,440 paired assertions plus Phase 6's custom-role sweep) and `verseAuthorityMatrix.mjs`.
-- **Recipe-identifier and service-key isolation.**
-- **Phase 6's zero access change.**
-- **The three-state rule** and Phase 4's rendering discipline.
-- **The health projection boundary** — `health.version` 3; no recomputation, no invented score, no paraphrased claim text, no averaged percentile.
-- **7.1's `system_settings` repair** — it must still be closed from outside when this pass finishes.
-- **The freeze** — green, or a justified diff.
+**Report the diagnosis and a plan. Do not fix anything until authorized.**
+
+The gate report contains:
+
+**4.1 — Every defect found**, classified by §2's stop rules, with its cause and its cost.
+
+**4.2 — O1's root cause**, since it is the only reported symptom that might be a simple bug and might be systemic.
+
+**4.2a — O8's blast radius, cause, and what was done**, since it may have been fixed before the gate. Include the audit of every other policy repaired in the same session.
+
+**4.3 — The handoff inventory**, per §3.4's classification, with counts. **This sizes §6 and it is the number the owner most needs.**
+
+**4.4 — Every control classified against §6.2's rule**, with any that could not be classified listed as questions for the owner rather than guessed.
+
+**4.5 — The legibility plan**, per §7's principles, with two worked examples shown against their current state: **Diagnostics**, the worst offender and most information-dense, and **Members**, the most human. Plus the proposed member-tier surface per §5A.
+
+**4.6 — Sequencing**, and an honest statement of whether §7 fits in this session.
 
 ---
 
-## 7. Verification
+## 5. Correctness
 
-- **Every closed table proven from outside** with the public browser key. Not a grants read.
-- **The backend still works** for every table closed — the consumer path exercised, not assumed.
-- **Witness row counts before and after**, per table.
-- **The survey re-run**, with before/after counts.
-- **The confirmation modal proven in a browser**: focus contained, restored to the exact trigger on accept and on decline, escape resolves `cancelled`, the panel stays open, and a second command cannot be issued while one is open.
-- **The L16 run completes for all four actors**, and every production row it wrote is removed and verified.
-- **No credential appears in any report, log, script argument or committed file.**
+After authorization. The bounded fixes.
+
+- **O1** — whatever §3.2 found.
+- **O3** — Recipe Controls populated for every recipe that has controls.
+- **O4** — service controls under Moderation and Analytics, with Verse Home's generic block removed or reduced to a pointer.
+- Everything else §3.7 turned up in the same class.
+
+---
+
+## 5A. The member-tier surface
+
+Per O9. **This is a new product surface, not a filtered version of an existing one.**
+
+**5A.1 — What it is.** For a `member` tier actor, the launcher shows a settings icon and opens a settings panel. Same visual language, same shell, same keyboard behaviour — different purpose and different content.
+
+**5A.2 — What it should contain.** Determined from what a member in someone else's Verse actually needs, not from what remains after filtering an operator's panel. Candidates to evaluate: their own account details and edit, their own resources, what this Verse is and who runs it, what they can and cannot do here and why, their own membership state, and how to leave.
+
+**Report what you propose and why**, and note anything a member needs that no surface currently provides.
+
+**5A.3 — What must not change.** Phase 6 established that the launcher cannot be hidden — a self-Verse seals browser Back and Exit Verse lives in the panel header, so hiding it traps the member. Whatever this becomes, **leaving must remain reachable**.
+
+Tiering itself is derived from capabilities and stays that way. This changes presentation and content, not authorization.
+
+**5A.4 — The visitor tier.** Determine what a `visitor` sees, whether the same treatment applies, and whether the three tiers want three surfaces or two.
+
+**5A.5 — Do not make it an operator panel with rows removed.** Phase 6 measured that a member already sees 10–16 enabled rows in every recipe — it was never empty, it was mislabelled. **The failure mode here is a settings panel that is visibly the command panel with holes in it.**
+
+---
+
+## 5B. The Members section
+
+The owner has named this for refactor specifically.
+
+Phase 4 rebuilt it and it is one of the three embedded surfaces — roster, search, per-member history, inline owner actions, the recipe-neutral account view. Its correctness is not in question; its legibility is.
+
+**Apply §7's principles here first**, since it is the section with the most human content — real people, real names, real history — and therefore the one where engineer-facing presentation is most jarring.
+
+Note two things carried in from prior passes: the kick, ban and unban confirmations were added late after the sheet elimination stranded them outside the boundary, so **verify they confirm in a browser rather than trusting the catalogue**. And the sheet elimination dropped a member-facing "request access" flow when its host disappeared — determine whether it belongs here or in §5A's surface.
+
+---
+
+## 6. Eliminating handoffs
+
+**The largest item, and the one that most needs the owner's standard applied: the panel is the ultimate authority and should not delegate.**
+
+### 6.1 — What moves in
+
+Everything §3.4 classified `IN_PANEL_POSSIBLE`. The declarative renderer already handles six field types, four source kinds and 29 surfaces across form, list, picker and read. Extend the vocabulary if a control needs something it lacks — **and say so explicitly rather than adding a bespoke component**, since that is the door the sheet elimination closed.
+
+**Design Studio remains the only exemption.**
+
+### 6.2 — The boundary — RESOLVED
+
+The owner has decided, and it splits on **what the action is**, not on which surface currently owns it:
+
+> **Anything content-related or traffic-related belongs to the Verse's UI. Everything else — editing channel info, data handling of Verse things, how the Verse behaves — belongs in the Command Panel.**
+
+Stated as a rule for classifying any control:
+
+**Producing or consuming content lives in the Verse.** Composing a work, writing a post, sending a message, uploading art, reading a feed, browsing a gallery, participating in a room. The panel does not duplicate a composer, an editor or a reader.
+
+**Configuring, curating and administering lives in the panel.** Creating and editing a channel or room, its name, topic, policies and posting mode. Verse settings and behaviour. Resources and their placement. Members, roles and permissions. Moderation decisions. Service attachment. Anything about *how the Verse works* rather than *what is in it*.
+
+**The test for a hard case:** would this action still make sense if the Verse had no content in it at all? Creating a channel would. Publishing a work would not. **The first is panel; the second is Verse.**
+
+**Two clarifications, because they read as content and are not:**
+
+- **Acting on content is administration, not authoring.** Removing a reported post, pinning something, featuring a work, resolving a report — these operate *on* content without producing it. **Panel.**
+- **Editing a thing's configuration is not editing its content.** A channel's topic and policies are configuration. A work's body is content. If a single existing surface mixes both, split it and say so.
+
+**Ask rather than guess.** Some controls will not classify cleanly — a curation surface that also previews content, a resource flow that is halfway to an upload. **Where the rule genuinely does not decide, stop and ask the owner rather than picking.** A wrong classification either duplicates a recipe surface badly or strands a control the owner expects to find.
+
+**What this means for §3.4's inventory:** each `IN_PANEL_POSSIBLE` row is re-checked against this rule. Some may reclassify to `NAVIGATION` — a composer command should navigate to the recipe's composer, announced as navigation per §6.3, not rendered in the panel body. **Report every row that moved and why.**
+
+### 6.3 — Where the panel genuinely closes
+
+Some rows should close it — entering a room, opening Design Studio, going to a member's profile. **That is navigation, not delegation.**
+
+When it happens, it must be *announced before it happens*, not reported afterward by a toast into a Verse the person is now looking at. "This opens the room view" on the row is better than "handed off to X" after the fact.
+
+---
+
+## 7. Legibility
+
+**Design work. The standard is §0.2's metaphor: a general reporting to their captain.**
+
+A general does not read out every instrument. They say what needs attention, what is fine, and answer questions if asked. **The current surface is the instrument panel.**
+
+### 7.1 — Principles
+
+**Verdict first, detail on demand.** Every section opens with what the person needs to know. Detail is available, not front-loaded. Diagnostics should open with "Everything is responding" or "Two things need attention" — not with a coverage attestation.
+
+**Never show a state without saying what it means for the reader.** `Unavailable — the source could not be read` is a system fact. `No data yet — this Verse started recording yesterday` is the same fact, said to a person. Same for `not_applicable`: *this Verse doesn't have channels* beats a greyed card.
+
+**No internal identifiers on screen.** `platform_probe_observations`, `platform_heartbeat`, metric keys, service keys, `declared maximum 900s`. If a value needs provenance, it belongs behind a disclosure, not in the layout.
+
+**Collapse repetition.** Seven identical unavailable cards should be one statement covering seven things.
+
+**One screen answers one question.** If a section answers three, it is three views or a summary with detail beneath.
+
+**Charts sized to their information.** A two-bar chart does not need a full-width card. Consider whether it needs to be a chart at all — two numbers and a direction may be better.
+
+**Type at a legible floor**, and hierarchy that survives at that size.
+
+**Plain language throughout.** Nothing in the panel should require knowing how the panel works.
+
+### 7.2 — What must survive
+
+§0.4. Every claim keeps its exact meaning. Nothing is strengthened to read better. Where a prior phase pinned exact claim text, that text may be *placed* differently and *disclosed* progressively — **it may not be paraphrased into a stronger claim.**
+
+**The four kinds of silence stay distinguishable** — no data yet, not applicable here, couldn't read it, nothing unusual. They should look and read differently to a person, which they currently do not.
+
+### 7.3 — Scope
+
+Every section, every state, every tier. **The empty and unavailable states matter more than the populated ones** — a new Verse is empty everywhere, and that is a first-time owner's entire first impression.
+
+---
+
+## 8. Verification
+
+- **Every section, every recipe, every tier renders something a person can act on**, or explains why it does not.
+- **The panel does not close** except for §6.3's navigation cases, each announced in advance.
+- **Channel Hub Insights render real values.**
+- **A legitimate member of another Verse can see its channels**, proven with a real session, and **an unrelated account still cannot** — both, or the repair traded one defect for the other.
+- **The member-tier surface does not read as an operator panel with rows removed.**
+- **No internal identifier appears on screen** — assert it.
+- **A first-run Verse is legible.** Screenshot every section, three viewports, before and after.
+- **`npm run e2e:panel`** green for all four actors after every round.
+- **The isolation grep** covers everything new.
 - **Freeze diffs**, justified.
-- Prior-phase suites run and reported. Pre-existing red: `showcaseCommandsContract` 46/49, `designStudioProductionIsolation` 10/12, `designStudioR4AuthorityApply` 11/12, `showcaseCatalogCompilerContract` 62/63, frontend lint **23 errors / 85 warnings across 45 files**.
+- Prior-phase suites run and reported. Pre-existing red as recorded in the sheet elimination report.
 
-**Cautions, and this program's record of how defects actually arrive:**
+**Cautions:**
 
-1. **A test that reports the wrong thing is worse than one that fails.** 7.1's own survey printed `EXPOSED: 0` against 35 exposed tables, because a Postgres array of a domain type arrives as a string and `new Set(thatString)` is a set of characters. **The script you are about to trust has been wrong once already.**
-2. **An approximated fixture does not throw here — it quietly produces a smaller, wrong answer.** 5d passed 35 of 35 tests against a timestamp format production does not use.
-3. **A repair that moves a decision to a better-informed function is only complete if that function's inputs are loaded.** 7.1's composer fix would have shipped as a live no-op.
-4. **Before deleting or closing something, count what depends on it.** 7.2 §H6 — a branch called dead code was certified by 1,512 frozen cases.
-5. **Exercise the real client.** Phase 3's migration was structurally perfect and functionally unusable.
-6. **`fetch` cannot reach Supabase from a WSL2 environment**, and a monitor run from there recorded a false outage in production.
-7. **The hardest defects in this program were never what the brief worried about.** None was found by reading a design.
-
----
-
-## 8. Report
-
-`doc_key='hardening_pass_report'`:
-
-- **A — The 35.** Consumer recon per table, compactly. The split from §3.2 — closed versus held — with the reason for every held one.
-- **B — Application.** The artifact, its read-back, the outside-in proof per table, witness counts, and the survey before and after.
-- **C — The policy-gated audit.** What was audited, what each policy actually permits, what was found, and **explicitly which of the 68 were not examined**.
-- **D — Anything else.** §3.5's findings.
-- **E — L16.** What was built and what it found, per actor. **What was written to production for the custom-role actor and proof it was removed, count by count.** The re-runnable script.
-- **F — Confirmation.** The nested-modal trap, how it was handled, the browser proof, and the three outside surfaces.
-- **G — Verification.** Everything from §7, and what remains unproven.
-- **H — Findings.** Anything the grounding documents got wrong. Anything the deployment needs.
-- **I — The ledger.** Phase 8's nineteen items, updated. This is what the owner takes into deployment.
+1. **A Promise is always truthy.** A destructive guard failed open invisibly to lint and browser tests.
+2. **Before deleting something, count what certifies it.** 1,512 of 3,024 freeze cases covered a branch called dead code.
+3. **The freeze has failed to measure what it generates five times.** Check its comparison list against its generation list.
+4. **A stateful surface can close itself on a parent rerender**, and the panel body is a busier parent than a sheet was.
+5. **An approximated fixture does not throw here** — it quietly produces a smaller, wrong answer.
+6. **Cleanup must survive a thrown assertion.**
+7. **The hardest defects in this program were never what the brief worried about.** None was found by reading a design — including all seven in §0.3, which took one person using it for ten minutes.
 
 ---
 
-## 9. Exit test
+## 9. Report
 
-> No anonymous client can write to any table it should not; the panel has been driven by a real authenticated account as all four actors, with every production row it wrote removed; and a destructive action confirms inside the panel, restores focus to what launched it, and reports whether it ran.
+`doc_key='command_panel_corrective_report'`:
 
-The first clause is the one that has been open since 7.1 found it while looking for somewhere to put a heartbeat. **It is the last thing between this program and a stranger's browser.**
+- **A — Diagnosis.** §3 in full: every section, recipe and tier; O1's root cause; the handoff inventory with counts; the legibility audit; and everything found that the owner did not report.
+- **B — The plan.** §4, as authorized.
+- **C — Correctness.** What was fixed and how. **O8 separately and first**: blast radius, cause, repair, and the audit of every policy repaired alongside it.
+- **C2 — The member-tier surface.** What it contains, why, what a member needed that nothing provided, and how leaving stays reachable.
+- **D — Handoffs.** What moved in, what remains navigation, the vocabulary extensions, **every control's classification under §6.2's rule**, and any that were asked about rather than decided.
+- **E — Legibility.** Per section: before and after, with screenshots. What was hidden, collapsed, reworded, resized. **What claims were preserved verbatim and where they now live.**
+- **F — Rounds.** Each recursion: what was re-examined, what was found, what was fixed. **The round count is a finding.**
+- **G — Stopped, and why.** Everything reported rather than fixed.
+- **H — Verification.** §8, and what remains unproven.
+- **I — Findings.** Anything the grounding documents got wrong. Anything the next pass needs.
+
+---
+
+## 10. Exit test
+
+> A person who has never seen the Command Panel opens it in a brand-new Verse and understands, without help, what their Verse's state is and what they could do about it — and every action they take happens in the panel, except opening Design Studio or navigating somewhere they asked to go.
+>
+> And a member who joins someone else's Verse can see it, use it, and find what belongs to them, without being handed an operator's console.
+
+**The first clause is the one this pass exists for.** Every prior phase optimised for being correct and provable, and succeeded. **None optimised for being understood**, and the result was a surface that tells the truth in a language its owner does not speak.

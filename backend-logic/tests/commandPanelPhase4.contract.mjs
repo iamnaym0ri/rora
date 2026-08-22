@@ -143,9 +143,85 @@ check("rendering primitives preserve zero, unavailable, not-applicable, and no-h
   const rendering = source("rora-frontend/src/blocks/features/commandPanelTelemetry.jsx");
   assert.match(rendering, /data-value-state=\{state\}/);
   assert.match(rendering, /state === "ok" \? formatTelemetryValue/);
-  assert.match(rendering, /state === "not_applicable" \? "n\/a" : "Unavailable"/);
-  assert.match(rendering, /<strong>No history yet<\/strong>/);
+  // NAMING AND TONE PASS. This used to pin the literal expression
+  //   state === "not_applicable" ? "n/a" : "Unavailable"
+  // which made the GUARANTEE — that a non-ok value is visibly distinct and is
+  // never rendered as a number — depend on one ternary staying written that way.
+  // The stand-in word is now chosen by tone, so the assertion checks the
+  // property instead: `ok` formats, everything else substitutes a word, and the
+  // three non-ok tones substitute DIFFERENT words so a person can tell "nothing
+  // recorded yet" from "we couldn't read it".
+  assert.match(rendering, /: telemetryToneWord\(envelope\)/,
+    "a non-ok value substitutes a word rather than a number");
   assert.doesNotMatch(rendering, /envelope\.value\s*\|\|\s*0/);
+
+  const words = [...rendering.matchAll(/\[TELEMETRY_TONE\.[A-Z_]+\]: "([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(words.length >= 3, `expected a word per non-ok tone, saw ${words.length}`);
+  assert.equal(new Set(words).size, words.length,
+    `the tones must not share a word — saw ${JSON.stringify(words)}`);
+
+  // The three-state contract itself is unchanged and stays the thing other
+  // surfaces key off; tone is additive beside it.
+  assert.match(rendering, /if \(envelope\.state === "ok"\) return "ok";/);
+  assert.match(rendering, /if \(envelope\.state === "not_applicable"\) return "not_applicable";/);
+  assert.match(rendering, /return "unavailable";/);
+  assert.match(rendering, /data-value-tone=\{tone\}/);
+
+  // A Verse with no history says so, and says it is expected.
+  assert.match(rendering, /data-history-state="none"/);
+  assert.match(rendering, /<strong>Nothing to show over time yet<\/strong>/);
+});
+
+// NAMING AND TONE PASS — every reason a payload can carry must have a tone.
+//
+// The four kinds of silence were distinguishable in the PAYLOAD from the start
+// and indistinguishable on SCREEN: everything that was not `ok` rendered the
+// word "Unavailable" in pink. Tone fixes that by mapping `reason` to one of
+// four treatments — which means an UNMAPPED reason silently falls back to
+// `failed`, and a brand-new Verse gets told something is broken.
+//
+// That already happened once inside this pass: the heartbeat and probe planes
+// have their own reason vocabularies, `platform_heartbeat_started_after_window`
+// was not in the map, and a Verse younger than its telemetry window rendered
+// "Couldn't read" over its coverage — the heartbeat's own youth shown as an
+// outage, which is the exact thing that reason token exists to prevent.
+//
+// So this asserts the RELATION rather than a list: every reason constant the
+// three producing vocabularies define must appear in the renderer's tone map.
+await checkAsync("every reason the payload can carry is mapped to one of the four tones", async () => {
+  const rendering = source("rora-frontend/src/blocks/features/commandPanelTelemetry.jsx");
+
+  const toneBlock = rendering.split("const REASON_TONE = Object.freeze({")[1]?.split("});")[0];
+  assert.ok(toneBlock, "REASON_TONE is where this test thinks it is");
+  const mapped = new Set([...toneBlock.matchAll(/^\s{2}([a-z_]+):/gm)].map((m) => m[1]));
+
+  const copyBlock = rendering.split("const VALUE_REASON_COPY = Object.freeze({")[1]?.split("});")[0];
+  assert.ok(copyBlock, "VALUE_REASON_COPY is where this test thinks it is");
+  const explained = new Set([...copyBlock.matchAll(/^\s{2}([a-z_]+):/gm)].map((m) => m[1]));
+
+  const { VALUE_REASON } = await import("../roraArch/contracts/valueState.js");
+  const { COVERAGE_REASON } = await import("../verseArch/platformHeartbeat/platformHeartbeatContract.js");
+  const { PROBE_FRESHNESS_REASON } = await import("../verseArch/platformProbe/platformProbeContract.js");
+
+  const produced = new Set([
+    ...Object.values(VALUE_REASON),
+    ...Object.values(COVERAGE_REASON),
+    ...Object.values(PROBE_FRESHNESS_REASON),
+  ].filter((value) => typeof value === "string"));
+
+  const untoned = [...produced].filter((reason) => !mapped.has(reason)).sort();
+  assert.deepEqual(untoned, [],
+    `these reasons have no tone and would render as a failure: ${untoned.join(", ")}`);
+
+  const unexplained = [...produced].filter((reason) => !explained.has(reason)).sort();
+  assert.deepEqual(unexplained, [],
+    `these reasons have no plain-language sentence: ${unexplained.join(", ")}`);
+
+  // And the tone vocabulary itself stays four — a fifth would need a colour and
+  // a word, and neither is derivable.
+  const toneBlockNames = rendering.split("export const TELEMETRY_TONE = Object.freeze({")[1]?.split("});")[0];
+  const tones = [...toneBlockNames.matchAll(/^\s{2}([A-Z_]+):/gm)].map((m) => m[1]);
+  assert.deepEqual(tones, ["OK", "PENDING", "NOT_HERE", "FAILED"]);
 });
 
 check("the freeze classifier follows the shared read route and visible states", () => {

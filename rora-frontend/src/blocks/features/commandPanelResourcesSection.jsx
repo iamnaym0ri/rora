@@ -720,7 +720,7 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
       return (
         <aside className="v-command-panel-resource-detail is-empty" data-role="resource-detail-empty">
           <FolderOpen size={22} strokeWidth={2} aria-hidden="true" />
-          <p>Select a resource to inspect metadata, visibility, associations, and manager actions.</p>
+          <p>Pick something to see its details and what you can do with it.</p>
         </aside>
       );
     }
@@ -794,7 +794,7 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
                   <strong>{formatBytes(store.sizeBytes) || "Unknown"}</strong>
                   <span>Storage</span>
                   <strong data-role="resource-storage-mode" data-access-mode={resourceAccessMode(selected)}>
-                    {resourceAccessMode(selected) === "private" ? "Private · signed access" : "Public link"}
+                    {resourceAccessMode(selected) === "private" ? "Private — only people here can open it" : "Public link"}
                   </strong>
                 </div>
                 <div className="v-command-panel-resource-actions">
@@ -831,10 +831,10 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
           </>
         )}
 
-        <div className="v-command-panel-resource-subhead">Associations</div>
+        <div className="v-command-panel-resource-subhead">Where it’s used</div>
         {detailStatus === "loading" && <div className="v-command-panel-resource-note">Loading associations...</div>}
         {links.length === 0 && detailStatus !== "loading" && (
-          <div className="v-command-panel-resource-note" data-role="resource-links-empty">No associations yet.</div>
+          <div className="v-command-panel-resource-note" data-role="resource-links-empty">This isn’t placed anywhere in the Verse yet.</div>
         )}
         {links.length > 0 && (
           <div className="v-command-panel-resource-links" data-role="resource-links-list">
@@ -946,7 +946,7 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
       </div>
 
       <div className="v-command-panel-resource-provenance" data-role="resource-data-provenance">
-        Library rows, file sizes, placements, and dates are resource records, not telemetry totals.
+        Sizes, dates and placements come from the files themselves.
       </div>
 
       {initialPlacement?.scopeType && (
@@ -976,7 +976,7 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
             <button type="button" onClick={() => setShowPacks(true)} data-role="resource-import-pack"><Package size={15} strokeWidth={2} aria-hidden="true" /> Import starter pack</button>
           </>
         ) : (
-          <span data-role="resource-readonly-banner">Read-only resource library.</span>
+          <span data-role="resource-readonly-banner">You can look at these, but only the owner can change them.</span>
         )}
         <button type="button" className="ghost" onClick={() => setShowStorageNote((v) => !v)} data-role="resource-storage-note-toggle">
           Storage note
@@ -1005,14 +1005,14 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
       )}
       {status === "unavailable" && (
         <div className="v-command-panel-resources-state" data-role="resource-library-unavailable">
-          <strong>Resource library unavailable.</strong>
-          <span>{notice || "Verse Resources could not be reached."}</span>
+          <strong>We couldn’t load your shared things.</strong>
+          <span>{notice || "We couldn’t reach your shared things just now."}</span>
           <button type="button" onClick={loadResources}>Retry</button>
         </div>
       )}
       {status === "error" && (
         <div className="v-command-panel-resources-state" data-role="resource-library-error">
-          <strong>Could not load resources.</strong>
+          <strong>We couldn’t load these just now.</strong>
           <span>{notice || "Try again in a moment."}</span>
           <button type="button" onClick={loadResources}>Retry</button>
         </div>
@@ -1023,13 +1023,13 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
           <section className="v-command-panel-resource-list" data-role="resource-library-list">
             {filtered.length === 0 && (
               <div className="v-command-panel-resources-state" data-role="resource-library-empty">
-                <strong>No resources found.</strong>
+                <strong>Nothing here yet.</strong>
                 <span>
                   {resources.length === 0
                     ? canCreate
-                      ? "Resources are shared Verse materials: links, reusable text notes, and files (private signed-access or public)."
-                      : "No shared Verse materials are available yet."
-                    : "No resources match the current filters."}
+                      ? "Things you’ve shared in this Verse — links, notes and files."
+                      : "Nothing has been shared here yet."
+                    : "Nothing matches what you’re filtering by."}
                 </span>
                 {resources.length === 0 && canCreate && (
                   <div className="v-command-panel-resource-empty-actions">

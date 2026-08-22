@@ -135,17 +135,17 @@ function MemberHistory({ state, member, onRetry }) {
     <section className="v-command-panel-member-history" data-role="command-panel-member-history">
       <div className="v-command-panel-insights-subhead">Member history</div>
       <div className="v-command-panel-members-note">
-        Moderation and owner-note audit records; this is not telemetry or a complete activity log.
+        Moderation actions and owner notes for this person. Not a full record of everything they’ve done.
       </div>
       {state.status === "loading" ? (
         <div className="v-command-panel-members-note">Loading history…</div>
       ) : state.status === "error" || state.available === false ? (
         <div className="v-command-panel-members-note is-unavailable" data-value-state="unavailable">
-          {state.error || "Member history is unavailable."}
+          {state.error || "We couldn’t load their history just now."}
           <button type="button" onClick={onRetry}>Retry</button>
         </div>
       ) : rows.length === 0 ? (
-        <div className="v-command-panel-members-note">No moderation or owner-note history for this member.</div>
+        <div className="v-command-panel-members-note">Nothing has happened with this person yet.</div>
       ) : (
         <ul className="v-command-panel-member-history-list">
           {rows.map((event) => {
@@ -273,7 +273,7 @@ export default function CommandPanelMembersSection({
         list: [],
         grantable: [],
         limit: CUSTOM_ROLE_LIMIT,
-        error: error?.response?.data?.error || "Verse roles could not be read right now.",
+        error: error?.response?.data?.error || "We couldn’t load this Verse’s roles just now.",
       });
       return null;
     }
@@ -291,7 +291,7 @@ export default function CommandPanelMembersSection({
         status: available ? "ready" : "error",
         available,
         events: Array.isArray(response?.data?.events) ? response.data.events : [],
-        error: response?.data?.error ? "Member history could not be read right now." : "",
+        error: response?.data?.error ? "We couldn’t load their history just now." : "",
       });
       return response?.data || null;
     } catch (error) {
@@ -299,7 +299,7 @@ export default function CommandPanelMembersSection({
         status: "error",
         available: false,
         events: [],
-        error: error?.response?.data?.error || "Member history could not be read right now.",
+        error: error?.response?.data?.error || "We couldn’t load their history just now.",
       });
       return null;
     }
@@ -511,12 +511,12 @@ export default function CommandPanelMembersSection({
           type="text"
           className="v-command-panel-members-search"
           data-role="command-panel-member-search"
-          placeholder="Search members…"
+          placeholder="Search people…"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           autoComplete="off"
           spellCheck={false}
-          aria-label="Search members in this Verse"
+          aria-label="Search people in this Verse"
         />
         <button type="button" className="v-command-panel-members-refresh" onClick={() => { void loadRoster(); }}>
           Refresh
@@ -705,8 +705,8 @@ export default function CommandPanelMembersSection({
       {feedback.message && (
         <div className={`v-command-panel-members-feedback is-${feedback.tone}`} role="status">{feedback.message}</div>
       )}
-      {softError && <div className="v-command-panel-members-note">Showing the last known roster — refresh failed.</div>}
-      {status === "loading" && <div className="v-command-panel-members-state">Loading the member directory…</div>}
+      {softError && <div className="v-command-panel-members-note">Showing who was here last time — we couldn’t refresh just now.</div>}
+      {status === "loading" && <div className="v-command-panel-members-state">Loading people…</div>}
       {status === "error" && (
         <div className="v-command-panel-members-state" data-value-state="unavailable">
           The member directory is unavailable.
@@ -716,8 +716,21 @@ export default function CommandPanelMembersSection({
 
       {status !== "loading" && status !== "error" && (
         <>
+          {/* NAMING PASS. Phase 4's guarantee — this account view is recipe-neutral
+              and never falls back to a recipe overlay — used to be asserted by
+              grepping this file for the user-facing caption "Recipe-neutral member
+              account". That made a product guarantee depend on a sentence shown to
+              people, so the caption could not be written for a person without
+              appearing to drop the guarantee. The marker is now
+              `data-account-neutrality`: machine-visible, not user-visible, and it
+              cannot be reworded away by a later copy change. */}
           {selected && (
-            <article className="v-command-panel-member-preview" data-role="command-panel-member-preview" data-member-id={selected.id}>
+            <article
+              className="v-command-panel-member-preview"
+              data-role="command-panel-member-preview"
+              data-account-neutrality="recipe-neutral"
+              data-member-id={selected.id}
+            >
               {selected.banner_url && <img className="v-command-panel-member-banner" src={selected.banner_url} alt="" />}
               <div className="v-command-panel-member-preview-top">
                 {selected.avatar_url ? (
@@ -757,7 +770,7 @@ export default function CommandPanelMembersSection({
                 </div>
               )}
               <div className="v-command-panel-members-note">
-                Recipe-neutral member account. Profile fields and joined date are membership records, not telemetry.
+                What this person set up for themselves in this Verse.
                 Messaging is deferred and is not exposed here.
               </div>
 
@@ -823,7 +836,7 @@ export default function CommandPanelMembersSection({
                     maxLength="280"
                     value={ownerNote}
                     onChange={(event) => setOwnerNote(event.target.value)}
-                    placeholder="Private operational note for the audit history"
+                    placeholder="A private note for you and your moderators"
                   />
                   <button type="button" disabled={noteSaving || !ownerNote.trim()} onClick={() => { void saveOwnerNote(); }}>
                     {noteSaving ? "Saving…" : "Save note"}
@@ -839,11 +852,11 @@ export default function CommandPanelMembersSection({
           )}
 
           <div className="v-command-panel-members-count">
-            Directory rows (not telemetry): {filtered.length}{query ? ` matching “${query}”` : ""}
+            {filtered.length} {filtered.length === 1 ? "person" : "people"}{query ? ` matching “${query}”` : ""}
           </div>
           {filtered.length === 0 && (
             <div className="v-command-panel-members-state">
-              {query ? `No directory records match “${query}”.` : "No member records are loaded."}
+              {query ? `No directory records match “${query}”.` : "No one to show yet."}
               {isOwner && !query && <button type="button" onClick={invite}>Invite someone</button>}
             </div>
           )}

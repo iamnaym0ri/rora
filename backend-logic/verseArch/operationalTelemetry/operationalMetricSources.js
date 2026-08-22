@@ -11,20 +11,25 @@ const PAGE_SIZE = 1000;
 const MAX_SOURCE_ROWS = 50000;
 const MISSING_TABLE_CODES = new Set(["42P01", "PGRST205", "PGRST204"]);
 
+// NAMING PASS. These strings are what a person reads on the panel, so they are
+// written for a person. `actionable`, `escalated` and `content activity` are
+// operations vocabulary. No replacement claims more or less than the number it
+// labels — "Reports needing you" is exactly open + reviewing + passed up, which
+// is how `actionable` was already defined.
 export const PLATFORM_METRIC_DEFINITIONS = Object.freeze([
-  Object.freeze({ metricKey: "platform.members.active", family: "platform", kind: "gauge", label: "Active members" }),
+  Object.freeze({ metricKey: "platform.members.active", family: "platform", kind: "gauge", label: "People here" }),
   Object.freeze({ metricKey: "platform.posts.total", family: "platform", kind: "gauge", label: "Posts" }),
-  Object.freeze({ metricKey: "platform.posts.likes", family: "platform", kind: "gauge", label: "Post likes" }),
-  Object.freeze({ metricKey: "platform.rooms.active", family: "platform", kind: "gauge", label: "Active rooms" }),
-  Object.freeze({ metricKey: "platform.activity.last_at", family: "platform", kind: "timestamp", label: "Last content activity" }),
-  Object.freeze({ metricKey: "moderation.reports.open", family: "moderation", kind: "gauge", label: "Open reports" }),
-  Object.freeze({ metricKey: "moderation.reports.reviewing", family: "moderation", kind: "gauge", label: "Reports under review" }),
-  Object.freeze({ metricKey: "moderation.reports.escalated", family: "moderation", kind: "gauge", label: "Escalated reports" }),
-  Object.freeze({ metricKey: "moderation.reports.resolved", family: "moderation", kind: "gauge", label: "Resolved reports" }),
-  Object.freeze({ metricKey: "moderation.reports.actionable", family: "moderation", kind: "gauge", label: "Actionable reports" }),
-  Object.freeze({ metricKey: "platform.pins.total", family: "platform", kind: "gauge", label: "Pins" }),
-  Object.freeze({ metricKey: "platform.access_requests.total", family: "platform", kind: "gauge", label: "Access requests" }),
-  Object.freeze({ metricKey: "platform.access_requests.pending", family: "platform", kind: "gauge", label: "Pending access requests" }),
+  Object.freeze({ metricKey: "platform.posts.likes", family: "platform", kind: "gauge", label: "Likes on posts" }),
+  Object.freeze({ metricKey: "platform.rooms.active", family: "platform", kind: "gauge", label: "Rooms open" }),
+  Object.freeze({ metricKey: "platform.activity.last_at", family: "platform", kind: "timestamp", label: "Last time something happened" }),
+  Object.freeze({ metricKey: "moderation.reports.open", family: "moderation", kind: "gauge", label: "Reports waiting" }),
+  Object.freeze({ metricKey: "moderation.reports.reviewing", family: "moderation", kind: "gauge", label: "Reports being looked at" }),
+  Object.freeze({ metricKey: "moderation.reports.escalated", family: "moderation", kind: "gauge", label: "Reports passed up" }),
+  Object.freeze({ metricKey: "moderation.reports.resolved", family: "moderation", kind: "gauge", label: "Reports dealt with" }),
+  Object.freeze({ metricKey: "moderation.reports.actionable", family: "moderation", kind: "gauge", label: "Reports needing you" }),
+  Object.freeze({ metricKey: "platform.pins.total", family: "platform", kind: "gauge", label: "Pinned items" }),
+  Object.freeze({ metricKey: "platform.access_requests.total", family: "platform", kind: "gauge", label: "Requests to join a channel" }),
+  Object.freeze({ metricKey: "platform.access_requests.pending", family: "platform", kind: "gauge", label: "Join requests waiting" }),
 ]);
 
 function errorReason(error) {
@@ -139,17 +144,56 @@ function sliceCounts(rows, keyOf) {
  * rows, so a channel with no messages reports `ok: 0` rather than vanishing —
  * a real, empty channel is a successful zero, and the absence of a row would be
  * indistinguishable from a channel that was never read.
+ *
+ * ─── THE DEFECT THIS CLOSES ────────────────────────────────────────────────
+ *
+ * `presentKeys` was documented as a list of coordinate VALUES and both call
+ * sites pass a list of `{ id, name }` OBJECTS — the shape was widened to carry
+ * the slice label and this function was never updated. `coordinateKeyOf` ran
+ * `String()` over each one, so every present key collapsed to the literal
+ * `"[object object]"`, which fails the live CHECK
+ *
+ *     coordinate_key ~ '^[a-z0-9][a-z0-9_.:-]{0,79}$'
+ *
+ * The rollup batch is one statement, so ONE bad row failed the whole write and
+ * NOTHING was persisted for that Verse — not the slices, not the fifteen
+ * metrics that had no slices at all. The panel then found no stored rollup and
+ * rendered every metric as `unavailable`. Channel Hub is the only recipe that
+ * declares `metricDimensions`, which is why it was the only recipe with no
+ * Insights at all while the other six were fine.
+ *
+ * The label half of the same widening was also never honoured: nothing here set
+ * `slice.label`, and the persist path reads `slice.label` to build
+ * `coordinateLabels`. That map has shipped empty since 5c, so a by-channel
+ * breakdown could only ever have rendered numeric ids.
  */
+function normalizePresentKey(entry) {
+  if (entry && typeof entry === "object") {
+    return { key: coordinateKeyOf(entry.id ?? entry.key), label: entry.name ?? entry.label ?? null };
+  }
+  return { key: coordinateKeyOf(entry), label: null };
+}
+
 function withSlices(metric, counts, presentKeys = []) {
   const merged = new Map();
-  for (const key of presentKeys) merged.set(coordinateKeyOf(key), 0);
+  const labels = new Map();
+  for (const entry of presentKeys) {
+    const { key, label } = normalizePresentKey(entry);
+    merged.set(key, 0);
+    if (label) labels.set(key, String(label));
+  }
   for (const [key, value] of counts) merged.set(key, value);
   if (merged.size === 0) return metric;
   return {
     ...metric,
     slices: [...merged.entries()]
       .sort((left, right) => String(left[0]).localeCompare(String(right[0]), undefined, { numeric: true }))
-      .map(([coordinateKey, value]) => ({ coordinateKey, envelope: okValue(value) })),
+      .map(([coordinateKey, value]) => {
+        const slice = { coordinateKey, envelope: okValue(value) };
+        const label = labels.get(coordinateKey);
+        if (label) slice.label = label;
+        return slice;
+      }),
   };
 }
 

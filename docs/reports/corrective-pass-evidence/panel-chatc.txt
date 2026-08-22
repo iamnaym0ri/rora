@@ -1,0 +1,106 @@
+ESC
+EXIT VERSE
+VERSE HOME
+INSIGHTS
+RESOURCES
+RECIPE CONTROLS
+ANALYTICS
+MEMBERS
+MODERATION
+3
+DESIGN
+1
+SETUP
+DIAGNOSTICS
+VERSE HOME
+CURRENT VERSE STATE
+REFRESH
+Unavailable
+The source could not be read right now.
+CHANNELS
+Unavailable
+The source could not be read right now.
+MESSAGES
+Unavailable
+The source could not be read right now.
+ROOMS
+Unavailable
+The source could not be read right now.
+ACTIVE MEMBERS
+Unavailable
+The source could not be read right now.
+ACTIONABLE REPORTS
+Unavailable
+The source could not be read right now.
+PENDING ACCESS REQUESTS
+Unavailable
+The source could not be read right now.
+LAST CONTENT ACTIVITY
+QUICK ACTIONS
+Open member directory
+Browse and search everyone in this Verse, then open a member's profile.
+Open resource library
+Manage shared Verse materials: links, text notes, and files (private signed-access or public).
+Create room
+owner
+Open moderation queue
+Live queue: review, resolve, dismiss, escalate.
+Open Design Studio
+Preview and apply this Verse’s authorized visual contract.
+↑ ↓ NAVIGATE · ⏎ RUN · @ MEMBER · # CHANNEL · ESC CLOSE
+chatC
+/
+The Floor
+The Floor
+COMMUNITY
+3
+general
+Open chat.
+Aug 4 · 17:46 UTC
+MI
+missMakim4
+[phase7b-invite-join-closure]
+MI
+missMakim4
+hello
+MI
+missMakim4
+hello
+introductions
+Say hi.
+Aug 3 · 00:15 UTC
+MI
+missMakim4
+son
+questions
+Ask anything.
+May 22 · 07:01 UTC
+Quiet
+MEDIA
+1
+drops
+Share things.
+May 22 · 07:01 UTC
+Quiet
+WELCOME
+3
+rules
+Read before posting.
+May 22 · 07:01 UTC
+Quiet
+announcements
+Owner posts only.
+May 22 · 07:01 UTC
+Quiet
+start-here
+Get oriented.
+May 22 · 07:01 UTC
+Quiet
+
+THE FLOOR
+
+chatC
+
+Pick a channel from The Floor to open the conversation. The wall keeps the rest of the community in view while you talk.
+
+Set up your Verse

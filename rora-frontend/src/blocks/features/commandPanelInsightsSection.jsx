@@ -14,6 +14,7 @@ import {
   TelemetryValue,
   formatTelemetryValue,
   telemetryEnvelopeState,
+  telemetryEnvelopeTone,
 } from "./commandPanelTelemetry.jsx";
 
 const OVERVIEW_PLATFORM_KEYS = Object.freeze([
@@ -23,28 +24,40 @@ const OVERVIEW_PLATFORM_KEYS = Object.freeze([
   "platform.activity.last_at",
 ]);
 
+// NAMING PASS. "Countable", "gauge" and "observed request activity" are the
+// system's words for these groups, not a person's. The replacements say what is
+// in the group; none of them claims more than the group contains.
 const FAMILY_LABELS = Object.freeze({
-  entity: "Recipe countables",
-  platform: "Platform gauges",
-  moderation: "Moderation status",
-  activity: "Observed request activity",
+  entity: "What's in this Verse",
+  platform: "People and activity",
+  moderation: "Reports",
+  activity: "Activity we recorded",
 });
 
 const WINDOW_LABELS = Object.freeze({
-  "24h": "24 hours",
-  "7d": "7 days",
-  "30d": "30 days",
-  all: "All retained",
+  "24h": "Last 24 hours",
+  "7d": "Last 7 days",
+  "30d": "Last 30 days",
+  all: "Everything we've kept",
 });
 
+// A SLICE IS NOT A METRIC OF ITS OWN, and these two lists are of metrics.
+//
+// Analytics has always filtered `sliced` out and rendered the breakdown in its
+// own "Broken down by channel" block; Verse Home and Insights never did. That
+// was invisible for as long as no slice existed — and no slice existed, because
+// `withSlices` was writing an invalid coordinate key and failing the whole
+// rollup batch. With that repaired, the first Channel Hub to render showed the
+// Verse-wide "Messages 6" beside seven more cards each also labelled "Messages",
+// one per channel. The breakdown belongs in Analytics; this is the metric list.
 function currentRows(telemetry) {
   return (Array.isArray(telemetry?.rows) ? telemetry.rows : [])
-    .filter((row) => row?.bucket?.kind === "current");
+    .filter((row) => row?.bucket?.kind === "current" && row?.sliced !== true);
 }
 
 function historyRows(telemetry) {
   return (Array.isArray(telemetry?.rows) ? telemetry.rows : [])
-    .filter((row) => row?.bucket?.kind !== "current");
+    .filter((row) => row?.bucket?.kind !== "current" && row?.sliced !== true);
 }
 
 function rowsByFamily(rows) {
@@ -81,16 +94,17 @@ function MetricCard({ row }) {
   if (telemetryEnvelopeState(envelope) === "not_applicable") return null;
   return (
     <div
-      className="v-command-panel-insights-metric"
+      className={`v-command-panel-insights-metric is-tone-${telemetryEnvelopeTone(envelope)}`}
       data-role="telemetry-metric"
       data-metric-key={row.metricKey}
       data-value-state={telemetryEnvelopeState(envelope)}
+      data-value-tone={telemetryEnvelopeTone(envelope)}
     >
       <TelemetryValue envelope={envelope} kind={row.kind} />
       <span className="v-command-panel-insights-metric-label">{row.label}</span>
       {row.family === "activity" && (
         <span className="v-command-panel-insights-metric-secondary">
-          Hourly requests; actors are shown in history without window-summing.
+          Counted by the hour. Each hour is its own number — they don&apos;t add up to a total.
         </span>
       )}
     </div>
@@ -113,10 +127,10 @@ function QuickActions({ commands, onRunCommand }) {
 
   return (
     <div className="v-command-panel-home-actions" data-role="command-panel-home-actions">
-      <div className="v-command-panel-insights-subhead">Quick actions</div>
+      <div className="v-command-panel-insights-subhead">Things you can do</div>
       {actions.length === 0 ? (
         <div className="v-command-panel-insights-note">
-          No runnable quick actions are declared for this actor.
+          There is nothing here for you to do right now.
         </div>
       ) : actions.map((command) => (
         <button
@@ -163,7 +177,7 @@ export default function CommandPanelOverviewSection({ commands = [], onRunComman
           status={telemetryState.status}
           error={telemetryState.error}
           onRetry={telemetryState.reload}
-          label="Verse Home"
+          label="your Verse"
         />
         <QuickActions commands={commands} onRunCommand={onRunCommand} />
       </div>
@@ -173,7 +187,7 @@ export default function CommandPanelOverviewSection({ commands = [], onRunComman
   if (telemetryState.telemetry?.available === false) {
     return (
       <div className="v-command-panel-insights" data-role="command-panel-home">
-        <TelemetryAvailabilityState telemetry={telemetryState.telemetry} onRetry={telemetryState.reload} label="Verse Home" />
+        <TelemetryAvailabilityState telemetry={telemetryState.telemetry} onRetry={telemetryState.reload} label="your Verse" />
         <QuickActions commands={commands} onRunCommand={onRunCommand} />
       </div>
     );
@@ -182,7 +196,7 @@ export default function CommandPanelOverviewSection({ commands = [], onRunComman
   return (
     <div className="v-command-panel-insights" data-role="command-panel-home">
       <div className="v-command-panel-insights-head">
-        <span className="v-command-panel-insights-count">Current Verse state</span>
+        <span className="v-command-panel-insights-count">How your Verse is doing right now</span>
         <button type="button" className="v-command-panel-insights-refresh" onClick={telemetryState.reload}>
           Refresh
         </button>
@@ -285,11 +299,11 @@ function HistoricalTelemetry({ telemetry }) {
       <div className="v-command-panel-history-series-list">
         {series.map((row) => row.family === "activity" ? (
           <div key={row.metricKey}>
-            <HistorySeries row={row} field="events" fieldLabel="Requests per UTC hour" />
-            <HistorySeries row={row} field="unique_actors" fieldLabel="Unique actors per UTC hour; not a window total" />
+            <HistorySeries row={row} field="events" fieldLabel="Actions per hour, counted in UTC" />
+            <HistorySeries row={row} field="unique_actors" fieldLabel="People active in each hour, counted in UTC. Each hour is separate — these don't add up." />
           </div>
         ) : (
-          <HistorySeries key={row.metricKey} row={row} field="value" fieldLabel="Recorded gauge snapshot" />
+          <HistorySeries key={row.metricKey} row={row} field="value" fieldLabel="What it was at each check" />
         ))}
       </div>
     </HistoryPresence>
@@ -310,7 +324,7 @@ function OwnerAudit({ verseId }) {
       setState({
         status: "error",
         audit: null,
-        error: error?.response?.data?.error || "Owner/control activity could not be read right now.",
+        error: error?.response?.data?.error || "We couldn't load this just now.",
       });
     }
   }, [verseId]);
@@ -320,19 +334,19 @@ function OwnerAudit({ verseId }) {
   const entries = Array.isArray(state.audit?.entries) ? state.audit.entries : [];
   return (
     <div className="v-command-panel-insights-auditwrap" data-role="owner-control-activity">
-      <div className="v-command-panel-insights-subhead">Owner and control activity</div>
+      <div className="v-command-panel-insights-subhead">What you and your moderators have done</div>
       <div className="v-command-panel-insights-note">
         Audit events from owner and moderation controls. This is not member activity or a complete Verse event log.
       </div>
       {state.status === "loading" ? (
-        <div className="v-command-panel-insights-note">Loading owner/control activity…</div>
+        <div className="v-command-panel-insights-note">Loading…</div>
       ) : state.status === "error" || state.audit?.available === false ? (
         <div className="v-command-panel-insights-note is-unavailable" data-value-state="unavailable">
-          {state.error || state.audit?.reason || "Owner/control activity is unavailable."}
+          {state.error || state.audit?.reason || "We couldn't load this just now."}
           <button type="button" className="v-command-panel-insights-retry" onClick={load}>Retry</button>
         </div>
       ) : entries.length === 0 ? (
-        <div className="v-command-panel-insights-note">No audited owner or control actions yet.</div>
+        <div className="v-command-panel-insights-note">Nothing yet. Actions you take in this panel are recorded here.</div>
       ) : (
         <ul className="v-command-panel-insights-audit">
           {entries.map((entry) => (
@@ -341,7 +355,7 @@ function OwnerAudit({ verseId }) {
                 {String(entry.actionType || "event").split(".").pop()}
               </span>
               <span className="v-command-panel-insights-audit-summary">
-                {entry.summary || entry.actionType || "Control activity"}
+                {entry.summary || entry.actionType || "An action in this Verse"}
               </span>
               <time className="v-command-panel-insights-audit-time" dateTime={entry.createdAt || undefined}>
                 {formatAuditTime(entry.createdAt)}
@@ -407,7 +421,7 @@ export function CommandPanelInsightsSection() {
               </div>
             </section>
           ))}
-          <div className="v-command-panel-insights-subhead">History</div>
+          <div className="v-command-panel-insights-subhead">Over time</div>
           <HistoricalTelemetry telemetry={telemetryState.telemetry} />
         </>
       )}
