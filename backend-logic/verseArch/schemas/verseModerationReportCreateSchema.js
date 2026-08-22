@@ -58,8 +58,36 @@ const REASONS = [
 
 const SEVERITIES = ["low", "normal", "high", "urgent"];
 
+// PHASE 5b.1 — the six Hybrid Club target types.
+//
+// THIS ENUM WAS THE FIRST OF THREE GATES CARRYING THE SAME DEFECT, and it is the
+// one users actually hit. `verseModerationService.ensureTargetBelongsToVerse`
+// has resolved all twelve of these since the Prompt Engine / Presence Trace /
+// Hearth / Open Hours phases; this schema admitted six, so an HTTP report about
+// a Hearth drop was refused **422** here, and the database CHECK (the third
+// gate, widened by 2026-08-20_moderation_plane_hardening.sql) would have raised
+// 23514 behind it. All three now agree.
+//
+// Every one of the six carries its object id in `message_id` — the overloaded
+// object-id column `post` and `resource` already use — because the table has no
+// per-kind id column and `target_type` disambiguates.
+export const VERSE_MODERATION_TARGET_TYPES = Object.freeze([
+  "message", "channel", "user", "verse", "post", "resource",
+  "prompt", "prompt_response", "presence_trace", "hearth_drop",
+  "cadence", "open_hours_featured_response",
+]);
+
+// The subset whose object id rides in `message_id`. `createReport` uses this to
+// decide where to put the id, and the database's `target_present` CHECK is its
+// exact mirror — a target type in this list with no object id is refused.
+export const VERSE_MODERATION_OBJECT_ID_TARGETS = Object.freeze([
+  "post", "resource",
+  "prompt", "prompt_response", "presence_trace", "hearth_drop",
+  "cadence", "open_hours_featured_response",
+]);
+
 export const verseModerationReportCreateSchema = z.object({
-  target_type: z.enum(["message", "channel", "user", "verse", "post", "resource"]),
+  target_type: z.enum(VERSE_MODERATION_TARGET_TYPES),
   channel_id: numericId.optional().nullable(),
   room_id: numericId.optional().nullable(),
   // Feed/profile post reports. Validated against the verse and persisted into

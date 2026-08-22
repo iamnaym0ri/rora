@@ -9,19 +9,16 @@
 
 import { COMMAND_SOURCE, COMMAND_STATUS } from "../commandTypes.js";
 import { GROUP_KEYS } from "../commandGroups.js";
+import {
+  VERSE_CAPABILITY,
+  VERSE_ROLE,
+  can,
+  resolveVerseActor,
+} from "../verseAuthority.js";
 import { isLegacyChannelHubDesignRetired } from "../../main/utils/channelHubDesignAuthority.js";
 
 function lower(value) {
   return String(value || "").trim().toLowerCase();
-}
-
-function readSupportState(rawPayload) {
-  const support = rawPayload?.verse?.supportState;
-  if (!support || typeof support !== "object") return { healthy: true, label: "ok" };
-  const states = Object.values(support).map((v) => lower(v));
-  if (states.some((s) => s === "down" || s === "broken")) return { healthy: false, label: "down" };
-  if (states.some((s) => s === "degraded")) return { healthy: false, label: "degraded" };
-  return { healthy: true, label: "ok" };
 }
 
 export function buildCommands(ctx) {
@@ -31,15 +28,18 @@ export function buildCommands(ctx) {
     routeState,
     recipeState,
     verseId,
-    rawPayload,
     capabilities = {},
     activeRoom,
     activeChannel,
   } = ctx || {};
 
-  const isOwner   = lower(role) === "owner";
-  const isMod     = lower(role) === "mod" || lower(role) === "moderator";
-  const supportState = readSupportState(rawPayload);
+  // PHASE 1 — literal `owner` / `mod` | `moderator` string tests lived here and
+  // deliberately did not honour the normalizer's rank model, which is why an
+  // `admin` was rank 3 in the panel and disabled in this provider. Both sides now
+  // read one answer; `moderator` is resolved to `mod` inside the authority.
+  const actor     = ctx?.actor || resolveVerseActor({ role: role ?? null });
+  const isOwner   = actor.role === VERSE_ROLE.OWNER;
+  const isMod     = can(actor, VERSE_CAPABILITY.MODERATION_REVIEW);
   const out = [];
 
   // Navigation — rooms.
@@ -151,6 +151,7 @@ export function buildCommands(ctx) {
     payload:  {},
     enabled:  isOwner,
     requiredRole: "owner",
+    requiredCapability: VERSE_CAPABILITY.ROOMS_MANAGE,
     source:   COMMAND_SOURCE.RECIPE,
     priority: 10,
     telemetryKey: "command.channel_hub.create_room",
@@ -167,6 +168,7 @@ export function buildCommands(ctx) {
       ? "Owner only."
       : !activeRoom ? "Pick a room first." : null,
     requiredRole: "owner",
+    requiredCapability: VERSE_CAPABILITY.ROOMS_MANAGE,
     source:   COMMAND_SOURCE.RECIPE,
     priority: 20,
     telemetryKey: "command.channel_hub.create_channel",
@@ -181,6 +183,7 @@ export function buildCommands(ctx) {
       payload:  { chatroomSlug: lower(activeRoom?.name), room: activeRoom },
       enabled:  isOwner,
       requiredRole: "owner",
+      requiredCapability: VERSE_CAPABILITY.ROOMS_MANAGE,
       source:   COMMAND_SOURCE.RECIPE,
       priority: 30,
       telemetryKey: "command.channel_hub.edit_room",
@@ -202,6 +205,7 @@ export function buildCommands(ctx) {
         },
         enabled:  isOwner,
         requiredRole: "owner",
+        requiredCapability: VERSE_CAPABILITY.ROOMS_MANAGE,
         source:   COMMAND_SOURCE.RECIPE,
         priority: 40,
         telemetryKey: "command.channel_hub.edit_channel",
@@ -224,6 +228,7 @@ export function buildCommands(ctx) {
     payload:  {},
     enabled:  isOwner,
     requiredRole: "owner",
+    requiredCapability: VERSE_CAPABILITY.ACCESS_MANAGE,
     badge:    pendingAccess > 0 ? pendingAccess : null,
     source:   COMMAND_SOURCE.RECIPE,
     priority: 50,
@@ -248,6 +253,7 @@ export function buildCommands(ctx) {
       payload:  {},
       enabled:  isOwner,
       requiredRole: "owner",
+      requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,
       source:   COMMAND_SOURCE.RECIPE,
       priority: 10,
       telemetryKey: "command.channel_hub.design_customize",
@@ -261,6 +267,7 @@ export function buildCommands(ctx) {
       payload:  {},
       enabled:  isOwner,
       requiredRole: "owner",
+      requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,
       source:   COMMAND_SOURCE.RECIPE,
       priority: 20,
       telemetryKey: "command.channel_hub.design_reset",
@@ -277,6 +284,7 @@ export function buildCommands(ctx) {
     payload:  {},
     enabled:  isOwner,
     requiredRole: "owner",
+    requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,
     source:   COMMAND_SOURCE.RECIPE,
     priority: 10,
     telemetryKey: "command.channel_hub.setup_checklist",
@@ -301,8 +309,8 @@ export function buildCommands(ctx) {
       label:    "View channel activity",
       group:    GROUP_KEYS.STATS,
       keywords: ["stats", "activity", "channel", "metrics"],
-      intent:   "OPEN_VERSE_STATS_SHEET",
-      payload:  { feature: "channel_stats", channelId: activeChannelId },
+      intent:   "OPEN_COMMAND_PANEL",
+      payload:   { initialSection: "analytics" },
       enabled:  activeChannelId != null && (isOwner || isMod),
       disabledReason: activeChannelId == null
         ? "Pick a channel first."
@@ -318,8 +326,8 @@ export function buildCommands(ctx) {
       label:    "View Verse activity overview",
       group:    GROUP_KEYS.STATS,
       keywords: ["stats", "verse", "overview", "metrics"],
-      intent:   "OPEN_VERSE_STATS_SHEET",
-      payload:  { feature: "verse_stats" },
+      intent:   "OPEN_COMMAND_PANEL",
+      payload:   { initialSection: "analytics" },
       enabled:  isOwner || isMod,
       disabledReason: (!isOwner && !isMod) ? "Owners and mods only." : null,
       status:   COMMAND_STATUS.LIVE,
@@ -339,10 +347,11 @@ export function buildCommands(ctx) {
       label:    "Open moderation queue",
       group:    GROUP_KEYS.MODERATION,
       keywords: ["moderation", "queue", "reports"],
-      intent:   "OPEN_MODERATION_QUEUE_SHEET",
-      payload:  { feature: "moderation_queue" },
+      intent:   "OPEN_COMMAND_PANEL",
+      payload:   { initialSection: "moderation" },
       enabled:  isOwner || isMod,
       requiredRole: "mod",
+      requiredCapability: VERSE_CAPABILITY.MODERATION_REVIEW,
       status:   moderationAvailable ? COMMAND_STATUS.LIVE : COMMAND_STATUS.DEGRADED,
       badge,
       description: moderationAvailable
@@ -357,10 +366,11 @@ export function buildCommands(ctx) {
       label:    "Review restricted channels",
       group:    GROUP_KEYS.MODERATION,
       keywords: ["restricted", "private", "channels", "audit"],
-      intent:   "OPEN_RESTRICTED_CHANNELS_SHEET",
-      payload:  { feature: "restricted_channels" },
+      intent:   "OPEN_COMMAND_PANEL",
+      payload:   { initialSection: "moderation" },
       enabled:  isOwner,
       requiredRole: "owner",
+      requiredCapability: VERSE_CAPABILITY.ROOMS_MANAGE,
       status:   COMMAND_STATUS.LIVE,
       description: "Lists channels with non-public read/write policy.",
       source:   COMMAND_SOURCE.RECIPE,
@@ -370,23 +380,11 @@ export function buildCommands(ctx) {
   }
 
   if (capabilities.support !== false) {
-    out.push({
-      id:       "support:status",
-      label:    supportState.healthy
-        ? "Open support status"
-        : `Open support status (${supportState.label})`,
-      group:    GROUP_KEYS.SUPPORT,
-      keywords: ["support", "status", "health"],
-      intent:   "OPEN_SUPPORT_STATUS_SHEET",
-      payload:  { feature: "support_status" },
-      enabled:  true,
-      status:   supportState.healthy ? COMMAND_STATUS.LIVE : COMMAND_STATUS.DEGRADED,
-      badge:    supportState.healthy ? null : "!",
-      description: "Live view of manifest supportState (chat / presence).",
-      source:   COMMAND_SOURCE.RECIPE,
-      priority: 10,
-      telemetryKey: "command.channel_hub.support_status",
-    });
+    // SHEET ELIMINATION — REMOVED. `support` is `not_applicable` in all
+    // seven recipes by declaration, so this row was emitted in none of the
+    // 194 frozen cases, and its destination sheet is deleted. Leaving the
+    // definition behind would be the registered-but-unreachable defect
+    // Phase 0a found, pointed at a handler that no longer exists.
   }
 
   out.push({
@@ -394,10 +392,11 @@ export function buildCommands(ctx) {
     label:    "Open recipe diagnostics",
     group:    GROUP_KEYS.DIAGNOSTICS,
     keywords: ["diagnostics", "recipe", "debug"],
-    intent:   "OPEN_RECIPE_DIAGNOSTICS_SHEET",
-    payload:  { feature: "recipe_diagnostics" },
+    intent:   "OPEN_COMMAND_PANEL",
+    payload:   { initialSection: "diagnostics" },
     enabled:  isOwner,
     requiredRole: "owner",
+    requiredCapability: VERSE_CAPABILITY.DIAGNOSTICS_VIEW,
     status:   COMMAND_STATUS.LIVE,
     description: "Read-only snapshot of client recipe runtime (no secrets).",
     source:   COMMAND_SOURCE.RECIPE,
@@ -412,10 +411,11 @@ export function buildCommands(ctx) {
     label:    "Open audit history",
     group:    GROUP_KEYS.DIAGNOSTICS,
     keywords: ["audit", "history", "events", "trail"],
-    intent:   "OPEN_AUDIT_HISTORY_SHEET",
-    payload:  { feature: "audit_history" },
+    intent:   "OPEN_COMMAND_PANEL",
+    payload:   { initialSection: "diagnostics" },
     enabled:  isOwner,
     requiredRole: "owner",
+    requiredCapability: VERSE_CAPABILITY.DIAGNOSTICS_VIEW,
     status:   COMMAND_STATUS.LIVE,
     description: "Recent verse-scoped audit events (moderation actions + more).",
     source:   COMMAND_SOURCE.RECIPE,

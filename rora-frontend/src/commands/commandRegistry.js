@@ -32,10 +32,7 @@ import {
   filterByCapabilities,
 } from "./commandNormalize.js";
 import { mergeGroupConfig } from "./commandGroups.js";
-
-function lower(value) {
-  return String(value || "").trim().toLowerCase();
-}
+import { resolveActorCapabilities, resolveVerseActor } from "./verseAuthority.js";
 
 function resolveActiveRoom({ verseRooms, routeState }) {
   if (!Array.isArray(verseRooms)) return null;
@@ -103,7 +100,25 @@ function buildPanelContext(input) {
   const recipeState = input?.recipeState || null;
   const liveRecipeState = input?.recipeLiveContext || input?.liveRecipeState || null;
   const verseRooms  = Array.isArray(input?.verseRooms) ? input.verseRooms : [];
-  const role        = lower(input?.role);
+
+  // PHASE 1 — the panel's authority is now an ACTOR, not a role string.
+  //
+  // `role` alone could not express the two facts every backend actually checks:
+  // whether this viewer is the canonical owner (`verses.owner_user_id`), and
+  // whether they hold an ACTIVE membership row. An owner whose membership row
+  // drifted therefore lost their own panel, and an active membership was assumed
+  // wherever a role string existed. Both are supplied here and resolved once.
+  const actor = resolveVerseActor({
+    viewerUserId: input?.viewerUserId ?? null,
+    ownerUserId:  input?.ownerUserId ?? null,
+    membership:   input?.membership ?? null,
+    role:         input?.role ?? null,
+    customRoles:  input?.customRoles
+      ?? rawPayload?.verse?.governance?.roles
+      ?? manifest?.runtime?.governance?.roles
+      ?? null,
+  });
+  const role = actor.role;
 
   const activeRoom    = resolveActiveRoom({ verseRooms, routeState });
   const activeChannel = resolveActiveChannel({ routeState, activeRoom });
@@ -125,6 +140,8 @@ function buildPanelContext(input) {
     setupProgress: liveRecipeState?.setupProgress || null,
     verseRooms,
     role,
+    actor,
+    actorCapabilities: resolveActorCapabilities(actor),
     recipeKey,
     // `archetype` kept for back-compat (archetypeCommands reads it);
     // `archetypeKey` is the §6 alias.
@@ -207,7 +224,7 @@ export function getVerseCommands(input) {
   const groupCfg  = mergeGroupConfig(input?.manifest?.runtime?.commandPanel?.groups);
 
   const visible       = filterVisibleCommands(collected);
-  const roleFiltered  = filterByRole(visible, ctx.role);
+  const roleFiltered  = filterByRole(visible, ctx.actor);
   const capFiltered   = filterByCapabilities(roleFiltered, ctx.capabilities);
   const deduped       = dedupeCommands(capFiltered);
   return sortCommands(deduped, groupCfg);

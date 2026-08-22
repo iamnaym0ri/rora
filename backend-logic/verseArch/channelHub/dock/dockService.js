@@ -3,7 +3,7 @@ import { getRolloutFlags } from "../../configCore/rolloutFlags.js";
 import {
   ChannelHubChatAuthorityError,
   CHAT_AUTHORITY_CODES,
-  channelPolicyAllows,
+  resolveChannelPostingRestriction,
   evaluateChannelHubReadCandidates,
   selectVerseBoundSubaccountIds,
 } from "../../services/channelHubChatAuthority.js";
@@ -93,13 +93,35 @@ function mapAuthorityError(error) {
   );
 }
 
-function buildPostingState(channel, role) {
-  return channelPolicyAllows({
-    action: "write",
-    policy: channel.write_policy,
-    postingMode: channel.posting_mode,
-    role,
-  }) ? "enabled" : "read_only";
+// PHASE 7.1 §7.2 — asks the AUTHORITY, not the policy helper.
+//
+// Phase 6 §I1: this function used to call `channelPolicyAllows` directly, so it
+// saw the channel's policy and the actor's role and nothing else. A muted member
+// got `enabled`, typed, sent, and received a 403. The mute, the role-scoped chat
+// restriction and slow mode are all invisible to a policy check; they are all
+// visible to `resolveChannelPostingState`, which mirrors the write path.
+//
+// Every argument is already loaded by the caller's authority evaluation, so this
+// is the same number of database reads it was before: zero.
+// PHASE 7.2 §5.3 — and it now returns the REASON beside the state. See the
+// identical note in `wallSummaryService`: same call, same zero reads, one more
+// field, and a fourth restriction added at the write path arrives here for free.
+function buildPostingState(channel, role, { membership = null, isOwner = false, verse = null } = {}) {
+  return resolveChannelPostingRestriction({ channel, role, isOwner, membership, verse });
+}
+
+/** The composer fields. Optional members are omitted, never nulled — see the wall service. */
+function posting(channel, authority) {
+  const state = buildPostingState(channel, authority.role, {
+    membership: authority.membership,
+    isOwner: authority.isOwner,
+    verse: authority.verse,
+  });
+  return {
+    postingState: state.postingState,
+    ...(state.restriction ? { postingRestriction: state.restriction } : {}),
+    ...(state.restrictedUntil ? { postingRestrictedUntil: state.restrictedUntil } : {}),
+  };
 }
 
 function buildPresence({
@@ -390,7 +412,7 @@ export function makeChannelHubDockService({
             ? { topic: boundedText(channel.topic, 500) }
             : {}),
           readPolicy: String(channel.read_policy),
-          postingState: buildPostingState(channel, authority.role),
+          ...posting(channel, authority),
         },
         unreadCount: Math.min(
           Math.max(0, Number(unreadCountRaw) || 0),

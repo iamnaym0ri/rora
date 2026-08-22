@@ -112,9 +112,15 @@ assert("[role] member: open-sets enabled", member["showcase:open-sets"].enabled 
 assert("[role] member: open-materials enabled", member["showcase:open-materials"].enabled === true);
 assert("[role] member: share-wall enabled", member["showcase:share-wall"].enabled === true);
 
-assert("[role] visitor: new-work disabled", visitor["showcase:new-work"].enabled === false);
-assert("[role] visitor: add-material disabled", visitor["showcase:add-material"].enabled === false);
-assert("[role] visitor: view-setup disabled", visitor["showcase:view-setup"].enabled === false);
+// PHASE 1 (Command Panel V2) — CORRECTED, and to a STRONGER property. These
+// asserted "disabled for visitor". A row a visitor could not run is now removed
+// rather than dimmed: the panel educates INSIDERS, and publishing the Verse's
+// operational surface to an outsider is not education. The lanes and share rows
+// below are ungated and stay enabled, so the visitor's transparent surface is
+// unchanged.
+assert("[role] visitor: new-work ABSENT", visitor["showcase:new-work"] === undefined);
+assert("[role] visitor: add-material ABSENT", visitor["showcase:add-material"] === undefined);
+assert("[role] visitor: view-setup ABSENT", visitor["showcase:view-setup"] === undefined);
 assert("[role] visitor: open/share commands enabled",
   visitor["showcase:open-works"].enabled === true
   && visitor["showcase:open-sets"].enabled === true
@@ -137,8 +143,19 @@ assert("[block] handles all seven wired actions",
 assert("[block] add-material reuses the Command Panel Resources create flow",
   blockSrc.includes("const openAddMaterial") && blockSrc.includes('resourceAction: "create"')
   && /case "add-material":\s*openAddMaterial/.test(blockSrc));
+// PHASE 0 CORRECTION. The bridge no longer builds a bare `new CustomEvent(...)`
+// inline: it goes through `dispatchRuntimeWindowAction`, which attaches an
+// acknowledgement slot and lets the caller learn whether a MOUNTED listener
+// actually took the action. The event name and the behaviour are unchanged; the
+// old assertion matched the construction, not the contract, so a strict
+// improvement read as a broken runtime — the same failure mode the Phase 0a
+// report diagnosed for Showcase (§G1). It now asserts the event name AND that
+// the arm reports an unmounted runtime instead of swallowing the command.
 assert("[nav] forwards SHOWCASE_RUNTIME_ACTION → rora:showcase-action",
-  navSrc.includes('case "SHOWCASE_RUNTIME_ACTION"') && navSrc.includes('new CustomEvent("rora:showcase-action"'));
+  navSrc.includes('case "SHOWCASE_RUNTIME_ACTION"')
+  && navSrc.includes('dispatchRuntimeWindowAction("rora:showcase-action"'));
+assert("[nav] an unmounted wall is reported, not swallowed",
+  navSrc.includes("COMMAND_REASON.RUNTIME_NOT_MOUNTED"));
 
 // ── Phase 5 focusPostId hardening (regression guards for two live bugs) ──────
 // BUG-1: verseNav's global focusPostId handler dispatched the generic aesthetic

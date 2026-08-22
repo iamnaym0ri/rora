@@ -49,6 +49,13 @@ import {
 import { buildEventInstanceContext } from "../../roraArch/services/eventInstanceContext.js";
 import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";
 import { recordOwnerAuditEvent } from "../controlPlane/ownerAuditService.js";
+// PHASE 5b.1 — content lifecycle observation. Best-effort, never awaited into a
+// failure: a telemetry write must never break a member's contribution.
+import {
+  CONTENT_CHANGE,
+  CONTENT_KIND,
+  observeContentChange,
+} from "../operationalTelemetry/contentEventEmitter.js";
 import { getOpenHoursGAState } from "../openHoursGA/openHoursGAService.js";
 import { removeOpenHoursCadenceResourceLinks } from "../resources/verseResourceService.js";
 
@@ -79,12 +86,45 @@ async function loadInstance({ verseId, userId = null }) {
     userId ? model.getActiveMembership({ verseId, userId }).catch(() => null) : Promise.resolve(null),
   ]);
   const instanceContext = buildInstanceContext({ verseRow, recipeInstance, membership, userId });
-  return { ok: true, verseRow, recipeInstance, recipeInstanceId: recipeInstance?.id || null, membership, instanceContext };
+  // PHASE 6 — the Verse's custom-role definitions travel with the instance so
+  // the recipe policy can honour a custom role holding `verse.recipe.configure`.
+  return { ok: true, verseRow, recipeInstance, recipeInstanceId: recipeInstance?.id || null, membership,
+    customRoles: verseRow.governance?.roles ?? null, instanceContext };
 }
 
 // ─── Event hook (instance-native, owner-audit sink) ──────────────────────────
 
+// A cadence is not only a schedule. It carries `name` and
+// `prompt_template_text` — host-authored text that every ritual it opens
+// republishes — which is exactly why `verseModerationService` has had a
+// `cadence` moderation target since Hybrid Club Phase 5. Pause, resume, skip
+// and force-open change WHEN it runs, not WHAT it says, so they are not
+// observed; only the two events that can change the text are.
+const CADENCE_CONTENT_CHANGE = Object.freeze({
+  [CADENCE_EVENTS.CADENCE_CREATED]: CONTENT_CHANGE.CREATED,
+  [CADENCE_EVENTS.CADENCE_UPDATED]: CONTENT_CHANGE.UPDATED,
+});
+
 async function emitCadenceEvent({ event, verseId, instanceContext, actorUserId = null, actorSubaccountId = null, cadenceId = null, promptId = null, extra = {} }) {
+  // PHASE 5b.1 — content lifecycle observation, on this module's ONE existing
+  // audit seam. Guarded and fire-and-forget: the seam is `await`ed by every
+  // caller, so an escaping throw would fail an operation that already succeeded.
+  try {
+    const contentChange = CADENCE_CONTENT_CHANGE[event];
+    if (contentChange && cadenceId) {
+      observeContentChange({
+        verseId,
+        contentKind: CONTENT_KIND.CADENCE,
+        contentId: String(cadenceId),
+        change: contentChange,
+        actorUserId,
+        actorSubaccountId,
+        recipeInstanceId: instanceContext?.recipeInstanceId || null,
+      });
+    }
+  } catch (err) {
+    logger.warn({ err, verseId, event }, "content event emission threw (non-fatal)");
+  }
   const payload = buildCadenceEventPayload({ event, instance: instanceContext || {}, cadenceId, promptId, actorSubaccountId, actorUserId, extra });
   try {
     await recordOwnerAuditEvent({
@@ -201,7 +241,7 @@ export async function getThisWeekSchedule({ verseId, recipeInstanceId = null, no
 export async function createCadence({ verseId, userId, recipeInstanceId = null, config = {}, openFirstRitual = true }) {
   const instance = await loadInstance({ verseId, userId });
   if (!instance.ok) return instance;
-  if (!canManageCadence(instance.membership)) return fail("FORBIDDEN", "owner or cohost role required to set a cadence", 403);
+  if (!canManageCadence(instance.membership, instance.customRoles)) return fail("FORBIDDEN", "owner or cohost role required to set a cadence", 403);
 
   const valid = validateCadenceConfig(config);
   if (!valid.ok) return fail(valid.code, valid.error, 422);
@@ -275,7 +315,7 @@ export async function createCadence({ verseId, userId, recipeInstanceId = null, 
 export async function updateCadence({ verseId, userId, cadenceId, patch = {} }) {
   const instance = await loadInstance({ verseId, userId });
   if (!instance.ok) return instance;
-  if (!canManageCadence(instance.membership)) return fail("FORBIDDEN", "owner or cohost role required", 403);
+  if (!canManageCadence(instance.membership, instance.customRoles)) return fail("FORBIDDEN", "owner or cohost role required", 403);
   const cadence = await model.getCadenceById({ cadenceId, verseId });
   if (!cadence) return fail("CADENCE_NOT_FOUND", "cadence not found in this verse", 404);
 
@@ -320,7 +360,7 @@ export async function updateCadence({ verseId, userId, cadenceId, patch = {} }) 
 export async function pauseCadence({ verseId, userId, cadenceId }) {
   const instance = await loadInstance({ verseId, userId });
   if (!instance.ok) return instance;
-  if (!canManageCadence(instance.membership)) return fail("FORBIDDEN", "owner or cohost role required", 403);
+  if (!canManageCadence(instance.membership, instance.customRoles)) return fail("FORBIDDEN", "owner or cohost role required", 403);
   const cadence = await model.getCadenceById({ cadenceId, verseId });
   if (!cadence) return fail("CADENCE_NOT_FOUND", "cadence not found in this verse", 404);
   const updated = await model.updateCadenceRow({ cadenceId, verseId, patch: { status: "paused", paused_at: new Date().toISOString(), next_run_at: null } });
@@ -332,7 +372,7 @@ export async function pauseCadence({ verseId, userId, cadenceId }) {
 export async function resumeCadence({ verseId, userId, cadenceId }) {
   const instance = await loadInstance({ verseId, userId });
   if (!instance.ok) return instance;
-  if (!canManageCadence(instance.membership)) return fail("FORBIDDEN", "owner or cohost role required", 403);
+  if (!canManageCadence(instance.membership, instance.customRoles)) return fail("FORBIDDEN", "owner or cohost role required", 403);
   const cadence = await model.getCadenceById({ cadenceId, verseId });
   if (!cadence) return fail("CADENCE_NOT_FOUND", "cadence not found in this verse", 404);
   const nextRunMs = computeNextRunAt({ recurrenceKind: cadence.recurrence_kind, openTime: cadence.open_time, timezone: cadence.timezone, daysOfWeek: cadence.days_of_week, afterMs: Date.now() });
@@ -345,7 +385,7 @@ export async function resumeCadence({ verseId, userId, cadenceId }) {
 export async function skipNextCadence({ verseId, userId, cadenceId }) {
   const instance = await loadInstance({ verseId, userId });
   if (!instance.ok) return instance;
-  if (!canManageCadence(instance.membership)) return fail("FORBIDDEN", "owner or cohost role required", 403);
+  if (!canManageCadence(instance.membership, instance.customRoles)) return fail("FORBIDDEN", "owner or cohost role required", 403);
   const cadence = await model.getCadenceById({ cadenceId, verseId });
   if (!cadence) return fail("CADENCE_NOT_FOUND", "cadence not found in this verse", 404);
   if (cadence.status !== "active") return fail("CADENCE_NOT_ACTIVE", "only an active cadence can skip", 409);
@@ -366,7 +406,7 @@ export async function skipNextCadence({ verseId, userId, cadenceId }) {
 export async function forceOpenCadence({ verseId, userId, cadenceId }) {
   const instance = await loadInstance({ verseId, userId });
   if (!instance.ok) return instance;
-  if (!canManageCadence(instance.membership)) return fail("FORBIDDEN", "owner or cohost role required", 403);
+  if (!canManageCadence(instance.membership, instance.customRoles)) return fail("FORBIDDEN", "owner or cohost role required", 403);
   const cadence = await model.getCadenceById({ cadenceId, verseId });
   if (!cadence) return fail("CADENCE_NOT_FOUND", "cadence not found in this verse", 404);
 
@@ -484,7 +524,7 @@ export async function closeDueRitualPrompts({ now = Date.now(), limit = 200, ver
 export async function getOpenHoursTodayState({ verseId, userId = null, now = Date.now(), heal = true }) {
   const instance = await loadInstance({ verseId, userId });
   if (!instance.ok) return instance;
-  const { recipeInstanceId, membership, instanceContext } = instance;
+  const { recipeInstanceId, membership, customRoles, instanceContext } = instance;
 
   if (heal) {
     await closeDueRitualPrompts({ now, verseId }).catch(() => {});
@@ -550,7 +590,7 @@ export async function getOpenHoursTodayState({ verseId, userId = null, now = Dat
       subaccountId: membership?.subaccount_id ?? null,
       role: membership?.role || null,
       isMember: !!membership,
-      canManageCadence: canManageCadence(membership),
+      canManageCadence: canManageCadence(membership, customRoles),
       canRespond: canRespondToRitual(membership),
     },
     cadence: cadence

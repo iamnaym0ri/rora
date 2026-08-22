@@ -22,6 +22,17 @@ import { logger } from "../../shared/logger.js";
 import * as verseModel from "../verseModel.js";
 import { getActiveRecipeInstanceForVerse } from "./recipeInstanceService.js";
 import { buildAnalyticsInstanceContext } from "../../roraArch/services/analyticsInstanceContext.js";
+// H15 — the three-state value rule, authored in Phase 0. `toLegacyEnvelope`
+// keeps the `{ available, value }` shape every existing reader consumes while
+// making `available` finally tell the truth, and carries `state` + `reason`
+// alongside for readers that want the distinction.
+import {
+  VALUE_REASON,
+  notApplicableValue,
+  okValue,
+  toLegacyEnvelope,
+  unavailableValue,
+} from "../../roraArch/contracts/valueState.js";
 
 const MISSING_TABLE_CODES = new Set(["42P01", "PGRST205"]);
 
@@ -53,14 +64,14 @@ async function countTable({ table, verseField = "verse_id", verseId, sinceIso = 
     }
     const { count, error } = await q;
     if (error) {
-      if (isMissingTable(error)) return { available: false, value: 0 };
+      if (isMissingTable(error)) return toLegacyEnvelope(unavailableValue(VALUE_REASON.BACKEND_MISSING));
       logger.warn({ err: error, table, verseId }, "countTable failed");
-      return { available: true, value: 0, error: "read_failed" };
+      return toLegacyEnvelope(unavailableValue(VALUE_REASON.READ_FAILED));
     }
-    return { available: true, value: Number(count || 0) };
+    return toLegacyEnvelope(okValue(count || 0));
   } catch (err) {
     logger.warn({ err, table, verseId }, "countTable threw");
-    return { available: true, value: 0, error: "read_failed" };
+    return toLegacyEnvelope(unavailableValue(VALUE_REASON.READ_FAILED));
   }
 }
 
@@ -98,7 +109,7 @@ async function resolveVerseChatScope(verseId) {
 
 // Phase 6 — count messages by room ids (never verse_chat_messages.verse_id).
 async function countMessagesByRooms({ roomIds, sinceIso }) {
-  if (!Array.isArray(roomIds) || roomIds.length === 0) return { available: true, value: 0 };
+  if (!Array.isArray(roomIds) || roomIds.length === 0) return toLegacyEnvelope(okValue(0));
   try {
     let q = supabase
       .from("verse_chat_messages")
@@ -107,20 +118,20 @@ async function countMessagesByRooms({ roomIds, sinceIso }) {
     if (sinceIso) q = q.gte("created_at", sinceIso);
     const { count, error } = await q;
     if (error) {
-      if (isMissingTable(error)) return { available: false, value: 0 };
+      if (isMissingTable(error)) return toLegacyEnvelope(unavailableValue(VALUE_REASON.BACKEND_MISSING));
       logger.warn({ err: error, roomIds: roomIds.length }, "countMessagesByRooms failed");
-      return { available: true, value: 0, error: "read_failed" };
+      return toLegacyEnvelope(unavailableValue(VALUE_REASON.READ_FAILED));
     }
-    return { available: true, value: Number(count || 0) };
+    return toLegacyEnvelope(okValue(count || 0));
   } catch (err) {
     logger.warn({ err }, "countMessagesByRooms threw");
-    return { available: true, value: 0, error: "read_failed" };
+    return toLegacyEnvelope(unavailableValue(VALUE_REASON.READ_FAILED));
   }
 }
 
 // Phase 6 — distinct senders counted via room join (never verse_id).
 async function distinctSenderCountByRooms({ roomIds, sinceIso }) {
-  if (!Array.isArray(roomIds) || roomIds.length === 0) return { available: true, value: 0 };
+  if (!Array.isArray(roomIds) || roomIds.length === 0) return toLegacyEnvelope(okValue(0));
   try {
     let q = supabase
       .from("verse_chat_messages")
@@ -129,18 +140,18 @@ async function distinctSenderCountByRooms({ roomIds, sinceIso }) {
     if (sinceIso) q = q.gte("created_at", sinceIso);
     const { data, error } = await q;
     if (error) {
-      if (isMissingTable(error)) return { available: false, value: 0 };
+      if (isMissingTable(error)) return toLegacyEnvelope(unavailableValue(VALUE_REASON.BACKEND_MISSING));
       logger.warn({ err: error, roomIds: roomIds.length }, "distinctSenderCountByRooms failed");
-      return { available: true, value: 0, error: "read_failed" };
+      return toLegacyEnvelope(unavailableValue(VALUE_REASON.READ_FAILED));
     }
     const set = new Set();
     for (const row of data || []) {
       if (row?.sender_subaccount_id != null) set.add(String(row.sender_subaccount_id));
     }
-    return { available: true, value: set.size };
+    return toLegacyEnvelope(okValue(set.size));
   } catch (err) {
     logger.warn({ err }, "distinctSenderCountByRooms threw");
-    return { available: true, value: 0, error: "read_failed" };
+    return toLegacyEnvelope(unavailableValue(VALUE_REASON.READ_FAILED));
   }
 }
 
@@ -149,7 +160,7 @@ async function distinctSenderCountByRooms({ roomIds, sinceIso }) {
 // yet recipe-stamped this returns 0 honestly (the room-scoped count is the
 // instance metric of record).
 async function countMessagesByRecipeInstance({ recipeInstanceId, sinceIso }) {
-  if (!recipeInstanceId) return { available: false, value: 0, reason: "no recipe instance" };
+  if (!recipeInstanceId) return toLegacyEnvelope(notApplicableValue(VALUE_REASON.NO_SUCH_ENTITY));
   try {
     let q = supabase
       .from("verse_chat_messages")
@@ -158,14 +169,14 @@ async function countMessagesByRecipeInstance({ recipeInstanceId, sinceIso }) {
     if (sinceIso) q = q.gte("created_at", sinceIso);
     const { count, error } = await q;
     if (error) {
-      if (isMissingTable(error)) return { available: false, value: 0 };
+      if (isMissingTable(error)) return toLegacyEnvelope(unavailableValue(VALUE_REASON.BACKEND_MISSING));
       logger.warn({ err: error, recipeInstanceId }, "countMessagesByRecipeInstance failed");
-      return { available: true, value: 0, error: "read_failed" };
+      return toLegacyEnvelope(unavailableValue(VALUE_REASON.READ_FAILED));
     }
-    return { available: true, value: Number(count || 0) };
+    return toLegacyEnvelope(okValue(count || 0));
   } catch (err) {
     logger.warn({ err, recipeInstanceId }, "countMessagesByRecipeInstance threw");
-    return { available: true, value: 0, error: "read_failed" };
+    return toLegacyEnvelope(unavailableValue(VALUE_REASON.READ_FAILED));
   }
 }
 
@@ -201,8 +212,8 @@ export async function getVerseAnalyticsSummary({ verseId, window = "7d" }) {
   const scope = await resolveVerseChatScope(verseId);
   const roomIds = scope.roomRows.map((r) => Number(r.id)).filter(Boolean);
   const channelCount = scope.channelsAvailable
-    ? { available: true, value: scope.channelRows.length }
-    : { available: false, value: 0 };
+    ? toLegacyEnvelope(okValue(scope.channelRows.length))
+    : toLegacyEnvelope(unavailableValue(VALUE_REASON.READ_FAILED));
 
   const instance = await loadAnalyticsInstanceContext({
     verseId,
@@ -223,9 +234,15 @@ export async function getVerseAnalyticsSummary({ verseId, window = "7d" }) {
 
   // Honest message availability: if the rooms table itself was unreadable we
   // cannot attribute messages to the verse — say so rather than fake a zero.
+  //
+  // H15 — this used to flip `available` alone, leaving `state: "ok"` and a
+  // stale `value` behind it. Replacing the whole envelope keeps the invariant
+  // the rule exists to enforce: a value field is legal only in `ok`.
+  let messagesOut = messages;
+  let activeSendersOut = activeSenders;
   if (!scope.roomsAvailable) {
-    messages.available = false;
-    activeSenders.available = false;
+    messagesOut = toLegacyEnvelope(unavailableValue(VALUE_REASON.READ_FAILED));
+    activeSendersOut = toLegacyEnvelope(unavailableValue(VALUE_REASON.READ_FAILED));
   }
 
   return {
@@ -234,8 +251,8 @@ export async function getVerseAnalyticsSummary({ verseId, window = "7d" }) {
     window_start: sinceIso,
     instance: instance || null,
     metrics: {
-      messages,
-      active_senders: activeSenders,
+      messages: messagesOut,
+      active_senders: activeSendersOut,
       recipe_messages: recipeMessages,
       channels: channelCount,
       pins,
@@ -265,25 +282,25 @@ export async function getChannelAnalyticsSummary({ verseId, channelId, window = 
     const { data, count, error } = await q;
     if (error) {
       if (isMissingTable(error)) {
-        messages = { available: false, value: 0 };
-        activeSenders = { available: false, value: 0 };
+        messages = toLegacyEnvelope(unavailableValue(VALUE_REASON.BACKEND_MISSING));
+        activeSenders = toLegacyEnvelope(unavailableValue(VALUE_REASON.BACKEND_MISSING));
       } else {
         logger.warn({ err: error, verseId, channelId }, "channel messages count failed");
-        messages = { available: true, value: 0, error: "read_failed" };
-        activeSenders = { available: true, value: 0, error: "read_failed" };
+        messages = toLegacyEnvelope(unavailableValue(VALUE_REASON.READ_FAILED));
+        activeSenders = toLegacyEnvelope(unavailableValue(VALUE_REASON.READ_FAILED));
       }
     } else {
-      messages = { available: true, value: Number(count || 0) };
+      messages = toLegacyEnvelope(okValue(count || 0));
       const set = new Set();
       for (const row of data || []) {
         if (row?.sender_subaccount_id != null) set.add(String(row.sender_subaccount_id));
       }
-      activeSenders = { available: true, value: set.size };
+      activeSenders = toLegacyEnvelope(okValue(set.size));
     }
   } catch (err) {
     logger.warn({ err, verseId, channelId }, "channel summary threw");
-    messages = { available: true, value: 0, error: "read_failed" };
-    activeSenders = { available: true, value: 0, error: "read_failed" };
+    messages = toLegacyEnvelope(unavailableValue(VALUE_REASON.READ_FAILED));
+    activeSenders = toLegacyEnvelope(unavailableValue(VALUE_REASON.READ_FAILED));
   }
 
   const pins = await countTable({

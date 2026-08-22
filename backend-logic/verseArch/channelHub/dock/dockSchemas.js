@@ -53,6 +53,11 @@ export const channelHubDockProjectionSchema = z.object({
     topic: boundedText(500).optional(),
     readPolicy: z.enum(["members", "mod", "owner"]),
     postingState: z.enum(["enabled", "read_only"]),
+    // PHASE 7.2 §5.3 — the same additive pair as the wall contract. The dock is
+    // the surface a member is looking at WHILE the composer is disabled, so if
+    // either of the two had to name the restriction it is this one.
+    postingRestriction: z.enum(["channel_policy", "muted", "role_cannot_post"]).optional(),
+    postingRestrictedUntil: isoTimestamp.optional(),
   }).strict(),
   unreadCount: z.number().int().min(0).max(CHANNEL_HUB_DOCK_LIMITS.MAX_UNREAD_COUNT),
   presence: z.object({

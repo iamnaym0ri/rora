@@ -186,11 +186,17 @@ assert("[role] member: lanes + share enabled",
     .every((k) => member[`discovery-loop:${k}`].enabled === true));
 
 // visitor — only lanes + share enabled
-assert("[role] visitor: new-media-post disabled", visitor["discovery-loop:new-media-post"].enabled === false);
-assert("[role] visitor: feature-media disabled", visitor["discovery-loop:feature-media"].enabled === false);
-assert("[role] visitor: open-media-library disabled (member+)", visitor["discovery-loop:open-media-library"].enabled === false);
-assert("[role] visitor: view-setup disabled", visitor["discovery-loop:view-setup"].enabled === false);
-assert("[role] visitor: import-starter-kit disabled", visitor["discovery-loop:import-starter-kit"].enabled === false);
+// PHASE 1 (Command Panel V2) — CORRECTED, and to a STRONGER property. These
+// asserted "disabled for visitor". A row a visitor could not run is now removed
+// rather than dimmed: the panel educates INSIDERS, and publishing the Verse's
+// operational surface to an outsider is not education. The lanes and share rows
+// below are ungated and stay enabled, so the visitor's transparent surface is
+// unchanged.
+assert("[role] visitor: new-media-post ABSENT", visitor["discovery-loop:new-media-post"] === undefined);
+assert("[role] visitor: feature-media ABSENT", visitor["discovery-loop:feature-media"] === undefined);
+assert("[role] visitor: open-media-library ABSENT (member+)", visitor["discovery-loop:open-media-library"] === undefined);
+assert("[role] visitor: view-setup ABSENT", visitor["discovery-loop:view-setup"] === undefined);
+assert("[role] visitor: import-starter-kit ABSENT", visitor["discovery-loop:import-starter-kit"] === undefined);
 assert("[role] visitor: transparent lanes + share enabled",
   ["open-discover", "open-featured", "open-fresh", "open-prompts", "open-signals", "share-loop"]
     .every((k) => visitor[`discovery-loop:${k}`].enabled === true));
@@ -212,13 +218,29 @@ assert("[block] listens for rora:discovery-loop-action", blockSrc.includes('wind
 assert("[block] cleans up the discovery-loop-action listener", blockSrc.includes('window.removeEventListener("rora:discovery-loop-action"'));
 assert("[block] handles all eleven wired actions",
   [...WIRED_ACTIONS].every((a) => blockSrc.includes(`case "${a}":`)));
-assert("[block] unknown actions no-op via a default case (switch ends with default: break)",
-  /case "import-starter-kit": importStarterKit\(\); break;\s*default: break;/.test(blockSrc));
+// PHASE 0 CORRECTION. Each recognised case now also calls `claim()` so the
+// dispatcher can tell "the loop took it" from "the loop is not mounted". The
+// property this asserts is unchanged and is now MORE important: the default arm
+// must still fall through WITHOUT claiming, because a mounted runtime that does
+// not implement an action has to read as unavailable rather than as success.
+assert("[block] unknown actions no-op via a default case that does NOT claim the action",
+  /case "import-starter-kit": importStarterKit\(\); claim\(\); break;\s*default: break;/.test(blockSrc));
 assert("[block] open-media-library + import-starter-kit reuse the Command Panel Resources flow",
   blockSrc.includes("const openMediaLibrary") && blockSrc.includes("const importStarterKit")
   && blockSrc.includes('resourceAction: "importPack"'));
+// PHASE 0 CORRECTION. The bridge no longer builds a bare `new CustomEvent(...)`
+// inline: it goes through `dispatchRuntimeWindowAction`, which attaches an
+// acknowledgement slot and lets the caller learn whether a MOUNTED listener
+// actually took the action. The event name and the behaviour are unchanged; the
+// old assertion matched the construction, not the contract, so a strict
+// improvement read as a broken runtime — the same failure mode the Phase 0a
+// report diagnosed for Showcase (§G1). It now asserts the event name AND that
+// the arm reports an unmounted runtime instead of swallowing the command.
 assert("[nav] forwards DISCOVERY_LOOP_RUNTIME_ACTION → rora:discovery-loop-action",
-  navSrc.includes('case "DISCOVERY_LOOP_RUNTIME_ACTION"') && navSrc.includes('new CustomEvent("rora:discovery-loop-action"'));
+  navSrc.includes('case "DISCOVERY_LOOP_RUNTIME_ACTION"')
+  && navSrc.includes('dispatchRuntimeWindowAction("rora:discovery-loop-action"'));
+assert("[nav] an unmounted loop is reported, not swallowed",
+  navSrc.includes("COMMAND_REASON.RUNTIME_NOT_MOUNTED"));
 
 // ── Feature / pin safety (source proof) ──────────────────────────────────────
 assert("[safety] feature-media only features the active + still-present post",

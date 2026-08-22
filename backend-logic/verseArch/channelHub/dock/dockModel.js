@@ -20,8 +20,15 @@ export function createChannelHubDockModel(
   return Object.freeze({
     async getVerse({ verseId }) {
       const { data, error } = await client
+        // PHASE 7.1 §7.2 — `governance` is here because the composer's posting
+        // state now consults the shared authority, and a custom role's bundle
+        // lives in `governance.roles`. Without it `resolveVerseActor` would see
+        // no custom roles, fall back to the built-in grade, and a member whose
+        // role omits `verse.chat.write` would keep getting an `enabled`
+        // composer — the exact defect this repair exists to close, silently
+        // half-fixed by a missing column.
         .from("verses")
-        .select("verse_id, owner_user_id, template_key, status, is_predefined")
+        .select("verse_id, owner_user_id, template_key, status, is_predefined, governance")
         .eq("verse_id", verseId)
         .maybeSingle();
       if (error) throw error;
@@ -30,8 +37,13 @@ export function createChannelHubDockModel(
 
     async getActiveMembership({ verseId, userId }) {
       const { data, error } = await client
+        // PHASE 7.1 §7.2 — `metadata` is here because the mute lives in
+        // `metadata.muted_until`. `resolveMuteState` reads a field that is not
+        // in the projection unless it is named, and an absent field parses as
+        // "not muted", so omitting it would make the repair pass every
+        // in-memory contract and change nothing in production.
         .from("verse_memberships")
-        .select("id, verse_id, user_id, role, subaccount_id, status")
+        .select("id, verse_id, user_id, role, subaccount_id, status, metadata")
         .eq("verse_id", verseId)
         .eq("user_id", userId)
         .eq("status", "active")

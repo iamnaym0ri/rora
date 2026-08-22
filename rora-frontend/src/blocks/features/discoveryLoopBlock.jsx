@@ -42,6 +42,7 @@ import DiscoveryLoopDetail from "./discovery-loop/DiscoveryLoopDetail.jsx";
 import DiscoveryLoopComposer from "./discovery-loop/DiscoveryLoopComposer.jsx";
 import "../../verse.css";
 import "../../verse-discovery-loop.css";
+import { acknowledgeRuntimeAction } from "../../commands/runtimeEventBridge.js";
 
 const UPDATE_ENDPOINT = "/verses/aesthetic/posts/update";
 const MANAGER_ROLES = new Set(["owner", "admin", "cohost", "co_host", "co-host", "host", "steward", "mod", "moderator", "curator"]);
@@ -790,21 +791,26 @@ export default function DiscoveryLoopBlock({ verseId: verseIdProp, ui = {}, data
   // `rora:discovery-loop-action` event. Each case maps to an existing safe path;
   // unknown actions no-op; the listener is cleaned up on unmount (no leak, no
   // duplicate after remount). No adaptive/personalization action is handled.
+  // Command Panel V2 — Phase 0. Acknowledge a command this runtime takes, so an
+  // unmounted runtime is reported as `unavailable` instead of swallowing the
+  // command. `claim()` sits inside each recognised case on purpose: an action
+  // this runtime does not implement must not be claimed.
   useEffect(() => {
     const handler = (e) => {
       const action = e?.detail?.action;
+      const claim = () => acknowledgeRuntimeAction(e, "DiscoveryLoopBlock");
       switch (action) {
-        case "new-media-post": openCompose(null); break;
-        case "open-discover": goToLane("discover"); break;
-        case "open-featured": goToLane("featured"); break;
-        case "open-fresh": goToLane("fresh"); break;
-        case "open-prompts": goToLane("prompt"); break;
-        case "open-signals": goToLane("signals"); break;
-        case "feature-media": featureActiveMedia(); break;
-        case "open-media-library": openMediaLibrary(); break;
-        case "view-setup": setView("setup"); setSetupDismissed(false); break;
-        case "share-loop": shareLoop(); break;
-        case "import-starter-kit": importStarterKit(); break;
+        case "new-media-post": openCompose(null); claim(); break;
+        case "open-discover": goToLane("discover"); claim(); break;
+        case "open-featured": goToLane("featured"); claim(); break;
+        case "open-fresh": goToLane("fresh"); claim(); break;
+        case "open-prompts": goToLane("prompt"); claim(); break;
+        case "open-signals": goToLane("signals"); claim(); break;
+        case "feature-media": featureActiveMedia(); claim(); break;
+        case "open-media-library": openMediaLibrary(); claim(); break;
+        case "view-setup": setView("setup"); setSetupDismissed(false); claim(); break;
+        case "share-loop": shareLoop(); claim(); break;
+        case "import-starter-kit": importStarterKit(); claim(); break;
         default: break;
       }
     };

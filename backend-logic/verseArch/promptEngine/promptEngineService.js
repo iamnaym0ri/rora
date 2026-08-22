@@ -39,6 +39,13 @@ import {
 import { buildEventInstanceContext } from "../../roraArch/services/eventInstanceContext.js";
 import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";
 import { recordOwnerAuditEvent } from "../controlPlane/ownerAuditService.js";
+// PHASE 5b.1 — content lifecycle observation. Best-effort, never awaited into a
+// failure: a telemetry write must never break a member's contribution.
+import {
+  CONTENT_CHANGE,
+  CONTENT_KIND,
+  observeContentChange,
+} from "../operationalTelemetry/contentEventEmitter.js";
 
 function fail(code, error, httpStatus = 400) {
   return { ok: false, code, error, httpStatus };
@@ -82,6 +89,9 @@ async function loadInstance({ verseId, userId = null }) {
     recipeInstance,
     recipeInstanceId: recipeInstance?.id || null,
     membership,
+    // PHASE 6 — the Verse's custom-role definitions travel with the instance so
+    // the recipe policy can honour a custom role holding `verse.recipe.configure`.
+    customRoles: verseRow.governance?.roles ?? null,
     instanceContext,
   };
 }
@@ -93,7 +103,57 @@ async function loadInstance({ verseId, userId = null }) {
 // canonical instance context in metadata. This avoids the predefined-only event
 // registry (which would reject these keys) and never writes aesthetic_club
 // identity. Fire-and-forget — an event write never blocks a mutation.
+// A prompt carries host-authored text; a response carries the member's own
+// answer. Both are reviewable, and both are now reportable — the Prompt Engine
+// target types have been resolvable by `ensureTargetBelongsToVerse` since
+// Hybrid Club Phase 2 and only the database CHECK never learned them.
+const PROMPT_CONTENT_CHANGE = Object.freeze({
+  [PROMPT_EVENTS.PROMPT_CREATED]: CONTENT_CHANGE.CREATED,
+  [PROMPT_EVENTS.PROMPT_LIVE]: CONTENT_CHANGE.CREATED,
+  [PROMPT_EVENTS.PROMPT_ARCHIVED]: CONTENT_CHANGE.REMOVED,
+  // `prompt_closed` is NOT a removal: a closed prompt is still published and
+  // still readable, so re-reviewing it would be work with no change behind it.
+});
+const RESPONSE_CONTENT_CHANGE = Object.freeze({
+  [PROMPT_EVENTS.RESPONSE_CREATED]: CONTENT_CHANGE.CREATED,
+  [PROMPT_EVENTS.RESPONSE_EDITED]: CONTENT_CHANGE.UPDATED,
+});
+
 async function emitPromptEvent({ event, verseId, instanceContext, actorUserId = null, actorSubaccountId = null, promptId = null, responseId = null, extra = {} }) {
+  // PHASE 5b.1 — content lifecycle observation, on this module's ONE existing
+  // audit seam rather than at each call site. Guarded and fire-and-forget: the
+  // seam is `await`ed by every caller, so an escaping throw would fail an
+  // operation that already succeeded.
+  //
+  // A response event names BOTH ids; the response is the authored item, so it
+  // wins. Emitting the prompt as well would re-review host text nobody changed.
+  try {
+    const responseChange = RESPONSE_CONTENT_CHANGE[event];
+    const promptChange = PROMPT_CONTENT_CHANGE[event];
+    if (responseChange && responseId) {
+      observeContentChange({
+        verseId,
+        contentKind: CONTENT_KIND.PROMPT_RESPONSE,
+        contentId: String(responseId),
+        change: responseChange,
+        actorUserId,
+        actorSubaccountId,
+        recipeInstanceId: instanceContext?.recipeInstanceId || null,
+      });
+    } else if (promptChange && promptId) {
+      observeContentChange({
+        verseId,
+        contentKind: CONTENT_KIND.PROMPT,
+        contentId: String(promptId),
+        change: promptChange,
+        actorUserId,
+        actorSubaccountId,
+        recipeInstanceId: instanceContext?.recipeInstanceId || null,
+      });
+    }
+  } catch (err) {
+    logger.warn({ err, verseId, event }, "content event emission threw (non-fatal)");
+  }
   const payload = buildPromptEventPayload({ event, instance: instanceContext || {}, promptId, responseId, actorSubaccountId, actorUserId, extra });
   try {
     await recordOwnerAuditEvent({
@@ -140,12 +200,12 @@ export async function getViewerResponse({ verseId, userId, promptId }) {
 export async function getLoungeState({ verseId, userId }) {
   const instance = await loadInstance({ verseId, userId });
   if (!instance.ok) return instance;
-  const { verseRow, recipeInstanceId, membership, instanceContext } = instance;
+  const { verseRow, recipeInstanceId, membership, customRoles, instanceContext } = instance;
 
   const recipeKey = instanceContext.recipeKey || null;
   const livePrompt = await model.getLivePromptForVerse({ verseId, recipeInstanceId });
 
-  const viewerCanManage = canManagePrompts(membership);
+  const viewerCanManage = canManagePrompts(membership, customRoles);
   const viewerCanRespond = canRespond(membership);
   const subaccountId = membership?.subaccount_id ?? null;
 
@@ -254,7 +314,7 @@ export async function getPromptResponses({ verseId, userId, promptId }) {
 export async function createPrompt({ verseId, userId, text, responseShape, responseOptions = [], status = "live", source = "owner_created" }) {
   const instance = await loadInstance({ verseId, userId });
   if (!instance.ok) return instance;
-  if (!canManagePrompts(instance.membership)) return fail("FORBIDDEN", "owner or cohost role required to create prompts", 403);
+  if (!canManagePrompts(instance.membership, instance.customRoles)) return fail("FORBIDDEN", "owner or cohost role required to create prompts", 403);
 
   const def = validatePromptDefinition({ text, responseShape, responseOptions });
   if (!def.ok) return fail(def.code, def.error, 422);
@@ -295,7 +355,7 @@ export async function createPrompt({ verseId, userId, text, responseShape, respo
 export async function updatePrompt({ verseId, userId, promptId, patch = {} }) {
   const instance = await loadInstance({ verseId, userId });
   if (!instance.ok) return instance;
-  if (!canManagePrompts(instance.membership)) return fail("FORBIDDEN", "owner or cohost role required", 403);
+  if (!canManagePrompts(instance.membership, instance.customRoles)) return fail("FORBIDDEN", "owner or cohost role required", 403);
   const prompt = await model.getPromptById({ promptId, verseId });
   if (!prompt) return fail("PROMPT_NOT_FOUND", "prompt not found in this verse", 404);
 
@@ -319,7 +379,7 @@ export async function updatePrompt({ verseId, userId, promptId, patch = {} }) {
 async function setPromptStatus({ verseId, userId, promptId, status, event }) {
   const instance = await loadInstance({ verseId, userId });
   if (!instance.ok) return instance;
-  if (!canManagePrompts(instance.membership)) return fail("FORBIDDEN", "owner or cohost role required", 403);
+  if (!canManagePrompts(instance.membership, instance.customRoles)) return fail("FORBIDDEN", "owner or cohost role required", 403);
   const prompt = await model.getPromptById({ promptId, verseId });
   if (!prompt) return fail("PROMPT_NOT_FOUND", "prompt not found in this verse", 404);
   const updated = await model.updatePromptRow({ promptId, verseId, patch: { status } });

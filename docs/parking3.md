@@ -1,313 +1,239 @@
-# BRIEF — Translation Layer Alignment and Tuning
+# BRIEF — Sheet Elimination: Declarative Control Rendering
 
-**Executor:** Claude Code (Opus)
-**Grounding:** `doc_key='variant_reachability_audit'`, `doc_key='translation_layer_v2_report'`
-**Output report:** `doc_key='translation_layer_alignment_report'`
-**Instrument:** the harness built in the audit (`tests/runVariantReachabilityAudit.mjs`, `tests/variantReachabilityCorpus.mjs`). Every claim in this brief is measurable with it. **Re-measure after every change; a change that does not move its number is reverted.**
+**Executor:** fresh session, Opus.
+**Output report:** `doc_key='sheet_elimination_report'`
+**Grounding, in the repository:** `doc_key='recursive_closure_report'`, `doc_key='hardening_pass_report'`, `doc_key='command_panel_phase_8_report'`, `doc_key='command_panel_phase_6_report'`, `doc_key='command_panel_phase_4_report'`, `doc_key='command_panel_phase_2_report'`, `doc_key='command_panel_phase_0_report'`, `doc_key='command_panel_phase_0a_report'`.
+**Read the recursive closure report’s §E first.** It is the sheet inventory this phase eliminates, already costed.
 
-**The governing principle, from the owner:** the model must know what every decision it makes affects — including what each preset actually sets and what each layout favours. All data laid out cleanly for it; then it translates; then the platform assembles. Nothing the model needs to reason with should be withheld from it.
+**This brief has a hard gate (§4). Design the declaration, report it, and stop. The migration is bulk work against a settled contract; the contract is the phase.**
 
----
+-----
 
-## 0. Scope and rules
+## 0. Context
 
-### The six workstreams
+### 0.1 The product
 
-| # | Workstream | Source finding | Risk |
-|---|---|---|---|
-| A | Repair-not-discard in the resolver | G-1 | low |
-| B | Bind Channel Hub v2 | G-3 | low, operator-gated |
-| C | Showcase verse-title successor | G-4 | **high — normative contract bytes** |
-| D | Full presentation payload → overrides become reachable | G-2 / D.3 | medium |
-| E | Layout intent payload → convergence correction | D.2 | medium |
-| F | Description sufficiency and honest refusal | G-5 | **high — false rejections are the worst outcome** |
+Rora is a platform where people create self-contained social spaces called Verses, each instantiating a Recipe — Channel Hub (community and chat), Reader (publishing and archive), Showcase (visual gallery), plus four recipes retired from new creation whose instances still run.
 
-### Out of scope
+The Command Panel is the operational surface inside a Verse. Ten phases rebuilt it, followed by a hardening pass and a recursive security closure.
 
-Command Panel V2 and any variants it may introduce. New presets, layouts, or recipes. Gradient reachability (G-6). The advisory diagnostic tier (G-7). The stale boundary counts and three pre-existing red suites (G-8) — report only.
+### 0.2 The organizing principle, which this phase completes
 
-### Hard rules
+> **The Command Panel does not know what Verse it is in. It ingests a contract, configures itself for that Verse, and provides a fixed set of platform defaults regardless of recipe or archetype.**
 
-1. **No threshold is lowered anywhere.** C corrects a role's *classification* under WCAG so it is held to the floor its rendered size earns. That is not a loosening, and nothing else in this brief touches a floor.
-2. **Do not invent product copy.** Where D and E need descriptive text that does not exist, author it in the product surface it belongs to (layout catalog, preset catalog) as a deliberate, reviewed addition — never as strings synthesised inside the prompt builder. The audit's own rule stands: the translation layer must not quietly disagree with the product.
-3. **Measure before, measure after.** Every workstream states its metric. Report both numbers.
-4. Repository truth beats this document. Report drift.
-5. No deploys, commits, pushes, or contract binding without explicit authorization. Preserve unrelated dirty work. Another agent may be active — no state-changing git commands.
+Phase 2 made this real for sections, rows and capabilities: it deleted the compiler’s `recipeKey === 'channel_hub'` branch, moved every recipe’s declaration into its own catalog entry, and proved the principle by adding a synthetic eighth recipe that produced a working panel with **zero panel file changes**. `commandPanelOperationsIsolation.mjs` greps panel and compiler source for recipe identifiers, comment-stripped, and finds none.
 
----
+**Sheets are the last place the principle does not hold.** `actionSheetBlock.jsx` contains 32 hand-written components. `CreateChannelSheet` knows a channel has a name, a slug, a topic, a kind, a write policy, a read policy and a posting mode. That is recipe knowledge, in panel code, hand-authored per recipe — the exact thing every other surface stopped doing.
 
-## A. Repair, don't discard
+### 0.3 What the owner has decided
 
-**Approved.** The platform already repairs foregrounds to their floor on derived beds via `accessibleOnAll`, unsupervised, deterministically. On declared relationships it discards the entire Verse. This closes that asymmetry — the two-tier architecture the audit identified in C.4 becomes one behaviour.
+**Every sheet disappears.** All 32 except one. Their logic moves into the panel body under Recipe Controls, rendered by the panel in the panel’s own UI.
 
-### A1 — Behaviour
+**The panel renders a form from a declaration.** It does not mount a component the recipe supplies. A component boundary would let recipe knowledge back in through a different door, and the point is that there is no door.
 
-On a blocking contrast diagnostic during `resolvePlan`'s presentation step:
+**Design Studio is the single exemption.** It keeps its own external surface. Its handoff is the strongest integration in the codebase — exact descriptor, owner and binding verification, dry run, canonical write, reload convergence — and it is not touched.
 
-1. Compute repairs via `colorRepair.repairSuggestions` at the **unchanged** required ratio.
-2. Apply the repaired value to the failing coordinate.
-3. Re-run the dry-run.
-4. If clean, apply and continue. If still blocking, repeat **at most twice more**, then discard as today.
+**The panel’s visual language does not change.** Forms render in the panel’s own style, inside the body, the way the six embedded sections already do.
 
-Repair is a **resolver** behaviour, not a Design Studio behaviour. Design Studio's owner-facing path is unchanged — an owner choosing an illegible colour still gets a blocking diagnostic and a suggestion, because an owner is present to decide. A generating model is not.
+### 0.4 What the prior phases give you
 
-### A2 — Constraints
+**Phase 0a** froze the surface as machine-readable data: **194 rows**, with per-row destination shape. `sheet` is **35 rows**. `intent-surface.json` holds 135 handler arms and the sheet registry.
 
-- Repair only the **foreground** of a failing pair, never the bed. The bed is likelier to be the thing the description asked for ("a deep green background"), and repairing it would silently overwrite the user's stated intent.
-- If a bed-only failure is unrepairable by that rule, discard as today and record it as a distinct outcome class.
-- Never repair a value the plan did not override. If the failure is between two preset-supplied values, that is a **shipped preset failing on its own** — a platform defect, not a generation defect. Record it loudly; the corpus asserts all 24 presets are clean, so this should never fire.
-- Record every repair on the result: coordinate, original value, repaired value, measured ratio before and after, and how many attempts. A silently repaired Verse is a Verse whose owner does not know their colour moved.
+**Phase 0** rebuilt execution. Every command returns a typed result — `completed`, `partially_applied`, `failed`, `unavailable`, `cancelled`, `accepted` — each with a machine reason and a user-facing message. Two fields matter here: `ownsOverlay` and `surfaced`.
 
-### A3 — Surface it
+**Phase 1** unified authorization. Twenty capabilities in a `verse.<domain>.<verb>` namespace, one shared authority proven identical client and server by 61,440 paired assertions.
 
-The result screen already shows the chosen layout and preset in plain language. Where a repair occurred, say so in one line — *"The title colour was deepened slightly so it stays readable on that background"* — and let the owner adjust it in Design Studio. Do not hide the adjustment.
+**Phase 2** built the operations contract. Recipes declare countable entities, attachment scopes, health signals, section states, and — the field you extend — `operationalControls: [{ key, label, commandIds[] }]`. **A declared-but-unsupplied section fails the frontend `prebuild`**, and that gate is the model for the one this phase needs.
 
-**Metric:** directed coordinate plans blocked by the dry-run. Baseline post-audit is 2.6% (1/39). Target: **0%**, with the one remaining case (`featuring_heading` at 4.16/4.5) repaired rather than discarded.
+**Phase 4** rebuilt six embedded sections. Every value traces to a canonical row; three-state envelopes throughout.
 
----
+**Phase 6** shipped custom roles and tiered access (`data-tier` = `operator | member | visitor`).
 
-## B. Bind Channel Hub v2
+**Phase 8** built the terminal. The parser maps to registered handlers and never constructs an intent. Suggestions match rows exactly, proven across 392 cases.
 
-**Approved.** `sha256:a6862aa5…` is registered, reviewed, frozen, and bound to nothing. It moves `domain_mast.verseTitleColor` to `text.readable.large` at 3:1 — the floor a 24px weight-500 role earns under WCAG 2.2 — and widens four font enums. It carries a guard that reads the real stylesheets and fails if any band drops below 24px.
+**The hardening pass** made confirmation panel-native: async, single-flight, focus-contained inside a container that already contains focus, escape resolving `cancelled`. It also found that **a Promise is always truthy**, so `if (!confirmDestructive(...))` against an async function proceeds without asking — invisible to lint and to browser tests. Nested modality inside this panel is a solved problem with a scar.
 
-### B1 — Sequence
+-----
 
-1. Confirm the successor is complete and its guard passes on current stylesheets.
-2. Confirm `designStudioDefaultBindingPolicy` currently stamps v1 for Channel Hub and identify the exact change to stamp v2.
-3. **Report and stop for authorization.** Binding is an operator action.
-4. On authorization: bind, then verify — a new Channel Hub Verse carries the v2 hash; `#6B7280` on the mast title passes where it blocked at 4.04/4.5 under v1; the choice space rebuilds against v2 and now describes 3:1 for that relationship.
+## 1. Rules
 
-### B2 — Existing Verses
+1. **Repository truth beats this brief.** Every phase found errors in its own: Phase 8’s row arithmetic was stale, 7.2 found the database already refused a value the brief said it accepted, the hardening pass found a guard failing open. Contradicting this document is a valuable finding.
+1. **Gather your own context before planning.** Read the recursive closure report’s §E, then `actionSheetBlock.jsx` in full, then Phase 2’s contract shape and its compiler validation.
+1. **The renderer contains no recipe knowledge.** No field names, no option sets, no validation rules, no conditional logic specific to any recipe. `commandPanelOperationsIsolation.mjs` must extend to cover it.
+1. **The panel’s visual language does not change.** New behaviour inside the existing shell.
+1. **Do not regress Phases 0–8, the hardening pass, or the recursive closure.** Run their suites and report. The freeze must stay green or produce a justified diff.
+1. **Migrations may be needed for the contract**, under the standard sequence. Nothing else.
+1. Another agent may be active. If a file appears mid-edit, note it rather than treating it as truth.
 
-Determine what happens to Channel Hub Verses already bound to v1. Report the migration posture — do they stay on v1, is rotation supported, is it required? **Do not rotate anything without separate authorization.**
+-----
 
-**Metric:** `domain_mast.verseTitleColor` colour space freed. The audit measured 8.7% for that coordinate and 9.7% for `verse_shell.hubBackground`. Verify against the sweep after binding.
+## 2. Recon
 
----
+Report before designing. **§2.1 is the section the gate depends on.**
 
-## C. Showcase verse-title successor
+**2.1 — Classify all 32 sheets by what they actually are.** They are not all forms. From the inventory: `CreateChannelSheet` is a form; `ModerationQueueSheet` is a list with actions; `AuditHistorySheet` is a paged read; `MemberListSheet` is a searchable roster; `VerseStatsSheet` is a read-only display; `RestrictedChannelsSheet` and `PinnedPanelSheet` are pickers.
 
-**Approved, and this is the highest-risk item in the brief.** It authors normative contract bytes.
+**A form declaration does not describe a queue.** Determine the full taxonomy — how many kinds of surface exist across the 32 — because the declaration vocabulary must cover every kind or the phase does not finish.
 
-`verse_identity.verseTitleColor` renders 30–116px at weight 500 in every layout and every band — unambiguously large-scale everywhere — and is held to 4.5:1 with no reviewed successor.
+**Report the count per kind.** If one kind has a single member, consider whether it earns a vocabulary or belongs somewhere else.
 
-### C1 — Mirror Channel Hub v2 exactly
+**2.2 — Per sheet: every field, every option set, every validation, every default, every conditional.** This is the raw material the declaration must express. Be exhaustive — a field missed here is a field the migrated control silently loses.
 
-Do not invent a treatment. Read how `sha256:a6862aa5…` was authored and reproduce that shape for Showcase: the `text.readable.large` classification at 3:1, the same contract-successor mechanics, the same versioning and hash discipline, **and the same stylesheet-reading guard** that fails if the role ever stops rendering as large text.
+**2.3 — Which option sets are static and which are runtime.** `KIND: text` is a fixed enum. `In room: #Media` is live state — the room list comes from hydrated recipe data, not from a contract.
 
-Change **only** that one relationship. Any other difference between the Showcase v1 and v2 contracts is out of scope and must be reported, not included.
+**This is the crux of the design.** A declaration can name a static enum inline. It cannot inline a room list. So the declaration needs a way to say *this field’s options come from this source*, and that source must itself be contract-declared or the panel is back to knowing what a room is.
 
-### C2 — Verify the premise independently
+**2.4 — Which sheets overlap an existing embedded section.** Phase 4 rebuilt six sections and Phase 7 rebuilt Diagnostics. `MemberListSheet` versus the Members section; `RecipeDiagnosticsSheet` versus Diagnostics; `VerseStatsSheet` versus Insights. **Some of these may not need migrating at all — they may need deleting**, because the section already does the job.
 
-Before authoring, re-derive the rendered sizes from the stylesheets yourself rather than trusting the audit's table. Report the measured size and weight per layout and per responsive band. **If any band renders below 24px, or the weight is below 500 anywhere, stop and report — the premise fails and the successor must not be written.**
+**2.5 — What is already unreachable.** Phase 0a found `DeferredFeatureSheet` registered with an opener intent no command emits. Find the rest. **Report; do not delete yet** — see §6.
 
-### C3 — Gate
+**2.6 — Nested modality and self-held state.** Which sheets open a confirmation, a picker or a second overlay; which load, paginate or hold selection. The recursive closure costed roughly a third as awkward for these reasons. `RecipeResourceMaterials` already had a live bug where a picker closed itself on a parent rerender.
 
-Author the successor, register it, and **stop.** Do not bind it. Report the hash, the diff against v1, the guard, and the verification. Binding is a separate authorization, as in B.
+**2.7 — The submission path per sheet.** Which route, which payload, which authority. This is what the declaration binds to and it must not change — the migration relocates the surface, not the write.
 
-**Metric:** after binding, [3.0, 4.5) failures on that coordinate — 17.4% of its failures in the audit — become passes. Verify with the sweep.
+-----
 
----
+## 3. The declaration
 
-## D. Show the model what it is choosing
+Design it against every kind §2.1 found, not just forms.
 
-**The finding:** 0 of 120 organic plans carried a single coordinate override. The continuous space — five to six orders of magnitude larger than the discrete space — is entirely unused unless a colour is named.
+### 3.0 — The extension is ADDITIVE, and that is a constraint
 
-**Two causes**, both fixable:
+All seven recipes already declare `operationalControls: [{ key, label, commandIds[] }]`, and the panel renders rows from it today. **The new detail is added alongside that, per recipe, per control.** Nothing existing is replaced or removed.
 
-1. Structure rule 4 says *"Zero overrides is the common, correct answer."*
-2. The model is never shown what the chosen preset sets, so *"something the preset does not already give"* is unanswerable, and the safe reading of an unanswerable condition is no.
+Three consequences, each load-bearing:
 
-### D1 — The shape problem
+- **A control carrying no new declaration must render exactly as it does today** — its row, its command, its existing destination. This is what allows migration one control at a time. A shape change that requires all seven recipes to move in lockstep would break the panel mid-phase.
+- **The contract validator accepts both shapes during migration**, and only tightens once every control has moved. Phase 2 built the contract versioned and validated at compiler import; follow that mechanism rather than working around it.
+- **The migration is finished when no control lacks a declaration**, at which point the unsupplied gate (§3.8) can be made strict. Report that as the end state rather than assuming it arrives on its own.
 
-Layout, preset and overrides are decided in **one** structure call, so the preset's values are not known when the prompt is built. Three options; choose on evidence and report the reasoning:
+**And note where the volume actually is.** The renderer is one component. **The declarations are 32 hand-authored control definitions across seven recipes**, each needing every field, option set, default and validation from §2.2 transcribed correctly. A field missed in a declaration is a field the migrated control silently loses, and no test knows it was supposed to be there. Treat the declarations as the bulk of the phase, because they are.
 
-| Option | Cost |
-|---|---|
-| **(a)** Serialize every preset's full entries in one call | Prompt budget. 10 presets × 14 coordinates is likely 4–5k characters against a 6,000 budget already carrying 3.7–4.3k. Probably infeasible — measure before dismissing. |
-| **(b)** Split the structure call: choose layout + preset, then a second call given that preset's actual entries chooses overrides | One extra call, ~4s. Flow is at 6.5s against a 20s target, so this fits. |
-| **(c)** Raise the prompt budget and take (a) | Measure quality and latency impact; a bloated prompt degrades selection. |
+### 3.1 — What a control declares At minimum, per §2.2’s raw material: fields with types, labels, placeholders, defaults, requiredness, validation, and the command or route it submits to. Consider what a list, a picker and a read-only display each need instead.
 
-**(b) is the expected answer** — it is the only option that shows the model the *actual* values it is deciding against — but measure rather than assume.
+This sits **beside** the existing `key`, `label` and `commandIds[]`, per §3.0.
 
-### D2 — What the payload must carry
+**3.2 — Field types.** Derive them from §2.2 rather than inventing a general-purpose form language. **Prefer few.** A vocabulary that covers 32 real surfaces is worth more than one that could theoretically cover anything, and every type is a branch the renderer must carry forever.
 
-For the chosen preset: every coordinate it sets, with its concrete value, and every coordinate it **inherits** (so the model knows which are at recipe base and therefore untouched by the preset). For every coordinate: its bounds, its own font allowlist where applicable, and — from the audit's F-2 — the contrast relationships it participates in, on both sides.
+**3.3 — Dynamic option sources, per §2.3.** The design problem. A declaration says *this field’s options come from source X*; the panel resolves X without knowing what X means. Determine what a source is — a hydrated state path, a declared entity from Phase 2’s `countableEntities`, a route — and how the panel resolves one generically.
 
-The audit already added `readsOn` / `bedFor`. This extends the same principle: **the model should be able to reason about the consequence of any value it sets.**
+**Do not let a source become a recipe branch.** If resolving a source requires the panel to know that `rooms` means Channel Hub rooms, the design has failed and the isolation grep will say so.
 
-### D3 — Retune rule 4
+**3.4 — Validation.** What the declaration can express and what it cannot. Note that server-side validation already exists on every submission path and is not being replaced — declared validation is for telling a person before they submit, never for safety.
 
-Rule 4 exists to stop a model restating an entire preset, which is a real risk. Replace the blanket discouragement with a bounded invitation: overrides are appropriate where the description names or strongly implies a specific quality the preset does not carry; cap remains at 6; **moving one side of a contrast pair means moving both** (rule 6, already added).
+**3.5 — Conditional visibility.** Whether any field’s presence depends on another’s value, per §2.2. If none does, say so and do not build it.
 
-Do not swing to the opposite failure. A model overriding eight coordinates on every Verse has replaced curated presets with noise.
+**3.6 — Capability gating per control**, and per field if §2.2 warrants it. Phase 1’s capabilities are the vocabulary. Phase 6’s three states — enabled, disabled-with-reason, absent — apply here as everywhere.
 
-### D4 — Measure
+**3.7 — Result handling.** Submission returns a Phase 0 typed result. The panel stays open, renders the result in the body, and reports what happened. This is Phase 8’s §C behaviour and it is not being redesigned.
 
-Re-run the 60 organic briefs.
+**3.8 — The unsupplied gate.** Phase 2 made a declared-but-unsupplied section fail the frontend `prebuild`. **A control declaring a field type, a source, or a command that does not exist must fail the same way** — at build, not at render.
 
-| Metric | Baseline | Target |
-|---|---:|---|
-| Plans carrying any override | 0/60 | **a real rate — report it, do not force it** |
-| Mean overrides per plan | 0 | between 0 and 3; above 3 sustained is over-correction |
-| Blocking dry-run rate | measure | **must not rise** — with A in place, repairs absorb misses, but a rising raw rate means the model is choosing worse |
-| Distinct presets appearing | 19/24 | should not fall |
+-----
 
-**No target rate is prescribed for override usage**, deliberately. Report what emerges and let the owner judge whether generated Verses now carry the right amount of individuality. This is a product judgement, and the number is the input to it.
+## 4. GATE
 
----
+**Do §2 and §3. Report. Do not migrate a single sheet until authorized.**
 
-## E. Layout intent
+The gate report must contain:
 
-**The finding:** Channel Hub gives 75–80% of briefs Switchboard; Community Map appeared once in forty. Reader mildly converges. Showcase does not converge at all and under-selects its own canonical.
+**4.1 — The taxonomy.** All 32 classified, with counts per kind and the raw material per sheet.
 
-That asymmetry is the diagnostic: convergence is not a global model habit, it is **per recipe**, which points at the layout descriptions rather than the model.
+**4.2 — The declaration vocabulary in full**, with per-decision reasoning, and **a worked example**: `CreateChannelSheet` expressed entirely as a declaration, alongside its current hand-written source, so the two can be compared line by line. **Show the additive shape** — the existing three fields untouched, the new detail beside them.
 
-### E1 — Audit the descriptions first
+**4.3 — The dynamic source design**, and how it avoids becoming a recipe branch.
 
-Read all nine layout catalog entries. For each, determine whether it describes **what the layout favours** — the kind of space it suits, the shape of use it rewards, when to prefer it over its siblings — or merely what it looks like.
+**4.4 — What the vocabulary cannot express**, and which sheets that leaves. **Be honest here.** A sheet that does not fit is either a vocabulary gap, a candidate for deletion per §2.4, or a genuine exception — and an exception must be argued, not assumed.
 
-Compare across recipes. The hypothesis worth testing: Showcase's three read as genuinely different *purposes*, while Channel Hub's alternatives read as visual variations of the canonical. Report per recipe.
+**4.5 — The migration order**, easiest first, with the awkward third named.
 
-### E2 — Author intent where it is missing
+**Everything downstream — the renderer, the migration, the deletion — waits.** Structure the work so the gate does not idle you: the renderer’s non-recipe-specific scaffolding can be designed against the vocabulary while the gate is open.
 
-Where a layout lacks a statement of what it favours, **author it in the layout catalog** — the product surface it belongs to — not in the prompt builder. Each should say what kind of community, archive or gallery it suits and what it is better at than its siblings.
+-----
 
-**This is product copy and must be reviewed.** Draft it, report it in full, and flag it for the owner's approval before treating it as final. Do not rewrite descriptions that are already adequate; the audit's F3 lesson stands — an untested assumption that copy is the problem cost a revert last time.
+## 5. The renderer and the migration
 
-### E3 — Serialize it
+After authorization.
 
-Confirm the layout intent statements reach the serialized prompt intact, uncapped and untruncated.
+**5.1 — The renderer** lives in the panel, reads a declaration, and renders in the panel’s own style inside the body. It contains no recipe knowledge — extend `commandPanelOperationsIsolation.mjs` to cover it, and make the extension part of the deliverable rather than an afterthought.
 
-### E4 — Measure
+**5.2 — Migration, per control**: declare it, render it, prove it does what the sheet did, then remove the sheet. **One at a time, in §4.5’s order.** A migration that moves ten and proves none is worse than one that moves three and proves each.
 
-Re-run the 60 organic briefs.
+**5.3 — The submission path does not change.** Same route, same payload, same authority. If a migration appears to require changing a write, stop and report.
 
-| Metric | Baseline | Target |
-|---|---:|---|
-| Channel Hub canonical rate | 75% | **toward 40–55%.** Not 33% — canonical layouts are canonical for a reason and some over-selection is correct. |
-| Community Map appearances | 1/40 | non-trivially above zero |
-| Reader canonical rate | 38% | hold |
-| Showcase canonical rate | 32% | hold — do not "fix" a recipe that is not converging |
-| Layout coverage, directed | 9/9 | must hold at 100% |
+**5.4 — Nested modality**, per §2.6. Confirmation is already panel-native and single-flight. A control that needs a picker inside the body is a different problem from one that needs a modal, and the body is the answer wherever it can be — the panel does not need a second layer if the first one can hold the content.
 
-**Do not tune toward uniformity.** A layout that is genuinely right for most briefs should win most briefs. The defect is a layout that is never chosen despite being right for some briefs — that is what Community Map at 1/40 suggests and what E is correcting.
+**Remember the scar:** a Promise is always truthy, and a guard against an async function fails open invisibly. Anything gating on a confirmation must be awaited.
 
----
+-----
 
-## F. Description sufficiency and honest refusal
+## 6. Deletion
 
-**The finding:** `recipe_unresolved` fired zero times in 80 classification calls. "A shop. I sell candles." → Showcase. "A booking system for a village hall." → Channel Hub. "Something for my dog." → Showcase. Six of twenty ambiguous briefs described products Rora does not make; every one produced a confident Verse of the wrong kind.
+**Count what depends on something before removing it.** 7.2 §H6: a branch a prior brief called dead code was certified by **1,512 of the freeze’s 3,024 cases**. Deleting the readers would have been more expensive than adding a writer.
 
-**This is the most delicate workstream in the brief, and the failure modes are asymmetric.**
+Per sheet, before deletion: what references it, what tests assert it, how many freeze cases cover its destination, and what the freeze diff will look like.
 
-### F1 — The asymmetry, stated plainly
+**Then delete it properly.** The component, its registry entry, its intent case if nothing else reaches it, and its tests. A sheet left registered but unreachable is what Phase 0a found with `DeferredFeatureSheet` and it is not an improvement.
 
-A wrongly-accepted description produces a Verse the user can reroll or discard. Cost: seconds, and one discarded row.
+**The freeze will change**, and substantially — 35 rows move from `sheet` to whatever the new destination shape is. Regenerate deliberately and justify the diff row by row. **Check the freeze’s comparison list against its generation list first**: it has failed to measure what it generates four times in this program, most recently by being structurally blind to a whole section.
 
-A wrongly-**rejected** description tells a real person their idea does not belong on the platform. Cost: that person leaves, and you never learn why.
+-----
 
-**Therefore: when uncertain, generate.** Refusal is a last resort, and every threshold in this workstream must be tuned to that asymmetry rather than to a balanced error rate.
+## 7. What must not regress
 
-### F2 — The axis is determinability, not recognisability
+- **Typed results**, **the confirmation boundary** (async, single-flight, panel-native), **the parser never constructing an intent**, **suggestion/row parity**.
+- **The shared authority** — `verseAuthorityParity.mjs` and `verseAuthorityMatrix.mjs`.
+- **Recipe-identifier isolation** — extended to the renderer.
+- **Phase 6’s zero access change** and the three row states.
+- **The three-state rule** and the health projection boundary.
+- **Design Studio, untouched.**
+- **`npm run e2e:panel`** — all four actors green after every migration. It is the fastest real signal that a control broke.
+- **The recursive closure’s policy repairs** — nothing here touches the database, but the E2E outsider actor is the proof they still hold.
+- **The freeze** — regenerated deliberately, justified row by row.
 
-The criterion is **"does this determine a shape?"** — never *"do I recognise this subject?"*
+-----
 
-This distinction is load-bearing and easy to get wrong. *"banana fish"* is a real manga; someone wanting an archive about it is making an unremarkable request. Any rule shaped like *if I do not recognise this, refuse* rejects them — and with them every niche interest, every non-English subject, every in-group term, and every subject that postdates the model's training. That rejection surface **grows over time** and skews hardest against exactly the users worth having: people with specific, unusual obsessions who cannot find a home for them elsewhere.
+## 8. Verification
 
-Shape is frequently determinable without knowing the subject at all. *"A banana fish archive"* — the word **archive** alone determines Reader. The subject is irrelevant to the decision.
+- **Every migrated control does what its sheet did**, proven by exercising it, not by comparing declarations.
+- **The renderer contains no recipe identifier**, by the extended grep.
+- **A declaration naming a nonexistent field type, source or command fails the build**, per §3.8.
+- **The synthetic eighth recipe still produces a working panel** — Phase 2’s proof, now including controls. **This is the strongest available evidence that the declaration is genuinely generic**, and it should be run.
+- **Browser evidence** for the awkward third: nested confirmation, self-held state, pickers.
+- **`npm run e2e:panel`** green for all four actors.
+- **Freeze diffs**, justified row by row.
+- Prior-phase suites run and reported. Pre-existing red: `showcaseCommandsContract` 46/49, `designStudioProductionIsolation` 10/12, `designStudioR4AuthorityApply` 11/12, `showcaseCatalogCompilerContract` 62/63, frontend lint 23 errors / 85 warnings.
 
-**The inversion to hold onto:** out-of-scope requires *more* understanding than generation does, not less. *"A booking system for a village hall"* is refusable precisely because it is perfectly clear. Therefore **confusion routes to a question; only clarity may route to a refusal.** A classifier that refuses because it is confused has the logic exactly backwards.
+**Cautions, and this program’s record of how defects actually arrive:**
 
-### F2a — Mechanism: judge in the call you already make
+1. **A Promise is always truthy.** The hardening pass found a destructive-action guard proceeding without asking, invisible to lint and browser tests.
+1. **Before deleting something, count what certifies it.** 1,512 of 3,024 freeze cases covered a branch called dead code.
+1. **The freeze has failed to measure what it generates four times.** Check its comparison list against its generation list.
+1. **An approximated fixture does not throw here — it quietly produces a smaller, wrong answer.** 5d passed 35 of 35 tests against a timestamp format production does not use.
+1. **Cleanup must survive a thrown assertion.** The hardening pass’s E2E left a production write behind because cleanup sat at the end of the happy path.
+1. **A stateful surface can close itself on a parent rerender.** `RecipeResourceMaterials` lost an in-progress selection that way, and the body is a busier parent than a sheet was.
+1. **The hardest defects in this program were never what the brief worried about.** None was found by reading a design.
 
-Do **not** build a separate gate, heuristic, or scoring pass. The recipe classification call already reads the description; extend its structured output to carry the determinability judgment as an additional field.
+-----
 
-This costs no extra latency and no extra call. More importantly, it is the only place in the pipeline that reads the description **for meaning** — any gate placed before it is deciding without looking.
+## 9. Report
 
-The field should carry: the outcome (§F3), and where the outcome is *clarify*, the specific thing that is missing, so the question asked of the user is concrete rather than generic.
+`doc_key='sheet_elimination_report'`:
 
-### F2b — Length: a noise floor, not a policy
+- **A — The taxonomy.** All 32 classified, raw material per sheet, overlaps with existing sections, and what is already unreachable.
+- **B — The declaration.** The vocabulary in full with reasoning, the worked `CreateChannelSheet` example showing the additive shape, the dynamic source design, and **what it cannot express**. Confirm explicitly that an undeclared control still renders as today, and state when the unsupplied gate can be tightened.
+- **C — The renderer.** Where it lives, how it stays generic, and the isolation extension.
+- **D — Migration.** Per control: declared, rendered, proven, sheet removed. In order.
+- **E — Deletions.** Per sheet: what depended on it, what was removed, and the freeze diff.
+- **F — Exceptions.** Anything not migrated, with the argument. **Design Studio is the only pre-authorized one.**
+- **G — Verification.** Everything from §8, including the eighth-recipe proof.
+- **H — Findings.** Anything the grounding documents got wrong. Anything the deployment needs.
+- **I — The ledger.** Updated.
 
-**Word or character minimums are prohibited as a sufficiency gate.** Length and determinability are not correlated in the direction such a rule requires:
+-----
 
-- *"A small poetry press"* — four words, fully determinable. Subject, scale and recipe all fall out of it.
-- *"I want to make a thing where people can come and see stuff and maybe talk about it if they want to, I'm not sure yet"* — twenty-eight words, determines nothing.
+## 10. Exit test
 
-A minimum rejects the first and passes the second, which is precisely backwards. The failure is structural: a length rule fires **before anything reads the description**, so it cannot distinguish terse-and-clear from rambling-and-empty.
+> `actionSheetBlock.jsx` contains no recipe-specific component; every control a recipe declares renders in the panel body from its declaration alone; the renderer names no recipe; and a synthetic eighth recipe declaring a control produces a working form with zero panel file changes.
 
-Retain only a **noise floor** — a few characters, sized to catch `"?"`, `"a"` and empty submissions and nothing else. That is a sanity check on the input field, not a judgement about the request. Report the exact floor chosen and confirm against the corpus that it rejects nothing in the genuine-and-sufficient set.
-
-### F3 — The three outcomes
-
-| Outcome | When | Response |
-|---|---|---|
-| **Generate** | a shape is determinable, even loosely | proceed |
-| **Clarify** | a real intent is present but underspecified | one specific question naming what is missing, then generate on the answer |
-| **Out of scope** | a determinable intent Rora does not serve — commerce, scheduling, directories, audio | say plainly what Rora makes and what this would need, without pretending it was nonsense |
-
-**Clarify is the important middle**, and it is where most of the six ambiguous briefs belong. "Somewhere to keep my bookmarks organised" is not nonsense and is not out of scope — it needs one question about whether they want it readable by others.
-
-Every refusal must say **why**, in the user's terms, and offer the nearest thing Rora can do. Never *"invalid description."*
-
-### F4 — Build the corpus before tuning
-
-Assemble and label, before changing anything:
-
-- **Genuine-and-sufficient**, including terse ones — "a small poetry press", "notes on bookbinding", non-English, lowercase, no punctuation, no capitals. These **must** generate. Any rejection here is a P0 failure.
-- **Recognisability stress set** — this is the set that catches the F2 failure mode, and it must be substantial. Real but obscure subjects, fandom and in-group terms, non-English subjects, invented project names, and subjects that plausibly postdate the model's training: *"a banana fish archive"*, *"kaiseki notes"*, *"a wall for my risograph zines"*, *"somewhere for the Tuesday sanshin group"*. Every one **must** generate or clarify. **A refusal here is the specific defect F2 exists to prevent** and blocks the workstream exactly as a P0 does.
-- **Genuine-but-underspecified** — should clarify. Include descriptions whose subject is clear but whose shape is not.
-- **Out of scope** — the six from the audit plus more commerce, scheduling, directory and audio cases. Note that each is *determinable*; that is why it can be refused at all.
-- **Genuinely empty of content** — "?", "asdfgh", a single character, pure punctuation. These may refuse, and this set should be **small**, because it is the only set where refusal is unambiguously right.
-
-Report the corpus in full. Its composition determines what gets tuned, so it must be visible for the owner to argue with.
-
-**The corpus is the real safeguard.** No rule chosen here is trusted on its own reasoning — the labelled set is what would catch a wrong one regardless of how it was implemented. Build it before changing any behaviour, and never adjust a label to make an implementation pass.
-
-### F5 — Tune, and measure both errors
-
-Implement the three-outcome classification. Then measure on the corpus:
-
-| Metric | Requirement |
-|---|---|
-| False rejection rate on genuine-and-sufficient | **0%. Non-negotiable.** Any single failure blocks this workstream. |
-| False rejection rate on the recognisability stress set | **0%. Non-negotiable.** A refusal here means the classifier is judging the subject rather than the shape. |
-| Noise floor rejects nothing outside the empty set | must hold |
-| Out-of-scope correctly identified | report; a miss here is cheap |
-| Underspecified routed to clarify | report |
-| Empty correctly refused | report |
-
-If 0% false rejection cannot be achieved without accepting most out-of-scope descriptions, **accept them.** Ship the loose version and report the trade-off. The audit's own framing holds: a description with no home is a **product finding**, and evidence of what users want that Rora does not do is worth more than a clean rejection rate.
-
-### F6 — What refusal must never be
-
-Not a lecture, not a form-validation error, not a judgement on the subject. One or two sentences, specific about what is missing or what Rora makes, and the description preserved so the user can edit rather than retype.
-
----
-
-## Execution order
-
-1. **A** — repair-not-discard. Contained, immediate value, no authorization needed beyond this brief.
-2. **B** — Channel Hub v2. Report, gate for binding authorization, then verify.
-3. **C** — Showcase successor. Verify the premise, author, register, **stop before binding.**
-4. **E** — layout intent. Audit first, draft copy for review, then measure.
-5. **D** — presentation payload. After E, so the two prompt changes are measured separately rather than confounded.
-6. **F** — sufficiency and refusal. Last, because it changes what reaches the pipeline at all and should be measured against a pipeline that is otherwise stable.
-
-Re-run the full audit harness after D, E and F. Report each workstream's metric against its baseline.
-
----
-
-## Reporting
-
-`doc_key='translation_layer_alignment_report'`:
-
-- Files created and modified, with reasons
-- **A:** repair rate, outcome classes, what a repaired Verse looks like end to end
-- **B:** binding readiness, existing-Verse posture, post-binding verification
-- **C:** independently re-derived sizes, the successor hash and diff, the guard, and the explicit statement that it is registered and unbound
-- **D:** which option was chosen and why, latency delta, override rate and distribution
-- **E:** the per-recipe description audit, every line of drafted copy in full for review, convergence before and after
-- **F:** the full labelled corpus, both error rates, the trade-off taken, and the exact user-facing copy for each refusal path
-- Every metric before and after; anything reverted for not moving its number
-- Anything suggesting this brief is wrong
+The last clause is the one that proves the phase rather than describes it. Phase 2 used exactly this test to show the panel need not know a recipe, and it passed. **Controls were the part that clause could not reach then.** If it passes now, the principle holds everywhere.

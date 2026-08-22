@@ -17,6 +17,7 @@ import { ACTION_ID, EDITABLE_FIELD } from "./profileContract.js";
 import { createProfileController, PROFILE_STATE } from "./profileController.js";
 import { createProfileTransport } from "./profileTransport.js";
 import { clearProfileTrigger, readProfileTrigger } from "./profileTriggerRegistry.js";
+import { DESTRUCTIVE_ACTION, confirmDestructive } from "../../../../commands/commandConfirmation.js";
 
 // id → the action the EXISTING member authority understands. The profile
 // dispatches; it never authorizes, and it implements no moderation logic.
@@ -26,6 +27,25 @@ const MEMBER_ACTION_DISPATCH = Object.freeze({
   [ACTION_ID.MEMBER_KICK]: "kick",
   [ACTION_ID.MEMBER_BAN]: "ban",
   [ACTION_ID.MEMBER_UNBAN]: "unban",
+});
+
+// dispatch → the catalogued destructive action, so this overlay asks the same
+// question the panel asks, in the same words, from the one catalogue.
+//
+// THIS SURFACE WAS OFF THE BOUNDARY. Phase 0 routed every destructive operation
+// the Command Panel could reach through `confirmDestructive`, and the Members
+// section carries the identical map. This overlay is the OTHER way to moderate
+// somebody — it replaced the account-card sheet and brought its own dispatcher —
+// so kick, ban, mute and unban were one click with no step in between, on the
+// surface a moderator is most likely to use.
+//
+// `unmute` is absent deliberately, exactly as it is in the panel's map: it lifts
+// a restriction and needs no confirmation.
+const MEMBER_ACTION_CONFIRMATION = Object.freeze({
+  mute: DESTRUCTIVE_ACTION.MEMBER_MUTE,
+  kick: DESTRUCTIVE_ACTION.MEMBER_KICK,
+  ban: DESTRUCTIVE_ACTION.MEMBER_BAN,
+  unban: DESTRUCTIVE_ACTION.MEMBER_UNBAN,
 });
 
 // A target with no subaccount is not a member profile. This renders the honest
@@ -249,6 +269,15 @@ export default function ChannelHubProfileHost({ target, onClose, onRosterInvalid
     const dispatch = MEMBER_ACTION_DISPATCH[action.id];
     if (!dispatch) return; // unknown id: nothing happens, no request is made
 
+    // AWAITED, and the await is the whole point. `confirmDestructive` is async
+    // and a Promise is always truthy, so `if (!confirmDestructive(...))` would
+    // proceed WITHOUT asking — invisible to lint and to browser tests. A
+    // decline leaves the profile exactly as it was and issues no request.
+    const confirmation = MEMBER_ACTION_CONFIRMATION[dispatch];
+    if (confirmation && !await confirmDestructive(confirmation, {
+      displayName: snapshot.view?.identity?.displayName || null,
+    })) return;
+
     setActionPending(action.id);
     setActionNotice(null);
     try {
@@ -272,7 +301,7 @@ export default function ChannelHubProfileHost({ target, onClose, onRosterInvalid
     } finally {
       setActionPending(null);
     }
-  }, [target, actionPending, controller, onRosterInvalidate]);
+  }, [target, actionPending, controller, onRosterInvalidate, snapshot.view?.identity?.displayName]);
 
   if (!target) return null;
 

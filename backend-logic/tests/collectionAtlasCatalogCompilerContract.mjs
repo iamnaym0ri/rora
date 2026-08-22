@@ -133,9 +133,9 @@ if (atlasCompile) {
   assert("manifest starter section presets compile", manifest.recipe?.starterStructure?.sectionPresets?.includes("Open Questions"));
   assert("manifest starter library label compiles", manifest.recipe?.starterStructure?.libraryLabel === "Reference Library");
   assert("command panel capabilities enable required groups",
-    ["navigation", "resources", "recipe", "owner", "moderation", "support", "stats", "design", "setup", "verse", "diagnostics"].every((key) => caps[key] === true));
+    ["navigation", "resources", "recipe", "owner", "setup", "verse", "diagnostics"].every((key) => caps[key] === true));
   assert("command panel capabilities disable forbidden groups",
-    ["communication", "rooms", "channels", "chat", "gathering", "discovery"].every((key) => caps[key] === false));
+    ["communication", "moderation", "support", "stats", "design", "rooms", "channels", "chat", "gathering", "discovery"].every((key) => caps[key] === false));
 
   assert("/board emits collectionAtlas", boardTypes.length === 1 && boardTypes[0] === "collectionAtlas");
   assert("/board does not emit grungeBoard for collection_atlas", !boardTypes.includes("grungeBoard"));

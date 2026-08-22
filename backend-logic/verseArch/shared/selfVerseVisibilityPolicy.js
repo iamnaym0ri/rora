@@ -15,7 +15,20 @@ export function normalizeSelfVersePostVisibility(value) {
   return null;
 }
 
-function readerArchivedAt(post) {
+// The soft-archive coordinate.
+//
+// PHASE 5b — this was the private `readerArchivedAt` and is now EXPORTED
+// UNCHANGED, because a second caller needed exactly the same answer: the
+// moderation service's content resolver has to know whether a post is still
+// published, and reading `metadata.reader` itself would have put recipe
+// identity inside a service that must not know what recipe it is drawing from.
+//
+// Its behaviour is deliberately NOT widened. Reader is the only recipe that
+// writes an `archivedAt` today (`readerMetadata.js`), and adding a namespace no
+// writer populates would change a shared visibility policy on speculation. When
+// a second recipe grows a soft archive, it is added here, in one place, and
+// both callers get it.
+export function selfVersePostArchivedAt(post) {
   const metadata = post && typeof post.metadata === "object" && !Array.isArray(post.metadata)
     ? post.metadata
     : null;
@@ -33,7 +46,7 @@ export function evaluateSelfVersePostVisibility(post, viewer = {}, options = {})
   const authorUserId = Number(post?.user_id ?? post?.userId);
   const isOwner = Number.isFinite(viewerUserId) && viewerUserId === ownerUserId;
   const isAuthor = Number.isFinite(viewerUserId) && viewerUserId === authorUserId;
-  if (readerArchivedAt(post)) {
+  if (selfVersePostArchivedAt(post)) {
     return options.includeArchivedOwner === true && isOwner
       ? { canView: true, reason: "ARCHIVED_OWNER" }
       : { canView: false, reason: "ARCHIVED" };

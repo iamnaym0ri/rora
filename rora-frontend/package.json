@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
+    "prebuild": "npm --prefix ../backend-logic run test:command-panel-phase2",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",

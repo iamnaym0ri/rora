@@ -7,31 +7,17 @@
 
 import { COMMAND_SOURCE, COMMAND_STATUS } from "../commandTypes.js";
 import { GROUP_KEYS } from "../commandGroups.js";
+import { VERSE_CAPABILITY, resolveVerseActor } from "../verseAuthority.js";
 
 const RESOURCE_PANEL_INTENT = "OPEN_COMMAND_PANEL";
 
-function lower(value) {
-  return String(value || "").trim().toLowerCase();
-}
-
-function isManagerRole(role) {
-  return [
-    "owner",
-    "cohost",
-    "co_host",
-    "co-host",
-    "host",
-    "steward",
-    "mod",
-    "moderator",
-    "admin",
-  ].includes(lower(role));
-}
-
-function isVisitorRole(role) {
-  const r = lower(role);
-  return !r || r === "guest" || r === "visitor" || r === "anonymous";
-}
+// PHASE 1 — the divergence this file WAS.
+//
+// The list here used to be nine roles wide and included `co-host`, `host` and
+// `steward`, which `verseResourcePermissions.RESOURCE_MANAGER_ROLES` has never
+// contained. 35 resource rows across all seven recipes were therefore emitted
+// ENABLED for three roles the server guarantees a 403 for. The client now asks
+// the same module the server asks.
 
 const panelPayload = (resourceAction = null) => ({
   initialSection: "resources",
@@ -42,11 +28,18 @@ export function buildCommands(ctx) {
   if (ctx?.capabilities?.resources === false) return [];
 
   const isSelfVerse = ctx?.isSelfVerse === true || !!ctx?.recipeKey;
-  if (!isSelfVerse || isVisitorRole(ctx?.role)) return [];
+  if (!isSelfVerse) return [];
 
-  const manager = isManagerRole(ctx?.role);
-  const canOpenReadonly = manager || lower(ctx?.role) === "member";
-  if (!canOpenReadonly) return [];
+  // The composition core resolves the actor once; a provider reached directly by
+  // a test or a legacy caller resolves the same way from whatever it was given.
+  const actor = ctx?.actor || resolveVerseActor({ role: ctx?.role ?? null });
+
+  // Outsiders get nothing — that predates this phase and is right: a visitor is
+  // not educated by a dimmed resource library. An INSIDER who cannot currently
+  // reach resources (an owner whose membership row drifted, whose Resource Core
+  // context has no ownership fallback) still gets the rows, disabled, with the
+  // real reason — `filterByRole` reads the declared capability and decides.
+  if (!actor.isInsider) return [];
 
   const out = [
     {
@@ -102,7 +95,7 @@ export function buildCommands(ctx) {
       priority: 30,
       telemetryKey: "command.resources.status",
     },
-  ];
+  ].map((cmd) => ({ ...cmd, requiredCapability: VERSE_CAPABILITY.RESOURCES_VIEW }));
 
   const managementCommands = [
     {
@@ -159,7 +152,13 @@ export function buildCommands(ctx) {
       intent: RESOURCE_PANEL_INTENT,
       payload: panelPayload(cmd.resourceAction),
       enabled: true,
+      // PHASE 1 — the EXACT gate, not the `mod` approximation. `requiredRole`
+      // stays for anything still reading the legacy field, but the capability is
+      // what `filterByRole` now answers, and it is the same capability
+      // `verseResourcePermissions` enforces — including its ACTIVE-membership
+      // requirement, which canonical ownership alone does not satisfy.
       requiredRole: "mod",
+      requiredCapability: VERSE_CAPABILITY.RESOURCES_MANAGE,
       source: COMMAND_SOURCE.GLOBAL,
     });
   }

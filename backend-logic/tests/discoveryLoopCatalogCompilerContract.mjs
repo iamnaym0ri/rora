@@ -115,9 +115,9 @@ assert("primitive binding disables future adaptive/vector flags",
 
 const declaredCaps = declared?.commandPanelCapabilities || {};
 assert("command panel capabilities enable MVP groups",
-  ["navigation", "communication", "resources", "recipe", "owner", "moderation", "support", "stats", "design", "setup", "verse", "diagnostics", "discovery"].every((key) => declaredCaps[key] === true));
-assert("command panel capabilities disable room/channel/chat/gathering groups",
-  ["rooms", "channels", "chat", "gathering"].every((key) => declaredCaps[key] === false));
+  ["navigation", "communication", "resources", "recipe", "owner", "setup", "verse", "diagnostics", "discovery"].every((key) => declaredCaps[key] === true));
+assert("command panel capabilities disable unsupplied and forbidden groups",
+  ["moderation", "support", "stats", "design", "rooms", "channels", "chat", "gathering"].every((key) => declaredCaps[key] === false));
 
 const creationCatalog = listBuilderCatalog();
 const catalog = listBuilderCatalog({ includeCreationRetired: true });
@@ -176,9 +176,9 @@ if (loopCompile) {
   assert("manifest primitive binding compiles", manifest.recipe?.primitiveBindings?.discoveryLoop?.projectionKey === "discoveryLoop");
   assert("manifest runtime one-region policy", manifest.runtime?.regionPolicy?.shape === "one_region" && manifest.runtime.regionPolicy.regions?.[0]?.role === "discoveryLoop");
   assert("command panel capabilities enable required groups",
-    ["navigation", "communication", "resources", "recipe", "owner", "moderation", "support", "stats", "design", "setup", "verse", "diagnostics", "discovery"].every((key) => caps[key] === true));
+    ["navigation", "communication", "resources", "recipe", "owner", "setup", "verse", "diagnostics", "discovery"].every((key) => caps[key] === true));
   assert("command panel capabilities disable forbidden groups",
-    ["rooms", "channels", "chat", "gathering"].every((key) => caps[key] === false));
+    ["moderation", "support", "stats", "design", "rooms", "channels", "chat", "gathering"].every((key) => caps[key] === false));
 
   assert("/feed emits only discoveryLoop", feedTypes.length === 1 && feedTypes[0] === "discoveryLoop");
   assert("/feed does not emit generic feed/aesthetic/chat/boards",

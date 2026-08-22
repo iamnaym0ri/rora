@@ -27,6 +27,7 @@
 
 import { COMMAND_SOURCE } from "../commandTypes.js";
 import { GROUP_KEYS } from "../commandGroups.js";
+import { VERSE_CAPABILITY } from "../verseAuthority.js";
 
 const DIRECTORY_INTENT = "OPEN_COMMAND_PANEL";
 const DIRECTORY_PAYLOAD = { initialSection: "members" };
@@ -50,6 +51,10 @@ export function buildCommands(ctx) {
     enabled:  true,
     source:   COMMAND_SOURCE.GLOBAL,
     priority: 10,
+    // PHASE 1 — the roster read requires canonical ownership or an active
+    // membership at `verseService`'s members route. Emitting it for an outsider
+    // offered a door that answers 403.
+    requiredCapability: VERSE_CAPABILITY.MEMBERS_VIEW,
     telemetryKey: "command.members.open_directory",
   });
 
@@ -63,6 +68,7 @@ export function buildCommands(ctx) {
     payload:  { ...DIRECTORY_PAYLOAD },
     enabled:  true,
     requiredRole: "mod",
+    requiredCapability: VERSE_CAPABILITY.MEMBERS_MODERATE,
     source:   COMMAND_SOURCE.GLOBAL,
     priority: 50,
     telemetryKey: "command.members.moderate",
@@ -79,6 +85,9 @@ export function buildCommands(ctx) {
     enabled:  true,
     source:   COMMAND_SOURCE.GLOBAL,
     priority: 60,
+    // `verseModerationService.createReport` accepts the canonical owner or an
+    // ACTIVE membership, and nothing else.
+    requiredCapability: VERSE_CAPABILITY.MODERATION_REPORT,
     telemetryKey: "command.members.report",
   });
 

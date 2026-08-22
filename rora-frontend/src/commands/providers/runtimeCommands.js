@@ -9,11 +9,13 @@
 import { COMMAND_SOURCE, COMMAND_STATUS } from "../commandTypes.js";
 import { GROUP_KEYS } from "../commandGroups.js";
 import { isExactDesignStudioDescriptor } from "../../main/utils/channelHubDesignAuthority.js";
+import { VERSE_CAPABILITY, VERSE_ROLE, resolveVerseActor } from "../verseAuthority.js";
 
 export function buildCommands(ctx) {
   const out = [];
   const { recipeState, role, capabilities = {}, verseId } = ctx || {};
-  const isOwner = String(role || "").toLowerCase() === "owner";
+  const actor = ctx?.actor || resolveVerseActor({ role: role ?? null });
+  const isOwner = actor.role === VERSE_ROLE.OWNER;
 
   // DS-R4: the server-issued descriptor is the only way this command exists.
   // A client role label, recipe key, manifest flag, or legacy switch cannot
@@ -30,6 +32,12 @@ export function buildCommands(ctx) {
       payload: { descriptor: studio },
       enabled: true,
       requiredRole: "owner",
+      // PHASE 1 — Design Studio is the one owner surface that ALSO requires an
+      // ACTIVE OWNER MEMBERSHIP (`designStudioService.resolveEligibility`), so
+      // canonical ownership alone is not enough. An owner whose membership row
+      // drifted sees this disabled with the reason rather than enabled and
+      // then refused with `active_owner_membership_required`.
+      requiredCapability: VERSE_CAPABILITY.DESIGN_MANAGE,
       status: COMMAND_STATUS.LIVE,
       source: COMMAND_SOURCE.RUNTIME,
       priority: 1,
@@ -52,6 +60,7 @@ export function buildCommands(ctx) {
       payload:  {},
       enabled:  true,
       requiredRole: "owner",
+      requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,
       badge:    pendingSetup,
       status:   COMMAND_STATUS.LIVE,
       source:   COMMAND_SOURCE.RUNTIME,

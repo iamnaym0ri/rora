@@ -1,337 +1,207 @@
-Reader Alternative Layouts — Discussion Projection Blocker Closure
+# BRIEF — Command Panel V2, Phase 7: Health and Diagnostics
 
-Execution key: reader_discussion_projection_blocker_closure
-Recommended executor: Codex Sol 5.6
-Input authority: reader-alternative-layouts-deep-recon-report and its evidence directory
-Current gate: RED / READER_LOGIC_NOT_STABLE
-Required exit: GREEN / READER_LOGIC_STABLE_FOR_LAYOUT_DESIGN
+**Executor:** fresh session, Codex. This brief carries its own context; do not assume prior conversation.
+**Output report:** `doc_key='command_panel_phase_7_report'`
+**Grounding, in the repository:** `doc_key='command_panel_phase_6_report'`, `doc_key='interpretation_layer_report'` (5d), `doc_key='analytics_coordinates_report'` (5c), `doc_key='command_panel_phase_4_report'`, `doc_key='command_panel_phase_3_report'`, `doc_key='command_panel_phase_2_report'`, `doc_key='command_panel_phase_0_report'`.
+**Read Phase 3 and 5d in full before planning.** Phase 3 built the substrate you consume and declared the signals. 5d established the discipline for anything that makes a claim, and left you an explicit task in its §H7.
 
-1. Outcome
+**This brief has a gate (§5). Build the honest reporting first; the scoring waits for authorization.**
 
-Close the one design-blocking contradiction found by the Reader alternative-layout recon:
+-----
 
-Reader work metadata accepts and persists discussionEnabled;
+## 0. Context
 
-the safe Reader metadata projection currently omits it;
+### 0.1 The product
 
-production list/item projections consequently report discussion as disabled;
+Rora is a platform where people create self-contained social spaces called Verses. A Verse instantiates a Recipe — Channel Hub (community and chat), Reader (publishing and archive), Showcase (visual gallery) — plus four recipes retired from new creation whose instances still run.
 
-the production discussion path consequently returns READER_DISCUSSION_NOT_FOUND even for a work saved with discussion enabled;
+The Command Panel is the operational surface inside a Verse.
 
-browser participation fixtures manually inject the missing field, so their passing UI behavior does not prove production reachability.
+### 0.2 What Diagnostics is today
 
-Restore the already-sanctioned field through the real projection and service path, prove the production behavior end to end, and stop. This is a narrow logical closure, not a redesign and not an invitation to alter the Reader contract.
+**A snapshot of what the browser already has.** It reads hydrated state — room counts, setup tasks, access requests, pins, manifest command rows, command groups — and displays it back, plus an audit-events read. The deep recon put it plainly: *“No inspected server probe evaluates dependencies, stuck jobs, storage, config drift, binding health, or invariant failures for the Verse.”*
 
-2. Governing constraints
+So if a Verse is failing, the panel is the last place an owner would notice.
 
-Required
+### 0.3 What the program built for you
 
-Treat current executable source and the active frozen Reader successor contract as authority.
+**Phase 2 declared the signals.** Every recipe’s contract carries `healthSignals: [{ key, label, kind }]` where kind is `write`, `read` or `dependency`. Three per recipe, twenty-one across seven. Channel Hub declares message-writes, channel-reads, realtime-dependencies; Reader declares publication-writes, archive-reads, reference-dependencies; and so on.
 
-Preserve editorial_journal.reader/1 and its current routes, data ownership, authority rules, visibility rules, lifecycle rules, Design Studio contract, presets, previews, controls, hashes, bindings, and sealed fleet behavior.
+**Phase 3 emits against them.** `operationalTelemetryObserver` observes every authenticated Verse request after the response finishes, and a data registry limits health observations to paths that have the declared meaning — a room edit cannot become a successful message write. A rejected 4xx is neutral activity; a 5xx read is `degraded`; a 5xx write is `failed`; 502/503/504 marks the matching dependency `unavailable` and a later relevant 2xx marks it `available`.
 
-Preserve historical works that have no discussionEnabled field: they remain discussion-disabled.
+Those fold into hourly `health.<signal>` rollup rows carrying `{ events, succeeded, failed, degraded, available, unavailable, last_successful_at, last_failure_at, current_unavailable }`.
 
-Preserve the current rule that discussions are available only when the work explicitly enables them and its lifecycle/visibility permits access.
+**And the program deliberately killed “uptime”.** No availability measurement exists and a Verse is not a service with an SLA, so the program map replaced it with four things that can be measured:
 
-Keep the server authoritative. A client-supplied or fixture-supplied boolean is not proof of permission or availability.
+- last successful write
+- failed writes in window
+- degraded reads in window
+- dependencies currently unavailable
 
-Keep request counts bounded and introduce no per-work or per-comment N+1 reads.
+**Phase 4 established the rendering discipline.** Every value traces to a canonical row, and every value is three-state: `ok` with a number, `unavailable` with a reason, or `not_applicable` with a reason. A value field is legal only in `ok`. This exists because analytics once returned `{ available: true, value: 0 }` on a *failed read*, so an outage rendered as a quiet week.
 
-Forbidden
+**5c added the coordinate.** Health signals were assessed for a channel dimension and deliberately excluded — *“a degraded read is a property of the service, not of the channel that was being read. A `channel-reads` failure per channel would attribute one outage to whichever channel the user happened to open.”* Health stays Verse-scoped.
 
-No UI redesign or alternative-layout implementation.
+**5d built the claim discipline, and declined your signals on purpose.** It interprets `activity.requests` and the one write-kind signal per recipe, and explicitly declined the read and dependency signals: *“A read failure is a health fact; Phase 7 owns health.”* Its statements are closed-vocabulary tokens with the prose authored in the service declaration, every number a sibling three-state result naming its exact window, and **silence as the common case**.
 
-No Creator layout selector or layout registry work.
+**Phase 6 left you a coordinate.** `data-tier` on the panel — `operator | member | visitor` — derived from capabilities. Its §I7 names it as the hook for a per-tier health surface.
 
-No new endpoint, table, column, migration, role, permission vocabulary, or second metadata writer.
+### 0.4 What the owner asked for
 
-No Shape Contract successor, contract thaw, hash change, preset change, preview change, control change, token change, binding, sealing, or Design Studio registration change.
+> Diagnostics needs to find active anomalies within the Verse and showcase them, have a history, and an algorithm that monitors the Verse’s health somehow and sees how much it breaks down over x period of time, how much it’s healthy.
 
-No change to comment threading semantics, moderation ownership, Resource Core, profile/subaccount contracts, presence, paging, drafts, or Work visibility.
+Three things, and they are deliberately ordered in this brief: **what is wrong now**, **what has been wrong**, and **is this Verse healthy** — the last being a claim, and therefore gated.
 
-Do not bundle R-02 through R-11 from the recon into this patch. Record them unchanged in the final report.
+-----
 
-No commit, push, deploy, live database mutation, or production binding unless separately authorized by the owner.
+## 1. Rules
 
-3. Exact defect to verify before editing
+1. **Repository truth beats this brief.** It was written without access to the code. Every prior phase found errors in its own brief: 5b corrected three premises, 5c inverted the brief’s central cost model, 5d found the panel did not render service results at all, 6 found that writing a custom role id into the role column would silently remove a member’s ability to read chat. Contradicting this document is a valuable finding; report it rather than adapting silently.
+1. **Gather your own context before planning.** Read Phase 3’s observer and fold, Phase 2’s health declarations, 5d’s §H7, and the current Diagnostics section.
+1. **Report honestly before scoring.** §5’s gate exists because a score is a claim, and this program has a rule about claims.
+1. **No scope creep.** The terminal is Phase 8. Slow mode and the panel-off writer were deferred by Phase 6 and stay deferred. Support stays out of V2.
+1. **Do not regress Phases 0–6.** Run their suites and report. The freeze must stay green or produce justified diffs.
+1. **No migration is expected.** The rollup substrate exists and health rows already fold into it. If you believe you need DDL, **stop and report why** rather than designing one.
+1. Another agent may be active. If a file appears mid-edit, note it rather than treating it as truth.
 
-The recon identified this production chain:
+-----
 
-mergeReaderMetadata accepts/persists discussionEnabled.
+## 2. Recon
 
-projectReaderMetadata omits the field from the viewer-safe Reader projection.
+Report before designing.
 
-Reader list/item/discussion service consumers interpret the missing field as false or unavailable.
+**2.1 — What health rows actually contain.** Drive the real fold. Per signal kind — write, read, dependency — what the aggregate holds, what `current_unavailable` means, when `last_successful_at` and `last_failure_at` are present, and how a `state`-kind dependency row differs from a counter.
 
-The discussion service returns READER_DISCUSSION_NOT_FOUND for a work whose durable metadata enabled discussion.
+**2.2 — What the observer actually observes.** Which routes map to which declared signal, per recipe. **Report the coverage honestly:** how much of a recipe’s real activity produces a health observation, and what produces none. Phase 3 noted that a background job performing no HTTP request emits nothing.
 
-The browser participation fixture supplies discussionEnabled directly, masking the projection defect.
+**2.3 — Diagnostics as it is.** Every value it currently shows and where each comes from. Which are hydrated client state, which are real reads, and which of Phase 3’s §F3 “does not ship” decisions removed something from it.
 
-Starting pointers from the recon—not substitutes for reading current HEAD:
+**2.4 — The coverage attestation problem.** 5d §H7 is a task assigned to you:
 
-backend-logic/verseArch/recipes/readerMetadata.js
+> A day is attested when the service ran on it or a bucket fell on it. A process down for part of a day reads as a quiet part of a day. The honest closure is a platform-wide heartbeat row that the observer’s own process writes on a clock, readable across Verses — which is a Phase 7 health substrate, not an interpretation-layer feature.
 
-backend-logic/verseArch/recipes/readerRuntimeService.js
+Determine what a heartbeat would be, where it would live, and what reads it. Note it is **platform-wide**, not per-Verse — which makes it the first thing in this program that is not Verse-scoped.
 
-backend-logic/tests/readerMetadataContract.mjs
+**2.5 — What already knows something is wrong.** Audit streams, the moderation queue’s own health, the service binding’s `boundaryHealth` and tap posture from 5a, Config Core’s drift job, the Design Studio binding states. **Some of these already answer “is this Verse broken” in their own vocabulary.** Determine what exists before building a second answer.
 
-backend-logic/tests/readerParticipationContract.mjs
+**2.6 — What “anomaly” could mean, given the data.** The owner asked for active anomalies. Determine what is actually detectable from health rows: a dependency currently unavailable, a write-failure rate above its own baseline, a signal that stopped reporting entirely. Report what is detectable and what is not.
 
-Reader participation/closeout/responsive browser fixtures and specs
+-----
 
-Recon evidence: discussion-projection-proof.json
+## 3. Honest reporting — build this first
 
-Before any edit, trace and report the complete path from durable raw work metadata through normalization, safe projection, list projection, item projection, discussion authorization, HTTP result, frontend transport, runtime model, and discussion presentation. Confirm whether the line references in the recon still match current HEAD.
+**Three things, in order of certainty.**
 
-If current HEAD already differs materially, stop at Checkpoint A and explain the new truth rather than forcing the old diagnosis onto it.
+**3.1 — What is wrong now.** The four measurable replacements for “uptime”, per Verse: last successful write, failed writes in window, degraded reads in window, dependencies currently unavailable. Each three-state, each traceable to a named rollup row with its window.
 
-4. Required implementation semantics
+**A dependency that has never reported is not a healthy dependency.** `not_applicable` and `ok` and “we have never heard from it” are three different things and the first two are already spoken for. Decide how the third is expressed and be strict about it — this is the exact shape of the defect Phase 0 repaired at the analytics service.
 
-4.1 Safe projection
+**3.2 — What has been wrong.** History, from the hourly rollups: failure and degradation over time, per signal. 400-day retention at hour grain, 1,095 at day. Note 5c’s rule — **a slice retains 400 days, not 1,095** — though health carries no slice, so this may not apply to you. Verify rather than assume.
 
-Add discussionEnabled to the intended viewer-safe Reader metadata projection.
+**3.3 — The Diagnostics rebuild.** Against canonical rows, through Phase 4’s three-state primitives, in the pattern every other section already follows. Phase 6’s `data-tier` is available if a per-tier view is warranted; decide and justify.
 
-Normalize it to the contract's boolean semantics; do not forward arbitrary truthy values or unknown metadata.
+**What must not survive the rebuild:** anything read from hydrated client state and presented as a fact about the Verse’s condition. A count of rooms the browser happens to hold is not diagnostics.
 
-Unknown metadata keys remain dropped.
+-----
 
-Absence or malformed historical data resolves deterministically to disabled.
+## 4. The heartbeat
 
-The projection must not reveal moderation details, hidden work data, internal identifiers, or any additional metadata field.
+5d’s §H7 task, and the first platform-scoped thing in this program.
 
-4.2 Runtime and discussion behavior
+The problem: a Verse’s telemetry cannot distinguish “quiet” from “the substrate was down”. From one Verse’s rows alone those look identical, and 5d’s day-grained coverage attestation only proves the process ran *on* a day, not all day.
 
-Prove all of the following from real projected metadata:
+**Design it and report before building**, because it crosses a boundary everything else in this program respects. Answer:
 
-Durable state
+- What it records, at what cadence, and where. **No migration is expected** — determine whether an existing table can hold it.
+- Who writes it. Phase 3’s observer runs in-process on every request; a heartbeat that only writes when traffic exists solves nothing.
+- Who reads it, and what changes for a reader who has it. Specifically: does 5d’s coverage rule change, and if so is that this phase’s to change or a note for a later one?
+- What it costs.
+- **What it means when the heartbeat itself is missing.** A monitoring signal that fails silently is worse than none, and this is the second-order version of the problem it exists to solve.
 
-Projected state
+-----
 
-Discussion result
+## 5. GATE — before any score or anomaly rule
 
-explicitly enabled and viewer may read the active work
+**Build §3 and §4. Report. Do not build scoring or anomaly detection until authorized.**
 
-enabled
+A score is a claim, and this program has a discipline for claims that 5d wrote and proved:
 
-existing discussion surface/route is reachable, including a valid empty result
+- **Silence is the common case.** 5d’s exit test required that a Verse behaving normally produce *nothing*, and demonstrated it against nine identical weeks. A health surface that always says something has learned to say nothing.
+- **Every claim is reconstructible.** An owner asking “why does it say that” must be answerable from stored rows.
+- **Insufficient history is a first-class outcome**, not a degraded computation. 5d needed 35 covered days before it would compare anything.
+- **Not modelling.** Baselines and deviation against a Verse’s own past. No trained weights, no hidden state.
 
-absent, malformed, or explicitly disabled
+The gate report must contain:
 
-disabled
+**5.1 — What is detectable**, per §2.6, with what data supports it.
 
-existing typed unavailable/not-found result; no discussion content loaded
+**5.2 — The proposed score, if any, and what it would mean.** Including: what makes it move, what a “healthy” reading actually asserts, and **what it says when there is not enough history** — which, given nothing has ever been deployed, is every Verse for a long time.
 
-archived work
+**5.3 — The proposed anomaly rules**, each with its threshold, its minimum history, and the false-positive it is most likely to produce.
 
-governed by the existing archived-work rule
+**5.4 — What you recommend not building.** Dropping is a legitimate outcome. Phase 6 dropped read-only mode because nobody could enforce it; a health rule nobody can substantiate should get the same treatment.
 
-no accidental discussion exposure
+-----
 
-private/member work without viewer access
+## 6. After the gate
 
-no protected content projection
+Build only what was authorized. Whatever is built follows 5d’s shape: closed-vocabulary tokens with prose in a declaration, numbers as sibling three-state values naming their windows, silence when there is nothing to say.
 
-existing indistinguishable denial behavior
+**Anomaly detection last**, per the program map: *“Honest reporting of what breaks before any attempt to score health.”*
 
-cross-Verse target
+-----
 
-denied
+## 7. What must not regress
 
-no existence or metadata leak
+- **Typed results** from every command.
+- **Confirmation at the boundary**, raise-only from manifests.
+- **The shared authority** — `verseAuthorityParity.mjs` (61,440 paired assertions plus Phase 6’s custom-role sweep) and `verseAuthorityMatrix.mjs`.
+- **Recipe-identifier and service-key isolation** — nothing in panel or compiler code names a recipe or a service.
+- **Phase 6’s zero access change** — no built-in role’s rows may move.
+- **The three-state rule** and Phase 4’s rendering discipline.
+- **5a’s five failure paths**, **5b’s exit test**, **5c’s slicing discipline**, **5d’s silence**.
+- **The freeze** — green, or a justified diff. Note 5d §H5: the freeze **cannot see the Insights section**, because no command row targets it. Diagnostics *is* reached by command rows, so your section is visible to it — but check rather than assume.
 
-Do not broaden who can read, comment, reply, moderate, delete, or manage a discussion. Do not let the projected boolean become an authority token; all existing server checks still run.
+-----
 
-4.3 Fixture honesty
+## 8. Verification
 
-Retain UI fixtures where useful, but they must no longer be the only proof that an enabled discussion can exist.
+- **Every health value traces to a named rollup row with its window.** That is the exit gate for §3.
+- **A dependency that has never reported is distinguishable from a healthy one**, in the panel, not just in a test.
+- **A forced read failure renders `unavailable` with a reason, not zero.** Phase 0 repaired this once; it must not return through a new door.
+- **The heartbeat’s own absence is detectable.**
+- **Freeze diffs**, justified.
+- Prior-phase suites run and reported. Pre-existing red, **not yours to fix**: `showcaseCommandsContract` 46/49, `designStudioProductionIsolation` 10/12, `designStudioR4AuthorityApply` 11/12, `showcaseCatalogCompilerContract` 62/63, frontend lint at baseline (8 errors, all in files no recent phase touched).
 
-Add a projection-aware service/contract proof beginning with raw persisted Reader metadata and ending at the real discussion service boundary.
+**Cautions carried from every prior phase:**
 
-Update any safe-key assertion that currently codifies the omission.
+1. **An approximated fixture does not throw here — it quietly produces a smaller, wrong answer.** Phase 0a lost three commands; 5c found a Phase 3 fixture keyed without the coordinate columns; **5d passed 35 of 35 tests against a timestamp format production does not use** — PostgREST returns `+00:00` where the service wrote `.000Z`. Build fixtures from the real registries and the real transport.
+1. **The freeze has failed to measure what it generates four times**, most recently by being structurally blind to a whole section. Check its comparison list against its generation list.
+1. **In-memory contract tests do not enforce database CHECKs.**
+1. **Exercise the real client, not the design’s claim about it.** Phase 3’s migration was structurally perfect and functionally unusable because direct-pg creation did not inherit API grants.
+1. **A test that reports the wrong thing is worse than one that fails.**
+1. **The hardest defects in this program were never what the brief worried about** — 5a’s were a moving replay-window edge and a decaying posture, 5b’s a `NOT NULL`, 5c’s that a counter partitions where a gauge multiplies, 5d’s a stream and a string, 6’s a database function’s `ELSE RAISE`. **None was found by reading a design.**
+1. **DNS to the Supabase host may take 15 seconds from a WSL environment** and time out undici’s connect. Report a skip explicitly rather than a failure.
 
-Ensure at least one test would fail again if projectReaderMetadata dropped discussionEnabled in the future.
+-----
 
-5. Continuous execution with internal checkpoints
+## 9. Report
 
-Execute continuously through all three phases. Pause only for a material contradiction, an authorization boundary, an unexpected migration/schema need, or an ownership conflict in the dirty worktree.
+`doc_key='command_panel_phase_7_report'`:
 
-Phase A — reconfirm and plan
+- **A — Recon.** Health row contents, observer coverage honestly stated, Diagnostics as it is, the coverage attestation problem, what already knows something is wrong, what an anomaly could mean.
+- **B — Honest reporting.** The four measurements, their traceability, and how “never reported” is expressed.
+- **C — History.** What is retained, at what grain, and what a gap means.
+- **D — The Diagnostics rebuild.** What was removed, what replaced it, and the per-tier decision.
+- **E — The heartbeat.** What it records, who writes and reads it, what it costs, and what its own absence means.
+- **F — The gate.** §5 in full. **This is the section the owner reads before authorizing anything.**
+- **G — Verification.** Everything from §8, and what remains unproven.
+- **H — Findings.** Anything the grounding documents got wrong. Anything Phase 8 needs. **Anything this brief failed to anticipate.**
 
-Read repository instructions and classify the dirty worktree before editing.
+-----
 
-Read the deep recon report and discussion evidence.
+## 10. Exit test
 
-Map every reader/writer/normalizer/projector/consumer for discussionEnabled.
+> Every health value the panel shows traces to a named rollup row with a defined window; a dependency that has never reported is visibly different from one that is healthy; and a forced read failure renders unavailable with a reason rather than a zero.
 
-Reproduce the defect on current HEAD with a minimal deterministic proof.
-
-State the exact files to edit and why each is required.
-
-Checkpoint A: continue automatically only if the defect is reproduced, the field is already sanctioned by the current Reader model, and no migration or contract thaw is needed.
-
-Phase B — narrow closure
-
-Correct the viewer-safe metadata projection.
-
-Correct/update the exact metadata contract assertions.
-
-Add the raw-metadata → projected work → discussion-service regression proof.
-
-Make only the smallest consumer adjustment required if a current consumer mishandles an explicit projected boolean.
-
-Preserve every unrelated behavior and frozen Design Studio artifact byte-for-byte where possible.
-
-Checkpoint B: inspect the scoped diff. It must contain no layout, Creator, CSS, Shape Contract, preset, preview, control, registry, binding, or migration work.
-
-Phase C — certification and handoff
-
-Run the complete verification floor below, capture exact commands/results, and write the closure report. If any active test reveals a new production contradiction, fix it only when it is causally inside this narrow field path; otherwise classify and stop rather than expanding scope silently.
-
-6. Required verification floor
-
-At minimum, run the current repository equivalents of:
-
-Backend and contract
-
-readerMetadataContract.mjs
-
-readerCanonicalRuntimeContract.mjs
-
-readerParticipationContract.mjs
-
-the new projection-aware discussion service regression test
-
-any Reader route/service contract directly covering list, item, and discussion reads
-
-syntax checks for every changed backend JS/MJS file
-
-The regression matrix must explicitly prove:
-
-raw discussionEnabled: true survives safe projection;
-
-raw false/absent/malformed values resolve disabled;
-
-unknown metadata keys are still dropped;
-
-enabled work discussion is reachable through the real service path;
-
-disabled work stays typed unavailable;
-
-archived, unauthorized, and cross-Verse cases remain denied;
-
-no duplicated query or N+1 behavior is introduced.
-
-Frozen Reader and Design Studio integrity
-
-active Reader successor Shape Contract suite;
-
-Reader Design Studio certification suite;
-
-default-binding policy and Apply-convergence tests relevant to Reader;
-
-prove the frozen contract hash, 12-coordinate ledger, 8 surfaces, 6 presets, catalog registrations, fleet bindings, and sealing state are unchanged.
-
-Frontend/browser
-
-Reader participation browser suite;
-
-Reader closeout browser suite;
-
-Reader responsive/accessibility floor at the established targets;
-
-any active Work/discussion/Focus test affected by the projected field;
-
-targeted lint on changed frontend code, if any;
-
-production frontend build.
-
-Browser fixtures may still render deterministic data, but the final report must distinguish fixture presentation proof from the new production projection proof.
-
-Diff and isolation
-
-scoped git diff --check;
-
-changed-file ownership ledger;
-
-no unrelated dirty-path overwrite;
-
-no Design Studio or layout artifacts changed;
-
-no migration created or applied.
-
-7. Exit gates
-
-The execution is green only when all are true:
-
-the omission is reproduced before the fix and impossible after it;
-
-discussionEnabled is viewer-safe, strictly normalized, and carried by the real Reader projection;
-
-enabled discussion is reachable through production service logic without fixture injection;
-
-disabled/absent/malformed, archived, unauthorized, and cross-Verse cases retain their current safe behavior;
-
-no authority is inferred from the client or from the boolean alone;
-
-no frozen contract, preset, preview, control, token, hash, binding, or seal changed;
-
-no migration or new persistence authority was introduced;
-
-active Reader backend, browser, Design Studio, accessibility, and build floors pass;
-
-the scoped diff contains only the narrow causal closure and its proofs.
-
-Required final verdict:
-
-GREEN / READER_LOGIC_STABLE_FOR_LAYOUT_DESIGN
-
-If any gate fails, return:
-
-BLOCKED / READER_ALTERNATIVE_LAYOUT_DESIGN_NOT_AUTHORIZED
-
-and name the exact remaining contradiction.
-
-8. Required final report
-
-Create a concise but evidence-backed report containing:
-
-baseline branch/HEAD and dirty-worktree ownership;
-
-pre-fix reproduction and root cause;
-
-exact safe-projection semantics after the fix;
-
-exact files changed and why;
-
-raw metadata → projection → list/item → discussion route proof;
-
-authority/privacy/adversarial matrix;
-
-request/query-count comparison;
-
-frozen Reader Design Studio integrity proof;
-
-commands and exact pass/fail totals;
-
-fixed, partially proven, deferred, and unchanged recon findings;
-
-migration/commit/push/deploy statement;
-
-the final readiness verdict.
-
-Do not rewrite the deep recon. Append this closure as the missing green gate. Once this report is green, the existing recon is detailed enough to go directly to Claude Design without another Reader recon pass.
-
-Owner handoff after green
-
-After this closure is green, stop. The next separate execution is Claude Design consuming:
-
-the full Reader alternative-layout deep recon report and evidence;
-
-current canonical Reader screenshots at all supplied states/viewports;
-
-current repository access for live/source verification;
-
-a dedicated design brief requesting two structurally distinct Reader layouts, two standalone interactive HTML specifications, and one implementation blueprint.
-
-The alternative-layout implementation remains a later Opus phase. Layout selection remains a Creator/runtime concern, never a Design Studio control.
+The middle clause is the one most likely to be got wrong quietly. **A dependency nobody has ever heard from is not a working dependency**, and a health surface that renders it as fine is the exact defect this program has repaired twice — once at the analytics service, once at the moderation summary. It must not return in the section whose entire job is to notice things being wrong.

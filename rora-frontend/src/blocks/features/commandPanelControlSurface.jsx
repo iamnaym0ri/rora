@@ -1,0 +1,836 @@
+// Command Panel V2 — SHEET ELIMINATION. The declarative control surface.
+//
+// THE ONE RULE. This file contains no recipe knowledge: no field name, no
+// option set, no validation rule, no conditional and no source that means
+// anything in particular. It reads a declaration and renders it. Every closed
+// set it understands — five field types, one format, six source roots, two
+// submit transports — is platform vocabulary validated at build by
+// `commandPanelContract.cjs`, and `commandPanelOperationsIsolation.mjs` greps
+// this file to keep it that way.
+//
+// WHY A DECLARATION AND NOT A COMPONENT. A recipe could have supplied a React
+// component and the panel could have mounted it. That is a door recipe
+// knowledge walks back through, and the point of the phase is that there is no
+// door. The recipe supplies data; the panel supplies all behaviour.
+//
+// WHAT REPLACED WHAT. The sheets this stands in for lived in
+// `actionSheetBlock.jsx`, each one hand-written, each one hosted in the SAME
+// overlay slot as the panel — so opening one did not layer over the panel, it
+// replaced it, and closing it returned the operator to the Verse rather than to
+// the panel they were working in. Rendering here keeps the panel on screen and
+// puts the typed result in the body beside the control that produced it.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import axios from "../../axios.jsx";
+import { useVerse } from "../../verseContext.js";
+import { readDeclaredPath } from "../../commands/commandPanelContract.js";
+import { confirmDestructive } from "../../commands/commandConfirmation.js";
+import {
+  COMMAND_REASON,
+  completed,
+  failed,
+  cancelled,
+  partiallyApplied,
+  unavailable,
+} from "../../commands/commandResult.js";
+
+// ── Value helpers ──────────────────────────────────────────────────────────
+
+function cleanText(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+/**
+ * The one declared `format`. It is BOTH the normalizer and the validator, on
+ * purpose: in the hand-written surface this replaces they were two separate
+ * expressions of one idea, which is how a normalizer and its validator drift
+ * far enough apart to accept something the server then refuses.
+ */
+const FORMATS = Object.freeze({
+  slug: {
+    normalize: (input) => String(input || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 40),
+    valid: (input) => /^[a-z0-9][a-z0-9_-]*$/.test(String(input || "")),
+  },
+});
+
+function applyFormat(field, value) {
+  const format = field.format ? FORMATS[field.format] : null;
+  return format ? format.normalize(value) : value;
+}
+
+function defaultValueFor(field) {
+  if (field.default !== null && field.default !== undefined) return field.default;
+  if (field.type === "toggle") return false;
+  if (field.type === "number") return field.min ?? 0;
+  return "";
+}
+
+// ── Seed resolution ────────────────────────────────────────────────────────
+
+/**
+ * A seed names where an initial value comes from. The roots are closed and each
+ * is a bag the panel already holds, so resolving one is a path walk and never a
+ * lookup keyed on what the value means.
+ */
+function resolveSeed(expression, { commandPayload, routeState, row, subject }) {
+  if (!expression) return null;
+  const [root, ...rest] = String(expression).split(".");
+  const path = expression.startsWith("command.payload")
+    ? String(expression).slice("command.payload".length).replace(/^\./, "")
+    : rest.join(".");
+  const bag = expression.startsWith("command.payload") ? commandPayload
+    : root === "route" ? routeState
+      : root === "row" ? row
+        : root === "subject" ? subject
+          : null;
+  if (!bag) return null;
+  return path ? readDeclaredPath(bag, path) : bag;
+}
+
+// ── Source resolution ──────────────────────────────────────────────────────
+
+function optionsFromItems(items, source) {
+  if (!Array.isArray(items)) return [];
+  return items
+    .map((item) => {
+      // A scalar list is its own value. Forcing `designPresets` (strings)
+      // through a value/label pair would make the declaration describe a shape
+      // the data does not have.
+      if (item == null) return null;
+      if (typeof item !== "object") return { value: String(item), label: String(item) };
+      const value = source.valuePath ? readDeclaredPath(item, source.valuePath) : null;
+      const label = source.labelPath ? readDeclaredPath(item, source.labelPath) : null;
+      if (value == null) return null;
+      return { value: String(value), label: String(label ?? value), item };
+    })
+    .filter(Boolean);
+}
+
+/**
+ * Resolves every declared source once per render pass. Bag roots are read
+ * synchronously; a `request` root is fetched, and its three states are kept
+ * distinct because "still loading" and "came back empty" are different answers
+ * and a control that conflates them tells the operator a Verse has nothing when
+ * it has not looked yet.
+ */
+function useDeclaredSources(sources, { verseId, queryBySource = {} }) {
+  const { verseRooms, recipeState, rawPayload, verseManifest } = useVerse();
+  const [fetched, setFetched] = useState({});
+
+  const bags = useMemo(() => ({
+    verseRooms: Array.isArray(verseRooms) ? verseRooms : [],
+    recipeState: recipeState || {},
+    verse: rawPayload?.verse || {},
+    manifestRuntime: verseManifest?.runtime || {},
+    manifestRecipe: verseManifest?.recipe || {},
+  }), [verseRooms, recipeState, rawPayload?.verse, verseManifest?.runtime, verseManifest?.recipe]);
+
+  const requestSources = useMemo(
+    () => sources.filter((source) => source.from === "request"),
+    [sources],
+  );
+  // The fetch re-runs when a bound query value changes — that is what makes a
+  // declared filter a filter rather than a decoration.
+  const requestKey = useMemo(
+    () => requestSources
+      .map((source) => `${source.key}:${source.endpoint}:${JSON.stringify(queryBySource[source.key] || {})}`)
+      .join("|"),
+    [requestSources, queryBySource],
+  );
+
+  const load = useCallback(async () => {
+    if (!verseId || requestSources.length === 0) return;
+    for (const source of requestSources) {
+      setFetched((current) => ({ ...current, [source.key]: { status: "loading", items: [], error: "" } }));
+      try {
+        const base = source.endpoint.replace("{verseId}", encodeURIComponent(String(verseId)));
+        // Only parameters the SOURCE declared can reach the query string; the
+        // endpoint itself is forbidden from containing one.
+        const search = new URLSearchParams();
+        for (const name of source.query || []) {
+          const value = (queryBySource[source.key] || {})[name];
+          if (value != null && value !== "") search.set(name, String(value));
+        }
+        const suffix = search.toString();
+        const response = await axios.get(suffix ? `${base}?${suffix}` : base);
+        const body = response?.data ?? {};
+        const items = source.path ? readDeclaredPath(body, source.path) : body;
+        setFetched((current) => ({
+          ...current,
+          [source.key]: {
+            status: body?.available === false ? "unavailable" : "ready",
+            items: Array.isArray(items) ? items : [],
+            error: "",
+            reason: body?.reason || null,
+          },
+        }));
+      } catch (error) {
+        setFetched((current) => ({
+          ...current,
+          [source.key]: {
+            status: "error",
+            items: [],
+            error: error?.response?.data?.error || "This list could not be read right now.",
+          },
+        }));
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [verseId, requestSources, requestKey]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const resolve = useCallback((sourceKey) => {
+    const source = sources.find((candidate) => candidate.key === sourceKey);
+    if (!source) return { status: "absent", items: [], options: [], source: null };
+    if (source.from === "request") {
+      const state = fetched[source.key] || { status: "loading", items: [], error: "" };
+      return { ...state, options: optionsFromItems(state.items, source), source };
+    }
+    const bag = bags[source.from];
+    const raw = source.path ? readDeclaredPath(bag, source.path) : bag;
+    const items = Array.isArray(raw) ? raw : [];
+    return { status: "ready", items, options: optionsFromItems(items, source), error: "", source };
+  }, [sources, fetched, bags]);
+
+  return { resolve, reload: load };
+}
+
+// ── Fields ─────────────────────────────────────────────────────────────────
+
+function ControlField({ field, value, options, disabled, onChange, invalid }) {
+  const common = {
+    disabled,
+    "data-role": "control-surface-field",
+    "data-field": field.key,
+  };
+
+  if (field.type === "toggle") {
+    return (
+      <label className="v-command-panel-resource-check" data-field={field.key}>
+        <input
+          type="checkbox"
+          checked={value === true}
+          onChange={(event) => onChange(event.target.checked)}
+          {...common}
+        />
+        <span>{field.label}</span>
+      </label>
+    );
+  }
+
+  return (
+    <label className="v-command-panel-resource-field" data-field={field.key} data-invalid={invalid ? "true" : "false"}>
+      <span>{field.label}</span>
+      {field.type === "longtext" ? (
+        <textarea
+          value={value ?? ""}
+          rows={field.rows || 3}
+          maxLength={field.maxLength || undefined}
+          placeholder={field.placeholder || undefined}
+          onChange={(event) => onChange(event.target.value)}
+          {...common}
+        />
+      ) : field.type === "number" ? (
+        <input
+          type="number"
+          value={value ?? ""}
+          min={field.min ?? undefined}
+          max={field.max ?? undefined}
+          onChange={(event) => onChange(event.target.value)}
+          {...common}
+        />
+      ) : field.type === "choice" ? (
+        <select value={value ?? ""} onChange={(event) => onChange(event.target.value)} {...common}>
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>{option.label}</option>
+          ))}
+        </select>
+      ) : (
+        <input
+          value={value ?? ""}
+          maxLength={field.maxLength || undefined}
+          placeholder={field.placeholder || undefined}
+          autoFocus={field.autoFocus === true}
+          onChange={(event) => onChange(event.target.value)}
+          {...common}
+        />
+      )}
+      {invalid && field.invalidMessage ? (
+        <span className="v-command-panel-members-note" data-value-state="unavailable" data-role="control-surface-field-error">
+          {field.invalidMessage}
+        </span>
+      ) : null}
+    </label>
+  );
+}
+
+// ── The surface ────────────────────────────────────────────────────────────
+
+export function CommandPanelControlSurface({
+  surface,
+  command,
+  sources = [],
+  onResult = null,
+  onRefresh = null,
+}) {
+  const { verseId, routeState, emitIntent } = useVerse();
+
+  // MEMOIZED, and this is not tidiness. `command?.payload || {}` mints a new
+  // object every render, which changes the identity of every dependency array
+  // it appears in, which re-runs the memos that hold this surface's resolved
+  // subject and submit binder on every parent render. That is the shape of the
+  // defect that lost an in-progress selection in Resources, and the panel body
+  // rerenders far more often than the sheet host did.
+  const commandPayload = useMemo(() => command?.payload || {}, [command?.payload]);
+  const fields = useMemo(() => (Array.isArray(surface?.fields) ? surface.fields : []), [surface]);
+
+  // STATE LIVES HERE AND IS INITIALIZED ONCE. A stateful surface that
+  // re-derives its state from props on every render loses an in-progress edit
+  // whenever its parent rerenders, and the panel body is a much busier parent
+  // than the sheet host was. The lazy initializer plus a stable `key` on the
+  // mount site is what keeps a half-typed form half-typed.
+  const [values, setValues] = useState(() => {
+    const initial = {};
+    for (const field of fields) {
+      const seeded = resolveSeed(field.seedFrom, { commandPayload, routeState, row: null, subject: null });
+      initial[field.key] = seeded != null && seeded !== "" ? seeded : defaultValueFor(field);
+    }
+    return initial;
+  });
+  const [touched, setTouched] = useState(() => new Set());
+
+  // Declared query values, resolved from the fields they are bound to. This is
+  // what makes a queue's filter a filter: the source re-fetches when the bound
+  // field changes, and only parameters the source declared can get here.
+  const queryBySource = useMemo(() => {
+    if (!surface?.rows?.source) return {};
+    const bindings = surface.rows.query || {};
+    const resolved = {};
+    for (const [name, binding] of Object.entries(bindings)) {
+      resolved[name] = binding.field ? values[binding.field] : binding.value;
+    }
+    return { [surface.rows.source]: resolved };
+  }, [surface, values]);
+
+  const { resolve, reload } = useDeclaredSources(sources, { verseId, queryBySource });
+
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [receipt, setReceipt] = useState(null);
+  // KEPT SEPARATE FROM `error`, and the sheet's H13 comment says why: a partial
+  // application is not a failure, and it must not be cleared by the next
+  // successful reload of the list. The operator has to keep seeing it.
+  const [partialNotice, setPartialNotice] = useState("");
+  const [actingRowId, setActingRowId] = useState(null);
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
+
+  // A field that derives from another follows it until the operator edits it,
+  // then stops. Generic: the declaration names the source field, not the rule.
+  const effectiveValue = useCallback((field) => {
+    if (field.deriveFrom && !touched.has(field.key)) {
+      return applyFormat(field, values[field.deriveFrom] ?? values[field.key] ?? "");
+    }
+    return values[field.key];
+  }, [values, touched]);
+
+  const subjectState = useMemo(() => {
+    if (!surface?.subject) return { required: false, item: null, label: null, id: null };
+    const resolved = resolve(surface.subject.source);
+    const seed = resolveSeed(surface.subject.seedFrom, { commandPayload, routeState, row: null, subject: null });
+    let item = null;
+    if (seed != null && surface.subject.matchOn) {
+      const wanted = String(seed).toLowerCase();
+      item = resolved.items.find(
+        (candidate) => String(readDeclaredPath(candidate, surface.subject.matchOn) ?? "").toLowerCase() === wanted,
+      ) || null;
+    }
+    if (!item && surface.subject.fallbackFrom) {
+      const fallback = resolveSeed(surface.subject.fallbackFrom, { commandPayload, routeState, row: null, subject: null });
+      if (fallback != null) {
+        const id = String(fallback);
+        item = resolved.items.find(
+          (candidate) => String(readDeclaredPath(candidate, resolved.source?.valuePath || "id") ?? "") === id,
+        ) || null;
+      }
+    }
+    const idPath = resolved.source?.valuePath || "id";
+    const labelPath = resolved.source?.labelPath || "name";
+    return {
+      required: true,
+      item,
+      id: item ? readDeclaredPath(item, idPath) : null,
+      label: item ? String(readDeclaredPath(item, labelPath) ?? "") : null,
+    };
+  }, [surface, resolve, commandPayload, routeState]);
+
+  const visibleFields = useMemo(() => fields.filter((field) => {
+    if (field.visibleWhen) {
+      if (values[field.visibleWhen.field] !== field.visibleWhen.equals) return false;
+    }
+    if (field.optionsFrom && field.omitWhenSingleOption) {
+      if (resolve(field.optionsFrom).options.length < 2) return false;
+    }
+    if (field.optionsFrom) {
+      // A choice with nothing to choose from is an absence, not an empty
+      // dropdown. This is how a manifest that allows no values for a control
+      // makes that control disappear without anyone branching on the recipe.
+      if (resolve(field.optionsFrom).options.length === 0) return false;
+    }
+    return true;
+  }), [fields, values, resolve]);
+
+  const invalidFields = useMemo(() => {
+    const out = new Set();
+    for (const field of visibleFields) {
+      const value = effectiveValue(field);
+      if (field.required && cleanText(String(value ?? "")) === "") out.add(field.key);
+      if (field.format && String(value ?? "") !== "") {
+        const format = FORMATS[field.format];
+        if (format && !format.valid(format.normalize(value))) out.add(field.key);
+      }
+      if (field.minLength && String(value ?? "").length < field.minLength) out.add(field.key);
+    }
+    return out;
+  }, [visibleFields, effectiveValue]);
+
+  const submitEnabled = useMemo(() => {
+    if (busy) return false;
+    if (invalidFields.size > 0) return false;
+    if (subjectState.required && subjectState.id == null) return false;
+    const gate = surface?.submit?.enabledWhenAnyPresent || [];
+    if (gate.length === 0) return true;
+    return gate.some((key) => {
+      const field = fields.find((candidate) => candidate.key === key);
+      return field ? cleanText(String(effectiveValue(field) ?? "")) !== "" : false;
+    });
+  }, [busy, invalidFields, subjectState, surface, fields, effectiveValue]);
+
+  const bindingValue = useCallback((binding, { row }) => {
+    if (!binding) return null;
+    if (binding.value !== undefined) return binding.value;
+    if (binding.seedFrom) {
+      return resolveSeed(binding.seedFrom, { commandPayload, routeState, row, subject: subjectState.item });
+    }
+    const field = fields.find((candidate) => candidate.key === binding.field);
+    if (!field) return null;
+    let value = effectiveValue(field);
+    if (field.format) value = applyFormat(field, value);
+    if (field.type === "number") {
+      let numeric = Number(value);
+      if (!Number.isFinite(numeric)) numeric = field.min ?? 0;
+      if (field.min != null) numeric = Math.max(field.min, numeric);
+      if (field.max != null) numeric = Math.min(field.max, numeric);
+      return numeric;
+    }
+    if (field.type === "toggle") return value === true;
+    const text = typeof value === "string" ? value : String(value ?? "");
+    const trimmed = field.type === "text" ? text.trim() : text;
+    if (trimmed === "") {
+      if (binding.fallbackField) {
+        const fallback = fields.find((candidate) => candidate.key === binding.fallbackField);
+        if (fallback) {
+          const fallbackValue = applyFormat(fallback, effectiveValue(fallback));
+          return typeof fallbackValue === "string" ? fallbackValue.trim() : fallbackValue;
+        }
+      }
+      if (field.nullWhenEmpty) return null;
+    }
+    return trimmed;
+  }, [fields, effectiveValue, commandPayload, routeState, subjectState.item]);
+
+  const runSubmit = useCallback(async (submit, { row = null, confirm = null } = {}) => {
+    if (!submit || busy) return;
+
+    // THE SCAR. `confirmDestructive` is async, and a Promise is always truthy —
+    // `if (!confirmDestructive(...))` against it proceeds WITHOUT asking, which
+    // is invisible to lint and to browser tests. The await is load-bearing and
+    // `confirmationBoundary.contract.mjs` fails the build if it is dropped.
+    if (confirm && !await confirmDestructive(confirm, {
+      name: subjectState.label || command?.label || null,
+      displayName: subjectState.label || null,
+    })) {
+      onResult?.(cancelled({
+        reason: COMMAND_REASON.USER_DECLINED,
+        message: "Nothing was changed.",
+        commandId: command?.id ?? null,
+        intent: command?.intent ?? null,
+      }));
+      return;
+    }
+
+    setBusy(true);
+    if (row) setActingRowId(row.__id ?? null);
+    setError("");
+    setReceipt(null);
+    setPartialNotice("");
+    try {
+      if (submit.via === "intent") {
+        const payload = {};
+        for (const [key, binding] of Object.entries(submit.payload || {})) {
+          payload[key] = bindingValue(binding, { row });
+        }
+        await Promise.resolve(emitIntent({ type: submit.intent, from: "CommandPanelControlSurface", payload }));
+        if (!mounted.current) return;
+        const result = completed({
+          message: surface?.onSuccess?.message || "Done.",
+          commandId: command?.id ?? null,
+          intent: command?.intent ?? null,
+        });
+        setReceipt(result);
+        onResult?.(result);
+      } else {
+        const body = {};
+        for (const [key, binding] of Object.entries(submit.body || {})) {
+          body[key] = bindingValue(binding, { row });
+        }
+        // Path parameters resolve from declared bindings, and an unresolved one
+        // is refused rather than interpolated as an empty segment — which would
+        // send the write to a DIFFERENT route than the declaration names.
+        const params = { verseId, subjectId: subjectState.id, rowId: row?.__id ?? null };
+        for (const [name, binding] of Object.entries(submit.pathParams || {})) {
+          params[name] = bindingValue(binding, { row });
+        }
+        let unresolved = null;
+        const url = submit.endpoint.replace(/\{([^}]+)\}/g, (_match, name) => {
+          const value = params[name];
+          if (value == null || value === "") { unresolved = name; return ""; }
+          return encodeURIComponent(String(value));
+        });
+        if (unresolved) {
+          const result = unavailable(
+            COMMAND_REASON.TARGET_ABSENT,
+            surface?.subject?.missing || "This control has nothing to act on yet.",
+            { commandId: command?.id ?? null, intent: command?.intent ?? null },
+          );
+          setReceipt(result);
+          onResult?.(result);
+          return;
+        }
+        const method = submit.method.toLowerCase();
+        const response = method === "delete"
+          ? await axios.delete(url)
+          : await axios[method](url, body);
+        if (!mounted.current) return;
+
+        // A route that answers `available: false` has not done the thing. Phase
+        // 4's honesty rule: an unavailable backend is reported as unavailable,
+        // never as a success with no effect.
+        if (response?.data?.available === false) {
+          const result = unavailable(
+            COMMAND_REASON.DEPENDENCY_DOWN,
+            response?.data?.reason || "This is not available in this environment yet.",
+            { commandId: command?.id ?? null, intent: command?.intent ?? null },
+          );
+          setReceipt(result);
+          onResult?.(result);
+          return;
+        }
+
+        // THE THIRD OUTCOME. The primary write landed; the declaration says
+        // which response value proves the SECONDARY effect landed with it.
+        // Absent is not success — an older backend that says nothing about the
+        // target is reported as unconfirmed, which is precisely the case the
+        // sheet's repair was written for.
+        if (submit.partial) {
+          const observed = readDeclaredPath(response?.data ?? {}, submit.partial.responsePath);
+          const absent = observed == null;
+          if (absent || observed !== submit.partial.expected) {
+            const message = absent
+              ? (submit.partial.absentMessage || submit.partial.message)
+              : submit.partial.message;
+            setPartialNotice(message);
+            const partial = partiallyApplied({
+              applied: ["primary"],
+              notApplied: ["secondary"],
+              reason: COMMAND_REASON.PARTIAL_WRITE,
+              message,
+              commandId: command?.id ?? null,
+              intent: command?.intent ?? null,
+            });
+            setReceipt(partial);
+            onResult?.(partial);
+            await reload();
+            return;
+          }
+        }
+
+        const result = completed({
+          message: surface?.onSuccess?.message || `${surface?.submitLabel || command?.label || "Done"} — applied.`,
+          commandId: command?.id ?? null,
+          intent: command?.intent ?? null,
+          data: response?.data ?? null,
+        });
+        setReceipt(result);
+        onResult?.(result);
+
+        if (surface?.onSuccess?.refresh) await onRefresh?.(surface.onSuccess.refresh);
+        if (surface?.onSuccess?.completeSetupTask) {
+          emitIntent({
+            type: "COMPLETE_SETUP_TASK",
+            from: "CommandPanelControlSurface",
+            payload: { taskKey: surface.onSuccess.completeSetupTask },
+          });
+        }
+        if (surface?.onSuccess?.reset && mounted.current) {
+          setValues(() => {
+            const next = {};
+            for (const field of fields) next[field.key] = defaultValueFor(field);
+            return next;
+          });
+          setTouched(new Set());
+        }
+        await reload();
+      }
+    } catch (caught) {
+      if (!mounted.current) return;
+      const code = caught?.response?.data?.code;
+      const declared = code && submit.errorMessages ? submit.errorMessages[code] : null;
+      const message = declared
+        || caught?.response?.data?.error
+        || submit.fallbackErrorMessage
+        || "That did not work.";
+      setError(message);
+      const result = failed(COMMAND_REASON.BACKEND_REJECTED, message, {
+        commandId: command?.id ?? null,
+        intent: command?.intent ?? null,
+      });
+      setReceipt(result);
+      onResult?.(result);
+    } finally {
+      // CLEANUP SURVIVES A THROW. The hardening pass left a production write
+      // behind because cleanup sat at the end of a happy path.
+      if (mounted.current) {
+        setBusy(false);
+        setActingRowId(null);
+      }
+    }
+    // `commandPayload` and `routeState` left this list when path parameters
+    // became declared bindings: seeds are now resolved inside `bindingValue`,
+    // which carries them itself.
+  }, [
+    busy, command, emitIntent, verseId, subjectState, bindingValue, surface,
+    fields, onResult, onRefresh, reload,
+  ]);
+
+  // ── Rows, for queue and read-list surfaces ───────────────────────────────
+  const rowState = useMemo(() => {
+    if (!surface?.rows) return null;
+    const resolved = resolve(surface.rows.source);
+    const rows = resolved.items.map((item) => ({
+      __id: readDeclaredPath(item, surface.rows.idPath),
+      __item: item,
+    }));
+    return { ...resolved, rows };
+  }, [surface, resolve]);
+
+  const disabledReason = command && command.enabled === false
+    ? (command.disabledReason || "You cannot use this control.")
+    : null;
+
+  if (disabledReason) {
+    return (
+      <div className="v-command-panel-control-surface" data-role="control-surface" data-command-id={command?.id || ""} data-state="disabled">
+        <div className="v-command-panel-insights-note is-unavailable" data-value-state="unavailable">
+          {disabledReason}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="v-command-panel-control-surface"
+      data-role="control-surface"
+      data-command-id={command?.id || ""}
+      data-surface-kind={surface?.kind || "form"}
+    >
+      {partialNotice ? (
+        <div
+          className="v-command-panel-insights-note is-unavailable"
+          data-role="control-surface-partial"
+          role="alert"
+          aria-live="assertive"
+          data-value-state="unavailable"
+        >
+          {partialNotice}
+        </div>
+      ) : null}
+      <div className="v-command-panel-insights-subhead">{command?.label || surface?.submitLabel || "Control"}</div>
+      {surface?.description ? (
+        <div className="v-command-panel-insights-note">{surface.description}</div>
+      ) : null}
+
+      {subjectState.required && subjectState.id == null ? (
+        <div className="v-command-panel-insights-note is-unavailable" data-value-state="unavailable" data-role="control-surface-subject-missing">
+          {surface?.subject?.missing || "This control has nothing to act on yet."}
+        </div>
+      ) : (
+        <>
+          {subjectState.required && surface?.subject?.summary ? (
+            <div className="v-command-panel-insights-note" data-role="control-surface-subject">
+              {surface.subject.summary.replace("{label}", subjectState.label || "")}
+            </div>
+          ) : null}
+
+          {visibleFields.map((field) => (
+            <ControlField
+              key={field.key}
+              field={field}
+              value={effectiveValue(field)}
+              options={field.optionsFrom ? resolve(field.optionsFrom).options : (field.options || [])}
+              disabled={busy}
+              invalid={invalidFields.has(field.key)}
+              onChange={(next) => {
+                setTouched((current) => {
+                  if (current.has(field.key)) return current;
+                  const updated = new Set(current);
+                  updated.add(field.key);
+                  return updated;
+                });
+                setValues((current) => ({ ...current, [field.key]: next }));
+              }}
+            />
+          ))}
+
+          {rowState ? (
+            <div className="v-command-panel-control-rows" data-role="control-surface-rows" data-status={rowState.status}>
+              {rowState.status === "loading" ? (
+                <div className="v-command-panel-insights-note">Loading…</div>
+              ) : rowState.status === "error" ? (
+                <div className="v-command-panel-insights-note is-unavailable" data-value-state="unavailable">
+                  {rowState.error}
+                  <button type="button" className="v-command-panel-insights-retry" onClick={() => { void reload(); }}>Retry</button>
+                </div>
+              ) : rowState.status === "unavailable" ? (
+                <div className="v-command-panel-insights-note is-unavailable" data-value-state="unavailable">
+                  {rowState.reason || "This list is not available in this environment yet."}
+                </div>
+              ) : rowState.rows.length === 0 ? (
+                <div className="v-command-panel-insights-note" data-role="control-surface-rows-empty">
+                  {surface.rows.emptyMessage || "Nothing here yet."}
+                </div>
+              ) : rowState.rows.map((row) => (
+                <div
+                  key={String(row.__id)}
+                  className="v-command-panel-control-row"
+                  data-role="control-surface-row"
+                  data-row-id={String(row.__id)}
+                >
+                  <div className="v-command-panel-control-row-body">
+                    <strong>
+                      {(rowState.source?.labelPath
+                        ? String(readDeclaredPath(row.__item, rowState.source.labelPath) ?? "")
+                        : String(row.__id))}
+                    </strong>
+                    {(surface.rows.summaryPaths || []).map((entry) => {
+                      const value = readDeclaredPath(row.__item, entry.path);
+                      if (value == null || value === "") return null;
+                      return (
+                        <span key={entry.path} className="v-command-panel-control-row-fact" data-path={entry.path}>
+                          {entry.label ? `${entry.label}: ` : ""}{String(value)}
+                        </span>
+                      );
+                    })}
+                  </div>
+                  <div className="v-command-panel-control-row-actions">
+                    {(surface.rowActions || [])
+                      .filter((action) => !action.visibleWhen
+                        || readDeclaredPath(row.__item, action.visibleWhen.rowPath) === action.visibleWhen.equals)
+                      .map((action) => (
+                        <button
+                          key={action.key}
+                          type="button"
+                          className={`v-command-panel-control-row-action tone-${action.tone}`}
+                          data-action={action.key}
+                          disabled={busy || actingRowId === row.__id}
+                          onClick={() => { void runSubmit(action.submit, { row, confirm: action.confirm }); }}
+                        >
+                          {action.label}
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : null}
+
+          {(surface?.submit || (surface?.actions || []).length > 0) ? (
+            <div className="v-command-panel-control-surface-foot">
+              {/* Secondary actions come FIRST and are visually separated,
+                  because the destructive one among them is what the edit
+                  sheets put beside Save. Their confirmation runs through the
+                  same awaited boundary the primary submit uses. */}
+              {(surface.actions || []).map((action) => (
+                <button
+                  key={action.key}
+                  type="button"
+                  className={`v-command-panel-control-row-action tone-${action.tone}`}
+                  data-role="control-surface-action"
+                  data-action={action.key}
+                  disabled={busy || (subjectState.required && subjectState.id == null)}
+                  onClick={() => { void runSubmit(action.submit, { confirm: action.confirm }); }}
+                >
+                  {action.label}
+                </button>
+              ))}
+              {surface.submit ? (
+                <button
+                  type="button"
+                  className="v-command-panel-control-submit"
+                  data-role="control-surface-submit"
+                  disabled={!submitEnabled}
+                  onClick={() => { void runSubmit(surface.submit, { confirm: surface.confirm }); }}
+                >
+                  {busy ? (surface.busyLabel || "Working…") : (surface.submitLabel || command?.label || "Apply")}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+        </>
+      )}
+
+      {error ? (
+        <div className="v-command-panel-insights-note is-unavailable" role="alert" data-value-state="unavailable" data-role="control-surface-error">
+          {error}
+        </div>
+      ) : null}
+
+      {receipt && !error ? (
+        <div className="v-command-panel-insights-note" data-role="control-surface-receipt" data-result-state={receipt.state}>
+          {receipt.message}
+          {(surface?.onSuccess?.show || []).map((entry) => {
+            const value = readDeclaredPath(receipt.data || {}, entry.path);
+            if (value == null) return null;
+            return (
+              <span key={entry.path} className="v-command-panel-control-shown" data-role="control-surface-shown" data-path={entry.path}>
+                {entry.label ? <span>{entry.label}</span> : null}
+                {entry.as === "copyable" ? (
+                  <>
+                    <input readOnly value={String(value)} data-role="control-surface-shown-value" onFocus={(event) => event.target.select()} />
+                    <button
+                      type="button"
+                      className="v-command-panel-control-row-action tone-secondary"
+                      data-role="control-surface-copy"
+                      onClick={() => { void navigator.clipboard?.writeText(String(value)); }}
+                    >
+                      Copy
+                    </button>
+                  </>
+                ) : (
+                  <span data-role="control-surface-shown-value">{String(value)}</span>
+                )}
+              </span>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export default CommandPanelControlSurface;

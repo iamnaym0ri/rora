@@ -1,0 +1,2296 @@
+{
+  "note": "Every case in verseNav's handleIntent switch, the action-sheet registry, and the cross-reference between them. This is the handler allowlist Phase 0 is built against.",
+  "verseNavPath": "rora-frontend/src/verseNav.jsx",
+  "actionSheetPath": "rora-frontend/src/blocks/features/actionSheetBlock.jsx",
+  "caseCount": 138,
+  "armCount": 127,
+  "defaultHandling": "typed-failure",
+  "arms": [
+    {
+      "intents": [
+        "FOCUS_AESTHETIC"
+      ],
+      "line": 1712,
+      "sheets": [],
+      "bodyHash": "7f29a0828ba53374",
+      "bodyChars": 176,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_AESTHETIC_CANVAS"
+      ],
+      "line": 1719,
+      "sheets": [],
+      "bodyHash": "70ff31ca63553d89",
+      "bodyChars": 96,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "APPLY_AESTHETIC_SUGGESTION"
+      ],
+      "line": 1725,
+      "sheets": [],
+      "bodyHash": "fdece98c524865a9",
+      "bodyChars": 159,
+      "destinationShapes": [
+        "direct-api",
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": true
+    },
+    {
+      "intents": [
+        "CANVAS_ADD_ITEM_REQUEST"
+      ],
+      "line": 1733,
+      "sheets": [],
+      "bodyHash": "0e3aff3c609109e0",
+      "bodyChars": 66,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "CANVAS_REMOVE_ITEM_REQUEST"
+      ],
+      "line": 1740,
+      "sheets": [],
+      "bodyHash": "13fcc4a3ef243d06",
+      "bodyChars": 53,
+      "destinationShapes": [
+        "direct-api",
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": true
+    },
+    {
+      "intents": [
+        "OPEN_MESSAGES"
+      ],
+      "line": 1747,
+      "sheets": [],
+      "bodyHash": "cc9bbd4524d64a00",
+      "bodyChars": 36,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_THREAD"
+      ],
+      "line": 1752,
+      "sheets": [],
+      "bodyHash": "1e622f89eddf0dba",
+      "bodyChars": 144,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_FEED_ITEM"
+      ],
+      "line": 1760,
+      "sheets": [],
+      "bodyHash": "47f2217c52d2548d",
+      "bodyChars": 98,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_COMMENTS"
+      ],
+      "line": 1766,
+      "sheets": [],
+      "bodyHash": "4f378d0db1b3e95b",
+      "bodyChars": 60,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_CHAT_ROOM"
+      ],
+      "line": 1771,
+      "sheets": [],
+      "bodyHash": "e70b58df86029d17",
+      "bodyChars": 1263,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "SHARE_POST"
+      ],
+      "line": 1823,
+      "sheets": [],
+      "bodyHash": "1f7dc70bbd9a31f9",
+      "bodyChars": 344,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "SHARE_BOARD"
+      ],
+      "line": 1835,
+      "sheets": [],
+      "bodyHash": "103184a5dda68394",
+      "bodyChars": 342,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "SHARE_TRACKER"
+      ],
+      "line": 1847,
+      "sheets": [],
+      "bodyHash": "6526c45e980d7533",
+      "bodyChars": 161,
+      "destinationShapes": [
+        "unclassified"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "SEND_CHAT_MESSAGE"
+      ],
+      "line": 1854,
+      "sheets": [],
+      "bodyHash": "e3f557cfe73100af",
+      "bodyChars": 305,
+      "destinationShapes": [
+        "helper-call"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "CREATE_THREAD"
+      ],
+      "line": 1871,
+      "sheets": [],
+      "bodyHash": "160379fc701ab1a0",
+      "bodyChars": 10,
+      "destinationShapes": [
+        "direct-api"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": true
+    },
+    {
+      "intents": [
+        "OPEN_NEWS_ITEM"
+      ],
+      "line": 1877,
+      "sheets": [],
+      "bodyHash": "337567d575a11600",
+      "bodyChars": 127,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_EXTERNAL"
+      ],
+      "line": 1883,
+      "sheets": [],
+      "bodyHash": "151f80d4d62cd784",
+      "bodyChars": 315,
+      "destinationShapes": [
+        "browser-api"
+      ],
+      "surfacesOutcome": true,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "UPDATE_VERSE_PREF"
+      ],
+      "line": 1895,
+      "sheets": [],
+      "bodyHash": "b8dd2ddcd8dd3f20",
+      "bodyChars": 360,
+      "destinationShapes": [
+        "direct-api"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": true
+    },
+    {
+      "intents": [
+        "SUBSCRIBE_VERSE"
+      ],
+      "line": 1910,
+      "sheets": [],
+      "bodyHash": "bebda1402ac5f5eb",
+      "bodyChars": 819,
+      "destinationShapes": [
+        "direct-api",
+        "navigate"
+      ],
+      "surfacesOutcome": true,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": true
+    },
+    {
+      "intents": [
+        "OPEN_TOS"
+      ],
+      "line": 1937,
+      "sheets": [],
+      "bodyHash": "49e014a2f9b2e259",
+      "bodyChars": 418,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": true,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "EXIT_VERSE"
+      ],
+      "line": 1957,
+      "sheets": [
+        "commandPanel"
+      ],
+      "bodyHash": "735d2d17d7b606f4",
+      "bodyChars": 741,
+      "destinationShapes": [
+        "embedded",
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "NAVIGATE_TO_FEED"
+      ],
+      "line": 2004,
+      "sheets": [],
+      "bodyHash": "d492e0cccf644950",
+      "bodyChars": 23,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_HOME"
+      ],
+      "line": 2009,
+      "sheets": [],
+      "bodyHash": "50686d2780a7dbdb",
+      "bodyChars": 640,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "MARK_ACTIVITY_READ"
+      ],
+      "line": 2045,
+      "sheets": [],
+      "bodyHash": "8c6a3574114cecbf",
+      "bodyChars": 300,
+      "destinationShapes": [
+        "direct-api"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": true
+    },
+    {
+      "intents": [
+        "OPEN_ACTIVITY_TARGET"
+      ],
+      "line": 2058,
+      "sheets": [],
+      "bodyHash": "8f360cad33db28b8",
+      "bodyChars": 741,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "SET_ANIME_TASTE"
+      ],
+      "line": 2096,
+      "sheets": [],
+      "bodyHash": "0bb4418fd30c7e38",
+      "bodyChars": 204,
+      "destinationShapes": [
+        "direct-api",
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": true
+    },
+    {
+      "intents": [
+        "OPEN_SERIES",
+        "OPEN_SERIES_FEED",
+        "OPEN_SERIES_CHAT"
+      ],
+      "line": 2109,
+      "sheets": [],
+      "bodyHash": "0854eb7016186d24",
+      "bodyChars": 271,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_WATCHLIST"
+      ],
+      "line": 2123,
+      "sheets": [],
+      "bodyHash": "cba7a4b7d350c93d",
+      "bodyChars": 76,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_WATCH_ENTRY"
+      ],
+      "line": 2129,
+      "sheets": [],
+      "bodyHash": "5ab0696704293f9f",
+      "bodyChars": 61,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "WATCHLIST_UPDATE_STATUS"
+      ],
+      "line": 2135,
+      "sheets": [],
+      "bodyHash": "be50a1f696f113c6",
+      "bodyChars": 186,
+      "destinationShapes": [
+        "direct-api"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": true
+    },
+    {
+      "intents": [
+        "OPEN_ART_ITEM"
+      ],
+      "line": 2144,
+      "sheets": [],
+      "bodyHash": "0bd841805f133e32",
+      "bodyChars": 116,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "PIN_ART_ITEM"
+      ],
+      "line": 2150,
+      "sheets": [],
+      "bodyHash": "39e137c5e104c1c0",
+      "bodyChars": 176,
+      "destinationShapes": [
+        "direct-api"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": true
+    },
+    {
+      "intents": [
+        "SET_TECH_INTERESTS"
+      ],
+      "line": 2160,
+      "sheets": [],
+      "bodyHash": "d8a539cdc3e35731",
+      "bodyChars": 218,
+      "destinationShapes": [
+        "direct-api",
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": true
+    },
+    {
+      "intents": [
+        "SET_TECH_LEVEL"
+      ],
+      "line": 2170,
+      "sheets": [],
+      "bodyHash": "2b11c32290fc05a6",
+      "bodyChars": 206,
+      "destinationShapes": [
+        "direct-api",
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": true
+    },
+    {
+      "intents": [
+        "OPEN_TECH_PROJECT"
+      ],
+      "line": 2180,
+      "sheets": [],
+      "bodyHash": "b23568a4321a8d86",
+      "bodyChars": 224,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "CREATE_TECH_PROJECT"
+      ],
+      "line": 2188,
+      "sheets": [],
+      "bodyHash": "cb47af7053a34f86",
+      "bodyChars": 98,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_TECH_ITEM"
+      ],
+      "line": 2194,
+      "sheets": [],
+      "bodyHash": "9c00eb6964bac8a2",
+      "bodyChars": 55,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "CREATE_TECH_ITEM"
+      ],
+      "line": 2199,
+      "sheets": [],
+      "bodyHash": "04c0fed504414001",
+      "bodyChars": 49,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_GRUNGE_BOARD"
+      ],
+      "line": 2205,
+      "sheets": [],
+      "bodyHash": "d4054a79a82af539",
+      "bodyChars": 211,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "SET_FEED_LANE"
+      ],
+      "line": 2212,
+      "sheets": [],
+      "bodyHash": "980b42bba80ae79a",
+      "bodyChars": 59,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_PROFILE"
+      ],
+      "line": 2218,
+      "sheets": [],
+      "bodyHash": "4601ce5a6be80dbd",
+      "bodyChars": 1174,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_PROFILE_EXPANDED"
+      ],
+      "line": 2268,
+      "sheets": [],
+      "bodyHash": "9718eb22c7691240",
+      "bodyChars": 1600,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "PROFILE_EXPANDED_GO_TO_POST"
+      ],
+      "line": 2359,
+      "sheets": [],
+      "bodyHash": "341e7630eabeef0f",
+      "bodyChars": 2097,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "CLOSE_PROFILE_PANEL"
+      ],
+      "line": 2457,
+      "sheets": [],
+      "bodyHash": "f2acfe9846c6bcad",
+      "bodyChars": 171,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_DISCOVER_ROOMS"
+      ],
+      "line": 2468,
+      "sheets": [],
+      "bodyHash": "45ed0702949193ba",
+      "bodyChars": 198,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_ROOMS"
+      ],
+      "line": 2483,
+      "sheets": [],
+      "bodyHash": "59f6964b5fea1bd2",
+      "bodyChars": 672,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "CLOSE_DISCOVER_ROOMS"
+      ],
+      "line": 2513,
+      "sheets": [],
+      "bodyHash": "c44b51206161ee10",
+      "bodyChars": 141,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "SAVE_JOINED_ROOMS",
+        "SAVE_CHATROOMS"
+      ],
+      "line": 2523,
+      "sheets": [],
+      "bodyHash": "7cd74a8e18afae9a",
+      "bodyChars": 260,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "REMOVE_CHATROOM",
+        "REMOVE_JOINED_ROOM"
+      ],
+      "line": 2538,
+      "sheets": [],
+      "bodyHash": "d41831664667c915",
+      "bodyChars": 100,
+      "destinationShapes": [
+        "unclassified"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_AESTHETIC_TRACKER"
+      ],
+      "line": 2543,
+      "sheets": [],
+      "bodyHash": "14df7123e9bb4327",
+      "bodyChars": 1253,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_ROOM_GATE"
+      ],
+      "line": 2598,
+      "sheets": [],
+      "bodyHash": "71448b0b648754a2",
+      "bodyChars": 246,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "TOGGLE_VERSE_DRAWER"
+      ],
+      "line": 2613,
+      "sheets": [],
+      "bodyHash": "20e589dfd7a1cb22",
+      "bodyChars": 371,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "CLOSE_OVERLAY"
+      ],
+      "line": 2637,
+      "sheets": [],
+      "bodyHash": "f2304846d97108c7",
+      "bodyChars": 49,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "ENTER_CHAT_ROOM"
+      ],
+      "line": 2646,
+      "sheets": [],
+      "bodyHash": "8df4ea0fc5049029",
+      "bodyChars": 3728,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "LEAVE_CHAT_ROOM"
+      ],
+      "line": 2775,
+      "sheets": [],
+      "bodyHash": "d22dc23c9c46de67",
+      "bodyChars": 749,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "SELECT_CHANNEL"
+      ],
+      "line": 2813,
+      "sheets": [],
+      "bodyHash": "66752cbf72f83a70",
+      "bodyChars": 1078,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "MARK_CHANNEL_READ"
+      ],
+      "line": 2847,
+      "sheets": [],
+      "bodyHash": "ecf2776758b18b3b",
+      "bodyChars": 103,
+      "destinationShapes": [
+        "helper-call"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "PIN_MESSAGE"
+      ],
+      "line": 2855,
+      "sheets": [],
+      "bodyHash": "732327908063d710",
+      "bodyChars": 689,
+      "destinationShapes": [
+        "direct-api"
+      ],
+      "surfacesOutcome": true,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": true
+    },
+    {
+      "intents": [
+        "UNPIN_MESSAGE"
+      ],
+      "line": 2878,
+      "sheets": [],
+      "bodyHash": "a4010728e21426aa",
+      "bodyChars": 393,
+      "destinationShapes": [
+        "direct-api"
+      ],
+      "surfacesOutcome": true,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": true
+    },
+    {
+      "intents": [
+        "ARCHIVE_CHANNEL"
+      ],
+      "line": 2894,
+      "sheets": [],
+      "bodyHash": "77e15f5599121fdf",
+      "bodyChars": 541,
+      "destinationShapes": [
+        "direct-api"
+      ],
+      "surfacesOutcome": true,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": true
+    },
+    {
+      "intents": [
+        "OPEN_DESIGN_CUSTOMIZE_SHEET"
+      ],
+      "line": 2918,
+      "sheets": [
+        "designCustomize"
+      ],
+      "bodyHash": "633691fa82150bb6",
+      "bodyChars": 907,
+      "destinationShapes": [
+        "sheet"
+      ],
+      "surfacesOutcome": true,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_DESIGN_STUDIO"
+      ],
+      "line": 2953,
+      "sheets": [],
+      "bodyHash": "289792d1372dda14",
+      "bodyChars": 684,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": true,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_CHANNEL_MENU"
+      ],
+      "line": 2983,
+      "sheets": [
+        "editChannel"
+      ],
+      "bodyHash": "43dc00937a9ae93d",
+      "bodyChars": 400,
+      "destinationShapes": [
+        "sheet"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_INVITE_SHEET"
+      ],
+      "line": 3011,
+      "sheets": [
+        "invite"
+      ],
+      "bodyHash": "d8510449db13a334",
+      "bodyChars": 287,
+      "destinationShapes": [
+        "sheet"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_CHATROOM_CREATE_SHEET",
+        "OPEN_ROOM_CREATE_SHEET"
+      ],
+      "line": 3029,
+      "sheets": [
+        "createChatroom"
+      ],
+      "bodyHash": "3f10b2590b1914b6",
+      "bodyChars": 526,
+      "destinationShapes": [
+        "sheet"
+      ],
+      "surfacesOutcome": true,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_ROOM_EDIT_SHEET"
+      ],
+      "line": 3052,
+      "sheets": [
+        "editChatroom"
+      ],
+      "bodyHash": "8a9c8999782a82fb",
+      "bodyChars": 520,
+      "destinationShapes": [
+        "sheet"
+      ],
+      "surfacesOutcome": true,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_CHANNEL_CREATE_SHEET"
+      ],
+      "line": 3075,
+      "sheets": [
+        "createChannel"
+      ],
+      "bodyHash": "4db9fcb3b0e5ca85",
+      "bodyChars": 532,
+      "destinationShapes": [
+        "sheet"
+      ],
+      "surfacesOutcome": true,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_CHANNEL_EDIT_SHEET"
+      ],
+      "line": 3101,
+      "sheets": [
+        "editChannel"
+      ],
+      "bodyHash": "b7290e61a8312ca9",
+      "bodyChars": 330,
+      "destinationShapes": [
+        "sheet"
+      ],
+      "surfacesOutcome": true,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "CREATE_CHANNEL_FROM_SUGGESTED"
+      ],
+      "line": 3125,
+      "sheets": [
+        "acceptSuggested"
+      ],
+      "bodyHash": "8d8fc162e370181a",
+      "bodyChars": 346,
+      "destinationShapes": [
+        "sheet"
+      ],
+      "surfacesOutcome": true,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "DISMISS_SUGGESTED_CHANNEL"
+      ],
+      "line": 3149,
+      "sheets": [],
+      "bodyHash": "a8a9299de89e49f6",
+      "bodyChars": 599,
+      "destinationShapes": [
+        "direct-api"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": true
+    },
+    {
+      "intents": [
+        "REQUEST_CHANNEL_ACCESS"
+      ],
+      "line": 3173,
+      "sheets": [
+        "requestAccess"
+      ],
+      "bodyHash": "ac3dbfa18f39e02a",
+      "bodyChars": 294,
+      "destinationShapes": [
+        "sheet"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_COMMAND_PANEL"
+      ],
+      "line": 3194,
+      "sheets": [
+        "commandPanel"
+      ],
+      "bodyHash": "edfb6d6c3198855c",
+      "bodyChars": 821,
+      "destinationShapes": [
+        "embedded"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_OWNER_SETUP"
+      ],
+      "line": 3246,
+      "sheets": [],
+      "bodyHash": "688cc25c385b24c1",
+      "bodyChars": 1072,
+      "destinationShapes": [
+        "focus-inline",
+        "runtime-dispatch"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "RESET_DESIGN_TO_DEFAULT"
+      ],
+      "line": 3287,
+      "sheets": [],
+      "bodyHash": "569cdc5fe9fd947c",
+      "bodyChars": 1529,
+      "destinationShapes": [
+        "direct-api"
+      ],
+      "surfacesOutcome": true,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": true
+    },
+    {
+      "intents": [
+        "OPEN_COMMAND_HELP"
+      ],
+      "line": 3342,
+      "sheets": [
+        "commandPanel"
+      ],
+      "bodyHash": "f0aa822a4d5fbc61",
+      "bodyChars": 790,
+      "destinationShapes": [
+        "embedded"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_VERSE_INFO"
+      ],
+      "line": 3378,
+      "sheets": [],
+      "bodyHash": "2ee2b6230cf504df",
+      "bodyChars": 266,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_ACCESS_REQUESTS_SHEET"
+      ],
+      "line": 3392,
+      "sheets": [
+        "accessRequests"
+      ],
+      "bodyHash": "c70bf75cf1278931",
+      "bodyChars": 322,
+      "destinationShapes": [
+        "sheet"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "APPROVE_ACCESS_REQUEST"
+      ],
+      "line": 3427,
+      "sheets": [],
+      "bodyHash": "f6acd9f07e4bb18c",
+      "bodyChars": 202,
+      "destinationShapes": [
+        "unclassified"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "DENY_ACCESS_REQUEST"
+      ],
+      "line": 3432,
+      "sheets": [],
+      "bodyHash": "ef0c51e154abf802",
+      "bodyChars": 913,
+      "destinationShapes": [
+        "direct-api"
+      ],
+      "surfacesOutcome": true,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": true
+    },
+    {
+      "intents": [
+        "REFRESH_VERSE_MEMBERS"
+      ],
+      "line": 3475,
+      "sheets": [],
+      "bodyHash": "95ec63aa8a412eb6",
+      "bodyChars": 530,
+      "destinationShapes": [
+        "helper-call"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "COMPLETE_SETUP_TASK"
+      ],
+      "line": 3494,
+      "sheets": [],
+      "bodyHash": "d79bd2adf70d099e",
+      "bodyChars": 445,
+      "destinationShapes": [
+        "direct-api"
+      ],
+      "surfacesOutcome": true,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": true
+    },
+    {
+      "intents": [
+        "FOCUS_COMPOSER"
+      ],
+      "line": 3514,
+      "sheets": [],
+      "bodyHash": "e3d9d35b54832ef5",
+      "bodyChars": 568,
+      "destinationShapes": [
+        "focus-inline"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "FOCUS_RUNTIME_REGION"
+      ],
+      "line": 3541,
+      "sheets": [],
+      "bodyHash": "55facb9525434e1e",
+      "bodyChars": 1270,
+      "destinationShapes": [
+        "focus-inline"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "READER_RUNTIME_ACTION"
+      ],
+      "line": 3599,
+      "sheets": [],
+      "bodyHash": "e77ceb17a960d789",
+      "bodyChars": 648,
+      "destinationShapes": [
+        "runtime-dispatch"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "SHOWCASE_RUNTIME_ACTION"
+      ],
+      "line": 3624,
+      "sheets": [],
+      "bodyHash": "bb5bb9d4c31f40d9",
+      "bodyChars": 498,
+      "destinationShapes": [
+        "runtime-dispatch"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "COLLECTION_ATLAS_RUNTIME_ACTION"
+      ],
+      "line": 3652,
+      "sheets": [],
+      "bodyHash": "3046810e3eaa1bf7",
+      "bodyChars": 486,
+      "destinationShapes": [
+        "runtime-dispatch"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "DISCOVERY_LOOP_RUNTIME_ACTION"
+      ],
+      "line": 3674,
+      "sheets": [],
+      "bodyHash": "605f9c027cbbe085",
+      "bodyChars": 476,
+      "destinationShapes": [
+        "runtime-dispatch"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "JUMP_TO_CHANNEL"
+      ],
+      "line": 3695,
+      "sheets": [],
+      "bodyHash": "207311fc532442c4",
+      "bodyChars": 862,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "JUMP_TO_RULES"
+      ],
+      "line": 3725,
+      "sheets": [],
+      "bodyHash": "9d234126c4162dc9",
+      "bodyChars": 712,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_PINNED_PANEL"
+      ],
+      "line": 3749,
+      "sheets": [
+        "pinnedPanel"
+      ],
+      "bodyHash": "96efafad36a27927",
+      "bodyChars": 292,
+      "destinationShapes": [
+        "sheet"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_DEFERRED_FEATURE"
+      ],
+      "line": 3769,
+      "sheets": [
+        "deferredFeature"
+      ],
+      "bodyHash": "e57e6c8dd80700ea",
+      "bodyChars": 248,
+      "destinationShapes": [
+        "sheet"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_CHANNEL_HUB_ACCOUNT"
+      ],
+      "line": 3790,
+      "sheets": [],
+      "bodyHash": "0e3405d70ba7c408",
+      "bodyChars": 417,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_REPORT_TARGET_SHEET"
+      ],
+      "line": 3828,
+      "sheets": [
+        "reportTarget"
+      ],
+      "bodyHash": "f07503223384fd14",
+      "bodyChars": 293,
+      "destinationShapes": [
+        "sheet"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "DISMISS_RESTRICTION",
+        "RETRY_CHAT_CONNECTION",
+        "OPEN_REACTION_PICKER",
+        "OPEN_ATTACH_PICKER",
+        "OPEN_STATUS_PAGE"
+      ],
+      "line": 3852,
+      "sheets": [],
+      "bodyHash": "160379fc701ab1a0",
+      "bodyChars": 10,
+      "destinationShapes": [
+        "unclassified"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_PRIVATE_MESSAGES"
+      ],
+      "line": 3859,
+      "sheets": [],
+      "bodyHash": "c294efb721ca8d79",
+      "bodyChars": 1470,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "CLOSE_PRIVATE_MESSAGES"
+      ],
+      "line": 3934,
+      "sheets": [],
+      "bodyHash": "2b908e698ab9062a",
+      "bodyChars": 784,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_DM_THREAD"
+      ],
+      "line": 3972,
+      "sheets": [],
+      "bodyHash": "eb227990bb34764a",
+      "bodyChars": 1940,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "LEAVE_DM_THREAD"
+      ],
+      "line": 4069,
+      "sheets": [],
+      "bodyHash": "ac08e503e5e5d3fd",
+      "bodyChars": 936,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_USER_OVERLAY"
+      ],
+      "line": 4116,
+      "sheets": [],
+      "bodyHash": "c448c77e908c64bb",
+      "bodyChars": 838,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_SEED_ASSET_FOCUS"
+      ],
+      "line": 4164,
+      "sheets": [],
+      "bodyHash": "833d5a31d834b418",
+      "bodyChars": 1620,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_VERSE_READER"
+      ],
+      "line": 4238,
+      "sheets": [],
+      "bodyHash": "7978831e20cef42a",
+      "bodyChars": 440,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_VERSE_WATCH"
+      ],
+      "line": 4262,
+      "sheets": [],
+      "bodyHash": "ca62f162f8ff6a7b",
+      "bodyChars": 651,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_POST_FOCUS",
+        "OPEN_POST"
+      ],
+      "line": 4290,
+      "sheets": [],
+      "bodyHash": "f29c6e02be9deeae",
+      "bodyChars": 4129,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "CLOSE_POST_FOCUS"
+      ],
+      "line": 4445,
+      "sheets": [],
+      "bodyHash": "c9a24a40ce62bc3f",
+      "bodyChars": 2811,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "POSTFOCUS_OPEN_POST"
+      ],
+      "line": 4547,
+      "sheets": [],
+      "bodyHash": "01d2c469aedbc739",
+      "bodyChars": 722,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "SET_AESTHETIC_FILTER"
+      ],
+      "line": 4587,
+      "sheets": [],
+      "bodyHash": "4c6d58628b69f84f",
+      "bodyChars": 1021,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "SET_FEED_SEED"
+      ],
+      "line": 4632,
+      "sheets": [],
+      "bodyHash": "11a25a83228ed56c",
+      "bodyChars": 1235,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "CLEAR_FEED_SEED"
+      ],
+      "line": 4695,
+      "sheets": [],
+      "bodyHash": "1a9b6cf33b4763ae",
+      "bodyChars": 42,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_POST_MODAL"
+      ],
+      "line": 4700,
+      "sheets": [],
+      "bodyHash": "0b7ec62c0a5074ea",
+      "bodyChars": 1537,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "POST_CREATED"
+      ],
+      "line": 4767,
+      "sheets": [],
+      "bodyHash": "8a061a50839579a5",
+      "bodyChars": 575,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_EXPLORE"
+      ],
+      "line": 4799,
+      "sheets": [],
+      "bodyHash": "472182b0c44d4bbb",
+      "bodyChars": 1044,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "CLOSE_EXPLORE"
+      ],
+      "line": 4860,
+      "sheets": [],
+      "bodyHash": "b1a54e31325ab4fe",
+      "bodyChars": 497,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_ACTIVITY_OVERLAY"
+      ],
+      "line": 4887,
+      "sheets": [],
+      "bodyHash": "c597f937728936be",
+      "bodyChars": 1001,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_VERSE_SETTINGS"
+      ],
+      "line": 4931,
+      "sheets": [],
+      "bodyHash": "0be3573dc12b84e6",
+      "bodyChars": 949,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_VERSE_SETTINGS_SECTION"
+      ],
+      "line": 4975,
+      "sheets": [],
+      "bodyHash": "8c16025b0f8b3adf",
+      "bodyChars": 738,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "CLOSE_VERSE_SETTINGS"
+      ],
+      "line": 5006,
+      "sheets": [],
+      "bodyHash": "adcf4253e8909917",
+      "bodyChars": 759,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_BOARD_CREATION"
+      ],
+      "line": 5036,
+      "sheets": [],
+      "bodyHash": "e75dfa4bcc6ebed4",
+      "bodyChars": 449,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "BOARD_CREATED",
+        "BOARD_CONTENT_UPDATED"
+      ],
+      "line": 5070,
+      "sheets": [],
+      "bodyHash": "4d45b20baed06268",
+      "bodyChars": 277,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_AESTHETIC_TABLET_BOARD"
+      ],
+      "line": 5083,
+      "sheets": [],
+      "bodyHash": "808439ceeb4bc5c0",
+      "bodyChars": 877,
+      "destinationShapes": [
+        "helper-call"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_AESTHETIC_TABLET_BOARD_SECTION"
+      ],
+      "line": 5126,
+      "sheets": [],
+      "bodyHash": "0cc3a010cf8ea50e",
+      "bodyChars": 115,
+      "destinationShapes": [
+        "helper-call"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_AESTHETIC_TABLET_VIEWER"
+      ],
+      "line": 5135,
+      "sheets": [],
+      "bodyHash": "77da0350e53e492b",
+      "bodyChars": 570,
+      "destinationShapes": [
+        "helper-call"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "CLEAR_AESTHETIC_TABLET_VIEWER"
+      ],
+      "line": 5156,
+      "sheets": [],
+      "bodyHash": "4f64582c9552a7f0",
+      "bodyChars": 46,
+      "destinationShapes": [
+        "client-state"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_AESTHETIC_TABLET_FEED_SEED"
+      ],
+      "line": 5161,
+      "sheets": [],
+      "bodyHash": "5cac4f121d97ac14",
+      "bodyChars": 239,
+      "destinationShapes": [
+        "helper-call"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "CLOSE_VIEW_PROFILE"
+      ],
+      "line": 5174,
+      "sheets": [],
+      "bodyHash": "2f30f3df303e5e2b",
+      "bodyChars": 134,
+      "destinationShapes": [
+        "helper-call"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_AESTHETIC_TABLET_VIEW_BOARD"
+      ],
+      "line": 5184,
+      "sheets": [],
+      "bodyHash": "b2b85c3ab5fd6d39",
+      "bodyChars": 204,
+      "destinationShapes": [
+        "helper-call"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "CLOSE_VIEW_BOARD"
+      ],
+      "line": 5195,
+      "sheets": [],
+      "bodyHash": "485291ff0a23991d",
+      "bodyChars": 114,
+      "destinationShapes": [
+        "helper-call"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    },
+    {
+      "intents": [
+        "OPEN_AESTHETIC_TABLET_POST_FOCUS"
+      ],
+      "line": 5204,
+      "sheets": [],
+      "bodyHash": "5cac29a15cbb601a",
+      "bodyChars": 765,
+      "destinationShapes": [
+        "navigate"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": false,
+      "hasOwnerGate": false,
+      "callsAxios": false
+    }
+  ],
+  "sheets": [
+    {
+      "key": "invite",
+      "title": "Invite to verse",
+      "component": "InviteSheet",
+      "openedByAnyIntent": true
+    },
+    {
+      "key": "createChatroom",
+      "title": "New chatroom",
+      "component": "CreateChatroomSheet",
+      "openedByAnyIntent": true
+    },
+    {
+      "key": "editChatroom",
+      "title": "Edit chatroom",
+      "component": "EditChatroomSheet",
+      "openedByAnyIntent": true
+    },
+    {
+      "key": "createChannel",
+      "title": "New channel",
+      "component": "CreateChannelSheet",
+      "openedByAnyIntent": true
+    },
+    {
+      "key": "editChannel",
+      "title": "Edit channel",
+      "component": "EditChannelSheet",
+      "openedByAnyIntent": true
+    },
+    {
+      "key": "acceptSuggested",
+      "title": "Add suggested channel",
+      "component": "AcceptSuggestedSheet",
+      "openedByAnyIntent": true
+    },
+    {
+      "key": "requestAccess",
+      "title": "Request access",
+      "component": "RequestAccessSheet",
+      "openedByAnyIntent": true
+    },
+    {
+      "key": "accessRequests",
+      "title": "Access requests",
+      "component": "AccessRequestsSheet",
+      "openedByAnyIntent": true
+    },
+    {
+      "key": "pinnedPanel",
+      "title": "Pinned",
+      "component": "PinnedPanelSheet",
+      "openedByAnyIntent": true
+    },
+    {
+      "key": "designCustomize",
+      "title": "Customize design",
+      "component": "DesignCustomizeSheet",
+      "openedByAnyIntent": true
+    },
+    {
+      "key": "commandPanel",
+      "title": "Verse commands",
+      "component": "CommandPanelBlock",
+      "openedByAnyIntent": true
+    },
+    {
+      "key": "deferredFeature",
+      "title": "Feature status",
+      "component": "DeferredFeatureSheet",
+      "openedByAnyIntent": true
+    },
+    {
+      "key": "reportTarget",
+      "title": "Report",
+      "component": "ReportTargetSheet",
+      "openedByAnyIntent": true
+    }
+  ],
+  "emittedIntentCount": 80,
+  "emittedIntentsWithoutCase": [],
+  "crossReference": {
+    "intentsWithNoCommand": [
+      "APPLY_AESTHETIC_SUGGESTION",
+      "APPROVE_ACCESS_REQUEST",
+      "ARCHIVE_CHANNEL",
+      "BOARD_CONTENT_UPDATED",
+      "BOARD_CREATED",
+      "CANVAS_ADD_ITEM_REQUEST",
+      "CANVAS_REMOVE_ITEM_REQUEST",
+      "CLEAR_AESTHETIC_TABLET_VIEWER",
+      "CLEAR_FEED_SEED",
+      "CLOSE_DISCOVER_ROOMS",
+      "CLOSE_EXPLORE",
+      "CLOSE_OVERLAY",
+      "CLOSE_POST_FOCUS",
+      "CLOSE_PRIVATE_MESSAGES",
+      "CLOSE_PROFILE_PANEL",
+      "CLOSE_VERSE_SETTINGS",
+      "CLOSE_VIEW_BOARD",
+      "CLOSE_VIEW_PROFILE",
+      "COMPLETE_SETUP_TASK",
+      "CREATE_CHANNEL_FROM_SUGGESTED",
+      "CREATE_TECH_ITEM",
+      "CREATE_TECH_PROJECT",
+      "CREATE_THREAD",
+      "DENY_ACCESS_REQUEST",
+      "DISMISS_RESTRICTION",
+      "DISMISS_SUGGESTED_CHANNEL",
+      "EXIT_VERSE",
+      "FOCUS_AESTHETIC",
+      "JUMP_TO_CHANNEL",
+      "JUMP_TO_RULES",
+      "LEAVE_CHAT_ROOM",
+      "LEAVE_DM_THREAD",
+      "MARK_ACTIVITY_READ",
+      "MARK_CHANNEL_READ",
+      "NAVIGATE_TO_FEED",
+      "OPEN_ACTIVITY_OVERLAY",
+      "OPEN_ACTIVITY_TARGET",
+      "OPEN_AESTHETIC_CANVAS",
+      "OPEN_AESTHETIC_TABLET_BOARD",
+      "OPEN_AESTHETIC_TABLET_BOARD_SECTION",
+      "OPEN_AESTHETIC_TABLET_FEED_SEED",
+      "OPEN_AESTHETIC_TABLET_POST_FOCUS",
+      "OPEN_AESTHETIC_TABLET_VIEWER",
+      "OPEN_AESTHETIC_TABLET_VIEW_BOARD",
+      "OPEN_AESTHETIC_TRACKER",
+      "OPEN_ART_ITEM",
+      "OPEN_ATTACH_PICKER",
+      "OPEN_BOARD_CREATION",
+      "OPEN_CHANNEL_EDIT_SHEET",
+      "OPEN_CHANNEL_HUB_ACCOUNT",
+      "OPEN_CHAT_ROOM",
+      "OPEN_COMMENTS",
+      "OPEN_DEFERRED_FEATURE",
+      "OPEN_DISCOVER_ROOMS",
+      "OPEN_DM_THREAD",
+      "OPEN_EXPLORE",
+      "OPEN_EXTERNAL",
+      "OPEN_FEED_ITEM",
+      "OPEN_GRUNGE_BOARD",
+      "OPEN_HOME",
+      "OPEN_MESSAGES",
+      "OPEN_NEWS_ITEM",
+      "OPEN_POST",
+      "OPEN_POST_FOCUS",
+      "OPEN_POST_MODAL",
+      "OPEN_PRIVATE_MESSAGES",
+      "OPEN_PROFILE",
+      "OPEN_PROFILE_EXPANDED",
+      "OPEN_REACTION_PICKER",
+      "OPEN_ROOMS",
+      "OPEN_ROOM_CREATE_SHEET",
+      "OPEN_ROOM_GATE",
+      "OPEN_SEED_ASSET_FOCUS",
+      "OPEN_SERIES",
+      "OPEN_SERIES_CHAT",
+      "OPEN_SERIES_FEED",
+      "OPEN_STATUS_PAGE",
+      "OPEN_TECH_ITEM",
+      "OPEN_TECH_PROJECT",
+      "OPEN_THREAD",
+      "OPEN_TOS",
+      "OPEN_USER_OVERLAY",
+      "OPEN_VERSE_READER",
+      "OPEN_VERSE_SETTINGS",
+      "OPEN_VERSE_SETTINGS_SECTION",
+      "OPEN_VERSE_WATCH",
+      "OPEN_WATCHLIST",
+      "OPEN_WATCH_ENTRY",
+      "PIN_ART_ITEM",
+      "PIN_MESSAGE",
+      "POSTFOCUS_OPEN_POST",
+      "POST_CREATED",
+      "PROFILE_EXPANDED_GO_TO_POST",
+      "REFRESH_VERSE_MEMBERS",
+      "REMOVE_CHATROOM",
+      "REMOVE_JOINED_ROOM",
+      "RETRY_CHAT_CONNECTION",
+      "SAVE_CHATROOMS",
+      "SAVE_JOINED_ROOMS",
+      "SEND_CHAT_MESSAGE",
+      "SET_AESTHETIC_FILTER",
+      "SET_ANIME_TASTE",
+      "SET_FEED_LANE",
+      "SET_FEED_SEED",
+      "SET_TECH_INTERESTS",
+      "SET_TECH_LEVEL",
+      "SHARE_BOARD",
+      "SHARE_POST",
+      "SHARE_TRACKER",
+      "SUBSCRIBE_VERSE",
+      "TOGGLE_VERSE_DRAWER",
+      "UNPIN_MESSAGE",
+      "UPDATE_VERSE_PREF",
+      "WATCHLIST_UPDATE_STATUS"
+    ],
+    "commandIntentsWithNoCase": [],
+    "commandsWhoseIntentHasNoCase": [],
+    "unreachableSheets": []
+  }
+}

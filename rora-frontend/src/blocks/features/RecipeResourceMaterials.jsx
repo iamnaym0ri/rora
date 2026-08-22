@@ -36,6 +36,7 @@ import {
   resourceOpenTarget,
   resourceType,
 } from "../../api/resourceAdapterShared.js";
+import { DESTRUCTIVE_ACTION, confirmDestructive } from "../../commands/commandConfirmation.js";
 
 // File privacy is driven by visibility: members/owners-only files open through
 // short-lived signed links; public files use a permanent public URL. Honest for
@@ -96,6 +97,8 @@ export default function RecipeResourceMaterials({
   loadFn,
   attachExistingFn,
   createLinkFn,
+  attachmentTransport = "resource_link",
+  attachmentEndpoint = null,
   compact = false,
 }) {
   const { verseId, currentUserRole, emitIntent } = useVerse();
@@ -155,9 +158,15 @@ export default function RecipeResourceMaterials({
     }
   }, [verseId, load]);
 
+  // H32 — picker/editor state belongs to the scope identity, not the callback
+  // identity. Parent rerenders used to recreate an inline loadFn, which changed
+  // loadResources and closed an in-progress attachment picker here.
   useEffect(() => {
     setAttachOpen(false);
     setExpandedText({});
+  }, [verseId, scopeType, scopeId]);
+
+  useEffect(() => {
     void loadResources();
   }, [loadResources]);
 
@@ -210,10 +219,14 @@ export default function RecipeResourceMaterials({
     setBusyId("create-link");
     setActionError("");
     try {
-      await createLink(verseId, { title: newLink.title, url: newLink.url });
+      const result = await createLink(verseId, { title: newLink.title, url: newLink.url });
       setNewLink({ title: "", url: "" });
       setAttachMode("library");
       await loadResources();
+      if (result?.outcome?.state === "partially_applied") {
+        setActionError(result.outcome.message
+          || "The resource was created in the Verse library, but it was not attached here. You can retry from the library list.");
+      }
     } catch (error) {
       setActionError(resourceErrorInfo(error).message);
     } finally {
@@ -225,9 +238,7 @@ export default function RecipeResourceMaterials({
     const link = entry?.link;
     const resource = entry?.resource;
     if (!canManage || !link?.id || !resource?.id || busyId) return;
-    const ok = typeof window === "undefined"
-      || window.confirm("Remove this material from this room? The resource itself stays in the Verse library.");
-    if (!ok) return;
+    if (!await confirmDestructive(DESTRUCTIVE_ACTION.RESOURCE_DETACH, { name: resource?.title })) return;
     setBusyId(`detach-${link.id}`);
     setActionError("");
     try {
@@ -284,7 +295,18 @@ export default function RecipeResourceMaterials({
         initialSection: "resources",
         // Focused placement (brief §7): open the single Resource Library focused
         // on this recipe scope so "Manage materials" lands on the right attach.
-        resourcePlacement: { scopeType, scopeId: String(scopeId), label: title, cadenceId: cadenceId || null, recipeKey },
+        resourcePlacement: {
+          scopeType,
+          scopeId: String(scopeId),
+          label: title,
+          cadenceId: cadenceId || null,
+          recipeKey,
+          attachmentScope: {
+            label: `Attach to ${title}`,
+            transport: attachmentTransport,
+            endpoint: attachmentEndpoint,
+          },
+        },
       },
     });
   };

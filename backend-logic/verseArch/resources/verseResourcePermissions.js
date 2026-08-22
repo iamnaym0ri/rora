@@ -6,23 +6,39 @@
 // complexity").
 //
 // Core invariants:
-//   * owner / cohost / mod manage; members view permitted; visitors view
-//     public permitted (only when verse access allows).
+//   * owner / mod manage (Phase 1 — resolved through the shared authority, not
+//     a local role array); members view permitted; visitors view public
+//     permitted (only when verse access allows).
 //   * access_restriction may ONLY narrow, never widen. A `members` resource
 //     linked into a `public` channel stays members-only.
 //   * removed (moderation) and deleted resources are hidden from normal
 //     viewers; archived is hidden from default lists (manager-only).
 
-// Manager role aliases. Do NOT invent new role infrastructure — accept every
-// known spelling used across the recipe services (brief §6.2).
-export const RESOURCE_MANAGER_ROLES = Object.freeze([
-  "owner",
-  "cohost",
-  "co_host",
-  "mod",
-  "moderator",
-  "admin",
-]);
+import {
+  BUILT_IN_ROLE_BUNDLES,
+  readCustomRoleId,
+  VERSE_CAPABILITY,
+  VERSE_ROLE_KEYS,
+  can,
+  resolveVerseActor,
+} from "../authority/verseAuthority.js";
+
+// COMMAND PANEL V2 — Phase 1. Manager roles are no longer a local array.
+//
+// This list used to be six spellings wide and it disagreed with the client's
+// nine, which is how 35 resource rows came to be emitted ENABLED for `co-host`,
+// `host` and `steward` and then refused here with a 403. It also carried
+// `cohost`, `co_host` and `admin`, none of which any code path in this
+// repository can WRITE to `verse_memberships.role` — `set_role` accepts
+// `member` and `mod` only, creation writes `owner`, and the identity RPC's role
+// regex rejects a hyphen outright — and none of which appears on a live row.
+//
+// The accepted set is now derived from the shared authority: exactly the roles
+// whose bundle carries `verse.resources.manage`. The export is kept because
+// four contracts and two services read it.
+export const RESOURCE_MANAGER_ROLES = Object.freeze(
+  VERSE_ROLE_KEYS.filter((role) => BUILT_IN_ROLE_BUNDLES[role].includes(VERSE_CAPABILITY.RESOURCES_MANAGE)),
+);
 
 function lower(value) {
   return String(value == null ? "" : value).trim().toLowerCase();
@@ -47,7 +63,26 @@ export function normalizeContext(context = {}) {
   const role = lower(context.role ?? membership?.role ?? "");
   const subaccountId = context.subaccountId ?? membership?.subaccount_id ?? membership?.subaccountId ?? null;
   const isMember = context.isMember != null ? !!context.isMember : (!!membership && active);
-  const isManager = active && RESOURCE_MANAGER_ROLES.includes(role);
+  // One lookup, the same one the client asks. `verse.resources.manage` declares
+  // `requiresActiveMembership`, so the ACTIVE-membership requirement this
+  // evaluator has always had is now part of the shared answer rather than a
+  // local `active &&` the client had no way to see.
+  const actor = resolveVerseActor({
+    viewerUserId: context.userId ?? membership?.user_id ?? null,
+    ownerUserId: context.ownerUserId ?? null,
+    membershipRole: role || null,
+    membershipStatus: membership ? (membership.status ?? null) : (role ? "active" : null),
+    // PHASE 6 — a custom role rides on the membership row's metadata, and the
+    // Verse's role definitions come from the caller (the service already holds
+    // the verse row). Without both, a custom role carrying
+    // `verse.resources.manage` would render enabled in the panel and be refused
+    // here, which is the divergence Phase 1 closed for built-in roles.
+    customRoleId: context.customRoleId !== undefined
+      ? context.customRoleId
+      : (membership ? readCustomRoleId(membership) : null),
+    customRoles: context.customRoles ?? null,
+  });
+  const isManager = active && can(actor, VERSE_CAPABILITY.RESOURCES_MANAGE);
   // Visitors only ever see public resources, and only when the verse itself
   // permits non-member access. Members always have verse access.
   const verseAccessAllows = isMember ? true : !!context.verseAccessAllows;

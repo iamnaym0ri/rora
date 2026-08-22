@@ -30,6 +30,7 @@
 
 import { COMMAND_SOURCE } from "../commandTypes.js";
 import { GROUP_KEYS } from "../commandGroups.js";
+import { VERSE_CAPABILITY } from "../verseAuthority.js";
 
 // Atlas actions handled by collectionAtlasBlock via the window-event bridge. Every
 // `action` value here MUST match a case in the block's `rora:collection-atlas-action`
@@ -53,6 +54,7 @@ export function buildCommands(ctx) {
     ...ATLAS("new-entry"),
     enabled: true,
     requiredRole: "owner",
+    requiredCapability: VERSE_CAPABILITY.CONTENT_PUBLISH,
     source: COMMAND_SOURCE.RECIPE,
     priority: 10,
     telemetryKey: "command.collection_atlas.new_entry",
@@ -92,6 +94,7 @@ export function buildCommands(ctx) {
     ...ATLAS("open-sources"),
     enabled: true,
     requiredRole: "member",
+    requiredCapability: VERSE_CAPABILITY.RESOURCES_VIEW,
     source: COMMAND_SOURCE.RECIPE,
     priority: 40,
     telemetryKey: "command.collection_atlas.open_sources",
@@ -107,6 +110,7 @@ export function buildCommands(ctx) {
     ...ATLAS("manage-sections"),
     enabled: true,
     requiredRole: "owner",
+    requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,
     source: COMMAND_SOURCE.RECIPE,
     priority: 45,
     telemetryKey: "command.collection_atlas.manage_sections",
@@ -125,6 +129,7 @@ export function buildCommands(ctx) {
       ...ATLAS("add-source"),
       enabled: true,
       requiredRole: "mod",
+      requiredCapability: VERSE_CAPABILITY.RESOURCES_MANAGE,
       source: COMMAND_SOURCE.RECIPE,
       priority: 50,
       telemetryKey: "command.collection_atlas.add_source",
@@ -156,6 +161,7 @@ export function buildCommands(ctx) {
       ...ATLAS("view-setup"),
       enabled: true,
       requiredRole: "owner",
+      requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,
       source: COMMAND_SOURCE.RECIPE,
       priority: 10,
       telemetryKey: "command.collection_atlas.view_setup",

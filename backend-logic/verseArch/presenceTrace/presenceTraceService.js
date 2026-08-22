@@ -41,6 +41,13 @@ import {
 import { buildEventInstanceContext } from "../../roraArch/services/eventInstanceContext.js";
 import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";
 import { recordOwnerAuditEvent } from "../controlPlane/ownerAuditService.js";
+// PHASE 5b.1 — content lifecycle observation. Best-effort, never awaited into a
+// failure: a telemetry write must never break a member's contribution.
+import {
+  CONTENT_CHANGE,
+  CONTENT_KIND,
+  observeContentChange,
+} from "../operationalTelemetry/contentEventEmitter.js";
 
 function fail(code, error, httpStatus = 400) {
   return { ok: false, code, error, httpStatus };
@@ -67,10 +74,47 @@ async function loadInstance({ verseId, userId = null }) {
     userId ? model.getActiveMembership({ verseId, userId }).catch(() => null) : Promise.resolve(null),
   ]);
   const instanceContext = buildInstanceContext({ verseRow, recipeInstance, membership, userId });
-  return { ok: true, verseRow, recipeInstance, recipeInstanceId: recipeInstance?.id || null, membership, instanceContext };
+  // PHASE 6 — the Verse's custom-role definitions travel with the instance so
+  // the recipe policy can honour a custom role holding `verse.recipe.configure`.
+  return { ok: true, verseRow, recipeInstance, recipeInstanceId: recipeInstance?.id || null, membership,
+    customRoles: verseRow.governance?.roles ?? null, instanceContext };
 }
 
+// A trace's only authored part is its `note`, which is NULLABLE — `kind` is a
+// marker. A trace with no note has nothing a classifier can read, so it is not
+// emitted at all: an item that can only ever come back clean costs a resolve, a
+// classify and a cursor step for no possible finding. The note travels in
+// `extra.hasNote` from the write site, never in the event itself.
+const TRACE_CONTENT_CHANGE = Object.freeze({
+  [TRACE_EVENTS.TRACE_CREATED]: CONTENT_CHANGE.CREATED,
+  [TRACE_EVENTS.TRACE_HIDDEN]: CONTENT_CHANGE.REMOVED,
+  [TRACE_EVENTS.TRACE_PRUNED]: CONTENT_CHANGE.REMOVED,
+  // `featured` changes placement, not content.
+});
+
 async function emitTraceEvent({ event, verseId, instanceContext, actorUserId = null, actorSubaccountId = null, traceId = null, kind = null, extra = {} }) {
+  // PHASE 5b.1 — content lifecycle observation, on this module's ONE existing
+  // audit seam. Guarded and fire-and-forget: the seam is `await`ed by every
+  // caller, so an escaping throw would fail an operation that already succeeded.
+  try {
+    const contentChange = TRACE_CONTENT_CHANGE[event];
+    // A creation with no note is skipped; a removal is always emitted, because
+    // a pending finding on a trace that just disappeared must be told.
+    const worthObserving = contentChange === CONTENT_CHANGE.REMOVED || extra?.hasNote === true;
+    if (contentChange && traceId && worthObserving) {
+      observeContentChange({
+        verseId,
+        contentKind: CONTENT_KIND.PRESENCE_TRACE,
+        contentId: String(traceId),
+        change: contentChange,
+        actorUserId,
+        actorSubaccountId,
+        recipeInstanceId: instanceContext?.recipeInstanceId || null,
+      });
+    }
+  } catch (err) {
+    logger.warn({ err, verseId, event }, "content event emission threw (non-fatal)");
+  }
   const payload = buildTraceEventPayload({ event, instance: instanceContext || {}, traceId, kind, actorSubaccountId, actorUserId, extra });
   try {
     await recordOwnerAuditEvent({
@@ -122,7 +166,12 @@ export async function leaveTrace({ verseId, userId, kind, note = null, surfaceRe
   await emitTraceEvent({
     event: TRACE_EVENTS.TRACE_CREATED, verseId, instanceContext: instance.instanceContext,
     actorUserId: userId, actorSubaccountId: instance.membership.subaccount_id,
-    traceId: result.trace.id, kind: valid.value.kind, extra: { source },
+    // PHASE 5b.1 — `hasNote` decides whether this trace is worth observing as
+    // content. The note is the only authored part and it is nullable; the flag
+    // travels here rather than the note itself, because a content event carries
+    // a reference and never user content.
+    traceId: result.trace.id, kind: valid.value.kind,
+    extra: { source, hasNote: Boolean(result.trace?.note) },
   });
   return { ok: true, trace: shapeTrace(result.trace, instance.membership.subaccount_id) };
 }
@@ -178,7 +227,7 @@ export async function getPresenceTraceSummary({ verseId, userId = null }) {
       subaccountId: viewerSub,
       role: instance.membership?.role || null,
       isMember: !!instance.membership,
-      canManage: canModerateTrace(instance.membership),
+      canManage: canModerateTrace(instance.membership, instance.customRoles),
       canLeaveTrace: canLeaveTrace(instance.membership),
     },
     supportState: { presence: "polling" },
@@ -190,7 +239,7 @@ export async function getPresenceTraceSummary({ verseId, userId = null }) {
 export async function featureTrace({ verseId, userId, traceId }) {
   const instance = await loadInstance({ verseId, userId });
   if (!instance.ok) return instance;
-  if (!canModerateTrace(instance.membership)) return fail("FORBIDDEN", "owner or cohost role required to feature a trace", 403);
+  if (!canModerateTrace(instance.membership, instance.customRoles)) return fail("FORBIDDEN", "owner or cohost role required to feature a trace", 403);
   const trace = await model.getTraceById({ traceId, verseId });
   if (!trace) return fail("TRACE_NOT_FOUND", "trace not found in this verse", 404);
   const updated = await model.updateTraceRow({
@@ -205,7 +254,7 @@ export async function featureTrace({ verseId, userId, traceId }) {
 export async function hideTrace({ verseId, userId, traceId }) {
   const instance = await loadInstance({ verseId, userId });
   if (!instance.ok) return instance;
-  if (!canModerateTrace(instance.membership)) return fail("FORBIDDEN", "owner or cohost role required to hide a trace", 403);
+  if (!canModerateTrace(instance.membership, instance.customRoles)) return fail("FORBIDDEN", "owner or cohost role required to hide a trace", 403);
   const trace = await model.getTraceById({ traceId, verseId });
   if (!trace) return fail("TRACE_NOT_FOUND", "trace not found in this verse", 404);
   const updated = await model.updateTraceRow({ traceId, verseId, patch: { status: "hidden" } });
@@ -221,7 +270,7 @@ export async function pruneExpiredTraces({ verseId = null, userId = null } = {})
   if (userId != null && verseId != null) {
     const instance = await loadInstance({ verseId, userId });
     if (!instance.ok) return instance;
-    if (!canModerateTrace(instance.membership)) return fail("FORBIDDEN", "owner or cohost role required to prune traces", 403);
+    if (!canModerateTrace(instance.membership, instance.customRoles)) return fail("FORBIDDEN", "owner or cohost role required to prune traces", 403);
     const res = await model.pruneExpiredTraces({ verseId });
     if (!res.ok) return fail("TRACE_TABLE_ABSENT", "Presence Trace table is not applied yet", 503);
     if (res.pruned > 0) {
@@ -298,7 +347,8 @@ export async function seedOwnerTraceForNewVerse({ verseId, recipeInstanceId = nu
     await emitTraceEvent({
       event: TRACE_EVENTS.TRACE_CREATED, verseId, instanceContext,
       actorUserId: ownerUserId, actorSubaccountId: ownerSubaccountId,
-      traceId: result.trace.id, kind: "check_in", extra: { source: "owner_first_present" },
+      traceId: result.trace.id, kind: "check_in",
+      extra: { source: "owner_first_present", hasNote: Boolean(result.trace?.note) },
     });
     return { ok: true, seeded: true, traceId: result.trace.id };
   } catch (err) {

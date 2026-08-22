@@ -32,6 +32,9 @@ import { getFeaturedResponseById } from "../openHoursGA/openHoursGAModel.js";
 // evaluator), and snapshot public-safe metadata only. The remove/restore state
 // change goes through the resource service (reached from the report PATCH).
 import { getResourceById } from "../resources/verseResourceModel.js";
+// PHASE 5b.1 — one list of "which target types carry an object id", shared with
+// the request schema and mirrored by the database's `target_present` CHECK.
+import { VERSE_MODERATION_OBJECT_ID_TARGETS } from "../schemas/verseModerationReportCreateSchema.js";
 import { canViewResource, normalizeContext as normalizeResourceContext } from "../resources/verseResourcePermissions.js";
 import { moderateResource as moderateResourceTargetDefault } from "../resources/verseResourceService.js";
 
@@ -489,7 +492,20 @@ export async function ensureTargetBelongsToVerse({
   return { ok: false, code: 400, error: "unknown target_type" };
 }
 
+// PHASE 5b.1 — `actor_type` / `actor_ref` default to a user, so every existing
+// caller keeps working unchanged; a machine passes them explicitly.
+function withActorIdentity(row) {
+  const actorType = row.actor_type || "user";
+  if (actorType === "user") {
+    return { ...row, actor_type: "user", actor_ref: null };
+  }
+  // The database's shape CHECK refuses a non-user action that still names a
+  // person, so the user id is cleared here rather than relied upon to be absent.
+  return { ...row, actor_type: actorType, actor_user_id: null, actor_ref: row.actor_ref || null };
+}
+
 async function insertModerationAction({ db, row }) {
+  row = withActorIdentity(row);
   const { data, error } = await db
     .from("verse_moderation_actions")
     .insert(row)
@@ -550,6 +566,11 @@ async function recordModerationAudit({
   auditRecorder,
   verseId,
   actorUserId,
+  // PHASE 5b.1 — who acted, when it is not a person. Nullable actor ids are
+  // already legal on `verse_audit_events`; these two make the row say WHO
+  // instead of leaving a hole where a person would be.
+  actorType = "user",
+  actorRef = null,
   reportId,
   action,
   fromStatus = null,
@@ -560,9 +581,12 @@ async function recordModerationAudit({
   actionId = null,
 }) {
   const eventType = auditEventTypeForAction(action);
+  const actorLabel = actorType === "user"
+    ? `user ${actorUserId}`
+    : `${actorType} ${actorRef || "unknown"}`;
   const summary = action === "created"
     ? `Report opened: ${targetType || "target"} / ${reason || "unknown"}`
-    : `Report ${action.replace(/_/g, " ")} by user ${actorUserId}`;
+    : `Report ${action.replace(/_/g, " ")} by ${actorLabel}`;
   try {
     return await auditRecorder({
       verseId,
@@ -579,6 +603,8 @@ async function recordModerationAudit({
         target_type: targetType,
         reason,
         severity,
+        actor_type: actorType,
+        actor_ref: actorRef,
       },
     });
   } catch (err) {
@@ -595,12 +621,33 @@ export async function createReport({
   // R4 — reporter's resolved role ("owner"/"mod"/membership role). Used by the
   // resource branch to gate viewability; non-resource targets ignore it.
   reporterRole = null,
+  // PHASE 5b.1 — WHO RAISED THIS, when it is not a person.
+  //
+  // `reporterType` defaults to `user`, so every existing caller — the HTTP
+  // route, the E2E scripts, the contract tests — is unchanged. A bound service
+  // passes `service` plus a `reporterRef` naming itself, and NO user id: the
+  // Verse plane can now say "a machine filed this" instead of borrowing an
+  // account, which is what 5b's env-var workaround existed to paper over.
+  reporterType = "user",
+  reporterRef = null,
   body,
   db = supabase,
   auditRecorder = recordVerseAuditEvent,
 }) {
-  if (!verseId || !reporterUserId) {
-    return { ok: false, code: 400, error: "missing verseId/reporterUserId" };
+  if (!verseId) return { ok: false, code: 400, error: "missing verseId" };
+
+  const normalizedReporterType = String(reporterType || "user").toLowerCase();
+  if (!["user", "service", "operator"].includes(normalizedReporterType)) {
+    return { ok: false, code: 400, error: "invalid reporter_type" };
+  }
+  // The database enforces this shape too. Refusing here means a bad caller gets
+  // a 400 that names the problem rather than a 23514 the route turns into a 500.
+  const isUserReport = normalizedReporterType === "user";
+  if (isUserReport && !reporterUserId) {
+    return { ok: false, code: 400, error: "missing reporterUserId" };
+  }
+  if (!isUserReport && !clean(reporterRef, 160)) {
+    return { ok: false, code: 400, error: `${normalizedReporterType} report requires a reporter reference` };
   }
   const targetType = String(body?.target_type || "").trim().toLowerCase();
   const reason = String(body?.reason || "").trim();
@@ -642,12 +689,22 @@ export async function createReport({
     verse_id: Number(verseId),
     channel_id: channelId,
     room_id: roomId,
-    // The reports table has no dedicated post column, so post reports ride in
-    // `message_id` (target_type disambiguates). patchReport only ever touches
-    // status/notes — it never acts on message_id — so this is safe.
-    message_id: targetType === "post" ? postId : messageId,
+    // The reports table has no dedicated per-kind id column, so EVERY
+    // object-carrying target rides in `message_id` and `target_type`
+    // disambiguates. patchReport only ever touches status/notes — it never acts
+    // on message_id — so this is safe.
+    //
+    // PHASE 5b.1 — this used to special-case `post` alone, which meant a caller
+    // supplying `post_id` for one of the Hybrid Club targets left `message_id`
+    // null and hit the `target_present` CHECK. `ensureTargetBelongsToVerse` has
+    // always accepted either field for those kinds; now the writer does too.
+    message_id: VERSE_MODERATION_OBJECT_ID_TARGETS.includes(targetType)
+      ? (messageId ?? postId)
+      : messageId,
     reported_user_id: reportedUserId,
-    reporter_user_id: Number(reporterUserId),
+    reporter_user_id: isUserReport ? Number(reporterUserId) : null,
+    reporter_type: normalizedReporterType,
+    reporter_ref: isUserReport ? null : clean(reporterRef, 160),
     target_type: targetType,
     reason: clean(reason, 80),
     details: clean(body?.details, 2000),
@@ -674,7 +731,9 @@ export async function createReport({
     row: {
       report_id: data.id,
       verse_id: Number(verseId),
-      actor_user_id: Number(reporterUserId),
+      actor_user_id: isUserReport ? Number(reporterUserId) : null,
+      actor_type: normalizedReporterType,
+      actor_ref: isUserReport ? null : clean(reporterRef, 160),
       action: "created",
       from_status: null,
       to_status: "open",
@@ -697,7 +756,13 @@ export async function createReport({
   await recordModerationAudit({
     auditRecorder,
     verseId,
-    actorUserId: reporterUserId,
+    // `verse_audit_events.actor_user_id` is already nullable, so a machine's
+    // audit row records the act without naming a person. The actor's identity
+    // travels in metadata, the same way the Design Studio binding audit carries
+    // an operator id beside a NULL actor.
+    actorUserId: isUserReport ? reporterUserId : null,
+    actorType: normalizedReporterType,
+    actorRef: isUserReport ? null : clean(reporterRef, 160),
     reportId: data.id,
     action: "created",
     fromStatus: null,
@@ -840,7 +905,7 @@ export async function patchReport({
     const resourceId = existing.message_id != null ? String(existing.message_id) : null;
     if (!resourceId) {
       logger.warn({ verseId, reportId }, "resource resolution requested but report has no resource id");
-      return { ok: false, error: "missing_resource_id" };
+      return { ok: false, requested: resolutionAction, error: "missing_resource_id" };
     }
     try {
       const result = await moderateResourceTarget(
@@ -850,10 +915,14 @@ export async function patchReport({
       if (!result?.ok) {
         logger.warn({ verseId, reportId, resourceId, result }, "resource resolution state change failed (non-fatal)");
       }
-      return result || { ok: false };
+      // H13 — the caller has to be able to tell WHICH half failed, so the
+      // requested action and the target ride along with the outcome. Fail-soft
+      // is still the right transaction policy here (the report transition is
+      // primary and durable), but fail-soft has to mean "reported", not "lost".
+      return { ok: result?.ok === true, requested: resolutionAction, resourceId, ...(result || {}) };
     } catch (err) {
       logger.error({ err, verseId, reportId, resourceId }, "resource resolution threw (non-fatal)");
-      return { ok: false, error: "resource_moderation_threw" };
+      return { ok: false, requested: resolutionAction, resourceId, error: "resource_moderation_threw" };
     }
   }
 

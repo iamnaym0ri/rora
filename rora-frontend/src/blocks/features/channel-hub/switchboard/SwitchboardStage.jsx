@@ -11,7 +11,7 @@ import SwitchboardComposerFrame from "./SwitchboardComposerFrame.jsx";
 import SwitchboardSendPending from "./SwitchboardSendPending.jsx";
 import SwitchboardControl from "./SwitchboardControl.jsx";
 import { KindGlyph, PolicyChip } from "./switchboardBits.jsx";
-import { channelKindLabel, postingStateLabel } from "./switchboardViewModel.js";
+import { channelKindLabel, postingRestrictionLabel } from "./switchboardViewModel.js";
 
 export default function SwitchboardStage({
   view = "floor",
@@ -73,7 +73,10 @@ export default function SwitchboardStage({
   }
 
   const name = identity?.name || "Channel";
-  const postingLabel = postingStateLabel(identity?.postingState);
+  // PHASE 7.2 §5.3 — names WHICH restriction, and when it lifts. This is the
+  // label a member reads immediately above a disabled composer, which is why it
+  // is the one that had to stop saying only "Read-only".
+  const postingLabel = postingRestrictionLabel(identity);
 
   return (
     <main className="sbw-stage sbw-stage-channel" aria-label={`Channel: ${name}`}>

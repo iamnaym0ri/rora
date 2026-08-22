@@ -20,13 +20,24 @@ export const PROFILE_FAILURE = Object.freeze({
   CONFLICT: "conflict",
   INVALID: "invalid",
   FAILED: "failed",
+  // H03 — a Verse whose recipe has no account surface at all. The read is
+  // refused by policy, not by an outage, and it will be refused identically
+  // every time. Folding it into UNAVAILABLE told the viewer to come back later
+  // for something that is never coming back.
+  RECIPE_UNSUPPORTED: "recipe_unsupported",
 });
 
-function failureForStatus(status) {
+function failureForStatus(status, code = null) {
   if (status === 401) return PROFILE_FAILURE.UNAUTHORIZED;
   if (status === 403) return PROFILE_FAILURE.DENIED;
   if (status === 404) return PROFILE_FAILURE.NOT_FOUND;
-  if (status === 409) return PROFILE_FAILURE.UNAVAILABLE;
+  if (status === 409) {
+    // The one 409 the profile read can produce that is a permanent property of
+    // the Verse rather than a transient state of the service.
+    return code === "CHANNEL_HUB_RECIPE_REQUIRED"
+      ? PROFILE_FAILURE.RECIPE_UNSUPPORTED
+      : PROFILE_FAILURE.UNAVAILABLE;
+  }
   if (status === 429) return PROFILE_FAILURE.RATE_LIMITED;
   if (status === 503) return PROFILE_FAILURE.UNAVAILABLE;
   return PROFILE_FAILURE.FAILED;
@@ -60,7 +71,11 @@ export function createProfileTransport(http) {
         if (status == null) {
           return { ok: false, failure: PROFILE_FAILURE.OFFLINE, status: null };
         }
-        return { ok: false, failure: failureForStatus(status), status };
+        return {
+          ok: false,
+          failure: failureForStatus(status, error?.response?.data?.code || null),
+          status,
+        };
       }
     },
 

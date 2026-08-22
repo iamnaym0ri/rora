@@ -26,7 +26,7 @@ import {
   formatCount,
   formatActivityTime,
   makeIntent,
-  postingStateLabel,
+  postingRestrictionLabel,
   INTENT,
 } from "../../switchboard/switchboardViewModel.js";
 
@@ -45,9 +45,16 @@ export function ChannelKindGlyph({ kind, size = 13, locked = false }) {
 
 /** Access + posting signage. Real system facts, stated in words. */
 export function ChannelPolicyTags({ channel, compact = false }) {
-  const postingLabel = postingStateLabel(channel?.postingState);
+  // PHASE 7.2 §5.3 — the full label names the restriction and its expiry.
+  const postingLabel = postingRestrictionLabel(channel);
   const policy = channel?.readPolicy && channel.readPolicy !== "members" ? channel.readPolicy : null;
   if (!policy && !postingLabel) return null;
+  // The COMPACT form branches on `postingState`, not on the label's text. It
+  // used to compare the label against the literal "Read-only", which was
+  // already fragile and would have silently become "no posting" for every
+  // restriction the moment the labels gained a reason — a chip saying the
+  // opposite of the chip beside it.
+  const compactLabel = channel?.postingState === "read_only" ? "read only" : "no posting";
   return (
     <>
       {policy && (
@@ -57,7 +64,7 @@ export function ChannelPolicyTags({ channel, compact = false }) {
         <span className="chx-tag" data-tone="posting">{postingLabel}</span>
       )}
       {postingLabel && compact && (
-        <span className="chx-tag" data-tone="posting">{postingLabel === "Read-only" ? "read only" : "no posting"}</span>
+        <span className="chx-tag" data-tone="posting">{compactLabel}</span>
       )}
     </>
   );

@@ -35,6 +35,28 @@ import { useTrackerChangeIndicator } from "./verses/aestheticTrackerSignal.js";
 // + secret). A stale signal triggers an authoritative refetchVerse — the broadcast
 // is never applied as configuration.
 import { useVerseConfigInvalidation } from "./verses/configInvalidation/useVerseConfigInvalidation.js";
+// Command Panel V2 — Phase 0. `handleIntent` no longer returns `void`. The 32
+// arms a Command Panel row can execute return a typed result the panel awaits,
+// reports and focuses from. Arms nothing in the panel reaches are unchanged and
+// still return `undefined`; the panel's allowlist is what keeps them out, so no
+// live path had to be rewritten to close the panel's silent-failure surface.
+import {
+  COMMAND_FOCUS,
+  COMMAND_REASON,
+  accepted,
+  completed,
+  failed,
+  partiallyApplied,
+  unavailable,
+} from "./commands/commandResult.js";
+import { dispatchRuntimeWindowAction } from "./commands/runtimeEventBridge.js";
+import { VERSE_ROLE, resolveVerseActor } from "./commands/verseAuthority.js";
+
+// Read at every `completed` whose destination is a surface the user is now
+// looking at — a route, a focused region, a re-rendered section. Returning
+// focus to a command row that no longer exists would drop the caret on
+// `document.body`, which is the failure the focus contract exists to prevent.
+const COMMAND_FOCUS_DESTINATION = COMMAND_FOCUS.DESTINATION;
 import { HUB_HISTORY_STATE_KEY } from "./blocks/features/channel-hub/runtime/semanticNavigation.js";
 import { READER_HISTORY_STATE_KEY } from "./blocks/features/reader/readerRuntimeModel.js";
 import { SHOWCASE_HISTORY_STATE_KEY } from "./blocks/features/showcase/showcaseRuntimeModel.js";
@@ -56,6 +78,7 @@ import { DESIGN_STUDIO_SHELL } from "./main/utils/designStudioOverlayShell.mjs";
 import { dispatchRecipeRuntimeAction } from "./commands/recipeRuntimeActionRegistry.js";
 import "./verses/aestheticPhone/verse-aesthetic-phone.css";
 import "./verseNav.css";
+import { DESTRUCTIVE_ACTION, confirmDestructive } from "./commands/commandConfirmation.js";
 
 const AESTHETIC_TABLET_CLOSE_UI_EVENT = "rora:aesthetic-tablet-close-ui";
 const AESTHETIC_TABLET_SECTIONS = new Set(["feed", "explore", "messages", "board", "profile", "viewProfile", "viewBoard"]);
@@ -899,6 +922,29 @@ export default function VerseNav() {
 
   const subAccnt = subAccState;
   const currentUserRole = subAccnt?.membership?.role ?? null;
+
+  // PHASE 1 (H17) — canonical ownership synthesised into panel authority.
+  //
+  // Before this phase every owner gate in this switch was
+  // `currentUserRole !== "owner"`, read only from `subAccnt.membership.role`.
+  // An owner whose membership row was absent, inactive, or repaired as `member`
+  // was refused their own controls while remaining the canonical owner in the
+  // database — and the backend would have accepted them, because every one of
+  // these paths gates on `verses.owner_user_id` through `_requireVerseOwner`.
+  //
+  // `verseActor` resolves through the SAME module the backend authorities read,
+  // so the client's answer and the server's answer are the same value. It is not
+  // a bypass: `resolveVerseActor` only promotes when ownership is proven or
+  // cannot be disproven, and demotes a membership row that merely CLAIMS owner
+  // once `verses.owner_user_id` disproves it.
+  const verseActor = useMemo(() => resolveVerseActor({
+    viewerUserId: subAccnt?.user_id ?? subAccnt?.userId ?? null,
+    ownerUserId:  verse?.owner_user_id ?? null,
+    membership:   subAccnt?.membership ?? null,
+    role:         currentUserRole,
+    customRoles:  verse?.governance?.roles ?? null,
+  }), [subAccnt?.user_id, subAccnt?.userId, subAccnt?.membership, verse?.owner_user_id, verse?.governance?.roles, currentUserRole]);
+  const actorIsVerseOwner = verseActor.role === VERSE_ROLE.OWNER;
   useEffect(() => {
     if (!resolvedVerseId || !canonicalVerseType) return;
     const current = routeStateRef.current || {};
@@ -1651,10 +1697,14 @@ export default function VerseNav() {
   const handleIntent = useCallback(async (intent) => {
     if (!intent?.type) {
       logVerseDebugWarn("Bad intent:", intent);
-      return;
+      return failed(COMMAND_REASON.INVALID_PAYLOAD, "That command was malformed and did not run.");
     }
 
     const payload = intent.payload || {};
+    // Phase 8: the mounted terminal owns inline reporting for panel calls.
+    // Shared recipe/sheet callers keep the historical toast and mark the
+    // typed result `surfaced`, so neither caller becomes silent or duplicated.
+    const panelOwnsCommandResult = intent.from === "CommandPanelBlock";
 
     try {
       switch (intent.type) {
@@ -2595,7 +2645,12 @@ export default function VerseNav() {
 
         case "ENTER_CHAT_ROOM": {
           const resolvedRoom = resolveRoomPayload(payload.room || payload);
-          if (!resolvedRoom?.roomKey && !resolvedRoom?.roomId) return;
+          if (!resolvedRoom?.roomKey && !resolvedRoom?.roomId) {
+            // A `nav:room:<id>` row built from a room that has since been
+            // archived or renamed. It used to close the panel and do nothing.
+            return failed(COMMAND_REASON.INVALID_PAYLOAD,
+              "That room is no longer available. The room list may be out of date.");
+          }
 
           // AESTHETIC PHONE Phase 5 — same mapping as OPEN_CHAT_ROOM. We
           // never install the desktop `chat` regionOverride on phone; the
@@ -2617,7 +2672,7 @@ export default function VerseNav() {
             routeStateRef.current = nextState;
             setRouteState(nextState);
             navigate(`/verse/${verseName}/messages`, { state: nextState });
-            break;
+            return completed({ focus: COMMAND_FOCUS_DESTINATION, message: null });
           }
 
           // PHASE 11UX — Channel Hub recipe path. The recipe surface
@@ -2650,7 +2705,7 @@ export default function VerseNav() {
                 : null,
               activeChannel:      firstChannel || null,
             }));
-            break;
+            return completed({ focus: COMMAND_FOCUS_DESTINATION, message: null });
           }
 
           if (isAestheticTablet) {
@@ -2665,7 +2720,7 @@ export default function VerseNav() {
               activeDmThreadLabel: null,
               tabletViewer: null,
             });
-            break;
+            return completed({ focus: COMMAND_FOCUS_DESTINATION, message: null });
           }
 
           setRouteState((s) => {
@@ -2714,7 +2769,7 @@ export default function VerseNav() {
             };
           });
 
-          break;
+          return completed({ focus: COMMAND_FOCUS_DESTINATION, message: null });
         }
 
         case "LEAVE_CHAT_ROOM": {
@@ -2785,7 +2840,8 @@ export default function VerseNav() {
           if (payload?.channelId != null) {
             void markChannelRead(Number(payload.channelId));
           }
-          break;
+          // The state change IS the effect, and it has been applied.
+          return completed({ focus: COMMAND_FOCUS_DESTINATION, message: null });
         }
 
         case "MARK_CHANNEL_READ": {
@@ -2797,7 +2853,7 @@ export default function VerseNav() {
         }
 
         case "PIN_MESSAGE": {
-          if (currentUserRole !== "owner") {
+          if (!actorIsVerseOwner) {
             toast.error("Only the owner can pin in this channel.");
             break;
           }
@@ -2820,7 +2876,7 @@ export default function VerseNav() {
         }
 
         case "UNPIN_MESSAGE": {
-          if (currentUserRole !== "owner") {
+          if (!actorIsVerseOwner) {
             toast.error("Only the owner can unpin in this channel.");
             break;
           }
@@ -2836,16 +2892,19 @@ export default function VerseNav() {
         }
 
         case "ARCHIVE_CHANNEL": {
-          if (currentUserRole !== "owner") {
+          if (!actorIsVerseOwner) {
             toast.error("Only the owner can archive channels.");
             break;
           }
           const cid = Number(payload?.channelId);
           if (!Number.isFinite(cid) || !resolvedVerseId) break;
-          if (typeof window !== "undefined") {
-            const ok = window.confirm("Archive this channel? Members will no longer see it.");
-            if (!ok) break;
-          }
+          // Phase 0 — moved onto the shared confirmation boundary. FINDING: the
+          // deep recon (§A4, M-10) records channel archive as having no
+          // confirmation. It has one, and had one at the grounding commit; the
+          // recon's count of "exactly four `window.confirm` calls" was over the
+          // panel's own components and did not include this arm. Recorded in
+          // the phase report rather than silently corrected.
+          if (!await confirmDestructive(DESTRUCTIVE_ACTION.CHANNEL_ARCHIVE, {})) break;
           axios
             .delete(`/verses/${resolvedVerseId}/channels/${cid}`)
             .then(() => { void refreshVerseRooms(); })
@@ -2866,11 +2925,14 @@ export default function VerseNav() {
             descriptor: recipeState?.design_studio,
             verseId: resolvedVerseId,
           })) {
-            break;
+            return unavailable(COMMAND_REASON.NOT_SUPPORTED_FOR_RECIPE,
+              "This Verse's design is managed by Design Studio, so the legacy design sheet no longer applies here.");
           }
-          if (currentUserRole !== "owner") {
-            toast.error("Only the owner can customize the design.");
-            break;
+          if (!actorIsVerseOwner) {
+            if (!panelOwnsCommandResult) toast.error("Only the owner can customize the design.");
+            return failed(COMMAND_REASON.PERMISSION_DENIED, "Only the owner can customize the design.", {
+              surfaced: !panelOwnsCommandResult,
+            });
           }
           patchState({
             overlayOverride: {
@@ -2885,7 +2947,7 @@ export default function VerseNav() {
               props: { sheet: "designCustomize", payload: payload || {} },
             },
           });
-          break;
+          return accepted({ ownsOverlay: true, message: null });
         }
 
         case "OPEN_DESIGN_STUDIO": {
@@ -2896,8 +2958,9 @@ export default function VerseNav() {
             verseId: resolvedVerseId,
           });
           if (!launch) {
-            toast.error("Design Studio is not available for this Verse.");
-            break;
+            if (!panelOwnsCommandResult) toast.error("Design Studio is not available for this Verse.");
+            return unavailable(COMMAND_REASON.NOT_SUPPORTED_FOR_RECIPE,
+              "Design Studio is not available for this Verse.", { surfaced: !panelOwnsCommandResult });
           }
           patchState({
             overlayOverride: {
@@ -2911,12 +2974,17 @@ export default function VerseNav() {
               },
             },
           });
-          break;
+          // The Studio host takes the overlay AND explicitly restores focus to
+          // the launcher when it closes — the one destination that already did
+          // this before Phase 0.
+          return accepted({ ownsOverlay: true, message: null });
         }
 
         case "OPEN_CHANNEL_MENU": {
           // Per-channel ⋯ menu — opens the edit sheet, gated to owner.
-          if (currentUserRole !== "owner") break;
+          if (!actorIsVerseOwner) {
+            return failed(COMMAND_REASON.PERMISSION_DENIED, "Only the owner can do that.");
+          }
           patchState({
             overlayOverride: {
               type: "actionSheet",
@@ -2930,7 +2998,7 @@ export default function VerseNav() {
               props: { sheet: "editChannel", payload: payload || {} },
             },
           });
-          break;
+          return accepted({ ownsOverlay: true, message: null });
         }
 
         // ─── PHASE 11UX Phase 2 — Channel Hub action sheets + sub-actions ──
@@ -2954,14 +3022,16 @@ export default function VerseNav() {
               props: { sheet: "invite", payload: payload || {} },
             },
           });
-          break;
+          return accepted({ ownsOverlay: true, message: null });
         }
 
         case "OPEN_CHATROOM_CREATE_SHEET":
         case "OPEN_ROOM_CREATE_SHEET": {
-          if (currentUserRole !== "owner") {
-            toast.error("Only the owner can create rooms.");
-            break;
+          if (!actorIsVerseOwner) {
+            if (!panelOwnsCommandResult) toast.error("Only the owner can create rooms.");
+            return failed(COMMAND_REASON.PERMISSION_DENIED, "Only the owner can create rooms.", {
+              surfaced: !panelOwnsCommandResult,
+            });
           }
           patchState({
             overlayOverride: {
@@ -2976,13 +3046,15 @@ export default function VerseNav() {
               props: { sheet: "createChatroom", payload: payload || {} },
             },
           });
-          break;
+          return accepted({ ownsOverlay: true, message: null });
         }
 
         case "OPEN_ROOM_EDIT_SHEET": {
-          if (currentUserRole !== "owner") {
-            toast.error("Only the owner can edit rooms.");
-            break;
+          if (!actorIsVerseOwner) {
+            if (!panelOwnsCommandResult) toast.error("Only the owner can edit rooms.");
+            return failed(COMMAND_REASON.PERMISSION_DENIED, "Only the owner can edit rooms.", {
+              surfaced: !panelOwnsCommandResult,
+            });
           }
           patchState({
             overlayOverride: {
@@ -2997,13 +3069,15 @@ export default function VerseNav() {
               props: { sheet: "editChatroom", payload: payload || {} },
             },
           });
-          break;
+          return accepted({ ownsOverlay: true, message: null });
         }
 
         case "OPEN_CHANNEL_CREATE_SHEET": {
-          if (currentUserRole !== "owner") {
-            toast.error("Only the owner can create channels.");
-            break;
+          if (!actorIsVerseOwner) {
+            if (!panelOwnsCommandResult) toast.error("Only the owner can create channels.");
+            return failed(COMMAND_REASON.PERMISSION_DENIED, "Only the owner can create channels.", {
+              surfaced: !panelOwnsCommandResult,
+            });
           }
           patchState({
             overlayOverride: {
@@ -3021,11 +3095,11 @@ export default function VerseNav() {
               },
             },
           });
-          break;
+          return accepted({ ownsOverlay: true, message: null });
         }
 
         case "OPEN_CHANNEL_EDIT_SHEET": {
-          if (currentUserRole !== "owner") {
+          if (!actorIsVerseOwner) {
             toast.error("Only the owner can edit channels.");
             break;
           }
@@ -3049,7 +3123,7 @@ export default function VerseNav() {
         }
 
         case "CREATE_CHANNEL_FROM_SUGGESTED": {
-          if (currentUserRole !== "owner") {
+          if (!actorIsVerseOwner) {
             toast.error("Only the owner can accept suggested channels.");
             break;
           }
@@ -3114,7 +3188,7 @@ export default function VerseNav() {
               props: { sheet: "requestAccess", payload: payload || {} },
             },
           });
-          break;
+          return accepted({ ownsOverlay: true, message: null });
         }
 
         case "OPEN_COMMAND_PANEL": {
@@ -3130,7 +3204,20 @@ export default function VerseNav() {
           // open. CommandPanelBlock itself also renders a disabled
           // notice in case the intent slipped past us.
           if (verseManifest?.runtime?.commandPanel?.enabled === false) {
-            break;
+            return unavailable(COMMAND_REASON.PANEL_DISABLED,
+              "The command panel is switched off for this Verse.");
+          }
+          // Phase 8 — when the command originates inside the already-mounted
+          // panel, the registered handler still owns execution but hands the
+          // section change back in place. Replacing the same overlay here would
+          // remount it and discard the terminal receipt before it could render.
+          if (intent.from === "CommandPanelBlock" && typeof intent.onPanelNavigate === "function") {
+            intent.onPanelNavigate(payload || {});
+            return accepted({
+              ownsOverlay: true,
+              focus: COMMAND_FOCUS.RESTORE,
+              message: "The requested panel section is ready.",
+            });
           }
           patchState({
             overlayOverride: {
@@ -3150,16 +3237,51 @@ export default function VerseNav() {
               },
             },
           });
-          break;
+          // `embedded`: the panel does not close, it re-renders on the named
+          // section. 82 of the 197 frozen rows take this path — the largest
+          // single shape — and every one of them used to close-then-reopen.
+          return accepted({ ownsOverlay: true, message: null });
         }
 
         case "OPEN_OWNER_SETUP": {
-          // Surface the setup checklist by clearing any active overlay so
-          // the OwnerSetupBlock (which lives inline at the top of the
-          // chat region) is unobstructed. The block itself reads its
-          // state from recipeState.setup_tasks.
+          // H05 REPAIR. This arm used to clear the overlay and stop. It did not
+          // select, scroll to, focus, or verify that a setup surface existed at
+          // all, so "Open setup" on a Verse with no checklist — or with a
+          // checklist the owner had dismissed — closed the panel onto nothing.
+          //
+          // It now REVEALS and then VERIFIES. `OwnerSetupBlock` unmounts itself
+          // once dismissed, so clearing the overlay alone could never bring it
+          // back; the reveal event tells it to undismiss. The DOM check
+          // afterwards is the postcondition: if the checklist is not in the
+          // document, this command did not do what its label promises, and
+          // `unavailable` says so.
           setRouteState((s) => ({ ...s, overlayOverride: null }));
-          break;
+          if (typeof document === "undefined") {
+            return unavailable(COMMAND_REASON.SURFACE_ABSENT,
+              "The setup checklist isn't available here.");
+          }
+          dispatchRuntimeWindowAction("rora:owner-setup:reveal", { verseId: resolvedVerseId });
+          const setupRevealed = await new Promise((resolve) => {
+            // One frame, so the undismiss and the overlay clear have both
+            // rendered before the postcondition is read.
+            setTimeout(() => {
+              const el = document.querySelector('[data-role="owner-setup-checklist"]');
+              if (!el) { resolve(false); return; }
+              if (typeof el.scrollIntoView === "function") {
+                el.scrollIntoView({ behavior: "smooth", block: "center" });
+              }
+              const focusable = el.querySelector('button:not([disabled]), [href], input, textarea');
+              if (focusable && typeof focusable.focus === "function") {
+                try { focusable.focus({ preventScroll: true }); } catch { /* focus is best-effort */ }
+              }
+              resolve(true);
+            }, 0);
+          });
+          if (!setupRevealed) {
+            return unavailable(COMMAND_REASON.SURFACE_ABSENT,
+              "There's no setup checklist on this screen — this Verse either has no setup steps left or doesn't show them here.");
+          }
+          return completed({ focus: COMMAND_FOCUS_DESTINATION, message: null });
         }
 
         case "RESET_DESIGN_TO_DEFAULT": {
@@ -3171,13 +3293,18 @@ export default function VerseNav() {
             descriptor: recipeState?.design_studio,
             verseId: resolvedVerseId,
           })) {
-            break;
+            return unavailable(COMMAND_REASON.NOT_SUPPORTED_FOR_RECIPE,
+              "This Verse's design is managed by Design Studio. Reset from the Studio instead.");
           }
-          if (currentUserRole !== "owner") {
-            toast.error("Only the owner can reset the design.");
-            break;
+          if (!actorIsVerseOwner) {
+            if (!panelOwnsCommandResult) toast.error("Only the owner can reset the design.");
+            return failed(COMMAND_REASON.PERMISSION_DENIED, "Only the owner can reset the design.", {
+              surfaced: !panelOwnsCommandResult,
+            });
           }
-          if (!resolvedVerseId) break;
+          if (!resolvedVerseId) {
+            return unavailable(COMMAND_REASON.DEPENDENCY_DOWN, "This Verse isn't fully loaded yet. Try again in a moment.");
+          }
           // Variant Layer Gate J (§15) — send the reset as a structured owner
           // operation to the SAFE Config Core route when enabled (server derives
           // all authority); one idempotency UUID per dispatch (reset is idempotent
@@ -3192,15 +3319,24 @@ export default function VerseNav() {
             : axios.patch(`/verses/${resolvedVerseId}/admin/config`, {
                 builder_config: { designProfile: {} },
               });
-          Promise.resolve(resetReq)
-            .then(() => {
-              if (typeof refetchVerse === "function") void refetchVerse();
-              toast.success("Design reset to variant default.");
-            })
-            .catch(() => {
-              toast.error("Couldn't reset the design.");
-            });
-          break;
+          // `direct-api`: this arm performs the write itself, so it AWAITS it.
+          // It used to fire the request and `break` immediately, which meant the
+          // panel was already gone before the backend answered — the caller's
+          // result was decided before the outcome existed. The toasts stay for
+          // the sheet caller that also reaches this intent.
+          try {
+            await Promise.resolve(resetReq);
+          } catch {
+            if (!panelOwnsCommandResult) toast.error("Couldn't reset the design.");
+            return failed(COMMAND_REASON.BACKEND_REJECTED,
+              "Couldn't reset the design. Nothing was changed.", { surfaced: !panelOwnsCommandResult });
+          }
+          if (typeof refetchVerse === "function") void refetchVerse();
+          if (!panelOwnsCommandResult) toast.success("Design reset to variant default.");
+          return completed({
+            message: "Design reset to variant default.",
+            surfaced: !panelOwnsCommandResult,
+          });
         }
 
         case "OPEN_COMMAND_HELP": {
@@ -3208,7 +3344,16 @@ export default function VerseNav() {
           // search that surfaces the help-style commands. The panel
           // itself is the help surface for now.
           if (verseManifest?.runtime?.commandPanel?.enabled === false) {
-            break;
+            return unavailable(COMMAND_REASON.PANEL_DISABLED,
+              "The command panel is switched off for this Verse.");
+          }
+          if (intent.from === "CommandPanelBlock" && typeof intent.onPanelNavigate === "function") {
+            intent.onPanelNavigate({ initialSection: "overview", initialQuery: "help" });
+            return accepted({
+              ownsOverlay: true,
+              focus: COMMAND_FOCUS.RESTORE,
+              message: "Command help is ready in this panel.",
+            });
           }
           patchState({
             overlayOverride: {
@@ -3227,13 +3372,21 @@ export default function VerseNav() {
               },
             },
           });
-          break;
+          return accepted({ ownsOverlay: true, message: null });
         }
 
         case "OPEN_VERSE_INFO": {
           // Defer to settings route for now — verse info lives there.
-          if (hasRoute("settings")) nav("settings");
-          break;
+          //
+          // A manifest with no `settings` route made this a pure silent no-op:
+          // the panel closed and nothing moved. A missing route is now reported
+          // as `unavailable`, which is what it has always been.
+          if (!hasRoute("settings")) {
+            return unavailable(COMMAND_REASON.ROUTE_ABSENT,
+              "This Verse has no settings surface, so there is nothing to show.");
+          }
+          nav("settings", { overlayOverride: null });
+          return completed({ focus: COMMAND_FOCUS_DESTINATION, message: null });
         }
 
         case "OPEN_ACCESS_REQUESTS_SHEET": {
@@ -3255,31 +3408,87 @@ export default function VerseNav() {
               props: { sheet: "accessRequests", payload: payload || {} },
             },
           });
-          break;
+          return accepted({ ownsOverlay: true, message: null });
         }
 
-        case "APPROVE_ACCESS_REQUEST":
+        // H09 REPAIR — the shared arm is split.
+        //
+        // `APPROVE_ACCESS_REQUEST` and `DENY_ACCESS_REQUEST` used to run the
+        // same code with a different status string. Denial works. Approval is
+        // refused by the backend with 409 `ACCESS_APPROVAL_UNSUPPORTED` BY
+        // DESIGN — no grant semantics exist for Channel Hub — so the outcome
+        // that always fails and the outcome that always works were the same
+        // handler, and both surfaced the same generic "try again" error.
+        //
+        // Implementing grant is out of scope. What this phase owes the user is
+        // that the product stops promising it: the Approve affordance is gone
+        // from `AccessRequestsSheet`, and this arm refuses the intent locally
+        // rather than sending a request it knows will be rejected.
+        case "APPROVE_ACCESS_REQUEST": {
+          return unavailable(COMMAND_REASON.NOT_SUPPORTED_FOR_RECIPE,
+            "Approving a request can't grant access — this Verse has no way to grant it yet. Invite the person, or change the channel's visibility.");
+        }
+
         case "DENY_ACCESS_REQUEST": {
           // PHASE 11UX Phase 4 — Resolving an access request is owner-only
           // and DOES NOT change channel read/write policy. It just marks
           // the notification as handled so the owner's queue stays clean.
           // (Backend `_requireVerseOwner` is the authority here.)
-          if (currentUserRole !== "owner") {
+          if (!actorIsVerseOwner) {
             toast.error("Only the owner can resolve access requests.");
-            break;
+            return failed(COMMAND_REASON.PERMISSION_DENIED, "Only the owner can resolve access requests.", { surfaced: true });
           }
           const requestId = Number(payload?.requestId);
-          if (!Number.isFinite(requestId) || !resolvedVerseId) break;
-          const nextStatus = intent.type === "APPROVE_ACCESS_REQUEST" ? "approved" : "denied";
-          axios
-            .patch(`/verses/${resolvedVerseId}/accessRequests/${requestId}`, { status: nextStatus })
-            .then(() => { void refreshRecipeState(); })
-            .catch((err) => {
-              const status = err?.response?.status;
-              if (status === 403) toast.error("Only the owner can resolve access requests.");
-              else toast.error("Couldn't update the request. Try again.");
+          if (!Number.isFinite(requestId) || !resolvedVerseId) {
+            return failed(COMMAND_REASON.INVALID_PAYLOAD, "That request is no longer available.");
+          }
+          try {
+            await axios.patch(`/verses/${resolvedVerseId}/accessRequests/${requestId}`, { status: "denied" });
+          } catch (err) {
+            const status = err?.response?.status;
+            const message = status === 403
+              ? "Only the owner can resolve access requests."
+              : "Couldn't update the request. Try again.";
+            toast.error(message);
+            return failed(
+              status === 403 ? COMMAND_REASON.PERMISSION_DENIED : COMMAND_REASON.BACKEND_REJECTED,
+              message,
+              { surfaced: true },
+            );
+          }
+          void refreshRecipeState();
+          return completed({ message: "Request denied." });
+        }
+
+        // H10 REPAIR — the arm that did not exist.
+        //
+        // Member tools emits `REFRESH_VERSE_MEMBERS` after every successful
+        // role or status change, and `handleIntent` had no case for it: the
+        // moderation write landed, the in-panel roster kept showing the old
+        // role, and the only signal was `default:`'s console warning. It was
+        // the single emitted intent in the whole frontend with no handler.
+        //
+        // `refreshVerseMembers` already existed on the context for the profile
+        // overlay's save path. Refreshing `rawPayload.verse.members` is what the
+        // Members section's fetch effect keys on, so the directory re-reads the
+        // canonical endpoint from here without knowing about this intent.
+        case "REFRESH_VERSE_MEMBERS": {
+          if (typeof refreshVerseMembers !== "function") {
+            return unavailable(COMMAND_REASON.DEPENDENCY_DOWN, "Couldn't refresh the member list.");
+          }
+          try {
+            await refreshVerseMembers({ verseId: payload?.verseId ?? resolvedVerseId });
+          } catch {
+            // The moderation write itself already succeeded — this is the
+            // roster read failing afterwards, which is exactly a partial
+            // outcome and must not be reported as a clean success.
+            return partiallyApplied({
+              applied: ["the member change was saved"],
+              notApplied: ["the member list on screen could not be refreshed"],
+              message: "The change was saved, but the member list on screen is out of date. Reopen it to see the current roster.",
             });
-          break;
+          }
+          return completed({ message: null });
         }
 
         case "COMPLETE_SETUP_TASK": {
@@ -3303,20 +3512,30 @@ export default function VerseNav() {
         }
 
         case "FOCUS_COMPOSER": {
-          // Best-effort: focus the chat composer input if it's mounted.
-          // No state change — purely a UI affordance.
-          if (typeof document !== "undefined") {
-            // Defer to next tick so any sheet-close animation completes.
-            setTimeout(() => {
-              const input = document.querySelector(
-                ".v-chat-compose input:not([type=\"file\"]), .v-chat-compose textarea",
-              );
-              if (input && typeof input.focus === "function") {
-                try { input.focus(); } catch { /* swallow */ }
-              }
-            }, 0);
+          // Focus the chat composer input.
+          //
+          // This was "best-effort": it queried a selector on the next tick and,
+          // if the composer was not mounted, did nothing and said nothing. The
+          // existence check now decides the result — the region is looked for
+          // BEFORE anything is reported, so an absent composer is `unavailable`
+          // rather than a panel that simply disappeared.
+          if (typeof document === "undefined") {
+            return unavailable(COMMAND_REASON.REGION_ABSENT, "There's no message composer on this screen.");
           }
-          break;
+          const composer = document.querySelector(
+            ".v-chat-compose input:not([type=\"file\"]), .v-chat-compose textarea",
+          );
+          if (!composer || typeof composer.focus !== "function") {
+            return unavailable(COMMAND_REASON.REGION_ABSENT,
+              "There's no message composer on this screen. Open a channel first.");
+          }
+          // Deferred so the panel close settles before focus moves; the
+          // composer's presence is already proven, so the deferral cannot turn
+          // a real success into a silent one.
+          setTimeout(() => {
+            try { composer.focus(); } catch { /* focus is best-effort once proven present */ }
+          }, 0);
+          return completed({ focus: COMMAND_FOCUS_DESTINATION, message: null });
         }
 
         case "FOCUS_RUNTIME_REGION": {
@@ -3335,95 +3554,142 @@ export default function VerseNav() {
             "this-week", "archive", "streak-state", "featured-response",
             "broadcast-sampling", "setup-checklist",
           ]);
+          //
+          // Phase 0: "it simply no-ops" was the defect. 17 command rows across
+          // Hearth and Open Hours take this path, and a conditional region that
+          // is not currently rendered is the NORMAL case, not the edge one. The
+          // region is now resolved before anything is reported, so an absent
+          // one is `unavailable` with the region named.
           const region = String(payload?.region || "").trim();
-          if (!region || !REGION_ROLES.has(region) || typeof document === "undefined") break;
-          // Defer so the command-panel close animation completes first.
+          if (!region || !REGION_ROLES.has(region)) {
+            return failed(COMMAND_REASON.INVALID_PAYLOAD, "That control isn't one this Verse knows about.");
+          }
+          if (typeof document === "undefined") {
+            return unavailable(COMMAND_REASON.REGION_ABSENT, "That control isn't on this screen.");
+          }
+          const regionEl = document.querySelector(`.v-hc-lounge [data-role="${region}"]`);
+          if (!regionEl) {
+            return unavailable(COMMAND_REASON.REGION_ABSENT,
+              "That control isn't showing right now, so there was nothing to open.");
+          }
+          // Deferred so the command-panel close settles first. Presence is
+          // already proven, so the deferral cannot hide a failure.
           setTimeout(() => {
             try {
-              const el = document.querySelector(`.v-hc-lounge [data-role="${region}"]`);
-              if (!el) return;
-              if (typeof el.scrollIntoView === "function") {
-                el.scrollIntoView({ behavior: "smooth", block: "center" });
+              if (typeof regionEl.scrollIntoView === "function") {
+                regionEl.scrollIntoView({ behavior: "smooth", block: "center" });
               }
-              const focusable = el.querySelector(
+              const focusable = regionEl.querySelector(
                 "input:not([type=\"file\"]), textarea, button:not([disabled]), [href]",
               );
               if (focusable && typeof focusable.focus === "function") {
                 focusable.focus({ preventScroll: true });
               }
-            } catch { /* swallow — focus is best-effort */ }
+            } catch { /* swallow — focus is best-effort once the region is proven present */ }
           }, 0);
-          break;
+          return completed({ focus: COMMAND_FOCUS_DESTINATION, message: null });
         }
 
+        // ── runtime-dispatch ──────────────────────────────────────────────
+        // The shape whose silent failure Phase 0 exists to close. All four
+        // report `unavailable` when the runtime is not mounted, instead of
+        // vanishing. Reader already had a registry that could say so; the three
+        // window-event recipes now get the same answer from a synchronous
+        // acknowledgement (see `commands/runtimeEventBridge.js`).
         case "READER_RUNTIME_ACTION": {
           const readerAction = String(payload?.action || "").trim();
-          if (!readerAction || !resolvedVerseId) break;
+          if (!readerAction) {
+            return failed(COMMAND_REASON.INVALID_PAYLOAD, "That Reader command carried no action.");
+          }
+          if (!resolvedVerseId) {
+            return unavailable(COMMAND_REASON.DEPENDENCY_DOWN, "This Verse isn't fully loaded yet. Try again in a moment.");
+          }
           const result = dispatchRecipeRuntimeAction({
             recipeKey: "reader",
             verseId: resolvedVerseId,
             action: readerAction,
             payload,
           });
-          if (!result.handled) toast.error("That Reader action is not available right now.");
-          break;
+          if (!result.handled) {
+            // The toast that used to live here is now the reporter's job, so
+            // one command cannot produce two notices that disagree.
+            return unavailable(
+              COMMAND_REASON.RUNTIME_NOT_MOUNTED,
+              "The Reader archive isn't open, so that couldn't run. Open the archive and try again.",
+            );
+          }
+          return accepted({ message: null });
         }
 
         case "SHOWCASE_RUNTIME_ACTION": {
           // PHASE 4 commands/setup/resource-pack — Showcase Wall recipe commands
           // (gallery_showcase.showcase_wall) act on inline wall views that live
-          // inside showcaseWallBlock (add work / works / sets / materials /
-          // add material / share / setup). There is no action sheet to open;
-          // this intent is an honest bridge that forwards the action to the
-          // mounted wall as a `rora:showcase-action` window event. The block
-          // switches its own view (and `add-material` reuses the Resource Core
-          // Command Panel flow). If the wall isn't mounted, the event no-ops.
-          if (typeof window === "undefined") break;
+          // inside ShowcaseHost (add work / works / sets / materials / add
+          // material / share / setup). There is no action sheet to open; this
+          // intent forwards the action to the mounted wall as a
+          // `rora:showcase-action` window event.
+          //
+          // Phase 0: the wall now ACKNOWLEDGES. An unmounted wall — the common
+          // case, because the command is reachable from any route — is reported
+          // instead of swallowed.
           const showcaseAction = String(payload?.action || "").trim();
-          if (!showcaseAction) break;
-          window.dispatchEvent(
-            new CustomEvent("rora:showcase-action", { detail: { ...payload, action: showcaseAction } }),
-          );
-          break;
+          if (!showcaseAction) {
+            return failed(COMMAND_REASON.INVALID_PAYLOAD, "That Showcase command carried no action.");
+          }
+          const showcaseAck = dispatchRuntimeWindowAction("rora:showcase-action", {
+            ...payload,
+            action: showcaseAction,
+          });
+          if (!showcaseAck.handled) {
+            return unavailable(
+              COMMAND_REASON.RUNTIME_NOT_MOUNTED,
+              "The wall isn't open, so that couldn't run. Open the Showcase and try again.",
+            );
+          }
+          return accepted({ message: null });
         }
 
         case "COLLECTION_ATLAS_RUNTIME_ACTION": {
           // PHASE 4 commands/setup/resource-pack — Collection Atlas recipe
           // commands (boards_collections.collection_atlas) act on inline atlas
-          // views that live inside collectionAtlasBlock (new entry / open atlas /
-          // sections / sources / add source / manage sections / share / setup).
-          // There is no action sheet to open; this intent is an honest bridge
-          // that forwards the action to the mounted atlas as a
-          // `rora:collection-atlas-action` window event. The block switches its
-          // own view (and `add-source` reuses the Resource Core Command Panel
-          // flow). If the atlas isn't mounted (wrong route), the event no-ops.
-          if (typeof window === "undefined") break;
+          // views inside collectionAtlasBlock. Same acknowledged bridge as
+          // Showcase: an atlas on another route no longer eats the command.
           const atlasAction = String(payload?.action || "").trim();
-          if (!atlasAction) break;
-          window.dispatchEvent(
-            new CustomEvent("rora:collection-atlas-action", { detail: { ...payload, action: atlasAction } }),
-          );
-          break;
+          if (!atlasAction) {
+            return failed(COMMAND_REASON.INVALID_PAYLOAD, "That Atlas command carried no action.");
+          }
+          const atlasAck = dispatchRuntimeWindowAction("rora:collection-atlas-action", {
+            ...payload,
+            action: atlasAction,
+          });
+          if (!atlasAck.handled) {
+            return unavailable(
+              COMMAND_REASON.RUNTIME_NOT_MOUNTED,
+              "The atlas isn't open, so that couldn't run. Open the Atlas and try again.",
+            );
+          }
+          return accepted({ message: null });
         }
 
         case "DISCOVERY_LOOP_RUNTIME_ACTION": {
-          // PHASE 4 commands/setup/resource-pack — Discovery Loop recipe commands
-          // (media_social.discovery_loop) act on inline loop views that live
-          // inside discoveryLoopBlock (new media post / open discover-featured-
-          // fresh-prompts-signals lanes / feature media / open media library /
-          // view setup / share loop / import starter kit). There is no action
-          // sheet to open; this intent is an honest bridge that forwards the
-          // action to the mounted loop as a `rora:discovery-loop-action` window
-          // event. The block switches its own lane/view (and open-media-library /
-          // import-starter-kit reuse the Resource Core Command Panel flow). If the
-          // loop isn't mounted (wrong route), the event no-ops.
-          if (typeof window === "undefined") break;
+          // PHASE 4 commands/setup/resource-pack — Discovery Loop recipe
+          // commands (media_social.discovery_loop) act on inline lane views
+          // inside discoveryLoopBlock. Same acknowledged bridge as Showcase.
           const loopAction = String(payload?.action || "").trim();
-          if (!loopAction) break;
-          window.dispatchEvent(
-            new CustomEvent("rora:discovery-loop-action", { detail: { ...payload, action: loopAction } }),
-          );
-          break;
+          if (!loopAction) {
+            return failed(COMMAND_REASON.INVALID_PAYLOAD, "That Loop command carried no action.");
+          }
+          const loopAck = dispatchRuntimeWindowAction("rora:discovery-loop-action", {
+            ...payload,
+            action: loopAction,
+          });
+          if (!loopAck.handled) {
+            return unavailable(
+              COMMAND_REASON.RUNTIME_NOT_MOUNTED,
+              "The loop isn't open, so that couldn't run. Open the Loop and try again.",
+            );
+          }
+          return accepted({ message: null });
         }
 
         case "JUMP_TO_CHANNEL": {
@@ -3497,7 +3763,7 @@ export default function VerseNav() {
               props: { sheet: "pinnedPanel", payload: payload || {} },
             },
           });
-          break;
+          return accepted({ ownsOverlay: true, message: null });
         }
 
         case "OPEN_DEFERRED_FEATURE": {
@@ -3516,53 +3782,6 @@ export default function VerseNav() {
                 maxHeight: "82vh",
               },
               props: { sheet: "deferredFeature", payload: payload || {} },
-            },
-          });
-          break;
-        }
-
-        case "OPEN_MEMBER_LIST": {
-          // parking2 §3.2 — Read-only roster sheet. No privileged owner
-          // controls are exposed to members; the member rail keeps its
-          // own role chips and presence rules.
-          patchState({
-            overlayOverride: {
-              type: "actionSheet",
-              shell: {
-                variant: "modal",
-                width: "min(480px, 92vw)",
-                maxWidth: "92vw",
-                height: "fit-content",
-                maxHeight: "82vh",
-              },
-              props: { sheet: "memberList", payload: payload || {} },
-            },
-          });
-          break;
-        }
-
-        case "OPEN_MEMBER_MODERATION_SHEET": {
-          // blueprint §7.4 — Channel Hub Member Moderation Sheet. Now a
-          // real surface backed by POST /verses/:id/members/:subAccId/moderate
-          // (parking3 §15.1). The previous deferred-feature placeholder
-          // has been removed; the dedicated `memberModeration` variant
-          // under actionSheetBlock.jsx hosts the action buttons + audit
-          // payload editor. The caller contract is unchanged so existing
-          // ChannelHubAccountSheet wiring keeps working.
-          patchState({
-            overlayOverride: {
-              type: "actionSheet",
-              shell: {
-                variant: "modal",
-                width: "min(480px, 92vw)",
-                maxWidth: "92vw",
-                height: "fit-content",
-                maxHeight: "85vh",
-              },
-              props: {
-                sheet: "memberModeration",
-                payload: payload || {},
-              },
             },
           });
           break;
@@ -3606,104 +3825,6 @@ export default function VerseNav() {
           break;
         }
 
-        case "OPEN_SUPPORT_STATUS_SHEET": {
-          // parking2 §3.5 — Real Channel Hub support/status sheet. Reads
-          // the supportState block from the live manifest/payload.
-          patchState({
-            overlayOverride: {
-              type: "actionSheet",
-              shell: {
-                variant: "modal",
-                width: "min(480px, 92vw)",
-                maxWidth: "92vw",
-                height: "fit-content",
-                maxHeight: "82vh",
-              },
-              props: { sheet: "supportStatus", payload: payload || {} },
-            },
-          });
-          break;
-        }
-
-        case "OPEN_RECIPE_DIAGNOSTICS_SHEET": {
-          // parking2 §3.5 — Owner-only diagnostics. Sheet itself guards
-          // against non-owners; the registry also marks the command
-          // owner-required.
-          patchState({
-            overlayOverride: {
-              type: "actionSheet",
-              shell: {
-                variant: "modal",
-                width: "min(640px, 92vw)",
-                maxWidth: "92vw",
-                height: "fit-content",
-                maxHeight: "85vh",
-              },
-              props: { sheet: "recipeDiagnostics", payload: payload || {} },
-            },
-          });
-          break;
-        }
-
-        case "OPEN_VERSE_STATS_SHEET": {
-          // parking2 §3.5 — Local-only stats. Sheet flags message volume
-          // and active users as "unavailable" rather than faking metrics.
-          patchState({
-            overlayOverride: {
-              type: "actionSheet",
-              shell: {
-                variant: "modal",
-                width: "min(520px, 92vw)",
-                maxWidth: "92vw",
-                height: "fit-content",
-                maxHeight: "82vh",
-              },
-              props: { sheet: "verseStats", payload: payload || {} },
-            },
-          });
-          break;
-        }
-
-        case "OPEN_MODERATION_QUEUE_SHEET": {
-          // parking2 §3.5 — Honest unavailable state. No moderation
-          // backend exists yet; sheet says so instead of rendering fake
-          // reports.
-          patchState({
-            overlayOverride: {
-              type: "actionSheet",
-              shell: {
-                variant: "modal",
-                width: "min(480px, 92vw)",
-                maxWidth: "92vw",
-                height: "fit-content",
-                maxHeight: "82vh",
-              },
-              props: { sheet: "moderationQueue", payload: payload || {} },
-            },
-          });
-          break;
-        }
-
-        case "OPEN_RESTRICTED_CHANNELS_SHEET": {
-          // parking2 §3.5 — Lists channels whose read/write policy is
-          // anything other than public. Source is the already-hydrated
-          // verseRooms; no extra fetch.
-          patchState({
-            overlayOverride: {
-              type: "actionSheet",
-              shell: {
-                variant: "modal",
-                width: "min(520px, 92vw)",
-                maxWidth: "92vw",
-                height: "fit-content",
-                maxHeight: "82vh",
-              },
-              props: { sheet: "restrictedChannels", payload: payload || {} },
-            },
-          });
-          break;
-        }
-
         case "OPEN_REPORT_TARGET_SHEET": {
           // parking2 §8.1 — Member-initiated report sheet. payload carries
           // { target_type, channel_id?, message_id?, reported_user_id?,
@@ -3721,25 +3842,7 @@ export default function VerseNav() {
               props: { sheet: "reportTarget", payload: payload || {} },
             },
           });
-          break;
-        }
-
-        case "OPEN_AUDIT_HISTORY_SHEET": {
-          // parking2 §8.3 — Owner-only verse audit history sheet.
-          patchState({
-            overlayOverride: {
-              type: "actionSheet",
-              shell: {
-                variant: "modal",
-                width: "min(640px, 92vw)",
-                maxWidth: "92vw",
-                height: "fit-content",
-                maxHeight: "85vh",
-              },
-              props: { sheet: "auditHistory", payload: payload || {} },
-            },
-          });
-          break;
+          return accepted({ ownsOverlay: true, message: null });
         }
 
         case "DISMISS_RESTRICTION":
@@ -5132,12 +5235,24 @@ export default function VerseNav() {
         }
 
         default:
+          // Phase 0 — an unmatched intent used to warn to a console nobody
+          // reads and leave the panel to close over nothing. It now returns a
+          // named failure. The panel's allowlist normally catches this first;
+          // this arm is the backstop for every OTHER caller of `handleIntent`.
           logVerseDebugWarn("Unknown Intent:", intent);
+          return failed(COMMAND_REASON.UNKNOWN_INTENT,
+            "That command isn't something this Verse can do. Nothing was changed.");
       }
+      // Arms the Command Panel cannot reach still fall through with no result.
+      // The panel's registry keeps them out, so `null` here can only ever be
+      // read by a caller that already ignores the return value.
+      return null;
     } catch (e) {
       console.error("Intent handler failed:", intent, e);
+      return failed(COMMAND_REASON.HANDLER_THREW,
+        "That command hit an error and stopped. Nothing was confirmed.");
     }
-  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, canonicalVerseMode, canonicalVerseType, canonicalWriteVerseType, navigate, stripLiveChatState, buildSettingsRouteState, location.pathname, location.search, location.hash, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, isAestheticPhone, navTabletSection, tabletSection, currentUserRole, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget]);
+  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, canonicalVerseMode, canonicalVerseType, canonicalWriteVerseType, navigate, stripLiveChatState, buildSettingsRouteState, location.pathname, location.search, location.hash, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, isAestheticPhone, navTabletSection, tabletSection, actorIsVerseOwner, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget, refreshVerseMembers, refreshRecipeState, refetchVerse, markChannelRead, verseRooms, verseManifest?.recipe?.key, recipeState?.design_studio]);
 
   useEffect(() => {
     if (focusPostIdFromQuery) return;
@@ -5365,6 +5480,9 @@ export default function VerseNav() {
     refreshVerseMembers,
     ownerUserId,
     currentUserRole,
+    // PHASE 1 — the resolved actor, so every embedded section, action sheet and
+    // provider reads one answer instead of re-deriving a role string.
+    verseActor,
     memberCount: verse?.member_count ?? null,
     verseRooms,
     rawPayload,
@@ -5377,7 +5495,7 @@ export default function VerseNav() {
       : (resolvedVerseId ? "loading" : "idle"),
     refreshRecipeState,
     markChannelRead,
-  }), [verseName, resolvedVerseId, subAccnt, patchUserSubAccount, navigate, handleIntent, params, routeState, setRouteState, isAestheticTablet, tabletSection, verseSettings, fetchVerseSettings, refetchVerse, applyVerseUpdate, refreshVerseRooms, refreshVerseMembers, ownerUserId, currentUserRole, verse?.member_count, verseRooms, rawPayload, verseRuntime, verseManifest, recipeState, recipeStateVerseId, recipeStateStatus, refreshRecipeState, markChannelRead]);
+  }), [verseName, resolvedVerseId, subAccnt, patchUserSubAccount, navigate, handleIntent, params, routeState, setRouteState, isAestheticTablet, tabletSection, verseSettings, fetchVerseSettings, refetchVerse, applyVerseUpdate, refreshVerseRooms, refreshVerseMembers, ownerUserId, currentUserRole, verseActor, verse?.member_count, verseRooms, rawPayload, verseRuntime, verseManifest, recipeState, recipeStateVerseId, recipeStateStatus, refreshRecipeState, markChannelRead]);
 
   if (verseRouteUnauthorized) return null;
 

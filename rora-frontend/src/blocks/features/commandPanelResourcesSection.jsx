@@ -15,6 +15,7 @@ import {
   Upload,
 } from "lucide-react";
 import { useVerse } from "../../verseContext.js";
+import { VERSE_CAPABILITY, can, resolveVerseActor } from "../../commands/verseAuthority.js";
 import CommandPanelResourcePacksPanel from "./commandPanelResourcePacksPanel.jsx";
 import verseResourcesClient, {
   PUBLIC_FILE_WARNING,
@@ -28,6 +29,8 @@ import verseResourcesClient, {
 } from "../../api/verseResources.js";
 import { buildResourceReportPayload } from "../../api/channelResourceShelf.js";
 import { placementLabel } from "../../api/resourceAdapterShared.js";
+import { DESTRUCTIVE_ACTION, confirmDestructive } from "../../commands/commandConfirmation.js";
+import { resolveAttachmentScopeTargets } from "../../commands/commandPanelContract.js";
 
 // Broadcast a verse-resource mutation so recipe surfaces that render the
 // Reference Shelf outside this panel (e.g. the Reader archive) can re-fetch
@@ -52,17 +55,10 @@ const VISIBILITY_LABELS = Object.freeze({
   public: "Public",
 });
 
-const MANAGER_ROLES = new Set([
-  "owner",
-  "cohost",
-  "co_host",
-  "co-host",
-  "host",
-  "steward",
-  "mod",
-  "moderator",
-  "admin",
-]);
+// PHASE 1 — the SECOND copy of the over-granting nine-role list lived here and
+// is named in no grounding document. It seeded the optimistic pre-fetch state,
+// so a `host` saw create affordances before the server's `viewer` block came
+// back and refused them. Both copies now ask the shared authority.
 
 function lower(value) {
   return String(value || "").trim().toLowerCase();
@@ -152,19 +148,23 @@ function newForm(mode) {
   };
 }
 
-export default function CommandPanelResourcesSection({ initialAction = null, initialPlacement = null, recipeKey = null }) {
-  const { verseId, currentUserRole, routeState, emitIntent } = useVerse();
-  const role = lower(currentUserRole);
-  // HC-R2 — recipe placement focus (from a runtime "Manage materials" button)
-  // and the resolved recipe key. Together they decide which recipe-scope attach
-  // affordances (Open Hours / Open Hours cadence / Hearth) appear; the single
-  // Resource Library is otherwise unchanged.
-  const focusScopeType = lower(initialPlacement?.scopeType);
-  const focusCadenceId = focusScopeType === "open_hours_cadence" && initialPlacement?.scopeId != null
-    ? String(initialPlacement.scopeId)
-    : null;
-  const recipe = lower(recipeKey);
-  const roleCanManage = MANAGER_ROLES.has(role);
+export default function CommandPanelResourcesSection({ initialAction = null, initialPlacement = null, attachmentScopes = [] }) {
+  const {
+    verseId, currentUserRole, routeState, emitIntent,
+    verseActor, ownerUserId, userSubAccount, rawPayload,
+  } = useVerse();
+  const actor = verseActor || resolveVerseActor({
+    viewerUserId: userSubAccount?.user_id ?? userSubAccount?.userId ?? null,
+    ownerUserId,
+    membership: userSubAccount?.membership ?? null,
+    role: currentUserRole ?? null,
+    // PHASE 6 — a custom role carrying `verse.resources.manage` must reach this
+    // fallback too, or the panel would be narrower here than the server, which
+    // is the divergence Phase 1 closed for built-in roles.
+    customRoles: rawPayload?.verse?.governance?.roles ?? null,
+  });
+  const role = actor.role;
+  const roleCanManage = can(actor, VERSE_CAPABILITY.RESOURCES_MANAGE);
   const searchRef = useRef(null);
 
   const [resources, setResources] = useState([]);
@@ -185,6 +185,7 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
   const [editForm, setEditForm] = useState({ title: "", description: "", visibility: "members" });
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState("");
+  const [operationNotice, setOperationNotice] = useState(null);
   const [showStorageNote, setShowStorageNote] = useState(initialAction === "storageNote");
   // XR-R1 — official starter pack import surface, opened from the createbar or a
   // command (resourceAction "importPack"). Imported items become normal local
@@ -196,7 +197,29 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
 
   const canManage = viewer?.canManage === true || (viewer == null && roleCanManage);
   const canCreate = viewer?.canCreate === true || (viewer == null && roleCanManage);
-  const currentChannelId = routeState?.activeChannelId ?? routeState?.activeChannel?.id ?? null;
+  const scopesWithFocusedPlacement = useMemo(() => {
+    const scopes = Array.isArray(attachmentScopes) ? attachmentScopes.slice() : [];
+    const placementType = lower(initialPlacement?.scopeType ?? initialPlacement?.scope_type);
+    const placementId = initialPlacement?.scopeId ?? initialPlacement?.scope_id;
+    if (placementType && placementId != null && !scopes.some((scope) => lower(scope?.scopeType) === placementType)) {
+      const declared = initialPlacement?.attachmentScope;
+      scopes.push({
+        key: "focused-placement",
+        label: typeof declared?.label === "string" && declared.label.trim()
+          ? declared.label.trim()
+          : `Attach to ${initialPlacement?.label || "focused placement"}`,
+        scopeType: placementType,
+        target: { kind: "placement" },
+        transport: declared?.transport,
+        endpoint: declared?.endpoint,
+      });
+    }
+    return scopes;
+  }, [attachmentScopes, initialPlacement]);
+  const resolvedAttachmentScopes = useMemo(
+    () => resolveAttachmentScopeTargets({ scopes: scopesWithFocusedPlacement, routeState, placement: initialPlacement }),
+    [scopesWithFocusedPlacement, routeState, initialPlacement],
+  );
 
   const loadResources = useCallback(async () => {
     if (verseId == null) {
@@ -309,42 +332,17 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
     });
   }, [query, resources, statusFilter, typeFilter, visibilityFilter]);
 
+  const unattachedScopes = useMemo(
+    () => resolvedAttachmentScopes.filter((scope) => !links.some((link) => (
+      linkScopeType(link) === scope.scopeType
+      && (scope.scopeId == null || String(linkScopeId(link)) === String(scope.scopeId))
+    ))),
+    [links, resolvedAttachmentScopes],
+  );
   const verseLink = useMemo(
     () => links.find((link) => linkScopeType(link) === "verse") || null,
     [links],
   );
-
-  const currentChannelLink = useMemo(() => {
-    if (currentChannelId == null) return null;
-    return links.find((link) => (
-      linkScopeType(link) === "channel"
-      && String(linkScopeId(link)) === String(currentChannelId)
-    )) || null;
-  }, [currentChannelId, links]);
-
-  // HC-R2 — recipe placement links. Open Hours / Hearth use the literal "main"
-  // scope id; the cadence link is matched against the focused cadence id.
-  const openHoursLink = useMemo(
-    () => links.find((link) => linkScopeType(link) === "open_hours" && String(linkScopeId(link)) === "main") || null,
-    [links],
-  );
-  const hearthLink = useMemo(
-    () => links.find((link) => linkScopeType(link) === "hearth" && String(linkScopeId(link)) === "main") || null,
-    [links],
-  );
-  const cadenceLink = useMemo(() => {
-    if (!focusCadenceId) return null;
-    return links.find((link) => (
-      linkScopeType(link) === "open_hours_cadence"
-      && String(linkScopeId(link)) === focusCadenceId
-    )) || null;
-  }, [focusCadenceId, links]);
-
-  // Which recipe-scope attach affordances to surface: the resolved recipe key
-  // OR an explicit runtime placement focus enables them (so a Channel-Hub-only
-  // verse never shows Open Hours / Hearth attach buttons).
-  const showOpenHoursAttach = recipe === "open_hours" || focusScopeType === "open_hours";
-  const showHearthAttach = recipe === "hearth" || focusScopeType === "hearth";
 
   const setFormField = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -375,6 +373,7 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
     }
     setBusy(true);
     setFormError("");
+    setOperationNotice(null);
     try {
       const shared = {
         title: form.title,
@@ -401,6 +400,16 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
       if (created?.id) setSelectedId(String(created.id));
       setMode(null);
       setForm(newForm("link"));
+      if (result?.outcome?.state === "partially_applied") {
+        setOperationNotice({
+          tone: "warning",
+          message: result.outcome.message
+            || "The resource was created in the library, but its requested placement was not attached. Select it and attach the placement manually.",
+          reason: result.outcome.reason || "ATTACH_FAILED",
+        });
+      } else {
+        setOperationNotice({ tone: "success", message: "Resource created.", reason: null });
+      }
     } catch (error) {
       setFormError(resourceErrorInfo(error).message);
     } finally {
@@ -432,8 +441,10 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
 
   const onArchive = async () => {
     if (!canManage || !selected || busy) return;
-    const ok = typeof window === "undefined" || window.confirm("Archive this resource? It will leave the default active library view.");
-    if (!ok) return;
+    // Phase 0 — through the shared confirmation boundary, not a local
+    // `window.confirm`. Same widget today; one place to change it, and one
+    // place a test can read the catalogue from.
+    if (!await confirmDestructive(DESTRUCTIVE_ACTION.RESOURCE_ARCHIVE, { name: selected?.title })) return;
     setBusy(true);
     setFormError("");
     try {
@@ -448,19 +459,25 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
     }
   };
 
-  const onDelete = async () => {
+  const onRemoveFromLibrary = async () => {
     if (!canManage || !selected || busy) return;
-    const ok = typeof window === "undefined" || window.confirm("Delete this resource? It will be removed from resource views, while the backend preserves the soft-deleted state.");
-    if (!ok) return;
+    if (!await confirmDestructive(DESTRUCTIVE_ACTION.RESOURCE_DELETE, { name: selected?.title })) return;
     setBusy(true);
     setFormError("");
     try {
-      await verseResourcesClient.deleteResource(verseId, resourceId(selected));
+      const result = await verseResourcesClient.deleteResource(verseId, resourceId(selected));
       setSelectedId(null);
       setDetail(null);
       setLinks([]);
       await loadResources();
       notifyResourceChanged();
+      setOperationNotice({
+        tone: "warning",
+        message: result?.removal?.state === "removed_from_library"
+          ? "Removed from library. Stored bytes and existing placement links were retained; this panel has no restore control."
+          : "Removed from the library view.",
+        reason: null,
+      });
     } catch (error) {
       setFormError(resourceErrorInfo(error).message);
     } finally {
@@ -468,25 +485,26 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
     }
   };
 
-  // Attach the selected resource to a placement scope. open_hours_cadence routes
-  // through the ownership-validating cadence endpoint; every other scope uses the
-  // generic Resource Core links endpoint. scope_id is required for every
-  // non-verse scope ("main" for the recipe-wide Open Hours / Hearth scopes).
-  const attach = async (scopeType, scopeId = null) => {
+  // Attachment destinations and routing strategy come from the compiled
+  // operations contract. The API adapter owns the allowlisted transport; this
+  // component never constructs an endpoint from manifest data.
+  const attach = async (scope) => {
     if (!canManage || !selected || busy) return;
+    const scopeType = lower(scope?.scopeType);
+    const scopeId = scope?.scopeId ?? null;
+    if (scopeType !== "verse" && (scopeId == null || String(scopeId).trim() === "")) {
+      setFormError("That placement has no target to attach to right now.");
+      return;
+    }
     setBusy(true);
     setFormError("");
     try {
-      let result;
-      if (scopeType === "open_hours_cadence") {
-        if (!scopeId) { setFormError("No cadence is in focus to attach to."); return; }
-        result = await verseResourcesClient.attachOpenHoursCadenceResource(verseId, String(scopeId), resourceId(selected), {});
-      } else {
-        const payload = scopeType === "verse"
-          ? { scope_type: "verse" }
-          : { scope_type: scopeType, scope_id: String(scopeId) };
-        result = await verseResourcesClient.attachLink(verseId, resourceId(selected), payload);
-      }
+      const result = await verseResourcesClient.attachDeclaredScope(verseId, resourceId(selected), {
+        scopeType,
+        scopeId,
+        transport: scope?.transport,
+        endpoint: scope?.endpoint,
+      });
       if (result?.link) setLinks((prev) => [result.link, ...prev]);
     } catch (error) {
       setFormError(resourceErrorInfo(error).message);
@@ -497,8 +515,7 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
 
   const detach = async (link) => {
     if (!canManage || !selected || !link?.id || busy) return;
-    const ok = typeof window === "undefined" || window.confirm("Detach this association? The resource itself will remain in the Verse library.");
-    if (!ok) return;
+    if (!await confirmDestructive(DESTRUCTIVE_ACTION.RESOURCE_DETACH, { name: selected?.title })) return;
     setBusy(true);
     setFormError("");
     try {
@@ -838,31 +855,18 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
         )}
         {canManage && !editOpen && (
           <div className="v-command-panel-resource-actions wrap">
-            {!verseLink && (
-              <button type="button" className="v-command-panel-resource-btn" onClick={() => attach("verse")} disabled={busy} data-role="resource-attach-verse">
-                Attach Verse
+            {unattachedScopes.map((scope) => (
+              <button
+                key={scope.key}
+                type="button"
+                className="v-command-panel-resource-btn"
+                onClick={() => attach(scope)}
+                disabled={busy}
+                data-role={`resource-attach-${scope.scopeType.replaceAll("_", "-")}`}
+              >
+                {scope.label}
               </button>
-            )}
-            {currentChannelId != null && !currentChannelLink && (
-              <button type="button" className="v-command-panel-resource-btn" onClick={() => attach("channel")} disabled={busy} data-role="resource-attach-channel">
-                Attach Current Channel
-              </button>
-            )}
-            {showOpenHoursAttach && !openHoursLink && (
-              <button type="button" className="v-command-panel-resource-btn" onClick={() => attach("open_hours", "main")} disabled={busy} data-role="resource-attach-open-hours">
-                Attach to Open Hours
-              </button>
-            )}
-            {focusCadenceId && !cadenceLink && (
-              <button type="button" className="v-command-panel-resource-btn" onClick={() => attach("open_hours_cadence", focusCadenceId)} disabled={busy} data-role="resource-attach-open-hours-cadence">
-                Attach to Open Hours cadence
-              </button>
-            )}
-            {showHearthAttach && !hearthLink && (
-              <button type="button" className="v-command-panel-resource-btn" onClick={() => attach("hearth", "main")} disabled={busy} data-role="resource-attach-hearth">
-                Attach to Hearth
-              </button>
-            )}
+            ))}
             <button type="button" className="v-command-panel-resource-btn" onClick={() => setEditOpen(true)} disabled={busy} data-role="resource-edit-open">
               Edit
             </button>
@@ -871,9 +875,14 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
                 <Archive size={14} strokeWidth={2} aria-hidden="true" /> Archive
               </button>
             )}
-            <button type="button" className="v-command-panel-resource-btn danger" onClick={onDelete} disabled={busy} data-role="resource-delete">
-              <Trash2 size={14} strokeWidth={2} aria-hidden="true" /> Delete
+            <button type="button" className="v-command-panel-resource-btn danger" onClick={onRemoveFromLibrary} disabled={busy} data-role="resource-delete">
+              <Trash2 size={14} strokeWidth={2} aria-hidden="true" /> Remove from library
             </button>
+          </div>
+        )}
+        {canManage && !editOpen && (
+          <div className="v-command-panel-resource-note" data-role="resource-removal-semantics">
+            “Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control.
           </div>
         )}
         {!editOpen && (
@@ -936,9 +945,25 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
         </button>
       </div>
 
+      <div className="v-command-panel-resource-provenance" data-role="resource-data-provenance">
+        Library rows, file sizes, placements, and dates are resource records, not telemetry totals.
+      </div>
+
       {initialPlacement?.scopeType && (
-        <div className="v-command-panel-resource-warning" data-role="resource-placement-focus" data-scope={focusScopeType}>
+        <div className="v-command-panel-resource-warning" data-role="resource-placement-focus" data-scope={lower(initialPlacement.scopeType)}>
           Managing materials for <strong>{initialPlacement.label || placementLabel({ scopeType: initialPlacement.scopeType, scopeId: initialPlacement.scopeId })}</strong>. Select a resource to attach or detach it from this placement.
+        </div>
+      )}
+
+      {operationNotice && (
+        <div
+          className="v-command-panel-resource-warning"
+          data-role="resource-operation-notice"
+          data-tone={operationNotice.tone}
+          data-outcome={operationNotice.reason ? "partially_applied" : operationNotice.tone}
+        >
+          <span>{operationNotice.message}</span>
+          {operationNotice.reason && <small>Placement reason: {operationNotice.reason}</small>}
         </div>
       )}
 

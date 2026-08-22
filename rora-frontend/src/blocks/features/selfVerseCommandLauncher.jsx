@@ -14,9 +14,15 @@
 //   • visible to every active self-verse user so the Command Panel can host
 //     universal chrome such as Exit Verse; command rows remain role-gated
 //   • respects mobile safe areas; keyboard/focus accessible; z-index safe
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Terminal, X } from "lucide-react";
 import { useVerse } from "../../verseContext.js";
+import {
+  PANEL_TIER,
+  launcherLabelForTier,
+  resolvePanelTier,
+  resolveVerseActor,
+} from "../../commands/verseAuthority.js";
 import "../../selfVerseCommandLauncher.css";
 
 const POS_KEY = "rora:selfVerseCmdLauncher:pos:v2";
@@ -45,10 +51,37 @@ function clampToViewport(pos, el) {
 }
 
 export default function SelfVerseCommandLauncher() {
-  const { emitIntent, verseManifest } = useVerse();
+  const { emitIntent, verseManifest, verseActor } = useVerse();
 
   // A manifest may opt out of the command panel entirely.
   const panelEnabled = verseManifest?.runtime?.commandPanel?.enabled !== false;
+
+  // COMMAND PANEL V2 — Phase 6. TIERED, NOT HIDDEN.
+  //
+  // The owner's framing for this phase is that "a normal user won't even see any
+  // command panel button". Removing the button is the one thing this control
+  // must not do, and the reason is structural rather than editorial:
+  //
+  //   * a self-verse SEALS the browser Back button (`verseNav.jsx` parks a
+  //     history guard and re-parks it on every popstate), and
+  //   * the panel's header holds the only `EXIT_VERSE` control, which is chrome
+  //     rather than a role-gated command row.
+  //
+  // So a member without this button is a member with no way out of the Verse.
+  // Hiding it would not even close the surface — Cmd/Ctrl+K opens the same panel
+  // from `Verse.jsx` — it would only remove the exit.
+  //
+  // What the tier changes is what the control is CALLED. An actor holding no
+  // operational capability is not offered a "Command" terminal; they are offered
+  // the Verse menu, which is what the panel is for them. Access is unchanged:
+  // `resolvePanelTier` reads only capabilities the actor already holds, and the
+  // rows inside stay gated exactly as Phase 1 left them.
+  const tier = useMemo(
+    () => resolvePanelTier(verseActor || resolveVerseActor({})),
+    [verseActor],
+  );
+  const label = launcherLabelForTier(tier);
+  const isOperator = tier === PANEL_TIER.OPERATOR;
 
   const btnRef = useRef(null);
   const dragState = useRef(null);
@@ -141,6 +174,7 @@ export default function SelfVerseCommandLauncher() {
       data-dragging={dragging ? "true" : "false"}
       data-collapsed={collapsed ? "true" : "false"}
       data-default-pos={pos ? "false" : "true"}
+      data-tier={tier}
       style={style}
     >
       <button
@@ -155,16 +189,16 @@ export default function SelfVerseCommandLauncher() {
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPanel(); }
         }}
-        aria-label="Open Verse Command Panel"
+        aria-label={isOperator ? "Open Verse Command Panel" : "Open Verse menu"}
         aria-haspopup="dialog"
-        title="Open Verse Command Panel · ⌘K"
+        title={isOperator ? "Open Verse Command Panel · ⌘K" : "Open Verse menu · ⌘K"}
       >
         <span className="rora-cmd-launcher__glyph" aria-hidden="true">
           <Terminal size={20} strokeWidth={2} />
         </span>
         {!collapsed && (
           <>
-            <span className="rora-cmd-launcher__label">Command</span>
+            <span className="rora-cmd-launcher__label">{label}</span>
             <kbd className="rora-cmd-launcher__kbd" aria-hidden="true">⌘K</kbd>
           </>
         )}
@@ -175,7 +209,7 @@ export default function SelfVerseCommandLauncher() {
           className="rora-cmd-launcher__collapse"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={toggleCollapsed}
-          aria-label="Minimize command launcher"
+          aria-label={isOperator ? "Minimize command launcher" : "Minimize Verse menu"}
           title="Minimize"
         >
           <X size={12} aria-hidden="true" />

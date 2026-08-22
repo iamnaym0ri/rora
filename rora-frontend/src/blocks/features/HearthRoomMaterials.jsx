@@ -7,10 +7,16 @@
 // configuration of the shared RecipeResourceMaterials shelf; no new library,
 // storage, permission, or report target is created here. Resources are kept
 // distinct from Hearth drops and pins in both copy and data model.
+import { useCallback } from "react";
+
 import verseResourcesClient from "../../api/verseResources.js";
 import RecipeResourceMaterials from "./RecipeResourceMaterials.jsx";
 
 export default function HearthRoomMaterials() {
+  const loadResources = useCallback(
+    (verseId) => verseResourcesClient.listHearthResources(verseId),
+    [],
+  );
   return (
     <RecipeResourceMaterials
       scopeType="hearth"
@@ -24,7 +30,7 @@ export default function HearthRoomMaterials() {
       title="Room materials"
       managerEmptyCopy="No room materials yet. Keep a few host references close by."
       memberEmptyCopy="No room materials shared yet."
-      loadFn={(verseId) => verseResourcesClient.listHearthResources(verseId)}
+      loadFn={loadResources}
     />
   );
 }

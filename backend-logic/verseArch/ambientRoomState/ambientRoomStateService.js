@@ -73,6 +73,9 @@ async function loadInstance({ verseId, userId = null }) {
     recipeInstance,
     recipeInstanceId: recipeInstance?.id || null,
     membership,
+    // PHASE 6 — the Verse's custom-role definitions travel with the instance so
+    // the recipe policy can honour a custom role holding `verse.recipe.configure`.
+    customRoles: verseRow.governance?.roles ?? null,
     instanceContext,
   };
 }
@@ -159,7 +162,7 @@ export { resolveAmbientTokens };
 export async function setAmbientState({ verseId, userId, kind = "mood", label, warmth = null, accent = null, actorSubaccountId = null, source = "owner_set" }) {
   const instance = await loadInstance({ verseId, userId });
   if (!instance.ok) return instance;
-  if (!canSetMood(instance.membership)) return fail("FORBIDDEN", "owner or cohost role required to set the room mood", 403);
+  if (!canSetMood(instance.membership, instance.customRoles)) return fail("FORBIDDEN", "owner or cohost role required to set the room mood", 403);
 
   const valid = validateAmbientState({ kind, label, warmth, accent });
   if (!valid.ok) return fail(valid.code, valid.error, 422);

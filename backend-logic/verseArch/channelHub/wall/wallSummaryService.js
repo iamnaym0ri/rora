@@ -4,7 +4,7 @@ import { getRolloutFlags } from "../../configCore/rolloutFlags.js";
 import {
   ChannelHubChatAuthorityError,
   CHAT_AUTHORITY_CODES,
-  channelPolicyAllows,
+  resolveChannelPostingRestriction,
   evaluateChannelHubReadCandidates,
   selectVerseBoundSubaccountIds,
 } from "../../services/channelHubChatAuthority.js";
@@ -170,13 +170,44 @@ function buildPresenceProjection(rows, nowMillis) {
   return projection;
 }
 
-function buildPostingState(channel, role) {
-  return channelPolicyAllows({
-    action: "write",
-    policy: channel.write_policy,
-    postingMode: channel.posting_mode,
-    role,
-  }) ? "enabled" : "read_only";
+// PHASE 7.1 §7.2 — asks the AUTHORITY, not the policy helper.
+//
+// Phase 6 §I1: this function used to call `channelPolicyAllows` directly, so it
+// saw the channel's policy and the actor's role and nothing else. A muted member
+// got `enabled`, typed, sent, and received a 403. The mute, the role-scoped chat
+// restriction and slow mode are all invisible to a policy check; they are all
+// visible to `resolveChannelPostingState`, which mirrors the write path.
+//
+// Every argument is already loaded by the caller's authority evaluation, so this
+// is the same number of database reads it was before: zero.
+// PHASE 7.2 §5.3 — and it now returns the REASON beside the state.
+//
+// Same call, same zero database reads, one more field. The summary spreads what
+// comes back, so a fourth restriction added at the write path arrives here
+// without this function changing at all.
+function buildPostingState(channel, role, { membership = null, isOwner = false, verse = null } = {}) {
+  return resolveChannelPostingRestriction({ channel, role, isOwner, membership, verse });
+}
+
+/**
+ * The composer fields for one channel.
+ *
+ * The two additive fields are OMITTED rather than sent as `null`, because the
+ * schema declares them optional and a null on the happy path is an invitation
+ * to branch on something that is never set. `restrictedUntil` is omitted for a
+ * restriction that does not expire, which is the distinction a member acts on.
+ */
+function posting(channel, authority) {
+  const state = buildPostingState(channel, authority.role, {
+    membership: authority.membership,
+    isOwner: authority.isOwner,
+    verse: authority.verse,
+  });
+  return {
+    postingState: state.postingState,
+    ...(state.restriction ? { postingRestriction: state.restriction } : {}),
+    ...(state.restrictedUntil ? { postingRestrictedUntil: state.restrictedUntil } : {}),
+  };
 }
 
 function runtimeRecipeKey(runtime) {
@@ -396,7 +427,7 @@ export function makeChannelHubWallSummaryService({
           name: boundedText(channel.name, 120),
           kind: boundedText(channel.kind, 48),
           readPolicy: String(channel.read_policy),
-          postingState: buildPostingState(channel, authority.role),
+          ...posting(channel, authority),
           unreadCount,
           presence: buildPresenceProjection(presenceByLane.get(laneKey), nowMillis),
           activityAt: entry.activityAt,

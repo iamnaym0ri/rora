@@ -22,6 +22,7 @@
 
 import { COMMAND_SOURCE } from "../commandTypes.js";
 import { GROUP_KEYS } from "../commandGroups.js";
+import { VERSE_CAPABILITY, VERSE_ROLE, resolveVerseActor } from "../verseAuthority.js";
 
 const REGION = (region) => ({ intent: "FOCUS_RUNTIME_REGION", payload: { region, recipe: "hearth" } });
 
@@ -74,6 +75,8 @@ export function buildCommands(ctx) {
   const out = [];
   const recipeLabel = ctx?.recipeLabel || "Hearth";
   const state = live(ctx);
+  const actor = ctx?.actor || resolveVerseActor({ role: ctx?.role ?? null });
+  const isOwner = actor.role === VERSE_ROLE.OWNER;
 
   // ── Recipe controls — the room's primitives (inline focus intents) ──────────
   // "Go to" / participation commands: available to everyone in the room. The
@@ -101,6 +104,7 @@ export function buildCommands(ctx) {
     keywords: ["mood", "ambient", "warmth", "tone", "vibe"],
     ...REGION("ambient-band"),
     requiredRole: "mod",
+    requiredCapability: VERSE_CAPABILITY.RECIPE_CONFIGURE,
     source:   COMMAND_SOURCE.RECIPE,
     priority: 20,
     telemetryKey: "command.hearth.mood",
@@ -136,6 +140,7 @@ export function buildCommands(ctx) {
     keywords: ["drops", "manage", "pin", "hide", "moderate drops"],
     ...REGION("drop-list"),
     requiredRole: "mod",
+    requiredCapability: VERSE_CAPABILITY.RECIPE_CONFIGURE,
     source:   COMMAND_SOURCE.RECIPE,
     priority: 50,
     telemetryKey: "command.hearth.manage_drops",
@@ -149,6 +154,7 @@ export function buildCommands(ctx) {
     keywords: ["pin", "pinned", "focus", "unpin", "highlight"],
     ...REGION("pinned-drop"),
     requiredRole: "mod",
+    requiredCapability: VERSE_CAPABILITY.RECIPE_CONFIGURE,
     source:   COMMAND_SOURCE.RECIPE,
     priority: 60,
     telemetryKey: "command.hearth.pinned_drop",
@@ -162,6 +168,7 @@ export function buildCommands(ctx) {
     keywords: ["host", "steward", "health", "overview", "host steward"],
     ...REGION("host-steward"),
     requiredRole: "mod",
+    requiredCapability: VERSE_CAPABILITY.RECIPE_CONFIGURE,
     source:   COMMAND_SOURCE.RECIPE,
     priority: 70,
     telemetryKey: "command.hearth.host_steward",
@@ -177,8 +184,9 @@ export function buildCommands(ctx) {
     keywords: ["invite", "share", "members", "link", "add people"],
     intent:   "OPEN_INVITE_SHEET",
     payload:  { recipe: "hearth" },
-    enabled:  true,
+    enabled:  isOwner,
     requiredRole: "owner",
+    requiredCapability: VERSE_CAPABILITY.ACCESS_MANAGE,
     source:   COMMAND_SOURCE.RECIPE,
     priority: 20,
     telemetryKey: "command.hearth.invite",
@@ -188,8 +196,8 @@ export function buildCommands(ctx) {
     label:    "View members",
     group:    GROUP_KEYS.COMMUNICATION,
     keywords: ["members", "people", "roster", "who"],
-    intent:   "OPEN_MEMBER_LIST",
-    payload:  {},
+    intent:   "OPEN_COMMAND_PANEL",
+    payload:   { initialSection: "members" },
     enabled:  true,
     source:   COMMAND_SOURCE.RECIPE,
     priority: 40,
@@ -204,29 +212,22 @@ export function buildCommands(ctx) {
       description: "Live analytics summary for the room.",
       group:    GROUP_KEYS.STATS,
       keywords: ["analytics", "stats", "metrics", "activity"],
-      intent:   "OPEN_VERSE_STATS_SHEET",
-      payload:  { feature: "verse_stats", recipe: "hearth" },
+      intent:   "OPEN_COMMAND_PANEL",
+      payload:   { initialSection: "analytics" },
       enabled:  true,
       requiredRole: "mod",
+      requiredCapability: VERSE_CAPABILITY.ANALYTICS_VIEW,
       source:   COMMAND_SOURCE.RECIPE,
       priority: 10,
       telemetryKey: "command.hearth.analytics",
     });
   }
   if (ctx?.capabilities?.support !== false) {
-    out.push({
-      id:       "support:status",
-      label:    "Open support status",
-      description: "Live view of the room's support state (presence / prompt / drops / moderation).",
-      group:    GROUP_KEYS.SUPPORT,
-      keywords: ["support", "status", "health"],
-      intent:   "OPEN_SUPPORT_STATUS_SHEET",
-      payload:  { feature: "support_status", recipe: "hearth" },
-      enabled:  true,
-      source:   COMMAND_SOURCE.RECIPE,
-      priority: 10,
-      telemetryKey: "command.hearth.support_status",
-    });
+    // SHEET ELIMINATION — REMOVED. `support` is `not_applicable` in all
+    // seven recipes by declaration, so this row was emitted in none of the
+    // 194 frozen cases, and its destination sheet is deleted. Leaving the
+    // definition behind would be the registered-but-unreachable defect
+    // Phase 0a found, pointed at a handler that no longer exists.
   }
 
   // ── Moderation (member-available report) ────────────────────────────────────
@@ -252,8 +253,9 @@ export function buildCommands(ctx) {
       keywords: ["design", "theme", "customize", "palette", "appearance"],
       intent:   "OPEN_DESIGN_CUSTOMIZE_SHEET",
       payload:  {},
-      enabled:  true,
+      enabled:  isOwner,
       requiredRole: "owner",
+      requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,
       source:   COMMAND_SOURCE.RECIPE,
       priority: 10,
       telemetryKey: "command.hearth.design_customize",
@@ -265,8 +267,9 @@ export function buildCommands(ctx) {
       keywords: ["reset", "design", "default", "variant"],
       intent:   "RESET_DESIGN_TO_DEFAULT",
       payload:  {},
-      enabled:  true,
+      enabled:  isOwner,
       requiredRole: "owner",
+      requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,
       source:   COMMAND_SOURCE.RECIPE,
       priority: 20,
       telemetryKey: "command.hearth.design_reset",
@@ -283,8 +286,9 @@ export function buildCommands(ctx) {
       keywords: ["setup", "onboarding", "checklist", "tasks", "first run"],
       intent:   "OPEN_OWNER_SETUP",
       payload:  {},
-      enabled:  true,
+      enabled:  isOwner,
       requiredRole: "owner",
+      requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,
       source:   COMMAND_SOURCE.RECIPE,
       priority: 10,
       telemetryKey: "command.hearth.setup_checklist",
@@ -299,10 +303,11 @@ export function buildCommands(ctx) {
       description: "Read-only snapshot of the client recipe runtime (no secrets).",
       group:    GROUP_KEYS.DIAGNOSTICS,
       keywords: ["diagnostics", "recipe", "debug", "runtime"],
-      intent:   "OPEN_RECIPE_DIAGNOSTICS_SHEET",
-      payload:  { feature: "recipe_diagnostics", recipe: "hearth" },
-      enabled:  true,
+      intent:   "OPEN_COMMAND_PANEL",
+      payload:   { initialSection: "diagnostics" },
+      enabled:  isOwner,
       requiredRole: "owner",
+      requiredCapability: VERSE_CAPABILITY.DIAGNOSTICS_VIEW,
       source:   COMMAND_SOURCE.RECIPE,
       priority: 90,
       telemetryKey: "command.hearth.recipe_diagnostics",
@@ -313,10 +318,11 @@ export function buildCommands(ctx) {
       description: "Recent verse-scoped audit events.",
       group:    GROUP_KEYS.DIAGNOSTICS,
       keywords: ["audit", "history", "events", "trail"],
-      intent:   "OPEN_AUDIT_HISTORY_SHEET",
-      payload:  { feature: "audit_history" },
-      enabled:  true,
+      intent:   "OPEN_COMMAND_PANEL",
+      payload:   { initialSection: "diagnostics" },
+      enabled:  isOwner,
       requiredRole: "owner",
+      requiredCapability: VERSE_CAPABILITY.DIAGNOSTICS_VIEW,
       source:   COMMAND_SOURCE.RECIPE,
       priority: 95,
       telemetryKey: "command.hearth.audit_history",

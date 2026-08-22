@@ -31,6 +31,10 @@ const {
 const {
   evaluateRecipeCreationEligibility,
 } = require('./recipeCreationPolicy.cjs');
+const {
+  CONTRACT_VERSION: COMMAND_PANEL_CONTRACT_VERSION,
+  buildCommandPanelCapabilities,
+} = require('./commandPanelContract.cjs');
 
 // PHASE-6: behaviors live in `manifest.behaviors`. The compiler reads
 // canonical defaults from the registry and routes chat presence and
@@ -47,6 +51,51 @@ const {
 // continue to receive only the predefined `'aesthetics'` literal from
 // their own seeded code paths. This constant is the single source.
 const SELF_VERSE_NAMESPACE = 'self_verse';
+
+// ─── PHASE 7.2 §5.4 — the writer for `runtime.commandPanel.enabled` ─────────
+//
+// WHAT IT READS. A recipe may declare `commandPanel: { enabled: false }` in the
+// catalog to opt itself out of the panel entirely — the use the original slot
+// comment named ("predefined Verses that don't want a panel"). Anything else,
+// including the absence of a declaration, is `true`.
+//
+// WHY IT IS A RECIPE DECLARATION AND NOT AN OWNER CONTROL, measured:
+//
+//   * a self-verse SEALS the browser Back button — `verseNav.jsx` parks a
+//     history guard and re-parks it on every popstate;
+//   * `commandPanelBlock.jsx` holds the ONLY `EXIT_VERSE` control in
+//     self-verse chrome (the other three live in the main shell drawer, the
+//     main navbar and the aesthetic phone topbar, none of which mounts here);
+//   * `selfVerseCommandLauncher.jsx` returns `null` when the panel is
+//     disabled, and Cmd/Ctrl+K opens the same refused panel.
+//
+// So on a self-verse, `enabled: false` means A MEMBER WITH NO WAY OUT. An owner
+// toggle for that is not a capability an owner would want; it is a footgun with
+// a settings row.
+//
+// AND THE GUARD IS STRUCTURAL, NOT ADVISORY. This function REFUSES the opt-out
+// for any manifest whose block mode seals Back, so a recipe that declares
+// `enabled: false` and is then used for a self-verse gets a panel anyway rather
+// than a trapped member. A future non-self-verse compiler path passing its own
+// `blockMode` gets the declaration honoured, which is the case the field was
+// invented for.
+function resolveCommandPanelEnabled({ recipe, blockMode }) {
+  const declared = recipe && recipe.commandPanel
+    ? recipe.commandPanel.enabled
+    : undefined;
+  if (declared !== false) return true;
+  // The refusal, and it is loud rather than silent: a recipe author who opts a
+  // sealed-Back surface out has made a mistake worth seeing in the logs, and a
+  // silently-ignored declaration is the same defect class this repair closes.
+  if (blockMode === SELF_VERSE_NAMESPACE) {
+    console.warn(
+      '[compiler] runtime.commandPanel.enabled=false refused for a self_verse manifest: '
+      + 'the panel holds the only EXIT_VERSE control and browser Back is sealed.',
+    );
+    return true;
+  }
+  return false;
+}
 
 // ──────────────────────────────────────────────────────────────────────────
 // Public entry
@@ -1411,10 +1460,34 @@ function buildManifest({
       // runtime panel is global today (commandRegistry.js derives
       // commands from manifest + recipeState), but the slot exists so
       // future recipes can declare custom command groups without
-      // shipping new frontend code. `enabled: false` would opt a
-      // recipe out (e.g. predefined Verses that don't want a panel);
-      // we leave it `true` for every Verse for now since the registry
-      // already produces a minimal generic list.
+      // shipping new frontend code.
+      //
+      // ─── PHASE 7.2 §5.4 — `enabled` NOW HAS A WRITER ──────────────
+      //
+      // 7.1 §F4 L4: this emitted a hardcoded `true`, both readers
+      // honoured it correctly, and nothing could ever set it false — so
+      // the panel's disabled branch was unreachable. A contract field
+      // nothing can set is the shape of slow mode, which is the defect
+      // this program named its spine after.
+      //
+      // The brief offered two closures — give it a writer, or delete the
+      // readers — and said to take the cheaper one. MEASURED, DELETION
+      // IS NOT THE CHEAPER ONE, and the brief's "both readers" is an
+      // undercount:
+      //
+      //   * EIGHT read sites across six frontend files, not two;
+      //   * `COMMAND_REASON.PANEL_DISABLED`, which would be orphaned;
+      //   * and the certification matrix's `panelEnabled` axis, which
+      //     is 1,512 of its 3,024 declared cases. Those are not dead
+      //     code — they are FROZEN EVIDENCE that the disabled branch
+      //     behaves correctly, and deleting the readers would delete
+      //     half the matrix and force a regeneration of the one
+      //     baseline the freeze exists to protect.
+      //
+      // So: a writer. It is a RECIPE-LEVEL DECLARATION and deliberately
+      // not an owner control, because an owner control here would ship a
+      // trap. See `resolveCommandPanelEnabled` for the invariant that
+      // makes that structural rather than advisory.
       //
       // PHASE 11UX command-panel-upgrade — parking2 §3.3 turned the slot
       // into a real contract: groups[] declare ordering, capabilities{}
@@ -1424,7 +1497,8 @@ function buildManifest({
       // no live command payloads here — runtime providers build them
       // from manifest + recipeState + role at render time.
       commandPanel: {
-        enabled:    true,
+        contractVersion: COMMAND_PANEL_CONTRACT_VERSION,
+        enabled:    resolveCommandPanelEnabled({ recipe, blockMode: 'self_verse' }),
         hotkey:     'mod+k',
         style:      'rora_admin',
         recipeKey,
@@ -1483,38 +1557,6 @@ function buildManifest({
     // behaviorContract.cjs and validated by the manifest validator.
     behaviors: buildBehaviors({ features, archetype, feedSort, behaviorOverrides, recipe }),
   };
-}
-
-function buildCommandPanelCapabilities(recipeKey, recipe) {
-  const fullOwnerSurface = recipeKey === 'channel_hub' || recipe?.shellKind === 'single-room';
-  const capabilities = {
-    navigation:    true,
-    communication: true,
-    resources:     true,
-    recipe:        !!recipeKey,
-    owner:         true,
-    // FINAL UI REALIGNMENT — Channel Hub and Hybrid Club soft-presence verses
-    // expose the full owner surface. Other recipes can opt in declaratively
-    // through `recipe.commandPanelCapabilities`.
-    moderation:    fullOwnerSurface,
-    support:       fullOwnerSurface,
-    stats:         fullOwnerSurface,
-    design:        fullOwnerSurface,
-    setup:         fullOwnerSurface,
-    verse:         true,
-    diagnostics:   fullOwnerSurface,
-  };
-
-  const declared = recipe && recipe.commandPanelCapabilities && typeof recipe.commandPanelCapabilities === 'object'
-    ? recipe.commandPanelCapabilities
-    : null;
-  if (declared) {
-    for (const [key, value] of Object.entries(declared)) {
-      if (typeof value === 'boolean') capabilities[key] = value;
-    }
-  }
-
-  return capabilities;
 }
 
 // PHASE-6: build the manifest's behaviors from the registry. Defaults

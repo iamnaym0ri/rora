@@ -16,6 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createVerseTaskWatcher } from "../../utils/verseTaskCelebration.js";
 import { useVerse } from "../../verseContext.js";
 import "../../verse.css";
+import { acknowledgeRuntimeAction } from "../../commands/runtimeEventBridge.js";
 
 function localStorageKey(verseId) {
   return `rora.channel_hub.setup_tasks.${verseId || "anon"}`;
@@ -168,6 +169,25 @@ export default function OwnerSetupBlock({ ui }) {
   const onManualDismiss = useCallback(() => {
     setFading(true);
     setTimeout(() => setDismissed(true), 220);
+  }, []);
+
+  // H05 — "Open setup" has to be able to bring this back.
+  //
+  // `OPEN_OWNER_SETUP` used to clear the overlay and stop, which does nothing
+  // at all once the owner has dismissed the checklist: this component unmounts
+  // itself and no amount of overlay-clearing re-renders it. The reveal listener
+  // is what makes the command able to keep its promise, and the command reads
+  // the DOM afterwards to check that it did — so a Verse with no remaining
+  // setup tasks reports `unavailable` rather than closing onto nothing.
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const handler = (event) => {
+      setDismissed(false);
+      setFading(false);
+      acknowledgeRuntimeAction(event, "OwnerSetupBlock");
+    };
+    window.addEventListener("rora:owner-setup:reveal", handler);
+    return () => window.removeEventListener("rora:owner-setup:reveal", handler);
   }, []);
 
   if (!isOwner) return null;

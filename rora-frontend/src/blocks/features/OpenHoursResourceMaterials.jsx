@@ -6,6 +6,8 @@
 // RecipeResourceMaterials shelf — this file only wires scope, copy, and (for
 // cadence) the ownership-validating attach operations. No new library, storage,
 // permission, or report target is created here.
+import { useCallback, useMemo } from "react";
+
 import verseResourcesClient from "../../api/verseResources.js";
 import RecipeResourceMaterials from "./RecipeResourceMaterials.jsx";
 
@@ -23,7 +25,21 @@ function cadenceCreateLink(cadenceId) {
     });
     const resourceId = created?.resource?.id;
     if (resourceId) {
-      await verseResourcesClient.attachOpenHoursCadenceResource(verseId, cadenceId, resourceId, {});
+      try {
+        await verseResourcesClient.attachOpenHoursCadenceResource(verseId, cadenceId, resourceId, {});
+      } catch (error) {
+        return {
+          ...created,
+          outcome: {
+            state: "partially_applied",
+            reason: error?.response?.data?.code || "ATTACH_FAILED",
+            message: error?.response?.data?.error
+              || "The resource was created in the Verse library, but it could not be attached to this cadence.",
+            applied: ["resource_created"],
+            notApplied: ["requested_placement_attached"],
+          },
+        };
+      }
     }
     return created;
   };
@@ -32,6 +48,19 @@ function cadenceCreateLink(cadenceId) {
 export default function OpenHoursResourceMaterials({ cadence = null }) {
   const cadenceId = cadence?.id != null ? String(cadence.id) : null;
   const cadenceActive = !!cadenceId && String(cadence?.status || "").toLowerCase() !== "archived";
+  const loadOpenHoursResources = useCallback(
+    (verseId) => verseResourcesClient.listOpenHoursResources(verseId),
+    [],
+  );
+  const loadCadenceResources = useCallback(
+    (verseId) => verseResourcesClient.listOpenHoursCadenceResources(verseId, cadenceId),
+    [cadenceId],
+  );
+  const attachCadenceResource = useCallback(
+    (verseId, resourceId) => verseResourcesClient.attachOpenHoursCadenceResource(verseId, cadenceId, resourceId, {}),
+    [cadenceId],
+  );
+  const createCadenceLink = useMemo(() => cadenceCreateLink(cadenceId), [cadenceId]);
 
   return (
     <>
@@ -46,7 +75,7 @@ export default function OpenHoursResourceMaterials({ cadence = null }) {
         title="Host materials"
         managerEmptyCopy="No Open Hours materials yet. Attach a link, note, or file the room can lean on."
         memberEmptyCopy="No host materials shared yet."
-        loadFn={(verseId) => verseResourcesClient.listOpenHoursResources(verseId)}
+        loadFn={loadOpenHoursResources}
       />
 
       {cadenceActive && (
@@ -62,10 +91,11 @@ export default function OpenHoursResourceMaterials({ cadence = null }) {
           title="Session materials"
           managerEmptyCopy="No materials tied to this cadence yet."
           memberEmptyCopy="No session materials shared yet."
-          loadFn={(verseId) => verseResourcesClient.listOpenHoursCadenceResources(verseId, cadenceId)}
-          attachExistingFn={(verseId, resourceId) =>
-            verseResourcesClient.attachOpenHoursCadenceResource(verseId, cadenceId, resourceId, {})}
-          createLinkFn={cadenceCreateLink(cadenceId)}
+          loadFn={loadCadenceResources}
+          attachExistingFn={attachCadenceResource}
+          createLinkFn={createCadenceLink}
+          attachmentTransport="declared_endpoint"
+          attachmentEndpoint="/verses/{verseId}/open-hours/cadences/{scopeId}/resources/{resourceId}/links"
         />
       )}
     </>

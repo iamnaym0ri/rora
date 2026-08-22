@@ -73,6 +73,10 @@ import readerRoutes from "./recipes/readerRoutes.js";
 import translationRoutes from "./translation/translationRoutes.js";
 import verseLifecycleRoutes from "./lifecycle/verseLifecycleRoutes.js";
 import showcaseRoutes from "./recipes/showcaseRoutes.js";
+import operationalTelemetryRoutes from "./operationalTelemetry/operationalTelemetryRoutes.js";
+import serviceOutletRoutes from "./serviceOutlet/serviceOutletRoutes.js";
+import verseRolesRoutes from "./governance/verseRolesRoutes.js";
+import { observeOperationalTelemetry } from "./operationalTelemetry/operationalTelemetryObserver.js";
 
 function rateLimit(prefix, windowSec, limit) {
   return async (req, res, next) => {
@@ -85,6 +89,30 @@ function rateLimit(prefix, windowSec, limit) {
 }
 
 const router = express.Router();
+
+// Command Panel V2, Phase 3 — response-finish observation is attached before
+// recipe sub-routers so it can see their settled status. It never delays or
+// changes a response, and explicitly excludes its own read/write endpoints.
+router.use(observeOperationalTelemetry);
+
+// Authorized metric read + typed command-result intake. Explicit prefixes are
+// mounted before generic handlers, matching the existing operations routers.
+router.use("/", operationalTelemetryRoutes);
+
+// Command Panel V2, Phase 5a — the owner-facing view of what is attached to this
+// Verse's outlet, and the owner's authority to attach, pause, resume, detach and
+// reset. A service never reaches a Verse over the network; there is deliberately
+// no tap endpoint here. Mounted with the other explicit prefixes, before the
+// generic handlers.
+router.use("/", serviceOutletRoutes);
+
+// Command Panel V2, Phase 6 — the custom-role authoring surface. Phase 1 built
+// the model, the storage shape (`verses.governance.roles[]`) and the resolution,
+// and deliberately left the write path closed; this opens it. Read is
+// `verse.members.view`, write is `verse.members.assign_role`, which is
+// owner-exclusive for the same reason `set_role` is. Mounted with the other
+// explicit prefixes, before the generic `/:id/...` handlers.
+router.use("/", verseRolesRoutes);
 
 // Reader canonical runtime: bounded work reads and owner-only typed work
 // mutations. Mounted before generic/catch-all routes.
@@ -228,6 +256,7 @@ router.post("/builder/compile-preview", requireAuth, rateLimit("vbp", 60, 30), v
 router.get("/discover", requireAuth, verseService.discoverVerses);
 router.patch("/:id/admin/config", requireAuth, verseService.updateVerseAdminConfig);
 // PHASE-8: owner control room — canonical control-plane snapshot.
+router.get("/:id/admin/audit", requireAuth, rateLimit("voa", 60, 60), verseService.getVerseOwnerAudit);
 router.get("/:id/admin/overview", requireAuth, verseService.getVerseControlOverview);
 router.post("/:id/invites", requireAuth, verseService.createVerseInvite);
 router.get("/join/:token", verseService.resolveVerseInvite);

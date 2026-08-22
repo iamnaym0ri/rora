@@ -72,6 +72,9 @@ const liveChannel = {
   posting_mode: "announcements",
   sort_index: 0,
   status: "active",
+  // H12 — deliberately still present on the ROW fixture: the column exists and
+  // may hold a value. What the contract now asserts is that serialization does
+  // not publish it.
   slow_mode_seconds: 5,
   pinned_message_ids: ["msg-1", "msg-2"],
   created_by: 1,
@@ -100,7 +103,21 @@ check("_serializeChannel preserves live id and policy fields", () => {
   assert(out.write_policy === "owner", "write_policy preserved");
   assert(out.read_policy === "members", "read_policy preserved");
   assert(out.posting_mode === "announcements", "posting_mode preserved");
-  assert(Number(out.slow_mode_seconds) === 5, "slow_mode_seconds preserved");
+  // H12 — CORRECTED IN PHASE 0. This assertion certified that a control which
+  // does nothing was faithfully published. `slow_mode_seconds` has no write
+  // path anywhere — not in the channel create handler, not in
+  // `patchVerseChannelHandler`'s field map, not in any schema — and no frontend
+  // file reads it, so the value could only ever be the column default. The
+  // Channel Hub acceptance matrix already classifies slow mode as
+  // HONESTLY_UNAVAILABLE ("no end-to-end enforcement", fixture omitted), which
+  // this assertion contradicted.
+  //
+  // The contract is now the inverse: the runtime must NOT advertise a
+  // restriction nothing enforces. When Phase 6 builds the control and the
+  // enforcement together, this flips back — deliberately, and with a write path
+  // behind it.
+  assert(out.slow_mode_seconds === undefined,
+    "slow_mode_seconds is NOT published — no write path reads or sets it (H12)");
   assert(Array.isArray(out.pinned_message_ids) && out.pinned_message_ids.length === 2,
     "pinned_message_ids preserved as array");
 });
@@ -112,7 +129,8 @@ check("_serializeChannel defaults safe values for missing fields", () => {
   assert(out.write_policy === "members", "write_policy defaults to members");
   assert(out.read_policy === "members", "read_policy defaults to members");
   assert(out.posting_mode === "free", "posting_mode defaults to free");
-  assert(Number(out.slow_mode_seconds) === 0, "slow_mode_seconds defaults to 0");
+  assert(out.slow_mode_seconds === undefined,
+    "slow_mode_seconds is absent rather than defaulting to a meaningless 0 (H12)");
   assert(Array.isArray(out.pinned_message_ids) && out.pinned_message_ids.length === 0,
     "pinned_message_ids defaults to []");
 });

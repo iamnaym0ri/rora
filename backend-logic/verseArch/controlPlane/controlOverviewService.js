@@ -498,9 +498,15 @@ async function buildInstanceTelemetry({ verseId, capabilities }) {
       available: channels.available === true,
       metricClass: INSTANCE_TELEMETRY_CLASSIFICATION.channelCount,
     },
+    // H15 — `state` and `reason` are forwarded, not dropped. The analytics
+    // service now distinguishes "couldn't read" from "this Verse has no such
+    // thing"; this block is the hop where that distinction reached the owner
+    // control room, and it used to end here.
     messageCount: {
       value: Number(messages.value || 0),
       available: messages.available === true,
+      state: messages.state || (messages.available === true ? "ok" : "unavailable"),
+      reason: messages.reason || null,
       error: messages.error || null,
       evidence: messages.available === true
         ? "counted via verse_chat_rooms.verse_id → room_id join (not verse_chat_messages.verse_id)"
@@ -510,12 +516,15 @@ async function buildInstanceTelemetry({ verseId, capabilities }) {
     recipeMessageCount: {
       value: Number(recipeMessages.value || 0),
       available: recipeMessages.available === true,
+      state: recipeMessages.state || (recipeMessages.available === true ? "ok" : "unavailable"),
       reason: recipeMessages.available === true ? null : (recipeMessages.reason || "No active recipe instance / messages not recipe-stamped."),
       metricClass: INSTANCE_TELEMETRY_CLASSIFICATION.recipeMessageCount,
     },
     activeSenderCount: {
       value: Number(activeSenders.value || 0),
       available: activeSenders.available === true,
+      state: activeSenders.state || (activeSenders.available === true ? "ok" : "unavailable"),
+      reason: activeSenders.reason || null,
       metricClass: INSTANCE_TELEMETRY_CLASSIFICATION.activeSenderCount,
     },
     moderationReadiness,

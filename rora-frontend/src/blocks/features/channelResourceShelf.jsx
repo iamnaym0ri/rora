@@ -26,6 +26,7 @@ import {
   Settings2,
   X,
 } from "lucide-react";
+import { DESTRUCTIVE_ACTION, confirmDestructive } from "../../commands/commandConfirmation.js";
 import { useVerse } from "../../verseContext.js";
 import verseResourcesClient, {
   PUBLIC_FILE_WARNING,
@@ -198,9 +199,14 @@ export default function ChannelResourceShelf(props) {
     const link = entry?.link;
     const resource = entry?.resource;
     if (!canManage || !link?.id || !resource?.id || busyId) return;
-    const ok = typeof window === "undefined"
-      || window.confirm("Remove this resource from the channel? The resource itself stays in the Verse library.");
-    if (!ok) return;
+    // Phase 0 §K-8 left this on a bare `window.confirm` because the shelf is a
+    // recipe runtime surface rather than a panel destination. It is now on the
+    // boundary, which also fixes a defect the move exposed: the old guard was
+    // `typeof window === "undefined" || window.confirm(…)`, so a non-browser
+    // caller got `true` and DETACHED WITHOUT ASKING. `confirmDestructive`
+    // refuses in that case — the safe direction, and the one every other
+    // destructive path in the product already took.
+    if (!await confirmDestructive(DESTRUCTIVE_ACTION.RESOURCE_DETACH, { name: resource?.title })) return;
     setBusyId(`detach-${link.id}`);
     setActionError("");
     try {

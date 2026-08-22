@@ -69,6 +69,24 @@ function cleanString(value, fallback = "") {
   return out || fallback;
 }
 
+function renderDeclaredAttachmentEndpoint(template, values) {
+  const raw = cleanString(template);
+  const placeholders = Array.from(raw.matchAll(/\{([^}]+)\}/g), (match) => match[1]);
+  const allowed = new Set(["verseId", "scopeId", "resourceId"]);
+  if (!raw.startsWith("/verses/{verseId}/") || raw.includes("..") || raw.includes("?") || raw.includes("#")) {
+    throw new TypeError("Invalid declared resource attachment endpoint");
+  }
+  if (placeholders.some((placeholder) => !allowed.has(placeholder))) {
+    throw new TypeError("Unsupported declared resource attachment placeholder");
+  }
+  for (const key of allowed) {
+    if (!placeholders.includes(key) || values[key] == null || cleanString(values[key]) === "") {
+      throw new TypeError(`Missing declared resource attachment value: ${key}`);
+    }
+  }
+  return raw.replace(/\{(verseId|scopeId|resourceId)\}/g, (_match, key) => enc(values[key]));
+}
+
 export function normalizeVisibility(value, fallback = "members") {
   const v = cleanString(value, fallback);
   return RESOURCE_VISIBILITIES.includes(v) ? v : fallback;
@@ -284,6 +302,38 @@ export function createVerseResourcesClient(axiosClient) {
     },
 
     async attachLink(verseId, resourceId, payload = {}) {
+      const res = await axiosClient.post(
+        `/verses/${enc(verseId)}/resources/${enc(resourceId)}/links`,
+        payload,
+      );
+      return res.data || {};
+    },
+
+    // Phase 2 — execute an attachment descriptor from the compiled operations
+    // contract. The default transport stays on Resource Core. A recipe may
+    // declare a verse-scoped endpoint template when its backend must validate
+    // ownership of the parent object before creating the link. The template is
+    // bounded and substituted here; panel code never constructs or branches on
+    // an endpoint.
+    async attachDeclaredScope(verseId, resourceId, descriptor = {}) {
+      const scopeType = cleanString(descriptor.scopeType).toLowerCase();
+      const scopeId = descriptor.scopeId == null ? null : cleanString(descriptor.scopeId);
+      if (!isAllowedResourceScope(scopeType)) throw new TypeError("Unsupported resource attachment scope");
+      if (scopeNeedsId(scopeType) && !scopeId) throw new TypeError("Resource attachment scope id is required");
+
+      if (descriptor.transport === "declared_endpoint") {
+        const endpoint = renderDeclaredAttachmentEndpoint(descriptor.endpoint, {
+          verseId,
+          scopeId,
+          resourceId,
+        });
+        const res = await axiosClient.post(endpoint, {});
+        return res.data || {};
+      }
+
+      const payload = scopeNeedsId(scopeType)
+        ? { scope_type: scopeType, scope_id: scopeId }
+        : { scope_type: scopeType };
       const res = await axiosClient.post(
         `/verses/${enc(verseId)}/resources/${enc(resourceId)}/links`,
         payload,

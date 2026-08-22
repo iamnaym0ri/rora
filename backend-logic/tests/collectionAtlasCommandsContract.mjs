@@ -128,11 +128,15 @@ assert("[role] member: open-atlas enabled", member["collection-atlas:open-atlas"
 assert("[role] member: open-sections enabled", member["collection-atlas:open-sections"].enabled === true);
 assert("[role] member: share-atlas enabled", member["collection-atlas:share-atlas"].enabled === true);
 
-assert("[role] visitor: new-entry disabled", visitor["collection-atlas:new-entry"].enabled === false);
-assert("[role] visitor: add-source disabled", visitor["collection-atlas:add-source"].enabled === false);
-assert("[role] visitor: manage-sections disabled", visitor["collection-atlas:manage-sections"].enabled === false);
-assert("[role] visitor: view-setup disabled", visitor["collection-atlas:view-setup"].enabled === false);
-assert("[role] visitor: open-sources disabled (member+)", visitor["collection-atlas:open-sources"].enabled === false);
+// PHASE 1 (Command Panel V2) — CORRECTED, and to a STRONGER property. These
+// asserted "disabled for visitor". A row a visitor could not run is now removed
+// rather than dimmed: the panel educates INSIDERS, and publishing the Verse's
+// operational surface to an outsider is not education.
+assert("[role] visitor: new-entry ABSENT", visitor["collection-atlas:new-entry"] === undefined);
+assert("[role] visitor: add-source ABSENT", visitor["collection-atlas:add-source"] === undefined);
+assert("[role] visitor: manage-sections ABSENT", visitor["collection-atlas:manage-sections"] === undefined);
+assert("[role] visitor: view-setup ABSENT", visitor["collection-atlas:view-setup"] === undefined);
+assert("[role] visitor: open-sources ABSENT (member+)", visitor["collection-atlas:open-sources"] === undefined);
 assert("[role] visitor: open/share commands enabled",
   visitor["collection-atlas:open-atlas"].enabled === true
   && visitor["collection-atlas:open-sections"].enabled === true
@@ -154,8 +158,19 @@ assert("[block] handles all eight wired actions",
 assert("[block] add-source reuses the Command Panel Resources create flow",
   blockSrc.includes("const openAddSource") && blockSrc.includes('resourceAction: "create"')
   && /case "add-source":\s*openAddSource\(\)/.test(blockSrc));
+// PHASE 0 CORRECTION. The bridge no longer builds a bare `new CustomEvent(...)`
+// inline: it goes through `dispatchRuntimeWindowAction`, which attaches an
+// acknowledgement slot and lets the caller learn whether a MOUNTED listener
+// actually took the action. The event name and the behaviour are unchanged; the
+// old assertion matched the construction, not the contract, so a strict
+// improvement read as a broken runtime — the same failure mode the Phase 0a
+// report diagnosed for Showcase (§G1). It now asserts the event name AND that
+// the arm reports an unmounted runtime instead of swallowing the command.
 assert("[nav] forwards COLLECTION_ATLAS_RUNTIME_ACTION → rora:collection-atlas-action",
-  navSrc.includes('case "COLLECTION_ATLAS_RUNTIME_ACTION"') && navSrc.includes('new CustomEvent("rora:collection-atlas-action"'));
+  navSrc.includes('case "COLLECTION_ATLAS_RUNTIME_ACTION"')
+  && navSrc.includes('dispatchRuntimeWindowAction("rora:collection-atlas-action"'));
+assert("[nav] an unmounted atlas is reported, not swallowed",
+  navSrc.includes("COMMAND_REASON.RUNTIME_NOT_MOUNTED"));
 
 // ── focusPostId hardening (regression guards, mirrors Reader/Showcase) ────────
 assert("[nav] focus guard excludes collection_atlas from generic OPEN_POST_FOCUS",
@@ -185,7 +200,8 @@ assert("[showcase] still uses SHOWCASE_RUNTIME_ACTION (not the atlas intent)",
   && showcaseProvider.buildCommands({ recipeKey: "showcase_wall", capabilities: {} }).every((c) => c.intent !== "COLLECTION_ATLAS_RUNTIME_ACTION"));
 assert("[nav] Reader + Showcase runtime bridges remain present",
   navSrc.includes('case "READER_RUNTIME_ACTION"') && navSrc.includes('case "SHOWCASE_RUNTIME_ACTION"')
-  && navSrc.includes("dispatchRecipeRuntimeAction") && navSrc.includes('new CustomEvent("rora:showcase-action"'));
+  && navSrc.includes("dispatchRecipeRuntimeAction")
+  && navSrc.includes('dispatchRuntimeWindowAction("rora:showcase-action"'));
 
 // ─── Summary ────────────────────────────────────────────────────────────────
 const total = passed + failed;

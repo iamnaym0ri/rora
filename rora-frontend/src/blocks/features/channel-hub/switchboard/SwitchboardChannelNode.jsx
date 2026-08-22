@@ -33,7 +33,7 @@ import {
   formatCount,
   formatActivityTime,
   channelNodeAccessibleName,
-  postingStateLabel,
+  postingRestrictionLabel,
   makeIntent,
   INTENT,
 } from "./switchboardViewModel.js";
@@ -91,7 +91,6 @@ const SwitchboardChannelNode = forwardRef(function SwitchboardChannelNode(
     kind,
     topic,
     readPolicy,
-    postingState,
     latest,
     recent,
     unreadCount = 0,
@@ -126,7 +125,7 @@ const SwitchboardChannelNode = forwardRef(function SwitchboardChannelNode(
     );
   }
 
-  const postingLabel = postingStateLabel(postingState);
+  const postingLabel = postingRestrictionLabel(channel);
   const hasUnread = unreadCount > 0;
   const accessibleName = channelNodeAccessibleName(channel);
 

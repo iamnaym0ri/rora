@@ -22,6 +22,15 @@
 
 import { SELF_VERSE_TEMPLATE_KEY } from "../shared/verseInstanceRef.js";
 
+import {
+  readCustomRoleId,
+  BUILT_IN_ROLE_BUNDLES,
+  VERSE_CAPABILITY,
+  VERSE_ROLE_KEYS,
+  can,
+  resolveVerseActor,
+} from "../authority/verseAuthority.js";
+
 // ─── Vocabulary ──────────────────────────────────────────────────────────────
 
 export const AMBIENT_KINDS = Object.freeze(["mood", "theme"]);
@@ -81,12 +90,36 @@ function clamp(n, lo, hi) {
 // ─── Permission gate ─────────────────────────────────────────────────────────
 // mood.set / theme.set = owner or cohost/moderator. Members may READ ambient
 // state but never set the global room atmosphere (blueprint §7.3 host control).
-export const MOOD_SET_ROLES = Object.freeze(["owner", "cohost", "co_host", "mod", "moderator", "admin"]);
+// COMMAND PANEL V2 — Phase 1. This was one of five byte-identical copies of the
+// same six-role array. `admin`, `cohost` and `co_host` are not roles this
+// platform can write to `verse_memberships.role` and do not appear on any live
+// membership row; the accepted set is now derived from the shared authority as
+// exactly the roles whose bundle carries `verse.recipe.configure`. The export is
+// kept because the recipe contracts read it.
+export const MOOD_SET_ROLES = Object.freeze(
+  VERSE_ROLE_KEYS.filter((role) => BUILT_IN_ROLE_BUNDLES[role].includes(VERSE_CAPABILITY.RECIPE_CONFIGURE)),
+);
 
-export function canSetMood(membership) {
+export function canSetMood(membership, customRoles = null) {
+  // PHASE 6 — `customRoles` is the Verse's `governance.roles[]`, supplied by the
+  // service (which already holds the verse row). `verse.recipe.configure` is not
+  // owner-exclusive, so a custom role may carry it; without the definitions here
+  // the holder's grade resolves to `guest` and the panel would offer a control
+  // this policy refuses. Omitting the argument is unchanged behaviour.
+
   if (!membership || typeof membership !== "object") return false;
   if (lower(membership.status) !== "active") return false;
-  return MOOD_SET_ROLES.includes(lower(membership.role));
+  // Resolved through the shared authority so a spelling variant (`moderator`)
+  // still answers, and an unrecognised value still fails closed.
+  return can(
+    resolveVerseActor({
+      membershipRole: membership.role,
+      membershipStatus: membership.status,
+      customRoleId: readCustomRoleId(membership),
+      customRoles,
+    }),
+    VERSE_CAPABILITY.RECIPE_CONFIGURE,
+  );
 }
 
 // ─── Validation ──────────────────────────────────────────────────────────────

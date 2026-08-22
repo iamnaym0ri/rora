@@ -512,6 +512,69 @@ await test("patchReport remove_target drives the resource state change to remove
   assert.equal(result.resourceModeration.newModerationStatus, "removed");
 });
 
+// H13 — THE MOST DANGEROUS DEFECT IN THE LEDGER, executed.
+//
+// The report transition is primary and durable; the resource removal is
+// deliberately fail-soft. That is the right transaction policy — but fail-soft
+// was implemented as fail-SILENT: the service knew the removal had failed, the
+// route dropped `resourceModeration` from the response, and the sheet reloaded
+// showing "resolved" while the reported content stayed live. An operator
+// believed harmful content was gone.
+//
+// These three assertions are the contract that makes fail-soft honest. Revert
+// any one of the three repairs — service, route, or UI — and one of them fails.
+await test("H13: a FAILED resource removal is reported, not swallowed", async () => {
+  const result = await patchReport({
+    verseId: 9,
+    reportId: 503,
+    actorUserId: 5,
+    isOwner: false,
+    body: { status: "resolved", resolution_action: "remove_target" },
+    db: patchDb({ id: 503, verse_id: 9, status: "reviewing", target_type: "resource", message_id: "res-link-1", reason: "spam", severity: "normal" }),
+    auditRecorder: async () => ({ recorded: true }),
+    moderateResourceTarget: async () => ({ ok: false, code: "VERSE_RESOURCE_TABLES_ABSENT" }),
+  });
+  // The report transition still succeeded — that is the fail-soft policy.
+  assert.equal(result.ok, true);
+  // But the caller can SEE that the target did not change.
+  assert.equal(result.resourceModeration.ok, false, "the failed removal must be reported as not-ok");
+  assert.equal(result.resourceModeration.requested, "remove_target", "the caller must know WHICH action failed");
+  assert.equal(result.resourceModeration.resourceId, "res-link-1", "the caller must know which target is still live");
+});
+
+await test("H13: a THROWN resource removal is reported, not swallowed", async () => {
+  const result = await patchReport({
+    verseId: 9,
+    reportId: 504,
+    actorUserId: 5,
+    isOwner: false,
+    body: { status: "resolved", resolution_action: "remove_target" },
+    db: patchDb({ id: 504, verse_id: 9, status: "reviewing", target_type: "resource", message_id: "res-link-1", reason: "spam", severity: "normal" }),
+    auditRecorder: async () => ({ recorded: true }),
+    moderateResourceTarget: async () => { throw new Error("resource core down"); },
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.resourceModeration.ok, false);
+  assert.equal(result.resourceModeration.error, "resource_moderation_threw");
+  assert.equal(result.resourceModeration.requested, "remove_target");
+});
+
+await test("H13: a report with no resource id cannot silently resolve as removed", async () => {
+  const result = await patchReport({
+    verseId: 9,
+    reportId: 505,
+    actorUserId: 5,
+    isOwner: false,
+    body: { status: "resolved", resolution_action: "remove_target" },
+    db: patchDb({ id: 505, verse_id: 9, status: "reviewing", target_type: "resource", message_id: null, reason: "spam", severity: "normal" }),
+    auditRecorder: async () => ({ recorded: true }),
+    moderateResourceTarget: async () => { throw new Error("must not be called"); },
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.resourceModeration.ok, false);
+  assert.equal(result.resourceModeration.error, "missing_resource_id");
+});
+
 await test("patchReport restore_target drives the resource state change to clean", async () => {
   const calls = [];
   const result = await patchReport({

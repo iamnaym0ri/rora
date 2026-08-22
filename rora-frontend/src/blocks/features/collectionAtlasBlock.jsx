@@ -42,6 +42,7 @@ import { EmptyAtlas, EmptyRegion, LoadingTable, AtlasError } from "./collection-
 import { Ico } from "./collection-atlas/atlasKit.jsx";
 import "../../verse.css";
 import "../../verse-collection-atlas.css";
+import { acknowledgeRuntimeAction } from "../../commands/runtimeEventBridge.js";
 
 const UPDATE_ENDPOINT = "/verses/aesthetic/posts/update";
 const MANAGER_ROLES = new Set(["owner", "admin", "cohost", "co_host", "co-host", "host", "steward", "mod", "moderator", "curator"]);
@@ -463,18 +464,23 @@ export default function CollectionAtlasBlock({ verseId: verseIdProp, ui = {}, da
   }, [canManage, derivedSetup, recipeState?.setup_tasks, emitIntent]);
 
   // ── Command-provider bridge (window event, for the Phase 4 provider) ────────
+  // Command Panel V2 — Phase 0. Acknowledge a command this runtime takes, so an
+  // unmounted runtime is reported as `unavailable` instead of swallowing the
+  // command. `claim()` sits inside each recognised case on purpose: an action
+  // this runtime does not implement must not be claimed.
   useEffect(() => {
     const handler = (e) => {
       const action = e?.detail?.action;
+      const claim = () => acknowledgeRuntimeAction(e, "CollectionAtlasBlock");
       switch (action) {
-        case "new-entry": openCompose(null); break;
-        case "open-atlas": backToAtlas(); break;
-        case "open-sections": setView("sections"); break;
-        case "open-sources": setView("sources"); break;
-        case "add-source": openAddSource(); break;
-        case "manage-sections": setView("sections"); showToast("Sections are charted by the Section label on each entry."); break;
-        case "share-atlas": shareAtlas(); break;
-        case "view-setup": setView("setup"); setSetupDismissed(false); break;
+        case "new-entry": openCompose(null); claim(); break;
+        case "open-atlas": backToAtlas(); claim(); break;
+        case "open-sections": setView("sections"); claim(); break;
+        case "open-sources": setView("sources"); claim(); break;
+        case "add-source": openAddSource(); claim(); break;
+        case "manage-sections": setView("sections"); showToast("Sections are charted by the Section label on each entry."); claim(); break;
+        case "share-atlas": shareAtlas(); claim(); break;
+        case "view-setup": setView("setup"); setSetupDismissed(false); claim(); break;
         default: break;
       }
     };

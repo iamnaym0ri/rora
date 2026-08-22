@@ -19,6 +19,11 @@
 import express from "express";
 import request from "supertest";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+// H11 — the reader the chat write path uses. Importing it here is the point:
+// the moderation write and the enforcement must agree on one representation,
+// and asserting against the authority's own function is what makes that true
+// rather than assumed.
+import { resolveMuteState } from "../verseArch/services/channelHubChatAuthority.js";
 
 process.env.SUPABASE_URL = process.env.SUPABASE_URL || "https://example.invalid";
 process.env.SUPABASE_SERVICE_ROLE_KEY =
@@ -257,7 +262,18 @@ describe("POST /verses/:verseId/members/:subaccountId/moderate", () => {
     expect(res.status).toBe(403);
   });
 
-  test("mod actor can mute another member", async () => {
+  // H11 — CORRECTED IN PHASE 0.
+  //
+  // This test used to end at `muted_until` being truthy: it certified that the
+  // mute was STORED. Nothing anywhere read it, so a moderator got a 200, an
+  // audit entry and a green test, and the member kept posting. Storage was
+  // never the property worth asserting.
+  //
+  // It still checks the write — the metadata is the mechanism — but the write
+  // is no longer the claim. `commandPanelExecution.contract.mjs` §7 executes the
+  // enforcement itself against the chat write authority: a future mute is
+  // refused with CHAT_MUTED, an expired one is not, and reads are untouched.
+  test("mod actor can mute another member, and the mute is stored in the form the write path reads", async () => {
     seedVerse();
     seedMembership({ id: 1, userId: 200, subAccountId: 41, role: "mod" });
     seedMembership({ id: 2, userId: 300, subAccountId: 42, role: "member" });
@@ -267,8 +283,33 @@ describe("POST /verses/:verseId/members/:subaccountId/moderate", () => {
     expect(res.status).toBe(200);
     expect(res.body.ok).toBe(true);
     expect(res.body.action).toBe("mute");
-    expect(res.body.membership.metadata.muted_until).toBeTruthy();
     expect(res.body.membership.metadata.mute_note).toBe("spam");
+
+    // The stored shape must be exactly what `resolveMuteState` consumes — an
+    // absolute, parseable, future instant. A mute stored in any other shape is
+    // silently unenforceable, which is the defect in a new costume.
+    const untilRaw = res.body.membership.metadata.muted_until;
+    expect(untilRaw).toBeTruthy();
+    expect(Number.isFinite(Date.parse(untilRaw))).toBe(true);
+    expect(Date.parse(untilRaw)).toBeGreaterThan(Date.now());
+    expect(resolveMuteState(res.body.membership).muted).toBe(true);
+  });
+
+  test("the stored mute is what the chat write path actually refuses on", async () => {
+    seedVerse();
+    seedMembership({ id: 1, userId: 200, subAccountId: 41, role: "mod" });
+    seedMembership({ id: 2, userId: 300, subAccountId: 42, role: "member" });
+    const res = await request(buildApp(200))
+      .post("/verses/7/members/42/moderate")
+      .send({ action: "mute", durationMinutes: 30 });
+    expect(res.status).toBe(200);
+
+    // Round-trip the persisted membership through the authority's own reader.
+    // This is the assertion whose absence let H11 ship: the moderation write and
+    // the chat write path agreeing on one representation.
+    const membership = res.body.membership;
+    expect(resolveMuteState(membership).muted).toBe(true);
+    expect(resolveMuteState({ ...membership, metadata: {} }).muted).toBe(false);
   });
 
   test("mod cannot ban (owner-only)", async () => {
@@ -380,6 +421,9 @@ describe("POST /verses/:verseId/members/:subaccountId/moderate", () => {
       .send({ action: "unmute" });
     expect(res.status).toBe(200);
     expect(res.body.membership.metadata.muted_until).toBeUndefined();
+    // H11 — clearing the metadata must actually lift the restriction, not just
+    // tidy the record.
+    expect(resolveMuteState(res.body.membership).muted).toBe(false);
   });
 
   test("unban returns banned member to active", async () => {

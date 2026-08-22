@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <!-- FIXTURE_ONLY / TEST-ONLY page. This file is NOT a `vite build` input
+         (the default single build input is index.html), so it and everything it
+         imports never enter the production bundle. It is served only by the Vite
+         dev server, and exists so Phase 0 can prove the three properties the
+         offline freeze explicitly cannot reach: live listener presence at
+         dispatch time, real focus movement, and close-then-report ordering. -->
+    <title>Command execution — FIXTURE_ONLY harness</title>
+    <style>
+      html, body { margin: 0; padding: 24px; background: #08080a; color: #e6e6e9;
+        font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+      h1 { font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.7; }
+      button { display: block; margin: 6px 0; padding: 6px 10px; background: #17171c;
+        color: inherit; border: 1px solid #2a2a33; border-radius: 4px; cursor: pointer; width: fit-content; }
+      button:focus-visible { outline: 2px solid #7c8cff; outline-offset: 2px; }
+      input[type="text"] { display: block; width: min(560px, 90vw); margin: 6px 0 10px;
+        padding: 8px 10px; background: #0d0d12; color: inherit; border: 1px solid #3a3a44; }
+      .cx-controls { display: flex; gap: 16px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
+      .cx-panel { border: 1px solid #2a2a33; padding: 12px; margin: 12px 0; border-radius: 6px; }
+      [data-role="terminal-suggestions"] { display: flex; gap: 6px; flex-wrap: wrap; }
+      [data-role="harness-result"] { border: 1px solid #3a3a44; padding: 10px; border-radius: 6px; }
+      pre { color: #9aa; }
+    </style>
+  </head>
+  <body>
+    <div id="cx-harness-root"></div>
+    <script type="module" src="/src/commands/__harness__/harnessEntry.jsx"></script>
+  </body>
+</html>

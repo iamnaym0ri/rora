@@ -211,6 +211,50 @@ export function postingStateLabel(postingState) {
   return null;
 }
 
+// PHASE 7.2 §5.3 — THE RESTRICTION, FROM THE MEMBER'S SIDE.
+//
+// 7.1 fixed the composer so a restricted member sees `read_only` BEFORE they
+// type. It deliberately stopped there, because the wire contract could not
+// carry a reason. It can now, and this is what the member reads.
+//
+// "You can't post here" and "You're muted until 4pm" are different messages.
+// The first sounds permanent and unactionable; a member who reads it concludes
+// they have been quietly removed, or that the product is broken. The second
+// expires, and says so.
+//
+// Prose lives HERE, chosen by token, and is never assembled from server text —
+// 5d's rule, and the reason the server sends a token rather than a sentence.
+const POSTING_RESTRICTION_LABEL = {
+  channel_policy: "Read-only for your role",
+  muted: "You're muted",
+  role_cannot_post: "Your role can't post here",
+};
+
+/**
+ * A short label naming WHICH restriction applies, with the expiry when there is
+ * one.
+ *
+ * Falls back to the plain posting-state label for a `read_only` channel with no
+ * restriction token — an older payload, or a client reading a server that has
+ * not deployed this yet. It degrades to exactly what it said before rather than
+ * to nothing.
+ */
+export function postingRestrictionLabel(channel) {
+  if (channel?.postingState === "enabled") return null;
+  const base = POSTING_RESTRICTION_LABEL[channel?.postingRestriction];
+  if (!base) return postingStateLabel(channel?.postingState);
+  const until = channel?.postingRestrictedUntil;
+  if (!until) return base;
+  const at = new Date(until);
+  // An unparseable expiry degrades to the bare restriction. A mute whose expiry
+  // cannot be read is still a mute; inventing "Invalid Date" in the one message
+  // a restricted member reads would be worse than saying less.
+  if (!Number.isFinite(at.getTime())) return base;
+  return `${base} until ${at.toLocaleString(undefined, {
+    month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+  })}`;
+}
+
 // Bounded, safe short label for a channel kind (display only, not authority).
 export function channelKindLabel(kind) {
   switch (kind) {
@@ -227,7 +271,10 @@ export function channelKindLabel(kind) {
 // visible density changes between a card, a row and a chip; what it ANNOUNCES
 // must not, so every navigator composes its name here.
 export function channelNodeAccessibleName(channel) {
-  const postingLabel = postingStateLabel(channel?.postingState);
+  // PHASE 7.2 §5.3 — the ANNOUNCED name carries the reason as well as the
+  // state. A screen-reader user hearing only "Read-only" is the exact member
+  // this repair is for.
+  const postingLabel = postingRestrictionLabel(channel);
   return [
     channel?.name,
     channelKindLabel(channel?.kind),

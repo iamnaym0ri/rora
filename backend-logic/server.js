@@ -26,6 +26,10 @@ import { rolloutFlagsSnapshot } from "./verseArch/configCore/rolloutFlags.js";
 // Variant Layer background workers (durable event poller + recurring drift scan);
 // gated by their rollout flags, started after listen. See backgroundWorkers.js.
 import { startVariantLayerWorkers } from "./verseArch/configCore/backgroundWorkers.js";
+import { startModerationReviewScheduler } from "./verseArch/moderationService/moderationReviewScheduler.js";
+import { startInterpretationScheduler } from "./verseArch/interpretationService/interpretationScheduler.js";
+import { startPlatformHeartbeat } from "./verseArch/platformHeartbeat/platformHeartbeatWriter.js";
+import { startPlatformProbe } from "./verseArch/platformProbe/platformProbeRunner.js";
 // Gate L (§17) — safe worker last-success summaries + exact deployed backend SHA
 // for /health. Aggregate-safe (counts/timestamps only; no ids/secrets/config).
 import { getPublicWorkerHealth } from "./verseArch/configCore/workerObservability.js";
@@ -433,6 +437,57 @@ httpServer = app.listen(PORT, "0.0.0.0", () => {
     startVariantLayerWorkers();
   } catch (err) {
     logger.warn({ err: String(err && err.message), context: "vl.workers" }, "Variant Layer workers failed to start (non-fatal)");
+  }
+  // Command Panel V2, Phase 5b.1 — the moderation review scheduler. It listens
+  // for content emissions and runs one debounced pass per Verse; a Verse with no
+  // moderation binding simply has its pull refused by name, so this costs
+  // nothing until an owner attaches the service. Wrapped for the same reason the
+  // workers above are: a scheduler failure must never affect request serving.
+  try {
+    startModerationReviewScheduler();
+  } catch (err) {
+    logger.warn({ err: String(err && err.message), context: "moderation.scheduler" }, "Moderation review scheduler failed to start (non-fatal)");
+  }
+  // Command Panel V2, Phase 5d — the interpretation scheduler. Not event-driven:
+  // the `rollups` class serves closed buckets that settle for a day, so it
+  // sweeps every bound Verse once a day and once shortly after boot. A Verse
+  // with no analytics binding has its pull refused by name. Wrapped for the
+  // same reason as the two above.
+  try {
+    startInterpretationScheduler();
+  } catch (err) {
+    logger.warn({ err: String(err && err.message), context: "interpretation.scheduler" }, "Interpretation scheduler failed to start (non-fatal)");
+  }
+  // Command Panel V2, Phase 7.1 — the platform heartbeat. UNLIKE the three
+  // above it is not Verse-scoped and does not wait for a binding: it writes one
+  // row every five minutes for as long as this process is alive, so that a
+  // Verse with no observations can be told apart from a Verse nobody was
+  // watching. It is deliberately the LAST thing armed, because it is the only
+  // one whose absence is itself the signal — if this line never runs, the gap
+  // it leaves is exactly what Diagnostics is supposed to show. Wrapped for the
+  // same reason as the three above.
+  try {
+    startPlatformHeartbeat();
+  } catch (err) {
+    logger.warn({ err: String(err && err.message), context: "platform.heartbeat" }, "Platform heartbeat failed to start (non-fatal)");
+  }
+  // Command Panel V2, Phase 7.2 — the platform probes. Like the heartbeat this
+  // is platform-scoped and waits for no binding, and unlike EVERY other
+  // scheduler here it is the only one that TOUCHES A SUBSTRATE on purpose:
+  // every five minutes it reads the database and lists an unoccupied prefix in
+  // each storage bucket, so that "this dependency was last observed
+  // unavailable" can become a bounded statement instead of an open-ended one.
+  //
+  // It is armed AFTER the heartbeat because the heartbeat answers "was anything
+  // running?" and the probes answer "did the things it depends on answer?" — an
+  // unarmed prober with a live heartbeat reads as `probe_never_ran`, which is
+  // exactly the honest description of this line not having run. Wrapped for the
+  // same reason as the four above: a scheduler failure must never affect
+  // request serving.
+  try {
+    startPlatformProbe();
+  } catch (err) {
+    logger.warn({ err: String(err && err.message), context: "platform.probe" }, "Platform probe failed to start (non-fatal)");
   }
 });
 httpServer.on("error", (err) => {

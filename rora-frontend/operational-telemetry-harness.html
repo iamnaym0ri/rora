@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <!-- FIXTURE_ONLY / TEST-ONLY. This is not a Vite production build input.
+         It mounts the real Phase 4 telemetry read hook and rendering primitives
+         in a browser without needing an authenticated Verse fixture. -->
+    <title>Operational telemetry — FIXTURE_ONLY harness</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { min-height: 100%; margin: 0; }
+      body { background: #080809; color: #efeff2; font: 14px/1.5 Inter, system-ui, sans-serif; }
+      .telemetry-harness {
+        --cmd-text: rgba(255, 255, 255, 0.93);
+        --cmd-muted: rgba(255, 255, 255, 0.62);
+        --cmd-dim: rgba(255, 255, 255, 0.4);
+        --cmd-line: rgba(255, 255, 255, 0.1);
+        --cmd-line-strong: rgba(255, 255, 255, 0.18);
+        width: min(920px, calc(100% - 40px)); margin: 0 auto; padding: 64px 0;
+      }
+      .telemetry-harness header > p { margin: 0 0 8px; color: var(--cmd-dim); font: 11px/1.4 ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; }
+      .telemetry-harness h1 { margin: 0; font-size: 30px; font-weight: 520; letter-spacing: -.03em; }
+      .telemetry-harness-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0; }
+      .telemetry-harness button { min-height: 36px; padding: 0 12px; border: 1px solid var(--cmd-line-strong); border-radius: 2px; background: rgba(255,255,255,.04); color: var(--cmd-text); cursor: pointer; }
+      .telemetry-harness-panel { min-height: 310px; padding: 18px; border: 1px solid var(--cmd-line-strong); background: #0d0d0f; }
+      .telemetry-harness-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .telemetry-harness-grid article { display: grid; align-content: start; gap: 18px; min-height: 134px; padding: 14px; border: 1px solid var(--cmd-line); background: #09090a; }
+      .telemetry-harness-grid article > span { color: var(--cmd-dim); font: 10px/1.4 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; }
+      .telemetry-harness-history { margin-top: 24px; }
+      .telemetry-harness-history h2 { color: var(--cmd-dim); font: 10px/1.4 ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; }
+      .telemetry-harness-observation { padding: 18px; border: 1px solid var(--cmd-line); color: var(--cmd-muted); }
+      @media (max-width: 640px) { .telemetry-harness-grid { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <div id="operational-telemetry-harness-root"></div>
+    <script type="module" src="/src/commands/__harness__/operationalTelemetryHarnessEntry.jsx"></script>
+  </body>
+</html>

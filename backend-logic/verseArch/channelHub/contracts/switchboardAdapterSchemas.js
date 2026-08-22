@@ -143,6 +143,22 @@ export const switchboardReadableChannelSummarySchema = z.object({
   topic: boundedText(500).optional(),
   readPolicy: z.enum(["members", "mod", "owner"]),
   postingState: z.enum(["enabled", "read_only", "disabled"]),
+  // PHASE 7.2 §5.3 — ADDITIVE, AND OPTIONAL BY DESIGN.
+  //
+  // 7.1 §F2 stopped exactly here: this object is `.strict()`, so a reason field
+  // could not be added without widening the contract on purpose. This is that
+  // widening, done additively — `postingState` is unchanged and still the field
+  // every existing reader gates on, so a client that ignores these two behaves
+  // precisely as it did before.
+  //
+  // `.optional()` is not laziness. A restriction only EXISTS when
+  // `postingState` is `read_only`, and an enabled composer carrying
+  // `restriction: null` would invite a reader to branch on a field that is
+  // always null on the happy path.
+  postingRestriction: z.enum(["channel_policy", "muted", "role_cannot_post"]).optional(),
+  // Present only for a restriction that EXPIRES. Its absence on a `muted`
+  // summary means the expiry could not be read, not that the mute is permanent.
+  postingRestrictedUntil: isoTimestamp.optional(),
   latest: safeLatestMessageSchema.optional(),
   // Bounded newest-last activity stream shown inline on the wall node card
   // (the R7 live-dock replacement). Same safe shape as `latest`: a moderated /

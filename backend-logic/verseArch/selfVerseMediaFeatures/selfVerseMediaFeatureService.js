@@ -52,6 +52,8 @@ import {
 } from "../recipes/discoveryLoopMetadata.js";
 import { logger } from "../../shared/logger.js";
 
+import { VERSE_CAPABILITY, can, resolveVerseActor } from "../authority/verseAuthority.js";
+
 export { FEATURE_STORE_ABSENT };
 
 // ─── Taxonomy ────────────────────────────────────────────────────────────────
@@ -799,9 +801,12 @@ export async function findSelfVerseRelatedTargets({
     return { ok: false, httpStatus: 500, code: res.code, error: "related lookup failed" };
   }
 
-  const MANAGER_ROLES = new Set(["owner", "mod", "moderator", "admin"]);
-  const isManager = viewerContext.isOwner === true ||
-    MANAGER_ROLES.has(String(viewerContext.role || "").toLowerCase());
+  // COMMAND PANEL V2 — Phase 1. A fourth local manager list (owner/mod/moderator
+  // /admin) lived here and matched none of the other three exactly. One lookup.
+  const isManager = viewerContext.isOwner === true || can(
+    resolveVerseActor({ membershipRole: viewerContext.role ?? null, membershipStatus: "active" }),
+    VERSE_CAPABILITY.MODERATION_REVIEW,
+  );
   const viewerSubaccountId = viewerContext.viewerSubaccountId != null
     ? String(viewerContext.viewerSubaccountId)
     : null;

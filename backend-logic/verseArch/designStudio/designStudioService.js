@@ -32,6 +32,8 @@ import { productionTargetAuthorities } from "./targetAuthorities.js";
 import { createResourceImageAuthority } from "./resourceImageAuthority.js";
 import { projectRuntimePresentation } from "./runtimePresentationProjection.js";
 
+import { VERSE_CAPABILITY, can, resolveVerseActor } from "../authority/verseAuthority.js";
+
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -118,12 +120,19 @@ export function makeDesignStudioService(deps = {}) {
       if (throwOnUnavailable) throw new DesignStudioError("forbidden");
       return unavailable("actor_ineligible");
     }
+    // COMMAND PANEL V2 — Phase 1. The requirement is unchanged and deliberately
+    // stricter than canonical ownership: Studio needs an ACTIVE OWNER MEMBERSHIP.
+    // What changed is that it is now the SAME answer the panel shows, because
+    // `verse.design.manage` declares `requiresActiveMembership` and the panel
+    // renders the Studio row disabled — with this reason — for an owner whose
+    // membership row drifted, instead of enabled and then refused here.
     const membership = await model.readActiveMembership({ verseId, userId: actorUserId });
-    if (
-      !membership
-      || membership.status !== "active"
-      || String(membership.role || "").toLowerCase() !== "owner"
-    ) {
+    const studioActor = resolveVerseActor({
+      viewerUserId: actorUserId,
+      ownerUserId: own.ownerUserId,
+      membership,
+    });
+    if (!can(studioActor, VERSE_CAPABILITY.DESIGN_MANAGE)) {
       if (throwOnUnavailable) throw new DesignStudioError("forbidden");
       return unavailable("active_owner_membership_required");
     }

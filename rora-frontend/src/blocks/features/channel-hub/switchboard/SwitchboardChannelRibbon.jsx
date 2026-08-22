@@ -17,7 +17,7 @@ import {
   channelIsReadable,
   formatCount,
   makeIntent,
-  postingStateLabel,
+  postingRestrictionLabel,
   INTENT,
 } from "./switchboardViewModel.js";
 
@@ -59,7 +59,7 @@ export default function SwitchboardChannelRibbon({
               </span>
             );
           }
-          const postingLabel = postingStateLabel(ch.postingState);
+          const postingLabel = postingRestrictionLabel(ch);
           const restricted = (ch.readPolicy && ch.readPolicy !== "members") || postingLabel;
           return (
             <button

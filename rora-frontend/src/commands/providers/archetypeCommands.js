@@ -10,6 +10,7 @@
 
 import { COMMAND_SOURCE } from "../commandTypes.js";
 import { GROUP_KEYS } from "../commandGroups.js";
+import { VERSE_CAPABILITY } from "../verseAuthority.js";
 
 function lower(value) {
   return String(value || "").trim().toLowerCase();
@@ -43,6 +44,7 @@ function chatCommunityCommands({ role, activeRoom, activeChannel }) {
       payload:  {},
       enabled:  isOwner,
       requiredRole: "owner",
+      requiredCapability: VERSE_CAPABILITY.ACCESS_MANAGE,
       source:   COMMAND_SOURCE.ARCHETYPE,
       priority: 30,
       telemetryKey: "command.chat_community.invite",
@@ -52,8 +54,8 @@ function chatCommunityCommands({ role, activeRoom, activeChannel }) {
       label:    "View members",
       group:    GROUP_KEYS.COMMUNICATION,
       keywords: ["members", "people", "roster"],
-      intent:   "OPEN_MEMBER_LIST",
-      payload:  {},
+      intent:   "OPEN_COMMAND_PANEL",
+      payload:   { initialSection: "members" },
       enabled:  true,
       source:   COMMAND_SOURCE.ARCHETYPE,
       priority: 40,

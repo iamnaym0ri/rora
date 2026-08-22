@@ -31,6 +31,13 @@ import { getModerationSummary } from "../services/verseModerationService.js";
 import { buildEventInstanceContext } from "../../roraArch/services/eventInstanceContext.js";
 import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";
 import { recordOwnerAuditEvent } from "../controlPlane/ownerAuditService.js";
+// PHASE 5b.1 — content lifecycle observation. Best-effort, never awaited into a
+// failure: a telemetry write must never break a member's contribution.
+import {
+  CONTENT_CHANGE,
+  CONTENT_KIND,
+  observeContentChange,
+} from "../operationalTelemetry/contentEventEmitter.js";
 
 function fail(code, error, httpStatus = 400) {
   return { ok: false, code, error, httpStatus };
@@ -57,10 +64,39 @@ async function loadInstance({ verseId, userId = null }) {
     userId ? model.getActiveMembership({ verseId, userId }).catch(() => null) : Promise.resolve(null),
   ]);
   const instanceContext = buildInstanceContext({ verseRow, recipeInstance, membership, userId });
-  return { ok: true, verseRow, recipeInstance, recipeInstanceId: recipeInstance?.id || null, membership, instanceContext };
+  // PHASE 6 — the Verse's custom-role definitions travel with the instance so
+  // the recipe policy can honour a custom role holding `verse.recipe.configure`.
+  return { ok: true, verseRow, recipeInstance, recipeInstanceId: recipeInstance?.id || null, membership,
+    customRoles: verseRow.governance?.roles ?? null, instanceContext };
 }
 
+// A drop carries a member-authored `body` and an optional `url` — both
+// reviewable. Pinning changes placement, not content, so it is not observed.
+const HEARTH_CONTENT_CHANGE = Object.freeze({
+  [HEARTH_EVENTS.DROP_CREATED]: CONTENT_CHANGE.CREATED,
+  [HEARTH_EVENTS.DROP_HIDDEN]: CONTENT_CHANGE.REMOVED,
+});
+
 async function emitHearthEvent({ event, verseId, instanceContext, actorUserId = null, actorSubaccountId = null, dropId = null, pinId = null, targetType = null, targetId = null, extra = {} }) {
+  // PHASE 5b.1 — content lifecycle observation, on this module's ONE existing
+  // audit seam. Guarded and fire-and-forget: the seam is `await`ed by every
+  // caller, so an escaping throw would fail an operation that already succeeded.
+  try {
+    const contentChange = HEARTH_CONTENT_CHANGE[event];
+    if (contentChange && dropId) {
+      observeContentChange({
+        verseId,
+        contentKind: CONTENT_KIND.HEARTH_DROP,
+        contentId: String(dropId),
+        change: contentChange,
+        actorUserId,
+        actorSubaccountId,
+        recipeInstanceId: instanceContext?.recipeInstanceId || null,
+      });
+    }
+  } catch (err) {
+    logger.warn({ err, verseId, event }, "content event emission threw (non-fatal)");
+  }
   const payload = buildHearthEventPayload({ event, instance: instanceContext || {}, dropId, pinId, targetType, targetId, actorUserId, actorSubaccountId, extra });
   try {
     await recordOwnerAuditEvent({
@@ -216,7 +252,7 @@ export async function listDrops({ verseId, userId = null, limit = HEARTH_LIMITS.
 export async function hideDrop({ verseId, userId, dropId }) {
   const instance = await loadInstance({ verseId, userId });
   if (!instance.ok) return instance;
-  if (!canManageHearth(instance.membership)) return fail("FORBIDDEN", "owner or cohost role required to hide a drop", 403);
+  if (!canManageHearth(instance.membership, instance.customRoles)) return fail("FORBIDDEN", "owner or cohost role required to hide a drop", 403);
   const drop = await model.getDropById({ dropId, verseId });
   if (!drop) return fail("DROP_NOT_FOUND", "drop not found in this verse", 404);
   const updated = await model.updateDropRow({ dropId, verseId, patch: { status: "hidden" } });
@@ -248,7 +284,7 @@ export async function getPinnedDrop({ verseId, userId = null }) {
 export async function pinTarget({ verseId, userId, targetType, targetId, label = null }) {
   const instance = await loadInstance({ verseId, userId });
   if (!instance.ok) return instance;
-  if (!canManageHearth(instance.membership)) return fail("FORBIDDEN", "owner or cohost role required to pin room focus", 403);
+  if (!canManageHearth(instance.membership, instance.customRoles)) return fail("FORBIDDEN", "owner or cohost role required to pin room focus", 403);
 
   const valid = validatePinInput({ targetType, targetId, label });
   if (!valid.ok) return fail(valid.code, valid.error, 422);
@@ -306,7 +342,7 @@ export async function pinTarget({ verseId, userId, targetType, targetId, label =
 export async function unpin({ verseId, userId, pinId = null }) {
   const instance = await loadInstance({ verseId, userId });
   if (!instance.ok) return instance;
-  if (!canManageHearth(instance.membership)) return fail("FORBIDDEN", "owner or cohost role required to unpin room focus", 403);
+  if (!canManageHearth(instance.membership, instance.customRoles)) return fail("FORBIDDEN", "owner or cohost role required to unpin room focus", 403);
 
   const active = pinId
     ? await model.getPinById({ pinId, verseId })
@@ -364,7 +400,7 @@ export async function getHearthGAState({ verseId, userId = null, includeHost = t
   if (!instance.ok) return instance;
 
   const viewerSubaccountId = instance.membership?.subaccount_id ?? null;
-  const canManage = canManageHearth(instance.membership);
+  const canManage = canManageHearth(instance.membership, instance.customRoles);
   const canDrop = canCreateHearthDrop(instance.membership);
 
   const [
@@ -481,7 +517,7 @@ export async function getHearthGAState({ verseId, userId = null, includeHost = t
 export async function getHostSteward({ verseId, userId }) {
   const instance = await loadInstance({ verseId, userId });
   if (!instance.ok) return instance;
-  if (!canManageHearth(instance.membership)) return fail("FORBIDDEN", "owner or cohost role required for Host Steward", 403);
+  if (!canManageHearth(instance.membership, instance.customRoles)) return fail("FORBIDDEN", "owner or cohost role required for Host Steward", 403);
   const state = await getHearthGAState({ verseId, userId, includeHost: true });
   if (!state.ok) return state;
   await emitHearthEvent({

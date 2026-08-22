@@ -31,6 +31,15 @@ import {
 import { ensureSubaccount, ensureManifest, resolveBehavior } from "./shared/verseRuntimeContext.js";
 import * as verseResourceModel from "./resources/verseResourceModel.js";
 import {
+  VERSE_CAPABILITY,
+  normalizeCustomRoles,
+  resolveRoleAssignment,
+  CUSTOM_ROLE_METADATA_KEY,
+  VERSE_ROLE,
+  can,
+  resolveVerseActor,
+} from "./authority/verseAuthority.js";
+import {
   normalizeReaderMetadata,
   resolveReaderResourceIds,
   projectReaderMetadata,
@@ -82,6 +91,17 @@ import {
   toDayKeyInTimeZone,
   toTrackerTheme,
 } from "./aestheticTrackerEngine.js";
+// PHASE 5b — content lifecycle observation. Best-effort, never awaited into a
+// failure: a telemetry write must never break a member's message.
+import {
+  CONTENT_CHANGE,
+  CONTENT_KIND,
+  observeContentChange,
+} from "./operationalTelemetry/contentEventEmitter.js";
+// PHASE 5c — the analytics coordinate a write landed on. Declared by the route
+// that resolved it, because the response observer can only see what was asked
+// for and `routing` proves those two can differ.
+import { stampOperationalCoordinate } from "./operationalTelemetry/operationalTelemetryObserver.js";
 import {
   moderateVerseDm,
   moderateVerseChatMessage,
@@ -132,10 +152,10 @@ import {
   mergeVerseGovernance,
   normalizeVerseGovernance,
 } from "./verseGovernance.js";
-import { buildOwnerControlOverview, ControlPlaneAuthError } from "./controlPlane/controlOverviewService.js";
+import { buildOwnerControlOverview, ControlPlaneAuthError, requireVerseOwner } from "./controlPlane/controlOverviewService.js";
 import { buildVerseSupportAttachment } from "./controlPlane/roraSupportCatalog.js";
 import { loadSupportPolicy } from "./controlPlane/supportPolicyStore.js";
-import { recordOwnerAuditEvent, OWNER_AUDIT_ACTIONS } from "./controlPlane/ownerAuditService.js";
+import { listOwnerAuditEvents, recordOwnerAuditEvent, OWNER_AUDIT_ACTIONS } from "./controlPlane/ownerAuditService.js";
 import { classifyAdminConfigPatch, shouldBlockPatch } from "./controlPlane/mutationSafety.js";
 import { getVerseMetadata } from "../roraArch/contracts/verseMetadataRegistry.js";
 import { deriveBackerBadgeDisplayState, normalizeBackerBadgeEntitlement } from "../roraArch/contracts/backerBadge.js";
@@ -4931,6 +4951,34 @@ function normalizeIncomingGovernancePatch(rawGovernance) {
     }
   }
 
+  // COMMAND PANEL V2 — Phase 6. `governance.roles[]` is the custom-role store.
+  // Before this phase the whole object was forwarded UNEXAMINED — only
+  // `moderation.roraAssist` was checked — so an owner PATCH could put any value
+  // at all into `governance.roles`. Resolution has always failed closed on a
+  // malformed bundle, so nothing could be GRANTED by it; what was missing was
+  // the owner being TOLD. Phase 1's rule is that a rejection belongs at
+  // definition, so the owner learns when they author the role rather than a
+  // member learning when they click.
+  if (rawGovernance.roles !== undefined) {
+    if (!Array.isArray(rawGovernance.roles)) {
+      return { provided: true, governance: null, error: "governance.roles must be an array" };
+    }
+    const normalized = normalizeCustomRoles(rawGovernance.roles);
+    if (normalized.rejected.length > 0) {
+      return {
+        provided: true,
+        governance: null,
+        error: "governance.roles contains a role this Verse cannot define",
+        rejected: normalized.rejected,
+      };
+    }
+    return {
+      provided: true,
+      governance: { ...rawGovernance, roles: normalized.roles.map((role) => ({ ...role, capabilities: [...role.capabilities] })) },
+      error: null,
+    };
+  }
+
   return { provided: true, governance: rawGovernance, error: null };
 }
 
@@ -6527,14 +6575,30 @@ export async function moderateChannelHubMember({
   const access = await _userCanReadVerse({ verseId, userId: actorUserId });
   if (!access.ok) return access;
 
-  const actorIsOwner = access.isOwner === true;
-  const actorRole = actorIsOwner ? "owner" : String(access.role || "").toLowerCase();
-  const actorIsModerator = actorIsOwner || ["mod", "moderator", "admin"].includes(actorRole);
-  if (!actorIsModerator) {
+  // COMMAND PANEL V2 — Phase 1. The accepted actor set was a local array that
+  // included `admin` — a role no code path in this repository can write to
+  // `verse_memberships.role` (`set_role` accepts `member` and `mod` only) and
+  // which the moderation routes, the analytics routes, Design Studio and the
+  // chat authority all refuse. It resolves through the shared authority now, so
+  // the panel's answer and this service's answer are the same value.
+  const actor = resolveVerseActor({
+    viewerUserId: actorUserId,
+    ownerUserId: access.verse?.owner_user_id ?? null,
+    membership: access.membership ?? null,
+    membershipRole: access.isOwner === true ? "owner" : (access.role ?? null),
+    membershipStatus: access.membership ? undefined : (access.isOwner === true ? null : "active"),
+    customRoles: access.verse?.governance?.roles ?? null,
+  });
+  const actorIsOwner = actor.role === VERSE_ROLE.OWNER;
+  const actorRole = actor.role;
+  if (!can(actor, VERSE_CAPABILITY.MEMBERS_MODERATE)) {
     return { ok: false, code: 403, error: "Not authorized to moderate members" };
   }
 
-  if (!actorIsOwner && CHANNEL_HUB_MOD_OWNER_ONLY_ACTIONS.has(action)) {
+  const ownerOnlyCapability = action === "set_role"
+    ? VERSE_CAPABILITY.MEMBERS_ASSIGN_ROLE
+    : VERSE_CAPABILITY.MEMBERS_BAN;
+  if (CHANNEL_HUB_MOD_OWNER_ONLY_ACTIONS.has(action) && !can(actor, ownerOnlyCapability)) {
     return {
       ok: false,
       code: 403,
@@ -6632,17 +6696,44 @@ export async function moderateChannelHubMember({
       break;
     }
     case "set_role": {
-      const target = String(payload.targetRole || "").toLowerCase();
-      if (target !== "member" && target !== "mod") {
-        return { ok: false, code: 400, error: "Invalid targetRole" };
+      // COMMAND PANEL V2 — Phase 6. Phase 1 left this door closed at
+      // `member | mod`; this is the minimum change that opens it.
+      //
+      // A CUSTOM role is NOT written into `verse_memberships.role`. The
+      // database's own `assert_channel_hub_attachment_write_authority` collapses
+      // that column to `owner | mod | member` and RAISES on anything else, and
+      // its JavaScript twin denies chat on an unrecognised value BEFORE the
+      // read/write policy is consulted — so an id in that column would silently
+      // take away the holder's chat READ, their attachments, and their profile
+      // relationship, none of which any capability names. The row therefore
+      // keeps the floor-safe grade `CUSTOM_ROLE_BASE_GRADE` and the role rides
+      // in `metadata`, exactly as the mute already does.
+      const assignment = resolveRoleAssignment({
+        roleId: payload.targetRole,
+        customRoles: access.verse?.governance?.roles ?? null,
+      });
+      if (!assignment.ok) {
+        return {
+          ok: false,
+          code: 400,
+          error: assignment.reason === "unknown_role"
+            ? "This Verse has no role with that id"
+            : "Invalid targetRole",
+          reason: assignment.reason,
+        };
       }
-      if (target === previousRole) {
+      const previousCustomRole = String(baseMetadata?.[CUSTOM_ROLE_METADATA_KEY] ?? "").trim().toLowerCase() || null;
+      const nextCustomRole = assignment.customRoleId || null;
+      if (assignment.grade === previousRole && nextCustomRole === previousCustomRole) {
         return { ok: false, code: 400, error: "Member already has that role" };
       }
-      update.role = target;
+      update.role = assignment.grade;
+      if (nextCustomRole) nextMetadata[CUSTOM_ROLE_METADATA_KEY] = nextCustomRole;
+      else delete nextMetadata[CUSTOM_ROLE_METADATA_KEY];
       nextMetadata.role_changed_by = actorUserId;
       nextMetadata.role_changed_at = new Date().toISOString();
       nextMetadata.role_previous = previousRole;
+      nextMetadata.custom_role_previous = previousCustomRole;
       update.metadata = nextMetadata;
       break;
     }
@@ -6682,6 +6773,13 @@ export async function moderateChannelHubMember({
         previous_status: previousStatus,
         next_role: updatedRow?.role || update.role || previousRole,
         next_status: updatedRow?.status || update.status || previousStatus,
+        // Phase 6 — the grade column alone no longer describes a role change.
+        // A custom role moves only `metadata.custom_role`, so an audit that
+        // recorded `role` would report "member → member" for a real change.
+        previous_custom_role: String(baseMetadata?.[CUSTOM_ROLE_METADATA_KEY] ?? "").trim().toLowerCase() || null,
+        next_custom_role: action === "set_role"
+          ? (String(nextMetadata?.[CUSTOM_ROLE_METADATA_KEY] ?? "").trim().toLowerCase() || null)
+          : (String(baseMetadata?.[CUSTOM_ROLE_METADATA_KEY] ?? "").trim().toLowerCase() || null),
         note: payload.note ? String(payload.note).slice(0, 280) : null,
         duration_minutes:
           action === "mute" && payload.durationMinutes
@@ -9829,6 +9927,36 @@ export async function sendChatMessage(req, res) {
       verseType: effectiveVerseType,
       verseId: sendVerseId,
     }).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
+
+    // PHASE 5c — the analytics coordinate this write actually landed on.
+    //
+    // RESOLVED, NOT REQUESTED. `routing` below carries `requestedChannelKey` and
+    // `resolvedChannelKey` as separate fields because they can differ, and the
+    // response observer that emits `health.message-writes` can only see the
+    // request. Stamping here — after routing has decided — is what keeps a
+    // message that asked for one channel and landed in another from being
+    // counted against the channel it never reached.
+    //
+    // A send with no resolved channel stamps nothing, and the observer's
+    // fold places it in the explicit `none` population rather than dropping it.
+    if (resolvedChannelId != null) {
+      stampOperationalCoordinate(req, { coordinateKind: "channel", coordinateKey: String(resolvedChannelId) });
+    }
+
+    // PHASE 5b — content lifecycle observation, on the same fire-and-forget
+    // seam. This is the ONE canonical Channel Hub message writer; the model
+    // functions beneath it (`sendRoomMessageByRoomId` / `sendRoomMessage`) are
+    // two shapes of the same write and both land here.
+    observeContentChange({
+      verseId: sendVerseId,
+      contentKind: CONTENT_KIND.MESSAGE,
+      contentId: msg?.id != null ? String(msg.id) : null,
+      change: CONTENT_CHANGE.CREATED,
+      actorUserId: userId,
+      actorSubaccountId: subAcc.id,
+      hasMedia: Boolean(finalMediaUrl),
+      recipeInstanceId: resolvedRecipeInstanceId,
+    });
 
     return res.json({
       message: msg,
@@ -15646,7 +15774,11 @@ export async function createVerseInstance(req, res) {
     }
     if (sendRecipeCreationRetiredIfRequested(res, traceId, builder_config)) return;
     if (governancePatchResult.error) {
-      return res.status(400).json({ error: governancePatchResult.error, traceId });
+      return res.status(400).json({
+        error: governancePatchResult.error,
+        ...(governancePatchResult.rejected ? { rejectedRoles: governancePatchResult.rejected } : {}),
+        traceId,
+      });
     }
 
     // Check slug uniqueness
@@ -16579,7 +16711,11 @@ export async function updateVerseAdminConfig(req, res) {
 
     const governancePatchResult = normalizeIncomingGovernancePatch(req.body?.governance);
     if (governancePatchResult.error) {
-      return res.status(400).json({ error: governancePatchResult.error, traceId });
+      return res.status(400).json({
+        error: governancePatchResult.error,
+        ...(governancePatchResult.rejected ? { rejectedRoles: governancePatchResult.rejected } : {}),
+        traceId,
+      });
     }
 
     // PHASE 10B-A2 Task 4 — accept owner behavior patches. Shape:
@@ -16962,6 +17098,31 @@ export async function getVerseControlOverview(req, res) {
     }
     logError({ traceId, where: "getVerseControlOverview", req, err });
     return sendError(res, traceId, 500, "Failed to load control overview");
+  }
+}
+
+// Command Panel V2, Phase 4 — bounded owner/control activity only. The old
+// overview endpoint also computes legacy analytics, which makes it the wrong
+// read boundary for the rebuilt Insights section. This endpoint exposes the
+// existing durable audit stream without changing its service contract.
+export async function getVerseOwnerAudit(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    const verseId = Number(req.params.id);
+    await requireVerseOwner({ verseId, userId });
+    const audit = await listOwnerAuditEvents({
+      verseId,
+      limit: Math.min(Math.max(Number(req.query.limit) || 25, 1), 100),
+      offset: Math.max(Number(req.query.offset) || 0, 0),
+    });
+    return res.json({ audit, traceId });
+  } catch (err) {
+    if (err instanceof ControlPlaneAuthError) {
+      return res.status(err.status).json({ error: err.message, code: err.code, traceId });
+    }
+    logError({ traceId, where: "getVerseOwnerAudit", req, err });
+    return sendError(res, traceId, 500, "Failed to load owner activity");
   }
 }
 
@@ -17398,7 +17559,20 @@ function _serializeChannel(row) {
     posting_mode:        row.posting_mode || "free",
     sort_index:          Number(row.sort_index || 0),
     status:              row.status || "active",
-    slow_mode_seconds:   row.slow_mode_seconds != null ? Number(row.slow_mode_seconds) : 0,
+    // H12 — `slow_mode_seconds` is NOT serialized.
+    //
+    // It has no write path anywhere: it is absent from the channel create
+    // handler, absent from `patchVerseChannelHandler`'s field map, absent from
+    // every schema, and no frontend file reads it. It could only ever be the
+    // column default, and this line published it into the Channel Hub runtime
+    // contract as though slow mode were a thing the system does. The Channel
+    // Hub acceptance matrix already classifies slow mode as HONESTLY_UNAVAILABLE
+    // — "no end-to-end enforcement", fixture omitted — so publishing the field
+    // contradicted the product's own declaration.
+    //
+    // This is a REMOVAL, not a deferral: the column stays, and Phase 6 may build
+    // the control and the enforcement together. What must not ship in between is
+    // a contract that advertises a restriction no write path reads.
     pinned_message_ids:  Array.isArray(row.pinned_message_ids) ? row.pinned_message_ids : [],
     created_by:          row.created_by != null ? Number(row.created_by) : null,
     created_at:          row.created_at || null,
@@ -17504,13 +17678,79 @@ export async function createVerseRoomHandler(req, res) {
       sortIndex: 0,
     });
 
-    // Private rooms: owner is the first member.
+    // H22 REPAIR — private room creation is TWO writes with no transaction.
+    //
+    // The room insert used to be followed by the owner-membership insert with
+    // no compensation. If the membership insert failed, the request returned
+    // 500 and a private room survived that its own creator could not enter:
+    // `resolveChannelHubChatAuthority` requires room membership for a private
+    // room and reports a non-member coordinate as "unavailable", so the owner
+    // got a room they could neither use nor see well enough to delete.
+    //
+    // THE POLICY THIS ESTABLISHES, which later phases inherit:
+    //
+    //   1. Name the PRIMARY write. Here it is the room: it is the object the
+    //      user asked for and the one everything else hangs off.
+    //   2. A dependent write that fails must COMPENSATE the primary, not be
+    //      swallowed. A private room without its owner is not a usable room, so
+    //      the compensation is to withdraw it.
+    //   3. Compensation is best-effort and its own outcome is REPORTED, never
+    //      assumed. If the compensation also fails, the caller is told the
+    //      Verse is in a partial state and what to do about it — the one thing
+    //      the old code could not say.
+    //   4. The audit event is written only for the state that actually holds.
+    //
+    // Where compensation is genuinely impossible or wrong (moderation's
+    // resolve-and-remove, H13, where the report transition is durable and
+    // correct on its own) the outcome is `partially_applied` and REPORTED
+    // instead. Fail-soft is allowed; fail-silent is not.
     if (isPrivate) {
-      await verseModel.addRoomMember({
-        roomId: room.id,
-        userId,
-        invitedBy: userId,
-      });
+      try {
+        await verseModel.addRoomMember({
+          roomId: room.id,
+          userId,
+          invitedBy: userId,
+        });
+      } catch (membershipErr) {
+        logger.error(
+          { err: membershipErr, verseId, roomId: room.id, where: "createVerseRoomHandler.ownerMembership" },
+          "private room owner membership failed — compensating",
+        );
+        let compensated = false;
+        try {
+          await verseModel.archiveVerseRoom({ roomId: room.id });
+          compensated = true;
+        } catch (compensationErr) {
+          logger.error(
+            { err: compensationErr, verseId, roomId: room.id, where: "createVerseRoomHandler.compensate" },
+            "private room compensation failed — Verse left in a partial state",
+          );
+        }
+        await recordVerseAuditEvent({
+          verseId,
+          actorUserId: userId,
+          eventType: compensated ? "room.creation_rolled_back" : "room.creation_partial",
+          entityType: "verse_room",
+          entityId: String(room.id),
+          summary: compensated
+            ? `Private room creation rolled back: ${rawName}`
+            : `Private room creation left partially applied: ${rawName}`,
+          metadata: { is_private: true, compensated, reason: "owner_membership_insert_failed" },
+        });
+        return res.status(compensated ? 500 : 207).json({
+          error: compensated
+            ? "Couldn't finish creating that private room. Nothing was kept."
+            : "The room was created but you were not added to it, and it could not be withdrawn. Archive it from the room list.",
+          code: compensated ? "ROOM_CREATE_ROLLED_BACK" : "ROOM_CREATE_PARTIAL",
+          partiallyApplied: !compensated,
+          applied: compensated ? [] : ["the room row was created"],
+          notApplied: compensated
+            ? ["the room was withdrawn"]
+            : ["you were not added as a member of the private room"],
+          roomId: compensated ? null : String(room.id),
+          traceId,
+        });
+      }
     }
 
     await recordVerseAuditEvent({
@@ -17962,9 +18202,22 @@ export async function patchVerseChannelHandler(req, res) {
       postingMode: body.posting_mode || body.postingMode,
       sortIndex:   Number.isFinite(Number(body.sort_index)) ? Number(body.sort_index) : undefined,
     };
-    const updated = typeof verseModel.patchVerseChannel === "function"
-      ? await verseModel.patchVerseChannel({ channelId, ...patch })
-      : channel;
+    // PHASE 7.2 §5.2 — an unrecognised policy value is the CLIENT's mistake and
+    // is answered as one, naming the field and the vocabulary. Before this,
+    // `"everyone"` reached the database, was refused by the live CHECK, and
+    // arrived at the owner as a bare 500 that named nothing.
+    let updated;
+    try {
+      updated = typeof verseModel.patchVerseChannel === "function"
+        ? await verseModel.patchVerseChannel({ channelId, ...patch })
+        : channel;
+    } catch (policyErr) {
+      if (policyErr?.code === verseModel.VERSE_CHANNEL_POLICY_INVALID) {
+        return sendError(res, traceId, 400,
+          `Invalid ${policyErr.field}: expected one of ${(policyErr.allowed || []).join(", ")}`);
+      }
+      throw policyErr;
+    }
 
     await recordVerseAuditEvent({
       verseId,
@@ -19287,7 +19540,11 @@ export async function listVerseMembershipsHandler(req, res) {
     if (typeof verseModel.listVerseMembershipsForRail !== "function") {
       return res.json({ members: [], traceId });
     }
-    const rows = await verseModel.listVerseMembershipsForRail({ verseId });
+    // Phase 4 owner directory can opt into historical rows so kicked/banned
+    // member history remains reachable. The default response is unchanged for
+    // member rails and non-owner callers.
+    const includeHistorical = access.isOwner === true && req.query.include_historical === "true";
+    const rows = await verseModel.listVerseMembershipsForRail({ verseId, includeHistorical });
     // Mark owner explicitly (defensive — role column drives this normally).
     const ownerId = Number(access.verse?.owner_user_id);
 
@@ -19318,7 +19575,7 @@ export async function listVerseMembershipsHandler(req, res) {
       }
       return out;
     });
-    return res.json({ members, owner_user_id: ownerId, traceId });
+    return res.json({ members, owner_user_id: ownerId, include_historical: includeHistorical, traceId });
   } catch (err) {
     logError({ traceId, where: "listVerseMembershipsHandler", req, err });
     return sendError(res, traceId, 500, "Failed to list verse members");

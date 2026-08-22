@@ -58,6 +58,9 @@ async function loadInstance({ verseId, userId = null }) {
     recipeInstanceId: recipeInstance?.id || null,
     modeKey: recipeInstance?.mode_key || null,
     membership,
+    // PHASE 6 — the Verse's custom-role definitions travel with the instance so
+    // the recipe policy can honour a custom role holding `verse.recipe.configure`.
+    customRoles: verseRow.governance?.roles ?? null,
     instanceContext,
   };
 }
@@ -151,7 +154,7 @@ export async function getOpenHoursStreak({ verseId, userId, recipeInstanceId = n
 export async function featureResponse({ verseId, userId, responseId, note = null }) {
   const instance = await loadInstance({ verseId, userId });
   if (!instance.ok) return instance;
-  if (!canManageCadence(instance.membership)) return fail("FORBIDDEN", "owner or cohost role required to feature a response", 403);
+  if (!canManageCadence(instance.membership, instance.customRoles)) return fail("FORBIDDEN", "owner or cohost role required to feature a response", 403);
 
   const response = await promptModel.getResponseById({ responseId, verseId });
   if (!response) return fail("RESPONSE_NOT_FOUND", "response not found in this verse", 404);
@@ -190,7 +193,7 @@ export async function featureResponse({ verseId, userId, responseId, note = null
 export async function clearFeaturedResponse({ verseId, userId, featureId = null, promptId = null }) {
   const instance = await loadInstance({ verseId, userId });
   if (!instance.ok) return instance;
-  if (!canManageCadence(instance.membership)) return fail("FORBIDDEN", "owner or cohost role required", 403);
+  if (!canManageCadence(instance.membership, instance.customRoles)) return fail("FORBIDDEN", "owner or cohost role required", 403);
   const cleared = await gaModel.clearFeaturedResponse({ verseId, featureId, promptId });
   if (!cleared) return fail("FEATURE_NOT_FOUND", "featured response not found", 404);
   await emitGAEvent({

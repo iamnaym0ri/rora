@@ -24,7 +24,7 @@ import {
 import {
   makeIntent,
   INTENT,
-  postingStateLabel,
+  postingRestrictionLabel,
   channelIsReadable,
 } from "../switchboardViewModel.js";
 // R4B: the composer is controller-driven; render R3A fixture composer states
@@ -125,7 +125,7 @@ function memberControl(scene, predicate) {
 function deriveComposerState(scene, selectedChannel) {
   if (!scene.adapters.stage) return null;
   const offline = scene.descriptor.network === "offline";
-  const postingLabel = postingStateLabel(selectedChannel?.postingState);
+  const postingLabel = postingRestrictionLabel(selectedChannel);
   const postingClosed = !!postingLabel;
   const writable = !postingClosed;
   const failedSend = scene.receipt?.status === "failed";

@@ -4,6 +4,116 @@ const {
   evaluateRecipeCreationEligibility,
 } = require('./recipeCreationPolicy.cjs');
 
+// ── SHEET ELIMINATION — control surfaces shared by more than one recipe ─────
+//
+// Three of the sheets being replaced were mounted by several recipes against
+// the SAME command, the SAME route and the SAME fields: invite (3), report (5)
+// and audit history (3). Transcribing each of them three or five times is how a
+// field goes missing in one copy and nobody notices, which is the specific
+// failure this phase was warned about. They are written once and referenced.
+//
+// This is not a recipe branch and it does not travel into the panel: these are
+// plain declarations in the catalog, indistinguishable at the contract from a
+// recipe that spelled them out itself.
+
+const INVITE_SURFACE = Object.freeze({
+  commandId: 'comms:invite',
+  kind: 'form',
+  description: 'Verse-scoped invite. Anyone with this link can join.',
+  submitLabel: 'Create invite',
+  busyLabel: 'Creating…',
+  fields: [
+    { key: 'days', type: 'number', label: 'Expires in (days)', min: 1, max: 30, default: 7 },
+  ],
+  submit: {
+    via: 'request',
+    method: 'POST',
+    endpoint: '/verses/{verseId}/invites',
+    body: { expires_in_days: { field: 'days' } },
+    fallbackErrorMessage: 'Failed to create invite',
+  },
+  onSuccess: {
+    // The sheet fired this on create AND on copy; its own comment records that
+    // creating the link is what satisfies the task, so once is right.
+    completeSetupTask: 'copy-invite',
+    message: 'Invite created.',
+    show: [{ path: 'invite_url', label: 'Share link', as: 'copyable' }],
+  },
+});
+
+const REPORT_REASON_OPTIONS = Object.freeze([
+  { value: 'spam', label: 'Spam' },
+  { value: 'harassment', label: 'Harassment' },
+  { value: 'hate', label: 'Hate' },
+  { value: 'sexual_content', label: 'Sexual content' },
+  { value: 'violence', label: 'Violence' },
+  { value: 'scam', label: 'Scam / fraud' },
+  { value: 'off_topic', label: 'Off-topic' },
+  { value: 'other', label: 'Other' },
+]);
+
+/**
+ * The report surface. `commandId` varies (three recipes call it
+ * `moderation:report-verse`, one calls it `reader:report-archive`) and the
+ * channel variant carries one extra wire field, so the shared part is a factory
+ * rather than a constant.
+ *
+ * `contextLabel` is deliberately NOT carried across. The sheet needed it
+ * because its title bar said only "Report"; the panel renders the command's own
+ * label — "Report this channel", "Report this room", "Report this archive" —
+ * so the context is on screen already and a second copy of it would be noise.
+ */
+function reportSurface(commandId, { includeChannel = false } = {}) {
+  const body = {
+    target_type: { seedFrom: 'command.payload.target_type' },
+    reason: { field: 'reason' },
+    details: { field: 'details' },
+  };
+  if (includeChannel) body.channel_id = { seedFrom: 'command.payload.channel_id' };
+  return {
+    commandId,
+    kind: 'form',
+    description: 'A verse moderator will review this.',
+    submitLabel: 'Send report',
+    busyLabel: 'Sending…',
+    fields: [
+      { key: 'reason', type: 'choice', label: 'Reason', default: 'spam', options: REPORT_REASON_OPTIONS },
+      { key: 'details', type: 'longtext', label: 'Details (optional)', maxLength: 2000, rows: 4, nullWhenEmpty: true, placeholder: 'Add context for the moderator (optional)' },
+    ],
+    submit: {
+      via: 'request',
+      method: 'POST',
+      endpoint: '/verses/{verseId}/moderation/reports',
+      body,
+      fallbackErrorMessage: 'Failed to submit report',
+    },
+    onSuccess: {
+      reset: true,
+      message: 'Thanks. Your report has been sent to the verse moderators.',
+    },
+  };
+}
+
+// The route defaults `limit` to 50, which is exactly what the sheet asked for,
+// so dropping the query string is behaviour-identical rather than a change.
+const AUDIT_HISTORY_SOURCE = Object.freeze({
+  key: 'audit-events',
+  label: 'Audit event',
+  from: 'request',
+  endpoint: '/verses/{verseId}/audit/events',
+  path: 'events',
+  valuePath: 'id',
+  labelPath: 'summary',
+  emptyReason: 'No audit events yet.',
+});
+
+const AUDIT_HISTORY_SURFACE = Object.freeze({
+  commandId: 'audit:history',
+  kind: 'read-list',
+  description: 'Most recent verse-scoped events first. Records start from when the audit table was migrated; older actions are not backfilled.',
+  rows: { source: 'audit-events', idPath: 'id', emptyMessage: 'No audit events yet.' },
+});
+
 const ARCHETYPE_DEFINITIONS = Object.freeze({
   hybrid_club: {
     label: 'Hybrid Club',
@@ -69,6 +179,47 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
         // Single-room shell flag the compiler reads to suppress the legacy
         // feed/boards/chat features and emit a single-room lounge route.
         shellKind: 'single-room',
+        commandPanelCapabilities: {
+          navigation: true,
+          communication: true,
+          resources: true,
+          recipe: true,
+          owner: true,
+          moderation: true,
+          support: false,
+          stats: true,
+          design: true,
+          setup: true,
+          verse: true,
+          diagnostics: true,
+          countableEntities: [
+            { key: 'prompts', singularLabel: 'Prompt', pluralLabel: 'Prompts' },
+            { key: 'traces', singularLabel: 'Trace', pluralLabel: 'Traces' },
+            { key: 'drops', singularLabel: 'Drop', pluralLabel: 'Drops' },
+          ],
+          attachmentScopes: [
+            { key: 'verse', label: 'Attach Verse', scopeType: 'verse', target: { kind: 'none' }, transport: 'resource_link' },
+            { key: 'room', label: 'Attach to Hearth', scopeType: 'hearth', target: { kind: 'fixed', value: 'main' }, transport: 'resource_link' },
+          ],
+          optionSources: [AUDIT_HISTORY_SOURCE],
+          operationalControls: [
+            { key: 'room-state', label: 'Room state', commandIds: ['hearth:mood', 'hearth:host-steward'] },
+            { key: 'drop-governance', label: 'Drop governance', commandIds: ['hearth:manage-drops', 'hearth:pinned-drop'] },
+            // SHEET ELIMINATION #2 / #7 / #10 — the three surfaces this
+            // recipe shares with the others, declared once above.
+            { key: 'access', label: 'Access controls', section: 'members', commandIds: ['comms:invite'], surfaces: [INVITE_SURFACE] },
+            { key: 'reporting', label: 'Report', section: 'moderation', commandIds: ['moderation:report-verse'], surfaces: [reportSurface('moderation:report-verse')] },
+            { key: 'audit', label: 'Audit history', section: 'diagnostics', commandIds: ['audit:history'], surfaces: [AUDIT_HISTORY_SURFACE] },
+          ],
+          healthSignals: [
+            { key: 'prompt-writes', label: 'Prompt writes', kind: 'write' },
+            { key: 'presence-reads', label: 'Presence reads', kind: 'read' },
+            { key: 'room-dependencies', label: 'Room dependencies', kind: 'dependency' },
+          ],
+          memberAccount: { state: 'unavailable', label: 'View account', reason: 'This recipe has no member account surface yet.' },
+          memberMessaging: { state: 'deferred', reason: 'Direct member messaging is reserved for a later version.' },
+          sectionStates: { support: 'not_applicable' },
+        },
         // Lounge maps onto the repo-native `feed` surface key (a known,
         // route-safe default surface); the product-facing name is carried
         // here + in the runtime shell, never as the route identity.
@@ -221,6 +372,48 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
         userFacingName: 'Open Hours',
         archetypeKey: 'hybrid_club',
         shellKind: 'single-room',
+        commandPanelCapabilities: {
+          navigation: true,
+          communication: true,
+          resources: true,
+          recipe: true,
+          owner: true,
+          moderation: true,
+          support: false,
+          stats: true,
+          design: true,
+          setup: true,
+          verse: true,
+          diagnostics: true,
+          countableEntities: [
+            { key: 'cadences', singularLabel: 'Cadence', pluralLabel: 'Cadences' },
+            { key: 'responses', singularLabel: 'Response', pluralLabel: 'Responses' },
+            { key: 'rituals', singularLabel: 'Ritual', pluralLabel: 'Rituals' },
+          ],
+          attachmentScopes: [
+            { key: 'verse', label: 'Attach Verse', scopeType: 'verse', target: { kind: 'none' }, transport: 'resource_link' },
+            { key: 'room', label: 'Attach to Open Hours', scopeType: 'open_hours', target: { kind: 'fixed', value: 'main' }, transport: 'resource_link' },
+            { key: 'cadence', label: 'Attach to Open Hours cadence', scopeType: 'open_hours_cadence', target: { kind: 'placement' }, transport: 'declared_endpoint', endpoint: '/verses/{verseId}/open-hours/cadences/{scopeId}/resources/{resourceId}/links' },
+          ],
+          optionSources: [AUDIT_HISTORY_SOURCE],
+          operationalControls: [
+            { key: 'cadence', label: 'Cadence controls', commandIds: ['openhours:edit-cadence', 'openhours:cadence-lifecycle', 'openhours:start-now'] },
+            { key: 'response-governance', label: 'Response governance', commandIds: ['openhours:feature-response'] },
+            // SHEET ELIMINATION #2 / #7 / #10 — the three surfaces this
+            // recipe shares with the others, declared once above.
+            { key: 'access', label: 'Access controls', section: 'members', commandIds: ['comms:invite'], surfaces: [INVITE_SURFACE] },
+            { key: 'reporting', label: 'Report', section: 'moderation', commandIds: ['moderation:report-verse'], surfaces: [reportSurface('moderation:report-verse')] },
+            { key: 'audit', label: 'Audit history', section: 'diagnostics', commandIds: ['audit:history'], surfaces: [AUDIT_HISTORY_SURFACE] },
+          ],
+          healthSignals: [
+            { key: 'cadence-writes', label: 'Cadence writes', kind: 'write' },
+            { key: 'response-reads', label: 'Response reads', kind: 'read' },
+            { key: 'schedule-dependencies', label: 'Schedule dependencies', kind: 'dependency' },
+          ],
+          memberAccount: { state: 'unavailable', label: 'View account', reason: 'This recipe has no member account surface yet.' },
+          memberMessaging: { state: 'deferred', reason: 'Direct member messaging is reserved for a later version.' },
+          sectionStates: { support: 'not_applicable' },
+        },
         defaultSurfaceKey: 'feed',
         defaultSurfaceLabel: 'Today',
         defaultNavigationModel: 'single-room',
@@ -550,10 +743,10 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
           resources: true,
           recipe: true,
           owner: true,
-          moderation: true,
-          support: true,
-          stats: true,
-          design: true,
+          moderation: false,
+          support: false,
+          stats: false,
+          design: false,
           setup: true,
           verse: true,
           diagnostics: true,
@@ -562,6 +755,26 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
           channels: false,
           chat: false,
           gathering: false,
+          countableEntities: [
+            { key: 'media-posts', singularLabel: 'Media post', pluralLabel: 'Media posts' },
+            { key: 'prompts', singularLabel: 'Prompt', pluralLabel: 'Prompts' },
+            { key: 'tags', singularLabel: 'Tag', pluralLabel: 'Tags' },
+          ],
+          attachmentScopes: [
+            { key: 'verse', label: 'Attach Verse', scopeType: 'verse', target: { kind: 'none' }, transport: 'resource_link' },
+          ],
+          operationalControls: [
+            { key: 'publishing', label: 'Publishing controls', commandIds: ['discovery-loop:new-media-post', 'discovery-loop:feature-media'] },
+            { key: 'starter-materials', label: 'Starter materials', commandIds: ['discovery-loop:import-starter-kit'] },
+          ],
+          healthSignals: [
+            { key: 'media-writes', label: 'Media writes', kind: 'write' },
+            { key: 'feed-reads', label: 'Feed reads', kind: 'read' },
+            { key: 'media-dependencies', label: 'Media dependencies', kind: 'dependency' },
+          ],
+          memberAccount: { state: 'unavailable', label: 'View account', reason: 'This recipe has no member account surface yet.' },
+          memberMessaging: { state: 'deferred', reason: 'Direct member messaging is reserved for a later version.' },
+          sectionStates: { support: 'not_applicable' },
         },
         setupChecklist: [
           { key: 'add-loop-description', label: 'Add a loop description', hint: 'Tell members what kind of media belongs here.', intent: 'DISCOVERY_LOOP_EDIT_DESCRIPTION', phase: '3' },
@@ -779,10 +992,10 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
           resources: true,
           recipe: true,
           owner: true,
-          moderation: true,
-          support: true,
-          stats: true,
-          design: true,
+          moderation: false,
+          support: false,
+          stats: false,
+          design: false,
           setup: true,
           verse: true,
           diagnostics: true,
@@ -791,6 +1004,26 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
           chat: false,
           gathering: false,
           discovery: false,
+          countableEntities: [
+            { key: 'entries', singularLabel: 'Entry', pluralLabel: 'Entries' },
+            { key: 'sections', singularLabel: 'Section', pluralLabel: 'Sections' },
+            { key: 'sources', singularLabel: 'Source', pluralLabel: 'Sources' },
+          ],
+          attachmentScopes: [
+            { key: 'verse', label: 'Attach Verse', scopeType: 'verse', target: { kind: 'none' }, transport: 'resource_link' },
+          ],
+          operationalControls: [
+            { key: 'publishing', label: 'Publishing controls', commandIds: ['collection-atlas:new-entry'] },
+            { key: 'organization', label: 'Organization controls', commandIds: ['collection-atlas:manage-sections'] },
+          ],
+          healthSignals: [
+            { key: 'entry-writes', label: 'Entry writes', kind: 'write' },
+            { key: 'source-reads', label: 'Source reads', kind: 'read' },
+            { key: 'source-dependencies', label: 'Source dependencies', kind: 'dependency' },
+          ],
+          memberAccount: { state: 'unavailable', label: 'View account', reason: 'This recipe has no member account surface yet.' },
+          memberMessaging: { state: 'deferred', reason: 'Direct member messaging is reserved for a later version.' },
+          sectionStates: { support: 'not_applicable' },
         },
         setupChecklist: [
           { key: 'add-atlas-description', label: 'Add an atlas description', hint: 'Describe what this atlas collects and why.', intent: 'COLLECTION_ATLAS_EDIT_DESCRIPTION', phase: '3' },
@@ -927,6 +1160,579 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
         label: 'Room Network (Channel Hub)',
         userFacingName: 'Room Network',
         defaultStarter: 'topic_network',
+        commandPanelCapabilities: {
+          navigation: true,
+          communication: true,
+          resources: true,
+          recipe: true,
+          owner: true,
+          moderation: true,
+          support: false,
+          stats: true,
+          design: true,
+          setup: true,
+          verse: true,
+          diagnostics: true,
+          countableEntities: [
+            { key: 'rooms', singularLabel: 'Room', pluralLabel: 'Rooms' },
+            { key: 'channels', singularLabel: 'Channel', pluralLabel: 'Channels' },
+            { key: 'messages', singularLabel: 'Message', pluralLabel: 'Messages' },
+          ],
+          attachmentScopes: [
+            { key: 'verse', label: 'Attach Verse', scopeType: 'verse', target: { kind: 'none' }, transport: 'resource_link' },
+            { key: 'current-channel', label: 'Attach Current Channel', scopeType: 'channel', target: { kind: 'route', path: 'activeChannelId' }, transport: 'resource_link' },
+          ],
+          // SHEET ELIMINATION — the sources this recipe's control surfaces
+          // resolve against. Declared here, beside the controls that use them,
+          // because the panel must never learn what a source is named for: it
+          // walks the declared path out of a bag it already holds.
+          optionSources: [
+            { key: 'rooms', label: 'Room', from: 'verseRooms', valuePath: 'id', labelPath: 'name', emptyReason: 'This Verse has no rooms yet.' },
+            { key: 'pins', label: 'Pin', from: 'recipeState', path: 'pins', valuePath: 'id', labelPath: 'title', emptyReason: 'Nothing pinned in this channel yet.' },
+            { key: 'access-requests', label: 'Request', from: 'recipeState', path: 'access_requests', valuePath: 'id', labelPath: 'note', emptyReason: 'No access requests yet.' },
+            AUDIT_HISTORY_SOURCE,
+            {
+              key: 'restricted-channels',
+              label: 'Restricted channel',
+              from: 'request',
+              endpoint: '/verses/{verseId}/channels/restricted',
+              path: 'channels',
+              valuePath: 'id',
+              labelPath: 'label',
+              emptyReason: 'No restricted channels found.',
+            },
+            {
+              key: 'moderation-queue',
+              label: 'Report',
+              from: 'request',
+              endpoint: '/verses/{verseId}/moderation/reports',
+              path: 'reports',
+              valuePath: 'id',
+              labelPath: 'reason',
+              query: ['status'],
+              emptyReason: 'No reports for this filter.',
+            },
+          ],
+          operationalControls: [
+            {
+              key: 'rooms',
+              label: 'Room and channel controls',
+              commandIds: ['owner:create-room', 'owner:edit-room', 'owner:create-channel', 'owner:edit-channel'],
+              surfaces: [
+                // SHEET ELIMINATION #3 — `createChatroom`.
+                {
+                  commandId: 'owner:create-room',
+                  kind: 'form',
+                  submitLabel: 'Create room',
+                  busyLabel: 'Creating…',
+                  fields: [
+                    { key: 'name', type: 'text', label: 'Name', maxLength: 40, placeholder: 'general', required: true, autoFocus: true },
+                    { key: 'topic', type: 'text', label: 'Topic', maxLength: 200, placeholder: "What's this room for?" },
+                    { key: 'isPrivate', type: 'toggle', label: 'Private (invite-only)' },
+                  ],
+                  submit: {
+                    via: 'request',
+                    method: 'POST',
+                    endpoint: '/verses/{verseId}/rooms',
+                    body: {
+                      name: { field: 'name' },
+                      topic: { field: 'topic' },
+                      is_private: { field: 'isPrivate' },
+                    },
+                    fallbackErrorMessage: 'Failed to create room',
+                  },
+                  onSuccess: { refresh: 'verseRooms', completeSetupTask: 'create-first-room', reset: true },
+                },
+                // SHEET ELIMINATION #5 — `editChatroom`. The subject is the
+                // room the dynamic row already names; Archive keeps its
+                // confirmation, which is one of the four the panel had before
+                // any of this and must not become one of the ones it lost.
+                {
+                  commandId: 'owner:edit-room',
+                  kind: 'form',
+                  submitLabel: 'Save',
+                  busyLabel: 'Saving…',
+                  subject: {
+                    source: 'rooms',
+                    seedFrom: 'command.payload.room.id',
+                    matchOn: 'id',
+                    fallbackFrom: 'route.activeRoomId',
+                    summary: 'Editing {label}',
+                    missing: 'No room selected.',
+                  },
+                  fields: [
+                    { key: 'name', type: 'text', label: 'Name', maxLength: 40, required: true, seedFrom: 'command.payload.room.name' },
+                    { key: 'topic', type: 'text', label: 'Topic', maxLength: 200, seedFrom: 'command.payload.room.topic' },
+                  ],
+                  submit: {
+                    via: 'request',
+                    method: 'PATCH',
+                    endpoint: '/verses/{verseId}/rooms/{subjectId}',
+                    body: { name: { field: 'name' }, topic: { field: 'topic' } },
+                    fallbackErrorMessage: 'Failed to update room',
+                  },
+                  onSuccess: { refresh: 'verseRooms' },
+                  actions: [{
+                    key: 'archive',
+                    label: 'Archive',
+                    tone: 'danger',
+                    confirm: 'room.archive',
+                    submit: {
+                      via: 'request',
+                      method: 'DELETE',
+                      endpoint: '/verses/{verseId}/rooms/{subjectId}',
+                      fallbackErrorMessage: 'Failed to archive room',
+                    },
+                  }],
+                },
+                // SHEET ELIMINATION #4 — `createChannel`, the worked example.
+                {
+                  commandId: 'owner:create-channel',
+                  kind: 'form',
+                  submitLabel: 'Create channel',
+                  busyLabel: 'Creating…',
+                  subject: {
+                    source: 'rooms',
+                    seedFrom: 'command.payload.chatroomSlug',
+                    matchOn: 'name',
+                    fallbackFrom: 'route.activeRoomId',
+                    summary: 'In room: {label}',
+                    missing: 'Pick a room first — channels live inside rooms.',
+                  },
+                  fields: [
+                    { key: 'name', type: 'text', label: 'Name', maxLength: 40, placeholder: 'general', autoFocus: true, seedFrom: 'command.payload.seed.name' },
+                    {
+                      key: 'slug', type: 'text', label: 'Slug', maxLength: 40, placeholder: 'general',
+                      format: 'slug', deriveFrom: 'name', seedFrom: 'command.payload.seed.slug',
+                      invalidMessage: 'Slug must be lowercase, start with a letter or digit, and use only a–z 0–9 _ -',
+                    },
+                    { key: 'topic', type: 'text', label: 'Topic', maxLength: 200, nullWhenEmpty: true, seedFrom: 'command.payload.seed.topic' },
+                    {
+                      key: 'kind', type: 'choice', label: 'Kind', default: 'text', seedFrom: 'command.payload.seed.kind',
+                      options: [
+                        { value: 'text', label: 'text' },
+                        { value: 'announcements', label: 'announcements' },
+                        { value: 'rules', label: 'rules' },
+                        { value: 'media', label: 'media' },
+                      ],
+                    },
+                    {
+                      key: 'writePolicy', type: 'choice', label: 'Who can post', default: 'members',
+                      options: [
+                        { value: 'members', label: 'members' },
+                        { value: 'mod', label: 'mods only' },
+                        { value: 'owner', label: 'owner only' },
+                      ],
+                    },
+                    {
+                      key: 'readPolicy', type: 'choice', label: 'Who can read', default: 'members',
+                      options: [
+                        { value: 'members', label: 'members' },
+                        { value: 'mod', label: 'mods only' },
+                        { value: 'owner', label: 'owner only' },
+                      ],
+                    },
+                    {
+                      key: 'postingMode', type: 'choice', label: 'Posting mode', default: 'free',
+                      options: [
+                        { value: 'free', label: 'free' },
+                        { value: 'slow', label: 'slow' },
+                        { value: 'announcements', label: 'announcements' },
+                      ],
+                    },
+                  ],
+                  submit: {
+                    via: 'request',
+                    method: 'POST',
+                    endpoint: '/verses/{verseId}/rooms/{subjectId}/channels',
+                    enabledWhenAnyPresent: ['name', 'slug'],
+                    body: {
+                      slug: { field: 'slug' },
+                      name: { field: 'name', fallbackField: 'slug' },
+                      kind: { field: 'kind' },
+                      topic: { field: 'topic' },
+                      write_policy: { field: 'writePolicy' },
+                      read_policy: { field: 'readPolicy' },
+                      posting_mode: { field: 'postingMode' },
+                    },
+                    errorMessages: { CHANNEL_SLUG_TAKEN: 'A channel with that slug already exists.' },
+                    fallbackErrorMessage: 'Failed to create channel',
+                  },
+                  onSuccess: { refresh: 'verseRooms', completeSetupTask: 'create-first-channel', reset: true },
+                },
+                // SHEET ELIMINATION #6 — `editChannel`. The row is dynamic and
+                // carries the whole channel, so the subject is the payload's own
+                // id rather than a lookup.
+                {
+                  commandId: 'owner:edit-channel',
+                  kind: 'form',
+                  submitLabel: 'Save',
+                  busyLabel: 'Saving…',
+                  fields: [
+                    { key: 'name', type: 'text', label: 'Name', maxLength: 40, seedFrom: 'command.payload.channel.name' },
+                    { key: 'topic', type: 'text', label: 'Topic', maxLength: 200, nullWhenEmpty: true, seedFrom: 'command.payload.channel.topic' },
+                    {
+                      key: 'writePolicy', type: 'choice', label: 'Who can post', default: 'members',
+                      seedFrom: 'command.payload.channel.write_policy',
+                      options: [
+                        { value: 'members', label: 'members' },
+                        { value: 'mod', label: 'mods only' },
+                        { value: 'owner', label: 'owner only' },
+                      ],
+                    },
+                    {
+                      key: 'readPolicy', type: 'choice', label: 'Who can read', default: 'members',
+                      seedFrom: 'command.payload.channel.read_policy',
+                      options: [
+                        { value: 'members', label: 'members' },
+                        { value: 'mod', label: 'mods only' },
+                        { value: 'owner', label: 'owner only' },
+                      ],
+                    },
+                    {
+                      key: 'postingMode', type: 'choice', label: 'Posting mode', default: 'free',
+                      seedFrom: 'command.payload.channel.posting_mode',
+                      options: [
+                        { value: 'free', label: 'free' },
+                        { value: 'slow', label: 'slow' },
+                        { value: 'announcements', label: 'announcements' },
+                      ],
+                    },
+                  ],
+                  submit: {
+                    via: 'request',
+                    method: 'PATCH',
+                    endpoint: '/verses/{verseId}/channels/{channelId}',
+                    pathParams: { channelId: { seedFrom: 'command.payload.channel.id' } },
+                    body: {
+                      name: { field: 'name' },
+                      topic: { field: 'topic' },
+                      write_policy: { field: 'writePolicy' },
+                      read_policy: { field: 'readPolicy' },
+                      posting_mode: { field: 'postingMode' },
+                    },
+                    fallbackErrorMessage: 'Failed to update channel',
+                  },
+                  onSuccess: { refresh: 'verseRooms' },
+                  actions: [{
+                    key: 'archive',
+                    label: 'Archive channel',
+                    tone: 'danger',
+                    confirm: 'channel.archive',
+                    submit: {
+                      via: 'request',
+                      method: 'DELETE',
+                      endpoint: '/verses/{verseId}/channels/{channelId}',
+                      pathParams: { channelId: { seedFrom: 'command.payload.channel.id' } },
+                      fallbackErrorMessage: 'Failed to archive channel',
+                    },
+                  }],
+                },
+              ],
+            },
+            // SHEET ELIMINATION #2 — invite renders in `members` here exactly
+            // as it does in the other two recipes that declare it. The command
+            // has always carried `section: members`; leaving it under Recipe
+            // Controls in one recipe and Members in the others would make the
+            // panel's shape depend on the recipe, which is the one thing the
+            // organizing principle forbids.
+            { key: 'access', label: 'Access controls', section: 'members', commandIds: ['comms:invite'], surfaces: [INVITE_SURFACE] },
+            {
+              key: 'access-requests',
+              label: 'Access requests',
+              commandIds: ['owner:access-requests'],
+              // SHEET ELIMINATION #9 — `accessRequests`.
+              surfaces: [
+                {
+                  commandId: 'owner:access-requests',
+                  kind: 'queue',
+                  description: 'This queue records requests; it cannot grant access. To let someone in, send an Invite or change the channel’s visibility. Dismissing a request only clears it from this list.',
+                  rows: { source: 'access-requests', idPath: 'id', emptyMessage: 'No access requests yet.' },
+                  rowActions: [{
+                    key: 'dismiss',
+                    label: 'Dismiss request',
+                    tone: 'secondary',
+                    visibleWhen: { rowPath: 'status', equals: 'pending' },
+                    submit: { via: 'intent', intent: 'DENY_ACCESS_REQUEST', payload: { requestId: { seedFrom: 'row.id' }, channelId: { seedFrom: 'row.channel_id' } } },
+                  }],
+                },
+              ],
+            },
+            // SHEET ELIMINATION #1 — `requestAccess`. Rendered in the section
+            // the row already lives in; a migration relocates the surface, not
+            // the row and not the write. Same route, same 240-character note,
+            // same terminal message the sheet showed on success.
+            {
+              key: 'member-access',
+              label: 'Channel access',
+              section: 'members',
+              commandIds: ['comms:request-access'],
+              surfaces: [{
+                commandId: 'comms:request-access',
+                kind: 'form',
+                submitLabel: 'Send request',
+                busyLabel: 'Sending…',
+                fields: [
+                  { key: 'note', type: 'longtext', label: 'Note for the owner (optional)', maxLength: 240, rows: 3, placeholder: 'Why you want access…' },
+                ],
+                submit: {
+                  via: 'request',
+                  method: 'POST',
+                  endpoint: '/verses/{verseId}/channels/{channelId}/accessRequests',
+                  pathParams: { channelId: { seedFrom: 'command.payload.channelId' } },
+                  body: { note: { field: 'note' } },
+                  fallbackErrorMessage: 'Failed to send request',
+                },
+                onSuccess: {
+                  reset: true,
+                  message: "Request sent. The owner has been notified — they'll need to either invite you or change the channel's visibility before you can post here. We don't auto-grant access.",
+                },
+              }],
+            },
+            // SHEET ELIMINATION #7 — `reportTarget`, both variants.
+            {
+              key: 'reporting',
+              label: 'Report',
+              section: 'moderation',
+              commandIds: ['moderation:report-channel', 'moderation:report-verse'],
+              surfaces: [
+                reportSurface('moderation:report-channel', { includeChannel: true }),
+                reportSurface('moderation:report-verse'),
+              ],
+            },
+            // SHEET ELIMINATION — `restrictedChannels`. The predicate the
+            // vocabulary could not express now lives on the server, beside the
+            // policy authority that defines it, so this is an ordinary read.
+            {
+              key: 'restricted-channels',
+              label: 'Restricted channels',
+              section: 'moderation',
+              commandIds: ['moderation:restricted-channels'],
+              surfaces: [{
+                commandId: 'moderation:restricted-channels',
+                kind: 'read-list',
+                description: 'Channels whose read or write policy is narrower than the member baseline.',
+                rows: {
+                  source: 'restricted-channels',
+                  idPath: 'id',
+                  summaryPaths: [{ path: 'summary' }],
+                  emptyMessage: 'No restricted channels found.',
+                },
+              }],
+            },
+            // SHEET ELIMINATION #14 — `moderationQueue`, the awkward one, last
+            // in the order. Every action the sheet offered, every confirmation
+            // it asked for, and the H13 three-outcome result it was repaired to
+            // report — all declared.
+            //
+            // TWO THINGS THE SHEET HAD ARE NOT HERE, and both are deliberate:
+            // "View post" and "View account" emitted intents that CLOSED the
+            // panel to open another overlay. In-panel they would be a handoff
+            // out of the surface this phase exists to keep people in, and both
+            // targets are reachable from the Verse itself. They are recorded as
+            // a scope reduction in the report rather than silently dropped.
+            {
+              key: 'moderation-review',
+              label: 'Moderation queue',
+              section: 'moderation',
+              commandIds: ['moderation:queue'],
+              surfaces: [{
+                commandId: 'moderation:queue',
+                kind: 'queue',
+                description: 'Reports filed in this Verse. Resolving one that names a resource can also remove it.',
+                fields: [{
+                  key: 'statusFilter',
+                  type: 'choice',
+                  label: 'Status',
+                  default: 'open',
+                  options: [
+                    { value: 'open', label: 'Open' },
+                    { value: 'reviewing', label: 'Reviewing' },
+                    { value: 'escalated', label: 'Escalated' },
+                    { value: 'resolved', label: 'Resolved' },
+                    { value: 'dismissed', label: 'Dismissed' },
+                    { value: 'all', label: 'All' },
+                  ],
+                }],
+                rows: {
+                  source: 'moderation-queue',
+                  idPath: 'id',
+                  query: { status: { field: 'statusFilter' } },
+                  summaryPaths: [
+                    { path: 'target_type', label: 'target' },
+                    { path: 'status', label: 'status' },
+                    { path: 'severity', label: 'severity' },
+                    { path: 'channel_id', label: 'channel' },
+                    { path: 'reported_user_id', label: 'user' },
+                    { path: 'details' },
+                  ],
+                  emptyMessage: 'No reports for this filter.',
+                },
+                rowActions: [
+                  {
+                    key: 'mark-reviewing',
+                    label: 'Mark reviewing',
+                    tone: 'secondary',
+                    visibleWhen: { rowPath: 'status', equals: 'open' },
+                    submit: {
+                      via: 'request', method: 'PATCH',
+                      endpoint: '/verses/{verseId}/moderation/reports/{rowId}',
+                      body: { status: { value: 'reviewing' } },
+                      fallbackErrorMessage: 'Action failed',
+                    },
+                  },
+                  {
+                    key: 'dismiss',
+                    label: 'Dismiss',
+                    tone: 'secondary',
+                    confirm: 'moderation.dismiss',
+                    visibleWhen: { rowPath: 'status', equals: 'open' },
+                    submit: {
+                      via: 'request', method: 'PATCH',
+                      endpoint: '/verses/{verseId}/moderation/reports/{rowId}',
+                      body: { status: { value: 'dismissed' } },
+                      fallbackErrorMessage: 'Action failed',
+                    },
+                  },
+                  {
+                    key: 'escalate',
+                    label: 'Escalate',
+                    tone: 'secondary',
+                    visibleWhen: { rowPath: 'status', equals: 'open' },
+                    submit: {
+                      via: 'request', method: 'PATCH',
+                      endpoint: '/verses/{verseId}/moderation/reports/{rowId}',
+                      body: { status: { value: 'escalated' } },
+                      fallbackErrorMessage: 'Action failed',
+                    },
+                  },
+                  {
+                    key: 'resolve',
+                    label: 'Resolve',
+                    tone: 'primary',
+                    confirm: 'moderation.resolve',
+                    visibleWhen: { rowPath: 'status', equals: 'open' },
+                    submit: {
+                      via: 'request', method: 'PATCH',
+                      endpoint: '/verses/{verseId}/moderation/reports/{rowId}',
+                      body: { status: { value: 'resolved' } },
+                      fallbackErrorMessage: 'Action failed',
+                    },
+                  },
+                  {
+                    key: 'resolve-remove-resource',
+                    label: 'Resolve & remove resource',
+                    tone: 'danger',
+                    confirm: 'moderation.remove_target',
+                    visibleWhen: { rowPath: 'target_type', equals: 'resource' },
+                    submit: {
+                      via: 'request', method: 'PATCH',
+                      endpoint: '/verses/{verseId}/moderation/reports/{rowId}',
+                      body: { status: { value: 'resolved' }, resolution_action: { value: 'remove_target' } },
+                      partial: {
+                        responsePath: 'resourceModeration.ok',
+                        expected: true,
+                        message: 'The report was resolved, but the reported resource could NOT be removed — it is still live. Remove it from the Resources library, or retry.',
+                        absentMessage: "The report was resolved, but this Verse's backend did not confirm what happened to the reported resource. Check the Resources library.",
+                      },
+                      fallbackErrorMessage: 'Action failed',
+                    },
+                  },
+                  {
+                    key: 'restore-resource',
+                    label: 'Restore resource',
+                    tone: 'secondary',
+                    confirm: 'moderation.restore_target',
+                    visibleWhen: { rowPath: 'status', equals: 'resolved' },
+                    submit: {
+                      via: 'request', method: 'PATCH',
+                      endpoint: '/verses/{verseId}/moderation/reports/{rowId}',
+                      body: { resolution_action: { value: 'restore_target' } },
+                      partial: {
+                        responsePath: 'resourceModeration.ok',
+                        expected: true,
+                        message: 'The report was updated, but the reported resource could not be restored.',
+                        absentMessage: "The report was updated, but this Verse's backend did not confirm what happened to the reported resource.",
+                      },
+                      fallbackErrorMessage: 'Action failed',
+                    },
+                  },
+                ],
+              }],
+            },
+            // SHEET ELIMINATION #8 — `pinnedPanel`. Read for members, one
+            // owner action per row; the write is the same intent the sheet
+            // emitted.
+            {
+              key: 'pinned',
+              label: 'Pinned',
+              section: 'overview',
+              commandIds: ['nav:open-rules'],
+              surfaces: [{
+                commandId: 'nav:open-rules',
+                kind: 'queue',
+                rows: { source: 'pins', idPath: 'id', emptyMessage: 'Nothing pinned in this channel yet.' },
+                rowActions: [{
+                  key: 'unpin',
+                  label: 'Unpin',
+                  tone: 'secondary',
+                  submit: { via: 'intent', intent: 'UNPIN_MESSAGE', payload: { pinId: { seedFrom: 'row.id' } } },
+                }],
+              }],
+            },
+            // SHEET ELIMINATION #10 — `auditHistory`.
+            {
+              key: 'audit',
+              label: 'Audit history',
+              section: 'diagnostics',
+              commandIds: ['audit:history'],
+              surfaces: [AUDIT_HISTORY_SURFACE],
+            },
+          ],
+          healthSignals: [
+            { key: 'message-writes', label: 'Message writes', kind: 'write' },
+            { key: 'channel-reads', label: 'Channel reads', kind: 'read' },
+            { key: 'realtime-dependencies', label: 'Realtime dependencies', kind: 'dependency' },
+          ],
+          // PHASE 5c — the metric dimensions this recipe's rollups may be
+          // sliced by. Declared HERE, beside countableEntities and
+          // healthSignals, for the same reason those are: the telemetry service
+          // derives its whole vocabulary from this catalog and never branches on
+          // a recipe. Six recipes declare none and get `not_applicable`.
+          //
+          // `appliesTo` is PER METRIC rather than uniform, and the reason is not
+          // cost — it is that a uniform coordinate makes most rows false in a
+          // specific way. A per-channel `platform.members.active` is not a finer
+          // measurement; it is the same number written once per channel, with a
+          // key claiming it varies by channel. `moderation.reports.open` per
+          // channel is worse: it is not stored per channel anywhere, so the row
+          // could only be a copy or a zero, and a zero there is the
+          // absence-rendered-as-a-number defect Phase 4 spent a phase removing.
+          //
+          // Measured before choosing (5c §A5): five of this recipe's
+          // twenty-one metric keys have a source that actually varies by
+          // channel. `entity.channels.count` is excluded because per channel it
+          // is the constant 1; `health.channel-reads` because a degraded read is
+          // a property of the service, not of whichever channel a member
+          // happened to open; `activity.requests` because slicing it is the
+          // closest this design could get to slicing by person.
+          metricDimensions: [
+            {
+              key: 'channel',
+              label: 'Channel',
+              appliesTo: [
+                'entity.messages.count',
+                'platform.pins.total',
+                'platform.access_requests.total',
+                'platform.access_requests.pending',
+                'health.message-writes',
+              ],
+            },
+          ],
+          memberAccount: { state: 'available', label: 'View account', intent: 'OPEN_CHANNEL_HUB_ACCOUNT' },
+          memberMessaging: { state: 'deferred', reason: 'Direct member messaging is reserved for a later version.' },
+          sectionStates: { support: 'not_applicable' },
+        },
         // PHASE 11UX Phase 3 — Scale modes. Each entry is a posture, not
         // a different recipe. Mode affects density, suggested cluster size,
         // navigation skin defaults, and which variants fit "well". Mode is
@@ -1326,7 +2132,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
           recipe: true,
           owner: true,
           moderation: true,
-          support: true,
+          support: false,
           stats: true,
           design: true,
           setup: true,
@@ -1337,6 +2143,28 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
           chat: false,
           gathering: false,
           discovery: false,
+          countableEntities: [
+            { key: 'works', singularLabel: 'Work', pluralLabel: 'Works' },
+            { key: 'topics', singularLabel: 'Topic', pluralLabel: 'Topics' },
+          ],
+          attachmentScopes: [
+            { key: 'verse', label: 'Attach Verse', scopeType: 'verse', target: { kind: 'none' }, transport: 'resource_link' },
+          ],
+          operationalControls: [
+            { key: 'publishing', label: 'Publishing controls', commandIds: ['reader:new-work'] },
+            { key: 'identity', label: 'Archive identity', commandIds: ['reader:edit-profile', 'reader:edit-curator'] },
+            // SHEET ELIMINATION #7 — this recipe's only sheet-backed row apart
+            // from stats and design, both of which are handled elsewhere.
+            { key: 'reporting', label: 'Report', section: 'moderation', commandIds: ['reader:report-archive'], surfaces: [reportSurface('reader:report-archive')] },
+          ],
+          healthSignals: [
+            { key: 'publication-writes', label: 'Publication writes', kind: 'write' },
+            { key: 'archive-reads', label: 'Archive reads', kind: 'read' },
+            { key: 'reference-dependencies', label: 'Reference dependencies', kind: 'dependency' },
+          ],
+          memberAccount: { state: 'unavailable', label: 'View account', reason: 'This recipe has no member account surface yet.' },
+          memberMessaging: { state: 'deferred', reason: 'Direct member messaging is reserved for a later version.' },
+          sectionStates: { support: 'not_applicable' },
         },
         setupChecklist: [
           { key: 'add-archive-description', label: 'Add archive description', hint: 'Tell readers what this archive preserves or publishes.', intent: 'OPEN_READER_ARCHIVE_SETTINGS', phase: '3' },
@@ -1575,9 +2403,9 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
           resources: true,
           recipe: true,
           owner: true,
-          moderation: true,
-          support: true,
-          stats: true,
+          moderation: false,
+          support: false,
+          stats: false,
           design: true,
           setup: true,
           verse: true,
@@ -1587,6 +2415,24 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
           chat: false,
           gathering: false,
           discovery: false,
+          countableEntities: [
+            { key: 'works', singularLabel: 'Work', pluralLabel: 'Works' },
+            { key: 'series', singularLabel: 'Series', pluralLabel: 'Series' },
+          ],
+          attachmentScopes: [
+            { key: 'verse', label: 'Attach Verse', scopeType: 'verse', target: { kind: 'none' }, transport: 'resource_link' },
+          ],
+          operationalControls: [
+            { key: 'publishing', label: 'Publishing controls', commandIds: ['showcase:new-work'] },
+          ],
+          healthSignals: [
+            { key: 'publication-writes', label: 'Publication writes', kind: 'write' },
+            { key: 'gallery-reads', label: 'Gallery reads', kind: 'read' },
+            { key: 'media-dependencies', label: 'Media dependencies', kind: 'dependency' },
+          ],
+          memberAccount: { state: 'unavailable', label: 'View account', reason: 'This recipe has no member account surface yet.' },
+          memberMessaging: { state: 'deferred', reason: 'Direct member messaging is reserved for a later version.' },
+          sectionStates: { support: 'not_applicable' },
         },
         setupChecklist: [
           { key: 'add-wall-statement', label: 'Add a wall statement', hint: 'Tell visitors what this wall presents.', intent: 'SHOWCASE_EDIT_STATEMENT', phase: '3' },

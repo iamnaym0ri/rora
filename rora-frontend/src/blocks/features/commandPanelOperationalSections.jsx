@@ -1,0 +1,215 @@
+import { useMemo } from "react";
+import { CommandPanelControlSurface } from "./commandPanelControlSurface.jsx";
+
+function CommandButton({ command, onRunCommand }) {
+  if (!command) {
+    return (
+      <div className="v-command-panel-control-missing" data-value-state="unavailable">
+        Declared command is unavailable in this manifest.
+      </div>
+    );
+  }
+  return (
+    <button
+      type="button"
+      className={`v-command-panel-control-command${command.enabled ? "" : " is-disabled"}`}
+      data-command-id={command.id}
+      data-enabled={command.enabled ? "true" : "false"}
+      disabled={!command.enabled}
+      title={command.disabledReason || command.description || command.label}
+      onClick={() => { void onRunCommand?.(command); }}
+    >
+      <span>{command.label}</span>
+      <small>{command.disabledReason || command.description || "Open this control in its owning surface."}</small>
+    </button>
+  );
+}
+
+/**
+ * SHEET ELIMINATION. Renders the controls declared for ONE platform section.
+ *
+ * Two things changed and both are additive. The section is now a parameter,
+ * defaulting to `recipe`, because a control may declare which section it
+ * belongs to; and a command that carries a declared surface renders as that
+ * surface instead of as a button.
+ *
+ * The suppression is the part that matters: a commandId with a surface is
+ * removed from the button list, so no command both renders a form here and
+ * offers a row that hands off somewhere else. A command with no surface is
+ * untouched — the same `CommandButton` it has always been.
+ */
+export function CommandPanelRecipeControlsSection({
+  controls = [],
+  commands = [],
+  onRunCommand = null,
+  section = "recipe",
+  optionSources = [],
+  onSurfaceResult = null,
+  onRefresh = null,
+}) {
+  const commandById = useMemo(
+    () => new Map((Array.isArray(commands) ? commands : []).map((command) => [command.id, command])),
+    [commands],
+  );
+  const sectionControls = useMemo(
+    () => (Array.isArray(controls) ? controls : []).filter(
+      (control) => (control.section || "recipe") === section,
+    ),
+    [controls, section],
+  );
+
+  return (
+    <div className="v-command-panel-controls" data-role="command-panel-recipe-controls" data-section={section}>
+      <div className="v-command-panel-insights-note">
+        Controls are declared by this Verse&apos;s recipe. Content authoring stays in the recipe surface; these rows open or focus it.
+      </div>
+      {sectionControls.length === 0 ? (
+        <div className="v-command-panel-empty">This recipe declares no operational controls.</div>
+      ) : sectionControls.map((control) => {
+        const surfaceByCommandId = new Map(
+          (Array.isArray(control.surfaces) ? control.surfaces : []).map((surface) => [surface.commandId, surface]),
+        );
+        const buttonIds = control.commandIds.filter((commandId) => !surfaceByCommandId.has(commandId));
+        return (
+          <section key={control.key} className="v-command-panel-control-group" data-control-key={control.key}>
+            <div className="v-command-panel-insights-subhead">{control.label}</div>
+            {control.commandIds
+              .filter((commandId) => surfaceByCommandId.has(commandId))
+              .map((commandId) => (
+                <CommandPanelControlSurface
+                  // Keyed on the command, so a parent rerender does not remount
+                  // the surface and discard a half-typed form.
+                  key={`surface-${commandId}`}
+                  surface={surfaceByCommandId.get(commandId)}
+                  command={commandById.get(commandId) || null}
+                  sources={optionSources}
+                  onResult={onSurfaceResult}
+                  onRefresh={onRefresh}
+                />
+              ))}
+            {buttonIds.length > 0 && (
+              <div className="v-command-panel-control-commands">
+                {buttonIds.map((commandId) => (
+                  <CommandButton
+                    key={commandId}
+                    command={commandById.get(commandId) || null}
+                    onRunCommand={onRunCommand}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function setupTasks(rawPayload, verseManifest) {
+  const runtime = rawPayload?.verse?.firstRunTasks;
+  if (Array.isArray(runtime) && runtime.length) return runtime;
+  const manifest = verseManifest?.recipe?.firstRunTasks;
+  return Array.isArray(manifest) ? manifest : [];
+}
+
+function completedTaskKeys(recipeState) {
+  const keys = new Set();
+  for (const row of Array.isArray(recipeState?.setup_tasks) ? recipeState.setup_tasks : []) {
+    const key = row?.task_key || row?.taskKey || row?.key;
+    if (key && (row?.completed_at != null || row?.completedAt != null || row?.done === true)) keys.add(key);
+  }
+  return keys;
+}
+
+function pinLabel(pin) {
+  return pin?.label || pin?.title || pin?.content || pin?.message || `Pin ${pin?.id || ""}`.trim();
+}
+
+export function CommandPanelSetupSection({
+  rawPayload,
+  verseManifest,
+  recipeState,
+  commands = [],
+  onRunCommand = null,
+}) {
+  const tasks = useMemo(() => setupTasks(rawPayload, verseManifest), [rawPayload, verseManifest]);
+  const done = useMemo(() => completedTaskKeys(recipeState), [recipeState]);
+  const commandByIntent = useMemo(
+    () => new Map((Array.isArray(commands) ? commands : []).map((command) => [command.intent, command])),
+    [commands],
+  );
+  const setupCommands = useMemo(
+    () => (Array.isArray(commands) ? commands : []).filter((command) => command.group === "setup"),
+    [commands],
+  );
+  const inviteCommand = useMemo(
+    () => (Array.isArray(commands) ? commands : []).find((command) => {
+      const text = `${command?.id || ""} ${command?.intent || ""} ${command?.label || ""}`.toLowerCase();
+      return text.includes("invite") && command?.enabled;
+    }) || null,
+    [commands],
+  );
+  const pins = Array.isArray(recipeState?.pins) ? recipeState.pins : [];
+
+  return (
+    <div className="v-command-panel-setup" data-role="command-panel-setup">
+      <section className="v-command-panel-control-group">
+        <div className="v-command-panel-insights-subhead">Setup tasks</div>
+        <div className="v-command-panel-insights-note">
+          Configuration state, not telemetry. “Not done” is never inferred from an analytics read.
+        </div>
+        {tasks.length === 0 ? (
+          <div className="v-command-panel-empty">No setup tasks are declared for this Verse.</div>
+        ) : (
+          <ul className="v-command-panel-setup-tasks">
+            {tasks.map((task) => {
+              const isDone = task?.done === true || done.has(task?.key);
+              const taskCommand = commandByIntent.get(task?.intent) || null;
+              return (
+                <li key={task.key} data-task-state={isDone ? "done" : "not_done"}>
+                  <span className={`v-command-panel-setup-state is-${isDone ? "done" : "pending"}`}>
+                    {isDone ? "Done" : "Not done"}
+                  </span>
+                  <span className="v-command-panel-setup-task-copy">
+                    <strong>{task.label || task.title || task.key}</strong>
+                    {task.hint && <small>{task.hint}</small>}
+                  </span>
+                  {!isDone && taskCommand && (
+                    <button type="button" onClick={() => { void onRunCommand?.(taskCommand); }}>Open</button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {setupCommands.map((command) => (
+          <CommandButton key={command.id} command={command} onRunCommand={onRunCommand} />
+        ))}
+      </section>
+
+      <section className="v-command-panel-control-group" data-role="command-panel-setup-pins">
+        <div className="v-command-panel-insights-subhead">Pins</div>
+        <div className="v-command-panel-insights-note">Loaded placement records; these are not telemetry totals.</div>
+        {pins.length === 0 ? (
+          <div className="v-command-panel-empty">No pin records are loaded for the current context.</div>
+        ) : (
+          <ul className="v-command-panel-setup-list">
+            {pins.map((pin) => <li key={pin.id || `${pin.channel_id}:${pinLabel(pin)}`}>{pinLabel(pin)}</li>)}
+          </ul>
+        )}
+      </section>
+
+      <section className="v-command-panel-control-group" data-role="command-panel-setup-invites">
+        <div className="v-command-panel-insights-subhead">Invites</div>
+        {inviteCommand ? (
+          <CommandButton command={inviteCommand} onRunCommand={onRunCommand} />
+        ) : (
+          <div className="v-command-panel-insights-note">
+            No invite control is declared for this actor. Active-invite listing is not available from the current contract.
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+

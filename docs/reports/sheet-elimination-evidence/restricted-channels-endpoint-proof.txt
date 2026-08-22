@@ -1,0 +1,36 @@
+GET /verses/:id/channels/restricted — live proof, 2026-08-21
+============================================================
+Backend: local node server.js against production DATABASE_URL.
+
+THE DEFECT THIS REPLACES
+  RestrictedChannelsSheet filtered on  read_policy !== 'public' || write_policy !== 'public'
+  The live CHECK on both columns is    members | mod | owner      (VERSE_CHANNEL_POLICY_VALUES)
+  There is no 'public'. Measured distribution over all 125 channels:
+      read=members  write=members  n=76
+      read=members  write=owner    n=47
+      read=mod      write=mod      n=2
+  The sheet's predicate matches 125 of 125 — it listed EVERY channel under the
+  heading "Channels with non-public read or write policies".
+  The policy-vocabulary predicate (narrower than the `members` baseline) matches 49.
+
+AUTHORIZATION — unchanged from the sheet (owner only), via the shared resolveAccess
+  unauthenticated                     -> HTTP 401 {"message":"Unauthorized","code":"unauthorized"}
+  authenticated non-member (verse 218) -> HTTP 403 "Not a member of this verse"
+  owner                                -> HTTP 200
+
+CORRECTNESS — 29/29 owned verses returned exactly the DB-expected restricted set
+  verse 151: got 3, expected 3   MATCH
+  verse 152: got 3, expected 3   MATCH
+  verse 153: got 4, expected 4   MATCH
+  verse 154: got 3, expected 3   MATCH
+  verse 158: got 3, expected 3   MATCH
+  verse 209: got 3, expected 3   MATCH
+  verse 210: got 3, expected 3   MATCH
+  verse 211: got 3, expected 3   MATCH
+  verse 236: got 3, expected 3   MATCH
+  (remaining 20 owned verses have 0 restricted channels; each returned 0)
+
+  sample row: {"id":32,"label":"#start-here","room_id":29,
+               "read_policy":"members","write_policy":"owner",
+               "summary":"read members · write owner"}
+  baseline reported in the response: "members"

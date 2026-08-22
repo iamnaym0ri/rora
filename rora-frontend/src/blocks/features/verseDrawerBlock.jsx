@@ -205,8 +205,8 @@ export default function VerseDrawerBlock({ ui, items }) {
   // panel / design sheet) or navigates (verse settings), so the new surface
   // supersedes the drawer. emitIntent runs synchronously, so a trailing
   // CLOSE_OVERLAY would tear the freshly-opened surface back down.
-  const openHubUtility = (intentType) => {
-    emitIntent({ type: intentType, from: "VerseDrawerBlock", payload: {} });
+  const openHubUtility = (intentType, payload = {}) => {
+    emitIntent({ type: intentType, from: "VerseDrawerBlock", payload });
   };
 
   if (!channelHubMode) {
@@ -306,7 +306,10 @@ export default function VerseDrawerBlock({ ui, items }) {
           type="button"
           className="v-drawer-utility"
           data-role="drawer-members"
-          onClick={() => openHubUtility("OPEN_MEMBER_LIST")}
+          // SHEET ELIMINATION — the member roster IS the panel's Members
+          // section now: searchable, with history and inline member controls.
+          // The read-only sheet it used to open was a strictly smaller copy.
+          onClick={() => openHubUtility("OPEN_COMMAND_PANEL", { initialSection: "members" })}
         >
           <span className="v-drawer-utility-glyph" aria-hidden="true">◉</span>
           <span className="v-drawer-utility-name">Members</span>

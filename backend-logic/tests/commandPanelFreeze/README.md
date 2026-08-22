@@ -1,0 +1,67 @@
+# Command Panel freeze — Phase 0a
+
+The baseline that makes Phase 0 provable.
+
+Phase 0 replaces the Command Panel's execution seam. Today a command reports
+nothing when it runs, so a command that *stops* working looks exactly like one
+that works. "We clicked around and it seemed fine" is not evidence. This is.
+
+## Run
+
+```
+node tests/commandPanelFreeze.contract.mjs      # the freeze suite — must be green
+node tests/readerCommandsContract.mjs           # Reader's command inventory
+node tests/commandPanelFreeze/regenerate.mjs    # rewrite frozen/ — DELIBERATE changes only
+```
+
+## What is derived and what is testimony
+
+| Layer | How it is produced | If the freeze fails on it |
+|---|---|---|
+| `inventory.mjs` | Executes the real providers through `getVerseCommands` | the product changed |
+| `intentSurface.mjs` | Brace-walks `verseNav`'s switch; reads the sheet registry | the product changed |
+| `destinations.mjs` | Reads the destination component's own source | the product changed |
+| `contexts.mjs` | Imports the layout catalogs, lifecycle statuses, binding states, role table | the vocabulary changed |
+| `annotations.mjs` | **Hand-written from the deep recon** | someone edited that file |
+
+Only `annotations.mjs` is testimony, and it holds only what leaves the file —
+the backend service behind an HTTP call and the authority it enforces. A backend
+refactor can invalidate it without failing this suite. That gap is named in the
+Phase 0a report §F and is the one thing here Phase 0 should not lean on.
+
+## The freeze records what IS
+
+The panel has confirmed defects. A resource attach that sends the literal string
+`"null"`, an access approval that always 409s, a roster that never refreshes:
+all frozen as they are, tagged with their ledger id in `knownDefects`.
+
+Phase 0 will change them on purpose. The diff has to show that as intended
+repair — which it cannot do if the baseline was quietly tidied first.
+
+## Regenerating is not a fix
+
+If this suite fails and the change was not intended, the change is the bug.
+Regenerating to get back to green deletes the only baseline that exists.
+
+## Phase 1 additions
+
+Two axes changed and one was added; the reasons are in
+`doc_key='command_panel_phase_1_report'` §H3.
+
+* **The role axis is re-derived.** It came from `commandNormalize.ROLE_RANK`,
+  which Phase 1 deleted. It now derives from `rora-frontend/src/commands/verseAuthority.js`
+  and deliberately keeps the SAME fourteen inputs, so the axis stays comparable
+  across the phase boundary and the diff lands in the states rather than in the
+  columns. `contexts.mjs` fails if a canonical role or a withdrawn spelling
+  leaves the axis, or if a new alias appears.
+* **`requiredRoleRank` → `requiredCapability`.** The rank model is gone, so the
+  field that recorded it is gone. A row still gated only by a `requiredRole`
+  string freezes `null` here, and that list is Phase 4's provider-conversion
+  worklist.
+* **`ownerMembershipStates` is new.** Each row's state for a canonical owner
+  whose membership row is present (`owner_active`) versus absent
+  (`owner_drifted`). This is the H17 repair as a measurement: 130 rows behave
+  identically, 66 render disabled with a reason because their backends require
+  an active membership that canonical ownership alone does not satisfy.
+  `buildContext` takes an `ownership` argument for it, and the owner sweep runs
+  separately from the role sweep so the two diffs never blur.

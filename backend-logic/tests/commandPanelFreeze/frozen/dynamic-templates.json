@@ -1,0 +1,59 @@
+{
+  "note": "Row families whose ids are built from live data. The template is frozen; the instances are not.",
+  "templates": [
+    {
+      "recipeKey": "channel_hub",
+      "family": "nav:room:<roomId>",
+      "provider": "recipe:channel_hub",
+      "group": "navigation",
+      "section": "overview",
+      "intent": "ENTER_CHAT_ROOM",
+      "payloadShape": {
+        "room": {
+          "channels": [
+            "object"
+          ],
+          "id": "number",
+          "name": "string",
+          "slug": "string",
+          "status": "string"
+        }
+      },
+      "varies": [
+        "roomId",
+        "label",
+        "payload.room"
+      ],
+      "appearsWhen": "one row per non-archived room in verseRooms",
+      "labelPattern": "Go to room:<name>"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "family": "nav:channel:<channelId>",
+      "provider": "recipe:channel_hub",
+      "group": "navigation",
+      "section": "overview",
+      "intent": "SELECT_CHANNEL",
+      "payloadShape": {
+        "channel": {
+          "id": "number",
+          "name": "string",
+          "slug": "string"
+        },
+        "channelId": "number",
+        "channelKey": "string",
+        "channelSlug": "string",
+        "chatroomSlug": "string"
+      },
+      "varies": [
+        "channelId",
+        "label",
+        "payload.channel",
+        "payload.channelKey",
+        "payload.channelSlug"
+      ],
+      "appearsWhen": "one row per channel of the active room",
+      "labelPattern": "Go to channel: #<name>"
+    }
+  ]
+}

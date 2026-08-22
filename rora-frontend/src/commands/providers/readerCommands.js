@@ -16,6 +16,7 @@
 
 import { COMMAND_SOURCE } from "../commandTypes.js";
 import { GROUP_KEYS } from "../commandGroups.js";
+import { VERSE_CAPABILITY } from "../verseAuthority.js";
 import { isLegacyRecipeDesignRetired } from "../../main/utils/channelHubDesignAuthority.js";
 
 // Archive actions handled by the active Reader Runtime Model.
@@ -39,6 +40,7 @@ export function buildCommands(ctx) {
     ...ARCHIVE("new-work"),
     enabled: true,
     requiredRole: "owner",
+    requiredCapability: VERSE_CAPABILITY.CONTENT_PUBLISH,
     source: COMMAND_SOURCE.RECIPE,
     priority: 10,
     telemetryKey: "command.reader.new_work",
@@ -65,6 +67,7 @@ export function buildCommands(ctx) {
       ...ARCHIVE("add-reference"),
       enabled: true,
       requiredRole: "mod",
+      requiredCapability: VERSE_CAPABILITY.RESOURCES_MANAGE,
       source: COMMAND_SOURCE.RECIPE,
       priority: 30,
       telemetryKey: "command.reader.add_reference",
@@ -95,6 +98,7 @@ export function buildCommands(ctx) {
     ...ARCHIVE("edit-profile"),
     enabled: true,
     requiredRole: "owner",
+    requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,
     source: COMMAND_SOURCE.RECIPE,
     priority: 60,
     telemetryKey: "command.reader.edit_profile",
@@ -108,6 +112,7 @@ export function buildCommands(ctx) {
     ...ARCHIVE("edit-curator"),
     enabled: true,
     requiredRole: "owner",
+    requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,
     source: COMMAND_SOURCE.RECIPE,
     priority: 62,
     telemetryKey: "command.reader.edit_curator",
@@ -122,6 +127,7 @@ export function buildCommands(ctx) {
       ...ARCHIVE("view-setup"),
       enabled: true,
       requiredRole: "owner",
+      requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,
       source: COMMAND_SOURCE.RECIPE,
       priority: 10,
       telemetryKey: "command.reader.view_setup",
@@ -172,6 +178,7 @@ export function buildCommands(ctx) {
       payload: { recipe: "reader" },
       enabled: true,
       requiredRole: "owner",
+      requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,
       source: COMMAND_SOURCE.RECIPE,
       priority: 10,
       telemetryKey: "command.reader.design",
@@ -186,10 +193,11 @@ export function buildCommands(ctx) {
       description: "Live analytics summary for the archive.",
       group: GROUP_KEYS.STATS,
       keywords: ["analytics", "stats", "metrics", "activity", "reads"],
-      intent: "OPEN_VERSE_STATS_SHEET",
-      payload: { feature: "verse_stats", recipe: "reader" },
+      intent: "OPEN_COMMAND_PANEL",
+      payload: { initialSection: "analytics" },
       enabled: true,
       requiredRole: "mod",
+      requiredCapability: VERSE_CAPABILITY.ANALYTICS_VIEW,
       source: COMMAND_SOURCE.RECIPE,
       priority: 10,
       telemetryKey: "command.reader.stats",

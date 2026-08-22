@@ -41,6 +41,9 @@ const PERMANENT_FAILURES = new Set([
   PROFILE_FAILURE.DENIED,
   PROFILE_FAILURE.NOT_FOUND,
   PROFILE_FAILURE.UNAUTHORIZED,
+  // H03 — permanent for this Verse, so it belongs with the permanent failures
+  // rather than with the "showing what was last loaded" transient set.
+  PROFILE_FAILURE.RECIPE_UNSUPPORTED,
 ]);
 
 // Failures that are transient. Known same-target content may stay visible, but
@@ -60,6 +63,7 @@ const NOTICE = Object.freeze({
   [PROFILE_FAILURE.OFFLINE]: { tone: "polite", word: "OFFLINE", text: "You're offline. Showing what was last loaded." },
   [PROFILE_FAILURE.RATE_LIMITED]: { tone: "polite", word: "SLOW DOWN", text: "Too many requests. Try again shortly." },
   [PROFILE_FAILURE.UNAVAILABLE]: { tone: "polite", word: "STALE", text: "Profile service is unavailable right now." },
+  [PROFILE_FAILURE.RECIPE_UNSUPPORTED]: { tone: "polite", word: "NOT HERE", text: "This kind of Verse doesn't have member account cards." },
   [PROFILE_FAILURE.FAILED]: { tone: "polite", word: "STALE", text: "Couldn't refresh this profile." },
   [PROFILE_FAILURE.MALFORMED]: { tone: "polite", word: "STALE", text: "Couldn't read this profile." },
 });

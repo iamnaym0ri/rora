@@ -1,6 +1,32 @@
 import { supabase } from "./db.js";
 import { moderateSharedContent } from "../moderationArch/moderationHooks.js";
 import { logger } from "./logger.js";
+// PHASE 5b — content lifecycle observation, on the SAME fire-and-forget seam
+// the write-time moderation hook already uses. `create_verse_post` /
+// `update_verse_post` are the canonical post writers for every recipe that
+// stores content as a post (Reader works, Showcase works, Discovery Loop media
+// posts, Collection Atlas entries), so one pair of call sites covers four
+// recipes without any of them being named here.
+import {
+  CONTENT_CHANGE,
+  CONTENT_KIND,
+  observeContentChange,
+} from "../verseArch/operationalTelemetry/contentEventEmitter.js";
+
+// A self-Verse post carries the numeric Verse id in `rora_posts.verse_id`;
+// a predefined-Verse post carries the verse TYPE there instead. Only the first
+// is Command-Panel-scoped, so only the first is observed — a predefined Verse
+// has no recipe instance and Phase 3 requires one on every event.
+function selfVerseIdFrom(...candidates) {
+  for (const candidate of candidates) {
+    if (candidate == null) continue;
+    const text = String(candidate).trim();
+    if (!/^[0-9]+$/.test(text)) continue;
+    const numeric = Number(text);
+    if (Number.isFinite(numeric) && numeric > 0) return numeric;
+  }
+  return null;
+}
 
 export async function upload(media, hashtags, tweet, type, userId) {
   const payload =
@@ -327,6 +353,18 @@ export async function createVersePost({
         verseType,
         verseId,
       }).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
+
+      observeContentChange({
+        verseId: selfVerseIdFrom(verseId, row.verse_id),
+        contentKind: CONTENT_KIND.POST,
+        contentId: String(row.id),
+        change: CONTENT_CHANGE.CREATED,
+        actorUserId: userId,
+        actorSubaccountId: verseSubaccountId,
+        hasMedia: Array.isArray(media) ? media.length > 0 : media != null,
+        visibility: visibility || row.visibility || null,
+        recipeInstanceId: row.recipe_instance_id || null,
+      });
     }
   }
 
@@ -382,6 +420,24 @@ export async function updateVersePost({
     }).catch((err) =>
       logger.error({ err, context: "moderationHook" }, "Moderation hook failed")
     );
+
+    // An update event says "this item changed; look at it again". It
+    // deliberately does NOT claim WHAT changed: `rora_posts` mutates in place
+    // with no revision history, so nothing could compute a diff without storing
+    // the previous content, and storing content is exactly what §4.1 rejected.
+    // The "posted clean, edited dirty" case is why this exists at all — a
+    // consumer that only ever saw creation is trivially defeated.
+    observeContentChange({
+      verseId: selfVerseIdFrom(verseId, row.verse_id),
+      contentKind: CONTENT_KIND.POST,
+      contentId: String(row.id),
+      change: CONTENT_CHANGE.UPDATED,
+      actorUserId: userId,
+      actorSubaccountId: row.verse_subaccount_id ?? null,
+      hasMedia: Array.isArray(media) ? media.length > 0 : media != null,
+      visibility: visibility || row.visibility || null,
+      recipeInstanceId: row.recipe_instance_id || null,
+    });
   }
 
   return data;

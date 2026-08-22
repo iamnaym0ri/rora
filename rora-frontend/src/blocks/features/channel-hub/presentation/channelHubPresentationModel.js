@@ -40,6 +40,12 @@ export function resolveStageIdentity({ wall, selectedChannelId, view, stageIdent
       kind: selected.channel.kind,
       topic: selected.channel.topic,
       postingState: selected.channel.postingState,
+      // PHASE 7.2 §5.3 — the restriction travels with the identity, because the
+      // stage mast is the surface the COMPOSER sits under. Carrying the state
+      // here and the reason somewhere else would put the two on different
+      // refresh paths.
+      postingRestriction: selected.channel.postingRestriction,
+      postingRestrictedUntil: selected.channel.postingRestrictedUntil,
       readPolicy: selected.channel.readPolicy,
     };
   }

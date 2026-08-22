@@ -11,6 +11,15 @@ import {
   COMMAND_STATUS,
 } from "./commandTypes.js";
 import { LEGACY_GROUP_LABEL_TO_KEY } from "./commandGroups.js";
+import {
+  authorize,
+  authorizeRequiredRole,
+  capabilityState,
+  denialMessage,
+  isKnownCapability,
+  resolveVerseActor,
+  CAPABILITY_STATE,
+} from "./verseAuthority.js";
 
 function isString(v) { return typeof v === "string"; }
 function nonEmpty(s) { return isString(s) && s.trim().length > 0; }
@@ -48,6 +57,12 @@ export function normalizeCommand(raw) {
     disabledReason:      isString(raw.disabledReason) && raw.disabledReason.trim() ? raw.disabledReason : null,
     visible:             raw.visible !== false,
     requiredRole:        isString(raw.requiredRole) ? raw.requiredRole.toLowerCase() : null,
+    // PHASE 1 — a row may name the capability it needs instead of a role
+    // string. `requiredCapability` is the exact gate; `requiredRole` is the
+    // legacy approximation kept for rows Phase 4 has not yet converted.
+    requiredCapability:  isString(raw.requiredCapability) && isKnownCapability(raw.requiredCapability)
+      ? raw.requiredCapability
+      : null,
     role:                isString(raw.role) ? raw.role.toLowerCase() : (isString(raw.requiredRole) ? raw.requiredRole.toLowerCase() : null),
     source:              isString(raw.source) ? raw.source : COMMAND_DEFAULTS.source,
     priority:            Number.isFinite(Number(raw.priority)) ? Number(raw.priority) : COMMAND_DEFAULTS.priority,
@@ -76,39 +91,56 @@ export function filterVisibleCommands(commands) {
   return commands.filter((cmd) => cmd && cmd.visible !== false);
 }
 
-// Permission filter — when a command declares `requiredRole`, only the
-// listed role (or higher) keeps it. The backend remains the authority for
-// the actual intent execution. Hierarchy: owner > mod > member.
-const ROLE_RANK = {
-  owner: 3,
-  admin: 3,
-  cohost: 2,
-  co_host: 2,
-  "co-host": 2,
-  host: 2,
-  steward: 2,
-  mod: 2,
-  moderator: 2,
-  member: 1,
-  guest: 0,
-  visitor: 0,
-};
+// PHASE 1 permission filter — one lookup, shared with the server.
+//
+// The eleven-key rank model this replaced is documented in
+// `verseAuthority.js`: it ranked `admin` as owner-equivalent and five spellings
+// of the co-host idea as moderator-equivalent, none of which the backend's
+// manager lists contained, which is how 35 resource rows came to be emitted
+// ENABLED for roles the server guarantees a 403 for.
+//
+// Three outcomes, and they are three different things (Phase 0a §C1):
+//   * granted                       → the row stays enabled;
+//   * denied, actor inside the Verse → the row stays VISIBLE and DISABLED with
+//     the real reason, which is the panel's own "a member can see what would be
+//     possible" idiom and the only state that educates;
+//   * denied, actor outside it      → the row is REMOVED. A visitor is not
+//     educated by a dimmed "Ban member"; rendering it publishes the Verse's
+//     operational surface to someone with no relationship to the Verse. The
+//     resource provider already did exactly this for visitors; the rule
+//     generalises it rather than inventing one.
+export function filterByRole(commands, viewerRoleOrActor) {
+  const actor = resolveActorArgument(viewerRoleOrActor);
+  const out = [];
+  for (const cmd of commands) {
+    if (!cmd) continue;
+    if (!cmd.requiredRole && !cmd.requiredCapability) { out.push(cmd); continue; }
 
-export function filterByRole(commands, viewerRole) {
-  const viewer = ROLE_RANK[String(viewerRole || "").toLowerCase()] ?? 1;
-  return commands.filter((cmd) => {
-    if (!cmd?.requiredRole) return true;
-    const needed = ROLE_RANK[cmd.requiredRole] ?? 3;
-    if (viewer >= needed) return true;
-    // Show as disabled (with reason) instead of hiding outright — parking2
-    // §3.1 says disabled commands may stay when they educate the user.
+    const decision = cmd.requiredCapability
+      ? authorize(actor, cmd.requiredCapability)
+      : authorizeRequiredRole(actor, cmd.requiredRole);
+    if (decision.allowed) { out.push(cmd); continue; }
+
+    const state = cmd.requiredCapability
+      ? capabilityState(actor, cmd.requiredCapability)
+      : (actor.isInsider ? CAPABILITY_STATE.DISABLED : CAPABILITY_STATE.ABSENT);
+    if (state === CAPABILITY_STATE.ABSENT) continue;
+
     cmd.enabled = false;
     cmd.status  = COMMAND_STATUS.DISABLED;
-    if (!cmd.disabledReason) {
-      cmd.disabledReason = cmd.requiredRole === "owner" ? "Owner only." : `${cmd.requiredRole} only.`;
-    }
-    return true;
-  });
+    if (!cmd.disabledReason) cmd.disabledReason = denialMessage(decision) || "Not available for your role.";
+    out.push(cmd);
+  }
+  return out;
+}
+
+// Accepts the resolved actor, or — for callers Phase 1 has not reached — a bare
+// role string, which is resolved through the same module so there is still only
+// one place role meaning is decided.
+export function resolveActorArgument(input) {
+  if (input && typeof input === "object" && typeof input.role === "string" && "isInsider" in input) return input;
+  if (input && typeof input === "object") return resolveVerseActor(input);
+  return resolveVerseActor({ role: input == null || input === "" ? null : input });
 }
 
 // Capability filter — when the manifest disables a capability family the

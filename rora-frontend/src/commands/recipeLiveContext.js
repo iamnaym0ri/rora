@@ -341,7 +341,7 @@ export function buildRecipeStatsRows(liveContext) {
       { key: "ritual.live", label: "Live ritual", value: yesNo(liveContext.liveRitual?.exists), available: liveContext.liveRitual?.available !== false },
       { key: "ritual.responses", label: "Ritual responses", value: asNumber(liveContext.analytics?.ritualResponseCount ?? liveContext.prompt?.responseCount, 0), available: liveContext.prompt?.available !== false || liveContext.liveRitual?.available !== false },
       { key: "ritual.responders", label: "Ritual responders", value: asNumber(liveContext.analytics?.ritualResponderCount ?? liveContext.prompt?.responderCount, 0), available: liveContext.prompt?.available !== false || liveContext.liveRitual?.available !== false },
-      { key: "ritual.closed", label: "Closed rituals", value: asNumber(liveContext.analytics?.closedRitualCount, 0), available: liveContext.analyticsAvailability?.openHours !== false },
+      { key: "ritual.closed", label: "Closed rituals", value: asNumber(liveContext.analytics?.closedRitualCount, 0), available: liveContext.analyticsAvailability?.default !== false && liveContext.analyticsAvailability?.openHours !== false },
       { key: "archive.count", label: "Archive count", value: asNumber(liveContext.archive?.count, 0), available: liveContext.archive?.available !== false },
       { key: "streak.state", label: "Streak/rhythm", value: liveContext.streak?.exists ? `${liveContext.streak.current || 0} · ${liveContext.streak.state || "active"}` : "no participation yet", available: liveContext.streak?.available !== false },
       { key: "featured.exists", label: "Featured response", value: liveContext.featuredResponse?.exists ? "present" : "none", available: liveContext.featuredResponse?.available !== false },

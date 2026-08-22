@@ -3466,18 +3466,19 @@ export async function incrementInviteUseCount(inviteId, maxUses) {
   throw contentionError;
 }
 
-export async function upsertMembership(verseId, userId, role) {
-  const { data, error } = await supabase
-    .from("verse_memberships")
-    .upsert(
-      { verse_id: verseId, user_id: userId, role, status: "active" },
-      { onConflict: "verse_id,user_id" }
-    )
-    .select()
-    .single();
-  if (error) throw error;
-  return data;
-}
+// COMMAND PANEL V2 — Phase 7.2 §5.1 (7.1 §F4 L5). `upsertMembership` WAS HERE
+// AND IS DELETED.
+//
+// Zero callers, and it upserted `status: "active"` on conflict — so the first
+// caller it ever gained on the join path would have silently REACTIVATED A
+// BANNED MEMBERSHIP, while the real join path explicitly raises for exactly
+// that case. A latent trap sitting next to a correct implementation, where the
+// next person to need "add a member" would plausibly reach for the shorter one.
+//
+// Deleting it costs nothing measurable — the census before removal was zero
+// references anywhere in the repository, tests included — and it is the only
+// repair that cannot rot. A comment warning about it would have been one more
+// thing to read and not the thing that stops it.
 
 export async function revokeInvite(inviteId) {
   const { data, error } = await supabase
@@ -3994,13 +3995,72 @@ export async function getVerseChatMessageById({ messageId }) {
 // Channel-row patch helper + setup-task + read-marker upserts. All three
 // land alongside migration 20260510000064_channel_hub_v2_recipe.sql.
 
+// COMMAND PANEL V2 — Phase 7.2 §5.2 (7.1 §F4 L7). THE CHANNEL POLICY ALLOWLIST.
+//
+// ─── WHAT THE BRIEF SAID, AND WHAT THE DATABASE ACTUALLY DOES ───────────────
+//
+// §5.2 says an owner PATCHing `write_policy: "everyone"` "silently makes the
+// channel owner-only", because `patchVerseChannel` wrote `String(writePolicy)`
+// with no allowlist and `channelPolicyAllows` returns false for anything it
+// does not recognise.
+//
+// MEASURED LIVE, THAT IS NOT WHAT HAPPENS. `verse_chat_channels` already
+// carries three CHECK constraints — `write_policy_chk`, `read_policy_chk` and
+// `posting_mode_chk` — so `"everyone"` is REFUSED by the database with 23514.
+// The row never changes. What the owner gets is
+// `patchVerseChannelHandler`'s catch-all: HTTP 500, "Failed to update channel",
+// naming no field.
+//
+// So the defect is real and it is a DIFFERENT defect: a client mistake
+// presenting as a server error, with nothing to tell the client which of six
+// fields was wrong. The repair is the same allowlist either way, and it is
+// worth more now, not less.
+//
+// ─── WHY IT THROWS RATHER THAN DROPPING THE FIELD ──────────────────────────
+//
+// Silently ignoring an unrecognised value would be the brief's own complaint in
+// a new place: the PATCH would return 200 with the old policy and the owner
+// would believe they had changed it. A typed refusal is the only outcome that
+// tells the truth, and `patchVerseChannelHandler` maps it to a 400 that names
+// the field.
+//
+// ─── AND THE FAILURE STAYS CLOSED ──────────────────────────────────────────
+//
+// `channelPolicyAllows` is deliberately UNCHANGED. It still returns false for
+// anything it does not recognise, so a value that reaches storage some other
+// way — a direct write, a future migration, drift — still denies rather than
+// permits. The allowlist is the gate at the door; fail-closed is the floor
+// under it, and this repair adds the first without removing the second.
+//
+// The vocabularies are the exact live CHECK bodies, measured on 2026-08-21.
+export const VERSE_CHANNEL_POLICY_VALUES = Object.freeze({
+  write_policy: Object.freeze(["members", "mod", "owner"]),
+  read_policy: Object.freeze(["members", "mod", "owner"]),
+  posting_mode: Object.freeze(["free", "announcements"]),
+});
+
+export const VERSE_CHANNEL_POLICY_INVALID = "VERSE_CHANNEL_POLICY_INVALID";
+
+function assertChannelPolicyValue(column, value) {
+  const allowed = VERSE_CHANNEL_POLICY_VALUES[column];
+  const normalized = String(value).trim().toLowerCase();
+  if (allowed.includes(normalized)) return normalized;
+  const error = new Error(
+    `Invalid ${column}: expected one of ${allowed.join(", ")}`,
+  );
+  error.code = VERSE_CHANNEL_POLICY_INVALID;
+  error.field = column;
+  error.allowed = allowed;
+  throw error;
+}
+
 export async function patchVerseChannel({ channelId, name, topic, writePolicy, readPolicy, postingMode, sortIndex }) {
   const patch = {};
   if (typeof name === "string")        patch.name         = name.trim().slice(0, 40);
   if (typeof topic === "string")       patch.topic        = topic.slice(0, 200);
-  if (writePolicy)                     patch.write_policy = String(writePolicy);
-  if (readPolicy)                      patch.read_policy  = String(readPolicy);
-  if (postingMode)                     patch.posting_mode = String(postingMode);
+  if (writePolicy)                     patch.write_policy = assertChannelPolicyValue("write_policy", writePolicy);
+  if (readPolicy)                      patch.read_policy  = assertChannelPolicyValue("read_policy", readPolicy);
+  if (postingMode)                     patch.posting_mode = assertChannelPolicyValue("posting_mode", postingMode);
   if (Number.isFinite(sortIndex))      patch.sort_index   = Number(sortIndex);
   if (!Object.keys(patch).length) {
     return await getVerseChannelById({ channelId });
@@ -4257,15 +4317,47 @@ export async function archiveVerseChannel({ channelId }) {
   return data;
 }
 
+// COMMAND PANEL V2 — Phase 6. How many ACTIVE members hold each custom role.
+//
+// A dedicated read rather than a widened `listVerseMembershipsForRail`: that
+// function joins subaccounts and builds a display projection, and an owner
+// asking "who does this role reach" needs a count, not a roster. It selects
+// `metadata` because Phase 6 stores the custom role there — `verse_memberships.role`
+// keeps a grade the database's chat authority recognises (see
+// `CUSTOM_ROLE_METADATA_KEY`).
+export async function countCustomRoleHolders({ verseId, metadataKey }, db = supabase) {
+  const { data, error } = await db
+    .from("verse_memberships")
+    .select("metadata")
+    .eq("verse_id", verseId)
+    .eq("status", "active");
+  if (error) throw error;
+  const counts = {};
+  for (const row of data || []) {
+    const metadata = row?.metadata && typeof row.metadata === "object" ? row.metadata : null;
+    const id = String(metadata?.[metadataKey] ?? "").trim().toLowerCase();
+    if (id) counts[id] = (counts[id] || 0) + 1;
+  }
+  return counts;
+}
+
 // PHASE 11UX Phase 3 — Verse membership listing (used by the Member rail
 // to render truthful owner / mod / member groups instead of a static
 // placeholder set). Caller is expected to be a verse member.
-export async function listVerseMembershipsForRail({ verseId }) {
-  const { data: memberRows, error: memErr } = await supabase
+export async function listVerseMembershipsForRail({ verseId, includeHistorical = false }, db = supabase) {
+  let membershipQuery = db
     .from("verse_memberships")
-    .select("id, verse_id, user_id, subaccount_id, role, status, joined_at")
-    .eq("verse_id", verseId)
-    .eq("status",   "active")
+    // PHASE 6 — `metadata` is selected for ONE field: the custom role id. The
+    // projection below picks it out by name and nothing else from the row's
+    // metadata is ever emitted, because that column also holds moderation notes
+    // (`mute_note`, `ban_note`, `removal_note`) which are owner-facing and must
+    // not travel on a roster every active member can read.
+    .select("id, verse_id, user_id, subaccount_id, role, status, joined_at, metadata")
+    .eq("verse_id", verseId);
+  membershipQuery = includeHistorical
+    ? membershipQuery.in("status", ["active", "left", "banned"])
+    : membershipQuery.eq("status", "active");
+  const { data: memberRows, error: memErr } = await membershipQuery
     .order("joined_at", { ascending: true });
   if (memErr) throw memErr;
   const rows = memberRows || [];
@@ -4274,7 +4366,7 @@ export async function listVerseMembershipsForRail({ verseId }) {
   const subaccountIds = [...new Set(rows.map((r) => Number(r.subaccount_id)).filter(Number.isFinite))];
   if (subaccountIds.length === 0) return [];
 
-  const { data: subRows, error: subErr } = await supabase
+  const { data: subRows, error: subErr } = await db
     .from("verse_sub_accounts")
     .select("id, user_id, verse_id, profiledata")
     .in("id", subaccountIds);
@@ -4296,6 +4388,15 @@ export async function listVerseMembershipsForRail({ verseId }) {
       membership_id: Number(r.id),
       subaccount_id: r.subaccount_id != null ? Number(r.subaccount_id) : null,
       role:         String(r.role || "member"),
+      // PHASE 6 — the custom role a member holds, or null. It rides on the
+      // membership row's metadata rather than in `role`, because the database's
+      // Channel Hub chat authority recognises only `owner | mod | member` and
+      // denies on anything else (see `CUSTOM_ROLE_METADATA_KEY`). `role` is
+      // therefore the floor-safe GRADE and this is the GRANT.
+      custom_role:  String(
+        (r.metadata && typeof r.metadata === "object" ? r.metadata.custom_role : null) ?? "",
+      ).trim().toLowerCase() || null,
+      status:       String(r.status || "active"),
       joined_at:    r.joined_at || null,
       display_name: pd.displayName || pd.display_name || pd.username || null,
       username:     pd.username || null,

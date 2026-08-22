@@ -27,6 +27,13 @@ import {
 } from "../../shared/resourceStorage.js";
 import { recordOwnerAuditEvent } from "../controlPlane/ownerAuditService.js";
 import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";
+// PHASE 5b — content lifecycle observation. Best-effort and never awaited into
+// a failure: a telemetry write must never break a resource operation.
+import {
+  CONTENT_CHANGE,
+  CONTENT_KIND,
+  observeContentChange,
+} from "../operationalTelemetry/contentEventEmitter.js";
 import * as model from "./verseResourceModel.js";
 import { readImageIntrinsics } from "./imageIntrinsics.js";
 import {
@@ -80,6 +87,9 @@ export const RESOURCE_EVENTS = Object.freeze({
 export const __deps = {
   resolveRecipeInstance: getActiveRecipeInstanceForVerse,
   recordAudit: recordOwnerAuditEvent,
+  // PHASE 5b — the content emitter, on the same seam, so a contract test can
+  // force it to throw and prove the resource operation still completes.
+  observeContentChange,
   // Storage seam (R6). Production uses the real Supabase-backed helpers; the
   // contract tests override these so private upload + signed-URL minting can be
   // asserted (and the "no signed URL without a permission check" invariant
@@ -303,10 +313,21 @@ async function loadContext({ verseId, userId = null, db = supabase }) {
   ]);
 
   const verseAccessAllows = String(verseRow.visibility || "").toLowerCase() === "public";
+  // PHASE 1 — the verse row was already loaded here and its canonical owner id
+  // was never handed to the permission evaluator, so this layer could not
+  // DISPROVE a membership row that merely claimed `owner`. It still grants no
+  // manager rights on ownership alone (that requirement is deliberate and
+  // unchanged); passing the id only lets it refuse a claim the rest of the stack
+  // refuses.
   const context = normalizeContext({
     membership,
     userId,
+    ownerUserId: verseRow.owner_user_id ?? null,
     verseAccessAllows,
+    // PHASE 6 — the Verse's custom-role definitions. The row is already loaded;
+    // this is the only thing standing between a custom role holding
+    // `verse.resources.manage` and this evaluator honouring it.
+    customRoles: verseRow.governance?.roles ?? null,
   });
 
   return {
@@ -319,7 +340,45 @@ async function loadContext({ verseId, userId = null, db = supabase }) {
   };
 }
 
+// PHASE 5b — the content-event seam for resources.
+//
+// Resource lifecycle already funnels through ONE function, so the content
+// emitter attaches here rather than at four call sites. Only the four
+// transitions that change what exists are observed; `linked`, `unlinked` and
+// `moderated` change placement or state, not the item, and emitting them would
+// make a consumer re-evaluate content that did not change.
+const RESOURCE_CONTENT_CHANGE = Object.freeze({
+  [RESOURCE_EVENTS.CREATED]: CONTENT_CHANGE.CREATED,
+  [RESOURCE_EVENTS.UPDATED]: CONTENT_CHANGE.UPDATED,
+  [RESOURCE_EVENTS.ARCHIVED]: CONTENT_CHANGE.REMOVED,
+  [RESOURCE_EVENTS.DELETED]: CONTENT_CHANGE.REMOVED,
+});
+
 async function emitResourceEvent({ event, verseId, context, resource = null, link = null, extra = {} }) {
+  // Fire-and-forget, before the audit write, so an audit failure cannot
+  // suppress it and it cannot delay the caller. It never throws.
+  // Guarded at the CALL SITE as well as inside the emitter, because unlike the
+  // post and message writers this one is `await`ed by the resource service: an
+  // escaping throw here would fail a resource operation that already succeeded.
+  // The seam is injectable, so the guarantee cannot rest on the injected value.
+  const contentChange = RESOURCE_CONTENT_CHANGE[event];
+  if (contentChange && resource?.id) {
+    try {
+      __deps.observeContentChange({
+        verseId,
+        contentKind: CONTENT_KIND.RESOURCE,
+        contentId: String(resource.id),
+        change: contentChange,
+        actorUserId: context?.userId ?? null,
+        actorSubaccountId: context?.subaccountId ?? null,
+        hasMedia: ["file", "image", "pdf"].includes(String(resource.resource_type)),
+        visibility: resource.visibility || null,
+        recipeInstanceId: resource.recipe_instance_id || null,
+      });
+    } catch (err) {
+      logger.warn({ err, verseId, event }, "content event emission threw (non-fatal)");
+    }
+  }
   try {
     const fileBacked = resource && ["file", "image", "pdf"].includes(String(resource.resource_type));
     const accessMode = fileBacked ? normalizeAccessMode(resource.storage_access_mode, "public") : null;
@@ -1119,9 +1178,28 @@ export async function createResource(ctxInput, rawPayload = {}, file = null, db 
 
   // Optional attach-on-create.
   let link = null;
+  let placementOutcome = null;
   if (value.scope_type) {
     const attach = await attachResourceInternal({ loaded, resource, scope: value, db });
-    if (attach.ok) link = attach.link;
+    if (attach.ok) {
+      link = attach.link;
+      placementOutcome = {
+        state: "completed",
+        applied: ["resource_created", "requested_placement_attached"],
+        notApplied: [],
+      };
+    } else {
+      // H14 — creation is the primary write and remains useful as a library
+      // item, so deleting it would be the wrong compensation. Preserve it and
+      // report the dependent placement failure as a typed partial outcome.
+      placementOutcome = {
+        state: "partially_applied",
+        reason: attach.code || "ATTACH_FAILED",
+        message: attach.error || "Resource created, but its requested placement could not be attached.",
+        applied: ["resource_created"],
+        notApplied: ["requested_placement_attached"],
+      };
+    }
   }
 
   return {
@@ -1129,6 +1207,11 @@ export async function createResource(ctxInput, rawPayload = {}, file = null, db 
     resource: shapeResource(resource, { context: loaded.context }),
     permissions: { canManage: true },
     links: link ? [shapeLink(link)] : [],
+    outcome: placementOutcome || {
+      state: "completed",
+      applied: ["resource_created"],
+      notApplied: [],
+    },
   };
 }
 
@@ -1202,7 +1285,17 @@ export async function deleteResource(ctxInput, resourceId, db = supabase) {
   if (!updated) return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
 
   await emitResourceEvent({ event: RESOURCE_EVENTS.DELETED, verseId: loaded.verseId, context: loaded.context, resource: updated });
-  return { ok: true, resource: shapeResource(updated, { context: loaded.context }) };
+  return {
+    ok: true,
+    resource: shapeResource(updated, { context: loaded.context }),
+    removal: {
+      state: "removed_from_library",
+      resourceRow: "soft_deleted",
+      storedBytes: "retained",
+      placementLinks: "retained",
+      restoreAvailableHere: false,
+    },
+  };
 }
 
 // ─── Links / scopes ─────────────────────────────────────────────────────────

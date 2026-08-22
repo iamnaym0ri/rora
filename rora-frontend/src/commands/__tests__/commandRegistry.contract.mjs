@@ -143,7 +143,16 @@ ok("registry: label never returns aesthetic_club", recipeUserFacingLabel("aesthe
 
   ok("resources provider: owner can open library", hasEnabled(owner, "resources:open-library"));
   ok("resources provider: owner can add text", hasEnabled(owner, "resources:add-text"));
-  ok("resources provider: cohost ranks as manager for resources", hasEnabled(cohost, "resources:add-link"));
+  // PHASE 1 (Command Panel V2) — CORRECTED. This certified the over-grant: the
+  // provider ranked `cohost` a resource manager while
+  // `verseResourcePermissions` refused it, so the row rendered enabled and the
+  // server answered 403. `cohost` is not a role this platform can write and no
+  // live membership row carries it, so it now carries no grade — the management
+  // row renders DISABLED with a reason, and the read-only library stays open
+  // because an active membership confers the read whatever its role string says.
+  ok("resources provider: cohost cannot RUN resource management", hasDisabled(cohost, "resources:add-link"));
+  ok("resources provider: cohost keeps the read-only library (membership, not grade)",
+    hasEnabled(cohost, "resources:open-library"));
   ok("resources provider: member can open read-only library", hasEnabled(member, "resources:open-library"));
   ok("resources provider: member cannot execute upload", hasDisabled(member, "resources:upload-public-file"));
   ok("resources provider: visitor receives no resource commands", !byId(visitor, "resources:open-library"));

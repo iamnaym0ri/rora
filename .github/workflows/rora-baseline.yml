@@ -50,3 +50,39 @@ jobs:
 
       - name: Verify backend syntax
         run: npm --prefix backend-logic run -s check:syntax
+
+  public-schema-exposure:
+    name: Public Schema Exposure Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend-logic/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci --prefix backend-logic
+
+      # Fails the build if ANY public table is browser-writable — RLS off while
+      # anon holds INSERT/UPDATE/DELETE. That was the state of 35 tables until
+      # 2026-08-21, and it arose from Supabase's blanket
+      # `GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated`, which
+      # means a NEW table lands exposed by default. This gate is what makes the
+      # next one a caught regression instead of a rediscovery.
+      #
+      # Skips rather than fails when the secret is absent, so a fork PR reports
+      # "not configured" instead of a red build for the wrong reason.
+      - name: Survey public schema exposure
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::warning::DATABASE_URL secret not configured — exposure gate SKIPPED, not passed."
+            exit 0
+          fi
+          npm --prefix backend-logic run -s audit:exposure

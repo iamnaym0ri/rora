@@ -15,6 +15,7 @@ import "../../../verse.css";
 import "../../../verse-showcase.css";
 import "../../../verse-showcase-promenade.css";
 import "../../../verse-showcase-cabinet.css";
+import { acknowledgeRuntimeAction } from "../../../commands/runtimeEventBridge.js";
 
 function resourceType(resource) {
   return String(resource?.resource_type || resource?.resourceType || "file").toLowerCase();
@@ -353,22 +354,34 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     }
   }, [emitIntent, goSection, openAddMaterial, openCompose, shareWall, showToast]);
 
+  // Command Panel V2 — Phase 0. The wall now ACKNOWLEDGES a command it takes.
+  //
+  // A `window` event has no listener count. When this host was not mounted the
+  // seven Showcase command rows dispatched into nothing, the panel closed, and
+  // the user saw no difference between "done" and "gone". `dispatchEvent` is
+  // synchronous, so acknowledging inside the listener is read by the dispatcher
+  // the instant dispatch returns — no timer, no race.
+  //
+  // The acknowledgement is deliberately inside each recognised case rather than
+  // at the top: an action name this wall does not implement must NOT be claimed,
+  // or "mounted but cannot do this" would silently become "done".
   useEffect(() => {
     const handler = (event) => {
+      const claim = () => acknowledgeRuntimeAction(event, "ShowcaseHost");
       switch (event?.detail?.action) {
-        case "new-work": openCompose(null); break;
-        case "open-works": goSection("works"); break;
-        case "open-sets": goSection("series"); break;
-        case "open-materials": goSection("materials"); break;
-        case "add-material": openAddMaterial(); break;
-        case "share-wall": void shareWall(); break;
-        case "view-setup": goSection("wall"); setSetupDismissed(false); break;
+        case "new-work": openCompose(null); claim(); break;
+        case "open-works": goSection("works"); claim(); break;
+        case "open-sets": goSection("series"); claim(); break;
+        case "open-materials": goSection("materials"); claim(); break;
+        case "add-material": openAddMaterial(); claim(); break;
+        case "share-wall": void shareWall(); claim(); break;
+        case "view-setup": goSection("wall"); setSetupDismissed(false); claim(); break;
         default: break;
       }
     };
     window.addEventListener("rora:showcase-action", handler);
     return () => window.removeEventListener("rora:showcase-action", handler);
-  }, [goSection, openAddMaterial, openCompose, shareWall]);
+  }, [goSection, openAddMaterial, openCompose, shareWall, setSetupDismissed]);
 
   const attachedResources = useMemo(() => {
     if (!activeWork) return [];

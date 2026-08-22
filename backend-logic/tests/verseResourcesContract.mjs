@@ -220,6 +220,12 @@ assert("[registry] content check: valid link passes",
 // §10.2 — Visibility / permissions (pure evaluator)
 // ════════════════════════════════════════════════════════════════════════════
 const ownerCtx = perms.normalizeContext({ membership: { role: "owner", status: "active", subaccount_id: 1000 } });
+// PHASE 1 (Command Panel V2) — `co_host` is no longer a manager role anywhere.
+// It was accepted by this evaluator and by five retired-recipe policies, refused
+// by the moderation routes, the analytics routes, Design Studio and the chat
+// authority, and it is unwritable: `set_role` accepts `member` and `mod` only,
+// and no live membership row carries it. The fixture is kept as the WITHDRAWN
+// case so the closure is asserted rather than merely deleted.
 const cohostCtx = perms.normalizeContext({ membership: { role: "co_host", status: "active", subaccount_id: 1 } });
 const modCtx = perms.normalizeContext({ membership: { role: "moderator", status: "active", subaccount_id: 2 } });
 const memberCtx = perms.normalizeContext({ membership: { role: "member", status: "active", subaccount_id: 1001 } });
@@ -227,7 +233,8 @@ const visitorCtx = perms.normalizeContext({ membership: null, verseAccessAllows:
 const visitorNoAccessCtx = perms.normalizeContext({ membership: null, verseAccessAllows: false });
 
 assert("[perms] owner can manage", perms.canManageResource(ownerCtx));
-assert("[perms] cohost can manage", perms.canManageResource(cohostCtx));
+assert("[perms] co_host can NO LONGER manage (Phase 1 — withdrawn spelling)", !perms.canManageResource(cohostCtx));
+assert("[perms] co_host is still a MEMBER (an active row is still membership)", cohostCtx.isMember === true);
 assert("[perms] mod can manage", perms.canManageResource(modCtx));
 assert("[perms] member cannot manage", !perms.canManageResource(memberCtx));
 assert("[perms] visitor cannot manage", !perms.canManageResource(visitorCtx));
@@ -369,7 +376,30 @@ await assertAsync("[lifecycle] delete sets status + deleted_at (soft delete)", a
   const created = await service.createTextResource(OWNER, { title: "note", description: "hello world" }, db);
   const deleted = await service.deleteResource(OWNER, created.resource.id, db);
   const row = db._tables.verse_resources.find((r) => r.id === created.resource.id);
-  return deleted.ok && deleted.resource.status === "deleted" && !!row.deleted_at;
+  return deleted.ok
+    && deleted.resource.status === "deleted"
+    && !!row.deleted_at
+    && deleted.removal?.resourceRow === "soft_deleted"
+    && deleted.removal?.storedBytes === "retained"
+    && deleted.removal?.placementLinks === "retained"
+    && deleted.removal?.restoreAvailableHere === false;
+});
+
+await assertAsync("[H14] create preserves the useful library item and reports failed placement as partial", async () => {
+  const db = seedBaseWorld();
+  const created = await service.createLinkResource(OWNER, {
+    title: "placed later",
+    url: "https://example.test/material",
+    scope_type: "channel",
+    scope_id: "999999",
+  }, db);
+  const row = db._tables.verse_resources.find((resource) => resource.id === created.resource?.id);
+  return created.ok
+    && row?.status === "active"
+    && created.links.length === 0
+    && created.outcome?.state === "partially_applied"
+    && created.outcome?.applied?.includes("resource_created")
+    && created.outcome?.notApplied?.includes("requested_placement_attached");
 });
 
 await assertAsync("[lifecycle] deleted hidden from member list + detail", async () => {
