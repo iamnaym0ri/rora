@@ -141,7 +141,7 @@ function MemberHistory({ state, member, onRetry }) {
         <div className="v-command-panel-members-note">Loading history…</div>
       ) : state.status === "error" || state.available === false ? (
         <div className="v-command-panel-members-note is-unavailable" data-value-state="unavailable">
-          {state.error || "We couldn’t load their history just now."}
+          {state.error || "Their history could not be loaded just now."}
           <button type="button" onClick={onRetry}>Retry</button>
         </div>
       ) : rows.length === 0 ? (
@@ -273,7 +273,7 @@ export default function CommandPanelMembersSection({
         list: [],
         grantable: [],
         limit: CUSTOM_ROLE_LIMIT,
-        error: error?.response?.data?.error || "We couldn’t load this Verse’s roles just now.",
+        error: error?.response?.data?.error || "This Verse’s roles could not be loaded just now.",
       });
       return null;
     }
@@ -291,7 +291,7 @@ export default function CommandPanelMembersSection({
         status: available ? "ready" : "error",
         available,
         events: Array.isArray(response?.data?.events) ? response.data.events : [],
-        error: response?.data?.error ? "We couldn’t load their history just now." : "",
+        error: response?.data?.error ? "Their history could not be loaded just now." : "",
       });
       return response?.data || null;
     } catch (error) {
@@ -299,7 +299,7 @@ export default function CommandPanelMembersSection({
         status: "error",
         available: false,
         events: [],
-        error: error?.response?.data?.error || "We couldn’t load their history just now.",
+        error: error?.response?.data?.error || "Their history could not be loaded just now.",
       });
       return null;
     }
@@ -705,7 +705,7 @@ export default function CommandPanelMembersSection({
       {feedback.message && (
         <div className={`v-command-panel-members-feedback is-${feedback.tone}`} role="status">{feedback.message}</div>
       )}
-      {softError && <div className="v-command-panel-members-note">Showing who was here last time — we couldn’t refresh just now.</div>}
+      {softError && <div className="v-command-panel-members-note">Showing the last available directory; refresh failed just now.</div>}
       {status === "loading" && <div className="v-command-panel-members-state">Loading people…</div>}
       {status === "error" && (
         <div className="v-command-panel-members-state" data-value-state="unavailable">

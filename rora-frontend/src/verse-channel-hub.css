@@ -309,7 +309,7 @@
 .v-command-panel-control-command {
   appearance: none;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(120px, 0.55fr) minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   width: 100%;
@@ -321,6 +321,11 @@
   color: var(--cmd-text);
   text-align: left;
   cursor: pointer;
+}
+.v-command-panel-home-action > span,
+.v-command-panel-control-command > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .v-command-panel-home-action:hover,
 .v-command-panel-control-command:hover:not(:disabled) {
@@ -5878,3 +5883,469 @@ select.v-sheet-input {
    `not_here` keep the ordinary one. */
 .v-command-panel-health-measure.is-unavailable { border-color: var(--cmd-line); }
 .v-command-panel-health-measure.is-tone-failed { border-color: rgba(255, 184, 107, 0.28); }
+
+/* ── Panel layout pass — audience shell, density and legibility ─────────────
+   Member/visitor content keeps the shared panel shell, but reads as settings
+   instead of a terminal. Operator history becomes a responsive grid and short
+   series collapse to number summaries rather than reserving chart-sized space. */
+.v-command-panel-audience-head {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+}
+.v-command-panel-audience-head strong {
+  color: var(--cmd-text);
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+.v-command-panel-audience-head span {
+  overflow: hidden;
+  color: var(--cmd-muted);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v-command-panel-audience {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  align-items: start;
+  gap: 12px;
+  padding: 16px 18px 8px;
+}
+.v-command-panel-audience-card {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--cmd-line);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.025);
+}
+.v-command-panel-audience-card p {
+  margin: 0;
+  color: var(--cmd-muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.v-command-panel-audience-title {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.v-command-panel-audience-title > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.v-command-panel-audience-title strong {
+  overflow: hidden;
+  color: var(--cmd-text);
+  font-size: 1rem;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v-command-panel-audience-title span {
+  color: var(--cmd-muted);
+  font-size: 0.8125rem;
+}
+.v-command-panel-audience-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  border: 1px solid var(--cmd-line-strong);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--cmd-text);
+  font-weight: 700;
+}
+.v-command-panel-audience-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.v-command-panel-audience-facts {
+  display: grid;
+  grid-template-columns: minmax(80px, auto) minmax(0, 1fr);
+  gap: 7px 12px;
+  margin: 0;
+  padding-top: 11px;
+  border-top: 1px solid var(--cmd-line);
+}
+.v-command-panel-audience-facts dt {
+  color: var(--cmd-dim);
+  font: 12px/1.4 ui-monospace, "JetBrains Mono", monospace;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.v-command-panel-audience-facts dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--cmd-text);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.v-command-panel-audience-subhead {
+  color: var(--cmd-dim);
+  font: 600 12px/1.3 ui-monospace, "JetBrains Mono", monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.v-command-panel-audience-capabilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v-command-panel-audience-capabilities li {
+  padding: 7px 9px;
+  border: 1px solid var(--cmd-line);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--cmd-muted);
+  font-size: 0.8125rem;
+}
+.v-command-panel-audience-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.v-command-panel-audience-actions button,
+.v-command-panel-lifecycle button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--cmd-line-strong);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--cmd-text);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.v-command-panel-audience-actions button:hover,
+.v-command-panel-lifecycle button:hover {
+  background: rgba(255, 255, 255, 0.085);
+}
+.v-command-panel-audience-actions button.is-danger,
+.v-command-panel-lifecycle button {
+  border-color: rgba(255, 140, 140, 0.34);
+  color: rgba(255, 190, 190, 0.96);
+}
+.v-command-panel-audience-actions button:disabled,
+.v-command-panel-lifecycle button:disabled {
+  cursor: wait;
+  opacity: 0.58;
+}
+.v-command-panel-audience-note {
+  padding-top: 10px;
+  border-top: 1px solid var(--cmd-line);
+}
+.v-command-panel-lifecycle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 16px 18px 4px;
+  padding: 14px;
+  border: 1px solid rgba(255, 140, 140, 0.24);
+  border-radius: 3px;
+  background: rgba(255, 120, 120, 0.035);
+}
+.v-command-panel-lifecycle > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.v-command-panel-lifecycle strong {
+  color: var(--cmd-text);
+  font-size: 0.9rem;
+}
+.v-command-panel-lifecycle span {
+  color: var(--cmd-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.v-command-panel-history-series-list {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  align-items: start;
+}
+.v-command-panel-history-series-list > div {
+  display: contents;
+}
+.v-command-panel-history-series.is-compact .v-command-panel-history-points {
+  min-height: 88px;
+}
+.v-command-panel-history-series.is-summary {
+  gap: 8px;
+}
+.v-command-panel-history-series.is-summary .v-command-panel-history-points {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  min-height: 0;
+  overflow: visible;
+}
+.v-command-panel-history-series.is-summary .v-command-panel-history-point {
+  display: grid;
+  grid-template-rows: auto auto;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid var(--cmd-line);
+  background: rgba(255, 255, 255, 0.02);
+}
+.v-command-panel-history-series.is-summary .v-command-panel-history-bar {
+  display: none;
+}
+.v-command-panel-history-series.is-summary .v-command-panel-history-point time {
+  max-width: 100%;
+  font-size: 12px;
+}
+
+.v-command-panel-health-history-list {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  align-items: start;
+}
+.v-command-panel-health-series {
+  min-width: 0;
+}
+.v-command-panel-health-series > summary {
+  margin: 0;
+  cursor: pointer;
+  list-style-position: inside;
+}
+.v-command-panel-health-series[open] > summary {
+  margin-bottom: 10px;
+}
+.v-command-panel-health-series .v-command-panel-health-points {
+  max-height: 330px;
+  overflow-y: auto;
+}
+.v-command-panel-health-disclosure {
+  margin-top: 2px;
+  color: var(--cmd-dim);
+}
+.v-command-panel-health-disclosure > summary {
+  cursor: pointer;
+  font: 12px/1.4 ui-monospace, "JetBrains Mono", monospace;
+}
+.v-command-panel-health-disclosure[open] > summary {
+  margin-bottom: 5px;
+}
+
+/* Metadata remains quieter than primary content, never microscopic. */
+.v-command-panel-section-btn,
+.v-command-panel-section-headline,
+.v-command-panel-group-label,
+.v-command-panel-insights-count,
+.v-command-panel-insights-subhead,
+.v-command-panel-insights-metric-label,
+.v-command-panel-history-since,
+.v-command-panel-history-series-head span,
+.v-command-panel-history-point time,
+.v-command-panel-history-timestamp time,
+.v-command-panel-members-refresh,
+.v-command-panel-members-count,
+.v-command-panel-member-self,
+.v-command-panel-member-rolechip,
+.v-command-panel-resource-iconbtn,
+.v-command-panel-resource-createbar button,
+.v-command-panel-resource-createbar span,
+.v-command-panel-resource-provenance,
+.v-command-panel-health-label,
+.v-command-panel-health-section-head > span,
+.v-command-panel-health-series-head > span,
+.v-command-panel-health [data-role="health-provenance"],
+.v-command-panel-health [data-role="health-probe-freshness"],
+.v-command-panel-health [data-role="health-probe-age"],
+.v-command-panel-health [data-role="health-measure-freshness"],
+.v-command-panel-health [data-role="health-measure-latency-context"],
+.v-command-panel-health [data-role="health-point-latency"],
+.v-command-panel-health [data-role="health-measure-coverage"],
+.v-command-panel-health [data-role="health-claims-withheld"] {
+  font-size: 12px;
+}
+.v-command-panel-health [data-role="health-probes-claim"],
+.v-command-panel-health [data-role="health-probes-write"],
+.v-command-panel-health [data-role="health-probes-empty"],
+.v-command-panel-health [data-role="health-coverage-meaning"],
+.v-command-panel-health [data-role="health-coverage-claim"],
+.v-command-panel-health [data-role="health-claims-silent"],
+.v-command-panel-health [data-role="health-claim-text"],
+.v-command-panel-health [data-role="health-claim-false-positive"] {
+  font-size: 0.8125rem;
+}
+
+/* Legacy panel styles used rem values against a 15px shell root. Keep all
+   secondary/operator copy at a real 12px floor without flattening titles or
+   primary values. */
+.v-command-panel-telemetry-reason,
+.v-command-panel-telemetry-value.is-compact .v-command-panel-telemetry-number,
+.v-command-panel-insights-metric-secondary,
+.v-command-panel-window-select,
+.v-command-panel-history-empty,
+.v-command-panel-history-series-head,
+.v-command-panel-home-action small,
+.v-command-panel-control-command small,
+.v-command-panel-control-missing,
+.v-command-panel-setup-state,
+.v-command-panel-setup-task-copy small,
+.v-command-panel-setup-list li,
+.v-command-panel-member-links a,
+.v-command-panel-member-inline-tools label,
+.v-command-panel-member-owner-note label,
+.v-command-panel-member-history-list li,
+.v-command-panel-members-feedback,
+.v-sheet-telemetry-field > span:first-child,
+.v-command-panel-health-section-head > strong,
+.v-command-panel-health-series-head > strong,
+.v-command-panel-health-point > time,
+.v-command-panel-health-command-list time,
+.v-command-panel-health-probe [data-role="health-probe-state"],
+.v-command-panel-health [data-role="health-probes-claim"],
+.v-command-panel-health [data-role="health-probes-write"],
+.v-command-panel-health [data-role="health-probes-empty"],
+.v-command-panel-health-coverage-facts,
+.v-command-panel-health [data-role="health-coverage-meaning"],
+.v-command-panel-health [data-role="health-coverage-claim"],
+.v-command-panel-health [data-role="health-claims-silent"],
+.v-command-panel-health [data-role="health-claim-text"],
+.v-command-panel-health [data-role="health-claim-false-positive"],
+.v-command-panel-head-hint,
+.v-command-panel-exit,
+.v-command-panel-section-count,
+.v-command-panel-terminal-result-head,
+.v-command-panel-terminal-input-copy,
+.v-command-panel-terminal-lists,
+.v-command-panel-item-source,
+.v-command-panel-item-badge,
+.v-command-panel-item-tag,
+.v-command-panel-item-reason,
+.v-command-panel-foot,
+.v-command-panel-members-invite,
+.v-command-panel-members-note,
+.v-command-panel-members-state,
+.v-command-panel-members-inline-invite,
+.v-command-panel-member-avatar.sm,
+.v-command-panel-member-row-handle,
+.v-command-panel-member-preview-meta,
+.v-command-panel-member-preview-joined,
+.v-command-panel-member-btn,
+.v-command-panel-insights-refresh,
+.v-command-panel-insights-retry,
+.v-command-panel-insights-note,
+.v-command-panel-insights-audit-tag,
+.v-command-panel-insights-audit-time,
+.v-command-panel-resource-field span,
+.v-command-panel-resource-subhead,
+.v-command-panel-resource-tags span,
+.v-command-panel-resource-kv span,
+.v-command-panel-resource-linkrow button,
+.v-command-panel-resource-pack-row .v-command-panel-resource-row-main span,
+.v-command-panel-resource-pack-preview-title > span,
+.v-command-panel-resource-pack-tags span,
+.v-command-panel-resource-pack-mode-label,
+.v-command-panel-resource-pack-mode-copy,
+.v-command-panel-resource-pack-item-main > span,
+.v-command-panel-resource-pack-item-main p,
+.v-command-panel-resource-pack-asset-meta,
+.v-command-panel-resource-pack-asset-missing,
+.v-command-panel-resource-pack-badge,
+.v-command-panel-health-verdict span,
+.v-command-panel-resources-state button,
+.v-command-panel-section-content small,
+.v-command-panel-section-content label,
+.v-command-panel-section-content summary,
+.v-command-panel-section-content time {
+  font-size: 12px;
+}
+
+/* Compact internal grids must fit their card, not merely the outer section. */
+.v-command-panel-health-point {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.v-command-panel-history-point {
+  overflow: hidden;
+}
+.v-command-panel-insights-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.v-command-panel-insights-metric,
+.v-command-panel-insights-metric strong,
+.v-command-panel-telemetry-value.is-compact {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.v-command-panel-resource-row {
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+}
+.v-command-panel-resource-tags {
+  grid-column: 2 / 4;
+  justify-content: flex-start;
+}
+.v-command-panel-resource-row-date {
+  grid-column: 3;
+  grid-row: 1;
+}
+.v-command-panel-insights,
+.v-command-panel-insights-auditwrap,
+.v-command-panel-insights-audit,
+.v-command-panel-insights-audit-row {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .v-command-panel-audience-head span { display: none; }
+  .v-command-panel-audience {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 10px 6px;
+  }
+  .v-command-panel-audience-card { padding: 14px; }
+  .v-command-panel-audience-actions { flex-direction: column; }
+  .v-command-panel-audience-actions button { width: 100%; }
+  .v-command-panel-lifecycle {
+    align-items: stretch;
+    flex-direction: column;
+    margin: 12px 10px 4px;
+  }
+  .v-command-panel-lifecycle button { width: 100%; }
+  .v-command-panel-history-series-list,
+  .v-command-panel-health-history-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .v-command-panel-health-point {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .v-command-panel-resource-row {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+  .v-command-panel-resource-tags,
+  .v-command-panel-resource-row-date {
+    grid-column: 2;
+    grid-row: auto;
+  }
+}

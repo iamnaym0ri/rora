@@ -1,0 +1,780 @@
+{
+  "note": "Every registered sheet and embedded destination is compared directly, including destinations no frozen command row currently opens.",
+  "sheets": {
+    "invite": {
+      "found": true,
+      "component": "InviteSheet",
+      "source": "blocks/features/actionSheetBlock.jsx",
+      "http": {
+        "direct": [
+          {
+            "method": "POST",
+            "url": "/verses/:x/invites"
+          }
+        ],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "useState"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "none",
+        "actions": [],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      }
+    },
+    "createChatroom": {
+      "found": true,
+      "component": "CreateChatroomSheet",
+      "source": "blocks/features/actionSheetBlock.jsx",
+      "http": {
+        "direct": [
+          {
+            "method": "POST",
+            "url": "/verses/:x/rooms"
+          }
+        ],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "useState"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "none",
+        "actions": [],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      }
+    },
+    "editChatroom": {
+      "found": true,
+      "component": "EditChatroomSheet",
+      "source": "blocks/features/actionSheetBlock.jsx",
+      "http": {
+        "direct": [
+          {
+            "method": "DELETE",
+            "url": "/verses/:x/rooms/:x"
+          },
+          {
+            "method": "PATCH",
+            "url": "/verses/:x/rooms/:x"
+          }
+        ],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "confirmDestructive",
+          "useState"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "confirmDestructive",
+        "actions": [
+          "ROOM_ARCHIVE"
+        ],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      }
+    },
+    "createChannel": {
+      "found": true,
+      "component": "CreateChannelSheet",
+      "source": "blocks/features/actionSheetBlock.jsx",
+      "http": {
+        "direct": [
+          {
+            "method": "POST",
+            "url": "/verses/:x/rooms/:x/channels"
+          }
+        ],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "useMemo",
+          "useState"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "none",
+        "actions": [],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      }
+    },
+    "editChannel": {
+      "found": true,
+      "component": "EditChannelSheet",
+      "source": "blocks/features/actionSheetBlock.jsx",
+      "http": {
+        "direct": [
+          {
+            "method": "DELETE",
+            "url": "/verses/:x/channels/:x"
+          },
+          {
+            "method": "PATCH",
+            "url": "/verses/:x/channels/:x"
+          }
+        ],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "confirmDestructive",
+          "useState"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "confirmDestructive",
+        "actions": [
+          "CHANNEL_ARCHIVE"
+        ],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      }
+    },
+    "acceptSuggested": {
+      "found": true,
+      "component": "AcceptSuggestedSheet",
+      "source": "blocks/features/actionSheetBlock.jsx",
+      "http": {
+        "direct": [
+          {
+            "method": "POST",
+            "url": "/verses/:x/rooms/:x/channels/accept-suggested"
+          }
+        ],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "useMemo",
+          "useState"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "none",
+        "actions": [],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      }
+    },
+    "requestAccess": {
+      "found": true,
+      "component": "RequestAccessSheet",
+      "source": "blocks/features/actionSheetBlock.jsx",
+      "http": {
+        "direct": [
+          {
+            "method": "POST",
+            "url": "/verses/:x/channels/:x/accessRequests"
+          }
+        ],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "useState"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "none",
+        "actions": [],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      }
+    },
+    "accessRequests": {
+      "found": true,
+      "component": "AccessRequestsSheet",
+      "source": "blocks/features/actionSheetBlock.jsx",
+      "http": {
+        "direct": [],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "useCallback",
+          "useMemo",
+          "useVerse"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "none",
+        "actions": [],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": false,
+        "busyState": false
+      }
+    },
+    "pinnedPanel": {
+      "found": true,
+      "component": "PinnedPanelSheet",
+      "source": "blocks/features/actionSheetBlock.jsx",
+      "http": {
+        "direct": [],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "useMemo",
+          "useVerse"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "none",
+        "actions": [],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": false,
+        "busyState": false
+      }
+    },
+    "designCustomize": {
+      "found": true,
+      "component": "DesignCustomizeSheet",
+      "source": "blocks/features/actionSheetBlock.jsx",
+      "http": {
+        "direct": [
+          {
+            "method": "PATCH",
+            "url": "/verses/:x/admin/config"
+          }
+        ],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "generateIdempotencyKey",
+          "structuredConfigRoutesEnabled",
+          "submitOwnerConfigMutation",
+          "useMemo",
+          "useRef",
+          "useState",
+          "useVerse"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "none",
+        "actions": [],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      }
+    },
+    "commandPanel": {
+      "found": true,
+      "component": "CommandPanelBlock",
+      "source": "blocks/features/commandPanelBlock.jsx",
+      "http": {
+        "direct": [
+          {
+            "method": "GET",
+            "url": "/verses/:x/members"
+          }
+        ],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "can",
+          "cancelled",
+          "captureCommandTrigger",
+          "clearCommandTrigger",
+          "completeTerminalResult",
+          "confirmDestructive",
+          "emitCommandResultTelemetry",
+          "emitResultSignal",
+          "failed",
+          "fetchRecipeLiveContext",
+          "filterCommands",
+          "focusCommandLauncher",
+          "getGroupConfig",
+          "getVerseCommands",
+          "groupCommands",
+          "handlerFor",
+          "isCommandPanelEnabled",
+          "isPanelExecutable",
+          "isRegisteredIntent",
+          "mintCorrelationId",
+          "normalizeCommandResult",
+          "readAttachmentScopes",
+          "readCommandPanelSections",
+          "readOperationalControls",
+          "readOptionSources",
+          "readTerminalQuery",
+          "reportCommandResult",
+          "resolveAudienceCommandPanelSections",
+          "resolveCommandPanelSections",
+          "resolveConfirmation",
+          "resolvePanelTier",
+          "resolveRecipeKeyFromRuntime",
+          "resolveTerminalInput",
+          "resolveVerseActor",
+          "restoreCommandTrigger",
+          "sectionForCommandGroup",
+          "shouldKeepCommandPanelOpen",
+          "terminalSuggestions",
+          "useCallback",
+          "useEffect",
+          "useMemo",
+          "useRef",
+          "useState",
+          "useVerse"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "window.confirm",
+        "actions": [],
+        "prompts": [
+          "${command.label}?\\n\\nThis cannot be undone from here."
+        ]
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": false,
+        "busyState": true
+      }
+    },
+    "deferredFeature": {
+      "found": true,
+      "component": "DeferredFeatureSheet",
+      "source": "blocks/features/actionSheetBlock.jsx",
+      "http": {
+        "direct": [],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "useMemo",
+          "useVerse"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "none",
+        "actions": [],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": false,
+        "busyState": false
+      }
+    },
+    "reportTarget": {
+      "found": true,
+      "component": "ReportTargetSheet",
+      "source": "blocks/features/actionSheetBlock.jsx",
+      "http": {
+        "direct": [
+          {
+            "method": "POST",
+            "url": "/verses/:x/moderation/reports"
+          }
+        ],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "useState"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "none",
+        "actions": [],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      }
+    }
+  },
+  "embedded": {
+    "overview": {
+      "found": true,
+      "component": "CommandPanelOverviewSection",
+      "source": "blocks/features/commandPanelInsightsSection.jsx",
+      "http": {
+        "direct": [
+          {
+            "method": "GET",
+            "url": "/verses/:x/operational-telemetry"
+          }
+        ],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "useMemo",
+          "useOperationalTelemetry",
+          "useVerse"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "none",
+        "actions": [],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      }
+    },
+    "members": {
+      "found": true,
+      "component": "CommandPanelMembersSection",
+      "source": "blocks/features/commandPanelMembersSection.jsx",
+      "http": {
+        "direct": [
+          {
+            "method": "GET",
+            "url": "/verses/:x/audit/events"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/members"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/roles"
+          },
+          {
+            "method": "POST",
+            "url": "/verses/:x/members/:x/moderate"
+          },
+          {
+            "method": "POST",
+            "url": "/verses/:x/members/:x/notes"
+          },
+          {
+            "method": "PUT",
+            "url": "/verses/:x/roles"
+          }
+        ],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "can",
+          "confirmDestructive",
+          "resolveVerseActor",
+          "useCallback",
+          "useEffect",
+          "useMemo",
+          "useRef",
+          "useState",
+          "useVerse"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "confirmDestructive",
+        "actions": [
+          "MEMBER_BAN",
+          "MEMBER_KICK",
+          "MEMBER_MUTE",
+          "MEMBER_SET_ROLE",
+          "MEMBER_UNBAN",
+          "ROLE_DELETE"
+        ],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      }
+    },
+    "resources": {
+      "found": true,
+      "component": "CommandPanelResourcesSection",
+      "source": "blocks/features/commandPanelResourcesSection.jsx",
+      "http": {
+        "direct": [],
+        "viaClient": [
+          "verseResourcesClient.archiveResource",
+          "verseResourcesClient.attachDeclaredScope",
+          "verseResourcesClient.createResource",
+          "verseResourcesClient.deleteResource",
+          "verseResourcesClient.detachLink",
+          "verseResourcesClient.getResource",
+          "verseResourcesClient.getResourceAccess",
+          "verseResourcesClient.listLinks",
+          "verseResourcesClient.listResources",
+          "verseResourcesClient.updateResource",
+          "verseResourcesClient.uploadResource"
+        ],
+        "viaImportedHelper": [
+          "buildResourceReportPayload",
+          "can",
+          "confirmDestructive",
+          "fileStorageNotice",
+          "placementLabel",
+          "resolveAttachmentScopeTargets",
+          "resolveVerseActor",
+          "resourceAccessMode",
+          "resourceErrorInfo",
+          "useCallback",
+          "useEffect",
+          "useMemo",
+          "useRef",
+          "useState",
+          "useVerse"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "confirmDestructive",
+        "actions": [
+          "RESOURCE_ARCHIVE",
+          "RESOURCE_DELETE",
+          "RESOURCE_DETACH"
+        ],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": false,
+        "busyState": true
+      }
+    },
+    "insights": {
+      "found": true,
+      "component": "CommandPanelInsightsSection",
+      "source": "blocks/features/commandPanelInsightsSection.jsx",
+      "http": {
+        "direct": [
+          {
+            "method": "GET",
+            "url": "/verses/:x/operational-telemetry"
+          }
+        ],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "useMemo",
+          "useOperationalTelemetry",
+          "useState",
+          "useVerse"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "none",
+        "actions": [],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      }
+    },
+    "recipe": {
+      "found": true,
+      "component": "CommandPanelRecipeControlsSection",
+      "source": "blocks/features/commandPanelOperationalSections.jsx",
+      "http": {
+        "direct": [],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "useMemo"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "none",
+        "actions": [],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": false,
+        "busyState": false
+      }
+    },
+    "setup": {
+      "found": true,
+      "component": "CommandPanelSetupSection",
+      "source": "blocks/features/commandPanelOperationalSections.jsx",
+      "http": {
+        "direct": [],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "useMemo"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "none",
+        "actions": [],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": false,
+        "busyState": false
+      }
+    },
+    "analytics": {
+      "found": true,
+      "component": "CommandPanelAnalyticsSection",
+      "source": "blocks/features/commandPanelTelemetrySections.jsx",
+      "http": {
+        "direct": [
+          {
+            "method": "GET",
+            "url": "/verses/:x/operational-telemetry"
+          }
+        ],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "can",
+          "telemetryEnvelopeState",
+          "useMemo",
+          "useOperationalTelemetry",
+          "useState",
+          "useVerse"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "none",
+        "actions": [],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      }
+    },
+    "diagnostics": {
+      "found": true,
+      "component": "CommandPanelDiagnosticsSection",
+      "source": "blocks/features/commandPanelTelemetrySections.jsx",
+      "http": {
+        "direct": [
+          {
+            "method": "GET",
+            "url": "/verses/:x/operational-telemetry"
+          }
+        ],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "can",
+          "useOperationalTelemetry",
+          "useState",
+          "useVerse"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "none",
+        "actions": [],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      }
+    },
+    "controlSurface": {
+      "found": true,
+      "component": "CommandPanelControlSurface",
+      "source": "blocks/features/commandPanelControlSurface.jsx",
+      "http": {
+        "direct": [],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "cancelled",
+          "completed",
+          "confirmDestructive",
+          "failed",
+          "partiallyApplied",
+          "readDeclaredPath",
+          "readSurfaceSourceKeys",
+          "unavailable",
+          "useCallback",
+          "useEffect",
+          "useMemo",
+          "useRef",
+          "useState",
+          "useVerse"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "none",
+        "actions": [],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": true,
+        "busyState": true
+      }
+    },
+    "serviceLifecycle": {
+      "found": true,
+      "component": "CommandPanelServicesForSection",
+      "source": "blocks/features/commandPanelServices.jsx",
+      "http": {
+        "direct": [
+          {
+            "method": "GET",
+            "url": "/verses/:x/services"
+          }
+        ],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "can",
+          "useVerse",
+          "useVerseServices"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "none",
+        "actions": [],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": false,
+        "busyState": false
+      }
+    }
+  }
+}

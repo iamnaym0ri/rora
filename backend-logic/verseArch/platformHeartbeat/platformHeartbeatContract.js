@@ -79,11 +79,11 @@ export const COVERAGE_REASON = Object.freeze({
 
 export const COVERAGE_ATTESTATION_TEXT = Object.freeze({
   [COVERAGE_ATTESTATION.COMPLETE]:
-    "We recorded every check-in we expected in this period, so if nothing happened here, it really was quiet \u2014 not just unwatched.",
+    "Every expected check-in was recorded in this period, so a quiet result reflects observed quiet rather than an unwatched period.",
   [COVERAGE_ATTESTATION.INCOMPLETE]:
     "Some expected check-ins in this period were never recorded. Anything from those gaps is missing rather than zero.",
   [COVERAGE_ATTESTATION.UNATTESTED]:
-    "We can't confirm we were watching for this whole period, so a quiet stretch here might just be a stretch nobody was recording.",
+    "Monitoring coverage cannot be confirmed for this whole period, so a quiet stretch may be an unwatched one.",
 });
 
 /**

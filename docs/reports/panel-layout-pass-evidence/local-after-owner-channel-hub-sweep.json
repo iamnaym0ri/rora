@@ -1,0 +1,3996 @@
+{
+  "baseUrl": "http://127.0.0.1:5174",
+  "capturedAt": "2026-08-22T23:43:37.603Z",
+  "complete": true,
+  "evidence": [
+    {
+      "recipeKey": "channel_hub",
+      "relation": "owner",
+      "verseId": 153,
+      "slug": "secv",
+      "visibility": "unlisted",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/secv",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse Command Panel",
+      "panelVisible": true,
+      "tier": "operator",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "Verse Home",
+          "text": "Verse HomeHow your Verse is doing right nowRefresh5Channels0Messages3Rooms1People here0Reports needing you0Join requests waitingNo activity yetLast time something happenedThings you can doOpen member directoryBrowse and search everyone in this Verse, then open a member's profile.Open resource libraryManage shared Verse materials: links, text notes, and files (private signed-access or public).Create roomownerOpen moderation queueLive queue: review, resolve, dismiss, escalate.Open Design StudioPreview and apply this Verse’s authorized visual contract.Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.PinnedPick a room first.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 742
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Refresh",
+                "fontSizePx": 10.56
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Browse and search everyone in this Verse, then open a member's profile.",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Manage shared Verse materials: links, text notes, and files (private signed-access or public).",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "owner",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Live queue: review, resolve, dismiss, escalate.",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Preview and apply this Verse’s authorized visual contract.",
+                "fontSizePx": 10.4
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "insights",
+          "label": "Insights",
+          "text": "InsightsHistory windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefreshLoading insights…What you and your moderators have doneAudit events from owner and moderation controls. This is not member activity or a complete Verse event log.Loading…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "label",
+                "role": null,
+                "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained history",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Refresh",
+                "fontSizePx": 10.56
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "1",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "115",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "55",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "5",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "95",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "1",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "1",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "1",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "1",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "1",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "5",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "3",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "No activity yet",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "1",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "3",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:41:36 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:35:34 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:30:53 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:24:59 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:24:04 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:12:37 PM",
+                "fontSizePx": 10.88
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Resources",
+          "text": "ResourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves. Link Text File Import starter packStorage noteLoading resources...",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Add Link",
+                "fontSizePx": 10.56
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Add Text",
+                "fontSizePx": 10.56
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Upload File",
+                "fontSizePx": 10.56
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 9,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "recipe",
+          "label": "Recipe Controls",
+          "text": "Recipe ControlsVerse lifecycleArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.Archive VerseControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Room and channel controlsCreate roomNameTopicPrivate (invite-only)Create roomSaveNo room selected.Pick a room first.SaveNameTopicWho can postmembersmods onlyowner onlyWho can readmembersmods onlyowner onlyPosting modefreeslowannouncementsArchive channelSaveAccess requestsOpen access requestsThis queue records requests; it cannot grant access. To let someone in, send an Invite or change the channel’s visibility. Dismissing a request only clears it from this list.No access requests yet.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1161
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Name",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Topic",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Name",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Topic",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Who can post",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Who can read",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Posting mode",
+                "fontSizePx": 10.24
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 4,
+            "controlRows": 0,
+            "lifecycleControls": 1,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "analytics",
+          "label": "Analytics",
+          "text": "AnalyticsShow24h7d30dallRefreshValues below are current gauges. The selector scopes retained-history presence; it does not turn gauges into window totals.Loading these numbers…Add-onsLoading attached services…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Refresh",
+                "fontSizePx": 10.56
+              }
+            ],
+            "overflowing": [
+              {
+                "tag": "div",
+                "role": "channel-stats-row",
+                "className": "v-command-panel-insights-metric",
+                "clientWidth": 122,
+                "scrollWidth": 140
+              },
+              {
+                "tag": "strong",
+                "role": null,
+                "className": "",
+                "clientWidth": 98,
+                "scrollWidth": 128
+              },
+              {
+                "tag": "div",
+                "role": "channel-stats-row",
+                "className": "v-command-panel-insights-metric",
+                "clientWidth": 122,
+                "scrollWidth": 140
+              },
+              {
+                "tag": "strong",
+                "role": null,
+                "className": "",
+                "clientWidth": 98,
+                "scrollWidth": 128
+              },
+              {
+                "tag": "div",
+                "role": "channel-stats-row",
+                "className": "v-command-panel-insights-metric",
+                "clientWidth": 122,
+                "scrollWidth": 140
+              },
+              {
+                "tag": "strong",
+                "role": null,
+                "className": "",
+                "clientWidth": 98,
+                "scrollWidth": 128
+              },
+              {
+                "tag": "div",
+                "role": "channel-stats-row",
+                "className": "v-command-panel-insights-metric",
+                "clientWidth": 122,
+                "scrollWidth": 140
+              },
+              {
+                "tag": "strong",
+                "role": null,
+                "className": "",
+                "clientWidth": 98,
+                "scrollWidth": 128
+              }
+            ],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "Members",
+          "text": "MembersRefreshRoles+ Invite1 personmissMakim4 · you@iamnaym0riownerControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Access controlsInvite membersVerse-scoped invite. Anyone with this link can join.Expires in (days)Create inviteChannel accessSend requestNote for the owner (optional)Send request",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 735
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "button",
+                "role": null,
+                "text": "+ Invite",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Expires in (days)",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Note for the owner (optional)",
+                "fontSizePx": 10.24
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "moderation",
+          "label": "Moderation",
+          "text": "ModerationAdd-onsLoading attached services…Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.ReportSend reportA verse moderator will review this.ReasonSpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOtherDetails (optional)Send reportReport this verseA verse moderator will review this.ReasonSpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOtherDetails (optional)Send reportRestricted channelsReview restricted channelsChannels whose read or write policy is narrower than the member baseline.Loading…Moderation queueOpen moderation queueReports filed in this Verse. Resolving one that names a resource can also remove it.StatusOpenReviewingEscalatedResolvedDismissedAllLoading…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1297
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Reason",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Details (optional)",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Reason",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Details (optional)",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Status",
+                "fontSizePx": 10.24
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "design",
+          "label": "Design1",
+          "text": "DesignDesignTOpen Design StudioownerPreview and apply this Verse’s authorized visual contract.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "span",
+                "role": null,
+                "text": "T",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "owner",
+                "fontSizePx": 9.28
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "setup",
+          "label": "Setup",
+          "text": "SetupGetting set upSteps are checked off only after they are completed.To doPin a welcomeLand in #start-here and pin your first message.OpenTo doCopy inviteSend your invite link to your first members.OpenTo doPost first messageGet the conversation started.OpenOpen setup checklistOpens where this lives.PinsWhere things are pinned in this Verse.Nothing is pinned here yet.InvitesInvite membersOpens where this lives.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 759
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "span",
+                "role": null,
+                "text": "To do",
+                "fontSizePx": 9.28
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Land in #start-here and pin your first message.",
+                "fontSizePx": 11.52
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "To do",
+                "fontSizePx": 9.28
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Send your invite link to your first members.",
+                "fontSizePx": 11.52
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "To do",
+                "fontSizePx": 9.28
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Get the conversation started.",
+                "fontSizePx": 11.52
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Opens where this lives.",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Opens where this lives.",
+                "fontSizePx": 10.4
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 5,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "diagnostics",
+          "label": "Diagnostics",
+          "text": "DiagnosticsPlatform-side measurements for this Verse. A quiet stretch counts as healthy only when monitoring coverage is confirmed.Show24h7d30dallRefreshLoading diagnostics…Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Audit historyOpen audit historyMost recent verse-scoped events first. Records start from when the audit table was migrated; older actions are not backfilled.Loading…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Refresh",
+                "fontSizePx": 10.56
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Records begin part-way through this period, so the earlier part is unconfirmed.",
+                "fontSizePx": 11.52
+              },
+              {
+                "tag": "span",
+                "role": "health-probe-state",
+                "text": "Not checked automatically",
+                "fontSizePx": 11.2
+              },
+              {
+                "tag": "span",
+                "role": "health-probe-state",
+                "text": "Working",
+                "fontSizePx": 11.2
+              },
+              {
+                "tag": "span",
+                "role": "health-probe-state",
+                "text": "Working",
+                "fontSizePx": 11.2
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Nothing has been recorded for this yet, so there's nothing to judge it by.",
+                "fontSizePx": 11.52
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Nothing was recorded in the time range you picked. Try a longer one.",
+                "fontSizePx": 11.52
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Nothing was recorded in the time range you picked. Try a longer one.",
+                "fontSizePx": 11.52
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/21/2026, 9:00:00 PM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 1:00:00 AM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 2:00:00 PM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 3:00:00 PM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:00:00 PM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/21/2026, 9:00:00 PM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 1:00:00 AM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 2:00:00 PM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 3:00:00 PM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:00:00 PM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 1:00:00 AM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "events",
+                "fontSizePx": 9.28
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "3",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "unique actors",
+                "fontSizePx": 9.28
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "1",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "completed",
+                "fontSizePx": 9.28
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "partially applied",
+                "fontSizePx": 9.28
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "failed",
+                "fontSizePx": 9.28
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "unavailable",
+                "fontSizePx": 9.28
+              }
+            ],
+            "overflowing": [
+              {
+                "tag": "div",
+                "role": "health-history-point",
+                "className": "v-command-panel-health-point",
+                "clientWidth": 396,
+                "scrollWidth": 444
+              },
+              {
+                "tag": "div",
+                "role": "health-history-point",
+                "className": "v-command-panel-health-point",
+                "clientWidth": 396,
+                "scrollWidth": 444
+              },
+              {
+                "tag": "div",
+                "role": "health-history-point",
+                "className": "v-command-panel-health-point",
+                "clientWidth": 396,
+                "scrollWidth": 444
+              },
+              {
+                "tag": "div",
+                "role": "health-history-point",
+                "className": "v-command-panel-health-point",
+                "clientWidth": 396,
+                "scrollWidth": 444
+              },
+              {
+                "tag": "div",
+                "role": "health-history-point",
+                "className": "v-command-panel-health-point",
+                "clientWidth": 396,
+                "scrollWidth": 444
+              },
+              {
+                "tag": "div",
+                "role": "health-history-point",
+                "className": "v-command-panel-health-point",
+                "clientWidth": 396,
+                "scrollWidth": 444
+              },
+              {
+                "tag": "div",
+                "role": "health-history-point",
+                "className": "v-command-panel-health-point",
+                "clientWidth": 396,
+                "scrollWidth": 444
+              },
+              {
+                "tag": "div",
+                "role": "health-history-point",
+                "className": "v-command-panel-health-point",
+                "clientWidth": 396,
+                "scrollWidth": 444
+              },
+              {
+                "tag": "div",
+                "role": "health-history-point",
+                "className": "v-command-panel-health-point",
+                "clientWidth": 396,
+                "scrollWidth": 444
+              },
+              {
+                "tag": "div",
+                "role": "health-history-point",
+                "className": "v-command-panel-health-point",
+                "clientWidth": 396,
+                "scrollWidth": 444
+              }
+            ],
+            "permissionCopy": true,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-desktop-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-desktop-insights.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-desktop-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-desktop-recipe.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-desktop-analytics.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-desktop-members.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-desktop-moderation.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-desktop-design.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-desktop-setup.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-desktop-diagnostics.png"
+      ],
+      "overflow": [
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "channel-stats-row",
+          "className": "v-command-panel-insights-metric",
+          "clientWidth": 122,
+          "scrollWidth": 140
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "strong",
+          "role": null,
+          "className": "",
+          "clientWidth": 98,
+          "scrollWidth": 128
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "channel-stats-row",
+          "className": "v-command-panel-insights-metric",
+          "clientWidth": 122,
+          "scrollWidth": 140
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "strong",
+          "role": null,
+          "className": "",
+          "clientWidth": 98,
+          "scrollWidth": 128
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "channel-stats-row",
+          "className": "v-command-panel-insights-metric",
+          "clientWidth": 122,
+          "scrollWidth": 140
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "strong",
+          "role": null,
+          "className": "",
+          "clientWidth": 98,
+          "scrollWidth": 128
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "channel-stats-row",
+          "className": "v-command-panel-insights-metric",
+          "clientWidth": 122,
+          "scrollWidth": 140
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "strong",
+          "role": null,
+          "className": "",
+          "clientWidth": 98,
+          "scrollWidth": 128
+        },
+        {
+          "section": "diagnostics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "health-history-point",
+          "className": "v-command-panel-health-point",
+          "clientWidth": 396,
+          "scrollWidth": 444
+        },
+        {
+          "section": "diagnostics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "health-history-point",
+          "className": "v-command-panel-health-point",
+          "clientWidth": 396,
+          "scrollWidth": 444
+        },
+        {
+          "section": "diagnostics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "health-history-point",
+          "className": "v-command-panel-health-point",
+          "clientWidth": 396,
+          "scrollWidth": 444
+        },
+        {
+          "section": "diagnostics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "health-history-point",
+          "className": "v-command-panel-health-point",
+          "clientWidth": 396,
+          "scrollWidth": 444
+        },
+        {
+          "section": "diagnostics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "health-history-point",
+          "className": "v-command-panel-health-point",
+          "clientWidth": 396,
+          "scrollWidth": 444
+        },
+        {
+          "section": "diagnostics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "health-history-point",
+          "className": "v-command-panel-health-point",
+          "clientWidth": 396,
+          "scrollWidth": 444
+        },
+        {
+          "section": "diagnostics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "health-history-point",
+          "className": "v-command-panel-health-point",
+          "clientWidth": 396,
+          "scrollWidth": 444
+        },
+        {
+          "section": "diagnostics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "health-history-point",
+          "className": "v-command-panel-health-point",
+          "clientWidth": 396,
+          "scrollWidth": 444
+        },
+        {
+          "section": "diagnostics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "health-history-point",
+          "className": "v-command-panel-health-point",
+          "clientWidth": 396,
+          "scrollWidth": 444
+        },
+        {
+          "section": "diagnostics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "health-history-point",
+          "className": "v-command-panel-health-point",
+          "clientWidth": 396,
+          "scrollWidth": 444
+        }
+      ],
+      "errors": []
+    },
+    {
+      "recipeKey": "channel_hub",
+      "relation": "owner",
+      "verseId": 153,
+      "slug": "secv",
+      "visibility": "unlisted",
+      "viewport": {
+        "key": "tablet",
+        "width": 1024,
+        "height": 768
+      },
+      "url": "http://127.0.0.1:5174/verse/secv",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse Command Panel",
+      "panelVisible": true,
+      "tier": "operator",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "Verse Home",
+          "text": "Verse HomeHow your Verse is doing right nowRefresh5Channels0Messages3Rooms1People here0Reports needing you0Join requests waitingNo activity yetLast time something happenedThings you can doOpen member directoryBrowse and search everyone in this Verse, then open a member's profile.Open resource libraryManage shared Verse materials: links, text notes, and files (private signed-access or public).Create roomownerOpen moderation queueLive queue: review, resolve, dismiss, escalate.Open Design StudioPreview and apply this Verse’s authorized visual contract.Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.PinnedPick a room first.",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 867
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "div",
+                "role": "command-panel-section-heading",
+                "text": "Verse Home",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "How your Verse is doing right now",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Refresh",
+                "fontSizePx": 9.9
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Channels",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Messages",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Rooms",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "People here",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Reports needing you",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Join requests waiting",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Last time something happened",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Things you can do",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Browse and search everyone in this Verse, then open a member's profile.",
+                "fontSizePx": 9.75
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Manage shared Verse materials: links, text notes, and files (private signed-access or public).",
+                "fontSizePx": 9.75
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "owner",
+                "fontSizePx": 9.75
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Live queue: review, resolve, dismiss, escalate.",
+                "fontSizePx": 9.75
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Preview and apply this Verse’s authorized visual contract.",
+                "fontSizePx": 9.75
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Pinned",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Pick a room first.",
+                "fontSizePx": 11.7
+              }
+            ],
+            "overflowing": [
+              {
+                "tag": "span",
+                "role": null,
+                "className": "",
+                "clientWidth": 62,
+                "scrollWidth": 67
+              }
+            ],
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "insights",
+          "label": "Insights",
+          "text": "InsightsHistory windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefreshLoading insights…What you and your moderators have doneAudit events from owner and moderation controls. This is not member activity or a complete Verse event log.Loading…",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 567
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "div",
+                "role": "command-panel-section-heading",
+                "text": "Insights",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "label",
+                "role": null,
+                "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained history",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Refresh",
+                "fontSizePx": 9.9
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "What you and your moderators have done",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Audit events from owner and moderation controls. This is not member activity or a complete Verse event log.",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:42:32 PM",
+                "fontSizePx": 10.2
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:41:36 PM",
+                "fontSizePx": 10.2
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:35:34 PM",
+                "fontSizePx": 10.2
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:30:53 PM",
+                "fontSizePx": 10.2
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:24:59 PM",
+                "fontSizePx": 10.2
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:24:04 PM",
+                "fontSizePx": 10.2
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:12:37 PM",
+                "fontSizePx": 10.2
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:09:01 PM",
+                "fontSizePx": 10.2
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:04:29 PM",
+                "fontSizePx": 10.2
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 3:56:16 PM",
+                "fontSizePx": 10.2
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 3:50:30 PM",
+                "fontSizePx": 10.2
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 3:44:50 PM",
+                "fontSizePx": 10.2
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 3:43:15 PM",
+                "fontSizePx": 10.2
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 3:36:40 PM",
+                "fontSizePx": 10.2
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 2:50:31 PM",
+                "fontSizePx": 10.2
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 1:25:47 AM",
+                "fontSizePx": 10.2
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/13/2026, 7:57:28 PM",
+                "fontSizePx": 10.2
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "bound",
+                "fontSizePx": 9
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Resources",
+          "text": "ResourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves. Link Text File Import starter packStorage noteLoading resources...",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 567
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "div",
+                "role": "command-panel-section-heading",
+                "text": "Resources",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "button",
+                "role": "resource-refresh",
+                "text": "Refresh",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": "resource-data-provenance",
+                "text": "Sizes, dates and placements come from the files themselves.",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "button",
+                "role": "resource-create-link",
+                "text": "Link",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "button",
+                "role": "resource-create-text",
+                "text": "Text",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "button",
+                "role": "resource-create-file",
+                "text": "File",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "button",
+                "role": "resource-import-pack",
+                "text": "Import starter pack",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "button",
+                "role": "resource-storage-note-toggle",
+                "text": "Storage note",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Add Link",
+                "fontSizePx": 9.9
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Add Text",
+                "fontSizePx": 9.9
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Upload File",
+                "fontSizePx": 9.9
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 9,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "recipe",
+          "label": "Recipe Controls",
+          "text": "Recipe ControlsVerse lifecycleArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.Archive VerseControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Room and channel controlsCreate roomNameTopicPrivate (invite-only)Create roomSaveNo room selected.Pick a room first.SaveNameTopicWho can postmembersmods onlyowner onlyWho can readmembersmods onlyowner onlyPosting modefreeslowannouncementsArchive channelSaveAccess requestsOpen access requestsThis queue records requests; it cannot grant access. To let someone in, send an Invite or change the channel’s visibility. Dismissing a request only clears it from this list.No access requests yet.",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 1166
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "div",
+                "role": "command-panel-section-heading",
+                "text": "Recipe Controls",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Room and channel controls",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Create room",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Name",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Topic",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Save",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": "control-surface-subject-missing",
+                "text": "No room selected.",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Pick a room first.",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Save",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Name",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Topic",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Who can post",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Who can read",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Posting mode",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Access requests",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Open access requests",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "This queue records requests; it cannot grant access. To let someone in, send an Invite or change the channel’s visibilit",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "div",
+                "role": "control-surface-rows-empty",
+                "text": "No access requests yet.",
+                "fontSizePx": 11.7
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 4,
+            "controlRows": 0,
+            "lifecycleControls": 1,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "analytics",
+          "label": "Analytics",
+          "text": "AnalyticsShow24h7d30dallRefreshValues below are current gauges. The selector scopes retained-history presence; it does not turn gauges into window totals.Loading these numbers…Add-onsLoading attached services…",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 567
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "div",
+                "role": "command-panel-section-heading",
+                "text": "Analytics",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Show",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Refresh",
+                "fontSizePx": 9.9
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Values below are current gauges. The selector scopes retained-history presence; it does not turn gauges into window tota",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Broken down by channel",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": "channel-stats-scope",
+                "text": "Current gauges, broken down by channel. Slices include an explicit “Not in a channel” share, so they add up to the Verse",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Messages",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Messages",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Messages",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Messages",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Messages",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Join requests waiting",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Join requests waiting",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Join requests waiting",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Join requests waiting",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Join requests waiting",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Requests to join a channel",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Requests to join a channel",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Requests to join a channel",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Requests to join a channel",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Requests to join a channel",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Pinned items",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Pinned items",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Pinned items",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Pinned items",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Pinned items",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "div",
+                "role": "channel-stats-retention",
+                "text": "Per-channel history is retained 400 days, which is shorter than the Verse-wide row.",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Retained since 8/21/2026, 9:46:23 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "The full history is under Insights.",
+                "fontSizePx": 11.7
+              }
+            ],
+            "overflowing": [
+              {
+                "tag": "div",
+                "role": "channel-stats-row",
+                "className": "v-command-panel-insights-metric",
+                "clientWidth": 124,
+                "scrollWidth": 130
+              },
+              {
+                "tag": "strong",
+                "role": null,
+                "className": "",
+                "clientWidth": 100,
+                "scrollWidth": 118
+              },
+              {
+                "tag": "div",
+                "role": "channel-stats-row",
+                "className": "v-command-panel-insights-metric",
+                "clientWidth": 124,
+                "scrollWidth": 130
+              },
+              {
+                "tag": "strong",
+                "role": null,
+                "className": "",
+                "clientWidth": 100,
+                "scrollWidth": 118
+              },
+              {
+                "tag": "div",
+                "role": "channel-stats-row",
+                "className": "v-command-panel-insights-metric",
+                "clientWidth": 124,
+                "scrollWidth": 130
+              },
+              {
+                "tag": "strong",
+                "role": null,
+                "className": "",
+                "clientWidth": 100,
+                "scrollWidth": 118
+              },
+              {
+                "tag": "div",
+                "role": "channel-stats-row",
+                "className": "v-command-panel-insights-metric",
+                "clientWidth": 124,
+                "scrollWidth": 130
+              },
+              {
+                "tag": "strong",
+                "role": null,
+                "className": "",
+                "clientWidth": 100,
+                "scrollWidth": 118
+              }
+            ],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "Members",
+          "text": "MembersRefreshRoles+ Invite1 personmissMakim4 · you@iamnaym0riownerControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Access controlsInvite membersVerse-scoped invite. Anyone with this link can join.Expires in (days)Create inviteChannel accessSend requestNote for the owner (optional)Send request",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 732
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "div",
+                "role": "command-panel-section-heading",
+                "text": "Members",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Refresh",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "button",
+                "role": "command-panel-roles-toggle",
+                "text": "Roles",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "text": "+ Invite",
+                "fontSizePx": 10.2
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "1 person",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "· you",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "@iamnaym0ri",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "owner",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Access controls",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Invite members",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Verse-scoped invite. Anyone with this link can join.",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Expires in (days)",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Channel access",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Send request",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Note for the owner (optional)",
+                "fontSizePx": 9.6
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "moderation",
+          "label": "Moderation",
+          "text": "ModerationAdd-onsLoading attached services…Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.ReportSend reportA verse moderator will review this.ReasonSpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOtherDetails (optional)Send reportReport this verseA verse moderator will review this.ReasonSpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOtherDetails (optional)Send reportRestricted channelsReview restricted channelsChannels whose read or write policy is narrower than the member baseline.Loading…Moderation queueOpen moderation queueReports filed in this Verse. Resolving one that names a resource can also remove it.StatusOpenReviewingEscalatedResolvedDismissedAllLoading…",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 1274
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "div",
+                "role": "command-panel-section-heading",
+                "text": "Moderation",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Report",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Send report",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "A verse moderator will review this.",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Reason",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Details (optional)",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Report this verse",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "A verse moderator will review this.",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Reason",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Details (optional)",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Restricted channels",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Review restricted channels",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Channels whose read or write policy is narrower than the member baseline.",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Loading…",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Moderation queue",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Open moderation queue",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Reports filed in this Verse. Resolving one that names a resource can also remove it.",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Status",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Loading…",
+                "fontSizePx": 11.7
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "design",
+          "label": "Design1",
+          "text": "DesignDesignTOpen Design StudioownerPreview and apply this Verse’s authorized visual contract.",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 567
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "div",
+                "role": "command-panel-section-heading",
+                "text": "Design",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Design",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "T",
+                "fontSizePx": 10.2
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "owner",
+                "fontSizePx": 8.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Preview and apply this Verse’s authorized visual contract.",
+                "fontSizePx": 11.25
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "setup",
+          "label": "Setup",
+          "text": "SetupGetting set upSteps are checked off only after they are completed.To doPin a welcomeLand in #start-here and pin your first message.OpenTo doCopy inviteSend your invite link to your first members.OpenTo doPost first messageGet the conversation started.OpenOpen setup checklistOpens where this lives.PinsWhere things are pinned in this Verse.Nothing is pinned here yet.InvitesInvite membersOpens where this lives.",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 744
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "div",
+                "role": "command-panel-section-heading",
+                "text": "Setup",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Getting set up",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Steps are checked off only after they are completed.",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "To do",
+                "fontSizePx": 8.7
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Land in #start-here and pin your first message.",
+                "fontSizePx": 10.8
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "To do",
+                "fontSizePx": 8.7
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Send your invite link to your first members.",
+                "fontSizePx": 10.8
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "To do",
+                "fontSizePx": 8.7
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Get the conversation started.",
+                "fontSizePx": 10.8
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Opens where this lives.",
+                "fontSizePx": 9.75
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Pins",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Where things are pinned in this Verse.",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "Invites",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Opens where this lives.",
+                "fontSizePx": 9.75
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 5,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "diagnostics",
+          "label": "Diagnostics",
+          "text": "DiagnosticsPlatform-side measurements for this Verse. A quiet stretch counts as healthy only when monitoring coverage is confirmed.Show24h7d30dallRefreshLoading diagnostics…Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Audit historyOpen audit historyMost recent verse-scoped events first. Records start from when the audit table was migrated; older actions are not backfilled.Loading…",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 567
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "div",
+                "role": "command-panel-section-heading",
+                "text": "Diagnostics",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": "recipe-diagnostics-hint",
+                "text": "Platform-side measurements for this Verse. A quiet stretch counts as healthy only when monitoring coverage is confirmed.",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Show",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Refresh",
+                "fontSizePx": 9.9
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Checks have not run yet. That is normal for a new Verse.",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "strong",
+                "role": null,
+                "text": "Were we watching?",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Unconfirmed",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Records begin part-way through this period, so the earlier part is unconfirmed.",
+                "fontSizePx": 10.8
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "text": "How this was measured",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "small",
+                "role": "health-provenance",
+                "text": "A server checks in every 5 minutes. Covering 8/21/2026, 4:42:54 PM to 8/22/2026, 4:42:54 PM.",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "strong",
+                "role": null,
+                "text": "Automatic check-ins",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Runs every 5 minutes, for the whole platform",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Sending messages",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": "health-probe-state",
+                "text": "Not checked automatically",
+                "fontSizePx": 10.5
+              },
+              {
+                "tag": "small",
+                "role": "health-probe-freshness",
+                "text": "This signal is not probed. Write health remains traffic-only: a write probe would have to write something into a real Ve",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Loading channels",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": "health-probe-state",
+                "text": "Working",
+                "fontSizePx": 10.5
+              },
+              {
+                "tag": "small",
+                "role": "health-probe-freshness",
+                "text": "We checked everything this depends on recently enough that this describes how things are right now, not just the last ti",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "small",
+                "role": "health-probe-age",
+                "text": "Checked 2 minutes ago",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "text": "Probe details",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "small",
+                "role": "health-provenance",
+                "text": "Primary database: available",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "What live chat needs",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": "health-probe-state",
+                "text": "Working",
+                "fontSizePx": 10.5
+              },
+              {
+                "tag": "small",
+                "role": "health-probe-freshness",
+                "text": "We checked everything this depends on recently enough that this describes how things are right now, not just the last ti",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "small",
+                "role": "health-probe-age",
+                "text": "Checked 2 minutes ago",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "text": "Probe details",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "small",
+                "role": "health-provenance",
+                "text": "Primary database: available · Private attachment storage: available",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "strong",
+                "role": null,
+                "text": "Conditions monitored",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Nothing looks wrong",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "small",
+                "role": "health-claims-withheld",
+                "text": "Not checked yet: write failure rate elevated, read degradation rate elevated. They need more of this Verse's own history",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "strong",
+                "role": null,
+                "text": "Right now",
+                "fontSizePx": 11.7
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Raw measures; no score is calculated.",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Last thing saved successfully",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Nothing has been recorded for this yet, so there's nothing to judge it by.",
+                "fontSizePx": 10.8
+              },
+              {
+                "tag": "small",
+                "role": "health-measure-coverage",
+                "text": "Monitoring coverage is unconfirmed, so a quiet stretch may be unwatched",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "small",
+                "role": "health-measure-freshness",
+                "text": "Not checked automatically. Save health is observed only when someone saves.",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "text": "How this was measured",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "small",
+                "role": "health-provenance",
+                "text": "Based on recorded checks covering 8/21/2026, 9:00:00 PM to 8/22/2026, 4:42:54 PM.",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Saves that failed",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Nothing was recorded in the time range you picked. Try a longer one.",
+                "fontSizePx": 10.8
+              }
+            ],
+            "overflowing": [
+              {
+                "tag": "div",
+                "role": "health-history-point",
+                "className": "v-command-panel-health-point",
+                "clientWidth": 396,
+                "scrollWidth": 444
+              },
+              {
+                "tag": "div",
+                "role": "health-history-point",
+                "className": "v-command-panel-health-point",
+                "clientWidth": 396,
+                "scrollWidth": 444
+              },
+              {
+                "tag": "div",
+                "role": "health-history-point",
+                "className": "v-command-panel-health-point",
+                "clientWidth": 396,
+                "scrollWidth": 444
+              },
+              {
+                "tag": "div",
+                "role": "health-history-point",
+                "className": "v-command-panel-health-point",
+                "clientWidth": 396,
+                "scrollWidth": 444
+              },
+              {
+                "tag": "div",
+                "role": "health-history-point",
+                "className": "v-command-panel-health-point",
+                "clientWidth": 396,
+                "scrollWidth": 444
+              },
+              {
+                "tag": "div",
+                "role": "health-history-point",
+                "className": "v-command-panel-health-point",
+                "clientWidth": 396,
+                "scrollWidth": 444
+              },
+              {
+                "tag": "div",
+                "role": "health-history-point",
+                "className": "v-command-panel-health-point",
+                "clientWidth": 396,
+                "scrollWidth": 444
+              },
+              {
+                "tag": "div",
+                "role": "health-history-point",
+                "className": "v-command-panel-health-point",
+                "clientWidth": 396,
+                "scrollWidth": 444
+              },
+              {
+                "tag": "div",
+                "role": "health-history-point",
+                "className": "v-command-panel-health-point",
+                "clientWidth": 396,
+                "scrollWidth": 444
+              },
+              {
+                "tag": "div",
+                "role": "health-history-point",
+                "className": "v-command-panel-health-point",
+                "clientWidth": 396,
+                "scrollWidth": 444
+              }
+            ],
+            "permissionCopy": true,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-tablet-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-tablet-insights.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-tablet-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-tablet-recipe.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-tablet-analytics.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-tablet-members.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-tablet-moderation.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-tablet-design.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-tablet-setup.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-tablet-diagnostics.png"
+      ],
+      "overflow": [
+        {
+          "section": "overview",
+          "axis": "descendant-horizontal",
+          "tag": "span",
+          "role": null,
+          "className": "",
+          "clientWidth": 62,
+          "scrollWidth": 67
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "channel-stats-row",
+          "className": "v-command-panel-insights-metric",
+          "clientWidth": 124,
+          "scrollWidth": 130
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "strong",
+          "role": null,
+          "className": "",
+          "clientWidth": 100,
+          "scrollWidth": 118
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "channel-stats-row",
+          "className": "v-command-panel-insights-metric",
+          "clientWidth": 124,
+          "scrollWidth": 130
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "strong",
+          "role": null,
+          "className": "",
+          "clientWidth": 100,
+          "scrollWidth": 118
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "channel-stats-row",
+          "className": "v-command-panel-insights-metric",
+          "clientWidth": 124,
+          "scrollWidth": 130
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "strong",
+          "role": null,
+          "className": "",
+          "clientWidth": 100,
+          "scrollWidth": 118
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "channel-stats-row",
+          "className": "v-command-panel-insights-metric",
+          "clientWidth": 124,
+          "scrollWidth": 130
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "strong",
+          "role": null,
+          "className": "",
+          "clientWidth": 100,
+          "scrollWidth": 118
+        },
+        {
+          "section": "diagnostics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "health-history-point",
+          "className": "v-command-panel-health-point",
+          "clientWidth": 396,
+          "scrollWidth": 444
+        },
+        {
+          "section": "diagnostics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "health-history-point",
+          "className": "v-command-panel-health-point",
+          "clientWidth": 396,
+          "scrollWidth": 444
+        },
+        {
+          "section": "diagnostics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "health-history-point",
+          "className": "v-command-panel-health-point",
+          "clientWidth": 396,
+          "scrollWidth": 444
+        },
+        {
+          "section": "diagnostics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "health-history-point",
+          "className": "v-command-panel-health-point",
+          "clientWidth": 396,
+          "scrollWidth": 444
+        },
+        {
+          "section": "diagnostics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "health-history-point",
+          "className": "v-command-panel-health-point",
+          "clientWidth": 396,
+          "scrollWidth": 444
+        },
+        {
+          "section": "diagnostics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "health-history-point",
+          "className": "v-command-panel-health-point",
+          "clientWidth": 396,
+          "scrollWidth": 444
+        },
+        {
+          "section": "diagnostics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "health-history-point",
+          "className": "v-command-panel-health-point",
+          "clientWidth": 396,
+          "scrollWidth": 444
+        },
+        {
+          "section": "diagnostics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "health-history-point",
+          "className": "v-command-panel-health-point",
+          "clientWidth": 396,
+          "scrollWidth": 444
+        },
+        {
+          "section": "diagnostics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "health-history-point",
+          "className": "v-command-panel-health-point",
+          "clientWidth": 396,
+          "scrollWidth": 444
+        },
+        {
+          "section": "diagnostics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "health-history-point",
+          "className": "v-command-panel-health-point",
+          "clientWidth": 396,
+          "scrollWidth": 444
+        }
+      ],
+      "errors": []
+    },
+    {
+      "recipeKey": "channel_hub",
+      "relation": "owner",
+      "verseId": 153,
+      "slug": "secv",
+      "visibility": "unlisted",
+      "viewport": {
+        "key": "phone",
+        "width": 390,
+        "height": 844
+      },
+      "url": "http://127.0.0.1:5174/verse/secv",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse Command Panel",
+      "panelVisible": true,
+      "tier": "operator",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "Verse Home",
+          "text": "Verse HomeLoading your Verse…Things you can doOpen member directoryBrowse and search everyone in this Verse, then open a member's profile.Open resource libraryManage shared Verse materials: links, text notes, and files (private signed-access or public).Create roomownerOpen moderation queueLive queue: review, resolve, dismiss, escalate.Open Design StudioPreview and apply this Verse’s authorized visual contract.Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.PinnedPick a room first.",
+          "geometry": {
+            "clientWidth": 374,
+            "scrollWidth": 374,
+            "clientHeight": 611,
+            "scrollHeight": 1171
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Refresh",
+                "fontSizePx": 10.56
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Browse and search everyone in this Verse, then open a member's profile.",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Manage shared Verse materials: links, text notes, and files (private signed-access or public).",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "owner",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Live queue: review, resolve, dismiss, escalate.",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Preview and apply this Verse’s authorized visual contract.",
+                "fontSizePx": 10.4
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "insights",
+          "label": "Insights",
+          "text": "InsightsHistory windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefreshLoading insights…What you and your moderators have doneAudit events from owner and moderation controls. This is not member activity or a complete Verse event log.Loading…",
+          "geometry": {
+            "clientWidth": 374,
+            "scrollWidth": 374,
+            "clientHeight": 611,
+            "scrollHeight": 611
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "label",
+                "role": null,
+                "text": "History windowLast 24 hoursLast 7 daysLast 30 daysRetained history",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Refresh",
+                "fontSizePx": 10.56
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:43:20 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:42:32 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:41:36 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:35:34 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:30:53 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:24:59 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:24:04 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:12:37 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:09:01 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:04:29 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 3:56:16 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 3:50:30 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 3:44:50 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 3:43:15 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 3:36:40 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 2:50:31 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 1:25:47 AM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "detected",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/13/2026, 7:57:28 PM",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "bound",
+                "fontSizePx": 9.6
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/4/2026, 1:21:40 PM",
+                "fontSizePx": 10.88
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Resources",
+          "text": "ResourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves. Link Text File Import starter packStorage noteLoading resources...",
+          "geometry": {
+            "clientWidth": 374,
+            "scrollWidth": 374,
+            "clientHeight": 611,
+            "scrollHeight": 625
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Add Link",
+                "fontSizePx": 10.56
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Add Text",
+                "fontSizePx": 10.56
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Upload File",
+                "fontSizePx": 10.56
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 9,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "recipe",
+          "label": "Recipe Controls",
+          "text": "Recipe ControlsVerse lifecycleArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.Archive VerseControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Room and channel controlsCreate roomNameTopicPrivate (invite-only)Create roomSaveNo room selected.Pick a room first.SaveNameTopicWho can postmembersmods onlyowner onlyWho can readmembersmods onlyowner onlyPosting modefreeslowannouncementsArchive channelSaveAccess requestsOpen access requestsThis queue records requests; it cannot grant access. To let someone in, send an Invite or change the channel’s visibility. Dismissing a request only clears it from this list.No access requests yet.",
+          "geometry": {
+            "clientWidth": 374,
+            "scrollWidth": 374,
+            "clientHeight": 611,
+            "scrollHeight": 1321
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Name",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Topic",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Name",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Topic",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Who can post",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Who can read",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Posting mode",
+                "fontSizePx": 10.24
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 4,
+            "controlRows": 0,
+            "lifecycleControls": 1,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "analytics",
+          "label": "Analytics",
+          "text": "AnalyticsShow24h7d30dallRefreshValues below are current gauges. The selector scopes retained-history presence; it does not turn gauges into window totals.Loading these numbers…Add-onsLoading attached services…",
+          "geometry": {
+            "clientWidth": 374,
+            "scrollWidth": 374,
+            "clientHeight": 611,
+            "scrollHeight": 611
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Refresh",
+                "fontSizePx": 10.56
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "Members",
+          "text": "MembersRefreshRoles+ Invite1 personmissMakim4 · you@iamnaym0riownerControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Access controlsInvite membersVerse-scoped invite. Anyone with this link can join.Expires in (days)Create inviteChannel accessSend requestNote for the owner (optional)Send request",
+          "geometry": {
+            "clientWidth": 374,
+            "scrollWidth": 374,
+            "clientHeight": 611,
+            "scrollHeight": 839
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "button",
+                "role": null,
+                "text": "+ Invite",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Expires in (days)",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Note for the owner (optional)",
+                "fontSizePx": 10.24
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "moderation",
+          "label": "Moderation",
+          "text": "ModerationAdd-onsLoading attached services…Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.ReportSend reportA verse moderator will review this.ReasonSpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOtherDetails (optional)Send reportReport this verseA verse moderator will review this.ReasonSpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOtherDetails (optional)Send reportRestricted channelsReview restricted channelsChannels whose read or write policy is narrower than the member baseline.Loading…Moderation queueOpen moderation queueReports filed in this Verse. Resolving one that names a resource can also remove it.StatusOpenReviewingEscalatedResolvedDismissedAllLoading…",
+          "geometry": {
+            "clientWidth": 374,
+            "scrollWidth": 374,
+            "clientHeight": 611,
+            "scrollHeight": 1229
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Reason",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Details (optional)",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Reason",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Details (optional)",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Status",
+                "fontSizePx": 10.24
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "design",
+          "label": "Design1",
+          "text": "DesignDesignTOpen Design StudioownerPreview and apply this Verse’s authorized visual contract.",
+          "geometry": {
+            "clientWidth": 374,
+            "scrollWidth": 374,
+            "clientHeight": 611,
+            "scrollHeight": 611
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "span",
+                "role": null,
+                "text": "T",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "owner",
+                "fontSizePx": 9.28
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "setup",
+          "label": "Setup",
+          "text": "SetupGetting set upSteps are checked off only after they are completed.To doPin a welcomeLand in #start-here and pin your first message.OpenTo doCopy inviteSend your invite link to your first members.OpenTo doPost first messageGet the conversation started.OpenOpen setup checklistOpens where this lives.PinsWhere things are pinned in this Verse.Nothing is pinned here yet.InvitesInvite membersOpens where this lives.",
+          "geometry": {
+            "clientWidth": 374,
+            "scrollWidth": 374,
+            "clientHeight": 611,
+            "scrollHeight": 949
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "span",
+                "role": null,
+                "text": "To do",
+                "fontSizePx": 9.28
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Land in #start-here and pin your first message.",
+                "fontSizePx": 11.52
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "To do",
+                "fontSizePx": 9.28
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Send your invite link to your first members.",
+                "fontSizePx": 11.52
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "To do",
+                "fontSizePx": 9.28
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Get the conversation started.",
+                "fontSizePx": 11.52
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Opens where this lives.",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "small",
+                "role": null,
+                "text": "Opens where this lives.",
+                "fontSizePx": 10.4
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 5,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "diagnostics",
+          "label": "Diagnostics",
+          "text": "DiagnosticsPlatform-side measurements for this Verse. A quiet stretch counts as healthy only when monitoring coverage is confirmed.Show24h7d30dallRefreshLoading diagnostics…Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Audit historyOpen audit historyMost recent verse-scoped events first. Records start from when the audit table was migrated; older actions are not backfilled.Loading…",
+          "geometry": {
+            "clientWidth": 374,
+            "scrollWidth": 374,
+            "clientHeight": 611,
+            "scrollHeight": 611
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Refresh",
+                "fontSizePx": 10.56
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Records begin part-way through this period, so the earlier part is unconfirmed.",
+                "fontSizePx": 11.52
+              },
+              {
+                "tag": "span",
+                "role": "health-probe-state",
+                "text": "Not checked automatically",
+                "fontSizePx": 11.2
+              },
+              {
+                "tag": "span",
+                "role": "health-probe-state",
+                "text": "Working",
+                "fontSizePx": 11.2
+              },
+              {
+                "tag": "span",
+                "role": "health-probe-state",
+                "text": "Working",
+                "fontSizePx": 11.2
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Nothing has been recorded for this yet, so there's nothing to judge it by.",
+                "fontSizePx": 11.52
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Nothing was recorded in the time range you picked. Try a longer one.",
+                "fontSizePx": 11.52
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Nothing was recorded in the time range you picked. Try a longer one.",
+                "fontSizePx": 11.52
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/21/2026, 9:00:00 PM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 1:00:00 AM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 2:00:00 PM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 3:00:00 PM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:00:00 PM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/21/2026, 9:00:00 PM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 1:00:00 AM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 2:00:00 PM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 3:00:00 PM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 4:00:00 PM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "text": "8/22/2026, 1:00:00 AM",
+                "fontSizePx": 10.4
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "events",
+                "fontSizePx": 9.28
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "3",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "unique actors",
+                "fontSizePx": 9.28
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "1",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "completed",
+                "fontSizePx": 9.28
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "partially applied",
+                "fontSizePx": 9.28
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "failed",
+                "fontSizePx": 9.28
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "0",
+                "fontSizePx": 10.88
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "unavailable",
+                "fontSizePx": 9.28
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": true,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-phone-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-phone-insights.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-phone-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-phone-recipe.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-phone-analytics.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-phone-members.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-phone-moderation.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-phone-design.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-phone-setup.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-owner-channel-hub/local-after-owner-channel-hub-channel_hub-owner-phone-diagnostics.png"
+      ],
+      "overflow": [],
+      "errors": []
+    }
+  ]
+}

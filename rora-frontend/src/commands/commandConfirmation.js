@@ -62,6 +62,14 @@ export const DESTRUCTIVE_ACTION = Object.freeze({
   SERVICE_DETACH: "service.detach",
 });
 
+// Verse lifecycle actions are platform-owned controls rather than values a
+// recipe may declare. Keep them in the same confirmation boundary without
+// widening the recipe compiler's frozen confirmation vocabulary.
+export const VERSE_LIFECYCLE_ACTION = Object.freeze({
+  VERSE_ARCHIVE: "verse.archive",
+  VERSE_LEAVE: "verse.leave",
+});
+
 // `severity` drives nothing today beyond copy; it is declared so a later phase
 // can render a two-step confirm for `severe` without re-deciding which
 // operations are severe.
@@ -146,6 +154,14 @@ const COPY = Object.freeze({
   [DESTRUCTIVE_ACTION.SERVICE_DETACH]: {
     severity: "severe",
     prompt: (ctx) => `Detach ${ctx?.name ? `"${ctx.name}"` : "this service"} from this Verse?\n\nIt loses its read access and EVERYTHING it produced for this Verse is removed. Re-attaching starts it over from nothing.`,
+  },
+  [VERSE_LIFECYCLE_ACTION.VERSE_ARCHIVE]: {
+    severity: "severe",
+    prompt: (ctx) => `Archive ${ctx?.name ? `"${ctx.name}"` : "this Verse"}?\n\nIt stops resolving and disappears from active lists. Everything is kept, and you can restore it from your Verse settings.`,
+  },
+  [VERSE_LIFECYCLE_ACTION.VERSE_LEAVE]: {
+    severity: "severe",
+    prompt: (ctx) => `Leave ${ctx?.name ? `"${ctx.name}"` : "this Verse"}?\n\nYour membership and subaccount are deactivated. Rejoining within 30 days restores the subaccount; after that retention window, its data is permanently removed.`,
   },
 });
 

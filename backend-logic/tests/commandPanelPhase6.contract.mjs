@@ -60,6 +60,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, "../..");
 const client = await import(resolve(REPO_ROOT, "rora-frontend/src/commands/verseAuthority.js"));
 const confirmation = await import(resolve(REPO_ROOT, "rora-frontend/src/commands/commandConfirmation.js"));
+const panelContract = await import(resolve(REPO_ROOT, "rora-frontend/src/commands/commandPanelContract.js"));
 
 let passed = 0;
 const failures = [];
@@ -433,7 +434,10 @@ await test("[deletion] deleting a role is registered as destructive, with copy t
 // `await`, `assert.equal` compares a Promise to `false` and fails a correct
 // implementation, which is exactly what it did on the first run after the change.
 await test("[deletion] every destructive action in the catalogue still has copy", async () => {
-  for (const action of Object.values(confirmation.DESTRUCTIVE_ACTION)) {
+  for (const action of [
+    ...Object.values(confirmation.DESTRUCTIVE_ACTION),
+    ...Object.values(confirmation.VERSE_LIFECYCLE_ACTION),
+  ]) {
     assert.ok(confirmation.destructiveActionPrompt(action, { name: "X", displayName: "X" }), `${action} has no copy`);
   }
   assert.equal(confirmation.destructiveActionPrompt("service.obliterate", {}), null);
@@ -473,15 +477,49 @@ await test("[tier] the launcher is never removed for any tier", async () => {
     resolve(REPO_ROOT, "rora-frontend/src/blocks/features/selfVerseCommandLauncher.jsx"), "utf8");
   // The panel header holds the ONLY `EXIT_VERSE` control and a self-verse seals
   // browser Back, so a tier that returns null here is a member with no way out.
-  // The one early return that exists is the manifest opt-out, which pre-dates
-  // this phase and applies to every tier equally.
+  // A recipe may opt out of its operator console, but the launcher cannot
+  // disappear with it: member/visitor Verse facts and Exit are platform chrome.
   const earlyReturns = text.match(/if \([^)]*\) return null;/g) || [];
-  assert.deepEqual(earlyReturns, ["if (!panelEnabled) return null;"],
+  assert.deepEqual(earlyReturns, [],
     `the launcher gained a conditional return: ${earlyReturns.join(" | ")}`);
+  assert.ok(!text.includes("verseManifest"), "the launcher must not inherit recipe panel opt-out");
   for (const tier of Object.values(PANEL_TIER)) {
     assert.ok(launcherLabelForTier(tier), `${tier} has no launcher label`);
   }
   assert.notEqual(launcherLabelForTier(PANEL_TIER.OPERATOR), launcherLabelForTier(PANEL_TIER.MEMBER));
+});
+
+await test("[tier] member and visitor shells expose only audience sections", () => {
+  const member = panelContract.resolveAudienceCommandPanelSections({
+    tier: PANEL_TIER.MEMBER,
+    canActor: (capability) => capability === VERSE_CAPABILITY.RESOURCES_VIEW,
+  });
+  assert.deepEqual(member.map((section) => section.key), ["overview", "resources"]);
+  assert.deepEqual(member.map((section) => section.label), ["You & this Verse", "Your resources"]);
+  assert.ok(member.every((section) => section.groups.length === 0));
+
+  const visitor = panelContract.resolveAudienceCommandPanelSections({
+    tier: PANEL_TIER.VISITOR,
+    canActor: () => true,
+  });
+  assert.deepEqual(visitor.map((section) => section.key), ["overview"]);
+  assert.equal(visitor[0].label, "About this Verse");
+  assert.deepEqual(panelContract.resolveAudienceCommandPanelSections({ tier: PANEL_TIER.OPERATOR }), []);
+});
+
+await test("[tier] recipe opt-out cannot suppress the audience shell or Exit", () => {
+  const panel = readFileSync(
+    resolve(REPO_ROOT, "rora-frontend/src/blocks/features/commandPanelBlock.jsx"), "utf8");
+  const audience = readFileSync(
+    resolve(REPO_ROOT, "rora-frontend/src/blocks/features/commandPanelAudienceSections.jsx"), "utf8");
+  assert.ok(panel.includes("if (!panelEnabled && panelTier === PANEL_TIER.OPERATOR)"));
+  assert.ok(panel.includes("const showSectionControls = panelTier === PANEL_TIER.OPERATOR"));
+  assert.ok(panel.includes('data-role="command-panel-exit-verse"'));
+  assert.ok(panel.includes("resolveAudienceCommandPanelSections"));
+  assert.ok(audience.includes('axios.post("/rora/main/verses/leave"'));
+  assert.ok(audience.includes('axios.post(`/verses/${encodeURIComponent(String(verseId))}/archive`)'));
+  assert.ok(audience.includes("await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_LEAVE"));
+  assert.ok(audience.includes("await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_ARCHIVE"));
 });
 
 await test("[tier] a member-tier panel is not empty", () => {
@@ -557,8 +595,9 @@ await test("[phase 0 clause] every membership-metadata key this phase WRITES has
   assert.ok(chat.includes("VERSE_CAPABILITY.CHAT_WRITE"));
 });
 
-await test("[phase 0 clause] slow_mode_seconds is still not published, and still has no write path", async () => {
+await test("[phase 0 clause] slow mode is not published, writable, or offered as a control", async () => {
   const service = readFileSync(resolve(REPO_ROOT, "backend-logic/verseArch/verseService.js"), "utf8");
+  const catalog = readFileSync(resolve(REPO_ROOT, "backend-logic/verseArch/templateCompiler/diversityCatalog.cjs"), "utf8");
   const serializerStart = service.indexOf("function _serializeChannel");
   const serializerEnd = service.indexOf("function _serializeRoom");
   const serializer = service.slice(serializerStart, serializerEnd);
@@ -568,6 +607,8 @@ await test("[phase 0 clause] slow_mode_seconds is still not published, and still
   assert.ok(!/slow_?[Mm]ode/.test(service.slice(service.indexOf("export async function patchVerseChannelHandler"),
     service.indexOf("export async function markVerseChannelReadHandler"))),
     "a slow-mode write path appeared without an enforcement reader");
+  assert.equal((catalog.match(/value:\s*["']slow["']/g) || []).length, 0,
+    "the panel must not offer a slow posting mode that the channel authority cannot enforce");
 });
 
 // ═════════════════════════════════════════════════════════════════════════════

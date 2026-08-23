@@ -473,6 +473,7 @@ await test("[declaration] valid, under the catalog's own name, owner-attached be
   assert.ok(catalog, "the platform catalog must already name this service");
   assert.equal(catalog.mode, ATTACHMENT_MODES.OPT_IN, "opt_in is what makes the attachment mode owner");
   assert.equal(normalized.declaration.attachmentMode, ATTACHMENT_MODE.OWNER);
+  assert.equal(normalized.declaration.panelSection, "analytics");
   assert.deepEqual(PRODUCTION_SERVICE_REGISTRY.keys(), ["analytics_insights", "moderation_pipeline"]);
 });
 
@@ -1160,22 +1161,25 @@ await test("[isolation] the service names no recipe, no dimension, no member, an
   assert.match(grep, /"analytics_insights"/);
 });
 
-await test("[isolation] the command freeze's classifier sees the Insights section's new read, and no panel file names the service", async () => {
-  // THE FREEZE CANNOT SEE INSIGHTS. No frozen command row targets the Insights
-  // section (it is reached from the rail, not from a command), so the frozen
-  // inventory did not move when Insights gained a route — and would not have
-  // moved had the classifier been left blind to it. The property is therefore
-  // pinned HERE, against the live classifier, rather than trusted to a green
-  // freeze: the Insights destination reads the services route through the one
-  // shared hook, exactly as it reads telemetry, and makes no POST.
+await test("[isolation] service reads are frozen separately and their declared placement hosts contain no service identity", async () => {
   const { buildDestinationBehaviour } = await import("./commandPanelFreeze/destinations.mjs");
-  const insights = buildDestinationBehaviour().embedded.insights;
+  const destinations = buildDestinationBehaviour().embedded;
+  const insights = destinations.insights;
+  const services = destinations.serviceLifecycle;
   assert.ok(insights.found);
-  assert.ok(insights.http.direct.some((c) => c.method === "GET" && c.url === "/verses/:x/services"),
-    "the classifier must record the attached-services read");
   assert.ok(insights.http.direct.some((c) => c.method === "GET" && c.url === "/verses/:x/operational-telemetry"));
+  assert.equal(insights.http.direct.some((c) => c.url === "/verses/:x/services"), false,
+    "Insights must remain a reading surface without service lifecycle reads");
   assert.equal(insights.http.direct.some((c) => c.method !== "GET"), false, "Insights makes no write");
-  assert.ok(insights.http.viaImportedHelper.includes("useVerseServices"));
+  assert.ok(services.found);
+  assert.ok(services.http.direct.some((c) => c.method === "GET" && c.url === "/verses/:x/services"),
+    "the classifier must record the shared attached-services read");
+  assert.ok(services.http.viaImportedHelper.includes("useVerseServices"));
+
+  const analyticsHost = stripComments(readFileSync(resolve(ROOT, "rora-frontend/src/blocks/features/commandPanelTelemetrySections.jsx"), "utf8"));
+  const panelHost = stripComments(readFileSync(resolve(ROOT, "rora-frontend/src/blocks/features/commandPanelBlock.jsx"), "utf8"));
+  assert.match(analyticsHost, /CommandPanelServicesForSection section="analytics"/);
+  assert.match(panelHost, /CommandPanelServicesForSection section="moderation"/);
   // The render is service-neutral: every panel file, including the new block,
   // is scanned by 5a's grep for every service key that exists; here the same
   // check is made against the new file directly so a rename cannot hide it.

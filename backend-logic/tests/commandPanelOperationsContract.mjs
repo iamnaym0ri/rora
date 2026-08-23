@@ -323,6 +323,59 @@ check("a synthetic eighth recipe declares a working control surface with no pane
   assert.equal(panelContract.readOptionSources(manifest)[0].from, "verseRooms");
 });
 
+check("the frontend preserves request filters and scopes each surface to referenced sources", () => {
+  const capabilities = compilerContract.buildCommandPanelCapabilities("test_recipe", {
+    commandPanelCapabilities: {
+      moderation: true,
+      optionSources: [
+        { key: "rooms", from: "verseRooms", valuePath: "id", labelPath: "name" },
+        {
+          key: "queue",
+          from: "request",
+          endpoint: "/verses/{verseId}/moderation/reports",
+          path: "reports",
+          query: ["status"],
+          valuePath: "id",
+          labelPath: "reason",
+        },
+        {
+          key: "unused-request",
+          from: "request",
+          endpoint: "/verses/{verseId}/channels/restricted",
+          path: "channels",
+          valuePath: "id",
+          labelPath: "label",
+        },
+      ],
+      operationalControls: [{
+        key: "review",
+        label: "Review",
+        section: "moderation",
+        commandIds: ["moderation:queue"],
+        surfaces: [{
+          commandId: "moderation:queue",
+          kind: "queue",
+          fields: [{ key: "room", type: "choice", label: "Room", optionsFrom: "rooms" }],
+          rows: {
+            source: "queue",
+            query: { status: { value: "open" } },
+            idPath: "id",
+            emptyMessage: "No reports.",
+          },
+        }],
+      }],
+    },
+  });
+  const manifest = manifestFor("test_recipe", "test_archetype", capabilities);
+  const sources = panelContract.readOptionSources(manifest);
+  assert.deepEqual(sources.find((source) => source.key === "queue").query, ["status"]);
+  assert.deepEqual(
+    panelContract.readSurfaceSourceKeys(capabilities.operationalControls[0].surfaces[0]),
+    ["queue", "rooms"],
+    "an unrelated request source must not be fetched by this surface",
+  );
+});
+
 // SHEET ELIMINATION §D1 — a control may declare its section, and that makes the
 // section embedded FOR THIS RECIPE. Four platform sections can only hand off
 // today because their supply is `commands`; this is the mechanism that lets a

@@ -56,6 +56,7 @@ import {
   DATA_CLASS,
   OUTLET_SCHEMA_VERSION,
   RESULT_KIND,
+  SERVICE_PANEL_SECTION,
 } from "../serviceOutlet/serviceOutletContract.js";
 
 export const MODERATION_SERVICE_KEY = "moderation_pipeline";
@@ -88,6 +89,7 @@ export const MODERATION_SERVICE_DECLARATION = Object.freeze({
   label: "Moderation pipeline",
   summary: "Reviews content published in this Verse and files findings into the moderation queue for a human to decide.",
   attachmentMode: ATTACHMENT_MODE.OWNER,
+  panelSection: SERVICE_PANEL_SECTION.MODERATION,
   requiredClasses: [DATA_CLASS.CONTENT],
   optionalClasses: [],
   outletSchemaVersion: OUTLET_SCHEMA_VERSION,

@@ -70,6 +70,10 @@ const resources = stripComments(readFileSync(resolve(PANEL_DIR, "commandPanelRes
 assert.match(resources, /unattachedScopes\.map\(/, "resource attach affordances must be descriptor-driven");
 assert.match(resources, /attachDeclaredScope\(/, "resource attachment must use the generic declared-scope adapter");
 
+const controlSurface = stripComments(readFileSync(resolve(PANEL_DIR, "commandPanelControlSurface.jsx"), "utf8"));
+assert.match(controlSurface, /readSurfaceSourceKeys\(surface\)/, "a surface must derive its source dependencies from its declaration");
+assert.match(controlSurface, /sources\.filter\(/, "a surface must not fetch unrelated request-backed sources");
+
 const members = stripComments(readFileSync(resolve(PANEL_DIR, "commandPanelMembersSection.jsx"), "utf8"));
 assert.match(members, /data-role="command-panel-member-preview"/, "the Phase 4 member account must render inside the panel");
 assert.match(members, /data-account-neutrality="recipe-neutral"/, "the in-panel account must stay recipe-neutral");

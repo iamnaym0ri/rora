@@ -1,10 +1,14 @@
 import { useCallback, useMemo, useState } from "react";
 
+import axios from "../../axios.jsx";
 import {
   DESTRUCTIVE_ACTION,
   confirmDestructive,
 } from "../../commands/commandConfirmation.js";
 import { changeVerseServiceBinding } from "../../commands/serviceBindings.js";
+import { useVerseServices } from "../../commands/useVerseServices.js";
+import { useVerse } from "../../verseContext.js";
+import { VERSE_CAPABILITY, can } from "../../commands/verseAuthority.js";
 import {
   TelemetryReadState,
   TelemetryValue,
@@ -266,7 +270,13 @@ function LifecycleButtons({ serviceKey, label, actions, lifecycle }) {
   );
 }
 
-export function AttachedServicesSection({ state, transport = null, verseId = null, canManage = false }) {
+export function AttachedServicesSection({
+  state,
+  transport = null,
+  verseId = null,
+  canManage = false,
+  section = null,
+}) {
   const { status, services, error, reload } = state || {};
   const lifecycle = useServiceLifecycle({ transport, verseId, canManage, reload });
 
@@ -298,11 +308,20 @@ export function AttachedServicesSection({ state, transport = null, verseId = nul
     );
   }
 
-  const attached = Array.isArray(services?.attached) ? services.attached : [];
-  const available = Array.isArray(services?.available) ? services.available : [];
+  const belongsHere = (service) => !section || service?.panelSection === section;
+  const attached = (Array.isArray(services?.attached) ? services.attached : []).filter(belongsHere);
+  const available = (Array.isArray(services?.available) ? services.available : []).filter(belongsHere);
+
+  // A schema-v1 backend does not carry placement. Omitting the block is safer
+  // than guessing from an opaque service key and putting it back in Insights.
+  if (section && attached.length === 0 && available.length === 0) return null;
 
   return (
-    <div className="v-command-panel-control-group" data-role="command-panel-services">
+    <div
+      className="v-command-panel-control-group"
+      data-role="command-panel-services"
+      data-panel-section={section || "unspecified"}
+    >
       <div className="v-command-panel-insights-subhead">Add-ons</div>
       <div className="v-command-panel-insights-note">
         Platform services reading this Verse through its outlet, and what each has said. Labels and statements come from each service's own declaration.
@@ -366,5 +385,24 @@ export function AttachedServicesSection({ state, transport = null, verseId = nul
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Section host for service lifecycle controls. Placement travels in each
+ * declaration/response; this wrapper knows only the platform section it is
+ * rendering and never a service identity.
+ */
+export function CommandPanelServicesForSection({ section }) {
+  const { verseId, verseActor } = useVerse();
+  const servicesState = useVerseServices({ transport: axios, verseId });
+  return (
+    <AttachedServicesSection
+      state={servicesState}
+      transport={axios}
+      verseId={verseId}
+      canManage={can(verseActor, VERSE_CAPABILITY.SERVICES_MANAGE)}
+      section={section}
+    />
   );
 }

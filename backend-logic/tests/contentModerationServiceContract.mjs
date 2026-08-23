@@ -593,6 +593,7 @@ await test("[service] the first real registration declares what the panel needs 
   // Owner-attached, aligned with `roraSupportCatalog.moderation_pipeline`'s
   // own `opt_in` / `owner_mutable_within_bounds`.
   assert.equal(declaration.attachmentMode, ATTACHMENT_MODE.OWNER);
+  assert.equal(declaration.panelSection, "moderation");
   assert.deepEqual([...declaration.requiredClasses], [DATA_CLASS.CONTENT]);
   // Every result is renderable from the declaration alone: a label and one of
   // Phase 3's four kinds.
@@ -689,6 +690,7 @@ await test("[exit] a bound Verse's content is reviewed, a finding is filed, and 
   const view = await outlet.readServices({ verseId: 900 });
   const attached = view.attached[0];
   assert.equal(attached.label, "Moderation pipeline");
+  assert.equal(attached.panelSection, "moderation");
   const byKey = new Map(attached.results.map((r) => [r.resultKey, r]));
   assert.deepEqual(byKey.get(MODERATION_RESULT.REVIEWED).envelope, { state: "ok", value: 2 });
   assert.deepEqual(byKey.get(MODERATION_RESULT.FINDINGS).envelope, { state: "ok", value: 1 });

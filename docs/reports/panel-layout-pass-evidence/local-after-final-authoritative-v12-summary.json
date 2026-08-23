@@ -1,0 +1,80 @@
+{
+  "phase": "local-after-final-authoritative-v12",
+  "complete": true,
+  "baseUrl": "http://127.0.0.1:5174",
+  "productionApi": "https://api.rorasocial.com",
+  "capturedAt": {
+    "desktop": "2026-08-23T02:18:33.728Z",
+    "tablet": "2026-08-23T02:26:31.969Z",
+    "phone": "2026-08-23T02:33:29.614Z"
+  },
+  "sourceFiles": [
+    "local-after-final-authoritative-v12-desktop-sweep.json",
+    "local-after-final-authoritative-v12-tablet-sweep.json",
+    "local-after-final-authoritative-v12-phone-sweep.json"
+  ],
+  "coverage": {
+    "recipes": 7,
+    "operatorSamplesPerViewport": 7,
+    "memberSamplesPerViewport": 3,
+    "noSelfVerseLauncherSamplesPerViewport": 3
+  },
+  "perViewport": {
+    "desktop": {
+      "samples": 13,
+      "sections": 71,
+      "screenshots": 74,
+      "controlRows": 51,
+      "lifecycleControls": 7,
+      "memberControlRows": 0,
+      "sub12Text": 0,
+      "descendantOverflow": 0,
+      "permissionCopy": 0,
+      "unresolvedLoading": 0,
+      "navigationMismatch": 0,
+      "errors": 0
+    },
+    "tablet": {
+      "samples": 13,
+      "sections": 71,
+      "screenshots": 74,
+      "controlRows": 51,
+      "lifecycleControls": 7,
+      "memberControlRows": 0,
+      "sub12Text": 0,
+      "descendantOverflow": 0,
+      "permissionCopy": 0,
+      "unresolvedLoading": 0,
+      "navigationMismatch": 0,
+      "errors": 0
+    },
+    "phone": {
+      "samples": 13,
+      "sections": 71,
+      "screenshots": 74,
+      "controlRows": 51,
+      "lifecycleControls": 7,
+      "memberControlRows": 0,
+      "sub12Text": 0,
+      "descendantOverflow": 0,
+      "permissionCopy": 0,
+      "unresolvedLoading": 0,
+      "navigationMismatch": 0,
+      "errors": 0
+    }
+  },
+  "totals": {
+    "samples": 39,
+    "sections": 213,
+    "screenshots": 222,
+    "controlRows": 153,
+    "lifecycleControls": 21,
+    "memberControlRows": 0,
+    "sub12Text": 0,
+    "descendantOverflow": 0,
+    "permissionCopy": 0,
+    "unresolvedLoading": 0,
+    "navigationMismatch": 0,
+    "errors": 0
+  }
+}

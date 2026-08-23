@@ -1,0 +1,308 @@
+{
+  "baseUrl": "http://127.0.0.1:5174",
+  "capturedAt": "2026-08-22T23:32:55.321Z",
+  "complete": false,
+  "evidence": [
+    {
+      "recipeKey": "channel_hub",
+      "relation": "member",
+      "verseId": 216,
+      "slug": "food-medicine",
+      "visibility": "public",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/food-medicine",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse menu",
+      "panelVisible": true,
+      "tier": "member",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "You & this Verse",
+          "text": "You & this VersemissMakim4@iamnaym0riMiss Makimaa💕✨MembershipActiveRoleMemberJoinedAug 17, 2026FFood MedicineRoom NetworkRun bylucyPeople2Available hereSee the member rosterRead Verse resourcesReport contentMembershipReport this VerseLeave this VerseLeaving deactivates this membership. Rejoin within 30 days to restore the subaccount before its retained data is removed.Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.PinnedOpen rules / pinnedNothing pinned in this channel yet.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 684,
+            "scrollHeight": 710
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Your resources",
+          "text": "Your resourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves.Resources added from your account in this Verse.Storage noteLoading resources...",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 684,
+            "scrollHeight": 684
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "button",
+                "role": "resource-refresh",
+                "text": "Refresh",
+                "fontSizePx": 10.56
+              },
+              {
+                "tag": "div",
+                "role": "resource-data-provenance",
+                "text": "Sizes, dates and placements come from the files themselves.",
+                "fontSizePx": 10.08
+              },
+              {
+                "tag": "span",
+                "role": "resource-readonly-banner",
+                "text": "Resources added from your account in this Verse.",
+                "fontSizePx": 11.52
+              },
+              {
+                "tag": "button",
+                "role": "resource-storage-note-toggle",
+                "text": "Storage note",
+                "fontSizePx": 10.56
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "People",
+          "text": "PeopleRefresh2 peoplelucy@Lucia8081ownermissMakim4 · you@iamnaym0riControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Access controlsOwner only.Channel accessRequest access to this channelNote for the owner (optional)Send request",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 684,
+            "scrollHeight": 684
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Refresh",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "2 people",
+                "fontSizePx": 10.56
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "owner",
+                "fontSizePx": 9.28
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "· you",
+                "fontSizePx": 11.52
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "Note for the owner (optional)",
+                "fontSizePx": 10.24
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 4,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-members/local-after-members-channel_hub-member-desktop-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-members/local-after-members-channel_hub-member-desktop-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-members/local-after-members-channel_hub-member-desktop-members.png"
+      ],
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "recipeKey": "reader",
+      "relation": "member",
+      "verseId": 219,
+      "slug": "quiet-machines-6n89b",
+      "visibility": "unlisted",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/quiet-machines-6n89b",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse menu",
+      "panelVisible": true,
+      "tier": "member",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "You & this Verse",
+          "text": "You & this VersemissMakim4@iamnaym0riMiss Makimaa💕✨MembershipActiveRoleMemberJoinedAug 18, 2026QQuiet MachinesReaderRun byH. NakagawaPeople2Available hereSee the member rosterRead Verse resourcesReport contentMembershipReport this VerseLeave this VerseLeaving deactivates this membership. Rejoin within 30 days to restore the subaccount before its retained data is removed.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 684,
+            "scrollHeight": 684
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Your resources",
+          "text": "Your resourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves.Resources added from your account in this Verse.Storage noteLoading resources...",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 684,
+            "scrollHeight": 684
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "button",
+                "role": "resource-refresh",
+                "text": "Refresh",
+                "fontSizePx": 10.56
+              },
+              {
+                "tag": "div",
+                "role": "resource-data-provenance",
+                "text": "Sizes, dates and placements come from the files themselves.",
+                "fontSizePx": 10.08
+              },
+              {
+                "tag": "span",
+                "role": "resource-readonly-banner",
+                "text": "Resources added from your account in this Verse.",
+                "fontSizePx": 11.52
+              },
+              {
+                "tag": "button",
+                "role": "resource-storage-note-toggle",
+                "text": "Storage note",
+                "fontSizePx": 10.56
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "People",
+          "text": "PeopleRefresh2 peopleHH. Nakagawa@mr.testownermissMakim4 · you@iamnaym0ri",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 684,
+            "scrollHeight": 684
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "button",
+                "role": null,
+                "text": "Refresh",
+                "fontSizePx": 10.24
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "text": "2 people",
+                "fontSizePx": 10.56
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "H",
+                "fontSizePx": 11.84
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "owner",
+                "fontSizePx": 9.28
+              },
+              {
+                "tag": "span",
+                "role": null,
+                "text": "· you",
+                "fontSizePx": 11.52
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 3,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-members/local-after-members-reader-member-desktop-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-members/local-after-members-reader-member-desktop-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-members/local-after-members-reader-member-desktop-members.png"
+      ],
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "relation": "member",
+      "verseId": 231,
+      "slug": "cast-and-weld-g6tmc",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/cast-and-weld-g6tmc",
+      "errors": [
+        "navigation:page.goto: Target page, context or browser has been closed\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:5174/verse/cast-and-weld-g6tmc\", waiting until \"domcontentloaded\"\u001b[22m\n"
+      ]
+    }
+  ]
+}

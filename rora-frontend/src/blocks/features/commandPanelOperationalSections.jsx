@@ -156,7 +156,7 @@ export function CommandPanelSetupSection({
       <section className="v-command-panel-control-group">
         <div className="v-command-panel-insights-subhead">Getting set up</div>
         <div className="v-command-panel-insights-note">
-          We only tick these off when you actually do them.
+          Steps are checked off only after they are completed.
         </div>
         {tasks.length === 0 ? (
           <div className="v-command-panel-empty">No set-up steps for this kind of Verse.</div>
@@ -205,11 +205,10 @@ export function CommandPanelSetupSection({
           <CommandButton command={inviteCommand} onRunCommand={onRunCommand} />
         ) : (
           <div className="v-command-panel-insights-note">
-            You can’t invite people to this Verse, and we can’t show you who has been invited.
+            Invitations cannot be managed here, and the invite list is unavailable.
           </div>
         )}
       </section>
     </div>
   );
 }
-

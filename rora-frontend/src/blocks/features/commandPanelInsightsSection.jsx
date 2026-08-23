@@ -3,10 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "../../axios.jsx";
 import { OPERATIONAL_TELEMETRY_WINDOWS } from "../../commands/operationalTelemetry.js";
 import { useOperationalTelemetry } from "../../commands/useOperationalTelemetry.js";
-import { useVerseServices } from "../../commands/useVerseServices.js";
 import { useVerse } from "../../verseContext.js";
-import { VERSE_CAPABILITY, can } from "../../commands/verseAuthority.js";
-import { AttachedServicesSection } from "./commandPanelServices.jsx";
 import {
   HistoryPresence,
   TelemetryAvailabilityState,
@@ -31,14 +28,14 @@ const FAMILY_LABELS = Object.freeze({
   entity: "What's in this Verse",
   platform: "People and activity",
   moderation: "Reports",
-  activity: "Activity we recorded",
+  activity: "Recorded activity",
 });
 
 const WINDOW_LABELS = Object.freeze({
   "24h": "Last 24 hours",
   "7d": "Last 7 days",
   "30d": "Last 30 days",
-  all: "Everything we've kept",
+  all: "Retained history",
 });
 
 // A SLICE IS NOT A METRIC OF ITS OWN, and these two lists are of metrics.
@@ -211,10 +208,16 @@ export default function CommandPanelOverviewSection({ commands = [], onRunComman
 
 function HistorySeries({ row, field, fieldLabel }) {
   const points = row.points;
+  const densityClass = points.length <= 2 ? "is-summary" : points.length <= 6 ? "is-compact" : "";
   const timestampSeries = points.some((point) => point?.kind === "timestamp");
   if (timestampSeries) {
     return (
-      <div className="v-command-panel-history-series" data-metric-key={row.metricKey} data-field={field}>
+      <div
+        className={`v-command-panel-history-series ${densityClass}`.trim()}
+        data-metric-key={row.metricKey}
+        data-field={field}
+        data-point-count={points.length}
+      >
         <div className="v-command-panel-history-series-head">
           <strong>{row.label}</strong>
           {fieldLabel && <span>{fieldLabel}</span>}
@@ -248,7 +251,12 @@ function HistorySeries({ row, field, fieldLabel }) {
     .filter(Number.isFinite);
   const max = Math.max(1, ...okayValues);
   return (
-    <div className="v-command-panel-history-series" data-metric-key={row.metricKey} data-field={field}>
+    <div
+      className={`v-command-panel-history-series ${densityClass}`.trim()}
+      data-metric-key={row.metricKey}
+      data-field={field}
+      data-point-count={points.length}
+    >
       <div className="v-command-panel-history-series-head">
         <strong>{row.label}</strong>
         {fieldLabel && <span>{fieldLabel}</span>}
@@ -324,7 +332,7 @@ function OwnerAudit({ verseId }) {
       setState({
         status: "error",
         audit: null,
-        error: error?.response?.data?.error || "We couldn't load this just now.",
+        error: error?.response?.data?.error || "This could not be loaded just now.",
       });
     }
   }, [verseId]);
@@ -342,7 +350,7 @@ function OwnerAudit({ verseId }) {
         <div className="v-command-panel-insights-note">Loading…</div>
       ) : state.status === "error" || state.audit?.available === false ? (
         <div className="v-command-panel-insights-note is-unavailable" data-value-state="unavailable">
-          {state.error || state.audit?.reason || "We couldn't load this just now."}
+          {state.error || state.audit?.reason || "This could not be loaded just now."}
           <button type="button" className="v-command-panel-insights-retry" onClick={load}>Retry</button>
         </div>
       ) : entries.length === 0 ? (
@@ -369,7 +377,7 @@ function OwnerAudit({ verseId }) {
 }
 
 export function CommandPanelInsightsSection() {
-  const { verseId, verseActor } = useVerse();
+  const { verseId } = useVerse();
   const [window, setWindow] = useState("7d");
   const telemetryState = useOperationalTelemetry({
     transport: axios,
@@ -377,10 +385,6 @@ export function CommandPanelInsightsSection() {
     scope: "analytics",
     window,
   });
-  // Phase 5d — the attached-services read, called HERE rather than inside the
-  // rendered block so the command freeze's destination classifier sees the
-  // route this section now reads, exactly as it sees the telemetry read.
-  const servicesState = useVerseServices({ transport: axios, verseId });
   const grouped = useMemo(
     () => rowsByFamily(currentRows(telemetryState.telemetry)),
     [telemetryState.telemetry],
@@ -425,18 +429,6 @@ export function CommandPanelInsightsSection() {
           <HistoricalTelemetry telemetry={telemetryState.telemetry} />
         </>
       )}
-      {/* PHASE 6 — 5d §H10 answered. The section now carries the owner's
-          authority to attach, pause, resume and detach, gated on
-          `verse.services.manage` (owner-exclusive) rather than on the section's
-          own visibility, which is `verse.settings.manage`. The two are both
-          owner-exclusive today, so this is belt and braces — but they are
-          different capabilities and a later phase could widen one. */}
-      <AttachedServicesSection
-        state={servicesState}
-        transport={axios}
-        verseId={verseId}
-        canManage={can(verseActor, VERSE_CAPABILITY.SERVICES_MANAGE)}
-      />
       <OwnerAudit verseId={verseId} />
     </div>
   );

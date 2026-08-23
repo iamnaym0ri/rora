@@ -383,7 +383,7 @@ export function evaluateOperationalHealthClaims({
         evidence("observation_age_seconds", "How old the observation this rests on is",
           ages.length ? okValue(Math.max(...ages)) : unavailableValue("not_computed"), probeWindow),
         evidence("max_observation_age_seconds",
-          "How old a check can be before we stop trusting it for this",
+          "Oldest check trusted for this claim",
           okValue(Math.min(...failingProbes.map((record) => record.maxObservationAgeSeconds))), probeWindow),
       ],
       extra: {

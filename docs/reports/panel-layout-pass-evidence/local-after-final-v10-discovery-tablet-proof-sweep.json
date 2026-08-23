@@ -1,0 +1,185 @@
+{
+  "baseUrl": "http://127.0.0.1:5174",
+  "capturedAt": "2026-08-23T01:20:47.653Z",
+  "complete": true,
+  "evidence": [
+    {
+      "recipeKey": "discovery_loop",
+      "relation": "owner",
+      "verseId": 207,
+      "slug": "discover",
+      "visibility": "invite_only",
+      "viewport": {
+        "key": "tablet",
+        "width": 1024,
+        "height": 768
+      },
+      "url": "http://127.0.0.1:5174/verse/discover",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse Command Panel",
+      "panelVisible": true,
+      "tier": "operator",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "Verse Home",
+          "text": "Verse HomeHow your Verse is doing right nowRefresh1Media posts0Prompts0Tags1People here0Reports needing you0Join requests waitingJul 9, 2026, 2:05 PMLast time something happenedThings you can doOpen member directoryBrowse and search everyone in this Verse, then open a member's profile.Open resource libraryManage shared Verse materials: links, text notes, and files (private signed-access or public).New media postOpen the Discovery Loop composer to post media, a caption, tags, a prompt, and sources.Continue setup (3 remaining)setupView Verse infoverse",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 687
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "insights",
+          "label": "Insights",
+          "text": "InsightsHistory windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefreshWhat's in this Verse1Media posts0Prompts0TagsReports0Reports needing you0Reports passed up0Reports waiting0Reports dealt with0Reports being looked atPeople and activity0Join requests waiting0Requests to join a channelJul 9, 2026, 2:05 PMLast time something happened1People here0Pinned items0Likes on posts1Posts1Rooms openOver timeRetained since 8/22/2026, 12:02:55 PMActivity we recordedActions per hour, counted in UTC38/22/2026, 12:00:00 PM88/22/2026, 3:00:00 PM188/22/2026, 4:00:00 PM528/22/2026, 5:00:00 PM168/22/2026, 6:00:00 PMActivity we recordedPeople active in each hour, counted in UTC. Each hour is separate — these don't add up.28/22/2026, 12:00:00 PM28/22/2026, 3:00:00 PM28/22/2026, 4:00:00 PM28/22/2026, 5:00:00 PM28/22/2026, 6:00:00 PMMedia postsWhat it was at each check18/21/2026, 5:00:00 PM18/22/2026, 5:00:00 PMPromptsWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMTagsWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports needing youWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports passed upWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports waitingWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports dealt withWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports being looked atWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMJoin requests waitingWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMRequests to join a channelWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMLast time something happenedWhat it was at each check8/21/2026, 5:00:00 PMJul 9, 2026, 2:05 PM8/22/2026, 5:00:00 PMJul 9, 2026, 2:05 PMPeople hereWhat it was at each check18/21/2026, 5:00:00 PM18/22/2026, 5:00:00 PMPinned itemsWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMLikes on postsWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMPostsWhat it was at each check18/21/2026, 5:00:00 PM18/22/2026, 5:00:00 PMRooms openWhat it was at each check18/21/2026, 5:00:00 PM18/22/2026, 5:00:00 PMWhat you and your moderators have doneAudit events from owner and moderation controls. This is not member activity or a complete Verse event log.Nothing yet. Actions you take in this panel are recorded here.",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 2348
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Resources",
+          "text": "ResourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves. Link Text File Import starter packStorage noteNothing here yet.Things you’ve shared in this Verse — links, notes and files.Add LinkAdd TextUpload FilePick something to see its details and what you can do with it.",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 567
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 9,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "recipe",
+          "label": "Recipe Controls",
+          "text": "Recipe ControlsVerse lifecycleArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.Archive VerseControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Publishing controlsNew media postOpen the Discovery Loop composer to post media, a caption, tags, a prompt, and sources.Feature mediaFeature the media post you have open, or open the Featured lane to pick one.Starter materialsImport starter kitImport the Discovery Loop starter kit — a posting guide, prompt ideas, a source checklist, and Signal Room rules.",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 567
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 4,
+            "controlRows": 3,
+            "lifecycleControls": 1,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "Members",
+          "text": "MembersRefreshRoles+ Invite1 personmissMakim4 · you@iamnaym0riowner",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 567
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 4,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "setup",
+          "label": "Setup",
+          "text": "SetupGetting set upSteps are checked off only after they are completed.To doAdd a loop descriptionTell members what kind of media belongs here.DoneAdd your first media postSeed the loop with one visual post or captioned media post.To doChoose interest tagsAdd tags that help members browse the loop.To doCreate a prompt labelName the first prompt or drop label members can post into.DoneFeature a postChoose one post that should define the loop.To doAdd a resourceKeep a guide, reference, or credit note in the Verse Library.DoneShare the loopCopy a link to bring people into the loop.Continue setup (3 remaining)Opens where this lives.View setupOpen the first-run checklist for building your Discovery Loop.PinsWhere things are pinned in this Verse.Nothing is pinned here yet.InvitesInvitations cannot be managed here, and the invite list is unavailable.",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 1084
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 2,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "diagnostics",
+          "label": "Diagnostics",
+          "text": "DiagnosticsPlatform-side measurements for this Verse. A quiet stretch counts as healthy only when monitoring coverage is confirmed.Show24h7d30dallRefreshNothing to report yetChecks have not run yet. That is normal for a new Verse.Were we watching?UnconfirmedNothing yetRecords begin part-way through this period, so the earlier part is unconfirmed.We can't confirm we were watching for this whole period, so a quiet stretch here might just be a stretch nobody was recording.Each covered slot means at least one backend instance was alive and recorded it. It is not a claim that every running instance was alive.How this was measuredA server checks in every 5 minutes. Covering 8/21/2026, 6:20:45 PM to 8/22/2026, 6:20:45 PM.Automatic check-insRuns every 5 minutes, for the whole platformA scheduled check confirms that the shared substrate this signal depends on answered. It is not a claim that this Verse's own content, path or permissions were exercised.Saving mediaNot checked automaticallyThis signal is not probed. Write health remains traffic-only: a write probe would have to write something into a real Verse that a real member could see, so none was built and none is implied by the checks that were.Loading the feedWorkingWe checked everything this depends on recently enough that this describes how things are right now, not just the last time we looked.Checked 5 minutes agoProbe detailsPrimary database: availableWhat media needsWorkingWe checked everything this depends on recently enough that this describes how things are right now, not just the last time we looked.Checked 5 minutes agoProbe detailsPrimary database: available · Public media storage: available · Private resource storage: availableThis signal is not probed. Write health remains traffic-only: a write probe would have to write something into a real Verse that a real member could see, so none was built and none is implied by the checks that were.Conditions monitoredNothing looks wrongPlatform coverage for this window is unknown, so every rule that depends on it is withdrawn rather than evaluated against gaps.Not checked yet: write failure rate elevated, read degradation rate elevated. They need more of this Verse's own history first.Right nowRaw measures; no score is calculated.Last thing saved successfullyNothing yetNothing has been recorded for this yet, so there's nothing to judge it by.Monitoring covered this whole periodNot checked automatically. Save health is observed only when someone saves.How this was measuredBased on recorded checks covering 8/22/2026, 12:00:00 PM to 8/22/2026, 6:20:45 PM.Saves that failedNothing yetNothing was recorded in the time range you picked. Try a longer one.Monitoring coverage is unconfirmed, so a quiet stretch may be unwatchedNot checked automatically. Save health is observed only when someone saves.How this was measuredBased on recorded checks covering 8/21/2026, 6:20:45 PM to 8/22/2026, 6:20:45 PM.Things that loaded badly0Monitoring coverage is unconfirmed, so a quiet stretch may be unwatchedChecked 5 minutes agoHow this was measuredBased on 5 recorded checks covering 8/21/2026, 6:20:45 PM to 8/22/2026, 6:20:45 PM.Parts that weren’t answering0Monitoring covered this whole periodChecked 5 minutes agoHow this was measuredBased on recorded checks covering 8/22/2026, 12:00:00 PM to 8/22/2026, 6:20:45 PM.Slowest hour for loading1,388Monitoring coverage is unconfirmed, so a quiet stretch may be unwatchedChecked 5 minutes agotypical 888 ms · slowest 1388 ms · from 18 timed in that hour · can't be added up across hoursHow this was measuredBased on 5 recorded checks covering 8/21/2026, 6:20:45 PM to 8/22/2026, 6:20:45 PM.RecentlyLast 12 recorded hours for each, within the last 24 hoursRetained since 8/22/2026, 12:02:55 PMSaving mediaSaves that failed · how long the slowest 5% tookNothing yetNothing was recorded in the time range you picked. Try a longer one.How this was measuredBased on recorded checks covering 8/21/2026, 6:20:45 PM to 8/22/20",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 1997
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-v10-discovery-tablet-proof/local-after-final-v10-discovery-tablet-proof-discovery_loop-owner-tablet-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-v10-discovery-tablet-proof/local-after-final-v10-discovery-tablet-proof-discovery_loop-owner-tablet-insights.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-v10-discovery-tablet-proof/local-after-final-v10-discovery-tablet-proof-discovery_loop-owner-tablet-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-v10-discovery-tablet-proof/local-after-final-v10-discovery-tablet-proof-discovery_loop-owner-tablet-recipe.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-v10-discovery-tablet-proof/local-after-final-v10-discovery-tablet-proof-discovery_loop-owner-tablet-members.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-v10-discovery-tablet-proof/local-after-final-v10-discovery-tablet-proof-discovery_loop-owner-tablet-setup.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-v10-discovery-tablet-proof/local-after-final-v10-discovery-tablet-proof-discovery_loop-owner-tablet-diagnostics.png"
+      ],
+      "overflow": [],
+      "errors": []
+    }
+  ]
+}

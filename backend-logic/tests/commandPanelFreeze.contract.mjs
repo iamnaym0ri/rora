@@ -215,6 +215,33 @@ if (frozenMatrix) {
     liveMatrix.full.declaredProduct === liveMatrix.full.generated);
 }
 
+// ── 5. Every destination the generator analyses ────────────────────────────
+// Earlier versions generated embedded destination analyses but only compared
+// the subset reached by a frozen command row. Rail-only sections could change
+// while the freeze stayed green. This artifact compares every generated key,
+// and derives the property list from each object so a newly generated field
+// cannot silently escape the comparison list.
+const frozenDestinations = loadFrozen("destination-behaviour.json");
+if (frozenDestinations) {
+  const liveDestinations = live["destination-behaviour.json"];
+  for (const lane of ["sheets", "embedded"]) {
+    const frozenEntries = frozenDestinations[lane] || {};
+    const liveEntries = liveDestinations[lane] || {};
+    const frozenKeys = Object.keys(frozenEntries).sort();
+    const liveKeys = Object.keys(liveEntries).sort();
+    if (JSON.stringify(frozenKeys) === JSON.stringify(liveKeys)) passed += 1;
+    else failures.push(`[destinations] ${lane} keys ${listDelta(frozenKeys, liveKeys)}`);
+    for (const key of frozenKeys) {
+      if (!liveEntries[key]) continue;
+      const properties = Array.from(new Set([
+        ...Object.keys(frozenEntries[key]),
+        ...Object.keys(liveEntries[key]),
+      ])).sort();
+      diffObject(`[destinations] ${lane}.${key}`, frozenEntries[key], liveEntries[key], properties);
+    }
+  }
+}
+
 // ── Summary ─────────────────────────────────────────────────────────────────
 const total = passed + failures.length;
 if (failures.length) {

@@ -1,0 +1,241 @@
+{
+  "baseUrl": "http://127.0.0.1:5174",
+  "capturedAt": "2026-08-22T23:30:15.121Z",
+  "complete": true,
+  "evidence": [
+    {
+      "recipeKey": "channel_hub",
+      "relation": "visitor",
+      "verseId": 216,
+      "slug": "food-medicine",
+      "visibility": "public",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/food-medicine",
+      "launcherVisible": false,
+      "launcherLabel": null,
+      "panelVisible": false,
+      "tier": null,
+      "exitVisible": false,
+      "sections": [],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-visitors/local-after-visitors-channel_hub-visitor-desktop-no-panel.png"
+      ],
+      "overflow": [],
+      "errors": [
+        "panel_open:locator.waitFor: Timeout 7500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-role=\"verse-command-launcher\"]') to be visible\u001b[22m\n"
+      ]
+    },
+    {
+      "recipeKey": "reader",
+      "relation": "visitor",
+      "verseId": 219,
+      "slug": "quiet-machines-6n89b",
+      "visibility": "unlisted",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/quiet-machines-6n89b",
+      "launcherVisible": false,
+      "launcherLabel": null,
+      "panelVisible": false,
+      "tier": null,
+      "exitVisible": false,
+      "sections": [],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-visitors/local-after-visitors-reader-visitor-desktop-no-panel.png"
+      ],
+      "overflow": [],
+      "errors": [
+        "panel_open:locator.waitFor: Timeout 7500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-role=\"verse-command-launcher\"]') to be visible\u001b[22m\n"
+      ]
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "relation": "visitor",
+      "verseId": 231,
+      "slug": "cast-and-weld-g6tmc",
+      "visibility": "unlisted",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/cast-and-weld-g6tmc",
+      "launcherVisible": false,
+      "launcherLabel": null,
+      "panelVisible": false,
+      "tier": null,
+      "exitVisible": false,
+      "sections": [],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-visitors/local-after-visitors-showcase_wall-visitor-desktop-no-panel.png"
+      ],
+      "overflow": [],
+      "errors": [
+        "panel_open:locator.waitFor: Timeout 7500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-role=\"verse-command-launcher\"]') to be visible\u001b[22m\n"
+      ]
+    },
+    {
+      "recipeKey": "channel_hub",
+      "relation": "visitor",
+      "verseId": 216,
+      "slug": "food-medicine",
+      "visibility": "public",
+      "viewport": {
+        "key": "tablet",
+        "width": 1024,
+        "height": 768
+      },
+      "url": "http://127.0.0.1:5174/verse/food-medicine",
+      "launcherVisible": false,
+      "launcherLabel": null,
+      "panelVisible": false,
+      "tier": null,
+      "exitVisible": false,
+      "sections": [],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-visitors/local-after-visitors-channel_hub-visitor-tablet-no-panel.png"
+      ],
+      "overflow": [],
+      "errors": [
+        "panel_open:locator.waitFor: Timeout 7500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-role=\"verse-command-launcher\"]') to be visible\u001b[22m\n"
+      ]
+    },
+    {
+      "recipeKey": "reader",
+      "relation": "visitor",
+      "verseId": 219,
+      "slug": "quiet-machines-6n89b",
+      "visibility": "unlisted",
+      "viewport": {
+        "key": "tablet",
+        "width": 1024,
+        "height": 768
+      },
+      "url": "http://127.0.0.1:5174/verse/quiet-machines-6n89b",
+      "launcherVisible": false,
+      "launcherLabel": null,
+      "panelVisible": false,
+      "tier": null,
+      "exitVisible": false,
+      "sections": [],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-visitors/local-after-visitors-reader-visitor-tablet-no-panel.png"
+      ],
+      "overflow": [],
+      "errors": [
+        "panel_open:locator.waitFor: Timeout 7500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-role=\"verse-command-launcher\"]') to be visible\u001b[22m\n"
+      ]
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "relation": "visitor",
+      "verseId": 231,
+      "slug": "cast-and-weld-g6tmc",
+      "visibility": "unlisted",
+      "viewport": {
+        "key": "tablet",
+        "width": 1024,
+        "height": 768
+      },
+      "url": "http://127.0.0.1:5174/verse/cast-and-weld-g6tmc",
+      "launcherVisible": false,
+      "launcherLabel": null,
+      "panelVisible": false,
+      "tier": null,
+      "exitVisible": false,
+      "sections": [],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-visitors/local-after-visitors-showcase_wall-visitor-tablet-no-panel.png"
+      ],
+      "overflow": [],
+      "errors": [
+        "panel_open:locator.waitFor: Timeout 7500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-role=\"verse-command-launcher\"]') to be visible\u001b[22m\n"
+      ]
+    },
+    {
+      "recipeKey": "channel_hub",
+      "relation": "visitor",
+      "verseId": 216,
+      "slug": "food-medicine",
+      "visibility": "public",
+      "viewport": {
+        "key": "phone",
+        "width": 390,
+        "height": 844
+      },
+      "url": "http://127.0.0.1:5174/verse/food-medicine",
+      "launcherVisible": false,
+      "launcherLabel": null,
+      "panelVisible": false,
+      "tier": null,
+      "exitVisible": false,
+      "sections": [],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-visitors/local-after-visitors-channel_hub-visitor-phone-no-panel.png"
+      ],
+      "overflow": [],
+      "errors": [
+        "panel_open:locator.waitFor: Timeout 7500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-role=\"verse-command-launcher\"]') to be visible\u001b[22m\n"
+      ]
+    },
+    {
+      "recipeKey": "reader",
+      "relation": "visitor",
+      "verseId": 219,
+      "slug": "quiet-machines-6n89b",
+      "visibility": "unlisted",
+      "viewport": {
+        "key": "phone",
+        "width": 390,
+        "height": 844
+      },
+      "url": "http://127.0.0.1:5174/verse/quiet-machines-6n89b",
+      "launcherVisible": false,
+      "launcherLabel": null,
+      "panelVisible": false,
+      "tier": null,
+      "exitVisible": false,
+      "sections": [],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-visitors/local-after-visitors-reader-visitor-phone-no-panel.png"
+      ],
+      "overflow": [],
+      "errors": [
+        "panel_open:locator.waitFor: Timeout 7500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-role=\"verse-command-launcher\"]') to be visible\u001b[22m\n"
+      ]
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "relation": "visitor",
+      "verseId": 231,
+      "slug": "cast-and-weld-g6tmc",
+      "visibility": "unlisted",
+      "viewport": {
+        "key": "phone",
+        "width": 390,
+        "height": 844
+      },
+      "url": "http://127.0.0.1:5174/login?session=true&next=%2Fverse%2Fcast-and-weld-g6tmc",
+      "launcherVisible": false,
+      "launcherLabel": null,
+      "panelVisible": false,
+      "tier": null,
+      "exitVisible": false,
+      "sections": [],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-visitors/local-after-visitors-showcase_wall-visitor-phone-no-panel.png"
+      ],
+      "overflow": [],
+      "errors": [
+        "panel_open:locator.waitFor: Timeout 7500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-role=\"verse-command-launcher\"]') to be visible\u001b[22m\n"
+      ]
+    }
+  ]
+}

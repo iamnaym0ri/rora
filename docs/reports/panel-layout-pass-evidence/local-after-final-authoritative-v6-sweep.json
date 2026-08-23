@@ -1,0 +1,981 @@
+{
+  "baseUrl": "http://127.0.0.1:5174",
+  "capturedAt": "2026-08-23T00:55:50.181Z",
+  "complete": false,
+  "evidence": [
+    {
+      "recipeKey": "channel_hub",
+      "relation": "owner",
+      "verseId": 153,
+      "slug": "secv",
+      "visibility": "unlisted",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/secv",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse Command Panel",
+      "panelVisible": true,
+      "tier": "operator",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "Verse Home",
+          "text": "Verse HomeHow your Verse is doing right nowRefresh5Channels0Messages3Rooms1People here0Reports needing you0Join requests waitingNo activity yetLast time something happenedThings you can doOpen member directoryBrowse and search everyone in this Verse, then open a member's profile.Open resource libraryManage shared Verse materials: links, text notes, and files (private signed-access or public).Create roomownerOpen moderation queueLive queue: review, resolve, dismiss, escalate.Open Design StudioPreview and apply this Verse’s authorized visual contract.Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.PinnedPick a room first.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 816
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 1,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "insights",
+          "label": "Insights",
+          "text": "InsightsHistory windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefreshWhat's in this Verse5Channels0Messages3RoomsReports0Reports needing you0Reports passed up0Reports waiting0Reports dealt with0Reports being looked atPeople and activity0Join requests waiting0Requests to join a channelNo activity yetLast time something happened1People here0Pinned items0Likes on posts0Posts3Rooms openOver timeRetained since 8/21/2026, 9:46:23 PMActivity we recordedActions per hour, counted in UTC18/21/2026, 9:00:00 PM1158/22/2026, 1:00:00 AM558/22/2026, 2:00:00 PM58/22/2026, 3:00:00 PM1848/22/2026, 4:00:00 PM4498/22/2026, 5:00:00 PMActivity we recordedPeople active in each hour, counted in UTC. Each hour is separate — these don't add up.18/21/2026, 9:00:00 PM18/22/2026, 1:00:00 AM18/22/2026, 2:00:00 PM18/22/2026, 3:00:00 PM18/22/2026, 4:00:00 PM18/22/2026, 5:00:00 PMChannelsWhat it was at each check58/21/2026, 5:00:00 PM58/22/2026, 5:00:00 PMMessagesWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMRoomsWhat it was at each check38/21/2026, 5:00:00 PM38/22/2026, 5:00:00 PMReports needing youWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports passed upWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports waitingWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports dealt withWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports being looked atWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMJoin requests waitingWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMRequests to join a channelWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMLast time something happenedWhat it was at each check8/21/2026, 5:00:00 PMNo activity yet8/22/2026, 5:00:00 PMNo activity yetPeople hereWhat it was at each check18/21/2026, 5:00:00 PM18/22/2026, 5:00:00 PMPinned itemsWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMLikes on postsWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMPostsWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMRooms openWhat it was at each check38/21/2026, 5:00:00 PM38/22/2026, 5:00:00 PMWhat you and your moderators have doneAudit events from owner and moderation controls. This is not member activity or a complete Verse event log.detectedRecipe drift detected between starter manifest and live state8/22/2026, 5:51:31 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 5:48:17 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 5:44:25 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 5:40:05 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 5:37:25 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 5:33:06 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 5:28:52 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 5:28:51 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 5:25:19 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 5:23:50 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 5:22:01 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 5:13:11 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 5:11:55 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 5:09:48 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 5:05:02 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4:43:20 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4:42:32 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 3091
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Resources",
+          "text": "ResourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves. Link Text File Import starter packStorage noteNothing here yet.Things you’ve shared in this Verse — links, notes and files.Add LinkAdd TextUpload FilePick something to see its details and what you can do with it.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 9,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "recipe",
+          "label": "Recipe Controls",
+          "text": "Recipe ControlsVerse lifecycleArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.Archive VerseControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Room and channel controlsCreate roomNameTopicPrivate (invite-only)Create roomSaveNo room selected.Pick a room first.SaveNameTopicWho can postmembersmods onlyowner onlyWho can readmembersmods onlyowner onlyPosting modefreeannouncementsArchive channelSaveAccess requestsOpen access requestsThis queue records requests; it cannot grant access. To let someone in, send an Invite or change the channel’s visibility. Dismissing a request only clears it from this list.No access requests yet.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1175
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 4,
+            "controlRows": 5,
+            "lifecycleControls": 1,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "analytics",
+          "label": "Analytics",
+          "text": "AnalyticsShow24h7d30dallRefreshValues below are current gauges. The selector scopes retained-history presence; it does not turn gauges into window totals.Channels5Messages0Rooms3Reports needing you0Reports passed up0Reports waiting0Reports dealt with0Reports being looked at0Join requests waiting0Requests to join a channel0Last time something happenedNo activity yetPeople here1Pinned items0Likes on posts0Posts0Rooms open3Broken down by channelCurrent gauges, broken down by channel. Slices include an explicit “Not in a channel” share, so they add up to the Verse total above.start-hereMessages0announcementsMessages0generalMessages0planningMessages0mod-logMessages0start-hereJoin requests waiting0announcementsJoin requests waiting0generalJoin requests waiting0planningJoin requests waiting0mod-logJoin requests waiting0start-hereRequests to join a channel0announcementsRequests to join a channel0generalRequests to join a channel0planningRequests to join a channel0mod-logRequests to join a channel0start-herePinned items0announcementsPinned items0generalPinned items0planningPinned items0mod-logPinned items0Per-channel history is retained 400 days, which is shorter than the Verse-wide row.Retained since 8/21/2026, 9:46:23 PMThe full history is under Insights.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1271
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "Members",
+          "text": "MembersRefreshRoles+ Invite1 personmissMakim4 · you@iamnaym0riownerControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Access controlsInvite membersVerse-scoped invite. Anyone with this link can join.Expires in (days)Create inviteChannel accessSend requestNote for the owner (optional)Send request",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 739
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 2,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "moderation",
+          "label": "Moderation",
+          "text": "ModerationControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.ReportSend reportA verse moderator will review this.ReasonSpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOtherDetails (optional)Send reportReport this verseA verse moderator will review this.ReasonSpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOtherDetails (optional)Send reportRestricted channelsReview restricted channelsChannels whose read or write policy is narrower than the member baseline.Loading…Moderation queueOpen moderation queueReports filed in this Verse. Resolving one that names a resource can also remove it.StatusOpenReviewingEscalatedResolvedDismissedAllNo reports for this filter.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1168
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 4,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "design",
+          "label": "Design1",
+          "text": "DesignDesignTOpen Design StudioownerPreview and apply this Verse’s authorized visual contract.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "setup",
+          "label": "Setup",
+          "text": "SetupGetting set upSteps are checked off only after they are completed.To doPin a welcomeLand in #start-here and pin your first message.OpenTo doCopy inviteSend your invite link to your first members.OpenTo doPost first messageGet the conversation started.OpenOpen setup checklistOpens where this lives.PinsWhere things are pinned in this Verse.Nothing is pinned here yet.InvitesInvite membersOpens where this lives.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 760
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 5,
+            "controlRows": 2,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "diagnostics",
+          "label": "Diagnostics",
+          "text": "DiagnosticsPlatform-side measurements for this Verse. A quiet stretch counts as healthy only when monitoring coverage is confirmed.Show24h7d30dallRefreshNothing to report yetChecks have not run yet. That is normal for a new Verse.Were we watching?UnconfirmedNothing yetRecords begin part-way through this period, so the earlier part is unconfirmed.We can't confirm we were watching for this whole period, so a quiet stretch here might just be a stretch nobody was recording.Each covered slot means at least one backend instance was alive and recorded it. It is not a claim that every running instance was alive.How this was measuredA server checks in every 5 minutes. Covering 8/21/2026, 5:52:09 PM to 8/22/2026, 5:52:09 PM.Automatic check-insRuns every 5 minutes, for the whole platformA scheduled check confirms that the shared substrate this signal depends on answered. It is not a claim that this Verse's own content, path or permissions were exercised.Sending messagesNot checked automaticallyThis signal is not probed. Write health remains traffic-only: a write probe would have to write something into a real Verse that a real member could see, so none was built and none is implied by the checks that were.Loading channelsWorkingWe checked everything this depends on recently enough that this describes how things are right now, not just the last time we looked.Checked 62 seconds agoProbe detailsPrimary database: availableWhat live chat needsWorkingWe checked everything this depends on recently enough that this describes how things are right now, not just the last time we looked.Checked 62 seconds agoProbe detailsPrimary database: available · Private attachment storage: availableThis signal is not probed. Write health remains traffic-only: a write probe would have to write something into a real Verse that a real member could see, so none was built and none is implied by the checks that were.Conditions monitoredNothing looks wrongPlatform coverage for this window is unknown, so every rule that depends on it is withdrawn rather than evaluated against gaps.Not checked yet: write failure rate elevated, read degradation rate elevated. They need more of this Verse's own history first.Right nowRaw measures; no score is calculated.Last thing saved successfullyNothing yetNothing has been recorded for this yet, so there's nothing to judge it by.Monitoring coverage is unconfirmed, so a quiet stretch may be unwatchedNot checked automatically. Save health is observed only when someone saves.How this was measuredBased on recorded checks covering 8/21/2026, 9:00:00 PM to 8/22/2026, 5:52:09 PM.Saves that failedNothing yetNothing was recorded in the time range you picked. Try a longer one.Monitoring coverage is unconfirmed, so a quiet stretch may be unwatchedNot checked automatically. Save health is observed only when someone saves.How this was measuredBased on recorded checks covering 8/21/2026, 5:52:09 PM to 8/22/2026, 5:52:09 PM.Things that loaded badly0Monitoring coverage is unconfirmed, so a quiet stretch may be unwatchedChecked 1 minutes agoHow this was measuredBased on 6 recorded checks covering 8/21/2026, 5:52:09 PM to 8/22/2026, 5:52:09 PM.Parts that weren’t answering0Monitoring coverage is unconfirmed, so a quiet stretch may be unwatchedChecked 1 minutes agoHow this was measuredBased on recorded checks covering 8/21/2026, 9:00:00 PM to 8/22/2026, 5:52:09 PM.Slowest hour for loading765Monitoring coverage is unconfirmed, so a quiet stretch may be unwatchedChecked 1 minutes agotypical 314 ms · slowest 1357 ms · from 49 timed in that hour · can't be added up across hoursHow this was measuredBased on 6 recorded checks covering 8/21/2026, 5:52:09 PM to 8/22/2026, 5:52:09 PM.RecentlyLast 12 recorded hours for each, within the last 24 hoursRetained since 8/21/2026, 9:46:23 PMSending messagesSaves that failed · how long the slowest 5% tookNothing yetNothing was recorded in the time range you picked. Try a longer one.How this was measuredBased on recorded c",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1760
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 1,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-channel_hub-owner-desktop-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-channel_hub-owner-desktop-insights.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-channel_hub-owner-desktop-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-channel_hub-owner-desktop-recipe.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-channel_hub-owner-desktop-analytics.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-channel_hub-owner-desktop-members.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-channel_hub-owner-desktop-moderation.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-channel_hub-owner-desktop-design.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-channel_hub-owner-desktop-setup.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-channel_hub-owner-desktop-diagnostics.png"
+      ],
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "recipeKey": "channel_hub",
+      "relation": "member",
+      "verseId": 216,
+      "slug": "food-medicine",
+      "visibility": "public",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/food-medicine",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse menu",
+      "panelVisible": true,
+      "tier": "member",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "You & this Verse",
+          "text": "You & this VersemissMakim4@iamnaym0riMiss Makimaa💕✨MembershipActiveRoleMemberJoinedAug 17, 2026FFood MedicineRoom NetworkRun bylucyAccessPublicPeople2Available hereSee the member rosterRead Verse resourcesReport contentMembershipReport this VerseLeave this VerseLeaving deactivates this membership. Rejoin within 30 days to restore the subaccount before its retained data is removed.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 684,
+            "scrollHeight": 684
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Your resources",
+          "text": "Your resourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves.Resources added from your account in this Verse.Storage noteNothing here yet.You haven’t added any resources here yet.Pick something to see its details and what you can do with it.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 684,
+            "scrollHeight": 684
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "People",
+          "text": "PeopleRefresh2 peoplelucy@Lucia8081ownermissMakim4 · you@iamnaym0ri",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 684,
+            "scrollHeight": 684
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 3,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-channel_hub-member-desktop-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-channel_hub-member-desktop-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-channel_hub-member-desktop-members.png"
+      ],
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "recipeKey": "channel_hub",
+      "relation": "visitor",
+      "verseId": 233,
+      "slug": "the-spoke-shed-g6tmc",
+      "visibility": "invite_only",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/the-spoke-shed-g6tmc",
+      "launcherVisible": false,
+      "launcherLabel": null,
+      "panelVisible": false,
+      "tier": null,
+      "exitVisible": false,
+      "sections": [],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-channel_hub-visitor-desktop-no-panel.png"
+      ],
+      "overflow": [],
+      "errors": [],
+      "accessBoundary": "no-self-verse-launcher"
+    },
+    {
+      "recipeKey": "collection_atlas",
+      "relation": "owner",
+      "verseId": 200,
+      "slug": "collector",
+      "visibility": "invite_only",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/collector",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse Command Panel",
+      "panelVisible": true,
+      "tier": "operator",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "Verse Home",
+          "text": "Verse HomeHow your Verse is doing right nowRefresh1Entries1Sections4Sources1People here0Reports needing you0Join requests waitingJul 5, 2026, 12:44 PMLast time something happenedThings you can doOpen resource libraryManage shared Verse materials: links, text notes, and files (private signed-access or public).Log a new entryOpen the field-log composer to add a new entry — reference, note, link, or capture.Continue setup (4 remaining)setupView Verse infoverse",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 5,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "insights",
+          "label": "Insights",
+          "text": "InsightsHistory windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefreshWhat's in this Verse1Entries1Sections4SourcesReports0Reports needing you0Reports passed up0Reports waiting0Reports dealt with0Reports being looked atPeople and activity0Join requests waiting0Requests to join a channelJul 5, 2026, 12:44 PMLast time something happened1People here0Pinned items0Likes on posts1Posts1Rooms openOver timeRetained since 8/22/2026, 12:02:23 PMActivity we recordedActions per hour, counted in UTC38/22/2026, 12:00:00 PM88/22/2026, 3:00:00 PM188/22/2026, 4:00:00 PM768/22/2026, 5:00:00 PMActivity we recordedPeople active in each hour, counted in UTC. Each hour is separate — these don't add up.28/22/2026, 12:00:00 PM28/22/2026, 3:00:00 PM28/22/2026, 4:00:00 PM28/22/2026, 5:00:00 PMEntriesWhat it was at each check18/21/2026, 5:00:00 PM18/22/2026, 5:00:00 PMSectionsWhat it was at each check18/21/2026, 5:00:00 PM18/22/2026, 5:00:00 PMSourcesWhat it was at each check48/21/2026, 5:00:00 PM48/22/2026, 5:00:00 PMReports needing youWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports passed upWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports waitingWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports dealt withWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports being looked atWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMJoin requests waitingWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMRequests to join a channelWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMLast time something happenedWhat it was at each check8/21/2026, 5:00:00 PMJul 5, 2026, 12:44 PM8/22/2026, 5:00:00 PMJul 5, 2026, 12:44 PMPeople hereWhat it was at each check18/21/2026, 5:00:00 PM18/22/2026, 5:00:00 PMPinned itemsWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMLikes on postsWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMPostsWhat it was at each check18/21/2026, 5:00:00 PM18/22/2026, 5:00:00 PMRooms openWhat it was at each check18/21/2026, 5:00:00 PM18/22/2026, 5:00:00 PMWhat you and your moderators have doneAudit events from owner and moderation controls. This is not member activity or a complete Verse event log.resource_linkedresource_linked7/4/2026, 6:35:21 PMresource_createdresource_created7/4/2026, 6:35:21 PMresource_linkedresource_linked7/4/2026, 6:35:20 PMresource_createdresource_created7/4/2026, 6:35:20 PMresource_linkedresource_linked7/4/2026, 6:35:20 PMresource_createdresource_created7/4/2026, 6:35:19 PMresource_linkedresource_linked7/4/2026, 6:35:19 PMresource_createdresource_created7/4/2026, 6:35:19 PM",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 2261
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Resources",
+          "text": "ResourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves. Link Text File Import starter packStorage noteOwner onboarding checklist (file)A downloadable onboarding checklist for the owner.FileOwner onlyactiveprivate fileJul 4, 2026Owner setup checklist1. Set your Verse name and description. 2. Invite a co-host. 3. Pin a welcome message. 4. Add your first resources. 5. Decide your moderation norms.Text noteOwner onlyactiveJul 4, 2026Community guidelinesBe kind. Stay on topic. No spam, harassment, or hate. Report anything that doesn't belong — moderators are here to help.Text noteMembersactiveJul 4, 2026Welcome to this spaceWelcome! This is a shared space. Take a moment to read the guidelines, say hello, and explore what's here.Text noteMembersactiveJul 4, 2026Pick something to see its details and what you can do with it.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 10,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "recipe",
+          "label": "Recipe Controls",
+          "text": "Recipe ControlsVerse lifecycleArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.Archive VerseControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Publishing controlsLog a new entryOpen the field-log composer to add a new entry — reference, note, link, or capture.Organization controlsManage sectionsReview the atlas's regions and how entries are filed by section label.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 3,
+            "controlRows": 2,
+            "lifecycleControls": 1,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "Members",
+          "text": "MembersRefreshRoles+ Invite1 personmissMakim4 · you@iamnaym0riowner",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 4,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "setup",
+          "label": "Setup",
+          "text": "SetupGetting set upSteps are checked off only after they are completed.DoneAdd an atlas descriptionDescribe what this atlas collects and why.DoneAdd your first entryAdd a sourced note, link, file, or visual reference.To doCreate your first sectionName the first region of the atlas.DoneAdd your first sourceAdd a link, file, PDF, image, or note to the source library.To doPin or feature an entryChoose an entry that should stay easy to find.To doImport starter materialsBring in starter source material when packs are available.DoneShare the atlasCopy a link to invite people into the atlas.Continue setup (4 remaining)Opens where this lives.Open setup checklistReveal the first-run steps for building your Collection Atlas.PinsWhere things are pinned in this Verse.Nothing is pinned here yet.InvitesInvitations cannot be managed here, and the invite list is unavailable.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1090
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 2,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "diagnostics",
+          "label": "Diagnostics",
+          "text": "DiagnosticsPlatform-side measurements for this Verse. A quiet stretch counts as healthy only when monitoring coverage is confirmed.Show24h7d30dallRefreshNothing to report yetChecks have not run yet. That is normal for a new Verse.Were we watching?UnconfirmedNothing yetRecords begin part-way through this period, so the earlier part is unconfirmed.We can't confirm we were watching for this whole period, so a quiet stretch here might just be a stretch nobody was recording.Each covered slot means at least one backend instance was alive and recorded it. It is not a claim that every running instance was alive.How this was measuredA server checks in every 5 minutes. Covering 8/21/2026, 5:53:46 PM to 8/22/2026, 5:53:46 PM.Automatic check-insRuns every 5 minutes, for the whole platformA scheduled check confirms that the shared substrate this signal depends on answered. It is not a claim that this Verse's own content, path or permissions were exercised.Saving entriesNot checked automaticallyThis signal is not probed. Write health remains traffic-only: a write probe would have to write something into a real Verse that a real member could see, so none was built and none is implied by the checks that were.Loading sourcesWorkingWe checked everything this depends on recently enough that this describes how things are right now, not just the last time we looked.Checked 3 minutes agoProbe detailsPrimary database: availableWhat sources needWorkingWe checked everything this depends on recently enough that this describes how things are right now, not just the last time we looked.Checked 3 minutes agoProbe detailsPrimary database: available · Public media storage: available · Private resource storage: availableThis signal is not probed. Write health remains traffic-only: a write probe would have to write something into a real Verse that a real member could see, so none was built and none is implied by the checks that were.Conditions monitoredNothing looks wrongPlatform coverage for this window is unknown, so every rule that depends on it is withdrawn rather than evaluated against gaps.Not checked yet: write failure rate elevated, read degradation rate elevated. They need more of this Verse's own history first.Right nowRaw measures; no score is calculated.Last thing saved successfullyNothing yetNothing has been recorded for this yet, so there's nothing to judge it by.Monitoring covered this whole periodNot checked automatically. Save health is observed only when someone saves.How this was measuredBased on recorded checks covering 8/22/2026, 12:00:00 PM to 8/22/2026, 5:53:46 PM.Saves that failedNothing yetNothing was recorded in the time range you picked. Try a longer one.Monitoring coverage is unconfirmed, so a quiet stretch may be unwatchedNot checked automatically. Save health is observed only when someone saves.How this was measuredBased on recorded checks covering 8/21/2026, 5:53:46 PM to 8/22/2026, 5:53:46 PM.Things that loaded badly0Monitoring coverage is unconfirmed, so a quiet stretch may be unwatchedChecked 3 minutes agoHow this was measuredBased on 4 recorded checks covering 8/21/2026, 5:53:46 PM to 8/22/2026, 5:53:46 PM.Parts that weren’t answering0Monitoring covered this whole periodChecked 3 minutes agoHow this was measuredBased on recorded checks covering 8/22/2026, 12:00:00 PM to 8/22/2026, 5:53:46 PM.Slowest hour for loading2,239Monitoring coverage is unconfirmed, so a quiet stretch may be unwatchedChecked 3 minutes agotypical 248 ms · slowest 2239 ms · from 18 timed in that hour · can't be added up across hoursHow this was measuredBased on 4 recorded checks covering 8/21/2026, 5:53:46 PM to 8/22/2026, 5:53:46 PM.RecentlyLast 12 recorded hours for each, within the last 24 hoursRetained since 8/22/2026, 12:02:23 PMSaving entriesSaves that failed · how long the slowest 5% tookNothing yetNothing was recorded in the time range you picked. Try a longer one.How this was measuredBased on recorded checks covering 8/21/2026, 5:53:46 PM to 8/2",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1498
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-collection_atlas-owner-desktop-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-collection_atlas-owner-desktop-insights.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-collection_atlas-owner-desktop-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-collection_atlas-owner-desktop-recipe.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-collection_atlas-owner-desktop-members.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-collection_atlas-owner-desktop-setup.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-collection_atlas-owner-desktop-diagnostics.png"
+      ],
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "recipeKey": "discovery_loop",
+      "relation": "owner",
+      "verseId": 207,
+      "slug": "discover",
+      "visibility": "invite_only",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/discover",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse Command Panel",
+      "panelVisible": true,
+      "tier": "operator",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "Verse Home",
+          "text": "Verse HomeHow your Verse is doing right nowRefresh1Media posts0Prompts0Tags1People here0Reports needing you0Join requests waitingJul 9, 2026, 2:05 PMLast time something happenedThings you can doOpen member directoryBrowse and search everyone in this Verse, then open a member's profile.Open resource libraryManage shared Verse materials: links, text notes, and files (private signed-access or public).New media postOpen the Discovery Loop composer to post media, a caption, tags, a prompt, and sources.Continue setup (3 remaining)setupView Verse infoverse",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 697
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "insights",
+          "label": "Insights",
+          "text": "InsightsHistory windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefreshWhat's in this Verse1Media posts0Prompts0TagsReports0Reports needing you0Reports passed up0Reports waiting0Reports dealt with0Reports being looked atPeople and activity0Join requests waiting0Requests to join a channelJul 9, 2026, 2:05 PMLast time something happened1People here0Pinned items0Likes on posts1Posts1Rooms openOver timeRetained since 8/22/2026, 12:02:55 PMActivity we recordedActions per hour, counted in UTC38/22/2026, 12:00:00 PM88/22/2026, 3:00:00 PM188/22/2026, 4:00:00 PM508/22/2026, 5:00:00 PMActivity we recordedPeople active in each hour, counted in UTC. Each hour is separate — these don't add up.28/22/2026, 12:00:00 PM28/22/2026, 3:00:00 PM28/22/2026, 4:00:00 PM28/22/2026, 5:00:00 PMMedia postsWhat it was at each check18/21/2026, 5:00:00 PM18/22/2026, 5:00:00 PMPromptsWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMTagsWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports needing youWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports passed upWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports waitingWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports dealt withWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports being looked atWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMJoin requests waitingWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMRequests to join a channelWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMLast time something happenedWhat it was at each check8/21/2026, 5:00:00 PMJul 9, 2026, 2:05 PM8/22/2026, 5:00:00 PMJul 9, 2026, 2:05 PMPeople hereWhat it was at each check18/21/2026, 5:00:00 PM18/22/2026, 5:00:00 PMPinned itemsWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMLikes on postsWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMPostsWhat it was at each check18/21/2026, 5:00:00 PM18/22/2026, 5:00:00 PMRooms openWhat it was at each check18/21/2026, 5:00:00 PM18/22/2026, 5:00:00 PMWhat you and your moderators have doneAudit events from owner and moderation controls. This is not member activity or a complete Verse event log.Nothing yet. Actions you take in this panel are recorded here.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1901
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Resources",
+          "text": "ResourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves. Link Text File Import starter packStorage noteNothing here yet.Things you’ve shared in this Verse — links, notes and files.Add LinkAdd TextUpload FilePick something to see its details and what you can do with it.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 9,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "recipe",
+          "label": "Recipe Controls",
+          "text": "Recipe ControlsVerse lifecycleArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.Archive VerseControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Publishing controlsNew media postOpen the Discovery Loop composer to post media, a caption, tags, a prompt, and sources.Feature mediaFeature the media post you have open, or open the Featured lane to pick one.Starter materialsImport starter kitImport the Discovery Loop starter kit — a posting guide, prompt ideas, a source checklist, and Signal Room rules.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 4,
+            "controlRows": 3,
+            "lifecycleControls": 1,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "Members",
+          "text": "MembersRefreshRoles+ Invite1 personmissMakim4 · you@iamnaym0riowner",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 4,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "setup",
+          "label": "Setup",
+          "text": "SetupGetting set upSteps are checked off only after they are completed.To doAdd a loop descriptionTell members what kind of media belongs here.DoneAdd your first media postSeed the loop with one visual post or captioned media post.To doChoose interest tagsAdd tags that help members browse the loop.To doCreate a prompt labelName the first prompt or drop label members can post into.DoneFeature a postChoose one post that should define the loop.To doAdd a resourceKeep a guide, reference, or credit note in the Verse Library.DoneShare the loopCopy a link to bring people into the loop.Continue setup (3 remaining)Opens where this lives.View setupOpen the first-run checklist for building your Discovery Loop.PinsWhere things are pinned in this Verse.Nothing is pinned here yet.InvitesInvitations cannot be managed here, and the invite list is unavailable.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1090
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 2,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "diagnostics",
+          "label": "Diagnostics",
+          "text": "DiagnosticsPlatform-side measurements for this Verse. A quiet stretch counts as healthy only when monitoring coverage is confirmed.Show24h7d30dallRefreshNothing to report yetChecks have not run yet. That is normal for a new Verse.Were we watching?UnconfirmedNothing yetRecords begin part-way through this period, so the earlier part is unconfirmed.We can't confirm we were watching for this whole period, so a quiet stretch here might just be a stretch nobody was recording.Each covered slot means at least one backend instance was alive and recorded it. It is not a claim that every running instance was alive.How this was measuredA server checks in every 5 minutes. Covering 8/21/2026, 5:54:35 PM to 8/22/2026, 5:54:35 PM.Automatic check-insRuns every 5 minutes, for the whole platformA scheduled check confirms that the shared substrate this signal depends on answered. It is not a claim that this Verse's own content, path or permissions were exercised.Saving mediaNot checked automaticallyThis signal is not probed. Write health remains traffic-only: a write probe would have to write something into a real Verse that a real member could see, so none was built and none is implied by the checks that were.Loading the feedWorkingWe checked everything this depends on recently enough that this describes how things are right now, not just the last time we looked.Checked 3 minutes agoProbe detailsPrimary database: availableWhat media needsWorkingWe checked everything this depends on recently enough that this describes how things are right now, not just the last time we looked.Checked 3 minutes agoProbe detailsPrimary database: available · Public media storage: available · Private resource storage: availableThis signal is not probed. Write health remains traffic-only: a write probe would have to write something into a real Verse that a real member could see, so none was built and none is implied by the checks that were.Conditions monitoredNothing looks wrongPlatform coverage for this window is unknown, so every rule that depends on it is withdrawn rather than evaluated against gaps.Not checked yet: write failure rate elevated, read degradation rate elevated. They need more of this Verse's own history first.Right nowRaw measures; no score is calculated.Last thing saved successfullyNothing yetNothing has been recorded for this yet, so there's nothing to judge it by.Monitoring covered this whole periodNot checked automatically. Save health is observed only when someone saves.How this was measuredBased on recorded checks covering 8/22/2026, 12:00:00 PM to 8/22/2026, 5:54:35 PM.Saves that failedNothing yetNothing was recorded in the time range you picked. Try a longer one.Monitoring coverage is unconfirmed, so a quiet stretch may be unwatchedNot checked automatically. Save health is observed only when someone saves.How this was measuredBased on recorded checks covering 8/21/2026, 5:54:35 PM to 8/22/2026, 5:54:35 PM.Things that loaded badly0Monitoring coverage is unconfirmed, so a quiet stretch may be unwatchedChecked 3 minutes agoHow this was measuredBased on 4 recorded checks covering 8/21/2026, 5:54:35 PM to 8/22/2026, 5:54:35 PM.Parts that weren’t answering0Monitoring covered this whole periodChecked 3 minutes agoHow this was measuredBased on recorded checks covering 8/22/2026, 12:00:00 PM to 8/22/2026, 5:54:35 PM.Slowest hour for loading1,388Monitoring coverage is unconfirmed, so a quiet stretch may be unwatchedChecked 3 minutes agotypical 888 ms · slowest 1388 ms · from 18 timed in that hour · can't be added up across hoursHow this was measuredBased on 4 recorded checks covering 8/21/2026, 5:54:35 PM to 8/22/2026, 5:54:35 PM.RecentlyLast 12 recorded hours for each, within the last 24 hoursRetained since 8/22/2026, 12:02:55 PMSaving mediaSaves that failed · how long the slowest 5% tookNothing yetNothing was recorded in the time range you picked. Try a longer one.How this was measuredBased on recorded checks covering 8/21/2026, 5:54:35 PM to 8/22/20",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1498
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-discovery_loop-owner-desktop-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-discovery_loop-owner-desktop-insights.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-discovery_loop-owner-desktop-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-discovery_loop-owner-desktop-recipe.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-discovery_loop-owner-desktop-members.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-discovery_loop-owner-desktop-setup.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-discovery_loop-owner-desktop-diagnostics.png"
+      ],
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "recipeKey": "hearth",
+      "relation": "owner",
+      "verseId": 159,
+      "slug": "hcp2-mqftgjx0",
+      "visibility": "invite_only",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/hcp2-mqftgjx0",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse Command Panel",
+      "panelVisible": true,
+      "tier": "operator",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "Verse Home",
+          "text": "Verse HomeHow your Verse is doing right nowRefresh2Drops1Prompts0Traces2People here0Reports needing you0Join requests waitingNo activity yetLast time something happenedThings you can doOpen member directoryBrowse and search everyone in this Verse, then open a member's profile.Open resource libraryManage shared Verse materials: links, text notes, and files (private signed-access or public).Go to the live promptJump to the room's always-on prompt to answer it or, as host, open/change it.Report this roommoderationCustomize designdesign",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "insights",
+          "label": "Insights",
+          "text": "InsightsHistory windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefreshWhat's in this Verse2Drops1Prompts0TracesReports0Reports needing you0Reports passed up0Reports waiting0Reports dealt with0Reports being looked atPeople and activity0Join requests waiting0Requests to join a channelNo activity yetLast time something happened2People here0Pinned items0Likes on posts0Posts0Rooms openOver timeRetained since 8/22/2026, 12:03:28 PMActivity we recordedActions per hour, counted in UTC68/22/2026, 12:00:00 PM128/22/2026, 3:00:00 PM728/22/2026, 4:00:00 PM588/22/2026, 5:00:00 PMActivity we recordedPeople active in each hour, counted in UTC. Each hour is separate — these don't add up.18/22/2026, 12:00:00 PM18/22/2026, 3:00:00 PM18/22/2026, 4:00:00 PM18/22/2026, 5:00:00 PMDropsWhat it was at each check28/21/2026, 5:00:00 PM28/22/2026, 5:00:00 PMPromptsWhat it was at each check18/21/2026, 5:00:00 PM18/22/2026, 5:00:00 PMTracesWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports needing youWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports passed upWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports waitingWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports dealt withWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMReports being looked atWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMJoin requests waitingWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMRequests to join a channelWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMLast time something happenedWhat it was at each check8/21/2026, 5:00:00 PMNo activity yet8/22/2026, 5:00:00 PMNo activity yetPeople hereWhat it was at each check28/21/2026, 5:00:00 PM28/22/2026, 5:00:00 PMPinned itemsWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMLikes on postsWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMPostsWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMRooms openWhat it was at each check08/21/2026, 5:00:00 PM08/22/2026, 5:00:00 PMWhat you and your moderators have doneAudit events from owner and moderation controls. This is not member activity or a complete Verse event log.detectedRecipe drift detected between starter manifest and live state8/22/2026, 5:54:54 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 5:36:14 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 5:29:24 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 5:16:31 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 5:07:58 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4:46:08 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4:45:20 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4:44:29 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4:36:51 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4:32:46 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4:26:39 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4:13:37 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4:10:30 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4:06:22 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 3:58:30 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 3:52:46 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 3:47:03 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 3:39:09 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 12:03:",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 3091
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Resources",
+          "text": "ResourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves. Link Text File Import starter packStorage noteNothing here yet.Things you’ve shared in this Verse — links, notes and files.Add LinkAdd TextUpload FilePick something to see its details and what you can do with it.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 9,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "recipe",
+          "label": "Recipe Controls",
+          "text": "Recipe ControlsVerse lifecycleArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.Archive VerseControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Room stateChange the room moodOpen the mood band to set tonight's word + warmth.Open Host StewardJump to the host panel: room health, setup progress, and support state.Drop governanceManage recent dropsJump to the drop list to pin or hide member drops.Manage the pinned focusJump to the host-pinned drop to change or unpin the room's focus.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 5,
+            "controlRows": 4,
+            "lifecycleControls": 1,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "analytics",
+          "label": "Analytics",
+          "text": "AnalyticsShow24h7d30dallRefreshValues below are current gauges. The selector scopes retained-history presence; it does not turn gauges into window totals.Drops2Prompts1Traces0Reports needing you0Reports passed up0Reports waiting0Reports dealt with0Reports being looked at0Join requests waiting0Requests to join a channel0Last time something happenedNo activity yetPeople here2Pinned items0Likes on posts0Posts0Rooms open0Broken down by channelThis recipe has no channels, so there is nothing to slice by channel. That is not a count of zero.Retained since 8/22/2026, 12:03:28 PMThe full history is under Insights.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 684
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "Members",
+          "text": "MembersRefreshRoles+ Invite2 peopleOOperator · youownerTTest MemberControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Access controlsInvite peopleVerse-scoped invite. Anyone with this link can join.Expires in (days)Create invite",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 1,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "moderation",
+          "label": "Moderation",
+          "text": "ModerationControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.ReportReport this roomA verse moderator will review this.ReasonSpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOtherDetails (optional)Send report",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 1,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "design",
+          "label": "Design2",
+          "text": "DesignDesignRCustomize designownerRReset design to variant defaultowner",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "setup",
+          "label": "Setup",
+          "text": "SetupGetting set upSteps are checked off only after they are completed.To doSet the room moodPick a word + warmth for tonight.To doWrite your first promptAsk the room one small thing.To doInvite first membersSend your invite to three people.OpenTo doLight the roomLeave the first check-in or wave.To doDrop the first thoughtShare a small note or link.To doChoose the room focusPin one drop, trace, or answer.Open setup checklistWalk the first-run steps for your Hearth.PinsWhere things are pinned in this Verse.Nothing is pinned here yet.InvitesInvite peopleShare an invite to your Hearth.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 976
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 3,
+            "controlRows": 2,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "diagnostics",
+          "label": "Diagnostics",
+          "text": "DiagnosticsPlatform-side measurements for this Verse. A quiet stretch counts as healthy only when monitoring coverage is confirmed.Show24h7d30dallRefreshNothing to report yetChecks have not run yet. That is normal for a new Verse.Were we watching?UnconfirmedNothing yetRecords begin part-way through this period, so the earlier part is unconfirmed.We can't confirm we were watching for this whole period, so a quiet stretch here might just be a stretch nobody was recording.Each covered slot means at least one backend instance was alive and recorded it. It is not a claim that every running instance was alive.How this was measuredA server checks in every 5 minutes. Covering 8/21/2026, 5:55:27 PM to 8/22/2026, 5:55:27 PM.Automatic check-insRuns every 5 minutes, for the whole platformA scheduled check confirms that the shared substrate this signal depends on answered. It is not a claim that this Verse's own content, path or permissions were exercised.Saving promptsNot checked automaticallyThis signal is not probed. Write health remains traffic-only: a write probe would have to write something into a real Verse that a real member could see, so none was built and none is implied by the checks that were.Seeing who is aroundWorkingWe checked everything this depends on recently enough that this describes how things are right now, not just the last time we looked.Checked 4 minutes agoProbe detailsPrimary database: availableWhat the room needsWorkingWe checked everything this depends on recently enough that this describes how things are right now, not just the last time we looked.Checked 4 minutes agoProbe detailsPrimary database: availableThis signal is not probed. Write health remains traffic-only: a write probe would have to write something into a real Verse that a real member could see, so none was built and none is implied by the checks that were.Conditions monitoredNothing looks wrongPlatform coverage for this window is unknown, so every rule that depends on it is withdrawn rather than evaluated against gaps.Not checked yet: write failure rate elevated, read degradation rate elevated. They need more of this Verse's own history first.Right nowRaw measures; no score is calculated.Last thing saved successfullyNothing yetNothing has been recorded for this yet, so there's nothing to judge it by.Monitoring covered this whole periodNot checked automatically. Save health is observed only when someone saves.How this was measuredBased on recorded checks covering 8/22/2026, 12:00:00 PM to 8/22/2026, 5:55:27 PM.Saves that failedNothing yetNothing was recorded in the time range you picked. Try a longer one.Monitoring coverage is unconfirmed, so a quiet stretch may be unwatchedNot checked automatically. Save health is observed only when someone saves.How this was measuredBased on recorded checks covering 8/21/2026, 5:55:27 PM to 8/22/2026, 5:55:27 PM.Things that loaded badly0Monitoring coverage is unconfirmed, so a quiet stretch may be unwatchedChecked 4 minutes agoHow this was measuredBased on 4 recorded checks covering 8/21/2026, 5:55:27 PM to 8/22/2026, 5:55:27 PM.Parts that weren’t answering0Monitoring covered this whole periodChecked 4 minutes agoHow this was measuredBased on recorded checks covering 8/22/2026, 12:00:00 PM to 8/22/2026, 5:55:27 PM.Slowest hour for loading1,246Monitoring coverage is unconfirmed, so a quiet stretch may be unwatchedChecked 4 minutes agotypical 325 ms · slowest 1246 ms · from 4 timed in that hour · can't be added up across hoursHow this was measuredBased on 4 recorded checks covering 8/21/2026, 5:55:27 PM to 8/22/2026, 5:55:27 PM.RecentlyLast 12 recorded hours for each, within the last 24 hoursRetained since 8/22/2026, 12:03:28 PMSaving promptsSaves that failed · how long the slowest 5% tookNothing yetNothing was recorded in the time range you picked. Try a longer one.How this was measuredBased on recorded checks covering 8/21/2026, 5:55:27 PM to 8/22/2026, 5:55:27 PM.Seeing who is aroundLoads that went badly · how",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1696
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "unresolvedLoading": false,
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 1,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-hearth-owner-desktop-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-hearth-owner-desktop-insights.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-hearth-owner-desktop-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-hearth-owner-desktop-recipe.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-hearth-owner-desktop-analytics.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-hearth-owner-desktop-members.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-hearth-owner-desktop-moderation.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-hearth-owner-desktop-design.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-hearth-owner-desktop-setup.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final-authoritative-v6/local-after-final-authoritative-v6-hearth-owner-desktop-diagnostics.png"
+      ],
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "recipeKey": "open_hours",
+      "relation": "owner",
+      "verseId": 161,
+      "slug": "hcp5-mqgaprcj",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/hcp5-mqgaprcj",
+      "errors": [
+        "navigation:page.waitForTimeout: Target page, context or browser has been closed"
+      ]
+    }
+  ]
+}

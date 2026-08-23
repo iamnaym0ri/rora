@@ -542,7 +542,7 @@ function historySeries({ signal, rows, window, readReason = null }) {
       metricKey,
       label: signal.label,
       signalKind: signal.kind,
-      issueLabel: HISTORY_LABEL[signal.kind] || "Problems we recorded",
+      issueLabel: HISTORY_LABEL[signal.kind] || "Recorded problems",
       latencyLabel: "how long the slowest 5% took",
       availability: unavailableValue(reason),
       source: source([metricKey], field, window),
@@ -596,7 +596,7 @@ function historySeries({ signal, rows, window, readReason = null }) {
     metricKey,
     label: signal.label,
     signalKind: signal.kind,
-    issueLabel: HISTORY_LABEL[signal.kind] || "Problems we recorded",
+    issueLabel: HISTORY_LABEL[signal.kind] || "Recorded problems",
     latencyLabel: "how long the slowest 5% took",
     availability: okValue(points.length),
     source: source([metricKey], field, window),
@@ -762,7 +762,7 @@ export function buildOperationalHealthDiagnostics({
   });
 
   const coverageRecord = Object.freeze({
-    label: "Were we watching?",
+    label: "Monitoring coverage",
     scope: "platform",
     // The §4.2 decision, carried in the payload rather than assumed by a
     // reader. `claimText` is the ONLY sentence a surface may render for it.

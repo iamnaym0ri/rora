@@ -32,6 +32,7 @@ import {
   LogOut,
   Palette,
   Search,
+  Settings2,
   ShieldAlert,
   SlidersHorizontal,
   Terminal,
@@ -81,6 +82,7 @@ import {
   readCommandPanelSections,
   readOperationalControls,
   readOptionSources,
+  resolveAudienceCommandPanelSections,
   resolveCommandPanelSections,
   sectionForCommandGroup,
 } from "../../commands/commandPanelContract.js";
@@ -93,10 +95,15 @@ import {
 import CommandPanelMembersSection from "./commandPanelMembersSection.jsx";
 import CommandPanelResourcesSection from "./commandPanelResourcesSection.jsx";
 import CommandPanelOverviewSection, { CommandPanelInsightsSection } from "./commandPanelInsightsSection.jsx";
+import { CommandPanelServicesForSection } from "./commandPanelServices.jsx";
 import {
   CommandPanelRecipeControlsSection,
   CommandPanelSetupSection,
 } from "./commandPanelOperationalSections.jsx";
+import {
+  CommandPanelAudienceHomeSection,
+  CommandPanelVerseLifecycleControl,
+} from "./commandPanelAudienceSections.jsx";
 import "../../verse.css";
 
 // Icons are platform chrome; section names, labels, groups and availability
@@ -181,6 +188,7 @@ export default function CommandPanelBlock({ payload }) {
     return { status: seed.length ? "seed" : "idle", members: seed };
   });
   const inputRef = useRef(null);
+  const panelRef = useRef(null);
   const terminalMemberLoadRef = useRef(null);
 
   // PHASE 1 — one actor, resolved through the shared authority the backend also
@@ -209,7 +217,7 @@ export default function CommandPanelBlock({ payload }) {
 
   useEffect(() => {
     let cancelled = false;
-    if (!verseId || !recipeKey) {
+    if (panelTier !== PANEL_TIER.OPERATOR || !verseId || !recipeKey) {
       setLiveRecipeState(null);
       return () => { cancelled = true; };
     }
@@ -233,7 +241,7 @@ export default function CommandPanelBlock({ payload }) {
         }
       });
     return () => { cancelled = true; };
-  }, [verseId, recipeKey, role]);
+  }, [verseId, recipeKey, role, panelTier]);
 
   // parking2 §3.3 — When the compiled manifest disables the panel,
   // render a minimal honest notice instead of a header + empty body.
@@ -311,13 +319,18 @@ export default function CommandPanelBlock({ payload }) {
   // than rendered as an empty tab, while embedded surfaces remain available
   // and render their own honest loading/error/empty states.
   const visibleSections = useMemo(
-    () => resolveCommandPanelSections({
-      manifest: verseManifest,
-      commands: allCommands,
-      canActor: (capability) => can(actor, capability),
-      isInsider: actor.isInsider,
-    }),
-    [verseManifest, allCommands, actor],
+    () => panelTier === PANEL_TIER.OPERATOR
+      ? resolveCommandPanelSections({
+        manifest: verseManifest,
+        commands: allCommands,
+        canActor: (capability) => can(actor, capability),
+        isInsider: actor.isInsider,
+      })
+      : resolveAudienceCommandPanelSections({
+        tier: panelTier,
+        canActor: (capability) => can(actor, capability),
+      }),
+    [verseManifest, allCommands, actor, panelTier],
   );
 
   const effectiveActiveSection = useMemo(
@@ -369,6 +382,8 @@ export default function CommandPanelBlock({ payload }) {
   const showMembersDirectory = !query.trim() && effectiveActiveSection === "members";
   const showResourceLibrary = !query.trim() && effectiveActiveSection === "resources";
   const showVerseHome = !query.trim() && effectiveActiveSection === "overview";
+  const showAudienceVerseHome = showVerseHome && panelTier !== PANEL_TIER.OPERATOR;
+  const showOperatorVerseHome = showVerseHome && panelTier === PANEL_TIER.OPERATOR;
   const showRecipeControls = !query.trim() && effectiveActiveSection === "recipe";
   // SHEET ELIMINATION §D1. A control may declare which platform section it
   // belongs to. A section that receives one with a surface is embedded for this
@@ -385,7 +400,8 @@ export default function CommandPanelBlock({ payload }) {
     ),
     [declaredControls],
   );
-  const showSectionControls = !query.trim()
+  const showSectionControls = panelTier === PANEL_TIER.OPERATOR
+    && !query.trim()
     && effectiveActiveSection !== "recipe"
     && surfacedSections.has(effectiveActiveSection);
   // SHEET ELIMINATION — the two section flips. Neither carries a
@@ -394,6 +410,9 @@ export default function CommandPanelBlock({ payload }) {
   const showAnalytics = !query.trim() && effectiveActiveSection === "analytics";
   const showDiagnostics = !query.trim() && effectiveActiveSection === "diagnostics";
   const showSetup = !query.trim() && effectiveActiveSection === "setup";
+  const showModerationServices = !query.trim()
+    && effectiveActiveSection === "moderation"
+    && panelTier === PANEL_TIER.OPERATOR;
   // Owner-only Insights overview (salvaged owner-panel surface). Defensive
   // role gate in addition to hiding the nav button for non-owners.
   const showInsights = !query.trim() && effectiveActiveSection === "insights" && can(actor, VERSE_CAPABILITY.SETTINGS_MANAGE);
@@ -410,10 +429,13 @@ export default function CommandPanelBlock({ payload }) {
   // Autofocus input on mount.
   useEffect(() => {
     const t = setTimeout(() => {
-      try { inputRef.current?.focus(); } catch { /* swallow */ }
+      try {
+        if (panelTier === PANEL_TIER.OPERATOR) inputRef.current?.focus();
+        else panelRef.current?.focus();
+      } catch { /* swallow */ }
     }, 0);
     return () => clearTimeout(t);
-  }, []);
+  }, [panelTier]);
 
   const close = useCallback(() => {
     emitIntent({ type: "CLOSE_OVERLAY", from: "CommandPanelBlock" });
@@ -649,7 +671,10 @@ export default function CommandPanelBlock({ payload }) {
     }
   }, [flat, activeIndex, runCommand, runTerminalInput, close, showDataSection, query, selectionExplicit]);
 
-  if (!panelEnabled) {
+  // Recipe manifests can disable the operator console, but never the ordinary
+  // audience shell: members and visitors still need its Verse facts and the
+  // structural Exit action.
+  if (!panelEnabled && panelTier === PANEL_TIER.OPERATOR) {
     return (
       <div
         className="v-command-panel v-command-panel--admin v-command-panel--disabled"
@@ -698,33 +723,52 @@ export default function CommandPanelBlock({ payload }) {
 
   return (
     <div
+      ref={panelRef}
       className="v-command-panel v-command-panel--admin"
       data-role="command-panel"
       data-tier={panelTier}
+      tabIndex={-1}
+      onKeyDown={panelTier === PANEL_TIER.OPERATOR ? undefined : (event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          close();
+        }
+      }}
       role="dialog"
       aria-modal="true"
       aria-label={panelTier === PANEL_TIER.OPERATOR ? "Verse command panel" : "Verse menu"}
     >
       <div className="v-command-panel-head">
         <span className="v-command-panel-head-glyph" aria-hidden="true">
-          <Terminal size={17} strokeWidth={2} />
+          {panelTier === PANEL_TIER.OPERATOR
+            ? <Terminal size={17} strokeWidth={2} />
+            : <Settings2 size={18} strokeWidth={1.9} />}
         </span>
-        <label className="v-command-panel-search" aria-label="Search or run commands">
-          <Search size={17} strokeWidth={2} aria-hidden="true" />
-          <input
-            ref={inputRef}
-            type="text"
-            className="v-command-panel-input"
-            data-role="command-panel-input"
-            placeholder="Search or run…  @members  #channels"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={onKeyDown}
-            autoComplete="off"
-            spellCheck={false}
-          />
-        </label>
-        <span className="v-command-panel-head-hint" aria-hidden="true">Esc</span>
+        {panelTier === PANEL_TIER.OPERATOR ? (
+          <>
+            <label className="v-command-panel-search" aria-label="Search or run commands">
+              <Search size={17} strokeWidth={2} aria-hidden="true" />
+              <input
+                ref={inputRef}
+                type="text"
+                className="v-command-panel-input"
+                data-role="command-panel-input"
+                placeholder="Search or run…  @members  #channels"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={onKeyDown}
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </label>
+            <span className="v-command-panel-head-hint" aria-hidden="true">Esc</span>
+          </>
+        ) : (
+          <div className="v-command-panel-audience-head" data-role="command-panel-audience-heading">
+            <strong>{panelTier === PANEL_TIER.MEMBER ? "Verse settings" : "Verse information"}</strong>
+            <span>{panelTier === PANEL_TIER.MEMBER ? "Your account, membership and shared space" : "About the space you’re visiting"}</span>
+          </div>
+        )}
         <button
           type="button"
           className="v-command-panel-exit"
@@ -739,14 +783,18 @@ export default function CommandPanelBlock({ payload }) {
           type="button"
           className="v-command-panel-close"
           onClick={close}
-          aria-label="Close command panel"
+          aria-label={panelTier === PANEL_TIER.OPERATOR ? "Close command panel" : "Close Verse menu"}
           data-role="command-panel-close"
         >
           <X size={18} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
       <div className="v-command-panel-body" data-role="command-panel-body">
-        <nav className="v-command-panel-section-nav" data-role="command-panel-section-nav" aria-label="Command sections">
+        <nav
+          className="v-command-panel-section-nav"
+          data-role="command-panel-section-nav"
+          aria-label={panelTier === PANEL_TIER.OPERATOR ? "Command sections" : "Verse menu sections"}
+        >
           {visibleSections.map((section) => {
             const isDataSection = section.supply === "embedded" || !section.groups || section.groups.length === 0;
             const count = sectionCounts.get(section.key) || 0;
@@ -783,7 +831,7 @@ export default function CommandPanelBlock({ payload }) {
           <div className="v-command-panel-section-headline" data-role="command-panel-section-heading">
             {query
                 ? `Terminal suggestions for "${query}"`
-              : (declaredSections.find((section) => section.key === effectiveActiveSection)?.label || "Verse Home")}
+              : (visibleSections.find((section) => section.key === effectiveActiveSection)?.label || "Verse Home")}
           </div>
           <CommandTerminalResult
             result={terminalResult}
@@ -792,8 +840,19 @@ export default function CommandPanelBlock({ payload }) {
               try { inputRef.current?.focus(); } catch { /* focus is best-effort */ }
             }}
           />
-          {showVerseHome && (
+          {showOperatorVerseHome && (
             <CommandPanelOverviewSection commands={allCommands} onRunCommand={runCommand} />
+          )}
+          {showAudienceVerseHome && (
+            <CommandPanelAudienceHomeSection
+              actor={actor}
+              tier={panelTier}
+              commands={allCommands}
+              recipeKey={recipeKey}
+              onRunCommand={runCommand}
+              onSurfaceResult={setTerminalResult}
+              onExitVerse={exitVerse}
+            />
           )}
           {showMembersDirectory && (
             <CommandPanelMembersSection
@@ -804,31 +863,38 @@ export default function CommandPanelBlock({ payload }) {
           {showInsights && <CommandPanelInsightsSection />}
           {showAnalytics && <CommandPanelAnalyticsSection />}
           {showDiagnostics && <CommandPanelDiagnosticsSection />}
+          {showModerationServices && <CommandPanelServicesForSection section="moderation" />}
           {showResourceLibrary && (
             <CommandPanelResourcesSection
               initialAction={activeSectionPayload?.resourceAction || null}
               initialPlacement={activeSectionPayload?.resourcePlacement || null}
               attachmentScopes={readAttachmentScopes(verseManifest)}
+              mineOnly={panelTier === PANEL_TIER.MEMBER}
             />
           )}
           {(showRecipeControls || showSectionControls) && (
-            <CommandPanelRecipeControlsSection
-              controls={declaredControls}
-              commands={allCommands}
-              onRunCommand={runCommand}
-              section={effectiveActiveSection}
-              optionSources={declaredOptionSources}
-              // A control surface reports its own typed result in its own body,
-              // beside the control that produced it. It goes through the same
-              // terminal receipt every other in-panel result uses, so there is
-              // one place a result is rendered and one shape it has.
-              onSurfaceResult={setTerminalResult}
-              onRefresh={async () => {
-                if (typeof refreshVerseRooms === "function") {
-                  try { await refreshVerseRooms(); } catch { /* best-effort, as the sheet host was */ }
-                }
-              }}
-            />
+            <>
+              {showRecipeControls && (
+                <CommandPanelVerseLifecycleControl actor={actor} onSurfaceResult={setTerminalResult} />
+              )}
+              <CommandPanelRecipeControlsSection
+                controls={declaredControls}
+                commands={allCommands}
+                onRunCommand={runCommand}
+                section={effectiveActiveSection}
+                optionSources={declaredOptionSources}
+                // A control surface reports its own typed result in its own body,
+                // beside the control that produced it. It goes through the same
+                // terminal receipt every other in-panel result uses, so there is
+                // one place a result is rendered and one shape it has.
+                onSurfaceResult={setTerminalResult}
+                onRefresh={async () => {
+                  if (typeof refreshVerseRooms === "function") {
+                    try { await refreshVerseRooms(); } catch { /* best-effort, as the sheet host was */ }
+                  }
+                }}
+              />
+            </>
           )}
           {showSetup && (
             <CommandPanelSetupSection
@@ -839,7 +905,7 @@ export default function CommandPanelBlock({ payload }) {
               onRunCommand={runCommand}
             />
           )}
-          {!showDataSection && flat.length === 0 && (
+          {!showDataSection && !showModerationServices && flat.length === 0 && (
             <div className="v-command-panel-empty" data-role="command-panel-empty">
               {query
                 ? (parsedTerminalQuery.namespace === TERMINAL_NAMESPACE.MEMBER
@@ -937,7 +1003,11 @@ export default function CommandPanelBlock({ payload }) {
         </div>
       </div>
       <div className="v-command-panel-foot" data-role="command-panel-foot">
-        <span className="v-command-panel-hint">↑ ↓ navigate · ⏎ run · @ member · # channel · Esc close</span>
+        <span className="v-command-panel-hint">
+          {panelTier === PANEL_TIER.OPERATOR
+            ? "↑ ↓ navigate · ⏎ run · @ member · # channel · Esc close"
+            : "Exit Verse returns to your Verse list · Esc closes this menu"}
+        </span>
       </div>
       {/*
         A DIRECT CHILD OF THE PANEL ROOT, deliberately. The dialog marks its own

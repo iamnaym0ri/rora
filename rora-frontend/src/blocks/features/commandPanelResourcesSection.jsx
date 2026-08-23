@@ -148,10 +148,15 @@ function newForm(mode) {
   };
 }
 
-export default function CommandPanelResourcesSection({ initialAction = null, initialPlacement = null, attachmentScopes = [] }) {
+export default function CommandPanelResourcesSection({
+  initialAction = null,
+  initialPlacement = null,
+  attachmentScopes = [],
+  mineOnly = false,
+}) {
   const {
     verseId, currentUserRole, routeState, emitIntent,
-    verseActor, ownerUserId, userSubAccount, rawPayload,
+    verseActor, ownerUserId, userSubAccount, rawPayload, verseRuntime,
   } = useVerse();
   const actor = verseActor || resolveVerseActor({
     viewerUserId: userSubAccount?.user_id ?? userSubAccount?.userId ?? null,
@@ -264,9 +269,19 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
     }
   }, [initialAction]);
 
+  const audienceResources = useMemo(() => {
+    if (!mineOnly) return resources;
+    const viewerUserId = Number(verseRuntime?.userId ?? userSubAccount?.user_id ?? userSubAccount?.userId);
+    const viewerSubaccountId = Number(userSubAccount?.id ?? verseRuntime?.subaccountId);
+    return resources.filter((resource) => (
+      (Number.isFinite(viewerUserId) && Number(resource?.createdByUserId ?? resource?.created_by_user_id) === viewerUserId)
+      || (Number.isFinite(viewerSubaccountId) && Number(resource?.createdBySubaccountId ?? resource?.created_by_subaccount_id) === viewerSubaccountId)
+    ));
+  }, [mineOnly, resources, userSubAccount, verseRuntime]);
+
   const selectedFromList = useMemo(
-    () => resources.find((resource) => resourceId(resource) === String(selectedId || "")) || null,
-    [resources, selectedId],
+    () => audienceResources.find((resource) => resourceId(resource) === String(selectedId || "")) || null,
+    [audienceResources, selectedId],
   );
   const selected = detail || selectedFromList;
 
@@ -313,7 +328,7 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
 
   const filtered = useMemo(() => {
     const q = lower(query);
-    return resources.filter((resource) => {
+    return audienceResources.filter((resource) => {
       const type = resourceType(resource);
       const statusValue = lower(resource.status || "active");
       if (typeFilter && type !== typeFilter) return false;
@@ -330,7 +345,7 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
       ].filter(Boolean).join(" ").toLowerCase();
       return hay.includes(q);
     });
-  }, [query, resources, statusFilter, typeFilter, visibilityFilter]);
+  }, [query, audienceResources, statusFilter, typeFilter, visibilityFilter]);
 
   const unattachedScopes = useMemo(
     () => resolvedAttachmentScopes.filter((scope) => !links.some((link) => (
@@ -899,10 +914,9 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
             </button>
           </div>
         )}
-        {!canManage && (
+        {!canManage && !mineOnly && (
           <div className="v-command-panel-resource-note" data-role="resource-readonly-note">
-            Your role can view available resources here, but management actions are owner, cohost, or moderator controlled.
-            Owner and moderator removal of a reported resource is handled in the moderation queue.
+            Shared resources can be opened or reported here. Moderation actions are handled in the Verse queue.
           </div>
         )}
         {formError && !editOpen && <div className="v-command-panel-resource-error">{formError}</div>}
@@ -916,6 +930,7 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
       data-role="command-panel-resources"
       data-viewer-role={role || "member"}
       data-can-manage={canManage ? "true" : "false"}
+      data-resource-audience={mineOnly ? "mine" : "verse"}
     >
       <div className="v-command-panel-resources-toolbar">
         <label className="v-command-panel-resource-search">
@@ -976,7 +991,9 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
             <button type="button" onClick={() => setShowPacks(true)} data-role="resource-import-pack"><Package size={15} strokeWidth={2} aria-hidden="true" /> Import starter pack</button>
           </>
         ) : (
-          <span data-role="resource-readonly-banner">You can look at these, but only the owner can change them.</span>
+          <span data-role="resource-readonly-banner">
+            {mineOnly ? "Resources added from your account in this Verse." : "Shared resources available in this Verse."}
+          </span>
         )}
         <button type="button" className="ghost" onClick={() => setShowStorageNote((v) => !v)} data-role="resource-storage-note-toggle">
           Storage note
@@ -1005,14 +1022,14 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
       )}
       {status === "unavailable" && (
         <div className="v-command-panel-resources-state" data-role="resource-library-unavailable">
-          <strong>We couldn’t load your shared things.</strong>
-          <span>{notice || "We couldn’t reach your shared things just now."}</span>
+          <strong>Your shared things could not be loaded.</strong>
+          <span>{notice || "Your shared things could not be reached just now."}</span>
           <button type="button" onClick={loadResources}>Retry</button>
         </div>
       )}
       {status === "error" && (
         <div className="v-command-panel-resources-state" data-role="resource-library-error">
-          <strong>We couldn’t load these just now.</strong>
+          <strong>These could not be loaded just now.</strong>
           <span>{notice || "Try again in a moment."}</span>
           <button type="button" onClick={loadResources}>Retry</button>
         </div>
@@ -1025,13 +1042,15 @@ export default function CommandPanelResourcesSection({ initialAction = null, ini
               <div className="v-command-panel-resources-state" data-role="resource-library-empty">
                 <strong>Nothing here yet.</strong>
                 <span>
-                  {resources.length === 0
+                  {audienceResources.length === 0
                     ? canCreate
                       ? "Things you’ve shared in this Verse — links, notes and files."
-                      : "Nothing has been shared here yet."
+                      : mineOnly
+                        ? "You haven’t added any resources here yet."
+                        : "Nothing has been shared here yet."
                     : "Nothing matches what you’re filtering by."}
                 </span>
-                {resources.length === 0 && canCreate && (
+                {audienceResources.length === 0 && canCreate && (
                   <div className="v-command-panel-resource-empty-actions">
                     <button type="button" onClick={() => openCreate("link")}>Add Link</button>
                     <button type="button" onClick={() => openCreate("text")}>Add Text</button>

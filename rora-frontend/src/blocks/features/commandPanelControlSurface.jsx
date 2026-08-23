@@ -22,7 +22,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
-import { readDeclaredPath } from "../../commands/commandPanelContract.js";
+import { readDeclaredPath, readSurfaceSourceKeys } from "../../commands/commandPanelContract.js";
 import { confirmDestructive } from "../../commands/commandConfirmation.js";
 import {
   COMMAND_REASON,
@@ -287,6 +287,10 @@ export function CommandPanelControlSurface({
   // rerenders far more often than the sheet host did.
   const commandPayload = useMemo(() => command?.payload || {}, [command?.payload]);
   const fields = useMemo(() => (Array.isArray(surface?.fields) ? surface.fields : []), [surface]);
+  const surfaceSources = useMemo(() => {
+    const referenced = new Set(readSurfaceSourceKeys(surface));
+    return sources.filter((source) => referenced.has(source.key));
+  }, [sources, surface]);
 
   // STATE LIVES HERE AND IS INITIALIZED ONCE. A stateful surface that
   // re-derives its state from props on every render loses an in-progress edit
@@ -316,7 +320,7 @@ export function CommandPanelControlSurface({
     return { [surface.rows.source]: resolved };
   }, [surface, values]);
 
-  const { resolve, reload } = useDeclaredSources(sources, { verseId, queryBySource });
+  const { resolve, reload } = useDeclaredSources(surfaceSources, { verseId, queryBySource });
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

@@ -49,6 +49,7 @@ import {
   DATA_CLASS,
   OUTLET_SCHEMA_VERSION,
   RESULT_KIND,
+  SERVICE_PANEL_SECTION,
   STATEMENT_CATEGORY,
 } from "../serviceOutlet/serviceOutletContract.js";
 
@@ -185,6 +186,7 @@ export const INTERPRETATION_SERVICE_DECLARATION = Object.freeze({
   label: "Analytics insights",
   summary: "Reads this Verse's own closed history and says when something is unusual, compared only against the Verse's own past. Silent when nothing is.",
   attachmentMode: ATTACHMENT_MODE.OWNER,
+  panelSection: SERVICE_PANEL_SECTION.ANALYTICS,
   requiredClasses: [DATA_CLASS.ROLLUPS],
   optionalClasses: [],
   outletSchemaVersion: OUTLET_SCHEMA_VERSION,

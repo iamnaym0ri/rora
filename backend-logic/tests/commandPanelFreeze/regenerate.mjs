@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 
 import { buildInventory, buildCrossReference } from "./inventory.mjs";
 import { buildIntentSurface } from "./intentSurface.mjs";
+import { buildDestinationBehaviour } from "./destinations.mjs";
 import { generateMatrix, boundaryLaneFixtures, RECIPE_LAYOUT_PAIRS, ROLE_INPUTS, LIFECYCLE_STATES, DESIGN_AUTHORITY_STATES } from "./contexts.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -22,6 +23,7 @@ const FROZEN = resolve(HERE, "frozen");
 export function buildAll() {
   const inventory = buildInventory();
   const surface   = buildIntentSurface();
+  const destinations = buildDestinationBehaviour();
   const crossRef  = buildCrossReference(inventory, surface);
   const full      = generateMatrix({ full: true });
   const fast      = generateMatrix({});
@@ -68,7 +70,23 @@ export function buildAll() {
       exclusionReasons: Array.from(new Set(full.exclusions.map((e) => e.detail))),
       boundaryLanes: boundaryLaneFixtures().map(({ id, lane, note }) => ({ id, lane, note })),
     },
+    "destination-behaviour.json": {
+      note: "Every registered sheet and embedded destination is compared directly, including destinations no frozen command row currently opens.",
+      sheets: freezeDestinations(destinations.sheets),
+      embedded: freezeDestinations(destinations.embedded),
+    },
   };
+}
+
+function freezeDestinations(entries) {
+  return Object.fromEntries(Object.entries(entries).map(([key, value]) => [key, {
+    found: value.found,
+    component: value.component,
+    source: value.source,
+    http: value.http,
+    confirmation: value.confirmation,
+    outcome: value.outcome,
+  }]));
 }
 
 function main() {

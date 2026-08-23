@@ -33,6 +33,7 @@ import {
   telemetryEnvelopeState,
 } from "./commandPanelTelemetry.jsx";
 import { HealthDiagnostics } from "./commandPanelDiagnostics.jsx";
+import { CommandPanelServicesForSection } from "./commandPanelServices.jsx";
 
 function WindowPicker({ value, onChange, onReload, label }) {
   return (
@@ -165,6 +166,7 @@ export function CommandPanelAnalyticsSection() {
           </HistoryPresence>
         </>
       )}
+      <CommandPanelServicesForSection section="analytics" />
     </div>
   );
 }
@@ -199,7 +201,7 @@ export function CommandPanelDiagnosticsSection() {
   return (
     <div className="v-command-panel-insights" data-role="command-panel-diagnostics">
       <div className="v-command-panel-insights-note" data-role="recipe-diagnostics-hint">
-        How this Verse has been running, measured on our side. A quiet stretch only counts as healthy if we can confirm we were watching.
+        Platform-side measurements for this Verse. A quiet stretch counts as healthy only when monitoring coverage is confirmed.
       </div>
       <WindowPicker value={window} onChange={setWindow} onReload={telemetryState.reload} label="diagnostics" />
       {telemetryState.status !== "ready" ? (

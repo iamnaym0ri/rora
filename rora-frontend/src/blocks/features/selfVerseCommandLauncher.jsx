@@ -15,7 +15,7 @@
 //     universal chrome such as Exit Verse; command rows remain role-gated
 //   • respects mobile safe areas; keyboard/focus accessible; z-index safe
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Terminal, X } from "lucide-react";
+import { Settings2, Terminal, X } from "lucide-react";
 import { useVerse } from "../../verseContext.js";
 import {
   PANEL_TIER,
@@ -51,10 +51,7 @@ function clampToViewport(pos, el) {
 }
 
 export default function SelfVerseCommandLauncher() {
-  const { emitIntent, verseManifest, verseActor } = useVerse();
-
-  // A manifest may opt out of the command panel entirely.
-  const panelEnabled = verseManifest?.runtime?.commandPanel?.enabled !== false;
+  const { emitIntent, verseActor } = useVerse();
 
   // COMMAND PANEL V2 — Phase 6. TIERED, NOT HIDDEN.
   //
@@ -162,8 +159,6 @@ export default function SelfVerseCommandLauncher() {
     });
   }, []);
 
-  if (!panelEnabled) return null;
-
   // Default anchor (top-right) when no persisted position exists. CSS provides
   // the safe-area-aware default via the `data-default-pos` attribute.
   const style = pos ? { left: `${pos.x}px`, top: `${pos.y}px`, right: "auto", bottom: "auto" } : undefined;
@@ -194,7 +189,9 @@ export default function SelfVerseCommandLauncher() {
         title={isOperator ? "Open Verse Command Panel · ⌘K" : "Open Verse menu · ⌘K"}
       >
         <span className="rora-cmd-launcher__glyph" aria-hidden="true">
-          <Terminal size={20} strokeWidth={2} />
+          {isOperator
+            ? <Terminal size={20} strokeWidth={2} />
+            : <Settings2 size={20} strokeWidth={1.9} />}
         </span>
         {!collapsed && (
           <>

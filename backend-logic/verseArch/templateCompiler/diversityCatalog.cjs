@@ -1336,7 +1336,6 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
                       key: 'postingMode', type: 'choice', label: 'Posting mode', default: 'free',
                       options: [
                         { value: 'free', label: 'free' },
-                        { value: 'slow', label: 'slow' },
                         { value: 'announcements', label: 'announcements' },
                       ],
                     },
@@ -1394,7 +1393,6 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
                       seedFrom: 'command.payload.channel.posting_mode',
                       options: [
                         { value: 'free', label: 'free' },
-                        { value: 'slow', label: 'slow' },
                         { value: 'announcements', label: 'announcements' },
                       ],
                     },

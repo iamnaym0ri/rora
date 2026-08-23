@@ -1,0 +1,2587 @@
+{
+  "baseUrl": "http://127.0.0.1:5174",
+  "capturedAt": "2026-08-23T00:23:14.396Z",
+  "complete": false,
+  "evidence": [
+    {
+      "recipeKey": "channel_hub",
+      "relation": "owner",
+      "verseId": 153,
+      "slug": "secv",
+      "visibility": "unlisted",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/secv",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse Command Panel",
+      "panelVisible": true,
+      "tier": "operator",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "Verse Home",
+          "text": "Verse HomeHow your Verse is doing right nowRefresh5Channels0Messages3Rooms1People here0Reports needing you0Join requests waitingNo activity yetLast time something happenedThings you can doOpen member directoryBrowse and search everyone in this Verse, then open a member's profile.Open resource libraryManage shared Verse materials: links, text notes, and files (private signed-access or public).Create roomownerOpen moderation queueLive queue: review, resolve, dismiss, escalate.Open Design StudioPreview and apply this Verse’s authorized visual contract.Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.PinnedOpen rules / pinnedNothing pinned in this channel yet.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 842
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 1,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "insights",
+          "label": "Insights",
+          "text": "InsightsHistory windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefreshLoading insights…What you and your moderators have doneAudit events from owner and moderation controls. This is not member activity or a complete Verse event log.detectedRecipe drift detected between starter manifest and live state8/22/2026, 5:13:11 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 5:11:55 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 5:09:48 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 5:05:02 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4:43:20 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4:42:32 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4:41:36 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4:35:34 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4:30:53 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4:24:59 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4:24:04 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4:12:37 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4:09:01 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 4:04:29 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 3:56:16 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 3:50:30 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 3:44:50 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 3:43:15 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 3:36:40 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 2:50:31 PMdetectedRecipe drift detected between starter manifest and live state8/22/2026, 1:25:47 AMdetectedRecipe drift detected between starter manifest and live state8/13/2026, 7:57:28 PMboundDesign Studio binding lifecycle transition8/4/2026, 1:21:40 PMdetectedRecipe drift detected between starter manifest and live state8/2/2026, 5:18:17 PMdetectedRecipe drift detected between starter manifest and live state5/25/2026, 11:48:10 AM",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1537
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Resources",
+          "text": "ResourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves. Link Text File Import starter packStorage noteLoading resources...",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 9,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "recipe",
+          "label": "Recipe Controls",
+          "text": "Recipe ControlsVerse lifecycleArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.Archive VerseControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Room and channel controlsCreate roomNameTopicPrivate (invite-only)Create roomEdit current roomEditing WelcomeNameTopicArchiveSaveCreate channelIn room: WelcomeNameSlugTopicKindtextannouncementsrulesmediaWho can postmembersmods onlyowner onlyWho can readmembersmods onlyowner onlyPosting modefreeannouncementsCreate channelEdit current channelNameTopicWho can postmembersmods onlyowner onlyWho can readmembersmods onlyowner onlyPosting modefreeannouncementsArchive channelSaveAccess requestsOpen access requestsThis queue records requests; it cannot grant access. To let someone in, send an Invite or change the channel’s visibility. Dismissing a request only clears it from this list.No access requests yet.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1843
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 7,
+            "controlRows": 5,
+            "lifecycleControls": 1,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "analytics",
+          "label": "Analytics",
+          "text": "AnalyticsShow24h7d30dallRefreshValues below are current gauges. The selector scopes retained-history presence; it does not turn gauges into window totals.Loading these numbers…Add-onsLoading attached services…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "Members",
+          "text": "MembersRefreshRoles+ Invite1 personmissMakim4 · you@iamnaym0riownerControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Access controlsInvite membersVerse-scoped invite. Anyone with this link can join.Expires in (days)Create inviteChannel accessSend requestNote for the owner (optional)Send request",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 739
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 2,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "moderation",
+          "label": "Moderation",
+          "text": "ModerationAdd-onsLoading attached services…Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.ReportReport this channelA verse moderator will review this.ReasonSpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOtherDetails (optional)Send reportReport this verseA verse moderator will review this.ReasonSpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOtherDetails (optional)Send reportRestricted channelsReview restricted channelsChannels whose read or write policy is narrower than the member baseline.Loading…Moderation queueOpen moderation queueReports filed in this Verse. Resolving one that names a resource can also remove it.StatusOpenReviewingEscalatedResolvedDismissedAllLoading…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1305
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 4,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "design",
+          "label": "Design1",
+          "text": "DesignDesignTOpen Design StudioownerPreview and apply this Verse’s authorized visual contract.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "setup",
+          "label": "Setup",
+          "text": "SetupGetting set upSteps are checked off only after they are completed.To doPin a welcomeLand in #start-here and pin your first message.OpenTo doCopy inviteSend your invite link to your first members.OpenTo doPost first messageGet the conversation started.OpenOpen setup checklistOpens where this lives.PinsWhere things are pinned in this Verse.Nothing is pinned here yet.InvitesInvite membersOpens where this lives.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 760
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 5,
+            "controlRows": 2,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "diagnostics",
+          "label": "Diagnostics",
+          "text": "DiagnosticsPlatform-side measurements for this Verse. A quiet stretch counts as healthy only when monitoring coverage is confirmed.Show24h7d30dallRefreshLoading diagnostics…Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Audit historyOpen audit historyMost recent verse-scoped events first. Records start from when the audit table was migrated; older actions are not backfilled.Loading…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 1,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-owner-desktop-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-owner-desktop-insights.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-owner-desktop-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-owner-desktop-recipe.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-owner-desktop-analytics.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-owner-desktop-members.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-owner-desktop-moderation.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-owner-desktop-design.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-owner-desktop-setup.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-owner-desktop-diagnostics.png"
+      ],
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "recipeKey": "channel_hub",
+      "relation": "member",
+      "verseId": 216,
+      "slug": "food-medicine",
+      "visibility": "public",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/food-medicine",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse menu",
+      "panelVisible": true,
+      "tier": "member",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "You & this Verse",
+          "text": "You & this VersemissMakim4@iamnaym0riMiss Makimaa💕✨MembershipActiveRoleMemberJoinedAug 17, 2026FFood MedicineRoom NetworkRun bylucyPeople2Available hereSee the member rosterRead Verse resourcesReport contentMembershipReport this VerseLeave this VerseLeaving deactivates this membership. Rejoin within 30 days to restore the subaccount before its retained data is removed.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 684,
+            "scrollHeight": 684
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Your resources",
+          "text": "Your resourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves.Resources added from your account in this Verse.Storage noteLoading resources...",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 684,
+            "scrollHeight": 684
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "People",
+          "text": "PeopleRefresh2 peoplelucy@Lucia8081ownermissMakim4 · you@iamnaym0ri",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 684,
+            "scrollHeight": 684
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 3,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-member-desktop-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-member-desktop-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-member-desktop-members.png"
+      ],
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "recipeKey": "channel_hub",
+      "relation": "visitor",
+      "verseId": 233,
+      "slug": "the-spoke-shed-g6tmc",
+      "visibility": "invite_only",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/the-spoke-shed-g6tmc",
+      "launcherVisible": false,
+      "launcherLabel": null,
+      "panelVisible": false,
+      "tier": null,
+      "exitVisible": false,
+      "sections": [],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-visitor-desktop-no-panel.png"
+      ],
+      "overflow": [],
+      "errors": [
+        "panel_open:locator.waitFor: Timeout 7500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-role=\"verse-command-launcher\"]') to be visible\u001b[22m\n"
+      ]
+    },
+    {
+      "recipeKey": "collection_atlas",
+      "relation": "owner",
+      "verseId": 200,
+      "slug": "collector",
+      "visibility": "invite_only",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/collector",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse Command Panel",
+      "panelVisible": true,
+      "tier": "operator",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "Verse Home",
+          "text": "Verse HomeLoading your Verse…Things you can doOpen resource libraryManage shared Verse materials: links, text notes, and files (private signed-access or public).Log a new entryOpen the field-log composer to add a new entry — reference, note, link, or capture.Continue setup (4 remaining)setupView Verse infoverse",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 5,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "insights",
+          "label": "Insights",
+          "text": "InsightsHistory windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefreshLoading insights…What you and your moderators have doneAudit events from owner and moderation controls. This is not member activity or a complete Verse event log.Loading…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Resources",
+          "text": "ResourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves. Link Text File Import starter packStorage noteLoading resources...",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 10,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "recipe",
+          "label": "Recipe Controls",
+          "text": "Recipe ControlsVerse lifecycleArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.Archive VerseControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Publishing controlsLog a new entryOpen the field-log composer to add a new entry — reference, note, link, or capture.Organization controlsManage sectionsReview the atlas's regions and how entries are filed by section label.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 3,
+            "controlRows": 2,
+            "lifecycleControls": 1,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "Members",
+          "text": "MembersRefreshRoles+ Invite1 personmissMakim4 · you@iamnaym0riowner",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 4,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "setup",
+          "label": "Setup",
+          "text": "SetupGetting set upSteps are checked off only after they are completed.DoneAdd an atlas descriptionDescribe what this atlas collects and why.DoneAdd your first entryAdd a sourced note, link, file, or visual reference.To doCreate your first sectionName the first region of the atlas.DoneAdd your first sourceAdd a link, file, PDF, image, or note to the source library.To doPin or feature an entryChoose an entry that should stay easy to find.To doImport starter materialsBring in starter source material when packs are available.DoneShare the atlasCopy a link to invite people into the atlas.Continue setup (4 remaining)Opens where this lives.Open setup checklistReveal the first-run steps for building your Collection Atlas.PinsWhere things are pinned in this Verse.Nothing is pinned here yet.InvitesInvitations cannot be managed here, and the invite list is unavailable.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1090
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 2,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "diagnostics",
+          "label": "Diagnostics",
+          "text": "DiagnosticsPlatform-side measurements for this Verse. A quiet stretch counts as healthy only when monitoring coverage is confirmed.Show24h7d30dallRefreshLoading diagnostics…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-collection_atlas-owner-desktop-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-collection_atlas-owner-desktop-insights.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-collection_atlas-owner-desktop-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-collection_atlas-owner-desktop-recipe.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-collection_atlas-owner-desktop-members.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-collection_atlas-owner-desktop-setup.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-collection_atlas-owner-desktop-diagnostics.png"
+      ],
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "recipeKey": "discovery_loop",
+      "relation": "owner",
+      "verseId": 207,
+      "slug": "discover",
+      "visibility": "invite_only",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/discover",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse Command Panel",
+      "panelVisible": true,
+      "tier": "operator",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "Verse Home",
+          "text": "Verse HomeHow your Verse is doing right nowRefresh1Media posts0Prompts0Tags1People here0Reports needing you0Join requests waitingJul 9, 2026, 2:05 PMLast time something happenedThings you can doOpen member directoryBrowse and search everyone in this Verse, then open a member's profile.Open resource libraryManage shared Verse materials: links, text notes, and files (private signed-access or public).New media postOpen the Discovery Loop composer to post media, a caption, tags, a prompt, and sources.Continue setup (3 remaining)setupView Verse infoverse",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 697
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "insights",
+          "label": "Insights",
+          "text": "InsightsHistory windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefreshLoading insights…What you and your moderators have doneAudit events from owner and moderation controls. This is not member activity or a complete Verse event log.Loading…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Resources",
+          "text": "ResourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves. Link Text File Import starter packStorage noteLoading resources...",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 9,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "recipe",
+          "label": "Recipe Controls",
+          "text": "Recipe ControlsVerse lifecycleArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.Archive VerseControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Publishing controlsNew media postOpen the Discovery Loop composer to post media, a caption, tags, a prompt, and sources.Feature mediaFeature the media post you have open, or open the Featured lane to pick one.Starter materialsImport starter kitImport the Discovery Loop starter kit — a posting guide, prompt ideas, a source checklist, and Signal Room rules.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 4,
+            "controlRows": 3,
+            "lifecycleControls": 1,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "Members",
+          "text": "MembersRefreshRoles+ Invite1 personmissMakim4 · you@iamnaym0riowner",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 4,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "setup",
+          "label": "Setup",
+          "text": "SetupGetting set upSteps are checked off only after they are completed.To doAdd a loop descriptionTell members what kind of media belongs here.DoneAdd your first media postSeed the loop with one visual post or captioned media post.To doChoose interest tagsAdd tags that help members browse the loop.To doCreate a prompt labelName the first prompt or drop label members can post into.DoneFeature a postChoose one post that should define the loop.To doAdd a resourceKeep a guide, reference, or credit note in the Verse Library.DoneShare the loopCopy a link to bring people into the loop.Continue setup (3 remaining)Opens where this lives.View setupOpen the first-run checklist for building your Discovery Loop.PinsWhere things are pinned in this Verse.Nothing is pinned here yet.InvitesInvitations cannot be managed here, and the invite list is unavailable.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1090
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 2,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "diagnostics",
+          "label": "Diagnostics",
+          "text": "DiagnosticsPlatform-side measurements for this Verse. A quiet stretch counts as healthy only when monitoring coverage is confirmed.Show24h7d30dallRefreshLoading diagnostics…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-discovery_loop-owner-desktop-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-discovery_loop-owner-desktop-insights.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-discovery_loop-owner-desktop-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-discovery_loop-owner-desktop-recipe.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-discovery_loop-owner-desktop-members.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-discovery_loop-owner-desktop-setup.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-discovery_loop-owner-desktop-diagnostics.png"
+      ],
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "recipeKey": "hearth",
+      "relation": "owner",
+      "verseId": 159,
+      "slug": "hcp2-mqftgjx0",
+      "visibility": "invite_only",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/hcp2-mqftgjx0",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse Command Panel",
+      "panelVisible": true,
+      "tier": "operator",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "Verse Home",
+          "text": "Verse HomeHow your Verse is doing right nowRefresh2Drops1Prompts0Traces2People here0Reports needing you0Join requests waitingNo activity yetLast time something happenedThings you can doOpen member directoryBrowse and search everyone in this Verse, then open a member's profile.Open resource libraryManage shared Verse materials: links, text notes, and files (private signed-access or public).Go to the live promptJump to the room's always-on prompt to answer it or, as host, open/change it.Report this roommoderationCustomize designdesign",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "insights",
+          "label": "Insights",
+          "text": "InsightsHistory windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefreshLoading insights…What you and your moderators have doneAudit events from owner and moderation controls. This is not member activity or a complete Verse event log.Loading…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Resources",
+          "text": "ResourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves. Link Text File Import starter packStorage noteLoading resources...",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 9,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "recipe",
+          "label": "Recipe Controls",
+          "text": "Recipe ControlsVerse lifecycleArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.Archive VerseControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Room stateChange the room moodOpen the mood band to set tonight's word + warmth.Open Host StewardJump to the host panel: room health, setup progress, and support state.Drop governanceManage recent dropsJump to the drop list to pin or hide member drops.Manage the pinned focusJump to the host-pinned drop to change or unpin the room's focus.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 5,
+            "controlRows": 4,
+            "lifecycleControls": 1,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "analytics",
+          "label": "Analytics",
+          "text": "AnalyticsShow24h7d30dallRefreshValues below are current gauges. The selector scopes retained-history presence; it does not turn gauges into window totals.Loading these numbers…Add-onsLoading attached services…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "Members",
+          "text": "MembersRefreshRoles+ Invite2 peopleOOperator · youownerTTest MemberControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Access controlsInvite peopleVerse-scoped invite. Anyone with this link can join.Expires in (days)Create invite",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 1,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "moderation",
+          "label": "Moderation",
+          "text": "ModerationAdd-onsLoading attached services…Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.ReportReport this roomA verse moderator will review this.ReasonSpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOtherDetails (optional)Send report",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 1,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "design",
+          "label": "Design2",
+          "text": "DesignDesignRCustomize designownerRReset design to variant defaultowner",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "setup",
+          "label": "Setup",
+          "text": "SetupGetting set upSteps are checked off only after they are completed.To doSet the room moodPick a word + warmth for tonight.To doWrite your first promptAsk the room one small thing.To doInvite first membersSend your invite to three people.OpenTo doLight the roomLeave the first check-in or wave.To doDrop the first thoughtShare a small note or link.To doChoose the room focusPin one drop, trace, or answer.Open setup checklistWalk the first-run steps for your Hearth.PinsWhere things are pinned in this Verse.Nothing is pinned here yet.InvitesInvite peopleShare an invite to your Hearth.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 976
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 3,
+            "controlRows": 2,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "diagnostics",
+          "label": "Diagnostics",
+          "text": "DiagnosticsPlatform-side measurements for this Verse. A quiet stretch counts as healthy only when monitoring coverage is confirmed.Show24h7d30dallRefreshLoading diagnostics…Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Audit historyOpen audit historyMost recent verse-scoped events first. Records start from when the audit table was migrated; older actions are not backfilled.Loading…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 1,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-hearth-owner-desktop-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-hearth-owner-desktop-insights.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-hearth-owner-desktop-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-hearth-owner-desktop-recipe.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-hearth-owner-desktop-analytics.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-hearth-owner-desktop-members.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-hearth-owner-desktop-moderation.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-hearth-owner-desktop-design.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-hearth-owner-desktop-setup.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-hearth-owner-desktop-diagnostics.png"
+      ],
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "recipeKey": "open_hours",
+      "relation": "owner",
+      "verseId": 161,
+      "slug": "hcp5-mqgaprcj",
+      "visibility": "invite_only",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/hcp5-mqgaprcj",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse Command Panel",
+      "panelVisible": true,
+      "tier": "operator",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "Verse Home",
+          "text": "Verse HomeHow your Verse is doing right nowRefresh1Cadences1Responses8Rituals2People here0Reports needing you0Join requests waitingNo activity yetLast time something happenedThings you can doOpen member directoryBrowse and search everyone in this Verse, then open a member's profile.Open resource libraryManage shared Verse materials: links, text notes, and files (private signed-access or public).Go to today's ritualJump to the live ritual to answer it (and see the countdown).Report this roommoderationCustomize designdesign",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "insights",
+          "label": "Insights",
+          "text": "InsightsHistory windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefreshLoading insights…What you and your moderators have doneAudit events from owner and moderation controls. This is not member activity or a complete Verse event log.Loading…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Resources",
+          "text": "ResourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves. Link Text File Import starter packStorage noteLoading resources...",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 9,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "recipe",
+          "label": "Recipe Controls",
+          "text": "Recipe ControlsVerse lifecycleArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.Archive VerseControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Cadence controlsEdit the ritual scheduleOpen the cadence controls to set or change when the room meets.Pause or skip the cadenceOpen the cadence controls to pause, resume, or skip the next ritual.Start a ritual nowOpen the cadence controls and start a live ritual immediately.Response governanceFeature a ritual responseNo live ritual is available to feature from.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 5,
+            "controlRows": 4,
+            "lifecycleControls": 1,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "analytics",
+          "label": "Analytics",
+          "text": "AnalyticsShow24h7d30dallRefreshValues below are current gauges. The selector scopes retained-history presence; it does not turn gauges into window totals.Loading these numbers…Add-onsLoading attached services…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "Members",
+          "text": "MembersRefreshRoles+ Invite2 peopleOOperator · youownerTTest MemberControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Access controlsInvite peopleVerse-scoped invite. Anyone with this link can join.Expires in (days)Create invite",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 1,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "moderation",
+          "label": "Moderation",
+          "text": "ModerationAdd-onsLoading attached services…Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.ReportReport this roomA verse moderator will review this.ReasonSpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOtherDetails (optional)Send report",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 1,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "design",
+          "label": "Design2",
+          "text": "DesignDesignRCustomize designownerRReset design to variant defaultowner",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "setup",
+          "label": "Setup",
+          "text": "SetupGetting set upSteps are checked off only after they are completed.To doPick a ritual cadenceWhen does the room meet?To doConfirm the first ritualApprove the first open hour prompt.To doInvite for the first open hourBring people for the first ritual.OpenTo doArchive the first ritualClose one real ritual into memory.To doStart the room rhythmA member answers a real ritual.To doFeature a responseChoose one real answer to highlight.Open setup checklistWalk the first-run steps for your Open Hours.PinsWhere things are pinned in this Verse.Nothing is pinned here yet.InvitesInvite peopleShare an invite to your Open Hours.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 976
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 3,
+            "controlRows": 2,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "diagnostics",
+          "label": "Diagnostics",
+          "text": "DiagnosticsPlatform-side measurements for this Verse. A quiet stretch counts as healthy only when monitoring coverage is confirmed.Show24h7d30dallRefreshLoading diagnostics…Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Audit historyOpen audit historyMost recent verse-scoped events first. Records start from when the audit table was migrated; older actions are not backfilled.Loading…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 1,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-open_hours-owner-desktop-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-open_hours-owner-desktop-insights.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-open_hours-owner-desktop-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-open_hours-owner-desktop-recipe.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-open_hours-owner-desktop-analytics.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-open_hours-owner-desktop-members.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-open_hours-owner-desktop-moderation.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-open_hours-owner-desktop-design.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-open_hours-owner-desktop-setup.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-open_hours-owner-desktop-diagnostics.png"
+      ],
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "recipeKey": "reader",
+      "relation": "owner",
+      "verseId": 183,
+      "slug": "myarchive",
+      "visibility": "invite_only",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/myarchive",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse Command Panel",
+      "panelVisible": true,
+      "tier": "operator",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "Verse Home",
+          "text": "Verse HomeHow your Verse is doing right nowRefresh2Topics3Works1People here0Reports needing you0Join requests waitingJun 29, 2026, 1:18 PMLast time something happenedThings you can doOpen resource libraryManage shared Verse materials: links, text notes, and files (private signed-access or public).Publish a new workOpen the work composer to publish an essay, paper, note, or archive record.Report this archivemoderationOpen Design StudioPreview and apply this Verse’s authorized visual contract.Continue setup (1 remaining)setup",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "insights",
+          "label": "Insights",
+          "text": "InsightsHistory windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefreshLoading insights…What you and your moderators have doneAudit events from owner and moderation controls. This is not member activity or a complete Verse event log.Loading…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Resources",
+          "text": "ResourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves. Link Text File Import starter packStorage noteLoading resources...",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 7,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "recipe",
+          "label": "Recipe Controls",
+          "text": "Recipe ControlsVerse lifecycleArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.Archive VerseControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Publishing controlsPublish a new workOpen the work composer to publish an essay, paper, note, or archive record.Archive identityEdit archive identityEdit the archive display name and description. The Verse keeps its own name.Edit curator profileWrite the curator biography and links shown on the Curator page.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 4,
+            "controlRows": 3,
+            "lifecycleControls": 1,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "analytics",
+          "label": "Analytics",
+          "text": "AnalyticsShow24h7d30dallRefreshValues below are current gauges. The selector scopes retained-history presence; it does not turn gauges into window totals.Loading these numbers…Add-onsLoading attached services…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "Members",
+          "text": "MembersRefreshRoles+ Invite1 personmissMakim4 · you@iamnaym0riowner",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 4,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "moderation",
+          "label": "Moderation",
+          "text": "ModerationAdd-onsLoading attached services…Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.ReportReport this archiveA verse moderator will review this.ReasonSpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOtherDetails (optional)Send report",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 1,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "design",
+          "label": "Design1",
+          "text": "DesignDesignTOpen Design StudioownerPreview and apply this Verse’s authorized visual contract.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "setup",
+          "label": "Setup",
+          "text": "SetupGetting set upSteps are checked off only after they are completed.To doAdd archive descriptionTell readers what this archive preserves or publishes.To doChoose topicsStart with a few categories so the archive feels organized.To doPublish first workAdd the first essay, paper entry, note, or archive record.To doAdd first referenceAdd a PDF, source link, text note, or file to the Reference Shelf.To doFeature an important workPin a work that should define the archive.To doShare ReaderCopy a link to invite readers into the archive.Continue setup (1 remaining)Opens where this lives.Open setup checklistWalk the first-run steps for your Reader archive.PinsWhere things are pinned in this Verse.Nothing is pinned here yet.InvitesInvitations cannot be managed here, and the invite list is unavailable.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1018
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 2,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "diagnostics",
+          "label": "Diagnostics",
+          "text": "DiagnosticsPlatform-side measurements for this Verse. A quiet stretch counts as healthy only when monitoring coverage is confirmed.Show24h7d30dallRefreshLoading diagnostics…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-reader-owner-desktop-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-reader-owner-desktop-insights.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-reader-owner-desktop-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-reader-owner-desktop-recipe.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-reader-owner-desktop-analytics.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-reader-owner-desktop-members.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-reader-owner-desktop-moderation.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-reader-owner-desktop-design.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-reader-owner-desktop-setup.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-reader-owner-desktop-diagnostics.png"
+      ],
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "recipeKey": "reader",
+      "relation": "member",
+      "verseId": 219,
+      "slug": "quiet-machines-6n89b",
+      "visibility": "unlisted",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/quiet-machines-6n89b",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse menu",
+      "panelVisible": true,
+      "tier": "member",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "You & this Verse",
+          "text": "You & this VersemissMakim4@iamnaym0riMiss Makimaa💕✨MembershipActiveRoleMemberJoinedAug 18, 2026QQuiet MachinesReaderRun byH. NakagawaPeople2Available hereSee the member rosterRead Verse resourcesReport contentMembershipReport this VerseLeave this VerseLeaving deactivates this membership. Rejoin within 30 days to restore the subaccount before its retained data is removed.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 684,
+            "scrollHeight": 684
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Your resources",
+          "text": "Your resourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves.Resources added from your account in this Verse.Storage noteLoading resources...",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 684,
+            "scrollHeight": 684
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "People",
+          "text": "PeopleRefresh2 peopleHH. Nakagawa@mr.testownermissMakim4 · you@iamnaym0ri",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 684,
+            "scrollHeight": 684
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 3,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-reader-member-desktop-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-reader-member-desktop-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-reader-member-desktop-members.png"
+      ],
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "recipeKey": "reader",
+      "relation": "visitor",
+      "verseId": 218,
+      "slug": "the-salt-line-6n89b",
+      "visibility": "invite_only",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/the-salt-line-6n89b",
+      "launcherVisible": false,
+      "launcherLabel": null,
+      "panelVisible": false,
+      "tier": null,
+      "exitVisible": false,
+      "sections": [],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-reader-visitor-desktop-no-panel.png"
+      ],
+      "overflow": [],
+      "errors": [
+        "panel_open:locator.waitFor: Timeout 7500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-role=\"verse-command-launcher\"]') to be visible\u001b[22m\n"
+      ]
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "relation": "owner",
+      "verseId": 195,
+      "slug": "caser",
+      "visibility": "invite_only",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/caser",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse Command Panel",
+      "panelVisible": true,
+      "tier": "operator",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "Verse Home",
+          "text": "Verse HomeHow your Verse is doing right nowRefresh0Series1Works1People here0Reports needing you0Join requests waitingJul 2, 2026, 3:13 PMLast time something happenedThings you can doOpen resource libraryManage shared Verse materials: links, text notes, and files (private signed-access or public).Add a new workOpen the work composer to hang a new piece — image, title, and statement.Open Design StudioPreview and apply this Verse’s authorized visual contract.Continue setup (5 remaining)setupView Verse infoverse",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "insights",
+          "label": "Insights",
+          "text": "InsightsHistory windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefreshLoading insights…What you and your moderators have doneAudit events from owner and moderation controls. This is not member activity or a complete Verse event log.Loading…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Resources",
+          "text": "ResourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves. Link Text File Import starter packStorage noteLoading resources...",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 10,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "recipe",
+          "label": "Recipe Controls",
+          "text": "Recipe ControlsVerse lifecycleArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.Archive VerseControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Publishing controlsAdd a new workOpen the work composer to hang a new piece — image, title, and statement.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 1,
+            "lifecycleControls": 1,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "Members",
+          "text": "MembersRefreshRoles+ Invite1 personmissMakim4 · you@iamnaym0riowner",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 4,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "design",
+          "label": "Design1",
+          "text": "DesignDesignTOpen Design StudioownerPreview and apply this Verse’s authorized visual contract.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "setup",
+          "label": "Setup",
+          "text": "SetupGetting set upSteps are checked off only after they are completed.To doAdd a wall statementTell visitors what this wall presents.DonePublish your first workAdd an image work with a title and statement.DoneAdd work detailsAdd medium, year, credits, or process notes.DoneFeature one workChoose the piece visitors should open first.DoneAdd a materialKeep a press note, file, or link near the wall.To doCreate a seriesGroup related works under a series name.DoneShare the wallCopy a link to invite visitors into the wall.Continue setup (5 remaining)Opens where this lives.Open setup checklistReveal the first-run steps for hanging your Showcase Wall.PinsWhere things are pinned in this Verse.Nothing is pinned here yet.InvitesInvitations cannot be managed here, and the invite list is unavailable.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1090
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 2,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "diagnostics",
+          "label": "Diagnostics",
+          "text": "DiagnosticsPlatform-side measurements for this Verse. A quiet stretch counts as healthy only when monitoring coverage is confirmed.Show24h7d30dallRefreshLoading diagnostics…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-showcase_wall-owner-desktop-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-showcase_wall-owner-desktop-insights.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-showcase_wall-owner-desktop-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-showcase_wall-owner-desktop-recipe.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-showcase_wall-owner-desktop-members.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-showcase_wall-owner-desktop-design.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-showcase_wall-owner-desktop-setup.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-showcase_wall-owner-desktop-diagnostics.png"
+      ],
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "relation": "member",
+      "verseId": 231,
+      "slug": "cast-and-weld-g6tmc",
+      "visibility": "unlisted",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/cast-and-weld-g6tmc",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse menu",
+      "panelVisible": true,
+      "tier": "member",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "You & this Verse",
+          "text": "You & this VersemissMakim4@iamnaym0riMiss Makimaa💕✨MembershipActiveRoleMemberJoinedAug 18, 2026CCast and WeldShowcase WallRun bycreateTesterPeople2Available hereSee the member rosterRead Verse resourcesReport contentMembershipLeave this VerseLeaving deactivates this membership. Rejoin within 30 days to restore the subaccount before its retained data is removed.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 684,
+            "scrollHeight": 684
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Your resources",
+          "text": "Your resourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves.Resources added from your account in this Verse.Storage noteLoading resources...",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 684,
+            "scrollHeight": 684
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "People",
+          "text": "PeopleRefresh2 peopleCcreateTester@mr.testownermissMakim4 · you@iamnaym0ri",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 684,
+            "scrollHeight": 684
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 3,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-showcase_wall-member-desktop-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-showcase_wall-member-desktop-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-showcase_wall-member-desktop-members.png"
+      ],
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "relation": "visitor",
+      "verseId": 230,
+      "slug": "kitchen-table-g6tmc",
+      "visibility": "invite_only",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/kitchen-table-g6tmc",
+      "launcherVisible": false,
+      "launcherLabel": null,
+      "panelVisible": false,
+      "tier": null,
+      "exitVisible": false,
+      "sections": [],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-showcase_wall-visitor-desktop-no-panel.png"
+      ],
+      "overflow": [],
+      "errors": [
+        "panel_open:locator.waitFor: Timeout 7500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-role=\"verse-command-launcher\"]') to be visible\u001b[22m\n"
+      ]
+    },
+    {
+      "recipeKey": "channel_hub",
+      "relation": "owner",
+      "verseId": 153,
+      "slug": "secv",
+      "visibility": "unlisted",
+      "viewport": {
+        "key": "tablet",
+        "width": 1024,
+        "height": 768
+      },
+      "url": "http://127.0.0.1:5174/verse/secv",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse Command Panel",
+      "panelVisible": true,
+      "tier": "operator",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "Verse Home",
+          "text": "Verse HomeHow your Verse is doing right nowRefresh5Channels0Messages3Rooms1People here0Reports needing you0Join requests waitingNo activity yetLast time something happenedThings you can doOpen member directoryBrowse and search everyone in this Verse, then open a member's profile.Open resource libraryManage shared Verse materials: links, text notes, and files (private signed-access or public).Create roomownerOpen moderation queueLive queue: review, resolve, dismiss, escalate.Open Design StudioPreview and apply this Verse’s authorized visual contract.Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.PinnedPick a room first.",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 855
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 1,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "insights",
+          "label": "Insights",
+          "text": "InsightsHistory windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefreshLoading insights…What you and your moderators have doneAudit events from owner and moderation controls. This is not member activity or a complete Verse event log.Loading…",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 567
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/21/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/22/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/21/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/22/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/21/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/22/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/21/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/22/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/21/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/22/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/21/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/22/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/21/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/22/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/21/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/22/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/21/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/22/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/21/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/22/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/21/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/22/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/21/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/22/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/21/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/22/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/21/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/22/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/21/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "time",
+                "role": null,
+                "className": "",
+                "text": "8/22/2026, 5:00:00 PM",
+                "fontSizePx": 11.25
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Resources",
+          "text": "ResourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves. Link Text File Import starter packStorage noteLoading resources...",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 567
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 9,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "recipe",
+          "label": "Recipe Controls",
+          "text": "Recipe ControlsVerse lifecycleArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.Archive VerseControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Room and channel controlsCreate roomNameTopicPrivate (invite-only)Create roomSaveNo room selected.Pick a room first.SaveNameTopicWho can postmembersmods onlyowner onlyWho can readmembersmods onlyowner onlyPosting modefreeannouncementsArchive channelSaveAccess requestsOpen access requestsThis queue records requests; it cannot grant access. To let someone in, send an Invite or change the channel’s visibility. Dismissing a request only clears it from this list.No access requests yet.",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 1202
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 4,
+            "controlRows": 5,
+            "lifecycleControls": 1,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "analytics",
+          "label": "Analytics",
+          "text": "AnalyticsShow24h7d30dallRefreshValues below are current gauges. The selector scopes retained-history presence; it does not turn gauges into window totals.Loading these numbers…Add-onsLoading attached services…",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 567
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "Members",
+          "text": "MembersRefreshRoles+ Invite1 personmissMakim4 · you@iamnaym0riownerControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Access controlsInvite membersVerse-scoped invite. Anyone with this link can join.Expires in (days)Create inviteChannel accessSend requestNote for the owner (optional)Send request",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 746
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 2,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "moderation",
+          "label": "Moderation",
+          "text": "ModerationAdd-onsLoading attached services…Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.ReportSend reportA verse moderator will review this.ReasonSpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOtherDetails (optional)Send reportReport this verseA verse moderator will review this.ReasonSpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOtherDetails (optional)Send reportRestricted channelsReview restricted channelsChannels whose read or write policy is narrower than the member baseline.Loading…Moderation queueOpen moderation queueReports filed in this Verse. Resolving one that names a resource can also remove it.StatusOpenReviewingEscalatedResolvedDismissedAllLoading…",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 1304
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 4,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "design",
+          "label": "Design1",
+          "text": "DesignDesignTOpen Design StudioownerPreview and apply this Verse’s authorized visual contract.",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 567
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "setup",
+          "label": "Setup",
+          "text": "SetupGetting set upSteps are checked off only after they are completed.To doPin a welcomeLand in #start-here and pin your first message.OpenTo doCopy inviteSend your invite link to your first members.OpenTo doPost first messageGet the conversation started.OpenOpen setup checklistOpens where this lives.PinsWhere things are pinned in this Verse.Nothing is pinned here yet.InvitesInvite membersOpens where this lives.",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 754
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 5,
+            "controlRows": 2,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "diagnostics",
+          "label": "Diagnostics",
+          "text": "DiagnosticsPlatform-side measurements for this Verse. A quiet stretch counts as healthy only when monitoring coverage is confirmed.Show24h7d30dallRefreshLoading diagnostics…Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Audit historyOpen audit historyMost recent verse-scoped events first. Records start from when the audit table was migrated; older actions are not backfilled.Loading…",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 567,
+            "scrollHeight": 567
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "summary",
+                "role": null,
+                "className": "",
+                "text": "How this was measured",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "className": "",
+                "text": "Probe details",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "className": "",
+                "text": "Probe details",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "className": "",
+                "text": "How this was measured",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "className": "",
+                "text": "How this was measured",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "className": "",
+                "text": "How this was measured",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "className": "",
+                "text": "How this was measured",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "className": "",
+                "text": "How this was measured",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "className": "",
+                "text": "How this was measured",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "className": "",
+                "text": "How this was measured",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "className": "",
+                "text": "How this was measured",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "className": "",
+                "text": "How this was measured",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "className": "",
+                "text": "How this was measured",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "className": "",
+                "text": "How this was measured",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "className": "",
+                "text": "How this was measured",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "className": "",
+                "text": "How this was measured",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "className": "",
+                "text": "How this was measured",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "className": "",
+                "text": "How this was measured",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "className": "",
+                "text": "How this was measured",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "className": "",
+                "text": "How this was measured",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "summary",
+                "role": null,
+                "className": "",
+                "text": "How this was measured",
+                "fontSizePx": 11.25
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 1,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-owner-tablet-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-owner-tablet-insights.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-owner-tablet-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-owner-tablet-recipe.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-owner-tablet-analytics.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-owner-tablet-members.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-owner-tablet-moderation.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-owner-tablet-design.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-owner-tablet-setup.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-owner-tablet-diagnostics.png"
+      ],
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "recipeKey": "channel_hub",
+      "relation": "member",
+      "verseId": 216,
+      "slug": "food-medicine",
+      "visibility": "public",
+      "viewport": {
+        "key": "tablet",
+        "width": 1024,
+        "height": 768
+      },
+      "url": "http://127.0.0.1:5174/verse/food-medicine",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse menu",
+      "panelVisible": true,
+      "tier": "member",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "You & this Verse",
+          "text": "You & this VersemissMakim4@iamnaym0riMiss Makimaa💕✨MembershipActiveRoleMemberJoinedAug 17, 2026FFood MedicineRoom NetworkRun bylucyPeople2Available hereSee the member rosterRead Verse resourcesReport contentMembershipReport this VerseLeave this VerseLeaving deactivates this membership. Rejoin within 30 days to restore the subaccount before its retained data is removed.",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 568,
+            "scrollHeight": 568
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "dt",
+                "role": null,
+                "className": "",
+                "text": "Membership",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "dt",
+                "role": null,
+                "className": "",
+                "text": "Role",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "dt",
+                "role": null,
+                "className": "",
+                "text": "Joined",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "dt",
+                "role": null,
+                "className": "",
+                "text": "Run by",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "dt",
+                "role": null,
+                "className": "",
+                "text": "People",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "className": "v-command-panel-audience-subhead",
+                "text": "Available here",
+                "fontSizePx": 11.25
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "className": "v-command-panel-audience-subhead",
+                "text": "Membership",
+                "fontSizePx": 11.25
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Your resources",
+          "text": "Your resourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves.Resources added from your account in this Verse.Storage noteLoading resources...",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 568,
+            "scrollHeight": 568
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "People",
+          "text": "PeopleRefresh2 peoplelucy@Lucia8081ownermissMakim4 · you@iamnaym0ri",
+          "geometry": {
+            "clientWidth": 698,
+            "scrollWidth": 698,
+            "clientHeight": 568,
+            "scrollHeight": 568
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 3,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-member-tablet-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-member-tablet-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-member-tablet-members.png"
+      ],
+      "overflow": [],
+      "errors": []
+    },
+    {
+      "recipeKey": "channel_hub",
+      "relation": "visitor",
+      "verseId": 233,
+      "slug": "the-spoke-shed-g6tmc",
+      "visibility": "invite_only",
+      "viewport": {
+        "key": "tablet",
+        "width": 1024,
+        "height": 768
+      },
+      "url": "http://127.0.0.1:5174/verse/the-spoke-shed-g6tmc",
+      "launcherVisible": false,
+      "launcherLabel": null,
+      "panelVisible": false,
+      "tier": null,
+      "exitVisible": false,
+      "sections": [],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-final/local-after-final-channel_hub-visitor-tablet-no-panel.png"
+      ],
+      "overflow": [],
+      "errors": [
+        "panel_open:locator.waitFor: Timeout 7500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-role=\"verse-command-launcher\"]') to be visible\u001b[22m\n"
+      ]
+    },
+    {
+      "recipeKey": "collection_atlas",
+      "relation": "owner",
+      "verseId": 200,
+      "slug": "collector",
+      "viewport": {
+        "key": "tablet",
+        "width": 1024,
+        "height": 768
+      },
+      "url": "http://127.0.0.1:5174/verse/collector",
+      "errors": [
+        "navigation:page.goto: Target page, context or browser has been closed\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:5174/verse/collector\", waiting until \"domcontentloaded\"\u001b[22m\n"
+      ]
+    }
+  ]
+}

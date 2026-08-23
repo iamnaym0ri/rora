@@ -225,6 +225,18 @@ export const ATTACHMENT_MODE = Object.freeze({
   PLATFORM: "platform",
 });
 
+// Owner-facing placement is declaration data for the same reason labels and
+// summaries are: the shared panel must never identify a service by key just to
+// decide where it belongs. These are platform sections, not service kinds.
+export const SERVICE_PANEL_SECTION = Object.freeze({
+  ANALYTICS: "analytics",
+  MODERATION: "moderation",
+});
+
+export const SERVICE_PANEL_SECTION_KEYS = Object.freeze(
+  Object.values(SERVICE_PANEL_SECTION).slice().sort(),
+);
+
 export const BINDING_ACTION = Object.freeze({
   ATTACH: "attach",
   PAUSE: "pause",
@@ -417,6 +429,14 @@ export function normalizeServiceDeclaration(input) {
     return { ok: false, reason: "invalid_attachment_mode" };
   }
 
+  // Optional for third-party/test declarations compiled against schema v1;
+  // production declarations set it. A missing placement is omitted by the
+  // panel rather than guessed from a service key.
+  const panelSection = input.panelSection == null ? null : String(input.panelSection).trim();
+  if (panelSection != null && !SERVICE_PANEL_SECTION_KEYS.includes(panelSection)) {
+    return { ok: false, reason: "invalid_panel_section" };
+  }
+
   if (Number(input.outletSchemaVersion) !== OUTLET_SCHEMA_VERSION) {
     return { ok: false, reason: OUTLET_REFUSAL.OUTLET_SCHEMA_MISMATCH };
   }
@@ -492,6 +512,7 @@ export function normalizeServiceDeclaration(input) {
       label: input.label,
       summary: input.summary,
       attachmentMode,
+      panelSection,
       outletSchemaVersion: OUTLET_SCHEMA_VERSION,
       requiredClasses: Object.freeze([...requiredClasses].sort()),
       optionalClasses: Object.freeze([...optionalClasses].sort()),

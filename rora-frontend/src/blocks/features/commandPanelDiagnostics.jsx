@@ -22,7 +22,7 @@ function humanizeToken(value) {
 //
 // What IS worth keeping is how much was counted and over what period, because
 // that is what tells someone whether to trust the number. So provenance stays
-// visible and stays out of a toggle; it just stops being a key dump.
+// available behind a disclosure; it just stops being a key dump.
 
 function localTime(value) {
   if (!value) return null;
@@ -32,7 +32,7 @@ function localTime(value) {
 
 function windowLabel(window) {
   if (!window) return "an unknown period";
-  if (window.key === "retained_history") return `everything we've kept (up to ${window.retentionDays || 400} days)`;
+  if (window.key === "retained_history") return `retained history (up to ${window.retentionDays || 400} days)`;
   if (window.key === "utc_hour") return "a single hour";
   if (window.key === "24h") return "the last 24 hours";
   if (window.key === "7d") return "the last 7 days";
@@ -52,7 +52,7 @@ function sourceLabel(source) {
   const count = Number(source?.rowCount);
   const rows = Number.isFinite(count)
     ? `${count} recorded check${count === 1 ? "" : "s"}`
-    : "the checks we recorded";
+    : "recorded checks";
   const bounds = windowBounds(source?.window);
   return bounds
     ? `Based on ${rows} covering ${bounds}.`
@@ -100,9 +100,19 @@ function describeAge(seconds) {
 function withheldWhy(withheld) {
   const reasons = new Set((withheld || []).map((item) => item.reason));
   if (reasons.has("insufficient_history")) return "They need more of this Verse's own history first.";
-  if (reasons.has("coverage_unattested")) return "We can't confirm we were watching, so we'd rather not guess.";
-  if (reasons.has("read_failed")) return "We couldn't read what they need.";
+  if (reasons.has("coverage_unattested")) return "Monitoring coverage is unconfirmed, so no result is guessed.";
+  if (reasons.has("read_failed")) return "Required inputs could not be read.";
   return "There isn't enough recorded yet for them to say anything.";
+}
+
+function Provenance({ children, label = "How this was measured" }) {
+  if (!children) return null;
+  return (
+    <details className="v-command-panel-health-disclosure">
+      <summary>{label}</summary>
+      <small data-role="health-provenance">{children}</small>
+    </details>
+  );
 }
 
 function TelemetryRowFields({ row }) {
@@ -138,10 +148,10 @@ function CurrentMeasure({ measure }) {
       {measure.coverage && (
         <small data-role="health-measure-coverage" data-attestation={measure.coverage.attestation}>
           {measure.coverage.attestation === "complete"
-            ? "We were watching for this whole period"
+            ? "Monitoring covered this whole period"
             : measure.coverage.attestation === "incomplete"
-              ? `We missed ${measure.coverage.missedSlots} check${measure.coverage.missedSlots === 1 ? "" : "s"} in this period, so this is at least this many — possibly more`
-              : "We can't confirm we were watching the whole period, so a quiet stretch here might just be an unwatched one"}
+              ? `${measure.coverage.missedSlots} scheduled check${measure.coverage.missedSlots === 1 ? " was" : "s were"} missed, so this is a minimum — the true value may be higher`
+              : "Monitoring coverage is unconfirmed, so a quiet stretch may be unwatched"}
         </small>
       )}
       {/* PHASE 7.2 §3.1 — the freshness qualifier, beside the coverage one and
@@ -157,11 +167,11 @@ function CurrentMeasure({ measure }) {
               ? "The last automatic check is too old to count as current"
               : measure.freshness.freshness === "not_probed"
                 ? (measure.freshness.reason === "write_probe_not_authorized"
-                  ? "Not checked automatically. We only learn about saving when someone actually saves something."
+                  ? "Not checked automatically. Save health is observed only when someone saves."
                   : "Nothing checks this automatically.")
                 : measure.freshness.freshness === "never_ran"
                   ? "No automatic check has ever run for this."
-                  : "We couldn't read the automatic check results."}
+                  : "Automatic check results could not be read."}
         </small>
       )}
       {/* The tail's own siblings, from the SAME bucket. A p95 with no median
@@ -174,7 +184,7 @@ function CurrentMeasure({ measure }) {
           {measure.source?.summable === false ? " · can't be added up across hours" : ""}
         </small>
       )}
-      <small data-role="health-provenance">{sourceLabel(measure.source)}</small>
+      <Provenance>{sourceLabel(measure.source)}</Provenance>
     </article>
   );
 }
@@ -206,7 +216,7 @@ function PlatformProbes({ probes }) {
       {probes.claimText && <p data-role="health-probes-claim">{probes.claimText}</p>}
       {signals.length === 0 ? (
         <p data-role="health-probes-empty">
-          We couldn’t read the check results, so we can’t tell you whether a check ran, worked or failed.
+          Check results could not be read, so run, success and failure states are unknown.
         </p>
       ) : (
         <div className="v-command-panel-health-probe-list">
@@ -228,9 +238,9 @@ function PlatformProbes({ probes }) {
                 </small>
               )}
               {signal.targets?.length > 0 && (
-                <small data-role="health-provenance">
+                <Provenance label="Probe details">
                   {signal.targets.map((target) => `${target.label || target.probeKey}: ${humanizeToken(target.outcome || target.reason)}`).join(" · ")}
-                </small>
+                </Provenance>
               )}
             </article>
           ))}
@@ -251,20 +261,21 @@ function HealthHistorySeries({ series }) {
   const points = Array.isArray(series?.points) ? series.points.slice(-MAX_POINTS_PER_SIGNAL) : [];
   const unavailable = telemetryEnvelopeState(series?.availability) !== "ok";
   return (
-    <section
+    <details
       className="v-command-panel-health-series"
       data-role="health-history-series"
       data-metric-key={series.metricKey}
       data-signal-kind={series.signalKind}
+      data-point-count={points.length}
     >
-      <div className="v-command-panel-health-series-head">
+      <summary className="v-command-panel-health-series-head">
         <strong>{series.label}</strong>
         <span>{series.issueLabel}{series.latencyLabel ? ` · ${series.latencyLabel}` : ""}</span>
-      </div>
+      </summary>
       {unavailable ? (
         <>
           <TelemetryValue envelope={series.availability} hideNotApplicable={false} />
-          <small data-role="health-provenance">{sourceLabel(series.source)}</small>
+          <Provenance>{sourceLabel(series.source)}</Provenance>
         </>
       ) : (
         <div className="v-command-panel-health-points">
@@ -286,12 +297,12 @@ function HealthHistorySeries({ series }) {
                     ? "nothing timed this hour"
                     : "timing unavailable"}
               </small>
-              <small data-role="health-provenance">{sourceLabel(point.source)}</small>
+              <Provenance>{sourceLabel(point.source)}</Provenance>
             </div>
           ))}
         </div>
       )}
-    </section>
+    </details>
   );
 }
 
@@ -314,8 +325,8 @@ function PlatformCoverage({ coverage }) {
   return (
     <section className="v-sheet-row" data-role="health-coverage" data-value-state={state} data-attestation={coverage?.attestation}>
       <div className="v-command-panel-health-section-head">
-        <strong>{coverage?.label || "Were we watching?"}</strong>
-        <span>{coverage?.attestation === "complete" ? "Yes, the whole time" : coverage?.attestation === "incomplete" ? "Yes, with some gaps" : "We can’t confirm"}</span>
+        <strong>{coverage?.label || "Monitoring coverage"}</strong>
+        <span>{coverage?.attestation === "complete" ? "Complete" : coverage?.attestation === "incomplete" ? "Gaps recorded" : "Unconfirmed"}</span>
       </div>
       <TelemetryValue envelope={coverage?.envelope} hideNotApplicable={false} />
       {state === "ok" && (
@@ -335,10 +346,10 @@ function PlatformCoverage({ coverage }) {
       {coverage?.attestationText && <p data-role="health-coverage-meaning">{coverage.attestationText}</p>}
       {coverage?.claimText && <p data-role="health-coverage-claim">{coverage.claimText}</p>}
       {coverage?.source && (
-        <small data-role="health-provenance">
+        <Provenance>
           {coverage.cadenceSeconds ? `A server checks in every ${Math.round(coverage.cadenceSeconds / 60)} minutes.` : "A server checks in on a fixed schedule."}
           {coverage.window && windowBounds(coverage.window) ? ` Covering ${windowBounds(coverage.window)}.` : ""}
-        </small>
+        </Provenance>
       )}
     </section>
   );
@@ -360,7 +371,7 @@ function HealthClaims({ claims, claimStatus }) {
   return (
     <section className="v-sheet-row" data-role="health-claims" data-claim-status={claimStatus?.status}>
       <div className="v-command-panel-health-section-head">
-        <strong>Things we watch for</strong>
+        <strong>Conditions monitored</strong>
         <span>{standing.length === 0 ? "Nothing looks wrong" : `${standing.length} need${standing.length === 1 ? "s" : ""} a look`}</span>
       </div>
       {standing.length === 0 ? (
@@ -444,8 +455,8 @@ function HealthVerdict({ health }) {
   const detail = standing.length > 0
     ? standing.map((claim) => claim.label).join(" · ")
     : evaluated
-      ? "We checked everything we watch for."
-      : "We haven't been able to run these checks yet. That's normal for a new Verse.";
+      ? "All eligible checks ran."
+      : "Checks have not run yet. That is normal for a new Verse.";
 
   return (
     <section
@@ -464,7 +475,7 @@ export function HealthDiagnostics({ telemetry }) {
   if (!health || !Array.isArray(health.current) || !Array.isArray(health.history)) {
     return (
       <div className="v-command-panel-insights-state is-unavailable is-tone-failed" data-role="health-projection-unavailable" data-value-tone="failed">
-        <strong>We couldn’t load this</strong>
+        <strong>Health information unavailable</strong>
         <span>The health information didn’t come back. Try again in a moment.</span>
       </div>
     );
@@ -483,7 +494,7 @@ export function HealthDiagnostics({ telemetry }) {
       <section className="v-sheet-row" data-role="health-current">
         <div className="v-command-panel-health-section-head">
           <strong>Right now</strong>
-          <span>Plain facts. We don’t turn these into a score.</span>
+          <span>Raw measures; no score is calculated.</span>
         </div>
         <div className="v-command-panel-health-current-grid">
           {health.current.map((measure) => <CurrentMeasure key={measure.key} measure={measure} />)}
@@ -493,7 +504,7 @@ export function HealthDiagnostics({ telemetry }) {
       <section className="v-sheet-row" data-role="health-history">
         <div className="v-command-panel-health-section-head">
           <strong>Recently</strong>
-          <span>The last {MAX_POINTS_PER_SIGNAL} hours we recorded for each, within {windowLabel(health.window)}</span>
+          <span>Last {MAX_POINTS_PER_SIGNAL} recorded hours for each, within {windowLabel(health.window)}</span>
         </div>
         <HistoryPresence historyStartsAt={health.historyStartsAt}>
           <div className="v-command-panel-health-history-list">

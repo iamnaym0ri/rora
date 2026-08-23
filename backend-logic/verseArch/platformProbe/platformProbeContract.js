@@ -156,13 +156,13 @@ export const PROBE_FRESHNESS_REASON = Object.freeze({
 
 export const PROBE_FRESHNESS_TEXT = Object.freeze({
   [PROBE_FRESHNESS.FRESH]:
-    "We checked everything this depends on recently enough that this describes how things are right now, not just the last time we looked.",
+    "Every dependency was checked recently enough for this to describe the current state, not only the last observed state.",
   [PROBE_FRESHNESS.STALE]:
-    "Our last check of at least one thing this depends on is too old to speak for right now. This is the last thing we saw, not the current state.",
+    "The last check of at least one dependency is too old to describe the current state. This is the last observed state.",
   [PROBE_FRESHNESS.NEVER_RAN]:
-    "We have never run an automatic check on the things this depends on. Nothing failed \u2014 nothing was checked.",
+    "No automatic dependency check has run. Nothing failed \u2014 nothing was checked.",
   [PROBE_FRESHNESS.READ_FAILED]:
-    "We couldn't read the check results, so we can't tell you whether a check ran, worked or failed.",
+    "Check results could not be read, so run, success and failure states are unknown.",
   [PROBE_FRESHNESS.NOT_PROBED]:
     "This signal is not probed. Write health remains traffic-only: a write probe would have to write something into a real Verse that a real member could see, so none was built and none is implied by the checks that were.",
 });
@@ -171,7 +171,7 @@ export const PROBE_FRESHNESS_TEXT = Object.freeze({
 export const PROBE_FRESHNESS_REASON_TEXT = Object.freeze({
   [PROBE_FRESHNESS_REASON.NOT_PROBED]: PROBE_FRESHNESS_TEXT[PROBE_FRESHNESS.NOT_PROBED],
   [PROBE_FRESHNESS_REASON.UNDECLARED]:
-    "Nothing checks this automatically yet. That is a gap on our side rather than a decision, so please don't read it as evidence that this part is fine.",
+    "Nothing checks this automatically yet. This is an implementation gap, not evidence that this part is healthy.",
 });
 
 /**

@@ -26,6 +26,32 @@ export const FALLBACK_PANEL_SECTIONS = Object.freeze([
   Object.freeze({ key: "diagnostics", label: "Diagnostics", groups: Object.freeze(["diagnostics"]), supply: "embedded", capabilityKeys: Object.freeze(["diagnostics"]) }),
 ]);
 
+// Member and visitor shells are platform content, not recipe declarations.
+// Their availability is still capability-derived: the tier selects an
+// audience vocabulary, then each optional section asks the same shared
+// authority used everywhere else. No denied operator section is retained.
+const MEMBER_PANEL_SECTIONS = Object.freeze([
+  Object.freeze({ key: "overview", label: "You & this Verse", groups: Object.freeze([]), supply: "embedded" }),
+  Object.freeze({ key: "resources", label: "Your resources", groups: Object.freeze([]), supply: "embedded", actorCapability: "verse.resources.view" }),
+  Object.freeze({ key: "members", label: "People", groups: Object.freeze([]), supply: "embedded", actorCapability: "verse.members.view" }),
+]);
+
+const VISITOR_PANEL_SECTIONS = Object.freeze([
+  Object.freeze({ key: "overview", label: "About this Verse", groups: Object.freeze([]), supply: "embedded" }),
+]);
+
+export function resolveAudienceCommandPanelSections({ tier, canActor = null } = {}) {
+  const source = tier === "member"
+    ? MEMBER_PANEL_SECTIONS
+    : tier === "visitor"
+      ? VISITOR_PANEL_SECTIONS
+      : [];
+  return source
+    .filter((section) => !section.actorCapability
+      || (typeof canActor === "function" && canActor(section.actorCapability)))
+    .map((section) => ({ ...section, status: "available", audience: tier }));
+}
+
 function cleanString(value) {
   return typeof value === "string" ? value.trim() : "";
 }
@@ -265,17 +291,37 @@ export function readOptionSources(manifest) {
     const from = cleanString(raw?.from);
     if (!key || !from || seen.has(key)) return [];
     seen.add(key);
+    const query = Array.from(new Set(
+      (Array.isArray(raw?.query) ? raw.query : [])
+        .map((value) => cleanString(value))
+        .filter(Boolean),
+    ));
     return [{
       key,
       from,
       label: cleanString(raw?.label) || null,
       path: typeof raw?.path === "string" ? raw.path : "",
       endpoint: cleanString(raw?.endpoint) || null,
+      query,
       valuePath: cleanString(raw?.valuePath) || null,
       labelPath: cleanString(raw?.labelPath) || null,
       emptyReason: cleanString(raw?.emptyReason) || null,
     }];
   });
+}
+
+/**
+ * Returns only the declared sources a single control surface can read. Keeping
+ * this relationship explicit prevents each mounted surface from issuing every
+ * request-backed source in the Verse manifest.
+ */
+export function readSurfaceSourceKeys(surface) {
+  const keys = [
+    surface?.subject?.source,
+    surface?.rows?.source,
+    ...(Array.isArray(surface?.fields) ? surface.fields.map((field) => field?.optionsFrom) : []),
+  ];
+  return Array.from(new Set(keys.map((value) => cleanString(value).toLowerCase()).filter(Boolean)));
 }
 
 /**

@@ -77,7 +77,7 @@ const TONE_WORD = Object.freeze({
 // reason it is translating — `no_successful_write` still says that writes were
 // attempted and none has succeeded, because that is what the data supports.
 const VALUE_REASON_COPY = Object.freeze({
-  read_failed: "We couldn't read this just now. It usually clears on its own — try Refresh.",
+  read_failed: "This could not be read just now. Refresh may resolve it.",
   dependency_down: "Something this depends on isn't answering at the moment.",
   backend_missing: "This isn't switched on for this Verse.",
   not_computed: "Nothing recorded yet. This fills in once your Verse has some activity.",
@@ -86,21 +86,21 @@ const VALUE_REASON_COPY = Object.freeze({
   no_such_entity: "This kind of Verse doesn't have that.",
   never_reported: "Nothing has been recorded for this yet, so there's nothing to judge it by.",
   never_reported_in_window: "Nothing was recorded in the time range you picked. Try a longer one.",
-  no_successful_write: "Saves were attempted here, but none has succeeded yet in the history we keep.",
+  no_successful_write: "Saves were attempted here, but none has succeeded yet in retained history.",
   no_latency_observed: "Nothing was timed in this hour.",
-  platform_heartbeat_not_installed: "Nothing is recording the check-ins, so we can't tell a quiet hour from an unwatched one.",
+  platform_heartbeat_not_installed: "Nothing is recording check-ins, so a quiet hour cannot be distinguished from an unwatched one.",
 
-  platform_heartbeat_never_reported: "Nothing has checked in yet, so we can't say whether we were watching.",
-  platform_heartbeat_started_after_window: "We started keeping records part-way through this period, so we can't speak for the earlier part of it.",
-  platform_heartbeat_read_failed: "We couldn't read the check-in records just now.",
+  platform_heartbeat_never_reported: "Nothing has checked in yet, so monitoring coverage cannot be confirmed.",
+  platform_heartbeat_started_after_window: "Records begin part-way through this period, so the earlier part is unconfirmed.",
+  platform_heartbeat_read_failed: "Check-in records could not be read just now.",
   probe_never_ran: "This hasn't been checked yet.",
   probe_observation_stale: "The last check is too old to speak for right now.",
-  probe_read_failed: "We couldn't read the check results just now.",
-  write_probe_not_authorized: "We don't test saving on a schedule — we only learn about it when someone actually saves something.",
+  probe_read_failed: "Check results could not be read just now.",
+  write_probe_not_authorized: "Saving is not tested on a schedule; write health is observed only when someone saves.",
   probe_binding_undeclared: "Nothing checks this automatically yet.",
   window_shorter_than_cadence: "The period you picked is shorter than the gap between check-ins, so there's nothing to show for it yet.",
   coverage_window_unresolved: "There are no records yet, so there's no period to report on.",
-  coverage_window_exceeds_read_limit: "That period is too long for us to check in one go. Try a shorter one.",
+  coverage_window_exceeds_read_limit: "That period is too long to check in one pass. Try a shorter one.",
 });
 
 export function telemetryEnvelopeState(envelope) {
@@ -131,7 +131,7 @@ export function telemetryReason(envelope) {
   // An unknown reason is shown as-is rather than hidden — but de-underscored, so
   // it reads as a phrase and not as a key.
   if (typeof reason === "string" && reason.trim()) return `${reason.replaceAll("_", " ")}.`;
-  return "We couldn't read this just now.";
+  return "This could not be read just now.";
 }
 
 function formatNumber(value) {
@@ -203,8 +203,8 @@ export function TelemetryReadState({ status, error, onRetry, label = "this" }) {
       data-value-state="unavailable"
       data-value-tone={TELEMETRY_TONE.FAILED}
     >
-      <strong>We couldn&apos;t load this</strong>
-      <span>{error?.message || "Something went wrong on our side. It usually clears on its own."}</span>
+      <strong>Couldn&apos;t load this</strong>
+      <span>{error?.message || "A system error interrupted this read. Try again in a moment."}</span>
       {typeof onRetry === "function" && (
         <button type="button" className="v-command-panel-insights-retry" onClick={onRetry}>Try again</button>
       )}
@@ -221,7 +221,7 @@ export function TelemetryAvailabilityState({ telemetry, onRetry, label = "This" 
   const envelope = { state: "unavailable", reason: telemetry?.reason };
   const tone = telemetryEnvelopeTone(envelope);
   const heading = tone === TELEMETRY_TONE.FAILED
-    ? `We couldn't load ${String(label).toLowerCase()}`
+    ? `Couldn't load ${String(label).toLowerCase()}`
     : tone === TELEMETRY_TONE.PENDING
       ? "Nothing to show yet"
       : "Not switched on here";
@@ -262,7 +262,7 @@ export function HistoryPresence({ historyStartsAt, children }) {
   return (
     <div className="v-command-panel-history" data-role="telemetry-history" data-history-state="available">
       <div className="v-command-panel-history-since">
-        {readable ? `Everything since ${readable}` : "What we've kept"}
+        {readable ? `Retained since ${readable}` : "Retained history"}
       </div>
       {children}
     </div>

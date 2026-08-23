@@ -34,6 +34,7 @@ export const DESTINATION_SOURCES = Object.freeze({
   // tree, and an unregistered source is exactly how that happens again.
   telemetry:   "blocks/features/commandPanelTelemetrySections.jsx",
   controls:    "blocks/features/commandPanelControlSurface.jsx",
+  services:    "blocks/features/commandPanelServices.jsx",
 });
 
 function read(rel) { return readFileSync(FRONTEND(rel), "utf8"); }
@@ -247,12 +248,14 @@ export function buildDestinationBehaviour() {
     analytics:      "CommandPanelAnalyticsSection",
     diagnostics:    "CommandPanelDiagnosticsSection",
     controlSurface: "CommandPanelControlSurface",
+    serviceLifecycle: "CommandPanelServicesForSection",
   })) {
     const sourceKey = key === "overview"
       ? "insights"
       : (["recipe", "setup"].includes(key) ? "operations"
         : (["analytics", "diagnostics"].includes(key) ? "telemetry"
-          : (key === "controlSurface" ? "controls" : key)));
+        : (key === "controlSurface" ? "controls"
+          : (key === "serviceLifecycle" ? "services" : key))));
     out.embedded[key] = analyseComponent(sourceKey, component);
   }
   return out;

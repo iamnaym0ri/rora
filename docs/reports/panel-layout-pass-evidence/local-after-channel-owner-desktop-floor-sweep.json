@@ -1,0 +1,586 @@
+{
+  "baseUrl": "http://127.0.0.1:5174",
+  "capturedAt": "2026-08-23T00:10:23.101Z",
+  "complete": true,
+  "evidence": [
+    {
+      "recipeKey": "channel_hub",
+      "relation": "owner",
+      "verseId": 153,
+      "slug": "secv",
+      "visibility": "unlisted",
+      "viewport": {
+        "key": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "url": "http://127.0.0.1:5174/verse/secv",
+      "launcherVisible": true,
+      "launcherLabel": "Open Verse Command Panel",
+      "panelVisible": true,
+      "tier": "operator",
+      "exitVisible": true,
+      "sections": [
+        {
+          "key": "overview",
+          "label": "Verse Home",
+          "text": "Verse HomeHow your Verse is doing right nowRefresh5Channels0Messages3Rooms1People here0Reports needing you0Join requests waitingNo activity yetLast time something happenedThings you can doOpen member directoryBrowse and search everyone in this Verse, then open a member's profile.Open resource libraryManage shared Verse materials: links, text notes, and files (private signed-access or public).Create roomownerOpen moderation queueLive queue: review, resolve, dismiss, escalate.Open Design StudioPreview and apply this Verse’s authorized visual contract.Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.PinnedPick a room first.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 743
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 1,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "insights",
+          "label": "Insights",
+          "text": "InsightsHistory windowLast 24 hoursLast 7 daysLast 30 daysRetained historyRefreshLoading insights…What you and your moderators have doneAudit events from owner and moderation controls. This is not member activity or a complete Verse event log.Loading…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1437
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [
+              {
+                "tag": "div",
+                "role": null,
+                "className": "v-command-panel-history-point is-ok",
+                "clientWidth": 49,
+                "scrollWidth": 51
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "className": "v-command-panel-history-point is-ok",
+                "clientWidth": 49,
+                "scrollWidth": 51
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "className": "v-command-panel-history-point is-ok",
+                "clientWidth": 49,
+                "scrollWidth": 51
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "className": "v-command-panel-history-point is-ok",
+                "clientWidth": 49,
+                "scrollWidth": 51
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "className": "v-command-panel-history-point is-ok",
+                "clientWidth": 49,
+                "scrollWidth": 51
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "className": "v-command-panel-history-point is-ok",
+                "clientWidth": 49,
+                "scrollWidth": 51
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "className": "v-command-panel-history-point is-ok",
+                "clientWidth": 49,
+                "scrollWidth": 51
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "className": "v-command-panel-history-point is-ok",
+                "clientWidth": 49,
+                "scrollWidth": 51
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "className": "v-command-panel-history-point is-ok",
+                "clientWidth": 49,
+                "scrollWidth": 51
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "className": "v-command-panel-history-point is-ok",
+                "clientWidth": 49,
+                "scrollWidth": 51
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "className": "v-command-panel-history-point is-ok",
+                "clientWidth": 49,
+                "scrollWidth": 51
+              },
+              {
+                "tag": "div",
+                "role": null,
+                "className": "v-command-panel-history-point is-ok",
+                "clientWidth": 49,
+                "scrollWidth": 51
+              }
+            ],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "resources",
+          "label": "Resources",
+          "text": "ResourcesAll typesLinkText noteFileImagePDFAll visibilityOwner onlyMembersPublicActiveArchived RefreshSizes, dates and placements come from the files themselves. Link Text File Import starter packStorage noteLoading resources...",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [
+              {
+                "tag": "button",
+                "role": null,
+                "className": "",
+                "text": "Add Link",
+                "fontSizePx": 10.56
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "className": "",
+                "text": "Add Text",
+                "fontSizePx": 10.56
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "className": "",
+                "text": "Upload File",
+                "fontSizePx": 10.56
+              }
+            ],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 9,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "recipe",
+          "label": "Recipe Controls",
+          "text": "Recipe ControlsVerse lifecycleArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.Archive VerseControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Room and channel controlsCreate roomNameTopicPrivate (invite-only)Create roomSaveNo room selected.Pick a room first.SaveNameTopicWho can postmembersmods onlyowner onlyWho can readmembersmods onlyowner onlyPosting modefreeannouncementsArchive channelSaveAccess requestsOpen access requestsThis queue records requests; it cannot grant access. To let someone in, send an Invite or change the channel’s visibility. Dismissing a request only clears it from this list.No access requests yet.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1175
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 4,
+            "controlRows": 5,
+            "lifecycleControls": 1,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "analytics",
+          "label": "Analytics",
+          "text": "AnalyticsShow24h7d30dallRefreshValues below are current gauges. The selector scopes retained-history presence; it does not turn gauges into window totals.Loading these numbers…Add-onsLoading attached services…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [
+              {
+                "tag": "div",
+                "role": "channel-stats-row",
+                "className": "v-command-panel-insights-metric",
+                "clientWidth": 122,
+                "scrollWidth": 140
+              },
+              {
+                "tag": "strong",
+                "role": null,
+                "className": "",
+                "clientWidth": 98,
+                "scrollWidth": 128
+              },
+              {
+                "tag": "div",
+                "role": "channel-stats-row",
+                "className": "v-command-panel-insights-metric",
+                "clientWidth": 122,
+                "scrollWidth": 140
+              },
+              {
+                "tag": "strong",
+                "role": null,
+                "className": "",
+                "clientWidth": 98,
+                "scrollWidth": 128
+              },
+              {
+                "tag": "div",
+                "role": "channel-stats-row",
+                "className": "v-command-panel-insights-metric",
+                "clientWidth": 122,
+                "scrollWidth": 140
+              },
+              {
+                "tag": "strong",
+                "role": null,
+                "className": "",
+                "clientWidth": 98,
+                "scrollWidth": 128
+              },
+              {
+                "tag": "div",
+                "role": "channel-stats-row",
+                "className": "v-command-panel-insights-metric",
+                "clientWidth": 122,
+                "scrollWidth": 140
+              },
+              {
+                "tag": "strong",
+                "role": null,
+                "className": "",
+                "clientWidth": 98,
+                "scrollWidth": 128
+              }
+            ],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "members",
+          "label": "Members",
+          "text": "MembersRefreshRoles+ Invite1 personmissMakim4 · you@iamnaym0riownerControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Access controlsInvite membersVerse-scoped invite. Anyone with this link can join.Expires in (days)Create inviteChannel accessSend requestNote for the owner (optional)Send request",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 739
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 6,
+            "controlRows": 2,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "moderation",
+          "label": "Moderation",
+          "text": "ModerationControls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.ReportSend reportA verse moderator will review this.ReasonSpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOtherDetails (optional)Send reportReport this verseA verse moderator will review this.ReasonSpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOtherDetails (optional)Send reportRestricted channelsReview restricted channelsChannels whose read or write policy is narrower than the member baseline.Loading…Moderation queueOpen moderation queueReports filed in this Verse. Resolving one that names a resource can also remove it.StatusOpenReviewingEscalatedResolvedDismissedAllLoading…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 1168
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 2,
+            "controlRows": 4,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "design",
+          "label": "Design1",
+          "text": "DesignDesignTOpen Design StudioownerPreview and apply this Verse’s authorized visual contract.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 1,
+            "controlRows": 0,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "setup",
+          "label": "Setup",
+          "text": "SetupGetting set upSteps are checked off only after they are completed.To doPin a welcomeLand in #start-here and pin your first message.OpenTo doCopy inviteSend your invite link to your first members.OpenTo doPost first messageGet the conversation started.OpenOpen setup checklistOpens where this lives.PinsWhere things are pinned in this Verse.Nothing is pinned here yet.InvitesInvite membersOpens where this lives.",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 760
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": false,
+            "retryCount": 5,
+            "controlRows": 2,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        },
+        {
+          "key": "diagnostics",
+          "label": "Diagnostics",
+          "text": "DiagnosticsPlatform-side measurements for this Verse. A quiet stretch counts as healthy only when monitoring coverage is confirmed.Show24h7d30dallRefreshLoading diagnostics…Controls are declared by this Verse's recipe. Content authoring stays in the recipe surface; these rows open or focus it.Audit historyOpen audit historyMost recent verse-scoped events first. Records start from when the audit table was migrated; older actions are not backfilled.Loading…",
+          "geometry": {
+            "clientWidth": 1081,
+            "scrollWidth": 1081,
+            "clientHeight": 683,
+            "scrollHeight": 683
+          },
+          "diagnostics": {
+            "smallText": [],
+            "overflowing": [],
+            "permissionCopy": true,
+            "retryCount": 1,
+            "controlRows": 1,
+            "lifecycleControls": 0,
+            "serviceSections": []
+          }
+        }
+      ],
+      "screenshots": [
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-channel-owner-desktop-floor/local-after-channel-owner-desktop-floor-channel_hub-owner-desktop-overview.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-channel-owner-desktop-floor/local-after-channel-owner-desktop-floor-channel_hub-owner-desktop-insights.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-channel-owner-desktop-floor/local-after-channel-owner-desktop-floor-channel_hub-owner-desktop-resources.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-channel-owner-desktop-floor/local-after-channel-owner-desktop-floor-channel_hub-owner-desktop-recipe.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-channel-owner-desktop-floor/local-after-channel-owner-desktop-floor-channel_hub-owner-desktop-analytics.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-channel-owner-desktop-floor/local-after-channel-owner-desktop-floor-channel_hub-owner-desktop-members.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-channel-owner-desktop-floor/local-after-channel-owner-desktop-floor-channel_hub-owner-desktop-moderation.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-channel-owner-desktop-floor/local-after-channel-owner-desktop-floor-channel_hub-owner-desktop-design.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-channel-owner-desktop-floor/local-after-channel-owner-desktop-floor-channel_hub-owner-desktop-setup.png",
+        "/home/iamnaym0ri/projects/rora/docs/reports/panel-layout-pass-evidence/local-after-channel-owner-desktop-floor/local-after-channel-owner-desktop-floor-channel_hub-owner-desktop-diagnostics.png"
+      ],
+      "overflow": [
+        {
+          "section": "insights",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": null,
+          "className": "v-command-panel-history-point is-ok",
+          "clientWidth": 49,
+          "scrollWidth": 51
+        },
+        {
+          "section": "insights",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": null,
+          "className": "v-command-panel-history-point is-ok",
+          "clientWidth": 49,
+          "scrollWidth": 51
+        },
+        {
+          "section": "insights",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": null,
+          "className": "v-command-panel-history-point is-ok",
+          "clientWidth": 49,
+          "scrollWidth": 51
+        },
+        {
+          "section": "insights",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": null,
+          "className": "v-command-panel-history-point is-ok",
+          "clientWidth": 49,
+          "scrollWidth": 51
+        },
+        {
+          "section": "insights",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": null,
+          "className": "v-command-panel-history-point is-ok",
+          "clientWidth": 49,
+          "scrollWidth": 51
+        },
+        {
+          "section": "insights",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": null,
+          "className": "v-command-panel-history-point is-ok",
+          "clientWidth": 49,
+          "scrollWidth": 51
+        },
+        {
+          "section": "insights",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": null,
+          "className": "v-command-panel-history-point is-ok",
+          "clientWidth": 49,
+          "scrollWidth": 51
+        },
+        {
+          "section": "insights",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": null,
+          "className": "v-command-panel-history-point is-ok",
+          "clientWidth": 49,
+          "scrollWidth": 51
+        },
+        {
+          "section": "insights",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": null,
+          "className": "v-command-panel-history-point is-ok",
+          "clientWidth": 49,
+          "scrollWidth": 51
+        },
+        {
+          "section": "insights",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": null,
+          "className": "v-command-panel-history-point is-ok",
+          "clientWidth": 49,
+          "scrollWidth": 51
+        },
+        {
+          "section": "insights",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": null,
+          "className": "v-command-panel-history-point is-ok",
+          "clientWidth": 49,
+          "scrollWidth": 51
+        },
+        {
+          "section": "insights",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": null,
+          "className": "v-command-panel-history-point is-ok",
+          "clientWidth": 49,
+          "scrollWidth": 51
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "channel-stats-row",
+          "className": "v-command-panel-insights-metric",
+          "clientWidth": 122,
+          "scrollWidth": 140
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "strong",
+          "role": null,
+          "className": "",
+          "clientWidth": 98,
+          "scrollWidth": 128
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "channel-stats-row",
+          "className": "v-command-panel-insights-metric",
+          "clientWidth": 122,
+          "scrollWidth": 140
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "strong",
+          "role": null,
+          "className": "",
+          "clientWidth": 98,
+          "scrollWidth": 128
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "channel-stats-row",
+          "className": "v-command-panel-insights-metric",
+          "clientWidth": 122,
+          "scrollWidth": 140
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "strong",
+          "role": null,
+          "className": "",
+          "clientWidth": 98,
+          "scrollWidth": 128
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "div",
+          "role": "channel-stats-row",
+          "className": "v-command-panel-insights-metric",
+          "clientWidth": 122,
+          "scrollWidth": 140
+        },
+        {
+          "section": "analytics",
+          "axis": "descendant-horizontal",
+          "tag": "strong",
+          "role": null,
+          "className": "",
+          "clientWidth": 98,
+          "scrollWidth": 128
+        }
+      ],
+      "errors": []
+    }
+  ]
+}
