@@ -14,6 +14,7 @@ function CommandButton({ command, onRunCommand }) {
       type="button"
       className={`v-command-panel-control-command${command.enabled ? "" : " is-disabled"}`}
       data-command-id={command.id}
+      data-tone={command.danger ? "danger" : undefined}
       data-enabled={command.enabled ? "true" : "false"}
       disabled={!command.enabled}
       title={command.disabledReason || command.description || command.label}
@@ -112,6 +113,20 @@ function setupTasks(rawPayload, verseManifest) {
   return Array.isArray(manifest) ? manifest : [];
 }
 
+function commandForSetupTask(task, commandsByIntent, commandsById) {
+  const direct = commandsByIntent.get(task?.intent);
+  if (direct) return direct;
+
+  // Channel Hub moved invitations into the Members section while historical
+  // compiled first-run tasks still carry the legacy sheet intent. Resolve the
+  // stable public command id so old and newly compiled Verses use the inline
+  // form without rewriting their stored setup task contract.
+  if (task?.intent === "OPEN_INVITE_SHEET") {
+    return commandsById.get("comms:invite") || null;
+  }
+  return null;
+}
+
 function completedTaskKeys(recipeState) {
   const keys = new Set();
   for (const row of Array.isArray(recipeState?.setup_tasks) ? recipeState.setup_tasks : []) {
@@ -136,6 +151,10 @@ export function CommandPanelSetupSection({
   const done = useMemo(() => completedTaskKeys(recipeState), [recipeState]);
   const commandByIntent = useMemo(
     () => new Map((Array.isArray(commands) ? commands : []).map((command) => [command.intent, command])),
+    [commands],
+  );
+  const commandById = useMemo(
+    () => new Map((Array.isArray(commands) ? commands : []).map((command) => [command.id, command])),
     [commands],
   );
   const setupCommands = useMemo(
@@ -164,7 +183,7 @@ export function CommandPanelSetupSection({
           <ul className="v-command-panel-setup-tasks">
             {tasks.map((task) => {
               const isDone = task?.done === true || done.has(task?.key);
-              const taskCommand = commandByIntent.get(task?.intent) || null;
+              const taskCommand = commandForSetupTask(task, commandByIntent, commandById);
               return (
                 <li key={task.key} data-task-state={isDone ? "done" : "not_done"}>
                   <span className={`v-command-panel-setup-state is-${isDone ? "done" : "pending"}`}>

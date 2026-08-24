@@ -15,6 +15,7 @@ import { isRegisteredIntent } from "./commandHandlerRegistry.js";
 export const FALLBACK_PANEL_SECTIONS = Object.freeze([
   Object.freeze({ key: "overview", label: "Verse Home", groups: Object.freeze(["navigation", "verse", "other"]), supply: "embedded", capabilityKeys: Object.freeze(["navigation", "verse"]) }),
   Object.freeze({ key: "insights", label: "Insights", groups: Object.freeze([]), supply: "embedded", capabilityKeys: Object.freeze(["owner"]), actorCapability: "verse.settings.manage" }),
+  Object.freeze({ key: "logs", label: "Verse Logs", groups: Object.freeze([]), supply: "embedded", capabilityKeys: Object.freeze(["owner"]), actorCapability: "verse.settings.manage" }),
   Object.freeze({ key: "resources", label: "Resources", groups: Object.freeze(["resources"]), supply: "embedded", capabilityKeys: Object.freeze(["resources"]), audience: "insiders" }),
   Object.freeze({ key: "recipe", label: "Recipe Controls", groups: Object.freeze(["recipe", "owner"]), supply: "embedded", capabilityKeys: Object.freeze(["recipe", "owner"]) }),
   Object.freeze({ key: "analytics", label: "Analytics", groups: Object.freeze(["stats"]), supply: "embedded", capabilityKeys: Object.freeze(["stats"]) }),
@@ -92,7 +93,7 @@ function compiledSections(capabilities) {
     // SHEET ELIMINATION adds analytics and diagnostics to the list Phase 4
     // started: a stored manifest still says `commands` for them, and a live
     // Verse must gain the embedded surface without a manifest rewrite.
-    const rebuiltEmbedded = key === "overview" || key === "recipe" || key === "setup"
+    const rebuiltEmbedded = key === "overview" || key === "logs" || key === "recipe" || key === "setup"
       || key === "analytics" || key === "diagnostics";
     const supply = rebuiltEmbedded || raw.supply === "embedded" ? "embedded" : "commands";
     const status = ["available", "deferred", "not_applicable"].includes(raw.status)
@@ -108,6 +109,23 @@ function compiledSections(capabilities) {
       actorCapability: cleanString(raw.actorCapability) || null,
       audience: raw.audience === "insiders" ? "insiders" : "all",
     });
+  }
+  // Stored v2 manifests pre-date the Verse Logs destination. It is the same
+  // owner-gated platform surface as Insights, so inject it beside Insights
+  // without requiring every live Verse manifest to be rewritten first.
+  if (out.length > 0 && !seen.has("logs")) {
+    const insightsIndex = out.findIndex((section) => section.key === "insights");
+    const insights = insightsIndex >= 0 ? out[insightsIndex] : null;
+    const logs = {
+      key: "logs",
+      label: "Verse Logs",
+      groups: [],
+      supply: "embedded",
+      status: insights?.status || (capabilities.owner === false ? "not_applicable" : "available"),
+      actorCapability: "verse.settings.manage",
+      audience: "all",
+    };
+    out.splice(insightsIndex >= 0 ? insightsIndex + 1 : 1, 0, logs);
   }
   return out.length ? out : null;
 }
@@ -303,6 +321,8 @@ export function readOptionSources(manifest) {
       path: typeof raw?.path === "string" ? raw.path : "",
       endpoint: cleanString(raw?.endpoint) || null,
       query,
+      childrenPath: cleanString(raw?.childrenPath) || null,
+      parentLabelPath: cleanString(raw?.parentLabelPath) || null,
       valuePath: cleanString(raw?.valuePath) || null,
       labelPath: cleanString(raw?.labelPath) || null,
       emptyReason: cleanString(raw?.emptyReason) || null,

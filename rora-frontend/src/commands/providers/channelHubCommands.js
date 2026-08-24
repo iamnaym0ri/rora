@@ -60,30 +60,63 @@ export function buildCommands(ctx) {
     }
   }
 
-  // Navigation — channels in the active room.
-  const activeChannels = activeRoom && Array.isArray(activeRoom.channels)
-    ? activeRoom.channels
+  // Navigation — every live channel in the Verse. The terminal's `#` namespace
+  // is built from these rows, so limiting them to the active room made channel
+  // discovery impossible before a room had already been selected.
+  const liveRooms = Array.isArray(verseRooms)
+    ? verseRooms.filter((room) => room && room.status !== "archived")
     : [];
-  for (const channel of activeChannels) {
-    if (!channel || channel.id == null) continue;
-    out.push({
-      id:       `nav:channel:${channel.id}`,
-      label:    `Go to channel: #${channel.name || channel.slug}`,
-      group:    GROUP_KEYS.NAVIGATION,
-      keywords: ["channel", "go", channel.name, channel.slug].filter(Boolean),
-      intent:   "SELECT_CHANNEL",
-      payload:  {
-        channelId:    Number(channel.id),
-        channelKey:   `${lower(activeRoom?.name)}:${channel.slug}`,
-        channelSlug:  channel.slug,
-        chatroomSlug: lower(activeRoom?.name),
-        channel,
-      },
-      source:   COMMAND_SOURCE.RECIPE,
-      priority: 12,
-      telemetryKey: "command.channel_hub.go_to_channel",
-    });
+  const liveChannels = liveRooms.flatMap((room) => (
+    Array.isArray(room.channels)
+      ? room.channels.filter((channel) => channel && channel.status !== "archived")
+      : []
+  ));
+  for (const room of liveRooms) {
+    for (const channel of Array.isArray(room.channels) ? room.channels : []) {
+      if (!channel || channel.id == null || channel.status === "archived") continue;
+      const roomSlug = lower(room.slug || room.name);
+      out.push({
+        id:       `nav:channel:${channel.id}`,
+        label:    `Go to channel: #${channel.name || channel.slug}`,
+        group:    GROUP_KEYS.NAVIGATION,
+        keywords: ["channel", "go", room.name, room.slug, channel.name, channel.slug].filter(Boolean),
+        intent:   "SELECT_CHANNEL",
+        payload:  {
+          roomId:       Number(room.id),
+          roomKey:      roomSlug,
+          roomLabel:    room.name || room.slug || "Room",
+          room,
+          channelId:    Number(channel.id),
+          channelKey:   `${roomSlug}:${channel.slug}`,
+          channelSlug:  channel.slug,
+          chatroomSlug: roomSlug,
+          channel,
+        },
+        source:   COMMAND_SOURCE.RECIPE,
+        priority: 12,
+        telemetryKey: "command.channel_hub.go_to_channel",
+      });
+    }
   }
+
+  // Channel Hub owns invitations in the Members section. Emitting this row
+  // after the archetype provider intentionally replaces its legacy sheet
+  // destination while preserving the public command id.
+  out.push({
+    id:       "comms:invite",
+    label:    "Invite members",
+    group:    GROUP_KEYS.COMMUNICATION,
+    keywords: ["invite", "share", "link", "members"],
+    intent:   "OPEN_COMMAND_PANEL",
+    payload:  { initialSection: "members", focusCommandId: "comms:invite" },
+    enabled:  isOwner,
+    disabledReason: isOwner ? null : "Only the Verse owner can manage invites.",
+    requiredRole: "owner",
+    requiredCapability: VERSE_CAPABILITY.ACCESS_MANAGE,
+    source:   COMMAND_SOURCE.RECIPE,
+    priority: 30,
+    telemetryKey: "command.channel_hub.invite",
+  });
 
   // Communication — request access when relevant.
   const activeChannelId = activeChannel?.id ?? routeState?.activeChannelId ?? null;
@@ -163,55 +196,61 @@ export function buildCommands(ctx) {
     keywords: ["new", "channel", "create", "add"],
     intent:   "OPEN_CHANNEL_CREATE_SHEET",
     payload:  { chatroomSlug: lower(activeRoom?.name) },
-    enabled:  isOwner && !!activeRoom,
+    enabled:  isOwner && liveRooms.length > 0,
     disabledReason: !isOwner
       ? "Owner only."
-      : !activeRoom ? "Pick a room first." : null,
+      : liveRooms.length === 0 ? "Create a room first." : null,
     requiredRole: "owner",
     requiredCapability: VERSE_CAPABILITY.ROOMS_MANAGE,
     source:   COMMAND_SOURCE.RECIPE,
     priority: 20,
     telemetryKey: "command.channel_hub.create_channel",
   });
-  if (activeRoom) {
-    out.push({
-      id:       "owner:edit-room",
-      label:    "Edit current room",
-      group:    GROUP_KEYS.OWNER,
-      keywords: ["edit", "room", "settings"],
-      intent:   "OPEN_ROOM_EDIT_SHEET",
-      payload:  { chatroomSlug: lower(activeRoom?.name), room: activeRoom },
-      enabled:  isOwner,
-      requiredRole: "owner",
-      requiredCapability: VERSE_CAPABILITY.ROOMS_MANAGE,
-      source:   COMMAND_SOURCE.RECIPE,
-      priority: 30,
-      telemetryKey: "command.channel_hub.edit_room",
-    });
-  }
-  if (activeChannelId != null) {
-    const channel = activeChannels.find((c) => Number(c?.id) === Number(activeChannelId)) || activeChannel;
-    if (channel) {
-      out.push({
-        id:       "owner:edit-channel",
-        label:    "Edit current channel",
-        group:    GROUP_KEYS.OWNER,
-        keywords: ["edit", "channel", "settings"],
-        intent:   "OPEN_CHANNEL_MENU",
-        payload:  {
+  out.push({
+    id:       "owner:edit-room",
+    label:    "Edit room",
+    group:    GROUP_KEYS.OWNER,
+    keywords: ["edit", "room", "settings"],
+    intent:   "OPEN_ROOM_EDIT_SHEET",
+    payload:  activeRoom
+      ? { chatroomSlug: lower(activeRoom.name), room: activeRoom }
+      : {},
+    enabled:  isOwner && liveRooms.length > 0,
+    disabledReason: !isOwner
+      ? "Owner only."
+      : liveRooms.length === 0 ? "Create a room first." : null,
+    requiredRole: "owner",
+    requiredCapability: VERSE_CAPABILITY.ROOMS_MANAGE,
+    source:   COMMAND_SOURCE.RECIPE,
+    priority: 30,
+    telemetryKey: "command.channel_hub.edit_room",
+  });
+  const selectedChannel = activeChannelId != null
+    ? (liveChannels.find((candidate) => Number(candidate?.id) === Number(activeChannelId)) || activeChannel)
+    : null;
+  out.push({
+    id:       "owner:edit-channel",
+    label:    "Edit channel",
+    group:    GROUP_KEYS.OWNER,
+    keywords: ["edit", "channel", "settings"],
+    intent:   "OPEN_CHANNEL_MENU",
+    payload:  selectedChannel
+      ? {
           chatroomSlug: lower(activeRoom?.name),
-          channel,
-          channelId:    Number(activeChannelId),
-        },
-        enabled:  isOwner,
-        requiredRole: "owner",
-        requiredCapability: VERSE_CAPABILITY.ROOMS_MANAGE,
-        source:   COMMAND_SOURCE.RECIPE,
-        priority: 40,
-        telemetryKey: "command.channel_hub.edit_channel",
-      });
-    }
-  }
+          channel: selectedChannel,
+          channelId: Number(selectedChannel.id),
+        }
+      : {},
+    enabled:  isOwner && liveChannels.length > 0,
+    disabledReason: !isOwner
+      ? "Owner only."
+      : liveChannels.length === 0 ? "Create a channel first." : null,
+    requiredRole: "owner",
+    requiredCapability: VERSE_CAPABILITY.ROOMS_MANAGE,
+    source:   COMMAND_SOURCE.RECIPE,
+    priority: 40,
+    telemetryKey: "command.channel_hub.edit_channel",
+  });
 
   // Owner — access requests (with live count badge).
   const pendingAccess = Array.isArray(recipeState?.access_requests)
@@ -280,8 +319,8 @@ export function buildCommands(ctx) {
     label:    "Open setup checklist",
     group:    GROUP_KEYS.SETUP,
     keywords: ["setup", "onboarding", "checklist", "tasks"],
-    intent:   "OPEN_OWNER_SETUP",
-    payload:  {},
+    intent:   "OPEN_COMMAND_PANEL",
+    payload:  { initialSection: "setup" },
     enabled:  isOwner,
     requiredRole: "owner",
     requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,

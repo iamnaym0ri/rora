@@ -70,9 +70,16 @@ export const VERSE_LIFECYCLE_ACTION = Object.freeze({
   VERSE_LEAVE: "verse.leave",
 });
 
-// `severity` drives nothing today beyond copy; it is declared so a later phase
-// can render a two-step confirm for `severe` without re-deciding which
-// operations are severe.
+// Some operations grant a standing capability rather than remove one. They
+// still need the same panel-native, single-flight consent boundary, but must
+// not be added to the recipe compiler's destructive-action vocabulary.
+export const CONSENT_ACTION = Object.freeze({
+  SERVICE_ATTACH: "service.attach",
+});
+
+// `severity` and `presentation` let one confirmation boundary distinguish a
+// dangerous consequence from ordinary consent without pushing that decision
+// into the widget or the call site.
 const COPY = Object.freeze({
   [DESTRUCTIVE_ACTION.DESIGN_RESET]: {
     severity: "severe",
@@ -153,7 +160,28 @@ const COPY = Object.freeze({
   },
   [DESTRUCTIVE_ACTION.SERVICE_DETACH]: {
     severity: "severe",
-    prompt: (ctx) => `Detach ${ctx?.name ? `"${ctx.name}"` : "this service"} from this Verse?\n\nIt loses its read access and EVERYTHING it produced for this Verse is removed. Re-attaching starts it over from nothing.`,
+    prompt: (ctx) => `Detach ${ctx?.name ? `"${ctx.name}"` : "this service"} from this Verse?\n\nIt loses all read access and its reading position is cleared. Results it already produced stay with this Verse.`,
+  },
+  [CONSENT_ACTION.SERVICE_ATTACH]: {
+    severity: "standard",
+    presentation: "consent",
+    confirmLabel: "Connect service",
+    cancelLabel: "Not now",
+    prompt: (ctx) => {
+      const named = ctx?.name ? `“${ctx.name}”` : "this service";
+      const labels = Array.isArray(ctx?.dataLabels)
+        ? ctx.dataLabels.map((label) => String(label || "").trim()).filter(Boolean)
+        : [];
+      const labelList = labels.length < 2
+        ? labels[0]
+        : labels.length === 2
+          ? `${labels[0]} and ${labels[1]}`
+          : `${labels.slice(0, -1).join(", ")}, and ${labels.at(-1)}`;
+      const access = labels.length > 0
+        ? `The service can read ${labelList}. Its results appear in this Verse.`
+        : "The service can read only the data shown on its service card. Its results appear in this Verse.";
+      return `Connect ${named}?\n\n${access}\n\nYou stay in control. Pause or disconnect it at any time.`;
+    },
   },
   [VERSE_LIFECYCLE_ACTION.VERSE_ARCHIVE]: {
     severity: "severe",
@@ -172,6 +200,16 @@ function subject(ctx) {
 
 export function destructiveActionSeverity(action) {
   return COPY[action]?.severity || "elevated";
+}
+
+function confirmationActionPresentation(action) {
+  const entry = COPY[action];
+  if (!entry) return null;
+  return {
+    presentation: entry.presentation || "consequence",
+    confirmLabel: entry.confirmLabel || null,
+    cancelLabel: entry.cancelLabel || "Cancel",
+  };
 }
 
 /**
@@ -220,9 +258,9 @@ export function isConfirmationOpen() {
 }
 
 /**
- * Ask before a destructive operation.
+ * Ask before a destructive operation or an explicit grant of access.
  *
- * @param {string} action   a DESTRUCTIVE_ACTION key
+ * @param {string} action   a registered destructive or explicit-consent action
  * @param {object} context  subject details used in the copy
  * @returns {Promise<boolean>} resolves true when the operation may proceed
  *
@@ -235,6 +273,7 @@ export function isConfirmationOpen() {
 export async function confirmDestructive(action, context = {}) {
   const prompt = destructiveActionPrompt(action, context);
   if (!prompt) return false;
+  const presentation = confirmationActionPresentation(action);
 
   // SINGLE FLIGHT. `window.confirm` blocked the main thread, so a second
   // destructive command could not be issued while one was open. A React dialog
@@ -249,11 +288,13 @@ export async function confirmDestructive(action, context = {}) {
   // the caller sees exactly what a decline looks like: nothing ran.
   if (pending) return false;
 
-  // No panel-native host: a recipe runtime surface rendered outside the panel,
-  // SSR, or a test harness. Phase 0's widget is still the fallback, and the
-  // no-confirm-channel case still refuses — a non-interactive caller must not
-  // perform a destructive write by virtue of having no UI.
+  // Explicit consent belongs to the panel-native dialog. It must never degrade
+  // into a browser confirm when that host is unavailable; refusing keeps the
+  // service detached and lets the owner try again from the mounted panel.
+  // Destructive paths rendered outside the panel retain their existing native
+  // fallback, and non-interactive callers continue to refuse.
   if (!host) {
+    if (presentation?.presentation === "consent") return false;
     if (typeof window === "undefined" || typeof window.confirm !== "function") return false;
     return window.confirm(prompt) === true;
   }
@@ -273,6 +314,7 @@ export async function confirmDestructive(action, context = {}) {
       action,
       prompt,
       severity: destructiveActionSeverity(action),
+      ...presentation,
       resolve: finish,
     });
     return await answered;

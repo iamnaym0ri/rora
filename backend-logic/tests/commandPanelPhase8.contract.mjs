@@ -181,6 +181,24 @@ await test("[suggestions] slash command input returns the exact supplied row obj
   assert.ok(suggestions.some((suggestion) => suggestion.enabled === false));
 });
 
+await test("[completion] Tab text preserves command, member, and channel namespaces", () => {
+  const command = row();
+  const memberSuggestion = terminal.terminalSuggestions({
+    input: "@mo",
+    commands: [memberRow],
+    members,
+  })[0];
+  const channelSuggestion = terminal.terminalSuggestions({
+    input: "#gar",
+    commands: channelRows,
+  })[0];
+
+  assert.equal(terminal.terminalCompletionText({ input: "add res", suggestion: command }), "Add resource");
+  assert.equal(terminal.terminalCompletionText({ input: "/add res", suggestion: command }), "/Add resource");
+  assert.equal(terminal.terminalCompletionText({ input: "@mo", suggestion: memberSuggestion }), "@mora");
+  assert.equal(terminal.terminalCompletionText({ input: "#gar", suggestion: channelSuggestion }), "#garden");
+});
+
 await test("[sigil:@] a disabled directory row exposes only its own denial and never leaks the roster", () => {
   const disabled = { ...memberRow, enabled: false, disabledReason: "Members require standing." };
   const suggestions = terminal.terminalSuggestions({ input: "@wr", commands: [disabled], members });

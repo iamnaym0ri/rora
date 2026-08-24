@@ -43,7 +43,19 @@
         "channelId": "number",
         "channelKey": "string",
         "channelSlug": "string",
-        "chatroomSlug": "string"
+        "chatroomSlug": "string",
+        "room": {
+          "channels": [
+            "object"
+          ],
+          "id": "number",
+          "name": "string",
+          "slug": "string",
+          "status": "string"
+        },
+        "roomId": "number",
+        "roomKey": "string",
+        "roomLabel": "string"
       },
       "varies": [
         "channelId",

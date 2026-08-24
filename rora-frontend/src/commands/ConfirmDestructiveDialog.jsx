@@ -1,4 +1,4 @@
-// Command Panel — the panel-native destructive confirmation.
+// Command Panel — panel-native confirmation and consent.
 //
 // Phase 0 built the BOUNDARY and deliberately kept `window.confirm` as the
 // widget, recording why. This is the widget replacement, and the two reasons
@@ -14,11 +14,11 @@
 // nested inside another modal makes two competing claims about what the
 // document contains, and the panel behind it either double-reads or vanishes.
 //
-// So this is `role="alertdialog"` WITHOUT `aria-modal`, and the modality is
-// produced the way it should have been all along: the panel's other children
+// Consequential actions use `role="alertdialog"`; calm consent steps use
+// `role="dialog"`. Neither declares `aria-modal`. The panel's other children
 // are marked `inert` while the question is open. `inert` removes them from the
-// tab order AND from the accessibility tree, so the dialog is the only thing
-// reachable and the only thing announced — without a second modal claim.
+// tab order AND from the accessibility tree, so this is the only thing
+// reachable and announced — without a second modal claim.
 //
 // ── TRAP 2: REACT `stopPropagation` CANNOT STOP A NATIVE LISTENER ──────────
 //
@@ -39,7 +39,7 @@
 // before every descendant listener in either phase, and before React's own
 // root-container delegation.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Link2 } from "lucide-react";
 import { registerConfirmationHost } from "./commandConfirmation.js";
 
 const FOCUSABLE = [
@@ -49,10 +49,10 @@ const FOCUSABLE = [
 
 /**
  * The prompt copy is authored as a consequence sentence after a blank line —
- * "Detach X?\n\nEverything it produced here is removed." Splitting on the first
+ * "Detach X?\n\nIts read access and reading position are removed." Splitting on the first
  * blank line keeps the question as the accessible NAME and the consequence as
- * the accessible DESCRIPTION, which is how a screen reader should read an
- * alertdialog. The copy itself is not altered: §5.3 requires the consequence to
+ * the accessible DESCRIPTION, which is how a screen reader should read the
+ * confirmation surface. The copy itself is not altered: §5.3 requires the consequence to
  * still be stated, and it is, verbatim.
  */
 function splitPrompt(prompt) {
@@ -158,6 +158,8 @@ export default function ConfirmDestructiveDialog() {
 
   const { question, consequence } = splitPrompt(request.prompt);
   const severe = request.severity === "severe";
+  const consent = request.presentation === "consent";
+  const consequenceParagraphs = consequence.split(/\n\n+/).map((part) => part.trim()).filter(Boolean);
 
   return (
     <div
@@ -166,6 +168,7 @@ export default function ConfirmDestructiveDialog() {
       data-role="command-panel-confirm"
       data-action={request.action}
       data-severity={request.severity}
+      data-presentation={request.presentation || "consequence"}
       // A click on the scrim declines, matching the dialog's own Cancel and
       // Escape. It is not a way to dismiss without answering.
       onMouseDown={(event) => { if (event.target === event.currentTarget) answer(false); }}
@@ -174,19 +177,27 @@ export default function ConfirmDestructiveDialog() {
         ref={dialogRef}
         className="v-command-panel-confirm"
         data-role="command-panel-confirm-dialog"
-        // alertdialog, NOT dialog + aria-modal. See TRAP 1.
-        role="alertdialog"
+        // Never nested aria-modal. See TRAP 1.
+        role={consent ? "dialog" : "alertdialog"}
         aria-labelledby="v-cp-confirm-title"
         aria-describedby={consequence ? "v-cp-confirm-body" : undefined}
       >
         <div className="v-command-panel-confirm-head">
-          <span className="v-command-panel-confirm-glyph" aria-hidden="true">
-            <AlertTriangle size={17} strokeWidth={2} />
+          <span
+            className="v-command-panel-confirm-glyph"
+            data-icon={consent ? "connection" : "warning"}
+            aria-hidden="true"
+          >
+            {consent
+              ? <Link2 size={18} strokeWidth={2} />
+              : <AlertTriangle size={17} strokeWidth={2} />}
           </span>
           <h2 className="v-command-panel-confirm-title" id="v-cp-confirm-title">{question}</h2>
         </div>
         {consequence ? (
-          <p className="v-command-panel-confirm-body" id="v-cp-confirm-body">{consequence}</p>
+          <div className="v-command-panel-confirm-body" id="v-cp-confirm-body">
+            {consequenceParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          </div>
         ) : null}
         <div className="v-command-panel-confirm-actions">
           <button
@@ -195,7 +206,7 @@ export default function ConfirmDestructiveDialog() {
             data-role="command-panel-confirm-cancel"
             onClick={() => answer(false)}
           >
-            Cancel
+            {request.cancelLabel || "Cancel"}
           </button>
           <button
             ref={confirmRef}
@@ -204,7 +215,7 @@ export default function ConfirmDestructiveDialog() {
             data-role="command-panel-confirm-accept"
             onClick={() => answer(true)}
           >
-            {severe ? "Yes, do it" : "Confirm"}
+            {request.confirmLabel || (severe ? "Yes, do it" : "Confirm")}
           </button>
         </div>
       </div>

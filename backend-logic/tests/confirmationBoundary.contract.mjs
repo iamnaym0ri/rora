@@ -108,7 +108,7 @@ await check("every file holding a call site parses — `await` outside async is 
 
 console.log("\nB — the boundary Phase 0 built, unchanged");
 
-const { DESTRUCTIVE_ACTION, destructiveActionPrompt, destructiveActionSeverity, confirmDestructive, registerConfirmationHost, isConfirmationOpen } =
+const { CONSENT_ACTION, DESTRUCTIVE_ACTION, destructiveActionPrompt, destructiveActionSeverity, confirmDestructive, registerConfirmationHost, isConfirmationOpen } =
   await import(BOUNDARY);
 
 await check("every registered action has copy", () => {
@@ -133,9 +133,25 @@ await check("the copy states the consequence — every prompt carries a second p
   assert.equal(bare.length, 0, `no stated consequence: ${bare.join(", ")}`);
 });
 
-await check("SERVICE_DETACH still says everything it produced here is removed", () => {
+await check("SERVICE_DETACH matches the outlet contract: access ends and Verse-owned results remain", () => {
   const prompt = String(destructiveActionPrompt(DESTRUCTIVE_ACTION.SERVICE_DETACH, { name: "Moderation" }));
-  assert.match(prompt, /EVERYTHING it produced for this Verse is removed/);
+  assert.match(prompt, /loses all read access/);
+  assert.match(prompt, /Results it already produced stay with this Verse/);
+  assert.doesNotMatch(prompt, /produced.*removed/i);
+});
+
+await check("SERVICE_ATTACH names the requested data and the Verse's stop controls", () => {
+  const prompt = String(destructiveActionPrompt(CONSENT_ACTION.SERVICE_ATTACH, {
+    name: "Moderation",
+    dataLabels: ["Activity events", "Content events"],
+  }));
+  assert.match(prompt, /read Activity events and Content events/);
+  assert.match(prompt, /Its results appear in this Verse/);
+  assert.match(prompt, /Pause or disconnect/);
+});
+
+await check("SERVICE_ATTACH uses standard severity", () => {
+  assert.equal(destructiveActionSeverity(CONSENT_ACTION.SERVICE_ATTACH), "standard");
 });
 
 await check("Phase 6's four actions are still catalogued", () => {
@@ -154,6 +170,31 @@ await check("with no host and no window, it refuses rather than proceeding", asy
   assert.equal(await confirmDestructive(DESTRUCTIVE_ACTION.ROOM_ARCHIVE, {}), false);
 });
 
+await check("service consent never falls back to a native browser confirmation", async () => {
+  const previousWindow = globalThis.window;
+  let nativeConfirmCalls = 0;
+  globalThis.window = {
+    confirm: () => {
+      nativeConfirmCalls += 1;
+      return true;
+    },
+  };
+
+  try {
+    assert.equal(await confirmDestructive(CONSENT_ACTION.SERVICE_ATTACH, {
+      name: "Analytics insights",
+      dataLabels: ["Computed history"],
+    }), false);
+    assert.equal(nativeConfirmCalls, 0, "service consent reached window.confirm");
+
+    assert.equal(await confirmDestructive(DESTRUCTIVE_ACTION.ROOM_ARCHIVE, {}), true);
+    assert.equal(nativeConfirmCalls, 1, "the existing destructive fallback changed");
+  } finally {
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
+  }
+});
+
 // A fake host, standing in for the mounted dialog.
 let opened = [];
 const unregister = registerConfirmationHost({
@@ -170,6 +211,28 @@ await check("a host receives the action, the prompt and the severity", async () 
   assert.match(opened[0].prompt, /Ban Ada from this Verse\?/);
   opened[0].resolve(true);
   assert.equal(await promise, true);
+});
+
+await check("SERVICE_ATTACH carries calm consent presentation without changing destructive defaults", async () => {
+  opened = [];
+  const consentPromise = confirmDestructive(CONSENT_ACTION.SERVICE_ATTACH, {
+    name: "Analytics insights",
+    dataLabels: ["Computed history"],
+  });
+  assert.equal(opened[0].severity, "standard");
+  assert.equal(opened[0].presentation, "consent");
+  assert.equal(opened[0].confirmLabel, "Connect service");
+  assert.equal(opened[0].cancelLabel, "Not now");
+  opened[0].resolve(false);
+  assert.equal(await consentPromise, false);
+
+  opened = [];
+  const destructivePromise = confirmDestructive(DESTRUCTIVE_ACTION.SERVICE_DETACH, { name: "Analytics insights" });
+  assert.equal(opened[0].presentation, "consequence");
+  assert.equal(opened[0].confirmLabel, null);
+  assert.equal(opened[0].cancelLabel, "Cancel");
+  opened[0].resolve(false);
+  assert.equal(await destructivePromise, false);
 });
 
 await check("declining resolves false", async () => {
@@ -225,7 +288,7 @@ await check("TRAP 1 — the dialog does NOT declare a second aria-modal", () => 
   const source = code(dialogSource);
   assert.ok(!/aria-modal/.test(source),
     "a nested aria-modal is the recorded overlay-host trap");
-  assert.match(source, /role="alertdialog"/);
+  assert.match(source, /role=\{consent \? "dialog" : "alertdialog"\}/);
 });
 
 await check("TRAP 1 — modality comes from `inert` on the siblings instead", () => {

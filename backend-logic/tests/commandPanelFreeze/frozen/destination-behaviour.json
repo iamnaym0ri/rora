@@ -314,6 +314,7 @@
           "captureCommandTrigger",
           "clearCommandTrigger",
           "completeTerminalResult",
+          "completed",
           "confirmDestructive",
           "emitCommandResultTelemetry",
           "emitResultSignal",
@@ -346,6 +347,7 @@
           "restoreCommandTrigger",
           "sectionForCommandGroup",
           "shouldKeepCommandPanelOpen",
+          "terminalCompletionText",
           "terminalSuggestions",
           "useCallback",
           "useEffect",
@@ -436,6 +438,7 @@
         ],
         "viaClient": [],
         "viaImportedHelper": [
+          "metricGridStyle",
           "useMemo",
           "useOperationalTelemetry",
           "useVerse"
@@ -582,6 +585,7 @@
         ],
         "viaClient": [],
         "viaImportedHelper": [
+          "metricGridStyle",
           "useMemo",
           "useOperationalTelemetry",
           "useState",
@@ -597,6 +601,37 @@
         "toastSuccess": false,
         "toastError": false,
         "inlineError": true,
+        "busyState": true
+      }
+    },
+    "logs": {
+      "found": true,
+      "component": "CommandPanelVerseLogsSection",
+      "source": "blocks/features/commandPanelInsightsSection.jsx",
+      "http": {
+        "direct": [
+          {
+            "method": "GET",
+            "url": "/verses/:x/admin/audit"
+          }
+        ],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "useCallback",
+          "useEffect",
+          "useState",
+          "useVerse"
+        ]
+      },
+      "confirmation": {
+        "mechanism": "none",
+        "actions": [],
+        "prompts": []
+      },
+      "outcome": {
+        "toastSuccess": false,
+        "toastError": false,
+        "inlineError": false,
         "busyState": true
       }
     },
@@ -660,11 +695,13 @@
         "viaClient": [],
         "viaImportedHelper": [
           "can",
-          "telemetryEnvelopeState",
+          "declaredMetricBreakdowns",
+          "metricGridStyle",
           "useMemo",
           "useOperationalTelemetry",
           "useState",
-          "useVerse"
+          "useVerse",
+          "visibleMetricRows"
         ]
       },
       "confirmation": {

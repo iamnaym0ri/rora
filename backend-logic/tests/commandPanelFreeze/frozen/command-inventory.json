@@ -18,6 +18,12 @@
       "ownerOnly": true
     },
     {
+      "key": "logs",
+      "label": "Verse Logs",
+      "groups": [],
+      "ownerOnly": true
+    },
+    {
       "key": "resources",
       "label": "Resources",
       "groups": [
@@ -215,7 +221,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -312,7 +318,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3342,
+      "verseNavLine": 3366,
       "handlerBodyHash": "f0aa822a4d5fbc61",
       "destinationComponents": [
         {
@@ -413,7 +419,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3514,
+      "verseNavLine": 3538,
       "handlerBodyHash": "e3d9d35b54832ef5",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -448,7 +454,7 @@
       "retired": false,
       "archetypeKey": "chat_community",
       "provider": "archetype",
-      "source": "archetype",
+      "source": "recipe",
       "group": "communication",
       "section": "members",
       "label": "Invite members",
@@ -463,11 +469,14 @@
       "requiredCapability": "verse.access.manage",
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "OPEN_INVITE_SHEET",
-      "payloadShape": {},
-      "embeddedSection": null,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "focusCommandId": "string",
+        "initialSection": "string"
+      },
+      "embeddedSection": "members",
       "priority": 30,
-      "telemetryKey": "command.chat_community.invite",
+      "telemetryKey": "command.channel_hub.invite",
       "badge": null,
       "roleStates": {
         "owner": "emitted-enabled",
@@ -498,23 +507,43 @@
       "capabilityGate": "communication",
       "intentResolves": true,
       "destinationShapes": [
-        "sheet"
+        "embedded"
       ],
       "destinationSheets": [
-        "invite"
+        "commandPanel"
       ],
-      "verseNavLine": 3011,
-      "handlerBodyHash": "d8510449db13a334",
+      "verseNavLine": 3218,
+      "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
-          "component": "InviteSheet",
-          "source": "blocks/features/actionSheetBlock.jsx"
+          "component": "CommandPanelMembersSection",
+          "source": "blocks/features/commandPanelMembersSection.jsx"
         }
       ],
       "destinationHttp": [
         {
+          "method": "GET",
+          "url": "/verses/:x/audit/events"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/members"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/roles"
+        },
+        {
           "method": "POST",
-          "url": "/verses/:x/invites"
+          "url": "/verses/:x/members/:x/moderate"
+        },
+        {
+          "method": "POST",
+          "url": "/verses/:x/members/:x/notes"
+        },
+        {
+          "method": "PUT",
+          "url": "/verses/:x/roles"
         }
       ],
       "panelControlSurface": "form",
@@ -527,7 +556,15 @@
         "busyState": true
       },
       "confirmationToday": {
-        "mechanism": "none",
+        "mechanism": "confirmDestructive",
+        "actions": [
+          "MEMBER_BAN",
+          "MEMBER_KICK",
+          "MEMBER_MUTE",
+          "MEMBER_SET_ROLE",
+          "MEMBER_UNBAN",
+          "ROLE_DELETE"
+        ],
         "prompts": []
       },
       "panelDanger": false,
@@ -535,8 +572,8 @@
       "panelConfirmAction": null,
       "panelExecutable": true,
       "terminalAuthority": {
-        "service": "verseService invite handler",
-        "enforces": "canonical verses.owner_user_id; recent-invite rate cap"
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true
@@ -605,7 +642,7 @@
       "destinationSheets": [
         "requestAccess"
       ],
-      "verseNavLine": 3173,
+      "verseNavLine": 3197,
       "handlerBodyHash": "ac3dbfa18f39e02a",
       "destinationComponents": [
         {
@@ -706,7 +743,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -835,7 +872,7 @@
       "destinationSheets": [
         "designCustomize"
       ],
-      "verseNavLine": 2918,
+      "verseNavLine": 2942,
       "handlerBodyHash": "633691fa82150bb6",
       "destinationComponents": [
         {
@@ -933,7 +970,7 @@
         "direct-api"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3287,
+      "verseNavLine": 3311,
       "handlerBodyHash": "569cdc5fe9fd947c",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -1039,7 +1076,7 @@
         "client-state"
       ],
       "destinationSheets": [],
-      "verseNavLine": 2953,
+      "verseNavLine": 2977,
       "handlerBodyHash": "289792d1372dda14",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -1130,7 +1167,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -1233,7 +1270,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -1367,7 +1404,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -1498,7 +1535,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -1627,7 +1664,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -1725,7 +1762,7 @@
       "destinationSheets": [
         "reportTarget"
       ],
-      "verseNavLine": 3828,
+      "verseNavLine": 3852,
       "handlerBodyHash": "f07503223384fd14",
       "destinationComponents": [
         {
@@ -1827,7 +1864,7 @@
       "destinationSheets": [
         "reportTarget"
       ],
-      "verseNavLine": 3828,
+      "verseNavLine": 3852,
       "handlerBodyHash": "f07503223384fd14",
       "destinationComponents": [
         {
@@ -1929,7 +1966,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -1989,7 +2026,19 @@
         "channelId": "number",
         "channelKey": "string",
         "channelSlug": "string",
-        "chatroomSlug": "string"
+        "chatroomSlug": "string",
+        "room": {
+          "channels": [
+            "object"
+          ],
+          "id": "number",
+          "name": "string",
+          "slug": "string",
+          "status": "string"
+        },
+        "roomId": "number",
+        "roomKey": "string",
+        "roomLabel": "string"
       },
       "embeddedSection": null,
       "priority": 12,
@@ -2024,11 +2073,11 @@
       "capabilityGate": "navigation",
       "intentResolves": true,
       "destinationShapes": [
-        "client-state"
+        "navigate"
       ],
       "destinationSheets": [],
       "verseNavLine": 2813,
-      "handlerBodyHash": "66752cbf72f83a70",
+      "handlerBodyHash": "12043f79486bdaef",
       "destinationComponents": [],
       "destinationHttp": [],
       "panelControlSurface": null,
@@ -2119,7 +2168,7 @@
       "destinationSheets": [
         "pinnedPanel"
       ],
-      "verseNavLine": 3749,
+      "verseNavLine": 3773,
       "handlerBodyHash": "96efafad36a27927",
       "destinationComponents": [
         {
@@ -2307,7 +2356,7 @@
       "destinationSheets": [
         "accessRequests"
       ],
-      "verseNavLine": 3392,
+      "verseNavLine": 3416,
       "handlerBodyHash": "c70bf75cf1278931",
       "destinationComponents": [
         {
@@ -2404,7 +2453,7 @@
       "destinationSheets": [
         "createChannel"
       ],
-      "verseNavLine": 3075,
+      "verseNavLine": 3099,
       "handlerBodyHash": "4db9fcb3b0e5ca85",
       "destinationComponents": [
         {
@@ -2504,7 +2553,7 @@
       "destinationSheets": [
         "createChatroom"
       ],
-      "verseNavLine": 3029,
+      "verseNavLine": 3053,
       "handlerBodyHash": "3f10b2590b1914b6",
       "destinationComponents": [
         {
@@ -2552,7 +2601,7 @@
       "source": "recipe",
       "group": "owner",
       "section": "recipe",
-      "label": "Edit current channel",
+      "label": "Edit channel",
       "description": null,
       "keywords": [
         "edit",
@@ -2611,7 +2660,7 @@
       "destinationSheets": [
         "editChannel"
       ],
-      "verseNavLine": 2983,
+      "verseNavLine": 3007,
       "handlerBodyHash": "43dc00937a9ae93d",
       "destinationComponents": [
         {
@@ -2666,7 +2715,7 @@
       "source": "recipe",
       "group": "owner",
       "section": "recipe",
-      "label": "Edit current room",
+      "label": "Edit room",
       "description": null,
       "keywords": [
         "edit",
@@ -2728,7 +2777,7 @@
       "destinationSheets": [
         "editChatroom"
       ],
-      "verseNavLine": 3052,
+      "verseNavLine": 3076,
       "handlerBodyHash": "8a9c8999782a82fb",
       "destinationComponents": [
         {
@@ -2838,7 +2887,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -2989,7 +3038,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -3140,7 +3189,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -3293,7 +3342,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -3444,7 +3493,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -3595,7 +3644,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -3750,7 +3799,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -3903,7 +3952,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -4056,7 +4105,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -4163,9 +4212,11 @@
       "requiredCapability": "verse.settings.manage",
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "OPEN_OWNER_SETUP",
-      "payloadShape": {},
-      "embeddedSection": null,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "initialSection": "string"
+      },
+      "embeddedSection": "setup",
       "priority": 5,
       "telemetryKey": "command.runtime.setup_pending",
       "badge": "<number>",
@@ -4198,13 +4249,19 @@
       "capabilityGate": "setup",
       "intentResolves": true,
       "destinationShapes": [
-        "focus-inline",
-        "runtime-dispatch"
+        "embedded"
       ],
-      "destinationSheets": [],
-      "verseNavLine": 3246,
-      "handlerBodyHash": "688cc25c385b24c1",
-      "destinationComponents": [],
+      "destinationSheets": [
+        "commandPanel"
+      ],
+      "verseNavLine": 3218,
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelSetupSection",
+          "source": "blocks/features/commandPanelOperationalSections.jsx"
+        }
+      ],
       "destinationHttp": [],
       "panelControlSurface": null,
       "panelControlSection": null,
@@ -4224,8 +4281,8 @@
       "panelConfirmAction": null,
       "panelExecutable": true,
       "terminalAuthority": {
-        "service": "none",
-        "enforces": "none — client-only; the handler now reveals the checklist, scrolls and focuses it, and verifies it is in the document before reporting (Phase 0, H05)"
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true
@@ -4252,9 +4309,11 @@
       "requiredCapability": "verse.settings.manage",
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "OPEN_OWNER_SETUP",
-      "payloadShape": {},
-      "embeddedSection": null,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "initialSection": "string"
+      },
+      "embeddedSection": "setup",
       "priority": 10,
       "telemetryKey": "command.channel_hub.setup_checklist",
       "badge": null,
@@ -4287,13 +4346,19 @@
       "capabilityGate": "setup",
       "intentResolves": true,
       "destinationShapes": [
-        "focus-inline",
-        "runtime-dispatch"
+        "embedded"
       ],
-      "destinationSheets": [],
-      "verseNavLine": 3246,
-      "handlerBodyHash": "688cc25c385b24c1",
-      "destinationComponents": [],
+      "destinationSheets": [
+        "commandPanel"
+      ],
+      "verseNavLine": 3218,
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelSetupSection",
+          "source": "blocks/features/commandPanelOperationalSections.jsx"
+        }
+      ],
       "destinationHttp": [],
       "panelControlSurface": null,
       "panelControlSection": null,
@@ -4313,8 +4378,8 @@
       "panelConfirmAction": null,
       "panelExecutable": true,
       "terminalAuthority": {
-        "service": "none",
-        "enforces": "none — client-only; the handler now reveals the checklist, scrolls and focuses it, and verifies it is in the document before reporting (Phase 0, H05)"
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true
@@ -4383,7 +4448,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -4480,7 +4545,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -4573,7 +4638,7 @@
         "navigate"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3378,
+      "verseNavLine": 3402,
       "handlerBodyHash": "2ee2b6230cf504df",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -4669,7 +4734,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3652,
+      "verseNavLine": 3676,
       "handlerBodyHash": "3046810e3eaa1bf7",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -4760,7 +4825,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3652,
+      "verseNavLine": 3676,
       "handlerBodyHash": "3046810e3eaa1bf7",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -4854,7 +4919,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3652,
+      "verseNavLine": 3676,
       "handlerBodyHash": "3046810e3eaa1bf7",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -4946,7 +5011,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3652,
+      "verseNavLine": 3676,
       "handlerBodyHash": "3046810e3eaa1bf7",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -5037,7 +5102,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3652,
+      "verseNavLine": 3676,
       "handlerBodyHash": "3046810e3eaa1bf7",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -5130,7 +5195,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3652,
+      "verseNavLine": 3676,
       "handlerBodyHash": "3046810e3eaa1bf7",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -5221,7 +5286,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3652,
+      "verseNavLine": 3676,
       "handlerBodyHash": "3046810e3eaa1bf7",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -5313,7 +5378,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3652,
+      "verseNavLine": 3676,
       "handlerBodyHash": "3046810e3eaa1bf7",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -5400,7 +5465,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3342,
+      "verseNavLine": 3366,
       "handlerBodyHash": "f0aa822a4d5fbc61",
       "destinationComponents": [
         {
@@ -5505,7 +5570,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -5656,7 +5721,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -5807,7 +5872,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -5960,7 +6025,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -6111,7 +6176,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -6262,7 +6327,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -6417,7 +6482,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -6570,7 +6635,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -6723,7 +6788,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -6830,9 +6895,11 @@
       "requiredCapability": "verse.settings.manage",
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "OPEN_OWNER_SETUP",
-      "payloadShape": {},
-      "embeddedSection": null,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "initialSection": "string"
+      },
+      "embeddedSection": "setup",
       "priority": 5,
       "telemetryKey": "command.runtime.setup_pending",
       "badge": "<number>",
@@ -6865,13 +6932,19 @@
       "capabilityGate": "setup",
       "intentResolves": true,
       "destinationShapes": [
-        "focus-inline",
-        "runtime-dispatch"
+        "embedded"
       ],
-      "destinationSheets": [],
-      "verseNavLine": 3246,
-      "handlerBodyHash": "688cc25c385b24c1",
-      "destinationComponents": [],
+      "destinationSheets": [
+        "commandPanel"
+      ],
+      "verseNavLine": 3218,
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelSetupSection",
+          "source": "blocks/features/commandPanelOperationalSections.jsx"
+        }
+      ],
       "destinationHttp": [],
       "panelControlSurface": null,
       "panelControlSection": null,
@@ -6891,8 +6964,8 @@
       "panelConfirmAction": null,
       "panelExecutable": true,
       "terminalAuthority": {
-        "service": "none",
-        "enforces": "none — client-only; the handler now reveals the checklist, scrolls and focuses it, and verifies it is in the document before reporting (Phase 0, H05)"
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true
@@ -6957,7 +7030,7 @@
         "navigate"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3378,
+      "verseNavLine": 3402,
       "handlerBodyHash": "2ee2b6230cf504df",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -7047,7 +7120,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3342,
+      "verseNavLine": 3366,
       "handlerBodyHash": "f0aa822a4d5fbc61",
       "destinationComponents": [
         {
@@ -7153,7 +7226,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3674,
+      "verseNavLine": 3698,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -7247,7 +7320,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3674,
+      "verseNavLine": 3698,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -7341,7 +7414,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3674,
+      "verseNavLine": 3698,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -7432,7 +7505,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3674,
+      "verseNavLine": 3698,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -7522,7 +7595,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3674,
+      "verseNavLine": 3698,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -7613,7 +7686,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3674,
+      "verseNavLine": 3698,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -7705,7 +7778,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3674,
+      "verseNavLine": 3698,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -7796,7 +7869,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3674,
+      "verseNavLine": 3698,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -7887,7 +7960,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3674,
+      "verseNavLine": 3698,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -7979,7 +8052,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3674,
+      "verseNavLine": 3698,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -8071,7 +8144,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3674,
+      "verseNavLine": 3698,
       "handlerBodyHash": "605f9c027cbbe085",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -8164,7 +8237,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -8298,7 +8371,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -8429,7 +8502,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -8560,7 +8633,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -8711,7 +8784,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -8862,7 +8935,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -9015,7 +9088,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -9166,7 +9239,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -9317,7 +9390,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -9472,7 +9545,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -9625,7 +9698,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -9778,7 +9851,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -9885,9 +9958,11 @@
       "requiredCapability": "verse.settings.manage",
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "OPEN_OWNER_SETUP",
-      "payloadShape": {},
-      "embeddedSection": null,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "initialSection": "string"
+      },
+      "embeddedSection": "setup",
       "priority": 5,
       "telemetryKey": "command.runtime.setup_pending",
       "badge": "<number>",
@@ -9920,13 +9995,19 @@
       "capabilityGate": "setup",
       "intentResolves": true,
       "destinationShapes": [
-        "focus-inline",
-        "runtime-dispatch"
+        "embedded"
       ],
-      "destinationSheets": [],
-      "verseNavLine": 3246,
-      "handlerBodyHash": "688cc25c385b24c1",
-      "destinationComponents": [],
+      "destinationSheets": [
+        "commandPanel"
+      ],
+      "verseNavLine": 3218,
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelSetupSection",
+          "source": "blocks/features/commandPanelOperationalSections.jsx"
+        }
+      ],
       "destinationHttp": [],
       "panelControlSurface": null,
       "panelControlSection": null,
@@ -9946,8 +10027,8 @@
       "panelConfirmAction": null,
       "panelExecutable": true,
       "terminalAuthority": {
-        "service": "none",
-        "enforces": "none — client-only; the handler now reveals the checklist, scrolls and focuses it, and verifies it is in the document before reporting (Phase 0, H05)"
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true
@@ -10012,7 +10093,7 @@
         "navigate"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3378,
+      "verseNavLine": 3402,
       "handlerBodyHash": "2ee2b6230cf504df",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -10104,7 +10185,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -10201,7 +10282,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3342,
+      "verseNavLine": 3366,
       "handlerBodyHash": "f0aa822a4d5fbc61",
       "destinationComponents": [
         {
@@ -10306,7 +10387,7 @@
       "destinationSheets": [
         "invite"
       ],
-      "verseNavLine": 3011,
+      "verseNavLine": 3035,
       "handlerBodyHash": "d8510449db13a334",
       "destinationComponents": [
         {
@@ -10408,7 +10489,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -10537,7 +10618,7 @@
       "destinationSheets": [
         "designCustomize"
       ],
-      "verseNavLine": 2918,
+      "verseNavLine": 2942,
       "handlerBodyHash": "633691fa82150bb6",
       "destinationComponents": [
         {
@@ -10635,7 +10716,7 @@
         "direct-api"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3287,
+      "verseNavLine": 3311,
       "handlerBodyHash": "569cdc5fe9fd947c",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -10727,7 +10808,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -10826,7 +10907,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3541,
+      "verseNavLine": 3565,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -10915,7 +10996,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3541,
+      "verseNavLine": 3565,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -11004,7 +11085,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3541,
+      "verseNavLine": 3565,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -11093,7 +11174,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3541,
+      "verseNavLine": 3565,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -11184,7 +11265,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3541,
+      "verseNavLine": 3565,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -11274,7 +11355,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3541,
+      "verseNavLine": 3565,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -11364,7 +11445,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3541,
+      "verseNavLine": 3565,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -11457,7 +11538,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -11591,7 +11672,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -11722,7 +11803,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -11853,7 +11934,7 @@
       "destinationSheets": [
         "reportTarget"
       ],
-      "verseNavLine": 3828,
+      "verseNavLine": 3852,
       "handlerBodyHash": "f07503223384fd14",
       "destinationComponents": [
         {
@@ -11956,7 +12037,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -12107,7 +12188,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -12258,7 +12339,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -12411,7 +12492,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -12562,7 +12643,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -12713,7 +12794,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -12868,7 +12949,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -13021,7 +13102,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -13174,7 +13255,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -13281,9 +13362,11 @@
       "requiredCapability": "verse.settings.manage",
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "OPEN_OWNER_SETUP",
-      "payloadShape": {},
-      "embeddedSection": null,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "initialSection": "string"
+      },
+      "embeddedSection": "setup",
       "priority": 5,
       "telemetryKey": "command.runtime.setup_pending",
       "badge": "<number>",
@@ -13316,13 +13399,19 @@
       "capabilityGate": "setup",
       "intentResolves": true,
       "destinationShapes": [
-        "focus-inline",
-        "runtime-dispatch"
+        "embedded"
       ],
-      "destinationSheets": [],
-      "verseNavLine": 3246,
-      "handlerBodyHash": "688cc25c385b24c1",
-      "destinationComponents": [],
+      "destinationSheets": [
+        "commandPanel"
+      ],
+      "verseNavLine": 3218,
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelSetupSection",
+          "source": "blocks/features/commandPanelOperationalSections.jsx"
+        }
+      ],
       "destinationHttp": [],
       "panelControlSurface": null,
       "panelControlSection": null,
@@ -13342,8 +13431,8 @@
       "panelConfirmAction": null,
       "panelExecutable": true,
       "terminalAuthority": {
-        "service": "none",
-        "enforces": "none — client-only; the handler now reveals the checklist, scrolls and focuses it, and verifies it is in the document before reporting (Phase 0, H05)"
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true
@@ -13371,9 +13460,11 @@
       "requiredCapability": "verse.settings.manage",
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "OPEN_OWNER_SETUP",
-      "payloadShape": {},
-      "embeddedSection": null,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "initialSection": "string"
+      },
+      "embeddedSection": "setup",
       "priority": 10,
       "telemetryKey": "command.hearth.setup_checklist",
       "badge": null,
@@ -13406,13 +13497,19 @@
       "capabilityGate": "setup",
       "intentResolves": true,
       "destinationShapes": [
-        "focus-inline",
-        "runtime-dispatch"
+        "embedded"
       ],
-      "destinationSheets": [],
-      "verseNavLine": 3246,
-      "handlerBodyHash": "688cc25c385b24c1",
-      "destinationComponents": [],
+      "destinationSheets": [
+        "commandPanel"
+      ],
+      "verseNavLine": 3218,
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelSetupSection",
+          "source": "blocks/features/commandPanelOperationalSections.jsx"
+        }
+      ],
       "destinationHttp": [],
       "panelControlSurface": null,
       "panelControlSection": null,
@@ -13432,8 +13529,8 @@
       "panelConfirmAction": null,
       "panelExecutable": true,
       "terminalAuthority": {
-        "service": "none",
-        "enforces": "none — client-only; the handler now reveals the checklist, scrolls and focuses it, and verifies it is in the document before reporting (Phase 0, H05)"
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true
@@ -13502,7 +13599,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -13595,7 +13692,7 @@
         "navigate"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3378,
+      "verseNavLine": 3402,
       "handlerBodyHash": "2ee2b6230cf504df",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -13687,7 +13784,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -13784,7 +13881,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3342,
+      "verseNavLine": 3366,
       "handlerBodyHash": "f0aa822a4d5fbc61",
       "destinationComponents": [
         {
@@ -13889,7 +13986,7 @@
       "destinationSheets": [
         "invite"
       ],
-      "verseNavLine": 3011,
+      "verseNavLine": 3035,
       "handlerBodyHash": "d8510449db13a334",
       "destinationComponents": [
         {
@@ -13991,7 +14088,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -14120,7 +14217,7 @@
       "destinationSheets": [
         "designCustomize"
       ],
-      "verseNavLine": 2918,
+      "verseNavLine": 2942,
       "handlerBodyHash": "633691fa82150bb6",
       "destinationComponents": [
         {
@@ -14218,7 +14315,7 @@
         "direct-api"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3287,
+      "verseNavLine": 3311,
       "handlerBodyHash": "569cdc5fe9fd947c",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -14310,7 +14407,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -14413,7 +14510,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -14547,7 +14644,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -14678,7 +14775,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -14809,7 +14906,7 @@
       "destinationSheets": [
         "reportTarget"
       ],
-      "verseNavLine": 3828,
+      "verseNavLine": 3852,
       "handlerBodyHash": "f07503223384fd14",
       "destinationComponents": [
         {
@@ -14911,7 +15008,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3541,
+      "verseNavLine": 3565,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -14999,7 +15096,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3541,
+      "verseNavLine": 3565,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -15089,7 +15186,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3541,
+      "verseNavLine": 3565,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -15179,7 +15276,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3541,
+      "verseNavLine": 3565,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -15268,7 +15365,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3541,
+      "verseNavLine": 3565,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -15355,7 +15452,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3541,
+      "verseNavLine": 3565,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -15445,7 +15542,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3541,
+      "verseNavLine": 3565,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -15534,7 +15631,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3541,
+      "verseNavLine": 3565,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -15622,7 +15719,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3541,
+      "verseNavLine": 3565,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -15710,7 +15807,7 @@
         "focus-inline"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3541,
+      "verseNavLine": 3565,
       "handlerBodyHash": "55facb9525434e1e",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -15800,7 +15897,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -15951,7 +16048,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -16102,7 +16199,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -16255,7 +16352,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -16406,7 +16503,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -16557,7 +16654,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -16712,7 +16809,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -16865,7 +16962,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -17018,7 +17115,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -17125,9 +17222,11 @@
       "requiredCapability": "verse.settings.manage",
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "OPEN_OWNER_SETUP",
-      "payloadShape": {},
-      "embeddedSection": null,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "initialSection": "string"
+      },
+      "embeddedSection": "setup",
       "priority": 5,
       "telemetryKey": "command.runtime.setup_pending",
       "badge": "<number>",
@@ -17160,13 +17259,19 @@
       "capabilityGate": "setup",
       "intentResolves": true,
       "destinationShapes": [
-        "focus-inline",
-        "runtime-dispatch"
+        "embedded"
       ],
-      "destinationSheets": [],
-      "verseNavLine": 3246,
-      "handlerBodyHash": "688cc25c385b24c1",
-      "destinationComponents": [],
+      "destinationSheets": [
+        "commandPanel"
+      ],
+      "verseNavLine": 3218,
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelSetupSection",
+          "source": "blocks/features/commandPanelOperationalSections.jsx"
+        }
+      ],
       "destinationHttp": [],
       "panelControlSurface": null,
       "panelControlSection": null,
@@ -17186,8 +17291,8 @@
       "panelConfirmAction": null,
       "panelExecutable": true,
       "terminalAuthority": {
-        "service": "none",
-        "enforces": "none — client-only; the handler now reveals the checklist, scrolls and focuses it, and verifies it is in the document before reporting (Phase 0, H05)"
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true
@@ -17215,9 +17320,11 @@
       "requiredCapability": "verse.settings.manage",
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "OPEN_OWNER_SETUP",
-      "payloadShape": {},
-      "embeddedSection": null,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "initialSection": "string"
+      },
+      "embeddedSection": "setup",
       "priority": 10,
       "telemetryKey": "command.open_hours.setup_checklist",
       "badge": null,
@@ -17250,13 +17357,19 @@
       "capabilityGate": "setup",
       "intentResolves": true,
       "destinationShapes": [
-        "focus-inline",
-        "runtime-dispatch"
+        "embedded"
       ],
-      "destinationSheets": [],
-      "verseNavLine": 3246,
-      "handlerBodyHash": "688cc25c385b24c1",
-      "destinationComponents": [],
+      "destinationSheets": [
+        "commandPanel"
+      ],
+      "verseNavLine": 3218,
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelSetupSection",
+          "source": "blocks/features/commandPanelOperationalSections.jsx"
+        }
+      ],
       "destinationHttp": [],
       "panelControlSurface": null,
       "panelControlSection": null,
@@ -17276,8 +17389,8 @@
       "panelConfirmAction": null,
       "panelExecutable": true,
       "terminalAuthority": {
-        "service": "none",
-        "enforces": "none — client-only; the handler now reveals the checklist, scrolls and focuses it, and verifies it is in the document before reporting (Phase 0, H05)"
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true
@@ -17347,7 +17460,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -17440,7 +17553,7 @@
         "navigate"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3378,
+      "verseNavLine": 3402,
       "handlerBodyHash": "2ee2b6230cf504df",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -17530,7 +17643,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3342,
+      "verseNavLine": 3366,
       "handlerBodyHash": "f0aa822a4d5fbc61",
       "destinationComponents": [
         {
@@ -17648,7 +17761,7 @@
         "client-state"
       ],
       "destinationSheets": [],
-      "verseNavLine": 2953,
+      "verseNavLine": 2977,
       "handlerBodyHash": "289792d1372dda14",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -17743,7 +17856,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3599,
+      "verseNavLine": 3623,
       "handlerBodyHash": "e77ceb17a960d789",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -17837,7 +17950,7 @@
       "destinationSheets": [
         "designCustomize"
       ],
-      "verseNavLine": 2918,
+      "verseNavLine": 2942,
       "handlerBodyHash": "633691fa82150bb6",
       "destinationComponents": [
         {
@@ -17940,7 +18053,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3599,
+      "verseNavLine": 3623,
       "handlerBodyHash": "e77ceb17a960d789",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -18032,7 +18145,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3599,
+      "verseNavLine": 3623,
       "handlerBodyHash": "e77ceb17a960d789",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -18127,7 +18240,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3599,
+      "verseNavLine": 3623,
       "handlerBodyHash": "e77ceb17a960d789",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -18219,7 +18332,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3599,
+      "verseNavLine": 3623,
       "handlerBodyHash": "e77ceb17a960d789",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -18314,7 +18427,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3599,
+      "verseNavLine": 3623,
       "handlerBodyHash": "e77ceb17a960d789",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -18407,7 +18520,7 @@
       "destinationSheets": [
         "reportTarget"
       ],
-      "verseNavLine": 3828,
+      "verseNavLine": 3852,
       "handlerBodyHash": "f07503223384fd14",
       "destinationComponents": [
         {
@@ -18509,7 +18622,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3599,
+      "verseNavLine": 3623,
       "handlerBodyHash": "e77ceb17a960d789",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -18602,7 +18715,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -18700,7 +18813,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3599,
+      "verseNavLine": 3623,
       "handlerBodyHash": "e77ceb17a960d789",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -18793,7 +18906,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -18944,7 +19057,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -19095,7 +19208,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -19248,7 +19361,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -19399,7 +19512,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -19550,7 +19663,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -19705,7 +19818,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -19858,7 +19971,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -20011,7 +20124,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -20118,9 +20231,11 @@
       "requiredCapability": "verse.settings.manage",
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "OPEN_OWNER_SETUP",
-      "payloadShape": {},
-      "embeddedSection": null,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "initialSection": "string"
+      },
+      "embeddedSection": "setup",
       "priority": 5,
       "telemetryKey": "command.runtime.setup_pending",
       "badge": "<number>",
@@ -20153,13 +20268,19 @@
       "capabilityGate": "setup",
       "intentResolves": true,
       "destinationShapes": [
-        "focus-inline",
-        "runtime-dispatch"
+        "embedded"
       ],
-      "destinationSheets": [],
-      "verseNavLine": 3246,
-      "handlerBodyHash": "688cc25c385b24c1",
-      "destinationComponents": [],
+      "destinationSheets": [
+        "commandPanel"
+      ],
+      "verseNavLine": 3218,
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelSetupSection",
+          "source": "blocks/features/commandPanelOperationalSections.jsx"
+        }
+      ],
       "destinationHttp": [],
       "panelControlSurface": null,
       "panelControlSection": null,
@@ -20179,8 +20300,8 @@
       "panelConfirmAction": null,
       "panelExecutable": true,
       "terminalAuthority": {
-        "service": "none",
-        "enforces": "none — client-only; the handler now reveals the checklist, scrolls and focuses it, and verifies it is in the document before reporting (Phase 0, H05)"
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true
@@ -20245,7 +20366,7 @@
         "navigate"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3378,
+      "verseNavLine": 3402,
       "handlerBodyHash": "2ee2b6230cf504df",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -20335,7 +20456,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3342,
+      "verseNavLine": 3366,
       "handlerBodyHash": "f0aa822a4d5fbc61",
       "destinationComponents": [
         {
@@ -20453,7 +20574,7 @@
         "client-state"
       ],
       "destinationSheets": [],
-      "verseNavLine": 2953,
+      "verseNavLine": 2977,
       "handlerBodyHash": "289792d1372dda14",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -20546,7 +20667,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -20697,7 +20818,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -20848,7 +20969,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -21001,7 +21122,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -21152,7 +21273,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -21303,7 +21424,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -21458,7 +21579,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -21611,7 +21732,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -21764,7 +21885,7 @@
       "destinationSheets": [
         "commandPanel"
       ],
-      "verseNavLine": 3194,
+      "verseNavLine": 3218,
       "handlerBodyHash": "edfb6d6c3198855c",
       "destinationComponents": [
         {
@@ -21871,9 +21992,11 @@
       "requiredCapability": "verse.settings.manage",
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "OPEN_OWNER_SETUP",
-      "payloadShape": {},
-      "embeddedSection": null,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "initialSection": "string"
+      },
+      "embeddedSection": "setup",
       "priority": 5,
       "telemetryKey": "command.runtime.setup_pending",
       "badge": "<number>",
@@ -21906,13 +22029,19 @@
       "capabilityGate": "setup",
       "intentResolves": true,
       "destinationShapes": [
-        "focus-inline",
-        "runtime-dispatch"
+        "embedded"
       ],
-      "destinationSheets": [],
-      "verseNavLine": 3246,
-      "handlerBodyHash": "688cc25c385b24c1",
-      "destinationComponents": [],
+      "destinationSheets": [
+        "commandPanel"
+      ],
+      "verseNavLine": 3218,
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelSetupSection",
+          "source": "blocks/features/commandPanelOperationalSections.jsx"
+        }
+      ],
       "destinationHttp": [],
       "panelControlSurface": null,
       "panelControlSection": null,
@@ -21932,8 +22061,8 @@
       "panelConfirmAction": null,
       "panelExecutable": true,
       "terminalAuthority": {
-        "service": "none",
-        "enforces": "none — client-only; the handler now reveals the checklist, scrolls and focuses it, and verifies it is in the document before reporting (Phase 0, H05)"
+        "service": "client-only",
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true
@@ -22007,7 +22136,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3624,
+      "verseNavLine": 3648,
       "handlerBodyHash": "bb5bb9d4c31f40d9",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -22104,7 +22233,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3624,
+      "verseNavLine": 3648,
       "handlerBodyHash": "bb5bb9d4c31f40d9",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -22200,7 +22329,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3624,
+      "verseNavLine": 3648,
       "handlerBodyHash": "bb5bb9d4c31f40d9",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -22292,7 +22421,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3624,
+      "verseNavLine": 3648,
       "handlerBodyHash": "bb5bb9d4c31f40d9",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -22387,7 +22516,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3624,
+      "verseNavLine": 3648,
       "handlerBodyHash": "bb5bb9d4c31f40d9",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -22482,7 +22611,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3624,
+      "verseNavLine": 3648,
       "handlerBodyHash": "bb5bb9d4c31f40d9",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -22579,7 +22708,7 @@
         "runtime-dispatch"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3624,
+      "verseNavLine": 3648,
       "handlerBodyHash": "bb5bb9d4c31f40d9",
       "destinationComponents": [],
       "destinationHttp": [],
@@ -22669,7 +22798,7 @@
         "navigate"
       ],
       "destinationSheets": [],
-      "verseNavLine": 3378,
+      "verseNavLine": 3402,
       "handlerBodyHash": "2ee2b6230cf504df",
       "destinationComponents": [],
       "destinationHttp": [],

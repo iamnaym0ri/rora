@@ -1188,6 +1188,16 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
           // walks the declared path out of a bag it already holds.
           optionSources: [
             { key: 'rooms', label: 'Room', from: 'verseRooms', valuePath: 'id', labelPath: 'name', emptyReason: 'This Verse has no rooms yet.' },
+            {
+              key: 'channels',
+              label: 'Channel',
+              from: 'verseRooms',
+              childrenPath: 'channels',
+              parentLabelPath: 'name',
+              valuePath: 'id',
+              labelPath: 'name',
+              emptyReason: 'This Verse has no channels yet.',
+            },
             { key: 'pins', label: 'Pin', from: 'recipeState', path: 'pins', valuePath: 'id', labelPath: 'title', emptyReason: 'Nothing pinned in this channel yet.' },
             { key: 'access-requests', label: 'Request', from: 'recipeState', path: 'access_requests', valuePath: 'id', labelPath: 'note', emptyReason: 'No access requests yet.' },
             AUDIT_HISTORY_SOURCE,
@@ -1257,12 +1267,15 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
                     seedFrom: 'command.payload.room.id',
                     matchOn: 'id',
                     fallbackFrom: 'route.activeRoomId',
+                    selectable: true,
+                    selectLabel: 'Room to edit',
+                    placeholder: 'Choose a room',
                     summary: 'Editing {label}',
-                    missing: 'No room selected.',
+                    missing: 'Choose the room you want to edit.',
                   },
                   fields: [
-                    { key: 'name', type: 'text', label: 'Name', maxLength: 40, required: true, seedFrom: 'command.payload.room.name' },
-                    { key: 'topic', type: 'text', label: 'Topic', maxLength: 200, seedFrom: 'command.payload.room.topic' },
+                    { key: 'name', type: 'text', label: 'Room name', maxLength: 40, required: true, seedFrom: 'subject.name' },
+                    { key: 'topic', type: 'text', label: 'Topic', maxLength: 200, seedFrom: 'subject.topic' },
                   ],
                   submit: {
                     via: 'request',
@@ -1296,8 +1309,11 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
                     seedFrom: 'command.payload.chatroomSlug',
                     matchOn: 'name',
                     fallbackFrom: 'route.activeRoomId',
+                    selectable: true,
+                    selectLabel: 'Room',
+                    placeholder: 'Choose a room',
                     summary: 'In room: {label}',
-                    missing: 'Pick a room first — channels live inside rooms.',
+                    missing: 'Choose where the new channel should live.',
                   },
                   fields: [
                     { key: 'name', type: 'text', label: 'Name', maxLength: 40, placeholder: 'general', autoFocus: true, seedFrom: 'command.payload.seed.name' },
@@ -1367,12 +1383,23 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
                   kind: 'form',
                   submitLabel: 'Save',
                   busyLabel: 'Saving…',
+                  subject: {
+                    source: 'channels',
+                    seedFrom: 'command.payload.channel.id',
+                    matchOn: 'id',
+                    fallbackFrom: 'route.activeChannelId',
+                    selectable: true,
+                    selectLabel: 'Channel to edit',
+                    placeholder: 'Choose a channel',
+                    summary: 'Editing #{label}',
+                    missing: 'Choose the channel you want to edit.',
+                  },
                   fields: [
-                    { key: 'name', type: 'text', label: 'Name', maxLength: 40, seedFrom: 'command.payload.channel.name' },
-                    { key: 'topic', type: 'text', label: 'Topic', maxLength: 200, nullWhenEmpty: true, seedFrom: 'command.payload.channel.topic' },
+                    { key: 'name', type: 'text', label: 'Channel name', maxLength: 40, required: true, seedFrom: 'subject.name' },
+                    { key: 'topic', type: 'text', label: 'Topic', maxLength: 200, nullWhenEmpty: true, seedFrom: 'subject.topic' },
                     {
                       key: 'writePolicy', type: 'choice', label: 'Who can post', default: 'members',
-                      seedFrom: 'command.payload.channel.write_policy',
+                      seedFrom: 'subject.write_policy',
                       options: [
                         { value: 'members', label: 'members' },
                         { value: 'mod', label: 'mods only' },
@@ -1381,7 +1408,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
                     },
                     {
                       key: 'readPolicy', type: 'choice', label: 'Who can read', default: 'members',
-                      seedFrom: 'command.payload.channel.read_policy',
+                      seedFrom: 'subject.read_policy',
                       options: [
                         { value: 'members', label: 'members' },
                         { value: 'mod', label: 'mods only' },
@@ -1390,7 +1417,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
                     },
                     {
                       key: 'postingMode', type: 'choice', label: 'Posting mode', default: 'free',
-                      seedFrom: 'command.payload.channel.posting_mode',
+                      seedFrom: 'subject.posting_mode',
                       options: [
                         { value: 'free', label: 'free' },
                         { value: 'announcements', label: 'announcements' },
@@ -1400,8 +1427,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
                   submit: {
                     via: 'request',
                     method: 'PATCH',
-                    endpoint: '/verses/{verseId}/channels/{channelId}',
-                    pathParams: { channelId: { seedFrom: 'command.payload.channel.id' } },
+                    endpoint: '/verses/{verseId}/channels/{subjectId}',
                     body: {
                       name: { field: 'name' },
                       topic: { field: 'topic' },
@@ -1420,8 +1446,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
                     submit: {
                       via: 'request',
                       method: 'DELETE',
-                      endpoint: '/verses/{verseId}/channels/{channelId}',
-                      pathParams: { channelId: { seedFrom: 'command.payload.channel.id' } },
+                      endpoint: '/verses/{verseId}/channels/{subjectId}',
                       fallbackErrorMessage: 'Failed to archive channel',
                     },
                   }],
@@ -1696,7 +1721,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
           // sliced by. Declared HERE, beside countableEntities and
           // healthSignals, for the same reason those are: the telemetry service
           // derives its whole vocabulary from this catalog and never branches on
-          // a recipe. Six recipes declare none and get `not_applicable`.
+          // a recipe. Six recipes declare none, so no breakdown surface exists.
           //
           // `appliesTo` is PER METRIC rather than uniform, and the reason is not
           // cost — it is that a uniform coordinate makes most rows false in a

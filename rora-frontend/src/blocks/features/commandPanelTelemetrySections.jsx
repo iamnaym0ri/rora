@@ -17,43 +17,34 @@
 // strictly worse than mounting the components that already do it. So the sheet
 // is deleted and the components move into the body unchanged.
 //
-// The absence rule travels with them: a recipe with no channel dimension has no
-// per-channel numbers, and that is rendered as an absence, never as a zero.
+// The structural rule travels with them: a recipe with no declared dimension
+// has no corresponding breakdown surface. A declared dimension with no values
+// may render an empty state inside that real surface; an undeclared concept is
+// omitted instead of being explained to the user.
 import { useMemo, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import { VERSE_CAPABILITY, can } from "../../commands/verseAuthority.js";
-import { OPERATIONAL_TELEMETRY_WINDOWS } from "../../commands/operationalTelemetry.js";
 import { useOperationalTelemetry } from "../../commands/useOperationalTelemetry.js";
 import {
   HistoryPresence,
   TelemetryAvailabilityState,
   TelemetryReadState,
   TelemetryValue,
-  telemetryEnvelopeState,
 } from "./commandPanelTelemetry.jsx";
 import { HealthDiagnostics } from "./commandPanelDiagnostics.jsx";
 import { CommandPanelServicesForSection } from "./commandPanelServices.jsx";
-
-function WindowPicker({ value, onChange, onReload, label }) {
-  return (
-    <div className="v-command-panel-insights-controls" data-role={`${label}-controls`}>
-      <label className="v-command-panel-insights-note">
-        <span>Show</span>
-        <select value={value} onChange={(event) => onChange(event.target.value)} data-role={`${label}-window`}>
-          {OPERATIONAL_TELEMETRY_WINDOWS.map((option) => <option key={option} value={option}>{option}</option>)}
-        </select>
-      </label>
-      <button type="button" className="v-command-panel-insights-retry" onClick={onReload}>Refresh</button>
-    </div>
-  );
-}
+import {
+  declaredMetricBreakdowns,
+  metricGridStyle,
+  visibleMetricRows,
+} from "./commandPanelMetricGrid.js";
+import CommandPanelWindowPicker from "./commandPanelWindowPicker.jsx";
 
 /**
- * Analytics. Both halves of what `verseStats` showed — the Verse's own current
- * gauges, and the per-channel breakdown — in one section rather than two
- * openings of one sheet. Nothing is added: the sheet rendered whichever half
- * the opening command asked for, and an embedded section has no opener to ask.
+ * Analytics. The Verse's own current gauges and every contract-declared
+ * breakdown live in one section. No recipe vocabulary is embedded here: a
+ * dimension, its label, its values, and its rows all travel in the response.
  */
 export function CommandPanelAnalyticsSection() {
   const { verseId, verseActor } = useVerse();
@@ -76,11 +67,11 @@ export function CommandPanelAnalyticsSection() {
   // Mixing them is how "42 messages" ends up beside seven smaller numbers with
   // nothing saying how they relate.
   const rows = useMemo(() => currentRows.filter((row) => row?.sliced !== true), [currentRows]);
+  const visibleRows = useMemo(() => visibleMetricRows(rows), [rows]);
   const dimensions = Array.isArray(telemetryState.telemetry?.dimensions) ? telemetryState.telemetry.dimensions : [];
-  const channelDimension = dimensions.find((dimension) => dimension.key === "channel") || null;
-  const slicedRows = useMemo(
-    () => currentRows.filter((row) => row?.sliced === true && row?.coordinate?.kind === "channel"),
-    [currentRows],
+  const dimensionSections = useMemo(
+    () => declaredMetricBreakdowns(dimensions, currentRows),
+    [currentRows, dimensions],
   );
 
   if (!allowed) {
@@ -95,10 +86,7 @@ export function CommandPanelAnalyticsSection() {
 
   return (
     <div className="v-command-panel-insights" data-role="command-panel-analytics">
-      <WindowPicker value={window} onChange={setWindow} onReload={telemetryState.reload} label="analytics" />
-      <div className="v-command-panel-insights-note">
-        Values below are current gauges. The selector scopes retained-history presence; it does not turn gauges into window totals.
-      </div>
+      <CommandPanelWindowPicker value={window} onChange={setWindow} onReload={telemetryState.reload} label="analytics" />
 
       {telemetryState.status !== "ready" ? (
         <TelemetryReadState status={telemetryState.status} error={telemetryState.error} onRetry={telemetryState.reload} label="these numbers" />
@@ -106,60 +94,76 @@ export function CommandPanelAnalyticsSection() {
         <TelemetryAvailabilityState telemetry={telemetryState.telemetry} onRetry={telemetryState.reload} label="these numbers" />
       ) : (
         <>
-          <div className="v-command-panel-insights-metrics" data-role="verse-stats-list">
-            {rows.map((row) => {
-              const envelope = row?.values?.value;
-              if (telemetryEnvelopeState(envelope) === "not_applicable") return null;
-              return (
+          <section className="v-command-panel-analytics-block" data-role="analytics-totals">
+            <div className="v-command-panel-insights-subhead">Verse totals</div>
+            <div className="v-command-panel-insights-note">
+              Values below are current gauges. The history window scopes retained-history presence; it does not turn gauges into window totals.
+            </div>
+            <div
+              className="v-command-panel-insights-metrics"
+              data-role="verse-stats-list"
+              style={metricGridStyle(visibleRows.length)}
+            >
+              {visibleRows.map((row) => (
                 <div key={row.metricKey} className="v-command-panel-insights-metric" data-role="verse-stats-row" data-key={row.metricKey}>
-                  <strong>{row.label}</strong>
-                  <TelemetryValue envelope={envelope} kind={row.kind} />
+                  <TelemetryValue envelope={row?.values?.value} kind={row.kind} />
+                  <span className="v-command-panel-insights-metric-label">{row.label}</span>
                 </div>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          </section>
 
-          <div className="v-command-panel-insights-subhead">Broken down by channel</div>
-          {!channelDimension ? (
-            // NOT ZERO. A recipe with no channels has no channel numbers, and
-            // rendering "0" per channel would be the absence-as-a-number defect
-            // Phase 4 spent a phase removing.
-            <div className="v-command-panel-insights-note" data-role="channel-stats-not-applicable">
-              This recipe has no channels, so there is nothing to slice by channel. That is not a count of zero.
-            </div>
-          ) : slicedRows.length === 0 ? (
-            <div className="v-command-panel-insights-note" data-role="channel-stats-empty">
-              No per-channel values have been recorded yet.
-            </div>
-          ) : (
-            <>
-              <div className="v-command-panel-insights-note" data-role="channel-stats-scope">
-                Current gauges, broken down by {channelDimension.label.toLowerCase()}. Slices include an explicit
-                “Not in a channel” share, so they add up to the Verse total above.
+          {dimensionSections.map(({ dimension, rows: breakdownRows }) => (
+            <section
+              key={dimension.key}
+              className="v-command-panel-analytics-block"
+              data-role="analytics-metric-breakdown"
+              data-dimension={dimension.key}
+            >
+              <div className="v-command-panel-insights-subhead">
+                Broken down by {dimension.label.toLowerCase()}
               </div>
-              <div className="v-command-panel-insights-metrics" data-role="channel-stats-list">
-                {slicedRows.map((row) => (
-                  <div
-                    key={`${row.metricKey}:${row.coordinate.key}`}
-                    className="v-command-panel-insights-metric"
-                    data-role="channel-stats-row"
-                    data-key={row.metricKey}
-                    data-coordinate={row.coordinate.key}
-                  >
-                    {/* The label travels in the response. A lookup here would be
-                        a recipe branch inside a shared surface. */}
-                    <strong>{channelDimension.values?.[row.coordinate.key] || row.coordinate.key}</strong>
-                    <span className="v-command-panel-insights-note">{row.label}</span>
-                    <TelemetryValue envelope={row?.values?.value} kind={row.kind} />
+              {breakdownRows.length === 0 ? (
+                <div className="v-command-panel-insights-note" data-role="metric-breakdown-empty">
+                  No values have been recorded for this breakdown yet.
+                </div>
+              ) : (
+                <>
+                  <div className="v-command-panel-insights-note" data-role="metric-breakdown-scope">
+                    Current gauges grouped by {dimension.label.toLowerCase()}. Each recorded slice belongs to the
+                    Verse total above.
                   </div>
-                ))}
-              </div>
-              <div className="v-command-panel-insights-note" data-role="channel-stats-retention">
-                Per-channel history is retained {telemetryState.telemetry?.retention?.slicedDays ?? 400} days,
-                which is shorter than the Verse-wide row.
-              </div>
-            </>
-          )}
+                  <div
+                    className="v-command-panel-insights-metrics"
+                    data-role="metric-breakdown-list"
+                    style={metricGridStyle(breakdownRows.length)}
+                  >
+                    {breakdownRows.map((row) => (
+                      <div
+                        key={`${row.metricKey}:${row.coordinate.key}`}
+                        className="v-command-panel-insights-metric"
+                        data-role="metric-breakdown-row"
+                        data-key={row.metricKey}
+                        data-coordinate={row.coordinate.key}
+                      >
+                        {/* The label travels in the response. A lookup here would be
+                            a recipe branch inside a shared surface. */}
+                        <strong className="v-command-panel-insights-metric-name">
+                          {dimension.values?.[row.coordinate.key] || row.coordinate.key}
+                        </strong>
+                        <span className="v-command-panel-insights-metric-label">{row.label}</span>
+                        <TelemetryValue envelope={row?.values?.value} kind={row.kind} />
+                      </div>
+                    ))}
+                  </div>
+                  <div className="v-command-panel-insights-note" data-role="metric-breakdown-retention">
+                    Breakdown history is retained {telemetryState.telemetry?.retention?.slicedDays ?? 400} days,
+                    which is shorter than the Verse-wide row.
+                  </div>
+                </>
+              )}
+            </section>
+          ))}
 
           <HistoryPresence historyStartsAt={telemetryState.telemetry?.historyStartsAt}>
             <div className="v-command-panel-insights-note">The full history is under Insights.</div>
@@ -201,9 +205,9 @@ export function CommandPanelDiagnosticsSection() {
   return (
     <div className="v-command-panel-insights" data-role="command-panel-diagnostics">
       <div className="v-command-panel-insights-note" data-role="recipe-diagnostics-hint">
-        Platform-side measurements for this Verse. A quiet stretch counts as healthy only when monitoring coverage is confirmed.
+        See what is working, what needs attention, and what has not been checked yet.
       </div>
-      <WindowPicker value={window} onChange={setWindow} onReload={telemetryState.reload} label="diagnostics" />
+      <CommandPanelWindowPicker value={window} onChange={setWindow} onReload={telemetryState.reload} label="diagnostics" />
       {telemetryState.status !== "ready" ? (
         <TelemetryReadState status={telemetryState.status} error={telemetryState.error} onRetry={telemetryState.reload} label="diagnostics" />
       ) : telemetryState.telemetry?.available === false ? (

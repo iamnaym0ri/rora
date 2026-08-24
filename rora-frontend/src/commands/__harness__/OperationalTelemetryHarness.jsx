@@ -18,6 +18,7 @@ import { useOperationalTelemetry } from "../useOperationalTelemetry.js";
 import { useVerseServices } from "../useVerseServices.js";
 import { AttachedServicesSection } from "../../blocks/features/commandPanelServices.jsx";
 import { HealthDiagnostics } from "../../blocks/features/commandPanelDiagnostics.jsx";
+import CommandPanelWindowPicker from "../../blocks/features/commandPanelWindowPicker.jsx";
 
 // Command Panel V2, Phase 5d. FIXTURE_ONLY attached-services evidence. The keys
 // below are fixtures, not services; every label, sentence and evidence key
@@ -101,6 +102,21 @@ function healthFixture(mode) {
   const dependencyEnvelope = dependencyNeverReported
     ? { state: "unavailable", reason: "never_reported" }
     : { state: "ok", value: 0 };
+  const fullCoverage = {
+    attestation: "complete",
+    attestationText: "Every expected check-in was recorded for this period.",
+    claimText: "At least one backend instance checked in at every expected slot.",
+    cadenceSeconds: 300,
+    envelope: { state: "ok", value: 288 },
+    expected: { state: "ok", value: 288 },
+    missed: { state: "ok", value: 0 },
+    longestGapSeconds: { state: "ok", value: 0 },
+    writersObserved: { state: "ok", value: 2 },
+    window: { key: "24h", from: "2026-08-19T12:00:00.000Z", to: "2026-08-20T12:00:00.000Z" },
+    source: { kind: "platform_heartbeat", scope: "platform" },
+  };
+  const completeQualifier = { attestation: "complete", reason: null, missedSlots: 0 };
+  const freshQualifier = { freshness: "fresh", observationAgeSeconds: 120 };
   return {
     available: !readFailed,
     reason: readFailed ? "read_failed" : null,
@@ -109,34 +125,72 @@ function healthFixture(mode) {
     historyStartsAt: "2026-08-19T12:00:00.000Z",
     rows: [],
     health: {
-      version: 1,
+      version: 3,
       window: { key: "24h", from: "2026-08-19T12:00:00.000Z", to: "2026-08-20T12:00:00.000Z" },
       historyStartsAt: "2026-08-19T12:00:00.000Z",
       coverage: {
-        label: "Telemetry coverage",
-        envelope: { state: "unavailable", reason: "platform_heartbeat_not_installed" },
-        source: { kind: "platform_heartbeat", scope: "platform" },
+        label: "Monitoring coverage",
+        ...fullCoverage,
+      },
+      probes: {
+        label: "Automatic check-ins",
+        cadenceSeconds: 300,
+        readOk: true,
+        claimText: "These checks reach shared services, not this Verse’s exact content and permissions.",
+        signals: [
+          {
+            metricKey: "health.fixture-writes", label: "Saving changes", freshness: "not_probed",
+            reason: "write_probe_not_authorized", substrateState: null, targets: [],
+          },
+          {
+            metricKey: "health.fixture-reads", label: "Loading the Verse", freshness: "fresh",
+            substrateState: "available", observationAge: { state: "ok", value: 120 }, targets: [],
+          },
+          {
+            metricKey: "health.fixture-dependency", label: "Shared services", freshness: "fresh",
+            substrateState: "available", observationAge: { state: "ok", value: 120 }, targets: [],
+          },
+        ],
+        writeProbe: { text: "Saving is checked only when someone saves." },
       },
       current: [
         {
           key: "last_successful_write", label: "Last successful write", kind: "timestamp",
           envelope: readFailed ? unavailable : { state: "ok", value: Date.parse("2026-08-20T11:42:00.000Z") },
           source: healthSource("health.fixture-writes", "last_successful_at", "retained_history"),
+          coverage: completeQualifier,
+          freshness: { freshness: "not_probed", reason: "write_probe_not_authorized" },
         },
         {
           key: "failed_writes", label: "Failed writes", kind: "counter",
-          envelope: readFailed ? unavailable : { state: "ok", value: 1 },
+          envelope: readFailed ? unavailable : { state: "ok", value: 0 },
           source: healthSource("health.fixture-writes", "failed"),
+          coverage: completeQualifier,
+          freshness: { freshness: "not_probed", reason: "write_probe_not_authorized" },
         },
         {
           key: "degraded_reads", label: "Degraded reads", kind: "counter",
-          envelope: readFailed ? unavailable : { state: "ok", value: 2 },
+          envelope: readFailed ? unavailable : { state: "ok", value: 0 },
           source: healthSource("health.fixture-reads", "degraded"),
+          coverage: completeQualifier,
+          freshness: freshQualifier,
         },
         {
           key: "dependencies_unavailable", label: "Dependencies last observed unavailable", kind: "counter",
           envelope: readFailed ? unavailable : dependencyEnvelope,
           source: healthSource("health.fixture-dependency", "current_unavailable", "retained_history"),
+          coverage: completeQualifier,
+          freshness: freshQualifier,
+        },
+        {
+          key: "slowest_observed_read_hour", label: "Slowest hour for loading", kind: "duration",
+          envelope: readFailed ? unavailable : { state: "ok", value: 842 },
+          medianInThatHour: { state: "ok", value: 120 },
+          maxInThatHour: { state: "ok", value: 1090 },
+          samplesInThatHour: { state: "ok", value: 18 },
+          source: healthSource("health.fixture-reads", "duration_p95_ms"),
+          coverage: completeQualifier,
+          freshness: freshQualifier,
         },
       ],
       history: [
@@ -172,6 +226,11 @@ function healthFixture(mode) {
         },
       ],
       claims: [],
+      claimStatus: {
+        status: "insufficient_history",
+        text: "Trend checks need more history.",
+        withheld: [{ token: "write_failure_rate_elevated", reason: "insufficient_history", detail: "1/35 covered days" }],
+      },
     },
   };
 }
@@ -236,7 +295,7 @@ export default function OperationalTelemetryHarness() {
   const values = state.telemetry?.rows?.[0]?.values || STATES;
 
   return (
-    <main className="telemetry-harness" data-role="operational-telemetry-harness" data-mode={mode}>
+    <main className="telemetry-harness v-command-panel" data-role="operational-telemetry-harness" data-mode={mode}>
       <header>
         <p>Command Panel V2 · Phase 4 and 5d · browser evidence</p>
         <h1>Operational telemetry states</h1>
@@ -257,13 +316,16 @@ export default function OperationalTelemetryHarness() {
         {servicesMode ? (
           <AttachedServicesSection state={servicesState} />
         ) : healthMode ? (
-          state.status !== "ready" ? (
-            <TelemetryReadState status={state.status} error={state.error} onRetry={state.reload} label="health diagnostics" />
-          ) : state.telemetry?.available === false ? (
-            <TelemetryAvailabilityState telemetry={state.telemetry} onRetry={state.reload} label="Health diagnostics" />
-          ) : (
-            <HealthDiagnostics telemetry={state.telemetry} />
-          )
+          <>
+            <CommandPanelWindowPicker value="24h" onChange={() => {}} onReload={state.reload} label="diagnostics" />
+            {state.status !== "ready" ? (
+              <TelemetryReadState status={state.status} error={state.error} onRetry={state.reload} label="health diagnostics" />
+            ) : state.telemetry?.available === false ? (
+              <TelemetryAvailabilityState telemetry={state.telemetry} onRetry={state.reload} label="Health diagnostics" />
+            ) : (
+              <HealthDiagnostics telemetry={state.telemetry} />
+            )}
+          </>
         ) : state.status !== "ready" ? (
           <TelemetryReadState status={state.status} error={state.error} onRetry={state.reload} label="operational telemetry" />
         ) : state.telemetry?.available === false ? (

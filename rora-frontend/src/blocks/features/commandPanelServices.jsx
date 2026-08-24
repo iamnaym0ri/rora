@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 
 import axios from "../../axios.jsx";
 import {
+  CONSENT_ACTION,
   DESTRUCTIVE_ACTION,
   confirmDestructive,
 } from "../../commands/commandConfirmation.js";
@@ -185,7 +186,7 @@ function AttachedService({ service, lifecycle = null, canManage = false }) {
             lifecycle={lifecycle}
           />
           <div className="v-command-panel-insights-note">
-            Pausing stops it reading this Verse and keeps what it has produced. Detaching removes everything it produced here.
+            Pausing stops it reading this Verse and keeps what it has produced. Detaching removes its access and reading position; results already produced stay with this Verse.
           </div>
         </>
       )}
@@ -200,30 +201,33 @@ function AttachedService({ service, lifecycle = null, canManage = false }) {
 
 // COMMAND PANEL V2 — Phase 6. The lifecycle controls (5d §H10).
 //
-// Only PAUSE and DETACH ask. Phase 0's boundary is for operations that remove,
-// restrict or reset, and those two are exactly that — a detach removes every
-// result the service produced for this Verse, which is not recoverable by
-// re-attaching. `attach` and `resume` GRANT, and asking before a grant would
-// dilute a prompt whose whole value is that it appears before a loss. What the
-// grant needs instead is INFORMATION at the point of decision, which is why the
-// available list now says, in words carried from the platform's own data-class
-// descriptors, what a service would be allowed to read.
+// PAUSE and DETACH confirm a loss of access. ATTACH asks for explicit consent
+// because it grants a service a standing read from this Verse's outlet. Resume
+// restores an already accepted grant and remains a direct owner action.
 //
 // Nothing here names a service: the label in every prompt is the service's own
 // declared label, arriving as data.
 const CONFIRMED_LIFECYCLE = Object.freeze({
+  attach: CONSENT_ACTION.SERVICE_ATTACH,
   pause: DESTRUCTIVE_ACTION.SERVICE_PAUSE,
   detach: DESTRUCTIVE_ACTION.SERVICE_DETACH,
+});
+
+const LIFECYCLE_TONE = Object.freeze({
+  attach: "write",
+  resume: "write",
+  pause: "danger",
+  detach: "danger",
 });
 
 function useServiceLifecycle({ transport, verseId, canManage, reload }) {
   const [pending, setPending] = useState(null);
   const [outcome, setOutcome] = useState(null);
 
-  const run = useCallback(async ({ serviceKey, label, action }) => {
+  const run = useCallback(async ({ serviceKey, label, action, dataLabels = [] }) => {
     if (!canManage || pending) return;
     const confirmation = CONFIRMED_LIFECYCLE[action];
-    if (confirmation && !await confirmDestructive(confirmation, { name: label })) {
+    if (confirmation && !await confirmDestructive(confirmation, { name: label, dataLabels })) {
       // A declined confirmation is a real outcome, not silence — the same rule
       // Phase 0 applies to a cancelled command.
       setOutcome({ tone: "neutral", message: `No change made to ${label}.` });
@@ -249,7 +253,7 @@ function useServiceLifecycle({ transport, verseId, canManage, reload }) {
   return { run, pending, outcome };
 }
 
-function LifecycleButtons({ serviceKey, label, actions, lifecycle }) {
+function LifecycleButtons({ serviceKey, label, actions, lifecycle, dataLabels = [] }) {
   return (
     <div className="v-command-panel-service-actions" data-role="service-lifecycle-actions">
       {actions.map((action) => (
@@ -258,8 +262,9 @@ function LifecycleButtons({ serviceKey, label, actions, lifecycle }) {
           type="button"
           data-role="service-lifecycle-action"
           data-action={action}
+          data-tone={LIFECYCLE_TONE[action] || "neutral"}
           disabled={lifecycle.pending != null}
-          onClick={() => { void lifecycle.run({ serviceKey, label, action }); }}
+          onClick={() => { void lifecycle.run({ serviceKey, label, action, dataLabels }); }}
         >
           {lifecycle.pending === `${serviceKey}:${action}`
             ? "Working…"
@@ -376,6 +381,7 @@ export function AttachedServicesSection({
                       label={service.label}
                       actions={["attach"]}
                       lifecycle={lifecycle}
+                      dataLabels={classes.map((entry) => entry.label).filter(Boolean)}
                     />
                   )}
                 </li>

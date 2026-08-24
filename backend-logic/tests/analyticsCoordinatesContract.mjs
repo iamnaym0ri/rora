@@ -5,7 +5,7 @@
 //
 //   An owner can see a metric sliced by a coordinate that did not exist before,
 //   every such row traces to a defined window and retention, a recipe that has
-//   no such coordinate renders `not_applicable` rather than zero, and a service
+//   no such coordinate declares no surface and no value rather than zero, and a service
 //   can pull rollup history reaching further back than ninety days.
 //
 // THE THIRD CLAUSE IS THE ONE THE BRIEF SAYS IS MOST LIKELY TO BE GOT WRONG
@@ -220,7 +220,7 @@ await test("[declaration] the dimension comes from the catalog, and only one rec
     .filter((vocabulary) => vocabulary.metricDimensions.length > 0)
     .map((vocabulary) => vocabulary.recipeKey);
   assert.deepEqual(declaring, ["channel_hub"],
-    "scope is `channel` only; the other six recipes declare nothing and must render not_applicable");
+    "scope is `channel` only; the other six recipes declare nothing and must omit that breakdown");
 
   const [channel] = listRecipeMetricDimensions("channel_hub");
   assert.equal(channel.key, "channel");
@@ -598,7 +598,7 @@ await test("[retention] at hour grain the rule changes nothing, because 400 is a
   for (const row of rows) assert.equal(days(row), 400);
 });
 
-// ═══ 6. THE READ, AND `not_applicable` ═════════════════════════════════════
+// ═══ 6. THE READ, AND UNDECLARED DIMENSIONS ════════════════════════════════
 
 await test("[read] a recipe with no channels reports NO dimension — the exit test's third clause", async () => {
   const model = memoryModel();
@@ -607,7 +607,7 @@ await test("[read] a recipe with no channels reports NO dimension — the exit t
   });
   assert.equal(output.available, true);
   assert.deepEqual(output.dimensions, [],
-    "an EMPTY dimension list is the whole of not_applicable: a Reader has no channels");
+    "an empty dimension list tells a shared renderer not to create a channel surface");
   // AND NOT ZERO. There is no per-channel row of any kind for it to render as 0.
   assert.equal(output.rows.some((row) => row.sliced === true), false);
 });

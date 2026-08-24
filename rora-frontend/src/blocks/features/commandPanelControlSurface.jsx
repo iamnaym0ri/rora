@@ -39,6 +39,24 @@ function cleanText(value) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+const GENERIC_SURFACE_TITLES = new Set(["save", "apply", "submit", "run", "control"]);
+
+function commandIdTitle(commandId) {
+  const action = String(commandId || "").split(":").at(-1);
+  if (!action) return "";
+  const words = action.replaceAll("-", " ").trim();
+  return words ? `${words.charAt(0).toUpperCase()}${words.slice(1)}` : "";
+}
+
+function controlSurfaceTitle(surface, command) {
+  const commandLabel = cleanText(command?.label);
+  return (commandLabel && !GENERIC_SURFACE_TITLES.has(commandLabel.toLowerCase()) ? commandLabel : "")
+    || commandIdTitle(surface?.commandId)
+    || commandLabel
+    || cleanText(surface?.submitLabel)
+    || "Control";
+}
+
 /**
  * The one declared `format`. It is BOTH the normalizer and the validator, on
  * purpose: in the hand-written surface this replaces they were two separate
@@ -92,6 +110,24 @@ function resolveSeed(expression, { commandPayload, routeState, row, subject }) {
 
 // ── Source resolution ──────────────────────────────────────────────────────
 
+const SOURCE_PARENT_LABEL = Symbol("command-panel-source-parent-label");
+
+function materializeSourceItems(items, source) {
+  if (!Array.isArray(items)) return [];
+  if (!source?.childrenPath) return items;
+  return items.flatMap((parent) => {
+    const children = readDeclaredPath(parent, source.childrenPath);
+    if (!Array.isArray(children)) return [];
+    const parentLabel = source.parentLabelPath
+      ? readDeclaredPath(parent, source.parentLabelPath)
+      : null;
+    return children.map((item) => {
+      if (!item || typeof item !== "object" || parentLabel == null) return item;
+      return { ...item, [SOURCE_PARENT_LABEL]: String(parentLabel) };
+    });
+  });
+}
+
 function optionsFromItems(items, source) {
   if (!Array.isArray(items)) return [];
   return items
@@ -104,7 +140,13 @@ function optionsFromItems(items, source) {
       const value = source.valuePath ? readDeclaredPath(item, source.valuePath) : null;
       const label = source.labelPath ? readDeclaredPath(item, source.labelPath) : null;
       if (value == null) return null;
-      return { value: String(value), label: String(label ?? value), item };
+      const ownLabel = String(label ?? value);
+      const parentLabel = item[SOURCE_PARENT_LABEL];
+      return {
+        value: String(value),
+        label: parentLabel ? `${parentLabel} / ${ownLabel}` : ownLabel,
+        item,
+      };
     })
     .filter(Boolean);
 }
@@ -188,11 +230,12 @@ function useDeclaredSources(sources, { verseId, queryBySource = {} }) {
     if (!source) return { status: "absent", items: [], options: [], source: null };
     if (source.from === "request") {
       const state = fetched[source.key] || { status: "loading", items: [], error: "" };
-      return { ...state, options: optionsFromItems(state.items, source), source };
+      const items = materializeSourceItems(state.items, source);
+      return { ...state, items, options: optionsFromItems(items, source), source };
     }
     const bag = bags[source.from];
     const raw = source.path ? readDeclaredPath(bag, source.path) : bag;
-    const items = Array.isArray(raw) ? raw : [];
+    const items = materializeSourceItems(Array.isArray(raw) ? raw : [], source);
     return { status: "ready", items, options: optionsFromItems(items, source), error: "", source };
   }, [sources, fetched, bags]);
 
@@ -330,8 +373,21 @@ export function CommandPanelControlSurface({
   // successful reload of the list. The operator has to keep seeing it.
   const [partialNotice, setPartialNotice] = useState("");
   const [actingRowId, setActingRowId] = useState(null);
+  // `null` means "follow the command/route seed"; an empty string is an
+  // explicit no-selection choice. Keeping those states distinct lets a user
+  // clear a target without the route immediately selecting it again.
+  const [selectedSubjectId, setSelectedSubjectId] = useState(null);
   const mounted = useRef(true);
-  useEffect(() => () => { mounted.current = false; }, []);
+  const previousSubjectId = useRef(undefined);
+  // React Strict Mode intentionally runs setup → cleanup → setup once in
+  // development. Cleanup-only assignment leaves the second, real mount marked
+  // false forever, so every async response exits before recording its receipt
+  // and the button remains stuck on "Saving…"/"Creating…". Reassert the live
+  // state in setup as well as clearing it on the actual unmount.
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   // A field that derives from another follows it until the operator edits it,
   // then stops. Generic: the declaration names the source field, not the rule.
@@ -345,32 +401,68 @@ export function CommandPanelControlSurface({
   const subjectState = useMemo(() => {
     if (!surface?.subject) return { required: false, item: null, label: null, id: null };
     const resolved = resolve(surface.subject.source);
-    const seed = resolveSeed(surface.subject.seedFrom, { commandPayload, routeState, row: null, subject: null });
     let item = null;
-    if (seed != null && surface.subject.matchOn) {
-      const wanted = String(seed).toLowerCase();
+    const idPath = resolved.source?.valuePath || "id";
+    if (surface.subject.selectable && selectedSubjectId !== null) {
+      const wanted = String(selectedSubjectId);
       item = resolved.items.find(
-        (candidate) => String(readDeclaredPath(candidate, surface.subject.matchOn) ?? "").toLowerCase() === wanted,
+        (candidate) => String(readDeclaredPath(candidate, idPath) ?? "") === wanted,
       ) || null;
-    }
-    if (!item && surface.subject.fallbackFrom) {
-      const fallback = resolveSeed(surface.subject.fallbackFrom, { commandPayload, routeState, row: null, subject: null });
-      if (fallback != null) {
-        const id = String(fallback);
+    } else {
+      const seed = resolveSeed(surface.subject.seedFrom, { commandPayload, routeState, row: null, subject: null });
+      if (seed != null && surface.subject.matchOn) {
+        const wanted = String(seed).toLowerCase();
         item = resolved.items.find(
-          (candidate) => String(readDeclaredPath(candidate, resolved.source?.valuePath || "id") ?? "") === id,
+          (candidate) => String(readDeclaredPath(candidate, surface.subject.matchOn) ?? "").toLowerCase() === wanted,
         ) || null;
       }
+      if (!item && surface.subject.fallbackFrom) {
+        const fallback = resolveSeed(surface.subject.fallbackFrom, { commandPayload, routeState, row: null, subject: null });
+        if (fallback != null) {
+          const id = String(fallback);
+          item = resolved.items.find(
+            (candidate) => String(readDeclaredPath(candidate, idPath) ?? "") === id,
+          ) || null;
+        }
+      }
     }
-    const idPath = resolved.source?.valuePath || "id";
     const labelPath = resolved.source?.labelPath || "name";
     return {
       required: true,
       item,
       id: item ? readDeclaredPath(item, idPath) : null,
       label: item ? String(readDeclaredPath(item, labelPath) ?? "") : null,
+      options: resolved.options,
+      sourceStatus: resolved.status,
+      sourceReason: resolved.error || resolved.reason || resolved.source?.emptyReason || null,
     };
-  }, [surface, resolve, commandPayload, routeState]);
+  }, [surface, resolve, commandPayload, routeState, selectedSubjectId]);
+
+  // A target change is a form boundary. Re-seed from the newly selected item
+  // and forget touched state so values from room/channel A can never be sent to
+  // room/channel B. A same-id source refresh deliberately does not reset the
+  // form, preserving in-progress edits across ordinary parent rerenders.
+  useEffect(() => {
+    if (!surface?.subject) return;
+    const nextId = subjectState.id == null ? null : String(subjectState.id);
+    if (previousSubjectId.current === nextId) return;
+    previousSubjectId.current = nextId;
+    const next = {};
+    for (const field of fields) {
+      const seeded = resolveSeed(field.seedFrom, {
+        commandPayload,
+        routeState,
+        row: null,
+        subject: subjectState.item,
+      });
+      next[field.key] = seeded != null && seeded !== "" ? seeded : defaultValueFor(field);
+    }
+    setValues(next);
+    setTouched(new Set());
+    setError("");
+    setReceipt(null);
+    setPartialNotice("");
+  }, [surface?.subject, subjectState.id, subjectState.item, fields, commandPayload, routeState]);
 
   const visibleFields = useMemo(() => fields.filter((field) => {
     if (field.visibleWhen) {
@@ -567,9 +659,13 @@ export function CommandPanelControlSurface({
           message: surface?.onSuccess?.message || `${surface?.submitLabel || command?.label || "Done"} — applied.`,
           commandId: command?.id ?? null,
           intent: command?.intent ?? null,
-          data: response?.data ?? null,
         });
-        setReceipt(result);
+        // `commandResult` intentionally strips arbitrary response bodies so a
+        // token or private link cannot leak into shared result telemetry. The
+        // form still needs its declared `onSuccess.show` values, so retain the
+        // response only on this component-local receipt and report the
+        // sanitized typed result upward.
+        setReceipt({ ...result, data: response?.data ?? null });
         onResult?.(result);
 
         if (surface?.onSuccess?.refresh) await onRefresh?.(surface.onSuccess.refresh);
@@ -636,6 +732,25 @@ export function CommandPanelControlSurface({
     ? (command.disabledReason || "You cannot use this control.")
     : null;
 
+  // A declaration is not runtime authority. Dynamic commands disappear when
+  // their context is absent, and rendering their form anyway created an
+  // actionable-looking editor with no target. Refuse that mismatch here.
+  if (!command) {
+    return (
+      <div
+        className="v-command-panel-control-surface"
+        data-role="control-surface"
+        data-command-id={surface?.commandId || ""}
+        data-state="missing-command"
+      >
+        <div className="v-command-panel-insights-subhead">{controlSurfaceTitle(surface, null)}</div>
+        <div className="v-command-panel-insights-note is-unavailable" data-value-state="unavailable">
+          This control is not available in the current context.
+        </div>
+      </div>
+    );
+  }
+
   if (disabledReason) {
     return (
       <div className="v-command-panel-control-surface" data-role="control-surface" data-command-id={command?.id || ""} data-state="disabled">
@@ -664,14 +779,34 @@ export function CommandPanelControlSurface({
           {partialNotice}
         </div>
       ) : null}
-      <div className="v-command-panel-insights-subhead">{command?.label || surface?.submitLabel || "Control"}</div>
+      <div className="v-command-panel-insights-subhead">{controlSurfaceTitle(surface, command)}</div>
       {surface?.description ? (
         <div className="v-command-panel-insights-note">{surface.description}</div>
       ) : null}
 
+      {surface?.subject?.selectable ? (
+        <label className="v-command-panel-resource-field" data-role="control-surface-subject-picker">
+          <span>{surface.subject.selectLabel || "Choose target"}</span>
+          <select
+            value={subjectState.id == null ? "" : String(subjectState.id)}
+            disabled={busy || subjectState.sourceStatus === "loading"}
+            data-role="control-surface-subject-select"
+            data-source={surface.subject.source}
+            onChange={(event) => setSelectedSubjectId(event.target.value)}
+          >
+            <option value="">{surface.subject.placeholder || "Choose one"}</option>
+            {(subjectState.options || []).map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+
       {subjectState.required && subjectState.id == null ? (
         <div className="v-command-panel-insights-note is-unavailable" data-value-state="unavailable" data-role="control-surface-subject-missing">
-          {surface?.subject?.missing || "This control has nothing to act on yet."}
+          {subjectState.sourceStatus === "error" || subjectState.sourceStatus === "unavailable"
+            ? (subjectState.sourceReason || "The available targets could not be loaded.")
+            : (surface?.subject?.missing || subjectState.sourceReason || "This control has nothing to act on yet.")}
         </div>
       ) : (
         <>
@@ -787,6 +922,7 @@ export function CommandPanelControlSurface({
                   type="button"
                   className="v-command-panel-control-submit"
                   data-role="control-surface-submit"
+                  data-tone="write"
                   disabled={!submitEnabled}
                   onClick={() => { void runSubmit(surface.submit, { confirm: surface.confirm }); }}
                 >

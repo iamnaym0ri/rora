@@ -376,6 +376,60 @@ check("the frontend preserves request filters and scopes each surface to referen
   );
 });
 
+check("Channel Hub declares selectable room and nested channel targets", () => {
+  const archetypeKey = ARCHETYPE_BY_RECIPE.channel_hub;
+  const definition = catalog.getRecipeDefinition(archetypeKey, "channel_hub");
+  const capabilities = compilerContract.buildCommandPanelCapabilities("channel_hub", definition);
+  const sources = new Map(capabilities.optionSources.map((source) => [source.key, source]));
+  const roomControl = capabilities.operationalControls.find((control) => control.key === "rooms");
+  const surfaces = new Map(roomControl.surfaces.map((surface) => [surface.commandId, surface]));
+
+  assert.equal(sources.get("channels")?.childrenPath, "channels");
+  assert.equal(sources.get("channels")?.parentLabelPath, "name");
+  assert.equal(surfaces.get("owner:edit-room")?.subject?.selectable, true);
+  assert.equal(surfaces.get("owner:create-channel")?.subject?.selectable, true);
+  assert.equal(surfaces.get("owner:edit-channel")?.subject?.source, "channels");
+  assert.equal(surfaces.get("owner:edit-channel")?.subject?.selectable, true);
+  assert.equal(surfaces.get("owner:edit-channel")?.submit?.endpoint, "/verses/{verseId}/channels/{subjectId}");
+});
+
+check("Channel Hub editor commands remain selectable without a route target", () => {
+  const pair = RECIPE_LAYOUT_PAIRS.find((item) => item.recipeKey === "channel_hub");
+  const context = buildContext({
+    recipeKey: "channel_hub",
+    layoutId: pair.layoutId,
+    role: { key: "owner", value: "owner" },
+    lifecycle: "active",
+    designAuthority: "sealed",
+    panelEnabled: true,
+    ownership: "owner",
+  });
+  const verseRooms = [
+    ...context.verseRooms,
+    {
+      id: 503,
+      name: "Second room",
+      slug: "second-room",
+      status: "active",
+      channels: [{ id: 9003, name: "questions", slug: "questions", status: "active" }],
+    },
+  ];
+  const commands = registry.getVerseCommands({ ...context, verseRooms, routeState: {} });
+  const byId = new Map(commands.map((command) => [command.id, command]));
+
+  assert.equal(byId.get("owner:create-channel")?.enabled, true);
+  assert.equal(byId.get("owner:edit-room")?.enabled, true);
+  assert.deepEqual(byId.get("owner:edit-room")?.payload, {});
+  assert.equal(byId.get("owner:edit-channel")?.enabled, true);
+  assert.deepEqual(byId.get("owner:edit-channel")?.payload, {});
+  assert.equal(byId.get("comms:invite")?.intent, "OPEN_COMMAND_PANEL");
+  assert.equal(byId.get("comms:invite")?.payload?.initialSection, "members");
+  assert.equal(byId.get("setup:open-checklist")?.intent, "OPEN_COMMAND_PANEL");
+  assert.equal(byId.get("setup:open-checklist")?.payload?.initialSection, "setup");
+  assert.equal(byId.get("nav:channel:9003")?.payload?.roomId, 503);
+  assert.equal(byId.get("nav:channel:9003")?.payload?.roomKey, "second-room");
+});
+
 // SHEET ELIMINATION §D1 — a control may declare its section, and that makes the
 // section embedded FOR THIS RECIPE. Four platform sections can only hand off
 // today because their supply is `commands`; this is the mechanism that lets a

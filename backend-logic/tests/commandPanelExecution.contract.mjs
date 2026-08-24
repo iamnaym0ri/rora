@@ -156,12 +156,12 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
   // Refusing an unknown action is the safe direction: a destructive path that
   // forgets to register its copy must not become an UNCONFIRMED path.
   t("an unknown action has no prompt", conf.destructiveActionPrompt("not.an.action") === null);
-  t("an unknown action is refused, not waved through", conf.confirmDestructive("not.an.action") === false);
+  t("an unknown action is refused, not waved through", await conf.confirmDestructive("not.an.action") === false);
   // No `window.confirm` here (this is Node), so a real action is also refused —
   // which is the point: a non-interactive caller cannot perform a destructive
   // write by virtue of having no UI.
   t("a real action with no confirm channel is refused",
-    conf.confirmDestructive(conf.DESTRUCTIVE_ACTION.MEMBER_BAN, { displayName: "X" }) === false);
+    await conf.confirmDestructive(conf.DESTRUCTIVE_ACTION.MEMBER_BAN, { displayName: "X" }) === false);
 
   // THE AUTHORING PASS. `design:reset` is the one first-party row that itself
   // performs destructive state replacement.
@@ -185,15 +185,20 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
 
   // The nested destructive controls the recon found unconfirmed. Asserted
   // against the real component source, because that is where the omission was.
+  const memberSurface = read(FRONTEND("blocks/features/commandPanelMembersSection.jsx"));
+  const controlSurface = read(FRONTEND("blocks/features/commandPanelControlSurface.jsx"));
+  const catalog = read(BACKEND("verseArch/templateCompiler/diversityCatalog.cjs"));
   const sheet = read(FRONTEND("blocks/features/actionSheetBlock.jsx"));
-  t("member kick is confirmed", /kick:\s*DESTRUCTIVE_ACTION\.MEMBER_KICK/.test(sheet));
-  t("member ban is confirmed", /ban:\s*DESTRUCTIVE_ACTION\.MEMBER_BAN/.test(sheet));
-  t("member mute is confirmed", /mute:\s*DESTRUCTIVE_ACTION\.MEMBER_MUTE/.test(sheet));
-  t("member set-role is confirmed", /set_role:\s*DESTRUCTIVE_ACTION\.MEMBER_SET_ROLE/.test(sheet));
-  t("moderation remove-target is confirmed", sheet.includes("DESTRUCTIVE_ACTION.MODERATION_REMOVE_TARGET"));
+  t("member kick is confirmed", /kick:\s*DESTRUCTIVE_ACTION\.MEMBER_KICK/.test(memberSurface));
+  t("member ban is confirmed", /ban:\s*DESTRUCTIVE_ACTION\.MEMBER_BAN/.test(memberSurface));
+  t("member mute is confirmed", /mute:\s*DESTRUCTIVE_ACTION\.MEMBER_MUTE/.test(memberSurface));
+  t("member set-role is confirmed", /set_role:\s*DESTRUCTIVE_ACTION\.MEMBER_SET_ROLE/.test(memberSurface));
+  t("moderation remove-target is confirmed",
+    /confirm:\s*['"]moderation\.remove_target['"]/.test(catalog)
+      && /await confirmDestructive\(confirm/.test(controlSurface));
   t("room archive is confirmed through the boundary", sheet.includes("DESTRUCTIVE_ACTION.ROOM_ARCHIVE"));
   t("member moderation no longer submits without asking",
-    /const confirmKey = MEMBER_ACTION_CONFIRMATION\[action\]/.test(sheet));
+    /const confirmation = MEMBER_CONFIRMATION\[action\]/.test(memberSurface));
 
   const nav = read(FRONTEND("verseNav.jsx"));
   t("channel archive is confirmed through the boundary", nav.includes("DESTRUCTIVE_ACTION.CHANNEL_ARCHIVE"));
@@ -340,6 +345,8 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
 
   // H09 — Approve always failed.
   const sheet = read(FRONTEND("blocks/features/actionSheetBlock.jsx"));
+  const controlSurface = read(FRONTEND("blocks/features/commandPanelControlSurface.jsx"));
+  const catalog = read(BACKEND("verseArch/templateCompiler/diversityCatalog.cjs"));
   t("H09: the Approve affordance is gone", !sheet.includes("APPROVE_ACCESS_REQUEST"));
   t("H09: Deny survives", sheet.includes("DENY_ACCESS_REQUEST"));
   t("H09: the intent refuses locally instead of sending a doomed request",
@@ -359,11 +366,11 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
   t("H13: the service says WHICH action it was reporting on",
     /requested: resolutionAction/.test(modService));
   t("H13: the sheet reads the outcome instead of blindly reloading",
-    /const targetOutcome = res\?\.data\?\.resourceModeration/.test(sheet));
+    /readDeclaredPath\(response\?\.data \?\? \{\}, submit\.partial\.responsePath\)/.test(controlSurface));
   t("H13: a failed removal is surfaced as a partial application",
-    /could NOT be removed/.test(sheet));
+    /could NOT be removed/.test(catalog));
   t("H13: a silent backend is treated as unknown, not as success",
-    /did not confirm what happened to the reported resource/.test(sheet));
+    /did not confirm what happened to the reported resource/.test(catalog));
 
   // H15 — read failures rendered as zero.
   const analytics = read(BACKEND("verseArch/services/verseAnalyticsService.js"));
@@ -374,9 +381,11 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
   t("H15: 'no recipe instance' is not_applicable, not unavailable",
     /notApplicableValue\(VALUE_REASON\.NO_SUCH_ENTITY\)/.test(analytics));
   const telemetryRendering = read(FRONTEND("blocks/features/commandPanelTelemetry.jsx"));
+  const telemetrySections = read(FRONTEND("blocks/features/commandPanelTelemetrySections.jsx"));
   t("H15: the stats sheet renders three states",
-    /<TelemetryValue envelope=/.test(sheet)
-      && /state === "not_applicable" \? "n\/a" : "Unavailable"/.test(telemetryRendering));
+    /<TelemetryValue envelope=/.test(telemetrySections)
+      && /state === "not_applicable"/.test(telemetryRendering)
+      && /data-value-state=\{state\}/.test(telemetryRendering));
   t("H15: Insights renders three states",
     /<TelemetryValue envelope=/.test(read(FRONTEND("blocks/features/commandPanelInsightsSection.jsx")))
       && /data-value-state=\{state\}/.test(telemetryRendering));

@@ -206,6 +206,38 @@ export function terminalSuggestions({ input, commands, members = [] } = {}) {
   return rows.filter((command) => commandMatches(command, parsed.commandText));
 }
 
+/**
+ * Return the text represented by a suggestion without executing it.
+ *
+ * Keeping this beside the parser matters: completion must preserve the same
+ * namespace syntax the resolver understands, especially for dynamic channel
+ * rows where the visible command label is "Go to channel: #name" but the
+ * terminal form is simply "#name".
+ */
+export function terminalCompletionText({ input, suggestion } = {}) {
+  if (!suggestion) return clean(input);
+  const parsed = readTerminalQuery(input);
+
+  if (parsed.namespace === TERMINAL_NAMESPACE.MEMBER) {
+    const member = suggestion?.terminalEntity?.member;
+    const alias = member?.handle || member?.name || stripSigil(suggestion?.label);
+    return alias ? `@${alias}` : clean(input);
+  }
+
+  if (parsed.namespace === TERMINAL_NAMESPACE.CHANNEL) {
+    const channel = suggestion?.payload?.channel || {};
+    const alias = clean(channel.slug || channel.name || suggestion?.payload?.channelSlug);
+    return alias ? `#${stripSigil(alias)}` : clean(input);
+  }
+
+  const label = clean(suggestion?.label || suggestion?.id);
+  if (!label) return clean(input);
+  const prefix = parsed.raw.startsWith("/") ? "/" : "";
+  if (!parsed.argument) return `${prefix}${label}`;
+  const sigil = parsed.argument.namespace === TERMINAL_NAMESPACE.MEMBER ? "@" : "#";
+  return `${prefix}${label} ${sigil}${parsed.argument.text}`.trim();
+}
+
 function refusal(result) {
   return { ok: false, result };
 }

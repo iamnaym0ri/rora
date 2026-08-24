@@ -3807,8 +3807,8 @@ select.v-sheet-input {
   --cmd-bg: #000;
   --cmd-panel: rgba(0, 0, 0, 0.84);
   --cmd-panel-strong: rgba(255, 255, 255, 0.055);
-  --cmd-line: rgba(255, 255, 255, 0.08);
-  --cmd-line-strong: rgba(255, 255, 255, 0.16);
+  --cmd-line: rgba(255, 255, 255, 0.10);
+  --cmd-line-strong: rgba(255, 255, 255, 0.20);
   --cmd-text: rgba(255, 255, 255, 0.94);
   --cmd-muted: rgba(255, 255, 255, 0.58);
   --cmd-dim: rgba(255, 255, 255, 0.38);
@@ -3819,13 +3819,20 @@ select.v-sheet-input {
   border-radius: 4px;
   overflow: hidden;
 }
+/* The generic action-sheet host is capped at 90vh. Phone Command Panel plates
+ * intentionally fill the safe viewport, so that inherited cap left an empty
+ * strip below the panel footer. Command owns this host and must fill it at
+ * every viewport, just as it already does on tablet and desktop. */
+.v-overlay-panel--command-panel > .v-sheet[data-sheet="commandPanel"] {
+  max-height: none;
+}
 .v-command-panel-head {
   display: flex;
   align-items: center;
   gap: 12px;
   min-height: 66px;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--cmd-line);
+  border-bottom: 1px solid var(--cmd-line-strong);
   flex-shrink: 0;
   background: rgba(0, 0, 0, 0.94);
 }
@@ -3973,7 +3980,7 @@ select.v-sheet-input {
   min-width: 0;
   padding: 14px 0;
   overflow-y: auto;
-  border-right: 1px solid var(--cmd-line);
+  border-right: 1px solid var(--cmd-line-strong);
   background: rgba(0, 0, 0, 0.76);
 }
 .v-command-panel-section-btn {
@@ -4061,7 +4068,7 @@ select.v-sheet-input {
   align-items: center;
   min-height: 52px;
   padding: 0 18px;
-  border-bottom: 1px solid var(--cmd-line);
+  border-bottom: 1px solid var(--cmd-line-strong);
   font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -4333,7 +4340,7 @@ select.v-sheet-input {
   letter-spacing: 0.005em;
   line-height: 1.35;
 }
-/* ── Destructive confirmation, panel-native ─────────────────────────────────
+/* ── Confirmation and consent, panel-native ─────────────────────────────────
  *
  * Replaces `window.confirm` behind `confirmDestructive`. It is a direct child
  * of `.v-command-panel`, which is `overflow: hidden` and the positioning
@@ -4368,6 +4375,13 @@ select.v-sheet-input {
   border-radius: 4px;
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
 }
+.v-command-panel-confirm-scrim[data-presentation="consent"] .v-command-panel-confirm {
+  max-width: 500px;
+  gap: 18px;
+  padding: 24px;
+  background: #070707;
+  border-radius: 6px;
+}
 .v-command-panel-confirm-head {
   display: flex;
   align-items: flex-start;
@@ -4378,6 +4392,21 @@ select.v-sheet-input {
   flex-shrink: 0; /* a lucide svg alone in an inline-flex box collapses to 0 */
   margin-top: 1px;
   color: var(--cmd-muted);
+}
+.v-command-panel-confirm-scrim[data-presentation="consent"] .v-command-panel-confirm-head {
+  align-items: center;
+  gap: 14px;
+}
+.v-command-panel-confirm-scrim[data-presentation="consent"] .v-command-panel-confirm-glyph {
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-top: 0;
+  color: rgba(126, 232, 164, 0.98);
+  border: 1px solid rgba(74, 222, 128, 0.26);
+  border-radius: 50%;
+  background: rgba(74, 222, 128, 0.07);
 }
 .v-command-panel-confirm-scrim[data-severity="severe"] .v-command-panel-confirm-glyph {
   color: #ff6b6b;
@@ -4390,11 +4419,18 @@ select.v-sheet-input {
   color: var(--cmd-text);
 }
 .v-command-panel-confirm-body {
+  display: grid;
+  gap: 10px;
   margin: 0;
   font-size: 12.5px;
   line-height: 1.5;
   color: var(--cmd-muted);
-  white-space: pre-line;
+}
+.v-command-panel-confirm-body p {
+  margin: 0;
+}
+.v-command-panel-confirm-scrim[data-presentation="consent"] .v-command-panel-confirm-body p:first-child {
+  color: var(--cmd-text);
 }
 .v-command-panel-confirm-actions {
   display: flex;
@@ -4431,6 +4467,16 @@ select.v-sheet-input {
 .v-command-panel-confirm-accept:hover {
   background: rgba(255, 255, 255, 0.22);
 }
+.v-command-panel-confirm-scrim[data-presentation="consent"] .v-command-panel-confirm-accept {
+  color: rgba(225, 255, 235, 0.98);
+  background: rgba(74, 222, 128, 0.08);
+  border-color: rgba(74, 222, 128, 0.52);
+}
+.v-command-panel-confirm-scrim[data-presentation="consent"] .v-command-panel-confirm-accept:hover {
+  color: #fff;
+  background: rgba(74, 222, 128, 0.17);
+  border-color: rgba(74, 222, 128, 0.86);
+}
 .v-command-panel-confirm-scrim[data-severity="severe"] .v-command-panel-confirm-accept {
   color: #fff;
   background: #7f1d1d;
@@ -4454,6 +4500,7 @@ select.v-sheet-input {
 }
 @media (max-width: 599.98px) {
   .v-command-panel-confirm-scrim { padding: 12px; }
+  .v-command-panel-confirm-scrim[data-presentation="consent"] .v-command-panel-confirm { padding: 20px; }
   .v-command-panel-confirm-actions { flex-direction: column-reverse; }
   .v-command-panel-confirm-actions button { width: 100%; }
 }
@@ -4464,7 +4511,7 @@ select.v-sheet-input {
   justify-content: flex-end;
   min-height: 38px;
   padding: 0 16px;
-  border-top: 1px solid var(--cmd-line);
+  border-top: 1px solid var(--cmd-line-strong);
   font-size: 0.64rem;
   color: var(--cmd-dim);
   text-align: right;
@@ -6348,4 +6395,767 @@ select.v-sheet-input {
     grid-column: 2;
     grid-row: auto;
   }
+}
+
+/* Command panel-wide spacing and typography contract.
+   The 18px inset is the existing Verse Home gutter, now owned by the shared
+   scroll body so every section receives it automatically. */
+.v-command-panel {
+  --cmd-content-inset: 18px;
+  --cmd-font-title: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --cmd-font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --cmd-font-meta: "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
+  --cmd-body-size: 0.875rem;
+  --cmd-title-size: calc(var(--cmd-body-size) + var(--cmd-body-size));
+  --cmd-meta-size: 0.75rem;
+  --cmd-title-color: #fff;
+  --cmd-body-color: #fff;
+  --cmd-meta-color: rgba(255, 255, 255, 0.58);
+  font-family: var(--cmd-font-body);
+}
+
+.v-command-panel-content {
+  box-sizing: border-box;
+  padding: var(--cmd-content-inset);
+  color: var(--cmd-body-color);
+  font-family: var(--cmd-font-body);
+  font-size: var(--cmd-body-size);
+  line-height: 1.5;
+}
+
+/* These elements previously supplied their own horizontal gutter. The shared
+   body now supplies the one canonical inset, avoiding doubled spacing. */
+.v-command-panel-section-headline,
+.v-command-panel-group,
+.v-command-panel-members,
+.v-command-panel-insights,
+.v-command-panel-resources,
+.v-command-panel-audience {
+  padding-right: 0;
+  padding-left: 0;
+}
+.v-command-panel-terminal-result,
+.v-command-panel-empty,
+.v-command-panel-lifecycle {
+  margin-right: 0;
+  margin-left: 0;
+}
+
+/* Titles use a distinct display face at exactly twice the body size. */
+.v-command-panel-audience-head strong,
+.v-command-panel-section-headline,
+.v-command-panel-group-label,
+.v-command-panel-insights-subhead,
+.v-command-panel-insights-state > strong,
+.v-command-panel-history-empty > strong,
+.v-command-panel-history-series-head > strong,
+.v-command-panel-member-preview-name,
+.v-command-panel-resource-form-head strong,
+.v-command-panel-resource-detail-head strong,
+.v-command-panel-resources-state > strong,
+.v-command-panel-resource-subhead,
+.v-command-panel-resource-packs-head strong,
+.v-command-panel-resource-pack-preview-title strong,
+.v-command-panel-health-section-head > strong,
+.v-command-panel-health-series-head > strong,
+.v-command-panel-health-verdict strong,
+.v-command-panel-audience-title strong,
+.v-command-panel-audience-subhead,
+.v-command-panel-lifecycle strong,
+.v-command-panel-confirm-title {
+  color: var(--cmd-title-color);
+  font-family: var(--cmd-font-title);
+  font-size: var(--cmd-title-size);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-transform: none;
+}
+
+/* Primary copy stays legible and white in the shared sans-serif body face. */
+.v-command-panel-terminal-message,
+.v-command-panel-item-label,
+.v-command-panel-telemetry-number,
+.v-command-panel-insights-metric-value,
+.v-command-panel-home-action > span,
+.v-command-panel-control-command > span,
+.v-command-panel-setup-task-copy > strong,
+.v-command-panel-member-row-name,
+.v-command-panel-member-preview-bio,
+.v-command-panel-insights-state,
+.v-command-panel-insights-audit-summary,
+.v-command-panel-members-state,
+.v-command-panel-resource-row-main > strong,
+.v-command-panel-resource-description,
+.v-command-panel-resource-kv > strong,
+.v-command-panel-resource-pack-preview-title p,
+.v-command-panel-resource-pack-item-main > strong,
+.v-command-panel-audience-card p,
+.v-command-panel-audience-facts dd,
+.v-command-panel-confirm-body {
+  color: var(--cmd-body-color);
+  font-family: var(--cmd-font-body);
+  font-size: var(--cmd-body-size);
+}
+
+/* Metadata and subtitles share the quieter terminal-like treatment. Semantic
+   badges retain their existing state colors while using the same mono face. */
+.v-command-panel-head-hint,
+.v-command-panel-section-btn,
+.v-command-panel-section-count,
+.v-command-panel-insights-count,
+.v-command-panel-insights-metric-label,
+.v-command-panel-insights-metric-secondary,
+.v-command-panel-insights-note,
+.v-command-panel-window-select,
+.v-command-panel-history-since,
+.v-command-panel-history-series-head > span,
+.v-command-panel-history-point time,
+.v-command-panel-history-timestamp time,
+.v-command-panel-home-action small,
+.v-command-panel-control-command small,
+.v-command-panel-setup-state,
+.v-command-panel-setup-task-copy small,
+.v-command-panel-item-source,
+.v-command-panel-item-badge,
+.v-command-panel-item-tag,
+.v-command-panel-item-reason,
+.v-command-panel-members-count,
+.v-command-panel-member-self,
+.v-command-panel-member-rolechip,
+.v-command-panel-member-row-handle,
+.v-command-panel-member-preview-meta,
+.v-command-panel-member-preview-joined,
+.v-command-panel-resource-provenance,
+.v-command-panel-resource-field > span,
+.v-command-panel-resource-row-main > span,
+.v-command-panel-resource-row-date,
+.v-command-panel-resource-tags span,
+.v-command-panel-resource-detail-head p,
+.v-command-panel-resource-kv > span,
+.v-command-panel-resource-pack-preview-title > span,
+.v-command-panel-resource-pack-mode-label,
+.v-command-panel-resource-pack-mode-copy,
+.v-command-panel-health-label,
+.v-command-panel-health-section-head > span,
+.v-command-panel-health-series-head > span,
+.v-command-panel-health-verdict span,
+.v-command-panel-audience-head span,
+.v-command-panel-audience-title span,
+.v-command-panel-audience-facts dt,
+.v-command-panel-lifecycle span {
+  font-family: var(--cmd-font-meta);
+  font-size: var(--cmd-meta-size);
+  line-height: 1.4;
+}
+
+.v-command-panel-insights-count,
+.v-command-panel-insights-metric-label,
+.v-command-panel-insights-metric-secondary,
+.v-command-panel-insights-note,
+.v-command-panel-window-select,
+.v-command-panel-history-since,
+.v-command-panel-history-series-head > span,
+.v-command-panel-history-point time,
+.v-command-panel-history-timestamp time,
+.v-command-panel-home-action small,
+.v-command-panel-control-command small,
+.v-command-panel-setup-task-copy small,
+.v-command-panel-item-reason,
+.v-command-panel-members-count,
+.v-command-panel-member-self,
+.v-command-panel-member-row-handle,
+.v-command-panel-member-preview-meta,
+.v-command-panel-member-preview-joined,
+.v-command-panel-resource-provenance,
+.v-command-panel-resource-field > span,
+.v-command-panel-resource-row-main > span,
+.v-command-panel-resource-row-date,
+.v-command-panel-resource-detail-head p,
+.v-command-panel-resource-kv > span,
+.v-command-panel-resource-pack-preview-title > span,
+.v-command-panel-resource-pack-mode-label,
+.v-command-panel-resource-pack-mode-copy,
+.v-command-panel-health-label,
+.v-command-panel-health-section-head > span,
+.v-command-panel-health-series-head > span,
+.v-command-panel-health-verdict span,
+.v-command-panel-audience-head span,
+.v-command-panel-audience-title span,
+.v-command-panel-audience-facts dt,
+.v-command-panel-lifecycle span {
+  color: var(--cmd-meta-color);
+}
+
+/* Command panel structure: 20% section boundaries, 10% internal dividers. */
+.v-command-panel-head,
+.v-command-panel-section-nav,
+.v-command-panel-section-headline,
+.v-command-panel-foot {
+  border-color: var(--cmd-line-strong);
+}
+
+.v-command-panel-content {
+  position: relative;
+}
+
+.v-command-panel-section-card,
+.v-command-panel-metric-family,
+.v-command-panel-analytics-block,
+.v-command-panel-history-family,
+.v-command-panel-insights-auditwrap,
+.v-command-panel-control-group,
+.v-command-panel-audience-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--cmd-line-strong);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.v-command-panel-metric-family,
+.v-command-panel-analytics-block,
+.v-command-panel-history-family,
+.v-command-panel-insights-auditwrap {
+  display: grid;
+  gap: 12px;
+}
+
+.v-command-panel-insights-subhead,
+.v-command-panel-history-family-title,
+.v-command-panel-control-surface > .v-command-panel-insights-subhead {
+  margin: 0;
+}
+
+/* History and Analytics controls share one picker and sit opposite the parent
+   title on wide layouts. The section body's permanent inset remains intact. */
+.v-command-panel-section-actions {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--cmd-content-inset) + 9px);
+  right: var(--cmd-content-inset);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.v-command-panel-content:is([data-section="insights"], [data-section="analytics"], [data-section="diagnostics"])
+  > .v-command-panel-section-headline {
+  padding-right: 340px;
+}
+
+/* Metric counts always resolve to complete rows. Counts up to seven shrink to
+   fit; larger prime counts use a single internally scrollable line. */
+.v-command-panel-insights-metrics {
+  grid-template-columns: repeat(var(--cmd-grid-columns, 1), minmax(var(--cmd-grid-min, 0px), 1fr));
+  gap: 8px;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.v-command-panel-insights-metric {
+  min-width: 0;
+  border-color: var(--cmd-line);
+}
+
+.v-command-panel-home-action {
+  border-color: var(--cmd-line-strong);
+}
+
+.v-command-panel-insights-metric-name {
+  color: var(--cmd-body-color);
+  font-family: var(--cmd-font-body);
+  font-size: var(--cmd-body-size);
+  line-height: 1.35;
+}
+
+/* Over-time data is grouped into explicit, evenly framed families rather than
+   participating in an auto-fit/masonry flow. */
+.v-command-panel-history-family-list {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.v-command-panel-history-family-title {
+  color: #fff;
+  font-family: var(--cmd-font-title);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.v-command-panel-history-series-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.v-command-panel-history-series-grid > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.v-command-panel-history-series {
+  min-width: 0;
+  border-color: var(--cmd-line);
+}
+
+.v-command-panel-history-series-head > strong {
+  color: #fff;
+  font-family: var(--cmd-font-title);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.v-command-panel-history-points,
+.v-command-panel-history-series.is-summary .v-command-panel-history-points {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.v-command-panel-history-point {
+  flex: 1 0 56px;
+  min-width: 56px;
+}
+
+/* Declared operational controls now read as separate internal cards. */
+.v-command-panel-controls,
+.v-command-panel-control-group {
+  gap: 16px;
+}
+
+.v-command-panel-control-surface {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--cmd-line);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.v-command-panel-control-rows {
+  display: grid;
+  gap: 8px;
+}
+
+.v-command-panel-control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--cmd-line);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.v-command-panel-control-row-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.v-command-panel-control-row-fact {
+  color: var(--cmd-meta-color);
+  font: var(--cmd-meta-size)/1.4 var(--cmd-font-meta);
+}
+
+.v-command-panel-control-row-actions,
+.v-command-panel-control-surface-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.v-command-panel-control-surface-foot {
+  padding-top: 12px;
+  border-top: 1px solid var(--cmd-line);
+}
+
+.v-command-panel-control-command,
+.v-command-panel-control-row-action,
+.v-command-panel-control-submit,
+.v-command-panel-setup-tasks button {
+  appearance: none;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid var(--cmd-line-strong);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--cmd-body-color);
+  font-family: var(--cmd-font-body);
+  font-size: var(--cmd-body-size);
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, color 120ms ease, transform 120ms ease;
+}
+
+.v-command-panel-control-command:hover:not(:disabled),
+.v-command-panel-control-row-action.tone-secondary:hover:not(:disabled),
+.v-command-panel-setup-tasks button:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.38);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.v-command-panel-control-submit[data-tone="write"],
+.v-command-panel-control-row-action.tone-primary,
+.v-command-panel-resource-btn.primary {
+  border-color: rgba(74, 222, 128, 0.48);
+  background: rgba(74, 222, 128, 0.04);
+  color: rgba(225, 255, 235, 0.96);
+}
+
+.v-command-panel-control-submit[data-tone="write"]:hover:not(:disabled),
+.v-command-panel-control-row-action.tone-primary:hover:not(:disabled),
+.v-command-panel-resource-btn.primary:hover:not(:disabled) {
+  border-color: rgba(74, 222, 128, 0.82);
+  background: rgba(74, 222, 128, 0.15);
+  color: #fff;
+}
+
+.v-command-panel-control-row-action.tone-danger,
+.v-command-panel-resource-btn.danger {
+  border-color: rgba(255, 107, 107, 0.58);
+  background: rgba(255, 107, 107, 0.035);
+  color: rgba(255, 190, 190, 0.96);
+}
+
+.v-command-panel-control-row-action.tone-danger:hover:not(:disabled),
+.v-command-panel-resource-btn.danger:hover:not(:disabled) {
+  border-color: rgba(255, 107, 107, 0.88);
+  background: rgba(255, 107, 107, 0.15);
+  color: #fff;
+}
+
+.v-command-panel-control-command:active:not(:disabled),
+.v-command-panel-control-row-action:active:not(:disabled),
+.v-command-panel-control-submit:active:not(:disabled),
+.v-command-panel-setup-tasks button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.v-command-panel-control-row-action:disabled,
+.v-command-panel-control-submit:disabled,
+.v-command-panel-setup-tasks button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+@media (max-width: 1023px) {
+  .v-command-panel-section-actions {
+    position: static;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .v-command-panel-content:is([data-section="insights"], [data-section="analytics"], [data-section="diagnostics"])
+    > .v-command-panel-section-headline {
+    padding-right: 0;
+  }
+
+  .v-command-panel-history-series-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v-command-panel-history-series-grid > :last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  .v-command-panel-control-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .v-command-panel-control-row-actions,
+  .v-command-panel-control-surface-foot {
+    justify-content: flex-start;
+  }
+}
+
+/* Phone and tablet keep the desktop complete-row rule without squeezing the
+ * desktop column count into a narrow body. Two readable columns fill each row;
+ * when a family has an odd count, its final card spans the row instead of
+ * leaving a half-empty line. Time-series points keep their separate internal
+ * horizontal scroller. */
+@media (max-width: 1023px) {
+  .v-command-panel-insights-metrics,
+  .v-command-panel-health-current-grid,
+  .v-command-panel-health-probe-list,
+  .v-command-panel-health-history-list,
+  .v-command-panel-health-claim-evidence,
+  .v-command-panel-health .v-sheet-telemetry-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .v-command-panel-insights-metrics > :last-child:nth-child(odd),
+  .v-command-panel-health-current-grid > :last-child:nth-child(odd),
+  .v-command-panel-health-probe-list > :last-child:nth-child(odd),
+  .v-command-panel-health-history-list > :last-child:nth-child(odd),
+  .v-command-panel-health-claim-evidence > :last-child:nth-child(odd),
+  .v-command-panel-health .v-sheet-telemetry-fields > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Diagnostics uses the panel's section contract: 20% outer boundaries, 10%
+   internal cards, and the same complete-row grid used by Home and Insights. */
+.v-command-panel-health {
+  gap: 16px;
+}
+
+.v-command-panel-health > .v-command-panel-diagnostic-section {
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--cmd-line-strong);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.v-command-panel-health > [data-role="health-coverage"],
+.v-command-panel-health > [data-role="health-probes"] {
+  border-color: var(--cmd-line-strong);
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.v-command-panel-health-verdict {
+  box-shadow: inset 3px 0 0 var(--cmd-line-strong);
+}
+
+.v-command-panel-health-verdict[data-health-tone="good"] {
+  box-shadow: inset 3px 0 0 rgba(74, 222, 128, 0.72);
+}
+
+.v-command-panel-health-verdict[data-health-tone="bad"] {
+  box-shadow: inset 3px 0 0 rgba(255, 107, 107, 0.78);
+}
+
+.v-command-panel-health-section-summary,
+.v-command-panel-health-summary {
+  margin: 0;
+  color: var(--cmd-body-color);
+  font-family: var(--cmd-font-body);
+  font-size: var(--cmd-body-size);
+  line-height: 1.5;
+}
+
+.v-command-panel-health-primary-value {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+
+.v-command-panel-health-primary-value > span,
+.v-command-panel-health-primary-value > .v-command-panel-telemetry-value + span {
+  color: var(--cmd-meta-color);
+  font: var(--cmd-meta-size)/1.4 var(--cmd-font-meta);
+}
+
+.v-command-panel-health-primary-value .v-command-panel-telemetry-reason {
+  display: none;
+}
+
+.v-command-panel-health-primary-value .v-command-panel-telemetry-number,
+.v-command-panel-health-measure .v-command-panel-telemetry-number {
+  color: #fff;
+  font-family: var(--cmd-font-body);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.v-command-panel-health-current-grid,
+.v-command-panel-health-probe-list,
+.v-command-panel-health-history-list,
+.v-command-panel-health-claim-evidence,
+.v-command-panel-health .v-sheet-telemetry-fields {
+  grid-template-columns: repeat(var(--cmd-grid-columns, 1), minmax(var(--cmd-grid-min, 0px), 1fr));
+  gap: 8px;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.v-command-panel-health-measure,
+.v-command-panel-health-probe,
+.v-command-panel-health-series,
+.v-command-panel-health-claim,
+.v-command-panel-health-command-hour,
+.v-command-panel-health-point,
+.v-command-panel-health .v-sheet-telemetry-field {
+  min-width: 0;
+  border-color: var(--cmd-line);
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.v-command-panel-health-measure {
+  min-height: 0;
+  padding: 12px;
+}
+
+.v-command-panel-health-probe {
+  padding: 12px;
+}
+
+.v-command-panel-health-probe [data-role="health-probe-state"] {
+  color: #fff;
+  font-family: var(--cmd-font-body);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.v-command-panel-health [data-role="health-probe-freshness"] {
+  color: var(--cmd-body-color);
+  font-family: var(--cmd-font-body);
+  font-size: var(--cmd-body-size);
+  line-height: 1.5;
+}
+
+.v-command-panel-health-coverage-facts {
+  margin-top: 0;
+}
+
+.v-command-panel-health-series {
+  padding: 12px;
+}
+
+.v-command-panel-health-series-head {
+  align-items: center;
+  margin-bottom: 0;
+}
+
+.v-command-panel-health-series-title {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.v-command-panel-health-series-title > strong {
+  color: #fff;
+  font-family: var(--cmd-font-title);
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.v-command-panel-health-series-title > small {
+  color: var(--cmd-meta-color);
+  font: var(--cmd-meta-size)/1.4 var(--cmd-font-meta);
+}
+
+.v-command-panel-health-series-head .v-command-panel-telemetry-number,
+.v-command-panel-health .v-sheet-telemetry-field .v-command-panel-telemetry-number {
+  color: #fff;
+  font-family: var(--cmd-font-body);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.v-command-panel-health-claim {
+  padding: 12px;
+  border-radius: 2px;
+}
+
+.v-command-panel-health-claim > strong {
+  color: #fff;
+  font-family: var(--cmd-font-body);
+  font-size: var(--cmd-body-size);
+}
+
+.v-command-panel-health-command-hour {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--cmd-line);
+  border-radius: 2px;
+}
+
+.v-command-panel-health-disclosure {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--cmd-line);
+}
+
+.v-command-panel-health-disclosure > summary {
+  color: var(--cmd-meta-color);
+  font: var(--cmd-meta-size)/1.4 var(--cmd-font-meta);
+}
+
+/* Health colour is semantic, explicit in words, and confined to values. A
+   missing value stays white; only a measured good/bad outcome gains colour. */
+.v-command-panel-health-measure[data-health-tone="good"] .v-command-panel-telemetry-number,
+.v-command-panel-health-probe[data-health-tone="good"] [data-role="health-probe-state"],
+.v-command-panel-health-series[data-health-tone="good"] > summary .v-command-panel-telemetry-number,
+.v-command-panel-health-point[data-health-tone="good"] .v-command-panel-telemetry-number,
+.v-command-panel-health [data-role="health-coverage"][data-health-tone="good"] .v-command-panel-health-primary-value .v-command-panel-telemetry-number,
+.v-command-panel-health .v-sheet-telemetry-field[data-health-tone="good"] .v-command-panel-telemetry-number {
+  color: rgba(126, 232, 164, 0.98);
+}
+
+.v-command-panel-health-measure[data-health-tone="bad"] .v-command-panel-telemetry-number,
+.v-command-panel-health-probe[data-health-tone="bad"] [data-role="health-probe-state"],
+.v-command-panel-health-series[data-health-tone="bad"] > summary .v-command-panel-telemetry-number,
+.v-command-panel-health-point[data-health-tone="bad"] .v-command-panel-telemetry-number,
+.v-command-panel-health [data-role="health-coverage"][data-health-tone="bad"] .v-command-panel-health-primary-value .v-command-panel-telemetry-number,
+.v-command-panel-health .v-sheet-telemetry-field[data-health-tone="bad"] .v-command-panel-telemetry-number {
+  color: rgba(255, 139, 139, 0.98);
+}
+
+.v-command-panel-health-measure[data-health-tone="none"] .v-command-panel-telemetry-number,
+.v-command-panel-health-probe[data-health-tone="none"] [data-role="health-probe-state"],
+.v-command-panel-health-series[data-health-tone="none"] > summary .v-command-panel-telemetry-number,
+.v-command-panel-health [data-role="health-coverage"][data-health-tone="none"] .v-command-panel-health-primary-value .v-command-panel-telemetry-number,
+.v-command-panel-health .v-sheet-telemetry-field[data-health-tone="none"] .v-command-panel-telemetry-number {
+  color: #fff;
+}
+
+/* Native choice menus inherit a dark palette as well as the closed select.
+   Without the option rule Chromium/Windows may open a white menu under white
+   text even though the control itself is black. */
+.v-command-panel select {
+  color-scheme: dark;
+  background-color: #050505;
+  color: #fff;
+}
+
+.v-command-panel select option,
+.v-command-panel select optgroup {
+  background: #050505;
+  color: #fff;
+}
+
+/* Button intent is consistent across every command-panel section, including
+   controls that are not rendered by the declarative recipe surface. */
+.v-command-panel button[data-tone="write"] {
+  border: 1px solid rgba(74, 222, 128, 0.48);
+  background: rgba(74, 222, 128, 0.04);
+  color: rgba(225, 255, 235, 0.96);
+}
+
+.v-command-panel button[data-tone="write"]:hover:not(:disabled) {
+  border-color: rgba(74, 222, 128, 0.82);
+  background: rgba(74, 222, 128, 0.15);
+  color: #fff;
+}
+
+.v-command-panel button[data-tone="danger"] {
+  border: 1px solid rgba(255, 107, 107, 0.58);
+  background: rgba(255, 107, 107, 0.035);
+  color: rgba(255, 190, 190, 0.96);
+}
+
+.v-command-panel button[data-tone="danger"]:hover:not(:disabled) {
+  border-color: rgba(255, 107, 107, 0.88);
+  background: rgba(255, 107, 107, 0.15);
+  color: #fff;
 }

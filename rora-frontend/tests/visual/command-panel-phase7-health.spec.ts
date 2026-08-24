@@ -8,34 +8,62 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('[data-role="telemetry-loading"]')).toHaveCount(0);
 });
 
-test("the four health facts render with exact rollup provenance and no claim", async ({ page }) => {
+test("diagnostics renders plain-language sections, complete rows, and semantic values", async ({ page }) => {
   await page.locator('[data-role="show-health"]').click();
   const health = page.locator('[data-role="health-diagnostics"]');
   await expect(health).toBeVisible();
-  await expect(health.locator('[data-role="health-current-measure"]')).toHaveCount(4);
-  await expect(health.locator('[data-health-measure="failed_writes"]')).toContainText("health.fixture-writes · failed · verse/all hour rows · 24h");
-  await expect(health.locator('[data-health-measure="degraded_reads"]')).toContainText("health.fixture-reads · degraded · verse/all hour rows · 24h");
-  await expect(health).toContainText("Facts only · no score or anomaly claim");
-  await expect(health.locator('[data-role="health-coverage"]')).toContainText("trusted platform heartbeat store is not installed");
+
+  const current = health.locator('[data-role="health-current-measure"]');
+  await expect(current).toHaveCount(5);
+  await expect(health.locator('[data-role="health-probe-signal"]')).toHaveCount(3);
+  await expect(health).toContainText("Still learning this Verse");
+  await expect(health).toContainText("Trend checks need 35 days of history; 1 day is ready.");
+  await expect(health).toContainText("Every expected monitoring check-in was recorded.");
+  await expect(health).toContainText("Saves that failed in this period.");
+  await expect(health).not.toContainText("Raw measures");
+
+  const currentRows = await current.evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().top));
+  expect(new Set(currentRows.map((top) => Math.round(top))).size).toBe(1);
+
+  const sectionBorder = await health.locator('[data-role="health-current"]').evaluate(
+    (element) => getComputedStyle(element).borderColor,
+  );
+  const cardBorder = await current.first().evaluate((element) => getComputedStyle(element).borderColor);
+  expect(sectionBorder).toBe("rgba(255, 255, 255, 0.2)");
+  expect(cardBorder).toBe("rgba(255, 255, 255, 0.1)");
+
+  const goodMeasure = health.locator('[data-health-measure="failed_writes"]');
+  await expect(goodMeasure).toHaveAttribute("data-health-tone", "good");
+  const goodColor = await goodMeasure.locator(".v-command-panel-telemetry-number")
+    .evaluate((element) => getComputedStyle(element).color);
+  expect(goodColor).toBe("rgba(126, 232, 164, 0.98)");
+
+  const picker = page.locator('[data-role="diagnostics-window"]');
+  const option = picker.locator("option").first();
+  await expect(picker).toHaveCSS("background-color", "rgb(5, 5, 5)");
+  await expect(option).toHaveCSS("background-color", "rgb(5, 5, 5)");
+  await expect(option).toHaveCSS("color", "rgb(255, 255, 255)");
 });
 
-test("a never-reported dependency is visibly different from a last-observed available dependency", async ({ page }) => {
-  await page.locator('[data-role="show-health"]').click();
-  const dependency = page.locator('[data-health-measure="dependencies_unavailable"]');
-  await expect(dependency.locator('[data-value-state="ok"]')).toContainText("0");
-
+test("an unrecorded value stays neutral instead of looking broken or becoming zero", async ({ page }) => {
   await page.locator('[data-role="show-health-never-reported"]').click();
-  await expect(dependency.locator('[data-value-state="unavailable"]')).toContainText("Unavailable");
-  await expect(dependency).toContainText("No retained observation is available");
+  const dependency = page.locator('[data-health-measure="dependencies_unavailable"]');
+  await expect(dependency).toHaveAttribute("data-health-tone", "none");
+  await expect(dependency.locator('[data-value-state="unavailable"]')).toContainText("Nothing yet");
   await expect(dependency.locator('[data-value-state="ok"]')).toHaveCount(0);
+  await expect(dependency).toContainText("No activity has produced this value yet.");
+  const neutralColor = await dependency.locator(".v-command-panel-telemetry-number")
+    .evaluate((element) => getComputedStyle(element).color);
+  expect(neutralColor).toBe("rgb(255, 255, 255)");
 });
 
-test("a forced diagnostics read failure renders unavailable with a reason and no zero", async ({ page }) => {
+test("a forced diagnostics read failure is red, actionable, and never replaced by zero", async ({ page }) => {
   await page.locator('[data-role="show-health-read-failure"]').click();
   const unavailable = page.locator('[data-role="telemetry-source-unavailable"]');
   await expect(unavailable).toBeVisible();
-  await expect(unavailable).toContainText("Health diagnostics unavailable");
-  await expect(unavailable).toContainText("source could not be read");
+  await expect(unavailable).toHaveAttribute("data-value-tone", "failed");
+  await expect(unavailable).toContainText("Couldn't load health diagnostics");
+  await expect(unavailable).toContainText("Refresh may resolve it");
   await expect(page.locator('[data-role="health-current-measure"]')).toHaveCount(0);
   await expect(page.locator('[data-role="telemetry-value"]')).toHaveCount(0);
 });

@@ -242,6 +242,7 @@ export function buildDestinationBehaviour() {
     members:   "CommandPanelMembersSection",
     resources: "CommandPanelResourcesSection",
     insights:  "CommandPanelInsightsSection",
+    logs:      "CommandPanelVerseLogsSection",
     recipe:    "CommandPanelRecipeControlsSection",
     setup:     "CommandPanelSetupSection",
     // SHEET ELIMINATION — the two section flips and the declarative renderer.
@@ -252,10 +253,12 @@ export function buildDestinationBehaviour() {
   })) {
     const sourceKey = key === "overview"
       ? "insights"
-      : (["recipe", "setup"].includes(key) ? "operations"
-        : (["analytics", "diagnostics"].includes(key) ? "telemetry"
-        : (key === "controlSurface" ? "controls"
-          : (key === "serviceLifecycle" ? "services" : key))));
+      : (key === "logs"
+        ? "insights"
+        : (["recipe", "setup"].includes(key) ? "operations"
+          : (["analytics", "diagnostics"].includes(key) ? "telemetry"
+            : (key === "controlSurface" ? "controls"
+              : (key === "serviceLifecycle" ? "services" : key)))));
     out.embedded[key] = analyseComponent(sourceKey, component);
   }
   return out;

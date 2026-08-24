@@ -860,7 +860,7 @@ export default function CommandPanelResourcesSection({
                   {link.accessRestriction || link.access_restriction ? ` · ${link.accessRestriction || link.access_restriction}` : ""}
                 </span>
                 {canManage && (
-                  <button type="button" onClick={() => detach(link)} disabled={busy} data-role="resource-detach-link">
+                  <button type="button" data-tone="danger" onClick={() => detach(link)} disabled={busy} data-role="resource-detach-link">
                     Detach
                   </button>
                 )}
@@ -886,7 +886,7 @@ export default function CommandPanelResourcesSection({
               Edit
             </button>
             {selected.status !== "archived" && (
-              <button type="button" className="v-command-panel-resource-btn" onClick={onArchive} disabled={busy} data-role="resource-archive">
+              <button type="button" className="v-command-panel-resource-btn danger" onClick={onArchive} disabled={busy} data-role="resource-archive">
                 <Archive size={14} strokeWidth={2} aria-hidden="true" /> Archive
               </button>
             )}

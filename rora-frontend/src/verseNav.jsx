@@ -2811,9 +2811,12 @@ export default function VerseNav() {
         }
 
         case "SELECT_CHANNEL": {
-          setRouteState((s) => payload?.clear === true
+          const currentState = routeStateRef.current || {};
+          const selectedFromPanel = panelOwnsCommandResult && payload?.clear !== true;
+          const baseState = selectedFromPanel ? stripEphemeral(currentState) : currentState;
+          const nextState = payload?.clear === true
             ? {
-                ...s,
+                ...baseState,
                 activeRoomId: null,
                 activeRoomKey: null,
                 activeRoomLabel: null,
@@ -2825,23 +2828,44 @@ export default function VerseNav() {
                 activeChannel: null,
               }
             : {
-                ...s,
-                activeRoomId:       payload?.roomId != null ? Number(payload.roomId) : (s.activeRoomId ?? null),
-                activeRoomKey:      payload?.roomKey      || s.activeRoomKey      || null,
-                activeRoomLabel:    payload?.roomLabel    || s.activeRoomLabel    || null,
-                activeRoom:         payload?.room         || s.activeRoom         || null,
-                activeChannelId:    payload?.channelId != null ? Number(payload.channelId) : (s.activeChannelId ?? null),
-                activeChannelKey:   payload?.channelKey   || s.activeChannelKey   || null,
-                activeChannelSlug:  payload?.channelSlug  || s.activeChannelSlug  || null,
-                activeChatroomSlug: payload?.chatroomSlug || s.activeChatroomSlug || null,
-                activeChannel:      payload?.channel      || s.activeChannel      || null,
-              });
+                ...baseState,
+                verseId:            resolvedVerseId,
+                activeRoomId:       payload?.roomId != null ? Number(payload.roomId) : (baseState.activeRoomId ?? null),
+                activeRoomKey:      payload?.roomKey      || baseState.activeRoomKey      || null,
+                activeRoomLabel:    payload?.roomLabel    || baseState.activeRoomLabel    || null,
+                activeRoom:         payload?.room         || baseState.activeRoom         || null,
+                activeChannelId:    payload?.channelId != null ? Number(payload.channelId) : (baseState.activeChannelId ?? null),
+                activeChannelKey:   payload?.channelKey   || baseState.activeChannelKey   || null,
+                activeChannelSlug:  payload?.channelSlug  || baseState.activeChannelSlug  || null,
+                activeChatroomSlug: payload?.chatroomSlug || baseState.activeChatroomSlug || null,
+                activeChannel:      payload?.channel      || baseState.activeChannel      || null,
+              };
+
+          // Channel selection is navigation state, not component-local state.
+          // Persist it synchronously so a following CLOSE_OVERLAY cannot merge
+          // the previous channel back over the selection. Commands launched
+          // from the panel also own closing that overlay and deep-link to the
+          // Messages surface where the selected channel can actually render.
+          routeStateRef.current = nextState;
+          setRouteState(nextState);
+          if (selectedFromPanel) {
+            navigate(`/verse/${verseName}/messages`, {
+              state: nextState,
+              replace: isMessagesPath(location.pathname),
+            });
+          } else {
+            replaceRouteLocationState(nextState);
+          }
           // PHASE 11UX Phase 3 — viewing a live channel clears its unread.
           if (payload?.channelId != null) {
             void markChannelRead(Number(payload.channelId));
           }
           // The state change IS the effect, and it has been applied.
-          return completed({ focus: COMMAND_FOCUS_DESTINATION, message: null });
+          return completed({
+            focus: COMMAND_FOCUS_DESTINATION,
+            message: null,
+            ownsOverlay: selectedFromPanel,
+          });
         }
 
         case "MARK_CHANNEL_READ": {
@@ -5252,7 +5276,7 @@ export default function VerseNav() {
       return failed(COMMAND_REASON.HANDLER_THREW,
         "That command hit an error and stopped. Nothing was confirmed.");
     }
-  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, canonicalVerseMode, canonicalVerseType, canonicalWriteVerseType, navigate, stripLiveChatState, buildSettingsRouteState, location.pathname, location.search, location.hash, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, isAestheticPhone, navTabletSection, tabletSection, actorIsVerseOwner, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget, refreshVerseMembers, refreshRecipeState, refetchVerse, markChannelRead, verseRooms, verseManifest?.recipe?.key, recipeState?.design_studio]);
+  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, canonicalVerseMode, canonicalVerseType, canonicalWriteVerseType, navigate, replaceRouteLocationState, stripLiveChatState, buildSettingsRouteState, location.pathname, location.search, location.hash, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, isAestheticPhone, navTabletSection, tabletSection, actorIsVerseOwner, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget, refreshVerseMembers, refreshRecipeState, refetchVerse, markChannelRead, verseRooms, verseManifest?.recipe?.key, recipeState?.design_studio]);
 
   useEffect(() => {
     if (focusPostIdFromQuery) return;

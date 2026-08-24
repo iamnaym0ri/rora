@@ -1130,8 +1130,8 @@ export function makeOperationalTelemetryService({
       // SPECIAL-CASED. A recipe that declares no dimension sends an empty array,
       // and a surface that asks "can this Verse be sliced by anything" gets a
       // truthful no rather than an empty result set it has to interpret. A
-      // Reader has no channels, and the exit test this phase is judged by turns
-      // on that rendering as an absence rather than as zero.
+      // shared renderer creates breakdown surfaces from this declaration list,
+      // so a recipe without a dimension never exposes that concept at all.
       dimensions: vocabulary.metricDimensions.map((dimension) => ({
         key: dimension.key,
         label: dimension.label,

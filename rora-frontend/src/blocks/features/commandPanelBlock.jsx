@@ -35,6 +35,7 @@ import {
   Settings2,
   ShieldAlert,
   SlidersHorizontal,
+  ScrollText,
   Terminal,
   Users,
   X,
@@ -47,6 +48,7 @@ import {
   COMMAND_FOCUS,
   COMMAND_REASON,
   cancelled,
+  completed,
   failed,
   mintCorrelationId,
   normalizeCommandResult,
@@ -65,6 +67,7 @@ import {
   readTerminalQuery,
   resolveTerminalInput,
   shouldKeepCommandPanelOpen,
+  terminalCompletionText,
   terminalSuggestions,
 } from "../../commands/commandTerminal.js";
 import CommandTerminalResult from "../../commands/commandTerminalResult.jsx";
@@ -94,7 +97,10 @@ import {
 } from "../../commands/commandTriggerRegistry.js";
 import CommandPanelMembersSection from "./commandPanelMembersSection.jsx";
 import CommandPanelResourcesSection from "./commandPanelResourcesSection.jsx";
-import CommandPanelOverviewSection, { CommandPanelInsightsSection } from "./commandPanelInsightsSection.jsx";
+import CommandPanelOverviewSection, {
+  CommandPanelInsightsSection,
+  CommandPanelVerseLogsSection,
+} from "./commandPanelInsightsSection.jsx";
 import { CommandPanelServicesForSection } from "./commandPanelServices.jsx";
 import {
   CommandPanelRecipeControlsSection,
@@ -111,6 +117,7 @@ import "../../verse.css";
 const SECTION_ICONS = Object.freeze({
   overview: LayoutDashboard,
   insights: Gauge,
+  logs: ScrollText,
   resources: FolderOpen,
   recipe: SlidersHorizontal,
   analytics: BarChart3,
@@ -190,6 +197,7 @@ export default function CommandPanelBlock({ payload }) {
   const inputRef = useRef(null);
   const panelRef = useRef(null);
   const terminalMemberLoadRef = useRef(null);
+  const completionSelectionRef = useRef(null);
 
   // PHASE 1 — one actor, resolved through the shared authority the backend also
   // reads. `currentUserRole` alone could not tell an owner whose membership row
@@ -392,6 +400,19 @@ export default function CommandPanelBlock({ payload }) {
   // hand off. A recipe declaring no sectioned control reaches none of this.
   const declaredControls = useMemo(() => readOperationalControls(verseManifest), [verseManifest]);
   const declaredOptionSources = useMemo(() => readOptionSources(verseManifest), [verseManifest]);
+  const embeddedSurfaceByCommandId = useMemo(() => {
+    const destinations = new Map();
+    for (const control of declaredControls) {
+      for (const surface of Array.isArray(control.surfaces) ? control.surfaces : []) {
+        if (!surface?.commandId) continue;
+        destinations.set(surface.commandId, {
+          initialSection: control.section || "recipe",
+          focusCommandId: surface.commandId,
+        });
+      }
+    }
+    return destinations;
+  }, [declaredControls]);
   const surfacedSections = useMemo(
     () => new Set(
       declaredControls
@@ -416,15 +437,57 @@ export default function CommandPanelBlock({ payload }) {
   // Owner-only Insights overview (salvaged owner-panel surface). Defensive
   // role gate in addition to hiding the nav button for non-owners.
   const showInsights = !query.trim() && effectiveActiveSection === "insights" && can(actor, VERSE_CAPABILITY.SETTINGS_MANAGE);
+  const showVerseLogs = !query.trim() && effectiveActiveSection === "logs" && can(actor, VERSE_CAPABILITY.SETTINGS_MANAGE);
   const showDataSection = showVerseHome || showMembersDirectory || showResourceLibrary
-    || showRecipeControls || showSectionControls || showSetup || showInsights
+    || showRecipeControls || showSectionControls || showSetup || showInsights || showVerseLogs
     || showAnalytics || showDiagnostics;
 
-  // Reset selection when filter changes.
+  // Reset selection when the filter changes, except when Tab just completed a
+  // highlighted row. In that case retain the exact row identity so Enter can
+  // execute an explicitly selected channel even when two rooms use the same
+  // channel name.
   useEffect(() => {
+    const completedKey = completionSelectionRef.current;
+    if (completedKey) {
+      completionSelectionRef.current = null;
+      const completedIndex = flat.findIndex((item) =>
+        String(item?.terminalSuggestionKey || item?.id || "") === completedKey);
+      if (completedIndex >= 0) {
+        setActiveIndex(completedIndex);
+        setSelectionExplicit(true);
+        return;
+      }
+    }
     setActiveIndex(0);
     setSelectionExplicit(false);
-  }, [query, effectiveActiveSection]);
+  }, [query, effectiveActiveSection, flat]);
+
+  // Embedded destinations can name the exact form they opened. Focus it only
+  // after React has rendered the destination section; this keeps Setup's
+  // invite action and the Members invite affordance inside the panel while
+  // still landing the user on the actionable control.
+  useEffect(() => {
+    const commandId = activeSectionPayload?.focusCommandId;
+    if (!commandId || query.trim()) return undefined;
+    const focusSurface = () => {
+      const root = panelRef.current;
+      const target = Array.from(root?.querySelectorAll?.("[data-command-id]") || [])
+        .find((element) => element.getAttribute("data-command-id") === String(commandId));
+      if (!target) return;
+      target.scrollIntoView?.({ behavior: "smooth", block: "center" });
+      const focusable = target.matches?.("button, input, select, textarea, [tabindex]")
+        ? target
+        : target.querySelector?.("input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]");
+      try { focusable?.focus?.({ preventScroll: true }); } catch { /* focus is best-effort */ }
+    };
+    const frame = typeof requestAnimationFrame === "function"
+      ? requestAnimationFrame(focusSurface)
+      : setTimeout(focusSurface, 0);
+    return () => {
+      if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(frame);
+      else clearTimeout(frame);
+    };
+  }, [activeSectionPayload?.focusCommandId, effectiveActiveSection, query]);
 
   // Autofocus input on mount.
   useEffect(() => {
@@ -566,6 +629,20 @@ export default function CommandPanelBlock({ payload }) {
       ), { keepOpen: true });
     }
 
+    // A declared surface is the command's in-panel destination. This catches
+    // terminal/search execution as well as section buttons, so an old sheet
+    // intent cannot escape the panel merely because the row was invoked from
+    // the header instead of its embedded form. Design Studio has no declared
+    // surface and remains the intentional external handoff.
+    const embeddedDestination = embeddedSurfaceByCommandId.get(command.id);
+    if (embeddedDestination) {
+      applyEmbeddedNavigation(embeddedDestination);
+      return settle(completed({
+        focus: COMMAND_FOCUS.DESTINATION,
+        message: "The requested control is ready.",
+      }), { keepOpen: true });
+    }
+
     // 1. The allowlist. `manifestCommands` is the one provider whose rows are
     //    not authored in this repository; before this check any non-empty
     //    string reached the switch, and an unmatched one closed the panel with
@@ -622,7 +699,7 @@ export default function CommandPanelBlock({ payload }) {
     }
 
     return settle(raw);
-  }, [query, emitIntent, applyEmbeddedNavigation, close, verseId]);
+  }, [query, emitIntent, applyEmbeddedNavigation, embeddedSurfaceByCommandId, close, verseId]);
 
   const runTerminalInput = useCallback((selectedSuggestion = null) => {
     const resolution = resolveTerminalInput({
@@ -645,7 +722,17 @@ export default function CommandPanelBlock({ payload }) {
   }, [query, allCommands, terminalMemberState, runCommand]);
 
   const onKeyDown = useCallback((event) => {
-    if (event.key === "ArrowDown") {
+    if (event.key === "Tab" && query.trim() && flat.length > 0) {
+      event.preventDefault();
+      const suggestion = flat[activeIndex] || flat[0];
+      const completion = terminalCompletionText({ input: query, suggestion });
+      const key = String(suggestion?.terminalSuggestionKey || suggestion?.id || "");
+      setSelectionExplicit(true);
+      if (completion !== query) {
+        completionSelectionRef.current = key;
+        setQuery(completion);
+      }
+    } else if (event.key === "ArrowDown") {
       event.preventDefault();
       setSelectionExplicit(true);
       setActiveIndex((i) => Math.min(flat.length - 1, i + 1));
@@ -758,6 +845,7 @@ export default function CommandPanelBlock({ payload }) {
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={onKeyDown}
                 autoComplete="off"
+                aria-autocomplete="list"
                 spellCheck={false}
               />
             </label>
@@ -858,9 +946,15 @@ export default function CommandPanelBlock({ payload }) {
             <CommandPanelMembersSection
               initialMemberId={activeSectionPayload?.initialMemberId ?? null}
               initialMemberQuery={activeSectionPayload?.initialMemberQuery || ""}
+              onOpenInvite={() => {
+                const inviteCommand = allCommands.find((command) => command?.id === "comms:invite") || null;
+                if (inviteCommand) void runCommand(inviteCommand, { terminalInput: inviteCommand.label });
+                else applyEmbeddedNavigation({ initialSection: "members", focusCommandId: "comms:invite" });
+              }}
             />
           )}
           {showInsights && <CommandPanelInsightsSection />}
+          {showVerseLogs && <CommandPanelVerseLogsSection />}
           {showAnalytics && <CommandPanelAnalyticsSection />}
           {showDiagnostics && <CommandPanelDiagnosticsSection />}
           {showModerationServices && <CommandPanelServicesForSection section="moderation" />}
@@ -945,6 +1039,7 @@ export default function CommandPanelBlock({ payload }) {
                     data-required-role={cmd.requiredRole || ""}
                     data-enabled={cmd.enabled ? "true" : "false"}
                     data-terminal-kind={cmd.terminalEntity?.kind || "command"}
+                    data-tone={cmd.danger ? "danger" : undefined}
                     disabled={isDisabled}
                     aria-describedby={describedBy}
                     onMouseEnter={() => {
@@ -1005,7 +1100,7 @@ export default function CommandPanelBlock({ payload }) {
       <div className="v-command-panel-foot" data-role="command-panel-foot">
         <span className="v-command-panel-hint">
           {panelTier === PANEL_TIER.OPERATOR
-            ? "↑ ↓ navigate · ⏎ run · @ member · # channel · Esc close"
+            ? "↑ ↓ navigate · Tab complete · ⏎ run · @ member · # channel · Esc close"
             : "Exit Verse returns to your Verse list · Esc closes this menu"}
         </span>
       </div>

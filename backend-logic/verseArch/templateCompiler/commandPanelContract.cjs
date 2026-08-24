@@ -27,6 +27,7 @@ const BOOLEAN_DEFAULTS = Object.freeze({
 const SECTION_DEFINITIONS = Object.freeze([
   Object.freeze({ key: 'overview', label: 'Verse Home', groups: Object.freeze(['navigation', 'verse', 'other']), supply: 'embedded', capabilities: Object.freeze(['navigation', 'verse']) }),
   Object.freeze({ key: 'insights', label: 'Insights', groups: Object.freeze([]), supply: 'embedded', capabilities: Object.freeze(['owner']), actorCapability: 'verse.settings.manage' }),
+  Object.freeze({ key: 'logs', label: 'Verse Logs', groups: Object.freeze([]), supply: 'embedded', capabilities: Object.freeze(['owner']), actorCapability: 'verse.settings.manage' }),
   Object.freeze({ key: 'resources', label: 'Resources', groups: Object.freeze(['resources']), supply: 'embedded', capabilities: Object.freeze(['resources']), audience: 'insiders' }),
   Object.freeze({ key: 'recipe', label: 'Recipe Controls', groups: Object.freeze(['recipe', 'owner']), supply: 'embedded', capabilities: Object.freeze(['recipe', 'owner']) }),
   Object.freeze({ key: 'analytics', label: 'Analytics', groups: Object.freeze(['stats']), supply: 'embedded', capabilities: Object.freeze(['stats']) }),
@@ -297,6 +298,10 @@ function normalizeOptionSources(value) {
         : requiredString(item.path, `${path}.path`, { pattern: DATA_PATH_PATTERN, max: 120 });
     }
 
+    if (item.parentLabelPath != null && item.childrenPath == null) {
+      fail(`${path}.parentLabelPath`, 'requires childrenPath');
+    }
+
     return {
       key,
       label: item.label == null ? null : requiredString(item.label, `${path}.label`, { max: 100 }),
@@ -304,6 +309,13 @@ function normalizeOptionSources(value) {
       path: sourcePath,
       endpoint,
       query,
+      // A bag may contain collections nested beneath its top-level rows. The
+      // panel flattens only the explicitly named child path; it never guesses
+      // that a source contains rooms, channels, or any other recipe concept.
+      childrenPath: item.childrenPath == null ? null
+        : requiredString(item.childrenPath, `${path}.childrenPath`, { pattern: DATA_PATH_PATTERN, max: 120 }),
+      parentLabelPath: item.parentLabelPath == null ? null
+        : requiredString(item.parentLabelPath, `${path}.parentLabelPath`, { pattern: DATA_PATH_PATTERN, max: 120 }),
       // Absent means the item IS the value — `designPresets` is a list of
       // strings, and forcing it through a value/label pair would make the
       // declaration lie about its own shape.
@@ -622,11 +634,19 @@ function normalizeControlSurface(item, path, { commandIds, sourceKeys, sourceQue
       matchOn: item.subject.matchOn == null ? null
         : requiredString(item.subject.matchOn, `${path}.subject.matchOn`, { pattern: DATA_PATH_PATTERN, max: 120 }),
       fallbackFrom: normalizeSeedFrom(item.subject.fallbackFrom, `${path}.subject.fallbackFrom`),
+      selectable: item.subject.selectable === true,
+      selectLabel: item.subject.selectLabel == null ? null
+        : requiredString(item.subject.selectLabel, `${path}.subject.selectLabel`, { max: 100 }),
+      placeholder: item.subject.placeholder == null ? null
+        : requiredString(item.subject.placeholder, `${path}.subject.placeholder`, { max: 160 }),
       summary: item.subject.summary == null ? null
         : requiredString(item.subject.summary, `${path}.subject.summary`, { max: 200 }),
       missing: item.subject.missing == null ? null
         : requiredString(item.subject.missing, `${path}.subject.missing`, { max: 240 }),
     };
+    if (!subject.selectable && (subject.selectLabel || subject.placeholder)) {
+      fail(`${path}.subject`, 'selectLabel and placeholder require selectable: true');
+    }
   }
 
   let rows = null;

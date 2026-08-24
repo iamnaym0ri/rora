@@ -169,6 +169,7 @@ function MemberHistory({ state, member, onRetry }) {
 export default function CommandPanelMembersSection({
   initialMemberId = null,
   initialMemberQuery = "",
+  onOpenInvite = null,
 } = {}) {
   const {
     rawPayload,
@@ -386,8 +387,16 @@ export default function CommandPanelMembersSection({
   }, [emitIntent]);
 
   const invite = useCallback(() => {
-    emitIntent({ type: "OPEN_INVITE_SHEET", from: "CommandPanelMembersSection" });
-  }, [emitIntent]);
+    if (typeof onOpenInvite === "function") {
+      onOpenInvite();
+      return;
+    }
+    if (typeof document === "undefined") return;
+    const target = Array.from(document.querySelectorAll('[data-command-id="comms:invite"]'))
+      .find((element) => element.getAttribute("data-role") === "control-surface");
+    target?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    target?.querySelector?.("input:not([disabled]), button:not([disabled])")?.focus?.({ preventScroll: true });
+  }, [onOpenInvite]);
 
   // Everything an owner may put a member INTO. Built-ins first, then this
   // Verse's own roles. A role that failed validation never reaches here,
@@ -601,6 +610,7 @@ export default function CommandPanelMembersSection({
                 />
                 <button
                   type="button"
+                  data-tone="danger"
                   disabled={rolesSaving}
                   // The one destructive call site in the panel that was NOT
                   // already inside an async function. `confirmDestructive` is
@@ -667,6 +677,7 @@ export default function CommandPanelMembersSection({
             </button>
             <button
               type="button"
+              data-tone="write"
               disabled={rolesSaving || draft == null}
               onClick={() => {
                 void saveRoles((draft || []).map((role) => ({
@@ -822,7 +833,12 @@ export default function CommandPanelMembersSection({
                     placeholder="Action note (optional)"
                     aria-label="Member action note"
                   />
-                  <button type="button" disabled={moderating} onClick={() => { void applyModeration(); }}>
+                  <button
+                    type="button"
+                    data-tone={["mute", "kick", "ban"].includes(moderation.action) ? "danger" : "write"}
+                    disabled={moderating}
+                    onClick={() => { void applyModeration(); }}
+                  >
                     {moderating ? "Applying…" : "Apply action"}
                   </button>
                 </section>
@@ -838,7 +854,12 @@ export default function CommandPanelMembersSection({
                     onChange={(event) => setOwnerNote(event.target.value)}
                     placeholder="A private note for you and your moderators"
                   />
-                  <button type="button" disabled={noteSaving || !ownerNote.trim()} onClick={() => { void saveOwnerNote(); }}>
+                  <button
+                    type="button"
+                    data-tone="write"
+                    disabled={noteSaving || !ownerNote.trim()}
+                    onClick={() => { void saveOwnerNote(); }}
+                  >
                     {noteSaving ? "Saving…" : "Save note"}
                   </button>
                 </section>

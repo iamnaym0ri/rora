@@ -19,6 +19,7 @@ const require = createRequire(import.meta.url);
 const compilerContract = require(resolve(ROOT, "backend-logic/verseArch/templateCompiler/commandPanelContract.cjs"));
 const catalog = require(resolve(ROOT, "backend-logic/verseArch/templateCompiler/diversityCatalog.cjs"));
 const panelContract = await import(resolve(ROOT, "rora-frontend/src/commands/commandPanelContract.js"));
+const metricGrid = await import(resolve(ROOT, "rora-frontend/src/blocks/features/commandPanelMetricGrid.js"));
 const { buildDestinationBehaviour } = await import("./commandPanelFreeze/destinations.mjs");
 const verseModel = await import(resolve(ROOT, "backend-logic/verseArch/verseModel.js"));
 const { verseMemberNoteSchema } = await import(resolve(ROOT, "backend-logic/verseArch/schemas/verseMemberNoteSchema.js"));
@@ -105,13 +106,16 @@ check("all seven recipes declare the migrated operational-control volume", () =>
   });
 });
 
-check("Verse Home, Recipe Controls, and Setup are compiler-declared embedded sections", () => {
+check("Verse Home, Verse Logs, Recipe Controls, and Setup are compiler-declared embedded sections", () => {
   for (const definition of Object.values(catalog.ARCHETYPE_DEFINITIONS)) {
     for (const [recipeKey, recipe] of Object.entries(definition?.recipes || {})) {
       const capabilities = compilerContract.buildCommandPanelCapabilities(recipeKey, recipe);
       const byKey = new Map(capabilities.sections.map((section) => [section.key, section]));
       assert.equal(byKey.get("overview")?.label, "Verse Home", recipeKey);
       assert.equal(byKey.get("overview")?.supply, "embedded", recipeKey);
+      assert.equal(byKey.get("logs")?.label, "Verse Logs", recipeKey);
+      assert.equal(byKey.get("logs")?.supply, "embedded", recipeKey);
+      assert.equal(byKey.get("logs")?.actorCapability, "verse.settings.manage", recipeKey);
       assert.equal(byKey.get("recipe")?.supply, "embedded", recipeKey);
       assert.equal(byKey.get("setup")?.supply, "embedded", recipeKey);
     }
@@ -135,8 +139,39 @@ check("stored manifests normalize Phase 4 embedded sections without a recipe bra
   const byKey = new Map(sections.map((section) => [section.key, section]));
   assert.equal(byKey.get("overview")?.label, "Verse Home");
   assert.equal(byKey.get("overview")?.supply, "embedded");
+  assert.equal(byKey.get("logs")?.label, "Verse Logs");
+  assert.equal(byKey.get("logs")?.supply, "embedded");
+  assert.equal(byKey.get("logs")?.actorCapability, "verse.settings.manage");
   assert.equal(byKey.get("recipe")?.supply, "embedded");
   assert.equal(byKey.get("setup")?.supply, "embedded");
+});
+
+check("metric grids select only complete rows", () => {
+  assert.equal(metricGrid.completeMetricGridColumns(7), 7);
+  assert.equal(metricGrid.completeMetricGridColumns(8), 4);
+  assert.equal(metricGrid.completeMetricGridColumns(14), 7);
+  assert.equal(metricGrid.completeMetricGridColumns(15), 5);
+  assert.equal(metricGrid.completeMetricGridColumns(11), 11);
+});
+
+check("metric breakdowns exist only for dimensions declared by the recipe contract", () => {
+  const slicedRows = [
+    {
+      metricKey: "entity.messages.count",
+      sliced: true,
+      coordinate: { kind: "channel", key: "general" },
+      values: { value: { state: "ok", value: 3 } },
+    },
+  ];
+  assert.deepEqual(metricGrid.declaredMetricBreakdowns([], slicedRows), [],
+    "undeclared structure must be omitted even if a stale sliced row is present");
+
+  const declared = metricGrid.declaredMetricBreakdowns([
+    { key: "channel", label: "Channel", values: { general: "general" } },
+  ], slicedRows);
+  assert.equal(declared.length, 1);
+  assert.equal(declared[0].dimension.key, "channel");
+  assert.deepEqual(declared[0].rows, slicedRows);
 });
 
 check("rendering primitives preserve zero, unavailable, not-applicable, and no-history states", () => {
@@ -284,13 +319,17 @@ check("Insights and stats no longer call legacy analytics or moderation summarie
   // prevent: a Verse-wide total standing in for a channel's number.
   //
   // So the assertion moves from "the refusal is printed" to the two facts that
-  // make a substitution impossible — the sheet renders only rows the server
-  // marked `sliced`, and a recipe with no dimension gets an explicit
-  // not-applicable treatment rather than a zero.
-  assert.match(rendering, /data-role="channel-stats-not-applicable"/,
-    "a recipe with no channels must render an absence, never a count of zero");
-  assert.match(rendering, /row\?\.sliced === true && row\?\.coordinate\?\.kind === "channel"/,
-    "the channel list is built from SLICED rows only — a Verse-wide row can never enter it");
+  // make a substitution impossible — only declared dimensions create sections,
+  // and each section renders only rows the server marked as slices of that same
+  // dimension. No recipe-specific concept is printed when it is undeclared.
+  assert.match(rendering, /dimensionSections\.map/,
+    "the renderer must be driven by the declared dimension collection");
+  assert.match(rendering, /data-dimension=\{dimension\.key\}/,
+    "each rendered breakdown must retain its contract identity");
+  assert.doesNotMatch(rendering, /channel-stats-not-applicable|This recipe has no channels/,
+    "an undeclared channel concept must not appear as explanatory UI");
+  assert.doesNotMatch(rendering, /coordinate\?\.kind === "channel"/,
+    "the shared renderer must not contain a Channel Hub branch");
 });
 
 check("member history reuses the audit stream and historical roster reads are owner opt-in", () => {
