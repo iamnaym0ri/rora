@@ -989,6 +989,23 @@ export async function mockAuthenticatedApi(page: Page, options: AuthMockOptions 
       });
     }
 
+    if (path.endsWith("/rora/main/users/search") && method === "GET") {
+      const query = String(url.searchParams.get("q") || "")
+        .trim()
+        .replace(/^@+/, "")
+        .toLowerCase();
+      const users = !includeTabletMessagesFixture
+        ? []
+        : DEFAULT_MESSAGE_CONTACTS.filter((row) => (
+          String(row.username || "").toLowerCase().includes(query)
+        ));
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ users }),
+      });
+    }
+
     if (path.endsWith("/rora/main/messages/contacts")) {
       const query = String(url.searchParams.get("q") || "").trim().toLowerCase();
       const contacts = !includeTabletMessagesFixture

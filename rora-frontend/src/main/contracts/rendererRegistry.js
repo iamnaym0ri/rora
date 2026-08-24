@@ -23,6 +23,12 @@ import {
   VerseSkinnedFallbackCard,
   VerseSummaryWidget,
 } from "../components/renderers/RendererFamilies.jsx";
+import {
+  CollectionAtlasEntryCard,
+  DiscoveryLoopSignalCard,
+  ReaderWorkCard,
+  ShowcaseWorkCard,
+} from "../components/renderers/RecipePacketCards.jsx";
 
 const REGISTRY = [];
 
@@ -87,12 +93,32 @@ registerRenderer({
   renderVariant: RENDER_VARIANTS.STANDARD,
 });
 
+for (const [verseKey, rendererId] of [
+  ["reader", "ReaderWorkCard"],
+  ["showcase_wall", "ShowcaseWorkCard"],
+  ["collection_atlas", "CollectionAtlasEntryCard"],
+  ["discovery_loop", "DiscoveryLoopSignalCard"],
+]) {
+  for (const packetType of [PACKET_TYPES.POST, PACKET_TYPES.MEDIA]) {
+    registerRenderer({
+      rendererId,
+      verseKey,
+      packetType,
+      renderVariant: RENDER_VARIANTS.STANDARD,
+    });
+  }
+}
+
 export const RENDERER_COMPONENTS = {
   GenericPacketCard,
   GenericMediaCard,
   AestheticPostCard,
   AestheticMediaCard,
   TechPostCard,
+  ReaderWorkCard,
+  ShowcaseWorkCard,
+  CollectionAtlasEntryCard,
+  DiscoveryLoopSignalCard,
   VerseSkinnedFallbackCard,
   SavedVerseItemCard,
 };

@@ -51,6 +51,11 @@ export const RENDER_VARIANTS = {
  * @typedef {Object} VerseIdentity
  * @property {string} verseKey          - Verse type key (e.g., "aesthetics", "anime")
  * @property {string} verseName         - Display name
+ * @property {number|null} [verseId]    - Exact self-Verse instance id
+ * @property {string|null} [slug]       - Exact self-Verse public slug
+ * @property {string|null} [templateKey] - Base template key (compatibility, not identity)
+ * @property {string|null} [recipeKey]  - Recipe identity used for native rendering
+ * @property {boolean} [isSelfVerse]    - True when this is a user-created Verse instance
  * @property {string} [fontClass]       - Verse font/style class for faithful rendering
  * @property {string} [accentColor]     - Verse accent color
  * @property {string} [iconUrl]         - Verse icon for attribution
@@ -60,6 +65,7 @@ export const RENDER_VARIANTS = {
  * @typedef {Object} ContentIdentity
  * @property {string|number} contentId  - Content ID within the verse
  * @property {string} contentType       - Verse-specific content type (e.g., "aesthetic_post", "watchlist_entry")
+ * @property {string|null} [contentKind] - Recipe-native semantic kind (e.g., "reader_work")
  * @property {number} [subaccountId]    - Subaccount that owns/created the content
  * @property {string} [authorUsername]   - Display username of the content author
  * @property {string} [authorPfp]       - Author profile picture URL
@@ -138,11 +144,17 @@ export const RENDER_VARIANTS = {
 export function buildContentPacket({
   verseKey,
   verseName,
+  verseId,
+  slug,
+  templateKey,
+  recipeKey,
+  isSelfVerse,
   fontClass,
   accentColor,
   iconUrl,
   contentId,
   contentType,
+  contentKind,
   subaccountId,
   authorUsername,
   authorPfp,
@@ -170,6 +182,11 @@ export function buildContentPacket({
     verse: {
       verseKey,
       verseName,
+      verseId: verseId ?? null,
+      slug: slug || null,
+      templateKey: templateKey || null,
+      recipeKey: recipeKey || null,
+      isSelfVerse: isSelfVerse === true,
       fontClass: fontClass || null,
       accentColor: accentColor || null,
       iconUrl: iconUrl || null,
@@ -177,6 +194,7 @@ export function buildContentPacket({
     content: {
       contentId,
       contentType,
+      contentKind: contentKind || null,
       subaccountId: subaccountId || null,
       authorUsername: authorUsername || null,
       authorPfp: authorPfp || null,

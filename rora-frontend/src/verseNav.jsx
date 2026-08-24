@@ -1133,6 +1133,44 @@ export default function VerseNav() {
     };
   }, [canonicalVerseType, canonicalWriteVerseType, subAccnt?.id, subAccnt?.versetype, subAccnt?.acc_settings, subAccnt?.profiledata, verseName]);
 
+  // The Verse-invite share target. A builder like the other three, so the
+  // title it renders comes from the same memoized source the handler already
+  // depends on rather than from a value read stale inside the switch.
+  //
+  // It carries a `canonicalUrl` the caller has already minted. The four other
+  // targets do not: their link is resolved by `/api/share/*` from a `/s/:type/:id`
+  // identity. An invite has no such identity — it is a revocable token, and its
+  // only link is the one the invite endpoint just returned.
+  const buildVerseInviteShareTarget = useCallback(({ verseId, inviteUrl, expiresInDays }) => {
+    if (!verseId || !inviteUrl) return null;
+    const title = String(
+      rawPayload?.verse?.name || verseManifest?.identity?.name || verseName || "this Verse"
+    ).trim();
+    const days = Number(expiresInDays) || 7;
+    const members = Number(rawPayload?.verse?.member_count);
+    return {
+      type: "verse-invite",
+      id: String(verseId),
+      title: `Join ${title} on Rora`,
+      shareHeading: "Invite people to this Verse",
+      description: `Anyone with this link can join. It expires in ${days} day${days === 1 ? "" : "s"}, and you can revoke it.`,
+      canonicalUrl: inviteUrl,
+      // What the sheet's invite preview renders. Passed as data rather than
+      // resolved inside the sheet, because the sheet has no Verse identity of
+      // its own — it is the same component Rora Main opens over a post.
+      invitePreview: {
+        verseName: title,
+        memberCount: Number.isFinite(members) && members >= 0 ? members : null,
+        expiresInDays: days,
+      },
+      internalShare: {
+        mode: "verse-invite",
+        verseId,
+        expiresInDays: days,
+      },
+    };
+  }, [rawPayload?.verse?.name, rawPayload?.verse?.member_count, verseManifest?.identity?.name, verseName]);
+
   //helper functions
   const withVerseId = useCallback(
     (routePayload) => {
@@ -1849,6 +1887,54 @@ export default function VerseNav() {
           if (!target) return logVerseDebugWarn("SHARE_TRACKER missing subAccId");
           setShareSheetTarget(target);
           break;
+        }
+
+        // The Verse invite, opened in Rora's own share sheet.
+        //
+        // WHY THE MINT IS AWAITED HERE AND NOT INSIDE THE SHEET. The sheet
+        // resolves a canonical link from `/api/share/*`, whose five types are
+        // all content. A Verse invite is not content: it is a revocable,
+        // countable, expiring token, minted by an owner-only endpoint that can
+        // legitimately refuse (403 not the owner, 429 ten in an hour). Doing it
+        // here means a refusal is reported as a refusal, with the backend's own
+        // reason, instead of opening an empty sheet over a link that was never
+        // created.
+        case "SHARE_VERSE_INVITE": {
+          if (!resolvedVerseId) {
+            return unavailable(COMMAND_REASON.SURFACE_ABSENT,
+              "This Verse isn't loaded yet — try again in a moment.");
+          }
+          if (!actorIsVerseOwner) {
+            return failed(COMMAND_REASON.PERMISSION_DENIED,
+              "Only the Verse owner can create invites.");
+          }
+          let invite = null;
+          try {
+            const response = await axios.post(`/verses/${resolvedVerseId}/invites`, {
+              expires_in_days: Number(payload?.expiresInDays) || 7,
+            });
+            invite = response?.data || null;
+          } catch (error) {
+            return failed(
+              COMMAND_REASON.BACKEND_REJECTED,
+              error?.response?.data?.error || "The invite link could not be created.",
+            );
+          }
+          // CANONICAL_INVITE_URL: the server's value, used directly. Rebuilding
+          // it from `window.location.origin` is what the endpoint's own comment
+          // forbids — the frontend and the invite host are not always the same
+          // origin.
+          const target = buildVerseInviteShareTarget({
+            verseId: resolvedVerseId,
+            inviteUrl: String(invite?.invite_url || "").trim(),
+            expiresInDays: Number(payload?.expiresInDays) || 7,
+          });
+          if (!target) {
+            return failed(COMMAND_REASON.BACKEND_REJECTED,
+              "The invite was created but came back without a link.");
+          }
+          setShareSheetTarget(target);
+          return accepted({ ownsOverlay: false, message: null });
         }
 
         case "SEND_CHAT_MESSAGE": {
@@ -5276,7 +5362,7 @@ export default function VerseNav() {
       return failed(COMMAND_REASON.HANDLER_THREW,
         "That command hit an error and stopped. Nothing was confirmed.");
     }
-  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, canonicalVerseMode, canonicalVerseType, canonicalWriteVerseType, navigate, replaceRouteLocationState, stripLiveChatState, buildSettingsRouteState, location.pathname, location.search, location.hash, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, isAestheticPhone, navTabletSection, tabletSection, actorIsVerseOwner, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget, refreshVerseMembers, refreshRecipeState, refetchVerse, markChannelRead, verseRooms, verseManifest?.recipe?.key, recipeState?.design_studio]);
+  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, canonicalVerseMode, canonicalVerseType, canonicalWriteVerseType, navigate, replaceRouteLocationState, stripLiveChatState, buildSettingsRouteState, location.pathname, location.search, location.hash, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, isAestheticPhone, navTabletSection, tabletSection, actorIsVerseOwner, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget, buildVerseInviteShareTarget, refreshVerseMembers, refreshRecipeState, refetchVerse, markChannelRead, verseRooms, verseManifest?.recipe?.key, recipeState?.design_studio]);
 
   useEffect(() => {
     if (focusPostIdFromQuery) return;

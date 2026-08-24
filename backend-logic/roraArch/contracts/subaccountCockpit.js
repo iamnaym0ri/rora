@@ -30,8 +30,16 @@ export const COCKPIT_CONFIG = {
   OVERFLOW_BEHAVIOR: "drawer", // How overflow subaccounts are accessed
 };
 
+/**
+ * The manifest runtime bits, from either a full `verses` row or the projected
+ * select above. Both paths read the same two values, so they cannot drift.
+ */
 function safeManifestRuntime(row) {
-  const manifest = row?.verse?.compiled_payload?.manifest;
+  const verse = row?.verse;
+  if (verse?.defaultSurface !== undefined || verse?.archetype !== undefined) {
+    return { defaultSurface: verse.defaultSurface || null, archetype: verse.archetype || null };
+  }
+  const manifest = verse?.compiled_payload?.manifest;
   return manifest && typeof manifest === "object" && !Array.isArray(manifest)
     ? (manifest.runtime || {})
     : {};
@@ -51,7 +59,7 @@ function humanizeSlug(slug) {
 // The owner-chosen verse name lives in the compiled manifest, not a `name`
 // column. Prefer compiled_payload.name, then a humanized slug.
 function resolveVerseInstanceName(verse) {
-  const compiledName = String(verse?.compiled_payload?.name || "").trim();
+  const compiledName = String(verse?.compiledName ?? verse?.compiled_payload?.name ?? "").trim();
   if (compiledName) return compiledName;
   return humanizeSlug(verse?.slug);
 }
@@ -67,15 +75,23 @@ async function loadMembershipContextBySubaccount(userId, subaccountIds = [], sub
   try {
     const { data, error } = await supabase
       .from("verse_memberships")
+      // PROJECTED, not `compiled_payload`. The whole column is ~970KB for a
+      // 37-membership account against ~50KB for the three values actually read
+      // below (`name`, `defaultSurface`, `archetype`) — 19x the bytes, on a
+      // read the Overview repeats every 30 seconds.
       .select(`
         verse_id,
         subaccount_id,
         status,
+        role,
         verse:verses (
           slug,
           template_key,
           is_predefined,
-          compiled_payload
+          status,
+          compiledName:compiled_payload->>name,
+          defaultSurface:compiled_payload->manifest->runtime->>defaultSurface,
+          archetype:compiled_payload->manifest->runtime->>archetype
         )
       `)
       .eq("user_id", userId)
@@ -97,6 +113,11 @@ async function loadMembershipContextBySubaccount(userId, subaccountIds = [], sub
       const runtime = safeManifestRuntime(row);
       map.set(subaccountId, {
         verseId: Number(row?.verse_id) || null,
+        // The viewer's role in THIS Verse. The cockpit has never selected it,
+        // so nothing downstream could gate on it — every card offered the same
+        // actions to an owner and a member alike. Carried here so the
+        // membership payload (and the card) can tell them apart.
+        role: String(row?.role || "member").trim().toLowerCase(),
         slug: row?.verse?.slug || null,
         // `verses` has no `name` column — the owner-chosen name lives in the
         // compiled manifest (`compiled_payload.name`). Selecting a `name`
@@ -107,6 +128,12 @@ async function loadMembershipContextBySubaccount(userId, subaccountIds = [], sub
         name: resolveVerseInstanceName(row?.verse) || null,
         templateKey: row?.verse?.template_key || null,
         isPredefined: row?.verse?.is_predefined === true,
+        // The Verse's own lifecycle. A DISCARDED Verse keeps its subaccount
+        // rows and its membership rows; only the verse row changes status. The
+        // cockpit never looked, so deleted Verses kept rendering cards —
+        // measured on one live account: 12 of its 31 cards pointed at Verses
+        // that no longer exist.
+        verseStatus: String(row?.verse?.status || "").trim().toLowerCase() || null,
         defaultSurface: runtime?.defaultSurface || null,
         archetype: runtime?.archetype || null,
       });
@@ -173,6 +200,58 @@ async function loadPredefinedVersetypeSet() {
   }
 }
 
+/**
+ * Memberships that produced no subaccount row.
+ *
+ * MEMBERSHIP-FIRST, the compatibility half. The cockpit begins at
+ * `verse_sub_accounts`, which means a Verse you have genuinely joined shows NO
+ * CARD AT ALL unless something also minted you a subaccount there. That was
+ * invisible while every Verse was one of four founder templates that always
+ * did; a self-verse has no reason to.
+ *
+ * Rather than rewrite the snapshot pipeline (and with it slot ordering, the
+ * predefined dedupe, and the legacy `verse_id IS NULL` rows that have no
+ * membership at all), this fills the gap from the other end: any active
+ * membership with no subaccount becomes a synthetic snapshot carrying the
+ * Verse's identity and an empty profile. Everything downstream — sorting,
+ * dedupe, slotting — treats it like any other row.
+ *
+ * A synthetic row is marked `synthetic: true` so a reader can tell "no profile
+ * was ever created here" from "a profile exists and is empty". They are
+ * different facts and only one of them is worth prompting about.
+ */
+async function loadMembershipsWithoutSubaccount(userId, knownSubaccountIds) {
+  try {
+    const { data, error } = await supabase
+      .from("verse_memberships")
+      .select(`
+        verse_id, role, subaccount_id, joined_at,
+        verse:verses (
+          verse_id, slug, template_key, is_predefined, status,
+          compiledName:compiled_payload->>name,
+          defaultSurface:compiled_payload->manifest->runtime->>defaultSurface,
+          archetype:compiled_payload->manifest->runtime->>archetype
+        )
+      `)
+      .eq("user_id", userId)
+      .eq("status", "active");
+    if (error) throw error;
+
+    const known = knownSubaccountIds instanceof Set ? knownSubaccountIds : new Set(knownSubaccountIds || []);
+    const out = [];
+    for (const row of data || []) {
+      if (row?.subaccount_id != null && known.has(Number(row.subaccount_id))) continue;
+      const verse = row?.verse;
+      if (!verse || verse.status !== "active") continue;
+      out.push({ membership: row, verse });
+    }
+    return out;
+  } catch (err) {
+    logger.warn({ err, userId, context: "loadMembershipsWithoutSubaccount" }, "Could not backfill membership-only cockpit rows");
+    return [];
+  }
+}
+
 export async function buildCockpitData(userId) {
   const entitlement = await getBackerBadgeEntitlement(userId);
 
@@ -190,9 +269,10 @@ export async function buildCockpitData(userId) {
   const subaccountVerseIds = new Map(
     (subaccounts || []).map((sa) => [Number(sa.id), Number(sa.verse_id) || null])
   );
-  const [membershipContext, predefinedVersetypes] = await Promise.all([
+  const [membershipContext, predefinedVersetypes, orphanMemberships] = await Promise.all([
     loadMembershipContextBySubaccount(userId, (subaccounts || []).map((sa) => sa.id), subaccountVerseIds),
     loadPredefinedVersetypeSet(),
+    loadMembershipsWithoutSubaccount(userId, new Set((subaccounts || []).map((sa) => Number(sa.id)))),
   ]);
 
   // Build snapshots with verse metadata
@@ -234,6 +314,8 @@ export async function buildCockpitData(userId) {
       // resolved-versetype set so the flag still reflects reality.
       isPredefined: instance.isPredefined === true
         || (!!versetypeKey && predefinedVersetypes.has(versetypeKey)),
+      role: instance.role || null,
+      verseStatus: instance.verseStatus || null,
       defaultSurface: instance.defaultSurface || null,
       archetype: instance.archetype || null,
       verseName: meta?.displayName || sa.versetype,
@@ -256,6 +338,50 @@ export async function buildCockpitData(userId) {
       backerBadgeTier: badgeState.backerBadgeTier,
       showBackerBadge: badgeState.showBackerBadge,
       shouldShowBackerBadge: badgeState.shouldShowBackerBadge,
+    });
+  }
+
+  // The membership-only rows. A Verse you joined that never minted you a
+  // subaccount still belongs on your Overview — it is a Verse you are in.
+  for (const { membership, verse } of orphanMemberships) {
+    const templateKey = String(verse?.template_key || "").trim();
+    const meta = await getVerseMetadata(templateKey).catch(() => null);
+    snapshots.push({
+      // Negative, and derived from the verse id: this row has no subaccount, so
+      // it has no subaccount id to use as one. A negative id can never collide
+      // with a real `verse_sub_accounts.id`, and it makes a synthetic row
+      // obvious in a log line without needing the flag.
+      id: -Math.abs(Number(verse.verse_id)),
+      synthetic: true,
+      userId,
+      verseKey: templateKey,
+      verseId: Number(verse.verse_id) || null,
+      slug: verse.slug || null,
+      templateKey: templateKey || null,
+      isPredefined: verse.is_predefined === true,
+      defaultSurface: safeManifestRuntime({ verse })?.defaultSurface || null,
+      archetype: safeManifestRuntime({ verse })?.archetype || null,
+      verseName: meta?.displayName || templateKey,
+      instanceName: resolveVerseInstanceName(verse) || null,
+      role: String(membership?.role || "member").trim().toLowerCase(),
+      fontClass: meta?.fontClass || null,
+      accentColor: meta?.accentColor || null,
+      iconUrl: meta?.iconUrl || null,
+      profileData: {},
+      state: SUBACCOUNT_STATE.ACTIVE,
+      isDefault: false,
+      isPinned: false,
+      displaySlot: null,
+      lastActiveAt: membership?.joined_at || null,
+      deactivatedAt: null,
+      activityMeta: { lastActiveAt: membership?.joined_at || null, hasProfileData: false, hasSettings: false },
+      panels: getPanelsForVerse(templateKey),
+      deactivationMeta: null,
+      socialCounts: { followers: null, following: null },
+      isBacker: false,
+      backerBadgeTier: null,
+      showBackerBadge: false,
+      shouldShowBackerBadge: false,
     });
   }
 
@@ -290,9 +416,50 @@ export async function buildCockpitData(userId) {
   //   - snapshot.isPredefined === true (Phase-2 row with membership row)
   //   - versetype matches a predefined verse (legacy row with verse_id=NULL,
   //     which has no membership row so the flag never gets set)
+  // Verses that no longer exist do not get cards.
+  //
+  // A subaccount outlives the Verse it belonged to — discarding a Verse changes
+  // `verses.status` and leaves both the subaccount row and the membership row
+  // untouched. Because the cockpit was built subaccount-first and never read
+  // the Verse's status, those leftovers kept rendering as live memberships.
+  //
+  // A snapshot with NO resolved status is the legacy `verse_id IS NULL` shape.
+  // Most of those are the founder verses and must be kept — dropping them
+  // because we could not find a Verse row would delete Aesthetics, Anime, Tech
+  // and Car from everyone's Overview.
+  //
+  // But "no verse_id" is only legitimate when the versetype NAMES a founder
+  // verse. A row whose versetype is a self-verse TEMPLATE (`aesthetic_club`)
+  // and which has no verse_id points at nothing at all: no verse row, no
+  // membership. One such row exists live, and because `aesthetic_club` is not
+  // in the predefined set the dedupe never touched it — so it rendered a second
+  // card labelled "Aesthetics Verse" beside the real one.
+  const liveSnapshots = snapshots.filter((snapshot) => {
+    const status = snapshot?.verseStatus;
+
+    if (!status) {
+      const rawKey = String(snapshot?.verseKey || "").trim().toLowerCase();
+      // Same alias the dedupe below canonicalizes, so the two agree.
+      const versetypeKey = rawKey === "aesthetic" ? "aesthetics" : rawKey;
+      if (versetypeKey && predefinedVersetypes.has(versetypeKey)) return true;
+      logger.info(
+        { userId, subaccountId: snapshot?.id, versetype: rawKey, context: "buildCockpitData" },
+        "Dropping orphan cockpit snapshot: no verse_id and its versetype names no predefined Verse",
+      );
+      return false;
+    }
+
+    if (status === "active") return true;
+    logger.info(
+      { userId, verseId: snapshot.verseId, status, context: "buildCockpitData" },
+      "Dropping cockpit snapshot for a Verse that is no longer active",
+    );
+    return false;
+  });
+
   const deduped = [];
   const seenPredefinedKeys = new Set();
-  for (const snapshot of snapshots) {
+  for (const snapshot of liveSnapshots) {
     // Canonicalize the versetype so legacy aliases collapse with their modern
     // key (mirrors the frontend's "aesthetic" -> "aesthetics" normalization).
     // Without this, a stray versetype="aesthetic" row escapes the predefined

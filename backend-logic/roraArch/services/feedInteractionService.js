@@ -19,6 +19,10 @@ import {
 import { findOrCreateDirectThread, addMessage } from "../models/messagingModel.js";
 import { moderateComment, filterComments } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
+import {
+  getAccessibleVerseForShare,
+  recordShare as recordProfileVerseShare,
+} from "./profileVerseLibraryService.js";
 
 // ─── Helpers ─────────────────────────────────────────────────
 
@@ -510,9 +514,15 @@ export async function shareContent(req, res) {
     let postData = null;
     let boardData = null;
     let trackerData = null;
+    let profileVerseData = null;
     const normalizedContentType = String(contentType || "").trim().toLowerCase();
 
-    if (normalizedContentType === "tracker") {
+    if (normalizedContentType === "verse") {
+      profileVerseData = await getAccessibleVerseForShare(numericContentId, userId);
+      if (!profileVerseData) {
+        return res.status(404).json({ error: "Verse not found" });
+      }
+    } else if (normalizedContentType === "tracker") {
       // Tracker share — the contentId is the verse seat (subaccount) id. Pull
       // the cached snapshot headline so the DM embed can render a real
       // tracker card instead of a bare "shared something" line.
@@ -573,7 +583,22 @@ export async function shareContent(req, res) {
     const sharedPostText = pickSharedPostText(postData, contentPreview);
     const sharedPostMedia = collectSharedPostMedia(postData?.media);
 
-    const sharedContentMeta = normalizedContentType === "tracker"
+    const sharedContentMeta = normalizedContentType === "verse"
+      ? {
+          contentId: String(contentId),
+          contentType: "verse",
+          source: "profile_verse_library",
+          verseId: Number(profileVerseData?.verse_id),
+          verseSlug: profileVerseData?.slug || navTarget?.slug || navTarget?.params?.slug || null,
+          verseName: profileVerseData?.compiledName || profileVerseData?.builder_config?.name || profileVerseData?.slug || "Verse",
+          heroImageUrl: profileVerseData?.builder_config?.showcase?.heroImageUrl || null,
+          text: profileVerseData?.compiledName || profileVerseData?.builder_config?.name || profileVerseData?.slug || "Shared Verse",
+          media: profileVerseData?.builder_config?.showcase?.heroImageUrl
+            ? [{ url: profileVerseData.builder_config.showcase.heroImageUrl, type: "image" }]
+            : null,
+          navTarget: navTarget || null,
+        }
+      : normalizedContentType === "tracker"
       ? {
           contentId: String(contentId),
           contentType: "tracker",
@@ -615,7 +640,9 @@ export async function shareContent(req, res) {
           navTarget: navTarget || null,
         };
 
-    const messageBody = normalizedContentType === "tracker"
+    const messageBody = normalizedContentType === "verse"
+      ? contentPreview || `Shared ${sharedContentMeta.verseName} with you.`
+      : normalizedContentType === "tracker"
       ? contentPreview || (trackerLabel ? `Shared an aesthetic: ${trackerLabel}` : "Shared an aesthetic tracker with you.")
       : normalizedContentType === "board"
       ? contentPreview || boardData?.name || "Shared a board with you."
@@ -641,6 +668,14 @@ export async function shareContent(req, res) {
           p_post_id: postData.id,
         }),
       ]).catch((err) => logger.error({ err, context: 'shareContent.persist' }, 'Share tracking failed'));
+    }
+    if (profileVerseData) {
+      recordProfileVerseShare({
+        verseId: profileVerseData.verse_id,
+        userId,
+        channel: "internal",
+        recipientUserId: numericFriendId,
+      }).catch((err) => logger.error({ err, context: "shareContent.profileVersePersist" }, "Profile Verse share tracking failed"));
     }
 
     // Also deliver via inbox notification (fire-and-forget)
@@ -692,6 +727,17 @@ export async function trackExternalShare(req, res) {
     if (!Number.isFinite(numericContentId) || numericContentId <= 0) {
       return res.status(400).json({ error: "Invalid contentId" });
     }
+    if (contentType === "verse") {
+      const verse = await getAccessibleVerseForShare(numericContentId, userId);
+      if (!verse) return res.status(404).json({ error: "Verse not found" });
+      await recordProfileVerseShare({
+        verseId: numericContentId,
+        userId,
+        channel: channel || "external",
+      });
+      return res.json({ tracked: true });
+    }
+
     if (contentType !== "post" && contentType !== "verse-post") {
       return res.status(400).json({ error: "Unsupported contentType" });
     }

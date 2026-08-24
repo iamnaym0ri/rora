@@ -23,6 +23,7 @@ import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
 import useMobileViewport from "../mobile/useMobileViewport.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { MobileBottomSheet, MobileActionSheet } from "../mobile/MobileOverlayPrimitives.jsx";
+import ProfileVerseLibrary from "../profileLibrary/ProfileVerseLibrary.jsx";
 
 const PROFILE_EDIT_CLOSE_MS = 190;
 
@@ -854,7 +855,6 @@ export default function ProfileSection() {
     openOwnProfile,
     setProfileTargetUserId,
     setProfileShellBackground,
-    setComposerOpen,
     setVerseSettingsOpen,
     inboxFocusIntent,
     pushInboxFocusIntent,
@@ -3735,12 +3735,14 @@ export default function ProfileSection() {
     return cycle[overlayCycleTick % cycle.length];
   }, [overlayCycleTick, postInteractionsById]);
 
-  const isPostsMode = friendsPanelMode === "posts";
+  // Profile content no longer opens Main posts in this rail. Verse cards own
+  // their inline comment expansion; the right rail remains the friends list.
+  const isPostsMode = false;
   // Phone taps a post → show the same inline, vertically-scrollable focused-post
   // feed that tablet uses (full posts: media, caption, likes, comments), rather
   // than a fullscreen image lightbox. Matches how main posts behave.
   const showInlinePostFocus = (isTabletProfileLayout || isPhone) && isPostsMode;
-  const showFriendsPanel = isPostsMode || isSelf;
+  const showFriendsPanel = isSelf || (profile?.friends?.friends || []).length > 0;
   const isFriendsCollapsed = !isPostsMode && friendsCollapsed;
   const ownerPerspective = isSelf ? "your" : "the";
   const profileDisplayName = String(profile?.core?.name || profile?.core?.username || "User");
@@ -4837,7 +4839,7 @@ export default function ProfileSection() {
             <div><span>Friends <strong>{profile.friends?.totalCount ?? 0}</strong></span></div>
             <div><span>Subaccounts <strong>{counts.subaccountCount ?? 0}</strong></span></div>
             <div><span>Verses <strong>{counts.joinedVerseCount ?? 0}</strong></span></div>
-            <div><span>Content <strong>{counts.contentCount ?? 0}</strong></span></div>
+            <div><span>Verse posts <strong>{counts.contentCount ?? 0}</strong></span></div>
           </div>
 
           {!isLimitedPrivateProfile ? (
@@ -4854,7 +4856,7 @@ export default function ProfileSection() {
 
               <div className="main-profile-tabs">
                 <button type="button" className={mode === "content" ? "is-active" : ""} onClick={() => selectProfileMode("content")}>
-                  {profile.core?.username} content
+                  {profile.core?.username}’s Verse library
                 </button>
                 <button
                   type="button"
@@ -4871,7 +4873,7 @@ export default function ProfileSection() {
             </div>
           )}
 
-          {isDesktopDeleteSelectionMode ? (
+          {isDesktopDeleteSelectionMode && profile.content?.contentModel !== "profile_verse_library_v1" ? (
             <div className="main-profile-delete-toolbar">
               <div className="main-profile-delete-toolbar-copy">
                 <p>Delete posts</p>
@@ -4928,7 +4930,35 @@ export default function ProfileSection() {
                 ) : (
                   <div className="main-profile-stream" data-mode={mode}>
                     <div key={mode} className="main-profile-stream-pane">
-                {mode === "content" ? (
+                {profile.content?.contentModel === "profile_verse_library_v1" ? (
+                  <ProfileVerseLibrary
+                    mode={mode}
+                    verses={profile.content?.items || []}
+                    savedItems={profile.savedContent?.items || []}
+                    savedVisible={!!profile.savedContent}
+                    owner={profile.core || {}}
+                    viewer={user || {}}
+                    onRequireAuth={() => guardGuestProfileInteraction()}
+                    onVerseHidden={(verseId) => {
+                      setProfile((current) => {
+                        if (!current?.content) return current;
+                        const items = (current.content.items || []).filter((item) => Number(item.verseId) !== Number(verseId));
+                        return {
+                          ...current,
+                          publicCounts: {
+                            ...(current.publicCounts || {}),
+                            contentCount: Math.max(0, Number(current.publicCounts?.contentCount || 0) - 1),
+                          },
+                          content: {
+                            ...current.content,
+                            items,
+                            totalCount: Math.max(0, Number(current.content.totalCount || 0) - 1),
+                          },
+                        };
+                      });
+                    }}
+                  />
+                ) : mode === "content" ? (
                 contentTimeline.length === 0 ? (
                   <div className="main-empty-state">
                     <p>No Main content yet.</p>
@@ -6032,18 +6062,6 @@ export default function ProfileSection() {
                 <ChevronRight size={16} />
               </button>
               <div className="main-profile-tablet-actions-pill" role="menu" aria-label="Profile tablet actions">
-                <button
-                  type="button"
-                  className="main-circle-btn"
-                  onClick={() => {
-                    setComposerOpen(true);
-                    setTabletActionsOpen(false);
-                  }}
-                  aria-label="Create on Main"
-                  title="Create on Main"
-                >
-                  <SquarePen size={15} />
-                </button>
                 <button
                   type="button"
                   className="main-circle-btn"

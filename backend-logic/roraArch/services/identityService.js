@@ -21,6 +21,10 @@ import crypto from "crypto";
 import * as authModel from "../models/authOnboardingModel.js";
 import { sendVerificationEmail } from "./emailSender.js";
 import { ensureStarterVerseMemberships } from "./starterVerseService.js";
+import {
+  normalizeUsernameSearchLimit,
+  normalizeUsernameSearchQuery,
+} from "../contracts/userSearchContract.js";
 
 function isMissingProfileRowError(error) {
   const code = String(error?.code || "").trim().toUpperCase();
@@ -772,6 +776,91 @@ async function getRelationshipContext(viewerId, targetUserId) {
     };
   } catch {
     return { isFriend: false, requestState: "none" };
+  }
+}
+
+export async function searchUsers(req, res) {
+  const viewerId = Number(req.user?.id);
+  if (!Number.isInteger(viewerId) || viewerId <= 0) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  const query = normalizeUsernameSearchQuery(req.query?.q);
+  const limit = normalizeUsernameSearchLimit(req.query?.limit);
+  if (!query) {
+    return res.status(200).json({ message: "Users fetched", users: [] });
+  }
+
+  try {
+    const candidates = await identityModel.searchUsersByUsername(query, { limit });
+
+    let blockedIds;
+    try {
+      blockedIds = new Set(await blockModel.getBidirectionalBlockedIds(viewerId));
+    } catch (error) {
+      logger.warn(
+        { err: error, context: "identity.searchUsers.blockVisibility" },
+        "User search block visibility check failed"
+      );
+      return res.status(200).json({ message: "Users fetched", users: [] });
+    }
+
+    const visibleCandidates = candidates.filter((candidate) => !blockedIds.has(Number(candidate.id)));
+    let relationshipRows = { friends: [], outgoingRequests: [], incomingRequests: [] };
+    try {
+      relationshipRows = await socialModel.getRelationshipRows(
+        viewerId,
+        visibleCandidates.map((candidate) => candidate.id)
+      );
+    } catch (error) {
+      logger.warn(
+        { err: error, context: "identity.searchUsers.relationships" },
+        "User search relationship lookup failed"
+      );
+    }
+
+    const friendIds = new Set(
+      (relationshipRows.friends || []).map((row) => Number(row.friend_id))
+    );
+    const outgoingPendingIds = new Set(
+      (relationshipRows.outgoingRequests || [])
+        .filter((row) => isPendingFriendRequestStatus(row.friend_status))
+        .map((row) => Number(row.user_id))
+    );
+    const incomingPendingIds = new Set(
+      (relationshipRows.incomingRequests || [])
+        .filter((row) => isPendingFriendRequestStatus(row.friend_status))
+        .map((row) => Number(row.sender_id))
+    );
+
+    const users = visibleCandidates.map((candidate) => {
+      const candidateId = Number(candidate.id);
+      const isSelf = candidateId === viewerId;
+      const isFriend = friendIds.has(candidateId);
+      const requestState = isSelf
+        ? "none"
+        : normalizeRequestState(
+            outgoingPendingIds.has(candidateId),
+            incomingPendingIds.has(candidateId)
+          );
+      return {
+        id: candidateId,
+        username: candidate.username || null,
+        name: candidate.name || null,
+        pfp: resolveProfilePicture(candidate.pfp),
+        profileVisibility: candidate.profileVisibility || "public",
+        isPrivate: candidate.isPrivate === true,
+        isFriend,
+        requestState,
+        canOpenProfile: isSelf || isFriend || candidate.isPrivate !== true,
+        redacted: false,
+      };
+    });
+
+    return res.status(200).json({ message: "Users fetched", users });
+  } catch (error) {
+    logger.error({ err: error, context: "identity.searchUsers" }, "Failed to search users");
+    return res.status(500).json({ message: "Failed to search users" });
   }
 }
 

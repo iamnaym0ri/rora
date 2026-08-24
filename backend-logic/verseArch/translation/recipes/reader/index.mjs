@@ -327,6 +327,7 @@ export const readerAdapter = Object.freeze({
   // the thing the person described, never about the technology.
   classification: Object.freeze({
     summary: "A quiet, text-first publishing archive: writing filed under topics, read start to finish.",
+    ownerReason: "The description centers on writing that people will read and return to.",
     suitedTo: Object.freeze([
       "essays, articles, field notes, research writing, criticism, a journal",
       "anything whose primary object is prose someone reads",

@@ -11,6 +11,12 @@
 
 import { supabase } from "../../shared/db.js";
 import { createSelfVerseIdentity } from "../../verseArch/selfVerse/selfVerseIdentity.js";
+import {
+  escapeUsernameSearchPattern,
+  normalizeUsernameSearchLimit,
+  normalizeUsernameSearchQuery,
+  rankUsernameMatches,
+} from "../contracts/userSearchContract.js";
 
 function isDuplicateSubaccountError(error) {
   const code = String(error?.code || "").trim().toUpperCase();
@@ -81,6 +87,68 @@ export async function findUserByUsername(username) {
 
   if (error) throw error;
   return data;
+}
+
+export async function searchUsersByUsername(query, { limit = 12 } = {}) {
+  const normalizedQuery = normalizeUsernameSearchQuery(query);
+  if (!normalizedQuery) return [];
+
+  const safeLimit = normalizeUsernameSearchLimit(limit);
+  const candidateLimit = Math.min(safeLimit * 4, 80);
+  const pattern = `%${escapeUsernameSearchPattern(normalizedQuery)}%`;
+  const { data: users, error: usersError } = await supabase
+    .from("rora")
+    .select("id, username, name")
+    .ilike("username", pattern)
+    .order("username", { ascending: true })
+    .limit(candidateLimit);
+
+  if (usersError) throw usersError;
+
+  const rankedUsers = rankUsernameMatches(users || [], normalizedQuery, safeLimit);
+  const userIds = rankedUsers
+    .map((user) => Number(user?.id))
+    .filter((userId) => Number.isInteger(userId) && userId > 0);
+  if (!userIds.length) return [];
+
+  const [profilesResult, settingsResult] = await Promise.all([
+    supabase
+      .from("user_profiles")
+      .select("user_id, profile_picture, privacy_settings")
+      .in("user_id", userIds),
+    supabase
+      .from("rora_main_settings")
+      .select("user_id, settings")
+      .in("user_id", userIds),
+  ]);
+
+  if (profilesResult.error) throw profilesResult.error;
+  if (settingsResult.error) throw settingsResult.error;
+
+  const profileByUserId = new Map(
+    (profilesResult.data || []).map((profile) => [Number(profile.user_id), profile])
+  );
+  const settingsByUserId = new Map(
+    (settingsResult.data || []).map((row) => [Number(row.user_id), row.settings || {}])
+  );
+
+  return rankedUsers.map((user) => {
+    const profile = profileByUserId.get(Number(user.id)) || {};
+    const settings = settingsByUserId.get(Number(user.id)) || {};
+    const profileVisibility = String(
+      settings?.privacy?.profileVisibility
+      || profile?.privacy_settings?.profileVisibility
+      || "public"
+    ).toLowerCase();
+    return {
+      id: Number(user.id),
+      username: user.username || null,
+      name: user.name || null,
+      pfp: profile.profile_picture || null,
+      profileVisibility,
+      isPrivate: profileVisibility === "private" || profileVisibility === "friends",
+    };
+  });
 }
 
 /**

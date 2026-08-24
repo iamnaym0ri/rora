@@ -144,10 +144,18 @@ export default function SwitchboardComposerFrame({
 
   const onKeyDown = (event) => {
     // Enter sends when valid and not composing; Shift+Enter inserts a newline.
-    if (event.key === "Enter" && !event.shiftKey && !composingRef.current) {
-      event.preventDefault();
-      doSend();
-    }
+    if (event.key !== "Enter" || event.shiftKey || composingRef.current) return;
+    // The default was suppressed for EVERY Enter, including the ones that could
+    // not send — an unmet channel requirement, a settling prior action, a
+    // read-only channel. The key then did nothing at all: no message, no
+    // newline, no error. That is indistinguishable from a broken keyboard, and
+    // it is exactly what "Enter isn't registering" describes. When a send is not
+    // possible, Enter now falls through and inserts a newline like any other
+    // textarea, and the composer's own note/placeholder remains the thing that
+    // says why nothing was sent.
+    if (!canSend) return;
+    event.preventDefault();
+    doSend();
   };
 
   const onPickFiles = (event) => {
@@ -276,18 +284,21 @@ export default function SwitchboardComposerFrame({
               aria-hidden="true"
             />
           </span>
+          {/* Send rides INSIDE the field, opposite the attach tools, so the
+              composer is one object rather than a box with a control parked
+              beside it. It stays the last control in DOM order, which is also
+              the order a keyboard reaches it. */}
+          <button
+            type="button"
+            className="sbw-composer-send"
+            aria-label="Send message"
+            disabled={!canSend}
+            aria-disabled={!canSend}
+            onClick={doSend}
+          >
+            <ArrowUp size={18} strokeWidth={2} aria-hidden="true" />
+          </button>
         </div>
-
-        <button
-          type="button"
-          className="sbw-composer-send"
-          aria-label="Send message"
-          disabled={!canSend}
-          aria-disabled={!canSend}
-          onClick={doSend}
-        >
-          <ArrowUp size={18} strokeWidth={2} aria-hidden="true" />
-        </button>
       </div>
 
       {noteText && (

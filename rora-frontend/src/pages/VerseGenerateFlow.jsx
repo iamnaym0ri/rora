@@ -12,21 +12,24 @@
 // prose. It is also the one field with no representation in the generation plan
 // at all, so a description that says "make this public" cannot make it public.
 //
-// SCOPE NOTE — read before assuming this replaced the old Creator:
-// generation currently exists for `editorial_journal.reader` only. The five
-// other creatable recipes (Channel Hub, Showcase, Collection Atlas, Discovery
-// Loop, hybrid club) have no translation adapter, so the multi-step Verse
-// Studio is still reachable through "Build one by hand" below. Deleting it
-// would have removed the only way to create those Verses.
+// SCOPE NOTE: generation covers every recipe currently open to new creation:
+// Reader, Showcase, and Channel Hub. This is the sole user-facing creation
+// flow. The legacy manual Creator remains in the codebase, but is deliberately
+// not mounted from here.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
-import { ArrowRight, Check, RefreshCw, Sparkles, X } from "lucide-react";
+import { ArrowRight, Blocks, Check, RefreshCw, X } from "lucide-react";
 
 import axios from "../axios.jsx";
 import useBodyScrollLock from "../main/mobile/useBodyScrollLock.js";
-import VerseCreatorFlow from "./VerseCreatorFlow.jsx";
+import {
+  assemblyErrorCopy,
+  descriptionCanGenerate,
+  generatedRecipeKey,
+  rerollSlugCandidate,
+} from "./verseGenerateLogic.js";
 import "../index.css";
 import "../verse-generate.css";
 
@@ -46,8 +49,9 @@ function slugify(value) {
 const DESCRIPTION_MAX = 1000;
 
 // V2: the Verse lifecycle authority exists, so a reroll now DISCARDS the Verse
-// it replaces and there is no cap. One thing it still cannot reuse is the
-// address: `verses.slug` carries a global unique index and a discarded Verse
+// it replaces and there is no separate client-side reroll count (the generate
+// route still has its normal hourly rate limit). One thing it cannot reuse is
+// the address: `verses.slug` carries a global unique index and a discarded Verse
 // keeps its row, so its address stays reserved. Freeing it would mean writing
 // `verses.slug` outside the canonical writer, which this layer does not do. So a
 // reroll takes the next free address and says so.
@@ -60,15 +64,15 @@ const PLACEHOLDER = `A quiet archive for essays about coastal erosion — field 
 
 Try: "A gallery for four years of still-life photographs made in one kitchen." · "A community for people restoring old bicycles, with channels for parts and progress." · "An independent journal of restaurant writing from one city."`;
 
-// The wait is six to eight seconds of real work. Naming the work is more
-// honest than a spinner, and it sets the expectation that something is being
-// decided rather than merely loaded.
+// This is several model and resolver steps, not one request-shaped pause.
+// Naming the work sets the expectation that something is being decided rather
+// than merely loaded; the timings stage the explanation, not promise an SLA.
 const STAGES = [
-  { key: "reading", label: "Reading your description", after: 0 },
-  { key: "kind", label: "Working out what kind of space this is", after: 900 },
-  { key: "shape", label: "Choosing a shape and finish", after: 2600 },
-  { key: "framing", label: "Writing the framing", after: 5200 },
-  { key: "building", label: "Building the Verse", after: 9000 },
+  { key: "reading", label: "Understanding what your Verse is for", after: 0 },
+  { key: "kind", label: "Selecting the right Verse recipe", after: 900 },
+  { key: "shape", label: "Fitting the right blocks together", after: 2600 },
+  { key: "framing", label: "Applying the layout and finish", after: 5200 },
+  { key: "building", label: "Assembling your Verse", after: 9000 },
 ];
 
 function useStage(active) {
@@ -100,9 +104,9 @@ export default function VerseGenerateFlow({ onClose }) {
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
-  const [handBuild, setHandBuild] = useState(false);
 
   const slugCheckRef = useRef(null);
+  const rerollBaseSlugRef = useRef("");
   const stage = useStage(generating);
 
   useEffect(() => {
@@ -135,7 +139,7 @@ export default function VerseGenerateFlow({ onClose }) {
     name.trim().length >= 2
     && slug.length >= 2
     && slugStatus !== "taken"
-    && description.trim().length >= 12
+    && descriptionCanGenerate(description)
     && !generating
   ), [description, generating, name, slug, slugStatus]);
 
@@ -154,6 +158,7 @@ export default function VerseGenerateFlow({ onClose }) {
         ...(replacesVerseId ? { replacesVerseId } : {}),
       });
       setResult(response.data);
+      if (!replacesVerseId) rerollBaseSlugRef.current = slugOverride || slug;
     } catch (err) {
       const data = err?.response?.data;
       const code = data?.code;
@@ -161,7 +166,7 @@ export default function VerseGenerateFlow({ onClose }) {
         setSlugStatus("taken");
         setError("That address is already taken. Choose another and try again.");
       } else if (code === "generation_unavailable") {
-        setError("Generation is not switched on for this server yet. You can still build a Verse by hand.");
+        setError("Verse assembly is not available right now. Try again in a moment.");
       } else if (code === "recipe_unresolved") {
         setError("Could not tell what kind of space that describes. Say what will fill it — writing, work to look at, or people talking.");
       } else if (code === "validation_failed") {
@@ -171,22 +176,22 @@ export default function VerseGenerateFlow({ onClose }) {
         // server discards it; say which of the two actually happened rather
         // than implying either nothing or a permanent mess.
         setError(data?.discarded
-          ? `${data.error || "Generation failed partway through."} The incomplete Verse was removed. Try again.`
-          : `${data.error || "Generation failed partway through."} The Verse was created but is incomplete, and could not be removed automatically — an admin will need to look at it.`);
+          ? `${assemblyErrorCopy(data.error, "Assembly stopped partway through.")} The incomplete Verse was removed. Try again.`
+          : `${assemblyErrorCopy(data.error, "Assembly stopped partway through.")} The Verse was created but is incomplete, and could not be removed automatically — an admin will need to look at it.`);
       } else {
-        setError(data?.error || "Generation failed. Try again in a moment.");
+        setError(assemblyErrorCopy(data?.error, "We could not assemble this Verse. Try again in a moment."));
       }
     } finally {
       setGenerating(false);
     }
   }, [description, name, privacy, slug]);
 
-  // The reroll address. `-2`, `-3`, … off the base the person chose, using the
-  // same "404 from /verses/resolve/:slug means free" contract the form uses.
+  // The reroll address. `-2`, `-3`, … off the ORIGINAL base the person chose,
+  // using the same "404 from /verses/resolve/:slug means free" contract the
+  // form uses. The suffix always gets space inside the 40-character limit.
   const nextFreeSlug = useCallback(async (base) => {
-    const root = String(base || "").replace(/-\d+$/, "") || "verse";
     for (let n = 2; n < REROLL_SLUG_ATTEMPTS + 2; n += 1) {
-      const candidate = `${root}-${n}`.slice(0, 40);
+      const candidate = rerollSlugCandidate(base, n);
       try {
         await axios.get(`/verses/resolve/${candidate}`);
       } catch {
@@ -199,7 +204,7 @@ export default function VerseGenerateFlow({ onClose }) {
   const reroll = useCallback(async () => {
     const priorVerseId = result?.verseId ?? null;
     setGenerating(true);
-    const candidate = await nextFreeSlug(slug);
+    const candidate = await nextFreeSlug(rerollBaseSlugRef.current || slug);
     if (!candidate) {
       setGenerating(false);
       setError("Could not find a free address for another attempt. Change the address and try again.");
@@ -215,27 +220,29 @@ export default function VerseGenerateFlow({ onClose }) {
     if (!result?.navigateTo) return;
     onClose?.();
     navigate(result.navigateTo, {
-      state: { freshCreation: true, openCommandPanelSetup: true, recipeKey: "reader" },
+      state: {
+        freshCreation: true,
+        openCommandPanelSetup: true,
+        recipeKey: generatedRecipeKey(result),
+      },
     });
   }, [navigate, onClose, result]);
 
   const overlayMount = typeof document !== "undefined"
     ? (document.querySelector(".main-shell-root") || document.body)
     : null;
-
-  if (handBuild) {
-    return <VerseCreatorFlow onClose={onClose} />;
-  }
+  const overlayTitle = result
+    ? "Your Verse is assembled!"
+    : generating
+      ? "Assembling your Verse"
+      : "Create your new Verse!";
 
   const overlay = (
-    <div className="vc-root vs-root vg-root" role="dialog" aria-modal="true" aria-label="Describe a Verse">
+    <div className="vc-root vs-root vg-root" role="dialog" aria-modal="true" aria-labelledby="vg-overlay-title">
       <div className="vc-backdrop vs-backdrop" onClick={onClose} />
       <section className="vs-panel vg-panel" data-testid="verse-generate">
         <header className="vs-topbar">
-          <div>
-            <span>New Verse</span>
-            <strong>{result ? "Your Verse is ready" : "Describe it"}</strong>
-          </div>
+          <h1 id="vg-overlay-title" className="vg-title">{overlayTitle}</h1>
           <button type="button" className="vs-close" onClick={onClose} aria-label="Close">
             <X size={18} />
           </button>
@@ -267,7 +274,6 @@ export default function VerseGenerateFlow({ onClose }) {
                   setDescription={setDescription}
                   canGenerate={canGenerate}
                   onGenerate={() => generate()}
-                  onHandBuild={() => setHandBuild(true)}
                 />
               )}
         </main>
@@ -281,18 +287,18 @@ export default function VerseGenerateFlow({ onClose }) {
 function Form({
   name, setName, slug, setSlug, slugStatus,
   privacy, setPrivacy, description, setDescription,
-  canGenerate, onGenerate, onHandBuild,
+  canGenerate, onGenerate,
 }) {
   return (
     <div className="vg-form">
       <p className="vg-lede">
-        Say what this Verse is for. The rest — how it reads, how it looks, and what
-        it opens with — is chosen for you.
+        Describe your Verse, such as how it feels, how it should look, and what
+        it&apos;s for—then we do the rest!
       </p>
 
       <div className="vg-row">
         <label className="vg-field">
-          <span className="vg-label">Name</span>
+          <span className="vg-label">Verse title / name</span>
           <input
             type="text"
             value={name}
@@ -304,7 +310,10 @@ function Form({
         </label>
 
         <label className="vg-field">
-          <span className="vg-label">Address</span>
+          <span className="vg-labelLine">
+            <span className="vg-label">Verse address</span>
+            <small className="vg-desktopMeta">Appears on browser</small>
+          </span>
           <div className="vg-slug">
             <span className="vg-slugPrefix">/verse/</span>
             <input
@@ -346,8 +355,8 @@ function Form({
         </div>
       </fieldset>
 
-      <label className="vg-field">
-        <span className="vg-label">What is it for</span>
+      <label className="vg-field vg-descriptionField">
+        <span className="vg-label">Tell us about your Verse</span>
         <textarea
           value={description}
           onChange={(event) => setDescription(event.target.value.slice(0, DESCRIPTION_MAX))}
@@ -361,10 +370,7 @@ function Form({
 
       <div className="vg-actions">
         <button type="button" className="vg-primary" onClick={onGenerate} disabled={!canGenerate}>
-          <Sparkles size={16} /> Generate this Verse
-        </button>
-        <button type="button" className="vg-quiet" onClick={onHandBuild}>
-          Build one by hand instead
+          <Blocks size={17} /> Assemble my Verse
         </button>
       </div>
     </div>
@@ -374,6 +380,10 @@ function Form({
 function GeneratingScreen({ stage }) {
   return (
     <div className="vg-working" role="status" aria-live="polite">
+      <div className="vg-workingMark" aria-hidden="true">
+        <Blocks size={24} />
+      </div>
+      <p className="vg-workingEyebrow">Block by block</p>
       <ol className="vg-stages">
         {STAGES.map((entry, index) => (
           <li
@@ -385,74 +395,132 @@ function GeneratingScreen({ stage }) {
           </li>
         ))}
       </ol>
-      <p className="vg-workingNote">This takes a few seconds. Leaving this screen cancels nothing.</p>
+      <p className="vg-workingNote">
+        We&apos;re arranging the block architecture around your description. This
+        can take a little while.
+      </p>
     </div>
   );
 }
 
 function ResultScreen({ result, onEnter, onReroll }) {
+  const recipe = result?.choices?.recipe;
   const layout = result?.choices?.layout;
   const preset = result?.choices?.preset;
   const scaffold = result?.summary?.scaffold || [];
-  const recipeLabel = result?.recipeLabel || "";
+  const adjustments = Array.isArray(result?.adjustments) ? result.adjustments : [];
+  const recipeLabel = recipe?.label || result?.recipeLabel || "";
 
   return (
     <div className="vg-result">
-      <div className="vg-resultHead">
+      <div className="vg-resultHero">
+        <span className="vg-resultStatus">
+          <span aria-hidden="true"><Check size={13} /></span>
+          Assembly complete
+        </span>
         <h2>{result?.summary?.name || result?.slug}</h2>
+        {result?.slug ? <p className="vg-resultAddress">/verse/{result.slug}</p> : null}
         <p className="vg-resultShape">
           {layout && preset
             ? (
               <>
-                A <strong>{layout.label}</strong>
-                {recipeLabel ? <> {recipeLabel.toLowerCase()}</> : null}
-                , finished in <strong>{preset.label}</strong>.
+                A <strong>{layout.label}</strong> structure
+                {recipeLabel ? <> for your {recipeLabel.toLowerCase()},</> : ","}
+                {" finished in "}<strong>{preset.label}</strong>.
               </>
             )
-            : "Your Verse is ready."}
+            : "Your Verse is assembled."}
         </p>
-        {layout?.summary ? <p className="vg-resultSummary">{layout.summary}</p> : null}
+        {result?.summary?.tagline ? (
+          <p className="vg-resultSummary">{result.summary.tagline}</p>
+        ) : null}
       </div>
 
-      <div className="vg-resultWorks">
-        {scaffold.length > 0 ? (
-          <>
-            <h3>Ready and empty</h3>
+      <section className="vg-resultChoices" aria-labelledby="vg-result-choices-title">
+        <h3 id="vg-result-choices-title">What we chose and why</h3>
+        <dl>
+          {recipeLabel ? (
+            <div>
+              <dt>Kind</dt>
+              <dd>
+                <strong>{recipeLabel}</strong>
+                {recipe?.reason ? <span>{recipe.reason}</span> : null}
+              </dd>
+            </div>
+          ) : null}
+          {layout ? (
+            <div>
+              <dt>Layout</dt>
+              <dd>
+                <strong>{layout.label}</strong>
+                {layout.summary ? <span>{layout.summary}</span> : null}
+              </dd>
+            </div>
+          ) : null}
+          {preset ? (
+            <div>
+              <dt>Finish</dt>
+              <dd>
+                <strong>{preset.label}</strong>
+                {preset.description ? <span>{preset.description}</span> : null}
+              </dd>
+            </div>
+          ) : null}
+        </dl>
+      </section>
+
+      <div className={`vg-resultDetails${adjustments.length ? "" : " is-single"}`}>
+        {adjustments.length ? (
+          <section className="vg-resultAdjustments" aria-label="Readability adjustments">
+            <h3>Readability refinements</h3>
             <ul>
-              {scaffold.map((entry) => (
-                <li key={entry.label}>
-                  <span className="vg-workTitle">{entry.label}</span>
-                </li>
+              {adjustments.map((entry, index) => (
+                <li key={`${index}-${entry}`}>{entry}</li>
               ))}
             </ul>
+            <p>You can tune these values later in Design Studio.</p>
+          </section>
+        ) : null}
+
+        <section className="vg-resultWorks" aria-labelledby="vg-result-blocks-title">
+          <h3 id="vg-result-blocks-title">Your starting blocks</h3>
+          {scaffold.length > 0 ? (
+            <>
+              <ul>
+                {scaffold.map((entry) => (
+                  <li key={entry.label}>
+                    <span className="vg-workTitle">{entry.label}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="vg-resultEmptyNote">
+                These blocks are ready for your content. Nothing is published until
+                you fill them and choose to publish.
+              </p>
+            </>
+          ) : (
             <p className="vg-resultEmptyNote">
-              Nothing is published yet. What is behind these is yours alone until
-              you fill it and publish.
+              Your Verse is assembled and ready for its first piece of content.
             </p>
-          </>
-        ) : (
-          <p className="vg-resultEmptyNote">
-            It is set up and empty, waiting for the first thing you put in it.
-          </p>
-        )}
+          )}
+        </section>
       </div>
 
-      <div className="vg-actions">
+      <div className="vg-resultActions">
         <button type="button" className="vg-primary" onClick={onEnter}>
           Enter Verse <ArrowRight size={16} />
         </button>
-        <button type="button" className="vg-quiet" onClick={onReroll}>
-          <RefreshCw size={14} />
-          {" Try a different one"}
-        </button>
+        <div className="vg-rerollControl">
+          <button type="button" className="vg-rerollButton" onClick={onReroll}>
+            <RefreshCw size={15} />
+            Assemble a different version
+          </button>
+          <p>
+            This version will be removed, and the next assembly will use the
+            next available address.
+          </p>
+        </div>
       </div>
-
-      {/* Still stated rather than hidden — but the cost is now only the
-          address, not a permanent Verse nobody can remove. */}
-      <p className="vg-rerollNote">
-        Trying again replaces this one. The Verse above is removed, and the new
-        one takes the next free address.
-      </p>
     </div>
   );
 }

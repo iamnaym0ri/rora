@@ -91,7 +91,7 @@ const PRIVACY_OPTIONS = [
   {
     key: "public",
     label: "Public",
-    consequence: "Visible and open when the selected kind supports public entry.",
+    consequence: "Listed in public discovery and open to visitors.",
     icon: Globe2,
   },
 ];
@@ -1092,7 +1092,6 @@ function SupportSystemsPanel({ activeRecipe, compact = false }) {
 }
 
 function AccessSafety({ activeRecipe, privacy, setPrivacy }) {
-  const publicSupported = activeRecipe?.key === "channel_hub" || recipeHasCapability(activeRecipe, "roomsChannels");
   return (
     <div className="vs-sectionStack">
       <section className="vs-block">
@@ -1106,19 +1105,17 @@ function AccessSafety({ activeRecipe, privacy, setPrivacy }) {
         <div className="vs-choiceGrid">
           {PRIVACY_OPTIONS.map((option) => {
             const Icon = option.icon;
-            const disabled = option.key === "public" && !publicSupported;
             return (
               <button
                 type="button"
-                className={cx("vs-accessCard", privacy === option.key && "is-selected", disabled && "is-disabled")}
+                className={cx("vs-accessCard", privacy === option.key && "is-selected")}
                 key={option.key}
-                onClick={() => !disabled && setPrivacy(option.key)}
-                disabled={disabled}
+                onClick={() => setPrivacy(option.key)}
                 aria-pressed={privacy === option.key}
               >
                 <span className="vs-accessIcon"><Icon size={16} /></span>
                 <strong>{option.label}</strong>
-                <span>{disabled ? "Not supported for this day-one shape." : option.consequence}</span>
+                <span>{option.consequence}</span>
                 <span className="vs-selectedMark">{privacy === option.key ? <Check size={14} /> : null}</span>
               </button>
             );

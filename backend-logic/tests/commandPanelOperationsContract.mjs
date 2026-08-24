@@ -424,8 +424,12 @@ check("Channel Hub editor commands remain selectable without a route target", ()
   assert.deepEqual(byId.get("owner:edit-channel")?.payload, {});
   assert.equal(byId.get("comms:invite")?.intent, "OPEN_COMMAND_PANEL");
   assert.equal(byId.get("comms:invite")?.payload?.initialSection, "members");
-  assert.equal(byId.get("setup:open-checklist")?.intent, "OPEN_COMMAND_PANEL");
-  assert.equal(byId.get("setup:open-checklist")?.payload?.initialSection, "setup");
+  // The setup row LEAVES the panel. `OPEN_COMMAND_PANEL{ initialSection: "setup" }`
+  // was a no-op from inside the Setup section this row is listed in — it showed
+  // the operator the section they were already reading. It now reveals the
+  // Verse's own floating checklist and verifies the reveal in the DOM.
+  assert.equal(byId.get("setup:open-checklist")?.intent, "OPEN_OWNER_SETUP");
+  assert.deepEqual(byId.get("setup:open-checklist")?.payload, {});
   assert.equal(byId.get("nav:channel:9003")?.payload?.roomId, 503);
   assert.equal(byId.get("nav:channel:9003")?.payload?.roomKey, "second-room");
 });

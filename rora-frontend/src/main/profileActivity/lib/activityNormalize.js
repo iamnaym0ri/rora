@@ -26,6 +26,7 @@ function eventTypeToAction(eventType = "") {
   const key = String(eventType || "").trim().toLowerCase();
   if (key === "friend_entered_verse") return "entered a verse";
   if (key === "friend_joined_verse") return "joined a verse";
+  if (key === "friend_created_verse") return "created a new Verse";
   if (key === "friend_posted_main_content") return "posted on Main";
   if (key === "friend_updated_profile") return "updated profile";
   return "activity update";
@@ -34,12 +35,16 @@ function eventTypeToAction(eventType = "") {
 function eventTypeToDetail(eventType = "", payload = {}) {
   const key = String(eventType || "").trim().toLowerCase();
   if (key === "friend_entered_verse") {
-    const verseKey = cleanText(payload.verseKey || payload.verse_key);
-    return verseKey ? `Entered ${verseKey}` : "Entered a verse";
+    const verseName = cleanText(payload.verseName || payload.verse_name || payload.verseKey || payload.verse_key);
+    return verseName ? `Entered ${verseName}` : "Entered a verse";
   }
   if (key === "friend_joined_verse") {
-    const verseKey = cleanText(payload.verseKey || payload.verse_key);
-    return verseKey ? `Joined ${verseKey}` : "Joined a verse";
+    const verseName = cleanText(payload.verseName || payload.verse_name || payload.verseKey || payload.verse_key);
+    return verseName ? `Joined ${verseName}` : "Joined a verse";
+  }
+  if (key === "friend_created_verse") {
+    const verseName = cleanText(payload.verseName || payload.verse_name);
+    return verseName ? `Published ${verseName}` : "Published a new Verse";
   }
   if (key === "friend_posted_main_content") {
     const postType = cleanText(payload.postType || payload.post_type).toLowerCase();
@@ -160,6 +165,8 @@ export function normalizeFriendActivityRow(input = {}) {
     detail,
     payload,
     occurredAt: occurredAt || null,
+    presenceStatus: cleanText(input.presenceStatus || input.presence_status) || "offline",
+    presenceLastActiveAt: cleanText(input.presenceLastActiveAt || input.presence_last_active_at) || null,
   };
 
   return row;

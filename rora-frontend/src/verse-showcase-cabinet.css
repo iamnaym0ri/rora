@@ -30,7 +30,14 @@
 @media (max-width: 699.98px)  { .sw .sc-root { --sc-gut: 16px; --sc-thumb: 104px; } }
 @media (max-width: 359.98px)  { .sw .sc-root { --sc-gut: 14px; --sc-thumb: 92px; } }
 
-/* ── masthead: archive front matter, not a cinematic identity ─────────────── */
+/* ── masthead: the identity facing its provenance line ────────────────────
+   Two columns, not a stack: the title alone on the left at full size, and the
+   provenance line (artist · counts · statement) opposite it on the far right.
+   The kicker that used to sit above the title is gone — it repeated the Verse
+   name and the layout's own category at a reader already looking at both, and
+   cost the identity a line to do it. Below 900px the two columns become one, and
+   the provenance goes back to left alignment there: a full-width line pinned
+   right faces nothing. */
 .sw .sc-mast {
   /* home_rail surface */
   --tx: var(--swz-rail-ink, #ecebe6);
@@ -38,24 +45,36 @@
   --faint: var(--swz-rail-faint, rgba(236,235,230,0.53));
   --line: var(--swz-rail-line, rgba(233,231,226,0.085));
   --lineS: var(--swz-rail-line-strong, rgba(233,231,226,0.17));
-  flex: none; display: flex; align-items: flex-end; gap: 22px; flex-wrap: wrap;
-  padding: 16px var(--sc-gut) 13px; border-bottom: 1px solid var(--lineS);
+  flex: none; display: flex; align-items: flex-end; gap: 18px 28px; flex-wrap: wrap;
+  padding: 18px var(--sc-gut) 15px; border-bottom: 1px solid var(--lineS);
   background: var(--swz-rail-bg, var(--panel)); position: relative; z-index: 10;
 }
 .sw .sc-mast-id { min-width: 0; flex: 1 1 320px; }
-.sw .sc-kick { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 7px;
-  color: var(--faint); font: 9px/1.4 var(--mono); letter-spacing: .2em; text-transform: uppercase; }
-.sw .sc-kick .sep, .sw .sc-prov .sep { width: 2.5px; height: 2.5px; border-radius: 50%; background: currentColor; opacity: .6; flex: none; }
+/* The side column GROWS rather than sizing to its content. Sized to content it
+   wrapped onto its own line at the mid bands and then right-aligned inside a box
+   that was only as wide as one line of provenance — so the metadata came to rest
+   at an arbitrary x in the middle of the band instead of on either edge. */
+.sw .sc-mast-side { min-width: 0; flex: 1 1 300px; display: flex; flex-direction: column;
+  align-items: flex-end; gap: 10px; }
+.sw .sc-prov .sep { width: 2.5px; height: 2.5px; border-radius: 50%; background: currentColor; opacity: .6; flex: none; }
 .sw h1.sc-title { margin: 0; font-family: var(--swz-verse-title-font, var(--gal));
   color: var(--swz-verse-title-color, var(--tx)); font-weight: 500;
-  font-size: min(clamp(30px,3.4vw,50px), 54px); line-height: .96; letter-spacing: -.014em; overflow-wrap: break-word; }
-.sw .sc-prov { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-top: 9px;
+  font-size: min(clamp(34px,4.1vw,60px), 64px); line-height: .96; letter-spacing: -.016em; overflow-wrap: break-word; }
+.sw .sc-prov { display: flex; align-items: center; justify-content: flex-end; gap: 9px; flex-wrap: wrap;
+  max-width: min(78ch, 100%); text-align: right;
   color: var(--dim); font: 9.5px/1.5 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
 .sw .sc-prov .stmt { text-transform: none; letter-spacing: .04em; }
 .sw .sc-prov-artist { width: auto; padding: 0 2px; border: 0; background: none; cursor: pointer; color: var(--tx);
   font: inherit; letter-spacing: .1em; text-transform: uppercase; text-decoration: underline;
   text-decoration-color: var(--steelLn); text-underline-offset: 3px; }
-.sw .sc-mast-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sw .sc-mast-actions:not(:empty) { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+/* One column: nothing is opposite the provenance any more, so it aligns with
+   the identity above it instead of hanging off the far edge alone. */
+@media (max-width: 899.98px) {
+  .sw .sc-mast-side { flex-basis: 100%; align-items: flex-start; }
+  .sw .sc-prov { justify-content: flex-start; text-align: left; }
+  .sw .sc-mast-actions:not(:empty) { justify-content: flex-start; }
+}
 
 /* ── the destination strip: primary navigation topology ──────────────────── */
 .sw .sc-strip {
@@ -63,21 +82,31 @@
   --faint: var(--swz-rail-faint, rgba(236,235,230,0.53));
   --line: var(--swz-rail-line, rgba(233,231,226,0.085));
   --lineS: var(--swz-rail-line-strong, rgba(233,231,226,0.17));
-  flex: none; display: flex; align-items: stretch; gap: 6px; min-height: 44px; padding: 0 var(--sc-gut);
+  flex: none; display: flex; align-items: center; gap: 4px; min-height: 54px; padding: 7px var(--sc-gut);
   border-bottom: 1px solid var(--lineS); background: var(--swz-rail-bg, var(--panel));
   overflow-x: auto; overflow-y: hidden; scrollbar-width: none; position: relative; z-index: 9;
 }
 .sw .sc-strip::-webkit-scrollbar { display: none; }
-.sw .sc-tab { width: auto; flex: none; display: inline-flex; align-items: center; gap: 9px; padding: 0 15px;
-  border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer;
-  color: var(--swz-section-faint, var(--faint));
-  font-family: var(--swz-section-title-font, var(--nav)); font-weight: 500; font-size: 14px; }
+/* The selected destination is marked by a mark that SURROUNDS the whole control.
+   A bottom-only rule on a control that already carries an 8px radius drew a
+   curve that dipped past the strip's own edge and sat under the label rather
+   than around it, which is what made a strip whose boxes DO start on the title's
+   left edge look indented. A full border plus a tint marks the same state on the
+   control's real outline, so the first tab's left edge is the alignment the
+   reader sees — and the state is never carried by colour alone (border, tint and
+   weight all change together). */
+.sw .sc-tab { width: auto; flex: none; display: inline-flex; align-items: center; gap: 9px;
+  min-height: 40px; padding: 0 14px; border: 1px solid transparent; border-radius: 10px;
+  background: none; cursor: pointer; color: var(--swz-section-faint, var(--faint));
+  font-family: var(--swz-section-title-font, var(--nav)); font-weight: 500; font-size: 14px;
+  transition: background var(--sw-motion) var(--sw-ease), border-color var(--sw-motion) var(--sw-ease); }
 .sw .sc-tab .ic { display: inline-flex; color: var(--steel); }
 .sw .sc-tab .ct { font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; opacity: .85; }
-.sw .sc-tab:hover { color: var(--swz-section-title-color, var(--tx)); }
+.sw .sc-tab:hover { color: var(--swz-section-title-color, var(--tx)); border-color: var(--line); background: var(--elev); }
 .sw .sc-tab[aria-current="page"] { color: var(--swz-section-title-color, var(--tx));
-  border-bottom-color: var(--dot); font-weight: 700; }
+  border-color: var(--dotLn); background: var(--dotSoft); font-weight: 700; }
 .sw .sc-tab[aria-current="page"] .ic { color: var(--dot); }
+@media (prefers-reduced-motion: reduce) { .sw .sc-tab { transition: none; } }
 .sw .sc-sp { margin-left: auto; }
 .sw .sc-indexbtn { flex: none; align-self: center; margin-left: 6px; }
 
@@ -96,9 +125,16 @@
   --line: var(--swz-rail-line, rgba(233,231,226,0.085));
   --lineS: var(--swz-rail-line-strong, rgba(233,231,226,0.17));
   min-width: 0; min-height: 0; overflow-y: auto; overflow-x: hidden;
-  border-right: 1px solid var(--line); background: var(--swz-rail-bg, var(--panel)); padding: 16px 14px 24px;
+  display: flex; flex-direction: column;
+  border-right: 1px solid var(--line); background: var(--swz-rail-bg, var(--panel)); padding: 16px 14px 20px;
 }
 .sw .sc-index-content { display: flex; flex-direction: column; gap: 18px; }
+/* The column's own body takes the slack so the provenance foot can stand at the
+   bottom of the RAIL rather than immediately under the last empty register. In
+   the compact sheet there is no slack to take and the card simply follows the
+   registers, which is the right order there. */
+.sw .sc-index > .sc-index-content { flex: 1 1 auto; }
+.sw .sc-index .sc-idxfoot { margin-top: auto; }
 .sw .sc-index-content .grp { display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
   color: var(--faint); font: 9px/1.3 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
 .sw .sc-index-content .grp .n { margin-left: auto; color: var(--dim); }
@@ -130,6 +166,26 @@
 .sw .sc-idxmat .ic { flex: none; display: inline-flex; color: var(--steel); }
 .sw .sc-idxmat .t { flex: 1; min-width: 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sw .sc-idxmat:hover .t { color: var(--tx); }
+/* ── the index's registers, and the foot that is never one ────────────────── */
+.sw .sc-idxregisters { display: flex; flex-direction: column; gap: 18px; }
+/* Nothing is recorded in ANY register the viewer can see: one border around the
+   whole stack says that once, instead of leaving four separately-bounded
+   absences reading as four unrelated problems. */
+.sw .sc-idxregisters[data-empty="true"] { gap: 16px; padding: 12px 12px 14px;
+  border: 1px solid var(--lineS); border-radius: var(--sw-panel-radius, 14px); background: var(--wall); }
+.sw .sc-idxvoid { margin: 0 0 2px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
+  color: var(--faint); font: 8.5px/1.4 var(--mono); letter-spacing: .18em; text-transform: uppercase; }
+/* One marker for every empty register, bounded so each absence is its own
+   object under the heading that names it. Sentence-case serif, not the mono caps
+   the register HEADINGS use: caps set the register's name, prose states what is
+   in it — and a two-line sentence in tracked 9px uppercase is a wall of letters,
+   which is half of why the column read as noise. */
+.sw .sc-idxempty { margin: 0; padding: 9px 11px; border: 1px dashed var(--lineS); border-radius: 9px;
+  background: none; color: var(--faint); font: 300 12.5px/1.5 var(--serif); font-style: italic; }
+.sw .sc-idxempty[data-tone="warn"] { border-style: solid; border-color: currentColor; color: var(--warn, #d9a05b); }
+.sw .sc-idxregisters[data-empty="true"] .sc-idxempty { border-color: var(--line); }
+
+.sw .sc-idxfoot { padding-top: 18px; border-top: 1px solid var(--lineS); }
 .sw .sc-idxcard { padding: 12px 13px; border-radius: var(--sw-panel-radius, 14px);
   border: 1px solid var(--swz-section-line, var(--line)); background: var(--swz-section-bg, var(--elev)); }
 .sw .sc-idxcard .who { display: flex; align-items: center; gap: 11px; margin-bottom: 9px; }
@@ -265,8 +321,9 @@
   .sw .sc-lead { grid-template-columns: minmax(0,1.15fr) minmax(230px,.85fr); }
 }
 @media (max-width: 699.98px) {
-  .sw .sc-mast { padding-top: 12px; padding-bottom: 10px; gap: 12px; }
-  .sw h1.sc-title { font-size: 30px; }
+  .sw .sc-mast { padding-top: 12px; padding-bottom: 10px; gap: 10px 12px; }
+  .sw h1.sc-title { font-size: 34px; }
+  .sw .sc-strip { min-height: 50px; padding-top: 5px; padding-bottom: 5px; }
   .sw .sc-lead { grid-template-columns: minmax(0,1fr); gap: 16px; padding: 14px; }
   .sw .sc-rec { grid-template-columns: minmax(0,1fr); }
   .sw .sc-rec .plate { width: 100%; height: auto; aspect-ratio: var(--sc-ar, 1.3); }
@@ -338,6 +395,14 @@
    matter so the one authorized action still lands above the fold. Nothing is
    removed; the rhythm tightens. */
 @media (max-height: 560px) {
+  /* The front matter grew when the identity took the kicker's line; on a short
+     frame it gives that back so the one authorized action still clears the fold. */
+  .sw .sc-mast { padding-top: 10px; padding-bottom: 9px; gap: 8px 20px; }
+  .sw h1.sc-title { font-size: clamp(26px, 3vw, 34px); }
+  .sw .sc-strip { min-height: 46px; padding-top: 4px; padding-bottom: 4px; }
+  .sw .sc-tab { min-height: 38px; }
+  .sw .sc-index { padding-top: 12px; }
+  .sw .sc-idxfoot { padding-top: 12px; }
   .sw .sc-root .sc-pad { padding-top: 16px; padding-bottom: 28px; }
   .sw .sc-cathd { margin-bottom: 10px; }
   .sw .sc-sortline { margin-bottom: 12px; padding: 6px 0 8px; }
@@ -347,10 +412,6 @@
   .sw .sc-eb .h { font-size: clamp(20px, 2vw, 26px); }
   .sw .sc-setupslot { margin-bottom: 12px; }
 }
-
-/* ── the index's stated-empty registers ───────────────────────────────────── */
-.sw .sc-emptyreg { margin: 0; padding: 8px 10px; border-left: 1px solid var(--line);
-  color: var(--faint); font: 9px/1.6 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
 
 /* ── the shared surfaces that still reach this root ───────────────────────── */
 /* Materials, About and the work-not-available posture render the canonical

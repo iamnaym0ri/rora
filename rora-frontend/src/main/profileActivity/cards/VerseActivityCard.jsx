@@ -41,6 +41,12 @@ function normalizeActiveNowRows(rows = []) {
         instanceKey: String(next.instanceKey || "").trim(),
         displayName: String(next.displayName || "").trim(),
         isSelfVerse: next.isSelfVerse === true,
+        isPredefined: next.isPredefined === true,
+        verseId: Number(next.verseId) || null,
+        slug: String(next.slug || "").trim() || null,
+        recipeKey: String(next.recipeKey || "").trim() || null,
+        defaultSurface: String(next.defaultSurface || "").trim() || null,
+        navTarget: asObject(next.navTarget),
         lastActiveAt: String(next.lastActiveAt || next.last_active_at || next.createdAt || next.created_at || ""),
       };
     })
@@ -58,6 +64,13 @@ function normalizeTimelineRows(rows = []) {
         instanceKey: String(next.instanceKey || "").trim(),
         displayName: String(next.displayName || "").trim(),
         isSelfVerse: next.isSelfVerse === true,
+        isPredefined: next.isPredefined === true,
+        verseId: Number(next.verseId) || null,
+        slug: String(next.slug || "").trim() || null,
+        recipeKey: String(next.recipeKey || "").trim() || null,
+        defaultSurface: String(next.defaultSurface || "").trim() || null,
+        navTarget: asObject(next.navTarget),
+        surface: String(next.surface || "").trim() || null,
         eventType: String(next.eventType || next.event_type || "").trim().toLowerCase(),
         createdAt: String(next.createdAt || next.created_at || ""),
       };
@@ -81,6 +94,11 @@ function normalizeCountRows(verseActivity = {}) {
           instanceKey: String(next.instanceKey || "").trim(),
           displayName: String(next.displayName || "").trim(),
           isSelfVerse: next.isSelfVerse === true,
+          isPredefined: next.isPredefined === true,
+          verseId: Number(next.verseId) || null,
+          slug: String(next.slug || "").trim() || null,
+          recipeKey: String(next.recipeKey || "").trim() || null,
+          defaultSurface: String(next.defaultSurface || "").trim() || null,
           count: Number(next.count) || 0,
         };
       })
@@ -139,7 +157,7 @@ function resolveRowName(row, metaMap) {
   return next.displayName || "Verse";
 }
 
-export default function VerseActivityCard({ activity, metaMap }) {
+export default function VerseActivityCard({ activity, metaMap, onVerseNavigate }) {
   const structured = hasStructuredVerseActivity(activity);
 
   if (structured) {
@@ -148,7 +166,14 @@ export default function VerseActivityCard({ activity, metaMap }) {
     const timeline = normalizeTimelineRows(verseActivity.todayTimeline);
     const countsByVerse = normalizeCountRows(verseActivity);
     const lastSeen = formatRelativeTimeShort(verseActivity.lastEventAt);
-    const hasLiveNow = activeNow.length > 0;
+    const session = asObject(verseActivity.sessionPresence) || {};
+    const sessionVerse = asObject(session.verse);
+    const sessionRows = sessionVerse
+      ? normalizeActiveNowRows([{ ...sessionVerse, lastActiveAt: session.lastActiveAt }])
+      : activeNow;
+    const currentVerse = sessionRows[0] || null;
+    const sessionState = String(session.state || (activeNow.length > 0 ? "active" : "recent")).toLowerCase();
+    const hasLiveNow = sessionState === "active" && !!currentVerse;
     const lastSeenLine = lastSeen
       ? (lastSeen === "yesterday"
         ? "Last seen yesterday"
@@ -162,17 +187,34 @@ export default function VerseActivityCard({ activity, metaMap }) {
         <h4>Verse activity</h4>
 
         <div className="profile-verse-section">
-          <small>{hasLiveNow ? "Active now" : "Recent session"}</small>
-          {!hasLiveNow ? (
+          <small>{hasLiveNow ? "Active now" : sessionState === "away" ? "Away" : "Recent session"}</small>
+          {!currentVerse ? (
             <p className="profile-verse-empty-inline">No verses active right now.</p>
           ) : (
             <div className="profile-verse-active-list">
-              {activeNow.map((row, index) => (
-                <div key={`verse-active-${row.instanceKey || row.verseKey}-${index}`} className="profile-verse-active-row">
-                  <span className="profile-verse-live-dot" />
-                  <span>{resolveRowName(row, metaMap)}</span>
-                </div>
-              ))}
+              <button
+                type="button"
+                className={`profile-verse-active-row is-${sessionState}`}
+                onClick={() => onVerseNavigate?.(currentVerse.verseKey, currentVerse)}
+              >
+                <span className="profile-verse-live-dot" />
+                <span className="profile-verse-active-copy">
+                  <strong>
+                    {hasLiveNow
+                      ? `Active in ${resolveRowName(currentVerse, metaMap)}`
+                      : sessionState === "away"
+                        ? `Away from ${resolveRowName(currentVerse, metaMap)}`
+                        : `Last in ${resolveRowName(currentVerse, metaMap)}`}
+                  </strong>
+                  <small>
+                    {[
+                      currentVerse.recipeKey ? formatVerseLabel(currentVerse.recipeKey) : "",
+                      currentVerse.defaultSurface ? `#${formatVerseLabel(currentVerse.defaultSurface)}` : "",
+                      session.lastActiveAt ? (hasLiveNow ? "now" : `${formatRelativeTimeShort(session.lastActiveAt)} ago`) : "",
+                    ].filter(Boolean).join(" · ")}
+                  </small>
+                </span>
+              </button>
             </div>
           )}
         </div>
@@ -184,10 +226,15 @@ export default function VerseActivityCard({ activity, metaMap }) {
           ) : (
             <div className="profile-verse-timeline-list">
               {timeline.map((row, index) => (
-                <div key={`verse-timeline-${row.instanceKey || row.verseKey}-${row.createdAt}-${index}`} className="profile-verse-timeline-row">
+                <button
+                  type="button"
+                  key={`verse-timeline-${row.instanceKey || row.verseKey}-${row.createdAt}-${index}`}
+                  className="profile-verse-timeline-row"
+                  onClick={() => onVerseNavigate?.(row.verseKey, row)}
+                >
                   <span>{formatEventVerb(row.eventType)} {resolveRowName(row, metaMap)}</span>
                   <small>{formatRelativeTimeShort(row.createdAt)}</small>
-                </div>
+                </button>
               ))}
             </div>
           )}

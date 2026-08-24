@@ -1,6 +1,8 @@
 import * as settingsModel from "../models/settingsModel.js";
 import * as verseHubModel from "../models/verseHubModel.js";
 import * as identityModel from "../models/identityModel.js";
+import * as blockModel from "../models/blockModel.js";
+import { supabase } from "../../shared/db.js";
 import {
   MAIN_SETTINGS_VERSION,
   buildDefaults,
@@ -205,6 +207,38 @@ async function validateVerseInvariantsMulti(userId, patch) {
   return errors;
 }
 
+async function validateActivityAllowlistInvariants(userId, sectionKey, patch) {
+  const privacyPatch = sectionKey === "privacy"
+    ? patch
+    : (!sectionKey && patch?.privacy ? patch.privacy : null);
+  if (!privacyPatch) return [];
+
+  const fields = ["verseActivityAllowedUserIds", "friendsActivityAllowedUserIds"];
+  const suppliedFields = fields.filter((key) => Object.prototype.hasOwnProperty.call(privacyPatch, key));
+  if (suppliedFields.length === 0) return [];
+
+  const ids = [...new Set(suppliedFields.flatMap((key) => privacyPatch[key] || []).map(Number))];
+  const errors = [];
+  if (ids.includes(Number(userId))) errors.push("privacy activity allowlists cannot include your own account");
+  const targetIds = ids.filter((id) => Number.isInteger(id) && id > 0 && id !== Number(userId));
+  if (targetIds.length === 0) return errors;
+
+  const [{ data, error }, blockedIds] = await Promise.all([
+    supabase.from("rora").select("id").in("id", targetIds),
+    blockModel.getBidirectionalBlockedIds(userId),
+  ]);
+  if (error) throw error;
+
+  const existingIds = new Set((data || []).map((row) => Number(row.id)));
+  const missingIds = targetIds.filter((id) => !existingIds.has(id));
+  if (missingIds.length > 0) errors.push("privacy activity allowlists contain an account that does not exist");
+  const blockedSet = new Set((blockedIds || []).map(Number));
+  if (targetIds.some((id) => blockedSet.has(id))) {
+    errors.push("privacy activity allowlists cannot include blocked accounts");
+  }
+  return errors;
+}
+
 // ─── Route Handlers ────────────────────────────────────────────────
 
 export async function getSettings(req, res) {
@@ -294,6 +328,23 @@ export async function updateSettings(req, res) {
     return res.status(503).json({
       code: "verse_invariant_check_failed",
       message: "Unable to validate verse settings right now.",
+    });
+  }
+
+  try {
+    const allowlistErrors = await validateActivityAllowlistInvariants(userId, sectionKey, patch);
+    if (allowlistErrors.length > 0) {
+      return res.status(400).json({
+        code: "activity_allowlist_invalid",
+        message: "Activity visibility contains an invalid person",
+        errors: allowlistErrors,
+      });
+    }
+  } catch (err) {
+    logger.error({ err, context: "updateSettings.activityAllowlist" }, "Activity privacy allowlist check failed");
+    return res.status(503).json({
+      code: "activity_allowlist_check_failed",
+      message: "Unable to verify activity visibility right now.",
     });
   }
 

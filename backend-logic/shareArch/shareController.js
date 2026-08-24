@@ -30,22 +30,12 @@ import {
 import { buildShareMetaHtml } from "./shareMetaHtml.js";
 import { isBotUserAgent } from "./botDetector.js";
 import { isValidShareType, buildSlug } from "./shareTypes.js";
+import { publicSiteOrigin } from "./publicOrigin.js";
 
 // ──────────────────────────────────────────────────────────────────────
 // Helpers
 // ──────────────────────────────────────────────────────────────────────
 
-function frontendOrigin() {
-  const raw = String(
-    process.env.PUBLIC_SHARE_BASE_URL ||
-      process.env.PUBLIC_SITE_URL ||
-      process.env.FRONTEND_ORIGIN ||
-      process.env.FRONTEND_URL ||
-      ""
-  ).trim();
-  if (!raw) return "";
-  return raw.replace(/\/+$/, "");
-}
 
 /**
  * Where the SPA-side public share landing page lives. Defaults to mirroring
@@ -53,7 +43,7 @@ function frontendOrigin() {
  * simple route handler at /s/:type/:id/:slug for logged-out visitors.
  */
 function buildHumanRedirect(type, id, slug) {
-  const origin = frontendOrigin();
+  const origin = publicSiteOrigin();
   const safeSlug = buildSlug(slug || "");
   const path = `/s/${encodeURIComponent(type)}/${encodeURIComponent(String(id))}/${safeSlug}`;
   return origin ? `${origin}${path}` : path;

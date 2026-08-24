@@ -18,6 +18,11 @@ import { logger } from "../../shared/logger.js";
 import { planJoinedVerseFeedQuery, selfVerseScopeKey } from "./feedInstancePlan.js";
 import { buildVerseRouteTarget, buildVerseInstanceRefFromVerseRow } from "../../verseArch/shared/verseInstanceRef.js";
 import { TERMINAL_STATUS_IN_LIST } from "../../verseArch/lifecycle/verseLifecycleStatus.js";
+import {
+  projectFeedV2Semantics,
+  projectJoinedVerseRecipeContent,
+  resolveJoinedVerseFeedProfile,
+} from "../contracts/joinedVerseFeed.js";
 
 // Self-verse content is scoped by instance (`rora_posts.verse_id`), not by the
 // shared `aesthetic_club` template key. A predefined verse-type key is only ever
@@ -65,7 +70,7 @@ export async function getJoinedVerseFeed(req, res) {
 
     if (saErr) throw saErr;
     if (!subaccounts || subaccounts.length === 0) {
-      return res.json({ packets: [], hasMore: false, nextCursor: null });
+      return res.json({ packets: [], hasMore: false, nextCursor: null, feedModel: "recipe_bundles_v1" });
     }
 
     const verseKeys = [...new Set(subaccounts.map((sa) => sa.versetype))];
@@ -112,11 +117,23 @@ export async function getJoinedVerseFeed(req, res) {
     // into that shared instance, so scoping by the viewer's own seat id would
     // return only the viewer's own posts. Verse ids come from `verses` primary
     // keys (numeric), so they are safe to interpolate into a `.or()` value list.
-    const selfVerseIdStrings = feedPlan.selfVerseIds.map((id) => String(id));
+    const selfVerseIdStrings = feedPlan.selfVerseIds
+      .filter((id) => {
+        const verseRow = verseRowsById.get(Number(id)) || null;
+        const ref = verseRow
+          ? buildVerseInstanceRefFromVerseRow(verseRow, { source: "verse_row" })
+          : null;
+        return resolveJoinedVerseFeedProfile({
+          recipeKey: ref?.recipeKey || null,
+          verseKey: verseRow?.template_key || null,
+          isPredefined: verseRow?.is_predefined === true,
+        }).feedEligible !== false;
+      })
+      .map((id) => String(id));
     const predefinedVerseKeys = feedPlan.predefinedVerseKeys.filter((k) => SAFE_VERSE_KEY_RE.test(k));
 
     if (selfVerseIdStrings.length === 0 && predefinedVerseKeys.length === 0) {
-      return res.json({ packets: [], hasMore: false, nextCursor: null });
+      return res.json({ packets: [], hasMore: false, nextCursor: null, feedModel: "recipe_bundles_v1" });
     }
 
     // 2. Get verse metadata for template-level rendering (font/accent/icon).
@@ -278,6 +295,12 @@ export async function getJoinedVerseFeed(req, res) {
         : null;
       const selfRoute = selfRef ? buildVerseRouteTarget(selfRef) : null;
       const isSelfInstanceRoute = !!(selfRoute && selfRoute.safe && selfRoute.pathname);
+      const feedProfile = resolveJoinedVerseFeedProfile({
+        recipeKey: selfRef?.recipeKey || null,
+        verseKey,
+        isPredefined: !selfRef,
+      });
+      const recipeContent = projectJoinedVerseRecipeContent(selfRef?.recipeKey, post.metadata);
 
       let verseName = meta.displayName || verseKey;
       let enterVerseUrl;
@@ -312,16 +335,26 @@ export async function getJoinedVerseFeed(req, res) {
       }
 
       // Resolve renderer from registry
-      const renderer = resolveRenderer(verseKey, pType, RENDER_VARIANTS.STANDARD);
+      const renderer = resolveRenderer(
+        selfRef?.recipeKey || verseKey,
+        pType,
+        RENDER_VARIANTS.STANDARD
+      );
 
       return buildContentPacket({
         verseKey,
         verseName,
+        verseId: selfRef?.verseId ?? null,
+        slug: selfRef?.slug || null,
+        templateKey: selfRef?.templateKey || postVerseRow?.template_key || null,
+        recipeKey: selfRef?.recipeKey || feedProfile.recipeKey || null,
+        isSelfVerse: !!selfRef,
         fontClass: meta.fontClass,
         accentColor: meta.accentColor,
         iconUrl: meta.iconUrl,
         contentId: post.id,
         contentType,
+        contentKind: feedProfile.contentKind,
         subaccountId: post.verse_subaccount_id,
         authorUsername: author?.username,
         authorPfp: pfpMap[post.user_id],
@@ -350,6 +383,16 @@ export async function getJoinedVerseFeed(req, res) {
           hashtags: post.hashtags || [],
           metadata: post.metadata || {},
           verseId: post.verse_id || null,
+          recipeContent,
+          feedV2: projectFeedV2Semantics(post),
+          feedPresentation: {
+            recipeKey: selfRef?.recipeKey || feedProfile.recipeKey || null,
+            contentKind: feedProfile.contentKind,
+            rendererId: feedProfile.rendererId,
+            bundleLabel: feedProfile.bundleLabel,
+            itemLabel: feedProfile.itemLabel,
+            layout: feedProfile.layout,
+          },
         },
         nav: navTarget,
         createdAt: post.created_at,
@@ -359,7 +402,7 @@ export async function getJoinedVerseFeed(req, res) {
         isSaved,
         renderHints: renderer
           ? {
-              rendererId: renderer.rendererId,
+              rendererId: feedProfile.rendererId || renderer.rendererId,
               useVerseFontClass: renderer.style?.useVerseFontClass ?? true,
               useVerseAccent: renderer.style?.useVerseAccent ?? true,
               showVerseAttribution: renderer.style?.showVerseAttribution ?? true,
@@ -377,7 +420,12 @@ export async function getJoinedVerseFeed(req, res) {
       ? `${lastItem.created_at}|${lastItem.id}`
       : null;
 
-    return res.json({ packets: filteredPackets, hasMore, nextCursor });
+    return res.json({
+      packets: filteredPackets,
+      hasMore,
+      nextCursor,
+      feedModel: "recipe_bundles_v1",
+    });
   } catch (err) {
     logger.error({ err, context: "getJoinedVerseFeed" }, "Failed to fetch joined-verse feed");
     return res.status(500).json({ error: "Failed to fetch joined-verse feed" });

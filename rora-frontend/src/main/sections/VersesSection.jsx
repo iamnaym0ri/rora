@@ -250,7 +250,6 @@ export default function VersesSection({ versePriorityContext = null }) {
     verseBrowseMode,
     setVerseBrowseMode,
     setVerseShellBackground,
-    setComposerOpen,
     setVerseSettingsOpen,
     toggleVerseBrowseMode,
   } = useMain();
@@ -2399,18 +2398,6 @@ export default function VersesSection({ versePriorityContext = null }) {
                 <ChevronRight size={16} />
               </button>
               <div className="main-verses-tablet-actions-pill" role="menu" aria-label="Verse hub tablet actions">
-                <button
-                  type="button"
-                  className="main-circle-btn"
-                  onClick={() => {
-                    setComposerOpen(true);
-                    setTabletActionsOpen(false);
-                  }}
-                  aria-label="Create on Main"
-                  title="Create on Main"
-                >
-                  <SquarePen size={15} />
-                </button>
                 <button
                   type="button"
                   className="main-circle-btn"

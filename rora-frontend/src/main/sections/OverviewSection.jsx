@@ -50,6 +50,8 @@ import {
   resolveCockpitDetailRenderer,
   resolveCockpitSlotRenderer,
 } from "../contracts/rendererRegistry.js";
+import VerseMembershipWidget from "../components/renderers/VerseMembershipWidget.jsx";
+import { verseHeroStyle } from "../utils/verseHeroStyle.js";
 import { MAIN_TABLET_MEDIA_QUERY, buildTabletLikeMediaQuery } from "../utils/tabletMedia.js";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata, normalizeVerseKey } from "../utils/verseVisuals.js";
 import { sortRowsByMainPriority } from "../utils/versePriority.js";
@@ -1534,6 +1536,12 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   const { isPhone } = useMobileViewport();
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
   const [cockpit, setCockpit] = useState({ visible: [], overflow: [], deactivated: [] });
+  // What each Verse says about this member, keyed by verseId. Kept BESIDE the
+  // cockpit rather than merged into it: the cockpit owns the Overview's own
+  // layout (slots, pins, default) and a payload owns the Verse's answer, so a
+  // card that renders wrong points at exactly one of them.
+  const [membershipPayloads, setMembershipPayloads] = useState({});
+  const [busyControl, setBusyControl] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -1739,6 +1747,12 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
       const nextCockpit = normalizeCockpit(pollPayload?.cockpit);
       setCockpit(nextCockpit);
       setMainUnreadCount(Number(pollPayload?.mainUnreadCount || 0));
+      // Absent (an older backend, or the payload builder failing) leaves the
+      // previous map in place rather than blanking every widget: a stale fact
+      // is better than a card that empties itself on one bad poll.
+      if (pollPayload?.membershipPayloads && typeof pollPayload.membershipPayloads === "object") {
+        setMembershipPayloads(pollPayload.membershipPayloads);
+      }
       applySelectionFromCockpit(nextCockpit);
 
       if (pollPayload?.activePanelData) {
@@ -1746,7 +1760,23 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
       }
 
       if (initial) {
-        const draft = [...nextCockpit.visible.slice(0, 5).map((row) => String(row.id)), "", "", "", "", ""].slice(0, 5);
+        // Seeded BY POSITION, matching what the orbit now renders. Seeding by
+        // array order made the editor disagree with the layout it was editing
+        // the moment any slot had been assigned.
+        const draft = ["", "", "", "", ""];
+        const spill = [];
+        for (const row of nextCockpit.visible) {
+          const declared = Number(row?.displaySlot);
+          if (Number.isInteger(declared) && declared >= 0 && declared < 5 && !draft[declared]) {
+            draft[declared] = String(row.id);
+          } else {
+            spill.push(String(row.id));
+          }
+        }
+        let cursor = 0;
+        for (let i = 0; i < draft.length && cursor < spill.length; i += 1) {
+          if (!draft[i]) { draft[i] = spill[cursor]; cursor += 1; }
+        }
         setSlotDraft(draft);
       }
       setError("");
@@ -1937,16 +1967,46 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     [...activeAccounts, ...(cockpit.deactivated || [])].find((row) => String(row.id) === String(selectedSubId)) || null
   ), [activeAccounts, cockpit.deactivated, selectedSubId]);
 
+  /**
+   * The detail panels beneath the membership widget.
+   *
+   * THE REGISTRY THIS OVERRIDES was keyed on the verse TEMPLATE and said so in
+   * its own comment: "user-created verses will use the default panel set". So
+   * every self-verse got Feed + Messages + Activity whether or not it had any
+   * of them — a Reader archive was offered a Messages panel for messaging it
+   * does not have, and a Channel Hub a Feed panel for a feed it does not keep.
+   *
+   * The Verse now answers instead: `payload.surfaces` is declared per recipe.
+   * A Verse with no payload yet keeps the old list unchanged, so this is
+   * additive rather than a cutover.
+   */
+  // Declared before the panel list because that list is gated on it. Reads the
+  // payload map directly rather than `selectedPayload`, which is defined lower
+  // down alongside the detail renderer.
+  const selectedPayloadSurfaces = useMemo(() => {
+    const verseId = normalizeVerseId(selectedSubaccount?.verseId);
+    return verseId ? (membershipPayloads[String(verseId)]?.surfaces || null) : null;
+  }, [membershipPayloads, selectedSubaccount?.verseId]);
+
   const selectedPanels = useMemo(() => {
     if (!selectedSubaccount) return [];
     const verseKey = normalizeVerseKey(selectedSubaccount.verseKey);
     if (verseKey === "aesthetics") return AESTHETIC_PANELS;
     const source = Array.isArray(selectedSubaccount?.panels) ? selectedSubaccount.panels : [];
-    return [
-      PROFILE_PANEL,
-      ...source.filter((panel) => panel?.panelKey && panel.panelKey !== "messages"),
-    ];
-  }, [selectedSubaccount]);
+    const surfaces = selectedPayloadSurfaces;
+    const allowed = source.filter((panel) => {
+      if (!panel?.panelKey || panel.panelKey === "messages") return false;
+      if (!surfaces) return true;
+      // Only keys the recipe actually declares an opinion about are gated; an
+      // unlisted panel is left alone rather than silently dropped.
+      if (panel.panelKey === "feed") return surfaces.feed !== false;
+      if (panel.panelKey === "activity") return surfaces.activity !== false;
+      return true;
+    });
+    // The profile panel goes with the subaccount facet: where the recipe says
+    // a member has no public face, a "Profile" tab is a tab onto nothing.
+    return surfaces && surfaces.profile === false ? allowed : [PROFILE_PANEL, ...allowed];
+  }, [selectedPayloadSurfaces, selectedSubaccount]);
 
   useEffect(() => {
     if (!selectedSubaccount || !selectedPanels.length) {
@@ -1964,13 +2024,48 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     ? (TABLET_CONNECTOR_MAP[tabletHeightRange] ?? TABLET_ORBIT_CONNECTORS_R4)
     : ORBIT_CONNECTOR_LINES;
 
-  const slotSummaries = useMemo(() => (
-    visibleSlots.map((slot, index) => ({
+  /**
+   * The five orbit positions, each holding whatever the user ASSIGNED to it.
+   *
+   * THE DEFECT THIS FIXES. `displaySlot` is written by the slot editor (0-4,
+   * labelled "Bottom Left" … "Bottom Right") and persisted by
+   * `/rora/main/cockpit/slots`. Nothing ever read it back as a POSITION: this
+   * mapped `visibleSlots` by ARRAY INDEX onto `orbitPositionOrder`, so the card
+   * you dropped into "Bottom Right" rendered wherever it happened to sort. The
+   * editor promised a layout the Overview never honoured, and a slot could
+   * never be left deliberately empty because the array had no holes in it.
+   *
+   * Now: a card with a `displaySlot` claims that exact position, and only the
+   * genuinely unassigned ones flow into whatever is left over — so an
+   * untouched Overview looks exactly as it did, and a hand-arranged one is
+   * finally what the user arranged.
+   */
+  const slotSummaries = useMemo(() => {
+    const byPosition = new Array(orbitPositionOrder.length).fill(null);
+    const unassigned = [];
+
+    for (const slot of visibleSlots) {
+      const declared = Number(slot?.displaySlot);
+      if (Number.isInteger(declared) && declared >= 0 && declared < byPosition.length && !byPosition[declared]) {
+        byPosition[declared] = slot;
+      } else {
+        unassigned.push(slot);
+      }
+    }
+
+    let next = 0;
+    for (let i = 0; i < byPosition.length; i += 1) {
+      if (byPosition[i] || next >= unassigned.length) continue;
+      byPosition[i] = unassigned[next];
+      next += 1;
+    }
+
+    return byPosition.map((slot, index) => ({
       slot,
       index,
       position: orbitPositionOrder[index],
-    }))
-  ), [orbitPositionOrder, visibleSlots]);
+    }));
+  }, [orbitPositionOrder, visibleSlots]);
 
   const fetchPanelData = useCallback(async (subaccount, panelKey) => {
     if (!subaccount || !panelKey || panelKey === "profile") {
@@ -2938,11 +3033,19 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
             {activeRows.map((row) => {
               const meta = getVerseMeta(normalizeVerseKey(row.verseKey), metaMap);
               const SlotRenderer = resolveCockpitSlotRenderer(row.verseKey);
+              // Row-per-VERSE, painted from the Verse's own payload — the same
+              // hero the orbit cards use. Without it every row in a 35-item
+              // list fell back to the viewer's main-account banner and they
+              // were indistinguishable from one another.
+              const rowPayload = row?.verseId ? membershipPayloads[String(row.verseId)] : null;
+              const rowFacts = rowPayload?.facts || [];
               return (
                 <button
                   key={`overflow-${row.id}`}
                   type="button"
                   className={`main-overflow-row${String(selectedSubId) === String(row.id) ? " is-selected" : ""}`}
+                  data-verse-id={row?.verseId || ""}
+                  data-role-key={rowPayload?.viewer?.role || ""}
                   onClick={() => openOverflowSubaccount(row)}
                 >
                   <SlotRenderer
@@ -2951,8 +3054,19 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                     user={user}
                     inheritedAvatar={mainAccountAvatar}
                     selected={String(selectedSubId) === String(row.id)}
+                    heroStyle={rowPayload?.identity ? verseHeroStyle(rowPayload.identity, { scrim: 0.62 }) : null}
                     onClick={() => openOverflowSubaccount(row)}
                   />
+                  {rowPayload ? (
+                    <span className="main-overflow-row-meta">
+                      <span className="main-overflow-row-recipe">{rowPayload.recipeLabel}</span>
+                      {rowPayload.viewer?.role === "owner" ? <span className="main-overflow-row-owner">Owner</span> : null}
+                      {rowPayload.viewer?.muted ? <span className="main-overflow-row-muted">Muted</span> : null}
+                      {rowFacts.slice(0, 2).map((fact) => (
+                        <span key={fact.key} className="main-overflow-row-fact">{fact.value} {fact.label}</span>
+                      ))}
+                    </span>
+                  ) : null}
                 </button>
               );
             })}
@@ -2973,6 +3087,110 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     );
   };
 
+  // The payload for whichever Verse is selected. Keyed on verseId, so a
+  // synthetic membership-only row (which has no subaccount id) resolves exactly
+  // like any other.
+  const selectedPayload = useMemo(() => {
+    const verseId = normalizeVerseId(selectedSubaccount?.verseId);
+    return verseId ? (membershipPayloads[String(verseId)] || null) : null;
+  }, [membershipPayloads, selectedSubaccount?.verseId]);
+
+  /**
+   * Run one membership control.
+   *
+   * Every arm maps to an endpoint that already existed, except `mute` which
+   * this pass added. The list is exhaustive on purpose: an unrecognised key
+   * falls through to a visible complaint rather than a button that quietly does
+   * nothing, which is the failure mode the Command Panel work spent a phase
+   * removing.
+   *
+   * Nothing here changes the VERSE. `attention` rows carry the things that do,
+   * and they only ever navigate.
+   */
+  const runMembershipControl = useCallback(async (control, payload) => {
+    const key = String(control?.key || "");
+    const verseId = normalizeVerseId(payload?.verseId);
+    if (!key || !verseId) return;
+
+    if (key === "enter") {
+      setEnterVersePrompt({
+        open: true,
+        verseKey: normalizeVerseKey(selectedSubaccount?.verseKey),
+        verseName: payload?.identity?.name || "",
+        verseId,
+        slug: payload?.slug || "",
+        isPredefined: payload?.isPredefined === true,
+        defaultSurface: payload?.identity?.defaultSurface || "",
+        deepLink: null,
+      });
+      return;
+    }
+
+    setBusyControl(key);
+    try {
+      switch (key) {
+        case "mute":
+        case "unmute":
+          await axios.post("/rora/main/overview/verse-mute", { verseId, muted: key === "mute" });
+          break;
+        case "set-default":
+          await axios.post("/rora/main/verses/subaccounts/default", {
+            verseType: normalizeVerseKey(selectedSubaccount?.verseKey),
+            verseId,
+          });
+          break;
+        case "pin":
+        case "unpin":
+          await axios.post("/rora/main/verses/subaccounts/pin", {
+            verseType: normalizeVerseKey(selectedSubaccount?.verseKey),
+            verseId,
+          });
+          break;
+        case "deactivate":
+          // Reuses the existing prompt so the reason/duration the backend
+          // records is still collected, rather than writing a blank one.
+          setBusyControl("");
+          setDeactivatePrompt(true);
+          return;
+        case "reactivate":
+          await axios.post("/rora/main/cockpit/reactivate", { subaccountId: selectedSubaccount?.id });
+          break;
+        case "leave": {
+          const name = payload?.identity?.name || "this Verse";
+          if (!window.confirm(`Leave ${name}? You'll lose access until you're invited back.`)) {
+            setBusyControl("");
+            return;
+          }
+          await axios.post("/rora/main/verses/leave", { verseId });
+          break;
+        }
+        case "invite":
+          // Minting and sending lives in the Verse's own Command Panel, which
+          // is where the invite surface and the share sheet already are. From
+          // out here the honest move is to take the owner to it.
+          navigate(`/verse/${encodeURIComponent(payload?.slug || "")}`);
+          return;
+        default:
+          toast.error("That control isn't available yet.");
+          setBusyControl("");
+          return;
+      }
+      await syncPoll();
+    } catch (err) {
+      toast.error(err?.response?.data?.error || "That didn't go through.");
+    } finally {
+      setBusyControl("");
+    }
+  }, [navigate, selectedSubaccount?.id, selectedSubaccount?.verseKey, syncPoll]);
+
+  /** An attention row only ever navigates — see the rule in the widget. */
+  const openAttention = useCallback((row) => {
+    const slug = selectedPayload?.slug;
+    if (!slug) return;
+    navigate(`/verse/${encodeURIComponent(slug)}`);
+    toast(`Opening ${selectedPayload?.identity?.name || "the Verse"} — ${row?.label || "review"} is in the Command Panel.`);
+  }, [navigate, selectedPayload]);
+
   const renderCockpitDetail = ({ isModal = false } = {}) => {
     const overflowActive = showOverflow && cockpit.overflow.length > 0;
     // Full-panel list mode: the overflow browser owns the whole panel.
@@ -2983,6 +3201,22 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     const inOverflowDetail = overflowActive && overflowSelectedId != null;
     return (
     <>
+      {/* THE MEMBERSHIP WIDGET — the Verse's own answer about this member.
+          It leads, because "what is this Verse and what is my standing in it"
+          is the question the Overview exists to answer; the subaccount profile
+          panels below it are the older, thinner answer and now read as detail
+          rather than as the subject. A Verse with no payload yet (an older
+          backend, a poll that failed) simply renders nothing here and the
+          legacy body is unchanged — this is additive, never a blank screen. */}
+      {selectedPayload ? (
+        <VerseMembershipWidget
+          payload={selectedPayload}
+          busyControl={busyControl}
+          onControl={runMembershipControl}
+          onOpenAttention={openAttention}
+        />
+      ) : null}
+
       <div className="main-cockpit-detail-head">
         {inOverflowDetail ? (
           <button
@@ -3659,12 +3893,23 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
             const meta = getVerseMeta(slot?.verseKey, metaMap);
             const SlotRenderer = resolveCockpitSlotRenderer(slot?.verseKey);
             const badge = slotBadgeConfig(slot);
+            // THE VERSE'S OWN PICTURE. The slot renderer's internal chain ends
+            // at the viewer's MAIN ACCOUNT banner, so five cards for five
+            // different Verses all rendered one image. The payload carries the
+            // instance hero (resolved server-side by the same chain the Verse
+            // preview uses), and where a Verse has no image it carries its
+            // palette — which, measured live, is most of them.
+            const slotPayload = slot?.verseId ? membershipPayloads[String(slot.verseId)] : null;
+            const heroStyle = slotPayload?.identity
+              ? verseHeroStyle(slotPayload.identity, { scrim: 0.62 })
+              : null;
             return (
               <div
                 key={`slot-${index}`}
                 className={`main-orbit-slot slot-${position.className}`}
                 style={position?.style || undefined}
                 data-sub-id={slot?.id || ""}
+                data-verse-id={slot?.verseId || ""}
               >
                 <SlotRenderer
                   slot={slot}
@@ -3673,6 +3918,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                   inheritedAvatar={mainAccountAvatar}
                   selected={String(selectedSubId) === String(slot?.id)}
                   empty={!slot}
+                  heroStyle={heroStyle}
                   onClick={() => slot && selectSlot(slot.id)}
                 />
                 {slot ? <SlotBadge badge={badge} verseKey={slot.verseKey} /> : null}

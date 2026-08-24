@@ -2,15 +2,15 @@
   "note": "Every case in verseNav's handleIntent switch, the action-sheet registry, and the cross-reference between them. This is the handler allowlist Phase 0 is built against.",
   "verseNavPath": "rora-frontend/src/verseNav.jsx",
   "actionSheetPath": "rora-frontend/src/blocks/features/actionSheetBlock.jsx",
-  "caseCount": 138,
-  "armCount": 127,
+  "caseCount": 139,
+  "armCount": 128,
   "defaultHandling": "typed-failure",
   "arms": [
     {
       "intents": [
         "FOCUS_AESTHETIC"
       ],
-      "line": 1712,
+      "line": 1740,
       "sheets": [],
       "bodyHash": "7f29a0828ba53374",
       "bodyChars": 176,
@@ -26,7 +26,7 @@
       "intents": [
         "OPEN_AESTHETIC_CANVAS"
       ],
-      "line": 1719,
+      "line": 1747,
       "sheets": [],
       "bodyHash": "70ff31ca63553d89",
       "bodyChars": 96,
@@ -42,7 +42,7 @@
       "intents": [
         "APPLY_AESTHETIC_SUGGESTION"
       ],
-      "line": 1725,
+      "line": 1753,
       "sheets": [],
       "bodyHash": "fdece98c524865a9",
       "bodyChars": 159,
@@ -59,7 +59,7 @@
       "intents": [
         "CANVAS_ADD_ITEM_REQUEST"
       ],
-      "line": 1733,
+      "line": 1761,
       "sheets": [],
       "bodyHash": "0e3aff3c609109e0",
       "bodyChars": 66,
@@ -75,7 +75,7 @@
       "intents": [
         "CANVAS_REMOVE_ITEM_REQUEST"
       ],
-      "line": 1740,
+      "line": 1768,
       "sheets": [],
       "bodyHash": "13fcc4a3ef243d06",
       "bodyChars": 53,
@@ -92,7 +92,7 @@
       "intents": [
         "OPEN_MESSAGES"
       ],
-      "line": 1747,
+      "line": 1775,
       "sheets": [],
       "bodyHash": "cc9bbd4524d64a00",
       "bodyChars": 36,
@@ -108,7 +108,7 @@
       "intents": [
         "OPEN_THREAD"
       ],
-      "line": 1752,
+      "line": 1780,
       "sheets": [],
       "bodyHash": "1e622f89eddf0dba",
       "bodyChars": 144,
@@ -124,7 +124,7 @@
       "intents": [
         "OPEN_FEED_ITEM"
       ],
-      "line": 1760,
+      "line": 1788,
       "sheets": [],
       "bodyHash": "47f2217c52d2548d",
       "bodyChars": 98,
@@ -140,7 +140,7 @@
       "intents": [
         "OPEN_COMMENTS"
       ],
-      "line": 1766,
+      "line": 1794,
       "sheets": [],
       "bodyHash": "4f378d0db1b3e95b",
       "bodyChars": 60,
@@ -156,7 +156,7 @@
       "intents": [
         "OPEN_CHAT_ROOM"
       ],
-      "line": 1771,
+      "line": 1799,
       "sheets": [],
       "bodyHash": "e70b58df86029d17",
       "bodyChars": 1263,
@@ -172,7 +172,7 @@
       "intents": [
         "SHARE_POST"
       ],
-      "line": 1823,
+      "line": 1851,
       "sheets": [],
       "bodyHash": "1f7dc70bbd9a31f9",
       "bodyChars": 344,
@@ -188,7 +188,7 @@
       "intents": [
         "SHARE_BOARD"
       ],
-      "line": 1835,
+      "line": 1863,
       "sheets": [],
       "bodyHash": "103184a5dda68394",
       "bodyChars": 342,
@@ -204,7 +204,7 @@
       "intents": [
         "SHARE_TRACKER"
       ],
-      "line": 1847,
+      "line": 1875,
       "sheets": [],
       "bodyHash": "6526c45e980d7533",
       "bodyChars": 161,
@@ -218,9 +218,25 @@
     },
     {
       "intents": [
+        "SHARE_VERSE_INVITE"
+      ],
+      "line": 1892,
+      "sheets": [],
+      "bodyHash": "b81bbdb38e33b88e",
+      "bodyChars": 976,
+      "destinationShapes": [
+        "direct-api"
+      ],
+      "surfacesOutcome": false,
+      "returnsTypedResult": true,
+      "hasOwnerGate": false,
+      "callsAxios": true
+    },
+    {
+      "intents": [
         "SEND_CHAT_MESSAGE"
       ],
-      "line": 1854,
+      "line": 1930,
       "sheets": [],
       "bodyHash": "e3f557cfe73100af",
       "bodyChars": 305,
@@ -236,7 +252,7 @@
       "intents": [
         "CREATE_THREAD"
       ],
-      "line": 1871,
+      "line": 1947,
       "sheets": [],
       "bodyHash": "160379fc701ab1a0",
       "bodyChars": 10,
@@ -252,7 +268,7 @@
       "intents": [
         "OPEN_NEWS_ITEM"
       ],
-      "line": 1877,
+      "line": 1953,
       "sheets": [],
       "bodyHash": "337567d575a11600",
       "bodyChars": 127,
@@ -268,7 +284,7 @@
       "intents": [
         "OPEN_EXTERNAL"
       ],
-      "line": 1883,
+      "line": 1959,
       "sheets": [],
       "bodyHash": "151f80d4d62cd784",
       "bodyChars": 315,
@@ -284,7 +300,7 @@
       "intents": [
         "UPDATE_VERSE_PREF"
       ],
-      "line": 1895,
+      "line": 1971,
       "sheets": [],
       "bodyHash": "b8dd2ddcd8dd3f20",
       "bodyChars": 360,
@@ -300,7 +316,7 @@
       "intents": [
         "SUBSCRIBE_VERSE"
       ],
-      "line": 1910,
+      "line": 1986,
       "sheets": [],
       "bodyHash": "bebda1402ac5f5eb",
       "bodyChars": 819,
@@ -317,7 +333,7 @@
       "intents": [
         "OPEN_TOS"
       ],
-      "line": 1937,
+      "line": 2013,
       "sheets": [],
       "bodyHash": "49e014a2f9b2e259",
       "bodyChars": 418,
@@ -333,7 +349,7 @@
       "intents": [
         "EXIT_VERSE"
       ],
-      "line": 1957,
+      "line": 2033,
       "sheets": [
         "commandPanel"
       ],
@@ -352,7 +368,7 @@
       "intents": [
         "NAVIGATE_TO_FEED"
       ],
-      "line": 2004,
+      "line": 2080,
       "sheets": [],
       "bodyHash": "d492e0cccf644950",
       "bodyChars": 23,
@@ -368,7 +384,7 @@
       "intents": [
         "OPEN_HOME"
       ],
-      "line": 2009,
+      "line": 2085,
       "sheets": [],
       "bodyHash": "50686d2780a7dbdb",
       "bodyChars": 640,
@@ -384,7 +400,7 @@
       "intents": [
         "MARK_ACTIVITY_READ"
       ],
-      "line": 2045,
+      "line": 2121,
       "sheets": [],
       "bodyHash": "8c6a3574114cecbf",
       "bodyChars": 300,
@@ -400,7 +416,7 @@
       "intents": [
         "OPEN_ACTIVITY_TARGET"
       ],
-      "line": 2058,
+      "line": 2134,
       "sheets": [],
       "bodyHash": "8f360cad33db28b8",
       "bodyChars": 741,
@@ -416,7 +432,7 @@
       "intents": [
         "SET_ANIME_TASTE"
       ],
-      "line": 2096,
+      "line": 2172,
       "sheets": [],
       "bodyHash": "0bb4418fd30c7e38",
       "bodyChars": 204,
@@ -435,7 +451,7 @@
         "OPEN_SERIES_FEED",
         "OPEN_SERIES_CHAT"
       ],
-      "line": 2109,
+      "line": 2185,
       "sheets": [],
       "bodyHash": "0854eb7016186d24",
       "bodyChars": 271,
@@ -451,7 +467,7 @@
       "intents": [
         "OPEN_WATCHLIST"
       ],
-      "line": 2123,
+      "line": 2199,
       "sheets": [],
       "bodyHash": "cba7a4b7d350c93d",
       "bodyChars": 76,
@@ -467,7 +483,7 @@
       "intents": [
         "OPEN_WATCH_ENTRY"
       ],
-      "line": 2129,
+      "line": 2205,
       "sheets": [],
       "bodyHash": "5ab0696704293f9f",
       "bodyChars": 61,
@@ -483,7 +499,7 @@
       "intents": [
         "WATCHLIST_UPDATE_STATUS"
       ],
-      "line": 2135,
+      "line": 2211,
       "sheets": [],
       "bodyHash": "be50a1f696f113c6",
       "bodyChars": 186,
@@ -499,7 +515,7 @@
       "intents": [
         "OPEN_ART_ITEM"
       ],
-      "line": 2144,
+      "line": 2220,
       "sheets": [],
       "bodyHash": "0bd841805f133e32",
       "bodyChars": 116,
@@ -515,7 +531,7 @@
       "intents": [
         "PIN_ART_ITEM"
       ],
-      "line": 2150,
+      "line": 2226,
       "sheets": [],
       "bodyHash": "39e137c5e104c1c0",
       "bodyChars": 176,
@@ -531,7 +547,7 @@
       "intents": [
         "SET_TECH_INTERESTS"
       ],
-      "line": 2160,
+      "line": 2236,
       "sheets": [],
       "bodyHash": "d8a539cdc3e35731",
       "bodyChars": 218,
@@ -548,7 +564,7 @@
       "intents": [
         "SET_TECH_LEVEL"
       ],
-      "line": 2170,
+      "line": 2246,
       "sheets": [],
       "bodyHash": "2b11c32290fc05a6",
       "bodyChars": 206,
@@ -565,7 +581,7 @@
       "intents": [
         "OPEN_TECH_PROJECT"
       ],
-      "line": 2180,
+      "line": 2256,
       "sheets": [],
       "bodyHash": "b23568a4321a8d86",
       "bodyChars": 224,
@@ -581,7 +597,7 @@
       "intents": [
         "CREATE_TECH_PROJECT"
       ],
-      "line": 2188,
+      "line": 2264,
       "sheets": [],
       "bodyHash": "cb47af7053a34f86",
       "bodyChars": 98,
@@ -597,7 +613,7 @@
       "intents": [
         "OPEN_TECH_ITEM"
       ],
-      "line": 2194,
+      "line": 2270,
       "sheets": [],
       "bodyHash": "9c00eb6964bac8a2",
       "bodyChars": 55,
@@ -613,7 +629,7 @@
       "intents": [
         "CREATE_TECH_ITEM"
       ],
-      "line": 2199,
+      "line": 2275,
       "sheets": [],
       "bodyHash": "04c0fed504414001",
       "bodyChars": 49,
@@ -629,7 +645,7 @@
       "intents": [
         "OPEN_GRUNGE_BOARD"
       ],
-      "line": 2205,
+      "line": 2281,
       "sheets": [],
       "bodyHash": "d4054a79a82af539",
       "bodyChars": 211,
@@ -645,7 +661,7 @@
       "intents": [
         "SET_FEED_LANE"
       ],
-      "line": 2212,
+      "line": 2288,
       "sheets": [],
       "bodyHash": "980b42bba80ae79a",
       "bodyChars": 59,
@@ -661,7 +677,7 @@
       "intents": [
         "OPEN_PROFILE"
       ],
-      "line": 2218,
+      "line": 2294,
       "sheets": [],
       "bodyHash": "4601ce5a6be80dbd",
       "bodyChars": 1174,
@@ -677,7 +693,7 @@
       "intents": [
         "OPEN_PROFILE_EXPANDED"
       ],
-      "line": 2268,
+      "line": 2344,
       "sheets": [],
       "bodyHash": "9718eb22c7691240",
       "bodyChars": 1600,
@@ -693,7 +709,7 @@
       "intents": [
         "PROFILE_EXPANDED_GO_TO_POST"
       ],
-      "line": 2359,
+      "line": 2435,
       "sheets": [],
       "bodyHash": "341e7630eabeef0f",
       "bodyChars": 2097,
@@ -709,7 +725,7 @@
       "intents": [
         "CLOSE_PROFILE_PANEL"
       ],
-      "line": 2457,
+      "line": 2533,
       "sheets": [],
       "bodyHash": "f2acfe9846c6bcad",
       "bodyChars": 171,
@@ -725,7 +741,7 @@
       "intents": [
         "OPEN_DISCOVER_ROOMS"
       ],
-      "line": 2468,
+      "line": 2544,
       "sheets": [],
       "bodyHash": "45ed0702949193ba",
       "bodyChars": 198,
@@ -741,7 +757,7 @@
       "intents": [
         "OPEN_ROOMS"
       ],
-      "line": 2483,
+      "line": 2559,
       "sheets": [],
       "bodyHash": "59f6964b5fea1bd2",
       "bodyChars": 672,
@@ -757,7 +773,7 @@
       "intents": [
         "CLOSE_DISCOVER_ROOMS"
       ],
-      "line": 2513,
+      "line": 2589,
       "sheets": [],
       "bodyHash": "c44b51206161ee10",
       "bodyChars": 141,
@@ -774,7 +790,7 @@
         "SAVE_JOINED_ROOMS",
         "SAVE_CHATROOMS"
       ],
-      "line": 2523,
+      "line": 2599,
       "sheets": [],
       "bodyHash": "7cd74a8e18afae9a",
       "bodyChars": 260,
@@ -791,7 +807,7 @@
         "REMOVE_CHATROOM",
         "REMOVE_JOINED_ROOM"
       ],
-      "line": 2538,
+      "line": 2614,
       "sheets": [],
       "bodyHash": "d41831664667c915",
       "bodyChars": 100,
@@ -807,7 +823,7 @@
       "intents": [
         "OPEN_AESTHETIC_TRACKER"
       ],
-      "line": 2543,
+      "line": 2619,
       "sheets": [],
       "bodyHash": "14df7123e9bb4327",
       "bodyChars": 1253,
@@ -823,7 +839,7 @@
       "intents": [
         "OPEN_ROOM_GATE"
       ],
-      "line": 2598,
+      "line": 2674,
       "sheets": [],
       "bodyHash": "71448b0b648754a2",
       "bodyChars": 246,
@@ -839,7 +855,7 @@
       "intents": [
         "TOGGLE_VERSE_DRAWER"
       ],
-      "line": 2613,
+      "line": 2689,
       "sheets": [],
       "bodyHash": "20e589dfd7a1cb22",
       "bodyChars": 371,
@@ -855,7 +871,7 @@
       "intents": [
         "CLOSE_OVERLAY"
       ],
-      "line": 2637,
+      "line": 2713,
       "sheets": [],
       "bodyHash": "f2304846d97108c7",
       "bodyChars": 49,
@@ -871,7 +887,7 @@
       "intents": [
         "ENTER_CHAT_ROOM"
       ],
-      "line": 2646,
+      "line": 2722,
       "sheets": [],
       "bodyHash": "8df4ea0fc5049029",
       "bodyChars": 3728,
@@ -887,7 +903,7 @@
       "intents": [
         "LEAVE_CHAT_ROOM"
       ],
-      "line": 2775,
+      "line": 2851,
       "sheets": [],
       "bodyHash": "d22dc23c9c46de67",
       "bodyChars": 749,
@@ -903,7 +919,7 @@
       "intents": [
         "SELECT_CHANNEL"
       ],
-      "line": 2813,
+      "line": 2889,
       "sheets": [],
       "bodyHash": "12043f79486bdaef",
       "bodyChars": 1675,
@@ -919,7 +935,7 @@
       "intents": [
         "MARK_CHANNEL_READ"
       ],
-      "line": 2871,
+      "line": 2947,
       "sheets": [],
       "bodyHash": "ecf2776758b18b3b",
       "bodyChars": 103,
@@ -935,7 +951,7 @@
       "intents": [
         "PIN_MESSAGE"
       ],
-      "line": 2879,
+      "line": 2955,
       "sheets": [],
       "bodyHash": "732327908063d710",
       "bodyChars": 689,
@@ -951,7 +967,7 @@
       "intents": [
         "UNPIN_MESSAGE"
       ],
-      "line": 2902,
+      "line": 2978,
       "sheets": [],
       "bodyHash": "a4010728e21426aa",
       "bodyChars": 393,
@@ -967,7 +983,7 @@
       "intents": [
         "ARCHIVE_CHANNEL"
       ],
-      "line": 2918,
+      "line": 2994,
       "sheets": [],
       "bodyHash": "77e15f5599121fdf",
       "bodyChars": 541,
@@ -983,7 +999,7 @@
       "intents": [
         "OPEN_DESIGN_CUSTOMIZE_SHEET"
       ],
-      "line": 2942,
+      "line": 3018,
       "sheets": [
         "designCustomize"
       ],
@@ -1001,7 +1017,7 @@
       "intents": [
         "OPEN_DESIGN_STUDIO"
       ],
-      "line": 2977,
+      "line": 3053,
       "sheets": [],
       "bodyHash": "289792d1372dda14",
       "bodyChars": 684,
@@ -1017,7 +1033,7 @@
       "intents": [
         "OPEN_CHANNEL_MENU"
       ],
-      "line": 3007,
+      "line": 3083,
       "sheets": [
         "editChannel"
       ],
@@ -1035,7 +1051,7 @@
       "intents": [
         "OPEN_INVITE_SHEET"
       ],
-      "line": 3035,
+      "line": 3111,
       "sheets": [
         "invite"
       ],
@@ -1054,7 +1070,7 @@
         "OPEN_CHATROOM_CREATE_SHEET",
         "OPEN_ROOM_CREATE_SHEET"
       ],
-      "line": 3053,
+      "line": 3129,
       "sheets": [
         "createChatroom"
       ],
@@ -1072,7 +1088,7 @@
       "intents": [
         "OPEN_ROOM_EDIT_SHEET"
       ],
-      "line": 3076,
+      "line": 3152,
       "sheets": [
         "editChatroom"
       ],
@@ -1090,7 +1106,7 @@
       "intents": [
         "OPEN_CHANNEL_CREATE_SHEET"
       ],
-      "line": 3099,
+      "line": 3175,
       "sheets": [
         "createChannel"
       ],
@@ -1108,7 +1124,7 @@
       "intents": [
         "OPEN_CHANNEL_EDIT_SHEET"
       ],
-      "line": 3125,
+      "line": 3201,
       "sheets": [
         "editChannel"
       ],
@@ -1126,7 +1142,7 @@
       "intents": [
         "CREATE_CHANNEL_FROM_SUGGESTED"
       ],
-      "line": 3149,
+      "line": 3225,
       "sheets": [
         "acceptSuggested"
       ],
@@ -1144,7 +1160,7 @@
       "intents": [
         "DISMISS_SUGGESTED_CHANNEL"
       ],
-      "line": 3173,
+      "line": 3249,
       "sheets": [],
       "bodyHash": "a8a9299de89e49f6",
       "bodyChars": 599,
@@ -1160,7 +1176,7 @@
       "intents": [
         "REQUEST_CHANNEL_ACCESS"
       ],
-      "line": 3197,
+      "line": 3273,
       "sheets": [
         "requestAccess"
       ],
@@ -1178,7 +1194,7 @@
       "intents": [
         "OPEN_COMMAND_PANEL"
       ],
-      "line": 3218,
+      "line": 3294,
       "sheets": [
         "commandPanel"
       ],
@@ -1196,7 +1212,7 @@
       "intents": [
         "OPEN_OWNER_SETUP"
       ],
-      "line": 3270,
+      "line": 3346,
       "sheets": [],
       "bodyHash": "688cc25c385b24c1",
       "bodyChars": 1072,
@@ -1213,7 +1229,7 @@
       "intents": [
         "RESET_DESIGN_TO_DEFAULT"
       ],
-      "line": 3311,
+      "line": 3387,
       "sheets": [],
       "bodyHash": "569cdc5fe9fd947c",
       "bodyChars": 1529,
@@ -1229,7 +1245,7 @@
       "intents": [
         "OPEN_COMMAND_HELP"
       ],
-      "line": 3366,
+      "line": 3442,
       "sheets": [
         "commandPanel"
       ],
@@ -1247,7 +1263,7 @@
       "intents": [
         "OPEN_VERSE_INFO"
       ],
-      "line": 3402,
+      "line": 3478,
       "sheets": [],
       "bodyHash": "2ee2b6230cf504df",
       "bodyChars": 266,
@@ -1263,7 +1279,7 @@
       "intents": [
         "OPEN_ACCESS_REQUESTS_SHEET"
       ],
-      "line": 3416,
+      "line": 3492,
       "sheets": [
         "accessRequests"
       ],
@@ -1281,7 +1297,7 @@
       "intents": [
         "APPROVE_ACCESS_REQUEST"
       ],
-      "line": 3451,
+      "line": 3527,
       "sheets": [],
       "bodyHash": "f6acd9f07e4bb18c",
       "bodyChars": 202,
@@ -1297,7 +1313,7 @@
       "intents": [
         "DENY_ACCESS_REQUEST"
       ],
-      "line": 3456,
+      "line": 3532,
       "sheets": [],
       "bodyHash": "ef0c51e154abf802",
       "bodyChars": 913,
@@ -1313,7 +1329,7 @@
       "intents": [
         "REFRESH_VERSE_MEMBERS"
       ],
-      "line": 3499,
+      "line": 3575,
       "sheets": [],
       "bodyHash": "95ec63aa8a412eb6",
       "bodyChars": 530,
@@ -1329,7 +1345,7 @@
       "intents": [
         "COMPLETE_SETUP_TASK"
       ],
-      "line": 3518,
+      "line": 3594,
       "sheets": [],
       "bodyHash": "d79bd2adf70d099e",
       "bodyChars": 445,
@@ -1345,7 +1361,7 @@
       "intents": [
         "FOCUS_COMPOSER"
       ],
-      "line": 3538,
+      "line": 3614,
       "sheets": [],
       "bodyHash": "e3d9d35b54832ef5",
       "bodyChars": 568,
@@ -1361,7 +1377,7 @@
       "intents": [
         "FOCUS_RUNTIME_REGION"
       ],
-      "line": 3565,
+      "line": 3641,
       "sheets": [],
       "bodyHash": "55facb9525434e1e",
       "bodyChars": 1270,
@@ -1377,7 +1393,7 @@
       "intents": [
         "READER_RUNTIME_ACTION"
       ],
-      "line": 3623,
+      "line": 3699,
       "sheets": [],
       "bodyHash": "e77ceb17a960d789",
       "bodyChars": 648,
@@ -1393,7 +1409,7 @@
       "intents": [
         "SHOWCASE_RUNTIME_ACTION"
       ],
-      "line": 3648,
+      "line": 3724,
       "sheets": [],
       "bodyHash": "bb5bb9d4c31f40d9",
       "bodyChars": 498,
@@ -1409,7 +1425,7 @@
       "intents": [
         "COLLECTION_ATLAS_RUNTIME_ACTION"
       ],
-      "line": 3676,
+      "line": 3752,
       "sheets": [],
       "bodyHash": "3046810e3eaa1bf7",
       "bodyChars": 486,
@@ -1425,7 +1441,7 @@
       "intents": [
         "DISCOVERY_LOOP_RUNTIME_ACTION"
       ],
-      "line": 3698,
+      "line": 3774,
       "sheets": [],
       "bodyHash": "605f9c027cbbe085",
       "bodyChars": 476,
@@ -1441,7 +1457,7 @@
       "intents": [
         "JUMP_TO_CHANNEL"
       ],
-      "line": 3719,
+      "line": 3795,
       "sheets": [],
       "bodyHash": "207311fc532442c4",
       "bodyChars": 862,
@@ -1457,7 +1473,7 @@
       "intents": [
         "JUMP_TO_RULES"
       ],
-      "line": 3749,
+      "line": 3825,
       "sheets": [],
       "bodyHash": "9d234126c4162dc9",
       "bodyChars": 712,
@@ -1473,7 +1489,7 @@
       "intents": [
         "OPEN_PINNED_PANEL"
       ],
-      "line": 3773,
+      "line": 3849,
       "sheets": [
         "pinnedPanel"
       ],
@@ -1491,7 +1507,7 @@
       "intents": [
         "OPEN_DEFERRED_FEATURE"
       ],
-      "line": 3793,
+      "line": 3869,
       "sheets": [
         "deferredFeature"
       ],
@@ -1509,7 +1525,7 @@
       "intents": [
         "OPEN_CHANNEL_HUB_ACCOUNT"
       ],
-      "line": 3814,
+      "line": 3890,
       "sheets": [],
       "bodyHash": "0e3405d70ba7c408",
       "bodyChars": 417,
@@ -1525,7 +1541,7 @@
       "intents": [
         "OPEN_REPORT_TARGET_SHEET"
       ],
-      "line": 3852,
+      "line": 3928,
       "sheets": [
         "reportTarget"
       ],
@@ -1547,7 +1563,7 @@
         "OPEN_ATTACH_PICKER",
         "OPEN_STATUS_PAGE"
       ],
-      "line": 3876,
+      "line": 3952,
       "sheets": [],
       "bodyHash": "160379fc701ab1a0",
       "bodyChars": 10,
@@ -1563,7 +1579,7 @@
       "intents": [
         "OPEN_PRIVATE_MESSAGES"
       ],
-      "line": 3883,
+      "line": 3959,
       "sheets": [],
       "bodyHash": "c294efb721ca8d79",
       "bodyChars": 1470,
@@ -1579,7 +1595,7 @@
       "intents": [
         "CLOSE_PRIVATE_MESSAGES"
       ],
-      "line": 3958,
+      "line": 4034,
       "sheets": [],
       "bodyHash": "2b908e698ab9062a",
       "bodyChars": 784,
@@ -1595,7 +1611,7 @@
       "intents": [
         "OPEN_DM_THREAD"
       ],
-      "line": 3996,
+      "line": 4072,
       "sheets": [],
       "bodyHash": "eb227990bb34764a",
       "bodyChars": 1940,
@@ -1611,7 +1627,7 @@
       "intents": [
         "LEAVE_DM_THREAD"
       ],
-      "line": 4093,
+      "line": 4169,
       "sheets": [],
       "bodyHash": "ac08e503e5e5d3fd",
       "bodyChars": 936,
@@ -1627,7 +1643,7 @@
       "intents": [
         "OPEN_USER_OVERLAY"
       ],
-      "line": 4140,
+      "line": 4216,
       "sheets": [],
       "bodyHash": "c448c77e908c64bb",
       "bodyChars": 838,
@@ -1643,7 +1659,7 @@
       "intents": [
         "OPEN_SEED_ASSET_FOCUS"
       ],
-      "line": 4188,
+      "line": 4264,
       "sheets": [],
       "bodyHash": "833d5a31d834b418",
       "bodyChars": 1620,
@@ -1659,7 +1675,7 @@
       "intents": [
         "OPEN_VERSE_READER"
       ],
-      "line": 4262,
+      "line": 4338,
       "sheets": [],
       "bodyHash": "7978831e20cef42a",
       "bodyChars": 440,
@@ -1675,7 +1691,7 @@
       "intents": [
         "OPEN_VERSE_WATCH"
       ],
-      "line": 4286,
+      "line": 4362,
       "sheets": [],
       "bodyHash": "ca62f162f8ff6a7b",
       "bodyChars": 651,
@@ -1692,7 +1708,7 @@
         "OPEN_POST_FOCUS",
         "OPEN_POST"
       ],
-      "line": 4314,
+      "line": 4390,
       "sheets": [],
       "bodyHash": "f29c6e02be9deeae",
       "bodyChars": 4129,
@@ -1708,7 +1724,7 @@
       "intents": [
         "CLOSE_POST_FOCUS"
       ],
-      "line": 4469,
+      "line": 4545,
       "sheets": [],
       "bodyHash": "c9a24a40ce62bc3f",
       "bodyChars": 2811,
@@ -1724,7 +1740,7 @@
       "intents": [
         "POSTFOCUS_OPEN_POST"
       ],
-      "line": 4571,
+      "line": 4647,
       "sheets": [],
       "bodyHash": "01d2c469aedbc739",
       "bodyChars": 722,
@@ -1740,7 +1756,7 @@
       "intents": [
         "SET_AESTHETIC_FILTER"
       ],
-      "line": 4611,
+      "line": 4687,
       "sheets": [],
       "bodyHash": "4c6d58628b69f84f",
       "bodyChars": 1021,
@@ -1756,7 +1772,7 @@
       "intents": [
         "SET_FEED_SEED"
       ],
-      "line": 4656,
+      "line": 4732,
       "sheets": [],
       "bodyHash": "11a25a83228ed56c",
       "bodyChars": 1235,
@@ -1772,7 +1788,7 @@
       "intents": [
         "CLEAR_FEED_SEED"
       ],
-      "line": 4719,
+      "line": 4795,
       "sheets": [],
       "bodyHash": "1a9b6cf33b4763ae",
       "bodyChars": 42,
@@ -1788,7 +1804,7 @@
       "intents": [
         "OPEN_POST_MODAL"
       ],
-      "line": 4724,
+      "line": 4800,
       "sheets": [],
       "bodyHash": "0b7ec62c0a5074ea",
       "bodyChars": 1537,
@@ -1804,7 +1820,7 @@
       "intents": [
         "POST_CREATED"
       ],
-      "line": 4791,
+      "line": 4867,
       "sheets": [],
       "bodyHash": "8a061a50839579a5",
       "bodyChars": 575,
@@ -1820,7 +1836,7 @@
       "intents": [
         "OPEN_EXPLORE"
       ],
-      "line": 4823,
+      "line": 4899,
       "sheets": [],
       "bodyHash": "472182b0c44d4bbb",
       "bodyChars": 1044,
@@ -1836,7 +1852,7 @@
       "intents": [
         "CLOSE_EXPLORE"
       ],
-      "line": 4884,
+      "line": 4960,
       "sheets": [],
       "bodyHash": "b1a54e31325ab4fe",
       "bodyChars": 497,
@@ -1852,7 +1868,7 @@
       "intents": [
         "OPEN_ACTIVITY_OVERLAY"
       ],
-      "line": 4911,
+      "line": 4987,
       "sheets": [],
       "bodyHash": "c597f937728936be",
       "bodyChars": 1001,
@@ -1868,7 +1884,7 @@
       "intents": [
         "OPEN_VERSE_SETTINGS"
       ],
-      "line": 4955,
+      "line": 5031,
       "sheets": [],
       "bodyHash": "0be3573dc12b84e6",
       "bodyChars": 949,
@@ -1884,7 +1900,7 @@
       "intents": [
         "OPEN_VERSE_SETTINGS_SECTION"
       ],
-      "line": 4999,
+      "line": 5075,
       "sheets": [],
       "bodyHash": "8c16025b0f8b3adf",
       "bodyChars": 738,
@@ -1900,7 +1916,7 @@
       "intents": [
         "CLOSE_VERSE_SETTINGS"
       ],
-      "line": 5030,
+      "line": 5106,
       "sheets": [],
       "bodyHash": "adcf4253e8909917",
       "bodyChars": 759,
@@ -1916,7 +1932,7 @@
       "intents": [
         "OPEN_BOARD_CREATION"
       ],
-      "line": 5060,
+      "line": 5136,
       "sheets": [],
       "bodyHash": "e75dfa4bcc6ebed4",
       "bodyChars": 449,
@@ -1933,7 +1949,7 @@
         "BOARD_CREATED",
         "BOARD_CONTENT_UPDATED"
       ],
-      "line": 5094,
+      "line": 5170,
       "sheets": [],
       "bodyHash": "4d45b20baed06268",
       "bodyChars": 277,
@@ -1949,7 +1965,7 @@
       "intents": [
         "OPEN_AESTHETIC_TABLET_BOARD"
       ],
-      "line": 5107,
+      "line": 5183,
       "sheets": [],
       "bodyHash": "808439ceeb4bc5c0",
       "bodyChars": 877,
@@ -1965,7 +1981,7 @@
       "intents": [
         "OPEN_AESTHETIC_TABLET_BOARD_SECTION"
       ],
-      "line": 5150,
+      "line": 5226,
       "sheets": [],
       "bodyHash": "0cc3a010cf8ea50e",
       "bodyChars": 115,
@@ -1981,7 +1997,7 @@
       "intents": [
         "OPEN_AESTHETIC_TABLET_VIEWER"
       ],
-      "line": 5159,
+      "line": 5235,
       "sheets": [],
       "bodyHash": "77da0350e53e492b",
       "bodyChars": 570,
@@ -1997,7 +2013,7 @@
       "intents": [
         "CLEAR_AESTHETIC_TABLET_VIEWER"
       ],
-      "line": 5180,
+      "line": 5256,
       "sheets": [],
       "bodyHash": "4f64582c9552a7f0",
       "bodyChars": 46,
@@ -2013,7 +2029,7 @@
       "intents": [
         "OPEN_AESTHETIC_TABLET_FEED_SEED"
       ],
-      "line": 5185,
+      "line": 5261,
       "sheets": [],
       "bodyHash": "5cac4f121d97ac14",
       "bodyChars": 239,
@@ -2029,7 +2045,7 @@
       "intents": [
         "CLOSE_VIEW_PROFILE"
       ],
-      "line": 5198,
+      "line": 5274,
       "sheets": [],
       "bodyHash": "2f30f3df303e5e2b",
       "bodyChars": 134,
@@ -2045,7 +2061,7 @@
       "intents": [
         "OPEN_AESTHETIC_TABLET_VIEW_BOARD"
       ],
-      "line": 5208,
+      "line": 5284,
       "sheets": [],
       "bodyHash": "b2b85c3ab5fd6d39",
       "bodyChars": 204,
@@ -2061,7 +2077,7 @@
       "intents": [
         "CLOSE_VIEW_BOARD"
       ],
-      "line": 5219,
+      "line": 5295,
       "sheets": [],
       "bodyHash": "485291ff0a23991d",
       "bodyChars": 114,
@@ -2077,7 +2093,7 @@
       "intents": [
         "OPEN_AESTHETIC_TABLET_POST_FOCUS"
       ],
-      "line": 5228,
+      "line": 5304,
       "sheets": [],
       "bodyHash": "5cac29a15cbb601a",
       "bodyChars": 765,
@@ -2170,7 +2186,7 @@
       "openedByAnyIntent": true
     }
   ],
-  "emittedIntentCount": 79,
+  "emittedIntentCount": 81,
   "emittedIntentsWithoutCase": [],
   "crossReference": {
     "intentsWithNoCommand": [
@@ -2236,7 +2252,6 @@
       "OPEN_HOME",
       "OPEN_MESSAGES",
       "OPEN_NEWS_ITEM",
-      "OPEN_OWNER_SETUP",
       "OPEN_POST",
       "OPEN_POST_FOCUS",
       "OPEN_POST_MODAL",

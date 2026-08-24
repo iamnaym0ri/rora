@@ -17,7 +17,7 @@ function resolveVerseKey(row = {}) {
   if (!key) return "";
 
   const eventType = String(row.eventType || "").trim().toLowerCase();
-  if (eventType !== "friend_entered_verse" && eventType !== "friend_joined_verse") return "";
+  if (!["friend_entered_verse", "friend_joined_verse", "friend_created_verse"].includes(eventType)) return "";
   return key;
 }
 
@@ -36,7 +36,23 @@ function resolveVerseInstance(row = {}) {
     verseId: Number.isFinite(verseId) && verseId > 0 ? verseId : null,
     defaultSurface: String(payload.defaultSurface || "").trim() || null,
     isPredefined: payload.isPredefined === true,
+    verseName: String(payload.verseName || payload.verse_name || "").trim() || null,
+    recipeKey: String(payload.recipeKey || payload.recipe_key || "").trim() || null,
   };
+}
+
+function resolvePresenceLabel(row = {}) {
+  const status = String(row?.presenceStatus || "offline").trim().toLowerCase();
+  if (status === "active") return "Online now";
+  if (status === "idle" || status === "inactive") return "Away";
+  if (status === "dnd") return "Do not disturb";
+  if (status === "hidden") return "Status hidden";
+
+  const relative = formatRelativeTimeShort(row?.presenceLastActiveAt);
+  if (!relative) return "Offline";
+  if (relative === "yesterday") return "Last active yesterday";
+  if (/^\d+[smhdw]$/.test(relative)) return `Last active ${relative} ago`;
+  return `Last active ${relative}`;
 }
 
 function ActivitySkeletonRows() {
@@ -49,19 +65,6 @@ function ActivitySkeletonRows() {
   );
 }
 
-function resolvePostId(row = {}) {
-  const payload = row?.payload && typeof row.payload === "object" ? row.payload : {};
-  const eventType = String(row.eventType || "").trim().toLowerCase();
-  if (eventType !== "friend_posted_main_content") return null;
-  const postId = String(payload.postId || payload.post_id || "").trim();
-  return postId || null;
-}
-
-function resolvePostType(row = {}) {
-  const payload = row?.payload && typeof row.payload === "object" ? row.payload : {};
-  return String(payload.postType || payload.post_type || "post").trim().toLowerCase();
-}
-
 export default function FriendsActivityCard({
   rows = [],
   loading = false,
@@ -69,7 +72,7 @@ export default function FriendsActivityCard({
   hasFriends = true,
   onRetry,
   onVerseNavigate,
-  onPostNavigate,
+  onVersePreviewNavigate,
 }) {
   const [expanded, setExpanded] = useState(false);
 
@@ -129,13 +132,20 @@ export default function FriendsActivityCard({
             const resolvedAvatar = avatar || DEFAULT_PFP_URL;
             const verseKey = resolveVerseKey(row);
             const verseInstance = verseKey ? resolveVerseInstance(row) : null;
-            const postId = resolvePostId(row);
-            const postType = resolvePostType(row);
-            const canDeepLink = !!postId && !!row?.actorUserId && typeof onPostNavigate === "function";
-
+            const eventType = String(row?.eventType || "").trim().toLowerCase();
+            const isCreatedVerse = eventType === "friend_created_verse";
+            const canDeepLink = !!verseKey && !!verseInstance?.slug;
             const handleRowClick = canDeepLink
-              ? () => onPostNavigate(row.actorUserId, postId, postType)
+              ? () => {
+                  if (isCreatedVerse) onVersePreviewNavigate?.(verseInstance);
+                  else onVerseNavigate?.(verseKey, verseInstance);
+                }
               : undefined;
+            const verseLabel = verseInstance?.verseName || formatVerseLabel(verseKey);
+            const recipeLabel = verseInstance?.recipeKey
+              ? formatVerseLabel(verseInstance.recipeKey)
+              : "";
+            const presenceStatus = String(row?.presenceStatus || "offline").toLowerCase();
 
             return (
               <div
@@ -159,13 +169,24 @@ export default function FriendsActivityCard({
 
                   <p>{formatFriendActionLine(row)}</p>
 
+                  <div className="profile-friends-activity-meta">
+                    <span className={`profile-friends-presence is-${presenceStatus}`} aria-hidden="true" />
+                    <small>{resolvePresenceLabel(row)}</small>
+                    {recipeLabel ? <small>{recipeLabel}</small> : null}
+                    {verseInstance?.defaultSurface ? <small>#{formatVerseLabel(verseInstance.defaultSurface)}</small> : null}
+                  </div>
+
                   {verseKey ? (
                     <button
                       type="button"
                       className="profile-activity-verse-chip"
-                      onClick={(e) => { e.stopPropagation(); onVerseNavigate?.(verseKey, verseInstance); }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (isCreatedVerse) onVersePreviewNavigate?.(verseInstance);
+                        else onVerseNavigate?.(verseKey, verseInstance);
+                      }}
                     >
-                      {formatVerseLabel(verseKey)}
+                      {isCreatedVerse ? `Preview ${verseLabel}` : verseLabel}
                     </button>
                   ) : null}
                 </div>

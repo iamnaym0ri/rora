@@ -16,30 +16,47 @@ const {
 // plain declarations in the catalog, indistinguishable at the contract from a
 // recipe that spelled them out itself.
 
-const INVITE_SURFACE = Object.freeze({
-  commandId: 'comms:invite',
-  kind: 'form',
-  description: 'Verse-scoped invite. Anyone with this link can join.',
-  submitLabel: 'Create invite',
-  busyLabel: 'Creating…',
-  fields: [
-    { key: 'days', type: 'number', label: 'Expires in (days)', min: 1, max: 30, default: 7 },
-  ],
-  submit: {
-    via: 'request',
-    method: 'POST',
-    endpoint: '/verses/{verseId}/invites',
-    body: { expires_in_days: { field: 'days' } },
-    fallbackErrorMessage: 'Failed to create invite',
-  },
-  onSuccess: {
-    // The sheet fired this on create AND on copy; its own comment records that
-    // creating the link is what satisfies the task, so once is right.
-    completeSetupTask: 'copy-invite',
-    message: 'Invite created.',
-    show: [{ path: 'invite_url', label: 'Share link', as: 'copyable' }],
-  },
-});
+/**
+ * The invite surface — a FACTORY, not a constant, and the parameter is why.
+ *
+ * It was a shared frozen object carrying `completeSetupTask: 'copy-invite'`,
+ * which is a step only `channel_hub` declares. Hearth's step is
+ * `invite-first-members` and Open Hours' is `invite-first-open-hour`, so in two
+ * of the three recipes that mount this surface the completion call named a task
+ * the manifest does not have — and `POST /setupTasks/:key/done` answers 400
+ * `SETUP_TASK_UNKNOWN` for exactly that. The client swallows a 400, so creating
+ * an invite in Hearth or Open Hours ticked nothing and said nothing.
+ *
+ * Sharing the surface is still right; sharing the task key never was. The
+ * `setupTaskKey` gate in `channelHubSetupChecklist.contract.mjs` now fails the
+ * build if a recipe names a step it does not declare.
+ */
+function inviteSurface(setupTaskKey) {
+  return Object.freeze({
+    commandId: 'comms:invite',
+    kind: 'form',
+    description: 'Verse-scoped invite. Anyone with this link can join.',
+    submitLabel: 'Create invite',
+    busyLabel: 'Creating…',
+    fields: [
+      { key: 'days', type: 'number', label: 'Expires in (days)', min: 1, max: 30, default: 7 },
+    ],
+    submit: {
+      via: 'request',
+      method: 'POST',
+      endpoint: '/verses/{verseId}/invites',
+      body: { expires_in_days: { field: 'days' } },
+      fallbackErrorMessage: 'Failed to create invite',
+    },
+    onSuccess: {
+      // The sheet fired this on create AND on copy; its own comment records that
+      // creating the link is what satisfies the task, so once is right.
+      completeSetupTask: setupTaskKey,
+      message: 'Invite created.',
+      show: [{ path: 'invite_url', label: 'Share link', as: 'copyable' }],
+    },
+  });
+}
 
 const REPORT_REASON_OPTIONS = Object.freeze([
   { value: 'spam', label: 'Spam' },
@@ -113,6 +130,67 @@ const AUDIT_HISTORY_SURFACE = Object.freeze({
   description: 'Most recent verse-scoped events first. Records start from when the audit table was migrated; older actions are not backfilled.',
   rows: { source: 'audit-events', idPath: 'id', emptyMessage: 'No audit events yet.' },
 });
+
+// ── Channel Hub first-run tasks ─────────────────────────────────────────────
+//
+// The one setup checklist for `channel_hub`, shared by all three starters the
+// way the invite surface is shared by the three recipes that mount it. Written
+// once because three transcriptions of the same six lines is how one copy
+// silently loses a step.
+//
+// Every key here is DERIVABLE from state the Verse already reads
+// (`recipeState`), which is the difference between this list and the generic
+// three it replaces: `pin-welcome` / `post-first` had no observer at all, so a
+// completed step stayed "to do" until the owner clicked the row that marked it.
+// `channelHubSetupProgress.js` is the observer, and it is the SAME answer the
+// floating checklist and the Command Panel's Setup section both read.
+//
+// `commandId` is the exact panel row the step opens. `intent` stays for the
+// recipe surface, which interprets it itself; the panel resolves the id,
+// because `OPEN_COMMAND_PANEL` is carried by eleven rows and matching on the
+// intent alone picks whichever one the Map happened to see last.
+const CHANNEL_HUB_FIRST_RUN_TASKS = Object.freeze([
+  Object.freeze({
+    key: 'create-first-channel',
+    label: 'Add a channel of your own',
+    hint: 'The starter rooms are a shape, not a plan — add the first channel that is yours.',
+    intent: 'OPEN_COMMAND_PANEL',
+    commandId: 'owner:create-channel',
+    done: false,
+  }),
+  Object.freeze({
+    key: 'post-first',
+    label: 'Post the first message',
+    hint: 'An empty room reads as abandoned. Say the first thing.',
+    intent: 'FOCUS_COMPOSER',
+    commandId: 'comms:focus-composer',
+    done: false,
+  }),
+  Object.freeze({
+    key: 'set-channel-topic',
+    label: 'Give a channel a topic',
+    hint: 'One line under the channel name tells members what belongs there.',
+    intent: 'OPEN_COMMAND_PANEL',
+    commandId: 'owner:edit-channel',
+    done: false,
+  }),
+  Object.freeze({
+    key: 'pin-welcome',
+    label: 'Pin a welcome',
+    hint: 'Pin the message you want every new member to land on.',
+    intent: 'OPEN_PINNED_PANEL',
+    commandId: 'nav:open-rules',
+    done: false,
+  }),
+  Object.freeze({
+    key: 'copy-invite',
+    label: 'Create an invite link',
+    hint: 'Nobody arrives on their own. Make the link and send it.',
+    intent: 'OPEN_COMMAND_PANEL',
+    commandId: 'comms:invite',
+    done: false,
+  }),
+]);
 
 const ARCHETYPE_DEFINITIONS = Object.freeze({
   hybrid_club: {
@@ -207,7 +285,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             { key: 'drop-governance', label: 'Drop governance', commandIds: ['hearth:manage-drops', 'hearth:pinned-drop'] },
             // SHEET ELIMINATION #2 / #7 / #10 — the three surfaces this
             // recipe shares with the others, declared once above.
-            { key: 'access', label: 'Access controls', section: 'members', commandIds: ['comms:invite'], surfaces: [INVITE_SURFACE] },
+            { key: 'access', label: 'Access controls', section: 'members', commandIds: ['comms:invite'], surfaces: [inviteSurface('invite-first-members')] },
             { key: 'reporting', label: 'Report', section: 'moderation', commandIds: ['moderation:report-verse'], surfaces: [reportSurface('moderation:report-verse')] },
             { key: 'audit', label: 'Audit history', section: 'diagnostics', commandIds: ['audit:history'], surfaces: [AUDIT_HISTORY_SURFACE] },
           ],
@@ -401,7 +479,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             { key: 'response-governance', label: 'Response governance', commandIds: ['openhours:feature-response'] },
             // SHEET ELIMINATION #2 / #7 / #10 — the three surfaces this
             // recipe shares with the others, declared once above.
-            { key: 'access', label: 'Access controls', section: 'members', commandIds: ['comms:invite'], surfaces: [INVITE_SURFACE] },
+            { key: 'access', label: 'Access controls', section: 'members', commandIds: ['comms:invite'], surfaces: [inviteSurface('invite-first-open-hour')] },
             { key: 'reporting', label: 'Report', section: 'moderation', commandIds: ['moderation:report-verse'], surfaces: [reportSurface('moderation:report-verse')] },
             { key: 'audit', label: 'Audit history', section: 'diagnostics', commandIds: ['audit:history'], surfaces: [AUDIT_HISTORY_SURFACE] },
           ],
@@ -1251,7 +1329,13 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
                     },
                     fallbackErrorMessage: 'Failed to create room',
                   },
-                  onSuccess: { refresh: 'verseRooms', completeSetupTask: 'create-first-room', reset: true },
+                  // No `completeSetupTask`. `create-first-room` is a step no
+                  // channel_hub starter declares — every one of them ships
+                  // rooms, so "create your first room" is finished before the
+                  // Verse exists. Naming it here pointed the completion call at
+                  // a key the manifest does not have, which the endpoint
+                  // answers with a 400 the client swallows.
+                  onSuccess: { refresh: 'verseRooms', reset: true },
                 },
                 // SHEET ELIMINATION #5 — `editChatroom`. The subject is the
                 // room the dynamic row already names; Archive keeps its
@@ -1459,7 +1543,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             // Controls in one recipe and Members in the others would make the
             // panel's shape depend on the recipe, which is the one thing the
             // organizing principle forbids.
-            { key: 'access', label: 'Access controls', section: 'members', commandIds: ['comms:invite'], surfaces: [INVITE_SURFACE] },
+            { key: 'access', label: 'Access controls', section: 'members', commandIds: ['comms:invite'], surfaces: [inviteSurface('copy-invite')] },
             {
               key: 'access-requests',
               label: 'Access requests',
@@ -1932,6 +2016,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
                 ],
               },
             ],
+            firstRunTasks: CHANNEL_HUB_FIRST_RUN_TASKS,
             suggestedChannels: [
               { slug: 'introductions', kind: 'text', reason: 'Help newcomers say hi.' },
             ],
@@ -1966,6 +2051,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
                 ],
               },
             ],
+            firstRunTasks: CHANNEL_HUB_FIRST_RUN_TASKS,
             suggestedChannels: [
               { slug: 'planning',  kind: 'text', reason: 'Coordinate events.' },
               { slug: 'feedback',  kind: 'text', reason: 'Give the owner signal.' },
@@ -1999,6 +2085,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
                 ],
               },
             ],
+            firstRunTasks: CHANNEL_HUB_FIRST_RUN_TASKS,
             suggestedChannels: [],
           },
         },

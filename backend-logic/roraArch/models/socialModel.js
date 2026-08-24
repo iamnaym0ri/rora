@@ -101,6 +101,52 @@ export async function myFriends(user_id) {
   return data;
 }
 
+export async function getRelationshipRows(userId, targetUserIds = []) {
+  const viewerId = Number(userId);
+  const targetIds = Array.from(
+    new Set(
+      (targetUserIds || [])
+        .map((value) => Number(value))
+        .filter((value) => Number.isInteger(value) && value > 0 && value !== viewerId)
+    )
+  );
+  if (!Number.isInteger(viewerId) || viewerId <= 0 || !targetIds.length) {
+    return { friends: [], outgoingRequests: [], incomingRequests: [] };
+  }
+
+  const [friendsResult, outgoingResult, incomingResult] = await Promise.all([
+    supabase
+      .from("friends")
+      .select("friend_id")
+      .eq("user_id", viewerId)
+      .in("friend_id", targetIds),
+    supabase
+      .from("notifications")
+      .select("user_id, friend_status")
+      .eq("type", "friend_request")
+      .eq("sender_id", viewerId)
+      .in("user_id", targetIds)
+      .limit(500),
+    supabase
+      .from("notifications")
+      .select("sender_id, friend_status")
+      .eq("type", "friend_request")
+      .eq("user_id", viewerId)
+      .in("sender_id", targetIds)
+      .limit(500),
+  ]);
+
+  if (friendsResult.error) throw friendsResult.error;
+  if (outgoingResult.error) throw outgoingResult.error;
+  if (incomingResult.error) throw incomingResult.error;
+
+  return {
+    friends: friendsResult.data || [],
+    outgoingRequests: outgoingResult.data || [],
+    incomingRequests: incomingResult.data || [],
+  };
+}
+
 export async function removeFriend(friendId, friendU, friendPfp, userId) {
   const { data, error } = await supabase.rpc("remove_friend", {
     p_user_id: userId,

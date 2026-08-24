@@ -25,9 +25,9 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 
-// Opus 5 is the default deliberately: this call decides a Verse's whole
-// structure and writes everything a reader will see, and the cost of a bad
-// choice is a Verse the operator has no supported way to delete.
+// Opus 5 is the default deliberately: these calls decide a Verse's whole
+// structure and write its framing, and a bad choice costs the owner a slow
+// reroll even though the lifecycle authority can now discard the prior attempt.
 export const DEFAULT_MODEL = "claude-opus-5";
 
 // Non-streaming, so keep it under the SDK's HTTP timeout. A plan is small; the

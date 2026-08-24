@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Layers, LayoutGrid, Plus, Share2, Star } from "lucide-react";
 import ShowcaseWorkPlate from "../ShowcaseWorkPlate.jsx";
-import { workImageSrc } from "../showcaseImage.js";
+import { artistAvatarSrc, workImageSrc } from "../showcaseImage.js";
 import { mediumYearLine } from "../showcaseWork.js";
 import {
   showcaseAbsence,
@@ -229,8 +229,8 @@ export default function ShowcaseHomeRailRoot({ model }) {
             aria-label={label} aria-current={model.section === key && !model.workId ? "page" : undefined}
             className={`sw-navcard${identity ? " idn" : ""}${model.section === key && !model.workId ? " on" : ""}`}
             onClick={() => model.goSection(key)}>
-            {identity ? <span className="av" aria-hidden="true">{model.artist?.avatar?.src
-              ? <img src={model.artist.avatar.src} alt="" />
+            {identity ? <span className="av" aria-hidden="true">{artistAvatarSrc(model.artist)
+              ? <img src={artistAvatarSrc(model.artist)} alt="" />
               : String(model.artist?.displayName || "A").trim().charAt(0).toUpperCase()}</span>
               : <Icon size={24} strokeWidth={1.5} aria-hidden="true" className="ic" />}
             <span className="tx"><span className="lab">{label}</span>{preview ? <span className="pv">{preview}</span> : null}</span>

@@ -12,7 +12,6 @@ import {
   Settings,
   Settings2,
   Share2,
-  SquarePen,
   UsersRound,
 } from "lucide-react";
 import toast from "react-hot-toast";
@@ -24,6 +23,10 @@ import MainSurfaceModal from "../components/MainSurfaceModal.jsx";
 import ShareSheetModal from "../components/ShareSheetModal.jsx";
 import { buildSavePayload } from "../contracts/contentPacket.js";
 import { RENDERER_COMPONENTS, resolveRenderer } from "../contracts/rendererRegistry.js";
+import {
+  buildJoinedVerseBundles,
+  getPacketFeedPresentation,
+} from "../feed/joinedVerseBundles.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 import useMobileViewport from "../mobile/useMobileViewport.js";
@@ -35,12 +38,17 @@ import { useDoubleTapAction } from "../../utils/useDoubleTapAction.js";
 import { useMain } from "../useMain.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
 
-const FEED_LIMIT = 14;
+const FEED_LIMIT = 30;
 const FRIEND_POST_LIMIT = 10;
 const TRAPDOOR_CLOSE_MS = 340;
-const DEFAULT_BLEND_PATTERN = ["D", "D", "D", "O", "O"];
 const FEED_AUTO_LOAD_END_THRESHOLD = 280;
 const APPEALABLE_MODERATION_STATES = new Set(["soft_hidden", "quarantined", "removed"]);
+const RECIPE_NATIVE_RENDERERS = new Set([
+  "ReaderWorkCard",
+  "ShowcaseWorkCard",
+  "CollectionAtlasEntryCard",
+  "DiscoveryLoopSignalCard",
+]);
 
 function logFriendsCornerDebug(method, ...args) {
   if (!import.meta.env.DEV) return;
@@ -223,52 +231,6 @@ function normalizeVerseKey(raw) {
 
 function resolvePacketVerseKey(packet) {
   return normalizeVerseKey(packet?.nav?.verseKey || packet?.verse?.verseKey || packet?.verseKey || packet?.verse_type);
-}
-
-function blendDefaultPriorityBatch(rows = [], defaultVerseKey = "") {
-  const targetDefault = normalizeVerseKey(defaultVerseKey);
-  const source = Array.isArray(rows) ? rows : [];
-  if (!targetDefault || source.length <= 2) return source;
-
-  const defaultQueue = [];
-  const otherQueue = [];
-  for (const row of source) {
-    const verseKey = resolvePacketVerseKey(row);
-    if (verseKey && verseKey === targetDefault) defaultQueue.push(row);
-    else otherQueue.push(row);
-  }
-  if (!defaultQueue.length || !otherQueue.length) return source;
-
-  const blended = [];
-  let defaultIndex = 0;
-  let otherIndex = 0;
-  let patternIndex = 0;
-
-  while (defaultIndex < defaultQueue.length || otherIndex < otherQueue.length) {
-    const lane = DEFAULT_BLEND_PATTERN[patternIndex % DEFAULT_BLEND_PATTERN.length];
-    patternIndex += 1;
-
-    if (lane === "D") {
-      if (defaultIndex < defaultQueue.length) {
-        blended.push(defaultQueue[defaultIndex]);
-        defaultIndex += 1;
-      } else if (otherIndex < otherQueue.length) {
-        blended.push(otherQueue[otherIndex]);
-        otherIndex += 1;
-      }
-      continue;
-    }
-
-    if (otherIndex < otherQueue.length) {
-      blended.push(otherQueue[otherIndex]);
-      otherIndex += 1;
-    } else if (defaultIndex < defaultQueue.length) {
-      blended.push(defaultQueue[defaultIndex]);
-      defaultIndex += 1;
-    }
-  }
-
-  return blended;
 }
 
 function resolveVerseBadgeDecor(verseKey) {
@@ -930,7 +892,7 @@ function JoinedVerseMediaTile({
           type="button"
           className={`main-media-tile-action${commentsOpen ? " is-on" : ""}`}
           onClick={onToggleComments}
-          aria-label="Open comments"
+          aria-label={commentsOpen ? "Close comments" : "Open comments"}
         >
           <MessageCircle size={14} />
           {formatCount(commentCount)}
@@ -1074,10 +1036,14 @@ export default function FeedSection({ versePriorityContext = null }) {
     openProfileByUsername,
     openProfileForUser,
     pushInboxFocusIntent,
-    setComposerOpen,
     setVerseSettingsOpen,
   } = useMain();
   const defaultPriorityVerse = normalizeVerseKey(versePriorityContext?.defaultVerse);
+  const defaultPriorityVerseId = useMemo(() => {
+    const row = (versePriorityContext?.joinedVerses || []).find((candidate) => candidate?.isDefault === true);
+    const verseId = Number(row?.verseId);
+    return Number.isFinite(verseId) && verseId > 0 ? verseId : null;
+  }, [versePriorityContext?.joinedVerses]);
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
   const [packets, setPackets] = useState([]);
@@ -1229,8 +1195,7 @@ export default function FeedSection({ versePriorityContext = null }) {
         params: { limit: FEED_LIMIT, ...(before ? { before } : {}) },
       });
       const nextPackets = Array.isArray(res.data?.packets) ? res.data.packets : [];
-      const prioritizedBatch = blendDefaultPriorityBatch(nextPackets, defaultPriorityVerse);
-      setPackets((prev) => (append ? dedupePackets([...prev, ...prioritizedBatch]) : dedupePackets(prioritizedBatch)));
+      setPackets((prev) => (append ? dedupePackets([...prev, ...nextPackets]) : dedupePackets(nextPackets)));
       const next = res.data?.nextCursor || null;
       setNextCursor(next);
       setHasMorePackets(!!res.data?.hasMore && !!next);
@@ -1245,7 +1210,7 @@ export default function FeedSection({ versePriorityContext = null }) {
       if (append) setLoadingMore(false);
       else setLoadingFeed(false);
     }
-  }, [defaultPriorityVerse]);
+  }, []);
 
   const loadFriends = useCallback(async () => {
     setLoadingFriends(true);
@@ -1273,6 +1238,30 @@ export default function FeedSection({ versePriorityContext = null }) {
       p.packetId === packet.packetId ? patchPacketLiked(p, liked, likeCount) : p
     )));
   }, []);
+
+  const togglePacketLike = useCallback(async (packet) => {
+    const likeAction = getPacketAction(packet, "like");
+    const endpoint = String(likeAction?.endpoint || "").trim();
+    if (!endpoint) return;
+
+    const optimisticLiked = likeAction?.active !== true;
+    const currentCount = Number(packet?.payload?.stats?.likeCount || 0);
+    try {
+      const res = await axios.post(endpoint);
+      const liked = typeof res?.data?.liked === "boolean" ? res.data.liked : optimisticLiked;
+      const responseCount = Number(res?.data?.likeCount);
+      const likeCount = Number.isFinite(responseCount)
+        ? responseCount
+        : Math.max(0, currentCount + (liked ? 1 : -1));
+      handleLikeChanged(packet, liked, likeCount);
+    } catch (error) {
+      if (error?.response?.data?.code === "VERSE_MEMBERSHIP_REQUIRED") {
+        toast.error("Join this verse first to interact with its content.");
+      } else {
+        toast.error("Could not update like state.");
+      }
+    }
+  }, [handleLikeChanged]);
 
   const toggleSave = useCallback(async (packet) => {
     try {
@@ -1398,6 +1387,10 @@ export default function FeedSection({ versePriorityContext = null }) {
   }, [expandedFriendId, loadFriendPosts, markFriendSeen, startClosingAnimation]);
 
   const orderedFriends = useMemo(() => friends, [friends]);
+  const feedBundles = useMemo(() => buildJoinedVerseBundles(packets, {
+    preferredVerseId: defaultPriorityVerseId,
+    preferredVerseKey: defaultPriorityVerse,
+  }), [defaultPriorityVerse, defaultPriorityVerseId, packets]);
 
   const canOpenCommentProfile = useCallback((actorUserId) => {
     const actorId = Number(actorUserId);
@@ -1903,11 +1896,31 @@ export default function FeedSection({ versePriorityContext = null }) {
   const renderPacketCard = useCallback((packet) => {
     const verseKey = packet?.verse?.verseKey;
     const meta = getVerseMeta(verseKey, metaMap);
+    const presentation = getPacketFeedPresentation(packet);
     const appealMeta = resolveAppealMeta(packet, user?.id);
     const packetKey = String(packet?.packetId || packet?.content?.contentId || Math.random().toString(16).slice(2));
     let card = null;
+    const resolvedRendererId = resolveRenderer(
+      presentation.recipeKey || verseKey,
+      packet?.packetType,
+      packet?.renderVariant
+    );
 
-    if (isTileEligible(packet)) {
+    if (RECIPE_NATIVE_RENDERERS.has(resolvedRendererId)) {
+      const Renderer = RENDERER_COMPONENTS[resolvedRendererId];
+      card = (
+        <Renderer
+          packet={packet}
+          meta={meta}
+          onToggleLike={togglePacketLike}
+          onSave={toggleSave}
+          onShare={openShareModal}
+          onEnterVerse={enterVerseFromPacket}
+          onOpenOverlay={openPostOverlay}
+          onOpenAuthorProfile={(userId) => openProfileForUser(userId)}
+        />
+      );
+    } else if (isTileEligible(packet)) {
       card = (
         <JoinedVerseMediaTile
           packet={packet}
@@ -1927,8 +1940,7 @@ export default function FeedSection({ versePriorityContext = null }) {
         />
       );
     } else {
-      const rendererId = resolveRenderer(verseKey, packet?.packetType, packet?.renderVariant);
-      const Renderer = RENDERER_COMPONENTS[rendererId] || RENDERER_COMPONENTS.GenericPacketCard;
+      const Renderer = RENDERER_COMPONENTS[resolvedRendererId] || RENDERER_COMPONENTS.GenericPacketCard;
 
       card = (
         <Renderer
@@ -1966,6 +1978,7 @@ export default function FeedSection({ versePriorityContext = null }) {
     openShareModal,
     shareIncrementsByPacketId,
     toggleSave,
+    togglePacketLike,
     isTabletFeedLayout,
     isPhoneFeedLayout,
     user?.id,
@@ -2198,14 +2211,36 @@ export default function FeedSection({ versePriorityContext = null }) {
           ) : (
             <>
               <div ref={packetListRef} className="main-packet-list">
-                <div className={`main-joined-grid${isTabletFeedLayout ? " is-tablet-single-column" : ""}${isPhoneFeedLayout ? " is-phone-single-column" : ""}`}>
-                  {isTabletFeedLayout || isPhoneFeedLayout ? packets.map((packet) => renderPacketCard(packet)) : [0, 1].map((col) => (
-                    <div key={`col-${col}`} className="main-joined-column">
-                      {packets
-                        .filter((_, i) => i % 2 === col)
-                        .map((packet) => renderPacketCard(packet))}
-                    </div>
-                  ))}
+                <div className={`main-feed-bundle-list main-joined-grid${isTabletFeedLayout ? " is-tablet-single-column" : ""}${isPhoneFeedLayout ? " is-phone-single-column" : ""}`}>
+                  {feedBundles.map((bundle) => {
+                    const count = bundle.packets.length;
+                    const noun = bundle.presentation.itemLabel || "item";
+                    const firstPacket = bundle.packets[0] || null;
+                    return (
+                      <section
+                        key={bundle.bundleId}
+                        className={`main-feed-bundle is-${bundle.presentation.layout}${bundle.isRemainder ? " is-remainder" : ""}`}
+                        aria-labelledby={`${bundle.bundleId}-title`}
+                      >
+                        <header className="main-feed-bundle-head">
+                          <div>
+                            <span>{bundle.presentation.bundleLabel}</span>
+                            <h3 id={`${bundle.bundleId}-title`}>{bundle.verse.verseName}</h3>
+                            <p>
+                              {count} {noun}{count === 1 ? "" : "s"} from this Verse
+                              {bundle.isRemainder ? " · more from the same source" : ""}
+                            </p>
+                          </div>
+                          <button type="button" onClick={() => firstPacket && enterVerseFromPacket(firstPacket)}>
+                            Open Verse <ExternalLink size={13} />
+                          </button>
+                        </header>
+                        <div className="main-feed-bundle-grid">
+                          {bundle.packets.map((packet) => renderPacketCard(packet))}
+                        </div>
+                      </section>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -2268,18 +2303,6 @@ export default function FeedSection({ versePriorityContext = null }) {
                 <ChevronRight size={16} />
               </button>
               <div className="main-feed-tablet-actions-pill" role="menu" aria-label="Feed tablet actions">
-                <button
-                  type="button"
-                  className="main-circle-btn"
-                  onClick={() => {
-                    setComposerOpen(true);
-                    setTabletActionsOpen(false);
-                  }}
-                  aria-label="Create on Main"
-                  title="Create on Main"
-                >
-                  <SquarePen size={15} />
-                </button>
                 <button
                   type="button"
                   className="main-circle-btn"

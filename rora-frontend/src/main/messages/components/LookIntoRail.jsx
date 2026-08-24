@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, BookOpen, GalleryHorizontal, Hash } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { formatShortDate } from "../../utils/verseVisuals.js";
 import LoadingState from "../../../components/LoadingState.jsx";
@@ -16,6 +16,16 @@ function starredVerseLabel(value) {
 
 function targetAvatar(target) {
   return target?.pfp || target?.profilePicture || target?.avatar || "";
+}
+
+function isNativeCommunicationRow(row) {
+  return row?.surfaceKind === "channel" || row?.surfaceKind === "work_discussion";
+}
+
+function NativeTargetIcon({ row }) {
+  if (row?.surfaceKind === "channel") return <Hash size={17} aria-hidden="true" />;
+  if (row?.recipeKey === "reader") return <BookOpen size={17} aria-hidden="true" />;
+  return <GalleryHorizontal size={17} aria-hidden="true" />;
 }
 
 // Pull the matching row's unread count for a given subaccount target inside
@@ -144,6 +154,82 @@ export default function LookIntoRail({
           })()}
           <div className="main-look-group-list">
             {(() => {
+              const nativeRows = (rows || []).filter(isNativeCommunicationRow);
+              if (nativeRows.length > 0) {
+                return nativeRows.map((row) => {
+                  const rowInstanceKey = row.instanceKey || row.verseKey;
+                  const rowKey = `${rowInstanceKey}:${row.threadId || ""}`;
+                  const selected = String(activeKey || "") === rowKey;
+                  const canOpen = !!row.threadId && row?.capabilities?.canPreview !== false;
+                  const mediumLabel = row.surfaceKind === "channel"
+                    ? "Channel"
+                    : (row.recipeKey === "reader" ? "Reader discussion" : "Showcase discussion");
+                  const contextLabel = row.surfaceKind === "channel"
+                    ? [row.roomName, row.subtitle].filter(Boolean).join(" · ")
+                    : (row.subtitle || row.native?.topic || row.native?.medium || "Work discussion");
+
+                  return (
+                    <div
+                      key={`lookinto-native-${rowKey}`}
+                      role="button"
+                      tabIndex={canOpen ? 0 : -1}
+                      aria-disabled={!canOpen}
+                      aria-current={selected ? "page" : undefined}
+                      className={`main-thread-row main-look-into-row is-native-target is-${row.surfaceKind}${selected ? " is-selected" : ""}${canOpen ? "" : " is-disabled"}`}
+                      style={{ "--look-accent": row.accentColor || "#8ea0b9" }}
+                      onClick={() => canOpen && onOpenThread?.(row)}
+                      onKeyDown={(event) => {
+                        if (!canOpen || (event.key !== "Enter" && event.key !== " ")) return;
+                        event.preventDefault();
+                        onOpenThread?.(row);
+                      }}
+                    >
+                      <div className="main-look-into-native-icon">
+                        <NativeTargetIcon row={row} />
+                      </div>
+                      <div className="main-look-into-row-content">
+                        <div className="main-look-into-row-topline">
+                          <span className="main-look-into-native-kind">{mediumLabel}</span>
+                          {row.unreadCount > 0 ? (
+                            <span className="main-look-into-target-unread" aria-label={`${row.unreadCount} unread`}>
+                              {row.unreadCount > 99 ? "99+" : row.unreadCount}
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className="main-look-into-row-title">
+                          {row.surfaceKind === "channel" ? "# " : ""}{row.title || mediumLabel}
+                        </div>
+                        {contextLabel ? <p className="main-look-into-native-context">{contextLabel}</p> : null}
+                        <p>{row.lastMessagePreview || "No recent replies"}</p>
+                        <div className="main-look-into-row-foot">
+                          <time>{formatShortDate(row.lastMessageAt)}</time>
+                          {row.capabilities?.canEnterVerse !== false ? (
+                            <span
+                              role="button"
+                              tabIndex={0}
+                              className="main-look-into-enter"
+                              onClick={(event) => {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                onEnterVerse?.(row);
+                              }}
+                              onKeyDown={(event) => {
+                                if (event.key !== "Enter" && event.key !== " ") return;
+                                event.preventDefault();
+                                event.stopPropagation();
+                                onEnterVerse?.(row);
+                              }}
+                            >
+                              Open <ArrowUpRight size={12} />
+                            </span>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                });
+              }
+
               const row = buildGroupDisplayRow(groupKey, rows);
               if (!row) return null;
               // Phase 5: select / open by the per-instance key so two self-verses

@@ -3083,7 +3083,29 @@ button:focus:not(:focus-visible) {
 .invite-authHint {
   margin: 0;
   font-size: 0.78rem;
-  color: rgba(255,255,255,0.35);
+  line-height: 1.55;
+  max-width: 30rem;
+  text-align: center;
+  /* Raised from 0.35 alpha. The hint now carries the two links that ARE the
+     flow for a visitor with no account, so it has to be readable rather than
+     decorative — 0.35 on the hero gradient does not clear the 4.5:1 floor. */
+  color: rgba(255,255,255,0.62);
+}
+
+.invite-authLink {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.invite-authLink:hover {
+  text-decoration-thickness: 2px;
+}
+
+.invite-authLink:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 .invite-wordmark {

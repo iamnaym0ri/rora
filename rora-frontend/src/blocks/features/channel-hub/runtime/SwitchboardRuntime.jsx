@@ -10,6 +10,7 @@ import ChannelStageBlock from "../../channelStageBlock.jsx";
 import { createHubFloorState, createHubResumeStorageAdapter } from "../contracts/semanticState.js";
 import { HUB_ACTION_INTENT } from "../contracts/adapterContracts.js";
 import ChannelHubPresentationHost from "../presentation/ChannelHubPresentationHost.jsx";
+import ChannelHubSetupChecklist from "../setup/ChannelHubSetupChecklist.jsx";
 import { channelHubLayoutIdFromProjection } from "../presentation/channelHubLayoutCatalog.js";
 import { mapChatRuntimeToStage } from "./stageAdapter.js";
 import { CHANNEL_HUB_PUBLIC_PRESENTATION } from "./presentationSelection.js";
@@ -577,6 +578,13 @@ export default function SwitchboardRuntime({ payload }) {
       {semanticState.view === "channel" && stageIdentity ? (
         <ChannelStageBlock headless runtimeObserver={onStageRuntime} />
       ) : null}
+      {/* The floating setup checklist. A SIBLING of the layout root, exactly
+          like the global Command launcher, for the same reason: it is
+          `position: fixed`, and mounting it inside a layout would tie its
+          anchor to whichever of the three layouts happened to be live. It
+          renders nothing for a non-owner and nothing once every step is
+          finished, so no Verse carries a permanent badge about homework. */}
+      <ChannelHubSetupChecklist />
     </>
   );
 }

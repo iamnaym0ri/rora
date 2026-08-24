@@ -38,13 +38,20 @@ export async function insertFanout(rows) {
  * Get recent friend activity events for a viewer.
  * @param {number} viewerUserId - The user viewing their friends' activity
  * @param {number} limit
+ * @param {string[]|null} eventTypes - Optional event-type filter
  * @returns {Promise<Array>}
  */
-export async function getRecentForViewer(viewerUserId, limit = 20) {
-  const { data, error } = await supabase
+export async function getRecentForViewer(viewerUserId, limit = 20, eventTypes = null) {
+  let query = supabase
     .from("friend_activity_events")
     .select("id, actor_user_id, event_type, payload, created_at")
-    .eq("friend_user_id", viewerUserId)
+    .eq("friend_user_id", viewerUserId);
+
+  if (Array.isArray(eventTypes) && eventTypes.length > 0) {
+    query = query.in("event_type", eventTypes);
+  }
+
+  const { data, error } = await query
     .order("created_at", { ascending: false })
     .limit(limit);
 

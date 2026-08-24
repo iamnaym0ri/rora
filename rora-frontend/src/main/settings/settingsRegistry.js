@@ -1,5 +1,5 @@
 export const STORED_ONLY_POLICY = "hide";
-export const MAIN_SETTINGS_SCHEMA_VERSION = 1;
+export const MAIN_SETTINGS_SCHEMA_VERSION = 2;
 export const VERSE_KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const SECTION_DEFINITIONS = [
@@ -80,6 +80,62 @@ const SECTION_DEFINITIONS = [
         control: "toggle",
         enforced: true,
         description: "When off, others see you as hidden.",
+      },
+      {
+        key: "verseActivityVisibility",
+        label: "Your Verse Activity",
+        type: "string",
+        defaultValue: "friends",
+        enum: ["public", "friends", "specific", "self"],
+        control: "select",
+        options: [
+          { value: "public", label: "Everyone" },
+          { value: "friends", label: "Friends" },
+          { value: "specific", label: "Specific people" },
+          { value: "self", label: "Only me" },
+        ],
+        enforced: true,
+        description: "Choose who can see the Verse you are active in and your recent Verse timeline.",
+      },
+      {
+        key: "verseActivityAllowedUserIds",
+        label: "People Who Can See Your Verse Activity",
+        type: "array",
+        itemType: "number",
+        maxItems: 50,
+        defaultValue: [],
+        control: "userAllowlist",
+        visibleWhen: { key: "verseActivityVisibility", equals: "specific" },
+        enforced: true,
+        description: "Only these people can see the Verse activity window when Specific people is selected.",
+      },
+      {
+        key: "friendsActivityVisibility",
+        label: "Friends Activity Window",
+        type: "string",
+        defaultValue: "self",
+        enum: ["public", "friends", "specific", "self"],
+        control: "select",
+        options: [
+          { value: "public", label: "Everyone" },
+          { value: "friends", label: "Friends" },
+          { value: "specific", label: "Specific people" },
+          { value: "self", label: "Only me" },
+        ],
+        enforced: true,
+        description: "Choose who can see the Friends activity window on your profile.",
+      },
+      {
+        key: "friendsActivityAllowedUserIds",
+        label: "People Who Can See Friends Activity",
+        type: "array",
+        itemType: "number",
+        maxItems: 50,
+        defaultValue: [],
+        control: "userAllowlist",
+        visibleWhen: { key: "friendsActivityVisibility", equals: "specific" },
+        enforced: true,
+        description: "Only these people can see the Friends activity window when Specific people is selected.",
       },
     ],
   },
@@ -250,6 +306,14 @@ function normalizeArrayValue(field, value) {
   const dedupe = new Set();
   const output = [];
   for (const item of value) {
+    if (field.itemType === "number") {
+      const next = Number(item);
+      if (!Number.isInteger(next) || next <= 0 || dedupe.has(next)) continue;
+      dedupe.add(next);
+      output.push(next);
+      if (field.maxItems && output.length >= field.maxItems) break;
+      continue;
+    }
     let next = String(item ?? "").trim();
     if (!next) continue;
     if (field.lowercaseItems) next = next.toLowerCase();
@@ -451,6 +515,13 @@ export function validateFieldValue(field, value) {
       if (invalid) {
         return `${field.label} uses lowercase verse keys (letters, numbers, hyphens).`;
       }
+    }
+    if (field.maxItems && normalized.length > field.maxItems) {
+      return `${field.label} can contain at most ${field.maxItems} people.`;
+    }
+    if (field.itemType === "number") {
+      const invalid = normalized.find((entry) => !Number.isInteger(entry) || entry <= 0);
+      if (invalid !== undefined) return `${field.label} contains an invalid person.`;
     }
   }
 

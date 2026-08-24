@@ -40,6 +40,21 @@ export function workImageSrc(image) {
 }
 
 /**
+ * The artist avatar DESCRIPTOR turned into an `<img>` src.
+ *
+ * `identity.artist.avatar` is `{ src, resourceId?, renditionKey? }` or null — it
+ * is never a bare string, so `src={artist.avatar}` renders `[object Object]` and
+ * the browser draws a broken picture instead of the initial-letter fallback.
+ * A Resource-backed avatar's `src` is a backend gate path relative to the API
+ * ORIGIN, exactly like work media, so it is resolved the same way; an absolute
+ * profile URL passes through untouched.
+ */
+export function artistAvatarSrc(artist) {
+  const source = safeSource(artist?.avatar?.src);
+  return source ? resolveMediaUrl(source) : "";
+}
+
+/**
  * Intrinsic size for the `<img>` width/height attributes.
  *
  * Present only for Resource-owned media, where the dimensions were read from the

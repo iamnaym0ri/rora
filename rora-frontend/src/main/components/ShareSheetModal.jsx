@@ -5,10 +5,12 @@ import {
   ExternalLink,
   Heart,
   Loader2,
+  Clock,
   Mail,
   MessageCircle,
   Send,
   Share2,
+  Users,
   X,
 } from "lucide-react";
 import toast from "react-hot-toast";
@@ -73,12 +75,19 @@ function shareTypeLabel(type) {
       return "Main post";
     case "verse-post":
       return "Verse post";
+    case "verse":
+      return "Verse";
     case "board":
       return "Board";
     case "profile":
       return "Profile";
     case "tracker":
       return "Aesthetic tracker";
+    // Not a `/s/:type/:id` share type — it never reaches the share resolver
+    // (the caller supplies `canonicalUrl`). It is here so the sheet has an
+    // honest fallback title instead of the generic word "Share".
+    case "verse-invite":
+      return "Verse invite";
     default:
       return "Share";
   }
@@ -294,6 +303,13 @@ export default function ShareSheetModal({
   const isProfileShare = String(target?.type || "").trim().toLowerCase() === "profile";
   const isBoardShare = String(target?.type || "").trim().toLowerCase() === "board";
   const isTrackerShare = String(target?.type || "").trim().toLowerCase() === "tracker";
+  // A Verse invite is not content, and the fallthrough preview below is a POST
+  // card — avatar, @handle, likes/comments/shares. Rendering an invite through
+  // it produced an authorless card claiming "0 likes · 0 comments · 0 shares"
+  // about a link. It gets its own case rather than a suppressed one, because
+  // "what am I sending?" is the question the preview exists to answer.
+  const isVerseInviteShare = String(target?.type || "").trim().toLowerCase() === "verse-invite";
+  const invitePreview = target?.invitePreview || null;
   // Tracker preview: prefer the resolved public model, fall back to the
   // locally cached headline so the sheet renders instantly while resolving.
   const trackerModel = resolvedShare?.tracker || null;
@@ -328,7 +344,9 @@ export default function ShareSheetModal({
     target?.shareHeading
       || (isBoardShare
         ? "Share this board"
-        : String(target?.type || "").trim().toLowerCase() === "verse-post"
+          : String(target?.type || "").trim().toLowerCase() === "verse"
+            ? "Share this Verse"
+          : String(target?.type || "").trim().toLowerCase() === "verse-post"
           ? "Share this verse post"
           : "Share this post")
   ).trim();
@@ -346,6 +364,20 @@ export default function ShareSheetModal({
 
       if (target.shareableHint === false) {
         setShareError(String(target.shareBlockedMessage || "This item can't be shared outside Rora."));
+        setShareLoading(false);
+        return;
+      }
+
+      // A caller that ALREADY holds the canonical link supplies it, and this
+      // sheet does not go looking for one. `/api/share/resolve` is the public
+      // `/s/:type/:id` system, whose five types are content — post, verse-post,
+      // board, profile, tracker. A Verse invite is not one of them: its link is
+      // `/join/<token>`, minted by the invite endpoint, single-purpose and
+      // revocable. Asking the share resolver about it would 404 and render a
+      // "can't be shared" error over a link that works perfectly.
+      const supplied = String(target.canonicalUrl || "").trim();
+      if (supplied) {
+        setCanonicalUrl(supplied);
         setShareLoading(false);
         return;
       }
@@ -439,7 +471,7 @@ export default function ShareSheetModal({
   const hasInternalShare = Boolean(internalShare);
   const externalShareContentType = String(internalShare?.contentType || target?.type || "").trim().toLowerCase();
   const externalShareContentId = String(internalShare?.contentId || target?.id || "").trim();
-  const canTrackExternalShare = (externalShareContentType === "post" || externalShareContentType === "verse-post") && !!externalShareContentId;
+  const canTrackExternalShare = (externalShareContentType === "post" || externalShareContentType === "verse-post" || externalShareContentType === "verse") && !!externalShareContentId;
 
   const trackExternalShareAction = useCallback(async (channel) => {
     if (!canTrackExternalShare) return;
@@ -449,10 +481,11 @@ export default function ShareSheetModal({
         contentType: externalShareContentType,
         channel: String(channel || "").trim() || null,
       });
+      target?.onExternalShareSuccess?.({ channel });
     } catch {
       // External attribution is non-blocking for UX.
     }
-  }, [canTrackExternalShare, externalShareContentId, externalShareContentType]);
+  }, [canTrackExternalShare, externalShareContentId, externalShareContentType, target]);
 
   const externalActions = useMemo(() => {
     if (!externalReady) return [];
@@ -517,15 +550,37 @@ export default function ShareSheetModal({
 
     setSharingFriendId(friendId);
     try {
-      await axios.post("/rora/main/feed/share", {
-        friendId,
-        contentId: internalShare.contentId,
-        contentType: internalShare.contentType || target?.type || "post",
-        contentPreview: internalShare.contentPreview || null,
-        navTarget: internalShare.navTarget || null,
-      });
+      if (internalShare.mode === "verse-invite") {
+        // A DIRECTED INVITE, not a DM'd link. `/rora/main/feed/share` delivers a
+        // content card into a thread and requires a friendship; an invite is
+        // neither content nor conditional on being friends, and it has to be
+        // revocable and countable. `POST /verses/:id/invites` with a recipient
+        // mints the token AND emits the `verse_invite_received` inbox event that
+        // MainShell already routes to `/join/<token>` — so the recipient lands
+        // in the same deep link an external link would have taken them through.
+        const response = await axios.post(`/verses/${encodeURIComponent(String(internalShare.verseId))}/invites`, {
+          recipient_user_id: friendId,
+          expires_in_days: Number(internalShare.expiresInDays) || 7,
+        });
+        // The endpoint always mints a usable token; it reports separately
+        // whether the inbox event landed. Saying "sent" when it did not is the
+        // failure the receipt exists to prevent.
+        if (response?.data?.inbox_emitted === true) {
+          toast.success("Invite sent in Rora.");
+        } else {
+          toast.success("Invite created — they're already a member, so nothing was sent.");
+        }
+      } else {
+        await axios.post("/rora/main/feed/share", {
+          friendId,
+          contentId: internalShare.contentId,
+          contentType: internalShare.contentType || target?.type || "post",
+          contentPreview: internalShare.contentPreview || null,
+          navTarget: internalShare.navTarget || null,
+        });
+        toast.success("Sent in Rora.");
+      }
       target?.onInternalShareSuccess?.({ friendId });
-      toast.success("Sent in Rora.");
       setPendingBoardShareFriend(null);
       onClose?.();
     } catch (error) {
@@ -629,6 +684,25 @@ export default function ShareSheetModal({
     </div>
   ) : (
     <>
+      {/* The link, VISIBLE, for an invite only.
+          Everywhere else this lane is copy-button-only and that is right: a
+          post's canonical URL is a long opaque `/s/...` string nobody reads. An
+          invite is the opposite — it is the whole payload, people want to see
+          which Verse it points at before they send it, and a clipboard write
+          can be refused by the browser with nothing to fall back on. This is
+          the same readonly field the Command Panel's own invite receipt
+          already shows. */}
+      {isVerseInviteShare && externalReady ? (
+        <input
+          className="main-share-sheet-link-field"
+          data-role="share-invite-link"
+          readOnly
+          value={canonicalUrl}
+          aria-label="Invite link"
+          onFocus={(event) => event.target.select()}
+        />
+      ) : null}
+
       <button
         type="button"
         className="main-share-sheet-copy-btn"
@@ -636,7 +710,7 @@ export default function ShareSheetModal({
         disabled={!externalReady}
       >
         <Copy size={16} />
-        <span>Copy Link</span>
+        <span>{isVerseInviteShare ? "Copy invite link" : "Copy Link"}</span>
       </button>
 
       <div className="main-share-sheet-action-grid">
@@ -822,7 +896,32 @@ export default function ShareSheetModal({
         ) : (
           <div className="main-share-sheet-generic-panel">
             <div className="main-share-sheet-generic-preview">
-              {isTrackerShare ? (
+              {isVerseInviteShare ? (
+                <article className="main-share-sheet-invite-preview">
+                  <span className="main-share-sheet-invite-kicker">Verse invite</span>
+                  <strong className="main-share-sheet-invite-name">
+                    {invitePreview?.verseName || shareTitle}
+                  </strong>
+                  <p className="main-share-sheet-invite-copy">{shareDescription}</p>
+                  <div className="main-share-sheet-invite-facts">
+                    {/* `null` and `0` are different answers. A Verse with no
+                        members yet says so; a Verse whose count did not load
+                        says nothing at all rather than claiming zero. */}
+                    {invitePreview?.memberCount != null ? (
+                      <span>
+                        <Users size={13} aria-hidden="true" />
+                        {invitePreview.memberCount} {invitePreview.memberCount === 1 ? "person" : "people"} here
+                      </span>
+                    ) : null}
+                    {invitePreview?.expiresInDays ? (
+                      <span>
+                        <Clock size={13} aria-hidden="true" />
+                        Expires in {invitePreview.expiresInDays} day{invitePreview.expiresInDays === 1 ? "" : "s"}
+                      </span>
+                    ) : null}
+                  </div>
+                </article>
+              ) : isTrackerShare ? (
                 /* Foundation preview — the dedicated tracker-share UI pass can
                    restyle this freely; the data contract (label/status/chips/
                    accent/owner) is what's load-bearing. */
@@ -965,16 +1064,24 @@ export default function ShareSheetModal({
             <div className="main-share-sheet-generic-body">
               <section className="main-share-sheet-generic-lane">
                 <div className="main-share-sheet-generic-lane-head">
-                  <h4>Share outside Rora</h4>
-                  <p>Use the public link or desktop actions without leaving the clean share flow.</p>
+                  <h4>{isVerseInviteShare ? "Invite outside Rora" : "Share outside Rora"}</h4>
+                  <p>
+                    {isVerseInviteShare
+                      ? "Copy the invite link or send it anywhere. Whoever opens it lands on this Verse — signing up or logging in first if they need to."
+                      : "Use the public link or desktop actions without leaving the clean share flow."}
+                  </p>
                 </div>
                 {externalSectionContent}
               </section>
 
               <section className="main-share-sheet-generic-lane">
                 <div className="main-share-sheet-generic-lane-head">
-                  <h4>Send in Rora</h4>
-                  <p>Keep direct sends inside Rora and separate from the public link flow.</p>
+                  <h4>{isVerseInviteShare ? "Invite someone on Rora" : "Send in Rora"}</h4>
+                  <p>
+                    {isVerseInviteShare
+                      ? "Each person gets their own invite, delivered to their Rora inbox."
+                      : "Keep direct sends inside Rora and separate from the public link flow."}
+                  </p>
                 </div>
                 {internalSectionContent}
               </section>

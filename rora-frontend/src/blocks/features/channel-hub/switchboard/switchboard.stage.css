@@ -115,16 +115,29 @@
 .sbw-composer { display: flex; flex-direction: column; gap: 8px; }
 .sbw-composer-row { display: flex; align-items: center; gap: 8px; }
 .sbw-composer-field { position: relative; flex: 1 1 auto; min-width: 0; }
+/* The field's edge is a HAIRLINE, not a highlight. A strong border here read as
+ * a permanently-focused control — the accent every design preset binds to
+ * `--sbw-line-strong` made the composer the loudest object on the stage, louder
+ * than the conversation above it. 10% of the interface ink states the edge and
+ * nothing more; `color-mix` keeps it derived from the preset's own ink, so it
+ * stays correct in both polarities instead of being a hardcoded white wash.
+ * Focus is still stated — by `:focus-within` below, which is when a highlight
+ * actually means something. */
 .sbw-composer-input {
   display: block;
   box-sizing: border-box;
   width: 100%;
   min-height: 56px; max-height: 160px; resize: none;
-  padding: 15px 18px 15px 102px;
+  /* Right padding clears the send control that now sits inside the field. */
+  padding: 15px 60px 15px 102px;
   border-radius: 16px;
-  border: 1px solid var(--sbw-line-strong);
+  border: 1px solid color-mix(in srgb, var(--sbw-text) 10%, transparent);
   background: var(--sbw-panel); color: var(--sbw-text);
   font-family: var(--sbw-font-ui); font-size: 13.5px; line-height: 1.5;
+}
+.sbw-composer-input:focus-visible {
+  outline: none;
+  border-color: color-mix(in srgb, var(--sbw-ember) 55%, transparent);
 }
 .sbw-composer-tools {
   position: absolute;
@@ -138,22 +151,61 @@
 }
 .sbw-composer-input::placeholder { color: var(--sbw-text-faint); }
 .sbw-composer-input:disabled { background: var(--sbw-sunken); color: var(--sbw-text-faint); cursor: not-allowed; }
-.sbw-composer-attach-btn, .sbw-composer-gif-btn, .sbw-composer-send {
+/* ── the composer's three round controls ───────────────────────────────────
+ * Every selector here is qualified by `.sbw-composer-field` ON PURPOSE, and it
+ * is not decoration. The alternative Channel Hub layouts reset their buttons
+ * with `.chx :where(button) { width: auto; background: none; … }` — a ZERO-
+ * specificity `:where()` inside one class, so the whole rule weighs the same as
+ * a bare `.sbw-composer-send`. That reset's own stylesheet loads after this one,
+ * so on a tie it won, and inside `.chx-rail` / `.chx-map` these controls lost
+ * their width and their fill: the send "button" rendered as a bare arrow with no
+ * disc at all, and the attach/GIF buttons collapsed to their icons. Two classes
+ * clear the reset in every host without weakening it for the layouts' own rules,
+ * which is what it was written to protect. */
+.sbw-composer-field .sbw-composer-attach-btn,
+.sbw-composer-field .sbw-composer-gif-btn,
+.sbw-composer-field .sbw-composer-send {
   flex: 0 0 auto;
   display: flex; align-items: center; justify-content: center;
   border-radius: 50%; border: 1px solid var(--sbw-line-strong);
   background: var(--sbw-elevated); color: var(--sbw-text-dim); cursor: pointer;
 }
-.sbw-composer-attach-btn, .sbw-composer-gif-btn { width: 34px; height: 34px; }
-.sbw-composer-send { width: 46px; height: 46px; }
-.sbw-composer-send { background: var(--sbw-ember-wash); border-color: var(--sbw-ember-dim); color: var(--sbw-ember); }
-.sbw-composer-attach-btn:hover:not(:disabled), .sbw-composer-gif-btn:hover:not(:disabled) {
+.sbw-composer-field .sbw-composer-attach-btn,
+.sbw-composer-field .sbw-composer-gif-btn { width: 34px; height: 34px; }
+/* Send sits INSIDE the field, centred on its own vertical axis and pinned to the
+ * inline end — a filled accent disc, so it reads as a circle at a glance rather
+ * than as a bare glyph the way a wash-on-wash fill did under the mint presets. */
+.sbw-composer-field .sbw-composer-send {
+  position: absolute;
+  inset-inline-end: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px; height: 38px;
+  background: var(--sbw-ember);
+  border-color: transparent;
+  color: var(--sbw-bg);
+}
+.sbw-composer-field .sbw-composer-send:hover:not(:disabled) { filter: brightness(1.08); }
+.sbw-composer-field .sbw-composer-attach-btn:hover:not(:disabled),
+.sbw-composer-field .sbw-composer-gif-btn:hover:not(:disabled) {
   color: var(--sbw-text);
   border-color: var(--sbw-line-strong);
 }
-.sbw-composer-send:disabled, .sbw-composer-attach-btn:disabled, .sbw-composer-gif-btn:disabled {
+.sbw-composer-field .sbw-composer-send:disabled,
+.sbw-composer-field .sbw-composer-attach-btn:disabled,
+.sbw-composer-field .sbw-composer-gif-btn:disabled {
   opacity: 0.45; cursor: not-allowed; color: var(--sbw-text-faint);
   background: var(--sbw-sunken); border-color: var(--sbw-line);
+}
+/* An unavailable Send is still a DISC. Dimming the accent to the sunken fill
+ * left a bare glyph floating in the field — the control lost its shape at
+ * exactly the moment a reader is asking what shape it is. A muted fill and a
+ * hairline ring keep it legible as a button while stating that it is inert;
+ * the accent, which is what says "this will send", is what goes away. */
+.sbw-composer-field .sbw-composer-send:disabled {
+  opacity: 1;
+  background: color-mix(in srgb, var(--sbw-text) 7%, transparent);
+  border-color: color-mix(in srgb, var(--sbw-text) 13%, transparent);
 }
 .sbw-composer-note { margin: 0; font-size: 11.5px; color: var(--sbw-text-mute); }
 

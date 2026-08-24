@@ -33,6 +33,12 @@ export function ChannelHubDomainIdentity({
   placement = "edge",
   onIntent,
   children = null,
+  // A control that belongs BESIDE the title rather than under it. It is a
+  // sibling of the titles, not a wrapper around them, because `ground` lays the
+  // identity out as a row of exactly those two children — nesting the titles to
+  // introduce this slot would collapse that row. Absent by default, so a
+  // placement that does not use it keeps the DOM it already had.
+  aside = null,
 }) {
   const active = presenceActiveCount(presence);
   return (
@@ -44,6 +50,7 @@ export function ChannelHubDomainIdentity({
           <p className="chx-identity-descriptor" title={domain.descriptor}>{domain.descriptor}</p>
         )}
       </div>
+      {aside ? <div className="chx-identity-aside">{aside}</div> : null}
       <div className="chx-identity-actions">
         {active > 0 && (
           <span className="chx-identity-presence chx-here" title={`${active} here now`}>

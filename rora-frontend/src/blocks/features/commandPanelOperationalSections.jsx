@@ -114,6 +114,16 @@ function setupTasks(rawPayload, verseManifest) {
 }
 
 function commandForSetupTask(task, commandsByIntent, commandsById) {
+  // A DECLARED id beats a matched intent, and this ordering is the fix rather
+  // than a preference. `OPEN_COMMAND_PANEL` is carried by eleven rows in a
+  // Channel Hub; a Map keyed on intent keeps whichever of them it saw last, so
+  // "Add a channel of your own" resolved to whatever row happened to be built
+  // after it. A step that names its own row cannot be resolved to a different
+  // one. A task compiled before the field existed carries no id and falls
+  // through to the intent match exactly as it did before.
+  const declared = task?.commandId ? commandsById.get(task.commandId) : null;
+  if (declared) return declared;
+
   const direct = commandsByIntent.get(task?.intent);
   if (direct) return direct;
 
@@ -127,11 +137,28 @@ function commandForSetupTask(task, commandsByIntent, commandsById) {
   return null;
 }
 
+/**
+ * Which steps are finished, from BOTH answers the Verse has.
+ *
+ * `setup_tasks` is a record of clicks. `setup_progress` is the server's reading
+ * of what the Verse actually contains — added because a click record alone
+ * calls a step undone forever if the owner did the work without using the row
+ * that marks it, which is most of the time. Neither is folded into the other:
+ * the panel is not allowed to know what a step MEANS, only whether some
+ * authority said it was done.
+ *
+ * A key present in `setup_progress` with `done: false` still counts as done if
+ * the click record says so — an observer exists to catch work the record
+ * missed, never to un-finish something the owner already ticked.
+ */
 function completedTaskKeys(recipeState) {
   const keys = new Set();
   for (const row of Array.isArray(recipeState?.setup_tasks) ? recipeState.setup_tasks : []) {
     const key = row?.task_key || row?.taskKey || row?.key;
     if (key && (row?.completed_at != null || row?.completedAt != null || row?.done === true)) keys.add(key);
+  }
+  for (const row of Array.isArray(recipeState?.setup_progress) ? recipeState.setup_progress : []) {
+    if (row?.key && row?.done === true) keys.add(row.key);
   }
   return keys;
 }
@@ -193,8 +220,22 @@ export function CommandPanelSetupSection({
                     <strong>{task.label || task.title || task.key}</strong>
                     {task.hint && <small>{task.hint}</small>}
                   </span>
+                  {/* The step's own destination, and it honours the command's
+                      own enabled state. Offering "Open" on a row whose command
+                      cannot run (`Pick a channel first`) spends a click to
+                      learn something the row already knows — the reason moves
+                      into the title so the operator reads it before clicking. */}
                   {!isDone && taskCommand && (
-                    <button type="button" onClick={() => { void onRunCommand?.(taskCommand); }}>Open</button>
+                    <button
+                      type="button"
+                      data-role="command-panel-setup-open"
+                      data-command-id={taskCommand.id}
+                      disabled={taskCommand.enabled === false}
+                      title={taskCommand.disabledReason || taskCommand.description || taskCommand.label}
+                      onClick={() => { void onRunCommand?.(taskCommand); }}
+                    >
+                      Open
+                    </button>
                   )}
                 </li>
               );

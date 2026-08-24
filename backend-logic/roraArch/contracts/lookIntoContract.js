@@ -22,6 +22,8 @@
  * @property {string} [enterVerseUrl]         - Canonical URL for "Enter Verse" deep link
  * @property {CapabilityFlags} [capabilities] - What actions the user can take
  * @property {ThreadSummary[]} [threads]      - Per-thread summaries (enriched mode)
+ * @property {CommunicationModel} [communicationModel] - Recipe-native medium descriptor
+ * @property {CommunicationTarget[]} [targets] - Participated reply targets for that medium
  */
 
 /**
@@ -36,8 +38,8 @@
 /**
  * @typedef {Object} NavigationTarget
  * @property {string} verseKey                - Target verse
- * @property {string} surface                 - "messaging"
- * @property {Object} [params]                - { threadId } if specific thread
+ * @property {string} surface                 - "messaging" | "channel" | "discussion"
+ * @property {Object} [params]                - Native target coordinates
  */
 
 /**
@@ -50,7 +52,7 @@
 
 /**
  * @typedef {Object} ThreadSummary
- * @property {number} threadId
+ * @property {string} threadId
  * @property {string|null} title
  * @property {boolean} isGroup
  * @property {PartyIdentity[]} otherParties   - Other participants
@@ -124,7 +126,18 @@ export function buildLookIntoSummary({
   recipeKey = null,
   recipeInstanceId = null,
   navTarget = null,
+  communicationModel = null,
+  targets = null,
 }) {
+  const firstTarget = Array.isArray(targets) ? targets[0] : null;
+  const communicationSurface = communicationModel?.medium === "channel"
+    ? "channel"
+    : (communicationModel?.medium === "work_discussion" ? "discussion" : "messaging");
+  const navigationParams = communicationSurface === "channel"
+    ? { roomId: firstTarget?.roomId || null, channelId: firstTarget?.channelId || null }
+    : (communicationSurface === "discussion"
+      ? { workId: firstTarget?.workId || null }
+      : (lastMessage?.threadId ? { threadId: lastMessage.threadId } : {}));
   return {
     verseKey,
     verseName,
@@ -145,8 +158,8 @@ export function buildLookIntoSummary({
       : null,
     navTarget: {
       verseKey,
-      surface: "messaging",
-      params: lastMessage?.threadId ? { threadId: lastMessage.threadId } : {},
+      surface: communicationSurface,
+      params: Object.fromEntries(Object.entries(navigationParams).filter(([, value]) => value != null)),
     },
     hasUnread: unreadCount > 0,
     lastActivityAt: lastActivityAt || lastMessage?.sentAt || null,
@@ -159,6 +172,10 @@ export function buildLookIntoSummary({
     recipeKey: recipeKey || null,
     recipeInstanceId: recipeInstanceId || null,
     instanceNavTarget: navTarget || null,
+    communicationModel: communicationModel && typeof communicationModel === "object"
+      ? { ...communicationModel }
+      : null,
+    targets: Array.isArray(targets) ? targets : [],
   };
 }
 

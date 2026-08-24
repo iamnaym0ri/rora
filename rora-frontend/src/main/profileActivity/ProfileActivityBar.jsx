@@ -8,6 +8,7 @@ import useConnectorActivity from "./hooks/useConnectorActivity.js";
 import useFriendsActivity from "./hooks/useFriendsActivity.js";
 import useProfileActivityRealtime from "./hooks/useProfileActivityRealtime.js";
 import { SELF_VERSE_TEMPLATE_KEY } from "../utils/verseInstanceRef.js";
+import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
 
 const EMPTY_ACTIVITY = Object.freeze({});
 
@@ -75,16 +76,14 @@ export default function ProfileActivityBar({
   profile,
   viewerRelation,
   metaMap,
-  onProfileRetry,
   connectionsBackground,
-  onPostNavigate,
   isPhone = false,
 }) {
   const navigate = useNavigate();
   const isSelf = String(viewerRelation || "").toLowerCase() === "self";
   const profileUserId = useMemo(
     () => resolveProfileUserId(profile),
-    [profile?.core?.userId, profile?.core?.id, profile?.userId]
+    [profile]
   );
   const baseActivity = profile?.activity || EMPTY_ACTIVITY;
   const [activityOverrides, setActivityOverrides] = useState({});
@@ -106,7 +105,8 @@ export default function ProfileActivityBar({
     [activityOverrides, baseActivity]
   );
   const hasFriends = Number(
-    profile?.friends?.totalCount
+    activity?.friendsActivity?.totalFriendCount
+    ?? profile?.friends?.totalCount
     ?? (Array.isArray(profile?.friends?.friends) ? profile.friends.friends.length : 0)
   ) > 0;
 
@@ -120,20 +120,34 @@ export default function ProfileActivityBar({
     isSelf,
   });
 
-  const refreshVerseActivity = useCallback(async () => {
-    if (!isSelf || !profileUserId) return;
+  const refreshProfileActivity = useCallback(async () => {
+    if (!profileUserId) return;
     try {
       const res = await axios.get(`/rora/main/profile/${profileUserId}/activity`);
       const freshVerse = res?.data?.activity?.verseActivity;
-      if (!freshVerse || typeof freshVerse !== "object" || Array.isArray(freshVerse)) return;
-      setActivityOverrides((prev) => ({
-        ...(prev || {}),
-        verseActivity: freshVerse,
-      }));
+      const freshFriends = res?.data?.activity?.friendsActivity;
+      setActivityOverrides((prev) => {
+        const next = { ...(prev || {}) };
+        if (freshVerse && typeof freshVerse === "object" && !Array.isArray(freshVerse)) {
+          next.verseActivity = freshVerse;
+        }
+        if (freshFriends && typeof freshFriends === "object" && !Array.isArray(freshFriends)) {
+          next.friendsActivity = freshFriends;
+        }
+        return next;
+      });
     } catch {
       // Keep current activity snapshot on failure.
     }
-  }, [isSelf, profileUserId]);
+  }, [profileUserId]);
+
+  useEffect(() => {
+    if (!profileUserId) return undefined;
+    const timer = window.setInterval(() => {
+      void refreshProfileActivity();
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  }, [profileUserId, refreshProfileActivity]);
 
   const onVerseInsert = useCallback(() => {
     if (!isSelf || !profileUserId) return;
@@ -142,9 +156,9 @@ export default function ProfileActivityBar({
     }
     verseRefreshTimerRef.current = setTimeout(() => {
       verseRefreshTimerRef.current = null;
-      void refreshVerseActivity();
+      void refreshProfileActivity();
     }, 400);
-  }, [isSelf, profileUserId, refreshVerseActivity]);
+  }, [isSelf, profileUserId, refreshProfileActivity]);
 
   useProfileActivityRealtime({
     isSelf,
@@ -183,6 +197,12 @@ export default function ProfileActivityBar({
     navigate(`/verse/${encodeURIComponent(key)}`);
   }, [navigate]);
 
+  const navigateToVersePreview = useCallback((instance = null) => {
+    const slug = String(instance?.slug || "").trim();
+    if (!slug) return;
+    navigate(buildVersePreviewPath(slug));
+  }, [navigate]);
+
   const verseStatus = useMemo(() => deriveVersePanelStatus(activity), [activity]);
   const connectorStatus = useMemo(
     () => deriveConnectorPanelStatus(connector.rows, isSelf),
@@ -209,7 +229,11 @@ export default function ProfileActivityBar({
     setActivePanelIndex((prev) => (prev === index ? prev : index));
   }, []);
 
-  const verseCard = <VerseActivityCard activity={activity} metaMap={metaMap} />;
+  const hasVerseActivity = !!asActivityObject(activity?.verseActivity);
+  const hasFriendsActivity = !!asActivityObject(activity?.friendsActivity);
+  const verseCard = hasVerseActivity ? (
+    <VerseActivityCard activity={activity} metaMap={metaMap} onVerseNavigate={navigateToVerse} />
+  ) : null;
 
   const connectorCard = (
     <ConnectorActivityCard
@@ -228,24 +252,23 @@ export default function ProfileActivityBar({
     />
   );
 
-  const friendsCard = isSelf ? (
+  const friendsCard = hasFriendsActivity ? (
     <FriendsActivityCard
       rows={friends.rows}
       loading={friends.loading}
       error={friends.error}
       hasFriends={hasFriends}
-      onRetry={onProfileRetry}
+      onRetry={refreshProfileActivity}
       onVerseNavigate={navigateToVerse}
-      onPostNavigate={onPostNavigate}
+      onVersePreviewNavigate={navigateToVersePreview}
     />
   ) : null;
 
   if (isPhone) {
-    const panels = [
-      { key: "verse", label: "Verse", ...verseStatus, node: verseCard },
-      { key: "connections", label: "Connections", ...connectorStatus, node: connectorCard },
-    ];
-    if (isSelf) {
+    const panels = [];
+    if (verseCard) panels.push({ key: "verse", label: "Verse", ...verseStatus, node: verseCard });
+    panels.push({ key: "connections", label: "Connections", ...connectorStatus, node: connectorCard });
+    if (friendsCard) {
       panels.push({ key: "friends", label: "Friends", ...friendsStatus, node: friendsCard });
     }
     const safeActiveIndex = Math.min(activePanelIndex, panels.length - 1);

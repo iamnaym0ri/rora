@@ -18,6 +18,7 @@ import SettingsToggle from "./components/SettingsToggle.jsx";
 import SettingsEmailInput from "./components/SettingsEmailInput.jsx";
 import SettingsUsernameInput from "./components/SettingsUsernameInput.jsx";
 import SettingsVerseMultiSelect from "./components/SettingsVerseMultiSelect.jsx";
+import SettingsUserAllowlist from "./components/SettingsUserAllowlist.jsx";
 import useMainSettings from "./hooks/useMainSettings.js";
 import LoadingState from "../../components/LoadingState.jsx";
 import {
@@ -461,6 +462,18 @@ export default function SettingsPage() {
       );
     }
 
+    if (field.control === "userAllowlist") {
+      return (
+        <SettingsUserAllowlist
+          values={Array.isArray(value) ? value : []}
+          disabled={disabled || field.readOnly}
+          currentUserId={user?.id}
+          maxItems={field.maxItems || 50}
+          onChange={(next) => setFieldValue(section.key, field.key, next)}
+        />
+      );
+    }
+
     return (
       <SettingsTextInput
         value={value ?? ""}
@@ -469,7 +482,7 @@ export default function SettingsPage() {
         onChange={(next) => setFieldValue(section.key, field.key, next)}
       />
     );
-  }, [saving, setFieldValue, verseOptions, handleAccountSnapshotRefresh]);
+  }, [saving, setFieldValue, verseOptions, handleAccountSnapshotRefresh, user?.id]);
 
   useEffect(() => {
     setBackerAdsDisabled(Boolean(user?.backerAdsDisabled));
@@ -622,6 +635,10 @@ export default function SettingsPage() {
               innerRef={(node) => registerSectionRef(section.key, node)}
             >
               {section.fields.map((field) => {
+                if (field.visibleWhen) {
+                  const controllingValue = draftSettings?.[section.key]?.[field.visibleWhen.key];
+                  if (controllingValue !== field.visibleWhen.equals) return null;
+                }
                 const keyPath = `${section.key}.${field.key}`;
                 const value = draftSettings?.[section.key]?.[field.key];
                 const fieldError = errorByKeyPath.get(keyPath) || "";

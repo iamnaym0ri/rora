@@ -455,10 +455,15 @@
   .sbw-ctx-more-btn { min-height: var(--sbw-touch-min); }
   .sbw-ctx-retry { min-height: 38px; }
 
-  /* Composer: the send button already clears the floor. The two in-field tools
-     cannot: the field's 102px lead inset is tuned to their painted size, and
-     growing them would either crush the placeholder measure at 320 or push the
-     tools out of the field. They keep their look and gain the hit area. */
+  /* Composer: Send moved INSIDE the field and shrank to 38px to sit there, so it
+     no longer clears the floor on its own — it is grown here, and the field's
+     trailing inset grows with it so the two never overlap. The two in-field
+     tools still cannot grow: the field's 102px lead inset is tuned to their
+     painted size, and growing them would either crush the placeholder measure at
+     320 or push the tools out of the field. They keep their look and gain the
+     hit area instead. */
+  .sbw-composer-field .sbw-composer-send { width: 44px; height: 44px; }
+  .sbw-composer-input { padding-right: 67px; }
   .sbw-composer-attach-btn,
   .sbw-composer-gif-btn {
     position: relative;

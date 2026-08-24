@@ -16,6 +16,7 @@ import {
   resolveVerseActor,
 } from "../verseAuthority.js";
 import { isLegacyChannelHubDesignRetired } from "../../main/utils/channelHubDesignAuthority.js";
+import { buildInvitePeopleCommand } from "./inviteCommands.js";
 
 function lower(value) {
   return String(value || "").trim().toLowerCase();
@@ -117,6 +118,10 @@ export function buildCommands(ctx) {
     priority: 30,
     telemetryKey: "command.channel_hub.invite",
   });
+  // The send half of the same decision. `comms:invite` mints a link to paste
+  // somewhere else; this opens Rora's own share sheet so the owner can reach
+  // someone inside the platform without leaving the Verse.
+  out.push(buildInvitePeopleCommand({ isOwner, recipeKey: "channel_hub" }));
 
   // Communication — request access when relevant.
   const activeChannelId = activeChannel?.id ?? routeState?.activeChannelId ?? null;
@@ -313,14 +318,23 @@ export function buildCommands(ctx) {
     });
   }
 
-  // Setup.
+  // Setup. The row now leaves the panel instead of re-entering it.
+  //
+  // It used to be `OPEN_COMMAND_PANEL{ initialSection: "setup" }`, which is a
+  // no-op from inside the Setup section the row is listed in: the operator
+  // clicked "Open setup checklist" and the panel showed them the section they
+  // were already reading. `OPEN_OWNER_SETUP` clears the overlay and reveals the
+  // Verse's own floating checklist — the same destination the Showcase row has
+  // always had — and it VERIFIES the reveal in the DOM, so a Verse with nothing
+  // left to set up reports `unavailable` rather than closing onto nothing.
   out.push({
     id:       "setup:open-checklist",
     label:    "Open setup checklist",
+    description: "Closes the panel and opens the checklist on the Verse.",
     group:    GROUP_KEYS.SETUP,
     keywords: ["setup", "onboarding", "checklist", "tasks"],
-    intent:   "OPEN_COMMAND_PANEL",
-    payload:  { initialSection: "setup" },
+    intent:   "OPEN_OWNER_SETUP",
+    payload:  {},
     enabled:  isOwner,
     requiredRole: "owner",
     requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,

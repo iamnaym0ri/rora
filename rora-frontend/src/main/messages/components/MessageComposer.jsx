@@ -25,6 +25,7 @@ export default function MessageComposer({
   onToggleGifPicker,
   attachmentsNotice,
   gifStatusMessage,
+  placeholder = "",
 }) {
   return (
     <footer className="main-chat-compose">
@@ -108,7 +109,7 @@ export default function MessageComposer({
           rows={1}
           wrap="off"
           className="main-chat-compose-textarea"
-          placeholder={composerCanReply ? "start yapping" : "Replying disabled for this verse"}
+          placeholder={composerCanReply ? (placeholder || "start yapping") : "Replying disabled for this verse"}
           disabled={!composerCanReply || activeSending}
           onKeyDown={onKeyDown}
         />

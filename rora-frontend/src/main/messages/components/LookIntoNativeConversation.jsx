@@ -1,0 +1,146 @@
+import { BookOpen, FileText, GalleryHorizontal, Hash, MessageCircle } from "lucide-react";
+import { formatShortDate } from "../../utils/verseVisuals.js";
+import { dateKeyFromIso, formatDateHeading } from "../lib/cursorUtils.js";
+import { isImageMime, isImageUrl, messageMedia } from "../lib/messageNormalize.js";
+
+function isGif(item) {
+  return String(item?.type || "").toLowerCase() === "gif";
+}
+
+function NativeSurfaceHeader({ target }) {
+  if (target?.surfaceKind === "channel") {
+    return (
+      <section className="main-native-conversation-context is-channel">
+        <span className="main-native-context-icon"><Hash size={19} /></span>
+        <div>
+          <span className="main-native-context-kicker">{target.roomName || "Channel Hub"}</span>
+          <h4># {target.title || "Channel"}</h4>
+          {target.subtitle ? <p>{target.subtitle}</p> : null}
+        </div>
+      </section>
+    );
+  }
+
+  const reader = target?.recipeKey === "reader";
+  const detail = target?.native || {};
+  return (
+    <section className={`main-native-conversation-context ${reader ? "is-reader" : "is-showcase"}`}>
+      <span className="main-native-context-icon">
+        {reader ? <BookOpen size={19} /> : <GalleryHorizontal size={19} />}
+      </span>
+      <div>
+        <span className="main-native-context-kicker">
+          {reader ? (detail.topic || detail.sourceLabel || "Reader work") : ([detail.medium, detail.year].filter(Boolean).join(" · ") || "Showcase work")}
+        </span>
+        <h4>{target.title || "Untitled work"}</h4>
+        {(reader ? detail.excerpt : detail.statement) ? (
+          <p>{reader ? detail.excerpt : detail.statement}</p>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+function NativeMedia({ message, onOpenImage }) {
+  const media = messageMedia(message, "lookInto");
+  if (!media.length) return null;
+  return (
+    <div className="main-chat-media">
+      {media.map((item, index) => {
+        const key = `${message.id || message.messageId}-native-${index}`;
+        const imageLike = isGif(item) || isImageMime(item?.type) || isImageUrl(item?.url);
+        if (imageLike && item?.url) {
+          return (
+            <button
+              key={key}
+              type="button"
+              className="main-chat-attachment-link is-image"
+              onClick={() => onOpenImage?.(item)}
+            >
+              <img src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
+            </button>
+          );
+        }
+        if (item?.url) {
+          return (
+            <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" className="main-chat-attachment-link is-file">
+              <FileText size={14} />
+              <span>{item?.name || "attachment"}</span>
+            </a>
+          );
+        }
+        return null;
+      })}
+    </div>
+  );
+}
+
+export default function LookIntoNativeConversation({
+  target,
+  messages = [],
+  selfSubaccountId,
+  selfAvatar = "",
+  onReply,
+  onOpenImage,
+  renderText,
+}) {
+  const discussion = target?.surfaceKind === "work_discussion";
+  let previousDateKey = "";
+
+  return (
+    <div
+      className={`main-native-conversation is-${target?.surfaceKind || "unknown"} is-${target?.recipeKey || "recipe"}`}
+      style={{ "--look-accent": target?.accentColor || "#8ea0b9" }}
+    >
+      <NativeSurfaceHeader target={target} />
+      <div className="main-native-conversation-stream" aria-label={discussion ? "Work discussion" : "Channel messages"}>
+        {messages.length === 0 ? (
+          <div className="main-native-conversation-empty">
+            <MessageCircle size={19} />
+            <p>{discussion ? "No discussion replies yet." : "No channel messages yet."}</p>
+          </div>
+        ) : messages.map((message) => {
+          const id = message.id || message.messageId;
+          const mine = String(message.senderSubaccountId) === String(selfSubaccountId);
+          const name = mine ? "You" : (message.senderDisplayName || "Unknown");
+          const avatar = message.senderPfp || (mine ? selfAvatar : "");
+          const media = messageMedia(message, "lookInto");
+          const hideBody = String(message.text || "").trim() === "[attachment]" && media.length > 0;
+          const dateKey = dateKeyFromIso(message.createdAt);
+          const showDate = !!dateKey && dateKey !== previousDateKey;
+          if (showDate) previousDateKey = dateKey;
+          return (
+            <div key={`native-${id}`} className="main-native-message-wrap">
+              {showDate ? (
+                <div className="main-chat-date-separator"><span>{formatDateHeading(message.createdAt)}</span></div>
+              ) : null}
+              <article
+                className={`main-native-message${mine ? " is-self" : ""}${discussion && Number(message.depth || 0) > 0 ? " is-discussion-reply" : ""}`}
+              >
+                {avatar ? (
+                  <img src={avatar} alt={name} className="main-chat-row-avatar" referrerPolicy="no-referrer" />
+                ) : (
+                  <span className="main-chat-row-avatar is-fallback">{String(name.charAt(0) || "U").toUpperCase()}</span>
+                )}
+                <div className="main-chat-row-body">
+                  <div className="main-chat-row-meta">
+                    <span className="main-chat-row-name">{name}</span>
+                    <span className="main-chat-row-time">{message.pending ? "Sending..." : formatShortDate(message.createdAt)}</span>
+                    {target?.capabilities?.canReply !== false ? (
+                      <button type="button" className="main-chat-row-reply" onClick={() => onReply?.(message)}>Reply</button>
+                    ) : null}
+                  </div>
+                  {discussion && Number(message.depth || 0) > 0 ? <span className="main-native-reply-label">Reply</span> : null}
+                  <NativeMedia message={message} onOpenImage={onOpenImage} />
+                  {message.text && !hideBody ? (
+                    <p className="main-chat-text">{renderText ? renderText(message.text) : message.text}</p>
+                  ) : null}
+                </div>
+              </article>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

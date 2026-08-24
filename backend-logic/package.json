@@ -9,6 +9,10 @@
   "scripts": {
     "test": "node tests/confidence.mjs",
     "test:command-panel-phase2": "node tests/commandPanelOperationsIsolation.mjs && node tests/commandPanelOperationsContract.mjs && node tests/commandPanelFreeze.contract.mjs",
+    "test:channel-hub-setup": "node tests/channelHubSetupChecklist.contract.mjs",
+    "test:verse-invite-deeplink": "node tests/verseInviteDeepLink.contract.mjs",
+    "test:overview-membership": "node tests/verseMembershipPayload.contract.mjs",
+    "test:overview-poll": "node tests/overviewPollEfficiency.contract.mjs",
     "test:command-panel-phase3": "node --test tests/commandPanelOperationalTelemetry.test.mjs",
     "test:command-panel-phase4": "node tests/commandPanelPhase4.contract.mjs && node tests/verseResourcesContract.mjs",
     "test:command-panel-phase5a": "node tests/serviceBindingContract.mjs && node tests/serviceBindingOutletPgProof.mjs",

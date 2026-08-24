@@ -420,7 +420,12 @@ test.describe("context placement is semantic in both alternatives", () => {
         await page.locator(".chxm-workbench .chxm-back").click();
         await page.waitForTimeout(300);
       }
-      const floor = layout === "rail" ? page.locator(".chxr-spine-floor") : page.locator(".chxm-tofloor").first();
+      // The rail's Floor control lives in the navigator's identity block wherever
+      // the rail is in the flow (this test runs at 1440), and only falls back to
+      // the spine at the summoned bands where the spine still exists.
+      const floor = layout === "rail"
+        ? page.locator(".chxr-idfloor, .chxr-spine-floor").first()
+        : page.locator(".chxm-tofloor").first();
       await floor.click();
       await page.waitForTimeout(400);
       await expect(page.locator(".sbw-context")).toHaveCount(0);

@@ -1,0 +1,479 @@
+import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
+import * as blockModel from "../models/blockModel.js";
+import { getAllVerseMetadata } from "../contracts/verseMetadataRegistry.js";
+import {
+  resolveHeroFromParts,
+  resolvePaletteFromParts,
+} from "../../verseArch/shared/verseHeroImage.js";
+import {
+  defaultProfileVerseAudience,
+  profileVerseAudiencesForRelation,
+} from "../contracts/profileVerseLibrary.js";
+
+const PROFILE_VERSE_SELECT = `
+  verse_id, slug, template_key, visibility, status, builder_config, is_predefined,
+  publication:profile_verse_publications!inner(audience, follows_verse_visibility, status),
+  compiledName:compiled_payload->>name,
+  recipeKey:compiled_payload->manifest->recipe->>key,
+  defaultSurface:compiled_payload->manifest->runtime->>defaultSurface,
+  heroUi:compiled_payload->routes->feed->features->0->props->ui
+`;
+
+function positiveInt(value) {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+function cleanBuilderConfig(value) {
+  return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+}
+
+function displayName(row) {
+  return String(row?.compiledName || row?.builder_config?.name || row?.slug || "Untitled Verse").trim();
+}
+
+function descriptionOf(row) {
+  const config = cleanBuilderConfig(row?.builder_config);
+  return String(config.description || config.showcase?.description || "").trim() || null;
+}
+
+function publicationOf(row) {
+  const publication = Array.isArray(row?.publication) ? row.publication[0] : row?.publication;
+  return publication && typeof publication === "object" ? publication : null;
+}
+
+function mapCounts(rows = []) {
+  return new Map(rows.map((row) => [Number(row.verse_id), {
+    likeCount: Number(row.like_count || 0),
+    commentCount: Number(row.comment_count || 0),
+    shareCount: Number(row.share_count || 0),
+    memberCount: Number(row.member_count || 0),
+    viewerLiked: row.viewer_liked === true,
+  }]));
+}
+
+async function loadCommentPreviews(verseIds) {
+  if (verseIds.length === 0) return new Map();
+
+  const { data: comments, error } = await supabase
+    .from("profile_verse_comments")
+    .select("id, verse_id, user_id, parent_comment_id, body, created_at")
+    .in("verse_id", verseIds)
+    .is("parent_comment_id", null)
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(Math.min(verseIds.length * 4, 160));
+
+  if (error) {
+    logger.warn({ err: error, context: "profileVerseLibrary.commentPreviews" }, "Profile Verse comment previews unavailable");
+    return new Map();
+  }
+
+  const userIds = [...new Set((comments || []).map((row) => Number(row.user_id)).filter(Boolean))];
+  const [usersResult, profilesResult] = userIds.length > 0
+    ? await Promise.all([
+        supabase.from("rora").select("id, username, name").in("id", userIds),
+        supabase.from("user_profiles").select("user_id, profile_picture").in("user_id", userIds),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const users = new Map((usersResult.data || []).map((row) => [Number(row.id), row]));
+  const pictures = new Map((profilesResult.data || []).map((row) => [Number(row.user_id), row.profile_picture || null]));
+  const previews = new Map();
+
+  for (const row of comments || []) {
+    const verseId = Number(row.verse_id);
+    const current = previews.get(verseId) || [];
+    if (current.length >= 3) continue;
+    const actor = users.get(Number(row.user_id)) || {};
+    current.push({
+      id: Number(row.id),
+      verseId,
+      userId: Number(row.user_id),
+      parentCommentId: row.parent_comment_id == null ? null : Number(row.parent_comment_id),
+      body: row.body,
+      createdAt: row.created_at,
+      username: actor.username || "member",
+      displayName: actor.name || actor.username || "Member",
+      profilePicture: pictures.get(Number(row.user_id)) || null,
+    });
+    previews.set(verseId, current);
+  }
+  return previews;
+}
+
+async function engagementFor(verseIds, viewerUserId) {
+  if (verseIds.length === 0) return new Map();
+  const { data, error } = await supabase.rpc("get_profile_verse_engagement_counts", {
+    p_verse_ids: verseIds,
+    p_viewer_user_id: positiveInt(viewerUserId),
+  });
+  if (error) throw error;
+  return mapCounts(data || []);
+}
+
+/**
+ * Profile publication is independently controllable, while the database guard
+ * guarantees it can only narrow the Verse's canonical visibility.
+ */
+export async function fetchProfileVerseLibrary({
+  ownerUserId,
+  viewerUserId = null,
+  viewerRelation = "outsider",
+  limit = 24,
+  before = null,
+} = {}) {
+  const ownerId = positiveInt(ownerUserId);
+  if (!ownerId) return { items: [], hasMore: false, nextCursor: null, totalCount: 0 };
+
+  const cap = Math.max(1, Math.min(Number(limit) || 24, 80));
+  const allowedAudiences = profileVerseAudiencesForRelation(viewerRelation);
+  let query = supabase
+    .from("verses")
+    .select(PROFILE_VERSE_SELECT)
+    .eq("owner_user_id", ownerId)
+    .eq("status", "active")
+    .eq("is_predefined", false)
+    .eq("publication.status", "published")
+    .order("verse_id", { ascending: false })
+    .limit(cap + 1);
+  let countQuery = supabase
+    .from("verses")
+    .select("verse_id, publication:profile_verse_publications!inner(audience,status)", { count: "exact", head: true })
+    .eq("owner_user_id", ownerId)
+    .eq("status", "active")
+    .eq("is_predefined", false)
+    .eq("publication.status", "published");
+
+  if (allowedAudiences) {
+    query = query.in("publication.audience", allowedAudiences);
+    countQuery = countQuery.in("publication.audience", allowedAudiences);
+  }
+  const beforeId = positiveInt(before);
+  if (beforeId) query = query.lt("verse_id", beforeId);
+
+  const [{ data, error }, { count, error: countError }] = await Promise.all([query, countQuery]);
+  if (error) throw error;
+  if (countError) throw countError;
+
+  const rows = data || [];
+  const hasMore = rows.length > cap;
+  const page = rows.slice(0, cap);
+  if (page.length === 0) {
+    return { items: [], hasMore: false, nextCursor: null, totalCount: Number(count || 0) };
+  }
+  const verseIds = page.map((row) => Number(row.verse_id));
+  const [counts, commentPreviews, metadataByKey] = await Promise.all([
+    engagementFor(verseIds, viewerUserId),
+    loadCommentPreviews(verseIds),
+    getAllVerseMetadata(),
+  ]);
+
+  const items = page.map((row) => {
+    const config = cleanBuilderConfig(row.builder_config);
+    const meta = metadataByKey.get(row.template_key) || null;
+    const hero = resolveHeroFromParts({ builderConfig: config, heroUi: row.heroUi, verseMeta: meta });
+    const verseId = Number(row.verse_id);
+    const publication = publicationOf(row);
+    return {
+      id: verseId,
+      verseId,
+      slug: row.slug,
+      name: displayName(row),
+      tagline: String(config.tagline || config.showcase?.tagline || "").trim() || null,
+      description: descriptionOf(row),
+      templateKey: row.template_key,
+      recipeKey: row.recipeKey || null,
+      defaultSurface: row.defaultSurface || null,
+      visibility: row.visibility,
+      publication: {
+        audience: publication?.audience || defaultProfileVerseAudience(row.visibility),
+        followsVerseVisibility: publication?.follows_verse_visibility !== false,
+        status: publication?.status || "published",
+      },
+      heroImageUrl: hero.heroImageUrl,
+      backgroundImageUrl: hero.backgroundImageUrl,
+      accentColor: hero.accentColor || meta?.accentColor || null,
+      heroPalette: resolvePaletteFromParts({ builderConfig: config, heroUi: row.heroUi }),
+      stats: counts.get(verseId) || {
+        likeCount: 0,
+        commentCount: 0,
+        shareCount: 0,
+        memberCount: 0,
+        viewerLiked: false,
+      },
+      commentPreview: commentPreviews.get(verseId) || [],
+    };
+  });
+
+  return {
+    items,
+    hasMore,
+    nextCursor: hasMore ? items[items.length - 1]?.verseId || null : null,
+    totalCount: Number(count || 0),
+  };
+}
+
+async function loadPublishedProfileVerse(verseId, viewerUserId) {
+  const numericVerseId = positiveInt(verseId);
+  const numericViewerId = positiveInt(viewerUserId);
+  if (!numericVerseId || !numericViewerId) return null;
+
+  const { data: verse, error } = await supabase
+    .from("verses")
+    .select(`
+      verse_id, owner_user_id, slug, visibility, status, is_predefined, builder_config,
+      compiledName:compiled_payload->>name,
+      publication:profile_verse_publications!inner(audience, follows_verse_visibility, status)
+    `)
+    .eq("verse_id", numericVerseId)
+    .eq("publication.status", "published")
+    .maybeSingle();
+  if (error) throw error;
+  if (!verse || verse.status !== "active" || verse.is_predefined === true) return null;
+
+  const ownerId = Number(verse.owner_user_id);
+  const publication = publicationOf(verse);
+  if (!publication || ownerId <= 0) return null;
+  if (ownerId === numericViewerId) return verse;
+  if (await blockModel.isBlocked(ownerId, numericViewerId)) return null;
+  if (publication.audience === "public") return verse;
+  if (publication.audience !== "friends") return null;
+
+  const { data: friendship, error: friendError } = await supabase
+    .from("friends")
+    .select("id")
+    .eq("user_id", ownerId)
+    .eq("friend_id", numericViewerId)
+    .maybeSingle();
+  if (friendError) throw friendError;
+  return friendship ? verse : null;
+}
+
+async function loadAccessibleVerse(verseId, viewerUserId) {
+  const numericVerseId = positiveInt(verseId);
+  const numericViewerId = positiveInt(viewerUserId);
+  if (!numericVerseId || !numericViewerId) return null;
+
+  const { data: verse, error } = await supabase
+    .from("verses")
+    .select("verse_id, owner_user_id, slug, visibility, status, is_predefined, builder_config, compiledName:compiled_payload->>name")
+    .eq("verse_id", numericVerseId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!verse || verse.status !== "active" || verse.is_predefined === true) return null;
+
+  const ownerId = Number(verse.owner_user_id);
+  if (ownerId !== numericViewerId && await blockModel.isBlocked(ownerId, numericViewerId)) return null;
+  if (ownerId === numericViewerId || verse.visibility === "public") return verse;
+
+  const [{ data: friendship }, { data: membership }] = await Promise.all([
+    supabase.from("friends").select("id").eq("user_id", ownerId).eq("friend_id", numericViewerId).maybeSingle(),
+    supabase.from("verse_memberships").select("id").eq("verse_id", numericVerseId).eq("user_id", numericViewerId).eq("status", "active").maybeSingle(),
+  ]);
+  return friendship || membership ? verse : null;
+}
+
+async function hydrateComments(rows = []) {
+  const userIds = [...new Set(rows.map((row) => Number(row.user_id)).filter(Boolean))];
+  const [usersResult, profilesResult] = userIds.length > 0
+    ? await Promise.all([
+        supabase.from("rora").select("id, username, name").in("id", userIds),
+        supabase.from("user_profiles").select("user_id, profile_picture").in("user_id", userIds),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const users = new Map((usersResult.data || []).map((row) => [Number(row.id), row]));
+  const pictures = new Map((profilesResult.data || []).map((row) => [Number(row.user_id), row.profile_picture || null]));
+  return rows.map((row) => {
+    const actor = users.get(Number(row.user_id)) || {};
+    return {
+      id: Number(row.id),
+      verseId: Number(row.verse_id),
+      userId: Number(row.user_id),
+      parentCommentId: row.parent_comment_id == null ? null : Number(row.parent_comment_id),
+      body: row.body,
+      createdAt: row.created_at,
+      username: actor.username || "member",
+      displayName: actor.name || actor.username || "Member",
+      profilePicture: pictures.get(Number(row.user_id)) || null,
+    };
+  });
+}
+
+export async function listComments(req, res) {
+  try {
+    const viewerUserId = req.session.user.id;
+    const verseId = positiveInt(req.params.verseId);
+    const verse = await loadPublishedProfileVerse(verseId, viewerUserId);
+    if (!verse) return res.status(404).json({ error: "Verse not found" });
+
+    const { data, error } = await supabase
+      .from("profile_verse_comments")
+      .select("id, verse_id, user_id, parent_comment_id, body, created_at")
+      .eq("verse_id", verseId)
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
+      .limit(160);
+    if (error) throw error;
+    return res.json({ comments: await hydrateComments(data || []) });
+  } catch (err) {
+    logger.error({ err, context: "profileVerseLibrary.listComments" }, "Failed to load Profile Verse comments");
+    return res.status(500).json({ error: "Failed to load comments" });
+  }
+}
+
+export async function createComment(req, res) {
+  try {
+    const viewerUserId = req.session.user.id;
+    const verseId = positiveInt(req.params.verseId);
+    const verse = await loadPublishedProfileVerse(verseId, viewerUserId);
+    if (!verse) return res.status(404).json({ error: "Verse not found" });
+
+    const body = String(req.body?.body || "").trim();
+    const parentCommentId = positiveInt(req.body?.parentCommentId);
+    if (parentCommentId) {
+      const { data: parent, error: parentError } = await supabase
+        .from("profile_verse_comments")
+        .select("id, verse_id, parent_comment_id")
+        .eq("id", parentCommentId)
+        .maybeSingle();
+      if (parentError) throw parentError;
+      if (!parent || Number(parent.verse_id) !== verseId || parent.parent_comment_id != null) {
+        return res.status(400).json({ error: "Invalid reply target" });
+      }
+    }
+
+    const { data, error } = await supabase
+      .from("profile_verse_comments")
+      .insert({ verse_id: verseId, user_id: viewerUserId, parent_comment_id: parentCommentId, body })
+      .select("id, verse_id, user_id, parent_comment_id, body, created_at")
+      .single();
+    if (error) throw error;
+    const [comment] = await hydrateComments([data]);
+    return res.status(201).json({ comment });
+  } catch (err) {
+    logger.error({ err, context: "profileVerseLibrary.createComment" }, "Failed to create Profile Verse comment");
+    return res.status(500).json({ error: "Failed to add comment" });
+  }
+}
+
+export async function toggleLike(req, res) {
+  try {
+    const viewerUserId = req.session.user.id;
+    const verseId = positiveInt(req.params.verseId);
+    const verse = await loadPublishedProfileVerse(verseId, viewerUserId);
+    if (!verse) return res.status(404).json({ error: "Verse not found" });
+
+    const { data: existing, error: lookupError } = await supabase
+      .from("profile_verse_likes")
+      .select("verse_id")
+      .eq("verse_id", verseId)
+      .eq("user_id", viewerUserId)
+      .maybeSingle();
+    if (lookupError) throw lookupError;
+
+    let liked;
+    if (existing) {
+      const { error } = await supabase.from("profile_verse_likes").delete().eq("verse_id", verseId).eq("user_id", viewerUserId);
+      if (error) throw error;
+      liked = false;
+    } else {
+      const { error } = await supabase.from("profile_verse_likes").insert({ verse_id: verseId, user_id: viewerUserId });
+      if (error) throw error;
+      liked = true;
+    }
+
+    const { count } = await supabase
+      .from("profile_verse_likes")
+      .select("verse_id", { count: "exact", head: true })
+      .eq("verse_id", verseId);
+    return res.json({ liked, likeCount: Number(count || 0) });
+  } catch (err) {
+    logger.error({ err, context: "profileVerseLibrary.toggleLike" }, "Failed to toggle Profile Verse like");
+    return res.status(500).json({ error: "Failed to update like" });
+  }
+}
+
+export async function updatePublication(req, res) {
+  try {
+    const viewerUserId = positiveInt(req.session.user.id);
+    const verseId = positiveInt(req.params.verseId);
+    if (!viewerUserId || !verseId) return res.status(404).json({ error: "Verse not found" });
+
+    const { data: verse, error: verseError } = await supabase
+      .from("verses")
+      .select("verse_id, owner_user_id, visibility, is_predefined")
+      .eq("verse_id", verseId)
+      .maybeSingle();
+    if (verseError) throw verseError;
+    if (!verse || verse.is_predefined === true || Number(verse.owner_user_id) !== viewerUserId) {
+      return res.status(404).json({ error: "Verse not found" });
+    }
+
+    const updates = {};
+    if (req.body.audience !== undefined) {
+      if (req.body.audience === "inherit") {
+        updates.audience = defaultProfileVerseAudience(verse.visibility);
+        updates.follows_verse_visibility = true;
+      } else {
+        updates.audience = req.body.audience;
+        updates.follows_verse_visibility = false;
+      }
+    }
+    if (req.body.status !== undefined) updates.status = req.body.status;
+
+    const { data: publication, error } = await supabase
+      .from("profile_verse_publications")
+      .update(updates)
+      .eq("verse_id", verseId)
+      .eq("owner_user_id", viewerUserId)
+      .select("verse_id, audience, follows_verse_visibility, status, updated_at")
+      .maybeSingle();
+    if (error) {
+      if (String(error.message || "").includes("cannot exceed Verse access")) {
+        return res.status(400).json({ error: "Profile visibility cannot be broader than this Verse's access." });
+      }
+      throw error;
+    }
+    if (!publication) return res.status(404).json({ error: "Profile Verse post not found" });
+
+    logger.info({
+      context: "profileVerseLibrary.updatePublication",
+      verseId,
+      ownerUserId: viewerUserId,
+      audience: publication.audience,
+      status: publication.status,
+    }, "Profile Verse publication updated");
+
+    return res.json({
+      publication: {
+        verseId: Number(publication.verse_id),
+        audience: publication.audience,
+        followsVerseVisibility: publication.follows_verse_visibility === true,
+        status: publication.status,
+        updatedAt: publication.updated_at,
+      },
+    });
+  } catch (err) {
+    logger.error({ err, context: "profileVerseLibrary.updatePublication" }, "Failed to update Profile Verse publication");
+    return res.status(500).json({ error: "Failed to update this Profile Verse post" });
+  }
+}
+
+export async function recordShare({ verseId, userId, channel = "internal", recipientUserId = null } = {}) {
+  const numericVerseId = positiveInt(verseId);
+  const numericUserId = positiveInt(userId);
+  if (!numericVerseId || !numericUserId) return false;
+  const { error } = await supabase.from("profile_verse_shares").insert({
+    verse_id: numericVerseId,
+    user_id: numericUserId,
+    channel: String(channel || "internal").trim().slice(0, 40) || "internal",
+    recipient_user_id: positiveInt(recipientUserId),
+  });
+  if (error) throw error;
+  return true;
+}
+
+export async function getAccessibleVerseForShare(verseId, viewerUserId) {
+  return loadAccessibleVerse(verseId, viewerUserId);
+}

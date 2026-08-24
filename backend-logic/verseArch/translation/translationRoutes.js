@@ -40,8 +40,8 @@ export const VERSE_GENERATE_PATH = "/generate";
 // owner-gated by its own service against the user this route hands it.
 declareRoute({ method: "POST", path: VERSE_GENERATE_PATH, classification: "auth_only" });
 
-// Generation is expensive in money and in seconds, and every success creates a
-// Verse that currently has no supported delete. The limit is deliberately tight.
+// Generation is expensive in money and in seconds, and every success provisions
+// a real Verse plus recipe resources. The limit is deliberately tight.
 const GENERATE_WINDOW_SECONDS = 3600;
 const GENERATE_LIMIT_PER_WINDOW = 10;
 
@@ -160,12 +160,19 @@ function readIdentity(body) {
  * rather than the catalog objects themselves: a preset carries its full entry
  * list, which is implementation detail the result screen has no use for.
  */
-function describeChoices(choiceSpace, plan) {
+function describeChoices(choiceSpace, plan, adapter) {
   const layout = choiceSpace.layouts.find((entry) => entry.id === plan.structure.layoutId);
   const preset = choiceSpace.presets.find(
     (entry) => entry.presetKey === plan.presentation.presetKey,
   );
   return {
+    recipe: adapter
+      ? {
+        id: adapter.id,
+        label: adapter.label,
+        reason: adapter.classification?.ownerReason || adapter.classification?.summary || "",
+      }
+      : null,
     layout: layout
       ? { id: layout.id, label: layout.label, summary: layout.summary }
       : null,
@@ -384,7 +391,7 @@ router.post(
         plan: planResult.plan,
         recipeId: planResult.adapter.id,
         recipeLabel: planResult.adapter.label,
-        choices: describeChoices(planResult.choiceSpace, planResult.plan),
+        choices: describeChoices(planResult.choiceSpace, planResult.plan, planResult.adapter),
         // A3 — never hide the adjustment. Where a colour was moved to keep it
         // readable, say so in one plain line and let the owner change it in
         // Design Studio.

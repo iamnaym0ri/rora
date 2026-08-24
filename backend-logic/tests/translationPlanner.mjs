@@ -147,6 +147,23 @@ test("the structure prompt carries the whole closed menu, spelled exactly", asyn
   }
 });
 
+test("the recipe prompt never mistakes privacy or terse creative media for missing detail", async () => {
+  const recipeChoice = {
+    outcome: "generate",
+    recipeId: readerAdapter.id,
+    missing: "",
+    rationale: "Writing is the primary object.",
+  };
+  const provider = stubProvider([recipeChoice, GOOD_STRUCTURE, GOOD_CONTENT, NO_OVERRIDES]);
+  const result = await generatePlan({ description: "A small poetry press.", provider });
+  assert.equal(result.ok, true, JSON.stringify(result.errors));
+  const recipePrompt = provider.calls[0].systemPrompt;
+  assert.ok(recipePrompt.includes("PRIVACY IS NEVER THE MISSING DETAIL"));
+  assert.ok(recipePrompt.includes("paintings, sculpture, ceramics"));
+  assert.ok(recipePrompt.includes("A press, journal, essays, poetry"));
+  assert.ok(recipePrompt.includes("what the group will organise is not required"));
+});
+
 test("SEQUENTIAL: the framing prompt is told the chosen layout and preset", async () => {
   const provider = stubProvider([GOOD_STRUCTURE, GOOD_CONTENT, NO_OVERRIDES]);
   await generateReaderPlan({ description: "Anything.", choiceSpace, provider, parallel: false });

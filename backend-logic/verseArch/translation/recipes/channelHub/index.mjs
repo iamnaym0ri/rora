@@ -249,6 +249,7 @@ export const channelHubAdapter = Object.freeze({
 
   classification: Object.freeze({
     summary: "A community of channels: people talking to each other in named rooms.",
+    ownerReason: "The description centers on people gathering and talking with one another.",
     suitedTo: Object.freeze([
       "a club, a group, a fandom, a team, a support space, a server",
       "anything whose primary object is CONVERSATION between members",

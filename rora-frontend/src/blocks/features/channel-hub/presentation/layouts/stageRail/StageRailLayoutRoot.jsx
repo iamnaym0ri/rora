@@ -25,7 +25,7 @@
 // and no permission check. It arranges.
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import { LayoutGrid, PanelsTopLeft, Search, Circle, UserRound, X, MessageSquare } from "lucide-react";
+import { LayoutGrid, PanelsTopLeft, Search, UserRound, X, MessageSquare } from "lucide-react";
 
 import "../channelHubLayoutTokens.css";
 import "../channelHubLayoutPrimitives.css";
@@ -73,6 +73,10 @@ export const STAGE_RAIL_FOCUS_RECOVERY = Object.freeze({
   stageSelector: ".chxr-stage",
   targets: Object.freeze([
     '.chxr-nav .chx-node[tabindex="0"]',
+    // The Floor control moved into the rail's identity block wherever the rail
+    // is in the flow, so recovery has to look there FIRST — `.chxr-spine-floor`
+    // only exists at the bands where the rail is summoned.
+    ".chxr-idfloor",
     ".chxr-spine-floor",
     ".chxr-bar-floor",
     ".chxr-floor",
@@ -101,6 +105,7 @@ function StageRailNavigator({
   onMarkChannelRead,
   selfProfileControl,
   suggestedStructure = false,
+  floorControl = null,
 }) {
   const { rooms, collapsed, toggleRoom, registerNode, getTabIndex, onKeyNav, isEmpty, hasNextPage } = wallModel;
   return (
@@ -112,6 +117,7 @@ function StageRailNavigator({
           inviteControl={inviteControl}
           placement="edge"
           onIntent={onIntent}
+          aside={floorControl}
         />
       </div>
 
@@ -264,7 +270,16 @@ export default function StageRailLayoutRoot({
   const rank = bandRank(band);
   const phone = isPhoneBand(band);
   const railInFlow = rank <= 3;
-  const spineVisible = rank <= 5;
+  // The domain spine is retired wherever the navigator rail is IN THE FLOW: the
+  // crest repeated an identity the rail states in words directly beside it, and
+  // the Floor button now sits opposite that title, which left a 56px column
+  // carrying nothing. The rail takes the width back.
+  //
+  // It survives at b4–b5 ONLY, and for one reason: there the rail is a SUMMONED
+  // drawer, so the spine's navigator button is the only way to open it. Removing
+  // it there would strand navigation, and the certified tablet architecture at
+  // 640/200% is defined by its presence.
+  const spineVisible = !railInFlow && rank <= 5;
   const contextPlacement = contextPlacementFor(band);
 
   const [filterText, setFilterText] = useState("");
@@ -316,9 +331,27 @@ export default function StageRailLayoutRoot({
     return null;
   }, [wall, selectedChannelId]);
 
+  // The Floor control, standing opposite the Verse title. Offered only where the
+  // rail is in the flow — at the summoned bands the spine still carries its own,
+  // and two live Floor buttons in one open drawer is one control too many.
+  const floorControl = railInFlow ? (
+    <button
+      type="button"
+      className={`chxr-idfloor${stageView === "floor" ? " is-on" : ""}`}
+      aria-current={stageView === "floor" ? "true" : undefined}
+      aria-label="The Floor"
+      title="The Floor"
+      onClick={openFloor}
+    >
+      <LayoutGrid size={17} strokeWidth={2} aria-hidden="true" />
+      {unreadTotal > 0 && <span className="chx-unread chxr-idfloor-mark">{formatCount(unreadTotal)}</span>}
+    </button>
+  ) : null;
+
   const navigatorContent = (
     <StageRailNavigator
       wallModel={wallModel}
+      floorControl={floorControl}
       selectedChannelId={wallSelection}
       onSelect={navigatorOpen ? selectFromNavigator : wallModel.onSelect}
       verseId={verseId}
@@ -369,9 +402,6 @@ export default function StageRailLayoutRoot({
       <div className="chx-shell chxr" data-band={band} data-view={stageView}>
         {spineVisible && (
           <nav className="chxr-spine" aria-label="Channel Hub">
-            <span className="chxr-crest" aria-hidden="true">
-              {(domain?.name || "V").trim().charAt(0).toUpperCase()}
-            </span>
             <button
               type="button"
               className={`chxr-spine-btn chxr-spine-floor${stageView === "floor" ? " is-on" : ""}`}
@@ -382,26 +412,20 @@ export default function StageRailLayoutRoot({
             >
               <LayoutGrid size={17} strokeWidth={2} aria-hidden="true" />
             </button>
-            {!railInFlow && (
-              <button
-                type="button"
-                className="chxr-spine-btn chxr-spine-nav"
-                aria-label="Channel navigator"
-                aria-haspopup="dialog"
-                aria-expanded={navigatorOpen}
-                title="Channels"
-                onClick={() => setNavigatorOpen(true)}
-              >
-                <PanelsTopLeft size={17} strokeWidth={2} aria-hidden="true" />
-                {unreadTotal > 0 && <span className="chx-unread chxr-spine-mark">{formatCount(unreadTotal)}</span>}
-              </button>
-            )}
-            {railInFlow && unreadTotal > 0 && (
-              <span className="chxr-spine-unread" title={`${unreadTotal} unread`}>
-                <Circle size={7} strokeWidth={0} aria-hidden="true" />
-                <span className="chx-unread">{formatCount(unreadTotal)}</span>
-              </span>
-            )}
+            {/* The spine now exists ONLY where the rail is summoned, so this is
+                unconditional: it is the single opener for that drawer. */}
+            <button
+              type="button"
+              className="chxr-spine-btn chxr-spine-nav"
+              aria-label="Channel navigator"
+              aria-haspopup="dialog"
+              aria-expanded={navigatorOpen}
+              title="Channels"
+              onClick={() => setNavigatorOpen(true)}
+            >
+              <PanelsTopLeft size={17} strokeWidth={2} aria-hidden="true" />
+              {unreadTotal > 0 && <span className="chx-unread chxr-spine-mark">{formatCount(unreadTotal)}</span>}
+            </button>
             <span className="chxr-spine-fill" />
             {selfProfileControl && (
               <SwitchboardControl

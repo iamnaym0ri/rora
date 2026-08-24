@@ -34,6 +34,7 @@ import { resolveInstanceSettingFlags } from "./services/feedInstancePlan.js";
 import * as savedContent from "./services/savedContentService.js";
 import * as friendsCorner from "./services/friendsCornerService.js";
 import * as feedInteraction from "./services/feedInteractionService.js";
+import * as profileVerseLibrary from "./services/profileVerseLibraryService.js";
 
 // V1 Main Content Domain
 import * as mainContent from "./services/mainContentService.js";
@@ -61,6 +62,8 @@ import { createInteractionV2Schema } from "./schemas/createInteractionV2Schema.j
 import { deleteContentBatchSchema } from "./schemas/deleteContentBatchSchema.js";
 import { shareContentSchema } from "./schemas/shareContentSchema.js";
 import { externalShareSchema } from "./schemas/externalShareSchema.js";
+import { profileVerseCommentSchema } from "./schemas/profileVerseCommentSchema.js";
+import { profileVersePublicationSchema } from "./schemas/profileVersePublicationSchema.js";
 import { createThreadSchema } from "./schemas/createThreadSchema.js";
 import { sendLookIntoMessageSchema } from "./schemas/sendLookIntoMessageSchema.js";
 import { replyVerseDmSchema } from "./schemas/replyVerseDmSchema.js";
@@ -104,6 +107,7 @@ import * as realtimeToken from "./services/realtimeTokenService.js";
 // Profile Display Bar services
 import * as verseActivity from "./services/verseActivityService.js";
 import * as friendActivity from "./services/friendActivityService.js";
+import { withEffectiveActivityPrivacy } from "./services/profileActivityPrivacyService.js";
 import * as spotifyConnector from "./services/spotifyConnectorService.js";
 
 // GIF Proxy
@@ -120,7 +124,7 @@ import * as connectors from "./contracts/connectorContract.js";
 import { getAllVerseMetadata, getVerseMetadata, getBrowsableVerses, getBrowseStats, getAllBrowseStats, bumpCacheBuster } from "./contracts/verseMetadataRegistry.js";
 import { resolveVerseVisuals } from "../shared/storageUrl.js";
 import { getPanelsForVerse, getRegisteredVerseKeys } from "./contracts/statePanelRegistry.js";
-import { buildAggregatedProfile, getViewerRelation } from "./contracts/profilePrivacy.js";
+import { buildAggregatedProfile, getViewerRelation, isFieldVisible } from "./contracts/profilePrivacy.js";
 import { resolveProfilePicture } from "./contracts/profileDefaults.js";
 import { validateSessionUser } from "./contracts/sessionGuard.js";
 import * as verseRootSettings from "./services/verseRootSettingsService.js";
@@ -132,6 +136,7 @@ import { appendQueryParams, resolveFrontendRedirectTarget } from "./contracts/oa
 import { supabase } from "../shared/db.js";
 import { logger } from "../shared/logger.js";
 import { sanitizePostgrestValue } from "../shared/sanitizePostgrest.js";
+import { setVerseMuted } from "./services/verseMembershipPayloadService.js";
 
 const router = express.Router();
 const OAUTH_INTENT_MAX_AGE_MS = 15 * 60 * 1000;
@@ -261,39 +266,6 @@ function logOAuthCallbackEntry(provider) {
   };
 }
 
-function parseMediaField(media) {
-  if (!media) return [];
-  if (Array.isArray(media)) return media;
-  if (typeof media === "string") {
-    try {
-      const parsed = JSON.parse(media);
-      return Array.isArray(parsed) ? parsed : [parsed];
-    } catch {
-      return [media];
-    }
-  }
-  if (typeof media === "object") return [media];
-  return [];
-}
-
-function toProfileContentItem(row) {
-  return {
-    id: row.id,
-    postType: row.post_type,
-    text: row.text_content || null,
-    media: parseMediaField(row.media),
-    createdAt: row.created_at || null,
-    likeCount: row.like_count || 0,
-    commentCount: row.comment_count || 0,
-  };
-}
-
-function truncate(text, max = 90) {
-  const clean = String(text || "").trim();
-  if (!clean) return null;
-  return clean.length > max ? `${clean.slice(0, max)}...` : clean;
-}
-
 const PROFILE_USER_SELECT = "id, username, name, is_backer, backer_badge_tier, backer_badge_granted_at, backer_badge_source";
 
 async function buildPublicProfilePayload(profileUserId, {
@@ -336,23 +308,15 @@ async function buildPublicProfilePayload(profileUserId, {
     .map((row) => Number(row.friend_id))
     .filter((id) => Number.isFinite(id) && id > 0);
   const viewerRelation = getViewerRelation(null, numericProfileUserId, friendIds);
+  const { profile: effectiveProfile } = await withEffectiveActivityPrivacy(numericProfileUserId, profile || {});
+  const effectivePrivacy = effectiveProfile.privacy_settings || {};
+  const publicCanSee = (key) => isFieldVisible(key, viewerRelation, effectivePrivacy, { viewerUserId: null });
 
-  const [
-    { count: verseCount },
-    { count: contentCount },
-  ] = await Promise.all([
-    supabase
-      .from("verse_sub_accounts")
-      .select("*", { count: "exact", head: true })
-      .eq("user_id", numericProfileUserId)
-      .is("deactivated_at", null),
-    supabase
-      .from("rora_posts")
-      .select("*", { count: "exact", head: true })
-      .eq("user_id", numericProfileUserId)
-      .is("verse_type", null)
-      .or("visibility.eq.public,visibility.is.null"),
-  ]);
+  const { count: verseCount } = await supabase
+    .from("verse_sub_accounts")
+    .select("*", { count: "exact", head: true })
+    .eq("user_id", numericProfileUserId)
+    .is("deactivated_at", null);
 
   let friendsForAggregation = [];
   if (String(privacy.friend_list_visibility || "").trim().toLowerCase() === "public" && friendIds.length > 0) {
@@ -377,45 +341,44 @@ async function buildPublicProfilePayload(profileUserId, {
     }));
   }
 
-  let contentQuery = supabase
-    .from("rora_posts")
-    .select("id, post_type, text_content, media, created_at, like_count, comment_count")
-    .eq("user_id", numericProfileUserId)
-    .is("verse_type", null)
-    .or("visibility.eq.public,visibility.is.null")
-    .order("created_at", { ascending: false })
-    .limit(contentLimit + 1);
-  if (contentBefore) {
-    contentQuery = contentQuery.lt("created_at", contentBefore);
-  }
-
-  const { data: contentRows, error: contentErr } = await contentQuery;
-  if (contentErr) throw contentErr;
-
-  const contentHasMore = (contentRows || []).length > contentLimit;
-  const contentItems = (contentRows || []).slice(0, contentLimit).map(toProfileContentItem);
-  const contentNextCursor = contentHasMore
-    ? contentItems[contentItems.length - 1]?.createdAt || null
-    : null;
+  const [verseLibrary, verseActivityData, friendsActivityData] = await Promise.all([
+    profileVerseLibrary.fetchProfileVerseLibrary({
+      ownerUserId: numericProfileUserId,
+      viewerUserId: null,
+      viewerRelation,
+      limit: contentLimit,
+      before: contentBefore,
+    }),
+    publicCanSee("verse_activity_visibility")
+      ? verseActivity.getProfileVerseActivity(numericProfileUserId, { viewerUserId: null }).catch(() => null)
+      : Promise.resolve(null),
+    publicCanSee("friends_activity_visibility")
+      ? friendActivity.getFriendActivityStream(numericProfileUserId, { viewerUserId: null, limit: 20 }).catch(() => null)
+      : Promise.resolve(null),
+  ]);
 
   const aggregated = buildAggregatedProfile({
     user,
-    profile: profile || {},
+    profile: effectiveProfile,
     viewerRelation,
+    viewerUserId: null,
     counts: {
       verseCount: verseCount || 0,
       subaccountCount: verseCount || 0,
-      contentCount: contentCount || 0,
+      contentCount: verseLibrary.totalCount,
     },
     friends: friendsForAggregation,
+    verseActivity: verseActivityData,
+    friendsActivity: friendsActivityData,
   });
 
   aggregated.viewerRelation = viewerRelation;
   aggregated.content = {
     mode: "content",
-    items: contentItems,
-    hasMore: contentHasMore,
-    nextCursor: contentNextCursor,
+    contentModel: "profile_verse_library_v1",
+    items: verseLibrary.items,
+    hasMore: verseLibrary.hasMore,
+    nextCursor: verseLibrary.nextCursor,
   };
 
   return {
@@ -438,6 +401,7 @@ router.post("/login", validate(loginSchema), identity.login);
 router.post("/createSubaccount", checkHeaders, validate(createSubaccountSchema), identity.createSubaccount);
 // /pullUser is for internal search lookups. The canonical profile resolver is GET /profile/resolve/:username.
 router.post("/pullUser", requireAuth, validate(pullUserSchema), identity.searchUser);
+router.get("/users/search", requireAuth, rateLimit("user-search", 60, 120), identity.searchUsers);
 router.post("/updateProfile", requireAuth, upload.fields([
   { name: "pfp", maxCount: 1 },
   { name: "banner", maxCount: 1 },
@@ -705,6 +669,13 @@ router.get("/feed/posts/:postId/interactions", requireAuth, feedInteraction.getI
 router.post("/feed/posts/:postId/interaction", requireAuth, validate(createInteractionV2Schema), feedInteraction.createInteractionV2);
 router.post("/feed/share", requireAuth, validate(shareContentSchema), feedInteraction.shareContent);
 router.post("/feed/share/external", requireAuth, validate(externalShareSchema), feedInteraction.trackExternalShare);
+
+// Profile Verse library engagement. These act on a concrete self-Verse
+// instance; access is rechecked by the service for every request.
+router.get("/profile/verses/:verseId/comments", requireAuth, rateLimit("profile-verse-comments-read", 60, 60), profileVerseLibrary.listComments);
+router.post("/profile/verses/:verseId/comments", requireAuth, rateLimit("profile-verse-comments-write", 60, 20), validate(profileVerseCommentSchema), profileVerseLibrary.createComment);
+router.post("/profile/verses/:verseId/like", requireAuth, rateLimit("profile-verse-like", 60, 60), profileVerseLibrary.toggleLike);
+router.patch("/profile/verses/:verseId/publication", requireAuth, rateLimit("profile-verse-publication", 60, 20), validate(profileVersePublicationSchema), profileVerseLibrary.updatePublication);
 
 // ─── Messaging (Foundation) ──────────────────────────────────────────
 
@@ -1281,6 +1252,7 @@ router.get("/profile/resolve/:username", requireAuth, rateLimit("profile", 60, 1
 
     const friendIds = (friendRows || []).map((f) => Number(f.friend_id)).filter((id) => Number.isFinite(id));
     const viewerRelation = getViewerRelation(viewerUserId, profileUserId, friendIds);
+    const { profile: effectiveProfile } = await withEffectiveActivityPrivacy(profileUserId, profile || {});
 
     // Privacy check — return limited data for private profiles
     if (!isOwnProfile) {
@@ -1341,8 +1313,9 @@ router.get("/profile/resolve/:username", requireAuth, rateLimit("profile", 60, 1
 
     const aggregated = buildAggregatedProfile({
       user,
-      profile: profile || {},
+      profile: effectiveProfile,
       viewerRelation,
+      viewerUserId,
       counts: { verseCount: verseCount || 0, subaccountCount: verseCount || 0, contentCount: contentCount || 0 },
       friends: friendsForAggregation,
       presence: presenceData,
@@ -1429,10 +1402,12 @@ router.get("/profile/:userId", requireAuth, rateLimit("profile", 60, 10), async 
 
     const friendIds = (friendRows || []).map((f) => Number(f.friend_id)).filter((id) => Number.isFinite(id));
     const viewerRelation = getViewerRelation(viewerUserId, profileUserId, friendIds);
+    const { profile: effectiveProfile } = await withEffectiveActivityPrivacy(profileUserId, profile || {});
+    const effectivePrivacy = effectiveProfile.privacy_settings || {};
+    const visible = (key) => isFieldVisible(key, viewerRelation, effectivePrivacy, { viewerUserId });
 
     const [
       { count: verseCount },
-      { count: contentCount },
       presenceData,
       friendPresenceMap,
       connectorActivityRows,
@@ -1445,11 +1420,6 @@ router.get("/profile/:userId", requireAuth, rateLimit("profile", 60, 10), async 
         .select("*", { count: "exact", head: true })
         .eq("user_id", profileUserId)
         .is("deactivated_at", null),
-      supabase
-        .from("rora_posts")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", profileUserId)
-        .is("verse_type", null),
       presence.getPresence(profileUserId, viewerUserId),
       presence.getPresenceBatch(friendIds, viewerUserId),
       connectors.getRecentActivity(profileUserId, 10),
@@ -1459,10 +1429,11 @@ router.get("/profile/:userId", requireAuth, rateLimit("profile", 60, 10), async 
         .eq("user_id", profileUserId)
         .is("deactivated_at", null),
       // New: real event-based verse activity (Card 1)
-      verseActivity.getProfileVerseActivity(profileUserId).catch(() => null),
-      // New: fan-out friend activity stream (Card 3) — only for self
-      viewerRelation === "self"
-        ? friendActivity.getFriendActivityStream(viewerUserId, 20).catch(() => null)
+      visible("verse_activity_visibility")
+        ? verseActivity.getProfileVerseActivity(profileUserId, { viewerUserId }).catch(() => null)
+        : Promise.resolve(null),
+      visible("friends_activity_visibility")
+        ? friendActivity.getFriendActivityStream(profileUserId, { viewerUserId, limit: 20 }).catch(() => null)
         : Promise.resolve(null),
     ]);
 
@@ -1519,7 +1490,7 @@ router.get("/profile/:userId", requireAuth, rateLimit("profile", 60, 10), async 
     };
 
     // New: real event-based verse activity (or fallback to legacy)
-    const verseActivityPayload = newVerseActivityData || verseActivityLegacy;
+    const verseActivityPayload = newVerseActivityData;
 
     const connectorActivity = {
       recentActivity: (connectorActivityRows || []).slice(0, 8).map((row) => ({
@@ -1531,56 +1502,28 @@ router.get("/profile/:userId", requireAuth, rateLimit("profile", 60, 10), async 
       })),
     };
 
-    // Legacy friends activity (from friend posts) — kept for backcompat
-    let friendsActivityLegacy = null;
-    if (friendIds.length > 0) {
-      const { data: friendPosts } = await supabase
-        .from("rora_posts")
-        .select("user_id, text_content, created_at")
-        .in("user_id", friendIds)
-        .is("verse_type", null)
-        .order("created_at", { ascending: false })
-        .limit(12);
+    // Main posts/tweets are no longer the Profile activity model. Only the
+    // Verse-system fan-out stream is rendered in this window.
+    const friendsActivityLegacy = null;
+    const friendsActivityPayload = newFriendsActivityData;
 
-      friendsActivityLegacy = {
-        recentActivity: (friendPosts || []).map((row) => ({
-          actorUserId: Number(row.user_id) || null,
-          username: friendUserMap[Number(row.user_id)]?.username || "Unknown",
-          displayName: friendUserMap[Number(row.user_id)]?.name || friendUserMap[Number(row.user_id)]?.username || "Unknown",
-          avatar: friendPfpMap[Number(row.user_id)] || null,
-          action: "posted on Main",
-          detail: truncate(row.text_content, 110) || "Shared a Main post",
-          occurredAt: row.created_at,
-        })),
-      };
-    }
-
-    // New: fan-out friend activity stream (or fallback to legacy)
-    const friendsActivityPayload = newFriendsActivityData || friendsActivityLegacy;
-
-    let contentQuery = supabase
-      .from("rora_posts")
-      .select("id, post_type, text_content, media, created_at, like_count, comment_count")
-      .eq("user_id", profileUserId)
-      .is("verse_type", null)
-      .order("created_at", { ascending: false })
-      .limit(contentLimit + 1);
-    if (contentBefore) contentQuery = contentQuery.lt("created_at", contentBefore);
-    const { data: contentRows, error: contentErr } = await contentQuery;
-    if (contentErr) throw contentErr;
-
-    const contentHasMore = (contentRows || []).length > contentLimit;
-    const contentItems = (contentRows || []).slice(0, contentLimit).map(toProfileContentItem);
-    const contentNextCursor = contentHasMore ? contentItems[contentItems.length - 1]?.createdAt || null : null;
+    const verseLibrary = await profileVerseLibrary.fetchProfileVerseLibrary({
+      ownerUserId: profileUserId,
+      viewerUserId,
+      viewerRelation,
+      limit: contentLimit,
+      before: contentBefore,
+    });
 
     const aggregated = buildAggregatedProfile({
       user,
-      profile: profile || {},
+      profile: effectiveProfile,
       viewerRelation,
+      viewerUserId,
       counts: {
         verseCount: verseCount || 0,
         subaccountCount: verseCount || 0,
-        contentCount: contentCount || 0,
+        contentCount: verseLibrary.totalCount,
       },
       friends: friendsForAggregation,
       presence: presenceData,
@@ -1598,9 +1541,10 @@ router.get("/profile/:userId", requireAuth, rateLimit("profile", 60, 10), async 
     aggregated.viewerRelation = viewerRelation;
     aggregated.content = {
       mode: "content",
-      items: contentItems,
-      hasMore: contentHasMore,
-      nextCursor: contentNextCursor,
+      contentModel: "profile_verse_library_v1",
+      items: verseLibrary.items,
+      hasMore: verseLibrary.hasMore,
+      nextCursor: verseLibrary.nextCursor,
     };
 
     if (aggregated.savedContent) {
@@ -1661,20 +1605,22 @@ router.get("/profile/:userId/activity", requireAuth, async (req, res) => {
       .select("privacy_settings")
       .eq("user_id", profileUserId)
       .maybeSingle();
-    const privacy = profileRow?.privacy_settings || {};
-    const { isFieldVisible, VISIBILITY } = await import("./contracts/profilePrivacy.js");
-    const visible = (key) => isFieldVisible(key, viewerRelation, privacy);
+    const { profile: effectiveProfile } = await withEffectiveActivityPrivacy(profileUserId, {
+      privacy_settings: profileRow?.privacy_settings || {},
+    });
+    const privacy = effectiveProfile.privacy_settings || {};
+    const visible = (key) => isFieldVisible(key, viewerRelation, privacy, { viewerUserId });
 
     // Load activity data in parallel (only what privacy allows)
     const [verseActivityData, connectorActivityRows, friendsActivityData] = await Promise.all([
       visible("verse_activity_visibility")
-        ? verseActivity.getProfileVerseActivity(profileUserId).catch(() => null)
+        ? verseActivity.getProfileVerseActivity(profileUserId, { viewerUserId }).catch(() => null)
         : Promise.resolve(null),
       visible("connector_activity_visibility")
         ? connectors.getRecentActivity(profileUserId, 10).catch(() => [])
         : Promise.resolve([]),
-      visible("friends_activity_visibility") && viewerRelation === "self"
-        ? friendActivity.getFriendActivityStream(viewerUserId, 20).catch(() => null)
+      visible("friends_activity_visibility")
+        ? friendActivity.getFriendActivityStream(profileUserId, { viewerUserId, limit: 20 }).catch(() => null)
         : Promise.resolve(null),
     ]);
 
@@ -1703,6 +1649,30 @@ router.get("/profile/:userId/activity", requireAuth, async (req, res) => {
 // ─── Overview Polling (Aggregated) ──────────────────────────────────
 
 router.get("/overview/poll", requireAuth, overview.getOverviewPoll);
+
+// Per-VERSE mute, from the Overview's membership widget. Rate-limited with the
+// cockpit bucket because it is the same kind of small, user-scoped preference
+// write as pin/default.
+router.post("/overview/verse-mute", requireAuth, rateLimit("cockpit", 60, 30), async (req, res) => {
+  try {
+    const verseId = Number(req.body?.verseId);
+    if (!Number.isFinite(verseId) || verseId <= 0) {
+      return res.status(400).json({ error: "verseId is required" });
+    }
+    const result = await setVerseMuted({
+      userId: req.session.user.id,
+      verseId,
+      muted: req.body?.muted === true,
+    });
+    return res.json(result);
+  } catch (err) {
+    const status = Number(err?.status) || 500;
+    if (status === 500) {
+      logger.error({ err, context: "overview.verseMute" }, "Failed to set verse mute");
+    }
+    return res.status(status).json({ error: err?.message || "Failed to update mute" });
+  }
+});
 router.get("/overview/panel-data/:verseKey/:panelKey", requireAuth, overview.getPanelDataDirect);
 
 // ─── Per-Verse Subaccount Content Browsing ─────────────────────────

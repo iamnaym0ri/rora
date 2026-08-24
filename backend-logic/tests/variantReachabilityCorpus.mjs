@@ -44,6 +44,8 @@ import {
   MISSING_FRAGMENT_MAX,
   usableFragment,
 } from "../verseArch/translation/core/planner.mjs";
+import { GENERATED_DESCRIPTION_NOISE_FLOOR } from "../../rora-frontend/src/pages/verseGenerateLogic.js";
+import compilerFacade from "../verseArch/templateCompiler/index.cjs";
 import {
   COORDINATE_DESCRIPTIONS,
   LAYOUT_DESCRIPTIONS,
@@ -71,11 +73,35 @@ const SPACES = listAdapters().map((adapter) => ({
 }));
 for (const entry of SPACES) entry.contract = contractForChoiceSpace(entry.choiceSpace);
 
+const { listBuilderCatalog } = compilerFacade;
+
 // ─────────────────────────────────────────────── 1. coverage ────────────────
 
 test("every recipe has a directed subject", () => {
   const live = SPACES.map((entry) => entry.adapter.id).sort();
   assert.deepEqual(Object.keys(SUBJECTS).sort(), live);
+});
+
+test("the Describe-it overlay uses the planner's real description noise floor", () => {
+  assert.equal(GENERATED_DESCRIPTION_NOISE_FLOOR, DESCRIPTION_NOISE_FLOOR);
+});
+
+test("the translation registry covers every recipe open in the manual Creator", () => {
+  const catalog = listBuilderCatalog();
+  const manual = (catalog.archetypes || []).flatMap((archetype) =>
+    (archetype.recipes || []).map((recipe) => `${archetype.key}.${recipe.key}`)).sort();
+  const generated = SPACES.map((entry) => entry.adapter.id).sort();
+  assert.deepEqual(generated, manual);
+});
+
+test("every generated recipe has a curated owner-facing selection reason", () => {
+  for (const { adapter } of SPACES) {
+    assert.ok(
+      typeof adapter.classification?.ownerReason === "string"
+        && adapter.classification.ownerReason.length >= 20,
+      `${adapter.id} has no usable owner-facing reason`,
+    );
+  }
 });
 
 test("every live layout has exactly one directed description", () => {

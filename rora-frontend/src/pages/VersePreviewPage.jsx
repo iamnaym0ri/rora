@@ -6,13 +6,14 @@
 
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import toast from "react-hot-toast";
 import { BookOpen, ChevronLeft, ChevronRight, Settings, Settings2, SquarePen, X } from "lucide-react";
 import axios from "../axios.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import { MainContext } from "../main/MainContext.jsx";
 import { useAuth } from "../useAuth.js";
+import { getCurrentClientPath, withNextQuery } from "../main/utils/authNext.js";
 import { MAIN_TABLET_MEDIA_QUERY } from "../main/utils/tabletMedia.js";
 import { getVerseMeta, normalizeVerseKey } from "../main/utils/verseVisuals.js";
 import { VERSE_RICH_DESCRIPTIONS } from "../main/contracts/verseMetadata.js";
@@ -82,7 +83,13 @@ function resolvePreviewStats(payload) {
 export default function VersePreviewPage({ embeddedShell = false }) {
   const navigate = useNavigate();
   const { verseName } = useParams();
+  const [searchParams] = useSearchParams();
   const { user } = useAuth();
+  // The invite that authorises entry, when the visitor arrived from
+  // `/join/:token`. It is the difference between an invite-only Verse showing a
+  // disabled "Invite required" button and showing a working one — the preview
+  // is readable to anyone, but its primary action had no way to admit them.
+  const inviteToken = String(searchParams.get("invite") || "").trim();
   const mainContext = useContext(MainContext);
   const setVerseShellBackground = mainContext?.setVerseShellBackground;
   const setVerseSettingsOpen = mainContext?.setVerseSettingsOpen;
@@ -227,23 +234,64 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const usesShellBackground = embeddedShell && typeof setVerseShellBackground === "function";
   const isAuthedViewer = !!(user && preview?.viewer?.authenticated);
   const comingSoon = isComingSoonVerse(verseKey);
-  const ctaKind = comingSoon ? "coming_soon" : !isAuthedViewer ? "enter" : String(preview?.viewer?.cta || "enter").trim().toLowerCase();
+  const rawCta = comingSoon ? "coming_soon" : !isAuthedViewer ? "enter" : String(preview?.viewer?.cta || "enter").trim().toLowerCase();
+  // An invite token turns the one dead end this page has into an action. The
+  // server still decides whether the token is valid — this only stops the
+  // button from refusing before it has asked.
+  const ctaKind = rawCta === "invite_required" && inviteToken ? "accept_invite" : rawCta;
   const ctaLabel = comingSoon
     ? "Coming soon"
     : !isAuthedViewer
       ? "Enter"
       : ctaKind === "join"
         ? "Join Verse"
-        : ctaKind === "invite_required"
-          ? "Invite required"
-          : "Enter Verse";
+        : ctaKind === "accept_invite"
+          ? "Accept invite"
+          : ctaKind === "invite_required"
+            ? "Invite required"
+            : "Enter Verse";
+
+  const enterVerse = useCallback((slug, surface) => {
+    navigate(`/verse/${encodeURIComponent(slug)}/${surface || previewDefaultSurface}`);
+  }, [navigate, previewDefaultSurface]);
 
   const handlePrimaryAction = useCallback(async () => {
     if (!preview?.verse?.slug) return;
     if (comingSoon) return;
 
+    // Carry the destination through auth. This used to be a bare
+    // `navigate("/login")`, which drops whatever the visitor was looking at and
+    // lands them on the feed — the same deep-link hole `/join/:token` had. The
+    // current path (invite token and all) rides on `?next=`, which Login and
+    // Register both already honour.
     if (!user) {
-      navigate("/login");
+      navigate(withNextQuery("/login", getCurrentClientPath()));
+      return;
+    }
+
+    // The invited arm. `POST /verses/join/:token` is the authority: it validates
+    // the token, records the use, and creates the membership — the same call the
+    // invite route makes, so an invite behaves identically wherever it is taken.
+    if (ctaKind === "accept_invite") {
+      setJoining(true);
+      try {
+        const response = await axios.post(`/verses/join/${encodeURIComponent(inviteToken)}`);
+        const joined = response?.data?.verse || null;
+        toast.success(`You are now a member of ${previewTitle}.`);
+        if (joined?.slug) {
+          enterVerse(joined.slug, null);
+          return;
+        }
+        await loadPreview();
+      } catch (err) {
+        toast.error(
+          err?.response?.data?.error
+          || err?.response?.data?.message
+          || "This invite could not be used."
+        );
+      } finally {
+        setJoining(false);
+      }
       return;
     }
 
@@ -280,8 +328,8 @@ export default function VersePreviewPage({ embeddedShell = false }) {
       return;
     }
 
-    navigate(`/verse/${encodeURIComponent(preview.verse.slug)}/${previewDefaultSurface}`);
-  }, [comingSoon, ctaKind, loadPreview, navigate, preview, previewDefaultSurface, previewTitle, user]);
+    enterVerse(preview.verse.slug, previewDefaultSurface);
+  }, [comingSoon, ctaKind, enterVerse, inviteToken, loadPreview, navigate, preview, previewDefaultSurface, previewTitle, user]);
 
   useEffect(() => {
     if (!usesShellBackground) return undefined;

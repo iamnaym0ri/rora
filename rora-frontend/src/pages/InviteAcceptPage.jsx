@@ -1,8 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router";
+import { Link, useParams, useNavigate } from "react-router";
 import axios from "../axios.jsx";
 import { useAuth } from "../useAuth.js";
 import { resolveVerseEntryPath } from "../main/utils/verseEntryPath.js";
+import {
+  inviteLoginHref,
+  inviteRegisterHref,
+  inviteResolvesToPreview,
+  versePreviewInvitePath,
+} from "../main/utils/inviteDeepLink.js";
 import "../index.css";
 
 const PALETTES = {
@@ -19,7 +25,7 @@ const PALETTES = {
 export default function InviteAcceptPage() {
   const { token } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
 
   const [state, setState] = useState("loading"); // loading | valid | error
   const [verse, setVerse] = useState(null);
@@ -67,10 +73,31 @@ export default function InviteAcceptPage() {
     };
   }, [state]);
 
+  // THE RESOLVER. An authenticated arrival does not stop here — the invite
+  // route validates the token and hands off to the Verse's own preview page,
+  // which is where every other route into a Verse resolves and the only surface
+  // that shows what is actually being joined.
+  //
+  // `replace` on purpose: the token has done its job, and leaving it in history
+  // means Back re-enters a resolver that immediately forwards again.
+  //
+  // A `private` Verse is the exception and is NOT forwarded: its preview route
+  // answers 404 by design, so this card is the preview, and the accept button
+  // below is the whole flow.
+  useEffect(() => {
+    if (state !== "valid" || authLoading || !user || !verse) return;
+    if (!inviteResolvesToPreview(verse)) return;
+    const target = versePreviewInvitePath(verse.slug, token);
+    if (target) navigate(target, { replace: true });
+  }, [authLoading, navigate, state, token, user, verse]);
+
   const accept = useCallback(async () => {
+    // Logged out: hand the token to the canonical `?next=` deep link rather
+    // than to a sessionStorage key nothing reads. Login and Register both carry
+    // `next` through every arm they have, including both OAuth round trips, so
+    // the visitor lands back on this exact route once they have an account.
     if (!user) {
-      sessionStorage.setItem("rora:invite-return-token", token);
-      navigate("/login");
+      navigate(inviteLoginHref(token));
       return;
     }
 
@@ -161,14 +188,24 @@ export default function InviteAcceptPage() {
         <button
           className="invite-acceptBtn"
           onClick={accept}
-          disabled={accepting}
+          disabled={accepting || authLoading}
           style={accentColor ? { background: accentColor } : undefined}
         >
-          {accepting ? "Entering…" : "Enter this Verse"}
+          {accepting ? "Entering…" : user ? "Enter this Verse" : "Sign in to enter"}
         </button>
 
-        {!user ? (
-          <p className="invite-authHint">You'll need to sign in to enter.</p>
+        {/* Both arms of the deep link, offered rather than implied. Someone who
+            has no Rora account cannot use a page that only says "sign in", and
+            a signup that drops the invite on the way is the same dead end as
+            not offering one. Both hrefs carry `next=/join/<token>`. */}
+        {!user && !authLoading ? (
+          <p className="invite-authHint">
+            You&apos;ll need a Rora account to enter.{" "}
+            <Link className="invite-authLink" to={inviteRegisterHref(token)}>Create one</Link>
+            {" — "}
+            <Link className="invite-authLink" to={inviteLoginHref(token)}>or sign in</Link>.
+            We&apos;ll bring you straight back here.
+          </p>
         ) : null}
       </div>
 

@@ -1,8 +1,9 @@
 /**
  * Look Into Service
  *
- * Provides verse message summaries for the Main Messages "Look Into" panel.
- * For each joined verse, aggregates unread DM counts and last message previews.
+ * Provides communication summaries for the Main Messages "Look Into" panel.
+ * Predefined Verses keep their DM contract; self-Verse recipes register their
+ * own participation targets and keep native read/write authority.
  *
  * V2: Full thread mode — view messages, send replies, mark read, all from Main.
  *
@@ -14,14 +15,18 @@ import { supabase } from "../../shared/db.js";
 import * as blockModel from "../models/blockModel.js";
 import { getVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { buildLookIntoSummary, sortLookIntoSummaries } from "../contracts/lookIntoContract.js";
+import {
+  buildCommunicationTargetId,
+  isLookIntoCommunicationEligible,
+  LOOK_INTO_MEDIUM,
+  resolveLookIntoCommunicationProfile,
+} from "../contracts/lookIntoCommunicationContract.js";
 import { isCapable } from "../contracts/verseCapabilityGate.js";
 import {
   buildLookIntoInstanceContext,
-  validateLookIntoInstanceContext,
   buildLookIntoEnterUrl,
   resolveLookIntoCapabilities,
   looksLikeSelfVerseLookInto,
-  SELF_VERSE_TEMPLATE_KEY,
 } from "./lookIntoInstanceContext.js";
 import {
   isSubAccMemberOfThread,
@@ -37,6 +42,7 @@ import { parseAndValidateGif } from "./gifProxyService.js";
 import { TERMINAL_STATUS_IN_LIST } from "../../verseArch/lifecycle/verseLifecycleStatus.js";
 import { filterVerseDmMessages, moderateVerseDm } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
+import { listRecipeCommunicationTargets } from "./lookIntoCommunicationService.js";
 
 // ─── Canonical deep-link contract ───────────────────────────────────
 
@@ -185,7 +191,7 @@ export async function getLookIntoSummaries(req, res) {
     if (verseIdSet.length > 0) {
       const { data: verseRows } = await supabase
         .from("verses")
-        .select("verse_id, slug, is_predefined, template_key, compiled_payload")
+        .select("verse_id, slug, is_predefined, template_key, compiled_payload, owner_user_id, status, governance")
         .in("verse_id", verseIdSet)
         // A3 (Translation Layer V2): an archived or discarded Verse must not be
         // offered as somewhere to look into. The seat survives archiving, so the
@@ -208,12 +214,40 @@ export async function getLookIntoSummaries(req, res) {
       return res.json({ summaries: [] });
     }
 
+    // Communication is recipe-owned. Build the canonical instance context once
+    // per seat, then resolve a medium from the recipe registry. In particular,
+    // a self-Verse using the shared `aesthetic_club` template does NOT inherit
+    // DMs merely because that legacy template is DM-capable.
+    const contextBySubaccount = new Map();
+    const communicationBySubaccount = new Map();
+    for (const sa of servableSubaccounts) {
+      const verseRow = versesById.get(Number(sa.verse_id)) || null;
+      const context = buildLookIntoInstanceContext({
+        verse: verseRow,
+        subaccount: { id: sa.id, verse_id: sa.verse_id, versetype: sa.versetype, user_id: userId },
+        participant: { userId, subaccountId: sa.id },
+        legacy: { verseType: sa.versetype, versetype: sa.versetype },
+      });
+      contextBySubaccount.set(String(sa.id), context);
+      communicationBySubaccount.set(String(sa.id), resolveLookIntoCommunicationProfile({
+        recipeKey: context.lookIntoContext.recipeKey,
+        isPredefined: context.lookIntoContext.isPredefined === true,
+      }));
+    }
+
     // 2. Batch: get ALL memberships for all subaccounts at once
-    const allSubAccIds = servableSubaccounts.map((sa) => sa.id);
-    const { data: allMemberships } = await supabase
-      .from("dm_members")
-      .select("thread_id, subaccount_id, last_read_at")
-      .in("subaccount_id", allSubAccIds);
+    const allSubAccIds = servableSubaccounts
+      .filter((sa) => communicationBySubaccount.get(String(sa.id))?.medium === LOOK_INTO_MEDIUM.DIRECT_MESSAGE)
+      .map((sa) => sa.id);
+    let allMemberships = [];
+    if (allSubAccIds.length > 0) {
+      const { data, error } = await supabase
+        .from("dm_members")
+        .select("thread_id, subaccount_id, last_read_at")
+        .in("subaccount_id", allSubAccIds);
+      if (error) throw error;
+      allMemberships = data || [];
+    }
 
     // Group memberships by subaccount
     const membershipsBySa = new Map();
@@ -284,17 +318,13 @@ export async function getLookIntoSummaries(req, res) {
       const verseMeta = await getVerseMetadata(sa.versetype);
       const memberships = membershipsBySa.get(String(sa.id)) || [];
       const verseRow = versesById.get(Number(sa.verse_id)) || null;
+      const communicationProfile = communicationBySubaccount.get(String(sa.id));
 
       // Phase 5: canonical instance context for this subaccount's verse. Carries
       // verseId/slug/templateKey/recipeKey/defaultSurface + a SAFE route (never
       // /verse/aesthetic_club). Self-verses are kept distinct by verseId even
       // though they all share template_key = aesthetic_club.
-      const { instanceRef, lookIntoContext } = buildLookIntoInstanceContext({
-        verse: verseRow,
-        subaccount: { id: sa.id, verse_id: sa.verse_id, versetype: sa.versetype, user_id: userId },
-        participant: { userId, subaccountId: sa.id },
-        legacy: { verseType: sa.versetype, versetype: sa.versetype },
-      });
+      const { instanceRef, lookIntoContext } = contextBySubaccount.get(String(sa.id));
       const instanceFields = {
         verseId: lookIntoContext.verseId || sa.verse_id || null,
         slug: lookIntoContext.slug || null,
@@ -306,6 +336,74 @@ export async function getLookIntoSummaries(req, res) {
         recipeInstanceId: lookIntoContext.recipeInstanceId || null,
         navTarget: lookIntoContext.navTarget || null,
       };
+      const verseName = String(
+        verseRow?.compiled_payload?.name
+        || verseRow?.compiled_payload?.manifest?.name
+        || verseMeta?.displayName
+        || sa.versetype,
+      ).trim() || sa.versetype;
+
+      if (!isLookIntoCommunicationEligible(communicationProfile)) {
+        // Unknown/future self-Verse recipes are intentionally absent until they
+        // register an adapter. Falling back to template DMs would invent a
+        // communication product the Verse does not own.
+        continue;
+      }
+
+      if (communicationProfile.medium !== LOOK_INTO_MEDIUM.DIRECT_MESSAGE) {
+        try {
+          const targets = await listRecipeCommunicationTargets({
+            profile: communicationProfile,
+            verse: verseRow,
+            subaccount: sa,
+            userId,
+          });
+          // Reply targets are participation-driven. A joined Verse with no
+          // interaction does not emit a fake empty channel/discussion row.
+          if (!targets.length) continue;
+          const topTarget = targets[0];
+          const capabilityFlags = {
+            canReply: targets.some((target) => target?.capabilities?.canReply === true),
+            canPreview: true,
+            canSendMedia: targets.some((target) => target?.capabilities?.canSendMedia === true),
+            canEnterVerse: !!lookIntoContext.navTarget,
+          };
+          const summary = buildLookIntoSummary({
+            verseKey: sa.versetype,
+            verseName,
+            fontClass: verseMeta?.fontClass,
+            accentColor: verseMeta?.accentColor,
+            iconUrl: verseMeta?.iconUrl,
+            subaccountId: sa.id,
+            unreadCount: targets.reduce((sum, target) => sum + Number(target?.unreadCount || 0), 0),
+            lastMessage: topTarget?.lastMessageAt
+              ? {
+                  senderName: topTarget.title,
+                  body: topTarget.lastMessagePreview,
+                  sentAt: topTarget.lastMessageAt,
+                }
+              : null,
+            lastActivityAt: topTarget?.lastMessageAt || null,
+            ...instanceFields,
+            communicationModel: communicationProfile,
+            targets,
+          });
+          summary.capabilities = capabilityFlags;
+          summary.enterVerseUrl = buildLookIntoEnterUrl(instanceRef, {
+            surface: instanceFields.defaultSurface,
+            querySurface: communicationProfile.medium,
+          });
+          summaries.push(summary);
+        } catch (adapterError) {
+          logger.warn({
+            err: adapterError,
+            context: "lookInto.getLookIntoSummaries.recipeAdapter",
+            verseId: instanceFields.verseId,
+            recipeKey: instanceFields.recipeKey,
+          }, "Recipe communication targets could not be projected");
+        }
+        continue;
+      }
 
       // Instance-aware capabilities: for self-verses the grant is bound to this
       // resolved instance (verseId + the viewer's subaccount), not the shared
@@ -339,19 +437,9 @@ export async function getLookIntoSummaries(req, res) {
       };
 
       if (memberships.length === 0) {
-        summaries.push(
-          buildLookIntoSummary({
-            verseKey: sa.versetype,
-            verseName: verseMeta?.displayName || sa.versetype,
-            fontClass: verseMeta?.fontClass,
-            accentColor: verseMeta?.accentColor,
-            iconUrl: verseMeta?.iconUrl,
-            subaccountId: sa.id,
-            unreadCount: 0,
-            lastMessage: null,
-            ...instanceFields,
-          })
-        );
+        // A DM medium has reply targets only when the viewer belongs to an
+        // actual thread. Do not manufacture the old "Direct thread / No
+        // messages yet" placeholder from Verse membership alone.
         continue;
       }
 
@@ -369,19 +457,6 @@ export async function getLookIntoSummaries(req, res) {
         });
 
       if (threads.length === 0) {
-        summaries.push(
-          buildLookIntoSummary({
-            verseKey: sa.versetype,
-            verseName: verseMeta?.displayName || sa.versetype,
-            fontClass: verseMeta?.fontClass,
-            accentColor: verseMeta?.accentColor,
-            iconUrl: verseMeta?.iconUrl,
-            subaccountId: sa.id,
-            unreadCount: 0,
-            lastMessage: null,
-            ...instanceFields,
-          })
-        );
         continue;
       }
 
@@ -473,7 +548,7 @@ export async function getLookIntoSummaries(req, res) {
 
       const summary = buildLookIntoSummary({
         verseKey: sa.versetype,
-        verseName: verseMeta?.displayName || sa.versetype,
+        verseName,
         fontClass: verseMeta?.fontClass,
         accentColor: verseMeta?.accentColor,
         iconUrl: verseMeta?.iconUrl,
@@ -482,6 +557,14 @@ export async function getLookIntoSummaries(req, res) {
         lastMessage,
         lastActivityAt: threads[0]?.last_message_at || null,
         ...instanceFields,
+        communicationModel: communicationProfile,
+        targets: threadSummaries.map((thread) => ({
+          ...thread,
+          targetId: buildCommunicationTargetId("dm", thread.threadId),
+          targetType: "dm_thread",
+          surfaceKind: LOOK_INTO_MEDIUM.DIRECT_MESSAGE,
+          selfSubaccountId: sa.id,
+        })),
       });
 
       summary.threads = threadSummaries;

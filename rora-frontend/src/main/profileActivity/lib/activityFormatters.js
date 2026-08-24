@@ -33,6 +33,31 @@ export function formatVerseLabel(verseKey = "") {
 }
 
 export function formatFriendActionLine(row = {}) {
+  const eventType = String(row.eventType || "").trim().toLowerCase();
+  const payload = row?.payload && typeof row.payload === "object" ? row.payload : {};
+  const verseName = String(
+    payload.verseName
+    || payload.verse_name
+    || payload.verseKey
+    || payload.verse_key
+    || ""
+  ).trim();
+  if (eventType === "friend_created_verse") {
+    return verseName ? `Created a new Verse · ${verseName}` : "Created a new Verse";
+  }
+  if (eventType === "friend_joined_verse") {
+    return verseName ? `Joined ${verseName}` : "Joined a Verse";
+  }
+  if (eventType === "friend_entered_verse") {
+    const status = String(row.presenceStatus || "").toLowerCase();
+    const occurredAt = new Date(row.occurredAt || 0).getTime();
+    const elapsed = Number.isFinite(occurredAt) ? Math.max(0, Date.now() - occurredAt) : Infinity;
+    if (status === "active" && elapsed <= 10 * 60 * 1000) return verseName ? `Active in ${verseName}` : "Active in a Verse";
+    if (["idle", "inactive", "dnd"].includes(status) && elapsed <= 30 * 60 * 1000) {
+      return verseName ? `Away from ${verseName}` : "Away from a Verse";
+    }
+    return verseName ? `Was in ${verseName}` : "Visited a Verse";
+  }
   const action = String(row.action || "").trim();
   const detail = String(row.detail || "").trim();
   if (!action && !detail) return "Recent activity";

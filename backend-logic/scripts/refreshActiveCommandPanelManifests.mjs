@@ -3,9 +3,17 @@
 //
 // The live compiler emits the structured Command Panel v2 contract, while the
 // active canonical Verse projections pre-date it. This driver refreshes only
-// `manifest.runtime.commandPanel` in active, non-predefined, canonical Verses.
-// No owner configuration, recipe state, lifecycle state, content, or other
-// compiled surface is changed.
+// `manifest.runtime.commandPanel` and `manifest.recipe.firstRunTasks` in
+// active, non-predefined, canonical Verses. No owner configuration, recipe
+// state, lifecycle state, content, or other compiled surface is changed.
+//
+// WHY THE SECOND PATH. The two are one repair. A control surface reaching a
+// step (`onSuccess.completeSetupTask`) and the step itself (`firstRunTasks`)
+// are compiled from the same catalog entry; refreshing one and not the other
+// leaves a manifest whose controls complete tasks its own checklist does not
+// declare. The scope guard below is unchanged in kind — it still refuses any
+// diff outside the declared paths, so a recompile that touched content, routes
+// or design would abort rather than ride along.
 //
 // Usage:
 //   node scripts/refreshActiveCommandPanelManifests.mjs plan
@@ -34,7 +42,12 @@ const { validateCompiledPayload } = require("../verseArch/templateCompiler/index
 
 const mode = String(process.argv[2] || "plan").toLowerCase();
 const confirmed = process.argv.includes("--yes");
-const PANEL_PATH = "/manifest/runtime/commandPanel";
+// Every path this driver is allowed to write. A diff anywhere else aborts the
+// whole run — all-or-none, so a surprise never lands on one Verse.
+const ALLOWED_PATHS = Object.freeze([
+  "/manifest/runtime/commandPanel",
+  "/manifest/recipe/firstRunTasks",
+]);
 
 function digest(value) {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -126,6 +139,14 @@ function buildCandidate(row) {
   patched.manifest ||= {};
   patched.manifest.runtime ||= {};
   patched.manifest.runtime.commandPanel = structuredClone(freshPanel);
+  // The checklist the panel and the Verse both read. Only written when the
+  // fresh projection actually declares one — a recipe with no first-run tasks
+  // must not have an empty array introduced where the key was absent.
+  const freshTasks = fresh?.manifest?.recipe?.firstRunTasks;
+  if (Array.isArray(freshTasks)) {
+    patched.manifest.recipe ||= {};
+    patched.manifest.recipe.firstRunTasks = structuredClone(freshTasks);
+  }
   validatePersistedPayload(patched, row.verse_id);
   const validated = validateCompiledPayload(row.template_key, patched);
   if (!validated?.valid) {
@@ -134,9 +155,11 @@ function buildCandidate(row) {
 
   const payload = validated.payload;
   const diffPaths = semanticDiffPaths(row.compiled_payload, payload);
-  const outOfScope = diffPaths.filter((path) => !path.startsWith(PANEL_PATH));
+  const outOfScope = diffPaths.filter(
+    (path) => !ALLOWED_PATHS.some((allowed) => path.startsWith(allowed)),
+  );
   if (outOfScope.length > 0) {
-    throw new Error(`targeted patch escaped Command Panel path: ${outOfScope.slice(0, 3).join(", ")}`);
+    throw new Error(`targeted patch escaped its declared paths: ${outOfScope.slice(0, 3).join(", ")}`);
   }
 
   return {

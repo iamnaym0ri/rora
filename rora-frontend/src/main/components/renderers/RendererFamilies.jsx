@@ -283,6 +283,16 @@ export function TechHeroCard(props) {
 //   1. the verse's own hero image (subaccount banner / verse hero),
 //   2. the main account's banner image,
 //   3. nothing (the slot falls back to its solid black base in CSS).
+/**
+ * The card's background, when no membership payload supplied one.
+ *
+ * LEGACY CHAIN, kept only as a fallback. Its last two steps are why five cards
+ * for five different Verses rendered one picture: `meta.heroImageUrl` is
+ * TEMPLATE metadata (identical across every Verse built from that template) and
+ * `user.banner` is the VIEWER'S OWN main-account banner. Neither says anything
+ * about which Verse a card represents. A payload-backed card never reaches
+ * here — see `heroStyle` on the renderers below.
+ */
 function resolveSlotBanner(profile = {}, meta = null, user = null) {
   const heroImage =
     profile?.banner ||
@@ -303,7 +313,7 @@ function resolveSlotBanner(profile = {}, meta = null, user = null) {
   return heroImage || mainBanner || "";
 }
 
-export function CockpitSlotWidget({ slot, meta, user, inheritedAvatar = "", selected, onClick, empty = false }) {
+export function CockpitSlotWidget({ slot, meta, user, inheritedAvatar = "", selected, onClick, empty = false, heroStyle = null }) {
   if (empty) {
     return (
       <button type="button" className="vf-cockpit-slot is-empty" onClick={onClick}>
@@ -371,6 +381,11 @@ export function CockpitSlotWidget({ slot, meta, user, inheritedAvatar = "", sele
       style={{
         "--vf-accent": accent,
         ...(banner ? { "--vf-banner": `url(${banner})` } : {}),
+        // The VERSE's own hero, resolved server-side and handed down. It
+        // overrides the background entirely — including the legacy chain's
+        // main-account-banner fallback — and carries a palette when the Verse
+        // has no image, which is the common case.
+        ...(heroStyle || {}),
       }}
       onClick={() => onClick?.(slot)}
     >
@@ -401,7 +416,7 @@ export function CockpitSlotWidget({ slot, meta, user, inheritedAvatar = "", sele
 }
 
 export function AestheticCockpitSlotWidget(props) {
-  const { slot, meta, user, inheritedAvatar = "", selected, onClick, empty = false } = props;
+  const { slot, meta, user, inheritedAvatar = "", selected, onClick, empty = false, heroStyle = null } = props;
   if (empty) return <CockpitSlotWidget {...props} />;
 
   const profile = slot?.profileData && typeof slot.profileData === "object" ? slot.profileData : {};
@@ -443,6 +458,11 @@ export function AestheticCockpitSlotWidget(props) {
       style={{
         "--vf-accent": accent,
         ...(banner ? { "--vf-banner": `url(${banner})` } : {}),
+        // The VERSE's own hero, resolved server-side and handed down. It
+        // overrides the background entirely — including the legacy chain's
+        // main-account-banner fallback — and carries a palette when the Verse
+        // has no image, which is the common case.
+        ...(heroStyle || {}),
       }}
       onClick={() => onClick?.(slot)}
     >

@@ -31,6 +31,7 @@ import {
   ShowcaseSetupRegion,
   ShowcaseStageGate,
 } from "../presentation/ShowcaseLayoutParts.jsx";
+import { artistAvatarSrc } from "../showcaseImage.js";
 import { formatWorkDate } from "../showcaseWork.js";
 
 const RESOURCE_ICON = { text: FileText, link: Link2, pdf: FileIcon, file: FileIcon };
@@ -158,111 +159,152 @@ function registerEmptyCopy(model) {
   };
 }
 
+/* ══ THE INDEX'S STATED-EMPTY REGISTER ═══════════════════════════════════════
+ * Every register in the index that has nothing in it says so through this ONE
+ * bounded marker. Before, an empty index spoke in three different voices — a
+ * left-ruled line for Medium/Year, an unbounded footnote for Materials, a second
+ * unbounded footnote under Series — which is what read as scattered: three
+ * absences with no edges between them and no edges around them. One bounded box
+ * per register makes each absence its own object, and the register heading above
+ * it still names which register is empty. */
+function IndexEmpty({ tone, children }) {
+  return <p className="sc-idxempty" data-tone={tone || undefined}>{children}</p>;
+}
+
 /* ── the standing index (and the same body inside the compact sheet) ───────── */
 function CabinetIndex({ model, close = null }) {
   const mediums = useMemo(() => countBy(model.works, "medium"), [model.works]);
   const years = useMemo(() => countBy(model.works, "year"), [model.works]);
   const artistName = model.artist?.displayName || "";
+  const avatarSrc = artistAvatarSrc(model.artist);
   const leave = (run) => { close?.(); run(); };
+
+  // Materials is a member-only register: a public viewer never sees it, so it
+  // cannot be the one register that keeps the column looking filled.
+  const materialsShown = !model.isPublic;
+  const materialsEmpty = !model.resourcesError && !model.resources.length;
+  // "The whole thing is empty" is decided over the registers the viewer is
+  // ACTUALLY shown, never over the full set — otherwise a public wall could
+  // never reach the state even when its column is visibly blank. It is also only
+  // decided once BOTH loads have settled: every register starts out empty, so
+  // deciding during the load draws the whole-column border and then takes it
+  // away again the moment the first record lands.
+  const settled = showcaseAbsence(model) !== "loading" && !model.resourcesLoading;
+  const registersEmpty = settled
+    && !model.seriesFacets.length && !mediums.length && !years.length
+    && (!materialsShown || materialsEmpty);
 
   return (
     <div className="sc-index-content">
-      <section>
-        <div className="grp">Series <span className="n">{model.seriesFacets.length} group{model.seriesFacets.length === 1 ? "" : "s"}</span></div>
-        <div className="sc-facetlist">
-          <button type="button" className="sc-facet" aria-pressed={model.seriesKey === "all"}
-            onClick={() => leave(() => model.selectSeries(null))}>
-            All works<span className="n">{model.stats.works}</span>
-          </button>
-          {model.seriesFacets.map((facet) => (
-            <button key={facet.seriesKey} type="button" className="sc-facet"
-              aria-pressed={model.seriesKey === facet.seriesKey}
-              onClick={() => leave(() => model.selectSeries(facet))}>
-              {facet.series}<span className="n">{facet.count}</span>
-            </button>
-          ))}
-        </div>
-        <p className="sc-facetnote">A series is a name repeated on works — a facet, not a folder.</p>
-      </section>
+      {/* When every register is empty the whole stack is bounded once, so the
+          column reads as one declared state rather than a scatter of notes. */}
+      <div className="sc-idxregisters" data-empty={registersEmpty ? "true" : undefined}>
+        {registersEmpty ? <p className="sc-idxvoid">Index · empty</p> : null}
 
-      {/* The Medium and Year registers stay in the index even before anything is
-          recorded in them. Dropping the headings entirely was what left an empty
-          catalogue's index a near-blank column; a stated empty register is front
-          matter, and it fabricates no row. */}
-      <section>
-        <div className="grp">Medium</div>
-        {mediums.length ? (
-          <div className="sc-facetlist">
-            {mediums.slice(0, 5).map((row) => (
-              <div key={row.value} className="sc-index-row"><span>{row.value}</span><span className="n">{row.count}</span></div>
-            ))}
-          </div>
-        ) : <p className="sc-emptyreg">No medium recorded yet</p>}
-      </section>
-
-      <section>
-        <div className="grp">Year</div>
-        {years.length ? (
-          <div className="sc-yearrow">
-            {years.slice(0, 6).map((row) => (
-              <span key={row.value} className="sc-yearchip">{row.value}<span className="ct">{row.count}</span></span>
-            ))}
-          </div>
-        ) : <p className="sc-emptyreg">No year recorded yet</p>}
-      </section>
-
-      {!model.isPublic ? (
         <section>
-          <div className="grp">{model.materialsLabel} <span className="n">{model.stats.materials}</span></div>
-          {model.resourcesError ? (
-            <p className="sc-facetnote warn">Could not load materials — open the destination to retry.</p>
-          ) : model.resourcesLoading ? (
-            <p className="sc-facetnote">Loading…</p>
-          ) : !model.resources.length ? (
-            <p className="sc-facetnote">Nothing on the shelf yet.</p>
-          ) : (
-            <>
-              {model.resources.slice(0, 4).map((resource) => {
-                const type = String(resource.resource_type || resource.resourceType || "file").toLowerCase();
-                const Icon = RESOURCE_ICON[type] || FileIcon;
-                const visibility = String(resource.visibility || "public");
-                return (
-                  <button key={resource.id} type="button" className="sc-idxmat" data-mat-id={resource.id}
-                    onClick={() => leave(() => model.openResource(resource))}>
-                    <span className="ic"><Icon size={15} /></span>
-                    <span className="t">{resource.title}</span>
-                    {visibility !== "public"
-                      ? (visibility === "private" ? <Lock size={12} /> : <Users size={12} />)
-                      : null}
-                  </button>
-                );
-              })}
-              {model.resources.length > 4 ? (
-                <button type="button" className="sw-alink" onClick={() => leave(() => model.goSection("materials"))}>
-                  All {model.resources.length} materials <ArrowRight size={11} />
-                </button>
-              ) : null}
-            </>
-          )}
+          <div className="grp">Series <span className="n">{model.seriesFacets.length} group{model.seriesFacets.length === 1 ? "" : "s"}</span></div>
+          <div className="sc-facetlist">
+            <button type="button" className="sc-facet" aria-pressed={model.seriesKey === "all"}
+              onClick={() => leave(() => model.selectSeries(null))}>
+              All works<span className="n">{model.stats.works}</span>
+            </button>
+            {model.seriesFacets.map((facet) => (
+              <button key={facet.seriesKey} type="button" className="sc-facet"
+                aria-pressed={model.seriesKey === facet.seriesKey}
+                onClick={() => leave(() => model.selectSeries(facet))}>
+                {facet.series}<span className="n">{facet.count}</span>
+              </button>
+            ))}
+          </div>
+          {model.seriesFacets.length
+            ? <p className="sc-facetnote">A series is a name repeated on works — a facet, not a folder.</p>
+            : <IndexEmpty>No series recorded yet. Repeat one name across two records and a group opens here.</IndexEmpty>}
         </section>
-      ) : null}
 
-      <div className="sc-idxcard">
-        <div className="who">
-          <span className="av" aria-hidden="true">
-            {model.artist?.avatar
-              ? <img src={model.artist.avatar} alt="" />
-              : (artistName.trim().charAt(0).toUpperCase() || "·")}
-          </span>
-          <span className="tx">
-            <span className="grp">Artist</span>
-            <span className="nm">{artistName || "Artist record"}</span>
-          </span>
+        {/* The Medium and Year registers stay in the index even before anything is
+            recorded in them. Dropping the headings entirely was what left an empty
+            catalogue's index a near-blank column; a stated empty register is front
+            matter, and it fabricates no row. */}
+        <section>
+          <div className="grp">Medium</div>
+          {mediums.length ? (
+            <div className="sc-facetlist">
+              {mediums.slice(0, 5).map((row) => (
+                <div key={row.value} className="sc-index-row"><span>{row.value}</span><span className="n">{row.count}</span></div>
+              ))}
+            </div>
+          ) : <IndexEmpty>No medium recorded yet</IndexEmpty>}
+        </section>
+
+        <section>
+          <div className="grp">Year</div>
+          {years.length ? (
+            <div className="sc-yearrow">
+              {years.slice(0, 6).map((row) => (
+                <span key={row.value} className="sc-yearchip">{row.value}<span className="ct">{row.count}</span></span>
+              ))}
+            </div>
+          ) : <IndexEmpty>No year recorded yet</IndexEmpty>}
+        </section>
+
+        {materialsShown ? (
+          <section>
+            <div className="grp">{model.materialsLabel} <span className="n">{model.stats.materials}</span></div>
+            {model.resourcesError ? (
+              <IndexEmpty tone="warn">Could not load materials — open the destination to retry.</IndexEmpty>
+            ) : model.resourcesLoading ? (
+              <IndexEmpty>Loading…</IndexEmpty>
+            ) : !model.resources.length ? (
+              <IndexEmpty>Nothing on the shelf yet</IndexEmpty>
+            ) : (
+              <>
+                {model.resources.slice(0, 4).map((resource) => {
+                  const type = String(resource.resource_type || resource.resourceType || "file").toLowerCase();
+                  const Icon = RESOURCE_ICON[type] || FileIcon;
+                  const visibility = String(resource.visibility || "public");
+                  return (
+                    <button key={resource.id} type="button" className="sc-idxmat" data-mat-id={resource.id}
+                      onClick={() => leave(() => model.openResource(resource))}>
+                      <span className="ic"><Icon size={15} /></span>
+                      <span className="t">{resource.title}</span>
+                      {visibility !== "public"
+                        ? (visibility === "private" ? <Lock size={12} /> : <Users size={12} />)
+                        : null}
+                    </button>
+                  );
+                })}
+                {model.resources.length > 4 ? (
+                  <button type="button" className="sw-alink" onClick={() => leave(() => model.goSection("materials"))}>
+                    All {model.resources.length} materials <ArrowRight size={11} />
+                  </button>
+                ) : null}
+              </>
+            )}
+          </section>
+        ) : null}
+      </div>
+
+      {/* The provenance card is the column's FOOT, not another register: it is
+          never empty (an artist always has at least a name), so standing it at
+          the bottom behind a rule keeps it out of the run of absences above. */}
+      <div className="sc-idxfoot">
+        <div className="sc-idxcard">
+          <div className="who">
+            <span className="av" aria-hidden="true">
+              {avatarSrc
+                ? <img src={avatarSrc} alt="" />
+                : (artistName.trim().charAt(0).toUpperCase() || "·")}
+            </span>
+            <span className="tx">
+              <span className="grp">Artist</span>
+              <span className="nm">{artistName || "Artist record"}</span>
+            </span>
+          </div>
+          {model.artist?.bio ? <p>{model.artist.bio}</p> : <p className="absent">No biography recorded yet.</p>}
+          <button type="button" className="sw-alink sc-prov-artist" onClick={() => leave(() => model.goSection("about"))}>
+            Provenance &amp; profile <ArrowRight size={11} />
+          </button>
         </div>
-        {model.artist?.bio ? <p>{model.artist.bio}</p> : <p className="absent">No biography recorded yet.</p>}
-        <button type="button" className="sw-alink sc-prov-artist" onClick={() => leave(() => model.goSection("about"))}>
-          Provenance &amp; profile <ArrowRight size={11} />
-        </button>
       </div>
     </div>
   );
@@ -576,11 +618,18 @@ export default function ShowcaseCabinetRoot({ model }) {
 
   return (
     <div className="sc-root" data-showcase-layout-root="cabinet" data-stacked={stacked ? "true" : undefined}>
-      {/* ── masthead: archive front matter + provenance line ───────────────── */}
+      {/* ── masthead: the identity, and the provenance line opposite it ─────
+          The identity is the ONE thing on the left, at full size: the kicker
+          that used to sit above it repeated the Verse name and the layout's own
+          category back at a reader already looking at both, and pushed the title
+          down a line for it. The provenance line — artist, counts, statement —
+          now stands at the far right of the same band, so the masthead is read
+          as two facing columns instead of one stack of three labels. */}
       <header className="sc-mast">
         <div className="sc-mast-id">
-          <div className="sc-kick"><span>{model.verseName}</span><span className="sep" /><span>Catalogue of works</span></div>
           <h1 className="sc-title">{model.wallTitle}</h1>
+        </div>
+        <div className="sc-mast-side">
           <div className="sc-prov">
             {artistName ? (
               <>
@@ -594,15 +643,15 @@ export default function ShowcaseCabinetRoot({ model }) {
             {!model.isPublic ? <><span className="sep" /><span>{model.stats.materials} materials</span></> : null}
             {model.wallStatement ? <><span className="sep" /><span className="stmt">{model.wallStatement}</span></> : null}
           </div>
-        </div>
-        <div className="sc-mast-actions">
-          {!firstRun && model.canPublish ? (
-            <button type="button" className="sw-btn primary sm" data-focus-key="new-work"
-              onClick={() => model.openCompose(null, '[data-focus-key="new-work"]')}><Plus size={14} /> New work</button>
-          ) : null}
-          {!firstRun && model.canShare ? (
-            <button type="button" className="sw-ghostbtn" onClick={() => void model.shareWall()}><Share2 size={13} /> Share wall</button>
-          ) : null}
+          <div className="sc-mast-actions">
+            {!firstRun && model.canPublish ? (
+              <button type="button" className="sw-btn primary sm" data-focus-key="new-work"
+                onClick={() => model.openCompose(null, '[data-focus-key="new-work"]')}><Plus size={14} /> New work</button>
+            ) : null}
+            {!firstRun && model.canShare ? (
+              <button type="button" className="sw-ghostbtn" onClick={() => void model.shareWall()}><Share2 size={13} /> Share wall</button>
+            ) : null}
+          </div>
         </div>
       </header>
 

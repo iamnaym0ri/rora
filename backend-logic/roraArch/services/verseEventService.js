@@ -20,7 +20,7 @@ import * as verseEventModel from "../models/verseEventModel.js";
 import * as settingsModel from "../models/settingsModel.js";
 import { getVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { recordProfileActivitySafe } from "./verseActivityService.js";
-import { emitEnteredVerse } from "./friendActivityService.js";
+import { emitEnteredVerse, emitJoinedVerse } from "./friendActivityService.js";
 import {
   buildEventInstanceContext,
   validateEventInstanceContext,
@@ -115,6 +115,8 @@ export async function recordEvent(userId, params = {}) {
   // Self-verse: live instance identity (NOT the predefined registry).
   let eventContext;
   let verseTags = [];
+  let verseDisplayName = null;
+  let verseVisibility = null;
 
   if (isSelfVerse) {
     const verseRow = await resolveVerseRowSafe({ verseId: hints.verseId, slug: hints.slug });
@@ -144,6 +146,13 @@ export async function recordEvent(userId, params = {}) {
       err.errors = validation.errors;
       throw err;
     }
+    verseDisplayName = String(
+      verseRow?.compiled_payload?.name
+      || verseRow?.builder_config?.name
+      || verseRow?.slug
+      || "Verse"
+    ).trim();
+    verseVisibility = verseRow?.visibility || null;
     // Self-verses have no predefined tags; they do not feed the predefined
     // recommender learning tables (see write set below).
     verseTags = [];
@@ -153,13 +162,19 @@ export async function recordEvent(userId, params = {}) {
     if (!meta) throw new Error(`Unknown verse: ${cleanKey}`);
     if (!meta.isEnabled) throw new Error(`Verse is disabled: ${cleanKey}`);
     verseTags = meta.tags || [];
+    verseDisplayName = meta.displayName || meta.name || cleanKey;
+    verseVisibility = "public";
     eventContext = buildEventInstanceContext({
       verse: { template_key: cleanKey, slug: cleanKey, is_predefined: true },
       legacy: { verseType: cleanKey, isPredefined: true },
     });
   }
 
-  const verseCtx = eventContext.eventVerseContext;
+  const verseCtx = {
+    ...eventContext.eventVerseContext,
+    name: verseDisplayName,
+    visibility: verseVisibility,
+  };
 
   // Check personalization privacy: if allowPersonalization is false,
   // skip per-user learning writes (user stats, tag weights).
@@ -226,6 +241,20 @@ export async function recordEvent(userId, params = {}) {
       slug: verseCtx.slug,
       defaultSurface: verseCtx.defaultSurface,
       isPredefined: verseCtx.isPredefined,
+      verseName: verseCtx.name,
+      recipeKey: verseCtx.recipeKey,
+      visibility: verseCtx.visibility,
+    });
+  }
+  if (cleanType === "join") {
+    emitJoinedVerse(userId, cleanKey, {
+      verseId: verseCtx.verseId,
+      slug: verseCtx.slug,
+      defaultSurface: verseCtx.defaultSurface,
+      isPredefined: verseCtx.isPredefined,
+      verseName: verseCtx.name,
+      recipeKey: verseCtx.recipeKey,
+      visibility: verseCtx.visibility,
     });
   }
 

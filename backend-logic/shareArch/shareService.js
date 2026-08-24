@@ -14,6 +14,7 @@ import { ApiError } from "../shared/apiError.js";
 import { resolveProfilePicture } from "../roraArch/contracts/profileDefaults.js";
 import * as shareModel from "./shareModel.js";
 import { SHARE_TYPES, isValidShareType, buildSlug } from "./shareTypes.js";
+import { publicSiteOrigin } from "./publicOrigin.js";
 import { buildReaderShareFields } from "../verseArch/recipes/readerMetadata.js";
 import { buildShowcaseShareFields } from "../verseArch/recipes/showcaseMetadata.js";
 import { buildCollectionAtlasShareFields } from "../verseArch/recipes/collectionAtlasMetadata.js";
@@ -158,17 +159,6 @@ function buildTrackerPublicModel(snapshot) {
   };
 }
 
-function publicSiteOrigin() {
-  const raw = String(
-    process.env.PUBLIC_SHARE_BASE_URL ||
-      process.env.PUBLIC_SITE_URL ||
-      process.env.FRONTEND_ORIGIN ||
-      process.env.FRONTEND_URL ||
-      ""
-  ).trim();
-  if (!raw) return "";
-  return raw.replace(/\/+$/, "");
-}
 
 /**
  * Build the absolute canonical URL for a shareable object. The slug is

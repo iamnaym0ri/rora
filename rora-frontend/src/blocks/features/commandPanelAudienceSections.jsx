@@ -1,11 +1,19 @@
 import { useMemo, useState } from "react";
-import { Flag, LogOut, UserRound, Users } from "lucide-react";
+import {
+  BadgeCheck,
+  Flag,
+  House,
+  KeyRound,
+  LogOut,
+  UserRound,
+  Users,
+} from "lucide-react";
 
 import axios from "../../axios.jsx";
 import {
   CAPABILITY_DESCRIPTORS,
   VERSE_CAPABILITY,
-  can,
+  resolveActorCapabilities,
 } from "../../commands/verseAuthority.js";
 import {
   COMMAND_REASON,
@@ -63,24 +71,54 @@ function verseFacts({ verseName, rawPayload, verseManifest, ownerUserId, memberC
   };
 }
 
+function roleLabel(actor) {
+  if (actor?.roleIsCustom) {
+    return actor.customRoles?.find((role) => role.id === actor.role)?.label || words(actor.role);
+  }
+  return words(actor?.role || "member");
+}
+
+function AudienceCardHeader({ icon: Icon, title, description }) {
+  return (
+    <header className="v-command-panel-audience-card-head">
+      <span className="v-command-panel-audience-card-icon" aria-hidden="true">
+        <Icon size={17} strokeWidth={1.8} />
+      </span>
+      <div>
+        <h3>{title}</h3>
+        <p>{description}</p>
+      </div>
+    </header>
+  );
+}
+
 function VerseIdentity({ facts }) {
   return (
     <section className="v-command-panel-audience-card" data-role="audience-verse-identity">
-      <div className="v-command-panel-audience-title">
-        <span className="v-command-panel-audience-avatar" aria-hidden="true">
-          {facts.name.slice(0, 1).toUpperCase()}
-        </span>
-        <div>
-          <strong>{facts.name}</strong>
-          {facts.recipe && <span>{facts.recipe}</span>}
+      <AudienceCardHeader
+        icon={House}
+        title="About this Verse"
+        description="The shared space, its owner and who can find it."
+      />
+      <div className="v-command-panel-audience-card-body v-command-panel-audience-summary">
+        <div className="v-command-panel-audience-primary">
+          <div className="v-command-panel-audience-title">
+            <span className="v-command-panel-audience-avatar" aria-hidden="true">
+              {facts.name.slice(0, 1).toUpperCase()}
+            </span>
+            <div>
+              <strong>{facts.name}</strong>
+              <span>{facts.recipe || "Shared Verse"}</span>
+            </div>
+          </div>
+          {facts.description && <p>{facts.description}</p>}
         </div>
+        <dl className="v-command-panel-audience-facts">
+          {facts.owner && <><dt>Run by</dt><dd>{facts.owner}</dd></>}
+          {facts.visibility && <><dt>Access</dt><dd>{words(facts.visibility)}</dd></>}
+          {facts.memberCount != null && <><dt>People</dt><dd>{facts.memberCount}</dd></>}
+        </dl>
       </div>
-      {facts.description && <p>{facts.description}</p>}
-      <dl className="v-command-panel-audience-facts">
-        {facts.owner && <><dt>Run by</dt><dd>{facts.owner}</dd></>}
-        {facts.visibility && <><dt>Access</dt><dd>{words(facts.visibility)}</dd></>}
-        {facts.memberCount != null && <><dt>People</dt><dd>{facts.memberCount}</dd></>}
-      </dl>
     </section>
   );
 }
@@ -96,40 +134,72 @@ function MemberIdentity({ actor, userSubAccount }) {
   const username = firstText(profile.username, userSubAccount?.username);
   const avatar = firstText(profile.pfp, userSubAccount?.avatar_url);
   const joined = formatDate(userSubAccount?.membership?.joined_at || userSubAccount?.membership?.joinedAt);
+  const bio = firstText(profile.bio, userSubAccount?.bio);
   return (
     <section className="v-command-panel-audience-card" data-role="audience-member-identity">
-      <div className="v-command-panel-audience-title">
-        <span className="v-command-panel-audience-avatar" aria-hidden="true">
-          {avatar ? <img src={avatar} alt="" /> : <UserRound size={21} strokeWidth={1.8} />}
-        </span>
-        <div>
-          <strong>{displayName}</strong>
-          {username && <span>@{username}</span>}
+      <AudienceCardHeader
+        icon={UserRound}
+        title="Your Verse profile"
+        description="The identity attached to your membership in this space."
+      />
+      <div className="v-command-panel-audience-card-body v-command-panel-audience-summary">
+        <div className="v-command-panel-audience-primary">
+          <div className="v-command-panel-audience-title">
+            <span className="v-command-panel-audience-avatar" aria-hidden="true">
+              {avatar ? <img src={avatar} alt="" /> : <UserRound size={21} strokeWidth={1.8} />}
+            </span>
+            <div>
+              <strong>{displayName}</strong>
+              {username && <span>@{username}</span>}
+            </div>
+          </div>
+          {bio && <p>{bio}</p>}
         </div>
+        <dl className="v-command-panel-audience-facts">
+          <dt>Membership</dt><dd>Active</dd>
+          <dt>Role</dt><dd>{roleLabel(actor)}</dd>
+          {actor?.roleIsCustom && <><dt>Role type</dt><dd>Custom</dd></>}
+          <dt>Profile</dt><dd>This Verse only</dd>
+          {joined && <><dt>Joined</dt><dd>{joined}</dd></>}
+        </dl>
       </div>
-      {firstText(profile.bio, userSubAccount?.bio) && <p>{firstText(profile.bio, userSubAccount?.bio)}</p>}
-      <dl className="v-command-panel-audience-facts">
-        <dt>Membership</dt><dd>Active</dd>
-        <dt>Role</dt><dd>{words(actor?.role || "member")}</dd>
-        {joined && <><dt>Joined</dt><dd>{joined}</dd></>}
-      </dl>
     </section>
   );
 }
 
 function MemberCapabilities({ actor }) {
-  const capabilities = [
+  const preferredOrder = [
     VERSE_CAPABILITY.MEMBERS_VIEW,
     VERSE_CAPABILITY.RESOURCES_VIEW,
+    VERSE_CAPABILITY.CHAT_WRITE,
     VERSE_CAPABILITY.MODERATION_REPORT,
-  ].filter((key) => can(actor, key));
-  if (capabilities.length === 0) return null;
+  ];
+  const granted = resolveActorCapabilities(actor);
+  const capabilities = [
+    ...preferredOrder.filter((key) => granted.includes(key)),
+    ...granted.filter((key) => !preferredOrder.includes(key)),
+  ];
   return (
     <section className="v-command-panel-audience-card" data-role="audience-member-capabilities">
-      <div className="v-command-panel-audience-subhead">Available here</div>
-      <ul className="v-command-panel-audience-capabilities">
-        {capabilities.map((key) => <li key={key}>{CAPABILITY_DESCRIPTORS[key].label}</li>)}
-      </ul>
+      <AudienceCardHeader
+        icon={KeyRound}
+        title="Your access"
+        description="What your current Verse role allows you to do."
+      />
+      <div className="v-command-panel-audience-card-body">
+        <div className="v-command-panel-audience-access-summary">
+          <span className="v-command-panel-audience-role-chip">{roleLabel(actor)}</span>
+          <span>{capabilities.length} {capabilities.length === 1 ? "permission" : "permissions"} available</span>
+        </div>
+        <ul className="v-command-panel-audience-capabilities">
+          {capabilities.map((key) => (
+            <li key={key}>
+              <BadgeCheck size={16} strokeWidth={1.8} aria-hidden="true" />
+              <span>{CAPABILITY_DESCRIPTORS[key].label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
@@ -196,31 +266,56 @@ export function CommandPanelAudienceHomeSection({
       {tier === "member" && <MemberCapabilities actor={actor} />}
       {tier === "member" && (
         <section className="v-command-panel-audience-card" data-role="audience-member-actions">
-          <div className="v-command-panel-audience-subhead">Membership</div>
-          <div className="v-command-panel-audience-actions">
-            {reportCommand && (
-              <button type="button" onClick={() => { void onRunCommand?.(reportCommand); }}>
-                <Flag size={16} strokeWidth={1.8} aria-hidden="true" />
-                Report this Verse
-              </button>
-            )}
-            <button type="button" className="is-danger" onClick={() => { void leave(); }} disabled={leaving}>
-              <LogOut size={16} strokeWidth={1.8} aria-hidden="true" />
-              {leaving ? "Leaving…" : "Leave this Verse"}
-            </button>
+          <AudienceCardHeader
+            icon={BadgeCheck}
+            title="Membership controls"
+            description="Report a concern or manage your place in this Verse."
+          />
+          <div className="v-command-panel-audience-card-body">
+            <div className="v-command-panel-audience-actions v-command-panel-audience-action-list">
+              {reportCommand && (
+                <div className="v-command-panel-audience-action-row">
+                  <div>
+                    <strong>Report this Verse</strong>
+                    <span>Flag this shared space for review.</span>
+                  </div>
+                  <button type="button" onClick={() => { void onRunCommand?.(reportCommand); }}>
+                    <Flag size={16} strokeWidth={1.8} aria-hidden="true" />
+                    Report this Verse
+                  </button>
+                </div>
+              )}
+              <div className="v-command-panel-audience-action-row">
+                <div>
+                  <strong>Leave this Verse</strong>
+                  <span>Deactivate your membership and return to your Verse list.</span>
+                </div>
+                <button type="button" className="is-danger" onClick={() => { void leave(); }} disabled={leaving}>
+                  <LogOut size={16} strokeWidth={1.8} aria-hidden="true" />
+                  {leaving ? "Leaving…" : "Leave this Verse"}
+                </button>
+              </div>
+            </div>
+            <p className="v-command-panel-audience-note">
+              Leaving deactivates this membership. Rejoin within 30 days to restore the subaccount before its retained data is removed.
+            </p>
           </div>
-          <p className="v-command-panel-audience-note">
-            Leaving deactivates this membership. Rejoin within 30 days to restore the subaccount before its retained data is removed.
-          </p>
         </section>
       )}
       {tier === "visitor" && (
         <section className="v-command-panel-audience-card" data-role="audience-visitor-state">
-          <div className="v-command-panel-audience-title is-compact">
-            <span className="v-command-panel-audience-avatar" aria-hidden="true"><Users size={20} strokeWidth={1.8} /></span>
-            <div>
-              <strong>Visiting</strong>
-              <span>Public Verse information</span>
+          <AudienceCardHeader
+            icon={Users}
+            title="Your access"
+            description="What is available while you visit this Verse."
+          />
+          <div className="v-command-panel-audience-card-body">
+            <div className="v-command-panel-audience-title is-compact">
+              <span className="v-command-panel-audience-avatar" aria-hidden="true"><Users size={20} strokeWidth={1.8} /></span>
+              <div>
+                <strong>Visiting</strong>
+                <span>Public Verse information</span>
+              </div>
             </div>
           </div>
         </section>

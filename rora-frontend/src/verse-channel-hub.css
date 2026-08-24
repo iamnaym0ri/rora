@@ -386,6 +386,14 @@
   padding: 6px 9px;
   cursor: pointer;
 }
+/* A step whose command cannot run right now. It stays visible — the step is
+   still real and the title carries the reason — but it stops looking like a
+   thing that will do something when pressed. */
+.v-command-panel-setup-tasks button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  border-color: var(--cmd-line);
+}
 .v-command-panel-setup-state {
   border: 1px solid var(--cmd-line);
   border-radius: 2px;
@@ -7132,6 +7140,186 @@ select.v-sheet-input {
 .v-command-panel select optgroup {
   background: #050505;
   color: #fff;
+}
+
+/* Member and visitor overview cards form one readable settings column. Each
+   card owns a consistent header and keeps its detail in a denser inner grid. */
+.v-command-panel-audience {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  width: 100%;
+}
+
+.v-command-panel-audience-card {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.v-command-panel-audience-card-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--cmd-line);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.v-command-panel-audience-card-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--cmd-line-strong);
+  border-radius: 3px;
+  color: var(--cmd-text);
+}
+
+.v-command-panel-audience-card-head > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.v-command-panel-audience-card-head h3 {
+  margin: 0;
+  color: var(--cmd-title-color);
+  font: 600 1rem/1.25 var(--cmd-font-title);
+  letter-spacing: -0.01em;
+}
+
+.v-command-panel-audience-card-head p,
+.v-command-panel-audience-action-row > div > span,
+.v-command-panel-audience-access-summary > span:last-child {
+  color: var(--cmd-meta-color);
+  font: var(--cmd-meta-size)/1.4 var(--cmd-font-meta);
+}
+
+.v-command-panel-audience-card-body {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px;
+}
+
+.v-command-panel-audience-summary {
+  grid-template-columns: minmax(220px, 1fr) minmax(260px, 0.9fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.v-command-panel-audience-primary {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.v-command-panel-audience-summary .v-command-panel-audience-facts {
+  padding-top: 0;
+  padding-left: 20px;
+  border-top: 0;
+  border-left: 1px solid var(--cmd-line);
+}
+
+.v-command-panel-audience-access-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.v-command-panel-audience-role-chip {
+  padding: 5px 8px;
+  border: 1px solid var(--cmd-line-strong);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--cmd-text);
+  font: 600 var(--cmd-meta-size)/1.2 var(--cmd-font-meta);
+}
+
+.v-command-panel-audience-capabilities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.v-command-panel-audience-capabilities li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 10px 11px;
+  color: var(--cmd-body-color);
+}
+
+.v-command-panel-audience-capabilities li svg {
+  flex: 0 0 auto;
+  color: rgba(170, 220, 185, 0.88);
+}
+
+.v-command-panel-audience-action-list {
+  display: grid;
+  gap: 0;
+  border: 1px solid var(--cmd-line);
+  border-radius: 3px;
+}
+
+.v-command-panel-audience-action-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+  padding: 12px;
+}
+
+.v-command-panel-audience-action-row + .v-command-panel-audience-action-row {
+  border-top: 1px solid var(--cmd-line);
+}
+
+.v-command-panel-audience-action-row > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.v-command-panel-audience-action-row > div > strong {
+  color: var(--cmd-body-color);
+  font: 600 var(--cmd-body-size)/1.35 var(--cmd-font-body);
+}
+
+.v-command-panel-audience-note {
+  padding: 0;
+  border-top: 0;
+}
+
+@media (max-width: 720px) {
+  .v-command-panel-audience-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .v-command-panel-audience-summary .v-command-panel-audience-facts {
+    padding-top: 12px;
+    padding-left: 0;
+    border-top: 1px solid var(--cmd-line);
+    border-left: 0;
+  }
+
+  .v-command-panel-audience-capabilities {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v-command-panel-audience-action-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .v-command-panel-audience-action-row button {
+    width: 100%;
+  }
 }
 
 /* Button intent is consistent across every command-panel section, including

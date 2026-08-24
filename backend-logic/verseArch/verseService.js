@@ -160,6 +160,8 @@ import { classifyAdminConfigPatch, shouldBlockPatch } from "./controlPlane/mutat
 import { getVerseMetadata } from "../roraArch/contracts/verseMetadataRegistry.js";
 import { deriveBackerBadgeDisplayState, normalizeBackerBadgeEntitlement } from "../roraArch/contracts/backerBadge.js";
 import { validateUsername } from "../roraArch/contracts/usernamePolicy.js";
+import { emitCreatedVerse } from "../roraArch/services/friendActivityService.js";
+import { recordEventSafe } from "../roraArch/services/verseEventService.js";
 import { normalizeChannelHubAccountUrl } from "./schemas/channelHubAccountUrlPolicy.js";
 // Verse Resources R3 — Channel Hub runtime adapter. When a channel is
 // archived/deleted its channel-scoped resource links must be cleaned up
@@ -235,6 +237,12 @@ import {
 // merges no vocabulary: each authority answers only for its own recipe.
 import { projectRecipeStateLayout } from "./recipeLayoutSelection.js";
 import { buildChannelHubSetupControl } from "./channelHub/context/setupControl.js";
+import { absoluteLink, linkOriginForRequest } from "../shareArch/publicOrigin.js";
+import { resolveVerseHeroImages } from "./shared/verseHeroImage.js";
+import {
+  deriveChannelHubSetupProgress,
+  starterTopicsByChannelId,
+} from "./channelHub/context/setupProgress.js";
 import { designStudioService } from "./designStudio/designStudioService.js";
 
 const resolveChannelHubChatAuthority = createChannelHubChatAuthority({ model: verseModel });
@@ -457,9 +465,11 @@ async function buildVersePreviewPayload({ verse, userId = null }) {
   const showcase = verse?.builder_config?.showcase && typeof verse.builder_config.showcase === "object"
     ? verse.builder_config.showcase
     : {};
-  const heroUi = verse?.compiled_payload?.routes?.feed?.features?.[0]?.props?.ui || {};
-  const heroType = String(verse?.builder_config?.hero?.type || heroUi?.heroType || "").trim().toLowerCase();
-  const heroValue = cleanPreviewUrl(verse?.builder_config?.hero?.value || heroUi?.heroValue);
+  // The hero chain moved to `shared/verseHeroImage.js` so the Overview's
+  // membership cards resolve a Verse's picture the same way this page does.
+  // They used to fall back to TEMPLATE metadata and then to the viewer's own
+  // main-account banner, which is why five different Verses showed one image.
+  const heroImages = resolveVerseHeroImages(verse, verseMeta);
 
   const showcaseTitle = String(
     showcase.title
@@ -480,18 +490,8 @@ async function buildVersePreviewPayload({ verse, userId = null }) {
     || verseMeta?.description
     || ""
   ).trim();
-  const heroImageUrl = cleanPreviewUrl(
-    showcase.heroImageUrl
-    || (heroType === "image" ? heroValue : "")
-    || verseMeta?.heroImageUrl
-    || verseMeta?.fallbackConfig?.hero_image
-  ) || null;
-  const backgroundImageUrl = cleanPreviewUrl(
-    showcase.backgroundImageUrl
-    || verseMeta?.heroBackgroundUrl
-    || verseMeta?.fallbackConfig?.hero_background
-    || heroImageUrl
-  ) || null;
+  const heroImageUrl = heroImages.heroImageUrl;
+  const backgroundImageUrl = heroImages.backgroundImageUrl;
   const browseAnimationUrl = cleanPreviewUrl(
     showcase.browseAnimationUrl
     || showcase.animationUrl
@@ -7651,6 +7651,26 @@ export async function verse(req, res) {
       // canonical validated revision-matched last-known-good. entryProjection is
       // already the stored payload; leave it.
       logError({ traceId, where: "verse.canonicalRuntimeProjectionSoftClassified", req, extra: { verseId, reason: fallbackDecision.reason }, err: projErr });
+    }
+
+    // A successful self-Verse runtime hydrate is the canonical proof that the
+    // member actually entered this exact Verse. Recording here covers every
+    // entry surface (direct links, previews, Main feed/messages, and future
+    // clients) after access has been granted, without asking each caller to
+    // infer instance identity from the shared template key. Predefined Verses
+    // retain their existing Main event producers unchanged.
+    if (!isPredefinedVerse) {
+      void recordEventSafe(userId, {
+        verseKey: verseType,
+        eventType: "enter",
+        surface: "verseRuntime",
+        verseId: Number(verseId),
+        slug: verseRow.slug,
+        templateKey: verseRow.template_key,
+        subaccountId: Number(subAcc?.id) || null,
+        isPredefined: false,
+        context: { entrySource: "runtimeHydrate" },
+      });
     }
 
     // STEP 9: Return response (same shape as before for frontend compat)
@@ -16326,6 +16346,16 @@ export async function createVerseInstance(req, res) {
       }
     }
 
+    void emitCreatedVerse(userId, {
+      verseId: newVerse.verse_id,
+      slug: newVerse.slug,
+      name: compiled_payload.name,
+      templateKey: newVerse.template_key,
+      visibility: newVerse.visibility,
+      recipeKey: compiled_payload?.manifest?.recipe?.key || null,
+      defaultSurface: compiled_payload?.manifest?.runtime?.defaultSurface || "feed",
+    });
+
     return res.status(201).json({
       message: "Verse created",
       verse: {
@@ -17177,8 +17207,15 @@ export async function createVerseInvite(req, res) {
 
     // CANONICAL_INVITE_URL: frontend must use this value directly.
     // Do not reconstruct from window.location.origin.
-    const baseUrl = process.env.FRONTEND_URL || "";
-    const invite_url = `${baseUrl}/join/${token}`;
+    //
+    // This read `process.env.FRONTEND_URL` alone, while the share system that
+    // builds every other outward link reads a four-variable chain. An
+    // environment setting `PUBLIC_SITE_URL` and not `FRONTEND_URL` therefore
+    // produced absolute share links and a RELATIVE invite — `/join/<token>`,
+    // which routes correctly and is useless the moment anyone pastes it
+    // anywhere. Both now resolve through the same helper, which falls back to
+    // the request's own origin rather than emitting a path.
+    const invite_url = absoluteLink(linkOriginForRequest(req), `/join/${token}`);
 
     // Inbox-native directed invite (Phase C2). Only runs when the caller
     // passed a specific recipient_user_id. Failures are logged but do not
@@ -18987,6 +19024,9 @@ export async function getVerseRecipeStateHandler(req, res) {
       layoutKey: null,
       rooms_live_count: 0,
       channels_live_count: 0,
+      // Derived setup truth. Empty for a non-owner and for a Verse whose recipe
+      // has no observer; never a lie about a step nobody looked at.
+      setup_progress: [],
       starter_expected_count: { rooms: 0, channels: 0 },
       drift: { has_drift: false },
       generated_resources: { rooms: [], channels: [] },
@@ -19025,6 +19065,14 @@ export async function getVerseRecipeStateHandler(req, res) {
     // live rooms/channels. The drift summary lets the frontend show "your
     // live world has diverged from the recipe starter by N rooms / M
     // channels" without re-running the compiler.
+    //
+    // The three snapshots below outlive the block on purpose: the setup
+    // observer runs AFTER pins are resolved (a pin is one of the four things it
+    // watches) and needs the live room/channel rows this block already read.
+    // Re-reading them for the observer would be a second round trip for rows
+    // the handler is already holding.
+    let setupLiveChannels = [];
+    let setupStarterTopics = new Map();
     try {
       const instance = await getActiveRecipeInstanceForVerse(verseId);
       if (instance) {
@@ -19038,7 +19086,11 @@ export async function getVerseRecipeStateHandler(req, res) {
             .eq("status", "active"),
           supabase
             .from("verse_chat_channels")
-            .select("id, room_id, slug, name, recipe_instance_id, recipe_origin_key, recipe_origin_kind, status")
+            // `topic` rides along on a read this handler already performs. The
+            // setup observer needs it to tell an owner-written topic from the
+            // one the starter shipped, and adding a column is cheaper than a
+            // second round trip for one string.
+            .select("id, room_id, slug, name, topic, recipe_instance_id, recipe_origin_key, recipe_origin_kind, status")
             .eq("verse_id", verseId)
             .eq("status", "active"),
         ]);
@@ -19060,6 +19112,12 @@ export async function getVerseRecipeStateHandler(req, res) {
           rooms:    liveRooms.filter((r)    => r.recipe_instance_id === instance.id),
           channels: liveChannels.filter((c) => c.recipe_instance_id === instance.id),
         };
+        setupLiveChannels = liveChannels;
+        setupStarterTopics = starterTopicsByChannelId({
+          compiledPayload,
+          liveRooms,
+          liveChannels,
+        });
 
         // Lightweight activity counter. We deliberately do not page through
         // every message — Supabase's HEAD count is enough to power the
@@ -19139,6 +19197,24 @@ export async function getVerseRecipeStateHandler(req, res) {
         }
         out.pins = filtered;
       } catch (e) { logger.warn({ err: e, verseId, where: "recipeState.pins" }); }
+    }
+    // The DERIVED half of the setup checklist. Owner-only, because it is
+    // onboarding for the person who has to do the work, and it is emitted as
+    // `{ key, done }` rows rather than folded into `setup_tasks`: the persisted
+    // record is a record of clicks and this is a reading of the Verse, and
+    // collapsing the two would make it impossible to tell which one answered.
+    //
+    // A key ABSENT from this array is not "not done" — it is "not observed",
+    // and the reader falls back to the persisted record. `copy-invite` is the
+    // one such key today: creating a link leaves no trace on the Verse.
+    if (access.isOwner) {
+      out.setup_progress = deriveChannelHubSetupProgress({
+        liveChannels: setupLiveChannels,
+        generatedChannels: out.generated_resources?.channels || [],
+        starterTopicById: setupStarterTopics,
+        pins: out.pins,
+        messageCount: out.user_activity_summary?.messages_with_recipe_instance || 0,
+      });
     }
     if (typeof verseModel.listVerseDismissedSuggestions === "function") {
       try { out.dismissed_suggestions = await verseModel.listVerseDismissedSuggestions({ verseId, userId }); }

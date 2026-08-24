@@ -28,6 +28,7 @@
 import { COMMAND_SOURCE } from "../commandTypes.js";
 import { GROUP_KEYS } from "../commandGroups.js";
 import { VERSE_CAPABILITY, VERSE_ROLE, resolveVerseActor } from "../verseAuthority.js";
+import { buildInvitePeopleCommand } from "./inviteCommands.js";
 
 const REGION = (region) => ({ intent: "FOCUS_RUNTIME_REGION", payload: { region, recipe: "open_hours" } });
 
@@ -247,6 +248,7 @@ export function buildCommands(ctx) {
     priority: 20,
     telemetryKey: "command.open_hours.invite",
   });
+  out.push(buildInvitePeopleCommand({ isOwner, recipeKey: "open_hours" }));
   out.push({
     id:       "comms:view-members",
     label:    "View members",

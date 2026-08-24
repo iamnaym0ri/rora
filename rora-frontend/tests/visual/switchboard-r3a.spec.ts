@@ -196,7 +196,23 @@ test.describe("architecture fidelity", () => {
           && attach.right <= composerField.right
           && attach.top >= composerField.top
           && attach.bottom <= composerField.bottom,
-        sendOutsideInput: send.left > composerInput.right,
+        // Send now rides INSIDE the field at its trailing edge, opposite the
+        // attach tools, rather than sitting beside the field as a separate
+        // object. R3A originally certified the outside placement; this records
+        // the replacement, and still pins BOTH halves of it — bounded by the
+        // field, and on the far side of the attach controls — so the control
+        // cannot drift back out or collide with the tools.
+        sendInsideInput: send.left >= composerField.left
+          && send.right <= composerField.right
+          && send.top >= composerField.top
+          && send.bottom <= composerField.bottom,
+        sendTrailsAttachTools: send.left > attach.right,
+        // The field's own edge is a hairline, not a highlight: the accent
+        // border that read as a permanently-focused control is gone.
+        composerInputBorderAlpha: (() => {
+          const parts = style(".sbw-composer-input").borderTopColor.match(/[\d.]+/g)?.map(Number) || [];
+          return parts.length === 4 ? parts[3] : 1;
+        })(),
         controlsCentered: Math.abs((attach.top + attach.height / 2) - (composerInput.top + composerInput.height / 2)) < 0.5
           && Math.abs((send.top + send.height / 2) - (composerInput.top + composerInput.height / 2)) < 0.5,
         attachRadius: style(".sbw-composer-attach-btn").borderRadius,
@@ -229,7 +245,9 @@ test.describe("architecture fidelity", () => {
       composerInputHeight: 56,
       composerInputRadius: "16px",
       attachmentInsideInput: true,
-      sendOutsideInput: true,
+      sendInsideInput: true,
+      sendTrailsAttachTools: true,
+      composerInputBorderAlpha: 0.1,
       controlsCentered: true,
       attachRadius: "50%",
       sendRadius: "50%",

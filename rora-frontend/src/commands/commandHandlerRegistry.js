@@ -125,6 +125,14 @@ export const PANEL_HANDLERS = Object.freeze({
   OPEN_ACCESS_REQUESTS_SHEET: handler(DESTINATION_SHAPE.SHEET),
   OPEN_PINNED_PANEL: handler(DESTINATION_SHAPE.SHEET),
   OPEN_REPORT_TARGET_SHEET: handler(DESTINATION_SHAPE.SHEET),
+  // The Rora share sheet, opened on a Verse invite. Registered as a SHEET
+  // rather than DIRECT_API even though the arm performs a write first: what the
+  // operator ends up looking at is a sheet that owns the rest of the outcome,
+  // and DIRECT_API would keep the Command Panel open underneath it. The mint is
+  // still awaited and a refusal is still reported as `failed` with the
+  // backend's own reason — a rate limit or a non-owner must not open an empty
+  // sheet with no link in it.
+  SHARE_VERSE_INVITE: handler(DESTINATION_SHAPE.SHEET),
 
   // ── embedded ──────────────────────────────────────────────────────────────
   OPEN_COMMAND_PANEL: handler(DESTINATION_SHAPE.EMBEDDED),

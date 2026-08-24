@@ -12,9 +12,19 @@
 
 import * as friendActivityModel from "../models/friendActivityModel.js";
 import * as blockModel from "../models/blockModel.js";
+import * as presenceContract from "../contracts/presenceContract.js";
 import { supabase } from "../../shared/db.js";
-import { DEFAULT_PRIVACY } from "../contracts/profilePrivacy.js";
+import {
+  canViewActivityRule,
+  resolveProfileActivityPrivacy,
+} from "../contracts/activityPrivacy.js";
 import { logger } from "../../shared/logger.js";
+
+const VERSE_FRIEND_ACTIVITY_TYPES = new Set([
+  "friend_entered_verse",
+  "friend_joined_verse",
+  "friend_created_verse",
+]);
 
 /**
  * Get the friend IDs for a user.
@@ -39,29 +49,40 @@ async function getFriendIds(userId) {
  * @returns {Promise<number[]>} - Array of user IDs who should receive the event
  */
 async function getEligibleViewers(actorUserId) {
-  const [friendIds, blockedIds, actorProfile] = await Promise.all([
+  const [friendIds, blockedIds, actorProfileResult, actorSettingsResult] = await Promise.all([
     getFriendIds(actorUserId),
     blockModel.getBidirectionalBlockedIds(actorUserId),
     supabase
       .from("user_profiles")
       .select("privacy_settings")
       .eq("user_id", actorUserId)
-      .maybeSingle()
-      .then((r) => r.data),
+      .maybeSingle(),
+    supabase
+      .from("rora_main_settings")
+      .select("settings")
+      .eq("user_id", actorUserId)
+      .maybeSingle(),
   ]);
 
   if (friendIds.length === 0) return [];
 
-  // Check actor's privacy: friends_activity_visibility
-  const privacy = actorProfile?.privacy_settings || DEFAULT_PRIVACY;
-  const visibility = privacy.friends_activity_visibility || DEFAULT_PRIVACY.friends_activity_visibility;
-
-  // If actor has set visibility to "self" or "hidden", no fan-out
-  if (visibility === "self" || visibility === "hidden") return [];
+  if (actorProfileResult.error || actorSettingsResult.error) return [];
+  const privacy = resolveProfileActivityPrivacy({
+    mainSettings: actorSettingsResult.data?.settings || {},
+    legacyPrivacy: actorProfileResult.data?.privacy_settings || {},
+  });
 
   // Filter out blocked users
   const blockedSet = new Set(blockedIds);
-  return friendIds.filter((id) => !blockedSet.has(id));
+  return friendIds.filter((id) => (
+    !blockedSet.has(id)
+    && canViewActivityRule({
+      ownerUserId: actorUserId,
+      viewerUserId: id,
+      viewerRelation: "friend",
+      rule: privacy.verse,
+    })
+  ));
 }
 
 /**
@@ -103,7 +124,7 @@ async function fetchActorIdentity(actorUserId) {
  * Actor identity is embedded in the payload so realtime records are render-ready.
  *
  * @param {number} actorUserId
- * @param {string} eventType - friend_entered_verse | friend_posted_main_content | friend_updated_profile | friend_joined_verse
+ * @param {string} eventType - friend_entered_verse | friend_joined_verse | friend_created_verse
  * @param {object} payload - Event-specific data
  */
 export async function emitFriendActivity(actorUserId, eventType, payload = {}) {
@@ -159,6 +180,9 @@ export function emitEnteredVerse(userId, verseKey, extra = {}) {
     if (extra.slug) payload.slug = String(extra.slug);
     if (extra.defaultSurface) payload.defaultSurface = String(extra.defaultSurface);
     if (extra.isPredefined != null) payload.isPredefined = extra.isPredefined === true;
+    if (extra.verseName) payload.verseName = String(extra.verseName);
+    if (extra.recipeKey) payload.recipeKey = String(extra.recipeKey);
+    if (extra.visibility) payload.visibility = String(extra.visibility);
   }
   return emitFriendActivity(userId, "friend_entered_verse", payload);
 }
@@ -201,8 +225,30 @@ export function emitJoinedVerse(userId, verseKey, extra = {}) {
     if (extra.slug) payload.slug = String(extra.slug);
     if (extra.defaultSurface) payload.defaultSurface = String(extra.defaultSurface);
     if (extra.isPredefined != null) payload.isPredefined = extra.isPredefined === true;
+    if (extra.verseName) payload.verseName = String(extra.verseName);
+    if (extra.recipeKey) payload.recipeKey = String(extra.recipeKey);
+    if (extra.visibility) payload.visibility = String(extra.visibility);
   }
   return emitFriendActivity(userId, "friend_joined_verse", payload);
+}
+
+/**
+ * Emit when a user publishes a newly created self-Verse. Verses are the Main
+ * profile content model, so this replaces the old "posted on Main" signal.
+ */
+export function emitCreatedVerse(userId, verse = {}) {
+  const visibility = String(verse.visibility || "invite_only").trim().toLowerCase();
+  return emitFriendActivity(userId, "friend_created_verse", {
+    verseKey: String(verse.templateKey || verse.template_key || "aesthetic_club").trim().toLowerCase(),
+    verseId: Number(verse.verseId || verse.verse_id) || null,
+    slug: String(verse.slug || "").trim() || null,
+    verseName: String(verse.name || verse.slug || "New Verse").trim(),
+    recipeKey: String(verse.recipeKey || "").trim() || null,
+    defaultSurface: String(verse.defaultSurface || "").trim() || null,
+    visibility,
+    isPredefined: false,
+    profileAudience: visibility === "public" ? "public" : "friends",
+  });
 }
 
 // ─── Read API ───────────────────────────────────────────────────────
@@ -216,9 +262,75 @@ export function emitJoinedVerse(userId, verseKey, extra = {}) {
  * @param {number} limit
  * @returns {Promise<{recentActivity: Array}>}
  */
-export async function getFriendActivityStream(viewerUserId, limit = 20) {
-  const events = await friendActivityModel.getRecentForViewer(viewerUserId, limit);
-  if (events.length === 0) return { recentActivity: [] };
+export async function getFriendActivityStream(profileOwnerUserId, options = 20) {
+  const legacyCall = typeof options === "number";
+  const viewerUserId = legacyCall
+    ? profileOwnerUserId
+    : Object.prototype.hasOwnProperty.call(options || {}, "viewerUserId")
+      ? options.viewerUserId
+      : profileOwnerUserId;
+  const limit = Math.max(1, Math.min(Number(legacyCall ? options : options?.limit) || 20, 50));
+  const [eventsRaw, ownerFriendIds] = await Promise.all([
+    friendActivityModel.getRecentForViewer(
+      profileOwnerUserId,
+      Math.min(limit * 3, 100),
+      [...VERSE_FRIEND_ACTIVITY_TYPES],
+    ),
+    getFriendIds(profileOwnerUserId),
+  ]);
+  // Rora Main no longer has a post/tweet activity model. Historical fan-out
+  // rows may still contain those legacy event types, but the profile window is
+  // now intentionally Verse-native and must not resurrect removed Main posts.
+  const eventsForVerseSystem = eventsRaw.filter((event) => VERSE_FRIEND_ACTIVITY_TYPES.has(event.event_type));
+  if (eventsForVerseSystem.length === 0) return { recentActivity: [], totalFriendCount: ownerFriendIds.length };
+
+  const actorIds = [...new Set(eventsForVerseSystem.map((event) => Number(event.actor_user_id)).filter(Number.isInteger))];
+  const viewerId = Number(viewerUserId);
+  const [settingsResult, profilesResult, friendshipsResult, blockedIds] = await Promise.all([
+    supabase.from("rora_main_settings").select("user_id, settings").in("user_id", actorIds),
+    supabase.from("user_profiles").select("user_id, privacy_settings").in("user_id", actorIds),
+    Number.isInteger(viewerId) && viewerId > 0
+      ? supabase.from("friends").select("user_id").in("user_id", actorIds).eq("friend_id", viewerId)
+      : Promise.resolve({ data: [], error: null }),
+    Number.isInteger(viewerId) && viewerId > 0
+      ? blockModel.getBidirectionalBlockedIds(viewerId).catch(() => actorIds)
+      : Promise.resolve([]),
+  ]);
+
+  if (settingsResult.error || profilesResult.error || friendshipsResult.error) {
+    logger.warn(
+      { context: "friendActivity.readPrivacy", profileOwnerUserId },
+      "Friend activity privacy read failed closed",
+    );
+  }
+  const settingsByActor = new Map((settingsResult.data || []).map((row) => [Number(row.user_id), row.settings || {}]));
+  const profilesByActor = new Map((profilesResult.data || []).map((row) => [Number(row.user_id), row.privacy_settings || {}]));
+  const viewerFriendActorIds = new Set((friendshipsResult.data || []).map((row) => Number(row.user_id)));
+  const blockedSet = new Set(blockedIds || []);
+
+  let events = eventsForVerseSystem.filter((event) => {
+    const actorUserId = Number(event.actor_user_id);
+    if (!Number.isInteger(actorUserId) || blockedSet.has(actorUserId)) return false;
+    if (actorUserId === viewerId) return true;
+    if (settingsResult.error || profilesResult.error || friendshipsResult.error) return false;
+    const privacy = resolveProfileActivityPrivacy({
+      mainSettings: settingsByActor.get(actorUserId) || {},
+      legacyPrivacy: profilesByActor.get(actorUserId) || {},
+    });
+    return canViewActivityRule({
+      ownerUserId: actorUserId,
+      viewerUserId: Number.isInteger(viewerId) ? viewerId : null,
+      viewerRelation: viewerFriendActorIds.has(actorUserId) ? "friend" : "outsider",
+      rule: privacy.verse,
+    });
+  });
+
+  events = await filterVerseEventAccess(events, {
+    viewerUserId: Number.isInteger(viewerId) && viewerId > 0 ? viewerId : null,
+    viewerFriendActorIds,
+  });
+  events = events.slice(0, limit);
+  if (events.length === 0) return { recentActivity: [], totalFriendCount: ownerFriendIds.length };
 
   // Identify events that need DB-based actor enrichment (legacy rows without payload.actor)
   const needsEnrichment = events.filter((e) => !e.payload?.actor?.username);
@@ -242,6 +354,9 @@ export async function getFriendActivityStream(viewerUserId, limit = 20) {
     }
   }
 
+  const visibleActorIds = [...new Set(events.map((event) => Number(event.actor_user_id)).filter(Number.isInteger))];
+  const presenceMap = await presenceContract.getPresenceBatch(visibleActorIds, Number.isInteger(viewerId) ? viewerId : null);
+
   const recentActivity = events.map((e) => {
     // Prefer embedded actor from payload (V1.1+), fall back to DB lookup
     const embeddedActor = e.payload?.actor;
@@ -249,6 +364,7 @@ export async function getFriendActivityStream(viewerUserId, limit = 20) {
     const actor = embeddedActor || fallbackActor || {};
 
     return {
+      id: e.id,
       actorUserId: e.actor_user_id,
       username: actor.username || "Unknown",
       displayName: actor.displayName || actor.username || "Unknown",
@@ -258,10 +374,74 @@ export async function getFriendActivityStream(viewerUserId, limit = 20) {
       detail: e.payload?.detail || eventTypeToDetail(e.event_type, e.payload),
       payload: e.payload,
       occurredAt: e.created_at,
+      presenceStatus: presenceMap.get(Number(e.actor_user_id))?.status || "offline",
+      presenceLastActiveAt: presenceMap.get(Number(e.actor_user_id))?.lastActiveAt || null,
     };
   });
 
-  return { recentActivity };
+  return { recentActivity, totalFriendCount: ownerFriendIds.length };
+}
+
+async function filterVerseEventAccess(events, { viewerUserId, viewerFriendActorIds }) {
+  const verseEvents = (events || []).filter((event) => (
+    ["friend_entered_verse", "friend_joined_verse", "friend_created_verse"].includes(event.event_type)
+  ));
+  const verseIds = [...new Set(verseEvents.map((event) => Number(event.payload?.verseId)).filter((id) => Number.isInteger(id) && id > 0))];
+  if (verseIds.length === 0) return events;
+
+  const [versesResult, membershipsResult] = await Promise.all([
+    supabase
+      .from("verses")
+      .select("verse_id, owner_user_id, visibility, status, publication:profile_verse_publications(audience,status)")
+      .in("verse_id", verseIds),
+    viewerUserId
+      ? supabase
+          .from("verse_memberships")
+          .select("verse_id")
+          .eq("user_id", viewerUserId)
+          .eq("status", "active")
+          .in("verse_id", verseIds)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (versesResult.error || membershipsResult.error) return (events || []).filter((event) => !verseEvents.includes(event));
+
+  const verseById = new Map((versesResult.data || []).map((row) => [Number(row.verse_id), row]));
+  const membershipIds = new Set((membershipsResult.data || []).map((row) => Number(row.verse_id)));
+  const ownerIds = [...new Set((versesResult.data || []).map((row) => Number(row.owner_user_id)).filter((id) => Number.isInteger(id) && id > 0))];
+  let friendOwnerIds = new Set();
+  if (viewerUserId && ownerIds.length > 0) {
+    const { data } = await supabase
+      .from("friends")
+      .select("user_id")
+      .in("user_id", ownerIds)
+      .eq("friend_id", viewerUserId);
+    friendOwnerIds = new Set((data || []).map((row) => Number(row.user_id)));
+  }
+
+  return (events || []).filter((event) => {
+    if (!["friend_entered_verse", "friend_joined_verse", "friend_created_verse"].includes(event.event_type)) return true;
+    if (event.payload?.isPredefined === true || !event.payload?.verseId) return true;
+    const verseId = Number(event.payload.verseId);
+    const verse = verseById.get(verseId);
+    if (!verse || verse.status !== "active") return false;
+    const publication = Array.isArray(verse.publication) ? verse.publication[0] : verse.publication;
+    if (event.event_type === "friend_created_verse") {
+      // Creation is the Profile-post event, so its current publication is the
+      // authority. An archived/removed card must disappear from Friends
+      // Activity too; an old fan-out payload cannot keep republishing it.
+      if (publication && publication.status !== "published") return false;
+      const audience = publication?.status === "published"
+        ? String(publication.audience || "self").toLowerCase()
+        : (verse.visibility === "public" ? "public" : "friends");
+      if (audience === "public") return true;
+      return audience === "friends" && viewerFriendActorIds.has(Number(event.actor_user_id));
+    }
+    if (viewerUserId && (Number(verse.owner_user_id) === viewerUserId || membershipIds.has(verseId))) return true;
+    const audience = publication?.status === "published" ? String(publication.audience || "").toLowerCase() : "";
+    return verse.visibility === "public"
+      || audience === "public"
+      || (audience === "friends" && friendOwnerIds.has(Number(verse.owner_user_id)));
+  });
 }
 
 /**
@@ -273,6 +453,7 @@ function eventTypeToAction(eventType) {
     case "friend_posted_main_content": return "posted on Main";
     case "friend_updated_profile": return "updated their profile";
     case "friend_joined_verse": return "joined a verse";
+    case "friend_created_verse": return "created a new Verse";
     default: return "did something";
   }
 }
@@ -282,13 +463,14 @@ function eventTypeToAction(eventType) {
  */
 function eventTypeToDetail(eventType, payload = {}) {
   switch (eventType) {
-    case "friend_entered_verse": return payload.verseKey ? `Entered ${payload.verseKey}` : "Entered a verse";
+    case "friend_entered_verse": return payload.verseName ? `Entered ${payload.verseName}` : (payload.verseKey ? `Entered ${payload.verseKey}` : "Entered a verse");
     case "friend_posted_main_content": return payload.postType === "tweet" ? "Shared a tweet" : "Shared a post";
     case "friend_updated_profile": {
       const fields = payload.changedFields || [];
       return fields.length > 0 ? `Updated ${fields.join(", ")}` : "Updated profile";
     }
-    case "friend_joined_verse": return payload.verseKey ? `Joined ${payload.verseKey}` : "Joined a verse";
+    case "friend_joined_verse": return payload.verseName ? `Joined ${payload.verseName}` : (payload.verseKey ? `Joined ${payload.verseKey}` : "Joined a verse");
+    case "friend_created_verse": return payload.verseName ? `Published ${payload.verseName}` : "Published a new Verse";
     default: return "";
   }
 }

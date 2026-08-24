@@ -247,6 +247,9 @@ export function buildLookIntoRows(summaries = [], metaMap = {}, priority = {}) {
     const verseMeta = getVerseMeta(verseKey, metaMap);
     const comingSoon = isComingSoonVerse(verseKey);
     const baseCaps = summary?.capabilities || {};
+    const communicationModel = summary?.communicationModel && typeof summary.communicationModel === "object"
+      ? summary.communicationModel
+      : null;
     // Phase 5: distinguish self-verse instances that share the base template key
     // (`aesthetic_club`). `verseKey` stays the versetype (API param + meta lookup);
     // `instanceKey` is the per-instance grouping/selection key so two self-verses
@@ -266,6 +269,8 @@ export function buildLookIntoRows(summaries = [], metaMap = {}, priority = {}) {
       templateKey: summary?.templateKey || null,
       legacyVerseKey: summary?.legacyVerseKey || verseKey,
       instanceNavTarget: summary?.instanceNavTarget || null,
+      communicationModel,
+      surfaceKind: communicationModel?.medium || "direct_message",
       verseName: summary?.verseName || verseMeta?.displayName || verseKey,
       accentColor: summary?.accentColor || verseMeta?.accentColor || "#8ea0b9",
       fontClass: summary?.fontClass || verseMeta?.fontClass || "",
@@ -279,6 +284,36 @@ export function buildLookIntoRows(summaries = [], metaMap = {}, priority = {}) {
       },
       enterVerseUrl: summary?.enterVerseUrl || null,
     };
+
+    const targetRows = Array.isArray(summary?.targets) ? summary.targets : [];
+    if (targetRows.length > 0) {
+      for (const target of targetRows) {
+        const targetCaps = target?.capabilities || {};
+        const surfaceKind = target?.surfaceKind || base.surfaceKind;
+        rows.push({
+          ...base,
+          ...target,
+          surfaceKind,
+          targetId: target?.targetId || null,
+          // `threadId` remains the selected-row coordinate inside Main. Native
+          // recipes carry their real channel/work coordinate alongside it.
+          threadId: target?.threadId || target?.targetId || null,
+          title: target?.title || null,
+          otherParties: Array.isArray(target?.otherParties) ? target.otherParties : [],
+          unreadCount: Number(target?.unreadCount || 0),
+          lastMessagePreview: target?.lastMessagePreview || "",
+          lastMessageAt: target?.lastMessageAt || null,
+          capabilities: {
+            ...base.capabilities,
+            ...targetCaps,
+            canEnterVerse: (targetCaps.canEnterVerse ?? base.capabilities.canEnterVerse) !== false && !comingSoon,
+            comingSoon,
+          },
+          enterVerseUrl: target?.enterVerseUrl || base.enterVerseUrl,
+        });
+      }
+      continue;
+    }
 
     const threadRows = Array.isArray(summary?.threads) ? summary.threads : [];
     if (threadRows.length > 0) {

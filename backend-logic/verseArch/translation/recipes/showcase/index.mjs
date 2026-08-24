@@ -234,6 +234,7 @@ export const showcaseAdapter = Object.freeze({
 
   classification: Object.freeze({
     summary: "A curated gallery wall: work shown for its own sake, hung and captioned by one curator.",
+    ownerReason: "The description centers on visual or physical work that people will come to view.",
     suitedTo: Object.freeze([
       "photography, illustration, design, craft, art, a portfolio",
       "anything whose primary object is an IMAGE or an object someone looks at",

@@ -9,6 +9,7 @@
 // An absent biography, avatar or link set is a composed state, not a blank.
 
 import { Share2, ExternalLink } from "lucide-react";
+import { artistAvatarSrc } from "./showcaseImage.js";
 
 function initialOf(name) {
   return String(name || "A").trim().charAt(0).toUpperCase() || "A";
@@ -29,7 +30,10 @@ export default function ShowcaseAbout({
 }) {
   const NameHeading = headingLevel === 2 ? "h2" : "h1";
   const name = artist?.displayName || "Artist";
-  const avatarSrc = typeof artist?.avatar?.src === "string" ? artist.avatar.src : "";
+  // A Resource-backed avatar's `src` is a gate path relative to the API ORIGIN,
+  // so it needs the same resolution work media gets or it is swallowed by the
+  // SPA rewrite in production and the portrait renders broken.
+  const avatarSrc = artistAvatarSrc(artist);
   const bio = artist?.bio || "";
   const links = Array.isArray(artist?.links) ? artist.links : [];
 

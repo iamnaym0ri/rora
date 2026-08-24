@@ -13,6 +13,7 @@ import { deriveBackerBadgeDisplayState } from "./backerBadge.js";
 export const VISIBILITY = {
   PUBLIC: "public",       // Anyone can see
   FRIENDS: "friends",     // Only friends can see
+  SPECIFIC: "specific",   // Only explicitly selected users can see
   SELF: "self",           // Only the user themselves
   HIDDEN: "hidden",       // Never shown
 };
@@ -23,7 +24,9 @@ export const VISIBILITY = {
 export const DEFAULT_PRIVACY = {
   saved_content_visibility: VISIBILITY.FRIENDS,
   friends_activity_visibility: VISIBILITY.SELF,
+  friends_activity_allowed_user_ids: [],
   verse_activity_visibility: VISIBILITY.FRIENDS,
+  verse_activity_allowed_user_ids: [],
   connector_activity_visibility: VISIBILITY.SELF,
   friend_list_visibility: VISIBILITY.FRIENDS,
   online_status_visibility: VISIBILITY.FRIENDS,
@@ -62,7 +65,7 @@ export function getViewerRelation(viewerUserId, profileUserId, profileFriendIds 
  * @param {Object} privacySettings - User's privacy settings
  * @returns {boolean}
  */
-export function isFieldVisible(fieldKey, viewerRelation, privacySettings = {}) {
+export function isFieldVisible(fieldKey, viewerRelation, privacySettings = {}, options = {}) {
   const level = privacySettings[fieldKey] || DEFAULT_PRIVACY[fieldKey] || VISIBILITY.PUBLIC;
 
   switch (level) {
@@ -70,6 +73,15 @@ export function isFieldVisible(fieldKey, viewerRelation, privacySettings = {}) {
       return true;
     case VISIBILITY.FRIENDS:
       return viewerRelation === VIEWER_RELATION.SELF || viewerRelation === VIEWER_RELATION.FRIEND;
+    case VISIBILITY.SPECIFIC: {
+      if (viewerRelation === VIEWER_RELATION.SELF) return true;
+      const viewerUserId = Number(options?.viewerUserId);
+      const allowlistKey = fieldKey.replace(/_visibility$/, "_allowed_user_ids");
+      const allowlist = Array.isArray(privacySettings?.[allowlistKey])
+        ? privacySettings[allowlistKey].map(Number).filter(Number.isInteger)
+        : [];
+      return Number.isInteger(viewerUserId) && viewerUserId > 0 && allowlist.includes(viewerUserId);
+    }
     case VISIBILITY.SELF:
       return viewerRelation === VIEWER_RELATION.SELF;
     case VISIBILITY.HIDDEN:
@@ -138,7 +150,7 @@ export function isFieldVisible(fieldKey, viewerRelation, privacySettings = {}) {
  * @typedef {Object} ActivityWidgets
  * @property {VerseActivity} [verseActivity]       - Verse activity summary
  * @property {ConnectorActivity} [connectorActivity] - Connector activity summary
- * @property {FriendsActivity} [friendsActivity]   - Friends activity (self-only)
+ * @property {FriendsActivity} [friendsActivity]   - Friends activity (audience-gated)
  */
 
 /**
@@ -182,9 +194,10 @@ export function buildAggregatedProfile({
   verseActivity = null,
   connectorActivity = null,
   friendsActivity = null,
+  viewerUserId = null,
 }) {
   const privacy = profile.privacy_settings || DEFAULT_PRIVACY;
-  const visible = (key) => isFieldVisible(key, viewerRelation, privacy);
+  const visible = (key) => isFieldVisible(key, viewerRelation, privacy, { viewerUserId });
   const backerBadge = deriveBackerBadgeDisplayState({
     userRow: user,
     showBackerBadge: true,

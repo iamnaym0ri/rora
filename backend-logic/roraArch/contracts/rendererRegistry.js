@@ -265,6 +265,38 @@ registerRenderer({
   },
 });
 
+// Self-Verse recipe renderers. These are Main-owned renderer identities; the
+// packet carries a sanitized recipe projection and Main never mounts a Verse
+// runtime component inside the feed.
+for (const [verseKey, rendererId] of [
+  ["reader", "ReaderWorkCard"],
+  ["showcase_wall", "ShowcaseWorkCard"],
+  ["collection_atlas", "CollectionAtlasEntryCard"],
+  ["discovery_loop", "DiscoveryLoopSignalCard"],
+]) {
+  for (const packetType of [PACKET_TYPES.POST, PACKET_TYPES.MEDIA]) {
+    registerRenderer({
+      rendererId,
+      verseKey,
+      packetType,
+      renderVariant: RENDER_VARIANTS.STANDARD,
+      capabilities: {
+        supportsMedia: true,
+        supportsActions: true,
+        supportsStats: true,
+        supportsExtra: true,
+        supportsNav: true,
+      },
+      style: {
+        useVerseFontClass: true,
+        useVerseAccent: true,
+        showVerseAttribution: true,
+        cardClass: `recipe-${verseKey}-card`,
+      },
+    });
+  }
+}
+
 // --- Widget Renderers for Look Into / Sidebar ---
 
 registerRenderer({

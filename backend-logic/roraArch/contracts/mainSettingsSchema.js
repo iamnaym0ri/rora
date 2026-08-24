@@ -5,7 +5,7 @@
  * All validation and migration logic lives here.
  */
 
-export const MAIN_SETTINGS_VERSION = 1;
+export const MAIN_SETTINGS_VERSION = 2;
 
 // ─── Schema Definition ──────────────────────────────────────────────
 
@@ -33,6 +33,30 @@ const SCHEMA = {
       enum: ["everyone", "friends_of_friends", "none"],
     },
     showOnlineStatus: { type: "boolean", default: true },
+    verseActivityVisibility: {
+      type: "string",
+      default: "friends",
+      enum: ["public", "friends", "specific", "self"],
+    },
+    verseActivityAllowedUserIds: {
+      type: "array",
+      default: [],
+      itemType: "number",
+      positiveItems: true,
+      maxItems: 50,
+    },
+    friendsActivityVisibility: {
+      type: "string",
+      default: "self",
+      enum: ["public", "friends", "specific", "self"],
+    },
+    friendsActivityAllowedUserIds: {
+      type: "array",
+      default: [],
+      itemType: "number",
+      positiveItems: true,
+      maxItems: 50,
+    },
   },
   notifications: {
     friendRequests: { type: "boolean", default: true },
@@ -116,6 +140,25 @@ function validateValue(key, value, spec) {
     return { valid: false, reason: `${key}: value '${value}' not in allowed values [${spec.enum.join(", ")}]` };
   }
 
+  if (spec.type === "array") {
+    if (spec.maxItems && value.length > spec.maxItems) {
+      return { valid: false, reason: `${key}: cannot contain more than ${spec.maxItems} entries` };
+    }
+    if (spec.itemType === "number") {
+      const invalid = value.find((entry) => (
+        typeof entry !== "number"
+        || !Number.isInteger(entry)
+        || (spec.positiveItems && entry <= 0)
+      ));
+      if (invalid !== undefined) {
+        return { valid: false, reason: `${key}: entries must be positive integer user IDs` };
+      }
+      if (new Set(value).size !== value.length) {
+        return { valid: false, reason: `${key}: entries must be unique` };
+      }
+    }
+  }
+
   return { valid: true };
 }
 
@@ -184,16 +227,13 @@ export function validateFullPatch(patch) {
 
 /**
  * Migrate settings from an older version to current.
- * Currently v1 is the first version — this is a no-op placeholder
- * that ensures the version stamp exists.
+ * Older documents are merged with the current defaults by settingsService;
+ * this stamp advances them to the activity-audience contract introduced in v2.
  */
 export function migrateSettings(settings) {
   const version = settings?.settings_version || 0;
 
   if (version >= MAIN_SETTINGS_VERSION) return settings;
-
-  // Future: add migration steps here when MAIN_SETTINGS_VERSION increments
-  // e.g. if (version < 2) { ... migrate v1 -> v2 ... }
 
   return { ...settings, settings_version: MAIN_SETTINGS_VERSION };
 }

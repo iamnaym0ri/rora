@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, FileText, Info, Phone, PhoneOff, Settings, Settings2, SquarePen, Video } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, FileText, Info, Phone, PhoneOff, Settings, Settings2, Video } from "lucide-react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
 import axios from "../../axios.jsx";
@@ -28,12 +28,20 @@ import {
 } from "./lib/messageNormalize.js";
 import ThreadList from "./components/ThreadList.jsx";
 import LookIntoRail from "./components/LookIntoRail.jsx";
+import LookIntoNativeConversation from "./components/LookIntoNativeConversation.jsx";
 import MessageComposer from "./components/MessageComposer.jsx";
 import GifPickerModal from "./components/GifPickerModal.jsx";
 import CallBanner from "./components/CallBanner.jsx";
 import VcRoomOverlay from "./vc/VcRoomOverlay.jsx";
 import useLiveKitRoom from "./vc/hooks/useLiveKitRoom.js";
 import { normalizeCallFailure, noticeFromTokenStatus } from "./vc/lib/vcFormat.js";
+import {
+  isNativeLookIntoTarget,
+  loadNativeLookIntoConversation,
+  LOOK_INTO_MEDIUM,
+  markNativeLookIntoRead,
+  sendNativeLookIntoReply,
+} from "./lib/lookIntoCommunication.js";
 import LoadingState from "../../components/LoadingState.jsx";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 import SharedPostCard from "./components/SharedPostCard.jsx";
@@ -42,6 +50,7 @@ import SharedPostDeepLinkPrompt from "./components/SharedPostDeepLinkPrompt.jsx"
 import JoinVerseModal from "./components/JoinVerseModal.jsx";
 import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
 import useMobileViewport from "../mobile/useMobileViewport.js";
+import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 
@@ -310,7 +319,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const {
     inboxFocusIntent,
     clearInboxFocusIntent,
-    setComposerOpen,
     setVerseSettingsOpen,
     openProfileForUser,
     pushInboxFocusIntent,
@@ -698,26 +706,44 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const markLookIntoRead = useCallback(async (target) => {
     if (!target?.verseKey || !target?.threadId) return;
     try {
-      await axios.post("/rora/main/messages/look-into/read", {
-        verseKey: target.verseKey,
-        threadId: target.threadId,
-        // Phase 5: instance identity so the backend resolves the subaccount by
-        // (user_id, verse_id), never the shared aesthetic_club template key.
-        ...(target.verseId ? { verseId: target.verseId } : {}),
-      });
+      if (isNativeLookIntoTarget(target)) {
+        if (target?.capabilities?.canMarkRead !== true) return;
+        await markNativeLookIntoRead(axios, target);
+      } else {
+        await axios.post("/rora/main/messages/look-into/read", {
+          verseKey: target.verseKey,
+          threadId: target.threadId,
+          // Phase 5: instance identity so the backend resolves the subaccount by
+          // (user_id, verse_id), never the shared aesthetic_club template key.
+          ...(target.verseId ? { verseId: target.verseId } : {}),
+        });
+      }
       setLookInto((prev) => prev.map((summary) => {
-        if (String(summary.verseKey) !== String(target.verseKey)) return summary;
+        const sameVerse = target.verseId
+          ? String(summary.verseId || "") === String(target.verseId)
+          : String(summary.verseKey) === String(target.verseKey);
+        if (!sameVerse) return summary;
         const nextThreads = (summary.threads || []).map((thread) => (
           String(thread.threadId) === String(target.threadId)
             ? { ...thread, unreadCount: 0 }
             : thread
         ));
-        const oldThreadUnread = (summary.threads || [])
-          .find((thread) => String(thread.threadId) === String(target.threadId))?.unreadCount || 0;
+        const nextTargets = (summary.targets || []).map((entry) => (
+          String(entry.targetId || entry.threadId) === String(target.targetId || target.threadId)
+            ? { ...entry, unreadCount: 0 }
+            : entry
+        ));
+        const oldThreadUnread = [
+          ...(summary.threads || []),
+          ...(summary.targets || []),
+        ].find((entry) => (
+          String(entry.targetId || entry.threadId) === String(target.targetId || target.threadId)
+        ))?.unreadCount || 0;
         const nextUnread = Math.max(0, Number(summary.unreadCount || 0) - Number(oldThreadUnread || 0));
         return {
           ...summary,
           threads: nextThreads,
+          targets: nextTargets,
           unreadCount: nextUnread,
           hasUnread: nextUnread > 0,
         };
@@ -737,6 +763,26 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       setLookIntoThreadError("");
     }
     try {
+      if (isNativeLookIntoTarget(target)) {
+        const native = await loadNativeLookIntoConversation(axios, target);
+        const rows = native.messages || [];
+        setLookIntoMessages(rows);
+        setLookIntoSelfSubaccountId(native.selfSubaccountId || target.selfSubaccountId || target.subaccountId || null);
+        lookIntoSinceCursorRef.current = null;
+        setLookIntoThread((prev) => ({
+          ...(prev || {}),
+          ...target,
+          nativeCapabilities: native.capabilities || null,
+          capabilities: {
+            ...(target.capabilities || {}),
+            ...(native.capabilities ? {
+              canReply: native.capabilities.canReply !== false && native.capabilities.canComment !== false,
+            } : {}),
+          },
+        }));
+        if (markReadOnLoad) await markLookIntoRead(target);
+        return rows;
+      }
       const res = await axios.get("/rora/main/messages/look-into/thread", {
         params: {
           verseKey: target.verseKey,
@@ -931,6 +977,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       }
 
       if (activeMode === "lookInto" && lookIntoThread?.threadId && lookIntoThread?.verseKey) {
+        if (isNativeLookIntoTarget(lookIntoThread)) {
+          loadLookIntoThread(lookIntoThread, { silent: true });
+          return;
+        }
         if (!lookIntoSinceCursorRef.current) return;
         loadLookIntoThread(lookIntoThread, {
           since: lookIntoSinceCursorRef.current,
@@ -1041,6 +1091,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       return undefined;
     }
 
+    // Recipe-native media use their own canonical stores. The existing realtime
+    // adapter subscribes only to Main/Verse DM tables, so native conversations
+    // truthfully advertise polling instead of subscribing with a fake thread id.
+    if (activeMode === "lookInto" && [LOOK_INTO_MEDIUM.CHANNEL, LOOK_INTO_MEDIUM.WORK_DISCUSSION].includes(lookIntoThread?.surfaceKind)) {
+      setRealtimeState("off");
+      setRealtimeFallback(true);
+      setRealtimeDetail("recipe polling");
+      return undefined;
+    }
+
     const threadId = activeMode === "main" ? selectedThreadId : lookIntoThread?.threadId;
     if (!threadId) {
       setRealtimeState("off");
@@ -1143,7 +1203,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       setRealtimeDetail(formatRealtimeReason(sub.reason));
     }
     return () => sub.unsubscribe();
-  }, [activeMode, formatRealtimeReason, loadLookInto, loadLookIntoThread, lookIntoThread?.threadId, realtimeEnabled, selectedThreadId]);
+  }, [activeMode, formatRealtimeReason, loadLookInto, loadLookIntoThread, lookIntoThread?.surfaceKind, lookIntoThread?.threadId, realtimeEnabled, selectedThreadId]);
 
   const selectedThread = useMemo(
     () => threads.find((row) => String(row.id) === String(selectedThreadId)) || null,
@@ -1297,6 +1357,20 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   }, [openProfileForUser, pushInboxFocusIntent]);
 
   const handleSharedPostOpen = useCallback(async (sharedContent) => {
+    if (String(sharedContent?.contentType || "").trim().toLowerCase() === "verse") {
+      const slug = String(
+        sharedContent?.verseSlug
+        || sharedContent?.navTarget?.slug
+        || sharedContent?.navTarget?.params?.slug
+        || ""
+      ).trim();
+      if (!slug) {
+        toast.error("Could not open this Verse preview.");
+        return;
+      }
+      navigate(buildVersePreviewPath(slug));
+      return;
+    }
     const postId = resolveSharedPostId(sharedContent);
     if (!postId) {
       toast.error("Could not open this post.");
@@ -1315,7 +1389,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     }
 
     await deepLinkToMainPost(sharedContent);
-  }, [deepLinkToMainPost]);
+  }, [deepLinkToMainPost, navigate]);
 
   const confirmSharedPostDeepLink = useCallback(async ({ joinFirst = false } = {}) => {
     if (!sharedPostDeepLinkPrompt || sharedPostDeepLinkBusy) return;
@@ -1571,15 +1645,28 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       return;
     }
     const params = new URLSearchParams();
-    params.set("surface", "messaging");
-    if (row?.threadId) params.set("threadId", String(row.threadId));
+    const nativeChannel = row?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL;
+    const nativeDiscussion = row?.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION;
+    const enterSurface = nativeChannel ? "channel" : (nativeDiscussion ? "discussion" : "messages");
+    if (nativeChannel) {
+      params.set("room", String(row.roomId));
+      params.set("channel", String(row.channelId));
+    } else if (nativeDiscussion) {
+      params.set("work", String(row.workId));
+    } else {
+      params.set("surface", "messaging");
+      if (row?.threadId) params.set("threadId", String(row.threadId));
+    }
     try {
       await Promise.race([
         emitVerseEnter({
           verseKey: row.verseKey,
-          surface: "messages",
+          surface: enterSurface,
           context: {
             threadId: row?.threadId ? String(row.threadId) : undefined,
+            roomId: nativeChannel ? Number(row.roomId) : undefined,
+            channelId: nativeChannel ? Number(row.channelId) : undefined,
+            workId: nativeDiscussion ? String(row.workId) : undefined,
             mode: "lookInto",
           },
         }),
@@ -1596,7 +1683,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const slug = String(row?.slug || "").trim();
     const isSelfVerse = slug && row?.isPredefined !== true;
     const verseId = Number(row?.verseId);
-    const verseIdState = Number.isFinite(verseId) && verseId > 0 ? { verseId } : undefined;
+    const verseIdState = Number.isFinite(verseId) && verseId > 0
+      ? {
+          verseId,
+          ...(nativeChannel ? { roomId: Number(row.roomId), channelId: Number(row.channelId) } : {}),
+          ...(nativeDiscussion ? { workId: String(row.workId) } : {}),
+        }
+      : undefined;
     if (isSelfVerse) {
       const surface = String(row?.defaultSurface || "messages").trim() || "messages";
       navigate(
@@ -1714,6 +1807,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       authorHandle,
       snippet: messageSnippet(message.text, media.length > 0),
       senderSubaccountId: message?.senderSubaccountId ?? null,
+      rootId: message?.rootId || null,
     });
     if (!mine && message?.senderSubaccountId != null) {
       setLookIntoReplyTargetSubaccountId(String(message.senderSubaccountId));
@@ -1879,6 +1973,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       text: body || (optimisticAttachments.length > 0 ? "[attachment]" : ""),
       attachments: optimisticAttachments,
       replyToMessageId,
+      ...(target.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION ? {
+        depth: activeReply ? 1 : 0,
+        rootId: activeReply?.rootId || activeReply?.messageId || optimisticId,
+      } : {}),
       createdAt: new Date().toISOString(),
       pending: true,
     };
@@ -1890,6 +1988,24 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setComposerReply(null);
 
     try {
+      if (isNativeLookIntoTarget(target)) {
+        await sendNativeLookIntoReply(axios, target, {
+          text: body,
+          files: pendingFiles,
+          gif,
+          reply: activeReply,
+          onUploadProgress: (event) => {
+            if (!event?.total) return;
+            const percent = Math.max(1, Math.min(100, Math.round((event.loaded / event.total) * 100)));
+            setUploadPercent(percent);
+          },
+        });
+        pendingFiles.forEach(revokeComposerDraft);
+        await loadLookIntoThread(target, { silent: true, markReadOnLoad: true });
+        await loadLookInto({ silent: true });
+        setUploadPercent(0);
+        return;
+      }
       const form = new FormData();
       form.append("verseKey", String(target.verseKey));
       form.append("threadId", String(target.threadId));
@@ -1951,6 +2067,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     composerReply,
     composerText,
     loadLookInto,
+    loadLookIntoThread,
     lookIntoReplyTargetSubaccountId,
     lookIntoSelfSubaccountId,
     lookIntoThread,
@@ -1966,9 +2083,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     await sendLookIntoMessage();
   }, [activeMode, sendLookIntoMessage, sendMainMessage]);
 
+  const activeLookIntoIsDirectMessage = activeMode === "lookInto"
+    && (lookIntoThread?.surfaceKind || LOOK_INTO_MEDIUM.DIRECT_MESSAGE) === LOOK_INTO_MEDIUM.DIRECT_MESSAGE;
   const activeCallThreadId = activeMode === "main"
     ? (selectedThreadId ? String(selectedThreadId) : null)
-    : (lookIntoThread?.threadId ? String(lookIntoThread.threadId) : null);
+    : (activeLookIntoIsDirectMessage && lookIntoThread?.threadId ? String(lookIntoThread.threadId) : null);
 
   const buildCallScopeParams = useCallback(() => {
     if (activeMode === "main") return { scope: "main" };
@@ -2421,15 +2540,17 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (normalizedFirstThreadParty) return normalizedFirstThreadParty;
     return lookIntoReplyTargets[0] || null;
   }, [lookIntoMessages, lookIntoReplyTargetSubaccountId, lookIntoReplyTargets, lookIntoThread?.otherParties]);
+  const activeLookIntoNative = isNativeLookIntoTarget(lookIntoThread);
   const activeLookIntoHeaderAvatar = String(
-    activeLookIntoSelectedTarget?.pfp
+    (activeLookIntoNative ? lookIntoThread?.iconUrl : activeLookIntoSelectedTarget?.pfp)
     || lookIntoThread?.otherParties?.[0]?.pfp
     || lookIntoThread?.otherParties?.[0]?.profilePicture
     || lookIntoThread?.otherParties?.[0]?.avatar
+    || lookIntoThread?.iconUrl
     || ""
   ).trim();
   const activeLookIntoHeaderName = String(
-    activeLookIntoSelectedTarget?.shortLabel
+    (activeLookIntoNative ? lookIntoThread?.title : activeLookIntoSelectedTarget?.shortLabel)
     || lookIntoThread?.otherParties?.[0]?.displayName
     || lookIntoThread?.title
     || lookIntoThread?.thread?.title
@@ -2459,6 +2580,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     )
   ) ? composerReply : null;
   const showComposer = activeMode === "main" ? !!selectedThreadId : !!lookIntoThread?.threadId;
+  const composerPlaceholder = activeLookIntoNative
+    ? (lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL
+      ? `Message #${lookIntoThread?.title || "channel"}`
+      : "Add to this work's discussion")
+    : "";
   // Phone stack screen: active-thread view is shown only when the user pushed
   // into a thread AND there is a conversation to render. Otherwise the phone
   // shows the thread list. Desktop/tablet ignore this entirely.
@@ -2466,7 +2592,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const panelConversationTitle = activeMode === "main"
     ? (selectedMainThreadName || "No thread")
     : (() => {
-      const base = activeLookIntoSelectedTarget?.shortLabel || lookIntoThread?.title || lookIntoThread?.thread?.title || "Look Into";
+      const base = (activeLookIntoNative ? lookIntoThread?.title : activeLookIntoSelectedTarget?.shortLabel)
+        || lookIntoThread?.title || lookIntoThread?.thread?.title || "Look Into";
       const aestheticVerse = isAestheticVerseLabel(lookIntoThread?.verseKey || lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName);
       return aestheticVerse && isAestheticVerseLabel(base)
         ? decorateVerseTitle(base)
@@ -2475,13 +2602,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const panelConversationMeta = activeMode === "main"
     ? (selectedThread?.counterpart?.username ? `@${selectedThread.counterpart.username}` : "")
     : (lookIntoThread?.verseName || lookIntoThread?.verseKey || "");
-  const panelRealtimeStatus = !realtimeEnabled
-    ? "Disabled"
-    : (realtimeState === "on"
-      ? "Connected"
-      : (realtimeState === "connecting"
-        ? "Connecting"
-        : (realtimeFallback ? "Polling fallback" : "Offline")));
+  const panelRealtimeStatus = activeLookIntoNative
+    ? "Recipe polling"
+    : (!realtimeEnabled
+      ? "Disabled"
+      : (realtimeState === "on"
+        ? "Connected"
+        : (realtimeState === "connecting"
+          ? "Connecting"
+          : (realtimeFallback ? "Polling fallback" : "Offline"))));
   const panelRealtimeTone = panelRealtimeStatus === "Connected"
     ? "is-good"
     : (panelRealtimeStatus === "Connecting" ? "is-warn" : "is-muted");
@@ -2879,6 +3008,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                     <div className="main-empty-state is-error">
                       <p>{activeMode === "main" ? threadError : lookIntoThreadError}</p>
                     </div>
+                  ) : activeMode === "lookInto" && activeLookIntoNative ? (
+                    <LookIntoNativeConversation
+                      target={lookIntoThread}
+                      messages={lookIntoMessages}
+                      selfSubaccountId={lookIntoSelfSubaccountId}
+                      selfAvatar={user?.pfp || user?.profilePicture || user?.avatar || ""}
+                      onReply={startReplyToLookIntoMessage}
+                      onOpenImage={openImageAttachmentViewer}
+                      renderText={linkifyMessage}
+                    />
                   ) : (activeMode === "main" ? messages.length === 0 : lookIntoMessages.length === 0) ? (
                     <div className="main-chat-empty-center">
                       <p>No messages yet.</p>
@@ -3164,6 +3303,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   onToggleGifPicker={() => setGifPickerOpen((prev) => !prev)}
                   attachmentsNotice={attachmentsNotice}
                   gifStatusMessage={gifStatusMessage}
+                  placeholder={composerPlaceholder}
                 />
               </>
             )}
@@ -3205,21 +3345,23 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
               </div>
             </div>
 
-            <div className="main-thread-detail-card">
-              <p className="main-thread-detail-title">Call State</p>
-              <div className="main-thread-detail-stat">
-                <span>Status</span>
-                <strong>{panelCallStatus}</strong>
+            {!activeLookIntoNative ? (
+              <div className="main-thread-detail-card">
+                <p className="main-thread-detail-title">Call State</p>
+                <div className="main-thread-detail-stat">
+                  <span>Status</span>
+                  <strong>{panelCallStatus}</strong>
+                </div>
+                <div className="main-thread-detail-stat">
+                  <span>Participants</span>
+                  <strong>{panelParticipants}</strong>
+                </div>
+                <div className="main-thread-detail-stat">
+                  <span>Room</span>
+                  <strong className="is-muted">{panelRoomName}</strong>
+                </div>
               </div>
-              <div className="main-thread-detail-stat">
-                <span>Participants</span>
-                <strong>{panelParticipants}</strong>
-              </div>
-              <div className="main-thread-detail-stat">
-                <span>Room</span>
-                <strong className="is-muted">{panelRoomName}</strong>
-              </div>
-            </div>
+            ) : null}
 
             <div className="main-thread-detail-card">
               <p className="main-thread-detail-title">Rail Mode</p>
@@ -3261,18 +3403,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                 <ChevronRight size={16} />
               </button>
               <div className="main-messages-tablet-actions-pill" role="menu" aria-label="Messages tablet actions">
-                <button
-                  type="button"
-                  className="main-circle-btn"
-                  onClick={() => {
-                    setComposerOpen(true);
-                    setTabletActionsOpen(false);
-                  }}
-                  aria-label="Create on Main"
-                  title="Create on Main"
-                >
-                  <SquarePen size={15} />
-                </button>
                 <button
                   type="button"
                   className="main-circle-btn"
@@ -3414,21 +3544,23 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
               </div>
             </div>
 
-            <div className="main-thread-detail-card">
-              <p className="main-thread-detail-title">Call State</p>
-              <div className="main-thread-detail-stat">
-                <span>Status</span>
-                <strong>{panelCallStatus}</strong>
+            {!activeLookIntoNative ? (
+              <div className="main-thread-detail-card">
+                <p className="main-thread-detail-title">Call State</p>
+                <div className="main-thread-detail-stat">
+                  <span>Status</span>
+                  <strong>{panelCallStatus}</strong>
+                </div>
+                <div className="main-thread-detail-stat">
+                  <span>Participants</span>
+                  <strong>{panelParticipants}</strong>
+                </div>
+                <div className="main-thread-detail-stat">
+                  <span>Room</span>
+                  <strong className="is-muted">{panelRoomName}</strong>
+                </div>
               </div>
-              <div className="main-thread-detail-stat">
-                <span>Participants</span>
-                <strong>{panelParticipants}</strong>
-              </div>
-              <div className="main-thread-detail-stat">
-                <span>Room</span>
-                <strong className="is-muted">{panelRoomName}</strong>
-              </div>
-            </div>
+            ) : null}
 
             {activeMode === "lookInto" && (composerCanEnterVerse || lookIntoVerseComingSoon) ? (
               <button

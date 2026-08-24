@@ -41,6 +41,10 @@ export function getVerseAttribution(packet) {
   return {
     verseKey: packet.verse.verseKey,
     verseName: packet.verse.verseName,
+    verseId: packet.verse.verseId ?? null,
+    slug: packet.verse.slug || null,
+    recipeKey: packet.verse.recipeKey || packet.nav?.params?.recipeKey || null,
+    isSelfVerse: packet.verse.isSelfVerse === true,
     fontClass: packet.verse.fontClass,
     accentColor: packet.verse.accentColor,
     iconUrl: packet.verse.iconUrl,
@@ -100,13 +104,32 @@ export function getRenderHints(packet) {
  * Build save toggle payload from a packet (for POST /rora/main/saved/toggle).
  */
 export function buildSavePayload(packet) {
+  const firstMedia = Array.isArray(packet?.payload?.media) ? packet.payload.media[0] || null : null;
   return {
     contentId: String(packet.content.contentId),
     contentType: packet.content.contentType,
     sourceVerseKey: packet.verse.verseKey,
     sourceSubaccountId: packet.content.subaccountId,
     titleSnapshot: packet.payload.text?.slice(0, 100) || null,
-    mediaSnapshot: packet.payload.media?.[0] || null,
+    // V2 saves retain a bounded native packet snapshot. Profile's Saved tab can
+    // therefore use the same recipe renderer as Feed instead of flattening a
+    // Reader work, Showcase work, or future recipe into a fake Main post.
+    mediaSnapshot: {
+      version: 2,
+      preview: firstMedia,
+      packet: {
+        packetId: packet.packetId,
+        verse: packet.verse,
+        content: packet.content,
+        packetType: packet.packetType,
+        renderVariant: packet.renderVariant,
+        enterVerseUrl: packet.enterVerseUrl || null,
+        payload: packet.payload,
+        nav: packet.nav,
+        meta: packet.meta,
+        renderHints: packet.renderHints,
+      },
+    },
     authorUsername: packet.content.authorUsername,
     authorPfp: packet.content.authorPfp,
     navTarget: packet.nav,

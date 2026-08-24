@@ -21,7 +21,12 @@
   align-items: stretch;
 }
 
-/* ── R1 · Domain spine ─────────────────────────────────────────────────────*/
+/* ── R1 · Domain spine — SUMMONED BANDS ONLY (b4–b5) ───────────────────────
+ * Where the navigator rail is in the flow the spine is not rendered at all: its
+ * crest repeated the Verse name the rail prints in words immediately beside it,
+ * and the Floor control now stands opposite that name inside the rail. What was
+ * left was a 56px column holding nothing, so the rail takes the width back.
+ * At b4–b5 the rail is a summoned drawer and this is its only opener. */
 .chxr-spine {
   width: 56px;
   flex: none;
@@ -34,20 +39,6 @@
   /* 9px of inset so a focus ring has clearance at the shell edge. */
   padding: 10px 9px 12px;
   z-index: 6;
-}
-.chxr-crest {
-  width: 34px;
-  height: 34px;
-  border-radius: var(--chx-r3);
-  display: grid;
-  place-items: center;
-  font-family: var(--chx-verse-font);
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--chx-em);
-  background: var(--chx-em-wash);
-  box-shadow: inset 0 0 0 1px var(--chx-em-line);
-  flex: none;
 }
 .chxr-spine-btn {
   width: 38px;
@@ -67,18 +58,12 @@
   box-shadow: inset 2px 0 0 var(--chx-em);
 }
 .chxr-spine-mark { position: absolute; top: -2px; right: -6px; transform: scale(0.85); }
-.chxr-spine-unread {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  color: var(--chx-em);
-  flex: none;
-}
 .chxr-spine-fill { flex: 1; }
 
 /* ── R3 · Navigator rail ───────────────────────────────────────────────────*/
+/* 304 = the rail's own 248 plus the 56 the retired spine gave back. */
 .chxr-nav {
-  width: 248px;
+  width: 304px;
   flex: none;
   min-width: 0;
   min-height: 0;
@@ -89,8 +74,56 @@
 }
 .chxr-idblock {
   flex: none;
-  padding: 14px 14px 10px;
+  padding: 14px 14px 12px;
   border-bottom: 1px solid var(--chx-line-soft);
+}
+/* Title on the left, the Floor control facing it on the right. A grid rather
+   than a flex row so the title's own column can shrink to zero and wrap while
+   the control keeps its intrinsic size, and so the actions row below still
+   spans the full block. */
+.chx-rail .chx-identity[data-placement="edge"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 10px;
+}
+.chx-rail .chx-identity[data-placement="edge"] .chx-identity-titles { grid-column: 1; grid-row: 1; }
+.chx-rail .chx-identity[data-placement="edge"] .chx-identity-aside { grid-column: 2; grid-row: 1; }
+.chx-rail .chx-identity[data-placement="edge"] .chx-identity-actions { grid-column: 1 / -1; }
+.chx-rail .chx-identity[data-placement="edge"] .chx-identity-name {
+  font-size: 30px;
+  line-height: 1.04;
+  letter-spacing: -0.018em;
+}
+@container chx (max-width: 1199.98px) {
+  .chx-rail .chx-identity[data-placement="edge"] .chx-identity-name { font-size: 27px; }
+}
+
+/* The Floor control in its relocated home. Same affordance as the spine button
+   it replaces — square target, accent when it is the open view — sized to sit
+   on the title's cap height rather than tower over it. */
+.chxr-idfloor {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: var(--chx-r2);
+  display: grid;
+  place-items: center;
+  color: var(--chx-tx3);
+  transition: color var(--chx-t1) var(--chx-ease), background-color var(--chx-t1) var(--chx-ease);
+}
+.chxr-idfloor:hover { color: var(--chx-tx); background: var(--chx-hov); }
+.chxr-idfloor.is-on {
+  color: var(--chx-em);
+  background: var(--chx-em-wash);
+  box-shadow: inset 0 0 0 1px var(--chx-em-line);
+}
+.chxr-idfloor-mark { position: absolute; top: -2px; right: -6px; transform: scale(0.85); }
+/* It only ever renders at >= 980px, which a tablet in landscape reaches, so it
+   carries the same touch floor every other control in this root does. */
+@media (pointer: coarse) {
+  .chxr-idfloor { width: var(--chx-touch); height: var(--chx-touch); }
 }
 .chxr-filter {
   flex: none;
@@ -649,7 +682,8 @@
 
 /* b3 · 980–1199 — the rail narrows and the gutters tighten. Nothing is lost. */
 @container chx (max-width: 1199.98px) {
-  .chxr-nav { width: 220px; }
+  /* 276 = the band's own 220 plus the same 56 the spine gave back. */
+  .chxr-nav { width: 276px; }
   .chxr-mast { padding-inline: 18px; }
   .chxr-scroll,
   .chxr-composer,

@@ -13,7 +13,6 @@ import {
   Search,
   Settings,
   Settings2,
-  SquarePen,
   SlidersHorizontal,
   Star,
   UserCircle2,
@@ -43,7 +42,6 @@ import { MAIN_TABLET_MEDIA_QUERY } from "./utils/tabletMedia.js";
 import { emitVerseClick } from "./verses/verseEvents.js";
 import { normalizeAvatarSource } from "./utils/profileDefaults.js";
 import { withNextQuery } from "./utils/authNext.js";
-import MainComposerOverlay from "./composer/MainComposerOverlay.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import { MainSupportProvider } from "./support/MainSupportContext.jsx";
 import useBodyScrollLock from "./mobile/useBodyScrollLock.js";
@@ -68,7 +66,7 @@ const SECTION_TRANSITION_MS = 340;
 
 const SECTION_SHELL_META = {
   feed: { titleSuffix: "Feed", placeholder: "Search users", searchMode: "users" },
-  messages: { titleSuffix: "Messages", placeholder: "Search friends", searchMode: "users" },
+  messages: { titleSuffix: "Messages", placeholder: "Search users", searchMode: "users" },
   verses: { titleSuffix: "Verses", placeholder: "Search verses", searchMode: "verses" },
   overview: { titleSuffix: "Overview", placeholder: "Search users", searchMode: "users" },
   profile: { titleSuffix: "Profile", placeholder: "Search users", searchMode: "users" },
@@ -166,8 +164,6 @@ function MainShellInner({ customStageContent = null }) {
   const location = useLocation();
   const {
     activeSection,
-    composerOpen,
-    setComposerOpen,
     user,
     profileTargetUserId,
     openProfileByUsername,
@@ -249,7 +245,7 @@ function MainShellInner({ customStageContent = null }) {
   const searchRunIdRef = useRef(0);
   const { isPhone } = useMobileViewport();
   const { keyboardOpen } = useKeyboardInset({ enabled: isPhone, targetRef: shellRootRef });
-  const mobileOverlayActive = isPhone && (mobileSearchSheetOpen || inboxOpen || composerOpen || verseSettingsOpen || mobileTopbarMenuOpen);
+  const mobileOverlayActive = isPhone && (mobileSearchSheetOpen || inboxOpen || verseSettingsOpen || mobileTopbarMenuOpen);
   const [sectionTransition, setSectionTransition] = useState({
     active: false,
     direction: "forward",
@@ -371,9 +367,27 @@ function MainShellInner({ customStageContent = null }) {
   const isVersePreviewChrome = activeSection === "verses"
     && /^\/main\/[^/?#]+\/preview\/?$/i.test(String(location.pathname || ""));
   const topChromeSearchValue = isVerseBrowseChrome ? verseBrowseSearch : searchQuery;
-  const topChromeSetSearchValue = isVerseBrowseChrome ? setVerseBrowseSearch : setSearchQuery;
+  const setLiveUserSearchQuery = useCallback((value) => {
+    const nextQuery = String(value || "");
+    const hasQuery = nextQuery.trim().length > 0;
+    searchRunIdRef.current += 1;
+    setSearchQuery(nextQuery);
+    setSearchOpen(hasQuery);
+    setSearching(hasQuery);
+    if (!hasQuery) {
+      setSearchResults({ users: [], verses: [], errors: [] });
+    }
+  }, []);
+  const topChromeSetSearchValue = isVerseBrowseChrome ? setVerseBrowseSearch : setLiveUserSearchQuery;
   const topChromePlaceholder = isVerseBrowseChrome ? "Search the library" : shellMeta.placeholder;
   const topChromeTrimmedSearch = String(topChromeSearchValue || "").trim();
+  const visibleUserSearchResults = useMemo(() => {
+    const query = String(searchQuery || "").trim().replace(/^@+/, "").toLowerCase();
+    if (!query) return [];
+    return (searchResults.users || []).filter((row) => (
+      String(row?.username || "").toLowerCase().includes(query)
+    ));
+  }, [searchQuery, searchResults.users]);
 
   const sectionLabel = useMemo(
     () => NAV_ITEMS.find((item) => item.key === activeSection)?.label || "Feed",
@@ -479,12 +493,6 @@ function MainShellInner({ customStageContent = null }) {
   }, [closeMobileSearchSheet, mobileSearchSheetOpen]);
 
   useEffect(() => {
-    if (!composerOpen) return;
-    clearSearchUi();
-    setInboxOpen(false);
-  }, [composerOpen, clearSearchUi]);
-
-  useEffect(() => {
     setInboxOpen(false);
   }, [activeSection]);
 
@@ -584,6 +592,15 @@ function MainShellInner({ customStageContent = null }) {
       if (token) {
         rememberFocus({ surface: "verse_invite", token });
         navigate(`/join/${token}`);
+        return true;
+      }
+    }
+
+    if (route === "verse_preview" || surface === "preview") {
+      const slug = String(navTarget?.slug || navTarget?.verseSlug || navTarget?.params?.slug || "").trim();
+      if (slug) {
+        rememberFocus({ surface: "verse_preview", verseId: navTarget?.verseId || navTarget?.params?.verseId || null });
+        navigate(buildVersePreviewPath(slug));
         return true;
       }
     }
@@ -820,20 +837,19 @@ function MainShellInner({ customStageContent = null }) {
 
     setSearching(true);
     try {
-      const users = [];
-      const errors = [];
-      const userResult = await Promise.allSettled([
-        axios.post("/rora/main/pullUser", { identifier: q }),
-      ]);
-      const result = userResult[0];
-      if (result.status === "fulfilled" && result.value?.data?.fUser) {
-        users.push(result.value.data.fUser);
-      } else if (result.status === "rejected" && result.reason?.response?.status !== 404) {
-        errors.push("User search unavailable");
-      }
-
+      const res = await axios.get("/rora/main/users/search", {
+        params: { q, limit: 12 },
+      });
       if (searchRunIdRef.current === runId) {
-        setSearchResults({ users, verses: [], errors });
+        setSearchResults({
+          users: Array.isArray(res.data?.users) ? res.data.users : [],
+          verses: [],
+          errors: [],
+        });
+      }
+    } catch {
+      if (searchRunIdRef.current === runId) {
+        setSearchResults({ users: [], verses: [], errors: ["User search unavailable"] });
       }
     } finally {
       if (searchRunIdRef.current === runId) {
@@ -849,6 +865,23 @@ function MainShellInner({ customStageContent = null }) {
     }, 110);
     return () => clearTimeout(timer);
   }, [runSearch, shellMeta.searchMode, topChromeTrimmedSearch, verseSearchMetadata]);
+
+  useEffect(() => {
+    if (shellMeta.searchMode === "verses" || isGuestProfileShareRoute) return;
+    const query = String(searchQuery || "").trim();
+    if (!query) {
+      searchRunIdRef.current += 1;
+      setSearchOpen(false);
+      setSearching(false);
+      setSearchResults({ users: [], verses: [], errors: [] });
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      void runSearch({ modeOverride: "users", queryOverride: query });
+    }, 160);
+    return () => window.clearTimeout(timer);
+  }, [isGuestProfileShareRoute, runSearch, searchQuery, shellMeta.searchMode]);
 
   // PHASE 10B-A2 Task 6 — instance-aware verse entry. Predefined verses
   // continue to enter at `/verse/<key>`. For self-verses (non-predefined),
@@ -1267,7 +1300,17 @@ function MainShellInner({ customStageContent = null }) {
   const showCompactQuickAccess = showQuickAccess && activeSection === "verses";
   const useTabletQuickAccess = isTabletChromeLayout && showQuickAccess;
   const showVerseSearchDropdown = !isPhone && searchOpen && shellMeta.searchMode === "verses" && topChromeTrimmedSearch.length > 0;
-  const showUserSearchOverlay = !isPhone && !isGuestProfileShareRoute && searchOpen && shellMeta.searchMode !== "verses";
+  const showUserSearchDropdown = !isPhone
+    && isDesktopChromeLayout
+    && !isGuestProfileShareRoute
+    && searchOpen
+    && shellMeta.searchMode !== "verses"
+    && topChromeTrimmedSearch.length > 0;
+  const showUserSearchOverlay = !isPhone
+    && !isDesktopChromeLayout
+    && !isGuestProfileShareRoute
+    && searchOpen
+    && shellMeta.searchMode !== "verses";
 
   const shellBackground = activeSection === "profile"
     ? profileShellBackground
@@ -1478,6 +1521,82 @@ function MainShellInner({ customStageContent = null }) {
                 ) : null}
               </div>
             ) : null}
+            {showUserSearchDropdown ? (
+              <div className="main-user-search-dropdown" aria-label="User search results" aria-live="polite">
+                {searching ? <p className="main-muted-copy">Searching...</p> : null}
+                {searchResults.errors.length > 0 ? (
+                  <p className="main-muted-copy">{searchResults.errors[0]}</p>
+                ) : null}
+                {visibleUserSearchResults.length > 0 ? (
+                  <div className="main-search-user-list">
+                    {visibleUserSearchResults.map((row) => {
+                      const uiState = getUserSearchUiState(row);
+                      const username = String(row?.username || "").replace(/^@/, "") || "unknown";
+                      const displayName = String(row?.name || row?.displayName || row?.username || "").trim() || "@unknown";
+                      const avatar = normalizeAvatarSource(row?.pfp || row?.profilePicture || row?.avatar);
+                      const canOpen = uiState.canOpenProfile && !!username;
+
+                      if (canOpen) {
+                        return (
+                          <button
+                            key={`user-inline-${row.id}`}
+                            type="button"
+                            className="main-search-user-row is-clickable"
+                            onClick={() => {
+                              openProfileByUsername(username);
+                              clearSearchUi();
+                            }}
+                          >
+                            <div className="main-search-user-main">
+                              {avatar ? (
+                                <img src={avatar} alt="" />
+                              ) : (
+                                <span className="main-search-user-avatar-fallback">
+                                  {String(username).charAt(0).toUpperCase()}
+                                </span>
+                              )}
+                              <span className="main-search-user-copy">
+                                <strong>@{username}</strong>
+                                <small>{displayName}</small>
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      }
+
+                      return (
+                        <div key={`user-inline-${row.id}`} className="main-search-user-row is-private">
+                          <div className="main-search-user-main">
+                            {avatar ? (
+                              <img src={avatar} alt="" />
+                            ) : (
+                              <span className="main-search-user-avatar-fallback">
+                                {String(username).charAt(0).toUpperCase()}
+                              </span>
+                            )}
+                            <span className="main-search-user-copy">
+                              <strong>@{username}</strong>
+                              <small>{displayName}</small>
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            className="main-search-user-action-btn"
+                            onClick={() => void sendSearchFriendRequest(row)}
+                            disabled={uiState.requestButtonDisabled}
+                          >
+                            {uiState.requestButtonLabel}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : null}
+                {!searching && visibleUserSearchResults.length === 0 && searchResults.errors.length === 0 ? (
+                  <p className="main-muted-copy">No matching users.</p>
+                ) : null}
+              </div>
+            ) : null}
           </div>
           <div className={`main-top-primary-actions${isVerseBrowseChrome ? " is-hidden" : ""}`} aria-label="Primary top actions">
             <button
@@ -1497,22 +1616,6 @@ function MainShellInner({ customStageContent = null }) {
             >
               <Mail size={18} />
               <span>{inboxUnreadCount > 99 ? "99+" : inboxUnreadCount}</span>
-            </button>
-            <button
-              type="button"
-              className="main-top-create-btn"
-              onClick={() => {
-                if (isGuestProfileShareRoute) {
-                  navigate(guestProfileLoginHref);
-                  return;
-                }
-                setComposerOpen(true);
-              }}
-              aria-label="Create on Main"
-              title="Create on Main"
-            >
-              <SquarePen size={15} />
-              <span>Post</span>
             </button>
           </div>
         </div>
@@ -1847,26 +1950,10 @@ function MainShellInner({ customStageContent = null }) {
                   }
                   setMobileSearchSheetOpen(false);
                   setInboxOpen(false);
-                  setComposerOpen(false);
                   setMobileTopbarMenuOpen(true);
                 }}
               >
                 <EllipsisVertical size={18} />
-              </button>
-              <button
-                type="button"
-                className="main-mobile-icon-btn main-mobile-create-btn"
-                aria-label="Create on Main"
-                onClick={() => {
-                  if (isGuestProfileShareRoute) {
-                    navigate(guestProfileLoginHref);
-                    return;
-                  }
-                  setMobileSearchSheetOpen(false);
-                  setComposerOpen(true);
-                }}
-              >
-                <SquarePen size={18} />
               </button>
             </div>
           </div>
@@ -1918,11 +2005,11 @@ function MainShellInner({ customStageContent = null }) {
             </div>
             {searching ? <p className="main-muted-copy">Searching...</p> : null}
 
-            {searchResults.users.length > 0 ? (
+            {visibleUserSearchResults.length > 0 ? (
               <>
                 <p className="main-search-group-title">Users</p>
                 <div className="main-search-user-list">
-                  {searchResults.users.map((row) => {
+                  {visibleUserSearchResults.map((row) => {
                     const uiState = getUserSearchUiState(row);
                     const username = String(row?.username || "").replace(/^@/, "") || "unknown";
                     const displayName = String(row?.name || row?.displayName || row?.username || "").trim() || "@unknown";
@@ -2037,7 +2124,7 @@ function MainShellInner({ customStageContent = null }) {
               </>
             ) : null}
 
-            {!searching && searchResults.users.length === 0 && searchResults.verses.length === 0 ? (
+            {!searching && visibleUserSearchResults.length === 0 && searchResults.verses.length === 0 ? (
               <p className="main-muted-copy">No results found.</p>
             ) : null}
           </div>
@@ -2100,10 +2187,10 @@ function MainShellInner({ customStageContent = null }) {
                 </div>
               ) : null}
 
-              {searchResults.users.length > 0 ? (
+              {visibleUserSearchResults.length > 0 ? (
                 <div className="main-mobile-search-group">
                   <p className="main-mobile-search-group-title">Users</p>
-                  {searchResults.users.map((row) => {
+                  {visibleUserSearchResults.map((row) => {
                     const uiState = getUserSearchUiState(row);
                     const username = String(row?.username || "").replace(/^@/, "") || "unknown";
                     const displayName = String(row?.name || row?.displayName || row?.username || "").trim() || "@unknown";
@@ -2209,7 +2296,7 @@ function MainShellInner({ customStageContent = null }) {
                 </div>
               ) : null}
 
-              {!searching && searchOpen && searchResults.users.length === 0 && searchResults.verses.length === 0 ? (
+              {!searching && searchOpen && visibleUserSearchResults.length === 0 && searchResults.verses.length === 0 ? (
                 <p className="main-mobile-muted">No results found.</p>
               ) : null}
               {!searching && !searchOpen ? (
@@ -2638,18 +2725,6 @@ function MainShellInner({ customStageContent = null }) {
         onDismissBatch={dismissInboxBatch}
         onAction={runInboxAction}
         onMarkAllRead={markAllInboxRead}
-      />
-
-      <MainComposerOverlay
-        open={composerOpen}
-        mobileMode={isPhone}
-        onClose={() => setComposerOpen(false)}
-        onPublished={() => {
-          void loadVerseSettings({ silent: true });
-        }}
-        onNavigateProfile={() => {
-          void openOwnProfile();
-        }}
       />
 
       <main

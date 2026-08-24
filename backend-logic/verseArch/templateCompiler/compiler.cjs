@@ -2187,13 +2187,23 @@ function buildResolvedSuggestedChannels(recipeStarter, variant) {
 // per gap report §8.1.
 function buildFirstRunTasks(recipe, recipeStarter) {
   if (recipeStarter && Array.isArray(recipeStarter.firstRunTasks)) {
-    return recipeStarter.firstRunTasks.map((t) => ({
-      key:    String(t.key || ''),
-      label:  String(t.label || ''),
-      hint:   String(t.hint || ''),
-      intent: String(t.intent || ''),
-      done:   t.done === true,
-    }));
+    return recipeStarter.firstRunTasks.map((t) => {
+      const task = {
+        key:    String(t.key || ''),
+        label:  String(t.label || ''),
+        hint:   String(t.hint || ''),
+        intent: String(t.intent || ''),
+        done:   t.done === true,
+      };
+      // The exact Command Panel row this step opens. OPTIONAL, and omitted
+      // rather than emitted empty: a task compiled before this field existed
+      // has no id, and the panel falls back to matching on the intent exactly
+      // as it did then. Declaring it is what stops `OPEN_COMMAND_PANEL` —
+      // carried by eleven rows — from resolving to whichever row was seen last.
+      const commandId = String(t.commandId || '').trim();
+      if (commandId) task.commandId = commandId;
+      return task;
+    });
   }
   // Default tasks shared by every starter unless overridden.
   return [

@@ -1,7 +1,17 @@
 {
   "permissions": {
     "allow": [
-      "Bash(rg -v \"evidence/$\")"
+      "Bash(rg -v \"evidence/$\")",
+      "Bash(mkdir -p /tmp/cabinet-before)",
+      "Bash(SHOT_DIR=/tmp/cabinet-before npx playwright test zz-cabinet-shot.spec.ts)",
+      "Bash(mkdir -p /tmp/cabinet-after)",
+      "Bash(SHOT_DIR=/tmp/cabinet-after npx playwright test zz-cabinet-shot.spec.ts)",
+      "Bash(SHOT_DIR=/tmp/cabinet-after npx playwright test zz-cabinet-shot.spec.ts -g \"cabinet rail crops\")",
+      "Bash(SHOT_DIR=/tmp/cabinet-after npx playwright test zz-cabinet-shot.spec.ts -g \"390|series destination\")",
+      "Bash(SHOT_DIR=/tmp/chx-after npx playwright test zz-chx-shot.spec.ts --trace off)",
+      "Bash(SHOT_DIR=/tmp/chx-after npx playwright test zz-chx-shot.spec.ts --trace off -g \"switchboard composer\")",
+      "Bash(ls /home/iamnaym0ri/.claude/projects/-home-iamnaym0ri-projects-rora/memory/ | grep -i \"channel\\\\|switchboard\" )",
+      "Read(//home/iamnaym0ri/.claude/projects/-home-iamnaym0ri-projects-rora/memory/**)"
     ]
   }
 }

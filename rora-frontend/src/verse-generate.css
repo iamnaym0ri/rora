@@ -1,30 +1,63 @@
 /* ============================================================
    Translation Layer V1 — describe-first Creator.
 
-   Scoped `.vg-*`, layered on the existing `.vs-*` shell so the overlay,
-   backdrop, panel, topbar and close button are literally the same chrome as
-   Verse Studio. Every colour below resolves to a `--vs-*` token defined on
-   `.vc-root.vs-root` — nothing new is invented, so the two screens cannot
-   drift apart.
+   Scoped `.vg-*`, layered on the existing `.vs-*` shell so the overlay keeps
+   the shared creator behavior while presenting a purpose-built assembly flow.
 
    Doctrine: dark, atmospheric, restrained. One accent, used only for the
    primary action, focus and confirmation. No gradients, no cheerful fills.
    ============================================================ */
 
+.vg-root {
+  --vg-focus-border: rgba(216, 58, 123, 0.1);
+  --vg-focus-fill: rgba(216, 58, 123, 0.08);
+}
+
 .vg-panel {
-  /* This screen is a single column of text, not a two-pane studio. Holding it
-     narrow is what keeps it feeling like a page rather than a control panel. */
-  width: min(94vw, 760px);
+  width: min(96vw, 1080px);
   height: auto;
   min-height: 0;
   max-height: calc(100dvh - 32px);
+  background: rgba(4, 5, 6, 0.985);
+  border-color: rgba(255, 255, 255, 0.09);
+  border-radius: 22px;
+  box-shadow:
+    0 0 32px rgba(255, 255, 255, 0.035),
+    0 52px 170px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+}
+
+.vg-panel .vs-topbar {
+  position: relative;
+  justify-content: center;
+  min-height: 82px;
+  padding: 28px 72px 8px;
+  text-align: center;
+}
+
+.vg-title {
+  margin: 0;
+  color: var(--vs-text-primary);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(30px, 3.1vw, 42px);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+
+.vg-panel .vs-close {
+  position: absolute;
+  top: 22px;
+  right: 24px;
 }
 
 .vg-body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 22px 30px 30px;
+  padding: 18px clamp(30px, 5vw, 62px) 44px;
 }
 
 .vg-error {
@@ -34,23 +67,28 @@
 /* ---------------------------------------------------------------- form --- */
 
 .vg-lede {
-  margin: 2px 0 24px;
-  font-size: 14.5px;
-  line-height: 1.6;
+  align-self: stretch;
+  width: 100%;
+  max-width: none;
+  margin: 2px 0 12px;
+  font-size: 15px;
+  line-height: 1.65;
+  text-align: center;
   color: var(--vs-text-secondary);
-  max-width: 54ch;
 }
 
 .vg-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
+  width: min(100%, 920px);
+  margin: 0 auto;
 }
 
 .vg-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 18px;
 }
 
 .vg-field {
@@ -72,13 +110,33 @@
   padding: 0;
 }
 
+.vg-labelLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.vg-desktopMeta {
+  padding: 3px 7px;
+  border: 1px solid var(--vs-border-soft);
+  border-radius: 999px;
+  color: var(--vs-text-muted);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+  opacity: 0.66;
+}
+
 .vg-field input,
 .vg-field textarea {
   width: 100%;
   background: var(--vs-bg-inset);
   border: 1px solid var(--vs-border-subtle);
-  border-radius: 10px;
-  padding: 11px 13px;
+  border-radius: 11px;
+  padding: 12px 14px;
   color: var(--vs-text-primary);
   font-family: inherit;
   font-size: 14.5px;
@@ -88,7 +146,7 @@
 
 .vg-field textarea {
   resize: vertical;
-  min-height: 150px;
+  min-height: 184px;
 }
 
 .vg-field input::placeholder,
@@ -99,9 +157,9 @@
 .vg-field input:focus,
 .vg-field textarea:focus {
   outline: none;
-  border-color: var(--vs-accent-line);
+  border-color: var(--vg-focus-border);
   background: var(--vs-bg-card);
-  box-shadow: 0 0 0 3px var(--vs-focus-ring);
+  box-shadow: 0 0 0 3px var(--vg-focus-border);
 }
 
 .vg-slug {
@@ -115,8 +173,8 @@
 }
 
 .vg-slug:focus-within {
-  border-color: var(--vs-accent-line);
-  box-shadow: 0 0 0 3px var(--vs-focus-ring);
+  border-color: var(--vg-focus-border);
+  box-shadow: 0 0 0 3px var(--vg-focus-border);
 }
 
 .vg-slugPrefix {
@@ -155,6 +213,42 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The description is one uninterrupted writing field rather than a field
+   nested inside another card. Its scale carries the hierarchy. */
+.vg-descriptionField {
+  gap: 9px;
+}
+
+.vg-descriptionField > .vg-label {
+  color: rgba(246, 248, 252, 0.82);
+  font-size: 12.5px;
+}
+
+.vg-descriptionField textarea {
+  min-height: 230px;
+  padding: 18px;
+  border-color: rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.014);
+  font-size: 15px;
+  line-height: 1.65;
+  box-shadow:
+    0 18px 52px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+
+.vg-descriptionField textarea:hover:not(:focus) {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.vg-descriptionField textarea:focus {
+  border-color: var(--vg-focus-border);
+  box-shadow:
+    0 0 0 3px var(--vg-focus-border),
+    0 16px 42px rgba(0, 0, 0, 0.2);
+}
+
 /* ------------------------------------------------------------- privacy --- */
 
 .vg-privacy legend {
@@ -162,26 +256,31 @@
      sits above the toggle exactly like the other field labels. */
   float: left;
   width: 100%;
-  margin-bottom: 7px;
+  margin-bottom: 9px;
+  text-align: center;
 }
 
 .vg-toggle {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: 7px;
   clear: both;
+  width: min(100%, 760px);
+  margin: 0 auto;
 }
 
 .vg-toggle button {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  align-items: flex-start;
-  text-align: left;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  text-align: center;
   /* verse.css sets `button { width: fit-content }` globally, which collapses a
      width-less grid button to its content. Pin the width explicitly. */
   width: 100%;
-  padding: 10px 12px;
+  padding: 7px 10px;
   background: var(--vs-bg-inset);
   border: 1px solid var(--vs-border-subtle);
   border-radius: 10px;
@@ -195,23 +294,24 @@
 }
 
 .vg-toggle button.is-on {
-  background: var(--vs-accent-soft);
-  border-color: var(--vs-accent-line);
+  background: var(--vg-focus-fill);
+  border-color: var(--vg-focus-border);
   color: var(--vs-text-primary);
 }
 
 .vg-toggle button:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px var(--vs-focus-ring);
+  border-color: var(--vg-focus-border);
+  box-shadow: 0 0 0 3px var(--vg-focus-border);
 }
 
 .vg-toggle strong {
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 600;
 }
 
 .vg-toggle small {
-  font-size: 11.5px;
+  font-size: 10.5px;
   opacity: 0.72;
   line-height: 1.35;
 }
@@ -221,6 +321,7 @@
 .vg-actions {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 14px;
   flex-wrap: wrap;
   margin-top: 4px;
@@ -231,7 +332,9 @@
   align-items: center;
   gap: 8px;
   width: fit-content;
-  padding: 11px 20px;
+  justify-content: center;
+  min-height: 46px;
+  padding: 12px 24px;
   background: var(--vs-accent);
   color: var(--vs-accent-ink);
   border: 1px solid var(--vs-accent);
@@ -251,9 +354,10 @@
 }
 
 .vg-primary:focus-visible,
-.vg-quiet:focus-visible {
+.vg-quiet:focus-visible,
+.vg-rerollButton:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px var(--vs-focus-ring);
+  box-shadow: 0 0 0 3px var(--vg-focus-border);
 }
 
 .vg-quiet {
@@ -284,16 +388,45 @@
 /* ------------------------------------------------------------- working --- */
 
 .vg-working {
-  padding: 40px 4px 32px;
+  width: min(100%, 620px);
+  margin: 0 auto;
+  padding: 34px 0 24px;
+  text-align: center;
+}
+
+.vg-workingMark {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  border: 1px solid var(--vg-focus-border);
+  border-radius: 15px;
+  background: var(--vg-focus-fill);
+  color: var(--vs-accent);
+  animation: vg-assembly-pulse 1.8s ease-in-out infinite;
+}
+
+.vg-workingEyebrow {
+  margin: 0 0 22px;
+  color: var(--vs-text-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .vg-stages {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 14px;
+  border: 1px solid var(--vs-border-soft);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.015);
+  text-align: left;
 }
 
 .vg-stages li {
@@ -331,8 +464,8 @@
 }
 
 .vg-stages li.is-active .vg-stageMark {
-  border-color: var(--vs-accent-line);
-  background: var(--vs-accent-soft);
+  border-color: var(--vg-focus-border);
+  background: var(--vg-focus-fill);
 }
 
 .vg-stages li.is-done .vg-stageMark {
@@ -341,10 +474,17 @@
 }
 
 .vg-workingNote {
-  margin: 30px 0 0;
+  max-width: 54ch;
+  margin: 22px auto 0;
   font-size: 12.5px;
+  line-height: 1.6;
   color: var(--vs-text-muted);
-  opacity: 0.62;
+  opacity: 0.68;
+}
+
+@keyframes vg-assembly-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.78; }
+  50% { transform: scale(1.035); opacity: 1; }
 }
 
 /* -------------------------------------------------------------- result --- */
@@ -352,20 +492,70 @@
 .vg-result {
   display: flex;
   flex-direction: column;
-  gap: 26px;
+  gap: 24px;
+  width: min(100%, 920px);
+  margin: 0 auto;
 }
 
-.vg-resultHead h2 {
-  margin: 0 0 8px;
-  font-size: 26px;
+.vg-resultHero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 26px clamp(20px, 4vw, 42px);
+  border: 1px solid var(--vs-border-soft);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.018);
+  text-align: center;
+}
+
+.vg-resultStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 14px;
+  color: var(--vs-success);
+  font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.vg-resultStatus > span {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--vs-success-soft);
+}
+
+.vg-resultHero h2 {
+  margin: 0 0 7px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(28px, 3.4vw, 38px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
   color: var(--vs-text-primary);
 }
 
+.vg-resultAddress {
+  display: table;
+  width: fit-content;
+  margin: 0 auto 14px;
+  margin-inline: auto;
+  padding: 5px 9px;
+  border: 1px solid var(--vs-border-soft);
+  border-radius: 999px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: var(--vs-text-muted);
+  opacity: 0.76;
+}
+
 .vg-resultShape {
-  margin: 0 0 6px;
+  margin: 0 auto 8px;
   font-size: 14.5px;
+  line-height: 1.55;
   color: var(--vs-text-secondary);
 }
 
@@ -375,14 +565,16 @@
 }
 
 .vg-resultSummary {
-  margin: 0;
+  max-width: 64ch;
+  margin: 0 auto;
   font-size: 13px;
   line-height: 1.55;
   color: var(--vs-text-muted);
   opacity: 0.72;
-  max-width: 60ch;
 }
 
+.vg-resultChoices h3,
+.vg-resultAdjustments h3,
 .vg-resultWorks h3 {
   margin: 0 0 12px;
   font-size: 11.5px;
@@ -390,6 +582,93 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--vs-text-secondary);
+}
+
+.vg-resultChoices > h3 {
+  text-align: center;
+}
+
+.vg-resultChoices dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.vg-resultChoices dl > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--vs-border-soft);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.014);
+}
+
+.vg-resultChoices dt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--vs-text-muted);
+}
+
+.vg-resultChoices dd {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  margin: 0;
+}
+
+.vg-resultChoices dd strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--vs-text-primary);
+}
+
+.vg-resultChoices dd span,
+.vg-resultAdjustments p {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--vs-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.vg-resultDetails {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 12px;
+}
+
+.vg-resultDetails.is-single {
+  grid-template-columns: 1fr;
+}
+
+.vg-resultAdjustments,
+.vg-resultWorks {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--vs-border-soft);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.014);
+}
+
+.vg-resultAdjustments ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--vs-text-secondary);
+}
+
+.vg-resultAdjustments li {
+  margin: 5px 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.vg-resultAdjustments p {
+  margin: 9px 0 0;
 }
 
 .vg-resultWorks ul {
@@ -424,32 +703,134 @@
   color: var(--vs-text-muted);
 }
 
-.vg-rerollNote {
-  margin: -8px 0 0;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--vs-text-muted);
-  opacity: 0.58;
-  max-width: 56ch;
+.vg-resultActions {
+  display: grid;
+  grid-template-columns: auto minmax(280px, 420px);
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding-top: 4px;
 }
 
-/* --------------------------------------------------------------- phone --- */
+.vg-rerollControl {
+  padding-left: 24px;
+  border-left: 1px solid var(--vs-border-soft);
+}
+
+.vg-rerollButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: fit-content;
+  padding: 9px 12px;
+  border: 1px solid var(--vs-border-subtle);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.018);
+  color: var(--vs-text-secondary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.vg-rerollButton:hover {
+  border-color: var(--vs-border-strong);
+  background: var(--vs-bg-card-hover);
+  color: var(--vs-text-primary);
+}
+
+.vg-rerollControl p {
+  margin: 7px 0 0;
+  color: var(--vs-text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+  opacity: 0.64;
+}
+
+/* ---------------------------------------------------------- responsive --- */
+
+@media (max-width: 760px) {
+  .vg-desktopMeta {
+    display: none;
+  }
+
+  .vg-resultChoices dl,
+  .vg-resultDetails,
+  .vg-resultActions {
+    grid-template-columns: 1fr;
+  }
+
+  .vg-resultActions {
+    gap: 18px;
+  }
+
+  .vg-resultActions > .vg-primary {
+    justify-self: center;
+  }
+
+  .vg-rerollControl {
+    padding: 18px 0 0;
+    border-top: 1px solid var(--vs-border-soft);
+    border-left: 0;
+    text-align: center;
+  }
+
+  .vg-rerollButton {
+    margin: 0 auto;
+  }
+}
 
 @media (max-width: 640px) {
   .vg-panel {
     width: 100vw;
+    height: 100dvh;
     max-height: 100dvh;
     border-radius: 0;
     border: 0;
+    box-shadow: none;
+  }
+
+  .vg-panel .vs-topbar {
+    min-height: 70px;
+    padding: 21px 56px 7px;
+  }
+
+  .vg-title {
+    font-size: 28px;
+  }
+
+  .vg-panel .vs-close {
+    top: 15px;
+    right: 14px;
   }
 
   .vg-body {
     padding: 18px 18px 26px;
   }
 
+  .vg-lede {
+    margin-bottom: 6px;
+    font-size: 14px;
+  }
+
   .vg-row,
   .vg-toggle {
     grid-template-columns: 1fr;
+  }
+
+  .vg-form {
+    gap: 20px;
+  }
+
+  .vg-field textarea {
+    min-height: 166px;
+  }
+
+  .vg-descriptionField textarea {
+    min-height: 210px;
+    padding: 16px;
   }
 
   .vg-actions {
@@ -467,7 +848,31 @@
     justify-content: center;
   }
 
-  .vg-resultHead h2 {
-    font-size: 22px;
+  .vg-working {
+    padding: 24px 0 18px;
+  }
+
+  .vg-stages {
+    padding: 18px;
+  }
+
+  .vg-result {
+    gap: 20px;
+  }
+
+  .vg-resultHero {
+    padding: 22px 17px;
+  }
+
+  .vg-resultAdjustments,
+  .vg-resultWorks,
+  .vg-resultChoices dl > div {
+    padding: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vg-workingMark {
+    animation: none;
   }
 }
