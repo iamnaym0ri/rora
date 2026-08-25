@@ -56,10 +56,26 @@ assert.equal(summary.nativeFontFamily, '"Cormorant Garamond", Georgia, serif');
 // writes must remain on the recipe authorities instead of a generic bypass.
 const servicePath = fileURLToPath(new URL("../roraArch/services/lookIntoCommunicationService.js", import.meta.url));
 const frontendPath = fileURLToPath(new URL("../../rora-frontend/src/main/messages/lib/lookIntoCommunication.js", import.meta.url));
+const reliableTransportPath = fileURLToPath(new URL("../../rora-frontend/src/blocks/features/channel-hub/runtime/send/reliableSendTransport.js", import.meta.url));
+const accessHookPath = fileURLToPath(new URL("../../rora-frontend/src/blocks/features/channel-hub/runtime/send/useAttachmentAccess.js", import.meta.url));
+const messagesSectionPath = fileURLToPath(new URL("../../rora-frontend/src/main/messages/MessagesSection.jsx", import.meta.url));
+const nativeConversationPath = fileURLToPath(new URL("../../rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx", import.meta.url));
 const normalizePath = fileURLToPath(new URL("../../rora-frontend/src/main/messages/lib/messageNormalize.js", import.meta.url));
-const [serviceSource, frontendSource, normalizeSource] = await Promise.all([
+const [
+  serviceSource,
+  frontendSource,
+  reliableTransportSource,
+  accessHookSource,
+  messagesSectionSource,
+  nativeConversationSource,
+  normalizeSource,
+] = await Promise.all([
   readFile(servicePath, "utf8"),
   readFile(frontendPath, "utf8"),
+  readFile(reliableTransportPath, "utf8"),
+  readFile(accessHookPath, "utf8"),
+  readFile(messagesSectionPath, "utf8"),
+  readFile(nativeConversationPath, "utf8"),
   readFile(normalizePath, "utf8"),
 ]);
 for (const required of [
@@ -74,16 +90,26 @@ for (const required of [
 }
 for (const required of [
   '"/verses/chat/messages"',
-  '"/verses/chat/send"',
+  "createReliableSendTransport",
+  "createHubSendAction",
+  "downloadGifAsFile",
   "/discussion",
   "/channels/",
 ]) {
   assert.ok(frontendSource.includes(required), `missing native route reuse: ${required}`);
 }
+assert.ok(!frontendSource.includes('client.post("/verses/chat/send"'), "Look Into must not use the legacy Channel Hub media lane");
+assert.ok(reliableTransportSource.includes("/channel-hub/attachments/stage"));
+assert.ok(reliableTransportSource.includes("/channel-hub/messages/send"));
+assert.ok(messagesSectionSource.includes("useAttachmentAccess"));
+assert.ok(messagesSectionSource.includes("attachmentAccess={lookIntoAttachmentAccess}"));
+assert.ok(accessHookSource.includes("ready: !!key && readyKey === String(key)"));
+assert.ok(nativeConversationSource.includes("accessReady && attachmentId"));
 assert.ok(frontendSource.includes("export function flattenWorkDiscussion"));
 assert.ok(frontendSource.includes('rootId: String(root.id)'));
 assert.ok(normalizeSource.includes("target?.threadId || target?.targetId"));
 assert.ok(normalizeSource.includes("instanceKey"));
 assert.ok(normalizeSource.includes("nativeFontFamily"));
+assert.ok(normalizeSource.includes("item.mimeType"), "canonical attachment MIME must survive Look Into normalization");
 
 console.log("look-into communication contract: ok");

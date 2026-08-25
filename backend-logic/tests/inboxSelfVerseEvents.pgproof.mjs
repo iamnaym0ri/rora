@@ -69,10 +69,31 @@ function key(suffix) {
   return value;
 }
 
+
+/**
+ * Synthetic ids, scoped to this process.
+ *
+ * These were fixed constants (999999, 999998, ...). Idempotency keys are built
+ * from them, so two concurrent runs of this proof wrote the SAME key and then
+ * deleted each other's rows mid-assertion — which read as random failures in
+ * whichever test lost the race, and looked like load sensitivity. Deriving the
+ * ids from the pid makes concurrent runs disjoint.
+ *
+ * `inbox_events.target_id` is unconstrained text and these ids reference no
+ * real Verse, so any value is safe; only uniqueness matters.
+ */
+const RUN = process.pid % 100000;
+const synthetic = (n) => 900000000 + RUN * 100 + n;
+
 // Two real accounts. The proof needs ids that satisfy the FKs; it never
 // mutates them.
-const { data: users, error: usersError } = await supabase
-  .from("rora").select("id, username").order("id", { ascending: true }).limit(2);
+//
+// The RECIPIENT is picked per-process. Several checks read this user's global
+// unread count, so two concurrent runs sharing a recipient each saw the
+// other's rows (and the other's cleanup) and reported a correct badge as a
+// failure. A per-run recipient makes those counts exact again.
+const { data: allUsers, error: usersError } = await supabase
+  .from("rora").select("id, username").order("id", { ascending: true }).limit(40);
 // Name the transport failure. Supabase over `fetch` from WSL times out
 // intermittently, and reporting that as "need two accounts" sends the reader
 // looking for missing data instead of re-running.
@@ -80,8 +101,12 @@ if (usersError) {
   console.error(`  ABORTED — could not reach the database: ${usersError.message}`);
   process.exit(2);
 }
-assert.ok(users?.length === 2, "need two accounts to prove a directed event");
-const [actor, recipient] = users;
+assert.ok(allUsers?.length >= 2, "need two accounts to prove a directed event");
+const actor = allUsers[0];
+// Never the actor: a self-directed event is suppressed by design, which would
+// make half of these checks assert on nothing.
+const pool = allUsers.filter((row) => Number(row.id) !== Number(actor.id));
+const recipient = pool[RUN % pool.length];
 
 // ── 1. Every event type in the vocabulary is writable ───────────────
 
@@ -170,7 +195,7 @@ await check("a mention is readable through the Mentions filter", async () => {
 
 await check("emitVersePostLiked writes, and unliking retracts the same row", async () => {
   const likerId = actor.id;
-  const verseId = 999999; // synthetic: inbox_events.target_id is unconstrained text
+  const verseId = synthetic(1);
   writtenKeys.add(`verse_like_${likerId}_${verseId}`);
 
   const row = await inbox.emitVersePostLiked({
@@ -194,17 +219,17 @@ await check("emitVersePostLiked writes, and unliking retracts the same row", asy
 await check("a self-like notifies nobody", async () => {
   const row = await inbox.emitVersePostLiked({
     likerId: recipient.id, likerUsername: recipient.username,
-    verseId: 999998, verseSlug: "pgproof-verse", verseName: "PgProof Verse",
+    verseId: synthetic(2), verseSlug: "pgproof-verse", verseName: "PgProof Verse",
     ownerUserId: recipient.id,
   });
   assert.equal(row, null, "liking your own Verse post must not notify you");
 });
 
 await check("a comment notifies the owner once, and a reply never double-posts", async () => {
-  const verseId = 999997;
-  writtenKeys.add(`verse_comment_${actor.id}_${verseId}_5001`);
-  writtenKeys.add(`verse_reply_${actor.id}_${verseId}_5002`);
-  writtenKeys.add(`verse_comment_${actor.id}_${verseId}_5002`);
+  const verseId = synthetic(3);
+  writtenKeys.add(`verse_comment_${actor.id}_${verseId}_${synthetic(11)}`);
+  writtenKeys.add(`verse_reply_${actor.id}_${verseId}_${synthetic(12)}`);
+  writtenKeys.add(`verse_comment_${actor.id}_${verseId}_${synthetic(12)}`);
 
   const shared = {
     commenterId: actor.id, commenterUsername: actor.username,
@@ -213,21 +238,21 @@ await check("a comment notifies the owner once, and a reply never double-posts",
   };
 
   const first = await inbox.emitVersePostCommented({
-    ...shared, commentId: 5001, commentBody: "a top level comment",
+    ...shared, commentId: synthetic(11), commentBody: "a top level comment",
   });
   assert.deepEqual(first.map(Number), [Number(recipient.id)],
     "a top-level comment notifies the Verse owner");
 
   // Reply to the OWNER's own comment: the reply only, never reply + comment.
   const second = await inbox.emitVersePostCommented({
-    ...shared, commentId: 5002, parentCommentId: 5001,
+    ...shared, commentId: synthetic(12), parentCommentId: synthetic(11),
     parentCommentAuthorId: recipient.id, commentBody: "a reply to the owner",
   });
   assert.deepEqual(second.map(Number), [Number(recipient.id)],
     "replying to the owner's comment must post ONE card, not a reply plus a comment");
   const { data: dupes } = await supabase
     .from("inbox_events").select("id")
-    .eq("idempotency_key", `verse_comment_${actor.id}_${verseId}_5002`);
+    .eq("idempotency_key", `verse_comment_${actor.id}_${verseId}_${synthetic(12)}`);
   assert.equal((dupes || []).length, 0, "the duplicate owner card was written anyway");
 });
 
@@ -245,13 +270,13 @@ await check("mentions resolve mixed-case handles and skip whoever was already to
   assert.equal(resolved.length, 1, `@${mixedCase.username} did not resolve from a lowercase handle`);
   assert.equal(resolved[0].username, mixedCase.username, "the canonical casing must come back");
 
-  const verseId = 999996;
-  writtenKeys.add(`mention_${actor.id}_${mixedCase.id}_verse_${verseId}_7001`);
+  const verseId = synthetic(4);
+  writtenKeys.add(`mention_${actor.id}_${mixedCase.id}_verse_${verseId}_${synthetic(13)}`);
   const notified = await inbox.emitMentionsFromText({
     text: `hey @${mixedCase.username.toLowerCase()} look at this`,
     mentionerId: actor.id, mentionerUsername: actor.username,
     verseId, verseSlug: "pgproof-verse", verseName: "PgProof Verse",
-    verseOwnerUserId: recipient.id, commentId: 7001,
+    verseOwnerUserId: recipient.id, commentId: synthetic(13),
   });
   assert.deepEqual(notified.map(Number), [Number(mixedCase.id)],
     "the mixed-case mention was not delivered");
@@ -262,7 +287,7 @@ await check("mentions resolve mixed-case handles and skip whoever was already to
     mentionerId: actor.id, mentionerUsername: actor.username,
     skipUserIds: [mixedCase.id],
     verseId, verseSlug: "pgproof-verse", verseName: "PgProof Verse",
-    verseOwnerUserId: recipient.id, commentId: 7002,
+    verseOwnerUserId: recipient.id, commentId: synthetic(14),
   });
   assert.deepEqual(skipped, [], "a mention must not duplicate a card the same write already sent");
 });
@@ -271,16 +296,23 @@ await check("a mention of yourself notifies nobody", async () => {
   const notified = await inbox.emitMentionsFromText({
     text: `talking to @${actor.username} again`,
     mentionerId: actor.id, mentionerUsername: actor.username,
-    verseId: 999995, verseSlug: "pgproof-verse", verseName: "PgProof Verse",
-    verseOwnerUserId: recipient.id, commentId: 7003,
+    verseId: synthetic(5), verseSlug: "pgproof-verse", verseName: "PgProof Verse",
+    verseOwnerUserId: recipient.id, commentId: synthetic(15),
   });
   assert.deepEqual(notified, [], "self-mentions must be dropped");
 });
 
 await check("verse_join_requests enforces one open ask per person per Verse", async () => {
-  const { data: verse } = await supabase
-    .from("verses").select("verse_id").eq("status", "active").limit(1).maybeSingle();
-  assert.ok(verse?.verse_id, "no active Verse to test against");
+  // A DIFFERENT Verse per process. This test asserts the partial unique index
+  // on (verse_id, requester_user_id) WHERE status='pending', so two concurrent
+  // runs against the same Verse would each see the other's pending row and the
+  // loser would fail its own first insert — a real constraint reported as a
+  // spurious failure. Spreading runs across Verses keeps them disjoint.
+  const { data: candidates } = await supabase
+    .from("verses").select("verse_id").eq("status", "active")
+    .order("verse_id", { ascending: true }).limit(24);
+  assert.ok(candidates?.length, "no active Verse to test against");
+  const verse = candidates[RUN % candidates.length];
 
   const joinRequestModel = await import("../roraArch/models/verseJoinRequestModel.js");
   const first = await joinRequestModel.createJoinRequest({
@@ -324,16 +356,160 @@ await check("verse_join_requests enforces one open ask per person per Verse", as
   }
 });
 
+await check("the Messages badge matches SQL ground truth for DM and Look Into", async () => {
+  // The badge is two independent counters summed. Both are folded in JS from
+  // read positions, so both are checked against the same count computed by
+  // the database — including the `last_read_at IS NULL` case, where "never
+  // read" must mean "every message counts", not "no floor, so zero".
+  const messagingModel = await import("../roraArch/models/messagingModel.js");
+  const { countUnreadLookInto } = await import("../roraArch/services/lookIntoService.js");
+
+  // ── DM ground truth, folded from main_message_participants + main_messages
+  const [{ data: participants }, { data: mainMessages }] = await Promise.all([
+    supabase.from("main_message_participants").select("thread_id, user_id, last_read_at"),
+    supabase.from("main_messages").select("thread_id, sender_id, created_at"),
+  ]);
+  const dmExpected = new Map();
+  for (const p of participants || []) {
+    let count = 0;
+    for (const m of mainMessages || []) {
+      if (String(m.thread_id) !== String(p.thread_id)) continue;
+      if (Number(m.sender_id) === Number(p.user_id)) continue;
+      if (p.last_read_at && !(m.created_at > p.last_read_at)) continue;
+      count += 1;
+    }
+    dmExpected.set(Number(p.user_id), (dmExpected.get(Number(p.user_id)) || 0) + count);
+  }
+
+  // ── Look Into ground truth, folded from dm_members + dm_messages
+  const [{ data: subs }, { data: dmMembers }, { data: verseMessages }] = await Promise.all([
+    supabase.from("verse_sub_accounts").select("id, user_id"),
+    supabase.from("dm_members").select("thread_id, subaccount_id, last_read_at"),
+    supabase.from("dm_messages").select("thread_id, sender_subaccount_id, created_at"),
+  ]);
+  const userOfSub = new Map((subs || []).map((row) => [Number(row.id), Number(row.user_id)]));
+  const lookIntoExpected = new Map();
+  for (const membership of dmMembers || []) {
+    const owner = userOfSub.get(Number(membership.subaccount_id));
+    if (owner == null) continue;
+    let count = 0;
+    for (const m of verseMessages || []) {
+      if (String(m.thread_id) !== String(membership.thread_id)) continue;
+      if (Number(m.sender_subaccount_id) === Number(membership.subaccount_id)) continue;
+      if (membership.last_read_at && !(m.created_at > membership.last_read_at)) continue;
+      count += 1;
+    }
+    lookIntoExpected.set(owner, (lookIntoExpected.get(owner) || 0) + count);
+  }
+
+  // A run against an empty dataset would pass trivially. Require real signal.
+  const nonZero = [...dmExpected.values(), ...lookIntoExpected.values()].filter((n) => n > 0);
+  assert.ok(nonZero.length > 0, "no unread messages exist to verify against");
+
+  const users = new Set([...dmExpected.keys(), ...lookIntoExpected.keys()]);
+  for (const userId of users) {
+    assert.equal(
+      await messagingModel.countUnreadThreads(userId),
+      dmExpected.get(userId) || 0,
+      `DM unread mismatch for user ${userId}`
+    );
+    assert.equal(
+      await countUnreadLookInto(userId),
+      lookIntoExpected.get(userId) || 0,
+      `Look Into unread mismatch for user ${userId}`
+    );
+  }
+});
+
+await check("your OWN messages never count as unread to you", async () => {
+  // This is the case the ground-truth check above cannot reach on its own.
+  // Sending auto-marks the sender read, so in normal data every unread
+  // message happens to be from someone else and a fold that forgets to
+  // exclude your own messages gives the right answer by luck.
+  //
+  // Force the condition: roll a participant's read position back behind their
+  // OWN messages. A correct counter still ignores them.
+  const messagingModel = await import("../roraArch/models/messagingModel.js");
+
+  const { data: mine } = await supabase
+    .from("main_messages").select("thread_id, sender_id").limit(200);
+  const { data: seats } = await supabase
+    .from("main_message_participants").select("thread_id, user_id, last_read_at");
+
+  // A participant who has sent at least one message in their own thread.
+  const seat = (seats || []).find((row) => (mine || []).some(
+    (m) => String(m.thread_id) === String(row.thread_id) && Number(m.sender_id) === Number(row.user_id)
+  ));
+  assert.ok(seat, "no participant has sent a message in their own thread");
+
+  const selfSent = (mine || []).filter(
+    (m) => String(m.thread_id) === String(seat.thread_id) && Number(m.sender_id) === Number(seat.user_id)
+  ).length;
+  assert.ok(selfSent > 0, "expected self-sent messages");
+
+  const original = seat.last_read_at;
+  try {
+    await supabase
+      .from("main_message_participants")
+      .update({ last_read_at: "2000-01-01T00:00:00.000Z" })
+      .eq("user_id", seat.user_id)
+      .eq("thread_id", seat.thread_id);
+
+    // Ground truth for this seat, computed independently.
+    const { data: participants } = await supabase
+      .from("main_message_participants").select("thread_id, user_id, last_read_at")
+      .eq("user_id", seat.user_id);
+    const { data: messages } = await supabase
+      .from("main_messages").select("thread_id, sender_id, created_at");
+    let expected = 0;
+    for (const p of participants || []) {
+      for (const m of messages || []) {
+        if (String(m.thread_id) !== String(p.thread_id)) continue;
+        if (Number(m.sender_id) === Number(p.user_id)) continue;  // the rule under test
+        if (p.last_read_at && !(m.created_at > p.last_read_at)) continue;
+        expected += 1;
+      }
+    }
+
+    const actual = await messagingModel.countUnreadThreads(seat.user_id);
+    assert.equal(
+      actual, expected,
+      `unread counted ${actual}, truth is ${expected} — ${selfSent} self-sent message(s) in this thread are being counted as unread`
+    );
+  } finally {
+    await supabase
+      .from("main_message_participants")
+      .update({ last_read_at: original })
+      .eq("user_id", seat.user_id)
+      .eq("thread_id", seat.thread_id);
+  }
+});
+
 await check("the unread count includes actionable rows", async () => {
+  // Asserts the specific row is counted, not a global before/after delta.
+  // The delta form was exact only when nothing else wrote to this recipient
+  // concurrently — including another copy of this very proof — so it reported
+  // a correct badge as a failure.
   const before = await inboxModel.getUnreadCount(recipient.id);
   const idempotencyKey = key("unread_actionable");
-  await inboxModel.createInboxEvent({
+  const row = await inboxModel.createInboxEvent({
     userId: recipient.id, actorId: actor.id,
     eventType: "verse_join_requested", status: "actionable",
     message: "pgproof unread", idempotencyKey,
   });
+
   const after = await inboxModel.getUnreadCount(recipient.id);
-  assert.equal(after, before + 1, "an actionable row must raise the badge");
+  assert.equal(after, before + 1, `badge did not rise by exactly one: ${before} -> ${after}`);
+
+  // "unread" must mean unread OR actionable — an actionable card the user has
+  // not answered is exactly what the badge exists to advertise.
+  const { events } = await inboxModel.getInboxEvents(recipient.id, {
+    limit: 100, statusFilter: "unread",
+  });
+  assert.ok(
+    events.some((event) => Number(event.id) === Number(row.id)),
+    "an actionable row must be reachable through the unread filter"
+  );
 });
 
 // ── Report ──────────────────────────────────────────────────────────

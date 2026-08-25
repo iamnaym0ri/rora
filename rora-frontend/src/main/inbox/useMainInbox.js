@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import toast from "react-hot-toast";
+import { getRealtimeEnabled, subscribeToInboxEvents } from "../messages/lib/realtimeAdapter.js";
 import {
   getInboxActionResolvedText,
   isActionableStatus,
@@ -27,7 +28,7 @@ function eventById(rows = [], eventId) {
   return rows.find((row) => String(row?.id) === id) || null;
 }
 
-export default function useMainInbox({ open = false } = {}) {
+export default function useMainInbox({ open = false, userId = null } = {}) {
   const [events, setEvents] = useState([]);
   const [filter, setFilter] = useState("all");
   const [loading, setLoading] = useState(false);
@@ -36,8 +37,18 @@ export default function useMainInbox({ open = false } = {}) {
   const [unreadCount, setUnreadCount] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [pendingById, setPendingById] = useState({});
+  // "off" | "connecting" | "on" | "unavailable". Exposed so a silently
+  // non-connecting channel is inspectable instead of invisible: without a
+  // configured SUPABASE_JWT_SECRET the token endpoint answers 503, no channel
+  // ever opens, and the badge quietly falls back to the poll forever.
+  const [realtimeState, setRealtimeState] = useState("off");
 
   const cursorRef = useRef(null);
+  // The realtime effect must depend only on `userId`, or every filter change
+  // would tear down and rebuild the channel. These refs let it reach the
+  // current fetcher and open-state without taking them as dependencies.
+  const openRef = useRef(open);
+  const fetchInboxRef = useRef(null);
 
   const setPending = useCallback((eventId, pending) => {
     const key = String(eventId);
@@ -101,6 +112,9 @@ export default function useMainInbox({ open = false } = {}) {
       setLoadingMore(false);
     }
   }, [filter]);
+
+  useEffect(() => { openRef.current = open; }, [open]);
+  useEffect(() => { fetchInboxRef.current = fetchInbox; }, [fetchInbox]);
 
   const refreshInbox = useCallback(async () => {
     await Promise.all([
@@ -268,11 +282,61 @@ export default function useMainInbox({ open = false } = {}) {
     await fetchInbox({ reset: false });
   }, [fetchInbox, hasMore, loading, loadingMore]);
 
+  // The badge: realtime first, poll as the floor.
+  //
+  // The poll is deliberately KEPT rather than replaced. A realtime channel can
+  // fail to connect, get its token expired, or be dropped by a flaky network,
+  // and the failure is silent — so the worst case has to be "the badge is a
+  // few seconds late", never "the badge never updates again". Realtime makes
+  // it instant; the interval guarantees it is never wrong for long.
   useEffect(() => {
     fetchUnreadCount();
     const interval = setInterval(fetchUnreadCount, 15000);
     return () => clearInterval(interval);
   }, [fetchUnreadCount]);
+
+  useEffect(() => {
+    if (!userId || !getRealtimeEnabled()) return undefined;
+
+    setRealtimeState("connecting");
+    const sub = subscribeToInboxEvents({
+      userId,
+      enabled: true,
+      onStatus: (status) => {
+        const key = String(status || "").trim().toUpperCase();
+        if (key === "SUBSCRIBED") setRealtimeState("on");
+        else if (key === "TOKEN_UNAVAILABLE") {
+          setRealtimeState("unavailable");
+          if (import.meta.env.DEV) {
+            console.warn(
+              "[inbox] realtime token unavailable — badge is polling only. "
+              + "Check SUPABASE_JWT_SECRET on the backend."
+            );
+          }
+        } else if (key === "CHANNEL_ERROR" || key === "TIMED_OUT" || key === "CLOSED") {
+          setRealtimeState("off");
+        }
+      },
+      onInsert: () => {
+        // Re-read rather than incrementing from the payload: the count is
+        // "unread + actionable", and an emitter may dedupe against an
+        // existing idempotency key and write nothing at all. Trusting the
+        // insert event would drift the badge away from the truth.
+        fetchUnreadCount();
+        // Only refresh the list when it is on screen — an invisible overlay
+        // does not need the rows, just the number.
+        if (openRef.current) {
+          cursorRef.current = null;
+          fetchInboxRef.current?.({ reset: true });
+        }
+      },
+    });
+
+    return () => {
+      sub.unsubscribe();
+      setRealtimeState("off");
+    };
+  }, [fetchUnreadCount, userId]);
 
   useEffect(() => {
     if (!open) return;
@@ -299,6 +363,7 @@ export default function useMainInbox({ open = false } = {}) {
     unreadCount,
     hasMore,
     pendingById,
+    realtimeState,
     setFilter,
     refreshInbox,
     loadMore,

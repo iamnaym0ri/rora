@@ -28,12 +28,13 @@ function verseItems(count = 8) {
   }));
 }
 
-function profilePayload({ self = false } = {}) {
-  const items = self ? verseItems() : [];
+function profilePayload({ self = false, emptyMutual = false, username = "", contentItems = null } = {}) {
+  const items = self ? (Array.isArray(contentItems) ? contentItems : verseItems()) : [];
+  const resolvedUsername = username || (self ? "visual_user" : "profile_owner");
   return {
     core: {
       userId: self ? 1001 : 2050,
-      username: self ? "visual_user" : "profile_owner",
+      username: resolvedUsername,
       name: self ? "Visual User" : "Profile Owner",
       bio: "Profile privacy and return-state fixture.",
       profilePicture: "",
@@ -44,7 +45,9 @@ function profilePayload({ self = false } = {}) {
     viewerRelation: self ? "self" : "outsider",
     friends: self
       ? { totalCount: 0, friends: [] }
-      : { totalCount: 1, friends: [MUTUAL_FRIEND] },
+      : emptyMutual
+        ? { totalCount: 0, friends: [] }
+        : { totalCount: 1, friends: [MUTUAL_FRIEND] },
     publicCounts: { subaccountCount: 0, joinedVerseCount: 0, contentCount: items.length },
     subaccounts: [],
     content: {
@@ -59,8 +62,8 @@ function profilePayload({ self = false } = {}) {
   };
 }
 
-async function mockProfile(page: Page, { self = false } = {}) {
-  const username = self ? "visual_user" : "profile_owner";
+async function mockProfile(page: Page, { self = false, emptyMutual = false, username = "", contentItems = null } = {}) {
+  const resolvedUsername = username || (self ? "visual_user" : "profile_owner");
   const userId = self ? 1001 : 2050;
   await page.route("**/rora/main/profile/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
@@ -68,7 +71,7 @@ async function mockProfile(page: Page, { self = false } = {}) {
       return route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify({ userId, canonicalUsername: username, isPrivate: false }),
+        body: JSON.stringify({ userId, canonicalUsername: resolvedUsername, isPrivate: false }),
       });
     }
     if (path.endsWith("/activity")) {
@@ -77,16 +80,21 @@ async function mockProfile(page: Page, { self = false } = {}) {
     return route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify(profilePayload({ self })),
+      body: JSON.stringify(profilePayload({ self, emptyMutual, username: resolvedUsername, contentItems })),
     });
   });
 }
 
-async function prepareProfile(page: Page, viewport: { width: number; height: number }, { self = false } = {}) {
+async function prepareProfile(
+  page: Page,
+  viewport: { width: number; height: number },
+  { self = false, emptyMutual = false, username = "", contentItems = null } = {},
+) {
+  const resolvedUsername = username || (self ? "visual_user" : "profile_owner");
   await page.setViewportSize(viewport);
   await mockAuthenticatedApi(page);
-  await mockProfile(page, { self });
-  await page.goto(`/profile/${self ? "visual_user" : "profile_owner"}`);
+  await mockProfile(page, { self, emptyMutual, username: resolvedUsername, contentItems });
+  await page.goto(`/profile/${resolvedUsername}`);
   await waitForAppReady(page, ".main-profile-section");
 }
 
@@ -142,6 +150,96 @@ test.describe("profile preview return and mutual-friend privacy", () => {
     })).toBe(Math.round(origin.offset));
     const returnedScroll = await returned.evaluate((node) => (node.closest(".main-profile-content-panel") as HTMLElement | null)?.scrollTop || 0);
     expect(Math.abs(returnedScroll - origin.scrollTop)).toBeLessThanOrEqual(3);
+  });
+
+  test("profile back restores the exact prior Main location and uses the profile arrow", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockAuthenticatedApi(page, { useDefaultTabletMessages: true });
+    await mockProfile(page, { username: "leahspikes" });
+    await page.goto("/main/overview?returnMarker=orbit#activity");
+    await waitForAppReady(page, ".main-overview-section");
+
+    await page.getByPlaceholder("Search users").fill("leah");
+    const result = page.locator(".main-user-search-dropdown .main-search-user-row", { hasText: "@leahspikes" });
+    await expect(result).toBeVisible();
+    await result.click();
+
+    await expect(page).toHaveURL(/\/profile\/leahspikes$/);
+    const back = page.getByRole("button", { name: "Back from profile" });
+    await expect(back.locator(".lucide-arrow-left")).toHaveCount(1);
+    await expect(back.locator(".lucide-chevron-left")).toHaveCount(0);
+    await back.click();
+
+    await expect(page).toHaveURL(/\/main\/overview\?returnMarker=orbit#activity$/);
+  });
+
+  test("collapsed mutual-friends empty state stays centered inside the rail", async ({ page }) => {
+    await prepareProfile(page, { width: 1440, height: 900 }, { emptyMutual: true });
+
+    // The desktop friends rail starts collapsed; assert that state explicitly
+    // so this check follows the same path as the reported narrow layout.
+    await expect(page.getByRole("button", { name: "Expand friends list" })).toBeVisible();
+    const panel = page.locator(".main-profile-friends-panel.is-collapsed");
+    const emptyState = panel.getByText("No mutual friends yet.", { exact: true });
+    await expect(emptyState).toBeVisible();
+
+    const measurements = await emptyState.evaluate((node) => {
+      const panelNode = node.closest(".main-profile-friends-panel");
+      const stateRect = node.getBoundingClientRect();
+      const panelRect = panelNode?.getBoundingClientRect();
+      return {
+        fontSize: Number.parseFloat(getComputedStyle(node).fontSize),
+        stateTop: stateRect.top,
+        stateBottom: stateRect.bottom,
+        stateCenter: stateRect.top + (stateRect.height / 2),
+        panelTop: panelRect?.top || 0,
+        panelBottom: panelRect?.bottom || 0,
+        panelCenter: panelRect ? panelRect.top + (panelRect.height / 2) : 0,
+      };
+    });
+    expect(measurements.fontSize).toBeLessThanOrEqual(10);
+    expect(measurements.stateTop).toBeGreaterThanOrEqual(measurements.panelTop);
+    expect(measurements.stateBottom).toBeLessThanOrEqual(measurements.panelBottom);
+    expect(Math.abs(measurements.stateCenter - measurements.panelCenter)).toBeLessThanOrEqual(24);
+  });
+
+  test("Verse creation age stays inline before four weeks and exact dates cluster afterward", async ({ page }) => {
+    const now = new Date();
+    const oldDay = new Date(now.getTime() - (40 * 24 * 60 * 60 * 1000));
+    oldDay.setHours(20, 0, 0, 0);
+    const oldDayMorning = new Date(oldDay);
+    oldDayMorning.setHours(9, 0, 0, 0);
+    const priorDay = new Date(oldDay);
+    priorDay.setDate(priorDay.getDate() - 1);
+    const items = verseItems(5).map((item, index) => ({
+      ...item,
+      createdAt: [
+        new Date(now.getTime() - (22 * 60 * 60 * 1000)).toISOString(),
+        new Date(now.getTime() - (8 * 24 * 60 * 60 * 1000)).toISOString(),
+        oldDay.toISOString(),
+        oldDayMorning.toISOString(),
+        priorDay.toISOString(),
+      ][index],
+    }));
+
+    await prepareProfile(page, { width: 1440, height: 900 }, { self: true, contentItems: items });
+
+    await expect(page.locator('[data-profile-verse-id="2100"] time')).toHaveText("22h");
+    await expect(page.locator('[data-profile-verse-id="2101"] time')).toHaveText("1 week ago");
+    await expect(page.getByRole("separator", { name: "1 week ago" })).toHaveCount(0);
+
+    const separators = page.locator(".main-profile-verse-date-cluster");
+    await expect(separators).toHaveCount(2);
+    await expect(separators.nth(0)).toHaveText(oldDay.toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }));
+    await expect(separators.nth(1)).toHaveText(priorDay.toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }));
   });
 
 });

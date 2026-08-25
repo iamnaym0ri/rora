@@ -21,6 +21,7 @@ import ShareSheetModal from "../components/ShareSheetModal.jsx";
 import MainSurfaceModal from "../components/MainSurfaceModal.jsx";
 import { RENDERER_COMPONENTS, resolveRenderer } from "../contracts/rendererRegistry.js";
 import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
+import { buildProfileVerseTimeline } from "./profileVerseTimeline.js";
 
 function countLabel(value) {
   const count = Math.max(0, Number(value || 0));
@@ -38,49 +39,6 @@ function relativeTime(value) {
   if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
   if (seconds < 604800) return `${Math.floor(seconds / 86400)}d`;
   return new Date(stamp).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-}
-
-const VERSE_POST_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-
-function versePostTimeline(value, now = Date.now()) {
-  const date = new Date(value || "");
-  const stamp = date.getTime();
-  if (!Number.isFinite(stamp)) {
-    return { inlineLabel: "", clusterKey: "", clusterLabel: "", dateTime: "" };
-  }
-
-  const elapsedMs = Math.max(0, now - stamp);
-  const seconds = Math.floor(elapsedMs / 1000);
-  const dateTime = date.toISOString();
-  if (elapsedMs < VERSE_POST_WEEK_MS) {
-    let inlineLabel = `${seconds}s`;
-    if (seconds >= 86400) inlineLabel = `${Math.floor(seconds / 86400)}d`;
-    else if (seconds >= 3600) inlineLabel = `${Math.floor(seconds / 3600)}h`;
-    else if (seconds >= 60) inlineLabel = `${Math.floor(seconds / 60)}m`;
-    return { inlineLabel, clusterKey: "", clusterLabel: "", dateTime };
-  }
-
-  const weeks = Math.floor(elapsedMs / VERSE_POST_WEEK_MS);
-  if (weeks <= 4) {
-    return {
-      inlineLabel: "",
-      clusterKey: `week:${weeks}`,
-      clusterLabel: `${weeks} week${weeks === 1 ? "" : "s"} ago`,
-      dateTime,
-    };
-  }
-
-  const clusterKey = [date.getFullYear(), date.getMonth() + 1, date.getDate()].join("-");
-  return {
-    inlineLabel: "",
-    clusterKey: `date:${clusterKey}`,
-    clusterLabel: date.toLocaleDateString(undefined, {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    }),
-    dateTime,
-  };
 }
 
 function avatar(owner = {}) {
@@ -677,13 +635,7 @@ export default function ProfileVerseLibrary({
     [hiddenVerseIds, verses],
   );
   const verseTimeline = useMemo(() => {
-    let previousClusterKey = "";
-    return visibleVerses.map((verse) => {
-      const timeline = versePostTimeline(verse.createdAt, timelineNow);
-      const showCluster = !!timeline.clusterKey && timeline.clusterKey !== previousClusterKey;
-      previousClusterKey = timeline.clusterKey;
-      return { verse, timeline, showCluster };
-    });
+    return buildProfileVerseTimeline(visibleVerses, timelineNow);
   }, [timelineNow, visibleVerses]);
   const openPreview = (verse, cardNode = null) => {
     const scrollContainer = cardNode?.closest?.(".main-profile-content-panel") || null;

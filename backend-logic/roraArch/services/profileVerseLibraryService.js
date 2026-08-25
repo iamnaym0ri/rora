@@ -18,7 +18,7 @@ import {
 } from "./inboxService.js";
 
 const PROFILE_VERSE_SELECT = `
-  verse_id, slug, template_key, visibility, status, builder_config, is_predefined,
+  verse_id, slug, template_key, visibility, status, builder_config, is_predefined, created_at,
   publication:profile_verse_publications!inner(audience, follows_verse_visibility, status, created_at),
   compiledName:compiled_payload->>name,
   recipeKey:compiled_payload->manifest->recipe->>key,
@@ -192,7 +192,8 @@ export async function fetchProfileVerseLibrary({
       recipeKey: row.recipeKey || null,
       defaultSurface: row.defaultSurface || null,
       visibility: row.visibility,
-      createdAt: publication?.created_at || null,
+      createdAt: row.created_at || null,
+      publishedAt: publication?.created_at || null,
       publication: {
         audience: publication?.audience || defaultProfileVerseAudience(row.visibility),
         followsVerseVisibility: publication?.follows_verse_visibility !== false,

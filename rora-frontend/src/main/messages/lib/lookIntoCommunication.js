@@ -1,4 +1,7 @@
 import { normalizeAttachmentRows } from "./messageNormalize.js";
+import { downloadGifAsFile } from "./gifProviderClient.js";
+import { createHubSendAction } from "../../../blocks/features/channel-hub/contracts/sendRetryContract.js";
+import { createReliableSendTransport } from "../../../blocks/features/channel-hub/runtime/send/reliableSendTransport.js";
 
 export const LOOK_INTO_MEDIUM = Object.freeze({
   DIRECT_MESSAGE: "direct_message",
@@ -92,6 +95,23 @@ function encoded(value) {
   return encodeURIComponent(String(value));
 }
 
+function nativeActionKey() {
+  const key = globalThis.crypto?.randomUUID?.();
+  if (!key) {
+    const error = new Error("Reliable Channel Hub send identity is unavailable");
+    error.code = "send_identity_unavailable";
+    throw error;
+  }
+  return key;
+}
+
+function nativeReplyId(value) {
+  const id = String(value || "").trim();
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)
+    ? id
+    : null;
+}
+
 export async function loadNativeLookIntoConversation(client, target) {
   if (target?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL) {
     const response = await client.get("/verses/chat/messages", {
@@ -136,20 +156,50 @@ export async function sendNativeLookIntoReply(client, target, {
   onUploadProgress,
 } = {}) {
   if (target?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL) {
-    const form = new FormData();
-    form.append("verseType", String(target.verseKey));
-    form.append("verseId", String(target.verseId));
-    form.append("channelKey", String(target.channelKey));
-    form.append("room_id", String(target.roomId));
-    form.append("channel_id", String(target.channelId));
-    if (String(text || "").trim()) form.append("content", String(text).trim());
-    if (reply?.messageId) form.append("replyToId", String(reply.messageId));
-    if (gif?.url) {
-      form.append("mediaUrl", String(gif.url));
-      form.append("mediaType", "gif");
+    // Channel Hub's native UI reads only verified attachment descriptors. The
+    // legacy `/chat/send` media_url lane can persist text but is intentionally
+    // omitted by the native renderer, which made Main-visible GIFs disappear
+    // inside the Verse. Use the same stage/inspect/idempotent-commit contract as
+    // Channel Hub itself so both surfaces read and write one canonical record.
+    const transport = createReliableSendTransport({ client });
+    const actionKey = nativeActionKey();
+    const draft = Array.isArray(files) ? files.find((item) => item?.file) || null : null;
+    const attachmentFile = draft?.file || (gif ? await downloadGifAsFile(gif) : null);
+    let attachment = null;
+
+    if (attachmentFile) {
+      const staged = await transport.stageAttachment({
+        actionKey,
+        target: {
+          verseId: Number(target.verseId),
+          roomId: Number(target.roomId),
+          channelId: Number(target.channelId),
+        },
+        ordinal: 0,
+        file: attachmentFile,
+      }, {
+        onProgress: (progress) => {
+          if (typeof onUploadProgress !== "function" || !Number.isFinite(progress)) return;
+          onUploadProgress({ loaded: Math.round(progress * 100), total: 100 });
+        },
+      });
+      attachment = {
+        clientAttachmentId: staged.stageId,
+        name: staged.attachment.name,
+        mediaType: staged.attachment.mimeType,
+      };
     }
-    for (const draft of files || []) form.append("attachments", draft.file, draft.name);
-    return client.post("/verses/chat/send", form, { onUploadProgress });
+
+    const action = createHubSendAction({
+      actionKey,
+      verseId: Number(target.verseId),
+      roomId: Number(target.roomId),
+      channelId: Number(target.channelId),
+      body: String(text || "").trim(),
+      replyToMessageId: nativeReplyId(reply?.messageId),
+      attachments: attachment ? [attachment] : [],
+    });
+    return transport.send(action);
   }
 
   if (target?.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION) {
@@ -166,6 +216,8 @@ export async function sendNativeLookIntoReply(client, target, {
 
   throw new Error("Unsupported Look Into communication medium");
 }
+
+export const __test = Object.freeze({ nativeReplyId });
 
 export async function markNativeLookIntoRead(client, target) {
   if (target?.surfaceKind !== LOOK_INTO_MEDIUM.CHANNEL) return null;

@@ -43,6 +43,7 @@ import {
   markNativeLookIntoRead,
   sendNativeLookIntoReply,
 } from "./lib/lookIntoCommunication.js";
+import { useAttachmentAccess } from "../../blocks/features/channel-hub/runtime/send/useAttachmentAccess.js";
 import LoadingState from "../../components/LoadingState.jsx";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 import SharedPostCard from "./components/SharedPostCard.jsx";
@@ -397,6 +398,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const [uploadPercent, setUploadPercent] = useState(0);
   const [attachmentsNotice, setAttachmentsNotice] = useState("");
   const [mainUnreadMarkerMessageId, setMainUnreadMarkerMessageId] = useState(null);
+  const lookIntoAttachmentAccess = useAttachmentAccess({
+    verseId: activeMode === "lookInto" && lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL
+      ? Number(lookIntoThread?.verseId) || null
+      : null,
+  });
 
   const [realtimeState, setRealtimeState] = useState("off");
   const [realtimeFallback, setRealtimeFallback] = useState(false);
@@ -3047,6 +3053,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                       selfAvatar={user?.pfp || user?.profilePicture || user?.avatar || ""}
                       onReply={startReplyToLookIntoMessage}
                       onOpenImage={openImageAttachmentViewer}
+                      attachmentAccess={lookIntoAttachmentAccess}
                       renderText={linkifyMessage}
                     />
                   ) : (activeMode === "main" ? messages.length === 0 : lookIntoMessages.length === 0) ? (

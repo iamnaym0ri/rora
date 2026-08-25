@@ -42,6 +42,7 @@ import { parseAndValidateGif } from "./gifProxyService.js";
 import { TERMINAL_STATUS_IN_LIST } from "../../verseArch/lifecycle/verseLifecycleStatus.js";
 import { filterVerseDmMessages, moderateVerseDm } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
+import * as messageSignalModel from "../models/messageSignalModel.js";
 import { listRecipeCommunicationTargets } from "./lookIntoCommunicationService.js";
 
 // ─── Canonical deep-link contract ───────────────────────────────────
@@ -162,8 +163,19 @@ function parseCursor(cursor) {
  *
  * A lean sibling of `getLookIntoSummaries`, which computes the same number as
  * a by-product of building the whole rail. The Messages dock badge polls this
- * on its own, so it must not pay for adapter dispatch, profile hydration or
- * route building — three tables and a fold is the whole job.
+ * on its own every 20s, so it must not pay for adapter dispatch, profile
+ * hydration or route building — and it must not scan the message table.
+ *
+ * Bounding, in order, because a badge query that grows with total history is
+ * a table scan on a timer:
+ *   1. skip threads whose `last_message_at` is not newer than the member's
+ *      `last_read_at` — most threads, most of the time, cost nothing
+ *   2. floor the message fetch at the earliest relevant `last_read_at`
+ *   3. cap the fetch at UNREAD_SCAN_CAP rows
+ *
+ * The cap makes the answer exact up to that many unread messages and a floor
+ * beyond it. The badge renders "99+" long before then, so the cap is invisible
+ * and the query stays O(unread), not O(history).
  *
  * Counted per (thread, subaccount): messages after that member's own
  * `last_read_at`, excluding messages the member sent. A member who has never
@@ -172,6 +184,8 @@ function parseCursor(cursor) {
  *
  * @returns {Promise<number>}
  */
+const UNREAD_SCAN_CAP = 500;
+
 export async function countUnreadLookInto(userId) {
   const numericUserId = Number(userId);
   if (!Number.isFinite(numericUserId) || numericUserId <= 0) return 0;
@@ -194,23 +208,59 @@ export async function countUnreadLookInto(userId) {
   const memberships = members || [];
   if (memberships.length === 0) return 0;
 
-  const threadIds = [...new Set(memberships.map((row) => row.thread_id))];
-  const { data: messages, error: messageError } = await supabase
+  // (1) Thread-level prefilter. `dm_threads.last_message_at` is maintained on
+  // send, so this rules out quiet threads without touching dm_messages.
+  const { data: threads, error: threadError } = await supabase
+    .from("dm_threads")
+    .select("id, last_message_at")
+    .in("id", [...new Set(memberships.map((row) => row.thread_id))]);
+  if (threadError) throw threadError;
+
+  const lastMessageAt = new Map((threads || []).map((row) => [String(row.id), row.last_message_at]));
+  const live = memberships.filter((membership) => {
+    const newest = lastMessageAt.get(String(membership.thread_id));
+    if (!newest) return false; // no messages at all
+    return !membership.last_read_at || newest > membership.last_read_at;
+  });
+  if (live.length === 0) return 0;
+
+  // (2) Floor the scan. A membership that has never been read has no floor,
+  // so the whole fetch is unfloored in that case — correct, and still capped.
+  const floors = live.map((membership) => membership.last_read_at);
+  const floor = floors.includes(null) || floors.includes(undefined)
+    ? null
+    : floors.slice().sort()[0];
+
+  let query = supabase
     .from("dm_messages")
     .select("thread_id, sender_subaccount_id, created_at")
-    .in("thread_id", threadIds)
-    .not("sender_subaccount_id", "in", `(${subaccountIds.join(",")})`);
+    .in("thread_id", [...new Set(live.map((membership) => membership.thread_id))])
+    .not("sender_subaccount_id", "in", `(${subaccountIds.join(",")})`)
+    .order("created_at", { ascending: false })
+    .limit(UNREAD_SCAN_CAP); // (3)
+  if (floor) query = query.gt("created_at", floor);
+
+  const { data: messages, error: messageError } = await query;
   if (messageError) throw messageError;
 
-  // Fold per membership rather than per thread: one user can hold two
-  // subaccounts in the same Verse thread, each with its own read position.
+  // Index by thread once, then fold. The previous shape compared every
+  // membership against every message — O(memberships x messages) per poll.
+  const byThread = new Map();
+  for (const message of messages || []) {
+    const key = String(message.thread_id);
+    if (!byThread.has(key)) byThread.set(key, []);
+    byThread.get(key).push(message);
+  }
+
+  // Fold per membership, not per thread: one user can hold two subaccounts in
+  // the same Verse thread, each with its own read position.
   let total = 0;
-  for (const membership of memberships) {
-    const lastRead = membership.last_read_at;
-    for (const message of messages || []) {
-      if (String(message.thread_id) !== String(membership.thread_id)) continue;
+  for (const membership of live) {
+    const bucket = byThread.get(String(membership.thread_id));
+    if (!bucket) continue;
+    for (const message of bucket) {
       if (Number(message.sender_subaccount_id) === Number(membership.subaccount_id)) continue;
-      if (lastRead && !(message.created_at > lastRead)) continue;
+      if (membership.last_read_at && !(message.created_at > membership.last_read_at)) continue;
       total += 1;
     }
   }
@@ -899,6 +949,21 @@ export async function sendLookIntoMessage(req, res) {
       logger.error({ err: actErr, context: "lookInto.sendLookIntoMessage" }, "Activity creation failed");
     }
 
+    // Ring the recipients' Messages badge. Look Into threads are keyed by
+    // subaccount, so the model resolves seats back to the people who own them
+    // — the badge counts per person, not per Verse seat.
+    messageSignalModel
+      .lookIntoRecipients(threadId, sa.id)
+      .then((recipientUserIds) => messageSignalModel.signalUnread({
+        recipientUserIds,
+        source: messageSignalModel.SIGNAL_SOURCES.LOOK_INTO,
+        threadId,
+      }))
+      .catch((err) => logger.error(
+        { err, context: "lookInto.sendLookIntoMessage.signal", threadId },
+        "Unread signal fan-out failed"
+      ));
+
     return res.json({
       success: true,
       message: {
@@ -959,6 +1024,23 @@ export async function markLookIntoRead(req, res) {
       .eq("thread_id", threadId)
       .neq("sender_subaccount_id", sa.id)
       .gt("created_at", readAt || new Date().toISOString());
+
+    // Clear this user's signals for the thread.
+    //
+    // Clearing is by USER while the read was for one SEAT, so a user holding
+    // two seats in this thread can clear the doorbell while the other seat is
+    // still unread. That is safe because the signal is only a doorbell: the
+    // number always comes from /messages/unread-summary, which counts per
+    // seat and stays correct. The cost of the mismatch is at most a delayed
+    // ring, which the poll floors.
+    messageSignalModel.clearUnreadSignals({
+      userId,
+      source: messageSignalModel.SIGNAL_SOURCES.LOOK_INTO,
+      threadId,
+    }).catch((signalErr) => logger.error(
+      { err: signalErr, context: "lookInto.markLookIntoRead.signal", threadId },
+      "Unread signal clear failed"
+    ));
 
     return res.json({ ok: true, unreadCount: remainingUnread || 0 });
   } catch (err) {

@@ -17,8 +17,8 @@ const RECENT_VERSE_LIMIT = 2;
 const FRIEND_QUERY_BATCH = 10;
 const FRIEND_VERSE_SELECT = `
   verse_id, owner_user_id, slug, template_key, visibility, status, builder_config,
-  created_at, is_predefined,
-  publication:profile_verse_publications!inner(audience,status),
+  is_predefined, created_at,
+  publication:profile_verse_publications!inner(audience,status,created_at),
   compiledName:compiled_payload->>name,
   recipeKey:compiled_payload->manifest->recipe->>key,
   defaultSurface:compiled_payload->manifest->runtime->>defaultSurface,
@@ -31,6 +31,9 @@ function shapeVersePost(row, metadataByKey) {
   const hero = resolveHeroFromParts({ builderConfig: config, heroUi: row?.heroUi, verseMeta: meta });
   const showcase = config.showcase && typeof config.showcase === "object" ? config.showcase : {};
   const verseId = Number(row?.verse_id);
+  const publication = Array.isArray(row?.publication)
+    ? row.publication[0] || null
+    : row?.publication || null;
   return {
     versePostId: verseId,
     verseId,
@@ -46,7 +49,7 @@ function shapeVersePost(row, metadataByKey) {
     backgroundImageUrl: hero.backgroundImageUrl,
     heroImagePosition: showcase.heroImagePosition || null,
     backgroundImagePosition: showcase.backgroundImagePosition || null,
-    createdAt: row?.created_at || null,
+    createdAt: row?.created_at || publication?.created_at || null,
     contentKind: "verse_post",
   };
 }
@@ -74,6 +77,8 @@ async function loadRecentVersePosts(friendIds, metadataByKey) {
   }
   return byFriend;
 }
+
+export const __test = Object.freeze({ FRIEND_VERSE_SELECT, shapeVersePost });
 
 /**
  * GET /rora/main/friends-corner

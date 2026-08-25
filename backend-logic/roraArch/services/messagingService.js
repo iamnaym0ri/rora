@@ -3,6 +3,7 @@ import * as identityModel from "../models/identityModel.js";
 import * as socialModel from "../models/socialModel.js";
 import * as verseHubModel from "../models/verseHubModel.js";
 import * as blockModel from "../models/blockModel.js";
+import * as messageSignalModel from "../models/messageSignalModel.js";
 import fs from "fs/promises";
 import path from "path";
 import crypto from "crypto";
@@ -556,6 +557,20 @@ export async function sendMessage(req, res) {
       userId,
     });
 
+    // Ring the recipients' Messages badge. Fire-and-forget: the message is
+    // already delivered, and the badge poll is the floor if this fails.
+    messageSignalModel
+      .directRecipients(resolvedThreadId, userId)
+      .then((recipientUserIds) => messageSignalModel.signalUnread({
+        recipientUserIds,
+        source: messageSignalModel.SIGNAL_SOURCES.DIRECT,
+        threadId: resolvedThreadId,
+      }))
+      .catch((err) => logger.error(
+        { err, context: "messaging.sendMessage.signal", threadId: resolvedThreadId },
+        "Unread signal fan-out failed"
+      ));
+
     return res.status(201).json({
       message: "Message sent",
       threadId: resolvedThreadId,
@@ -589,6 +604,18 @@ export async function markThreadRead(req, res) {
       userId,
     });
     if (!result) return res.status(404).json({ message: "Thread not found" });
+
+    // Clear this user's signals for the thread. This is what keeps the table
+    // sized to "unread messages" rather than "all messages ever sent".
+    messageSignalModel.clearUnreadSignals({
+      userId,
+      source: messageSignalModel.SIGNAL_SOURCES.DIRECT,
+      threadId,
+    }).catch((err) => logger.error(
+      { err, context: "messaging.markThreadRead.signal", threadId },
+      "Unread signal clear failed"
+    ));
+
     return res.status(200).json({ message: "Thread marked as read" });
   } catch (error) {
     logger.error({ err: error, context: "messaging.markThreadRead" }, "Failed to mark thread as read");

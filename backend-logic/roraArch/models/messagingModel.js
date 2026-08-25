@@ -188,6 +188,12 @@ async function listThreadsFromDb(userId) {
     const key = String(msg.thread_id);
     const self = selfByThread.get(key);
     const lastRead = self?.last_read_at || null;
+    // Your OWN messages are never unread to you. Without this check a thread
+    // reports every message in it, including the ones you sent — invisible in
+    // normal use because sending auto-marks you read, but wrong the moment
+    // your own message is newer than your last_read_at (a send that failed to
+    // mark, a second device, a restored backup).
+    if (Number(msg.sender_id) === Number(userId)) continue;
     if (!lastRead || String(msg.created_at || "") > String(lastRead)) {
       unreadByThread.set(key, Number(unreadByThread.get(key) || 0) + 1);
     }
@@ -231,6 +237,8 @@ async function listThreadsFromFile(userId) {
       const lastMessage = sortMessagesDesc(threadMessages)[0] || null;
       const lastRead = selfParticipant?.lastReadAt || null;
       const unreadCount = threadMessages.reduce((acc, row) => {
+        // Mirrors the DB path: your own messages are never unread to you.
+        if (Number(row.senderId ?? row.sender_id) === Number(userId)) return acc;
         if (!lastRead || String(row.createdAt || "") > String(lastRead)) return acc + 1;
         return acc;
       }, 0);

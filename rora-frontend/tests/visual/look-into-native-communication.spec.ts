@@ -89,6 +89,16 @@ test("Look Into renders and replies through recipe-native communication targets"
   await mockAuthenticatedApi(page, { useDefaultTabletMessages: true, usePinnedWorkbenchFixture: true });
 
   let channelSendCount = 0;
+  let attachmentStageCount = 0;
+  let canonicalAccessCount = 0;
+  let canonicalAttachmentSent = false;
+  const nativeOriginMessageId = "10000000-0000-4000-8000-000000000003";
+  const nativeOriginAttachmentId = "20000000-0000-4000-8000-000000000003";
+  const canonicalMessageId = "10000000-0000-4000-8000-000000000002";
+  const canonicalAttachmentId = "20000000-0000-4000-8000-000000000002";
+  const canonicalStageId = "30000000-0000-4000-8000-000000000002";
+  const gifUrl = "https://media.giphy.com/media/rora-look-into/giphy.gif";
+  const signedGifUrl = "https://signed.example.test/rora-look-into.gif";
   await page.route("**/rora/main/messages/look-into**", async (route) => {
     const url = new URL(route.request().url());
     if (url.pathname.endsWith("/look-into")) {
@@ -100,19 +110,120 @@ test("Look Into renders and replies through recipe-native communication targets"
     status: 200,
     contentType: "application/json",
     body: JSON.stringify({ messages: [{
-      id: "channel-message-1",
+      id: nativeOriginMessageId,
       room_id: 501,
       channel_id: 601,
       sender_subaccount_id: 9010,
       content: "Shipping tonight",
       created_at: "2026-08-24T18:00:00.000Z",
       sender: { id: 9010, profiledata: { displayName: "Mara" } },
-    }] }),
+      attachments: [{
+        id: nativeOriginAttachmentId,
+        name: "verse-native.gif",
+        mediaClass: "image",
+        mimeType: "image/gif",
+        sizeBytes: 43,
+        access: { available: true },
+      }],
+    }, ...(canonicalAttachmentSent ? [{
+      id: canonicalMessageId,
+      room_id: 501,
+      channel_id: 601,
+      sender_subaccount_id: 9001,
+      content: "[attachment]",
+      created_at: "2026-08-24T18:02:00.000Z",
+      sender: { id: 9001, profiledata: { displayName: "Visual User" } },
+      attachments: [{
+        id: canonicalAttachmentId,
+        name: "giphy-rora-look-into.gif",
+        mediaClass: "image",
+        mimeType: "image/gif",
+        sizeBytes: 43,
+        access: { available: true },
+      }],
+    }] : [])] }),
   }));
-  await page.route("**/verses/chat/send", async (route) => {
-    channelSendCount += 1;
-    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+  await page.route("**/rora/main/gifs/trending**", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      provider: "giphy",
+      nextPos: null,
+      results: [{ id: "rora-look-into", url: gifUrl, previewUrl: gifUrl, width: 1, height: 1, title: "Two-way GIF" }],
+    }),
+  }));
+  await page.route(gifUrl, (route) => route.fulfill({
+    status: 200,
+    contentType: "image/gif",
+    headers: { "Access-Control-Allow-Origin": "*" },
+    body: Buffer.from("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==", "base64"),
+  }));
+  await page.route("**/verses/81/channel-hub/attachments/stage", async (route) => {
+    attachmentStageCount += 1;
+    const body = route.request().postData() || "";
+    const actionKey = body.match(/name="actionKey"\r?\n\r?\n([^\r\n]+)/)?.[1] || "";
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        version: 1,
+        stageId: canonicalStageId,
+        actionKey,
+        target: { verseId: 81, roomId: 501, channelId: 601 },
+        ordinal: 0,
+        attachment: { name: "giphy-rora-look-into.gif", mediaClass: "image", mimeType: "image/gif", sizeBytes: 43 },
+        status: "verified",
+        expiresAt: "2026-08-25T20:00:00.000Z",
+        replayed: false,
+      }),
+    });
   });
+  await page.route("**/verses/81/channel-hub/messages/send", async (route) => {
+    channelSendCount += 1;
+    const action = route.request().postDataJSON();
+    if (action.attachments?.length) canonicalAttachmentSent = true;
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        version: 1,
+        actionKey: action.actionKey,
+        status: "created",
+        messageId: action.attachments?.length ? canonicalMessageId : "10000000-0000-4000-8000-000000000001",
+        createdAt: "2026-08-24T18:01:00.000Z",
+        replayed: false,
+        retryable: false,
+        target: action.target,
+        ...(action.attachments?.length ? { attachments: [{
+          id: canonicalAttachmentId,
+          stageId: canonicalStageId,
+          ordinal: 0,
+          name: "giphy-rora-look-into.gif",
+          mediaClass: "image",
+          mimeType: "image/gif",
+          sizeBytes: 43,
+        }] } : {}),
+      }),
+    });
+  });
+  await page.route(`**/verses/81/channel-hub/messages/${canonicalMessageId}/attachments/${canonicalAttachmentId}/access`, (route) => {
+    canonicalAccessCount += 1;
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ version: 1, access: { url: signedGifUrl, expiresAt: "2026-08-25T20:00:00.000Z" } }),
+    });
+  });
+  await page.route(`**/verses/81/channel-hub/messages/${nativeOriginMessageId}/attachments/${nativeOriginAttachmentId}/access`, (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ version: 1, access: { url: signedGifUrl, expiresAt: "2026-08-25T20:00:00.000Z" } }),
+  }));
+  await page.route(signedGifUrl, (route) => route.fulfill({
+    status: 200,
+    contentType: "image/gif",
+    body: Buffer.from("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==", "base64"),
+  }));
   await page.route("**/verses/81/channels/601/read", (route) => route.fulfill({
     status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }),
   }));
@@ -139,20 +250,38 @@ test("Look Into renders and replies through recipe-native communication targets"
   await page.getByRole("button", { name: "Look Into", exact: true }).click();
 
   const rail = page.locator(".main-look-into-list");
-  await expect(rail.getByText("# general", { exact: true })).toBeVisible();
-  await expect(rail.getByText("A Memory Called Empire", { exact: true })).toBeVisible();
-  await expect(rail.getByText("Glass House Study", { exact: true })).toBeVisible();
+  const channelGroup = rail.locator(".main-look-group").filter({ has: page.getByRole("heading", { name: "Night Shift Hub" }) });
+  const readerGroup = rail.locator(".main-look-group").filter({ has: page.getByRole("heading", { name: "The Reading Table" }) });
+  const showcaseGroup = rail.locator(".main-look-group").filter({ has: page.getByRole("heading", { name: "Studio Wall" }) });
+  await expect(channelGroup.locator(".main-look-into-row-title")).toHaveText("# general");
+  await expect(readerGroup.locator(".main-look-into-row-title")).toHaveText("A Memory Called Empire");
+  await expect(showcaseGroup.locator(".main-look-into-row-title")).toHaveText("Glass House Study");
   await expect(page.getByText("Direct thread", { exact: true })).toHaveCount(0);
 
-  await rail.getByText("# general", { exact: true }).click();
+  await channelGroup.locator(".main-look-into-row[role=button]").click();
   await expect(page.locator(".main-native-conversation-context.is-channel")).toContainText("Commons");
   await expect(page.locator(".main-native-conversation-stream")).toContainText("Shipping tonight");
+  // Native Verse -> Look Into: the same protected attachment descriptor from
+  // the Channel Hub read model is resolved and rendered in Main.
+  await expect(page.locator('.main-native-conversation img[alt="verse-native.gif"]')).toBeVisible();
   await page.locator(".main-chat-compose-textarea").fill("Reply from Main");
   await page.getByRole("button", { name: "Send message" }).click();
   await expect.poll(() => channelSendCount).toBe(1);
 
-  await rail.getByText("A Memory Called Empire", { exact: true }).click();
+  await readerGroup.locator(".main-look-into-row[role=button]").click();
   await expect(page.locator(".main-native-conversation-context.is-reader")).toContainText("Notes on memory");
   await expect(page.locator(".main-native-message.is-discussion-reply")).toContainText("That distance");
   await expect(page.getByRole("button", { name: "Attach image or file" })).toBeDisabled();
+
+  // Two-way media parity: a GIF sent from Look Into is staged and committed
+  // through Channel Hub's canonical attachment lane, then the reloaded native
+  // conversation renders the same protected image descriptor.
+  await channelGroup.locator(".main-look-into-row[role=button]").click();
+  await page.getByRole("button", { name: "Open GIF picker" }).click();
+  await page.getByRole("button", { name: "Two-way GIF" }).click();
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect.poll(() => attachmentStageCount).toBe(1);
+  await expect.poll(() => channelSendCount).toBe(2);
+  await expect.poll(() => canonicalAccessCount).toBe(1);
+  await expect(page.locator('.main-native-conversation img[alt="giphy-rora-look-into.gif"]')).toBeVisible();
 });

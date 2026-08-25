@@ -14636,11 +14636,15 @@ body.main-shell-viewport-lock {
   font-size: .86rem;
 }
 .main-profile-no-friends.is-collapsed {
-  min-height: 420px;
+  min-height: 0;
   writing-mode: vertical-rl;
   text-orientation: upright;
   white-space: nowrap;
-  letter-spacing: 1.2em;
+  font-size: .58rem;
+  line-height: 1;
+  letter-spacing: .16em;
+  padding: 14px 0;
+  overflow: hidden;
 }
 .main-profile-friend-row {
   width: 100%;

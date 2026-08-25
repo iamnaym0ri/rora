@@ -143,7 +143,7 @@ export function normalizeAttachmentRows(value) {
 
       const rawUrl = item.url || item.href || item.publicUrl || item.public_url || item.mediaUrl || item.media_url || item.image || item.image_url || item.fileUrl || item.file_url || item.path || null;
       const url = toSafeAttachmentUrl(rawUrl);
-      const type = item.type || item.mime || item.mimetype || item.mediaType || item.media_type || item.fileType || item.file_type || "";
+      const type = item.type || item.mime || item.mimetype || item.mimeType || item.mediaType || item.media_type || item.fileType || item.file_type || "";
       const name = item.name || item.fileName || item.file_name || item.originalName || item.original_name || (url ? attachmentNameFromUrl(url) : `attachment-${idx + 1}`);
 
       return {

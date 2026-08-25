@@ -65,6 +65,12 @@ function sendFailure(res, err, context) {
 // cache: the URL behind the gate is short-lived and viewer-scoped.
 function sendImageAccess(res, result, { publicScope }) {
   res.set("Cache-Control", publicScope ? "private, max-age=60" : "private, no-store");
+  // The app and API use sibling origins in production. Helmet's global
+  // `same-origin` CORP header blocks an <img> before it can follow this signed
+  // redirect, which made both the native Showcase wall and Main feed bundles
+  // display broken media. This gate already re-proves work visibility; allow
+  // the authorized image response to be embedded by the app origin.
+  res.set("Cross-Origin-Resource-Policy", "cross-origin");
   return res.redirect(302, result.access.url);
 }
 
@@ -317,3 +323,4 @@ router.post(
 );
 
 export default router;
+export const __test = Object.freeze({ sendImageAccess });

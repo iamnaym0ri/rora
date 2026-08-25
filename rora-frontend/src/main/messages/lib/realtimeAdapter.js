@@ -105,6 +105,156 @@ export function clearRealtimeToken() {
 
 // ─── Subscription ───────────────────────────────────────────────────
 
+/**
+ * Subscribe to the viewer's own inbox events.
+ *
+ * The badge polled every 15s, so a friend request, join request, Verse-post
+ * like, comment or mention could sit invisible for that long. This makes all
+ * of them land immediately; the poll stays as the fallback, because a dropped
+ * channel must degrade to "slightly late", never to "silent".
+ *
+ * Scoping is belt-and-braces. `inbox_events` RLS
+ * (`owner_select USING (user_id = get_app_user_id())`) already scopes the
+ * stream on the server — the realtime JWT carries `app_user_id`, which is the
+ * exact claim `get_app_user_id()` reads — so a subscriber is only ever sent
+ * its own rows. The `filter` is passed anyway so the client does not pay to
+ * receive and discard anything.
+ *
+ * Unlike the message tables, this needs no join: `user_id` IS the recipient.
+ * `main_messages` and `dm_messages` carry only `thread_id` and a sender, which
+ * is why the Messages badge cannot use this same shape.
+ *
+ * @returns {{ ok: boolean, reason: string, unsubscribe: () => void }}
+ */
+export function subscribeToInboxEvents({ userId, enabled = true, onInsert, onStatus }) {
+  const noop = { ok: false, reason: "disabled", unsubscribe: () => {} };
+  if (!enabled || !userId) return noop;
+  if (!isSupabaseConfigured()) return { ...noop, reason: "not_configured" };
+
+  const supabase = getSupabaseClient();
+  if (!supabase) return { ...noop, reason: "no_client" };
+
+  let channel = null;
+  let cancelled = false;
+
+  (async () => {
+    const token = await ensureRealtimeToken();
+    if (cancelled) return;
+    if (!token) {
+      if (typeof onStatus === "function") onStatus("TOKEN_UNAVAILABLE");
+      return;
+    }
+
+    channel = supabase
+      .channel(`main-inbox-${userId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "inbox_events",
+          filter: `user_id=eq.${userId}`,
+        },
+        (payload) => {
+          if (typeof onInsert === "function") onInsert(payload);
+        }
+      )
+      .subscribe((status) => {
+        // A dropped channel re-mints the token the same way thread channels
+        // do; without this an expired JWT silently ends the subscription and
+        // the badge quietly falls back to polling forever.
+        if (status === "CHANNEL_ERROR") void ensureRealtimeToken();
+        if (typeof onStatus === "function") onStatus(status);
+      });
+  })();
+
+  return {
+    ok: true,
+    reason: "subscribed",
+    unsubscribe: () => {
+      cancelled = true;
+      try {
+        if (channel) supabase.removeChannel(channel);
+      } catch {
+        // no-op
+      }
+    },
+  };
+}
+
+/**
+ * Recipient-scoped realtime for the Messages badge.
+ *
+ * Messages ALREADY have realtime — but only for the thread you have open
+ * (`subscribeToThreadInserts` filters `thread_id=eq.<id>`). A badge has to
+ * know about threads you are NOT looking at, and neither `main_messages` nor
+ * `dm_messages` has a recipient column to filter on. `message_unread_signals`
+ * exists to supply that missing coordinate.
+ *
+ * The payload is a doorbell, never content: the caller re-reads
+ * `/messages/unread-summary` for the number. See the migration header for why
+ * a table-wide subscription on the message tables was rejected.
+ *
+ * @returns {{ ok: boolean, reason: string, unsubscribe: () => void }}
+ */
+export function subscribeToMessageSignals({ userId, enabled = true, onSignal, onStatus }) {
+  const noop = { ok: false, reason: "disabled", unsubscribe: () => {} };
+  if (!enabled || !userId) return noop;
+  if (!isSupabaseConfigured()) return { ...noop, reason: "not_configured" };
+
+  const supabase = getSupabaseClient();
+  if (!supabase) return { ...noop, reason: "no_client" };
+
+  let channel = null;
+  let cancelled = false;
+
+  (async () => {
+    const token = await ensureRealtimeToken();
+    if (cancelled) return;
+    if (!token) {
+      if (typeof onStatus === "function") onStatus("TOKEN_UNAVAILABLE");
+      return;
+    }
+
+    channel = supabase
+      .channel(`main-message-signals-${userId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "message_unread_signals",
+          filter: `user_id=eq.${userId}`,
+        },
+        (payload) => {
+          if (typeof onSignal === "function") {
+            onSignal({ source: payload?.new?.source || null, threadId: payload?.new?.thread_id || null });
+          }
+        }
+      )
+      .subscribe((status) => {
+        // Re-mint on a dropped channel, same as the thread and inbox channels.
+        // Without this an expired JWT ends the subscription silently and the
+        // badge falls back to polling forever with no signal that it did.
+        if (status === "CHANNEL_ERROR") void ensureRealtimeToken();
+        if (typeof onStatus === "function") onStatus(status);
+      });
+  })();
+
+  return {
+    ok: true,
+    reason: "subscribed",
+    unsubscribe: () => {
+      cancelled = true;
+      try {
+        if (channel) supabase.removeChannel(channel);
+      } catch {
+        // no-op
+      }
+    },
+  };
+}
+
 export function subscribeToThreadInserts({
   mode,
   threadId,

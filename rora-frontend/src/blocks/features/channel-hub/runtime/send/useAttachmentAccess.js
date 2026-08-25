@@ -53,16 +53,19 @@ export function useAttachmentAccess({ verseId = null, createController = default
   const [accessState, setAccessState] = useState({});
   const [previewState, setPreviewState] = useState({});
   const key = verseId || null;
+  const [readyKey, setReadyKey] = useState(null);
 
   useEffect(() => {
     if (!key) {
       controllerRef.current = null;
+      setReadyKey(null);
       setAccessState({});
       setPreviewState({});
       return undefined;
     }
     const controller = createController(verseId);
     controllerRef.current = controller;
+    setReadyKey(String(key));
     const unsubscribe = controller.subscribe(setAccessState);
     const unsubscribePreviews = controller.subscribePreviews(setPreviewState);
     return () => {
@@ -89,6 +92,7 @@ export function useAttachmentAccess({ verseId = null, createController = default
 
   return useMemo(
     () => ({
+      ready: !!key && readyKey === String(key),
       accessState,
       previewState,
       openAttachment,
@@ -98,7 +102,9 @@ export function useAttachmentAccess({ verseId = null, createController = default
     }),
     [
       accessState,
+      key,
       previewState,
+      readyKey,
       openAttachment,
       loadAttachmentPreview,
       releaseAttachmentPreview,

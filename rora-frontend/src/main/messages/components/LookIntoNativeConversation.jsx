@@ -1,4 +1,5 @@
-import { BookOpen, FileText, GalleryHorizontal, Hash, MessageCircle } from "lucide-react";
+import { useEffect } from "react";
+import { BookOpen, FileText, GalleryHorizontal, Hash, Image as ImageIcon, MessageCircle } from "lucide-react";
 import { formatShortDate } from "../../utils/verseVisuals.js";
 import { dateKeyFromIso, formatDateHeading } from "../lib/cursorUtils.js";
 import { isImageMime, isImageUrl, messageMedia } from "../lib/messageNormalize.js";
@@ -42,7 +43,49 @@ function NativeSurfaceHeader({ target }) {
   );
 }
 
-function NativeMedia({ message, onOpenImage, onOpenProtected, accessState = {} }) {
+function ProtectedNativeImage({ messageId, item, attachmentAccess, onOpenImage }) {
+  const attachmentId = item?.attachmentId || item?.id;
+  const preview = attachmentAccess?.previewState?.[attachmentId] || { status: "idle" };
+  const accessReady = attachmentAccess?.ready === true;
+  const loadPreview = attachmentAccess?.loadAttachmentPreview;
+  const releasePreview = attachmentAccess?.releaseAttachmentPreview;
+
+  useEffect(() => {
+    if (accessReady && attachmentId && preview.status === "idle") {
+      loadPreview?.(messageId, attachmentId);
+    }
+  }, [accessReady, attachmentId, loadPreview, messageId, preview.status]);
+
+  useEffect(() => () => {
+    if (attachmentId) releasePreview?.(attachmentId);
+  }, [attachmentId, releasePreview]);
+
+  if (preview.status === "ready" && preview.objectUrl) {
+    return (
+      <button
+        type="button"
+        className="main-chat-attachment-link is-image"
+        onClick={() => onOpenImage?.({ ...item, url: preview.objectUrl })}
+      >
+        <img src={preview.objectUrl} alt={item?.name || "attachment"} />
+      </button>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      className="main-chat-attachment-link is-file"
+      disabled={preview.status === "loading"}
+      onClick={() => loadPreview?.(messageId, attachmentId)}
+    >
+      <ImageIcon size={14} />
+      <span>{preview.status === "loading" ? "Loading image…" : "Load image"}</span>
+    </button>
+  );
+}
+
+function NativeMedia({ message, onOpenImage, attachmentAccess }) {
   const media = messageMedia(message, "lookInto");
   if (!media.length) return null;
   return (
@@ -50,6 +93,17 @@ function NativeMedia({ message, onOpenImage, onOpenProtected, accessState = {} }
       {media.map((item, index) => {
         const key = `${message.id || message.messageId}-native-${index}`;
         const imageLike = isGif(item) || isImageMime(item?.type) || isImageUrl(item?.url);
+        if (imageLike && !item?.url && (item?.attachmentId || item?.id)) {
+          return (
+            <ProtectedNativeImage
+              key={key}
+              messageId={message.messageId || message.id}
+              item={item}
+              attachmentAccess={attachmentAccess}
+              onOpenImage={onOpenImage}
+            />
+          );
+        }
         if (imageLike && item?.url) {
           return (
             <button
@@ -72,14 +126,14 @@ function NativeMedia({ message, onOpenImage, onOpenProtected, accessState = {} }
         }
         if (item?.attachmentId || item?.id) {
           const attachmentId = item.attachmentId || item.id;
-          const state = accessState[attachmentId] || "idle";
+          const state = attachmentAccess?.accessState?.[attachmentId] || "idle";
           return (
             <button
               key={key}
               type="button"
               className="main-chat-attachment-link is-file"
               disabled={state === "loading"}
-              onClick={() => onOpenProtected?.(message.messageId || message.id, attachmentId)}
+              onClick={() => attachmentAccess?.openAttachment?.(message.messageId || message.id, attachmentId)}
             >
               <FileText size={14} />
               <span>{state === "loading" ? "Opening…" : item?.name || "Open attachment"}</span>
@@ -154,8 +208,7 @@ export default function LookIntoNativeConversation({
                   <NativeMedia
                     message={message}
                     onOpenImage={onOpenImage}
-                    onOpenProtected={attachmentAccess.openAttachment}
-                    accessState={attachmentAccess.accessState}
+                    attachmentAccess={attachmentAccess}
                   />
                   {message.text && !hideBody ? (
                     <p className="main-chat-text">{renderText ? renderText(message.text) : message.text}</p>

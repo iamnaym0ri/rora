@@ -70,10 +70,11 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
     if (effectiveSection === "profile") return;
     setProfileReturn({
       section: effectiveSection,
-      path: location.pathname,
+      path: `${location.pathname || ""}${location.search || ""}${location.hash || ""}`,
+      state: location.state || null,
       at: Date.now(),
     });
-  }, [effectiveSection, location.pathname]);
+  }, [effectiveSection, location.hash, location.pathname, location.search, location.state]);
 
   const openProfileByUsername = useCallback((rawUsername) => {
     const username = normalizeUsername(rawUsername);
@@ -148,11 +149,18 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
 
   const returnFromProfile = useCallback(() => {
     if (profileReturn?.path) {
-      if (window.history.length > 1) {
-        navigate(-1);
-      } else {
-        navigate(profileReturn.path, { replace: true });
-      }
+      // Restore the captured Rora Main location directly. Browser history may
+      // contain preview/profile entries created after the user left that page,
+      // so navigate(-1) is not a reliable representation of "where I came
+      // from" here.
+      navigate(profileReturn.path, {
+        replace: true,
+        state: profileReturn.state || null,
+      });
+    } else if (window.history.length > 1) {
+      // Direct/shared profile routes have no in-app snapshot. In that case the
+      // real browser predecessor is more truthful than forcing Feed.
+      navigate(-1);
     } else {
       navigate("/main/feed");
     }
@@ -160,7 +168,7 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
       setProfileTargetUserId(Number(user.id));
     }
     setProfileReturn(null);
-  }, [navigate, profileReturn?.path, user?.id]);
+  }, [navigate, profileReturn, user?.id]);
 
   const openVerseHubFor = useCallback((verseKey) => {
     const key = String(verseKey || "").trim().toLowerCase();

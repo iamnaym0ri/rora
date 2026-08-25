@@ -361,11 +361,11 @@ function MainShellInner({ customStageContent = null }) {
     dismissEvent: dismissInboxEvent,
     dismissBatch: dismissInboxBatch,
     actOnEvent: actOnInboxEvent,
-  } = useMainInbox({ open: inboxOpen });
+  } = useMainInbox({ open: inboxOpen, userId: user?.id || null });
 
   // DM + Look Into unread, for the Messages dock badge. Separate from the
   // inbox count on purpose: messages are a conversation, not a notification.
-  const { total: messagesUnreadCount } = useMessagesUnread({ enabled: !!user });
+  const { total: messagesUnreadCount } = useMessagesUnread({ enabled: !!user, userId: user?.id });
 
   const shellMeta = useMemo(
     () => SECTION_SHELL_META[activeSection] || SECTION_SHELL_META.feed,
@@ -1718,7 +1718,7 @@ function MainShellInner({ customStageContent = null }) {
               title="Back"
               onClick={() => returnFromProfile()}
             >
-              <ChevronLeft size={18} />
+              <ArrowLeft size={18} />
             </button>
           ) : null}
           {!isGuestProfileShareRoute && activeSection === "verses" && !isVersePreviewChrome ? (
@@ -1948,7 +1948,7 @@ function MainShellInner({ customStageContent = null }) {
                   aria-label="Back from profile"
                   onClick={() => returnFromProfile()}
                 >
-                  <ChevronLeft size={18} />
+                  <ArrowLeft size={18} />
                 </button>
               ) : isVersePreviewChrome ? (
                 <button

@@ -69,7 +69,7 @@ export default function MainInboxItem({
   const messageText = String(event?.message || "").trim();
   const resolvedText = String(event?.resolved_message || "").trim();
   const showResolved = resolvedText && resolvedText !== messageText;
-  const bodyPreview = getInboxBodyPreview(event);
+  const rawBodyPreview = getInboxBodyPreview(event);
   const bucketLabel = getInboxBucketLabel(event?.bucket);
   const sourceDomain = String(event?.source_domain || "main").trim().toUpperCase();
   const primaryText = resolvedText || messageText || "Activity update";
@@ -83,6 +83,12 @@ export default function MainInboxItem({
   const inviteVerseName = String(actionPayload?.verseName || actionPayload?.verse_name || "").trim();
   const inviteTagline = String(actionPayload?.verseTagline || actionPayload?.verse_tagline || "").trim();
   const inviteExpiresAt = String(actionPayload?.expiresAt || actionPayload?.expires_at || "").trim();
+  const joinRequestNote = String(actionPayload?.requestMessage || "").trim();
+  // A join request carries its note in BOTH `action_payload.requestMessage`
+  // and `body_preview`, so rendering the dedicated block and the generic
+  // preview line printed the same sentence twice in one card. The card block
+  // wins; the generic line is suppressed only when it would be a duplicate.
+  const bodyPreview = rawBodyPreview && rawBodyPreview === joinRequestNote ? "" : rawBodyPreview;
 
   const handleOpen = () => {
     if (pending) return;
@@ -142,8 +148,7 @@ export default function MainInboxItem({
           <div className="main-inbox-verseInvite">
             <strong>{inviteVerseName || "Join request"}</strong>
             <span>
-              {String(actionPayload?.requestMessage || "").trim()
-                || "Approving sends them an invitation they can accept."}
+              {joinRequestNote || "Approving sends them an invitation they can accept."}
             </span>
           </div>
         ) : null}
