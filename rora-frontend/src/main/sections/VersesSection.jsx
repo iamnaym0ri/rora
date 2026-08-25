@@ -49,11 +49,25 @@ const PLACEHOLDER_VERSE_DESCRIPTIONS = VERSE_RICH_DESCRIPTIONS;
 function dedupeByVerse(rows = []) {
   const map = new Map();
   for (const row of rows || []) {
-    const key = normalizeVerseKey(row?.verseType || row?.verseKey || row?.name);
+    const verseId = Number(row?.verseId || row?.verse_id);
+    const slug = normalizeVerseKey(row?.slug);
+    const key = Number.isFinite(verseId) && verseId > 0
+      ? `v:${verseId}`
+      : slug
+        ? `s:${slug}`
+        : normalizeVerseKey(row?.verseType || row?.verseKey || row?.name);
     if (!key || map.has(key)) continue;
-    map.set(key, { ...row, verseType: key });
+    map.set(key, { ...row });
   }
   return [...map.values()];
+}
+
+function verseInstanceIdentity(row = {}) {
+  const verseId = Number(row?.verseId || row?.verse_id);
+  if (Number.isFinite(verseId) && verseId > 0) return `v:${verseId}`;
+  const slug = normalizeVerseKey(row?.slug);
+  if (slug) return `s:${slug}`;
+  return normalizeVerseKey(row?.verseType || row?.verseKey || row?.name);
 }
 
 function isAestheticVerseKey(value) {
@@ -178,11 +192,23 @@ function buildDiscoverShelves(rows = []) {
   const items = Array.isArray(rows) ? rows : [];
   if (items.length === 0) return [];
 
-  const availableNowRows = items.filter((row) => !isBrowseLibraryComingSoon(row) && row?.visibility !== "invite_only");
+  const availableNowRows = items
+    .filter((row) => !isBrowseLibraryComingSoon(row) && row?.visibility !== "invite_only")
+    .sort((left, right) => Number(right?.activity_score || 0) - Number(left?.activity_score || 0));
   const inviteOnlyRows = items.filter((row) => !isBrowseLibraryComingSoon(row) && row?.visibility === "invite_only");
   const comingSoonRows = items.filter((row) => isBrowseLibraryComingSoon(row));
+  const recipeShelves = [
+    { key: "recipe-channel-hub", recipeKey: "channel_hub", label: "Channel Hub Verses" },
+    { key: "recipe-reader", recipeKey: "reader", label: "Reader Verses" },
+    { key: "recipe-showcase", recipeKey: "showcase_wall", label: "Showcase Verses" },
+  ].map((section) => ({
+    ...section,
+    rows: items.filter((row) => !isBrowseLibraryComingSoon(row) && row?.recipe_key === section.recipeKey),
+  }));
   const shelves = [
-    { key: "available-now", label: "Active verses", rows: availableNowRows.slice(0, 18) },
+    { key: "active-verses", label: "Active Verses", rows: availableNowRows.slice(0, 18) },
+    ...recipeShelves,
+    { key: "public-verses", label: "Public Verses", rows: availableNowRows },
     { key: "invite-only", label: "Invite only", rows: inviteOnlyRows.slice(0, 18) },
     { key: "coming-soon", label: "Coming soon", rows: comingSoonRows.slice(0, 18) },
   ];
@@ -235,6 +261,8 @@ function resolveOwnedShowcase(verseRow) {
     showcaseTagline: String(verseRow?.tagline || "").trim(),
     showcaseHeroImageUrl: showcaseHeroImageUrl || null,
     showcaseBackgroundImageUrl: showcaseBackgroundImageUrl || null,
+    showcaseHeroImagePosition: String(showcase.heroImagePosition || "50% 50%").trim(),
+    showcaseBackgroundImagePosition: String(showcase.backgroundImagePosition || "50% 50%").trim(),
     showcaseStats: configuredStats.length > 0 ? configuredStats : fallbackStats,
     accentColor: verseRow?.accent_color || null,
   };
@@ -348,10 +376,10 @@ export default function VersesSection({ versePriorityContext = null }) {
       const hit = all.find((row) => normalizeVerseKey(row.verseType) === verseHubIntent.verseKey);
       if (hit) {
         clearVerseHubIntent();
-        return hit.verseType;
+        return verseInstanceIdentity(hit);
       }
     }
-    return normalizeVerseKey(all[0].verseType);
+    return verseInstanceIdentity(all[0]);
   }, [verseHubIntent?.verseKey, clearVerseHubIntent]);
 
   const loadHub = useCallback(async () => {
@@ -401,8 +429,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     try {
       const res = await axios.get("/verses/discover", {
         params: {
-          template_key: browseTemplateFilter.trim() || undefined,
-          limit: 60,
+          limit: 500,
         },
       });
       const rows = Array.isArray(res.data?.verses) ? res.data.verses : [];
@@ -428,7 +455,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     } finally {
       setLoadingBrowse(false);
     }
-  }, [browseTemplateFilter, metaMap]);
+  }, [metaMap]);
 
   useEffect(() => {
     loadMetadata();
@@ -601,15 +628,15 @@ export default function VersesSection({ versePriorityContext = null }) {
   ]);
 
   const focusVerse = useMemo(() => {
-    const key = normalizeVerseKey(focusVerseKey);
-    return previewCarousel.find((row) => normalizeVerseKey(row.verseType) === key) || previewCarousel[0] || null;
+    return previewCarousel.find((row) => verseInstanceIdentity(row) === focusVerseKey) || previewCarousel[0] || null;
   }, [previewCarousel, focusVerseKey]);
 
   const browseVerse = useMemo(() => browseVerses[browseIndex] || null, [browseVerses, browseIndex]);
   const activeVerse = verseBrowseMode ? (browseVerse || focusVerse) : focusVerse;
   const activeVerseKey = normalizeVerseKey(activeVerse?.verseType);
+  const activeVerseMetaKey = normalizeVerseKey(activeVerse?.templateKey || activeVerse?.template_key || activeVerseKey);
   const activeIsComingSoon = isComingSoonVerse(activeVerseKey);
-  const activeMeta = getVerseMeta(activeVerseKey, metaMap);
+  const activeMeta = getVerseMeta(activeVerseMetaKey, metaMap);
   const activeBrowseStats = activeVerseKey ? (browseStatsMap[activeVerseKey] || null) : null;
   const activeLiked = activeVerseKey ? likesSet.has(activeVerseKey) : false;
   const joinedVerseSet = useMemo(
@@ -1055,12 +1082,10 @@ export default function VersesSection({ versePriorityContext = null }) {
     }
 
     if (previewCarousel.length < 2) return;
-    const current = previewCarousel.findIndex(
-      (row) => normalizeVerseKey(row.verseType) === normalizeVerseKey(focusVerse?.verseType)
-    );
+    const current = previewCarousel.findIndex((row) => verseInstanceIdentity(row) === verseInstanceIdentity(focusVerse));
     const at = current >= 0 ? current : 0;
     const next = (at + direction + previewCarousel.length) % previewCarousel.length;
-    setFocusVerseKey(normalizeVerseKey(previewCarousel[next]?.verseType));
+    setFocusVerseKey(verseInstanceIdentity(previewCarousel[next]));
   }, [verseBrowseMode, browseVerses.length, hubTab, ownedCarousel.length, previewCarousel, focusVerse?.verseType]);
 
   const isInteractiveElement = useCallback((target) => {
@@ -1375,8 +1400,16 @@ export default function VersesSection({ versePriorityContext = null }) {
   // a user typing "Aesthetic" matches even if the row stores it as "aesthetics".
   const browseLibraryShelves = useMemo(() => {
     const query = String(verseBrowseSearch || "").trim().toLowerCase();
-    if (!query) return buildDiscoverShelves(browseVerses);
-    const filtered = browseVerses.filter((row) => {
+    const selectedFilter = String(browseTemplateFilter || "").trim().toLowerCase();
+    const selectedRows = browseVerses.filter((row) => {
+      if (!selectedFilter) return true;
+      if (selectedFilter.startsWith("recipe:")) {
+        return String(row?.recipe_key || "").toLowerCase() === selectedFilter.slice(7);
+      }
+      return String(row?.template_key || "").toLowerCase() === selectedFilter;
+    });
+    if (!query) return buildDiscoverShelves(selectedRows);
+    const filtered = selectedRows.filter((row) => {
       const meta = getVerseMeta(resolveBrowseLibraryVerseKey(row), metaMap);
       const haystack = [
         row?.name,
@@ -1392,17 +1425,25 @@ export default function VersesSection({ versePriorityContext = null }) {
       return haystack.includes(query);
     });
     return buildDiscoverShelves(filtered);
-  }, [browseVerses, metaMap, verseBrowseSearch]);
+  }, [browseTemplateFilter, browseVerses, metaMap, verseBrowseSearch]);
   const emptyOwnedShowcase = hubTab === "myVerses" && !verseBrowseMode && !loadingMyVerses && ownedCarousel.length === 0;
 
   const browseTemplateOptions = useMemo(() => {
-    const values = new Set();
+    const values = new Map([
+      ["recipe:channel_hub", "Channel Hub recipe"],
+      ["recipe:reader", "Reader recipe"],
+      ["recipe:showcase_wall", "Showcase recipe"],
+    ]);
     for (const row of browseVerses) {
       const key = String(row?.template_key || "").trim();
-      if (key) values.add(key);
+      if (key) values.set(key, resolveTemplateLabel(key));
     }
-    if (browseTemplateFilter) values.add(browseTemplateFilter);
-    return [...values].sort((left, right) => left.localeCompare(right));
+    if (browseTemplateFilter && !values.has(browseTemplateFilter)) {
+      values.set(browseTemplateFilter, resolveTemplateLabel(browseTemplateFilter));
+    }
+    return [...values.entries()]
+      .map(([value, label]) => ({ value, label }))
+      .sort((left, right) => left.label.localeCompare(right.label));
   }, [browseTemplateFilter, browseVerses]);
 
   if (isPhone) {
@@ -1739,11 +1780,11 @@ export default function VersesSection({ versePriorityContext = null }) {
                   <div className="main-verses-mobile-block-head">
                     <h3>Browse library</h3>
                     <label className="main-verses-mobile-filter">
-                      <span>Template</span>
+                      <span>Template or recipe</span>
                       <select value={browseTemplateFilter} onChange={(event) => setBrowseTemplateFilter(event.target.value)}>
                         <option value="">All templates</option>
                         {browseTemplateOptions.map((option) => (
-                          <option key={option} value={option}>{resolveTemplateLabel(option)}</option>
+                          <option key={option.value} value={option.value}>{option.label}</option>
                         ))}
                       </select>
                     </label>
@@ -1885,14 +1926,14 @@ export default function VersesSection({ versePriorityContext = null }) {
         <div className="main-section-head main-verse-hub-head is-library-mode">
           <div className="main-verse-library-controls">
             <label className="main-verse-library-filter">
-              <span>Template</span>
+              <span>Template or recipe</span>
               <select
                 value={browseTemplateFilter}
                 onChange={(event) => setBrowseTemplateFilter(event.target.value)}
               >
                 <option value="">All templates</option>
                 {browseTemplateOptions.map((option) => (
-                  <option key={option} value={option}>{resolveTemplateLabel(option)}</option>
+                  <option key={option.value} value={option.value}>{option.label}</option>
                 ))}
               </select>
             </label>
@@ -1917,12 +1958,12 @@ export default function VersesSection({ versePriorityContext = null }) {
             </div>
           ) : (
             browseLibraryShelves.map((shelf) => (
-              <section key={shelf.key} className={`main-verse-library-shelf${shelf.key === "available-now" ? " is-active-shelf" : ""}`}>
+              <section key={shelf.key} className={`main-verse-library-shelf${shelf.key === "active-verses" ? " is-active-shelf" : ""}${shelf.key === "coming-soon" ? " is-coming-soon-shelf" : ""}`}>
                 <div className="main-verse-library-shelfHead">
                   <h3>{shelf.label}</h3>
                   <span>{shelf.rows.length} domains</span>
                 </div>
-                <div className={`main-verse-library-row${shelf.key === "available-now" ? " is-active-row" : ""}`}>
+                <div className={`main-verse-library-row${shelf.key === "active-verses" ? " is-active-row" : ""}`}>
                   {shelf.rows.map((row) => {
                     const browseVerseKey = resolveBrowseLibraryVerseKey(row);
                     const rowMeta = getVerseMeta(browseVerseKey, metaMap);
@@ -2097,14 +2138,20 @@ export default function VersesSection({ versePriorityContext = null }) {
                               <span
                                 key={`hero-prev-${heroVisualState.previous}`}
                                 className={`main-hero-media-layer is-previous${heroVisualState.transitioning ? " is-fading" : ""}`}
-                                style={{ backgroundImage: `url(${heroVisualState.previous})` }}
+                                style={{
+                                  backgroundImage: `url(${heroVisualState.previous})`,
+                                  backgroundPosition: activeOwnedVerse.showcaseHeroImagePosition,
+                                }}
                               />
                             ) : null}
                             {heroVisualState.current ? (
                               <span
                                 key={`hero-current-${heroVisualState.current}`}
                                 className={`main-hero-media-layer is-current${heroVisualState.currentVisible ? " is-visible" : ""}`}
-                                style={{ backgroundImage: `url(${heroVisualState.current})` }}
+                                style={{
+                                  backgroundImage: `url(${heroVisualState.current})`,
+                                  backgroundPosition: activeOwnedVerse.showcaseHeroImagePosition,
+                                }}
                               />
                             ) : null}
                             <span className="main-myverses-showcaseHeroShade" />

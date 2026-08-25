@@ -180,6 +180,28 @@ export const uploadResource = multer({
   },
 });
 
+// Describe-first Verse creation accepts two optional presentation images in a
+// single multipart request. The route still hands the bytes to Resource Core;
+// this parser only applies the same public-image MIME and size boundary before
+// any generation work begins.
+export const uploadVerseGeneration = multer({
+  storage,
+  limits: {
+    fileSize: 12 * 1024 * 1024,
+    files: 2,
+    fields: 16,
+    parts: 18,
+    fieldNestingDepth: 0,
+  },
+  fileFilter: (req, file, cb) => {
+    const mime = String(file?.mimetype || "").toLowerCase().trim();
+    if (!["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"].includes(mime)) {
+      return cb(makeUnsupportedMimeError());
+    }
+    cb(null, true);
+  },
+});
+
 export const uploadReliableAttachment = multer({
   storage,
   limits: {

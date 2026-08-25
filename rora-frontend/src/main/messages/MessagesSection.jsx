@@ -15,6 +15,7 @@ import { dateKeyFromIso, dedupeById, formatDateHeading } from "./lib/cursorUtils
 import { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";
 import {
   buildLookIntoRows,
+  lookIntoVerseFontClass,
   isImageMime,
   isImageUrl,
   makeComposerDraft,
@@ -1705,6 +1706,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const lookIntoVerseComingSoon = isComingSoonVerse(lookIntoThread?.verseKey);
   const composerCanReply = activeMode === "main" ? true : lookIntoCapabilities.canReply !== false;
   const composerCanSendMedia = activeMode === "main" ? true : lookIntoCapabilities.canSendMedia !== false;
+  const composerUsesSingleNativeMedia = activeMode === "lookInto"
+    && lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL;
   const composerCanEnterVerse = activeMode === "main"
     ? false
     : (lookIntoCapabilities.canEnterVerse !== false && !lookIntoVerseComingSoon);
@@ -1743,12 +1746,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const drafts = picked.map(makeComposerDraft).filter(Boolean);
     setComposerFiles((prev) => {
       const next = [...prev, ...drafts];
-      const clipped = next.slice(0, 4);
-      next.slice(4).forEach(revokeComposerDraft);
+      const limit = composerUsesSingleNativeMedia ? 1 : 4;
+      const clipped = next.slice(0, limit);
+      next.slice(limit).forEach(revokeComposerDraft);
       return clipped;
     });
+    if (composerUsesSingleNativeMedia) setSelectedGif(null);
     event.target.value = "";
-  }, [composerCanSendMedia]);
+  }, [composerCanSendMedia, composerUsesSingleNativeMedia]);
 
   const removeComposerFile = useCallback((draftId) => {
     setComposerFiles((prev) => {
@@ -1768,9 +1773,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       toast.error("That GIF couldn’t be selected.");
       return;
     }
+    if (composerUsesSingleNativeMedia) {
+      setComposerFiles((prev) => {
+        prev.forEach(revokeComposerDraft);
+        return [];
+      });
+    }
     setSelectedGif(payload);
     setGifPickerOpen(false);
-  }, [composerCanSendMedia]);
+  }, [composerCanSendMedia, composerUsesSingleNativeMedia]);
 
   const removeSelectedGif = useCallback(() => setSelectedGif(null), []);
 
@@ -2424,6 +2435,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   }, [roomError]);
 
   const activeLookIntoVerseMeta = getVerseMeta(lookIntoThread?.verseKey, metaMap);
+  const activeLookIntoFontClass = lookIntoVerseFontClass(
+    lookIntoThread || {},
+    activeLookIntoVerseMeta?.fontClass,
+  );
+  const activeLookIntoFontStyle = lookIntoThread?.nativeFontFamily
+    ? { fontFamily: lookIntoThread.nativeFontFamily }
+    : undefined;
   const activeLookIntoGroupRows = useMemo(() => {
     // Phase 5: select the active instance's group (`v:<verseId>` for self-verses)
     // so reply targets come only from THIS self-verse, not its siblings.
@@ -2542,7 +2560,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   }, [lookIntoMessages, lookIntoReplyTargetSubaccountId, lookIntoReplyTargets, lookIntoThread?.otherParties]);
   const activeLookIntoNative = isNativeLookIntoTarget(lookIntoThread);
   const activeLookIntoHeaderAvatar = String(
-    (activeLookIntoNative ? lookIntoThread?.iconUrl : activeLookIntoSelectedTarget?.pfp)
+    (!activeLookIntoNative ? activeLookIntoSelectedTarget?.pfp : "")
     || lookIntoThread?.otherParties?.[0]?.pfp
     || lookIntoThread?.otherParties?.[0]?.profilePicture
     || lookIntoThread?.otherParties?.[0]?.avatar
@@ -2557,6 +2575,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     || activeLookIntoVerseMeta?.displayName
     || "Look Into"
   ).trim() || "Look Into";
+  const activeLookIntoNativeHeader = activeLookIntoNative
+    ? (lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL
+      ? `${lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName || "Verse"} / #${lookIntoThread?.title || "channel"}`
+      : `${lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName || "Verse"}.${lookIntoThread?.title || "work"}`)
+    : "";
   const handleLookIntoReplyTargetChange = useCallback((nextTargetIdRaw) => {
     const nextTargetId = String(nextTargetIdRaw || "").trim();
     setLookIntoReplyTargetSubaccountId(nextTargetId);
@@ -2899,7 +2922,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                         <h3>{selectedMainThreadName}</h3>
                       </>
                     ) : (
-                      <div className="main-look-into-head-copy">
+                      <div className={`main-look-into-head-copy${activeLookIntoNative ? " is-native-medium" : ""}`}>
+                        {activeLookIntoNative ? (
+                          <div className="main-chat-head-meta-copy is-native-medium">
+                            <h3 className={activeLookIntoFontClass} style={activeLookIntoFontStyle}>{activeLookIntoNativeHeader}</h3>
+                          </div>
+                        ) : (
+                          <>
                         {activeLookIntoHeaderAvatar ? (
                           <img
                             src={activeLookIntoHeaderAvatar}
@@ -2914,10 +2943,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                         )}
                         <div className="main-chat-head-meta-copy">
                           <h3>{activeLookIntoHeaderName}</h3>
-                          <p>
+                          <p className={activeLookIntoFontClass} style={activeLookIntoFontStyle}>
                             {lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName || lookIntoThread?.verseKey}
                           </p>
                         </div>
+                          </>
+                        )}
                       </div>
                     )}
                   </div>
@@ -2994,7 +3025,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   showDevRealtimeLabel={showDevRealtimeLabel}
                 />
 
-                <div className="main-chat-body">
+                <div className={`main-chat-body${activeMode === "lookInto" && activeLookIntoNative ? " is-native-look-into" : ""}`}>
                   {activeMode === "main" && pagination?.hasMore ? (
                     <button type="button" className="main-inline-btn" onClick={loadOlderMessages} disabled={loadingOlder}>
                       {loadingOlder ? "Loading..." : "Load older messages"}
@@ -3319,7 +3350,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
             <div className="main-thread-detail-card">
               <p className="main-thread-detail-title">Conversation</p>
-              <h4 className={activeMode === "lookInto" ? (activeLookIntoVerseMeta?.fontClass || "") : ""}>
+              <h4
+                className={activeMode === "lookInto" ? activeLookIntoFontClass : ""}
+                style={activeMode === "lookInto" ? activeLookIntoFontStyle : undefined}
+              >
                 {panelConversationTitle}
               </h4>
               <small>{panelConversationMeta}</small>
@@ -3518,7 +3552,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           <div className="main-messages-mobile-detail-sheet">
             <div className="main-thread-detail-card">
               <p className="main-thread-detail-title">Conversation</p>
-              <h4 className={activeMode === "lookInto" ? (activeLookIntoVerseMeta?.fontClass || "") : ""}>
+              <h4
+                className={activeMode === "lookInto" ? activeLookIntoFontClass : ""}
+                style={activeMode === "lookInto" ? activeLookIntoFontStyle : undefined}
+              >
                 {panelConversationTitle}
               </h4>
               <small>{panelConversationMeta}</small>

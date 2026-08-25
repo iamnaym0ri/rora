@@ -46,12 +46,10 @@ import {
   isPanelLoaded,
   isPanelUnavailable,
 } from "../contracts/overviewPolling.js";
-import {
-  resolveCockpitDetailRenderer,
-  resolveCockpitSlotRenderer,
-} from "../contracts/rendererRegistry.js";
+import { resolveCockpitDetailRenderer } from "../contracts/rendererRegistry.js";
 import VerseMembershipWidget from "../components/renderers/VerseMembershipWidget.jsx";
-import { verseHeroStyle } from "../utils/verseHeroStyle.js";
+import VerseOrbitCard from "../components/renderers/VerseOrbitCard.jsx";
+import { verseNameOf } from "../utils/verseCardData.js";
 import { MAIN_TABLET_MEDIA_QUERY, buildTabletLikeMediaQuery } from "../utils/tabletMedia.js";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata, normalizeVerseKey } from "../utils/verseVisuals.js";
 import { sortRowsByMainPriority } from "../utils/versePriority.js";
@@ -132,8 +130,11 @@ const ORBIT_POSITION_ORDER = [
   },
 ];
 
+// Each line runs from the slot's centre to the core. Slot cards paint an opaque
+// surface above this SVG, so the covered segment terminates visually at the
+// card edge instead of showing through its content.
 const ORBIT_CONNECTOR_LINES = [
-  "55,20 55,45",   // top-center slot → core
+  "55,9 55,45",    // top-center slot → core
   "16,37 45,50",   // top-left slot → core
   "92,37 65,50",   // top-right slot → core
   "16,80 45,62",   // bottom-left slot → core
@@ -264,6 +265,48 @@ function pickInitialSelection(cockpit, priority = {}) {
     fallback: () => 0,
   });
   return ordered[0]?.id || null;
+}
+
+/**
+ * A `displaySlot` as a POSITION, or null for "not assigned".
+ *
+ * READ THE NULL CHECK FIRST. `Number(null)` is **0**, and `Number.isInteger(0)`
+ * is true — so the obvious `Number(row.displaySlot)` reads every UNASSIGNED
+ * card as one claiming position 0. Both the orbit and the editor did exactly
+ * that, which is why the first unassigned card in the sort quietly took Bottom
+ * Left from whatever the user had put there. Mirrors `normalizeDisplaySlot` in
+ * `subaccountCockpit.js`; the same trap caught the backend three times.
+ */
+function slotPosition(value, maxSlots = 5) {
+  if (value === null || value === undefined || value === "") return null;
+  const slot = Number(value);
+  if (!Number.isInteger(slot) || slot < 0 || slot >= maxSlots) return null;
+  return slot;
+}
+
+/**
+ * The slot editor's starting state — BY POSITION, and only by position.
+ *
+ * THE DEFECT THIS FIXES, and it is the one the user actually saw. The editor
+ * used to seed itself with `cockpit.visible.slice(0, 5)` mapped by ARRAY INDEX,
+ * while the orbit placed the same cards by `displaySlot`. Those two agree only
+ * when all five positions happen to be filled in ascending order. Assign three
+ * of five and the third card is at index 2 but at position 4, so the row
+ * labelled "Slot 3 · Top Center" was editing the card sitting at Bottom Right:
+ * change it, save, and a DIFFERENT slot moved — and the one you picked turned
+ * up somewhere you did not put it.
+ *
+ * A position with nothing in it seeds as "" and stays "" until the user says
+ * otherwise. Nothing is walked in to fill it.
+ */
+function seedSlotDraft(cockpit) {
+  const draft = ["", "", "", "", ""];
+  for (const row of cockpit?.visible || []) {
+    const declared = slotPosition(row?.displaySlot, draft.length);
+    if (declared === null || draft[declared]) continue;
+    draft[declared] = String(row.id);
+  }
+  return draft;
 }
 
 function pickDefaultPanel(subaccount) {
@@ -1614,6 +1657,9 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   const [overviewPhoneSearch, setOverviewPhoneSearch] = useState("");
 
   const pollingRef = useRef({ timer: null });
+  // Overlapping polls, and which of their answers is still current.
+  const pollSequenceRef = useRef(0);
+  const appliedPollRef = useRef(0);
   const selectedSubIdRef = useRef(selectedSubId);
   const selectedPanelKeyRef = useRef(selectedPanelKey);
   const phonePanelOpenRef = useRef(phonePanelOpen);
@@ -1737,12 +1783,23 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   }, [selectedPanelKey, selectedSubId, selectionPriority]);
 
   const syncPoll = useCallback(async ({ initial = false } = {}) => {
+    // A SEQUENCE NUMBER, because polls overlap and the network does not
+    // preserve order. Saving a slot layout fires a poll immediately, and a
+    // 30-second tick already in flight — carrying the state from BEFORE the
+    // save — would land after it and overwrite the answer. Measured: the orbit
+    // showed the previous layout after every save and only caught up on the
+    // next tick, which reads exactly like the save not working.
+    const seq = pollSequenceRef.current + 1;
+    pollSequenceRef.current = seq;
     try {
       const params = {};
       if (selectedSubIdRef.current) params.selectedSubId = selectedSubIdRef.current;
       if (selectedPanelKeyRef.current) params.selectedPanelKey = selectedPanelKeyRef.current;
 
       const res = await axios.get("/rora/main/overview/poll", { params });
+      // A response older than one already applied is stale by definition.
+      if (seq < appliedPollRef.current) return;
+      appliedPollRef.current = seq;
       const pollPayload = res.data || {};
       const nextCockpit = normalizeCockpit(pollPayload?.cockpit);
       setCockpit(nextCockpit);
@@ -1759,26 +1816,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         setActivePanelData(pollPayload.activePanelData);
       }
 
-      if (initial) {
-        // Seeded BY POSITION, matching what the orbit now renders. Seeding by
-        // array order made the editor disagree with the layout it was editing
-        // the moment any slot had been assigned.
-        const draft = ["", "", "", "", ""];
-        const spill = [];
-        for (const row of nextCockpit.visible) {
-          const declared = Number(row?.displaySlot);
-          if (Number.isInteger(declared) && declared >= 0 && declared < 5 && !draft[declared]) {
-            draft[declared] = String(row.id);
-          } else {
-            spill.push(String(row.id));
-          }
-        }
-        let cursor = 0;
-        for (let i = 0; i < draft.length && cursor < spill.length; i += 1) {
-          if (!draft[i]) { draft[i] = spill[cursor]; cursor += 1; }
-        }
-        setSlotDraft(draft);
-      }
+      if (initial) setSlotDraft(seedSlotDraft(nextCockpit));
       setError("");
     } catch (err) {
       if (initial) {
@@ -1797,7 +1835,25 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     await syncPoll({ initial: true });
   }, [syncPoll]);
 
+  /**
+   * The FIRST load, and only the first.
+   *
+   * THE DEFECT THIS FIXES. `loadCockpit` is a `useCallback` over `syncPoll`,
+   * which is a `useCallback` over `applySelectionFromCockpit`, which closes over
+   * `selectedSubId`. So picking a different Verse re-created all three, this
+   * effect re-ran, and `loadCockpit` set `loading = true` — which blanks the
+   * ENTIRE Overview to a spinner for the length of a poll. Selecting a card is
+   * the single most common thing anyone does here, and it wiped the screen every
+   * time.
+   *
+   * The dependency list stays honest (the callbacks really are used); the guard
+   * makes re-running it a no-op. Selection changes still reach the server on the
+   * next poll tick, which is what they always did.
+   */
+  const bootedRef = useRef(false);
   useEffect(() => {
+    if (bootedRef.current) return;
+    bootedRef.current = true;
     loadMetadata();
     loadCockpit();
   }, [loadCockpit, loadMetadata]);
@@ -1952,16 +2008,81 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     [cockpit]
   );
 
-  const visibleSlots = useMemo(() => {
-    const slots = [...(cockpit.visible || [])].slice(0, 5);
-    while (slots.length < 5) slots.push(null);
-    return slots;
+  /**
+   * The five orbit positions, each holding exactly what claims it.
+   *
+   * `displaySlot` is the position and the ONLY thing that puts a card in one.
+   * The backend already refuses to hand back an unclaimed card as "visible"
+   * (`splitByLayout`), so this is a straight placement — but it is written
+   * defensively rather than by array index, because array index is precisely
+   * the bug: a card dropped into "Bottom Right" used to render wherever it
+   * happened to sort, and any position the user emptied was refilled by the
+   * next card in that sort.
+   */
+  const slotsByPosition = useMemo(() => {
+    const byPosition = new Array(5).fill(null);
+    for (const row of cockpit.visible || []) {
+      const declared = slotPosition(row?.displaySlot, byPosition.length);
+      if (declared === null || byPosition[declared]) continue;
+      byPosition[declared] = row;
+    }
+    return byPosition;
   }, [cockpit.visible]);
 
   const totalUnreadCount = useMemo(() => {
     const slotTotal = activeAccounts.reduce((sum, s) => sum + (extractBadgeTotal(s) || 0), 0);
     return slotTotal + mainUnreadCount;
   }, [activeAccounts, mainUnreadCount]);
+
+  /**
+   * How many Verses the "+N" button is hiding.
+   *
+   * Counted against what is ACTUALLY on the orbit, not against `cockpit.visible`.
+   * Now that a position can be deliberately empty, the two differ: leave two
+   * slots empty and three cards are on screen, so the button is hiding N-3, and
+   * a count taken from the visible bucket would quietly under-report by two.
+   */
+  const overflowCount = useMemo(() => {
+    const onOrbit = new Set(slotsByPosition.filter(Boolean).map((row) => String(row.id)));
+    return activeAccounts.filter((row) => !onOrbit.has(String(row.id))).length;
+  }, [activeAccounts, slotsByPosition]);
+
+  /** The payload for one cockpit row, or null. Keyed on verseId throughout. */
+  const payloadFor = useCallback((row) => {
+    const verseId = normalizeVerseId(row?.verseId);
+    return verseId ? (membershipPayloads[String(verseId)] || null) : null;
+  }, [membershipPayloads]);
+
+  /**
+   * The Verses that may be assigned to a slot.
+   *
+   * SYNTHETIC ROWS ARE EXCLUDED. A Verse you joined that never minted you a
+   * subaccount carries a negative id derived from its verse id, and
+   * `display_slot` is a column on `verse_sub_accounts` — there is no row to
+   * write it on. Offering one in this list produced a save that matched nothing,
+   * silently: the position came back empty and the user's choice vanished. It
+   * still reaches the panel through the "All subaccounts" browser.
+   */
+  const slotEditOptions = useMemo(() => (
+    activeAccounts
+      .filter((row) => Number.isFinite(Number(row?.id)) && Number(row.id) > 0)
+      .map((row) => {
+        const payload = payloadFor(row);
+        const name = verseNameOf(row, payload);
+        const handle = payload?.viewer?.subaccount?.username
+          || profileUsername(row?.profileData || {}, row)
+          || "";
+        return {
+          ...row,
+          sortName: name.toLowerCase(),
+          isOwner: payload?.viewer?.role === "owner",
+          optionLabel: `${name}${payload?.viewer?.role === "owner" ? " · Owner" : ""}${handle ? ` · @${handle}` : ""}`,
+        };
+      })
+      .sort((a, b) => (a.isOwner === b.isOwner
+        ? a.sortName.localeCompare(b.sortName)
+        : (a.isOwner ? -1 : 1)))
+  ), [activeAccounts, payloadFor]);
 
   const selectedSubaccount = useMemo(() => (
     [...activeAccounts, ...(cockpit.deactivated || [])].find((row) => String(row.id) === String(selectedSubId)) || null
@@ -2025,47 +2146,23 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     : ORBIT_CONNECTOR_LINES;
 
   /**
-   * The five orbit positions, each holding whatever the user ASSIGNED to it.
+   * The orbit, position by position.
    *
-   * THE DEFECT THIS FIXES. `displaySlot` is written by the slot editor (0-4,
-   * labelled "Bottom Left" … "Bottom Right") and persisted by
-   * `/rora/main/cockpit/slots`. Nothing ever read it back as a POSITION: this
-   * mapped `visibleSlots` by ARRAY INDEX onto `orbitPositionOrder`, so the card
-   * you dropped into "Bottom Right" rendered wherever it happened to sort. The
-   * editor promised a layout the Overview never honoured, and a slot could
-   * never be left deliberately empty because the array had no holes in it.
-   *
-   * Now: a card with a `displaySlot` claims that exact position, and only the
-   * genuinely unassigned ones flow into whatever is left over — so an
-   * untouched Overview looks exactly as it did, and a hand-arranged one is
-   * finally what the user arranged.
+   * NOTHING FLOWS IN. A position with no claimant renders as an empty slot and
+   * stays that way — that is the whole of the "no subaccount should rush in to
+   * fill the slot" rule, and it is enforced by the ABSENCE of a fill pass here
+   * rather than by a flag somewhere. The previous version ended with a loop
+   * that walked the unassigned cards into whatever holes were left, which is
+   * why emptying a slot never took and why the editor's indexes drifted out of
+   * step with the positions it was labelling.
    */
-  const slotSummaries = useMemo(() => {
-    const byPosition = new Array(orbitPositionOrder.length).fill(null);
-    const unassigned = [];
-
-    for (const slot of visibleSlots) {
-      const declared = Number(slot?.displaySlot);
-      if (Number.isInteger(declared) && declared >= 0 && declared < byPosition.length && !byPosition[declared]) {
-        byPosition[declared] = slot;
-      } else {
-        unassigned.push(slot);
-      }
-    }
-
-    let next = 0;
-    for (let i = 0; i < byPosition.length; i += 1) {
-      if (byPosition[i] || next >= unassigned.length) continue;
-      byPosition[i] = unassigned[next];
-      next += 1;
-    }
-
-    return byPosition.map((slot, index) => ({
-      slot,
+  const slotSummaries = useMemo(() => (
+    orbitPositionOrder.map((position, index) => ({
+      slot: slotsByPosition[index] || null,
       index,
-      position: orbitPositionOrder[index],
-    }));
-  }, [orbitPositionOrder, visibleSlots]);
+      position,
+    }))
+  ), [orbitPositionOrder, slotsByPosition]);
 
   const fetchPanelData = useCallback(async (subaccount, panelKey) => {
     if (!subaccount || !panelKey || panelKey === "profile") {
@@ -2424,30 +2521,33 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchPanelData, isPhone, selectedPanelKey, selectedSubaccount?.id, selectedSubaccount?.verseKey]);
 
+  /** Edit ONE position. The other four draft positions are never mutated. */
   const updateSlotDraft = useCallback((slotIndex, subId) => {
     setSlotDraft((prev) => {
       const next = [...prev];
-      // If assigning a subaccount that's already in another slot, clear it there first
-      if (subId) {
-        for (let i = 0; i < next.length; i++) {
-          if (i !== slotIndex && String(next[i]) === String(subId)) {
-            next[i] = "";
-          }
-        }
-      }
       next[slotIndex] = subId;
       return next;
     });
   }, []);
 
+  /**
+   * Save the WHOLE layout, empties included.
+   *
+   * The map carries only the filled positions. The endpoint writes those
+   * assignments first, then clears rows omitted from the complete map, so a
+   * position left out is deliberately emptied and stays empty.
+   */
   const saveSlotOrder = useCallback(async () => {
     const slotMap = slotDraft
       .map((id, idx) => ({ subaccountId: Number(id), slot: idx }))
-      .filter((row) => row.subaccountId > 0);
+      .filter((row) => Number.isInteger(row.subaccountId) && row.subaccountId > 0);
     setSavingSlots(true);
     try {
       await axios.post("/rora/main/cockpit/slots", { slotMap });
-      toast.success("Visible slot order updated.");
+      const empties = 5 - slotMap.length;
+      toast.success(empties > 0
+        ? `Layout saved — ${slotMap.length} of 5 slots filled.`
+        : "Layout saved.");
       setEditMode(false);
       await syncPoll();
     } catch {
@@ -2720,13 +2820,12 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
 
   const toggleEditMode = useCallback(() => {
     setEditMode((prev) => {
-      if (!prev) {
-        const draft = [...cockpit.visible.slice(0, 5).map((row) => String(row.id)), "", "", "", "", ""].slice(0, 5);
-        setSlotDraft(draft);
-      }
+      // Re-seeded from the live layout every time the editor opens, so it can
+      // never show a stale draft from before the last save.
+      if (!prev) setSlotDraft(seedSlotDraft(cockpit));
       return !prev;
     });
-  }, [cockpit.visible]);
+  }, [cockpit]);
 
   useEffect(() => {
     if (!showProfilePanel) return;
@@ -2968,25 +3067,74 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
 
   // Searchable, alphabetised directory of every subaccount. The "All
   // subaccounts" browser owns the whole detail panel.
-  const subaccountSortKey = (row) =>
-    subaccountVerseLabel(row, getVerseMeta(normalizeVerseKey(row?.verseKey), metaMap), { full: true })
-      .toLowerCase()
-      .trim();
+  const subaccountSortKey = (row) => verseNameOf(row, payloadFor(row)).toLowerCase().trim();
   const subaccountSearchText = (row) => {
-    const label = subaccountVerseLabel(row, getVerseMeta(normalizeVerseKey(row?.verseKey), metaMap), { full: true });
     const profile = row?.profileData || {};
-    return `${label} ${profileUsername(profile, row)} ${profileDisplayName(profile, row)} ${row?.verseKey || ""}`.toLowerCase();
+    return `${verseNameOf(row, payloadFor(row))} ${profileUsername(profile, row)} ${profileDisplayName(profile, row)} ${row?.verseKey || ""}`.toLowerCase();
   };
   const matchesOverflowSearch = (row) => {
     const q = overflowSearch.trim().toLowerCase();
     return !q || subaccountSearchText(row).includes(q);
   };
-  const sortAlphabetically = (rows) => [...rows].sort((a, b) => subaccountSortKey(a).localeCompare(subaccountSortKey(b)));
+  /**
+   * Yours first, then everything else, each half alphabetical.
+   *
+   * A list of 39 Verses sorted purely by name buries the six you RUN among the
+   * thirty-three you merely belong to, and the ones you run are the ones with
+   * something waiting in them. Ownership comes off the membership payload, so a
+   * row whose payload has not arrived sorts as a non-owner rather than jumping
+   * position when it does.
+   */
+  const sortOwnerFirst = (rows) => [...rows].sort((a, b) => {
+    const aOwner = payloadFor(a)?.viewer?.role === "owner";
+    const bOwner = payloadFor(b)?.viewer?.role === "owner";
+    if (aOwner !== bOwner) return aOwner ? -1 : 1;
+    return subaccountSortKey(a).localeCompare(subaccountSortKey(b));
+  });
 
   const renderOverflowList = ({ isModal = false } = {}) => {
-    const activeRows = sortAlphabetically([...(cockpit.visible || []), ...(cockpit.overflow || [])]).filter(matchesOverflowSearch);
-    const deactivatedRows = sortAlphabetically(cockpit.deactivated || []).filter(matchesOverflowSearch);
-    const hasResults = activeRows.length > 0 || deactivatedRows.length > 0;
+    const allActive = sortOwnerFirst([...(cockpit.visible || []), ...(cockpit.overflow || [])]).filter(matchesOverflowSearch);
+    const ownedRows = allActive.filter((row) => payloadFor(row)?.viewer?.role === "owner");
+    const joinedRows = allActive.filter((row) => payloadFor(row)?.viewer?.role !== "owner");
+    const deactivatedRows = sortOwnerFirst(cockpit.deactivated || []).filter(matchesOverflowSearch);
+    const hasResults = allActive.length > 0 || deactivatedRows.length > 0;
+
+    const renderRow = (row) => {
+      const rowPayload = payloadFor(row);
+      return (
+        // A DIV, not a button. The row used to be a button wrapping the card's
+        // own button — nested interactive elements, which fire both handlers on
+        // one click and are invalid markup besides. The card is the control; the
+        // row is just its label and its frame.
+        <div
+          key={`overflow-${row.id}`}
+          className={`main-overflow-row${String(selectedSubId) === String(row.id) ? " is-selected" : ""}`}
+          data-verse-id={row?.verseId || ""}
+          data-role-key={rowPayload?.viewer?.role || ""}
+        >
+          {/* Meta ABOVE its card. Rendered below, it read as a heading for the
+              NEXT row — "Room Network · Owner" sitting between two cards
+              describes the one above it to nobody. */}
+          {rowPayload ? (
+            <span className="main-overflow-row-meta">
+              <span className="main-overflow-row-recipe">{rowPayload.recipeLabel}</span>
+              {rowPayload.viewer?.role === "owner" ? <span className="main-overflow-row-owner">Owner</span> : null}
+              {rowPayload.viewer?.muted ? <span className="main-overflow-row-muted">Muted</span> : null}
+            </span>
+          ) : null}
+          {/* The same card the orbit uses, so a Verse looks like itself
+              wherever it appears and the list is scannable by picture. */}
+          <VerseOrbitCard
+            slot={row}
+            payload={rowPayload}
+            user={user}
+            inheritedAvatar={mainAccountAvatar}
+            selected={String(selectedSubId) === String(row.id)}
+            onClick={() => openOverflowSubaccount(row)}
+          />
+        </div>
+      );
+    };
     return (
     <>
       <div className="main-cockpit-detail-head">
@@ -3028,56 +3176,29 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         {!hasResults ? (
           <p className="main-muted-copy main-overflow-empty">No subaccounts match "{overflowSearch}".</p>
         ) : null}
-        {activeRows.length > 0 ? (
-          <div className="main-overflow-rows">
-            {activeRows.map((row) => {
-              const meta = getVerseMeta(normalizeVerseKey(row.verseKey), metaMap);
-              const SlotRenderer = resolveCockpitSlotRenderer(row.verseKey);
-              // Row-per-VERSE, painted from the Verse's own payload — the same
-              // hero the orbit cards use. Without it every row in a 35-item
-              // list fell back to the viewer's main-account banner and they
-              // were indistinguishable from one another.
-              const rowPayload = row?.verseId ? membershipPayloads[String(row.verseId)] : null;
-              const rowFacts = rowPayload?.facts || [];
-              return (
-                <button
-                  key={`overflow-${row.id}`}
-                  type="button"
-                  className={`main-overflow-row${String(selectedSubId) === String(row.id) ? " is-selected" : ""}`}
-                  data-verse-id={row?.verseId || ""}
-                  data-role-key={rowPayload?.viewer?.role || ""}
-                  onClick={() => openOverflowSubaccount(row)}
-                >
-                  <SlotRenderer
-                    slot={row}
-                    meta={meta}
-                    user={user}
-                    inheritedAvatar={mainAccountAvatar}
-                    selected={String(selectedSubId) === String(row.id)}
-                    heroStyle={rowPayload?.identity ? verseHeroStyle(rowPayload.identity, { scrim: 0.62 }) : null}
-                    onClick={() => openOverflowSubaccount(row)}
-                  />
-                  {rowPayload ? (
-                    <span className="main-overflow-row-meta">
-                      <span className="main-overflow-row-recipe">{rowPayload.recipeLabel}</span>
-                      {rowPayload.viewer?.role === "owner" ? <span className="main-overflow-row-owner">Owner</span> : null}
-                      {rowPayload.viewer?.muted ? <span className="main-overflow-row-muted">Muted</span> : null}
-                      {rowFacts.slice(0, 2).map((fact) => (
-                        <span key={fact.key} className="main-overflow-row-fact">{fact.value} {fact.label}</span>
-                      ))}
-                    </span>
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
+        {/* YOURS FIRST. The list runs to 39 rows on a live account and the
+            handful you actually run are the ones with something waiting in
+            them; alphabetical order scattered those through the other
+            thirty-three. Two labelled groups rather than one silent sort, so
+            the ordering is visible instead of merely true. */}
+        {ownedRows.length > 0 ? (
+          <>
+            <p className="main-overflow-subtitle">Verses you run</p>
+            <div className="main-overflow-rows">{ownedRows.map(renderRow)}</div>
+          </>
+        ) : null}
+        {joinedRows.length > 0 ? (
+          <>
+            {ownedRows.length > 0 ? <p className="main-overflow-subtitle">Verses you're in</p> : null}
+            <div className="main-overflow-rows">{joinedRows.map(renderRow)}</div>
+          </>
         ) : null}
         {deactivatedRows.length > 0 ? (
           <>
             <p className="main-overflow-subtitle">Deactivated</p>
             {deactivatedRows.map((row) => (
               <button key={`deact-${row.id}`} type="button" className="is-deactivated" onClick={() => openOverflowSubaccount(row)}>
-                {subaccountVerseLabel(row, getVerseMeta(row?.verseKey, metaMap), { full: true })} ({row?.deactivationMeta?.duration || "indefinite"})
+                {verseNameOf(row, payloadFor(row))} ({row?.deactivationMeta?.duration || "indefinite"})
               </button>
             ))}
           </>
@@ -3191,153 +3312,93 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     toast(`Opening ${selectedPayload?.identity?.name || "the Verse"} — ${row?.label || "review"} is in the Command Panel.`);
   }, [navigate, selectedPayload]);
 
+  /**
+   * The subaccount numbers the payload cannot batch.
+   *
+   * `posts` is a DB COUNT from the subaccount profile read and is therefore the
+   * authority for it; the poll's own post fold is per-VERSE, not per-subaccount,
+   * and folding a founder Verse's 2,916 rows per member would be a poor trade
+   * for one number on one selected card.
+   */
+  const selectedIdentityExtras = useMemo(() => {
+    const counts = profilePayload?.socialCounts || {};
+    // `value == null` first, AGAIN: `Number(null)` is 0 and `Number.isFinite(0)`
+    // is true, so a Verse with no follow system would report "0 Followers"
+    // rather than saying nothing. Same trap as `slotPosition` above.
+    const num = (value) => (value != null && Number.isFinite(Number(value)) ? Number(value) : null);
+    return {
+      bio: normalizeBioText(profilePayload?.profileData?.bio || selectedProfileData?.bio || ""),
+      posts: num(counts.posts),
+      followers: num(counts.followers),
+      following: num(counts.following),
+      boards: Array.isArray(contentSlices?.boards?.items) && contentSlices.boards.items.length
+        ? contentSlices.boards.items.length
+        : null,
+    };
+  }, [contentSlices?.boards?.items, profilePayload, selectedProfileData?.bio]);
+
+  /**
+   * The right-hand panel. ONE widget, edge to edge.
+   *
+   * WHAT WENT. The panel used to stack the membership widget on top of the old
+   * subaccount viewer — a second header carrying the same Verse name in a
+   * different font, a banner, a bio, and a Profile/Feed/Activity strip that
+   * re-rendered each Verse's NATIVE surfaces inside a 380px column. It answered
+   * the same question twice, worse the second time, and the second answer was a
+   * reproduction of something that already exists properly one click away.
+   *
+   * The subaccount is data on the one widget now. The `...` menu went with it:
+   * Set Default / Pin / Deactivate are all in `controls`, so the menu was a
+   * second, unlabelled route to three buttons already on screen.
+   */
   const renderCockpitDetail = ({ isModal = false } = {}) => {
-    const overflowActive = showOverflow && cockpit.overflow.length > 0;
     // Full-panel list mode: the overflow browser owns the whole panel.
-    if (overflowActive && overflowSelectedId == null) {
+    if (showOverflow && overflowSelectedId == null) {
       return renderOverflowList({ isModal });
     }
-    // Drilled into an overflow subaccount: show it full-bleed with a back control.
-    const inOverflowDetail = overflowActive && overflowSelectedId != null;
+    const inOverflowDetail = showOverflow && overflowSelectedId != null;
+
+    if (!selectedPayload) {
+      return (
+        <div className="main-cockpit-detail-solo">
+          {selectedSubaccount ? (
+            <VerseMembershipWidget
+              payload={null}
+              loading
+              onBack={inOverflowDetail ? () => setOverflowSelectedId(null) : null}
+            />
+          ) : (
+            <OverviewEmpty text="Select a Verse to see your membership." />
+          )}
+        </div>
+      );
+    }
+
     return (
-    <>
-      {/* THE MEMBERSHIP WIDGET — the Verse's own answer about this member.
-          It leads, because "what is this Verse and what is my standing in it"
-          is the question the Overview exists to answer; the subaccount profile
-          panels below it are the older, thinner answer and now read as detail
-          rather than as the subject. A Verse with no payload yet (an older
-          backend, a poll that failed) simply renders nothing here and the
-          legacy body is unchanged — this is additive, never a blank screen. */}
-      {selectedPayload ? (
+      <div className="main-cockpit-detail-solo">
+        {isModal ? (
+          <button
+            type="button"
+            className="main-icon-btn main-cockpit-detail-close"
+            onClick={() => {
+              setTabletDetailOpen(false);
+              setShowOverflow(false);
+              setOverflowSelectedId(null);
+            }}
+            aria-label="Close overview details"
+          >
+            <X size={16} />
+          </button>
+        ) : null}
         <VerseMembershipWidget
           payload={selectedPayload}
+          identityExtras={selectedIdentityExtras}
           busyControl={busyControl}
           onControl={runMembershipControl}
           onOpenAttention={openAttention}
+          onBack={inOverflowDetail ? () => setOverflowSelectedId(null) : null}
         />
-      ) : null}
-
-      <div className="main-cockpit-detail-head">
-        {inOverflowDetail ? (
-          <button
-            type="button"
-            className="main-overflow-back"
-            onClick={() => setOverflowSelectedId(null)}
-            aria-label="Back to all subaccounts"
-          >
-            <ChevronLeft size={16} />
-            <span>All subaccounts</span>
-          </button>
-        ) : null}
-        <div className="main-cockpit-head-copy">
-          <div className="main-cockpit-head-title-row">
-            <h3 className={`${selectedMeta?.fontClass || ""}${isAestheticVerse(selectedSubaccount?.verseKey, selectedSubaccount?.verseName) ? " main-aesthetic-verse-label" : ""}`}>
-              {selectedVerseTitle}
-            </h3>
-            {selectedIsDefault ? (
-              <span className="main-overview-default-chip">Default</span>
-            ) : null}
-          </div>
-        </div>
-        <div className="main-cockpit-detail-head-actions">
-          <button
-            type="button"
-            className={`main-icon-btn main-cockpit-menu-trigger${menuOpen ? " is-open" : ""}`}
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-label="Subaccount actions"
-            aria-expanded={menuOpen}
-          >
-            <MoreHorizontal size={16} />
-          </button>
-          {isModal ? (
-            <button
-              type="button"
-              className="main-icon-btn"
-              onClick={() => {
-                setTabletDetailOpen(false);
-                setMenuOpen(false);
-                setShowOverflow(false);
-                setOverflowSelectedId(null);
-              }}
-              aria-label="Close overview details"
-            >
-              <X size={16} />
-            </button>
-          ) : null}
-        </div>
       </div>
-
-      {selectedSubaccount ? (
-        <div className={`main-cockpit-menu${menuOpen ? " is-open" : ""}`} aria-hidden={!menuOpen}>
-          <button type="button" onClick={setDefault}>Set Default</button>
-          <button type="button" onClick={togglePin}>{selectedSubaccount.isPinned ? "Unpin" : "Pin"}</button>
-          <button type="button" className="danger" onClick={() => setDeactivatePrompt(true)}>Deactivate</button>
-        </div>
-      ) : null}
-
-      <div className="main-cockpit-viewer" key={`cockpit-viewer-${selectedSubId ?? "none"}`}>
-        {!selectedSubaccount ? (
-          <OverviewEmpty text="Select a subaccount to inspect details." />
-        ) : (
-          <>
-            {!showAestheticNativeProfile ? (
-              <div
-                className="main-cockpit-viewer-identity"
-                style={profileBanner
-                  ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.68)), url(${profileBanner})` }
-                  : { backgroundColor: "#000000" }}
-              >
-                <div className="main-cockpit-identity-main">
-                  {profileAvatar ? <img src={profileAvatar} alt={selectedDisplayName} /> : <div className="main-cockpit-identity-fallback">{String(selectedDisplayName || "U").charAt(0).toUpperCase()}</div>}
-                  <div>
-                    <p>{selectedDisplayName}</p>
-                    <span>
-                      <UsernameWithBadge
-                        username={selectedUsername || "subaccount"}
-                        badgeState={selectedBackerBadge}
-                        badgeSize={22}
-                      />
-                    </span>
-                  </div>
-                </div>
-                <div className="main-cockpit-identity-metrics">
-                  <p className="main-cockpit-identity-bio">
-                    {selectedBio || "No bio set for this subaccount."}
-                  </p>
-                </div>
-              </div>
-            ) : null}
-
-            <div className="main-cockpit-viewer-surface" key={`cockpit-surface-${selectedSubId ?? "none"}-${selectedPanelKey || "default"}`}>
-              {renderCockpitSurface()}
-            </div>
-
-            {selectedSubaccount.state === "deactivated" ? (
-              <p className="main-deactivated-note">Red status active: this subaccount is deactivated.</p>
-            ) : null}
-
-            <div className="main-state-strip main-state-strip-island">
-              {selectedPanels.map((panel) => {
-                const Icon = panelIcon(panel.icon);
-                const active = panel.panelKey === selectedPanelKey;
-                return (
-                  <button
-                    key={panel.panelKey}
-                    type="button"
-                    className={`main-state-strip-btn${active ? " is-active" : ""}`}
-                    onClick={() => switchSelectedPanel(panel.panelKey)}
-                    title={panel.label}
-                  >
-                    <Icon size={15} />
-                    <span>{panel.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        )}
-      </div>
-    </>
     );
   };
 
@@ -3357,30 +3418,45 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
               <X size={16} />
             </button>
           </div>
-          <p className="main-slot-edit-desc">Pick which subaccounts occupy the five visible orbit slots.</p>
-          <p className="main-slot-edit-summary">{assignedSlotCount}/5 slots assigned</p>
+          <p className="main-slot-edit-desc">
+            Each row is one orbit position. Changing a row changes only that position —
+            a row left on <strong>Empty</strong> stays empty.
+          </p>
+          <p className="main-slot-edit-summary">{assignedSlotCount}/5 slots filled</p>
           <div className="main-cockpit-slot-edit-grid">
-            {[0, 1, 2, 3, 4].map((slotIdx) => (
-              <div key={`edit-${slotIdx}`} className="main-slot-edit-field">
-                <label htmlFor={`slot-edit-${slotIdx}`}>
-                  <span>Slot {slotIdx + 1}</span>
-                  <small>{SLOT_POSITION_LABELS[slotIdx] || "Orbit"}</small>
-                </label>
-                <select
-                  id={`slot-edit-${slotIdx}`}
-                  className="main-slot-edit-select"
-                  value={slotDraft[slotIdx] || ""}
-                  onChange={(e) => updateSlotDraft(slotIdx, e.target.value)}
-                >
-                  <option value="">Empty</option>
-                  {activeAccounts.map((row) => (
-                    <option key={`opt-${row.id}`} value={row.id}>
-                      {subaccountVerseLabel(row, getVerseMeta(row?.verseKey, metaMap), { full: true })} · @{profileUsername(row?.profileData || {}, row) || "subaccount"}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ))}
+            {[0, 1, 2, 3, 4].map((slotIdx) => {
+              const chosen = slotEditOptions.find((row) => String(row.id) === String(slotDraft[slotIdx]));
+              return (
+                <div key={`edit-${slotIdx}`} className="main-slot-edit-field" data-filled={chosen ? "true" : "false"}>
+                  <label htmlFor={`slot-edit-${slotIdx}`}>
+                    <span className="main-slot-edit-position">{SLOT_POSITION_LABELS[slotIdx] || "Orbit"}</span>
+                    <small>Slot {slotIdx + 1}</small>
+                  </label>
+                  <select
+                    id={`slot-edit-${slotIdx}`}
+                    className="main-slot-edit-select"
+                    value={slotDraft[slotIdx] || ""}
+                    onChange={(e) => updateSlotDraft(slotIdx, e.target.value)}
+                  >
+                    <option value="">Empty</option>
+                    {slotEditOptions.map((row) => {
+                      const assignedElsewhere = slotDraft.some((id, index) => (
+                        index !== slotIdx && String(id) === String(row.id)
+                      ));
+                      return (
+                        <option
+                          key={`opt-${slotIdx}-${row.id}`}
+                          value={row.id}
+                          disabled={assignedElsewhere}
+                        >
+                          {row.optionLabel}{assignedElsewhere ? " · Already assigned" : ""}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+              );
+            })}
           </div>
           <div className="main-slot-edit-actions">
             <button type="button" className="main-slot-edit-cancel" onClick={() => setEditMode(false)}>Cancel</button>
@@ -3872,74 +3948,67 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
             ))}
           </svg>
 
-          <div className="main-account-core">
-            {mainAccountAvatar ? (
-              <img
-                src={mainAccountAvatar}
-                alt={user?.username || "Main account"}
-                className="main-account-core-avatar"
-              />
-            ) : (
-              <span className="main-account-core-avatar is-fallback">
-                {String(user?.username || user?.name || "U").charAt(0).toUpperCase()}
-              </span>
-            )}
-            {mainUnreadCount > 0 ? (
-              <span className="main-core-badge">{mainUnreadCount > 99 ? "99+" : mainUnreadCount}</span>
+          <div className="main-account-core-stack">
+            <div className="main-account-core">
+              {mainAccountAvatar ? (
+                <img
+                  src={mainAccountAvatar}
+                  alt={user?.username || "Main account"}
+                  className="main-account-core-avatar"
+                />
+              ) : (
+                <span className="main-account-core-avatar is-fallback">
+                  {String(user?.username || user?.name || "U").charAt(0).toUpperCase()}
+                </span>
+              )}
+              {mainUnreadCount > 0 ? (
+                <span className="main-core-badge">{mainUnreadCount > 99 ? "99+" : mainUnreadCount}</span>
+              ) : null}
+            </div>
+
+            {overflowCount > 0 ? (
+              <button
+                type="button"
+                className={`main-overflow-btn${showOverflow ? " is-open" : ""}`}
+                onClick={() => { setOverflowSelectedId(null); setOverflowSearch(""); setShowOverflow((v) => !v); }}
+                aria-label={`Show all ${activeAccounts.length} Verses`}
+                title="All subaccounts"
+              >
+                <MoreHorizontal size={13} aria-hidden="true" />
+                <span>+{overflowCount}</span>
+              </button>
             ) : null}
           </div>
 
-          {slotSummaries.map(({ slot, index, position }) => {
-            const meta = getVerseMeta(slot?.verseKey, metaMap);
-            const SlotRenderer = resolveCockpitSlotRenderer(slot?.verseKey);
-            const badge = slotBadgeConfig(slot);
-            // THE VERSE'S OWN PICTURE. The slot renderer's internal chain ends
-            // at the viewer's MAIN ACCOUNT banner, so five cards for five
-            // different Verses all rendered one image. The payload carries the
-            // instance hero (resolved server-side by the same chain the Verse
-            // preview uses), and where a Verse has no image it carries its
-            // palette — which, measured live, is most of them.
-            const slotPayload = slot?.verseId ? membershipPayloads[String(slot.verseId)] : null;
-            const heroStyle = slotPayload?.identity
-              ? verseHeroStyle(slotPayload.identity, { scrim: 0.62 })
-              : null;
-            return (
-              <div
-                key={`slot-${index}`}
-                className={`main-orbit-slot slot-${position.className}`}
-                style={position?.style || undefined}
-                data-sub-id={slot?.id || ""}
-                data-verse-id={slot?.verseId || ""}
-              >
-                <SlotRenderer
-                  slot={slot}
-                  meta={meta}
-                  user={user}
-                  inheritedAvatar={mainAccountAvatar}
-                  selected={String(selectedSubId) === String(slot?.id)}
-                  empty={!slot}
-                  heroStyle={heroStyle}
-                  onClick={() => slot && selectSlot(slot.id)}
-                />
-                {slot ? <SlotBadge badge={badge} verseKey={slot.verseKey} /> : null}
-                <span className="main-orbit-label">
-                  {slot ? subaccountVerseLabel(slot, meta, { full: true }) : "Empty Slot"}
-                </span>
-              </div>
-            );
-          })}
-
-          {cockpit.overflow.length > 0 ? (
-            <button
-              type="button"
-              className={`main-overflow-btn${showOverflow ? " is-open" : ""}`}
-              onClick={() => { setOverflowSelectedId(null); setOverflowSearch(""); setShowOverflow((v) => !v); }}
-              aria-label={`Show ${cockpit.overflow.length} overflow subaccounts`}
+          {slotSummaries.map(({ slot, index, position }) => (
+            <div
+              key={`slot-${index}`}
+              className={`main-orbit-slot slot-${position.className}`}
+              style={position?.style || undefined}
+              data-slot-index={index}
+              data-sub-id={slot?.id || ""}
+              data-verse-id={slot?.verseId || ""}
             >
-              <MoreHorizontal size={14} />
-              <span>+{cockpit.overflow.length}</span>
-            </button>
-          ) : null}
+              {/* ONE card component for all five positions. The template-keyed
+                  renderer registry gave a different card to each verse family,
+                  so no two of the five agreed on what a card says — see
+                  VerseOrbitCard's own note. It paints itself from the Verse's
+                  own payload; the registry's legacy chain ended at the VIEWER'S
+                  main-account banner, which is how five Verses came to render
+                  one picture. */}
+              <VerseOrbitCard
+                slot={slot}
+                payload={payloadFor(slot)}
+                user={user}
+                inheritedAvatar={mainAccountAvatar}
+                selected={String(selectedSubId) === String(slot?.id)}
+                empty={!slot}
+                onClick={() => slot && selectSlot(slot.id)}
+              />
+              {slot ? <SlotBadge badge={slotBadgeConfig(slot)} verseKey={slot.verseKey} /> : null}
+            </div>
+          ))}
+
         </div>
 
         {!isTabletOverviewLayout ? (

@@ -26,19 +26,36 @@ export const HERO_PALETTES = Object.freeze({
 });
 
 /**
- * The background for a Verse's hero surface.
+ * The one background a Verse without a picture gets.
  *
- * Image → the Verse's own palette → its accent → neutral. The palette branch is
- * NOT a rare fallback: measured live, only 5 of one account's 36 Verses carry a
- * hero image at all, so colour is what most cards actually show and it has to
- * look deliberate rather than like a missing asset.
+ * A RADIAL BLACK-GREY, and deliberately the same for every such Verse. The
+ * previous chain went image → the Verse's own palette → its accent → a slate
+ * gradient, which meant the five orbit cards could be painted by four different
+ * rules at once: one photograph, one purple, one hex the builder happened to
+ * pick, one neutral. Read side by side that is not five Verses looking like
+ * themselves, it is five cards looking unfinished in different ways.
+ *
+ * The palette token still arrives on the payload and is still what the Verse's
+ * OWN surfaces use. Out here the card's job is to be legible next to four
+ * others, so the picture is the only thing allowed to vary.
+ */
+export const NEUTRAL_HERO =
+  "radial-gradient(120% 100% at 50% 0%, #2a2c31 0%, #17181c 46%, #0a0a0c 100%)";
+
+/**
+ * The background for a Verse's hero surface: its picture, or the neutral above.
  *
  * @param {object} identity  the membership payload's `identity` block
  * @param {object} [options]
  * @param {number} [options.scrim] 0..1 darkening over an image, for text contrast
+ * @param {boolean} [options.fallbackToBackground] use the Verse background when no hero exists
  */
-export function verseHeroStyle(identity, { scrim = 0.78 } = {}) {
-  const url = String(identity?.heroImageUrl || identity?.backgroundImageUrl || "").trim();
+export function verseHeroStyle(identity, { scrim = 0.78, fallbackToBackground = true } = {}) {
+  const heroUrl = String(identity?.heroImageUrl || "").trim();
+  const backgroundUrl = fallbackToBackground
+    ? String(identity?.backgroundImageUrl || "").trim()
+    : "";
+  const url = heroUrl || backgroundUrl;
   if (url) {
     return {
       backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,${scrim})), url(${url})`,
@@ -46,14 +63,10 @@ export function verseHeroStyle(identity, { scrim = 0.78 } = {}) {
       backgroundPosition: "center",
     };
   }
-  const palette = identity?.heroPalette;
-  if (palette?.kind === "hex") {
-    return { background: `linear-gradient(135deg, ${palette.value} 0%, rgba(0,0,0,.72) 100%)` };
-  }
-  if (palette?.kind === "named" && HERO_PALETTES[palette.value]) {
-    return { background: HERO_PALETTES[palette.value] };
-  }
-  const accent = String(identity?.accentColor || "").trim();
-  if (accent) return { background: `linear-gradient(135deg, ${accent} 0%, rgba(0,0,0,.75) 100%)` };
-  return { background: HERO_PALETTES.slate };
+  return { background: NEUTRAL_HERO };
+}
+
+/** Whether this Verse has a picture of its own, as opposed to the neutral bed. */
+export function hasHeroImage(identity) {
+  return Boolean(String(identity?.heroImageUrl || identity?.backgroundImageUrl || "").trim());
 }

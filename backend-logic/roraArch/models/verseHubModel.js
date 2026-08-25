@@ -164,6 +164,7 @@ export async function getJoinedMemberships(userId) {
         verse:verses (
           slug,
           template_key,
+          owner_user_id,
           is_predefined,
           status,
           compiled_payload
@@ -196,6 +197,7 @@ export async function getJoinedMemberships(userId) {
           // (verseId=null, isPredefined=true) and collapsing quick-switch routes
           // to `/verse/<template_key>` (e.g. /verse/aesthetic_club).
           name:           row.verse?.compiled_payload?.name || null,
+          ownerUserId:    Number(row.verse?.owner_user_id) || null,
           isPredefined:   row.verse?.is_predefined === true,
           defaultSurface: manifest?.runtime?.defaultSurface || null,
           archetype:      manifest?.runtime?.archetype || null,
@@ -219,6 +221,7 @@ export async function getJoinedMemberships(userId) {
       versetype:      String(row.versetype || "").trim().toLowerCase() || null,
       slug:           null,
       name:           null,
+      ownerUserId:    null,
       isPredefined:   true,
       defaultSurface: null,
       archetype:      null,

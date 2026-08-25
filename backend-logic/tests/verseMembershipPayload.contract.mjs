@@ -26,11 +26,13 @@ import {
   isKnownRecipe,
   resolveAttention,
   resolveControls,
+  resolveDetails,
   resolveRecipeProfile,
   roleAtLeast,
   unavailablePayload,
 } from "../roraArch/contracts/verseMembershipPayload.js";
 import { buildMembershipPayload } from "../roraArch/services/verseMembershipPayloadService.js";
+import { normalizeDisplaySlot, normalizeSlotMap, splitByLayout } from "../roraArch/contracts/subaccountCockpit.js";
 import {
   resolveHeroFromParts,
   resolvePaletteFromParts,
@@ -199,22 +201,190 @@ check("an unknown recipe gets a working generic profile, not an error state", ()
   assert.equal(profile.recipeKey, "*");
 });
 
-check("recipes without a member-facing profile suppress the subaccount facet", () => {
-  // A Reader subscriber has no public face in the archive; rendering an empty
-  // profile shell fills the card with the absence of a thing nobody asked for.
+check("recipes declare whether the member has a PUBLIC face", () => {
+  // A Reader subscriber has no face other members of the archive ever see; a
+  // Channel Hub member's name is on every line they say in chat.
   assert.equal(resolveRecipeProfile("reader").subaccountFacet, false);
   assert.equal(resolveRecipeProfile("showcase_wall").subaccountFacet, false);
   assert.equal(resolveRecipeProfile("channel_hub").subaccountFacet, true);
 });
 
-check("a suppressed facet is null, not an emptied object", () => {
+check("recipes never inherit identity metrics they do not own", () => {
+  for (const key of ["channel_hub", "reader", "showcase_wall"]) {
+    assert.deepEqual(
+      resolveRecipeProfile(key).identityMetricKeys,
+      [],
+      `${key} inherited an Aesthetic identity scoreboard`,
+    );
+  }
+
+  const channel = buildMembershipPayload({
+    membership: { role: "member", verse_id: 900 },
+    verse: verse({ recipeKey: "channel_hub" }),
+    subaccount: { id: 5, profiledata: { displayName: "Someone" } },
+    counters: emptyCounters,
+  });
+  assert.deepEqual(channel.identityMetricKeys, []);
+
+  const predefined = buildMembershipPayload({
+    membership: { role: "member", verse_id: 900 },
+    verse: verse({ recipeKey: null, is_predefined: true, template_key: "aesthetics" }),
+    subaccount: { id: 5, profiledata: { displayName: "Someone" } },
+    counters: emptyCounters,
+  });
+  assert.deepEqual(predefined.identityMetricKeys, ["posts", "boards", "followers", "following"]);
+
+  const widget = read("main/components/renderers/VerseMembershipWidget.jsx");
+  assert.ok(widget.includes("allowed.has(key)"), "the widget ignores the recipe metric declaration");
+});
+
+check("owner signals use each recipe's operational vocabulary", () => {
+  const operationalCounters = {
+    ...emptyCounters,
+    newMembers: new Map([[900, 0]]),
+    newPosts: new Map([[900, 0]]),
+    reports: new Map([[900, 0]]),
+    accessRequests: new Map([[900, 0]]),
+  };
+  const buildOwner = (recipeKey) => buildMembershipPayload({
+    membership: { role: "owner", verse_id: 900 },
+    verse: verse({ recipeKey }),
+    counters: operationalCounters,
+  });
+
+  const channel = buildOwner("channel_hub");
+  assert.deepEqual(channel.ownerSignalKeys, ["new-members", "reports-open", "access-pending"]);
+  assert.ok(!channel.details.some((row) => row.key === "new-content"), "Channel Hub inherited a post-growth field");
+  assert.ok(channel.details.some((row) => row.key === "access-pending"));
+
+  for (const key of ["reader", "showcase_wall"]) {
+    const payload = buildOwner(key);
+    assert.ok(payload.details.some((row) => row.key === "new-content"), `${key} lost its work-growth signal`);
+    assert.ok(!payload.details.some((row) => row.key === "access-pending"), `${key} inherited Channel Hub access requests`);
+  }
+});
+
+check("the facet is built for EVERY recipe, and says which kind it is", () => {
+  // v1 returned null for a no-public-face recipe. That is right for the widget
+  // and wrong for the orbit CARD, which shows five Verses side by side and has
+  // to say who you are in each of them in the same words — a card with a name
+  // and a card without are not two designs, they are one design and one hole.
+  // `isPublicFace` carries the old judgement so the widget can still label it.
   const payload = buildMembershipPayload({
     membership: { role: "member", verse_id: 900 },
     verse: verse({ recipeKey: "reader" }),
     subaccount: { id: 5, profiledata: { displayName: "Someone" } },
     counters: emptyCounters,
   });
-  assert.equal(payload.viewer.subaccount, null);
+  assert.equal(payload.viewer.subaccount.displayName, "Someone");
+  assert.equal(payload.viewer.subaccount.isPublicFace, false);
+
+  const chat = buildMembershipPayload({
+    membership: { role: "member", verse_id: 900 },
+    verse: verse({ recipeKey: "channel_hub" }),
+    subaccount: { id: 5, profiledata: { displayName: "Someone" } },
+    counters: emptyCounters,
+  });
+  assert.equal(chat.viewer.subaccount.isPublicFace, true);
+});
+
+// ── The headline pair ───────────────────────────────────────────────────────
+
+check("every recipe names one thing as its content", () => {
+  // Without this the card had to guess what to count, and mostly showed
+  // nothing. The four founder Verses have no compiled recipe at all and land on
+  // the generic profile — which is why that one has to name a content key too.
+  for (const key of ["channel_hub", "hearth", "open_hours", "reader", "showcase_wall", "collection_atlas", "discovery_loop", "unknown_future_recipe"]) {
+    const profile = resolveRecipeProfile(key);
+    assert.ok(profile.contentKey, `${key} names no content key`);
+    assert.ok(profile.contentLabel, `${key} names no content label`);
+  }
+});
+
+check("the headline is the same pair on every card, in the recipe's own words", () => {
+  const archive = buildMembershipPayload({
+    membership: { role: "member", verse_id: 900 },
+    verse: verse({ recipeKey: "reader" }),
+    counters: countersWith(900, { members: 4, posts: 3 }),
+  });
+  assert.deepEqual(archive.headline, {
+    members: 4,
+    content: { key: "works", label: "Works", value: 3 },
+  }, "an archive counts Works");
+
+  const rooms = buildMembershipPayload({
+    membership: { role: "member", verse_id: 900 },
+    verse: verse({ recipeKey: "channel_hub" }),
+    counters: countersWith(900, { members: 2, channels: 8 }),
+  });
+  assert.deepEqual(rooms.headline.content, { key: "channels", label: "Channels", value: 8 },
+    "a room network counts Channels");
+});
+
+check("an unmeasured headline number is null, never zero", () => {
+  const payload = buildMembershipPayload({
+    membership: { role: "member", verse_id: 900 },
+    verse: verse(),
+    counters: emptyCounters,
+  });
+  assert.equal(payload.headline.members, null);
+  assert.equal(payload.headline.content, null);
+});
+
+// ── Details: the role-gated half of the fused widget ────────────────────────
+
+check("an owner sees the running of the Verse; a member does not", () => {
+  const values = {
+    "your-role": "Owner",
+    visibility: "Invite only",
+    joined: "2026-05-04T13:24:14.210Z",
+    "new-members": 2,
+    "reports-open": 0,
+    "access-pending": 3,
+  };
+  const ownerKeys = resolveDetails({ role: "owner", values }).map((d) => d.key);
+  const memberKeys = resolveDetails({ role: "member", values }).map((d) => d.key);
+
+  assert.ok(ownerKeys.includes("new-members") && ownerKeys.includes("access-pending"));
+  assert.ok(
+    !memberKeys.includes("new-members") && !memberKeys.includes("access-pending") && !memberKeys.includes("reports-open"),
+    "a member must not be handed the owner's numbers",
+  );
+  assert.ok(memberKeys.includes("your-role") && memberKeys.includes("visibility"));
+});
+
+check("a detail keeps a measured ZERO but drops what was never measured", () => {
+  // The opposite of the attention rule, deliberately. An attention row exists to
+  // pull you somewhere and a zero has nowhere to go; "Open reports 0" is the
+  // sentence someone running a Verse is actually looking for.
+  const rows = resolveDetails({
+    role: "owner",
+    values: { "reports-open": 0, "new-members": null, "run-by": "  ", visibility: "Public" },
+  });
+  const byKey = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  assert.equal(byKey["reports-open"], 0);
+  assert.ok(!("new-members" in byKey), "an unmeasured count must be absent");
+  assert.ok(!("run-by" in byKey), "a blank name must be absent");
+  assert.equal(byKey.visibility, "Public");
+});
+
+check("an owner is not told they run their own Verse", () => {
+  const payload = buildMembershipPayload({
+    membership: { role: "owner", verse_id: 900 },
+    verse: verse({ visibility: "invite_only" }),
+    counters: emptyCounters,
+    ownerName: "missMakim4",
+  });
+  const keys = payload.details.map((d) => d.key);
+  assert.ok(!keys.includes("run-by"), "naming yourself as the owner is noise on your own card");
+
+  const joined = buildMembershipPayload({
+    membership: { role: "member", verse_id: 900 },
+    verse: verse({ visibility: "unlisted" }),
+    counters: emptyCounters,
+    ownerName: "createTester",
+  });
+  assert.equal(joined.details.find((d) => d.key === "run-by")?.value, "createTester");
 });
 
 // ── Honest facts ────────────────────────────────────────────────────────────
@@ -266,15 +436,27 @@ check("a hex hero is reported as a hex, because both shapes occur live", () => {
 });
 
 check("the card never falls back to the viewer's own main-account banner", () => {
-  const families = read("main/components/renderers/RendererFamilies.jsx");
+  const card = read("main/components/renderers/VerseOrbitCard.jsx");
   assert.ok(
-    families.includes("heroStyle"),
-    "the slot renderer cannot accept a Verse-resolved hero, so it still uses its legacy chain",
-  );
-  const overview = read("main/sections/OverviewSection.jsx");
-  assert.ok(
-    overview.includes("verseHeroStyle(slotPayload.identity"),
+    card.includes("verseHeroStyle(payload?.identity"),
     "the orbit card does not paint itself from the Verse's own payload",
+  );
+  assert.ok(
+    !/user\?\.(banner|cover)/.test(card),
+    "the card can still reach the viewer's own banner — that is how five Verses rendered one picture",
+  );
+  assert.ok(
+    card.includes("fallbackToBackground: false"),
+    "an orbit card without a hero is still borrowing the full Verse background instead of using the neutral bed",
+  );
+});
+
+check("a Verse with no picture gets ONE neutral bed, not four different ones", () => {
+  const style = read("main/utils/verseHeroStyle.js");
+  assert.ok(style.includes("radial-gradient"), "the neutral hero is not the declared radial");
+  assert.ok(
+    !/heroPalette|accentColor/.test(style.split("export function verseHeroStyle")[1] || ""),
+    "the hero chain still branches on palette or accent, so five cards can be painted by four rules",
   );
 });
 
@@ -285,13 +467,157 @@ check("the orbit reads displaySlot as a POSITION", () => {
   // The defect: positions were assigned by array index, so a card dropped into
   // "Bottom Right" rendered wherever it happened to sort.
   assert.ok(
-    overview.includes("const declared = Number(slot?.displaySlot)"),
-    "slotSummaries ignores displaySlot, so the slot editor's layout is not honoured",
+    overview.includes("slotPosition(row?.displaySlot"),
+    "the orbit ignores displaySlot, so the slot editor's layout is not honoured",
+  );
+});
+
+check("an UNASSIGNED card never claims position 0", () => {
+  // `Number(null)` is 0 and `Number.isInteger(0)` is true, so the obvious
+  // integer check reads `display_slot: null` as a claim on the first position.
+  // Three places in the backend did this and both places in the client did too:
+  // the first unassigned card in the sort took Bottom Left from whatever the
+  // user had actually put there.
+  assert.equal(normalizeDisplaySlot(null), null);
+  assert.equal(normalizeDisplaySlot(undefined), null);
+  assert.equal(normalizeDisplaySlot(""), null);
+  assert.equal(normalizeDisplaySlot(0), 0, "a real zero IS position 0");
+  assert.equal(normalizeDisplaySlot(4), 4);
+  assert.equal(normalizeDisplaySlot(5), null, "out of range");
+  assert.equal(normalizeDisplaySlot(-1), null);
+
+  const overview = read("main/sections/OverviewSection.jsx");
+  assert.ok(
+    overview.includes("function slotPosition"),
+    "the client re-derives the slot check inline, where the null trap will be reintroduced",
   );
   assert.ok(
     !/visibleSlots\.map\(\(slot, index\) => \(\{\s*slot,\s*index,\s*position: orbitPositionOrder\[index\]/.test(overview),
     "the index-based mapping is still there",
   );
+});
+
+check("NOTHING is walked into an empty orbit position", () => {
+  const overview = read("main/sections/OverviewSection.jsx");
+  // The fill pass is why emptying a slot never took: the next card in the sort
+  // claimed the hole, and the editor's indexes then disagreed with the
+  // positions it was labelling.
+  assert.ok(
+    !/unassigned\s*\[\s*next\s*\]/.test(overview) && !overview.includes("byPosition[i] = unassigned"),
+    "the unassigned-fill pass is still there, so an emptied slot will refill itself",
+  );
+});
+
+check("the editor seeds itself BY POSITION, never by array index", () => {
+  const overview = read("main/sections/OverviewSection.jsx");
+  assert.ok(overview.includes("function seedSlotDraft"), "there is no single seeding function");
+  assert.ok(
+    !/cockpit\.visible\.slice\(0,\s*5\)\.map\(\(row\)\s*=>\s*String\(row\.id\)\)/.test(overview),
+    "toggleEditMode still seeds by array index — row 3 of the editor will be editing a different slot",
+  );
+});
+
+check("a position holds a card only if something claims it", () => {
+  const row = (id, displaySlot) => ({ id, displaySlot, state: "active" });
+  // Three claims out of five: the other two positions stay empty, and the two
+  // unclaimed cards go to the overflow browser rather than into the holes.
+  const partial = splitByLayout([row(1, 0), row(2, 4), row(3, 2), row(4, null), row(5, null)]);
+  assert.deepEqual(partial.visible.map((r) => r.displaySlot), [0, 2, 4]);
+  assert.deepEqual(partial.overflow.map((r) => r.id), [4, 5]);
+});
+
+check("unassigned accounts stay out of the orbit until the user assigns them", () => {
+  const row = (id) => ({ id, displaySlot: null, state: "active" });
+  const empty = splitByLayout([row(1), row(2), row(3), row(4), row(5), row(6)]);
+  assert.deepEqual(empty.visible, []);
+  assert.deepEqual(empty.overflow.map((r) => r.id), [1, 2, 3, 4, 5, 6]);
+});
+
+check("two claims on one position keep the first, not both", () => {
+  const row = (id, displaySlot) => ({ id, displaySlot, state: "active" });
+  const clashed = splitByLayout([row(1, 1), row(2, 1)]);
+  assert.deepEqual(clashed.visible.map((r) => r.id), [1]);
+  assert.deepEqual(clashed.overflow.map((r) => r.id), [2]);
+});
+
+check("the slot map only authorises writes that can land", () => {
+  const out = normalizeSlotMap([
+    { subaccountId: 1, slot: 0 },
+    // Synthetic: a Verse with no `verse_sub_accounts` row to write on. It used
+    // to be written anyway, match nothing, and leave the position empty.
+    { subaccountId: -228, slot: 1 },
+    { subaccountId: 9, slot: 9 },      // out of range
+    { subaccountId: 3, slot: 2 },
+    { subaccountId: 3, slot: 4 },      // one card, two positions
+    { subaccountId: 7, slot: 2 },      // one position, two cards
+    { subaccountId: "x", slot: 3 },
+  ]);
+  assert.deepEqual(out, [{ subaccountId: 1, slot: 0 }, { subaccountId: 3, slot: 2 }]);
+});
+
+check("an all-empty layout is a legal save, not a no-op", () => {
+  // The user emptying every position is degenerate but it is still their
+  // answer; the endpoint has to accept it rather than silently keep the old one.
+  assert.deepEqual(normalizeSlotMap([]), []);
+  assert.deepEqual(normalizeSlotMap(null), []);
+});
+
+check("slots are WRITTEN before anything is cleared", () => {
+  // There is no transaction across PostgREST calls. Clearing every slot and
+  // then writing them back one at a time means a failure in the middle leaves
+  // the account with NO layout — which happened live during this pass.
+  const source = readFileSync(resolve(HERE, "../roraArch/contracts/subaccountCockpit.js"), "utf8");
+  const body = source.slice(source.indexOf("export async function updateSlotOrder"));
+  const write = body.indexOf("display_slot: slot");
+  const clear = body.indexOf("display_slot: null");
+  assert.ok(write > -1 && clear > -1, "updateSlotOrder no longer writes or clears display_slot");
+  assert.ok(write < clear, "the clear runs before the writes; a partial failure will wipe the layout");
+  assert.ok(
+    body.includes('.not("id", "in"'),
+    "the clear does not exclude the rows just written, so it undoes them",
+  );
+});
+
+check("a synthetic cockpit row is never offered a slot it cannot hold", () => {
+  const overview = read("main/sections/OverviewSection.jsx");
+  // A membership-only Verse has no `verse_sub_accounts` row, so `display_slot`
+  // has nowhere to live. Offering it in the editor produced a save that matched
+  // nothing and a position that silently stayed empty.
+  assert.ok(
+    overview.includes("Number(row.id) > 0"),
+    "the slot editor still offers negative-id synthetic rows",
+  );
+  const cockpitSource = readFileSync(resolve(HERE, "../roraArch/contracts/subaccountCockpit.js"), "utf8");
+  assert.ok(
+    cockpitSource.includes("subaccountId <= 0"),
+    "updateSlotOrder still accepts a synthetic id and writes it into the void",
+  );
+});
+
+check("the editor cannot move a card by changing a different slot", () => {
+  const overview = read("main/sections/OverviewSection.jsx");
+  const updateDraft = overview.slice(
+    overview.indexOf("const updateSlotDraft"),
+    overview.indexOf("const saveSlotOrder"),
+  );
+  assert.ok(
+    !updateDraft.includes("next[i] = \"\""),
+    "choosing one slot still clears another slot implicitly",
+  );
+  assert.ok(
+    overview.includes("assignedElsewhere"),
+    "accounts already occupying another slot are not disabled in the editor",
+  );
+});
+
+check("orbit cards occlude connector lines and the count circle shares the core axis", () => {
+  const css = read("main/main.css");
+  const emptyCard = css.match(/\.main-orbit-card\.is-empty\s*\{([^}]*)\}/)?.[1] || "";
+  assert.match(emptyCard, /background:\s*#[0-9a-f]{6}/i);
+  assert.ok(!/background:\s*transparent/.test(emptyCard), "empty slot is still transparent");
+  assert.ok(css.includes("left: var(--main-orbit-core-x"), "the overflow circle does not use the core X axis");
+  assert.ok(css.includes("--main-orbit-overflow-gap: 24px"), "the core/circle gap is not explicit");
+  assert.ok(!css.includes(".main-orbit-card.is-offline { opacity:"), "offline cards expose connector lines through opacity");
 });
 
 // ── Declared surfaces ───────────────────────────────────────────────────────

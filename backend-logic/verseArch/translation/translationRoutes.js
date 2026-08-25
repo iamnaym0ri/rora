@@ -17,6 +17,7 @@
 import express from "express";
 
 import requireAuth from "../../middlewares/requireAuth.js";
+import { uploadVerseGeneration } from "../../middlewares/multer.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
 import { moderateVerseIdentityField } from "../../moderationArch/moderationHooks.js";
@@ -30,6 +31,9 @@ import { describeRepair } from "./core/presentationRepair.mjs";
 import { adapterFor, recipeIds } from "./core/registry.mjs";
 import { declareRoute } from "../configCore/routeCapabilityRegistry.js";
 import { discardVerse, DISCARD_ORIGIN } from "../lifecycle/verseLifecycleService.js";
+import * as verseResourceService from "../resources/verseResourceService.js";
+import { updateVerseAdminConfig } from "../verseService.js";
+import { callHandler } from "./core/requestBridge.mjs";
 
 export const VERSE_GENERATE_PATH = "/generate";
 
@@ -101,6 +105,73 @@ function rateLimit(prefix, windowSec, limit) {
 
 function fail(res, status, code, error, extra = {}) {
   return res.status(status).json({ ok: false, code, error, ...extra });
+}
+
+function normalizeImagePosition(value) {
+  const match = String(value || "").trim().match(
+    /^(\d{1,3}(?:\.\d+)?)%\s+(\d{1,3}(?:\.\d+)?)%$/,
+  );
+  if (!match) return "50.0% 50.0%";
+  const clamp = (entry) => Math.max(0, Math.min(100, Number(entry))).toFixed(1);
+  return `${clamp(match[1])}% ${clamp(match[2])}%`;
+}
+
+async function applyCreationVisuals({ actor, verseId, files, body }) {
+  const heroFile = files?.heroImage?.[0] || null;
+  const backgroundFile = files?.backgroundImage?.[0] || null;
+  if (!heroFile && !backgroundFile) return { ok: true, applied: false };
+
+  const verse = await verseModel.fetchVerseById(verseId);
+  if (!verse) return { ok: false, error: "The new Verse could not be prepared for its images." };
+  const showcase = {
+    ...(verse.builder_config?.showcase && typeof verse.builder_config.showcase === "object"
+      ? verse.builder_config.showcase
+      : {}),
+  };
+
+  for (const [kind, file] of [["hero", heroFile], ["background", backgroundFile]]) {
+    if (!file) continue;
+    const created = await verseResourceService.createResource(
+      { verseId, userId: actor.id },
+      {
+        resource_type: "image",
+        title: kind === "hero" ? "Verse hero image" : "Verse background image",
+        visibility: "public",
+        metadata: { authority: "verse_creation_visual", visualSlot: kind },
+      },
+      file,
+    );
+    const publicUrl = created?.resource?.storage?.publicUrl;
+    if (!created?.ok || !publicUrl) {
+      return { ok: false, error: `The ${kind} image could not be stored.` };
+    }
+    if (kind === "hero") {
+      showcase.heroImageUrl = publicUrl;
+      showcase.heroImagePosition = normalizeImagePosition(body?.heroImagePosition);
+    } else {
+      showcase.backgroundImageUrl = publicUrl;
+      showcase.backgroundImagePosition = normalizeImagePosition(body?.backgroundImagePosition);
+    }
+  }
+
+  const patched = await callHandler(updateVerseAdminConfig, {
+    user: actor,
+    params: { id: String(verseId) },
+    body: { builder_config: { showcase } },
+  });
+  if (patched.status < 200 || patched.status >= 300) {
+    return { ok: false, error: patched.body?.error || "The Verse images could not be applied." };
+  }
+  return {
+    ok: true,
+    applied: true,
+    showcase: {
+      heroImageUrl: showcase.heroImageUrl || null,
+      backgroundImageUrl: showcase.backgroundImageUrl || null,
+      heroImagePosition: showcase.heroImagePosition || null,
+      backgroundImagePosition: showcase.backgroundImagePosition || null,
+    },
+  };
 }
 
 /**
@@ -186,6 +257,10 @@ router.post(
   VERSE_GENERATE_PATH,
   requireAuth,
   rateLimit("vgen", GENERATE_WINDOW_SECONDS, GENERATE_LIMIT_PER_WINDOW),
+  uploadVerseGeneration.fields([
+    { name: "heroImage", maxCount: 1 },
+    { name: "backgroundImage", maxCount: 1 },
+  ]),
   async (req, res) => {
     const actor = req.user;
     if (!actor?.id) {
@@ -361,6 +436,34 @@ router.post(
         );
       }
 
+      const visuals = await applyCreationVisuals({
+        actor,
+        verseId: resolved.verseId,
+        files: req.files,
+        body: req.body,
+      });
+      if (!visuals.ok) {
+        const discarded = await discardVerse({
+          verseId: resolved.verseId,
+          actorUserId: actor.id,
+          origin: DISCARD_ORIGIN.GENERATION_FAILURE,
+          detail: "creation visual application failed",
+        });
+        logger.error(
+          {
+            userId: actor.id,
+            verseId: resolved.verseId,
+            discarded: discarded.ok === true,
+            where: "translation.visuals",
+          },
+          "Verse generation visual application failed",
+        );
+        return fail(res, 502, GENERATE_ERROR.APPLY_FAILED, visuals.error, {
+          verseId: resolved.verseId,
+          discarded: discarded.ok === true,
+        });
+      }
+
       logger.info(
         {
           userId: actor.id,
@@ -396,6 +499,7 @@ router.post(
         // readable, say so in one plain line and let the owner change it in
         // Design Studio.
         adjustments: (resolved.summary?.presentation?.repairs || []).map(describeRepair),
+        visuals: visuals.showcase || null,
       });
     } catch (error) {
       logger.error(

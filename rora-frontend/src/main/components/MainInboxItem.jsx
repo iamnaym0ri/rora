@@ -1,12 +1,19 @@
 import {
+  AtSign,
   Bell,
   Check,
+  DoorClosed,
+  DoorOpen,
   Heart,
   LibraryBig,
+  Megaphone,
   MessageCircle,
+  Send,
+  ShieldAlert,
   UserRoundCheck,
   UserRoundPlus,
   UserRoundX,
+  UsersRound,
   X,
 } from "lucide-react";
 import {
@@ -15,6 +22,7 @@ import {
   normalizeInboxActionPayload,
   getInboxActorInitial,
   getInboxActorName,
+  getInboxEventActions,
   getInboxEventMeta,
   isActionableStatus,
   isUnreadLikeStatus,
@@ -22,14 +30,21 @@ import {
 import { formatInboxRelativeTime } from "../inbox/inboxTime.js";
 
 const ICON_MAP = {
+  AtSign,
   Bell,
   Check,
+  DoorClosed,
+  DoorOpen,
   Heart,
   LibraryBig,
+  Megaphone,
   MessageCircle,
+  Send,
+  ShieldAlert,
   UserRoundCheck,
   UserRoundPlus,
   UserRoundX,
+  UsersRound,
 };
 
 export default function MainInboxItem({
@@ -46,7 +61,11 @@ export default function MainInboxItem({
   const meta = getInboxEventMeta(event?.event_type);
   const Icon = ICON_MAP[meta.icon] || Bell;
   const unread = isUnreadLikeStatus(event?.status);
-  const actionable = isActionableStatus(event?.status) && meta.actionable;
+  // The action list comes from the registry, so a Verse invite offers
+  // Accept/Decline and a join request offers Approve/Decline. Every actionable
+  // row used to render the same hardcoded Accept/Reject.
+  const eventActions = getInboxEventActions(event?.event_type);
+  const actionable = isActionableStatus(event?.status) && meta.actionable && eventActions.length > 0;
   const messageText = String(event?.message || "").trim();
   const resolvedText = String(event?.resolved_message || "").trim();
   const showResolved = resolvedText && resolvedText !== messageText;
@@ -58,7 +77,9 @@ export default function MainInboxItem({
   const actorInitial = getInboxActorInitial(event);
   const avatar = String(event?.actor_pfp || "").trim();
   const actionPayload = normalizeInboxActionPayload(event?.action_payload) || {};
-  const isVerseInvite = String(event?.event_type || "").trim().toLowerCase() === "verse_invite_received";
+  const eventType = String(event?.event_type || "").trim().toLowerCase();
+  const isVerseInvite = eventType === "verse_invite_received";
+  const isJoinRequest = eventType === "verse_join_requested";
   const inviteVerseName = String(actionPayload?.verseName || actionPayload?.verse_name || "").trim();
   const inviteTagline = String(actionPayload?.verseTagline || actionPayload?.verse_tagline || "").trim();
   const inviteExpiresAt = String(actionPayload?.expiresAt || actionPayload?.expires_at || "").trim();
@@ -117,6 +138,15 @@ export default function MainInboxItem({
             {inviteExpiresAt ? <em>Expires {new Date(inviteExpiresAt).toLocaleDateString()}</em> : null}
           </div>
         ) : null}
+        {isJoinRequest ? (
+          <div className="main-inbox-verseInvite">
+            <strong>{inviteVerseName || "Join request"}</strong>
+            <span>
+              {String(actionPayload?.requestMessage || "").trim()
+                || "Approving sends them an invitation they can accept."}
+            </span>
+          </div>
+        ) : null}
         {bodyPreview ? <p className="main-inbox-row-preview">{bodyPreview}</p> : null}
 
         <div className="main-inbox-row-meta">
@@ -128,32 +158,22 @@ export default function MainInboxItem({
 
         {!selectMode ? (
           <div className="main-inbox-row-actions">
-            {actionable ? (
-              <>
-                <button
-                  type="button"
-                  className="main-inline-btn"
-                  disabled={pending}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onAction?.(event, "accept");
-                  }}
-                >
-                  {pending ? "..." : "Accept"}
-                </button>
-                <button
-                  type="button"
-                  className="main-inline-btn is-danger"
-                  disabled={pending}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onAction?.(event, "reject");
-                  }}
-                >
-                  {pending ? "..." : "Reject"}
-                </button>
-              </>
-            ) : null}
+            {actionable
+              ? eventActions.map(({ action, label, danger }) => (
+                  <button
+                    key={action}
+                    type="button"
+                    className={`main-inline-btn${danger ? " is-danger" : ""}`}
+                    disabled={pending}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onAction?.(event, action);
+                    }}
+                  >
+                    {pending ? "..." : label}
+                  </button>
+                ))
+              : null}
 
             {unread && !actionable ? (
               <button

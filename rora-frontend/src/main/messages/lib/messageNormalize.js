@@ -3,6 +3,35 @@ import { isComingSoonVerse } from "../../utils/verseAvailability.js";
 import { normalizeVersePriorityKey, sortRowsByMainPriority } from "../../utils/versePriority.js";
 import { getSafeNavigationTarget } from "../../utils/safeNavigation.js";
 
+const LOOK_INTO_RECIPE_FONT_CLASSES = Object.freeze({
+  channel_hub: "verse-font-channel-hub",
+  reader: "verse-font-reader",
+  showcase_wall: "verse-font-showcase",
+  showcase: "verse-font-showcase",
+});
+
+export function isAestheticLookIntoVerse(row = {}) {
+  if (row?.isPredefined === false) return false;
+  const identity = String(row?.verseKey || row?.templateKey || row?.verseName || "")
+    .trim()
+    .toLowerCase();
+  return identity === "aesthetic"
+    || identity === "aesthetics"
+    || identity === "aesthetic_club"
+    || identity === "aesthetic verse";
+}
+
+export function lookIntoVerseFontClass(row = {}, fallback = "") {
+  const recipeKey = String(row?.recipeKey || row?.communicationModel?.recipeKey || "")
+    .trim()
+    .toLowerCase();
+  if (row?.isPredefined === false && LOOK_INTO_RECIPE_FONT_CLASSES[recipeKey]) {
+    return LOOK_INTO_RECIPE_FONT_CLASSES[recipeKey];
+  }
+  if (isAestheticLookIntoVerse(row)) return "verse-font-aesthetics main-aesthetic-verse-label";
+  return String(row?.fontClass || fallback || "verse-font-default").trim();
+}
+
 export function isImageUrl(url) {
   const value = String(url || "").toLowerCase();
   return /\.(png|jpe?g|webp|gif|bmp|svg)(\?|$)/.test(value);
@@ -117,7 +146,16 @@ export function normalizeAttachmentRows(value) {
       const type = item.type || item.mime || item.mimetype || item.mediaType || item.media_type || item.fileType || item.file_type || "";
       const name = item.name || item.fileName || item.file_name || item.originalName || item.original_name || (url ? attachmentNameFromUrl(url) : `attachment-${idx + 1}`);
 
-      return { url, type, name, size: item.size || null };
+      return {
+        url,
+        type,
+        name,
+        size: item.size || item.sizeBytes || null,
+        id: item.id || item.attachmentId || null,
+        attachmentId: item.attachmentId || item.id || null,
+        mediaClass: item.mediaClass || null,
+        access: item.access || null,
+      };
     })
     .filter(Boolean);
 }
@@ -273,7 +311,13 @@ export function buildLookIntoRows(summaries = [], metaMap = {}, priority = {}) {
       surfaceKind: communicationModel?.medium || "direct_message",
       verseName: summary?.verseName || verseMeta?.displayName || verseKey,
       accentColor: summary?.accentColor || verseMeta?.accentColor || "#8ea0b9",
-      fontClass: summary?.fontClass || verseMeta?.fontClass || "",
+      fontClass: lookIntoVerseFontClass({
+        ...summary,
+        verseKey,
+        isPredefined,
+        recipeKey: summary?.recipeKey || communicationModel?.recipeKey || null,
+      }, verseMeta?.fontClass),
+      nativeFontFamily: String(summary?.nativeFontFamily || "").trim() || null,
       iconUrl: summary?.iconUrl || verseMeta?.iconUrl || null,
       capabilities: {
         canReply: baseCaps.canReply !== false,

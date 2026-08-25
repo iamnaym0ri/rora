@@ -32,7 +32,10 @@ export function normalizeChannelConversation(rows = []) {
     ...channelSender(row),
     text: String(row?.content || ""),
     attachments: normalizeAttachmentRows([
-      ...(Array.isArray(row?.attachments) ? row.attachments : []),
+      ...(Array.isArray(row?.attachments) ? row.attachments.map((attachment) => ({
+        ...attachment,
+        attachmentId: attachment?.attachmentId || attachment?.id || null,
+      })) : []),
       ...(row?.media_url ? [{ url: row.media_url, type: row.media_type || "file" }] : []),
     ]),
     replyToMessageId: row?.reply_to_message_id || null,
@@ -171,4 +174,3 @@ export async function markNativeLookIntoRead(client, target) {
     {},
   );
 }
-

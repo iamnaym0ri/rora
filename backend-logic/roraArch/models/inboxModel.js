@@ -1,30 +1,26 @@
 import { supabase } from "../../shared/db.js";
+import { bucketForEvent, isKnownEventType } from "../contracts/inboxEventVocabulary.js";
 
 // ─── Bucket Classification ─────────────────────────────────
-
-const EVENT_BUCKET_MAP = {
-  friend_request_received: "requests",
-  friend_request_accepted: "social",
-  friend_request_rejected: "social",
-  friend_removed: "social",
-  post_liked: "content",
-  tweet_liked: "content",
-  post_commented: "content",
-  tweet_replied: "content",
-  mention: "mentions",
-  platform_notice: "platform",
-  content_shared: "social",
-};
+// The bucket map used to live here as a literal that omitted every self-Verse
+// event, so a `verse_post_liked` row would have filed under "social" and never
+// appeared in the Content tab. It now derives from the shared vocabulary.
 
 const EVENT_GROUP_BUILDERS = {
   post_liked: (e) => `like_${e.targetId || e.target_id}`,
   tweet_liked: (e) => `like_${e.targetId || e.target_id}`,
   post_commented: (e) => `comment_${e.parentId || e.parent_id || e.targetId || e.target_id}`,
   tweet_replied: (e) => `comment_${e.parentId || e.parent_id || e.targetId || e.target_id}`,
+  // Self-Verse engagement groups per Verse post, so twelve likes on one Verse
+  // collapse into one row the way twelve likes on one post used to.
+  verse_post_liked: (e) => `verse_like_${e.targetId || e.target_id}`,
+  verse_post_commented: (e) => `verse_comment_${e.parentId || e.parent_id || e.targetId || e.target_id}`,
+  verse_post_reply: (e) => `verse_comment_${e.parentId || e.parent_id || e.targetId || e.target_id}`,
+  verse_member_joined: (e) => `verse_join_${e.parentId || e.parent_id || e.targetId || e.target_id}`,
 };
 
 export function classifyBucket(eventType) {
-  return EVENT_BUCKET_MAP[eventType] || "social";
+  return bucketForEvent(eventType);
 }
 
 export function buildGroupKey(eventType, params) {
@@ -55,6 +51,16 @@ export async function createInboxEvent({
   focusTarget = {},
   sourceDomain = "main",
 }) {
+  // Fail loudly and locally on an unknown type. Without this the insert
+  // reaches the DB, trips the event_type CHECK, and the 23514 disappears into
+  // whatever `.catch()` the fire-and-forget call site used — which is exactly
+  // how `verse_invite_received` shipped broken and went unnoticed.
+  if (!isKnownEventType(eventType)) {
+    throw new Error(
+      `Unknown inbox event type '${eventType}'. Add it to inboxEventVocabulary.js and to the inbox_events_valid_event_type CHECK.`
+    );
+  }
+
   // Dedupe check
   if (idempotencyKey) {
     const { data: existing } = await supabase

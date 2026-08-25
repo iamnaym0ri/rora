@@ -41,7 +41,27 @@
  * and it should learn one vocabulary, not two.
  */
 
-export const MEMBERSHIP_PAYLOAD_VERSION = 1;
+/*
+ * ── Version 2 ───────────────────────────────────────────────────────────────
+ *
+ * Two things the Overview asked for that v1 could not answer.
+ *
+ * 1. EVERY CARD SAYS THE SAME THINGS. The five orbit cards each showed whatever
+ *    their recipe happened to declare, so one card carried follower counts, the
+ *    next carried nothing at all, and no two were comparable at a glance. A card
+ *    now always carries the same six things — who you are there (avatar, name,
+ *    handle), how many members the Verse has, how much CONTENT it holds, and its
+ *    own picture. `contentKey` below is what makes the third of those possible:
+ *    every recipe names one countable thing as its content, so "Works 3" and
+ *    "Posts 2.9K" are the same field with the recipe's own word for it.
+ *
+ * 2. THE WIDGET AND THE SUBACCOUNT ARE ONE THING. They used to be two stacked
+ *    panels — a membership widget over a profile surface that tried to re-render
+ *    the Verse's native look inside a 380px column. The subaccount is now DATA
+ *    on the one widget, and the widget carries `details`: the extra fields worth
+ *    knowing, gated on whether you own the Verse or merely belong to it.
+ */
+export const MEMBERSHIP_PAYLOAD_VERSION = 2;
 
 /** Roles the payload gates on. `verse_memberships.role` is a DB-closed set. */
 export const VIEWER_ROLE = Object.freeze({
@@ -106,17 +126,39 @@ export const ATTENTION = Object.freeze({
  *
  * `factKeys` names counters the service knows how to read; the projector is
  * data, not code, so a new recipe is one entry rather than a branch in the
- * service. `subaccountFacet` says whether the viewer's subaccount profile is
- * worth showing at all: a Channel Hub member has a real display identity that
- * others see in chat, while a Reader subscriber's "profile" is an artifact of
- * the plumbing and showing it is noise.
+ * service. `subaccountFacet` says whether the viewer's subaccount profile is a
+ * PUBLIC FACE in that Verse: a Channel Hub member has a display identity others
+ * see in chat, while a Reader subscriber's "profile" is an artifact of the
+ * plumbing. It no longer decides whether the facet is BUILT — the card always
+ * shows who you are there — only how the widget labels it.
+ *
+ * `contentKey` / `contentLabel` are the recipe's own word for the one thing it
+ * accumulates. Every recipe names one, because every card shows one: an archive
+ * says "Works", a wall says "Works", a room network says "Channels", a feed says
+ * "Posts". Without a declared answer here the card had to guess, and mostly
+ * showed nothing.
+ *
+ * `identityMetricKeys` is a separate capability declaration. Verse facts and
+ * subaccount metrics are not interchangeable: a Channel Hub may contain seven
+ * channels while its member identity has no Posts or Boards scoreboard. An
+ * empty list means the widget renders the identity itself and no inherited
+ * social counters.
+ *
+ * `ownerSignalKeys` does the same job for role-gated operational details.
+ * Membership growth and reports are Verse-wide concepts; newly-added content
+ * exists only for recipes backed by the post/work counter, while pending
+ * channel access belongs to Channel Hub alone.
  */
 const RECIPE_PROFILES = Object.freeze({
   channel_hub: Object.freeze({
     recipeKey: "channel_hub",
     label: "Room Network",
     factKeys: Object.freeze(["rooms", "channels", "members"]),
+    contentKey: "channels",
+    contentLabel: "Channels",
     subaccountFacet: true,
+    identityMetricKeys: Object.freeze([]),
+    ownerSignalKeys: Object.freeze(["new-members", "reports-open", "access-pending"]),
     unreadKind: "messages",
     surfaces: Object.freeze({ profile: true, feed: false, activity: true }),
   }),
@@ -124,7 +166,11 @@ const RECIPE_PROFILES = Object.freeze({
     recipeKey: "hearth",
     label: "Hearth",
     factKeys: Object.freeze(["members", "drops"]),
+    contentKey: "drops",
+    contentLabel: "Drops",
     subaccountFacet: true,
+    identityMetricKeys: Object.freeze([]),
+    ownerSignalKeys: Object.freeze(["new-members", "new-content", "reports-open"]),
     unreadKind: "activity",
     surfaces: Object.freeze({ profile: true, feed: true, activity: true }),
   }),
@@ -132,7 +178,11 @@ const RECIPE_PROFILES = Object.freeze({
     recipeKey: "open_hours",
     label: "Open Hours",
     factKeys: Object.freeze(["members", "next_ritual"]),
+    contentKey: "posts",
+    contentLabel: "Posts",
     subaccountFacet: true,
+    identityMetricKeys: Object.freeze(["posts"]),
+    ownerSignalKeys: Object.freeze(["new-members", "new-content", "reports-open"]),
     unreadKind: "activity",
     surfaces: Object.freeze({ profile: true, feed: true, activity: true }),
   }),
@@ -140,10 +190,12 @@ const RECIPE_PROFILES = Object.freeze({
     recipeKey: "reader",
     label: "Reader",
     factKeys: Object.freeze(["works", "topics"]),
-    // A Reader subscriber has no public face in the archive. Showing an empty
-    // profile facet would fill the card with the absence of a thing that was
-    // never asked for.
+    contentKey: "works",
+    contentLabel: "Works",
+    // A Reader subscriber has no public face in the archive.
     subaccountFacet: false,
+    identityMetricKeys: Object.freeze([]),
+    ownerSignalKeys: Object.freeze(["new-members", "new-content", "reports-open"]),
     unreadKind: "activity",
     surfaces: Object.freeze({ profile: false, feed: true, activity: true }),
   }),
@@ -151,7 +203,11 @@ const RECIPE_PROFILES = Object.freeze({
     recipeKey: "showcase_wall",
     label: "Showcase Wall",
     factKeys: Object.freeze(["works", "series"]),
+    contentKey: "works",
+    contentLabel: "Works",
     subaccountFacet: false,
+    identityMetricKeys: Object.freeze([]),
+    ownerSignalKeys: Object.freeze(["new-members", "new-content", "reports-open"]),
     unreadKind: "activity",
     surfaces: Object.freeze({ profile: false, feed: true, activity: true }),
   }),
@@ -159,7 +215,11 @@ const RECIPE_PROFILES = Object.freeze({
     recipeKey: "collection_atlas",
     label: "Collection Atlas",
     factKeys: Object.freeze(["entries", "sections"]),
+    contentKey: "entries",
+    contentLabel: "Entries",
     subaccountFacet: false,
+    identityMetricKeys: Object.freeze([]),
+    ownerSignalKeys: Object.freeze(["new-members", "new-content", "reports-open"]),
     unreadKind: "activity",
     surfaces: Object.freeze({ profile: false, feed: true, activity: true }),
   }),
@@ -167,7 +227,11 @@ const RECIPE_PROFILES = Object.freeze({
     recipeKey: "discovery_loop",
     label: "Discovery Loop",
     factKeys: Object.freeze(["posts", "members"]),
+    contentKey: "posts",
+    contentLabel: "Posts",
     subaccountFacet: true,
+    identityMetricKeys: Object.freeze(["posts"]),
+    ownerSignalKeys: Object.freeze(["new-members", "new-content", "reports-open"]),
     unreadKind: "activity",
     surfaces: Object.freeze({ profile: true, feed: true, activity: true }),
   }),
@@ -187,7 +251,16 @@ const GENERIC_PROFILE = Object.freeze({
   recipeKey: "*",
   label: "Verse",
   factKeys: Object.freeze(["members"]),
+  // The four founder Verses land here — they have no compiled recipe at all —
+  // and a founder Verse is a feed. Measured live: the Aesthetics Verse holds
+  // 2,916 posts and its card said nothing about any of them.
+  contentKey: "posts",
+  contentLabel: "Posts",
   subaccountFacet: true,
+  // Unknown self-recipes inherit no social scoreboard. A future recipe opts
+  // into a metric explicitly when that concept genuinely exists in its model.
+  identityMetricKeys: Object.freeze([]),
+  ownerSignalKeys: Object.freeze(["new-members", "reports-open"]),
   unreadKind: "activity",
   // Generous on purpose. An unknown recipe showing one panel too many is a
   // smaller wrong than one showing too few — and the OLD failure was the
@@ -282,6 +355,62 @@ export function resolveAttention({ role, counts = {} } = {}) {
   return rows;
 }
 
+// ── Details ─────────────────────────────────────────────────────────────────
+
+/**
+ * The extra fields the fused widget shows below the headline numbers.
+ *
+ * A CLOSED VOCABULARY, like `controls`, and for the same reason: this is the
+ * block that will attract "just one more number" forever. Each entry declares
+ * the minimum role that may see it, which is what makes the owner half of the
+ * widget owner-only without a branch at the render site.
+ *
+ * The owner rows are the Insights answers the Overview can give HONESTLY from
+ * outside the Verse — a count and a date, both read straight from the tables
+ * the poll already touches. The Command Panel's Insights page reads the
+ * telemetry rollups instead, and those are Verse-scoped, owner-gated and
+ * (measured) empty on this deployment; re-plumbing them through Main to show
+ * "not measured" five ways is worse than counting the rows.
+ *
+ * Order here is render order.
+ */
+export const DETAIL = Object.freeze({
+  // Everyone: what the Verse is, and what you are in it.
+  YOUR_ROLE:      Object.freeze({ key: "your-role",      label: "Your role",      minRole: "member" }),
+  VISIBILITY:     Object.freeze({ key: "visibility",     label: "Visibility",     minRole: "member" }),
+  RUN_BY:         Object.freeze({ key: "run-by",         label: "Run by",         minRole: "member" }),
+  JOINED:         Object.freeze({ key: "joined",         label: "You joined",     minRole: "member" }),
+  // Owners: the running of the place.
+  NEW_MEMBERS:    Object.freeze({ key: "new-members",    label: "Joined this week",   minRole: "owner" }),
+  NEW_CONTENT:    Object.freeze({ key: "new-content",    label: "Added this week",    minRole: "owner" }),
+  REPORTS_OPEN:   Object.freeze({ key: "reports-open",   label: "Open reports",       minRole: "owner" }),
+  ACCESS_PENDING: Object.freeze({ key: "access-pending", label: "Waiting to join",    minRole: "owner" }),
+});
+
+export const DETAIL_KEYS = Object.freeze(Object.values(DETAIL).map((d) => d.key));
+
+/**
+ * Which detail rows this viewer sees, in declaration order.
+ *
+ * SAME HONESTY RULE AS `facts`, with one deliberate difference. A detail is
+ * dropped when it was not measured (`null`/`undefined`/empty string) and KEPT
+ * when it was measured as zero — "Open reports 0" is a useful sentence for
+ * someone running a Verse, where a zero ATTENTION row was only furniture,
+ * because attention exists to pull you somewhere and there is nowhere to go.
+ */
+export function resolveDetails({ role, values = {} } = {}) {
+  const rows = [];
+  for (const entry of Object.values(DETAIL)) {
+    if (!roleAtLeast(role, entry.minRole)) continue;
+    const raw = values[entry.key];
+    if (raw == null) continue;
+    if (typeof raw === "string" && !raw.trim()) continue;
+    if (typeof raw === "number" && !Number.isFinite(raw)) continue;
+    rows.push({ key: entry.key, label: entry.label, value: raw });
+  }
+  return rows;
+}
+
 /**
  * A payload with nothing in it but the truth that it could not be built.
  *
@@ -300,6 +429,7 @@ export function unavailablePayload({ verseId, reason = "unavailable" }) {
     viewer: null,
     activity: null,
     facts: [],
+    details: [],
     attention: [],
     controls: [],
   };

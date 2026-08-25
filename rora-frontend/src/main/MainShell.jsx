@@ -35,7 +35,7 @@ import {
 import { useMain } from "./useMain.js";
 import { sortRowsByMainPriority } from "./utils/versePriority.js";
 import { isComingSoonVerse } from "./utils/verseAvailability.js";
-import { buildVersePreviewPath } from "./utils/versePreviewRoute.js";
+import { buildVersePreviewPath, resolveVersePreviewReturn } from "./utils/versePreviewRoute.js";
 import { resolveVerseEntryPath } from "./utils/verseEntryPath.js";
 import { SELF_VERSE_TEMPLATE_KEY } from "./utils/verseInstanceRef.js";
 import { MAIN_TABLET_MEDIA_QUERY } from "./utils/tabletMedia.js";
@@ -47,6 +47,7 @@ import { MainSupportProvider } from "./support/MainSupportContext.jsx";
 import useBodyScrollLock from "./mobile/useBodyScrollLock.js";
 import useKeyboardInset from "./mobile/useKeyboardInset.js";
 import useMobileViewport from "./mobile/useMobileViewport.js";
+import useMessagesUnread from "./messages/useMessagesUnread.js";
 import { MobileActionSheet, MobileBottomSheet, MobileOverlayStack } from "./mobile/MobileOverlayPrimitives.jsx";
 import "./main.css";
 
@@ -332,12 +333,16 @@ function MainShellInner({ customStageContent = null }) {
     });
   }, [clearSearchUi]);
 
-  const returnToVerseLibrary = useCallback(() => {
+  const returnFromVersePreview = useCallback(() => {
     clearSearchUi();
     setQuickAccessDropdownOpen(false);
     setVerseSettingsOpen(false);
-    navigate("/main/verses", { state: { openVerseLibrary: true } });
-  }, [clearSearchUi, navigate, setVerseSettingsOpen]);
+    const destination = resolveVersePreviewReturn(location.state);
+    navigate(destination.to, {
+      replace: destination.replace,
+      state: destination.state,
+    });
+  }, [clearSearchUi, location.state, navigate, setVerseSettingsOpen]);
 
   const {
     events: inboxEvents,
@@ -358,6 +363,10 @@ function MainShellInner({ customStageContent = null }) {
     actOnEvent: actOnInboxEvent,
   } = useMainInbox({ open: inboxOpen });
 
+  // DM + Look Into unread, for the Messages dock badge. Separate from the
+  // inbox count on purpose: messages are a conversation, not a notification.
+  const { total: messagesUnreadCount } = useMessagesUnread({ enabled: !!user });
+
   const shellMeta = useMemo(
     () => SECTION_SHELL_META[activeSection] || SECTION_SHELL_META.feed,
     [activeSection]
@@ -366,6 +375,8 @@ function MainShellInner({ customStageContent = null }) {
   const isVerseBrowseChrome = activeSection === "verses" && verseBrowseMode;
   const isVersePreviewChrome = activeSection === "verses"
     && /^\/main\/[^/?#]+\/preview\/?$/i.test(String(location.pathname || ""));
+  const previewReturnsToProfile = isVersePreviewChrome
+    && location.state?.versePreviewOrigin?.kind === "profile";
   const topChromeSearchValue = isVerseBrowseChrome ? verseBrowseSearch : searchQuery;
   const setLiveUserSearchQuery = useCallback((value) => {
     const nextQuery = String(value || "");
@@ -596,8 +607,57 @@ function MainShellInner({ customStageContent = null }) {
       }
     }
 
+    // A Verse published to a profile — a "Verse post". Liking, commenting,
+    // replying to or being @mentioned on one lands on the OWNER's profile with
+    // the Verse card focused, and with the comments open when the event names
+    // a comment. Before this, every one of those events fell past the content
+    // branch (their target_type is "verse_post", not "post") and dumped the
+    // user on /main/feed.
+    if (route === "profile_verse" || surface === "profile_verse" || entityType === "verse_post") {
+      const ownerUserId = parseNumericId(
+        navTarget?.userId,
+        navTarget?.user_id,
+        focusTarget?.profileUserId
+      );
+      const verseId = parseTextId(navTarget?.verseId, focusTarget?.entityId, event?.target_id);
+      if (ownerUserId && verseId) {
+        const focusCommentId = parseTextId(focusTarget?.focusCommentId, navTarget?.commentId);
+        rememberFocus({
+          surface: "profile",
+          profileUserId: ownerUserId,
+          mode: "verse_post",
+          focusTarget: {
+            surface: "profile",
+            entityType: "verse_post",
+            entityId: verseId,
+            action: focusCommentId ? "scroll_to_comment" : "highlight",
+            view: parseTextId(focusTarget?.view, navTarget?.view) || undefined,
+            focusCommentId: focusCommentId || undefined,
+            focusParentCommentId: parseTextId(focusTarget?.focusParentCommentId) || undefined,
+          },
+        });
+        void openProfileForUser(ownerUserId);
+        return true;
+      }
+    }
+
+    // An approved join or a Verse the user already belongs to: go straight in.
+    if (route === "verse_enter" || (surface === "verse" && entityType === "verse")) {
+      const slug = String(navTarget?.slug || navTarget?.verseSlug || focusTarget?.slug || "").trim();
+      if (slug) {
+        const declaredSurface = String(
+          navTarget?.defaultSurface || focusTarget?.defaultSurface || ""
+        ).trim();
+        rememberFocus({ surface: "verse", verseId: navTarget?.verseId || null });
+        navigate(`/verse/${encodeURIComponent(slug)}/${declaredSurface || "feed"}`);
+        return true;
+      }
+    }
+
     if (route === "verse_preview" || surface === "preview") {
-      const slug = String(navTarget?.slug || navTarget?.verseSlug || navTarget?.params?.slug || "").trim();
+      const slug = String(
+        navTarget?.slug || navTarget?.verseSlug || navTarget?.params?.slug || focusTarget?.slug || ""
+      ).trim();
       if (slug) {
         rememberFocus({ surface: "verse_preview", verseId: navTarget?.verseId || navTarget?.params?.verseId || null });
         navigate(buildVersePreviewPath(slug));
@@ -1855,7 +1915,7 @@ function MainShellInner({ customStageContent = null }) {
               <button
                 type="button"
                 className="main-top-browse-toggle main-top-preview-exit-btn"
-                onClick={returnToVerseLibrary}
+                onClick={returnFromVersePreview}
                 aria-label="Exit Preview"
                 title="Exit Preview"
               >
@@ -1866,9 +1926,9 @@ function MainShellInner({ customStageContent = null }) {
               <button
                 type="button"
                 className="main-circle-btn main-top-preview-back-circle"
-                onClick={returnToVerseLibrary}
-                aria-label="Back to Verse Library"
-                title="Back to Verse Library"
+                onClick={returnFromVersePreview}
+                aria-label={previewReturnsToProfile ? "Back to Profile" : "Back to Verse Library"}
+                title={previewReturnsToProfile ? "Back to Profile" : "Back to Verse Library"}
               >
                 <ArrowLeft size={18} />
               </button>
@@ -1894,8 +1954,8 @@ function MainShellInner({ customStageContent = null }) {
                 <button
                   type="button"
                   className="main-mobile-icon-btn main-mobile-back-btn"
-                  aria-label="Back to Verse Library"
-                  onClick={returnToVerseLibrary}
+                  aria-label={previewReturnsToProfile ? "Back to Profile" : "Back to Verse Library"}
+                  onClick={returnFromVersePreview}
                 >
                   <ArrowLeft size={18} />
                 </button>
@@ -2771,6 +2831,11 @@ function MainShellInner({ customStageContent = null }) {
               ) : (
                 <item.Icon size={22} />
               )}
+              {item.key === "messages" && messagesUnreadCount > 0 ? (
+                <span className="main-dock-badge" aria-label={`${messagesUnreadCount} unread messages`}>
+                  {messagesUnreadCount > 99 ? "99+" : messagesUnreadCount}
+                </span>
+              ) : null}
             </button>
           ))}
         </div>

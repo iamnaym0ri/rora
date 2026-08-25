@@ -11,6 +11,7 @@
  * @property {string} verseKey                - Verse type key
  * @property {string} verseName               - Verse display name
  * @property {string} [fontClass]             - Verse font/style class
+ * @property {string} [nativeFontFamily]      - Instance-native display font stack
  * @property {string} [accentColor]           - Verse accent for widget styling
  * @property {string} [iconUrl]               - Verse icon URL
  * @property {number} subaccountId            - User's subaccount in this verse
@@ -101,6 +102,7 @@ export function buildLookIntoSummary({
   verseKey,
   verseName,
   fontClass,
+  nativeFontFamily,
   accentColor,
   iconUrl,
   subaccountId,
@@ -142,6 +144,7 @@ export function buildLookIntoSummary({
     verseKey,
     verseName,
     fontClass: fontClass || null,
+    nativeFontFamily: nativeFontFamily || null,
     accentColor: accentColor || null,
     iconUrl: iconUrl || null,
     subaccountId,

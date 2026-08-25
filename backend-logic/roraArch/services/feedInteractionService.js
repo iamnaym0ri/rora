@@ -15,6 +15,7 @@ import {
   emitPostUnliked,
   emitCommentCreated,
   emitContentShared,
+  emitVersePostShared,
 } from "./inboxService.js";
 import { findOrCreateDirectThread, addMessage } from "../models/messagingModel.js";
 import { moderateComment, filterComments } from "../../moderationArch/moderationHooks.js";
@@ -678,18 +679,39 @@ export async function shareContent(req, res) {
       }).catch((err) => logger.error({ err, context: "shareContent.profileVersePersist" }, "Profile Verse share tracking failed"));
     }
 
-    // Also deliver via inbox notification (fire-and-forget)
-    emitContentShared({
+    // Also deliver via inbox notification (fire-and-forget).
+    //
+    // Until 2026-08-25 every one of these raised a 23514 — `content_shared`
+    // was listed in one of two overlapping event_type CHECKs, and both had to
+    // pass — so no share has ever reached an inbox.
+    //
+    // A shared Verse post carries the Verse deep link so the recipient lands
+    // on the owner's profile card, not on a /post/ route that has no post.
+    const sharerIdentity = {
       sharerId: userId,
       sharerUsername: user.username,
       sharerPfp: user.pfp,
       sharerDisplayName: user.name || user.username,
       recipientId: numericFriendId,
-      contentId: String(contentId),
-      contentType,
-      contentPreview: contentPreview || null,
-      navTarget: navTarget || null,
-    }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
+    };
+    const shareEvent = profileVerseData
+      ? emitVersePostShared({
+          ...sharerIdentity,
+          verseId: profileVerseData.verse_id,
+          verseSlug: profileVerseData.slug,
+          verseName: profileVerseData.compiledName
+            || profileVerseData.builder_config?.name
+            || profileVerseData.slug,
+          ownerUserId: profileVerseData.owner_user_id,
+        })
+      : emitContentShared({
+          ...sharerIdentity,
+          contentId: String(contentId),
+          contentType,
+          contentPreview: contentPreview || null,
+          navTarget: navTarget || null,
+        });
+    shareEvent.catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
 
     return res.json({
       shared: true,

@@ -35,6 +35,7 @@ import * as savedContent from "./services/savedContentService.js";
 import * as friendsCorner from "./services/friendsCornerService.js";
 import * as feedInteraction from "./services/feedInteractionService.js";
 import * as profileVerseLibrary from "./services/profileVerseLibraryService.js";
+import * as verseJoinRequest from "./services/verseJoinRequestService.js";
 
 // V1 Main Content Domain
 import * as mainContent from "./services/mainContentService.js";
@@ -64,6 +65,7 @@ import { shareContentSchema } from "./schemas/shareContentSchema.js";
 import { externalShareSchema } from "./schemas/externalShareSchema.js";
 import { profileVerseCommentSchema } from "./schemas/profileVerseCommentSchema.js";
 import { profileVersePublicationSchema } from "./schemas/profileVersePublicationSchema.js";
+import { verseJoinRequestSchema } from "./schemas/verseJoinRequestSchema.js";
 import { createThreadSchema } from "./schemas/createThreadSchema.js";
 import { sendLookIntoMessageSchema } from "./schemas/sendLookIntoMessageSchema.js";
 import { replyVerseDmSchema } from "./schemas/replyVerseDmSchema.js";
@@ -124,7 +126,12 @@ import * as connectors from "./contracts/connectorContract.js";
 import { getAllVerseMetadata, getVerseMetadata, getBrowsableVerses, getBrowseStats, getAllBrowseStats, bumpCacheBuster } from "./contracts/verseMetadataRegistry.js";
 import { resolveVerseVisuals } from "../shared/storageUrl.js";
 import { getPanelsForVerse, getRegisteredVerseKeys } from "./contracts/statePanelRegistry.js";
-import { buildAggregatedProfile, getViewerRelation, isFieldVisible } from "./contracts/profilePrivacy.js";
+import {
+  buildAggregatedProfile,
+  getViewerRelation,
+  isFieldVisible,
+  projectProfileFriendIdsForViewer,
+} from "./contracts/profilePrivacy.js";
 import { resolveProfilePicture } from "./contracts/profileDefaults.js";
 import { validateSessionUser } from "./contracts/sessionGuard.js";
 import * as verseRootSettings from "./services/verseRootSettingsService.js";
@@ -268,6 +275,33 @@ function logOAuthCallbackEntry(provider) {
 
 const PROFILE_USER_SELECT = "id, username, name, is_backer, backer_badge_tier, backer_badge_granted_at, backer_badge_source";
 
+async function resolveProfileFriendProjection({ profileUserId, viewerUserId, profileFriendIds = [] }) {
+  const ownerId = Number(profileUserId);
+  const viewerId = Number(viewerUserId);
+  if (viewerId === ownerId) {
+    return projectProfileFriendIdsForViewer({
+      profileUserId: ownerId,
+      viewerUserId: viewerId,
+      profileFriendIds,
+      viewerFriendIds: profileFriendIds,
+    });
+  }
+  if (!Number.isInteger(viewerId) || viewerId <= 0) return [];
+
+  const { data: viewerFriendRows, error } = await supabase
+    .from("friends")
+    .select("friend_id")
+    .eq("user_id", viewerId);
+  if (error) throw error;
+
+  return projectProfileFriendIdsForViewer({
+    profileUserId: ownerId,
+    viewerUserId: viewerId,
+    profileFriendIds,
+    viewerFriendIds: (viewerFriendRows || []).map((row) => row.friend_id),
+  });
+}
+
 async function buildPublicProfilePayload(profileUserId, {
   contentLimit = 24,
   contentBefore = null,
@@ -307,6 +341,11 @@ async function buildPublicProfilePayload(profileUserId, {
   const friendIds = (friendRows || [])
     .map((row) => Number(row.friend_id))
     .filter((id) => Number.isFinite(id) && id > 0);
+  const projectedFriendIds = await resolveProfileFriendProjection({
+    profileUserId: numericProfileUserId,
+    viewerUserId: null,
+    profileFriendIds: friendIds,
+  });
   const viewerRelation = getViewerRelation(null, numericProfileUserId, friendIds);
   const { profile: effectiveProfile } = await withEffectiveActivityPrivacy(numericProfileUserId, profile || {});
   const effectivePrivacy = effectiveProfile.privacy_settings || {};
@@ -319,21 +358,21 @@ async function buildPublicProfilePayload(profileUserId, {
     .is("deactivated_at", null);
 
   let friendsForAggregation = [];
-  if (String(privacy.friend_list_visibility || "").trim().toLowerCase() === "public" && friendIds.length > 0) {
+  if (String(privacy.friend_list_visibility || "").trim().toLowerCase() === "public" && projectedFriendIds.length > 0) {
     const [{ data: friendUsers }, { data: friendProfiles }] = await Promise.all([
       supabase
         .from("rora")
         .select("id, username, name")
-        .in("id", friendIds),
+        .in("id", projectedFriendIds),
       supabase
         .from("user_profiles")
         .select("user_id, profile_picture")
-        .in("user_id", friendIds),
+        .in("user_id", projectedFriendIds),
     ]);
 
     const friendUserMap = Object.fromEntries((friendUsers || []).map((row) => [Number(row.id), row]));
     const friendPfpMap = Object.fromEntries((friendProfiles || []).map((row) => [Number(row.user_id), row.profile_picture || null]));
-    friendsForAggregation = friendIds.map((id) => ({
+    friendsForAggregation = projectedFriendIds.map((id) => ({
       friend_id: id,
       username: friendUserMap[id]?.username || "Unknown",
       display_name: friendUserMap[id]?.name || friendUserMap[id]?.username || "Unknown",
@@ -677,10 +716,19 @@ router.post("/profile/verses/:verseId/comments", requireAuth, rateLimit("profile
 router.post("/profile/verses/:verseId/like", requireAuth, rateLimit("profile-verse-like", 60, 60), profileVerseLibrary.toggleLike);
 router.patch("/profile/verses/:verseId/publication", requireAuth, rateLimit("profile-verse-publication", 60, 20), validate(profileVersePublicationSchema), profileVerseLibrary.updatePublication);
 
+// Request-to-join for invite-only self-Verses. The owner's decision runs
+// through /inbox/action (an actionable verse_join_requested event), so there
+// is no approve/decline route here — one decision path, one authority check.
+router.get("/verses/:verseId/join-request", requireAuth, verseJoinRequest.getMyJoinRequest);
+router.post("/verses/:verseId/join-request", requireAuth, rateLimit("verse-join-request", 3600, 10), validate(verseJoinRequestSchema), verseJoinRequest.createJoinRequest);
+router.delete("/verses/:verseId/join-request", requireAuth, rateLimit("verse-join-request-cancel", 60, 20), verseJoinRequest.cancelJoinRequest);
+router.get("/verses/:verseId/join-requests", requireAuth, verseJoinRequest.listJoinRequests);
+
 // ─── Messaging (Foundation) ──────────────────────────────────────────
 
 router.get("/messages/contacts", requireAuth, messaging.getContacts);
 router.get("/messages/threads", requireAuth, messaging.getThreads);
+router.get("/messages/unread-summary", requireAuth, messaging.getUnreadSummary);
 router.get("/messages/threads/:threadId", requireAuth, messaging.getThread);
 router.post("/messages/thread", requireAuth, validate(createThreadSchema), messaging.createThread);
 router.post("/messages/send", requireAuth, rateLimit("msg", 60, 30), uploadChat.array("attachments", 4), validate(sendMessageSchema), messaging.sendMessage);
@@ -852,6 +900,7 @@ router.get("/saved/check", requireAuth, savedContent.checkSaved);
 // ─── Friends Corner ─────────────────────────────────────────────────
 
 router.get("/friends-corner", requireAuth, friendsCorner.getFriendsCorner);
+router.get("/friends-corner/:friendId/verses", requireAuth, friendsCorner.getFriendVerses);
 router.get("/friends-corner/:friendId/posts", requireAuth, friendsCorner.getFriendPosts);
 router.post("/friends-corner/:friendId/seen", requireAuth, rateLimit("fcorner", 60, 30), friendsCorner.markFriendSeen);
 
@@ -1281,6 +1330,12 @@ router.get("/profile/resolve/:username", requireAuth, rateLimit("profile", 60, 1
       }
     }
 
+    const projectedFriendIds = await resolveProfileFriendProjection({
+      profileUserId,
+      viewerUserId,
+      profileFriendIds: friendIds,
+    });
+
     // Build full aggregated profile
     const [
       { count: verseCount },
@@ -1296,14 +1351,14 @@ router.get("/profile/resolve/:username", requireAuth, rateLimit("profile", 60, 1
 
     // Friend enrichment
     let friendsForAggregation = [];
-    if (friendIds.length > 0) {
+    if (projectedFriendIds.length > 0) {
       const [{ data: fu }, { data: fp }] = await Promise.all([
-        supabase.from("rora").select("id, username, name").in("id", friendIds),
-        supabase.from("user_profiles").select("user_id, profile_picture").in("user_id", friendIds),
+        supabase.from("rora").select("id, username, name").in("id", projectedFriendIds),
+        supabase.from("user_profiles").select("user_id, profile_picture").in("user_id", projectedFriendIds),
       ]);
       const friendUserMap = Object.fromEntries((fu || []).map((row) => [Number(row.id), row]));
       const friendPfpMap = Object.fromEntries((fp || []).map((row) => [Number(row.user_id), row.profile_picture || null]));
-      friendsForAggregation = friendIds.map((id) => ({
+      friendsForAggregation = projectedFriendIds.map((id) => ({
         friend_id: id,
         username: friendUserMap[id]?.username || "Unknown",
         display_name: friendUserMap[id]?.name || friendUserMap[id]?.username || "Unknown",
@@ -1402,6 +1457,11 @@ router.get("/profile/:userId", requireAuth, rateLimit("profile", 60, 10), async 
 
     const friendIds = (friendRows || []).map((f) => Number(f.friend_id)).filter((id) => Number.isFinite(id));
     const viewerRelation = getViewerRelation(viewerUserId, profileUserId, friendIds);
+    const projectedFriendIds = await resolveProfileFriendProjection({
+      profileUserId,
+      viewerUserId,
+      profileFriendIds: friendIds,
+    });
     const { profile: effectiveProfile } = await withEffectiveActivityPrivacy(profileUserId, profile || {});
     const effectivePrivacy = effectiveProfile.privacy_settings || {};
     const visible = (key) => isFieldVisible(key, viewerRelation, effectivePrivacy, { viewerUserId });
@@ -1421,7 +1481,7 @@ router.get("/profile/:userId", requireAuth, rateLimit("profile", 60, 10), async 
         .eq("user_id", profileUserId)
         .is("deactivated_at", null),
       presence.getPresence(profileUserId, viewerUserId),
-      presence.getPresenceBatch(friendIds, viewerUserId),
+      presence.getPresenceBatch(projectedFriendIds, viewerUserId),
       connectors.getRecentActivity(profileUserId, 10),
       supabase
         .from("verse_sub_accounts")
@@ -1439,16 +1499,16 @@ router.get("/profile/:userId", requireAuth, rateLimit("profile", 60, 10), async 
 
     let friendUsers = [];
     let friendProfiles = [];
-    if (friendIds.length > 0) {
+    if (projectedFriendIds.length > 0) {
       const [{ data: fu }, { data: fp }] = await Promise.all([
         supabase
           .from("rora")
           .select("id, username, name")
-          .in("id", friendIds),
+          .in("id", projectedFriendIds),
         supabase
           .from("user_profiles")
           .select("user_id, profile_picture")
-          .in("user_id", friendIds),
+          .in("user_id", projectedFriendIds),
       ]);
       friendUsers = fu || [];
       friendProfiles = fp || [];
@@ -1457,7 +1517,7 @@ router.get("/profile/:userId", requireAuth, rateLimit("profile", 60, 10), async 
     const friendUserMap = Object.fromEntries((friendUsers || []).map((row) => [Number(row.id), row]));
     const friendPfpMap = Object.fromEntries((friendProfiles || []).map((row) => [Number(row.user_id), row.profile_picture || null]));
 
-    const friendsForAggregation = friendIds.map((id) => ({
+    const friendsForAggregation = projectedFriendIds.map((id) => ({
       friend_id: id,
       username: friendUserMap[id]?.username || "Unknown",
       display_name: friendUserMap[id]?.name || friendUserMap[id]?.username || "Unknown",

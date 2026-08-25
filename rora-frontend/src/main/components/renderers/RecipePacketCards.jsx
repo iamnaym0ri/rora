@@ -14,6 +14,7 @@ import {
   Star,
 } from "lucide-react";
 import { formatShortDate } from "../../utils/verseVisuals.js";
+import { resolveMediaUrl } from "../../../blocks/features/showcase/showcaseMedia.js";
 
 function recipeContent(packet) {
   const value = packet?.payload?.extra?.recipeContent;
@@ -25,7 +26,7 @@ function mediaItems(packet) {
   const rows = Array.isArray(presented) ? presented : packet?.payload?.media;
   return (Array.isArray(rows) ? rows : [])
     .map((item) => ({
-      url: String(item?.url || item?.src || "").trim(),
+      url: resolveMediaUrl(String(item?.url || item?.src || "").trim()),
       kind: String(item?.kind || item?.type || "image").toLowerCase(),
     }))
     .filter((item) => item.url);
@@ -97,11 +98,11 @@ function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVerse }) 
   );
 }
 
-function RecipeCardShell({ packet, tone, children, ...actions }) {
+function RecipeCardShell({ packet, tone, children, showActions = true, ...actions }) {
   return (
     <article className={`main-recipe-card is-${tone}`}>
       {children}
-      <RecipeActions packet={packet} {...actions} />
+      {showActions ? <RecipeActions packet={packet} {...actions} /> : null}
     </article>
   );
 }
@@ -123,19 +124,20 @@ function MediaWell({ packet, className = "", onOpenOverlay, alt }) {
   );
 }
 
-export function ReaderWorkCard({ packet, onOpenAuthorProfile, ...actions }) {
+export function ReaderWorkCard({ packet, ...actions }) {
   const content = recipeContent(packet);
   const title = content.title || String(packet?.payload?.text || "").split("\n").find(Boolean) || "Untitled work";
   const excerpt = content.excerpt || packet?.payload?.text || "";
   const wordCount = String(excerpt).trim().split(/\s+/).filter(Boolean).length;
   const minutes = Math.max(1, Math.round(wordCount / 200));
   return (
-    <RecipeCardShell packet={packet} tone="reader" {...actions}>
-      <header className="main-recipe-card-head">
-        <RecipeAuthor packet={packet} onOpenAuthorProfile={onOpenAuthorProfile} />
-        <span className="main-recipe-kicker"><BookOpen size={12} /> {content.topic || "Reader"}</span>
-      </header>
-      <div className="main-reader-work-body">
+    <RecipeCardShell packet={packet} tone="reader" showActions={false} {...actions}>
+      <button type="button" className="main-reader-work-trigger" onClick={() => actions.onOpenOverlay?.(packet, 0)}>
+        <div className="main-reader-work-body">
+          <div className="main-reader-work-topline">
+            <span className="main-recipe-kicker"><BookOpen size={12} /> {content.topic || "Reader"}</span>
+            <span>{formatShortDate(packet?.meta?.createdAt)}</span>
+          </div>
         {content.featured ? <span className="main-recipe-feature"><Star size={11} fill="currentColor" /> Featured work</span> : null}
         <h4>{title}</h4>
         {excerpt ? <p>{excerpt}</p> : null}
@@ -144,24 +146,21 @@ export function ReaderWorkCard({ packet, onOpenAuthorProfile, ...actions }) {
           {content.resourceIds?.length ? <span><FileText size={11} /> {content.resourceIds.length} reference{content.resourceIds.length === 1 ? "" : "s"}</span> : null}
           {content.sourceLabel ? <span>{content.sourceLabel}</span> : null}
         </footer>
-      </div>
+        </div>
+      </button>
     </RecipeCardShell>
   );
 }
 
-export function ShowcaseWorkCard({ packet, onOpenAuthorProfile, onOpenOverlay, ...actions }) {
+export function ShowcaseWorkCard({ packet, onOpenOverlay, ...actions }) {
   const content = recipeContent(packet);
   const title = content.title || packet?.payload?.text || "Untitled work";
   const details = [content.medium, content.year, content.series].filter(Boolean);
   return (
-    <RecipeCardShell packet={packet} tone="showcase" {...actions}>
-      <header className="main-recipe-card-head is-overlay-safe">
-        <RecipeAuthor packet={packet} onOpenAuthorProfile={onOpenAuthorProfile} />
-        {content.featured ? <span className="main-recipe-feature"><Star size={11} fill="currentColor" /> Featured</span> : null}
-      </header>
+    <RecipeCardShell packet={packet} tone="showcase" showActions={false} {...actions}>
       <MediaWell packet={packet} onOpenOverlay={onOpenOverlay} alt={title} className="is-showcase" />
       <div className="main-showcase-work-copy">
-        <span className="main-recipe-kicker">Showcase work</span>
+        <span className="main-recipe-kicker">{content.featured ? "Featured showcase work" : "Showcase work"}</span>
         <h4>{title}</h4>
         {details.length ? <p className="main-showcase-plaque">{details.join(" · ")}</p> : null}
         {content.statement ? <p className="main-showcase-statement">{content.statement}</p> : null}
@@ -217,4 +216,3 @@ export function DiscoveryLoopSignalCard({ packet, onOpenAuthorProfile, onOpenOve
     </RecipeCardShell>
   );
 }
-

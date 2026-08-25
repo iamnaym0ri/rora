@@ -10,57 +10,124 @@ import {
   buildVerseInstanceRoute,
 } from "../utils/verseInstanceRef.js";
 
+/**
+ * MIRROR of backend-logic/roraArch/contracts/inboxEventVocabulary.js.
+ *
+ * Every key, bucket, `actionable` flag and `actions` pair must match the
+ * backend list exactly — `backend-logic/tests/inboxEventVocabulary.contract.mjs`
+ * parses this file and fails on any drift. The two cannot be one module: they
+ * are separate builds.
+ *
+ * `actions` matters more than it looks. The inbox row used to render a
+ * hardcoded Accept/Reject pair for EVERY actionable event, so declining a
+ * Verse invite posted `reject`, which the server does not accept for that
+ * type, and the request came back 400. Buttons are now built from this list.
+ */
 const EVENT_REGISTRY = {
+  // ── Social graph ────────────────────────────────────────────────────
   friend_request_received: {
     label: "Friend request",
     icon: "UserRoundPlus",
+    bucket: "requests",
     actionable: true,
+    actions: ["accept", "reject"],
+    actionLabels: { accept: "Accept", reject: "Reject" },
   },
+  friend_request_accepted: { label: "Friend request", icon: "UserRoundCheck", bucket: "social" },
+  friend_request_rejected: { label: "Friend request", icon: "UserRoundX", bucket: "social" },
+  friend_removed:          { label: "Friends", icon: "UserRoundX", bucket: "social" },
+
+  // ── Legacy Rora Main post/tweet surface (retired, still renderable) ──
+  post_liked:     { label: "Like", icon: "Heart", bucket: "content", retired: true },
+  tweet_liked:    { label: "Like", icon: "Heart", bucket: "content", retired: true },
+  post_commented: { label: "Comment", icon: "MessageCircle", bucket: "content", retired: true },
+  tweet_replied:  { label: "Reply", icon: "MessageCircle", bucket: "content", retired: true },
+
+  // ── Cross-surface ───────────────────────────────────────────────────
+  mention:           { label: "Mention", icon: "AtSign", bucket: "mentions" },
+  content_shared:    { label: "Share", icon: "Send", bucket: "social" },
+  platform_notice:   { label: "Rora", icon: "Megaphone", bucket: "platform" },
+  moderation_notice: { label: "Moderation", icon: "ShieldAlert", bucket: "platform" },
+
+  // ── Self-Verse: a Verse published to a profile ("Verse post") ────────
+  verse_post_liked:     { label: "Like", icon: "Heart", bucket: "content" },
+  verse_post_commented: { label: "Comment", icon: "MessageCircle", bucket: "content" },
+  verse_post_reply:     { label: "Reply", icon: "MessageCircle", bucket: "content" },
+
+  // ── Self-Verse: membership ──────────────────────────────────────────
   verse_invite_received: {
     label: "Verse invite",
     icon: "LibraryBig",
+    bucket: "requests",
     actionable: true,
+    actions: ["accept", "decline"],
+    actionLabels: { accept: "Accept", decline: "Decline" },
   },
-  friend_request_accepted: {
-    label: "Friend request",
-    icon: "UserRoundCheck",
+  verse_invite_accepted: { label: "Verse invite", icon: "LibraryBig", bucket: "social" },
+  verse_member_joined:   { label: "New member", icon: "UsersRound", bucket: "social" },
+  verse_join_requested: {
+    label: "Join request",
+    icon: "DoorOpen",
+    bucket: "requests",
+    actionable: true,
+    actions: ["approve", "decline"],
+    actionLabels: { approve: "Approve", decline: "Decline" },
   },
-  friend_request_rejected: {
-    label: "Friend request",
-    icon: "UserRoundX",
-  },
-  post_liked: {
-    label: "Like",
-    icon: "Heart",
-  },
-  tweet_liked: {
-    label: "Like",
-    icon: "Heart",
-  },
-  post_commented: {
-    label: "Comment",
-    icon: "MessageCircle",
-  },
-  tweet_replied: {
-    label: "Reply",
-    icon: "MessageCircle",
-  },
+  verse_join_declined: { label: "Join request", icon: "DoorClosed", bucket: "social" },
 };
 
 const FALLBACK_EVENT_META = {
   label: "Activity",
   icon: "Bell",
   actionable: false,
+  actions: [],
 };
 
 export const INBOX_FILTER_TABS = [
   { key: "all", label: "All" },
   { key: "unread", label: "Unread" },
   { key: "requests", label: "Requests" },
-  { key: "social", label: "Social" },
   { key: "content", label: "Content" },
   { key: "mentions", label: "Mentions" },
+  { key: "social", label: "Social" },
 ];
+
+export const INBOX_EVENT_TYPES = EVENT_REGISTRY;
+
+/**
+ * The action buttons an event renders, as `[{ action, label, danger }]`.
+ * Empty for a non-actionable event. The LAST action of a pair is the negative
+ * one, so it takes the danger styling without a per-type flag.
+ */
+export function getInboxEventActions(eventType) {
+  const meta = getInboxEventMeta(eventType);
+  const actions = Array.isArray(meta.actions) ? meta.actions : [];
+  return actions.map((action, index) => ({
+    action,
+    label: meta.actionLabels?.[action] || action.charAt(0).toUpperCase() + action.slice(1),
+    danger: actions.length > 1 && index === actions.length - 1,
+  }));
+}
+
+/** Past-tense confirmation for an optimistic UI update, per action. */
+export function getInboxActionResolvedText(eventType, action, actorHandle = "this user") {
+  const type = String(eventType || "").trim().toLowerCase();
+  const who = actorHandle || "this user";
+  if (type === "friend_request_received") {
+    return action === "accept"
+      ? `You accepted ${who}'s friend request.`
+      : `You rejected ${who}'s friend request.`;
+  }
+  if (type === "verse_invite_received") {
+    return action === "accept" ? "You accepted this Verse invite." : "You declined this Verse invite.";
+  }
+  if (type === "verse_join_requested") {
+    return action === "approve"
+      ? `You invited ${who} to join.`
+      : `You declined ${who}'s join request.`;
+  }
+  return action === "accept" || action === "approve" ? "Accepted." : "Declined.";
+}
 
 export function getInboxEventMeta(eventType) {
   const key = String(eventType || "").trim().toLowerCase();

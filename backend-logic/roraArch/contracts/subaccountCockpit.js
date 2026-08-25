@@ -146,6 +146,69 @@ async function loadMembershipContextBySubaccount(userId, subaccountIds = [], sub
 }
 
 /**
+ * Verse context for subaccounts NO membership row covers.
+ *
+ * MEASURED: 10 of 107 live subaccounts point at an active Verse and have no
+ * `verse_memberships` row — three of them on the account this pass was built
+ * against, its Anime, Car and Tech cards. They are legacy founder subaccounts
+ * minted before memberships existed.
+ *
+ * Because the context above is membership-first, those three snapshots carried
+ * `verseId: null`, and `verseId` is the key EVERYTHING downstream joins on: the
+ * membership payload, the hero, the member and post counts. So the card knew
+ * the Verse's name and nothing else — three cards with a handle and blank space
+ * beside two cards with a picture and two numbers.
+ *
+ * `role` stays null here. No row says what they are in that Verse and inventing
+ * one would put controls on the card the backend might refuse.
+ */
+async function loadVerseContextForUnmappedSubaccounts(subaccounts, membershipContext) {
+  const wanted = new Map(); // verseId -> [subaccountId]
+  for (const sa of subaccounts || []) {
+    const subaccountId = Number(sa?.id);
+    const verseId = Number(sa?.verse_id);
+    if (!Number.isFinite(subaccountId) || membershipContext.has(subaccountId)) continue;
+    if (!Number.isFinite(verseId) || verseId <= 0) continue;
+    if (!wanted.has(verseId)) wanted.set(verseId, []);
+    wanted.get(verseId).push(subaccountId);
+  }
+  if (wanted.size === 0) return;
+
+  try {
+    const { data, error } = await supabase
+      .from("verses")
+      .select(`
+        verse_id, slug, template_key, is_predefined, status,
+        compiledName:compiled_payload->>name,
+        defaultSurface:compiled_payload->manifest->runtime->>defaultSurface,
+        archetype:compiled_payload->manifest->runtime->>archetype
+      `)
+      .in("verse_id", [...wanted.keys()]);
+    if (error) throw error;
+
+    for (const verse of data || []) {
+      const verseId = Number(verse?.verse_id);
+      const runtime = safeManifestRuntime({ verse });
+      for (const subaccountId of wanted.get(verseId) || []) {
+        membershipContext.set(subaccountId, {
+          verseId,
+          role: null,
+          slug: verse?.slug || null,
+          name: resolveVerseInstanceName(verse) || null,
+          templateKey: verse?.template_key || null,
+          isPredefined: verse?.is_predefined === true,
+          verseStatus: String(verse?.status || "").trim().toLowerCase() || null,
+          defaultSurface: runtime?.defaultSurface || null,
+          archetype: runtime?.archetype || null,
+        });
+      }
+    }
+  } catch (err) {
+    logger.warn({ err, context: "loadVerseContextForUnmappedSubaccounts" }, "Could not resolve Verses for membership-less subaccounts");
+  }
+}
+
+/**
  * @typedef {Object} SubaccountSnapshot
  * @property {number} id                    - Subaccount ID
  * @property {number} userId                - Owner user ID
@@ -275,6 +338,9 @@ export async function buildCockpitData(userId) {
     loadMembershipsWithoutSubaccount(userId, new Set((subaccounts || []).map((sa) => Number(sa.id)))),
   ]);
 
+  // Sequential, because it can only ask about what the membership read missed.
+  await loadVerseContextForUnmappedSubaccounts(subaccounts, membershipContext);
+
   // Build snapshots with verse metadata
   const snapshots = [];
   for (const sa of subaccounts || []) {
@@ -389,8 +455,11 @@ export async function buildCockpitData(userId) {
   snapshots.sort((a, b) => {
     if (a.state === SUBACCOUNT_STATE.DEACTIVATED && b.state !== SUBACCOUNT_STATE.DEACTIVATED) return 1;
     if (b.state === SUBACCOUNT_STATE.DEACTIVATED && a.state !== SUBACCOUNT_STATE.DEACTIVATED) return -1;
-    const aSlot = Number.isFinite(Number(a.displaySlot)) ? Number(a.displaySlot) : null;
-    const bSlot = Number.isFinite(Number(b.displaySlot)) ? Number(b.displaySlot) : null;
+    // `normalizeDisplaySlot`, not `Number(...)`: an unassigned card has
+    // `display_slot === null`, and `Number(null)` is 0 — so this comparison used
+    // to rank every unassigned card as if it claimed the first position.
+    const aSlot = normalizeDisplaySlot(a.displaySlot);
+    const bSlot = normalizeDisplaySlot(b.displaySlot);
     if (aSlot !== null || bSlot !== null) {
       if (aSlot === null) return 1;
       if (bSlot === null) return -1;
@@ -482,13 +551,69 @@ export async function buildCockpitData(userId) {
     deduped.push(snapshot);
   }
 
-  // Split into visible, overflow, deactivated
   const active = deduped.filter((s) => s.state !== SUBACCOUNT_STATE.DEACTIVATED);
   const deactivated = deduped.filter((s) => s.state === SUBACCOUNT_STATE.DEACTIVATED);
-  const visible = active.slice(0, COCKPIT_CONFIG.MAX_VISIBLE_SLOTS);
-  const overflow = active.slice(COCKPIT_CONFIG.MAX_VISIBLE_SLOTS);
 
-  return { visible, overflow, deactivated };
+  return { ...splitByLayout(active), deactivated };
+}
+
+/**
+ * A `display_slot` as a POSITION, or null for "not assigned".
+ *
+ * READ THE NULL CHECK FIRST — it is the whole point of this function.
+ * `Number(null)` is **0**, and `Number.isInteger(0)` is true, so every naive
+ * `Number(row.displaySlot)` in this codebase silently read an UNASSIGNED card as
+ * a card claiming position 0. Three separate places did exactly that: this
+ * split, the cockpit sort below, and the payload's `viewer.displaySlot`. The
+ * visible symptom was the first unassigned card in the sort quietly taking the
+ * Bottom Left position away from whatever the user had actually put there — the
+ * "it's like it was beat to it by another subaccount" defect.
+ */
+export function normalizeDisplaySlot(value, maxSlots = COCKPIT_CONFIG.MAX_VISIBLE_SLOTS) {
+  if (value === null || value === undefined || value === "") return null;
+  const slot = Number(value);
+  if (!Number.isInteger(slot) || slot < 0 || slot >= maxSlots) return null;
+  return slot;
+}
+
+/**
+ * The five orbit positions, and everything that is not in one.
+ *
+ * `display_slot` IS THE LAYOUT. It used to be a hint the layout ignored: this
+ * function was `active.slice(0, 5)`, so the five visible cards were whichever
+ * five sorted highest and the slot editor's answer only survived because the
+ * sort happened to put slotted rows first. Assign three slots out of five and
+ * the remaining two filled themselves with whatever was next in the sort — so a
+ * slot could not be left empty, and the two cards that "arrived" pushed the
+ * editor's own indexes out of step with the positions it was labelling. That is
+ * the whole of the "I changed slot 3 and slot 5 moved" defect.
+ *
+ * Now a position holds a card if and only if some active row CLAIMS it. An
+ * unclaimed position is empty and stays empty; nothing flows into it.
+ *
+ * Exported for the contract suite: this is pure, and the rule above is worth a
+ * test rather than a comment.
+ */
+export function splitByLayout(active, maxSlots = COCKPIT_CONFIG.MAX_VISIBLE_SLOTS) {
+  const rows = Array.isArray(active) ? active : [];
+  const byPosition = new Array(maxSlots).fill(null);
+  const rest = [];
+
+  for (const row of rows) {
+    const slot = normalizeDisplaySlot(row?.displaySlot, maxSlots);
+    if (slot === null || byPosition[slot]) {
+      // A second claim on one position is a stale write, not a second card:
+      // keep the first and let the other fall to the overflow browser, where
+      // it is still reachable and still assignable.
+      rest.push(row);
+      continue;
+    }
+    byPosition[slot] = row;
+  }
+
+  // No first-run auto-fill: an unassigned account belongs in overflow until
+  // the owner explicitly chooses a position in Edit Slots.
+  return { visible: byPosition.filter(Boolean), overflow: rest };
 }
 
 // --- Subaccount Actions ---
@@ -664,26 +789,83 @@ export async function reactivateSubaccount(userId, subaccountId) {
 }
 
 /**
+ * The assignments a slot map actually authorises, in write order.
+ *
+ * PURE, and exported, because this is the half of `updateSlotOrder` that can be
+ * silently wrong — which ids and which positions are accepted — while the half
+ * that talks to the database can only fail loudly. It is tested directly.
+ *
+ * The incoming map is the WHOLE layout, not a patch: a position the caller did
+ * not send is a position the user emptied, and the clear at the end of
+ * `updateSlotOrder` is what makes that stick.
+ *
+ * @param {Array<{subaccountId: number, slot: number}>} slotMap
+ * @returns {Array<{subaccountId: number, slot: number}>}
+ */
+export function normalizeSlotMap(slotMap, maxSlots = COCKPIT_CONFIG.MAX_VISIBLE_SLOTS) {
+  const assignments = [];
+  const seenSlots = new Set();
+  const seenIds = new Set();
+  for (const entry of Array.isArray(slotMap) ? slotMap : []) {
+    const subaccountId = Number(entry?.subaccountId);
+    const slot = Number(entry?.slot);
+    // A synthetic cockpit row — a Verse you joined that never minted you a
+    // subaccount — carries a NEGATIVE id derived from its verse id, and there
+    // is no `verse_sub_accounts` row to write `display_slot` on. Writing it
+    // anyway matched nothing and failed silently, leaving the position empty
+    // and the user staring at a slot that refused their choice.
+    if (!Number.isInteger(subaccountId) || subaccountId <= 0) continue;
+    if (!Number.isInteger(slot) || slot < 0 || slot >= maxSlots) continue;
+    // One card cannot be in two positions and one position cannot hold two
+    // cards; the first claim wins, matching how `splitByLayout` reads them back.
+    if (seenSlots.has(slot) || seenIds.has(subaccountId)) continue;
+    seenSlots.add(slot);
+    seenIds.add(subaccountId);
+    assignments.push({ subaccountId, slot });
+  }
+  return assignments;
+}
+
+/**
  * Update display slot ordering.
  * @param {number} userId
  * @param {Array<{subaccountId: number, slot: number}>} slotMap
  */
 export async function updateSlotOrder(userId, slotMap) {
-  // Clear all existing slots for this user first
-  await supabase
-    .from("verse_sub_accounts")
-    .update({ display_slot: null })
-    .eq("user_id", userId)
-    .not("display_slot", "is", null);
+  const assignments = normalizeSlotMap(slotMap);
 
-  // Set the new slot assignments
-  for (const { subaccountId, slot } of slotMap) {
-    await supabase
+  // WRITE FIRST, CLEAR LAST — the opposite of the order this used to run in,
+  // and the reason matters. There is no transaction across PostgREST calls, so
+  // clearing every slot and then writing them back one at a time means any
+  // failure in the middle leaves the user with NO LAYOUT AT ALL. Observed once
+  // during this pass: a flaky network window between the clear and the writes
+  // wiped a five-slot arrangement, and the client could only report "failed".
+  //
+  // This way a partial failure leaves a layout that is stale, not absent. There
+  // is no unique index on `display_slot` (checked), so the intermediate state
+  // where two rows briefly claim one position is legal — and `splitByLayout`
+  // already keeps the first claim and sends the other to overflow, so even that
+  // window renders something sane.
+  for (const { subaccountId, slot } of assignments) {
+    const { error } = await supabase
       .from("verse_sub_accounts")
       .update({ display_slot: slot })
       .eq("id", subaccountId)
       .eq("user_id", userId);
+    if (error) throw error;
   }
+
+  const keepIds = assignments.map((a) => a.subaccountId);
+  let clear = supabase
+    .from("verse_sub_accounts")
+    .update({ display_slot: null })
+    .eq("user_id", userId)
+    .not("display_slot", "is", null);
+  if (keepIds.length > 0) clear = clear.not("id", "in", `(${keepIds.join(",")})`);
+  const { error: clearError } = await clear;
+  if (clearError) throw clearError;
+
+  return { assigned: assignments.length };
 }
 
 export async function setBackerBadgeVisibility(userId, subaccountId, showBackerBadge) {

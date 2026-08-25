@@ -36,6 +36,7 @@ const summary = buildLookIntoSummary({
   verseId: 81,
   slug: "reading-room",
   recipeKey: "reader",
+  nativeFontFamily: '"Cormorant Garamond", Georgia, serif',
   communicationModel: reader,
   targets: [{
     targetId: "work:300",
@@ -50,6 +51,7 @@ assert.deepEqual(summary.navTarget, {
   surface: "discussion",
   params: { workId: "300" },
 });
+assert.equal(summary.nativeFontFamily, '"Cormorant Garamond", Georgia, serif');
 // Security wiring audit: discovery may identify targets, but native reads and
 // writes must remain on the recipe authorities instead of a generic bypass.
 const servicePath = fileURLToPath(new URL("../roraArch/services/lookIntoCommunicationService.js", import.meta.url));
@@ -82,5 +84,6 @@ assert.ok(frontendSource.includes("export function flattenWorkDiscussion"));
 assert.ok(frontendSource.includes('rootId: String(root.id)'));
 assert.ok(normalizeSource.includes("target?.threadId || target?.targetId"));
 assert.ok(normalizeSource.includes("instanceKey"));
+assert.ok(normalizeSource.includes("nativeFontFamily"));
 
 console.log("look-into communication contract: ok");

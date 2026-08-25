@@ -578,7 +578,9 @@ export async function buildRecommendationSnapshot(userId) {
         isPredefined: membership.isPredefined === true,
         defaultSurface: defaultSurface || null,
         archetype: membership.archetype || null,
-        title: card?.title || `${vt} verse`,
+        recipeKey: membership.recipeKey || null,
+        ownerUserId: membership.ownerUserId || null,
+        title: membership.name || card?.title || `${vt} verse`,
         subaccountId: row.id || null,
         profile: {
           username: profile.username || null,
@@ -610,24 +612,31 @@ export async function buildRecommendationSnapshot(userId) {
 
   // ─── Build buckets ─────────────────────────────────────────────────
 
-  const joinedVerses = scored
-    .filter(r => r.joined)
-    .map(r => {
-      const subAcc = joinedRows.find(x => String(x.versetype || "").trim().toLowerCase() === r.verseType);
-      const membership = membershipBySubaccountId.get(Number(subAcc?.id)) || {};
+  const joinedVerses = subaccountPanel
+    // "Joined" means a Verse the viewer participates in but does not own.
+    // Owner seats remain available through My Verses and must not be duplicated.
+    .filter((row) => row.ownerUserId == null || Number(row.ownerUserId) !== Number(userId))
+    .map((row) => {
+      const card = verseCardsByType[row.verseType] || null;
+      const selfVerseIdentity = row.isPredefined !== true && row.slug
+        ? String(row.slug).trim().toLowerCase()
+        : row.verseType;
       return {
-        ...r,
-        subaccountId: subAcc?.id || null,
-        verseId: membership.verseId || null,
-        slug: membership.slug || null,
-        isPredefined: membership.isPredefined === true,
-        defaultSurface: membership.defaultSurface || null,
-        archetype: membership.archetype || null,
-        subaccountProfile: subAcc?.profiledata || {},
-        joinedAt: subAcc?.created_at || null,
-        isDefault: defaultVerse === r.verseType,
-        isPinned: pinSet.has(r.verseType),
-        isFavourite: favSet.has(r.verseType),
+        ...(card || {
+          description: "",
+          status: "active",
+          tags: [],
+          score: row.activityScore || 0,
+          reasons: [],
+          breakdown: {},
+          visuals: { heroUrl: null, backgroundUrl: null, searchGifUrl: null, carouselUrls: [] },
+        }),
+        ...row,
+        verseType: selfVerseIdentity,
+        templateKey: row.verseType,
+        title: row.title,
+        subaccountProfile: row.profile || {},
+        joinedAt: row.createdAt || null,
       };
     })
     .sort((a, b) => {

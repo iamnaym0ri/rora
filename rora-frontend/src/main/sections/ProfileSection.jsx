@@ -579,6 +579,11 @@ function postKeySelector(postKey) {
   return key ? `[data-post-key="${key}"]` : "";
 }
 
+function profileVerseSelector(verseId) {
+  const key = String(verseId || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  return key ? `[data-profile-verse-id="${key}"]` : "";
+}
+
 function startOfDay(value) {
   const date = new Date(value);
   date.setHours(0, 0, 0, 0);
@@ -963,6 +968,7 @@ export default function ProfileSection() {
   const resolveGenerationRef = useRef(0);
   const fetchedPostInteractionsRef = useRef(new Set());
   const handledInboxFocusTokensRef = useRef(new Set());
+  const handledPreviewReturnTokensRef = useRef(new Set());
   const friendsPanelRef = useRef(null);
   const streamWrapperRef = useRef(null);
   const initialModeMountRef = useRef(true);
@@ -1083,10 +1089,10 @@ export default function ProfileSection() {
   }, []);
 
   useEffect(() => {
-    if (isTabletProfileLayout && isSelf) return;
+    if (isTabletProfileLayout && (isSelf || (!!user?.id && routeProfileState.status !== "private"))) return;
     setTabletFriendsOpen(false);
     setTabletActionsOpen(false);
-  }, [isSelf, isTabletProfileLayout]);
+  }, [isSelf, isTabletProfileLayout, routeProfileState.status, user?.id]);
 
   useEffect(() => {
     if (!tabletFriendsOpen) return undefined;
@@ -2126,8 +2132,12 @@ export default function ProfileSection() {
     const navTarget = inboxFocusIntent?.navTarget || {};
     const focusTarget = inboxFocusIntent?.focusTarget || {};
     const focusEntityType = String(focusTarget?.entityType || "").toLowerCase();
+    const isVerseFocus = focusEntityType === "verse_post" || focusEntityType === "verse";
+    const versePostKey = isVerseFocus
+      ? firstTextId(focusTarget?.entityId, navTarget?.verseId, navTarget?.verse_id)
+      : "";
     const postKey = firstTextId(
-      focusTarget?.entityId, navTarget?.postId, navTarget?.post_id,
+      isVerseFocus ? null : focusTarget?.entityId, navTarget?.postId, navTarget?.post_id,
       navTarget?.parentId, navTarget?.parent_id,
     );
     const focusCommentId = firstTextId(
@@ -2161,12 +2171,19 @@ export default function ProfileSection() {
     if (nextHighlightedComment) setHighlightedCommentKey(nextHighlightedComment);
 
     // Scroll to target (with pagination retry)
-    const scrollTargetKey = postKey || "";
+    const scrollTargetKey = versePostKey || postKey || "";
     let attempts = 0;
     let interval = null;
     let cancelled = false;
 
     const tryScrollToTarget = () => {
+      if (isVerseFocus) {
+        const node = document.querySelector(profileVerseSelector(versePostKey));
+        if (!node) return false;
+        node.classList.add("is-deep-link-focus");
+        node.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+        return true;
+      }
       const sel = postKeySelector(scrollTargetKey);
       const focusedShell = document.querySelector(".main-profile-stream-shell.is-focused-posts");
       if (isPostFocus && !nextHighlightedComment && (isPhone || isTabletProfileLayout) && !focusedShell) {
@@ -2206,7 +2223,9 @@ export default function ProfileSection() {
       if (!scrollTargetKey) return;
       let guard = 0;
       while (!cancelled && guard < 18) {
-        const sel = postKeySelector(scrollTargetKey);
+        const sel = isVerseFocus
+          ? profileVerseSelector(versePostKey)
+          : postKeySelector(scrollTargetKey);
         if (sel && document.querySelector(sel)) break;
         const cursor = profileRef.current?.content?.nextCursor;
         if (!cursor) break;
@@ -2216,7 +2235,7 @@ export default function ProfileSection() {
     };
 
     (async () => {
-      if ((isTweetFocus || isPostFocus) && scrollTargetKey) {
+      if ((isVerseFocus || isTweetFocus || isPostFocus) && scrollTargetKey) {
         await ensureFocusTargetLoaded();
       }
       if (cancelled) return;
@@ -2226,6 +2245,9 @@ export default function ProfileSection() {
     const clearFlash = window.setTimeout(() => {
       if (nextHighlightedPost) setHighlightedPostKey((p) => (p === nextHighlightedPost ? "" : p));
       if (nextHighlightedComment) setHighlightedCommentKey((p) => (p === nextHighlightedComment ? "" : p));
+      if (isVerseFocus) {
+        document.querySelector(profileVerseSelector(versePostKey))?.classList.remove("is-deep-link-focus");
+      }
     }, 2400);
 
     // Clear intent after processing
@@ -2234,6 +2256,9 @@ export default function ProfileSection() {
     return () => {
       cancelled = true;
       if (interval) window.clearInterval(interval);
+      if (isVerseFocus) {
+        document.querySelector(profileVerseSelector(versePostKey))?.classList.remove("is-deep-link-focus");
+      }
       window.clearTimeout(clearFlash);
       window.clearTimeout(clearTimer);
     };
@@ -2246,6 +2271,61 @@ export default function ProfileSection() {
     loadPostInteractions,
     targetUserId,
   ]);
+
+  // A Verse preview is a temporary detour from this stream. Restore both the
+  // scroll container and the originating card's viewport offset when the user
+  // exits preview, including cards reached through profile pagination.
+  useEffect(() => {
+    const intent = location.state?.profilePreviewReturn;
+    const token = String(intent?.token || "").trim();
+    const verseId = String(intent?.verseId || "").trim();
+    if (!token || !verseId || loading || mode !== "content") return undefined;
+    if (handledPreviewReturnTokensRef.current.has(token)) return undefined;
+
+    let cancelled = false;
+    const waitForPaint = () => new Promise((resolve) => window.setTimeout(resolve, 90));
+
+    const restorePreviewOrigin = async () => {
+      let node = document.querySelector(profileVerseSelector(verseId));
+      let guard = 0;
+
+      while (!cancelled && !node && guard < 18) {
+        const cursor = profileRef.current?.content?.nextCursor;
+        if (!cursor) break;
+        await loadProfile({ append: true, appendMode: "content", contentBefore: cursor });
+        await waitForPaint();
+        node = document.querySelector(profileVerseSelector(verseId));
+        guard += 1;
+      }
+
+      if (cancelled) return;
+      const scrollContainer = node?.closest?.(".main-profile-content-panel")
+        || document.querySelector(".main-profile-content-panel");
+      if (!scrollContainer) return;
+
+      const savedScrollTop = intent?.scrollTop == null ? null : Number(intent.scrollTop);
+      if (Number.isFinite(savedScrollTop)) {
+        scrollContainer.scrollTop = Math.max(0, savedScrollTop);
+      } else if (node) {
+        node.scrollIntoView({ behavior: "auto", block: "center", inline: "nearest" });
+      }
+
+      await waitForPaint();
+      if (cancelled) return;
+
+      const savedCardOffset = intent?.cardOffset == null ? null : Number(intent.cardOffset);
+      if (node && Number.isFinite(savedCardOffset)) {
+        const currentOffset = node.getBoundingClientRect().top - scrollContainer.getBoundingClientRect().top;
+        scrollContainer.scrollTop += currentOffset - savedCardOffset;
+      }
+      handledPreviewReturnTokensRef.current.add(token);
+    };
+
+    void restorePreviewOrigin();
+    return () => {
+      cancelled = true;
+    };
+  }, [loadProfile, loading, location.state?.profilePreviewReturn, mode]);
 
   const backgroundImage = normalizeImageSource(profile?.banner?.backgroundImage);
   const connectionsBackground = normalizeImageSource(profile?.banner?.bannerPicture);
@@ -3742,7 +3822,11 @@ export default function ProfileSection() {
   // feed that tablet uses (full posts: media, caption, likes, comments), rather
   // than a fullscreen image lightbox. Matches how main posts behave.
   const showInlinePostFocus = (isTabletProfileLayout || isPhone) && isPostsMode;
-  const showFriendsPanel = isSelf || (profile?.friends?.friends || []).length > 0;
+  const profileFriends = profile?.friends?.friends || [];
+  const showFriendsPanel = isSelf || (!!user?.id && routeProfileState.status !== "private");
+  const friendsPanelTitle = isSelf ? "Friends List" : "Mutual Friends";
+  const friendsPanelCountLabel = isSelf ? "Friends" : "Mutual friends";
+  const friendsPanelEmptyLabel = isSelf ? "No friends yet." : "No mutual friends yet.";
   const isFriendsCollapsed = !isPostsMode && friendsCollapsed;
   const ownerPerspective = isSelf ? "your" : "the";
   const profileDisplayName = String(profile?.core?.name || profile?.core?.username || "User");
@@ -3758,7 +3842,6 @@ export default function ProfileSection() {
       <Send size={12} />
     </button>
   );
-  const profileFriends = profile?.friends?.friends || [];
   const isLimitedPrivateProfile = routeProfileState.status === "private" && !isSelf && !isFriend;
   const friendsPanelClassName = [
     "main-profile-friends-panel",
@@ -3871,7 +3954,7 @@ export default function ProfileSection() {
         );
       })}
       {profileFriends.length === 0 ? (
-        <p className={`main-profile-no-friends${collapsed ? " is-collapsed" : ""}`}>No friends yet.</p>
+        <p className={`main-profile-no-friends${collapsed ? " is-collapsed" : ""}`}>{friendsPanelEmptyLabel}</p>
       ) : null}
     </div>
   );
@@ -4822,7 +4905,7 @@ export default function ProfileSection() {
                   <span>Share profile</span>
                 </button>
               )}
-              {(isSelf || isFriend || profileFriends.length > 0) ? (
+              {(isSelf || isFriend || showFriendsPanel) ? (
                 <button
                   type="button"
                   className="main-profile-mobile-action is-more"
@@ -4836,7 +4919,7 @@ export default function ProfileSection() {
           ) : null}
 
           <div className="main-profile-count-row">
-            <div><span>Friends <strong>{profile.friends?.totalCount ?? 0}</strong></span></div>
+            <div><span>{friendsPanelCountLabel} <strong>{profile.friends?.totalCount ?? 0}</strong></span></div>
             <div><span>Subaccounts <strong>{counts.subaccountCount ?? 0}</strong></span></div>
             <div><span>Verses <strong>{counts.joinedVerseCount ?? 0}</strong></span></div>
             <div><span>Verse posts <strong>{counts.contentCount ?? 0}</strong></span></div>
@@ -5530,12 +5613,12 @@ export default function ProfileSection() {
 
           <div className="main-profile-friends-head">
             {isFriendsCollapsed ? (
-              <h3 className="main-profile-friends-abbrev" aria-label="Friends List">
-                <span>F</span>
-                <span>L</span>
+              <h3 className="main-profile-friends-abbrev" aria-label={friendsPanelTitle}>
+                <span>{isSelf ? "F" : "M"}</span>
+                <span>{isSelf ? "L" : "F"}</span>
               </h3>
             ) : (
-              <h3 className="main-profile-friends-title">{isPostsMode ? "Posts" : "Friends List"}</h3>
+              <h3 className="main-profile-friends-title">{isPostsMode ? "Posts" : friendsPanelTitle}</h3>
             )}
             {isPostsMode ? (
               <button
@@ -6010,14 +6093,14 @@ export default function ProfileSection() {
         </div>
       ) : null}
 
-      {isTabletProfileLayout && isSelf ? (
+      {isTabletProfileLayout && showFriendsPanel ? (
         <>
           <div className={`main-profile-tablet-fab-shell${tabletFriendsOpen ? " is-hidden" : ""}`}>
             <button
               type="button"
               className="main-profile-tablet-fab"
               onClick={() => setTabletFriendsOpen(true)}
-              aria-label="Open friends list"
+              aria-label={`Open ${friendsPanelTitle.toLowerCase()}`}
             >
               <ChevronRight size={18} />
             </button>
@@ -6029,8 +6112,8 @@ export default function ProfileSection() {
           >
             <div className="main-profile-tablet-friends-head">
               <div className="main-profile-tablet-friends-head-copy">
-                <h3>Friends List</h3>
-                <p>Tap a friend to open profile.</p>
+                <h3>{friendsPanelTitle}</h3>
+                <p>Tap a {isSelf ? "friend" : "mutual friend"} to open profile.</p>
               </div>
             </div>
             {renderFriendsList(false)}
@@ -6038,7 +6121,7 @@ export default function ProfileSection() {
               type="button"
               className="main-profile-tablet-friends-close"
               onClick={() => setTabletFriendsOpen(false)}
-              aria-label="Close friends list"
+              aria-label={`Close ${friendsPanelTitle.toLowerCase()}`}
             >
               <ChevronLeft size={18} />
             </button>
@@ -6488,10 +6571,10 @@ export default function ProfileSection() {
             hideClose
             onClose={() => setPhoneActionsOpen(false)}
             actions={[
-              ...(profileFriends.length > 0
+              ...(showFriendsPanel
                 ? [{
                     key: "friends",
-                    label: `Friends · ${profile.friends?.totalCount ?? profileFriends.length}`,
+                    label: `${friendsPanelCountLabel} · ${profile.friends?.totalCount ?? profileFriends.length}`,
                     onClick: () => setPhoneFriendsOpen(true),
                   }]
                 : []),
@@ -6515,7 +6598,7 @@ export default function ProfileSection() {
           />
           <MobileBottomSheet
             open={phoneFriendsOpen}
-            title="Friends"
+            title={friendsPanelTitle}
             kicker={`${profile.friends?.totalCount ?? profileFriends.length} total`}
             swipeToClose
             onClose={() => setPhoneFriendsOpen(false)}

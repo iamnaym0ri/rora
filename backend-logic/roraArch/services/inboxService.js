@@ -3,7 +3,10 @@ import * as socialModel from "../models/socialModel.js";
 import * as identityModel from "../models/identityModel.js";
 import * as settingsModel from "../models/settingsModel.js";
 import * as blockModel from "../models/blockModel.js";
+import * as joinRequestModel from "../models/verseJoinRequestModel.js";
 import { logger } from "../../shared/logger.js";
+import { settingForEvent, actionsForEvent } from "../contracts/inboxEventVocabulary.js";
+import { extractMentionUsernames } from "../contracts/mainContentContract.js";
 import {
   recordOwnerAuditEvent,
   OWNER_AUDIT_ACTIONS,
@@ -26,69 +29,211 @@ async function isContentModerated(postId) {
 // Check if a user has a specific notification category enabled.
 // Returns true (deliver) or false (suppress).
 async function isNotificationEnabled(userId, category) {
+  if (!category) return true; // ungated event (platform / moderation notices)
   try {
     const row = await settingsModel.getSettingsRow(userId);
     const notifications = row?.settings?.notifications;
     if (!notifications || typeof notifications !== "object") return true; // default on
     return notifications[category] !== false;
-  } catch {
-    return false; // fail-closed: suppress notification if we can't verify preference
+  } catch (err) {
+    // fail-closed: suppress rather than notify someone who may have opted out.
+    // Logged at warn because the failure mode is a silently empty inbox.
+    logger.warn(
+      { err, userId, category },
+      "Inbox notification preference lookup failed; suppressing event"
+    );
+    return false;
   }
 }
 
-// Map event types to notification setting keys
-const EVENT_TO_SETTING = {
-  friend_request_received: "friendRequests",
-  friend_request_accepted: "friendRequests",
-  friend_request_rejected: "friendRequests",
-  post_liked: "mentions",
-  tweet_liked: "mentions",
-  post_commented: "mentions",
-  tweet_replied: "mentions",
-  mention: "mentions",
-  content_shared: "directMessages",
-  verse_invite_received: "friendRequests",
-};
+/**
+ * The single gate every emitter runs before writing a row.
+ *
+ * Each emitter used to inline its own three checks and they had drifted:
+ * `emitPostLiked` skipped the block check entirely, `emitCommentCreated` read
+ * the "mentions" preference for a comment, and the setting key was looked up
+ * in a hand-maintained EVENT_TO_SETTING map that had no entry for any
+ * self-Verse event (so every new event would have been ungated by accident).
+ * The category now comes from the shared vocabulary.
+ *
+ * @returns {Promise<{ allowed: boolean, reason: string|null }>}
+ */
+async function gateEvent({ eventType, recipientId, actorId = null }) {
+  if (!recipientId) return { allowed: false, reason: "no_recipient" };
+  if (actorId != null && Number(actorId) === Number(recipientId)) {
+    return { allowed: false, reason: "self_actor" };
+  }
+
+  const category = settingForEvent(eventType);
+  if (!(await isNotificationEnabled(recipientId, category))) {
+    logger.info(
+      { userId: recipientId, category, eventType },
+      "Inbox event suppressed by notification settings"
+    );
+    return { allowed: false, reason: "setting_off" };
+  }
+
+  if (actorId != null) {
+    try {
+      if (await blockModel.isBlocked(actorId, recipientId)) {
+        return { allowed: false, reason: "blocked" };
+      }
+    } catch (err) {
+      logger.warn(
+        { err, actorId, recipientId, eventType },
+        "Inbox block check unavailable; suppressing event"
+      );
+      return { allowed: false, reason: "block_check_unavailable" };
+    }
+  }
+
+  return { allowed: true, reason: null };
+}
+
+// ─── Shared shaping helpers ──────────────────────────────────
+
+// An approved join request mints a single-use invite. Its window is short on
+// purpose: it answers a specific ask, not a standing offer.
+const JOIN_REQUEST_INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * Absolute URL for an invite token.
+ *
+ * `process.env.FRONTEND_URL` alone is what the Verse invite route used to
+ * read, which emitted a RELATIVE `/join/<token>` in any environment that only
+ * sets PUBLIC_SITE_URL. Falling back to the request's own origin keeps the
+ * link pasteable wherever it is generated.
+ */
+function buildInviteUrl(req, token) {
+  const origin = String(
+    process.env.FRONTEND_URL
+    || process.env.PUBLIC_SITE_URL
+    || (req?.headers?.origin || "")
+    || (req?.headers?.host ? `https://${req.headers.host}` : "")
+  ).trim().replace(/\/+$/, "");
+  const path = `/join/${encodeURIComponent(token)}`;
+  return origin ? `${origin}${path}` : path;
+}
+
+function truncate(text, max = 80) {
+  const value = String(text || "").trim();
+  if (!value) return null;
+  return value.length > max ? `${value.slice(0, max - 3)}...` : value;
+}
+
+function handleOf(username) {
+  const value = String(username || "").trim();
+  return value ? `@${value}` : "Someone";
+}
+
+function verseLabel({ verseName, verseSlug }) {
+  return String(verseName || verseSlug || "a Verse").trim();
+}
+
+/**
+ * Nav + focus payload for anything that happened to a Verse published on a
+ * profile (a "Verse post"). The frontend resolves this to the owner's profile
+ * Verse library and scrolls the matching card into view.
+ *
+ * `ownerUserId` is required: without it the deep link has no profile to open
+ * and the inbox row silently falls through to /main/feed.
+ */
+function versePostTargets({ verseId, verseSlug, verseName, ownerUserId, commentId = null, parentCommentId = null }) {
+  const view = commentId ? "comments" : undefined;
+  return {
+    targetType: "verse_post",
+    targetId: verseId != null ? String(verseId) : null,
+    navTarget: {
+      route: "profile_verse",
+      verseId: verseId != null ? Number(verseId) : null,
+      verseSlug: verseSlug || null,
+      verseName: verseName || null,
+      userId: ownerUserId != null ? Number(ownerUserId) : null,
+      commentId: commentId != null ? String(commentId) : null,
+      view,
+    },
+    focusTarget: {
+      surface: "profile_verse",
+      entityType: "verse_post",
+      entityId: verseId != null ? String(verseId) : null,
+      profileUserId: ownerUserId != null ? Number(ownerUserId) : null,
+      focusCommentId: commentId != null ? String(commentId) : undefined,
+      focusParentCommentId: parentCommentId != null ? String(parentCommentId) : undefined,
+      action: commentId ? "scroll_to_comment" : "highlight",
+      view,
+    },
+  };
+}
+
+/** Nav payload for the Verse's public preview page (owner-facing membership events). */
+function versePreviewTargets({ verseId, verseSlug, verseName }) {
+  return {
+    targetType: "verse",
+    targetId: verseId != null ? String(verseId) : null,
+    navTarget: {
+      route: "verse_preview",
+      verseId: verseId != null ? Number(verseId) : null,
+      slug: verseSlug || null,
+      verseSlug: verseSlug || null,
+      verseName: verseName || null,
+    },
+    focusTarget: {
+      surface: "preview",
+      entityType: "verse",
+      entityId: verseId != null ? String(verseId) : null,
+      slug: verseSlug || null,
+    },
+  };
+}
+
+/** Nav payload that enters the Verse runtime (member-facing membership events). */
+function verseEntryTargets({ verseId, verseSlug, verseName, templateKey = null, defaultSurface = null }) {
+  return {
+    targetType: "verse",
+    targetId: verseId != null ? String(verseId) : null,
+    navTarget: {
+      route: "verse_enter",
+      verseId: verseId != null ? Number(verseId) : null,
+      slug: verseSlug || null,
+      verseSlug: verseSlug || null,
+      verseName: verseName || null,
+      templateKey,
+      defaultSurface,
+    },
+    focusTarget: {
+      surface: "verse",
+      entityType: "verse",
+      entityId: verseId != null ? String(verseId) : null,
+      slug: verseSlug || null,
+      defaultSurface,
+    },
+  };
+}
 
 // ─── Event Emitters (called from other services) ────────────
 
 export async function emitFriendRequestReceived({ senderId, senderUsername, senderPfp, senderDisplayName, receiverId }) {
-  // Gate: check receiver's notification settings
-  if (!(await isNotificationEnabled(receiverId, "friendRequests"))) {
-    logger.info(
-      { userId: receiverId, category: "friendRequests", eventType: "friend_request_received" },
-      "Inbox event suppressed by notification settings"
-    );
-    return null;
-  }
-
-  // Gate: suppress if blocked
-  try {
-    if (await blockModel.isBlocked(senderId, receiverId)) return null;
-  } catch (err) {
-    logger.warn(
-      { err, senderId, receiverId, eventType: "friend_request_received" },
-      "Inbox block check unavailable; suppressing event"
-    );
-    return null;
-  }
-
-  const idempotencyKey = `fr_recv_${senderId}_${receiverId}`;
+  const gate = await gateEvent({
+    eventType: "friend_request_received",
+    recipientId: receiverId,
+    actorId: senderId,
+  });
+  if (!gate.allowed) return null;
 
   return inboxModel.createInboxEvent({
     userId: receiverId,
     actorId: senderId,
     eventType: "friend_request_received",
     status: "actionable",
-    message: `@${senderUsername} sent you a friend request.`,
+    message: `${handleOf(senderUsername)} sent you a friend request.`,
     targetType: "user",
     targetId: senderId,
     navTarget: { route: "profile", userId: senderId },
     actorUsername: senderUsername,
     actorPfp: senderPfp,
     actorDisplayName: senderDisplayName || senderUsername,
-    actionPayload: { senderId, actions: ["accept", "reject"] },
-    idempotencyKey,
+    actionPayload: { senderId, actions: actionsForEvent("friend_request_received") },
+    idempotencyKey: `fr_recv_${senderId}_${receiverId}`,
     focusTarget: {
       surface: "profile",
       entityType: "user",
@@ -98,37 +243,28 @@ export async function emitFriendRequestReceived({ senderId, senderUsername, send
 }
 
 export async function emitFriendRequestAccepted({ accepterId, accepterUsername, accepterPfp, senderId }) {
-  // Gate: check original sender's notification settings
-  if (!(await isNotificationEnabled(senderId, "friendRequests"))) {
-    logger.info(
-      { userId: senderId, category: "friendRequests", eventType: "friend_request_accepted" },
-      "Inbox event suppressed by notification settings"
-    );
-    // Still resolve the actionable event for the accepter even if notification is suppressed
-    const pending = await inboxModel.findPendingFriendRequest(accepterId, senderId);
-    if (pending) {
-      await inboxModel.resolveEvent(pending.id, accepterId, {
-        resolvedMessage: `You accepted @${pending.actor_username}'s friend request.`,
-      });
-    }
-    return null;
-  }
-
-  // Resolve the original actionable event for the accepter
+  // The accepter's own actionable row is resolved either way — a suppressed
+  // notification for the sender must not leave a stale "pending" card behind.
   const pending = await inboxModel.findPendingFriendRequest(accepterId, senderId);
   if (pending) {
     await inboxModel.resolveEvent(pending.id, accepterId, {
-      resolvedMessage: `You accepted @${pending.actor_username}'s friend request.`,
+      resolvedMessage: `You accepted ${handleOf(pending.actor_username)}'s friend request.`,
     });
   }
 
-  // Notify the original sender that their request was accepted
+  const gate = await gateEvent({
+    eventType: "friend_request_accepted",
+    recipientId: senderId,
+    actorId: accepterId,
+  });
+  if (!gate.allowed) return null;
+
   return inboxModel.createInboxEvent({
     userId: senderId,
     actorId: accepterId,
     eventType: "friend_request_accepted",
     status: "unread",
-    message: `@${accepterUsername} accepted your friend request.`,
+    message: `${handleOf(accepterUsername)} accepted your friend request.`,
     targetType: "user",
     targetId: accepterId,
     navTarget: { route: "profile", userId: accepterId },
@@ -144,27 +280,42 @@ export async function emitFriendRequestAccepted({ accepterId, accepterUsername, 
   });
 }
 
-export async function emitFriendRequestRejected({ rejecterId, rejectorUsername, senderId }) {
+export async function emitFriendRequestRejected({ rejecterId, senderId }) {
   const pending = await inboxModel.findPendingFriendRequest(rejecterId, senderId);
   if (pending) {
     await inboxModel.resolveEvent(pending.id, rejecterId, {
-      resolvedMessage: `You rejected @${pending.actor_username}'s friend request.`,
+      resolvedMessage: `You rejected ${handleOf(pending.actor_username)}'s friend request.`,
     });
   }
 }
 
-export async function emitPostLiked({ likerId, likerUsername, likerPfp, postId, postType, postAuthorId }) {
-  if (likerId === postAuthorId) return null;
+/**
+ * Withdraw the receiver's actionable friend-request card.
+ *
+ * Cancelling an outgoing request cleared the legacy row and left the inbox
+ * card untouched, so the receiver kept a live Accept/Reject button for a
+ * request that no longer existed — and accepting it created a friendship the
+ * sender had already walked away from.
+ */
+export async function emitFriendRequestCancelled({ senderId, receiverId }) {
+  const pending = await inboxModel.findPendingFriendRequest(receiverId, senderId);
+  if (!pending) return null;
+  return inboxModel.dismissEvent(pending.id, receiverId);
+}
 
-  // Gate: suppress if post is moderated
+// ─── Legacy Rora Main post/tweet surface (RETIRED) ───────────
+// The Main composer is no longer mounted, so nothing reaches these any more.
+// They are kept callable — the legacy `/content/*` routes still exist — but
+// the vocabulary marks them `retired: true` and the contract test asserts no
+// live call site emits them.
+
+export async function emitPostLiked({ likerId, likerUsername, likerPfp, postId, postType, postAuthorId }) {
   if (await isContentModerated(postId)) return null;
 
-  // Gate: check post author's notification settings
-  if (!(await isNotificationEnabled(postAuthorId, "mentions"))) {
-    return null;
-  }
-
   const eventType = postType === "tweet" ? "tweet_liked" : "post_liked";
+  const gate = await gateEvent({ eventType, recipientId: postAuthorId, actorId: likerId });
+  if (!gate.allowed) return null;
+
   const label = postType === "tweet" ? "tweet" : "post";
 
   return inboxModel.createInboxEvent({
@@ -172,7 +323,7 @@ export async function emitPostLiked({ likerId, likerUsername, likerPfp, postId, 
     actorId: likerId,
     eventType,
     status: "unread",
-    message: `@${likerUsername} liked your ${label}.`,
+    message: `${handleOf(likerUsername)} liked your ${label}.`,
     targetType: postType || "post",
     targetId: postId,
     navTarget: { route: "post", postId },
@@ -207,29 +358,18 @@ export async function emitCommentCreated({
   commentPreview,
   parentCommentId = null,
 }) {
-  if (commenterId === postAuthorId) return null;
-
-  // Gate: suppress if post is moderated
   if (await isContentModerated(postId)) return null;
-
-  // Gate: check post author's notification settings
-  if (!(await isNotificationEnabled(postAuthorId, "mentions"))) {
-    return null;
-  }
 
   const isReply = postType === "tweet";
   const eventType = isReply ? "tweet_replied" : "post_commented";
+  const gate = await gateEvent({ eventType, recipientId: postAuthorId, actorId: commenterId });
+  if (!gate.allowed) return null;
+
   const label = isReply ? "replied to your tweet" : "commented on your post";
-
-  const preview = commentPreview
-    ? commentPreview.length > 80
-      ? commentPreview.slice(0, 77) + "..."
-      : commentPreview
-    : null;
-
+  const preview = truncate(commentPreview);
   const msg = preview
-    ? `@${commenterUsername} ${label}: "${preview}"`
-    : `@${commenterUsername} ${label}.`;
+    ? `${handleOf(commenterUsername)} ${label}: "${preview}"`
+    : `${handleOf(commenterUsername)} ${label}.`;
 
   return inboxModel.createInboxEvent({
     userId: postAuthorId,
@@ -241,12 +381,7 @@ export async function emitCommentCreated({
     targetId: commentId,
     parentType: postType || "post",
     parentId: postId,
-    navTarget: {
-      route: "post",
-      postId,
-      commentId,
-      view: "comments",
-    },
+    navTarget: { route: "post", postId, commentId, view: "comments" },
     actorUsername: commenterUsername,
     actorPfp: commenterPfp,
     actorDisplayName: commenterUsername,
@@ -264,6 +399,8 @@ export async function emitCommentCreated({
   });
 }
 
+// ─── Sharing ─────────────────────────────────────────────────
+
 export async function emitContentShared({
   sharerId,
   sharerUsername,
@@ -274,22 +411,14 @@ export async function emitContentShared({
   contentType,
   contentPreview,
   navTarget,
+  focusTarget = null,
 }) {
-  // Gate: check recipient's DM notification settings
-  if (!(await isNotificationEnabled(recipientId, "directMessages"))) {
-    return null;
-  }
-
-  // Gate: suppress if blocked
-  try {
-    if (await blockModel.isBlocked(sharerId, recipientId)) return null;
-  } catch (err) {
-    logger.warn(
-      { err, sharerId, recipientId, eventType: "content_shared" },
-      "Inbox block check unavailable; suppressing event"
-    );
-    return null;
-  }
+  const gate = await gateEvent({
+    eventType: "content_shared",
+    recipientId,
+    actorId: sharerId,
+  });
+  if (!gate.allowed) return null;
 
   const label = (contentType || "post").replace(/_/g, " ");
 
@@ -298,7 +427,7 @@ export async function emitContentShared({
     actorId: sharerId,
     eventType: "content_shared",
     status: "unread",
-    message: `@${sharerUsername} shared a ${label} with you.`,
+    message: `${handleOf(sharerUsername)} shared a ${label} with you.`,
     targetType: contentType || "post",
     targetId: contentId != null ? String(contentId) : null,
     navTarget: navTarget || { route: "post", postId: contentId },
@@ -307,7 +436,7 @@ export async function emitContentShared({
     actorDisplayName: sharerDisplayName || sharerUsername,
     idempotencyKey: `share_${sharerId}_${recipientId}_${contentId}`,
     bodyPreview: contentPreview || null,
-    focusTarget: {
+    focusTarget: focusTarget || {
       surface: "feed",
       entityType: contentType || "post",
       entityId: String(contentId),
@@ -316,43 +445,108 @@ export async function emitContentShared({
   });
 }
 
+/**
+ * Someone shared one of your Verse posts, or shared a Verse post with you.
+ * Rides the repaired `content_shared` type so the Share sheet has one event
+ * regardless of what was shared, but carries the Verse deep link.
+ */
+export async function emitVersePostShared({
+  sharerId,
+  sharerUsername,
+  sharerPfp,
+  sharerDisplayName,
+  recipientId,
+  verseId,
+  verseSlug,
+  verseName,
+  ownerUserId,
+}) {
+  const targets = versePostTargets({ verseId, verseSlug, verseName, ownerUserId });
+  return emitContentShared({
+    sharerId,
+    sharerUsername,
+    sharerPfp,
+    sharerDisplayName,
+    recipientId,
+    contentId: verseId,
+    contentType: "verse post",
+    contentPreview: verseLabel({ verseName, verseSlug }),
+    navTarget: targets.navTarget,
+    focusTarget: targets.focusTarget,
+  });
+}
+
 // ─── Mention Events ─────────────────────────────────────────
 
+/**
+ * A generic mention across Rora Main. Callers pass the surface-specific
+ * context so one event type serves every place a person can write an @handle:
+ * legacy Main posts and comments, and Verse post comments.
+ *
+ * Mentions are Main-only by design. Verse-runtime chat and Look Into carry
+ * their own unread channels and deliberately do not write inbox rows.
+ */
 export async function emitMentioned({
   mentionerId,
   mentionerUsername,
   mentionerPfp,
   mentionedUserId,
-  postId,
-  postType,
   preview,
+  // Legacy Main post context
+  postId = null,
+  postType = null,
+  // Verse post context
+  verseId = null,
+  verseSlug = null,
+  verseName = null,
+  verseOwnerUserId = null,
+  commentId = null,
+  parentCommentId = null,
+  surfaceLabel = null,
 }) {
-  if (mentionerId === mentionedUserId) return null;
+  const gate = await gateEvent({
+    eventType: "mention",
+    recipientId: mentionedUserId,
+    actorId: mentionerId,
+  });
+  if (!gate.allowed) return null;
 
-  // Gate: check mentioned user's notification settings
-  if (!(await isNotificationEnabled(mentionedUserId, "mentions"))) {
-    return null;
-  }
+  const isVersePost = verseId != null;
+  const targets = isVersePost
+    ? versePostTargets({
+        verseId,
+        verseSlug,
+        verseName,
+        ownerUserId: verseOwnerUserId,
+        commentId,
+        parentCommentId,
+      })
+    : {
+        targetType: postType || "post",
+        targetId: postId,
+        navTarget: { route: "post", postId, commentId },
+        focusTarget: {
+          surface: "feed",
+          entityType: postType || "post",
+          entityId: String(postId),
+          focusCommentId: commentId != null ? String(commentId) : undefined,
+          action: commentId ? "scroll_to_comment" : "highlight",
+        },
+      };
 
-  // Gate: suppress if blocked
-  try {
-    if (await blockModel.isBlocked(mentionerId, mentionedUserId)) return null;
-  } catch (err) {
-    logger.warn(
-      { err, mentionerId, mentionedUserId, eventType: "mention" },
-      "Inbox block check unavailable; suppressing event"
-    );
-    return null;
-  }
-
-  const label = postType === "tweet" ? "tweet" : "post";
-  const previewText = preview
-    ? preview.length > 80 ? preview.slice(0, 77) + "..." : preview
-    : null;
-
+  const where = surfaceLabel
+    || (isVersePost
+      ? `a comment on ${verseLabel({ verseName, verseSlug })}`
+      : `a ${postType === "tweet" ? "tweet" : "post"}`);
+  const previewText = truncate(preview);
   const msg = previewText
-    ? `@${mentionerUsername} mentioned you in a ${label}: "${previewText}"`
-    : `@${mentionerUsername} mentioned you in a ${label}.`;
+    ? `${handleOf(mentionerUsername)} mentioned you in ${where}: "${previewText}"`
+    : `${handleOf(mentionerUsername)} mentioned you in ${where}.`;
+
+  // The key includes the comment id so two mentions of the same person on the
+  // same Verse — one per comment — are two rows, not one deduped away.
+  const scope = isVersePost ? `verse_${verseId}` : `post_${postId}`;
+  const idempotencyKey = `mention_${mentionerId}_${mentionedUserId}_${scope}_${commentId ?? "root"}`;
 
   return inboxModel.createInboxEvent({
     userId: mentionedUserId,
@@ -360,20 +554,284 @@ export async function emitMentioned({
     eventType: "mention",
     status: "unread",
     message: msg,
-    targetType: postType || "post",
-    targetId: postId,
-    navTarget: { route: "post", postId },
+    targetType: targets.targetType,
+    targetId: targets.targetId,
+    parentType: isVersePost && commentId ? "verse_post" : null,
+    parentId: isVersePost && commentId ? String(verseId) : null,
+    navTarget: targets.navTarget,
     actorUsername: mentionerUsername,
     actorPfp: mentionerPfp,
     actorDisplayName: mentionerUsername,
-    idempotencyKey: `mention_${mentionerId}_${mentionedUserId}_${postId}`,
+    idempotencyKey,
     bodyPreview: previewText,
-    focusTarget: {
-      surface: "feed",
-      entityType: postType || "post",
-      entityId: String(postId),
-      action: "highlight",
-    },
+    focusTarget: targets.focusTarget,
+  });
+}
+
+/**
+ * Parse @handles out of a body and notify each resolved Main user.
+ *
+ * `skipUserIds` carries whoever already received a first-class event for the
+ * same write (the Verse owner got `verse_post_commented`, the parent commenter
+ * got `verse_post_reply`). Without it, mentioning the owner in a comment on
+ * their own Verse posts two rows about one sentence.
+ *
+ * Returns the list of user ids actually notified, so callers can log fan-out.
+ */
+export async function emitMentionsFromText({
+  text,
+  mentionerId,
+  mentionerUsername,
+  mentionerPfp,
+  skipUserIds = [],
+  ...context
+}) {
+  const handles = extractMentionUsernames(text);
+  if (handles.length === 0) return [];
+
+  let resolved = [];
+  try {
+    resolved = await identityModel.resolveUsernames(handles);
+  } catch (err) {
+    logger.warn({ err, mentionerId, handles }, "Mention username resolution failed");
+    return [];
+  }
+
+  const skip = new Set(
+    [...skipUserIds, mentionerId].filter((id) => id != null).map((id) => String(id))
+  );
+  const notified = [];
+
+  for (const mention of resolved || []) {
+    const mentionedUserId = mention?.userId ?? mention?.user_id ?? mention?.id;
+    if (mentionedUserId == null || skip.has(String(mentionedUserId))) continue;
+    skip.add(String(mentionedUserId)); // guard against a duplicate resolve row
+
+    try {
+      const row = await emitMentioned({
+        mentionerId,
+        mentionerUsername,
+        mentionerPfp,
+        mentionedUserId,
+        preview: text,
+        ...context,
+      });
+      if (row) notified.push(mentionedUserId);
+    } catch (err) {
+      logger.error({ err, mentionerId, mentionedUserId }, "Mention inbox event failed");
+    }
+  }
+
+  return notified;
+}
+
+// ─── Verse Post Events (a Verse published to a profile) ──────
+// "Verse post" is a Verse the owner published to their own Main profile
+// (`profile_verse_publications`). Engagement lives in `profile_verse_likes`
+// and `profile_verse_comments`; before this pass neither wrote an inbox row,
+// so 56 published Verse posts had produced exactly zero notifications.
+
+export async function emitVersePostLiked({
+  likerId,
+  likerUsername,
+  likerPfp,
+  likerDisplayName,
+  verseId,
+  verseSlug,
+  verseName,
+  ownerUserId,
+}) {
+  const gate = await gateEvent({
+    eventType: "verse_post_liked",
+    recipientId: ownerUserId,
+    actorId: likerId,
+  });
+  if (!gate.allowed) return null;
+
+  const targets = versePostTargets({ verseId, verseSlug, verseName, ownerUserId });
+
+  return inboxModel.createInboxEvent({
+    userId: ownerUserId,
+    actorId: likerId,
+    eventType: "verse_post_liked",
+    status: "unread",
+    message: `${handleOf(likerUsername)} liked ${verseLabel({ verseName, verseSlug })}.`,
+    ...targets,
+    actorUsername: likerUsername,
+    actorPfp: likerPfp,
+    actorDisplayName: likerDisplayName || likerUsername,
+    // Matches emitVersePostUnliked so an unlike retracts the same row.
+    idempotencyKey: `verse_like_${likerId}_${verseId}`,
+  });
+}
+
+export async function emitVersePostUnliked({ likerId, verseId }) {
+  const existing = await inboxModel.findByIdempotencyKey(`verse_like_${likerId}_${verseId}`);
+  if (existing) {
+    await inboxModel.dismissEvent(existing.id, existing.user_id);
+  }
+}
+
+/**
+ * A comment on a Verse post.
+ *
+ * Two audiences, at most one event each:
+ *   - the Verse owner gets `verse_post_commented`
+ *   - on a reply, the parent comment's author gets `verse_post_reply`
+ *
+ * When the owner IS the parent author only the reply fires, so answering the
+ * owner's own comment does not post two rows for one sentence.
+ */
+export async function emitVersePostCommented({
+  commenterId,
+  commenterUsername,
+  commenterPfp,
+  commenterDisplayName,
+  verseId,
+  verseSlug,
+  verseName,
+  ownerUserId,
+  commentId,
+  parentCommentId = null,
+  parentCommentAuthorId = null,
+  commentBody,
+}) {
+  const preview = truncate(commentBody);
+  const label = verseLabel({ verseName, verseSlug });
+  const notified = [];
+
+  const replyRecipientId = parentCommentId != null ? parentCommentAuthorId : null;
+
+  if (replyRecipientId != null) {
+    const gate = await gateEvent({
+      eventType: "verse_post_reply",
+      recipientId: replyRecipientId,
+      actorId: commenterId,
+    });
+    if (gate.allowed) {
+      await inboxModel.createInboxEvent({
+        userId: replyRecipientId,
+        actorId: commenterId,
+        eventType: "verse_post_reply",
+        status: "unread",
+        message: preview
+          ? `${handleOf(commenterUsername)} replied to your comment on ${label}: "${preview}"`
+          : `${handleOf(commenterUsername)} replied to your comment on ${label}.`,
+        ...versePostTargets({
+          verseId, verseSlug, verseName, ownerUserId, commentId, parentCommentId,
+        }),
+        parentType: "verse_post",
+        parentId: String(verseId),
+        actorUsername: commenterUsername,
+        actorPfp: commenterPfp,
+        actorDisplayName: commenterDisplayName || commenterUsername,
+        idempotencyKey: `verse_reply_${commenterId}_${verseId}_${commentId}`,
+        bodyPreview: preview,
+      });
+      notified.push(replyRecipientId);
+    }
+  }
+
+  const ownerAlreadyNotified = notified.some((id) => Number(id) === Number(ownerUserId));
+  if (!ownerAlreadyNotified) {
+    const gate = await gateEvent({
+      eventType: "verse_post_commented",
+      recipientId: ownerUserId,
+      actorId: commenterId,
+    });
+    if (gate.allowed) {
+      await inboxModel.createInboxEvent({
+        userId: ownerUserId,
+        actorId: commenterId,
+        eventType: "verse_post_commented",
+        status: "unread",
+        message: preview
+          ? `${handleOf(commenterUsername)} commented on ${label}: "${preview}"`
+          : `${handleOf(commenterUsername)} commented on ${label}.`,
+        ...versePostTargets({
+          verseId, verseSlug, verseName, ownerUserId, commentId, parentCommentId,
+        }),
+        parentType: "verse_post",
+        parentId: String(verseId),
+        actorUsername: commenterUsername,
+        actorPfp: commenterPfp,
+        actorDisplayName: commenterDisplayName || commenterUsername,
+        idempotencyKey: `verse_comment_${commenterId}_${verseId}_${commentId}`,
+        bodyPreview: preview,
+      });
+      notified.push(ownerUserId);
+    }
+  }
+
+  return notified;
+}
+
+// ─── Verse Membership Events ────────────────────────────────
+
+export async function emitVerseMemberJoined({
+  memberId,
+  memberUsername,
+  memberPfp,
+  memberDisplayName,
+  verseId,
+  verseSlug,
+  verseName,
+  ownerUserId,
+  joinPath = "direct",
+}) {
+  const gate = await gateEvent({
+    eventType: "verse_member_joined",
+    recipientId: ownerUserId,
+    actorId: memberId,
+  });
+  if (!gate.allowed) return null;
+
+  return inboxModel.createInboxEvent({
+    userId: ownerUserId,
+    actorId: memberId,
+    eventType: "verse_member_joined",
+    status: "unread",
+    message: `${handleOf(memberUsername)} joined ${verseLabel({ verseName, verseSlug })}.`,
+    ...versePreviewTargets({ verseId, verseSlug, verseName }),
+    parentType: "verse",
+    parentId: String(verseId),
+    actorUsername: memberUsername,
+    actorPfp: memberPfp,
+    actorDisplayName: memberDisplayName || memberUsername,
+    actionPayload: { verseId, verseSlug, verseName, joinPath },
+    // One row per (member, verse): rejoining after a leave does not spam.
+    idempotencyKey: `verse_member_joined_${verseId}_${memberId}`,
+  });
+}
+
+export async function emitVerseInviteAccepted({
+  accepterId,
+  accepterUsername,
+  accepterPfp,
+  accepterDisplayName,
+  inviterId,
+  verseId,
+  verseSlug,
+  verseName,
+}) {
+  const gate = await gateEvent({
+    eventType: "verse_invite_accepted",
+    recipientId: inviterId,
+    actorId: accepterId,
+  });
+  if (!gate.allowed) return null;
+
+  return inboxModel.createInboxEvent({
+    userId: inviterId,
+    actorId: accepterId,
+    eventType: "verse_invite_accepted",
+    status: "unread",
+    message: `${handleOf(accepterUsername)} accepted your invite to ${verseLabel({ verseName, verseSlug })}.`,
+    ...versePreviewTargets({ verseId, verseSlug, verseName }),
+    actorUsername: accepterUsername,
+    actorPfp: accepterPfp,
+    actorDisplayName: accepterDisplayName || accepterUsername,
+    idempotencyKey: `verse_invite_accepted_${verseId}_${accepterId}`,
   });
 }
 
@@ -383,6 +841,10 @@ export async function emitMentioned({
 // wraps a directed invite so a recipient can accept/decline from Inbox.
 // The inbox action handler (handleInboxAction) routes accept/decline calls
 // through the existing /verses/join/:token flow, it does NOT replace it.
+//
+// NOTE: until 2026-08-25 every insert here raised a 23514 — `verse_invite_received`
+// was absent from BOTH event_type CHECK constraints — and the fire-and-forget
+// caller swallowed it. No inbox invite had ever been delivered.
 
 export async function emitVerseInviteReceived({
   inviterId,
@@ -401,31 +863,17 @@ export async function emitVerseInviteReceived({
 }) {
   if (!recipientId || !verseId || !inviteToken) return null;
 
-  // Gate: check recipient's notification settings. Verse invites piggyback
-  // on the friendRequests category since they are a directed social ask.
-  if (!(await isNotificationEnabled(recipientId, "friendRequests"))) {
-    logger.info(
-      { userId: recipientId, category: "friendRequests", eventType: "verse_invite_received" },
-      "Inbox event suppressed by notification settings"
-    );
-    return null;
-  }
+  const gate = await gateEvent({
+    eventType: "verse_invite_received",
+    recipientId,
+    actorId: inviterId ?? null,
+  });
+  if (!gate.allowed) return null;
 
-  // Gate: suppress if blocked
-  try {
-    if (await blockModel.isBlocked(inviterId, recipientId)) return null;
-  } catch (err) {
-    logger.warn(
-      { err, inviterId, recipientId, eventType: "verse_invite_received" },
-      "Inbox block check unavailable; suppressing event"
-    );
-    return null;
-  }
-
-  const verseLabel = verseName || verseSlug || "a verse";
+  const label = verseLabel({ verseName, verseSlug });
   const message = inviterUsername
-    ? `@${inviterUsername} invited you to join ${verseLabel}.`
-    : `You were invited to join ${verseLabel}.`;
+    ? `${handleOf(inviterUsername)} invited you to join ${label}.`
+    : `You were invited to join ${label}.`;
 
   // idempotencyKey scopes to (verse, recipient, token) so repeat emits for
   // the same token are deduped; a fresh invite creates a new event.
@@ -452,7 +900,8 @@ export async function emitVerseInviteReceived({
       verseTagline,
       inviteUrl: inviteUrl || null,
       expiresAt: expiresAt || null,
-      actions: ["accept", "decline"],
+      inviterId: inviterId || null,
+      actions: actionsForEvent("verse_invite_received"),
     },
     idempotencyKey,
     bodyPreview: verseTagline ? String(verseTagline).slice(0, 120) : null,
@@ -465,11 +914,101 @@ export async function emitVerseInviteReceived({
   });
 }
 
+// ─── Verse Join Request Events ──────────────────────────────
+// An invite-only Verse used to be a dead end: the visibility gate answered
+// 403 VERSE_INVITE_ONLY and the preview CTA read "invite_required" with no
+// button behind it. A join request is the ask, and it lands in the owner's
+// Requests bucket as an actionable row.
+
+export async function emitVerseJoinRequested({
+  requesterId,
+  requesterUsername,
+  requesterPfp,
+  requesterDisplayName,
+  ownerUserId,
+  verseId,
+  verseSlug,
+  verseName,
+  requestId,
+  requestMessage = null,
+}) {
+  const gate = await gateEvent({
+    eventType: "verse_join_requested",
+    recipientId: ownerUserId,
+    actorId: requesterId,
+  });
+  if (!gate.allowed) return null;
+
+  const note = truncate(requestMessage, 120);
+  const label = verseLabel({ verseName, verseSlug });
+
+  return inboxModel.createInboxEvent({
+    userId: ownerUserId,
+    actorId: requesterId,
+    eventType: "verse_join_requested",
+    status: "actionable",
+    message: `${handleOf(requesterUsername)} asked to join ${label}.`,
+    ...versePreviewTargets({ verseId, verseSlug, verseName }),
+    parentType: "verse",
+    parentId: String(verseId),
+    actorUsername: requesterUsername,
+    actorPfp: requesterPfp,
+    actorDisplayName: requesterDisplayName || requesterUsername,
+    actionPayload: {
+      requestId,
+      requesterId,
+      verseId,
+      verseSlug,
+      verseName,
+      requestMessage: note,
+      actions: actionsForEvent("verse_join_requested"),
+    },
+    // Scoped to the request row, so a re-ask after a decline is a NEW card
+    // rather than a silent dedupe against the decided one.
+    idempotencyKey: `verse_join_req_${requestId}`,
+    bodyPreview: note,
+  });
+}
+
+export async function emitVerseJoinDeclined({
+  declinerId,
+  requesterId,
+  verseId,
+  verseSlug,
+  verseName,
+  requestId,
+}) {
+  const gate = await gateEvent({
+    eventType: "verse_join_declined",
+    recipientId: requesterId,
+    actorId: declinerId,
+  });
+  if (!gate.allowed) return null;
+
+  // Deliberately actor-less in presentation: a decline names the Verse, not
+  // the person who pressed the button.
+  return inboxModel.createInboxEvent({
+    userId: requesterId,
+    actorId: null,
+    eventType: "verse_join_declined",
+    status: "unread",
+    message: `Your request to join ${verseLabel({ verseName, verseSlug })} was not accepted.`,
+    ...versePreviewTargets({ verseId, verseSlug, verseName }),
+    actorUsername: null,
+    actorPfp: null,
+    actorDisplayName: verseLabel({ verseName, verseSlug }),
+    idempotencyKey: `verse_join_declined_${requestId}`,
+  });
+}
+
 // ─── Moderation Notice ──────────────────────────────────────
 
 /**
  * Emit a moderation notice to a user's inbox.
  * Called from the privilege router when moderators take action.
+ *
+ * Like `verse_invite_received`, this type was missing from both event_type
+ * CHECK constraints, so every moderation notice ever emitted was rejected.
  */
 export async function emitModerationNotice({
   userId,
@@ -495,7 +1034,7 @@ export async function emitModerationNotice({
     actorPfp: null,
     actorDisplayName: "Rora Moderation",
     idempotencyKey: `mod_notice_${userId}_${subjectType}_${subjectId}_${Date.now()}`,
-    bodyPreview: message.slice(0, 80),
+    bodyPreview: truncate(message),
     focusTarget: null,
   });
 }
@@ -598,6 +1137,59 @@ export async function dismissBatch(req, res) {
   }
 }
 
+/**
+ * Attach a user to a Verse as a member: subaccount + membership + owner audit.
+ *
+ * Both inbox-native join paths (invite accept, join-request approve) need the
+ * exact same six steps. Inlining them twice is how the invite path ended up
+ * with a repair branch for `subaccount_id`-less memberships that the other
+ * path would have lacked.
+ *
+ * @returns {Promise<{ ok: true, membership: object, created: boolean } | { ok: false, code: string }>}
+ */
+async function attachMemberToVerse({ user, verse, verseModel, identityMod }) {
+  const verseId = verse.verse_id;
+  const userId = user.id;
+
+  const existing = await verseModel.fetchActiveMembership(verseId, userId);
+  let created = false;
+
+  if (!existing) {
+    await identityMod.subAccCreation(user, verse.template_key, verseId, "member");
+    created = true;
+  } else if (!existing.subaccount_id) {
+    // Repair a historical membership that predates the instance-native
+    // subaccount link. Not a new join: callers must not re-emit or re-audit.
+    await identityMod.subAccCreation(user, verse.template_key, verseId, existing.role || "member");
+  }
+
+  const membership = await verseModel.fetchActiveMembership(verseId, userId);
+  if (!membership?.subaccount_id) {
+    return { ok: false, code: "VERSE_IDENTITY_UNAVAILABLE" };
+  }
+  return { ok: true, membership, created };
+}
+
+/** Shape a verse row into the payload the frontend needs to route into it. */
+function verseEntryResponse(verse, fallbackName = null) {
+  const manifest =
+    verse.compiled_payload?.manifest && typeof verse.compiled_payload.manifest === "object"
+      ? verse.compiled_payload.manifest
+      : null;
+  return {
+    verse_id: verse.verse_id,
+    slug: verse.slug,
+    name: verse.compiled_payload?.name || fallbackName || null,
+    template_key: verse.template_key,
+    visibility: verse.visibility,
+    routes: verse.compiled_payload?.routes || {},
+    manifest,
+    // PHASE-10B: the compiled defaultSurface routes an accept to the Verse's
+    // declared landing surface instead of /feed.
+    defaultSurface: manifest?.runtime?.defaultSurface || null,
+  };
+}
+
 export async function handleInboxAction(req, res) {
   try {
     const userId = req.user.id;
@@ -613,6 +1205,18 @@ export async function handleInboxAction(req, res) {
 
     if (!event || event.status !== "actionable") {
       return res.status(404).json({ message: "Actionable event not found." });
+    }
+
+    // Validate the action against the shared vocabulary BEFORE any branch.
+    // The frontend used to render a hardcoded Accept/Reject pair for every
+    // actionable row, so declining a Verse invite posted "reject" and fell
+    // through to a 400 — the invite could be accepted but never declined.
+    const allowedActions = actionsForEvent(event.event_type);
+    if (!allowedActions.includes(action)) {
+      return res.status(400).json({
+        message: `Unknown action '${action}' for event type '${event.event_type}'.`,
+        allowedActions,
+      });
     }
 
     if (event.event_type === "friend_request_received") {
@@ -658,12 +1262,9 @@ export async function handleInboxAction(req, res) {
           );
         }
 
-        // 4. Resolve the inbox event
-        await inboxModel.resolveEvent(event.id, userId, {
-          resolvedMessage: `You accepted @${senderUsername}'s friend request.`,
-        });
-
-        // 5. Emit acceptance event to sender in new inbox system
+        // 4 + 5. emitFriendRequestAccepted resolves this event and notifies
+        // the sender. It resolves even when the sender has friend-request
+        // notifications off, so the card never stays stuck on "pending".
         try {
           await emitFriendRequestAccepted({
             accepterId: userId,
@@ -676,6 +1277,9 @@ export async function handleInboxAction(req, res) {
             { err: emitErr, senderId, userId, action: "accept" },
             "Inbox action emit accepted failed"
           );
+          await inboxModel.resolveEvent(event.id, userId, {
+            resolvedMessage: `You accepted @${senderUsername}'s friend request.`,
+          });
         }
 
         return res.status(200).json({ resolved: true, action: "accept" });
@@ -683,8 +1287,6 @@ export async function handleInboxAction(req, res) {
 
       if (action === "reject") {
         // ── FULL FRIEND REJECT: legacy compat + inbox ──
-
-        // 1. Update legacy notification status
         try {
           await socialModel.updateTag(senderId, "reject");
         } catch (tagErr) {
@@ -694,7 +1296,6 @@ export async function handleInboxAction(req, res) {
           );
         }
 
-        // 2. Resolve the inbox event
         await inboxModel.resolveEvent(event.id, userId, {
           resolvedMessage: `You rejected @${senderUsername}'s friend request.`,
         });
@@ -706,7 +1307,7 @@ export async function handleInboxAction(req, res) {
     if (event.event_type === "verse_invite_received") {
       // Verse System V2 — inbox-native verse invite accept/decline.
       // Accept routes through the existing token-based accept flow; decline
-      // only dismisses the inbox event so other invite links still work.
+      // only resolves the inbox event so other invite links still work.
       const payload = event.action_payload || {};
       const token = payload.token;
 
@@ -716,8 +1317,8 @@ export async function handleInboxAction(req, res) {
 
       if (action === "accept") {
         try {
-          const verseModel   = await import("../../verseArch/verseModel.js");
-          const identityMod  = await import("../models/identityModel.js");
+          const verseModel  = await import("../../verseArch/verseModel.js");
+          const identityMod = await import("../models/identityModel.js");
 
           const invite = await verseModel.fetchInviteByToken(token);
           if (!invite) {
@@ -736,14 +1337,11 @@ export async function handleInboxAction(req, res) {
           if (!verse) {
             return res.status(404).json({ message: "Verse not found." });
           }
-          const manifest =
-            verse.compiled_payload?.manifest && typeof verse.compiled_payload.manifest === "object"
-              ? verse.compiled_payload.manifest
-              : null;
 
-          // Idempotent join if already a member.
-          const existingMembership = await verseModel.fetchActiveMembership(invite.verse_id, userId);
-          if (!existingMembership) {
+          // Usage is consumed only when this accept will actually create the
+          // membership; an idempotent re-accept must not burn a seat.
+          const alreadyMember = await verseModel.fetchActiveMembership(invite.verse_id, userId);
+          if (!alreadyMember) {
             if (invite.max_uses != null && invite.use_count >= invite.max_uses) {
               await inboxModel.dismissEvent(event.id, userId);
               return res.status(410).json({ message: "This invite has reached its usage limit.", code: "INVITE_EXHAUSTED" });
@@ -753,13 +1351,18 @@ export async function handleInboxAction(req, res) {
               await inboxModel.dismissEvent(event.id, userId);
               return res.status(410).json({ message: "This invite has reached its usage limit.", code: "INVITE_EXHAUSTED" });
             }
-            // Create subaccount + membership through the instance-native
-            // identity layer so the membership is linked to subaccount_id.
-            await identityMod.subAccCreation(user, verse.template_key, verse.verse_id, "member");
+          }
 
+          const attached = await attachMemberToVerse({ user, verse, verseModel, identityMod });
+          if (!attached.ok) {
+            return res.status(500).json({
+              message: "Verse identity is unavailable after invite accept.",
+              code: attached.code,
+            });
+          }
+
+          if (attached.created) {
             // PHASE 11A Task 4 — owner audit: new member joined via inbox-accept.
-            // Only on the new-membership branch; the idempotent already-member
-            // path (existingMembership truthy) does not refire audit.
             recordOwnerAuditEvent({
               verseId: verse.verse_id,
               actorUserId: userId,
@@ -779,23 +1382,13 @@ export async function handleInboxAction(req, res) {
                 "Failed to record owner audit MEMBER_JOINED event"
               );
             });
-          } else if (!existingMembership.subaccount_id) {
-            // Repair a historical/partial active membership that predates
-            // the instance-native subaccount link. Do not increment invite
-            // usage for this idempotent repair path.
-            await identityMod.subAccCreation(
-              user,
-              verse.template_key,
-              verse.verse_id,
-              existingMembership.role || "member"
-            );
-          }
 
-          const activeMembership = await verseModel.fetchActiveMembership(invite.verse_id, userId);
-          if (!activeMembership?.subaccount_id) {
-            return res.status(500).json({
-              message: "Verse identity is unavailable after invite accept.",
-              code: "VERSE_IDENTITY_UNAVAILABLE",
+            await notifyVerseJoined({
+              verse,
+              member: user,
+              inviterId: payload.inviterId ?? event.actor_id ?? null,
+              verseName: payload.verseName,
+              joinPath: "inbox_invite_accept",
             });
           }
 
@@ -803,25 +1396,10 @@ export async function handleInboxAction(req, res) {
             resolvedMessage: `You accepted the invite to ${payload.verseName || verse.slug || "a verse"}.`,
           });
 
-          // PHASE-10B: surface the compiled defaultSurface so the frontend
-          // entry-path helper routes inbox-accepts to the verse's declared
-          // landing surface instead of /feed.
-          const defaultSurface =
-            verse.compiled_payload?.manifest?.runtime?.defaultSurface || null;
-
           return res.status(200).json({
             resolved: true,
             action: "accept",
-            verse: {
-              verse_id: verse.verse_id,
-              slug: verse.slug,
-              name: verse.compiled_payload?.name || payload.verseName || null,
-              template_key: verse.template_key,
-              visibility: verse.visibility,
-              routes: verse.compiled_payload?.routes || {},
-              manifest,
-              defaultSurface,
-            },
+            verse: verseEntryResponse(verse, payload.verseName),
           });
         } catch (err) {
           logger.error(
@@ -840,6 +1418,159 @@ export async function handleInboxAction(req, res) {
       }
     }
 
+    if (event.event_type === "verse_join_requested") {
+      // Owner-facing decision on an invite-only Verse's join request.
+      const payload = event.action_payload || {};
+      const requestId = payload.requestId;
+
+      if (!requestId) {
+        return res.status(400).json({ message: "Join request id missing from event payload." });
+      }
+
+      try {
+        const verseModel = await import("../../verseArch/verseModel.js");
+
+        const request = await joinRequestModel.getRequestById(requestId);
+        if (!request) {
+          await inboxModel.dismissEvent(event.id, userId);
+          return res.status(404).json({ message: "Join request no longer exists." });
+        }
+
+        const verse = await verseModel.fetchVerseById(request.verse_id);
+        if (!verse) {
+          await inboxModel.dismissEvent(event.id, userId);
+          return res.status(404).json({ message: "Verse not found." });
+        }
+
+        // Authority: only the Verse owner decides. The event row is already
+        // scoped to req.user, but ownership can change between emit and click.
+        if (Number(verse.owner_user_id) !== Number(userId)) {
+          return res.status(403).json({ message: "Only the Verse owner can decide join requests." });
+        }
+
+        const verseName = verse.compiled_payload?.name || payload.verseName || verse.slug;
+        const requesterId = Number(request.requester_user_id);
+        const requesterHandle = event.actor_username ? `@${event.actor_username}` : "the requester";
+
+        if (request.status !== "pending") {
+          // Withdrawn or already decided elsewhere. Resolve the card rather
+          // than leaving a button that can no longer do anything.
+          await inboxModel.resolveEvent(event.id, userId, {
+            resolvedMessage: `This join request was already ${request.status}.`,
+          });
+          return res.status(200).json({ resolved: true, action, alreadyDecided: request.status });
+        }
+
+        if (action === "approve") {
+          // Approving does NOT force a membership. It mints a single-use
+          // invite scoped to the requester and delivers it as an invitation
+          // in their inbox, so the person who asked still gets the last word
+          // and lands on the Verse preview to see what they are joining.
+          // The token then flows through the SAME `/verses/join/:token`
+          // authority every other invite uses.
+          //
+          // Claim the request FIRST: the `status = 'pending'` guard inside
+          // decideRequest is the concurrency point, so two taps on Approve
+          // mint one invite, not two.
+          const decided = await joinRequestModel.decideRequest(requestId, {
+            status: "approved",
+            decidedByUserId: userId,
+          });
+          if (!decided) {
+            await inboxModel.resolveEvent(event.id, userId, {
+              resolvedMessage: "This join request was already decided.",
+            });
+            return res.status(200).json({ resolved: true, action, alreadyDecided: true });
+          }
+
+          const crypto = await import("node:crypto");
+          const token = crypto.randomBytes(32).toString("base64url");
+          const expiresAt = new Date(Date.now() + JOIN_REQUEST_INVITE_TTL_MS).toISOString();
+
+          const invite = await verseModel.insertVerseInvite({
+            verse_id: verse.verse_id,
+            created_by: userId,
+            token,
+            expires_at: expiresAt,
+            max_uses: 1,
+            use_count: 0,
+          });
+
+          await emitVerseInviteReceived({
+            inviterId: userId,
+            inviterUsername: user.username,
+            inviterPfp: user.pfp,
+            inviterDisplayName: user.name || user.username,
+            recipientId: requesterId,
+            verseId: verse.verse_id,
+            verseSlug: verse.slug,
+            verseName,
+            verseTemplateKey: verse.template_key,
+            verseTagline: verse.builder_config?.tagline || null,
+            inviteToken: token,
+            inviteUrl: buildInviteUrl(req, token),
+            expiresAt,
+          }).catch((emitErr) => logger.error(
+            { err: emitErr, requesterId, verseId: verse.verse_id, inviteId: invite?.id },
+            "emitVerseInviteReceived after join-request approval failed"
+          ));
+
+          await inboxModel.resolveEvent(event.id, userId, {
+            resolvedMessage: `You invited ${requesterHandle} to join ${verseName}.`,
+          });
+
+          logger.info(
+            { context: "inbox.approveJoinRequest", verseId: verse.verse_id, requestId, requesterId, inviteId: invite?.id },
+            "Join request approved; invitation issued"
+          );
+
+          return res.status(200).json({
+            resolved: true,
+            action: "approve",
+            invitationSent: true,
+            verse: verseEntryResponse(verse, verseName),
+          });
+        }
+
+        if (action === "decline") {
+          const decided = await joinRequestModel.decideRequest(requestId, {
+            status: "declined",
+            decidedByUserId: userId,
+          });
+          if (!decided) {
+            await inboxModel.resolveEvent(event.id, userId, {
+              resolvedMessage: "This join request was already decided.",
+            });
+            return res.status(200).json({ resolved: true, action, alreadyDecided: true });
+          }
+
+          await emitVerseJoinDeclined({
+            declinerId: userId,
+            requesterId,
+            verseId: verse.verse_id,
+            verseSlug: verse.slug,
+            verseName,
+            requestId,
+          }).catch((emitErr) => logger.error(
+            { err: emitErr, requesterId, verseId: verse.verse_id },
+            "emitVerseJoinDeclined failed"
+          ));
+
+          await inboxModel.resolveEvent(event.id, userId, {
+            resolvedMessage: `You declined ${requesterHandle}'s request to join ${verseName}.`,
+          });
+
+          return res.status(200).json({ resolved: true, action: "decline" });
+        }
+      } catch (err) {
+        logger.error(
+          { err, userId, eventId: event.id, action, event_type: "verse_join_requested" },
+          "Inbox action verse join request decision failed"
+        );
+        return res.status(500).json({ message: "Failed to decide this join request." });
+      }
+    }
+
     return res.status(400).json({ message: `Unknown action '${action}' for event type '${event.event_type}'.` });
   } catch (error) {
     logger.error(
@@ -847,5 +1578,47 @@ export async function handleInboxAction(req, res) {
       "Inbox handleAction failed"
     );
     return res.status(500).json({ message: "Failed to handle inbox action." });
+  }
+}
+
+/**
+ * Fan out the two events a completed join produces: the Verse owner learns a
+ * member arrived, and (for an invite) the inviter learns their invite landed.
+ * Both are best-effort — a failed notification must never fail the join.
+ */
+export async function notifyVerseJoined({ verse, member, inviterId = null, verseName = null, joinPath = "direct" }) {
+  const label = verse?.compiled_payload?.name || verseName || verse?.slug || null;
+  const shared = {
+    verseId: verse.verse_id,
+    verseSlug: verse.slug,
+    verseName: label,
+  };
+
+  await emitVerseMemberJoined({
+    memberId: member.id,
+    memberUsername: member.username,
+    memberPfp: member.pfp,
+    memberDisplayName: member.name || member.username,
+    ownerUserId: verse.owner_user_id,
+    joinPath,
+    ...shared,
+  }).catch((err) => logger.error(
+    { err, verseId: verse.verse_id, memberId: member.id },
+    "emitVerseMemberJoined failed"
+  ));
+
+  // Skip when the inviter IS the owner: they already got "joined".
+  if (inviterId != null && Number(inviterId) !== Number(verse.owner_user_id)) {
+    await emitVerseInviteAccepted({
+      accepterId: member.id,
+      accepterUsername: member.username,
+      accepterPfp: member.pfp,
+      accepterDisplayName: member.name || member.username,
+      inviterId,
+      ...shared,
+    }).catch((err) => logger.error(
+      { err, verseId: verse.verse_id, inviterId },
+      "emitVerseInviteAccepted failed"
+    ));
   }
 }

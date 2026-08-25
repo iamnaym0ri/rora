@@ -31,6 +31,9 @@ assert.match(serviceSource, /\.eq\("is_predefined", false\)/);
 assert.match(serviceSource, /get_profile_verse_engagement_counts/);
 assert.match(serviceSource, /profile_verse_publications!inner/);
 assert.match(serviceSource, /updatePublication/);
+assert.match(serviceSource, /profile_verse_publications!inner\(audience, follows_verse_visibility, status, created_at\)/);
+assert.match(serviceSource, /createdAt: publication\?\.created_at \|\| null/);
+assert.doesNotMatch(serviceSource, /builder_config, is_predefined, created_at/);
 assert.doesNotMatch(serviceSource, /\.from\("verse_likes"\)/);
 
 const migrationSource = fs.readFileSync(path.join(root, "scripts/sql/2026-08-24_profile_verse_engagement.sql"), "utf8");
@@ -58,6 +61,9 @@ assert.match(librarySource, /contentType: "verse"/);
 assert.match(librarySource, /resolveRenderer/);
 assert.match(librarySource, /Verse post settings/);
 assert.match(librarySource, /Remove from Main/);
+assert.match(librarySource, /function versePostTimeline/);
+assert.match(librarySource, /main-profile-verse-date-cluster/);
+assert.match(librarySource, /timeline\.inlineLabel/);
 
 const shellSource = fs.readFileSync(path.resolve(root, "../rora-frontend/src/main/MainShell.jsx"), "utf8");
 assert.doesNotMatch(shellSource, /MainComposerOverlay/);

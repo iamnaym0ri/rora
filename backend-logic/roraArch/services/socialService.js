@@ -7,6 +7,7 @@ import {
   emitFriendRequestReceived,
   emitFriendRequestAccepted,
   emitFriendRequestRejected,
+  emitFriendRequestCancelled,
 } from "./inboxService.js";
 import { logger } from "../../shared/logger.js";
 
@@ -402,6 +403,15 @@ export async function cancelFriendRequest(req, res) {
     }
 
     const updated = await socialModel.cancelOutgoingFriendRequest(senderId, receiver.id);
+
+    // Withdraw the receiver's actionable inbox card too. Without this they
+    // keep a working Accept button for a request that no longer exists.
+    emitFriendRequestCancelled({ senderId, receiverId: receiver.id })
+      .catch((e) => logger.error(
+        { err: e, context: 'cancelFriendRequest.inbox' },
+        'emitFriendRequestCancelled failed'
+      ));
+
     return res.status(200).json({
       message: updated.length > 0 ? "Friend request cancelled." : "No pending friend request found.",
       removed: updated.length > 0,

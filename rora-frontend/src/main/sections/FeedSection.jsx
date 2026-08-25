@@ -37,9 +37,9 @@ import { getSafeNavigationTarget, toClientPath } from "../utils/safeNavigation.j
 import { useDoubleTapAction } from "../../utils/useDoubleTapAction.js";
 import { useMain } from "../useMain.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
+import { resolveMediaUrl } from "../../blocks/features/showcase/showcaseMedia.js";
 
 const FEED_LIMIT = 30;
-const FRIEND_POST_LIMIT = 10;
 const TRAPDOOR_CLOSE_MS = 340;
 const FEED_AUTO_LOAD_END_THRESHOLD = 280;
 const APPEALABLE_MODERATION_STATES = new Set(["soft_hidden", "quarantined", "removed"]);
@@ -67,11 +67,11 @@ function dedupePackets(rows = []) {
   return result;
 }
 
-function dedupeFriendPosts(rows = []) {
+function dedupeFriendVerses(rows = []) {
   const seen = new Set();
   const result = [];
   for (const row of rows) {
-    const key = String(row?.postId || "");
+    const key = String(row?.verseId || row?.versePostId || "");
     if (!key || seen.has(key)) continue;
     seen.add(key);
     result.push(row);
@@ -136,7 +136,7 @@ function normalizeMediaItem(raw, index = 0) {
   if (!raw || typeof raw !== "object") {
     return { key: `media-${index}`, kind: "image", url: "" };
   }
-  const url = String(raw.url || raw.src || "").trim();
+  const url = resolveMediaUrl(String(raw.url || raw.src || "").trim());
   const kind = String(raw.kind || raw.type || "image").toLowerCase() === "video" ? "video" : "image";
   return {
     key: `media-${index}-${url || "empty"}`,
@@ -300,7 +300,8 @@ function normalizeFriendRow(row = {}) {
     presenceStatus: String(row?.presenceStatus || row?.status || "offline").toLowerCase(),
     unseenCount: Number(row?.unseenCount || 0) || 0,
     latestActivity: row?.latestActivity || null,
-    hasPosted: row?.hasPosted === true,
+    recentVerses: Array.isArray(row?.recentVerses) ? dedupeFriendVerses(row.recentVerses).slice(0, 2) : [],
+    hasVersePosts: row?.hasVersePosts === true,
   };
 }
 
@@ -1061,8 +1062,8 @@ export default function FeedSection({ versePriorityContext = null }) {
   const [closingFriendId, setClosingFriendId] = useState(null);
   const trapdoorTimerRef = useRef(null);
 
-  const [friendPostsState, setFriendPostsState] = useState({});
-  const friendPostsStateRef = useRef({});
+  const [friendVerseState, setFriendVerseState] = useState({});
+  const friendVerseStateRef = useRef({});
 
   const [shareModalState, setShareModalState] = useState({ open: false, packet: null, target: null });
   const [shareTargets, setShareTargets] = useState([]);
@@ -1111,8 +1112,8 @@ export default function FeedSection({ versePriorityContext = null }) {
   }, [isTabletFeedLayout, tabletFriendsOpen]);
 
   useEffect(() => {
-    friendPostsStateRef.current = friendPostsState;
-  }, [friendPostsState]);
+    friendVerseStateRef.current = friendVerseState;
+  }, [friendVerseState]);
 
   useEffect(() => {
     nextCursorRef.current = nextCursor;
@@ -1288,51 +1289,34 @@ export default function FeedSection({ versePriorityContext = null }) {
     }, TRAPDOOR_CLOSE_MS);
   }, []);
 
-  const loadFriendPosts = useCallback(async (friendId, { append = false } = {}) => {
-    const current = friendPostsStateRef.current?.[friendId] || {};
-    const before = append ? current.nextCursor : null;
-
-    if (append && !before) return;
-
-    setFriendPostsState((prev) => ({
+  const loadFriendVerses = useCallback(async (friendId) => {
+    setFriendVerseState((prev) => ({
       ...prev,
       [friendId]: {
         ...(prev[friendId] || {}),
-        loading: !append,
-        loadingMore: append,
+        loading: true,
         error: "",
       },
     }));
 
     try {
-      const res = await axios.get(`/rora/main/friends-corner/${friendId}/posts`, {
-        params: { limit: FRIEND_POST_LIMIT, ...(before ? { before } : {}) },
-      });
-      const rows = Array.isArray(res.data?.posts) ? res.data.posts : [];
-      const nextCursor = res.data?.nextCursor || null;
-      const hasMore = !!res.data?.hasMore && !!nextCursor;
-
-      setFriendPostsState((prev) => ({
+      const res = await axios.get(`/rora/main/friends-corner/${friendId}/verses`);
+      const rows = Array.isArray(res.data?.verses) ? res.data.verses : [];
+      setFriendVerseState((prev) => ({
         ...prev,
         [friendId]: {
-          rows: append
-            ? dedupeFriendPosts([...(prev[friendId]?.rows || []), ...rows])
-            : dedupeFriendPosts(rows),
-          hasMore,
-          nextCursor,
+          rows: dedupeFriendVerses(rows).slice(0, 2),
           loading: false,
-          loadingMore: false,
           error: "",
         },
       }));
     } catch (error) {
-      setFriendPostsState((prev) => ({
+      setFriendVerseState((prev) => ({
         ...prev,
         [friendId]: {
           ...(prev[friendId] || {}),
           loading: false,
-          loadingMore: false,
-          error: error?.response?.data?.error || "Failed to load posts.",
+          error: error?.response?.data?.error || "Failed to load recent Verses.",
         },
       }));
     }
@@ -1345,14 +1329,14 @@ export default function FeedSection({ versePriorityContext = null }) {
     const unseenCount = Number(friend?.unseenCount || 0);
     if (unseenCount <= 0) return;
 
-    const latestFromFriend = Number(friend?.latestActivity?.postId || 0);
-    const latestFromRows = Number(fallbackRows?.[0]?.postId || 0);
-    const lastSeenPostId = latestFromFriend || latestFromRows;
-    if (!Number.isFinite(lastSeenPostId) || lastSeenPostId <= 0) return;
+    const latestFromFriend = Number(friend?.latestActivity?.verseId || friend?.latestActivity?.versePostId || 0);
+    const latestFromRows = Number(fallbackRows?.[0]?.verseId || fallbackRows?.[0]?.versePostId || 0);
+    const lastSeenVerseId = latestFromFriend || latestFromRows;
+    if (!Number.isFinite(lastSeenVerseId) || lastSeenVerseId <= 0) return;
 
     try {
       await axios.post(`/rora/main/friends-corner/${friendId}/seen`, {
-        lastSeenPostId,
+        lastSeenVerseId,
       });
       setFriends((prev) => prev.map((row) => (
         Number(row.userId) === friendId ? { ...row, unseenCount: 0 } : row
@@ -1378,13 +1362,20 @@ export default function FeedSection({ versePriorityContext = null }) {
 
     setExpandedFriendId(friendId);
 
-    const state = friendPostsStateRef.current?.[friendId];
+    const state = friendVerseStateRef.current?.[friendId];
     if (!state?.rows?.length && !state?.loading) {
-      loadFriendPosts(friendId, { append: false });
+      if (friend?.recentVerses?.length) {
+        setFriendVerseState((prev) => ({
+          ...prev,
+          [friendId]: { rows: friend.recentVerses.slice(0, 2), loading: false, error: "" },
+        }));
+      } else if (friend?.hasVersePosts) {
+        loadFriendVerses(friendId);
+      }
     }
 
-    markFriendSeen(friend, state?.rows || []);
-  }, [expandedFriendId, loadFriendPosts, markFriendSeen, startClosingAnimation]);
+    markFriendSeen(friend, state?.rows || friend?.recentVerses || []);
+  }, [expandedFriendId, loadFriendVerses, markFriendSeen, startClosingAnimation]);
 
   const orderedFriends = useMemo(() => friends, [friends]);
   const feedBundles = useMemo(() => buildJoinedVerseBundles(packets, {
@@ -1621,13 +1612,16 @@ export default function FeedSection({ versePriorityContext = null }) {
   }, [postOverlayState]);
 
   const openPostOverlay = useCallback((packet, startIndex = 0) => {
+    const presentation = getPacketFeedPresentation(packet);
+    const recipeKey = String(presentation.recipeKey || "").toLowerCase();
+    const nativeContent = packet?.payload?.extra?.recipeContent || {};
     const mediaRows = Array.isArray(packet?.payload?.mediaPresentation?.mediaItems)
       ? packet.payload.mediaPresentation.mediaItems
       : [];
     const mediaItems = mediaRows
       .map((row, index) => normalizeMediaItem(row, index))
       .filter((item) => !!item.url);
-    if (mediaItems.length === 0) return;
+    if (mediaItems.length === 0 && recipeKey !== "reader") return;
 
     const boundedIndex = Math.max(0, Math.min(Number(startIndex || 0), mediaItems.length - 1));
     if (postOverlayCloseTimerRef.current) {
@@ -1639,6 +1633,10 @@ export default function FeedSection({ versePriorityContext = null }) {
       postKey: String(packet?.packetId || packet?.content?.contentId || ""),
       text: String(packet?.payload?.text || "Shared on Main."),
       mediaItems,
+      recipeKey,
+      nativeContent,
+      verseName: String(packet?.verse?.verseName || "Verse"),
+      packet,
     });
     setPostOverlayIndex(boundedIndex);
   }, []);
@@ -1820,36 +1818,18 @@ export default function FeedSection({ versePriorityContext = null }) {
     navigate(toClientPath(safeFallback));
   }, [navigate]);
 
-  const openFriendPost = useCallback((friendId, postId, post = null) => {
+  const openFriendVersePost = useCallback((friendId, verseId, versePost = null) => {
     const parsedFriendId = Number(friendId);
-    const postKey = String(postId || "").trim();
-    if (!Number.isFinite(parsedFriendId) || parsedFriendId <= 0 || !postKey) {
-      logFriendsCornerDebug("error", "[FriendsCornerDeepLink] Invalid deep-link inputs", {
+    const verseKey = String(verseId || "").trim();
+    if (!Number.isFinite(parsedFriendId) || parsedFriendId <= 0 || !verseKey) {
+      logFriendsCornerDebug("error", "[FriendsCornerVerseDeepLink] Invalid deep-link inputs", {
         friendId,
         parsedFriendId,
-        postId,
-        postKey,
-        post,
+        verseId,
+        verseKey,
+        versePost,
       });
       return;
-    }
-    // Backend returns explicit contentKind ("post" | "tweet"). Treat it as
-    // authoritative so deep-link mode selection is stable.
-    const hasMedia = !!String(post?.mediaUrl || "").trim();
-    let entityType = String(post?.contentKind || "").toLowerCase();
-    if (hasMedia && entityType !== "post") {
-      logFriendsCornerDebug("warn", "[FriendsCornerDeepLink] Overriding entityType to post due to mediaUrl", {
-        contentKind: post?.contentKind,
-        type: post?.type,
-        postType: post?.postType,
-        postId: postKey,
-      });
-      entityType = "post";
-    } else if (entityType !== "post" && entityType !== "tweet") {
-      const normalizedType = String(post?.type || post?.postType || "").toLowerCase();
-      if (normalizedType.includes("tweet")) entityType = "tweet";
-      else if (normalizedType.includes("post") || normalizedType.includes("media") || hasMedia) entityType = "post";
-      else entityType = "post";
     }
 
     const intentPayload = {
@@ -1859,38 +1839,33 @@ export default function FeedSection({ versePriorityContext = null }) {
       navTarget: {
         route: "profile",
         userId: parsedFriendId,
-        postId: postKey,
-        postType: String(post?.type || post?.postType || post?.contentKind || "").toLowerCase() || null,
+        verseId: verseKey,
+        verseSlug: versePost?.slug || null,
         view: "content",
       },
       focusTarget: {
         surface: "profile",
-        entityType,
-        entityId: postKey,
+        entityType: "verse_post",
+        entityId: verseKey,
         action: "highlight",
         view: "content",
       },
     };
 
-    if (import.meta.env.DEV) {
-      console.groupCollapsed(`[FriendsCornerDeepLink] Clicked post ${postKey} (entityType=${entityType})`);
-      console.info("[FriendsCornerDeepLink] Source row payload", post);
-      console.info("[FriendsCornerDeepLink] Intent payload", intentPayload);
-      console.groupEnd();
-    }
+    logFriendsCornerDebug("info", "[FriendsCornerVerseDeepLink] Clicked Verse post", {
+      verseId: verseKey,
+      source: versePost,
+      intent: intentPayload,
+    });
 
     pushInboxFocusIntent(intentPayload);
-
-    const profileSearch = entityType === "post"
-      ? `?post=${encodeURIComponent(postKey)}`
-      : "";
-
-    logFriendsCornerDebug("info", "[FriendsCornerDeepLink] Opening profile for user", {
+    const profileSearch = `?versePost=${encodeURIComponent(verseKey)}`;
+    logFriendsCornerDebug("info", "[FriendsCornerVerseDeepLink] Opening profile Verse post", {
       userId: parsedFriendId,
-      entityType,
+      verseId: verseKey,
       profileSearch,
     });
-    openProfileForUser(parsedFriendId, profileSearch ? { search: profileSearch } : undefined);
+    openProfileForUser(parsedFriendId, { search: profileSearch });
   }, [openProfileForUser, pushInboxFocusIntent]);
 
   const renderPacketCard = useCallback((packet) => {
@@ -2025,8 +2000,10 @@ export default function FeedSection({ versePriorityContext = null }) {
             const isExpanded = expandedFriendId === friendId;
             const isClosing = closingFriendId === friendId;
             const isTrapdoorVisible = isExpanded || isClosing;
-            const state = friendPostsState[friendId] || {};
-            const rows = Array.isArray(state.rows) ? state.rows : [];
+            const state = friendVerseState[friendId] || {};
+            const rows = Array.isArray(state.rows)
+              ? state.rows
+              : (Array.isArray(friend.recentVerses) ? friend.recentVerses : []);
 
             return (
               <article key={`friend-row-${friendId}`} className={`main-friend-row${isExpanded ? " is-expanded" : ""}${isClosing ? " is-closing" : ""}`}>
@@ -2062,12 +2039,12 @@ export default function FeedSection({ versePriorityContext = null }) {
                       className={`main-friend-row-status-trigger${Number(friend.unseenCount || 0) > 0 ? " is-unseen" : ""}`}
                       onClick={() => onFriendToggle(friend)}
                       aria-expanded={isExpanded}
-                      aria-label={friend.hasPosted ? "Toggle friend activity" : "Toggle friend post history"}
+                      aria-label={friend.hasVersePosts ? "Toggle recent Verse posts" : "Toggle Verse activity"}
                     >
                       {Number(friend.unseenCount || 0) > 0 ? (
                         <span className="main-friend-unseen-pill">{friend.unseenCount} new</span>
                       ) : (
-                        <span className="main-friend-row-status-note">{friend.hasPosted ? "No new activity" : "No posts yet"}</span>
+                        <span className="main-friend-row-status-note">{friend.hasVersePosts ? "No new Verses" : "No Verses yet"}</span>
                       )}
                     </button>
                   </div>
@@ -2075,82 +2052,46 @@ export default function FeedSection({ versePriorityContext = null }) {
 
                 <div className={`main-friend-trapdoor${isTrapdoorVisible ? " is-visible" : ""}${isExpanded ? " is-open" : ""}`}>
                   <div className="main-friend-trapdoor-inner">
-                    {!friend.hasPosted ? (
-                      <p className="main-muted-copy">@{friend.username || "friend"} has not posted on Main yet.</p>
+                    {!friend.hasVersePosts ? (
+                      <p className="main-muted-copy">@{friend.username || "friend"} has not published a Verse yet.</p>
                     ) : state.loading && rows.length === 0 ? (
                       <LoadingState compact className="main-muted-copy" />
                     ) : state.error ? (
                       <p className="main-muted-copy">{state.error}</p>
                     ) : rows.length === 0 ? (
-                      <p className="main-muted-copy">No post history available.</p>
+                      <p className="main-muted-copy">No recent Verse posts available.</p>
                     ) : (
-                      <div className="main-friend-post-list">
-                        {rows.map((post) => (
+                      <div className="main-friend-verse-list">
+                        {rows.slice(0, 2).map((versePost) => {
+                          const versePostId = versePost.verseId || versePost.versePostId;
+                          const visual = versePost.heroImageUrl || versePost.backgroundImageUrl || "";
+                          return (
                           <button
-                            key={`friend-post-${friendId}-${post.postId}`}
+                            key={`friend-verse-${friendId}-${versePostId}`}
                             type="button"
-                            className={`main-friend-post-entry${post.mediaUrl ? " is-media" : " is-tweet"}`}
+                            className={`main-friend-verse-entry${visual ? " has-visual" : ""}`}
+                            style={visual ? {
+                              backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.86)), url(${visual})`,
+                              backgroundPosition: versePost.heroImagePosition || versePost.backgroundImagePosition || "50% 50%",
+                            } : undefined}
                             onClick={() => {
-                              openFriendPost(friendId, post.postId, post);
+                              openFriendVersePost(friendId, versePostId, versePost);
                               if (isPhoneFeedLayout) setMobileFriendsOpen(false);
                             }}
                           >
-                            {post.mediaUrl ? (
-                              <>
-                                <div className="main-friend-post-media-wrap">
-                                  <img
-                                    src={post.mediaUrl}
-                                    alt={post.text || "Shared media content"}
-                                    className="main-friend-post-media"
-                                    loading="lazy"
-                                  />
-                                </div>
-                                <p className="main-friend-post-caption">
-                                  <MentionRichText text={post.text || "Shared media on Main."} mentionClassName="main-mention-inline-btn" onMentionClick={openMentionProfile} />
-                                </p>
-                              </>
-                            ) : (
-                              <>
-                                <div className="main-friend-post-tweet-head">
-                                  {friend.profilePicture ? (
-                                    <img
-                                      src={friend.profilePicture}
-                                      alt={friend.username || friend.displayName || "friend"}
-                                      className="main-friend-post-tweet-avatar"
-                                    />
-                                  ) : (
-                                    <span className="main-friend-post-tweet-avatar-fallback">
-                                      {String(friend.displayName || friend.username || "F").charAt(0).toUpperCase()}
-                                    </span>
-                                  )}
-                                  <span className="main-friend-post-tweet-author">
-                                    <strong>{friend.displayName || friend.username || `User ${friendId}`}</strong>
-                                    <small>@{friend.username || `user-${friendId}`}</small>
-                                  </span>
-                                </div>
-                                <p className="main-friend-post-tweet-body">
-                                  <MentionRichText text={post.text || "Shared a tweet on Main."} mentionClassName="main-mention-inline-btn" onMentionClick={openMentionProfile} />
-                                </p>
-                              </>
-                            )}
-                            <span className="main-friend-post-meta">
-                              {Number(post.likeCount || 0)} likes · {Number(post.commentCount || 0)} comments · {formatShortDate(post.createdAt)}
+                            <span className="main-friend-verse-recipe">
+                              {String(versePost.recipeKey || "Verse").replace(/_/g, " ")}
+                            </span>
+                            <span className="main-friend-verse-copy">
+                              <strong>{versePost.name || versePost.slug || "Untitled Verse"}</strong>
+                              {versePost.tagline || versePost.description ? <small>{versePost.tagline || versePost.description}</small> : null}
+                              <time>{formatShortDate(versePost.createdAt)}</time>
                             </span>
                           </button>
-                        ))}
+                          );
+                        })}
                       </div>
                     )}
-
-                    {state.hasMore ? (
-                      <button
-                        type="button"
-                        className="main-friend-load-more"
-                        onClick={() => loadFriendPosts(friendId, { append: true })}
-                        disabled={!!state.loadingMore}
-                      >
-                        {state.loadingMore ? "Loading..." : "Load older"}
-                      </button>
-                    ) : null}
                   </div>
                 </div>
               </article>
@@ -2358,8 +2299,16 @@ export default function FeedSection({ versePriorityContext = null }) {
             className="main-feed-post-overlay-shell"
             onMouseDown={(event) => event.stopPropagation()}
           >
-            <div className="main-feed-post-overlay-frame">
-              {overlayMediaCount > 0 ? (
+            <div className={`main-feed-post-overlay-frame${postOverlayState.recipeKey === "reader" ? " is-reader-work" : ""}${postOverlayState.recipeKey === "showcase_wall" ? " is-showcase-work" : ""}`}>
+              {postOverlayState.recipeKey === "reader" ? (
+                <article className="main-feed-reader-overlay">
+                  <span>{postOverlayState.nativeContent?.topic || "Reader work"}</span>
+                  <h3>{postOverlayState.nativeContent?.title || "Untitled work"}</h3>
+                  {postOverlayState.nativeContent?.sourceLabel ? <small>{postOverlayState.nativeContent.sourceLabel}</small> : null}
+                  <div>{postOverlayState.text}</div>
+                </article>
+              ) : null}
+              {postOverlayState.recipeKey !== "reader" && overlayMediaCount > 0 ? (
                 <div
                   ref={overlayViewportRef}
                   className="main-feed-post-overlay-viewport"
@@ -2385,9 +2334,9 @@ export default function FeedSection({ versePriorityContext = null }) {
                     </div>
                   ))}
                 </div>
-              ) : (
+              ) : postOverlayState.recipeKey !== "reader" ? (
                 <div className="main-media-empty">Media unavailable</div>
-              )}
+              ) : null}
 
               {overlayMediaCount > 1 ? (
                 <>
@@ -2424,9 +2373,33 @@ export default function FeedSection({ versePriorityContext = null }) {
                 </>
               ) : null}
             </div>
-            <p className="main-feed-post-overlay-caption">
-              <MentionRichText text={postOverlayState.text || "Shared on Main."} mentionClassName="main-mention-inline-btn" onMentionClick={openMentionProfile} />
-            </p>
+            {postOverlayState.recipeKey === "showcase_wall" ? (
+              <div className="main-feed-showcase-overlay-meta">
+                <div>
+                  <span>{postOverlayState.verseName}</span>
+                  <h3>{postOverlayState.nativeContent?.title || "Untitled work"}</h3>
+                  {[postOverlayState.nativeContent?.medium, postOverlayState.nativeContent?.year, postOverlayState.nativeContent?.series].filter(Boolean).length ? (
+                    <p>{[postOverlayState.nativeContent?.medium, postOverlayState.nativeContent?.year, postOverlayState.nativeContent?.series].filter(Boolean).join(" · ")}</p>
+                  ) : null}
+                  {postOverlayState.nativeContent?.statement ? <p>{postOverlayState.nativeContent.statement}</p> : null}
+                  {postOverlayState.nativeContent?.credits ? <small>Credits · {postOverlayState.nativeContent.credits}</small> : null}
+                </div>
+                <button type="button" onClick={() => { enterVerseFromPacket(postOverlayState.packet); closePostOverlay(); }}>
+                  Enter Verse <ExternalLink size={14} />
+                </button>
+              </div>
+            ) : postOverlayState.recipeKey === "reader" ? (
+              <div className="main-feed-reader-overlay-footer">
+                <span>{postOverlayState.verseName}</span>
+                <button type="button" onClick={() => { enterVerseFromPacket(postOverlayState.packet); closePostOverlay(); }}>
+                  Enter Verse <ExternalLink size={14} />
+                </button>
+              </div>
+            ) : (
+              <p className="main-feed-post-overlay-caption">
+                <MentionRichText text={postOverlayState.text || "Shared on Main."} mentionClassName="main-mention-inline-btn" onMentionClick={openMentionProfile} />
+              </p>
+            )}
           </div>
         </div>
       ) : null}

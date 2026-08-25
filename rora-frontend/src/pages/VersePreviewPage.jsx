@@ -6,7 +6,7 @@
 
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate, useParams, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import toast from "react-hot-toast";
 import { BookOpen, ChevronLeft, ChevronRight, Settings, Settings2, SquarePen, X } from "lucide-react";
 import axios from "../axios.jsx";
@@ -18,6 +18,7 @@ import { MAIN_TABLET_MEDIA_QUERY } from "../main/utils/tabletMedia.js";
 import { getVerseMeta, normalizeVerseKey } from "../main/utils/verseVisuals.js";
 import { VERSE_RICH_DESCRIPTIONS } from "../main/contracts/verseMetadata.js";
 import { isComingSoonVerse } from "../main/utils/verseAvailability.js";
+import { resolveVersePreviewReturn } from "../main/utils/versePreviewRoute.js";
 import SupportQuickActionButtons from "../main/support/SupportQuickActionButtons.jsx";
 import useMobileViewport from "../main/mobile/useMobileViewport.js";
 import useBodyScrollLock from "../main/mobile/useBodyScrollLock.js";
@@ -82,6 +83,7 @@ function resolvePreviewStats(payload) {
 
 export default function VersePreviewPage({ embeddedShell = false }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { verseName } = useParams();
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
@@ -96,6 +98,10 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const setComposerOpen = mainContext?.setComposerOpen;
   const [loading, setLoading] = useState(true);
   const [joining, setJoining] = useState(false);
+  // The viewer's standing join request on an invite-only Verse, if any.
+  // `null` = none, an object = pending. Loaded alongside the preview so the
+  // button opens in the right state rather than flipping after a beat.
+  const [joinRequest, setJoinRequest] = useState(null);
   const [error, setError] = useState("");
   const [previewPayload, setPreviewPayload] = useState(null);
   const [isTabletLayout, setIsTabletLayout] = useState(false);
@@ -114,6 +120,18 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const previewDrawerDragRef = useRef(null);
   const previewSectionSwipeRef = useRef(null);
 
+  const returnFromPreview = useCallback(() => {
+    if (!embeddedShell && !location.state?.versePreviewOrigin && window.history.length > 1) {
+      navigate(-1);
+      return;
+    }
+    const destination = resolveVersePreviewReturn(location.state);
+    navigate(destination.to, {
+      replace: destination.replace,
+      state: destination.state,
+    });
+  }, [embeddedShell, location.state, navigate]);
+
   // Swipe DOWN on the drawer handle closes it (book button reopens).
   const onPreviewDrawerTouchStart = useCallback((event) => {
     previewDrawerDragRef.current = { y: event.touches?.[0]?.clientY ?? 0 };
@@ -128,7 +146,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     else if (deltaY < -48) setPreviewDrawerOpen(true);
   }, []);
 
-  // Swipe RIGHT anywhere on the preview returns to the verse library.
+  // Swipe RIGHT anywhere on the preview returns to the surface that opened it.
   const onPreviewSectionTouchStart = useCallback((event) => {
     if (!isPhone) return;
     const touch = event.touches?.[0];
@@ -143,8 +161,8 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     if (!start || !touch) return;
     const deltaX = touch.clientX - start.x;
     const deltaY = touch.clientY - start.y;
-    if (deltaX > 70 && Math.abs(deltaX) > Math.abs(deltaY) * 1.3) navigate(-1);
-  }, [isPhone, navigate]);
+    if (deltaX > 70 && Math.abs(deltaX) > Math.abs(deltaY) * 1.3) returnFromPreview();
+  }, [isPhone, returnFromPreview]);
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
@@ -177,6 +195,32 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     void loadPreview();
   }, [loadPreview]);
 
+  // Load the viewer's standing join request only when the Verse actually needs
+  // one. Asking on every preview would be a request per card on a page that
+  // already makes one; asking on none would open the button in the wrong state.
+  useEffect(() => {
+    const verseId = previewPayload?.verse?.verse_id;
+    const needsRequest = String(previewPayload?.viewer?.cta || "").trim().toLowerCase() === "invite_required";
+    if (!verseId || !needsRequest || !user) {
+      setJoinRequest(null);
+      return undefined;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await axios.get(
+          `/rora/main/verses/${encodeURIComponent(verseId)}/join-request`
+        );
+        if (!cancelled) setJoinRequest(response?.data?.request || null);
+      } catch {
+        // A failed lookup leaves the button on "Request access". Asking twice
+        // is answered with the existing row, so the worst case is harmless.
+        if (!cancelled) setJoinRequest(null);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [previewPayload?.verse?.verse_id, previewPayload?.viewer?.cta, user]);
+
   useEffect(() => {
     setPreviewRailPage("details");
   }, [verseName]);
@@ -206,6 +250,8 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     || ""
   ).trim();
   const heroImageUrl = String(preview?.showcase?.heroImageUrl || "").trim();
+  const backgroundImagePosition = String(preview?.showcase?.backgroundImagePosition || "50% 50%").trim();
+  const heroImagePosition = String(preview?.showcase?.heroImagePosition || "50% 50%").trim();
   const previewStats = useMemo(() => resolvePreviewStats(preview), [preview]);
   const previewDefaultSurface = String(preview?.product?.defaultSurface || "feed").trim() || "feed";
   const previewArchetype = String(preview?.product?.archetype || "").trim();
@@ -239,6 +285,10 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   // server still decides whether the token is valid — this only stops the
   // button from refusing before it has asked.
   const ctaKind = rawCta === "invite_required" && inviteToken ? "accept_invite" : rawCta;
+  // An invite-only Verse is no longer a dead end. Without a token the primary
+  // action asks for one; once asked it holds "Requested" until the owner
+  // decides, and the decision arrives as an invitation in the inbox.
+  const hasPendingRequest = !!joinRequest;
   const ctaLabel = comingSoon
     ? "Coming soon"
     : !isAuthedViewer
@@ -248,8 +298,18 @@ export default function VersePreviewPage({ embeddedShell = false }) {
         : ctaKind === "accept_invite"
           ? "Accept invite"
           : ctaKind === "invite_required"
-            ? "Invite required"
+            ? (hasPendingRequest ? "Requested" : "Request access")
             : "Enter Verse";
+  // "Invite required" stays visible as the STATE; the button carries the
+  // action. Previously the two were the same disabled word and nothing moved.
+  const ctaCaption = ctaKind === "invite_required"
+    ? (hasPendingRequest
+        ? "Invite requested — you will get an invitation in your inbox if approved."
+        : "Invite required")
+    : "";
+  // Only "Requested" and the non-actions are dead. `invite_required` itself is
+  // now the live Request-access button.
+  const ctaDisabled = joining || comingSoon || (ctaKind === "invite_required" && hasPendingRequest);
 
   const enterVerse = useCallback((slug, surface) => {
     navigate(`/verse/${encodeURIComponent(slug)}/${surface || previewDefaultSurface}`);
@@ -296,7 +356,31 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     }
 
     if (ctaKind === "invite_required") {
-      toast.error("This verse is invite-only.");
+      if (hasPendingRequest) {
+        toast("Your request is still waiting on the owner.");
+        return;
+      }
+      setJoining(true);
+      try {
+        const response = await axios.post(
+          `/rora/main/verses/${encodeURIComponent(preview.verse.verse_id)}/join-request`,
+          {}
+        );
+        setJoinRequest(response?.data?.request || null);
+        toast.success(
+          response?.data?.alreadyPending
+            ? "You have already requested access to this Verse."
+            : `Request sent to the owner of ${previewTitle}.`
+        );
+      } catch (err) {
+        toast.error(
+          err?.response?.data?.error
+          || err?.response?.data?.message
+          || "Could not send your request."
+        );
+      } finally {
+        setJoining(false);
+      }
       return;
     }
 
@@ -329,7 +413,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     }
 
     enterVerse(preview.verse.slug, previewDefaultSurface);
-  }, [comingSoon, ctaKind, enterVerse, inviteToken, loadPreview, navigate, preview, previewDefaultSurface, previewTitle, user]);
+  }, [comingSoon, ctaKind, enterVerse, hasPendingRequest, inviteToken, loadPreview, navigate, preview, previewDefaultSurface, previewTitle, user]);
 
   useEffect(() => {
     if (!usesShellBackground) return undefined;
@@ -460,7 +544,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
         <div
           className="main-verse-preview-viewportBg"
           aria-hidden="true"
-          style={{ backgroundImage: `url(${backgroundImageUrl})` }}
+          style={{ backgroundImage: `url(${backgroundImageUrl})`, backgroundPosition: backgroundImagePosition }}
         />
       ) : null}
 
@@ -499,7 +583,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                       {heroImageUrl ? (
                         <span
                           className="main-hero-media-layer is-current is-visible"
-                          style={{ backgroundImage: `url(${heroImageUrl})` }}
+                          style={{ backgroundImage: `url(${heroImageUrl})`, backgroundPosition: heroImagePosition }}
                         />
                       ) : null}
                       <span className="main-myverses-showcaseHeroShade" />
@@ -512,10 +596,14 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                                 type="button"
                                 className="main-enter-verse-btn main-myverses-overlayEnterBtn"
                                 onClick={() => void handlePrimaryAction()}
-                                disabled={joining || comingSoon || ctaKind === "invite_required"}
+                                disabled={ctaDisabled}
+                                title={ctaCaption || undefined}
                               >
-                                {joining ? "Joining..." : ctaLabel}
+                                {joining ? "Working..." : ctaLabel}
                               </button>
+                              {ctaCaption ? (
+                                <p className="main-preview-cta-caption">{ctaCaption}</p>
+                              ) : null}
                             </div>
                             <aside className="main-hero-description-overlay main-myverses-tabletStatsOverlay">
                               {previewTagline ? <p className="main-myverses-tabletTagline">{previewTagline}</p> : null}
@@ -536,10 +624,14 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                               type="button"
                               className="main-enter-verse-btn main-myverses-overlayEnterBtn"
                               onClick={() => void handlePrimaryAction()}
-                              disabled={joining || comingSoon || ctaKind === "invite_required"}
+                              disabled={ctaDisabled}
+                              title={ctaCaption || undefined}
                             >
-                              {joining ? "Joining..." : ctaLabel}
+                              {joining ? "Working..." : ctaLabel}
                             </button>
+                            {ctaCaption ? (
+                              <p className="main-preview-cta-caption">{ctaCaption}</p>
+                            ) : null}
                           </div>
                         )}
                       </div>

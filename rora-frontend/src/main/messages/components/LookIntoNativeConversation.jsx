@@ -2,6 +2,7 @@ import { BookOpen, FileText, GalleryHorizontal, Hash, MessageCircle } from "luci
 import { formatShortDate } from "../../utils/verseVisuals.js";
 import { dateKeyFromIso, formatDateHeading } from "../lib/cursorUtils.js";
 import { isImageMime, isImageUrl, messageMedia } from "../lib/messageNormalize.js";
+import { useAttachmentAccess } from "../../../blocks/features/channel-hub/runtime/send/useAttachmentAccess.js";
 
 function isGif(item) {
   return String(item?.type || "").toLowerCase() === "gif";
@@ -41,7 +42,7 @@ function NativeSurfaceHeader({ target }) {
   );
 }
 
-function NativeMedia({ message, onOpenImage }) {
+function NativeMedia({ message, onOpenImage, onOpenProtected, accessState = {} }) {
   const media = messageMedia(message, "lookInto");
   if (!media.length) return null;
   return (
@@ -69,6 +70,22 @@ function NativeMedia({ message, onOpenImage }) {
             </a>
           );
         }
+        if (item?.attachmentId || item?.id) {
+          const attachmentId = item.attachmentId || item.id;
+          const state = accessState[attachmentId] || "idle";
+          return (
+            <button
+              key={key}
+              type="button"
+              className="main-chat-attachment-link is-file"
+              disabled={state === "loading"}
+              onClick={() => onOpenProtected?.(message.messageId || message.id, attachmentId)}
+            >
+              <FileText size={14} />
+              <span>{state === "loading" ? "Opening…" : item?.name || "Open attachment"}</span>
+            </button>
+          );
+        }
         return null;
       })}
     </div>
@@ -85,6 +102,9 @@ export default function LookIntoNativeConversation({
   renderText,
 }) {
   const discussion = target?.surfaceKind === "work_discussion";
+  const attachmentAccess = useAttachmentAccess({
+    verseId: target?.surfaceKind === "channel" ? Number(target?.verseId) || null : null,
+  });
   let previousDateKey = "";
 
   return (
@@ -131,7 +151,12 @@ export default function LookIntoNativeConversation({
                     ) : null}
                   </div>
                   {discussion && Number(message.depth || 0) > 0 ? <span className="main-native-reply-label">Reply</span> : null}
-                  <NativeMedia message={message} onOpenImage={onOpenImage} />
+                  <NativeMedia
+                    message={message}
+                    onOpenImage={onOpenImage}
+                    onOpenProtected={attachmentAccess.openAttachment}
+                    accessState={attachmentAccess.accessState}
+                  />
                   {message.text && !hideBody ? (
                     <p className="main-chat-text">{renderText ? renderText(message.text) : message.text}</p>
                   ) : null}

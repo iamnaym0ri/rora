@@ -8,6 +8,7 @@ import request from "supertest";
 import {
   mapUploadError,
   uploadReliableAttachment,
+  uploadVerseGeneration,
 } from "../middlewares/multer.js";
 import { inspectAttachmentBytes } from "../verseArch/channelHub/attachments/attachmentInspection.js";
 
@@ -64,6 +65,31 @@ function validRequest(app) {
     .field("roomId", "7")
     .field("channelId", "9")
     .field("ordinal", "0");
+}
+
+function verseGenerationUploadApp() {
+  const app = express();
+  app.post(
+    "/generate",
+    (req, res, next) => req.headers.authorization === "Bearer test"
+      ? next()
+      : res.status(401).json({ code: "AUTH_REQUIRED" }),
+    uploadVerseGeneration.fields([
+      { name: "heroImage", maxCount: 1 },
+      { name: "backgroundImage", maxCount: 1 },
+    ]),
+    (req, res) => res.json({
+      fields: Object.keys(req.body).sort(),
+      fileFields: Object.keys(req.files || {}).sort(),
+    }),
+  );
+  app.use((error, _req, res, _next) => {
+    const mapped = mapUploadError(error);
+    return mapped
+      ? res.status(mapped.status).json(mapped.body)
+      : res.status(400).json({ code: "request_failed" });
+  });
+  return app;
 }
 
 await test("authenticated valid one-file upload preserves the flat multipart contract", async () => {
@@ -134,6 +160,33 @@ await test("a second file is rejected by the one-file route contract", async () 
   assert.equal(publicBody.includes("one.png"), false);
   assert.equal(publicBody.includes("two.png"), false);
   assert.equal(publicBody.includes("LIMIT_"), false);
+});
+
+await test("Verse generation accepts exactly one optional hero and background image", async () => {
+  const response = await request(verseGenerationUploadApp())
+    .post("/generate")
+    .set("Authorization", "Bearer test")
+    .field("name", "Reading Room")
+    .attach("heroImage", PNG, { filename: "hero.png", contentType: "image/png" })
+    .attach("backgroundImage", PNG, { filename: "background.png", contentType: "image/png" });
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.body.fields, ["name"]);
+  assert.deepEqual(response.body.fileFields, ["backgroundImage", "heroImage"]);
+});
+
+await test("Verse generation rejects non-image visuals through the stable upload boundary", async () => {
+  const response = await request(verseGenerationUploadApp())
+    .post("/generate")
+    .set("Authorization", "Bearer test")
+    .attach("heroImage", Buffer.from("document"), {
+      filename: "hero.pdf",
+      contentType: "application/pdf",
+    });
+  assert.equal(response.status, 400);
+  assert.deepEqual(response.body, {
+    code: "unsupported_media_type",
+    message: "Unsupported attachment type.",
+  });
 });
 
 await test("excessive fields/parts fail through the generic upload contract", async () => {

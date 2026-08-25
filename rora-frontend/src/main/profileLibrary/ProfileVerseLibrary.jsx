@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Archive,
@@ -15,7 +15,7 @@ import {
   Users,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import axios from "../../axios.jsx";
 import ShareSheetModal from "../components/ShareSheetModal.jsx";
 import MainSurfaceModal from "../components/MainSurfaceModal.jsx";
@@ -38,6 +38,49 @@ function relativeTime(value) {
   if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
   if (seconds < 604800) return `${Math.floor(seconds / 86400)}d`;
   return new Date(stamp).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+const VERSE_POST_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+function versePostTimeline(value, now = Date.now()) {
+  const date = new Date(value || "");
+  const stamp = date.getTime();
+  if (!Number.isFinite(stamp)) {
+    return { inlineLabel: "", clusterKey: "", clusterLabel: "", dateTime: "" };
+  }
+
+  const elapsedMs = Math.max(0, now - stamp);
+  const seconds = Math.floor(elapsedMs / 1000);
+  const dateTime = date.toISOString();
+  if (elapsedMs < VERSE_POST_WEEK_MS) {
+    let inlineLabel = `${seconds}s`;
+    if (seconds >= 86400) inlineLabel = `${Math.floor(seconds / 86400)}d`;
+    else if (seconds >= 3600) inlineLabel = `${Math.floor(seconds / 3600)}h`;
+    else if (seconds >= 60) inlineLabel = `${Math.floor(seconds / 60)}m`;
+    return { inlineLabel, clusterKey: "", clusterLabel: "", dateTime };
+  }
+
+  const weeks = Math.floor(elapsedMs / VERSE_POST_WEEK_MS);
+  if (weeks <= 4) {
+    return {
+      inlineLabel: "",
+      clusterKey: `week:${weeks}`,
+      clusterLabel: `${weeks} week${weeks === 1 ? "" : "s"} ago`,
+      dateTime,
+    };
+  }
+
+  const clusterKey = [date.getFullYear(), date.getMonth() + 1, date.getDate()].join("-");
+  return {
+    inlineLabel: "",
+    clusterKey: `date:${clusterKey}`,
+    clusterLabel: date.toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }),
+    dateTime,
+  };
 }
 
 function avatar(owner = {}) {
@@ -269,7 +312,7 @@ function buildVerseShareTarget(verse, owner, { onShare } = {}) {
   };
 }
 
-function VerseLibraryCard({ verse, owner, viewer, onPreview, onRequireAuth, onShareTarget, onHidden }) {
+function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, onShareTarget, onHidden }) {
   const [liked, setLiked] = useState(verse?.stats?.viewerLiked === true);
   const [likeCount, setLikeCount] = useState(Number(verse?.stats?.likeCount || 0));
   const [shareCount, setShareCount] = useState(Number(verse?.stats?.shareCount || 0));
@@ -369,6 +412,7 @@ function VerseLibraryCard({ verse, owner, viewer, onPreview, onRequireAuth, onSh
       });
       if (response.data?.comment) setComments((rows) => [...rows, response.data.comment]);
       setCommentCount((count) => count + 1);
+      toast.success(replyTarget ? "Reply posted." : "Comment posted.");
       setDraft("");
       setReplyTarget(null);
       setCommentsLoaded(true);
@@ -393,34 +437,42 @@ function VerseLibraryCard({ verse, owner, viewer, onPreview, onRequireAuth, onSh
   };
 
   return (
-    <article className="main-profile-verse-card" style={heroStyle}>
-      <header className="main-profile-verse-owner">
-        {avatar(owner) ? <img src={avatar(owner)} alt="" /> : <span>{ownerName(owner).charAt(0).toUpperCase()}</span>}
-        <div>
-          <strong>{ownerName(owner)}</strong>
-          {owner.username ? <small>@{String(owner.username).replace(/^@/, "")}</small> : null}
-        </div>
-        <div className="main-profile-verse-owner-meta">
-          <span>{verse.recipeKey || verse.templateKey || "self Verse"}</span>
-          <span><Users size={12} /> {countLabel(verse?.stats?.memberCount)}</span>
-        </div>
-        {canManage ? (
-          <button type="button" className="main-profile-verse-manage-btn" onClick={() => setManageOpen(true)} aria-label={`Manage ${verse.name} profile post`} title="Verse post settings">
-            <EllipsisVertical size={18} />
-          </button>
-        ) : null}
-      </header>
-
+    <article className="main-profile-verse-card" data-profile-verse-id={verse.verseId} style={heroStyle}>
       <div className="main-profile-verse-hero">
         {verse.heroImageUrl || verse.backgroundImageUrl ? (
-          <img src={verse.heroImageUrl || verse.backgroundImageUrl} alt={`${verse.name} hero`} loading="lazy" />
+          <img
+            src={verse.heroImageUrl || verse.backgroundImageUrl}
+            alt={`${verse.name} hero`}
+            loading="lazy"
+            style={{ objectPosition: verse.heroImagePosition || verse.backgroundImagePosition || "50% 50%" }}
+          />
         ) : (
           <div className="main-profile-verse-hero-fallback" aria-hidden="true" />
         )}
+        <header className="main-profile-verse-owner">
+          {avatar(owner) ? <img src={avatar(owner)} alt="" /> : <span>{ownerName(owner).charAt(0).toUpperCase()}</span>}
+          <div>
+            <strong>{ownerName(owner)}</strong>
+          </div>
+          <div className="main-profile-verse-owner-meta">
+            <span>{verse.recipeKey || verse.templateKey || "self Verse"}</span>
+            <span><Users size={15} /> {countLabel(verse?.stats?.memberCount)}</span>
+          </div>
+          {canManage ? (
+            <button type="button" className="main-profile-verse-manage-btn" onClick={() => setManageOpen(true)} aria-label={`Manage ${verse.name} profile post`} title="Verse post settings">
+              <EllipsisVertical size={19} />
+            </button>
+          ) : null}
+        </header>
         <div className="main-profile-verse-title-overlay">
-          <small>{audienceLabel(publication)} · {verse.visibility === "invite_only" ? "Invite-only Verse" : verse.visibility === "unlisted" ? "Unlisted Verse" : verse.visibility === "private" ? "Private Verse" : "Public Verse"}</small>
           <h3>{verse.name}</h3>
           {verse.tagline ? <p>{verse.tagline}</p> : null}
+          <small>
+            {audienceLabel(publication)} · {verse.visibility === "invite_only" ? "Invite-only Verse" : verse.visibility === "unlisted" ? "Unlisted Verse" : verse.visibility === "private" ? "Private Verse" : "Public Verse"}
+            {timeline?.inlineLabel ? (
+              <> · <time dateTime={timeline.dateTime} title={new Date(verse.createdAt).toLocaleString()}>{timeline.inlineLabel}</time></>
+            ) : null}
+          </small>
         </div>
         {activeOverlayComment ? (
           <button type="button" className="main-profile-verse-comment-cycle" onClick={toggleComments}>
@@ -433,16 +485,20 @@ function VerseLibraryCard({ verse, owner, viewer, onPreview, onRequireAuth, onSh
       <div className="main-profile-verse-actions">
         <div>
           <button type="button" className={liked ? "is-liked" : ""} onClick={toggleLike} disabled={likePending} aria-label={liked ? "Unlike Verse" : "Like Verse"}>
-            <Heart size={19} fill={liked ? "currentColor" : "none"} /><span>{countLabel(likeCount)}</span>
+            <Heart size={23} fill={liked ? "currentColor" : "none"} /><span>{countLabel(likeCount)}</span>
           </button>
           <button type="button" className={commentsOpen ? "is-active" : ""} onClick={toggleComments} aria-expanded={commentsOpen}>
-            <MessageCircle size={19} /><span>{countLabel(commentCount)}</span>
+            <MessageCircle size={23} /><span>{countLabel(commentCount)}</span>
           </button>
           <button type="button" onClick={openShare}>
-            <Share2 size={19} /><span>{countLabel(shareCount)}</span>
+            <Share2 size={23} /><span>{countLabel(shareCount)}</span>
           </button>
         </div>
-        <button type="button" className="main-profile-verse-preview-btn" onClick={() => onPreview(verse)}>
+        <button
+          type="button"
+          className="main-profile-verse-preview-btn"
+          onClick={(event) => onPreview(verse, event.currentTarget.closest(".main-profile-verse-card"))}
+        >
           <Eye size={16} /> Preview Verse <ArrowUpRight size={14} />
         </button>
       </div>
@@ -607,34 +663,90 @@ export default function ProfileVerseLibrary({
   onVerseHidden,
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [shareTarget, setShareTarget] = useState(null);
   const [removedSavedIds, setRemovedSavedIds] = useState(() => new Set());
   const [hiddenVerseIds, setHiddenVerseIds] = useState(() => new Set());
-  const visibleSavedItems = savedItems.filter((item) => !removedSavedIds.has(String(item.id)));
-  const visibleVerses = verses.filter((verse) => !hiddenVerseIds.has(String(verse.verseId)));
-  const openPreview = (verse) => navigate(buildVersePreviewPath(verse.slug));
+  const [timelineNow, setTimelineNow] = useState(() => Date.now());
+  const visibleSavedItems = useMemo(
+    () => savedItems.filter((item) => !removedSavedIds.has(String(item.id))),
+    [removedSavedIds, savedItems],
+  );
+  const visibleVerses = useMemo(
+    () => verses.filter((verse) => !hiddenVerseIds.has(String(verse.verseId))),
+    [hiddenVerseIds, verses],
+  );
+  const verseTimeline = useMemo(() => {
+    let previousClusterKey = "";
+    return visibleVerses.map((verse) => {
+      const timeline = versePostTimeline(verse.createdAt, timelineNow);
+      const showCluster = !!timeline.clusterKey && timeline.clusterKey !== previousClusterKey;
+      previousClusterKey = timeline.clusterKey;
+      return { verse, timeline, showCluster };
+    });
+  }, [timelineNow, visibleVerses]);
+  const openPreview = (verse, cardNode = null) => {
+    const scrollContainer = cardNode?.closest?.(".main-profile-content-panel") || null;
+    const cardBounds = cardNode?.getBoundingClientRect?.() || null;
+    const scrollBounds = scrollContainer?.getBoundingClientRect?.() || null;
+    navigate(buildVersePreviewPath(verse.slug), {
+      state: {
+        versePreviewOrigin: {
+          kind: "profile",
+          path: `${location.pathname || ""}${location.search || ""}${location.hash || ""}`,
+          verseId: String(verse.verseId || "").trim(),
+          scrollTop: scrollContainer ? scrollContainer.scrollTop : null,
+          cardOffset: cardBounds && scrollBounds ? cardBounds.top - scrollBounds.top : null,
+        },
+      },
+    });
+  };
   const removeSaved = (id) => setRemovedSavedIds((current) => new Set([...current, String(id)]));
   const hideVerse = (id) => {
     setHiddenVerseIds((current) => new Set([...current, String(id)]));
     onVerseHidden?.(id);
   };
 
+  useEffect(() => {
+    if (mode !== "content" || visibleVerses.length === 0) return undefined;
+    const hasSecondScalePost = visibleVerses.some((verse) => {
+      const stamp = new Date(verse.createdAt || "").getTime();
+      return Number.isFinite(stamp) && Math.max(0, Date.now() - stamp) < 60_000;
+    });
+    const interval = window.setInterval(
+      () => setTimelineNow(Date.now()),
+      hasSecondScalePost ? 1000 : 60_000,
+    );
+    return () => window.clearInterval(interval);
+  }, [mode, visibleVerses]);
+
   return (
     <>
       {mode === "content" ? (
         visibleVerses.length > 0 ? (
           <div className="main-profile-verse-library">
-            {visibleVerses.map((verse) => (
-              <VerseLibraryCard
-                key={verse.verseId}
-                verse={verse}
-                owner={owner}
-                viewer={viewer}
-                onPreview={openPreview}
-                onRequireAuth={onRequireAuth}
-                onShareTarget={setShareTarget}
-                onHidden={hideVerse}
-              />
+            {verseTimeline.map(({ verse, timeline, showCluster }) => (
+              <Fragment key={verse.verseId}>
+                {showCluster ? (
+                  <div
+                    className="main-profile-verse-date-cluster"
+                    role="separator"
+                    aria-label={timeline.clusterLabel}
+                  >
+                    <span>{timeline.clusterLabel}</span>
+                  </div>
+                ) : null}
+                <VerseLibraryCard
+                  verse={verse}
+                  owner={owner}
+                  viewer={viewer}
+                  timeline={timeline}
+                  onPreview={openPreview}
+                  onRequireAuth={onRequireAuth}
+                  onShareTarget={setShareTarget}
+                  onHidden={hideVerse}
+                />
+              </Fragment>
             ))}
           </div>
         ) : <div className="main-empty-state"><p>No Verses in this library yet.</p></div>

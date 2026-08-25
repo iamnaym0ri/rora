@@ -11,7 +11,8 @@
       "Bash(SHOT_DIR=/tmp/chx-after npx playwright test zz-chx-shot.spec.ts --trace off)",
       "Bash(SHOT_DIR=/tmp/chx-after npx playwright test zz-chx-shot.spec.ts --trace off -g \"switchboard composer\")",
       "Bash(ls /home/iamnaym0ri/.claude/projects/-home-iamnaym0ri-projects-rora/memory/ | grep -i \"channel\\\\|switchboard\" )",
-      "Read(//home/iamnaym0ri/.claude/projects/-home-iamnaym0ri-projects-rora/memory/**)"
+      "Read(//home/iamnaym0ri/.claude/projects/-home-iamnaym0ri-projects-rora/memory/**)",
+      "Bash(SP=/tmp/claude-1000/-home-iamnaym0ri-projects-rora/2bcb7810-9e87-4314-9af4-ce1895979cd7/scratchpad node ./_shot_probe.mjs)"
     ]
   }
 }

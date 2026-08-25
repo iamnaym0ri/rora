@@ -2,15 +2,78 @@
  * Friends Corner Service
  *
  * Backend contract for the feed's right-side Friends Corner.
- * Returns friend rows with unseen Main-native activity counts,
- * latest activity summaries, and older content grouped by date.
- *
- * MAIN-NATIVE ONLY: No verse content in this surface.
+ * Returns friend rows with their two most recently published Verse posts.
+ * Rora Main no longer owns a post/tweet content model; authored Verses are the
+ * profile content and therefore the only activity represented here.
  */
 
 import { supabase } from "../../shared/db.js";
 import { getPresenceBatch } from "../contracts/presenceContract.js";
 import { logger } from "../../shared/logger.js";
+import { getAllVerseMetadata } from "../contracts/verseMetadataRegistry.js";
+import { resolveHeroFromParts } from "../../verseArch/shared/verseHeroImage.js";
+
+const RECENT_VERSE_LIMIT = 2;
+const FRIEND_QUERY_BATCH = 10;
+const FRIEND_VERSE_SELECT = `
+  verse_id, owner_user_id, slug, template_key, visibility, status, builder_config,
+  created_at, is_predefined,
+  publication:profile_verse_publications!inner(audience,status),
+  compiledName:compiled_payload->>name,
+  recipeKey:compiled_payload->manifest->recipe->>key,
+  defaultSurface:compiled_payload->manifest->runtime->>defaultSurface,
+  heroUi:compiled_payload->routes->feed->features->0->props->ui
+`;
+
+function shapeVersePost(row, metadataByKey) {
+  const config = row?.builder_config && typeof row.builder_config === "object" ? row.builder_config : {};
+  const meta = metadataByKey.get(row?.template_key) || null;
+  const hero = resolveHeroFromParts({ builderConfig: config, heroUi: row?.heroUi, verseMeta: meta });
+  const showcase = config.showcase && typeof config.showcase === "object" ? config.showcase : {};
+  const verseId = Number(row?.verse_id);
+  return {
+    versePostId: verseId,
+    verseId,
+    slug: row?.slug || null,
+    name: String(row?.compiledName || config.name || row?.slug || "Untitled Verse").trim(),
+    tagline: String(config.tagline || showcase.tagline || "").trim() || null,
+    description: String(config.description || showcase.description || "").trim() || null,
+    templateKey: row?.template_key || null,
+    recipeKey: row?.recipeKey || null,
+    defaultSurface: row?.defaultSurface || null,
+    visibility: row?.visibility || null,
+    heroImageUrl: hero.heroImageUrl,
+    backgroundImageUrl: hero.backgroundImageUrl,
+    heroImagePosition: showcase.heroImagePosition || null,
+    backgroundImagePosition: showcase.backgroundImagePosition || null,
+    createdAt: row?.created_at || null,
+    contentKind: "verse_post",
+  };
+}
+
+async function loadRecentVersePosts(friendIds, metadataByKey) {
+  const byFriend = new Map(friendIds.map((friendId) => [Number(friendId), []]));
+  for (let index = 0; index < friendIds.length; index += FRIEND_QUERY_BATCH) {
+    const batch = friendIds.slice(index, index + FRIEND_QUERY_BATCH);
+    const results = await Promise.all(batch.map(async (friendId) => {
+      const { data, error } = await supabase
+        .from("verses")
+        .select(FRIEND_VERSE_SELECT)
+        .eq("owner_user_id", friendId)
+        .eq("status", "active")
+        .eq("is_predefined", false)
+        .eq("publication.status", "published")
+        .in("publication.audience", ["public", "friends"])
+        .order("created_at", { ascending: false })
+        .order("verse_id", { ascending: false })
+        .limit(RECENT_VERSE_LIMIT);
+      if (error) throw error;
+      return [Number(friendId), (data || []).map((row) => shapeVersePost(row, metadataByKey))];
+    }));
+    for (const [friendId, rows] of results) byFriend.set(friendId, rows);
+  }
+  return byFriend;
+}
 
 /**
  * GET /rora/main/friends-corner
@@ -21,8 +84,8 @@ import { logger } from "../../shared/logger.js";
  *     {
  *       userId, username, profilePicture, presenceStatus,
  *       unseenCount,
- *       latestActivity: { postId, text, mediaUrl, type, createdAt } | null,
- *       hasPosted: boolean
+ *       latestActivity: VersePost | null,
+ *       recentVerses: VersePost[], hasVersePosts: boolean
  *     }
  *   ]
  * }
@@ -43,12 +106,15 @@ export async function getFriendsCorner(req, res) {
     }
 
     const friendIds = friendRows.map((f) => f.friend_id);
-    const presenceMap = await getPresenceBatch(friendIds);
+    const [presenceMap, metadataByKey] = await Promise.all([
+      getPresenceBatch(friendIds),
+      getAllVerseMetadata(),
+    ]);
 
     // 2. Get friend profiles
     const { data: users } = await supabase
       .from("rora")
-      .select("id, username")
+      .select("id, username, name")
       .in("id", friendIds);
     const userMap = {};
     for (const u of users || []) userMap[u.id] = u;
@@ -63,62 +129,36 @@ export async function getFriendsCorner(req, res) {
     // 3. Get seen tracking for this viewer
     const { data: seenRows } = await supabase
       .from("friend_content_seen")
-      .select("friend_id, last_seen_post_id")
+      .select("friend_id, last_seen_at")
       .eq("user_id", userId)
       .in("friend_id", friendIds);
     const seenMap = {};
-    for (const s of seenRows || []) seenMap[s.friend_id] = s.last_seen_post_id;
+    for (const s of seenRows || []) seenMap[s.friend_id] = s.last_seen_at || null;
 
-    // 4. Get Main-native posts from friends (scope = 'shell', no verse_type)
-    //    Fetch recent posts to compute unseen counts + latest activity
-    const { data: friendPosts } = await supabase
-      .from("rora_posts")
-      .select("id, user_id, text_content, media, post_type, created_at")
-      .in("user_id", friendIds)
-      .is("verse_type", null)
-      .order("created_at", { ascending: false })
-      .limit(500);
-
-    // 5. Group posts by friend
-    const postsByFriend = {};
-    for (const fid of friendIds) postsByFriend[fid] = [];
-    for (const post of friendPosts || []) {
-      if (postsByFriend[post.user_id]) {
-        postsByFriend[post.user_id].push(post);
-      }
-    }
+    // Verse profile-publication is the privacy authority. Friends may see
+    // public + friends-audience publications; self-only/archive rows never enter
+    // the projection.
+    const versesByFriend = await loadRecentVersePosts(friendIds, metadataByKey);
 
     // 6. Build friend entries
     const friends = friendIds.map((fid) => {
       const user = userMap[fid];
-      const posts = postsByFriend[fid] || [];
-      const lastSeenPostId = seenMap[fid] || 0;
-
-      // Count unseen: posts with id > lastSeenPostId
-      const unseenPosts = posts.filter((p) => p.id > lastSeenPostId);
-      const unseenCount = unseenPosts.length;
-
-      // Latest activity
-      const latest = posts[0] || null;
-      const latestActivity = latest
-        ? {
-            postId: latest.id,
-            text: truncate(latest.text_content, 100),
-            mediaUrl: extractFirstMediaUrl(latest.media),
-            type: latest.post_type,
-            contentKind: deriveContentKind(latest.post_type),
-            createdAt: latest.created_at,
-          }
-        : null;
+      const recentVerses = versesByFriend.get(Number(fid)) || [];
+      const lastSeenAt = seenMap[fid] ? new Date(seenMap[fid]).getTime() : 0;
+      const unseenCount = recentVerses.filter((verse) => (
+        new Date(verse.createdAt || 0).getTime() > lastSeenAt
+      )).length;
 
       return {
         userId: fid,
         username: user?.username || "Unknown",
+        displayName: user?.name || user?.username || "Unknown",
         profilePicture: pfpMap[fid] || null,
         presenceStatus: presenceMap.get(fid)?.status || "offline",
         unseenCount,
-        latestActivity,
-        hasPosted: posts.length > 0,
+        latestActivity: recentVerses[0] || null,
+        recentVerses,
+        hasVersePosts: recentVerses.length > 0,
       };
     });
 
@@ -134,6 +174,32 @@ export async function getFriendsCorner(req, res) {
   } catch (err) {
     logger.error({ err, context: "getFriendsCorner" }, "Failed to fetch Friends Corner");
     return res.status(500).json({ error: "Failed to fetch Friends Corner" });
+  }
+}
+
+/** GET /rora/main/friends-corner/:friendId/verses — the latest two Verse posts. */
+export async function getFriendVerses(req, res) {
+  try {
+    const userId = req.session.user.id;
+    const friendId = Number(req.params.friendId);
+    if (!Number.isInteger(friendId) || friendId <= 0) {
+      return res.status(400).json({ error: "Valid friend id required" });
+    }
+    const { data: friendship, error: friendshipError } = await supabase
+      .from("friends")
+      .select("friend_id")
+      .eq("user_id", userId)
+      .eq("friend_id", friendId)
+      .maybeSingle();
+    if (friendshipError) throw friendshipError;
+    if (!friendship) return res.status(403).json({ error: "Not friends" });
+
+    const metadataByKey = await getAllVerseMetadata();
+    const byFriend = await loadRecentVersePosts([friendId], metadataByKey);
+    return res.json({ verses: byFriend.get(friendId) || [] });
+  } catch (err) {
+    logger.error({ err, context: "getFriendVerses" }, "Failed to fetch friend Verse posts");
+    return res.status(500).json({ error: "Failed to fetch friend Verse posts" });
   }
 }
 
@@ -217,16 +283,16 @@ export async function getFriendPosts(req, res) {
 /**
  * POST /rora/main/friends-corner/:friendId/seen
  * Mark friend content as seen (updates the high-water mark).
- * Body: { lastSeenPostId: number }
+ * Body: { lastSeenVerseId: number, seenAt?: ISO string }
  */
 export async function markFriendSeen(req, res) {
   try {
     const userId = req.session.user.id;
     const friendId = parseInt(req.params.friendId);
-    const { lastSeenPostId } = req.body;
+    const lastSeenVerseId = Number(req.body?.lastSeenVerseId || req.body?.lastSeenPostId);
 
-    if (!lastSeenPostId) {
-      return res.status(400).json({ error: "lastSeenPostId required" });
+    if (!Number.isInteger(lastSeenVerseId) || lastSeenVerseId <= 0) {
+      return res.status(400).json({ error: "lastSeenVerseId required" });
     }
 
     // Verify friendship before allowing seen update
@@ -247,7 +313,9 @@ export async function markFriendSeen(req, res) {
         {
           user_id: userId,
           friend_id: friendId,
-          last_seen_post_id: lastSeenPostId,
+          // Legacy column name retained to avoid a needless schema migration;
+          // the Friends Corner high-water mark is now a Verse id + timestamp.
+          last_seen_post_id: lastSeenVerseId,
           last_seen_at: new Date().toISOString(),
         },
         { onConflict: "user_id,friend_id" }
@@ -261,20 +329,11 @@ export async function markFriendSeen(req, res) {
   }
 }
 
-/**
- * Derive explicit contentKind from post_type so frontend never infers.
- * "tweet" if post_type contains "tweet", otherwise "post".
- */
+// Legacy `/posts` projection helpers retained while that compatibility route
+// remains mounted. Friends Corner itself no longer calls this route.
 function deriveContentKind(postType) {
   if (!postType) return "post";
-  const normalized = postType.toLowerCase();
-  if (normalized.includes("tweet")) return "tweet";
-  return "post";
-}
-
-function truncate(text, maxLen) {
-  if (!text) return null;
-  return text.length > maxLen ? text.slice(0, maxLen) + "..." : text;
+  return String(postType).toLowerCase().includes("tweet") ? "tweet" : "post";
 }
 
 function extractFirstMediaUrl(media) {
@@ -282,22 +341,20 @@ function extractFirstMediaUrl(media) {
   if (Array.isArray(media) && media.length > 0) {
     return typeof media[0] === "string" ? media[0] : media[0]?.url || null;
   }
-  // Handle object format: { visualMedia: ["url", ...], caption?: "..." }
-  if (typeof media === "object" && !Array.isArray(media)) {
+  if (typeof media === "object") {
     const visual = media.visualMedia || media.visual_media || media.images || media.urls;
     if (Array.isArray(visual) && visual.length > 0) {
       return typeof visual[0] === "string" ? visual[0] : visual[0]?.url || null;
     }
-    // Single url field
-    if (media.url) return media.url;
-    if (media.src) return media.src;
-    return null;
+    return media.url || media.src || null;
   }
   if (typeof media === "string") {
     try {
       const parsed = JSON.parse(media);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed[0]?.url || parsed[0];
-    } catch { /* ignore */ }
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed[0]?.url || parsed[0] || null;
+    } catch {
+      return media;
+    }
     return media;
   }
   return null;

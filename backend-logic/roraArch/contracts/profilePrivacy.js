@@ -59,6 +59,38 @@ export function getViewerRelation(viewerUserId, profileUserId, profileFriendIds 
 }
 
 /**
+ * Project the friend rows that may be returned with a profile payload.
+ * Owners receive their own list; every other authenticated viewer receives
+ * only IDs present in both users' friend lists. Guests receive no friend rows.
+ */
+export function projectProfileFriendIdsForViewer({
+  profileUserId,
+  viewerUserId,
+  profileFriendIds = [],
+  viewerFriendIds = [],
+} = {}) {
+  const ownerId = Number(profileUserId);
+  const viewerId = Number(viewerUserId);
+  const profileIds = Array.from(new Set(
+    (profileFriendIds || [])
+      .map(Number)
+      .filter((id) => Number.isInteger(id) && id > 0)
+  ));
+
+  if (Number.isInteger(ownerId) && ownerId > 0 && viewerId === ownerId) {
+    return profileIds;
+  }
+  if (!Number.isInteger(viewerId) || viewerId <= 0) return [];
+
+  const viewerSet = new Set(
+    (viewerFriendIds || [])
+      .map(Number)
+      .filter((id) => Number.isInteger(id) && id > 0)
+  );
+  return profileIds.filter((id) => id !== ownerId && id !== viewerId && viewerSet.has(id));
+}
+
+/**
  * Check if a field is visible to the viewer based on privacy settings.
  * @param {string} fieldKey - Key from privacy settings (e.g., "saved_content_visibility")
  * @param {string} viewerRelation - One of VIEWER_RELATION

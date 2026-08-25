@@ -29,7 +29,8 @@ import {
   resolveVideoMeta,
 } from "../contracts/mainContentContract.js";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
-import { emitPostLiked, emitPostUnliked, emitCommentCreated, emitMentioned } from "./inboxService.js";
+import { emitPostLiked, emitPostUnliked, emitCommentCreated, emitMentionsFromText } from "./inboxService.js";
+import { resolveUsernames } from "../models/identityModel.js";
 import { emitPostedMainContent } from "./friendActivityService.js";
 import {
   moderateMainPost,
@@ -159,7 +160,10 @@ export async function createContent(req, res) {
     let resolvedMentions = [];
     if (mentionUsernames.length > 0) {
       try {
-        resolvedMentions = await model.resolveUsernames(mentionUsernames);
+        // identityModel's resolver is case-insensitive; the mainContentModel
+        // one it replaces matched exact lowercase and so never resolved the
+        // 11-of-40 accounts with a mixed-case username.
+        resolvedMentions = await resolveUsernames(mentionUsernames);
       } catch {
         // Non-critical: store empty if resolution fails
       }
@@ -200,20 +204,14 @@ export async function createContent(req, res) {
     const contentRow = toMainContentRow(row, author, false);
 
     // Emit mention inbox events (fire-and-forget)
-    if (resolvedMentions.length > 0) {
-      for (const mention of resolvedMentions) {
-        if (mention.userId === userId) continue;
-        emitMentioned({
-          mentionerId: userId,
-          mentionerUsername: user.username,
-          mentionerPfp: user.pfp,
-          mentionedUserId: mention.userId,
-          postId: row.id,
-          postType: row.post_type,
-          preview: String(mentionSource || "").slice(0, 80),
-        }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
-      }
-    }
+    emitMentionsFromText({
+      text: String(mentionSource || ""),
+      mentionerId: userId,
+      mentionerUsername: user.username,
+      mentionerPfp: user.pfp,
+      postId: row.id,
+      postType: row.post_type,
+    }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Post mention fan-out failed'));
 
     // Fire-and-forget: fan-out to friends
     emitPostedMainContent(userId, row.id, postType);
@@ -533,24 +531,20 @@ export async function createInteraction(req, res) {
       // Non-critical
     }
 
-    // Parse and emit comment mention events (fire-and-forget)
-    const commentMentionUsernames = extractMentionUsernames(text);
-    if (commentMentionUsernames.length > 0) {
-      model.resolveUsernames(commentMentionUsernames).then((resolved) => {
-        for (const mention of resolved) {
-          if (mention.userId === userId) continue;
-          emitMentioned({
-            mentionerId: userId,
-            mentionerUsername: user.username,
-            mentionerPfp: user.pfp,
-            mentionedUserId: mention.userId,
-            postId,
-            postType: postData.post_type,
-            preview: String(text).trim().slice(0, 80),
-          }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
-        }
-      }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
-    }
+    // Mention fan-out (fire-and-forget). The post author is skipped: they
+    // already received the comment event above, so "@author nice post" is one
+    // card, not two. The shared helper also resolves handles case-insensitively.
+    emitMentionsFromText({
+      text: String(text).trim(),
+      mentionerId: userId,
+      mentionerUsername: user.username,
+      mentionerPfp: user.pfp,
+      skipUserIds: [postData.user_id],
+      postId,
+      postType: postData.post_type,
+      commentId: comment.id,
+      parentCommentId: parentCommentId || null,
+    }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Comment mention fan-out failed'));
 
     return res.status(201).json({ interaction: toInteractionRow(comment, userInfo) });
   } catch (err) {

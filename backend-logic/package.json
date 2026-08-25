@@ -8,6 +8,7 @@
   },
   "scripts": {
     "test": "node tests/confidence.mjs",
+    "test:inbox": "node tests/inboxEventVocabulary.contract.mjs && node tests/inboxSelfVerseEvents.pgproof.mjs",
     "test:command-panel-phase2": "node tests/commandPanelOperationsIsolation.mjs && node tests/commandPanelOperationsContract.mjs && node tests/commandPanelFreeze.contract.mjs",
     "test:channel-hub-setup": "node tests/channelHubSetupChecklist.contract.mjs",
     "test:verse-invite-deeplink": "node tests/verseInviteDeepLink.contract.mjs",

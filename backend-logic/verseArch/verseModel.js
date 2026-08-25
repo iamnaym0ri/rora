@@ -3174,40 +3174,70 @@ export async function fetchMyVerses(userId) {
 // Supports an optional ilike search on name/slug/tagline and an exact
 // template_key filter. Ranking is intentionally not implemented here.
 export async function fetchDiscoverUserVerses({ query, templateKey, limit = 30 }) {
-  let req = supabase
-    .from("verses")
-    .select("verse_id, slug, template_key, visibility, status, builder_config, compiled_payload, is_predefined")
-    .not("visibility", "eq", "private")
-    .not("status", "in", `(${TERMINAL_STATUS_IN_LIST.slice(1, -1)},"provisioning","failed")`)
-    .order("verse_id", { ascending: false })
-    .limit(Math.max(1, Math.min(Number(limit) || 30, 60)));
-
-  if (templateKey && typeof templateKey === "string") {
-    req = req.eq("template_key", templateKey);
+  const pageSize = 500;
+  const maxScan = 5_000;
+  const rows = [];
+  for (let offset = 0; offset < maxScan; offset += pageSize) {
+    let req = supabase
+      .from("verses")
+      .select("verse_id, slug, template_key, visibility, status, builder_config, compiled_payload, is_predefined")
+      .not("visibility", "eq", "private")
+      .not("status", "in", `(${TERMINAL_STATUS_IN_LIST.slice(1, -1)},"provisioning","failed")`)
+      .order("verse_id", { ascending: false })
+      .range(offset, offset + pageSize - 1);
+    if (templateKey && typeof templateKey === "string") req = req.eq("template_key", templateKey);
+    const { data, error } = await req;
+    if (error) throw error;
+    rows.push(...(data || []));
+    if ((data || []).length < pageSize) break;
   }
-
-  const { data, error } = await req;
-  if (error) throw error;
-
-  const rows = data || [];
   const q = String(query || "").trim().toLowerCase();
 
-  const matches = q
+  const matches = (q
     ? rows.filter((row) => {
         const name    = String(row.compiled_payload?.name || row.builder_config?.name || "").toLowerCase();
         const slug    = String(row.slug || "").toLowerCase();
         const tagline = String(row.builder_config?.tagline || "").toLowerCase();
         return name.includes(q) || slug.includes(q) || tagline.includes(q);
       })
-    : rows;
+    : rows).slice(0, Math.max(1, Math.min(Number(limit) || 30, 500)));
+
+  const verseIds = matches.map((row) => Number(row.verse_id)).filter((id) => Number.isFinite(id));
+  const [membershipResult, postResult] = await Promise.all([
+    verseIds.length
+      ? supabase.from("verse_memberships").select("verse_id").in("verse_id", verseIds).eq("status", "active")
+      : Promise.resolve({ data: [], error: null }),
+    verseIds.length
+      ? supabase.from("rora_posts").select("verse_id, view_count").in("verse_id", verseIds.map(String))
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (membershipResult.error) throw membershipResult.error;
+  if (postResult.error) throw postResult.error;
+  const memberCounts = new Map();
+  for (const row of membershipResult.data || []) {
+    const key = Number(row.verse_id);
+    memberCounts.set(key, (memberCounts.get(key) || 0) + 1);
+  }
+  const contentCounts = new Map();
+  const viewCounts = new Map();
+  for (const row of postResult.data || []) {
+    const key = Number(row.verse_id);
+    contentCounts.set(key, (contentCounts.get(key) || 0) + 1);
+    viewCounts.set(key, (viewCounts.get(key) || 0) + Math.max(0, Number(row.view_count || 0)));
+  }
 
   return matches.map((row) => {
     const heroFeatureUi = row.compiled_payload?.routes?.feed?.features?.[0]?.props?.ui || {};
+    const recipeKey = String(row.compiled_payload?.manifest?.recipe?.key || "").trim().toLowerCase() || null;
+    const memberCount = memberCounts.get(Number(row.verse_id)) || 0;
+    const contentCount = contentCounts.get(Number(row.verse_id)) || 0;
+    const viewCount = viewCounts.get(Number(row.verse_id)) || 0;
     return {
       verse_id:    Number(row.verse_id),
       slug:        row.slug,
       name:        row.compiled_payload?.name || row.builder_config?.name || row.slug,
       template_key: row.template_key,
+      recipe_key: recipeKey,
       visibility:  row.visibility,
       tagline:     row.builder_config?.tagline || null,
       description: row.builder_config?.description || null,
@@ -3217,6 +3247,10 @@ export async function fetchDiscoverUserVerses({ query, templateKey, limit = 30 }
       hero_value:  row.builder_config?.hero?.value || heroFeatureUi.heroValue || null,
       is_predefined: !!row.is_predefined,
       status: row.status || null,
+      member_count: memberCount,
+      content_count: contentCount,
+      view_count: viewCount,
+      activity_score: viewCount + (contentCount * 4) + (memberCount * 2),
     };
   });
 }

@@ -157,6 +157,67 @@ function parseCursor(cursor) {
  * Returns sorted Look Into summaries for all joined verses.
  * Uses batched queries to avoid N+1 patterns.
  */
+/**
+ * Total unread Look Into messages for a user, across every Verse subaccount.
+ *
+ * A lean sibling of `getLookIntoSummaries`, which computes the same number as
+ * a by-product of building the whole rail. The Messages dock badge polls this
+ * on its own, so it must not pay for adapter dispatch, profile hydration or
+ * route building — three tables and a fold is the whole job.
+ *
+ * Counted per (thread, subaccount): messages after that member's own
+ * `last_read_at`, excluding messages the member sent. A member who has never
+ * read a thread counts every message in it, which is what "unread" means on a
+ * first visit.
+ *
+ * @returns {Promise<number>}
+ */
+export async function countUnreadLookInto(userId) {
+  const numericUserId = Number(userId);
+  if (!Number.isFinite(numericUserId) || numericUserId <= 0) return 0;
+
+  const { data: subaccounts, error: saError } = await supabase
+    .from("verse_sub_accounts")
+    .select("id")
+    .eq("user_id", numericUserId);
+  if (saError) throw saError;
+
+  const subaccountIds = (subaccounts || []).map((row) => Number(row.id)).filter(Boolean);
+  if (subaccountIds.length === 0) return 0;
+
+  const { data: members, error: memberError } = await supabase
+    .from("dm_members")
+    .select("thread_id, subaccount_id, last_read_at")
+    .in("subaccount_id", subaccountIds);
+  if (memberError) throw memberError;
+
+  const memberships = members || [];
+  if (memberships.length === 0) return 0;
+
+  const threadIds = [...new Set(memberships.map((row) => row.thread_id))];
+  const { data: messages, error: messageError } = await supabase
+    .from("dm_messages")
+    .select("thread_id, sender_subaccount_id, created_at")
+    .in("thread_id", threadIds)
+    .not("sender_subaccount_id", "in", `(${subaccountIds.join(",")})`);
+  if (messageError) throw messageError;
+
+  // Fold per membership rather than per thread: one user can hold two
+  // subaccounts in the same Verse thread, each with its own read position.
+  let total = 0;
+  for (const membership of memberships) {
+    const lastRead = membership.last_read_at;
+    for (const message of messages || []) {
+      if (String(message.thread_id) !== String(membership.thread_id)) continue;
+      if (Number(message.sender_subaccount_id) === Number(membership.subaccount_id)) continue;
+      if (lastRead && !(message.created_at > lastRead)) continue;
+      total += 1;
+    }
+  }
+
+  return total;
+}
+
 export async function getLookIntoSummaries(req, res) {
   try {
     const userId = req.session.user.id;
@@ -335,6 +396,11 @@ export async function getLookIntoSummaries(req, res) {
         recipeKey: lookIntoContext.recipeKey || null,
         recipeInstanceId: lookIntoContext.recipeInstanceId || null,
         navTarget: lookIntoContext.navTarget || null,
+        nativeFontFamily: String(
+          verseRow?.compiled_payload?.manifest?.runtime?.designTokens?.fontDisplay
+          || verseRow?.compiled_payload?.manifest?.runtime?.themeTokens?.fontDisplay
+          || "",
+        ).trim() || null,
       };
       const verseName = String(
         verseRow?.compiled_payload?.name

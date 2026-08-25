@@ -1,11 +1,12 @@
 // Translation Layer V1 — the describe-first Creator.
 //
-// Four inputs: name, address, who can see it, and a description. Everything the
+// Six inputs: name, address, who can see it, two optional visual assets, and a
+// description. Everything the
 // old Creator asked the user to decide — layout, preset, palette, fonts, feed
 // family, navbar, regions, drawer, style profile — is now either a catalog
 // default or chosen by the platform from the description. There is no layout
-// picker and no preset picker here on purpose: if a fifth form control appears,
-// this screen has stopped being describe-first.
+// picker and no preset picker here on purpose. The visual assets are direct
+// user-authored presentation, not inferred architecture.
 //
 // Privacy stays a control, and always will. It is a genuine consequential
 // decision about who can see a person's writing, and it is never inferred from
@@ -20,7 +21,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
-import { ArrowRight, Blocks, Check, RefreshCw, X } from "lucide-react";
+import { ArrowRight, Blocks, Check, ImagePlus, Move, RefreshCw, X } from "lucide-react";
 
 import axios from "../axios.jsx";
 import useBodyScrollLock from "../main/mobile/useBodyScrollLock.js";
@@ -47,6 +48,15 @@ function slugify(value) {
 }
 
 const DESCRIPTION_MAX = 1000;
+const DEFAULT_IMAGE_POSITION = Object.freeze({ x: 50, y: 50 });
+
+function clampPosition(value) {
+  return Math.max(0, Math.min(100, Number(value) || 0));
+}
+
+function positionValue(position) {
+  return `${clampPosition(position?.x).toFixed(1)}% ${clampPosition(position?.y).toFixed(1)}%`;
+}
 
 // V2: the Verse lifecycle authority exists, so a reroll now DISCARDS the Verse
 // it replaces and there is no separate client-side reroll count (the generate
@@ -100,6 +110,8 @@ export default function VerseGenerateFlow({ onClose }) {
   const [slugStatus, setSlugStatus] = useState(null);
   const [privacy, setPrivacy] = useState("invite_only");
   const [description, setDescription] = useState("");
+  const [heroVisual, setHeroVisual] = useState(null);
+  const [backgroundVisual, setBackgroundVisual] = useState(null);
 
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState("");
@@ -108,6 +120,19 @@ export default function VerseGenerateFlow({ onClose }) {
   const slugCheckRef = useRef(null);
   const rerollBaseSlugRef = useRef("");
   const stage = useStage(generating);
+
+  useEffect(() => () => {
+    if (heroVisual?.url) URL.revokeObjectURL(heroVisual.url);
+  }, [heroVisual?.url]);
+
+  useEffect(() => () => {
+    if (backgroundVisual?.url) URL.revokeObjectURL(backgroundVisual.url);
+  }, [backgroundVisual?.url]);
+
+  const selectVisual = useCallback((setter, file) => {
+    if (!file) return;
+    setter({ file, url: URL.createObjectURL(file), position: { ...DEFAULT_IMAGE_POSITION } });
+  }, []);
 
   useEffect(() => {
     if (!slugManual) setSlug(slugify(name));
@@ -147,16 +172,27 @@ export default function VerseGenerateFlow({ onClose }) {
     setGenerating(true);
     setError("");
     try {
-      const response = await axios.post("/verses/generate", {
+      const fields = {
         name: name.trim(),
         slug: slugOverride || slug,
         privacy,
         description: description.trim(),
-        // Names the Verse the previous attempt produced. The server discards it
-        // before generating, owner-gated; naming another person's Verse does
-        // nothing at all.
         ...(replacesVerseId ? { replacesVerseId } : {}),
-      });
+      };
+      let payload = fields;
+      if (heroVisual?.file || backgroundVisual?.file) {
+        payload = new FormData();
+        Object.entries(fields).forEach(([key, value]) => payload.append(key, String(value)));
+        if (heroVisual?.file) {
+          payload.append("heroImage", heroVisual.file);
+          payload.append("heroImagePosition", positionValue(heroVisual.position));
+        }
+        if (backgroundVisual?.file) {
+          payload.append("backgroundImage", backgroundVisual.file);
+          payload.append("backgroundImagePosition", positionValue(backgroundVisual.position));
+        }
+      }
+      const response = await axios.post("/verses/generate", payload);
       setResult(response.data);
       if (!replacesVerseId) rerollBaseSlugRef.current = slugOverride || slug;
     } catch (err) {
@@ -184,7 +220,7 @@ export default function VerseGenerateFlow({ onClose }) {
     } finally {
       setGenerating(false);
     }
-  }, [description, name, privacy, slug]);
+  }, [backgroundVisual, description, heroVisual, name, privacy, slug]);
 
   // The reroll address. `-2`, `-3`, … off the ORIGINAL base the person chose,
   // using the same "404 from /verses/resolve/:slug means free" contract the
@@ -272,6 +308,16 @@ export default function VerseGenerateFlow({ onClose }) {
                   setPrivacy={setPrivacy}
                   description={description}
                   setDescription={setDescription}
+                  heroVisual={heroVisual}
+                  backgroundVisual={backgroundVisual}
+                  onSelectHero={(file) => selectVisual(setHeroVisual, file)}
+                  onSelectBackground={(file) => selectVisual(setBackgroundVisual, file)}
+                  onHeroPosition={(position) => setHeroVisual((current) => (
+                    current ? { ...current, position } : current
+                  ))}
+                  onBackgroundPosition={(position) => setBackgroundVisual((current) => (
+                    current ? { ...current, position } : current
+                  ))}
                   canGenerate={canGenerate}
                   onGenerate={() => generate()}
                 />
@@ -287,6 +333,8 @@ export default function VerseGenerateFlow({ onClose }) {
 function Form({
   name, setName, slug, setSlug, slugStatus,
   privacy, setPrivacy, description, setDescription,
+  heroVisual, backgroundVisual, onSelectHero, onSelectBackground,
+  onHeroPosition, onBackgroundPosition,
   canGenerate, onGenerate,
 }) {
   return (
@@ -296,67 +344,97 @@ function Form({
         it&apos;s for—then we do the rest!
       </p>
 
-      <div className="vg-row">
-        <label className="vg-field">
-          <span className="vg-label">Verse title / name</span>
-          <input
-            type="text"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="The Salt Line"
-            maxLength={40}
-            autoFocus
-          />
-        </label>
-
-        <label className="vg-field">
-          <span className="vg-labelLine">
-            <span className="vg-label">Verse address</span>
-            <small className="vg-desktopMeta">Appears on browser</small>
+      <section className="vg-form-section vg-identity-section" aria-labelledby="vg-identity-title">
+        <div className="vg-section-heading">
+          <span className="vg-section-index" aria-hidden="true">01</span>
+          <span>
+            <h2 id="vg-identity-title">Name and address</h2>
+            <p>How your Verse identifies itself across Rora.</p>
           </span>
-          <div className="vg-slug">
-            <span className="vg-slugPrefix">/verse/</span>
+        </div>
+
+        <div className="vg-row">
+          <label className="vg-field">
+            <span className="vg-label">Verse title / name</span>
             <input
               type="text"
-              value={slug}
-              onChange={(event) => setSlug(event.target.value)}
-              placeholder="the-salt-line"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="The Salt Line"
               maxLength={40}
+              autoFocus
             />
-          </div>
-          <span className="vg-hint" aria-live="polite">
-            {slugStatus === "checking" ? "Checking…" : null}
-            {slugStatus === "available" ? <span className="is-ok">Available</span> : null}
-            {slugStatus === "taken" ? <span className="is-error">Already taken</span> : null}
-          </span>
-        </label>
-      </div>
+          </label>
 
-      <fieldset className="vg-field vg-privacy">
-        <legend className="vg-label">Who can see it</legend>
-        <div className="vg-toggle" role="radiogroup" aria-label="Who can see it">
-          {[
-            { value: "invite_only", label: "Invite only", note: "Only people you invite" },
-            { value: "unlisted", label: "Unlisted", note: "Anyone with the link" },
-            { value: "public", label: "Public", note: "Listed and open" },
-          ].map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              role="radio"
-              aria-checked={privacy === option.value}
-              className={privacy === option.value ? "is-on" : ""}
-              onClick={() => setPrivacy(option.value)}
-            >
-              <strong>{option.label}</strong>
-              <small>{option.note}</small>
-            </button>
-          ))}
+          <label className="vg-field">
+            <span className="vg-labelLine">
+              <span className="vg-label">Verse address</span>
+              <small className="vg-desktopMeta">Appears on browser</small>
+            </span>
+            <div className="vg-slug">
+              <span className="vg-slugPrefix">/verse/</span>
+              <input
+                type="text"
+                value={slug}
+                onChange={(event) => setSlug(event.target.value)}
+                placeholder="the-salt-line"
+                maxLength={40}
+              />
+            </div>
+            <span className="vg-hint" aria-live="polite">
+              {slugStatus === "checking" ? "Checking…" : null}
+              {slugStatus === "available" ? <span className="is-ok">Available</span> : null}
+              {slugStatus === "taken" ? <span className="is-error">Already taken</span> : null}
+            </span>
+          </label>
         </div>
-      </fieldset>
+      </section>
+
+      <section className="vg-form-section vg-permissions-section" aria-labelledby="vg-permissions-title">
+        <div className="vg-section-heading">
+          <span className="vg-section-index" aria-hidden="true">02</span>
+          <span>
+            <h2 id="vg-permissions-title">Permissions</h2>
+            <p>Choose who can discover and enter this Verse.</p>
+          </span>
+        </div>
+
+        <fieldset className="vg-field vg-privacy">
+          <legend className="vg-sr-only">Who can see it</legend>
+          <div className="vg-toggle" role="radiogroup" aria-label="Who can see it">
+            {[
+              { value: "invite_only", label: "Invite only", note: "Only people you invite" },
+              { value: "unlisted", label: "Unlisted", note: "Anyone with the link" },
+              { value: "public", label: "Public", note: "Listed and open" },
+            ].map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={privacy === option.value}
+                className={privacy === option.value ? "is-on" : ""}
+                onClick={() => setPrivacy(option.value)}
+              >
+                <strong>{option.label}</strong>
+                <small>{option.note}</small>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      </section>
+
+      <VerseVisualPreview
+        name={name}
+        heroVisual={heroVisual}
+        backgroundVisual={backgroundVisual}
+        onSelectHero={onSelectHero}
+        onSelectBackground={onSelectBackground}
+        onHeroPosition={onHeroPosition}
+        onBackgroundPosition={onBackgroundPosition}
+      />
 
       <label className="vg-field vg-descriptionField">
-        <span className="vg-label">Tell us about your Verse</span>
+        <span className="vg-label">Lastly, Tell us about your Verse</span>
         <textarea
           value={description}
           onChange={(event) => setDescription(event.target.value.slice(0, DESCRIPTION_MAX))}
@@ -374,6 +452,126 @@ function Form({
         </button>
       </div>
     </div>
+  );
+}
+
+function VisualUploadButton({ label, visual, onSelect }) {
+  return (
+    <label className={`vg-visual-picker${visual ? " has-image" : ""}`}>
+      <ImagePlus size={16} aria-hidden="true" />
+      <span>{label}</span>
+      <small>Optional</small>
+      <input
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        onChange={(event) => {
+          onSelect(event.target.files?.[0] || null);
+          event.target.value = "";
+        }}
+      />
+    </label>
+  );
+}
+
+function DraggableVisual({ visual, className, label, onPosition, children }) {
+  const dragRef = useRef(null);
+  const movePosition = useCallback((event) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const x = clampPosition(drag.origin.x + ((event.clientX - drag.startX) / drag.width) * 100);
+    const y = clampPosition(drag.origin.y + ((event.clientY - drag.startY) / drag.height) * 100);
+    onPosition({ x, y });
+  }, [onPosition]);
+  const endDrag = useCallback((event) => {
+    if (dragRef.current?.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
+  }, []);
+
+  return (
+    <div
+      className={`${className}${visual ? " has-image" : ""}`}
+      style={visual ? {
+        backgroundImage: `url(${visual.url})`,
+        backgroundPosition: positionValue(visual.position),
+      } : undefined}
+      role="img"
+      aria-label={visual ? `${label}; drag to reposition` : `${label} not selected`}
+      tabIndex={visual ? 0 : -1}
+      onPointerDown={visual ? (event) => {
+        event.stopPropagation();
+        const bounds = event.currentTarget.getBoundingClientRect();
+        dragRef.current = {
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          width: Math.max(1, bounds.width),
+          height: Math.max(1, bounds.height),
+          origin: { ...visual.position },
+        };
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+      } : undefined}
+      onPointerMove={visual ? movePosition : undefined}
+      onPointerUp={visual ? endDrag : undefined}
+      onPointerCancel={visual ? endDrag : undefined}
+      onKeyDown={visual ? (event) => {
+        const delta = event.shiftKey ? 10 : 2;
+        const next = { ...visual.position };
+        if (event.key === "ArrowLeft") next.x -= delta;
+        else if (event.key === "ArrowRight") next.x += delta;
+        else if (event.key === "ArrowUp") next.y -= delta;
+        else if (event.key === "ArrowDown") next.y += delta;
+        else return;
+        event.preventDefault();
+        onPosition({ x: clampPosition(next.x), y: clampPosition(next.y) });
+      } : undefined}
+    >
+      {children}
+      {visual ? <span className="vg-visual-dragHint"><Move size={12} /> Drag to position</span> : null}
+    </div>
+  );
+}
+
+function VerseVisualPreview({
+  name, heroVisual, backgroundVisual,
+  onSelectHero, onSelectBackground, onHeroPosition, onBackgroundPosition,
+}) {
+  return (
+    <section className="vg-visuals vg-form-section" aria-labelledby="vg-visuals-title">
+      <div className="vg-visuals-head">
+        <div className="vg-section-heading">
+          <span className="vg-section-index" aria-hidden="true">03</span>
+          <span>
+            <h2 id="vg-visuals-title">Set the scene</h2>
+            <p>Set hero and background image of your new Verse or choose them later.</p>
+          </span>
+        </div>
+        <div className="vg-visual-pickers">
+          <VisualUploadButton label="Hero image" visual={heroVisual} onSelect={onSelectHero} />
+          <VisualUploadButton label="Background image" visual={backgroundVisual} onSelect={onSelectBackground} />
+        </div>
+      </div>
+
+      <DraggableVisual
+        visual={backgroundVisual}
+        className="vg-visual-preview"
+        label="Verse background preview"
+        onPosition={onBackgroundPosition}
+      >
+        <div className="vg-visual-preview-shade" aria-hidden="true" />
+        <DraggableVisual
+          visual={heroVisual}
+          className="vg-visual-preview-hero"
+          label="Verse hero preview"
+          onPosition={onHeroPosition}
+        >
+          {!heroVisual ? <span>Hero image</span> : null}
+          <div className="vg-visual-preview-copy">
+            <strong>{name.trim() || "Your Verse"}</strong>
+          </div>
+        </DraggableVisual>
+      </DraggableVisual>
+    </section>
   );
 }
 

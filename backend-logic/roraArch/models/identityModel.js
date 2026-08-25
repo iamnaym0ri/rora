@@ -168,6 +168,53 @@ export async function resolveCanonicalUsername(username) {
 }
 
 /**
+ * Batch-resolve @handles to Main users, case-insensitively.
+ *
+ * The Main-content resolver this replaces did `.in("username", lowerNames)` —
+ * an exact match against lowercased input. 11 of 40 live accounts store a
+ * mixed-case username, so every @mention of those people resolved to nothing
+ * and silently emitted no notification. `ilike` is the same comparison
+ * `findUserByUsername` and `resolveCanonicalUsername` already use.
+ *
+ * Returns `{ userId, username }` with the CANONICAL stored casing, so a
+ * notification renders the handle the way its owner spells it.
+ *
+ * @param {string[]} usernames - raw handles, with or without a leading @
+ * @returns {Promise<Array<{ userId: number, username: string }>>}
+ */
+export async function resolveUsernames(usernames) {
+  const handles = [...new Set(
+    (Array.isArray(usernames) ? usernames : [])
+      .map((name) => String(name || "").trim().replace(/^@/, ""))
+      // `,` `.` `(` `)` are PostgREST `or=` separators; a handle carrying one
+      // would split the filter into pieces. Usernames cannot contain them, so
+      // dropping such input is a guard, not a restriction.
+      .filter((name) => /^[A-Za-z0-9_-]{1,40}$/.test(name))
+  )];
+  if (handles.length === 0) return [];
+
+  // PostgREST has no case-insensitive `in`; `or=(ilike...)` is the equivalent.
+  const filter = handles
+    .map((handle) => `username.ilike.${escapeUsernameSearchPattern(handle)}`)
+    .join(",");
+
+  const { data, error } = await supabase
+    .from("rora")
+    .select("id, username")
+    .or(filter)
+    .limit(handles.length * 2);
+
+  if (error) throw error;
+
+  // `ilike` without wildcards is an exact case-insensitive match, but guard
+  // anyway so an escaped-through wildcard can never widen the result set.
+  const wanted = new Set(handles.map((handle) => handle.toLowerCase()));
+  return (data || [])
+    .filter((row) => wanted.has(String(row.username || "").toLowerCase()))
+    .map((row) => ({ userId: row.id, username: row.username }));
+}
+
+/**
  * Ensure profile row has all default fields filled.
  * Only sets fields that are null/missing — never overwrites existing values.
  */

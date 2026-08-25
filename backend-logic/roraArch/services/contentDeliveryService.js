@@ -39,6 +39,7 @@ const SAFE_VERSE_KEY_RE = /^[a-z0-9][a-z0-9_-]*$/;
 // and `.` out of ISO timestamps and broke the query entirely).
 const FEED_CURSOR_TS_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:?\d{2})?$/;
 const FEED_CURSOR_ID_RE = /^\d+$/;
+const REPRESENTATIVE_BUNDLE_SIZE = 4;
 
 function parseFeedCursor(raw) {
   if (typeof raw !== "string" || !raw) return null;
@@ -48,6 +49,32 @@ function parseFeedCursor(raw) {
   const id = raw.slice(sep + 1);
   if (!FEED_CURSOR_TS_RE.test(ts) || !FEED_CURSOR_ID_RE.test(id)) return null;
   return { ts, id };
+}
+
+async function fetchRepresentativeJoinedVersePosts({ selfVerseIds = [], predefinedVerseKeys = [] } = {}) {
+  const sourceQueries = [
+    ...selfVerseIds.map((verseId) => ({ kind: "verse_id", value: String(verseId) })),
+    ...predefinedVerseKeys.map((verseKey) => ({ kind: "verse_type", value: verseKey })),
+  ];
+  if (sourceQueries.length === 0) return [];
+
+  const results = await Promise.all(sourceQueries.map(async (source) => {
+    let query = supabase
+      .from("rora_posts")
+      .select("*")
+      .not("verse_subaccount_id", "is", null)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(REPRESENTATIVE_BUNDLE_SIZE);
+    query = source.kind === "verse_id"
+      ? query.eq("verse_id", source.value)
+      : query.eq("verse_type", source.value);
+    const { data, error } = await query;
+    if (error) throw error;
+    return data || [];
+  }));
+
+  return results.flat();
 }
 
 /**
@@ -214,6 +241,35 @@ export async function getJoinedVerseFeed(req, res) {
       currentCursor = `${lastBatch.created_at}|${lastBatch.id}`;
     }
 
+    // The first page must contain a representative handful from every eligible
+    // joined source. A single globally recent page can otherwise be filled by a
+    // high-volume Aesthetic Verse before Reader/Showcase rows are ever seen,
+    // leaving the client-side round-robin bundler with nothing to alternate.
+    // Pagination still advances from the global page below; representative rows
+    // are additive and deduped so they cannot move or corrupt the cursor.
+    const paginationLastItem = trimmed[trimmed.length - 1] || null;
+    if (!before) {
+      const representativeRaw = await fetchRepresentativeJoinedVersePosts({
+        selfVerseIds: selfVerseIdStrings,
+        predefinedVerseKeys,
+      });
+      const representativeVisible = await filterPrivateAccountPosts(
+        representativeRaw,
+        subaccounts,
+        verseRowsById
+      );
+      const seenPostIds = new Set(trimmed.map((post) => String(post.id)));
+      trimmed = [
+        ...trimmed,
+        ...representativeVisible.filter((post) => {
+          const id = String(post.id);
+          if (seenPostIds.has(id)) return false;
+          seenPostIds.add(id);
+          return true;
+        }),
+      ];
+    }
+
     // 4. Get user's friends for friend tagging
     const { data: friends } = await supabase
       .from("friends")
@@ -272,12 +328,11 @@ export async function getJoinedVerseFeed(req, res) {
       const verseKey = post.verse_type;
       const meta = metaMap[verseKey] || {};
       const author = userMap[post.user_id];
-      const pType = post.media ? PACKET_TYPES.MEDIA : PACKET_TYPES.POST;
       const contentType = post.post_type === "verse_post" ? `${verseKey}_post` : post.post_type;
       const isSaved = savedSet.has(`${post.id}:${contentType}`);
       const isLiked = likedSet.has(post.id);
-      const mediaParsed = parseMedia(post.media);
-      const mediaPresentation = buildMediaPresentation(mediaParsed);
+      let mediaParsed = parseMedia(post.media);
+      let mediaPresentation = buildMediaPresentation(mediaParsed);
 
       // Instance-native re-entry. For a self-verse post, route through the
       // verse's own slug + manifest surface (never `/verse/aesthetic_club`) and
@@ -302,6 +357,23 @@ export async function getJoinedVerseFeed(req, res) {
       });
       const recipeContent = projectJoinedVerseRecipeContent(selfRef?.recipeKey, post.metadata);
 
+      // Showcase work media is Resource-owned and intentionally absent from
+      // rora_posts.media. Expose the authenticated work-image gate as the feed
+      // media descriptor instead of treating a valid work as media-less.
+      if (
+        selfRef?.recipeKey === "showcase_wall"
+        && selfRef?.verseId
+        && recipeContent?.coverResourceId
+        && mediaParsed.length === 0
+      ) {
+        mediaParsed = [{
+          url: `/verses/${selfRef.verseId}/showcase/works/${post.id}/image`,
+          type: "image",
+        }];
+        mediaPresentation = buildMediaPresentation(mediaParsed);
+      }
+      const pType = mediaParsed.length > 0 ? PACKET_TYPES.MEDIA : PACKET_TYPES.POST;
+
       let verseName = meta.displayName || verseKey;
       let enterVerseUrl;
       let navTarget;
@@ -311,7 +383,8 @@ export async function getJoinedVerseFeed(req, res) {
           || postVerseRow?.builder_config?.name
           || ref.slug
           || verseName;
-        enterVerseUrl = `${selfRoute.pathname}?focusPostId=${post.id}`;
+        const nativeWork = ["reader", "showcase_wall"].includes(String(ref.recipeKey || ""));
+        enterVerseUrl = `${selfRoute.pathname}?${nativeWork ? "work" : "focusPostId"}=${post.id}`;
         navTarget = {
           verseKey: ref.slug, // route by the instance slug, not the template key
           surface: selfRoute.surface || "post_detail",
@@ -415,9 +488,8 @@ export async function getJoinedVerseFeed(req, res) {
     const filteredPackets = await annotatePacketsForFeed(packets, userId);
 
     // Composite cursor for next page
-    const lastItem = trimmed[trimmed.length - 1];
-    const nextCursor = hasMore && lastItem
-      ? `${lastItem.created_at}|${lastItem.id}`
+    const nextCursor = hasMore && paginationLastItem
+      ? `${paginationLastItem.created_at}|${paginationLastItem.id}`
       : null;
 
     return res.json({

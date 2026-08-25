@@ -155,6 +155,7 @@ const SECTION_DEFINITIONS = [
       {
         key: "mentions",
         label: "Mentions",
+        description: "When someone writes @your-handle anywhere in Rora Main.",
         type: "boolean",
         defaultValue: true,
         control: "toggle",
@@ -163,10 +164,11 @@ const SECTION_DEFINITIONS = [
       {
         key: "verseActivity",
         label: "Verse Activity",
+        description: "Likes and comments on your Verse posts, new members, and join requests.",
         type: "boolean",
         defaultValue: true,
         control: "toggle",
-        comingSoon: true,
+        enforced: true,
       },
       {
         key: "directMessages",

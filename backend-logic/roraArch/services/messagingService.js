@@ -266,6 +266,48 @@ export async function getContacts(req, res) {
   }
 }
 
+/**
+ * GET /rora/main/messages/unread-summary
+ *
+ * One cheap poll for the Messages dock badge: how many unread DMs, and how
+ * many unread Look Into messages, plus their total.
+ *
+ * DMs and Look Into deliberately do NOT write inbox rows — a conversation
+ * belongs in the conversation, not in the notification list. The badge is how
+ * they surface instead, and until now nothing served it: `countUnreadThreads`
+ * existed in the model with no route, and the dock button had no badge at all.
+ *
+ * Look Into is best-effort: a failure there reports `lookInto: 0` rather than
+ * failing the whole summary and blanking the DM count too.
+ */
+export async function getUnreadSummary(req, res) {
+  try {
+    const userId = req.user.id;
+
+    const direct = await messagingModel.countUnreadThreads(userId);
+
+    let lookInto = 0;
+    try {
+      const { countUnreadLookInto } = await import("./lookIntoService.js");
+      lookInto = await countUnreadLookInto(userId);
+    } catch (lookIntoErr) {
+      logger.warn(
+        { err: lookIntoErr, context: "messaging.getUnreadSummary.lookInto", userId },
+        "Look Into unread count unavailable"
+      );
+    }
+
+    return res.status(200).json({
+      direct,
+      lookInto,
+      total: Number(direct || 0) + Number(lookInto || 0),
+    });
+  } catch (error) {
+    logger.error({ err: error, context: "messaging.getUnreadSummary" }, "Failed to fetch unread summary");
+    return res.status(500).json({ message: "Failed to fetch unread summary" });
+  }
+}
+
 export async function getThreads(req, res) {
   const userId = req.user?.id;
   if (!userId) return res.status(401).json({ message: "Unauthorized" });

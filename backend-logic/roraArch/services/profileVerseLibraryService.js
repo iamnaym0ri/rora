@@ -10,10 +10,16 @@ import {
   defaultProfileVerseAudience,
   profileVerseAudiencesForRelation,
 } from "../contracts/profileVerseLibrary.js";
+import {
+  emitVersePostLiked,
+  emitVersePostUnliked,
+  emitVersePostCommented,
+  emitMentionsFromText,
+} from "./inboxService.js";
 
 const PROFILE_VERSE_SELECT = `
   verse_id, slug, template_key, visibility, status, builder_config, is_predefined,
-  publication:profile_verse_publications!inner(audience, follows_verse_visibility, status),
+  publication:profile_verse_publications!inner(audience, follows_verse_visibility, status, created_at),
   compiledName:compiled_payload->>name,
   recipeKey:compiled_payload->manifest->recipe->>key,
   defaultSurface:compiled_payload->manifest->runtime->>defaultSurface,
@@ -186,6 +192,7 @@ export async function fetchProfileVerseLibrary({
       recipeKey: row.recipeKey || null,
       defaultSurface: row.defaultSurface || null,
       visibility: row.visibility,
+      createdAt: publication?.created_at || null,
       publication: {
         audience: publication?.audience || defaultProfileVerseAudience(row.visibility),
         followsVerseVisibility: publication?.follows_verse_visibility !== false,
@@ -193,6 +200,8 @@ export async function fetchProfileVerseLibrary({
       },
       heroImageUrl: hero.heroImageUrl,
       backgroundImageUrl: hero.backgroundImageUrl,
+      heroImagePosition: config.showcase?.heroImagePosition || null,
+      backgroundImagePosition: config.showcase?.backgroundImagePosition || null,
       accentColor: hero.accentColor || meta?.accentColor || null,
       heroPalette: resolvePaletteFromParts({ builderConfig: config, heroUi: row.heroUi }),
       stats: counts.get(verseId) || {
@@ -300,6 +309,55 @@ async function hydrateComments(rows = []) {
   });
 }
 
+/**
+ * Inbox fan-out for one Verse-post comment.
+ *
+ * Three audiences, deduped so one sentence never posts two cards:
+ *   1. the Verse owner            → verse_post_commented
+ *   2. the parent comment's author → verse_post_reply (a reply only)
+ *   3. anyone @mentioned in the body → mention
+ *
+ * Whoever already received (1) or (2) is passed to the mention pass as
+ * `skipUserIds`. Mentioning the Verse owner in a comment on their own Verse
+ * therefore notifies them once, as a comment.
+ */
+async function notifyVerseComment({ verse, actor, comment, parentComment, body }) {
+  const verseId = Number(verse.verse_id);
+  const ownerUserId = Number(verse.owner_user_id);
+  const context = {
+    verseId,
+    verseSlug: verse.slug,
+    verseName: displayName(verse),
+    ownerUserId,
+  };
+
+  const notified = await emitVersePostCommented({
+    commenterId: Number(actor?.id),
+    commenterUsername: actor?.username,
+    commenterPfp: actor?.pfp,
+    commenterDisplayName: actor?.name || actor?.username,
+    commentId: Number(comment.id),
+    parentCommentId: parentComment ? Number(parentComment.id) : null,
+    parentCommentAuthorId: parentComment ? Number(parentComment.user_id) : null,
+    commentBody: body,
+    ...context,
+  });
+
+  await emitMentionsFromText({
+    text: body,
+    mentionerId: Number(actor?.id),
+    mentionerUsername: actor?.username,
+    mentionerPfp: actor?.pfp,
+    skipUserIds: notified,
+    verseId,
+    verseSlug: verse.slug,
+    verseName: context.verseName,
+    verseOwnerUserId: ownerUserId,
+    commentId: Number(comment.id),
+    parentCommentId: parentComment ? Number(parentComment.id) : null,
+  });
+}
+
 export async function listComments(req, res) {
   try {
     const viewerUserId = req.session.user.id;
@@ -331,16 +389,20 @@ export async function createComment(req, res) {
 
     const body = String(req.body?.body || "").trim();
     const parentCommentId = positiveInt(req.body?.parentCommentId);
+    // `user_id` is selected so a reply can notify the comment's author. It was
+    // absent before, which is why a reply had no one to address.
+    let parentComment = null;
     if (parentCommentId) {
       const { data: parent, error: parentError } = await supabase
         .from("profile_verse_comments")
-        .select("id, verse_id, parent_comment_id")
+        .select("id, verse_id, user_id, parent_comment_id")
         .eq("id", parentCommentId)
         .maybeSingle();
       if (parentError) throw parentError;
       if (!parent || Number(parent.verse_id) !== verseId || parent.parent_comment_id != null) {
         return res.status(400).json({ error: "Invalid reply target" });
       }
+      parentComment = parent;
     }
 
     const { data, error } = await supabase
@@ -350,6 +412,20 @@ export async function createComment(req, res) {
       .single();
     if (error) throw error;
     const [comment] = await hydrateComments([data]);
+
+    // Inbox fan-out. Fire-and-forget: a failed notification must never fail
+    // the comment that is already written.
+    notifyVerseComment({
+      verse,
+      actor: req.session.user,
+      comment: data,
+      parentComment,
+      body,
+    }).catch((notifyErr) => logger.error(
+      { err: notifyErr, context: "profileVerseLibrary.createComment.inbox", verseId, commentId: data?.id },
+      "Profile Verse comment inbox fan-out failed"
+    ));
+
     return res.status(201).json({ comment });
   } catch (err) {
     logger.error({ err, context: "profileVerseLibrary.createComment" }, "Failed to create Profile Verse comment");
@@ -387,6 +463,28 @@ export async function toggleLike(req, res) {
       .from("profile_verse_likes")
       .select("verse_id", { count: "exact", head: true })
       .eq("verse_id", verseId);
+
+    // A like notifies the owner; an unlike retracts that same row, so a
+    // like/unlike/like cycle leaves exactly one card rather than three.
+    const actor = req.session.user;
+    const likeEvent = liked
+      ? emitVersePostLiked({
+          likerId: viewerUserId,
+          likerUsername: actor?.username,
+          likerPfp: actor?.pfp,
+          likerDisplayName: actor?.name || actor?.username,
+          verseId,
+          verseSlug: verse.slug,
+          verseName: displayName(verse),
+          ownerUserId: Number(verse.owner_user_id),
+        })
+      : emitVersePostUnliked({ likerId: viewerUserId, verseId });
+
+    likeEvent.catch((notifyErr) => logger.error(
+      { err: notifyErr, context: "profileVerseLibrary.toggleLike.inbox", verseId, liked },
+      "Profile Verse like inbox event failed"
+    ));
+
     return res.json({ liked, likeCount: Number(count || 0) });
   } catch (err) {
     logger.error({ err, context: "profileVerseLibrary.toggleLike" }, "Failed to toggle Profile Verse like");

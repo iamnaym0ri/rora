@@ -548,6 +548,8 @@ async function buildVersePreviewPayload({ verse, userId = null }) {
       description: showcaseDescription,
       heroImageUrl,
       backgroundImageUrl,
+      heroImagePosition: showcase.heroImagePosition || null,
+      backgroundImagePosition: showcase.backgroundImagePosition || null,
       browseAnimationUrl,
       stats: showcaseStats.length > 0 ? showcaseStats : fallbackStats,
     },
@@ -626,6 +628,10 @@ function extFromMime(mime) {
 function normalizeStoredChatMediaType(rawType) {
   const type = String(rawType || "").trim().toLowerCase();
   if (!type) return null;
+  // GIF provider sends carry a remote URL plus this semantic type rather than
+  // an upload MIME. Preserve it so every native client (including Main's Look
+  // Into projection) can render extensionless provider URLs as animated media.
+  if (type === "gif") return "gif";
   if (type.startsWith("image/")) return type;
   if (type.startsWith("video/")) return type;
   if (type.startsWith("audio/")) return type;
@@ -7446,6 +7452,26 @@ export async function verse(req, res) {
       if (!subAcc) {
         logger.error({ traceId, where: "verse.subAccMissingAfterCreate", userId, verseType, verseId }, "Subaccount created but not found");
         return sendError(res, traceId, 500, "Subaccount created but not found");
+      }
+
+      // First entry into a self-Verse IS the join: this branch only runs when
+      // no subaccount existed. Predefined Verses have no owner to notify.
+      // Nothing anywhere told an owner someone had joined until now.
+      if (!isPredefinedVerse && verseRow?.owner_user_id) {
+        import("../roraArch/services/inboxService.js")
+          .then(({ notifyVerseJoined }) => notifyVerseJoined({
+            verse: {
+              verse_id: Number(verseId),
+              slug: verseRow.slug,
+              owner_user_id: verseRow.owner_user_id,
+              compiled_payload: verseRow.compiled_payload,
+            },
+            member: user,
+            joinPath: "direct_entry",
+          }))
+          .catch((notifyErr) => {
+            logError({ traceId, where: "verse.entry.inbox", req, err: notifyErr });
+          });
       }
     }
 
@@ -17460,6 +17486,20 @@ export async function acceptVerseInvite(req, res) {
       logError({ traceId, where: "acceptVerseInvite.audit", req, err: auditErr });
     });
 
+    // Inbox: the Verse owner learns a member arrived, and the person who
+    // created the invite learns it landed. Best-effort — a notification must
+    // never fail a join that already succeeded.
+    import("../roraArch/services/inboxService.js")
+      .then(({ notifyVerseJoined }) => notifyVerseJoined({
+        verse,
+        member: user,
+        inviterId: invite.created_by ?? null,
+        joinPath: "invite_accept",
+      }))
+      .catch((notifyErr) => {
+        logError({ traceId, where: "acceptVerseInvite.inbox", req, err: notifyErr });
+      });
+
     return res.json({
       message: "Joined successfully",
       verse: {
@@ -17531,7 +17571,7 @@ export async function revokeVerseInvite(req, res) {
 // Supported query params:
 //   - q=            : ilike search across name/slug/tagline
 //   - template_key= : exact filter on template_key
-//   - limit=        : 1..60 (default 30)
+//   - limit=        : 1..500 (default 30)
 // Ranking, trending, categories are intentionally NOT part of this pass.
 export async function discoverVerses(req, res) {
   const traceId = getTraceId(req, res);
@@ -17543,7 +17583,7 @@ export async function discoverVerses(req, res) {
     const templateKey = typeof req.query?.template_key === "string"
       ? req.query.template_key.trim().slice(0, 64)
       : "";
-    const limit = Math.max(1, Math.min(Number(req.query?.limit || 30), 60));
+    const limit = Math.max(1, Math.min(Number(req.query?.limit || 30), 500));
 
     const verses = await verseModel.fetchDiscoverUserVerses({
       query,

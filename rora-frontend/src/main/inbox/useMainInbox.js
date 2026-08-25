@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "../../axios.jsx";
-import { isActionableStatus, isUnreadLikeStatus } from "./inboxEventRegistry.js";
+import toast from "react-hot-toast";
+import {
+  getInboxActionResolvedText,
+  isActionableStatus,
+  isUnreadLikeStatus,
+} from "./inboxEventRegistry.js";
 
 const PAGE_LIMIT = 50;
 
@@ -190,9 +195,10 @@ export default function useMainInbox({ open = false } = {}) {
     if (!isActionableStatus(target.status)) return true;
 
     const actorHandle = target.actor_username ? `@${target.actor_username}` : "this user";
-    const fallbackMessage = action === "accept"
-      ? `You accepted ${actorHandle}'s friend request.`
-      : `You rejected ${actorHandle}'s friend request.`;
+    // Per-event text. This used to hardcode "friend request" for every
+    // actionable row, so declining a Verse invite flashed "You rejected
+    // @someone's friend request." before the refetch corrected it.
+    const fallbackMessage = getInboxActionResolvedText(target.event_type, action, actorHandle);
     const now = new Date().toISOString();
     const shouldDrop = filter === "unread" || filter === "requests";
 
@@ -219,8 +225,18 @@ export default function useMainInbox({ open = false } = {}) {
         action,
       });
       await fetchUnreadCount();
+      toast.success(
+        response?.data?.invitationSent
+          ? `Invitation sent to ${actorHandle}.`
+          : fallbackMessage
+      );
       return { ok: true, data: response?.data || null };
-    } catch {
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message
+        || err?.response?.data?.error
+        || "That action could not be completed."
+      );
       await refreshInbox();
       return { ok: false, data: null };
     } finally {
