@@ -9,6 +9,7 @@ import {
   ShowcaseRuntimeError,
   createShowcaseDiscussionComment,
   createShowcaseWork,
+  deleteShowcaseWork,
   discardShowcaseWorkImage,
   getPublicShowcaseWall,
   getPublicShowcaseWork,
@@ -17,6 +18,7 @@ import {
   getShowcaseWork,
   getShowcaseWorkImageAccess,
   listShowcaseDiscussion,
+  mutateShowcaseDiscussionComment,
   listShowcaseWorks,
   recordShowcaseWorkView,
   mutateShowcaseWork,
@@ -184,6 +186,24 @@ router.patch("/:id/showcase/works/:workId", requireAuth, rateLimit("showcase-wri
   }
 });
 
+router.delete("/:id/showcase/works/:workId", requireAuth, rateLimit("showcase-write", 60, 12), async (req, res) => {
+  try {
+    const keys = req.body && typeof req.body === "object" ? Object.keys(req.body) : [];
+    if (keys.length !== 1 || keys[0] !== "expectedUpdatedAt") {
+      throw new ShowcaseRuntimeError("SHOWCASE_MUTATION_INVALID", "Invalid delete request.", 400);
+    }
+    const result = await deleteShowcaseWork({
+      verseId: req.params.id,
+      userId: req.user?.id,
+      workId: req.params.workId,
+      expectedUpdatedAt: req.body.expectedUpdatedAt,
+    });
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.works.delete");
+  }
+});
+
 router.post("/:id/showcase/works/:workId/feature", requireAuth, rateLimit("showcase-write", 60, 30), async (req, res) => {
   try {
     const result = await mutateShowcaseWork({
@@ -318,6 +338,44 @@ router.post(
       return res.status(201).json({ ok: true, ...result });
     } catch (err) {
       return sendFailure(res, err, "showcase.discussion.create");
+    }
+  },
+);
+
+router.patch(
+  "/:id/showcase/works/:workId/discussion/:commentId",
+  requireAuth,
+  rateLimit("showcase-comment-mutate", 60, 30),
+  async (req, res) => {
+    try {
+      const keys = req.body && typeof req.body === "object" ? Object.keys(req.body) : [];
+      if (keys.length !== 1 || keys[0] !== "text") {
+        throw new ShowcaseRuntimeError("SHOWCASE_COMMENT_INVALID", "Invalid comment request.", 400);
+      }
+      const result = await mutateShowcaseDiscussionComment({
+        verseId: req.params.id, userId: req.user?.id, workId: req.params.workId,
+        commentId: req.params.commentId, operation: "edit", text: req.body?.text,
+      });
+      return res.json({ ok: true, ...result });
+    } catch (err) {
+      return sendFailure(res, err, "showcase.discussion.edit");
+    }
+  },
+);
+
+router.delete(
+  "/:id/showcase/works/:workId/discussion/:commentId",
+  requireAuth,
+  rateLimit("showcase-comment-mutate", 60, 30),
+  async (req, res) => {
+    try {
+      const result = await mutateShowcaseDiscussionComment({
+        verseId: req.params.id, userId: req.user?.id, workId: req.params.workId,
+        commentId: req.params.commentId, operation: "delete",
+      });
+      return res.json({ ok: true, ...result });
+    } catch (err) {
+      return sendFailure(res, err, "showcase.discussion.delete");
     }
   },
 );

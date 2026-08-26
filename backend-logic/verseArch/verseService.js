@@ -80,6 +80,7 @@ import {
 // embedding worker, and a missing feature table degrades to a no-op.
 import { enqueueSelfVerseTargetFeatureJobsForPost } from "./selfVerseMediaFeatures/selfVerseMediaFeatureService.js";
 import { uploadToBucket } from "../shared/mediaUpload.js";
+import { deleteResourceObject } from "../shared/resourceStorage.js";
 import { TRACKER_CONFIG } from "./aestheticTrackerConfig.js";
 import {
   buildTrackerSnapshot,
@@ -111,7 +112,9 @@ import {
   filterVerseChatMessages,
   filterComments,
   filterSinglePost,
+  moderateComment,
 } from "../moderationArch/moderationHooks.js";
+import { mutateOwnedComment } from "../shared/commentMutationModel.js";
 import { logger } from "../shared/logger.js";
 import { attachSafeChannelHubAttachmentDescriptors } from "./channelHub/attachments/attachmentProjection.js";
 // parking2 §7 — opportunistic verse audit emission for Channel Hub
@@ -679,6 +682,9 @@ async function uploadChatAttachmentWithFallback({ req, file, folder }) {
     return {
       publicUrl: uploaded?.publicUrl || null,
       mediaType: file?.mimetype || null,
+      storageProvider: "supabase",
+      storageBucket: process.env.SUPABASE_MEDIA_BUCKET || "rora-media",
+      storageObjectKey: uploaded?.objectKey || null,
     };
   } catch (bucketErr) {
     logger.error({ err: bucketErr, context: 'uploadChatAttachmentWithFallback' }, 'Bucket upload failed, using local fallback');
@@ -700,7 +706,32 @@ async function uploadChatAttachmentWithFallback({ req, file, folder }) {
     return {
       publicUrl: `${publicOriginFromReq(req)}/${rel}`,
       mediaType: file?.mimetype || null,
+      storageProvider: "local",
+      storageBucket: null,
+      storageObjectKey: rel,
     };
+  }
+}
+
+async function cleanupStoredChatMedia(row, expectedSupabasePrefix) {
+  const provider = String(row?.media_storage_provider || "").trim();
+  const key = String(row?.media_storage_object_key || "").trim();
+  if (!provider || !key) return;
+  if (provider === "supabase") {
+    const bucket = String(row?.media_storage_bucket || "");
+    const expectedBucket = process.env.SUPABASE_MEDIA_BUCKET || "rora-media";
+    if (bucket === expectedBucket && key.startsWith(expectedSupabasePrefix)) {
+      await deleteResourceObject({ bucket, objectKey: key });
+    }
+    return;
+  }
+  if (provider === "local" && key.startsWith(`uploads/chat/${expectedSupabasePrefix}`)) {
+    const root = path.resolve(__dirname, "..", "uploads", "chat");
+    const absolute = path.resolve(__dirname, "..", key);
+    if (!absolute.startsWith(`${root}${path.sep}`)) return;
+    try { await fs.unlink(absolute); } catch (error) {
+      if (error?.code !== "ENOENT") logger.warn({ err: error, context: "cleanupStoredChatMedia", key }, "Chat media cleanup failed");
+    }
   }
 }
 
@@ -4901,9 +4932,10 @@ function logError({ traceId, where, req, extra, err }) {
   logger.error(payload, 'verseService error');
 }
 
-function sendError(res, traceId, status, publicMessage) {
+function sendError(res, traceId, status, publicMessage, extra = null) {
   return res.status(status).json({
     error: publicMessage,
+    ...(extra && typeof extra === "object" ? extra : {}),
     traceId,
   });
 }
@@ -5369,6 +5401,42 @@ async function buildMediaFromMetaAndFiles(mediaMeta = [], files = [], { folder }
   return enforceSingleCover(out);
 }
 
+function mediaRows(value) {
+  if (Array.isArray(value)) return value;
+  if (value && typeof value === "object") {
+    if (Array.isArray(value.visualMedia)) return value.visualMedia;
+    return [];
+  }
+  if (typeof value !== "string") return [];
+  try { return mediaRows(JSON.parse(value)); } catch { return []; }
+}
+
+async function cleanupOwnedVersePostMedia(media, { verseType, userId, retainedMedia = [] }) {
+  const prefix = `verse/${String(verseType)}/posts/${String(userId)}/`;
+  const retainedPaths = new Set(mediaRows(retainedMedia).map((item) => String(item?.storagePath || "")).filter(Boolean));
+  const retainedUrls = new Set(mediaRows(retainedMedia).map((item) => String(item?.url || item || "")).filter(Boolean));
+  const bucket = process.env.SUPABASE_MEDIA_BUCKET || "rora-media";
+  const stale = mediaRows(media).filter((item) => {
+    const objectKey = String(item?.storagePath || "").trim();
+    const url = String(item?.url || "").trim();
+    if (!objectKey || !objectKey.startsWith(prefix)) return false;
+    return !retainedPaths.has(objectKey) && (!url || !retainedUrls.has(url));
+  });
+  await Promise.allSettled(stale.map((item) => deleteResourceObject({
+    bucket,
+    objectKey: String(item.storagePath),
+  })));
+}
+
+async function cleanupOwnedPublicStorageKey(objectKey, expectedPrefix) {
+  const key = String(objectKey || "").trim();
+  if (!key || !key.startsWith(expectedPrefix)) return;
+  await deleteResourceObject({
+    bucket: process.env.SUPABASE_MEDIA_BUCKET || "rora-media",
+    objectKey: key,
+  });
+}
+
 //settings helpers
 
 function normalizeVerseType(vt) {
@@ -5561,19 +5629,13 @@ function sanitizeAny(x) {
 // This wrapper adds profile defaults dynamically (not stored in model defaults).
 function getVerseSettingsDefaults(verseType) {
   const vt = String(verseType || "").toLowerCase();
-  const base = verseModel.DEFAULTS_BY_VERSE_TYPE[vt] || {};
+  // The declaration is the authority. `DEFAULTS_BY_VERSE_TYPE` only ever had
+  // an entry for `aesthetics`, so every self-verse resolved to `{}` and fell
+  // through to a two-toggle stub.
+  const base = buildDefaultsFromDeclaration(vt);
 
-  // Generic fallback for unknown verse types
-  const fallback = {
-    ui: { reduceMotion: false, compactMode: false },
-    notifications: { likes: true, comments: true, follows: true, dms: true },
-    privacy: {
-      allowDMs: "followers",
-      allowFollows: true,
-      profileVisibility: "everyone",
-      accountPrivate: false,
-    },
-  };
+  // Retained only for the shape the generic branch used to produce.
+  const fallback = buildDefaultsFromDeclaration("self_verse");
 
   // Profile defaults are dynamic (not stored in model) — merge them in
   const profileDefaults = {
@@ -8337,6 +8399,7 @@ export async function sendDmMessage(req, res) {
     const hasText = !!trimmed;
     let uploadedMediaUrl = null;
     let uploadedMediaType = null;
+    let uploadedStorage = null;
 
     if (uploadedFiles.length > 0) {
       const primary = uploadedFiles[0];
@@ -8344,6 +8407,7 @@ export async function sendDmMessage(req, res) {
       const uploaded = await uploadChatAttachmentWithFallback({ req, file: primary, folder });
       uploadedMediaUrl = uploaded?.publicUrl || null;
       uploadedMediaType = normalizeStoredChatMediaType(uploaded?.mediaType || primary?.mimetype);
+      uploadedStorage = uploaded;
     }
 
     const finalMediaUrl = uploadedMediaUrl || mediaUrl || null;
@@ -8361,6 +8425,9 @@ export async function sendDmMessage(req, res) {
       content: storedContent,
       mediaUrl: finalMediaUrl,
       mediaType: finalMediaType,
+      mediaStorageProvider: uploadedStorage?.storageProvider || null,
+      mediaStorageBucket: uploadedStorage?.storageBucket || null,
+      mediaStorageObjectKey: uploadedStorage?.storageObjectKey || null,
       replyToMessageId,
     });
 
@@ -8425,6 +8492,111 @@ export async function sendDmMessage(req, res) {
     logger.error({ err, context: 'sendDmMessage' }, 'Failed to send DM message');
     return res.status(500).json({ error: "Failed to send message", detail: err?.message || null });
   }
+}
+
+function sendMessageMutationOutcome(res, semantic) {
+  const outcome = String(semantic?.outcome || "");
+  if (outcome === "accepted") return null;
+  if (outcome === "not_found") {
+    return res.status(404).json({ error: "Message not found", code: "MESSAGE_NOT_FOUND" });
+  }
+  if (outcome === "not_text") {
+    return res.status(409).json({
+      error: "Attachments and GIFs can be deleted, but only text messages can be edited.",
+      code: "MESSAGE_EDIT_TEXT_ONLY",
+    });
+  }
+  if (outcome === "invalid_content") {
+    return res.status(400).json({ error: "Invalid message content", code: "MESSAGE_CONTENT_INVALID" });
+  }
+  return res.status(400).json({ error: "Invalid message mutation", code: "MESSAGE_MUTATION_INVALID" });
+}
+
+async function mutateDmMessage(req, res, operation) {
+  try {
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.body?.verseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.body?.verseId);
+    const threadId = String(req.body?.threadId || "").trim();
+    const messageId = String(req.params?.messageId || "").trim();
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType || !threadId || !isUuidLike(messageId)) {
+      return res.status(400).json({ error: "Invalid message target", code: "MESSAGE_TARGET_INVALID" });
+    }
+
+    const subAcc = await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: numericVerseId,
+    });
+    if (!subAcc) return res.status(404).json({ error: "Message not found", code: "MESSAGE_NOT_FOUND" });
+    const [isMember, existing] = await Promise.all([
+      verseModel.isSubAccMemberOfThread({ threadId, subAccId: subAcc.id }),
+      verseModel.getDmMessageForMutation({ messageId, threadId }),
+    ]);
+    if (!isMember) return res.status(403).json({ error: "Not a member of this thread" });
+    if (!existing || String(existing.sender_subaccount_id) !== String(subAcc.id)) {
+      return res.status(404).json({ error: "Message not found", code: "MESSAGE_NOT_FOUND" });
+    }
+
+    const semantic = await verseModel.mutateOwnedDmMessage({
+      messageId,
+      senderSubAccId: subAcc.id,
+      operation,
+      content: operation === "edit" ? req.body?.content : null,
+    });
+    const failure = sendMessageMutationOutcome(res, semantic);
+    if (failure) return failure;
+    const message = semantic?.result || null;
+
+    if (operation === "edit" && message) {
+      moderateVerseDm({
+        ...message,
+        sender_id: userId,
+        sender_subaccount_id: subAcc.id,
+        thread_id: threadId,
+      }, verseType).catch((err) => logger.error({ err, context: "editDmMessage.moderation" }, "DM edit moderation hook failed"));
+    }
+    if (operation === "delete") {
+      await cleanupStoredChatMedia(existing, `verse/${verseType}/dm/${threadId}/`);
+    }
+    if (numericVerseId) {
+      observeContentChange({
+        verseId: numericVerseId,
+        contentKind: CONTENT_KIND.MESSAGE,
+        contentId: messageId,
+        change: operation === "edit" ? CONTENT_CHANGE.UPDATED : CONTENT_CHANGE.REMOVED,
+        actorUserId: userId,
+        actorSubaccountId: subAcc.id,
+        hasMedia: Boolean(existing.media_url),
+      });
+      await recordVerseAuditEvent({
+        verseId: numericVerseId,
+        actorUserId: userId,
+        eventType: `message.${operation === "edit" ? "edited" : "deleted"}`,
+        entityType: "verse_dm_message",
+        entityId: messageId,
+        summary: `DM message ${operation === "edit" ? "edited" : "deleted"} by its sender`,
+        metadata: { thread_id: threadId, sender_subaccount_id: subAcc.id },
+      });
+    }
+
+    return operation === "delete"
+      ? res.json({ ok: true, deleted: true, messageId })
+      : res.json({ ok: true, message });
+  } catch (err) {
+    logger.error({ err, operation, context: "mutateDmMessage" }, "Failed to mutate DM message");
+    return res.status(500).json({ error: `Failed to ${operation} message` });
+  }
+}
+
+export async function editDmMessage(req, res) {
+  return mutateDmMessage(req, res, "edit");
+}
+
+export async function deleteDmMessage(req, res) {
+  return mutateDmMessage(req, res, "delete");
 }
 
 /**
@@ -9927,6 +10099,7 @@ export async function sendChatMessage(req, res) {
     // boundary so a denied caller cannot create an orphaned storage object.
     let uploadedMediaUrl = null;
     let uploadedMediaType = null;
+    let uploadedStorage = null;
     if (uploadedFiles.length > 0) {
       const primary = uploadedFiles[0];
       const channelFolderKey = String(resolvedChannelKey || channelKey).replace(/[^a-zA-Z0-9_-]/g, "_");
@@ -9934,6 +10107,7 @@ export async function sendChatMessage(req, res) {
       const uploaded = await uploadChatAttachmentWithFallback({ req, file: primary, folder });
       uploadedMediaUrl = uploaded?.publicUrl || null;
       uploadedMediaType = normalizeStoredChatMediaType(uploaded?.mediaType || primary?.mimetype);
+      uploadedStorage = uploaded;
     }
     const finalMediaUrl = uploadedMediaUrl || mediaUrl || null;
     const finalMediaType = uploadedMediaType || normalizeStoredChatMediaType(mediaType) || null;
@@ -9949,6 +10123,9 @@ export async function sendChatMessage(req, res) {
           replyToId,
           mediaUrl:       finalMediaUrl,
           mediaType:      finalMediaType,
+          mediaStorageProvider: uploadedStorage?.storageProvider || null,
+          mediaStorageBucket: uploadedStorage?.storageBucket || null,
+          mediaStorageObjectKey: uploadedStorage?.storageObjectKey || null,
           channelId:      resolvedChannelId,
           recipeInstanceId: resolvedRecipeInstanceId,
         })
@@ -9960,6 +10137,9 @@ export async function sendChatMessage(req, res) {
           replyToId,
           mediaUrl:       finalMediaUrl,
           mediaType:      finalMediaType,
+          mediaStorageProvider: uploadedStorage?.storageProvider || null,
+          mediaStorageBucket: uploadedStorage?.storageBucket || null,
+          mediaStorageObjectKey: uploadedStorage?.storageObjectKey || null,
         });
 
     // Write-time moderation for verse chat message
@@ -10021,6 +10201,129 @@ export async function sendChatMessage(req, res) {
     logger.error({ err, context: 'sendChatMessage' }, 'Failed to send chat message');
     return res.status(500).json({ error: "Failed to send message" });
   }
+}
+
+async function resolveOwnedChatMutationTarget(req, existing, traceId) {
+  const ctx = req.verseCtx;
+  const userId = ctx?.userId ?? req.user?.id;
+  const verseType = normalizeOptionalVerseType(ctx?.verseType || req.body?.verseType);
+  const verseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.body?.verseId);
+  const requestedRoomId = req.body?.room_id ?? null;
+  const requestedChannelId = req.body?.channel_id ?? null;
+  const requestedChannelKey = String(req.body?.channelKey || "").trim();
+
+  if (existing.room_id != null) {
+    if (requestedRoomId != null && Number(requestedRoomId) !== Number(existing.room_id)) return null;
+    if (requestedChannelId != null && Number(requestedChannelId) !== Number(existing.channel_id)) return null;
+    const lane = await resolveAuthorizedPresenceLane({
+      actorUserId: userId,
+      verseId,
+      verseType,
+      channelKey: requestedChannelKey || existing.channel_key,
+      roomId: existing.room_id,
+      channelId: existing.channel_id,
+      traceId,
+    });
+    return String(lane.subAcc?.id) === String(existing.sender_subaccount_id) ? lane : null;
+  }
+
+  if (!requestedChannelKey) return null;
+  const lane = await resolveAuthorizedPresenceLane({
+    actorUserId: userId,
+    verseId,
+    verseType,
+    channelKey: requestedChannelKey,
+    traceId,
+  });
+  const sameLane = String(existing.verse_type || "") === String(lane.effectiveVerseType || "")
+    && String(existing.channel_key || "") === String(lane.resolvedChannelKey || "");
+  return sameLane && String(lane.subAcc?.id) === String(existing.sender_subaccount_id) ? lane : null;
+}
+
+async function mutateChatMessage(req, res, operation) {
+  const traceId = getTraceId(req, res);
+  try {
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const messageId = String(req.params?.messageId || "").trim();
+    const verseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.body?.verseId);
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!isUuidLike(messageId)) {
+      return res.status(400).json({ error: "Invalid message target", code: "MESSAGE_TARGET_INVALID" });
+    }
+
+    const existing = await verseModel.getVerseChatMessageForMutation({ messageId });
+    if (!existing) return res.status(404).json({ error: "Message not found", code: "MESSAGE_NOT_FOUND" });
+    const lane = await resolveOwnedChatMutationTarget(req, existing, traceId);
+    if (!lane) return res.status(404).json({ error: "Message not found", code: "MESSAGE_NOT_FOUND" });
+
+    const semantic = await verseModel.mutateOwnedVerseChatMessage({
+      messageId,
+      senderSubAccId: lane.subAcc.id,
+      operation,
+      content: operation === "edit" ? req.body?.content : null,
+    });
+    const failure = sendMessageMutationOutcome(res, semantic);
+    if (failure) return failure;
+    const message = semantic?.result || null;
+
+    if (operation === "edit" && message) {
+      moderateVerseChatMessage({
+        ...message,
+        user_id: userId,
+        subaccount_id: lane.subAcc.id,
+        chat_id: existing.channel_key,
+      }, {
+        verseType: existing.verse_type,
+        verseId,
+      }).catch((err) => logger.error({ err, context: "editChatMessage.moderation" }, "Chat edit moderation hook failed"));
+    }
+    if (operation === "delete") {
+      await cleanupStoredChatMedia(existing, `verse/${existing.verse_type}/chat/`);
+    }
+    if (verseId) {
+      observeContentChange({
+        verseId,
+        contentKind: CONTENT_KIND.MESSAGE,
+        contentId: messageId,
+        change: operation === "edit" ? CONTENT_CHANGE.UPDATED : CONTENT_CHANGE.REMOVED,
+        actorUserId: userId,
+        actorSubaccountId: lane.subAcc.id,
+        hasMedia: Boolean(existing.media_url),
+        recipeInstanceId: existing.recipe_instance_id || null,
+      });
+      await recordVerseAuditEvent({
+        verseId,
+        actorUserId: userId,
+        eventType: `message.${operation === "edit" ? "edited" : "deleted"}`,
+        entityType: "verse_chat_message",
+        entityId: messageId,
+        summary: `Chat message ${operation === "edit" ? "edited" : "deleted"} by its sender`,
+        metadata: {
+          room_id: existing.room_id,
+          channel_id: existing.channel_id,
+          sender_subaccount_id: lane.subAcc.id,
+        },
+      });
+    }
+
+    return operation === "delete"
+      ? res.json({ ok: true, deleted: true, messageId })
+      : res.json({ ok: true, message });
+  } catch (err) {
+    const authorityResponse = sendChannelHubChatAuthorityError(res, traceId, err);
+    if (authorityResponse) return authorityResponse;
+    logger.error({ err, operation, context: "mutateChatMessage" }, "Failed to mutate chat message");
+    return res.status(500).json({ error: `Failed to ${operation} message` });
+  }
+}
+
+export async function editChatMessage(req, res) {
+  return mutateChatMessage(req, res, "edit");
+}
+
+export async function deleteChatMessage(req, res) {
+  return mutateChatMessage(req, res, "delete");
 }
 
 export async function heartbeatChatPresence(req, res) {
@@ -13051,6 +13354,9 @@ export async function updateAestheticPost(req, res) {
     const postId = Number(postIdRaw);
     if (!Number.isFinite(postId) || postId <= 0) throw new Error("Invalid postId");
 
+    const existingPostRaw = await verseModel.getVersePost({ userId, postId });
+    const existingPostForMedia = Array.isArray(existingPostRaw) ? existingPostRaw[0] : existingPostRaw;
+
     const media = await buildMediaFromMetaAndFiles(meta.mediaMeta, files, {
       folder: `verse/${verseType}/posts/${userId}`,
     });
@@ -13264,6 +13570,12 @@ export async function updateAestheticPost(req, res) {
       ...(discoveryLoopUpdateMeta ? DISCOVERY_LOOP_FEED_V2 : {}),
     });
 
+    await cleanupOwnedVersePostMedia(existingPostForMedia?.media, {
+      verseType,
+      userId,
+      retainedMedia: media,
+    });
+
     // Phase 4B — regenerate Discovery Loop media features after an update:
     // existing feature rows for this post are marked stale, then fresh jobs
     // are armed for the kinds the updated media/caption honestly support
@@ -13285,6 +13597,59 @@ export async function updateAestheticPost(req, res) {
   } catch (e) {
     logger.error({ err: e, context: 'updateAestheticPost' }, 'Update aesthetic post failed');
     return res.status(400).json({ ok: false, error: e.message || "update failed" });
+  }
+}
+
+export async function deleteAestheticPost(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const ctx = req.verseCtx;
+    const userId = Number(ctx?.userId ?? getAuthIds(req).userId);
+    const postId = Number(req.params.postId);
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.query?.verseType);
+    const verseIdRaw = ctx?.verseId ?? req.query?.verseId ?? null;
+    const verseId = verseIdRaw == null || verseIdRaw === "" ? null : String(verseIdRaw).trim();
+    if (!Number.isSafeInteger(userId) || !Number.isSafeInteger(postId) || postId <= 0 || !verseType) {
+      return res.status(400).json({ ok: false, error: "Invalid post target", traceId });
+    }
+    if (verseId != null && (!verseId || verseId.length > 160)) {
+      return res.status(400).json({ ok: false, error: "Invalid Verse target", traceId });
+    }
+
+    if (await isReaderVerseContext(ctx)) {
+      return res.status(409).json({ ok: false, error: "Reader works must be deleted through the typed Reader route.", code: "READER_TYPED_MUTATION_REQUIRED", traceId });
+    }
+    if (await isShowcaseVerseContext(ctx)) {
+      return res.status(409).json({ ok: false, error: "Showcase works must be deleted through the typed Showcase route.", code: "SHOWCASE_TYPED_MUTATION_REQUIRED", traceId });
+    }
+
+    const subAcc = await ensureSubaccount(ctx);
+    if (!subAcc) return sendError(res, traceId, 404, "Post not found");
+    const mutation = await verseModel.deleteOwnedVersePost({
+      postId,
+      userId,
+      verseSubaccountId: subAcc.id,
+      verseType,
+      verseId,
+    });
+    if (mutation.outcome === "not_found") return sendError(res, traceId, 404, "Post not found");
+
+    await cleanupOwnedVersePostMedia(mutation.result?.media, { verseType, userId });
+    observeContentChange({
+      verseId,
+      contentKind: CONTENT_KIND.POST,
+      contentId: String(postId),
+      change: CONTENT_CHANGE.REMOVED,
+      actorUserId: userId,
+      actorSubaccountId: subAcc.id,
+      hasMedia: mediaRows(mutation.result?.media).length > 0,
+      visibility: mutation.result?.visibility || null,
+      recipeInstanceId: mutation.result?.recipe_instance_id || null,
+    });
+    return res.json({ ok: true, deleted: true, postId, traceId });
+  } catch (error) {
+    logError({ traceId, where: "deleteAestheticPost", req, err: error });
+    return sendError(res, traceId, 500, "Failed to delete post");
   }
 }
 
@@ -13738,6 +14103,62 @@ export async function createVersePostComment(req, res) {
     logError({ traceId, where: "createVersePostComment.unhandled", req, err });
     return sendError(res, traceId, 500, "Internal server error");
   }
+}
+
+async function mutateVersePostComment(req, res, operation) {
+  const traceId = getTraceId(req, res);
+  try {
+    const ctx = req.verseCtx;
+    const userId = Number(ctx?.userId);
+    const postId = Number(req.params.postId);
+    const commentId = Number(req.params.commentId);
+    if (!Number.isSafeInteger(userId)) return sendError(res, traceId, 401, "Unauthorized");
+    if (!Number.isSafeInteger(postId) || postId <= 0 || !Number.isSafeInteger(commentId) || commentId <= 0) {
+      return res.status(400).json({ error: "Invalid comment target", traceId });
+    }
+
+    const raw = await verseModel.getVersePost({ userId, postId });
+    const post = Array.isArray(raw) ? raw[0] : raw;
+    if (!post) return sendError(res, traceId, 404, "Comment not found");
+    const { verseType } = resolvePostRuntime(ctx, post);
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+    const viewerSubAcc = await ensureSubaccount(ctx);
+    if (!viewerSubAcc) return sendError(res, traceId, 404, "Comment not found");
+    const access = await resolvePostPrivateAccess({ post, viewerSubAcc, verseType });
+    if (!access.canView) return sendError(res, traceId, 404, "Comment not found");
+
+    const mutation = await mutateOwnedComment({
+      commentId,
+      postId,
+      userId,
+      operation,
+      text: operation === "edit" ? req.body.text : null,
+    });
+    if (mutation.outcome === "not_found") return sendError(res, traceId, 404, "Comment not found");
+    if (mutation.outcome === "invalid_text") {
+      return res.status(400).json({ error: "Comment text required", traceId });
+    }
+    if (operation === "delete") {
+      return res.json({ deleted: true, commentId, traceId });
+    }
+
+    moderateComment(mutation.result, "verse").catch((error) => logger.error(
+      { err: error, context: "verse.editComment.moderation", commentId, traceId },
+      "Verse comment moderation hook failed after edit"
+    ));
+    return res.json({ comment: mutation.result, traceId });
+  } catch (err) {
+    logError({ traceId, where: `mutateVersePostComment.${operation}`, req, err });
+    return sendError(res, traceId, 500, `Failed to ${operation} comment`);
+  }
+}
+
+export function editVersePostComment(req, res) {
+  return mutateVersePostComment(req, res, "edit");
+}
+
+export function deleteVersePostComment(req, res) {
+  return mutateVersePostComment(req, res, "delete");
 }
 
 export async function viewVersePost(req, res) {
@@ -14400,6 +14821,7 @@ export async function getVerseSettings(req, res) {
         ok: true,
         verseType,
         settings,
+        declaration: getVerseSettingsDeclaration(verseType),
         updatedAt: subAcc?.updated_at ?? null,
         traceId,
       });
@@ -14419,6 +14841,7 @@ export async function getVerseSettings(req, res) {
         ok: true,
         verseType,
         settings: defaults,
+        declaration: getVerseSettingsDeclaration(verseType),
         updatedAt: created?.updated_at ?? null,
         traceId,
       });
@@ -14431,6 +14854,7 @@ export async function getVerseSettings(req, res) {
       ok: true,
       verseType,
       settings: resolved,
+      declaration: getVerseSettingsDeclaration(verseType),
       updatedAt: row.updated_at ?? null,
       traceId,
     });
@@ -14459,6 +14883,16 @@ export async function patchVerseSettings(req, res) {
     if (!isPlainObj(patch)) return sendError(res, traceId, 400, "patch must be an object");
 
     const cleanPatch = sanitizeAny(patch);
+
+    // Validate against the declaration. The route schema only asserted
+    // `z.record(z.string(), z.unknown())`, so any authenticated client could
+    // deep-merge arbitrary structure into the JSONB the runtime reads.
+    const patchValidation = validateVerseSettingsPatch(verseType, cleanPatch);
+    if (!patchValidation.valid) {
+      return sendError(res, traceId, 400, "Invalid verse settings patch", {
+        errors: patchValidation.errors,
+      });
+    }
 
     let subAcc = ctx
       ? await ensureSubaccount(ctx)
@@ -15147,6 +15581,7 @@ export async function createBoard(req, res) {
 
     if (warning) {
       logger.warn({ warning, verseType, userId, context: 'createBoard' }, 'Board created with warning');
+      await cleanupOwnedPublicStorageKey(coverStoragePath, `verse/${verseType}/boards/${userId}/`);
     }
 
     return res.status(201).json({ ok: true, board, warning });
@@ -15220,12 +15655,17 @@ export async function updateBoard(req, res) {
     if (displayImageUrl !== undefined) patch.displayImageUrl = displayImageUrl;
     if (coverStoragePath !== undefined) patch.coverStoragePath = coverStoragePath;
 
-    const board = await verseModel.updateBoard({
+    const updatedBoard = await verseModel.updateBoard({
       verseType,
       ownerSubAccId: subAcc.id,
       boardId,
       patch,
     });
+
+    const { previousCoverStoragePath, ...board } = updatedBoard;
+    if (coverStoragePath !== undefined && previousCoverStoragePath !== coverStoragePath) {
+      await cleanupOwnedPublicStorageKey(previousCoverStoragePath, `verse/${verseType}/boards/${userId}/`);
+    }
 
     return res.json({ ok: true, board });
   } catch (err) {
@@ -15257,11 +15697,13 @@ export async function deleteBoard(req, res) {
       return res.status(404).json({ error: "Verse subaccount not found" });
     }
 
-    await verseModel.deleteBoard({
+    const deleted = await verseModel.deleteBoard({
       verseType,
       ownerSubAccId: subAcc.id,
       boardId,
     });
+
+    await cleanupOwnedPublicStorageKey(deleted.coverStoragePath, `verse/${verseType}/boards/${userId}/`);
 
     return res.json({ ok: true });
   } catch (err) {
@@ -16665,6 +17107,177 @@ export async function getVersePreview(req, res) {
   } catch (err) {
     logError({ traceId, where: "getVersePreview", req, err });
     return sendError(res, traceId, 500, "Failed to load verse preview");
+  }
+}
+
+const VERSE_DESIGN_VISUAL_SLOTS = Object.freeze({
+  hero: Object.freeze({
+    urlField: "heroImageUrl",
+    positionField: "heroImagePosition",
+  }),
+  background: Object.freeze({
+    urlField: "backgroundImageUrl",
+    positionField: "backgroundImagePosition",
+  }),
+  search: Object.freeze({
+    // Universal discovery/search field retained for legacy compatibility. It
+    // accepts still images as well as GIFs despite its historical name.
+    urlField: "browseAnimationUrl",
+    positionField: null,
+  }),
+});
+
+function normalizeVerseDesignImagePosition(value) {
+  const match = String(value || "").trim().match(
+    /^(\d{1,3}(?:\.\d+)?)%\s+(\d{1,3}(?:\.\d+)?)%$/,
+  );
+  if (!match) return "50.0% 50.0%";
+  const clamp = (entry) => Math.max(0, Math.min(100, Number(entry))).toFixed(1);
+  return `${clamp(match[1])}% ${clamp(match[2])}%`;
+}
+
+async function readEffectiveVerseBuilderConfig(verse) {
+  let effectiveBuilder = verse?.builder_config || {};
+  if (verse?.verse_id && getRolloutFlags().authorityAwareWriters) {
+    const authority = await readVerseAuthorityState(verse.verse_id);
+    if (authority.canonical && authority.config) {
+      effectiveBuilder = canonicalToCompilerInput(authority.config);
+    }
+  }
+  return effectiveBuilder;
+}
+
+// Private Verses cannot use the public preview route to hydrate this form. Keep
+// the exact current values behind the same canonical-owner boundary as writes,
+// and return only the three universal showcase slots the native panel consumes.
+export async function getVerseDesignVisuals(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const verseId = Number(req.params.id);
+    if (!Number.isFinite(verseId) || verseId <= 0) {
+      return res.status(400).json({
+        error: "A valid Verse id is required",
+        code: "BAD_VERSE_ID",
+        traceId,
+      });
+    }
+
+    const verse = await verseModel.fetchVerseById(verseId);
+    if (!verse) return sendError(res, traceId, 404, "Verse not found");
+    if (Number(verse.owner_user_id) !== Number(userId)) {
+      return res.status(403).json({
+        error: "Only the verse owner can view design settings",
+        code: "NOT_VERSE_OWNER",
+        traceId,
+      });
+    }
+
+    const effectiveBuilder = await readEffectiveVerseBuilderConfig(verse);
+    const showcase = effectiveBuilder?.showcase
+      && typeof effectiveBuilder.showcase === "object"
+      && !Array.isArray(effectiveBuilder.showcase)
+      ? effectiveBuilder.showcase
+      : {};
+
+    return res.json({
+      ok: true,
+      showcase: {
+        heroImageUrl: showcase.heroImageUrl || null,
+        backgroundImageUrl: showcase.backgroundImageUrl || null,
+        browseAnimationUrl: showcase.browseAnimationUrl || null,
+        heroImagePosition: showcase.heroImagePosition || null,
+        backgroundImagePosition: showcase.backgroundImagePosition || null,
+      },
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "getVerseDesignVisuals", req, err });
+    return sendError(res, traceId, 500, "Failed to load Verse design images");
+  }
+}
+
+// Native Command Panel design setting. The media bytes use the existing public
+// Verse media bucket and the resulting URL is applied through
+// updateVerseAdminConfig below, so the existing owner check, compiler validation,
+// canonical/legacy writer split, audit event, and payload-version behavior stay
+// the sole configuration-mutation authority. Direct owner media intake is
+// deliberate here: legacy owners may not have an active Resource Core membership.
+export async function updateVerseDesignVisual(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const verseId = Number(req.params.id);
+    if (!Number.isFinite(verseId) || verseId <= 0) {
+      return res.status(400).json({
+        error: "A valid Verse id is required",
+        code: "BAD_VERSE_ID",
+        traceId,
+      });
+    }
+
+    const verse = await verseModel.fetchVerseById(verseId);
+    if (!verse) return sendError(res, traceId, 404, "Verse not found");
+    if (Number(verse.owner_user_id) !== Number(userId)) {
+      return res.status(403).json({
+        error: "Only the verse owner can update design images",
+        code: "NOT_VERSE_OWNER",
+        traceId,
+      });
+    }
+
+    const slotKey = String(req.body?.slot || "").trim().toLowerCase();
+    const slot = VERSE_DESIGN_VISUAL_SLOTS[slotKey] || null;
+    if (!slot) {
+      return res.status(400).json({
+        error: "Design image slot must be hero, background, or search",
+        code: "INVALID_VISUAL_SLOT",
+        traceId,
+      });
+    }
+    if (!req.file) {
+      return res.status(400).json({
+        error: "Choose an image or GIF to upload",
+        code: "IMAGE_REQUIRED",
+        traceId,
+      });
+    }
+
+    // Do not create an unreferenced media object while owner-config writes are
+    // in their audited maintenance window.
+    if (sendPhase3MaintenanceIfActive(res, traceId)) return;
+
+    const effectiveBuilder = await readEffectiveVerseBuilderConfig(verse);
+    const currentShowcase = effectiveBuilder.showcase
+      && typeof effectiveBuilder.showcase === "object"
+      && !Array.isArray(effectiveBuilder.showcase)
+      ? effectiveBuilder.showcase
+      : {};
+
+    const uploaded = await uploadToBucket({
+      file: req.file,
+      folder: `verse/${verseId}/design/${slotKey}`,
+    });
+    const publicUrl = uploaded?.publicUrl || null;
+    if (!publicUrl) return sendError(res, traceId, 502, "The design image could not be stored");
+
+    const showcase = {
+      ...currentShowcase,
+      [slot.urlField]: publicUrl,
+      ...(slot.positionField
+        ? { [slot.positionField]: normalizeVerseDesignImagePosition(req.body?.imagePosition) }
+        : {}),
+    };
+
+    req.body = { builder_config: { showcase } };
+    return updateVerseAdminConfig(req, res);
+  } catch (err) {
+    logError({ traceId, where: "updateVerseDesignVisual", req, err });
+    return sendError(res, traceId, 500, "Failed to update Verse design image");
   }
 }
 

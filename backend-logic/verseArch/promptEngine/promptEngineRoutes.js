@@ -25,6 +25,7 @@ router.post("/:id/prompts/:promptId/archive",          requireAuth, ctrl.archive
 // Responses (members)
 router.get("/:id/prompts/:promptId/responses",         requireAuth, ctrl.getResponses);
 router.post("/:id/prompts/:promptId/responses",        requireAuth, ctrl.respond);
+router.delete("/:id/prompt-responses/:responseId",     requireAuth, ctrl.deleteResponse);
 router.post("/:id/prompt-responses/:responseId/react", requireAuth, ctrl.react);
 
 // Moderation target resolution (used by the moderation surface)

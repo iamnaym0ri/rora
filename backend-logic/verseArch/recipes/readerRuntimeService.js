@@ -11,9 +11,11 @@ import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import { filterComments, moderateSharedContent } from "../../moderationArch/moderationHooks.js";
 import { getBidirectionalBlockedIds } from "../../roraArch/models/blockModel.js";
+import { mutateOwnedComment } from "../../shared/commentMutationModel.js";
 import * as verseModel from "../verseModel.js";
 import { normalizeChannelHubAccountUrl } from "../schemas/channelHubAccountUrlPolicy.js";
 import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";
+import { recordVerseAuditEvent } from "../services/auditService.js";
 import {
   commitProfileImageResourceChange,
   createProfileImageResource,
@@ -892,6 +894,8 @@ function projectReaderComment(row, profiles) {
     parentId: row.parent_comment_id == null ? null : String(row.parent_comment_id),
     text: String(row.text || ""),
     createdAt: row.created_at || null,
+    editedAt: row.edited_at || null,
+    canManage: Number(row.user_id) === Number(profiles.viewerUserId),
     author: author ? {
       subaccountId: author.subaccountId,
       displayName: author.displayName,
@@ -1161,7 +1165,7 @@ export async function listReaderDiscussion({ verseId, userId, workId, limit = 10
   const pageSize = Math.max(1, Math.min(20, Number(limit) || 10));
   const decoded = decodeDiscussionCursor(cursor);
   let rootQuery = supabase.from("rora_comments")
-    .select("id, post_id, parent_comment_id, user_id, text, created_at, verse_subaccount_id")
+    .select("id, post_id, parent_comment_id, user_id, text, created_at, edited_at, verse_subaccount_id")
     .eq("post_id", work.id).is("parent_comment_id", null)
     .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(pageSize + 1);
   if (decoded) rootQuery = rootQuery.or(`created_at.lt.${decoded.createdAt},and(created_at.eq.${decoded.createdAt},id.lt.${decoded.id})`);
@@ -1172,7 +1176,7 @@ export async function listReaderDiscussion({ verseId, userId, workId, limit = 10
   let replies = [];
   if (rootIds.length) {
     const { data, error } = await supabase.from("rora_comments")
-      .select("id, post_id, parent_comment_id, user_id, text, created_at, verse_subaccount_id")
+      .select("id, post_id, parent_comment_id, user_id, text, created_at, edited_at, verse_subaccount_id")
       .eq("post_id", work.id).in("parent_comment_id", rootIds)
       .order("created_at", { ascending: true }).order("id", { ascending: true }).limit(100);
     if (error) throw error;
@@ -1180,6 +1184,7 @@ export async function listReaderDiscussion({ verseId, userId, workId, limit = 10
   }
   const visible = await visibleReaderComments([...roots, ...replies], context.userId);
   const profiles = await loadProfileMap(context, visible.map((row) => row.verse_subaccount_id));
+  profiles.viewerUserId = context.userId;
   const projected = visible.map((row) => projectReaderComment(row, profiles)).filter(Boolean);
   const repliesByRoot = new Map();
   for (const comment of projected.filter((row) => row.parentId)) {
@@ -1211,7 +1216,35 @@ export async function createReaderDiscussionComment({ verseId, userId, workId, t
     originArch: "verse", verseType: context.verse.template_key, verseId: context.verseId,
   }).catch((moderationError) => logger.error({ err: moderationError, context: "reader.comment.moderation" }, "Reader comment moderation hook failed"));
   const profiles = await loadProfileMap(context, [row.verse_subaccount_id]);
+  profiles.viewerUserId = context.userId;
   return { comment: projectReaderComment(row, profiles) };
+}
+
+export async function mutateReaderDiscussionComment({ verseId, userId, workId, commentId, operation, text = null }) {
+  const context = await resolveReaderRuntimeAuthority({ verseId, userId });
+  const work = await requireDiscussionWork(context, workId);
+  const id = requirePositiveId(commentId, "READER_COMMENT_INVALID");
+  const value = operation === "edit" ? String(text || "").trim() : null;
+  if (operation === "edit" && (!value || value.length > 2000)) {
+    throw new ReaderRuntimeError("READER_COMMENT_INVALID", "Write a shorter comment.", 400);
+  }
+  const mutation = await mutateOwnedComment({
+    commentId: id,
+    postId: work.id,
+    userId: context.userId,
+    operation,
+    text: value,
+  });
+  if (mutation.outcome === "not_found") {
+    throw new ReaderRuntimeError("READER_COMMENT_NOT_FOUND", "Comment not found.", 404);
+  }
+  if (operation === "delete") return { deleted: true, commentId: String(id) };
+  moderateSharedContent("comment", mutation.result, {
+    originArch: "verse", verseType: context.verse.template_key, verseId: context.verseId,
+  }).catch((error) => logger.error({ err: error, context: "reader.comment.edit.moderation" }, "Reader edited-comment moderation failed"));
+  const profiles = await loadProfileMap(context, [mutation.result.verse_subaccount_id]);
+  profiles.viewerUserId = context.userId;
+  return { comment: projectReaderComment(mutation.result, profiles) };
 }
 
 function normalizeMutationInput(operation, body) {
@@ -1316,4 +1349,54 @@ export async function mutateReaderWork({ verseId, userId, workId, operation, bod
     updated_at: accepted.updatedAt ?? semantic.currentUpdatedAt ?? existing.updated_at,
   }, curator);
   return { ...semantic, work };
+}
+
+export async function deleteReaderWork({ verseId, userId, workId, expectedUpdatedAt }) {
+  const context = await resolveReaderRuntimeAuthority({ verseId, userId, requireOwner: true });
+  const expected = String(expectedUpdatedAt || "");
+  if (!Number.isFinite(new Date(expected).getTime())) {
+    throw new ReaderRuntimeError("READER_STALE_COORDINATE_INVALID", "A valid work revision is required.", 400);
+  }
+  const existing = await fetchReaderWorkRow({ context, workId, includeArchivedOwner: true });
+  if (String(existing.updated_at || "") !== expected) {
+    throw new ReaderRuntimeError("READER_STALE_WRITE", "This work changed elsewhere. Refresh before deleting it.", 409, {
+      currentUpdatedAt: existing.updated_at || null,
+    });
+  }
+
+  const { data, error } = await supabase
+    .from("rora_posts")
+    .delete()
+    .eq("id", Number(existing.id))
+    .eq("verse_id", String(context.verseId))
+    .eq("updated_at", expected)
+    .select("id")
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) {
+    throw new ReaderRuntimeError("READER_STALE_WRITE", "This work changed elsewhere. Refresh before deleting it.", 409);
+  }
+
+  const cleanup = await Promise.allSettled([
+    supabase.from("saved_content").delete()
+      .eq("content_type", "reader_work")
+      .eq("source_verse_key", `verse:${context.verseId}`)
+      .eq("content_id", String(existing.id)),
+    supabase.from("verse_chat_presence").delete()
+      .eq("verse_type", `reader:${context.verseId}`)
+      .eq("channel_key", readerPresenceKey(existing.id)),
+  ]);
+  if (cleanup.some((entry) => entry.status === "rejected" || entry.value?.error)) {
+    logger.warn({ verseId: context.verseId, workId: existing.id }, "Reader work deleted with deferred secondary cleanup");
+  }
+  await recordVerseAuditEvent({
+    verseId: context.verseId,
+    actorUserId: context.userId,
+    eventType: "reader.work_deleted",
+    entityType: "reader_work",
+    entityId: String(existing.id),
+    summary: "Reader work permanently deleted by the Verse owner",
+    metadata: { was_archived: Boolean(projectReaderMetadata(existing.metadata)?.archivedAt) },
+  });
+  return { deleted: true, workId: String(existing.id) };
 }

@@ -4,8 +4,10 @@ import axios from "../../../axios.jsx";
 import {
   buildDefaultSettings,
   buildSectionPatch,
+  buildVerseToken,
   collectLocalValidationErrors,
   computeDirtySections,
+  decomposeVerseTokens,
   getFieldDefinition,
   normalizeSettings,
   sanitizeFieldValue,
@@ -134,24 +136,49 @@ function buildMetadataLabelMap(metadataPayload) {
   return map;
 }
 
+/**
+ * One option per joined VERSE, not per archetype.
+ *
+ * The previous build deduped by versetype, so a user's 37 self-verses
+ * collapsed into a single option labelled "Aesthetic Club" — and the per-Verse
+ * name was thrown away, because it looked for `row.title` while
+ * `/verses/joined-list` returns `row.name`.
+ */
 function buildVerseOptions(joinedRows, metadataMap) {
   const rows = Array.isArray(joinedRows) ? joinedRows : [];
   const options = [];
-  const seen = new Set();
+  const seenTokens = new Set();
 
   for (const row of rows) {
-    const key = String(
-      row?.verseType
+    const verseKey = String(
+      row?.verseKey
+      || row?.verseType
       || row?.versetype
       || row?.verse_key
-      || row?.verseKey
       || ""
     ).trim().toLowerCase();
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
+    const verseIdRaw = Number(row?.verseId ?? row?.verse_id);
+    const verseId = Number.isInteger(verseIdRaw) && verseIdRaw > 0 ? verseIdRaw : null;
+    const isPredefined = row?.isPredefined === true;
+    if (!verseKey && !verseId) continue;
 
-    const label = String(row?.title || metadataMap.get(key) || "").trim() || titleCaseVerse(key);
-    options.push({ value: key, label });
+    const token = buildVerseToken({ verseKey, verseId, isPredefined });
+    if (!token || seenTokens.has(token)) continue;
+    seenTokens.add(token);
+
+    const label = String(row?.name || row?.title || "").trim()
+      || metadataMap.get(verseKey)
+      || titleCaseVerse(verseKey);
+
+    options.push({
+      token,
+      value: token,
+      label,
+      verseKey,
+      verseId,
+      isPredefined,
+      slug: String(row?.slug || "").trim() || null,
+    });
   }
 
   options.sort((left, right) => left.label.localeCompare(right.label));
@@ -327,6 +354,44 @@ export default function useMainSettings({ user } = {}) {
     });
   }, [serverSettings]);
 
+  /**
+   * Write a verse setting's BOTH coordinates from one control.
+   *
+   * `keyField` holds versetype keys (what governs a predefined verse);
+   * `idField` holds verse ids (what governs a self-verse). Writing only one of
+   * them is what made Default/Pinned/Favourite Verse inert for every
+   * self-verse, and what let the archetype chip stand in for 36 siblings.
+   */
+  const setVerseSelection = useCallback((sectionKey, keyField, tokens) => {
+    const field = getFieldDefinition(sectionKey, keyField);
+    const idField = field?.idCompanion;
+    if (!field || !idField) return;
+
+    const isSingle = field.type !== "array";
+    const tokenList = Array.isArray(tokens) ? tokens : (tokens ? [tokens] : []);
+    const { keys, ids } = decomposeVerseTokens(tokenList, verseOptions);
+
+    const nextKey = isSingle ? (keys[0] ?? null) : keys;
+    const nextId = isSingle ? (ids[0] ?? null) : ids;
+
+    setErrors((prev) => prev.filter(
+      (entry) => entry.keyPath !== `${sectionKey}.${keyField}` && entry.keyPath !== `${sectionKey}.${idField}`,
+    ));
+
+    setDraftSettings((prev) => {
+      const nextDraft = {
+        ...(prev || {}),
+        [sectionKey]: {
+          ...(prev?.[sectionKey] || {}),
+          [keyField]: nextKey,
+          [idField]: nextId,
+        },
+      };
+      setDirtySections(computeDirtySections(nextDraft, serverSettings));
+      return nextDraft;
+    });
+  }, [serverSettings, verseOptions]);
+
   const discardChanges = useCallback(() => {
     setDraftSettings(deepClone(serverSettings));
     setDirtySections(new Set());
@@ -417,6 +482,7 @@ export default function useMainSettings({ user } = {}) {
     hasDirty,
     verseOptions,
     setFieldValue,
+    setVerseSelection,
     discardChanges,
     saveChanges,
     reload: loadSettings,

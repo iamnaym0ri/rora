@@ -512,6 +512,7 @@ function normalizePostInteractions(rows = [], viewerUserId = null) {
         id: row?.id ?? `comment-${actor.username}-${row?.created_at || row?.createdAt || Math.random()}`,
         text,
         createdAt: row?.created_at || row?.createdAt || null,
+        editedAt: row?.edited_at || row?.editedAt || null,
         parentId: row?.parent_comment_id ?? row?.parentId ?? row?.parent_comment?.id ?? null,
         actor,
       });
@@ -922,6 +923,9 @@ export default function ProfileSection() {
   const [replyOpenByCommentKey, setReplyOpenByCommentKey] = useState({});
   const [submittingCommentByPostId, setSubmittingCommentByPostId] = useState({});
   const [submittingReplyByCommentKey, setSubmittingReplyByCommentKey] = useState({});
+  const [editingComment, setEditingComment] = useState(null);
+  const [confirmDeleteCommentKey, setConfirmDeleteCommentKey] = useState("");
+  const [mutatingCommentKey, setMutatingCommentKey] = useState("");
   const [overlayCycleTick, setOverlayCycleTick] = useState(0);
   const [persistedLikedByPostId, setPersistedLikedByPostId] = useState({});
   const [friendRequestState, setFriendRequestState] = useState("idle");
@@ -3044,7 +3048,7 @@ export default function ProfileSection() {
   ]);
 
   const onProfileModeSwipeStart = useCallback((event) => {
-    const limitedPrivateProfile = routeProfileState.status === "private" && !isSelf && !isFriend;
+    const limitedPrivateProfile = routeProfileState.status === "private" && !isSelf;
     if (!isPhone || limitedPrivateProfile || profileEditOpen || phoneActionsOpen || phoneFriendsOpen || phonePostViewerOpen) return;
     if (isProfileModeSwipeExcludedTarget(event.target)) {
       profileModeSwipeRef.current = null;
@@ -3053,7 +3057,7 @@ export default function ProfileSection() {
     const touch = event.touches?.[0];
     if (!touch) return;
     profileModeSwipeRef.current = { x: touch.clientX, y: touch.clientY };
-  }, [isFriend, isPhone, isSelf, phoneActionsOpen, phoneFriendsOpen, phonePostViewerOpen, profileEditOpen, routeProfileState.status]);
+  }, [isPhone, isSelf, phoneActionsOpen, phoneFriendsOpen, phonePostViewerOpen, profileEditOpen, routeProfileState.status]);
 
   const onProfileModeSwipeEnd = useCallback((event) => {
     if (!isPhone) return;
@@ -3803,6 +3807,42 @@ export default function ProfileSection() {
     resolveCommentRestriction,
   ]);
 
+  const saveOwnedComment = useCallback(async ({ postKey, comment }) => {
+    const postId = String(postKey || "");
+    const commentId = String(comment?.id || "");
+    const key = `${postId}:${commentId}`;
+    const text = String(editingComment?.key === key ? editingComment.text : "").trim();
+    if (!postId || !commentId || !text || mutatingCommentKey) return;
+    setMutatingCommentKey(key);
+    try {
+      await axios.patch(`/rora/main/content/${postId}/interactions/${commentId}`, { text });
+      setEditingComment(null);
+      await loadPostInteractions(postId, { force: true });
+    } catch (error) {
+      toast.error(error?.response?.data?.error || "Could not edit this comment.");
+    } finally {
+      setMutatingCommentKey("");
+    }
+  }, [editingComment, loadPostInteractions, mutatingCommentKey]);
+
+  const deleteOwnedComment = useCallback(async ({ postKey, comment }) => {
+    const postId = String(postKey || "");
+    const commentId = String(comment?.id || "");
+    const key = `${postId}:${commentId}`;
+    if (!postId || !commentId || mutatingCommentKey) return;
+    setMutatingCommentKey(key);
+    try {
+      await axios.delete(`/rora/main/content/${postId}/interactions/${commentId}`);
+      setConfirmDeleteCommentKey("");
+      setEditingComment(null);
+      await loadPostInteractions(postId, { force: true });
+    } catch (error) {
+      toast.error(error?.response?.data?.error || "Could not delete this comment.");
+    } finally {
+      setMutatingCommentKey("");
+    }
+  }, [loadPostInteractions, mutatingCommentKey]);
+
   const resolvePostOverlayCopy = useCallback((item) => {
     const postKey = String(item?.rawPostId || item?.id || "");
     const caption = String(item?.text || "").trim() || "Shared on Main.";
@@ -3842,7 +3882,7 @@ export default function ProfileSection() {
       <Send size={12} />
     </button>
   );
-  const isLimitedPrivateProfile = routeProfileState.status === "private" && !isSelf && !isFriend;
+  const isLimitedPrivateProfile = routeProfileState.status === "private" && !isSelf;
   const friendsPanelClassName = [
     "main-profile-friends-panel",
     isPostsMode ? "is-posts-mode" : "is-friends-mode",
@@ -4483,6 +4523,41 @@ export default function ProfileSection() {
     const policyUi = resolvePolicyUiState(postKey, { postKind, authorUserId: ownerUserId });
     const commentRestriction = policyUi.commentReason || "";
     const canCompose = !commentRestriction;
+    const viewerId = Number(user?.id);
+    const viewerHandle = normalizeHandle(user?.username).toLowerCase();
+    const isOwnComment = (comment) => {
+      const actorId = Number(comment?.actor?.userId);
+      if (Number.isFinite(viewerId) && Number.isFinite(actorId) && viewerId === actorId) return true;
+      const actorHandle = normalizeHandle(comment?.actor?.username).toLowerCase();
+      return Boolean(viewerHandle && actorHandle && viewerHandle === actorHandle);
+    };
+    const renderCommentManagement = (comment, commentKey) => {
+      if (!isOwnComment(comment)) return null;
+      const isEditing = editingComment?.key === commentKey;
+      const isMutating = mutatingCommentKey === commentKey;
+      if (isEditing) {
+        return (
+          <form className="main-profile-thread-comment-edit" onSubmit={(event) => { event.preventDefault(); void saveOwnedComment({ postKey, comment }); }}>
+            <textarea autoFocus maxLength={2000} value={editingComment.text} disabled={isMutating} onChange={(event) => setEditingComment({ key: commentKey, text: event.target.value })} />
+            <button type="submit" disabled={isMutating || !editingComment.text.trim()}>Save</button>
+            <button type="button" disabled={isMutating} onClick={() => setEditingComment(null)}>Cancel</button>
+          </form>
+        );
+      }
+      return (
+        <div className="main-profile-thread-comment-manage">
+          <button type="button" disabled={isMutating} onClick={() => setEditingComment({ key: commentKey, text: comment.text || "" })}>Edit</button>
+          {confirmDeleteCommentKey === commentKey ? (
+            <>
+              <button type="button" disabled={isMutating} onClick={() => setConfirmDeleteCommentKey("")}>Keep</button>
+              <button type="button" className="is-danger" disabled={isMutating} onClick={() => void deleteOwnedComment({ postKey, comment })}>Delete</button>
+            </>
+          ) : (
+            <button type="button" disabled={isMutating} onClick={() => setConfirmDeleteCommentKey(commentKey)}>Delete</button>
+          )}
+        </div>
+      );
+    };
 
     return (
       <div className="main-profile-thread-shell">
@@ -4558,10 +4633,11 @@ export default function ProfileSection() {
                       {renderCommentActorName(comment.actor, { className: "main-profile-actor-inline" })}
                       {isOwner ? <span className="main-profile-thread-owner-crown"><CrownI size={10} /></span> : null}
                     </p>
-                    <span>{formatRelativeAge(comment.createdAt)}</span>
+                    <span>{formatRelativeAge(comment.createdAt)}{comment.editedAt ? " · edited" : ""}</span>
                   </div>
                 </header>
                 <p className="main-profile-thread-comment-text">{comment.text}</p>
+                {renderCommentManagement(comment, commentKey)}
                 <button
                   type="button"
                   className="main-profile-thread-reply-btn"
@@ -4636,10 +4712,11 @@ export default function ProfileSection() {
                                     {renderCommentActorName(reply.actor, { className: "main-profile-actor-inline" })}
                                     {replyIsOwner ? <span className="main-profile-thread-owner-crown"><CrownI size={10} /></span> : null}
                                   </p>
-                                  <span>{formatRelativeAge(reply.createdAt)}</span>
+                                  <span>{formatRelativeAge(reply.createdAt)}{reply.editedAt ? " · edited" : ""}</span>
                                 </div>
                               </header>
                               <p className="main-profile-thread-comment-text">{reply.text}</p>
+                              {renderCommentManagement(reply, replyKey)}
                             </article>
                           );
                         })}
@@ -4679,7 +4756,7 @@ export default function ProfileSection() {
   return (
     <section
       className={`main-section main-profile-section${isPhone ? " is-phone-profile" : ""}`}
-      data-phone-profile-view={isPhone ? (phonePostViewerOpen ? "post" : isSelf ? "self" : isFriend ? "friend" : isLimitedPrivateProfile ? "limited" : "outsider") : undefined}
+      data-phone-profile-view={isPhone ? (phonePostViewerOpen ? "post" : isSelf ? "self" : isLimitedPrivateProfile ? "limited" : isFriend ? "friend" : "outsider") : undefined}
     >
       <div className="main-profile-grid">
         <div className="main-profile-content-panel">

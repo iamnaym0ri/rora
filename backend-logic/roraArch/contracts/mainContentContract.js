@@ -178,6 +178,8 @@ export function toInteractionRow(row, userInfo) {
     text: row.text || "",
     createdAt: row.created_at || null,
     created_at: row.created_at || null,
+    editedAt: row.edited_at || null,
+    edited_at: row.edited_at || null,
     parentCommentId: row.parent_comment_id || null,
     parent_comment_id: row.parent_comment_id || null,
     user: {

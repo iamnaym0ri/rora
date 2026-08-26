@@ -116,6 +116,20 @@ test("unsafe or capability-shaped historical profile URLs remain initials", () =
   }
 });
 
+test("edited state and exact actor ownership survive the stage projection", () => {
+  const editedAt = "2026-08-26T10:01:00.000Z";
+  const stage = mapChatRuntimeToStage(runtime([{
+    id: MSG,
+    content: "edited copy",
+    createdAt: "2026-08-26T10:00:00.000Z",
+    editedAt,
+    senderSubAccId: 3,
+    displayName: "Ann",
+  }]), { ...scope, actorSubaccountId: 3 });
+  assert.equal(stage.messages[0].editedAt, editedAt);
+  assert.equal(stage.messages[0].isOwn, true);
+});
+
 process.stdout.write(`${passed} passed, ${failures.length} failed\n`);
 if (failures.length) {
   process.stderr.write(`${failures.join("\n")}\n`);

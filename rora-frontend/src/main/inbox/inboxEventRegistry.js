@@ -74,6 +74,12 @@ const EVENT_REGISTRY = {
     actionLabels: { approve: "Approve", decline: "Decline" },
   },
   verse_join_declined: { label: "Join request", icon: "DoorClosed", bucket: "social" },
+
+  // The Verse's own lifecycle. A member used to get no signal at all when a
+  // Verse they were in was put away or removed.
+  verse_archived: { label: "Verse archived", icon: "Archive", bucket: "social" },
+  verse_restored: { label: "Verse restored", icon: "ArchiveRestore", bucket: "social" },
+  verse_removed:  { label: "Verse removed", icon: "Trash2", bucket: "platform" },
 };
 
 const FALLBACK_EVENT_META = {

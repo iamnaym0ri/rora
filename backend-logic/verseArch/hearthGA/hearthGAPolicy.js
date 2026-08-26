@@ -32,6 +32,8 @@ export const HEARTH_LIMITS = Object.freeze({
 
 export const HEARTH_EVENTS = Object.freeze({
   DROP_CREATED: "hearth_drop_created",
+  DROP_EDITED: "hearth_drop_edited",
+  DROP_REMOVED: "hearth_drop_removed",
   DROP_HIDDEN: "hearth_drop_hidden",
   DROP_PINNED: "hearth_drop_pinned",
   DROP_UNPINNED: "hearth_drop_unpinned",
@@ -168,6 +170,7 @@ export function shapeDrop(row, viewerSubaccountId = null) {
     status: lower(row.status) || "visible",
     createdAt: row.created_at || null,
     updatedAt: row.updated_at || null,
+    editedAt: row.edited_at || null,
     isOwn: viewerSubaccountId != null && Number(row.subaccount_id) === Number(viewerSubaccountId),
   };
 }

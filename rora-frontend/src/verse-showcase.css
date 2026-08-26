@@ -799,7 +799,11 @@
 .sw-cmt .ts { font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; color: var(--faint); }
 .sw-cmt .bd { margin: 8px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--dim); white-space: pre-wrap;
   overflow-wrap: break-word; }
-.sw-cmt .ac { margin-top: 8px; }
+.sw-cmt .ac { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 7px; }
+.sw-alink.danger { color: #9a4752; border-color: color-mix(in srgb, #9a4752 38%, var(--line)); }
+.sw-cmt-edit { display: grid; gap: 7px; margin-top: 8px; }
+.sw-cmt-edit textarea { min-height: 76px; resize: vertical; border: 1px solid var(--line); border-radius: 2px; background: var(--paper); color: var(--tx); padding: 9px 10px; font: 14px/1.55 var(--body); }
+.sw-cmt-edit > div { display: flex; gap: 7px; }
 .sw-disc-more { margin-top: 20px; }
 /* visually hidden, still announced */
 .sw-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
@@ -908,10 +912,14 @@
 .sw-btn:disabled { opacity: 0.5; cursor: default; }
 .sw-btn.primary { background: var(--chalk); color: #161616; border-color: var(--chalk); }
 .sw-btn.primary:hover { filter: brightness(1.05); background: var(--chalk); }
+.sw-btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 56%, transparent); }
+.sw-btn.danger:hover { color: var(--danger); border-color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
 .sw-btn.sm { padding: 8px 15px; font-size: 13px; }
 .sw-btn svg { flex-shrink: 0; }
 .sw-ghostbtn { font-family: var(--ui); font-size: 12.5px; color: var(--dim); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: .14s; width: auto; }
 .sw-ghostbtn:hover { color: var(--tx); border-color: var(--lineS); }
+.sw-ghostbtn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 42%, transparent); }
+.sw-ghostbtn.danger:hover { color: var(--danger); border-color: var(--danger); background: color-mix(in srgb, var(--danger) 9%, transparent); }
 .sw-ghostbtn.on { color: var(--dot); border-color: var(--dotLn); }
 .sw-ghostbtn.light { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.3); color: #fff; }
 .sw-ghostbtn svg { flex-shrink: 0; }
@@ -1051,6 +1059,10 @@
 }
 .sw-note-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--line); font-family: var(--disp); font-weight: 600; }
 .sw-note-body { padding: 16px; font-family: var(--serif); font-size: 15px; line-height: 1.6; color: var(--dim); white-space: pre-wrap; font-weight: 300; }
+.sw-delete-confirm { padding: 20px; }
+.sw-delete-confirm p { margin: 0; color: var(--dim); font-family: var(--serif); font-size: 15px; line-height: 1.6; }
+.sw-delete-error { margin-top: 14px; color: var(--danger); font-size: 12.5px; line-height: 1.45; }
+.sw-delete-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
 .sw-iconbtn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); background: none; color: var(--faint); cursor: pointer; display: grid; place-items: center; }
 .sw-iconbtn svg { flex-shrink: 0; }
 

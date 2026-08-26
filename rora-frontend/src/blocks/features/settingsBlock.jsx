@@ -877,11 +877,20 @@ export default function VerseSettingsBlock(props) {
     "aesthetics";
   const verseId = props.verseId ?? runtime.verseId;
 
+  // The server declares which settings this verse type has. Before the
+  // 2026-08-26 repair the field list was hand-maintained here, on the phone
+  // block, and in the backend defaults — and only `aesthetics` was ever
+  // declared, so every self-verse rendered a two-toggle stub.
+  const [declaredSections, setDeclaredSections] = useState(null);
+
+  // Precedence: an explicit prop (a recipe overriding its own surface), then
+  // the server's declaration, then the local fallback for a payload that
+  // predates the declaration being served.
   const sections = useMemo(() => {
-    return Array.isArray(props.sections) && props.sections.length > 0
-      ? props.sections
-      : defaultSectionsFor(verseType);
-  }, [props.sections, verseType]);
+    if (Array.isArray(props.sections) && props.sections.length > 0) return props.sections;
+    if (Array.isArray(declaredSections) && declaredSections.length > 0) return declaredSections;
+    return defaultSectionsFor(verseType);
+  }, [props.sections, declaredSections, verseType]);
 
   const activeSectionId =
     routeState?.settings?.section ||
@@ -915,6 +924,8 @@ export default function VerseSettingsBlock(props) {
       });
 
       const settings = r?.data?.settings ?? {};
+      const served = r?.data?.declaration?.sections;
+      setDeclaredSections(Array.isArray(served) && served.length > 0 ? served : null);
       setServerSettings(settings);
       setDraft(deepClone(settings));
       dirtyRef.current = new Set();

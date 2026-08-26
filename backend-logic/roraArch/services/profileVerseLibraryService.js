@@ -10,6 +10,7 @@ import {
   defaultProfileVerseAudience,
   profileVerseAudiencesForRelation,
 } from "../contracts/profileVerseLibrary.js";
+import { canViewUserProfile } from "../contracts/profileVisibility.js";
 import {
   emitVersePostLiked,
   emitVersePostUnliked,
@@ -64,7 +65,7 @@ async function loadCommentPreviews(verseIds) {
 
   const { data: comments, error } = await supabase
     .from("profile_verse_comments")
-    .select("id, verse_id, user_id, parent_comment_id, body, created_at")
+    .select("id, verse_id, user_id, parent_comment_id, body, created_at, edited_at")
     .in("verse_id", verseIds)
     .is("parent_comment_id", null)
     .order("created_at", { ascending: false })
@@ -99,6 +100,7 @@ async function loadCommentPreviews(verseIds) {
       parentCommentId: row.parent_comment_id == null ? null : Number(row.parent_comment_id),
       body: row.body,
       createdAt: row.created_at,
+      editedAt: row.edited_at || null,
       username: actor.username || "member",
       displayName: actor.name || actor.username || "Member",
       profilePicture: pictures.get(Number(row.user_id)) || null,
@@ -131,6 +133,16 @@ export async function fetchProfileVerseLibrary({
 } = {}) {
   const ownerId = positiveInt(ownerUserId);
   if (!ownerId) return { items: [], hasMore: false, nextCursor: null, totalCount: 0 };
+
+  // Defense in depth: callers normally gate the whole profile before reaching
+  // this service, but the library must not become public merely because a new
+  // caller supplied an "outsider" relation without enforcing profile privacy.
+  if (Number(viewerUserId) !== ownerId) {
+    const profileAccess = await canViewUserProfile(viewerUserId, ownerId);
+    if (!profileAccess.allowed) {
+      return { items: [], hasMore: false, nextCursor: null, totalCount: 0 };
+    }
+  }
 
   const cap = Math.max(1, Math.min(Number(limit) || 24, 80));
   const allowedAudiences = profileVerseAudiencesForRelation(viewerRelation);
@@ -247,6 +259,8 @@ async function loadPublishedProfileVerse(verseId, viewerUserId) {
   if (!publication || ownerId <= 0) return null;
   if (ownerId === numericViewerId) return verse;
   if (await blockModel.isBlocked(ownerId, numericViewerId)) return null;
+  const profileAccess = await canViewUserProfile(numericViewerId, ownerId);
+  if (!profileAccess.allowed) return null;
   if (publication.audience === "public") return verse;
   if (publication.audience !== "friends") return null;
 
@@ -303,6 +317,7 @@ async function hydrateComments(rows = []) {
       parentCommentId: row.parent_comment_id == null ? null : Number(row.parent_comment_id),
       body: row.body,
       createdAt: row.created_at,
+      editedAt: row.edited_at || null,
       username: actor.username || "member",
       displayName: actor.name || actor.username || "Member",
       profilePicture: pictures.get(Number(row.user_id)) || null,
@@ -368,7 +383,7 @@ export async function listComments(req, res) {
 
     const { data, error } = await supabase
       .from("profile_verse_comments")
-      .select("id, verse_id, user_id, parent_comment_id, body, created_at")
+      .select("id, verse_id, user_id, parent_comment_id, body, created_at, edited_at")
       .eq("verse_id", verseId)
       .order("created_at", { ascending: true })
       .order("id", { ascending: true })
@@ -409,7 +424,7 @@ export async function createComment(req, res) {
     const { data, error } = await supabase
       .from("profile_verse_comments")
       .insert({ verse_id: verseId, user_id: viewerUserId, parent_comment_id: parentCommentId, body })
-      .select("id, verse_id, user_id, parent_comment_id, body, created_at")
+      .select("id, verse_id, user_id, parent_comment_id, body, created_at, edited_at")
       .single();
     if (error) throw error;
     const [comment] = await hydrateComments([data]);
@@ -432,6 +447,49 @@ export async function createComment(req, res) {
     logger.error({ err, context: "profileVerseLibrary.createComment" }, "Failed to create Profile Verse comment");
     return res.status(500).json({ error: "Failed to add comment" });
   }
+}
+
+async function mutateComment(req, res, operation) {
+  const viewerUserId = Number(req.session.user.id);
+  const verseId = positiveInt(req.params.verseId);
+  const commentId = positiveInt(req.params.commentId);
+  if (!verseId || !commentId) return res.status(400).json({ error: "Invalid comment target" });
+  try {
+    const verse = await loadPublishedProfileVerse(verseId, viewerUserId);
+    if (!verse) return res.status(404).json({ error: "Comment not found" });
+    const { data, error } = await supabase.rpc("mutate_owned_profile_verse_comment_v1", {
+      p_comment_id: commentId,
+      p_verse_id: verseId,
+      p_user_id: viewerUserId,
+      p_operation: operation,
+      p_body: operation === "edit" ? String(req.body.body || "").trim() : null,
+    });
+    if (error) throw error;
+    const semantic = Array.isArray(data) ? data[0] : data;
+    if (!semantic || semantic.outcome === "not_found") {
+      return res.status(404).json({ error: "Comment not found" });
+    }
+    if (semantic.outcome === "invalid_body") {
+      return res.status(400).json({ error: "Comment text required" });
+    }
+    if (operation === "delete") return res.json({ deleted: true, commentId });
+    const [comment] = await hydrateComments([semantic.result]);
+    return res.json({ comment });
+  } catch (err) {
+    logger.error(
+      { err, context: `profileVerseLibrary.${operation}Comment`, verseId, commentId },
+      `Failed to ${operation} Profile Verse comment`
+    );
+    return res.status(500).json({ error: `Failed to ${operation} comment` });
+  }
+}
+
+export function editComment(req, res) {
+  return mutateComment(req, res, "edit");
+}
+
+export function deleteComment(req, res) {
+  return mutateComment(req, res, "delete");
 }
 
 export async function toggleLike(req, res) {

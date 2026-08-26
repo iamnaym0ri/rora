@@ -4513,6 +4513,452 @@ select.v-sheet-input {
   .v-command-panel-confirm-actions button { width: 100%; }
 }
 
+/* ── Native Verse design settings ──────────────────────────────────────────
+ * These controls belong to the platform Command Panel, not to any recipe.
+ * Their monochrome, hairline treatment deliberately follows the panel shell
+ * while the two previews mirror the visual hierarchy in Verse creation. */
+.v-command-panel-design {
+  display: grid;
+  gap: 14px;
+  padding: 16px 18px 8px;
+}
+.v-command-panel-design-intro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid var(--cmd-line-strong);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.025);
+}
+.v-command-panel-design-intro-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  color: rgba(255, 255, 255, 0.82);
+  border: 1px solid var(--cmd-line-strong);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.035);
+}
+.v-command-panel-design-intro > div {
+  min-width: 0;
+}
+.v-command-panel-design-intro strong,
+.v-command-panel-design-form-head strong,
+.v-command-panel-design-tools-head strong {
+  display: block;
+  color: var(--cmd-text);
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+.v-command-panel-design-intro p {
+  margin: 3px 0 0;
+  color: var(--cmd-muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+.v-command-panel-design-intro > .is-spinning {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--cmd-muted);
+}
+.v-command-panel-design .is-spinning {
+  animation: v-command-panel-design-spin 800ms linear infinite;
+}
+@keyframes v-command-panel-design-spin {
+  to { transform: rotate(360deg); }
+}
+.v-command-panel-design-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  color: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--cmd-line);
+  border-left: 2px solid rgba(255, 126, 126, 0.82);
+  border-radius: 2px;
+  background: rgba(255, 92, 92, 0.035);
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+.v-command-panel-design-notice[data-tone="success"] {
+  color: rgba(213, 255, 226, 0.9);
+  border-left-color: rgba(126, 232, 164, 0.86);
+  background: rgba(74, 222, 128, 0.045);
+}
+.v-command-panel-design-workspace {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.82fr) minmax(390px, 1.18fr);
+  gap: 14px;
+  align-items: start;
+}
+.v-command-panel-design-forms {
+  display: grid;
+  gap: 9px;
+}
+.v-command-panel-design-form {
+  display: grid;
+  gap: 11px;
+  padding: 12px;
+  border: 1px solid var(--cmd-line);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.62);
+}
+.v-command-panel-design-form[data-slot="search"] {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.035), rgba(0, 0, 0, 0.62));
+}
+.v-command-panel-design-form-head {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: start;
+  min-width: 0;
+}
+.v-command-panel-design-form-head > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: var(--cmd-muted);
+  border: 1px solid var(--cmd-line);
+  border-radius: 2px;
+}
+.v-command-panel-design-form-head > div {
+  min-width: 0;
+}
+.v-command-panel-design-form-head small,
+.v-command-panel-design-tools-head small {
+  display: block;
+  margin-top: 3px;
+  color: var(--cmd-dim);
+  font-size: 0.66rem;
+  line-height: 1.4;
+}
+.v-command-panel-design-state {
+  padding: 3px 6px;
+  color: var(--cmd-muted);
+  border: 1px solid var(--cmd-line);
+  border-radius: 2px;
+  font: 600 0.56rem/1.2 ui-monospace, "JetBrains Mono", monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.v-command-panel-design-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.v-command-panel-design-file,
+.v-command-panel-design-save {
+  appearance: none;
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 10px;
+  border: 1px solid var(--cmd-line-strong);
+  border-radius: 2px;
+  font: 600 0.66rem/1 ui-monospace, "JetBrains Mono", monospace;
+  letter-spacing: 0.035em;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, color 120ms ease, opacity 120ms ease;
+}
+.v-command-panel-design-file {
+  position: relative;
+  flex: 1 1 auto;
+  color: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.035);
+  overflow: hidden;
+}
+.v-command-panel-design-file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.v-command-panel-design-save {
+  flex: 0 0 auto;
+  color: #080808;
+  background: rgba(255, 255, 255, 0.9);
+}
+.v-command-panel-design-file:hover,
+.v-command-panel-design-file:focus-within {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.48);
+  background: rgba(255, 255, 255, 0.075);
+}
+.v-command-panel-design-save:hover:not(:disabled) {
+  background: #fff;
+}
+.v-command-panel-design-save:disabled {
+  color: var(--cmd-dim);
+  border-color: var(--cmd-line);
+  background: rgba(255, 255, 255, 0.04);
+  cursor: not-allowed;
+}
+.v-command-panel-design-preview {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--cmd-line-strong);
+  border-radius: 3px;
+  background: radial-gradient(circle at 82% 8%, rgba(255, 255, 255, 0.055), transparent 34%), #050505;
+}
+.v-command-panel-design-preview-label,
+.v-command-panel-design-search-wrap > div:first-child {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: rgba(255, 255, 255, 0.72);
+  font: 600 0.62rem/1.35 ui-monospace, "JetBrains Mono", monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.v-command-panel-design-preview-label small,
+.v-command-panel-design-search-wrap small {
+  color: var(--cmd-dim);
+  font: 500 0.56rem/1.35 ui-monospace, "JetBrains Mono", monospace;
+  letter-spacing: 0.04em;
+  text-align: right;
+  text-transform: none;
+}
+.v-command-panel-design-stage,
+.v-command-panel-design-hero {
+  position: relative;
+  background-color: #090909;
+  background-repeat: no-repeat;
+  background-size: cover;
+  overflow: hidden;
+  touch-action: none;
+  outline: none;
+}
+.v-command-panel-design-stage {
+  min-height: 292px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 3px;
+  background-image: linear-gradient(145deg, #111, #020202);
+}
+.v-command-panel-design-stage:focus-visible,
+.v-command-panel-design-hero:focus-visible {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.78);
+}
+.v-command-panel-design-stage-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.68));
+  pointer-events: none;
+}
+.v-command-panel-design-hero {
+  position: absolute;
+  z-index: 2;
+  left: 8%;
+  right: 8%;
+  top: 20%;
+  bottom: 12%;
+  display: flex;
+  align-items: flex-end;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 3px;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.42);
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.075), rgba(0, 0, 0, 0.88));
+}
+.v-command-panel-design-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 44%, rgba(0, 0, 0, 0.84));
+  pointer-events: none;
+}
+.v-command-panel-design-hero strong {
+  position: relative;
+  z-index: 2;
+  max-width: calc(100% - 20px);
+  overflow: hidden;
+  color: #fff;
+  font-size: clamp(1rem, 2.2vw, 1.55rem);
+  line-height: 1.05;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+}
+.v-command-panel-design-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--cmd-dim);
+  font: 600 0.62rem/1 ui-monospace, "JetBrains Mono", monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.v-command-panel-design-drag {
+  position: absolute;
+  z-index: 5;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  color: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.64);
+  font: 500 0.52rem/1 ui-monospace, "JetBrains Mono", monospace;
+  pointer-events: none;
+}
+.v-command-panel-design-search-wrap {
+  display: grid;
+  gap: 7px;
+  padding-top: 2px;
+}
+.v-command-panel-design-search-preview {
+  position: relative;
+  min-height: 104px;
+  aspect-ratio: 4 / 1;
+  display: flex;
+  align-items: flex-end;
+  padding: 13px 15px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 3px;
+  background: linear-gradient(135deg, #171717, #030303 70%);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+.v-command-panel-design-search-preview > span {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.74), rgba(0, 0, 0, 0.08) 70%), linear-gradient(180deg, transparent 38%, rgba(0, 0, 0, 0.72));
+}
+.v-command-panel-design-search-preview strong,
+.v-command-panel-design-search-preview em {
+  position: relative;
+  z-index: 1;
+}
+.v-command-panel-design-search-preview strong {
+  max-width: 78%;
+  overflow: hidden;
+  color: #fff;
+  font-size: clamp(0.88rem, 1.5vw, 1.15rem);
+  line-height: 1.05;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 10px #000;
+  white-space: nowrap;
+}
+.v-command-panel-design-search-preview em {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--cmd-dim);
+  font: 500 0.58rem/1 ui-monospace, "JetBrains Mono", monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.v-command-panel-design-recipe-tools {
+  display: grid;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--cmd-line);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.018);
+}
+.v-command-panel-design-tools-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--cmd-muted);
+}
+.v-command-panel-design-tools-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.v-command-panel-design-tools-list button {
+  appearance: none;
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 11px;
+  color: var(--cmd-text);
+  text-align: left;
+  border: 1px solid var(--cmd-line);
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.54);
+  cursor: pointer;
+}
+.v-command-panel-design-tools-list button:hover:not(:disabled) {
+  border-color: var(--cmd-line-strong);
+  background: rgba(255, 255, 255, 0.04);
+}
+.v-command-panel-design-tools-list button:disabled {
+  opacity: 0.46;
+  cursor: not-allowed;
+}
+.v-command-panel-design-tools-list span {
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+.v-command-panel-design-tools-list small {
+  overflow: hidden;
+  color: var(--cmd-dim);
+  font-size: 0.64rem;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 1100px) {
+  .v-command-panel-design-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 599.98px) {
+  .v-command-panel-design {
+    padding: 12px 10px 6px;
+  }
+  .v-command-panel-design-intro {
+    align-items: flex-start;
+    padding: 11px;
+  }
+  .v-command-panel-design-form-head {
+    grid-template-columns: 26px minmax(0, 1fr);
+  }
+  .v-command-panel-design-state {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .v-command-panel-design-form-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .v-command-panel-design-file,
+  .v-command-panel-design-save {
+    width: 100%;
+  }
+  .v-command-panel-design-stage {
+    min-height: 245px;
+  }
+  .v-command-panel-design-search-preview {
+    min-height: 88px;
+    aspect-ratio: 3 / 1;
+  }
+  .v-command-panel-design-tools-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .v-command-panel-foot {
   display: flex;
   align-items: center;

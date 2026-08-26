@@ -74,6 +74,8 @@ async function loadInstance({ verseId, userId = null }) {
 // reviewable. Pinning changes placement, not content, so it is not observed.
 const HEARTH_CONTENT_CHANGE = Object.freeze({
   [HEARTH_EVENTS.DROP_CREATED]: CONTENT_CHANGE.CREATED,
+  [HEARTH_EVENTS.DROP_EDITED]: CONTENT_CHANGE.UPDATED,
+  [HEARTH_EVENTS.DROP_REMOVED]: CONTENT_CHANGE.REMOVED,
   [HEARTH_EVENTS.DROP_HIDDEN]: CONTENT_CHANGE.REMOVED,
 });
 
@@ -247,6 +249,64 @@ export async function listDrops({ verseId, userId = null, limit = HEARTH_LIMITS.
   if (!instance.ok) return instance;
   const rows = await model.listDropsForVerse({ verseId, status: "visible", limit });
   return { ok: true, drops: rows.map((d) => shapeDrop(d, instance.membership?.subaccount_id ?? null)) };
+}
+
+export async function editOwnDrop({ verseId, userId, dropId, kind, body, url }) {
+  const instance = await loadInstance({ verseId, userId });
+  if (!instance.ok) return instance;
+  if (!canCreateHearthDrop(instance.membership)) return fail("FORBIDDEN", "membership required to edit a drop", 403);
+  const drop = await model.getDropById({ dropId, verseId });
+  if (!drop) return fail("DROP_NOT_FOUND", "drop not found in this verse", 404);
+  const subaccountId = Number(instance.membership.subaccount_id);
+  if (Number(drop.subaccount_id) !== subaccountId) return fail("FORBIDDEN", "you can edit only your own drop", 403);
+  const valid = validateDropInput({
+    kind: kind ?? drop.kind,
+    body: body !== undefined ? body : drop.body,
+    url: url !== undefined ? url : drop.url,
+  });
+  if (!valid.ok) return fail(valid.code, valid.error, 422);
+  const updated = await model.updateOwnedDrop({
+    dropId,
+    verseId,
+    subaccountId,
+    patch: { ...valid.value, edited_at: new Date().toISOString() },
+  });
+  if (!updated) return fail("DROP_NOT_FOUND", "drop not found in this verse", 404);
+  await emitHearthEvent({
+    event: HEARTH_EVENTS.DROP_EDITED,
+    verseId,
+    instanceContext: instance.instanceContext,
+    actorUserId: userId,
+    actorSubaccountId: subaccountId,
+    dropId,
+    extra: { kind: updated.kind },
+  });
+  return { ok: true, drop: shapeDrop(updated, subaccountId), edited: true };
+}
+
+export async function deleteOwnDrop({ verseId, userId, dropId }) {
+  const instance = await loadInstance({ verseId, userId });
+  if (!instance.ok) return instance;
+  if (!canCreateHearthDrop(instance.membership)) return fail("FORBIDDEN", "membership required to remove a drop", 403);
+  const drop = await model.getDropById({ dropId, verseId });
+  if (!drop) return fail("DROP_NOT_FOUND", "drop not found in this verse", 404);
+  const subaccountId = Number(instance.membership.subaccount_id);
+  if (Number(drop.subaccount_id) !== subaccountId) return fail("FORBIDDEN", "you can remove only your own drop", 403);
+  const removed = await model.deleteOwnedDrop({ dropId, verseId, subaccountId });
+  if (!removed.ok) {
+    if (removed.code === model.HEARTH_GA_TABLES_ABSENT) return fail("HEARTH_GA_TABLES_ABSENT", "Hearth GA tables are not applied yet", 503);
+    return fail(removed.code || "DROP_DELETE_FAILED", "could not remove this drop", 400);
+  }
+  if (!removed.removed) return fail("DROP_NOT_FOUND", "drop not found in this verse", 404);
+  await emitHearthEvent({
+    event: HEARTH_EVENTS.DROP_REMOVED,
+    verseId,
+    instanceContext: instance.instanceContext,
+    actorUserId: userId,
+    actorSubaccountId: subaccountId,
+    dropId,
+  });
+  return { ok: true, removed: true, dropId: String(dropId) };
 }
 
 export async function hideDrop({ verseId, userId, dropId }) {

@@ -40,6 +40,47 @@ export function verseNameOf(slot, payload) {
   );
 }
 
+const RECIPE_NATIVE_TITLE_CLASS = Object.freeze({
+  channel_hub: "verse-font-channel-hub",
+  hearth: "verse-font-hearth",
+  open_hours: "verse-font-open-hours",
+  reader: "verse-font-reader",
+  showcase_wall: "verse-font-showcase",
+  collection_atlas: "verse-font-collection-atlas",
+  discovery_loop: "verse-font-discovery-loop",
+});
+
+function normalizedVerseFontClass(value) {
+  const className = String(value || "").trim();
+  return /^verse-font-[a-z0-9-]+$/.test(className) ? className : "";
+}
+
+/**
+ * A Verse title's native type treatment in Main.
+ *
+ * `identity.nativeFontFamily` is the exact compiled display token for this
+ * Verse instance. The recipe class preserves the rest of the native treatment
+ * (Reader/Hearth italics, for example) and is also the rolling-deploy fallback
+ * before the additive payload field arrives. Template metadata is authoritative
+ * only when it names a real Verse font; a generic `verse-font-default` must not
+ * mask a self-recipe just because all self-verses share one legacy template.
+ */
+export function verseTitlePresentation({ slot = null, payload = null, meta = null } = {}) {
+  const declaredClass = normalizedVerseFontClass(
+    payload?.identity?.fontClass || slot?.fontClass || meta?.fontClass,
+  );
+  const recipeClass = RECIPE_NATIVE_TITLE_CLASS[String(payload?.recipeKey || "").trim().toLowerCase()] || "";
+  const className = declaredClass && declaredClass !== "verse-font-default"
+    ? declaredClass
+    : recipeClass || declaredClass || "verse-font-default";
+  const nativeFontFamily = String(payload?.identity?.nativeFontFamily || "").trim();
+
+  return {
+    className,
+    style: nativeFontFamily ? { fontFamily: nativeFontFamily } : undefined,
+  };
+}
+
 /**
  * Who the viewer is inside this Verse.
  *

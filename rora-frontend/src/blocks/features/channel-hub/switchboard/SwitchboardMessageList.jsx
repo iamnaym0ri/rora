@@ -1,14 +1,14 @@
 // Channel Hub Switchboard — stage message list (Phase 4A-R3A).
 //
-// Bounded message presentation over the R1 stage fixture (never a live message
-// endpoint). Safe author/time/content; consecutive same-author messages group
+// Bounded message presentation over the shared ChatBlock runtime. Safe
+// author/time/content; consecutive same-author messages group
 // under one header. Restricted/removed messages render an authorless tombstone
-// with no content. No per-message interactive toolbar is nested inside message
-// text; R3A prefers omission of reply/report/react affordances entirely (no
-// authoritative path exists here), keeping focus order coherent.
+// with no content. Sender-owned edit/delete controls call the same runtime
+// actions used by every other recipe surface; reply/report/react remain absent
+// because this stage presentation has no authoritative path for them.
 
-import { useEffect } from "react";
-import { FileText } from "lucide-react";
+import { useEffect, useState } from "react";
+import { FileText, Pencil, Trash2 } from "lucide-react";
 import { AvatarTile } from "./switchboardBits.jsx";
 import { messageIsTombstone, formatActivityTime } from "./switchboardViewModel.js";
 
@@ -112,8 +112,35 @@ export default function SwitchboardMessageList({
   onReleaseAttachmentPreview = null,
   accessState = {},
   previewState = {},
+  messageActions = null,
 }) {
   const list = Array.isArray(messages) ? messages : [];
+  const [editingId, setEditingId] = useState(null);
+  const [editDraft, setEditDraft] = useState("");
+  const [deleteId, setDeleteId] = useState(null);
+  const [busyId, setBusyId] = useState(null);
+  const [mutationError, setMutationError] = useState("");
+
+  const saveEdit = async (message) => {
+    const value = editDraft.trim();
+    if (!value || !messageActions?.editMessage || busyId) return;
+    setBusyId(String(message.id));
+    setMutationError("");
+    const ok = await messageActions.editMessage(message.id, value);
+    if (ok) { setEditingId(null); setEditDraft(""); }
+    else setMutationError("That edit could not be saved.");
+    setBusyId(null);
+  };
+
+  const confirmDelete = async (message) => {
+    if (!messageActions?.deleteMessage || busyId) return;
+    setBusyId(String(message.id));
+    setMutationError("");
+    const ok = await messageActions.deleteMessage(message.id);
+    if (ok) setDeleteId(null);
+    else setMutationError("That message could not be deleted.");
+    setBusyId(null);
+  };
   if (list.length === 0) {
     return (
       <div className="sbw-msglist sbw-msglist-empty">
@@ -160,7 +187,29 @@ export default function SwitchboardMessageList({
                   <time className="sbw-msg-time" dateTime={m.createdAt}>{formatActivityTime(m.createdAt, nowMs)}</time>
                 </span>
               )}
-              {m.safeText && <span className="sbw-msg-text">{m.safeText}</span>}
+              {String(editingId || "") === String(m.id) ? (
+                <span className="sbw-msg-edit">
+                  <input
+                    value={editDraft}
+                    maxLength={2000}
+                    autoFocus
+                    disabled={String(busyId || "") === String(m.id)}
+                    onChange={(event) => setEditDraft(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") { setEditingId(null); setEditDraft(""); }
+                      if (event.key === "Enter") { event.preventDefault(); void saveEdit(m); }
+                    }}
+                  />
+                  <button type="button" onClick={() => { setEditingId(null); setEditDraft(""); }}>Cancel</button>
+                  <button type="button" disabled={!editDraft.trim()} onClick={() => void saveEdit(m)}>
+                    {String(busyId || "") === String(m.id) ? "Saving…" : "Save"}
+                  </button>
+                </span>
+              ) : m.safeText ? (
+                <span className="sbw-msg-text">
+                  {m.safeText}{m.editedAt ? <em className="sbw-msg-edited"> (edited)</em> : null}
+                </span>
+              ) : null}
               {m.attachment && (
                 <MessageAttachment
                   messageId={m.id}
@@ -175,6 +224,35 @@ export default function SwitchboardMessageList({
               {m.attachment && accessState[m.attachment.attachmentId] === "error" && (
                 <span className="sbw-msg-attach-error" role="status">Couldn't open — try again.</span>
               )}
+              {m.isOwn && messageActions ? (
+                <span className="sbw-msg-own">
+                  {String(deleteId || "") === String(m.id) ? (
+                    <>
+                      <span>Delete this message?</span>
+                      <button type="button" onClick={() => setDeleteId(null)}>Cancel</button>
+                      <button type="button" className="is-danger" disabled={String(busyId || "") === String(m.id)} onClick={() => void confirmDelete(m)}>
+                        {String(busyId || "") === String(m.id) ? "Deleting…" : "Delete"}
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      {m.safeText && !m.attachment ? (
+                        <button type="button" onClick={() => {
+                          setMutationError(""); setDeleteId(null); setEditingId(String(m.id)); setEditDraft(m.safeText);
+                        }}><Pencil size={11} aria-hidden="true" /> Edit</button>
+                      ) : null}
+                      <button type="button" className="is-danger" onClick={() => {
+                        setMutationError(""); setEditingId(null); setDeleteId(String(m.id));
+                      }}><Trash2 size={11} aria-hidden="true" /> Delete</button>
+                    </>
+                  )}
+                </span>
+              ) : null}
+              {mutationError && (
+                String(editingId || "") === String(m.id)
+                || String(deleteId || "") === String(m.id)
+                || String(busyId || "") === String(m.id)
+              ) ? <span className="sbw-msg-mutation-error" role="alert">{mutationError}</span> : null}
             </span>
           </li>
         );

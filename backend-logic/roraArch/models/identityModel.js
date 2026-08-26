@@ -507,6 +507,32 @@ export async function updateEmail(userId, newEmail) {
   return { data, error };
 }
 
+/**
+ * Store a new password hash.
+ *
+ * Takes an ALREADY-HASHED value — hashing belongs to the service that also
+ * enforces the password policy, so a plaintext password can never reach the
+ * model by accident. Throws rather than returning `{ error }`: a password
+ * write that silently fails would leave the caller reporting success while
+ * revoking every other session, locking the user out of an account whose
+ * password never changed.
+ */
+export async function updatePassword(userId, passwordHash) {
+  if (typeof passwordHash !== "string" || !passwordHash.startsWith("$2")) {
+    throw new Error("updatePassword: expected a bcrypt hash");
+  }
+
+  const { data, error } = await supabase
+    .from("rora")
+    .update({ password: passwordHash })
+    .eq("id", userId)
+    .select("id")
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
 export async function updateDisplayName(userId, nextName) {
   const normalizedName = typeof nextName === "string" ? nextName.trim() : "";
   const { data, error } = await supabase

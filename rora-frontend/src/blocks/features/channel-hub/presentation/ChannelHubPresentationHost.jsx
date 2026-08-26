@@ -48,6 +48,7 @@ export default function ChannelHubPresentationHost({
   network = DEFAULT_NETWORK,
   composerState = null,
   attachmentAccess = null,
+  messageActions = null,
   inviteControl = null,
   createControl = null,
   ownerSetupControl = null,
@@ -128,6 +129,7 @@ export default function ChannelHubPresentationHost({
       network={network}
       composerState={composerState}
       attachmentAccess={attachmentAccess}
+      messageActions={messageActions}
       inviteControl={inviteControl}
       createControl={createControl}
       ownerSetupControl={ownerSetupControl}

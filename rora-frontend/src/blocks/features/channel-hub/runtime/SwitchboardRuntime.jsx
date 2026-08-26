@@ -87,6 +87,7 @@ export default function SwitchboardRuntime({ payload }) {
   const [semanticState, setSemanticState] = useState(() => createHubFloorState({ verseId }));
   const [stageIdentity, setStageIdentity] = useState(null);
   const [stage, setStage] = useState(null);
+  const [messageActions, setMessageActions] = useState(null);
   // Channels the actor has explicitly acknowledged from the wall, as
   // `channelId -> acknowledgedAtMs`. The server is still the authority on
   // unread: an ack only suppresses the marker until a wall page generated AFTER
@@ -365,6 +366,7 @@ export default function SwitchboardRuntime({ payload }) {
     setSemanticState(createHubFloorState({ verseId }));
     setStageIdentity(null);
     setStage(null);
+    setMessageActions(null);
     setReadAcks(new Map());
   }, [scopeKey, verseId]);
 
@@ -468,15 +470,17 @@ export default function SwitchboardRuntime({ payload }) {
       verseId,
       roomId: semanticState.primary.roomId,
       channelId: semanticState.primary.channelId,
+      actorSubaccountId: runtime.subaccountId,
     });
     if (mapped) {
       setStage(mapped);
+      setMessageActions(messageRuntime?.actions || null);
       // Feed canonical committed-message IDs to the controller so a pending
       // send settles against the existing selected-stage source (no duplicate
       // bubble, no second poller).
       observeCanonicalStage(mapped);
     }
-  }, [semanticState, verseId, observeCanonicalStage]);
+  }, [semanticState, verseId, runtime.subaccountId, observeCanonicalStage]);
 
   const selection = semanticSelection(semanticState);
   const fallbackReason = selection.fallbackReason;
@@ -547,6 +551,7 @@ export default function SwitchboardRuntime({ payload }) {
       network={shellNetwork}
       composerState={selectedComposer}
       attachmentAccess={attachmentAccess}
+      messageActions={messageActions}
       inviteControl={null}
       createControl={null}
       ownerSetupControl={ownerSetupControl}

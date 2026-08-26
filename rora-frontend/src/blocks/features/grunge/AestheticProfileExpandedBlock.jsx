@@ -1720,6 +1720,9 @@ export default function AestheticProfileExpandedBlock({
                 apiBase={API_BASE}
                 item={activePost}
                 identity={identity}
+                viewerUserId={authUser?.id}
+                viewerSubAccId={userSubAccount?.id}
+                viewerUsername={ownIdentity?.username}
                 verseType={verseType}
                 verseId={verseId}
                 onShare={(post) => emitIntent({
@@ -2472,6 +2475,7 @@ function PostViewerPane({
   identity,
   apiBase,
   verseType = "aesthetics",
+  verseId = null,
   showCaptionOverlay,
   onToggleCaption,
   showBack,
@@ -2546,7 +2550,7 @@ function PostViewerPane({
     return () => {
       cancelled = true;
     };
-  }, [item?.id, verseType]);
+  }, [item?.id, verseId, verseType]);
 
   useEffect(() => {
     if (!(commentsOpen && commentsMounted)) return;
@@ -3038,6 +3042,7 @@ function AprofX2MediaCarousel({
 function PostCommentsDropdown({
   postId,
   verseType = "aesthetics",
+  verseId = null,
   apiBase = "",
   postOwnerSubAccId,
   postOwnerUsername = null,
@@ -3097,7 +3102,7 @@ function PostCommentsDropdown({
       params: { verseType, verseId, limit: 200 },
     });
     setRows(parseList(res.data));
-  }, [postId, verseType]);
+  }, [postId, verseId, verseType]);
 
   useEffect(() => {
     if (!postId) return;
@@ -3118,7 +3123,7 @@ function PostCommentsDropdown({
       }
     })();
     return () => { cancelled = true; };
-  }, [postId, verseType]);
+  }, [postId, verseId, verseType]);
 
   const { parents, repliesByParent, replyCountByParent } = useMemo(() => {
     const parentRows = [];

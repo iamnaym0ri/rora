@@ -40,6 +40,8 @@ import {
   filterComments,
 } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
+import { mutateOwnedComment } from "../../shared/commentMutationModel.js";
+import { deleteResourceObject } from "../../shared/resourceStorage.js";
 
 // ─── Helpers ────────────────────────────────────────────────────
 
@@ -51,6 +53,12 @@ function buildAuthorInfo(userId, userMap, profileMap) {
     username: u?.username || "user",
     displayName: u?.name || u?.username || "user",
     pfp: p?.profile_picture || "",
+    // OVERLAY-RESOLVED: `mainContentModel.resolveAuthors` runs every profile
+    // row through `getEffectiveProfileVisibilityMany` before it reaches here,
+    // so this key carries the resolved answer rather than the profile row's own
+    // (which is a legacy fallback, absent on every live row). Reading it raw
+    // from a profile that has NOT been through that overlay reports "public"
+    // for a user who chose otherwise in Settings.
     profileVisibility: p?.privacy_settings?.profileVisibility || "public",
   };
 }
@@ -91,6 +99,26 @@ function validateMediaPolicy(files) {
   return null;
 }
 
+async function cleanupOwnedMainContentMedia(rows, userId) {
+  const prefix = `shell/posts/${String(userId)}/`;
+  const expectedBucket = process.env.SUPABASE_MEDIA_BUCKET || "rora-media";
+  const objects = (rows || []).flatMap((row) => {
+    let metadata = row?.metadata;
+    if (typeof metadata === "string") {
+      try { metadata = JSON.parse(metadata); } catch { metadata = {}; }
+    }
+    return Array.isArray(metadata?.storageObjects) ? metadata.storageObjects : [];
+  }).filter((item) => (
+    item?.bucket === expectedBucket
+    && typeof item?.objectKey === "string"
+    && item.objectKey.startsWith(prefix)
+  ));
+  await Promise.allSettled(objects.map((item) => deleteResourceObject({
+    bucket: item.bucket,
+    objectKey: item.objectKey,
+  })));
+}
+
 // ─── Create ─────────────────────────────────────────────────────
 
 /**
@@ -122,9 +150,16 @@ export async function createContent(req, res) {
 
     // Upload media files
     const urls = [];
+    const storageObjects = [];
     for (const file of uploadedFiles) {
       const up = await uploadToBucket({ file, folder: `shell/posts/${userId}` });
       urls.push(up.publicUrl);
+      if (up.objectKey) {
+        storageObjects.push({
+          bucket: process.env.SUPABASE_MEDIA_BUCKET || "rora-media",
+          objectKey: up.objectKey,
+        });
+      }
     }
 
     const mediaPayload = urls.length > 0 ? { visualMedia: urls, caption: caption || null } : null;
@@ -153,6 +188,7 @@ export async function createContent(req, res) {
     const metadata = {};
     if (parsedBlocks) metadata.blocks = parsedBlocks;
     metadata.contentPolicy = contentPolicy;
+    if (storageObjects.length) metadata.storageObjects = storageObjects;
 
     // Parse and resolve mentions
     const mentionSource = postType === "tweet" ? textContent : caption;
@@ -320,6 +356,8 @@ export async function deleteContent(req, res) {
       return res.status(404).json({ error: "Content not found" });
     }
 
+    await cleanupOwnedMainContentMedia(deletedRows, userId);
+
     return res.json({ deleted: true, postId });
   } catch (err) {
     logger.error({ err, context: "mainContent.deleteContent" }, "Failed to delete content");
@@ -347,6 +385,8 @@ export async function deleteContentBatch(req, res) {
     if (!deletedRows || deletedRows.length !== postIds.length) {
       return res.status(404).json({ error: "Content not found" });
     }
+
+    await cleanupOwnedMainContentMedia(deletedRows, userId);
 
     return res.json({
       deleted: true,
@@ -551,6 +591,67 @@ export async function createInteraction(req, res) {
     logger.error({ err, context: "mainContent.createInteraction" }, "Failed to create comment");
     return res.status(500).json({ error: "Failed to create comment" });
   }
+}
+
+async function mutateInteraction(req, res, operation) {
+  const userId = Number(req.session?.user?.id || req.user?.id);
+  const postId = Number(req.params.postId);
+  const commentId = Number(req.params.commentId);
+  if (!Number.isSafeInteger(postId) || postId <= 0 || !Number.isSafeInteger(commentId) || commentId <= 0) {
+    return res.status(400).json({ error: "Invalid comment target" });
+  }
+
+  try {
+    const post = await model.getContentWithMeta(postId);
+    if (!post) return res.status(404).json({ error: "Comment not found" });
+
+    const mutation = await mutateOwnedComment({
+      commentId,
+      postId,
+      userId,
+      operation,
+      text: operation === "edit" ? req.body.text : null,
+    });
+    if (mutation.outcome === "not_found") {
+      return res.status(404).json({ error: "Comment not found" });
+    }
+    if (mutation.outcome === "invalid_text") {
+      return res.status(400).json({ error: "Comment text required" });
+    }
+
+    if (operation === "delete") {
+      return res.json({ deleted: true, commentId });
+    }
+
+    moderateComment(mutation.result, post.verse_type ? "verse" : "main").catch((error) => logger.error(
+      { err: error, context: "mainContent.editInteraction.moderation", commentId },
+      "Moderation hook failed after comment edit"
+    ));
+    const user = req.session.user;
+    return res.json({
+      interaction: toInteractionRow(mutation.result, {
+        userId,
+        username: user.username,
+        displayName: user.name || user.username,
+        pfp: user.pfp || "",
+        profileVisibility: "public",
+      }),
+    });
+  } catch (err) {
+    logger.error(
+      { err, context: `mainContent.${operation}Interaction`, postId, commentId },
+      `Failed to ${operation} comment`
+    );
+    return res.status(500).json({ error: `Failed to ${operation} comment` });
+  }
+}
+
+export function editInteraction(req, res) {
+  return mutateInteraction(req, res, "edit");
+}
+
+export function deleteInteraction(req, res) {
+  return mutateInteraction(req, res, "delete");
 }
 
 // ─── Get Like Actors ────────────────────────────────────────────

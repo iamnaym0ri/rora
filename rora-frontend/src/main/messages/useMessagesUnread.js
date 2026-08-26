@@ -2,7 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import axios from "../../axios.jsx";
 import { getRealtimeEnabled, subscribeToMessageSignals } from "./lib/realtimeAdapter.js";
 
-const POLL_MS = 20000;
+// The poll is the FLOOR, not the delivery path — `message_unread_signals`
+// delivers the badge in realtime. It stays long on purpose: this hook is
+// mounted in MainShell, so it runs on every authenticated page, and at 20s it
+// was the most expensive recurring query in the product. The worst case with
+// realtime down is a badge up to this stale, which for a rail that has seen
+// 66 messages in its lifetime is not a real cost.
+const POLL_MS = 90000;
 
 /**
  * Unread message counts for the Messages dock badge.

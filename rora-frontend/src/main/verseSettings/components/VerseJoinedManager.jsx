@@ -2,6 +2,14 @@ import VerseSettingsSectionCard from "./VerseSettingsSectionCard.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
 import { UsernameWithBadge } from "../../../components/BackerBadge.jsx";
 
+// Every self-verse of one archetype shares a versetype, so comparing on
+// `verseKey` marked all of a user's sibling Verses busy at once. Must match the
+// key `useJoinedVerseList.leaveVerse` sets.
+function rowBusyKey(row) {
+  const verseId = Number(row?.verseId || row?.verse_id);
+  return Number.isInteger(verseId) && verseId > 0 ? `id:${verseId}` : row?.verseKey;
+}
+
 export default function VerseJoinedManager({
   sectionKey = "joined-manager",
   title = "Joined Verses",
@@ -153,12 +161,12 @@ export default function VerseJoinedManager({
                 <button
                   type="button"
                   className="main-verse-settings-inline-btn is-danger"
-                  disabled={leavingKey === row.verseKey}
+                  disabled={leavingKey === rowBusyKey(row)}
                   onClick={() => {
                     if (typeof onLeave === "function") onLeave(row);
                   }}
                 >
-                  {leavingKey === row.verseKey ? "Leaving..." : "Leave"}
+                  {leavingKey === rowBusyKey(row) ? "Leaving..." : "Leave"}
                 </button>
               </div>
             </div>

@@ -514,6 +514,8 @@
  * everything else. */
 .rd-alink { font-size: 11.5px; color: var(--rd-brass); background: none; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--rd-line); border-radius: 999px; padding: 4px 10px; transition: .14s; }
 .rd-alink:hover { color: var(--rd-brass); border-color: var(--rd-brass); }
+.rd-alink.danger { color: var(--rd-danger); border-color: rgba(204, 122, 114, 0.38); }
+.rd-alink.danger:hover { color: var(--rd-danger); border-color: var(--rd-danger); background: var(--rd-danger-soft); }
 /* Derived, NOT owner coordinates: the card's own button beds, borders and ink
  * are computed from the chosen curator background by the recipe projection so
  * they can never disappear into it across the whole accepted paint field. */
@@ -1147,6 +1149,8 @@
 .rd-btn:disabled, .rd-alink:disabled, .rd-ghostbtn:disabled, .rd-task:disabled { opacity: .72; cursor: default; }
 .rd-ghostbtn { font-family: var(--rd-ui); font-size: 12.5px; color: var(--rd-dim); background: none; border: 1px solid var(--rd-line); border-radius: 999px; padding: 7px 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: .14s; width: auto; }
 .rd-ghostbtn:hover { color: var(--rd-tx); border-color: var(--rd-line-s); }
+.rd-ghostbtn.danger { color: var(--rd-danger); border-color: rgba(204, 122, 114, 0.38); }
+.rd-ghostbtn.danger:hover { color: var(--rd-danger); border-color: var(--rd-danger); background: var(--rd-danger-soft); }
 
 /* ── Empty states ───────────────────────────────────────────────────────── */
 .rd-empty { border: 1px dashed var(--rd-line-s); border-radius: 16px; padding: 38px 30px; text-align: center; background: var(--rd-panel); }
@@ -1496,8 +1500,13 @@
 .rd-threads { display: grid; gap: 16px; }
 .rd-thread { border-top: 1px solid var(--rdz-discussion-line, var(--rd-line)); padding-top: 16px; }
 .rd-thread header, .rd-reply header { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; color: var(--rdz-discussion-dim, var(--rd-faint)); }
-.rd-thread > p, .rd-reply p { white-space: pre-wrap; font: 300 15px/1.65 var(--rd-serif); color: var(--rdz-discussion-ink, var(--rd-tx)); }
+.rd-thread > p, .rd-thread-content > p, .rd-reply p { white-space: pre-wrap; font: 300 15px/1.65 var(--rd-serif); color: var(--rdz-discussion-ink, var(--rd-tx)); }
 .rd-reply { margin: 12px 0 0 30px; padding: 12px 14px; border-left: 2px solid var(--rdz-discussion-line, var(--rd-line-s)); }
+.rd-comment-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 7px; }
+.rd-alink.danger { color: #a24b56; }
+.rd-comment-edit { display: grid; gap: 7px; margin: 8px 0; }
+.rd-comment-edit textarea { min-height: 76px; resize: vertical; border: 1px solid var(--rdz-discussion-line, var(--rd-line)); background: var(--rdz-discussion-bg, rgba(255,255,255,.32)); color: var(--rdz-discussion-ink, var(--rd-tx)); padding: 9px; font: 300 14px/1.55 var(--rd-serif); }
+.rd-comment-edit > div { display: flex; gap: 10px; }
 .rd-replying { display: flex; gap: 9px; align-items: center; color: var(--rdz-discussion-dim, var(--rd-dim)); font-size: 12px; margin-bottom: 8px; }
 .rd-member-profile { display: grid; gap: 14px; }
 .rd-member-profile .rd-cpfp { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: var(--rd-brass-soft); color: var(--rd-brass); font: italic 36px var(--rd-italic); }

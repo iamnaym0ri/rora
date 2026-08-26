@@ -117,6 +117,7 @@ const PROMPT_CONTENT_CHANGE = Object.freeze({
 const RESPONSE_CONTENT_CHANGE = Object.freeze({
   [PROMPT_EVENTS.RESPONSE_CREATED]: CONTENT_CHANGE.CREATED,
   [PROMPT_EVENTS.RESPONSE_EDITED]: CONTENT_CHANGE.UPDATED,
+  [PROMPT_EVENTS.RESPONSE_REMOVED]: CONTENT_CHANGE.REMOVED,
 });
 
 async function emitPromptEvent({ event, verseId, instanceContext, actorUserId = null, actorSubaccountId = null, promptId = null, responseId = null, extra = {} }) {
@@ -430,6 +431,42 @@ export async function respondToPrompt({ verseId, userId, promptId, value }) {
 // editPromptResponse is the same upsert path (one response per member, editable).
 export function editPromptResponse(args) {
   return respondToPrompt(args);
+}
+
+export async function deletePromptResponse({ verseId, userId, responseId }) {
+  const instance = await loadInstance({ verseId, userId });
+  if (!instance.ok) return instance;
+  if (!canRespond(instance.membership)) return fail("FORBIDDEN", "membership required to remove an answer", 403);
+
+  const response = await model.getResponseById({ responseId, verseId });
+  if (!response) return fail("RESPONSE_NOT_FOUND", "response not found in this verse", 404);
+  const subaccountId = Number(instance.membership.subaccount_id);
+  if (Number(response.subaccount_id) !== subaccountId) {
+    return fail("FORBIDDEN", "you can remove only your own answer", 403);
+  }
+
+  const result = await model.deleteOwnedResponse({
+    responseId,
+    promptId: response.prompt_id,
+    verseId,
+    subaccountId,
+  });
+  if (!result.ok) {
+    if (result.code === "PROMPT_TABLES_ABSENT") return fail("PROMPT_TABLES_ABSENT", "Prompt Engine tables are not applied yet", 503);
+    return fail(result.code || "RESPONSE_DELETE_FAILED", "could not remove this answer", 400);
+  }
+  if (!result.removed) return fail("RESPONSE_NOT_FOUND", "response not found in this verse", 404);
+
+  await emitPromptEvent({
+    event: PROMPT_EVENTS.RESPONSE_REMOVED,
+    verseId,
+    instanceContext: instance.instanceContext,
+    actorUserId: userId,
+    actorSubaccountId: subaccountId,
+    promptId: response.prompt_id,
+    responseId,
+  });
+  return { ok: true, removed: true, responseId: String(responseId) };
 }
 
 export async function reactToPromptResponse({ verseId, userId, responseId, reaction = "like" }) {

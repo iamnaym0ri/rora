@@ -328,6 +328,7 @@ export const PROMPT_EVENTS = Object.freeze({
   PROMPT_ARCHIVED:          "prompt_archived",
   RESPONSE_CREATED:         "prompt_response_created",
   RESPONSE_EDITED:          "prompt_response_edited",
+  RESPONSE_REMOVED:         "prompt_response_removed",
   RESPONSE_REACTED:         "prompt_response_reacted",
 });
 

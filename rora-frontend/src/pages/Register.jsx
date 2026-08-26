@@ -8,6 +8,7 @@ import { buildBackendUrl, getBackendBaseUrl } from "../main/utils/backendUrl.js"
 import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
 import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
 import { getPendingOAuthIntent, setPendingOAuthIntent, clearPendingOAuthIntent } from "../main/utils/oauthIntent.js";
+import { describeOAuthError, providerLabel as oauthProviderLabel } from "../main/utils/oauthErrorCopy.js";
 import AuthShell from "./auth/AuthShell.jsx";
 import SignupClosedOverlay from "./auth/SignupClosedOverlay.jsx";
 import {
@@ -38,10 +39,7 @@ function normalizeOAuthProvider(value) {
 }
 
 function providerLabel(provider) {
-  const clean = normalizeOAuthProvider(provider);
-  if (clean === "google") return "Google";
-  if (clean === "discord") return "Discord";
-  return "OAuth";
+  return oauthProviderLabel(provider);
 }
 
 function inferOauthProvider(payload, fallbackProvider = "") {
@@ -185,6 +183,7 @@ export default function Register() {
   const [statusText, setStatusText] = useState("");
   const [skipStepNotice, setSkipStepNotice] = useState("");
   const [oauthNotice, setOauthNotice] = useState(null);
+  const [suggestedProviders, setSuggestedProviders] = useState([]);
   const [lastOauthDebug, setLastOauthDebug] = useState(null);
   const [busy, setBusy] = useState({
     start: false,
@@ -357,30 +356,11 @@ export default function Register() {
       return;
     }
 
-    if (parsed.error === "oauth_failed" || parsed.error === "discord_failed" || parsed.error === "google_failed") {
+    // Every code the backend can emit now resolves to real copy, including the
+    // ones this screen used to drop on the floor. See oauthErrorCopy.js.
+    if (parsed.error) {
       const failedProvider = inferOauthProvider(parsed, pending?.provider || "");
-      setOauthNotice({
-        code: "oauth_failed",
-        message: `${providerLabel(failedProvider)} signup failed. Try again. If this keeps happening, OAuth app config may be wrong.`,
-        variant: "is-error",
-        provider: failedProvider || null,
-      });
-    } else if (parsed.error === "session_missing") {
-      const failedProvider = inferOauthProvider(parsed, pending?.provider || "");
-      setOauthNotice({
-        code: "session_missing",
-        message: "Session restore failed after OAuth redirect. Please retry signup.",
-        variant: "is-error",
-        provider: failedProvider || null,
-      });
-    } else if (parsed.error === "oauth_not_linked" || parsed.error === "provider_not_linked") {
-      const failedProvider = inferOauthProvider(parsed, pending?.provider || "");
-      setOauthNotice({
-        code: "oauth_not_linked",
-        message: "That provider is not linked to an existing account. Continue signup or log in with password.",
-        variant: "is-warning",
-        provider: failedProvider || null,
-      });
+      setOauthNotice(describeOAuthError(parsed.error, failedProvider));
     }
 
     const stripped = stripOAuthQuery(location.search);
@@ -447,7 +427,9 @@ export default function Register() {
     window.location.href = buildBackendUrl(`/rora/main/auth/${cleanProvider}/start?${query.toString()}`);
   };
 
-  const oauthNoticeProvider = normalizeOAuthProvider(oauthNotice?.provider) || "discord";
+  // No Discord default: with Google live, guessing puts the wrong service name
+  // into an error the person is trying to act on.
+  const oauthNoticeProvider = normalizeOAuthProvider(oauthNotice?.provider);
   const oauthNoticeProviderLabel = providerLabel(oauthNoticeProvider);
 
   const handleStepOneSubmit = async (event) => {
@@ -501,6 +483,13 @@ export default function Register() {
 
         if (code === "email_taken" || code === "invalid_email") {
           setStepOneErrors((prev) => ({ ...prev, email: message }));
+          // The server tells us HOW that existing account signs in. Offering
+          // the button beats telling someone their email is taken and leaving
+          // them to guess which of three ways they originally used.
+          const providers = Array.isArray(error?.response?.data?.providers)
+            ? error.response.data.providers.filter((p) => p === "google" || p === "discord")
+            : [];
+          setSuggestedProviders(providers);
           return;
         }
         if (code === "invalid_password" || code === "invalid_password_length") {
@@ -735,14 +724,43 @@ export default function Register() {
           <span className={step >= 3 ? "is-on" : ""} />
         </div>
 
-        {oauthNotice ? <p className={`auth-entry-alert ${oauthNotice.variant}`}>{oauthNotice.message}</p> : null}
+        {suggestedProviders.length > 0 ? (
+          <div className="auth-entry-inline-actions">
+            {suggestedProviders.map((provider) => (
+              <button
+                key={`suggested-${provider}`}
+                type="button"
+                className="auth-entry-secondary-btn"
+                onClick={() => navigate(withNextQuery("/login", nextPath))}
+              >
+                {`Sign in with ${providerLabel(provider)}`}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        {oauthNotice ? (
+          <div className={`auth-entry-alert ${oauthNotice.variant}`}>
+            {oauthNotice.title ? <p><strong>{oauthNotice.title}</strong></p> : null}
+            <p>{oauthNotice.message}</p>
+          </div>
+        ) : null}
         {oauthNotice ? (
           <div className="auth-entry-inline-actions">
-            <button type="button" className="auth-entry-secondary-btn" onClick={() => startOAuth(oauthNoticeProvider)}>
-              {`Retry ${oauthNoticeProviderLabel} signup`}
-            </button>
+            {/* Only offer a retry when retrying is actually the next step, and
+                only name a provider we actually identified. */}
+            {oauthNotice.action === "retry" && oauthNoticeProvider ? (
+              <button type="button" className="auth-entry-secondary-btn" onClick={() => startOAuth(oauthNoticeProvider)}>
+                {`Retry ${oauthNoticeProviderLabel} signup`}
+              </button>
+            ) : null}
+            {oauthNotice.action === "waitlist" ? (
+              <a className="auth-entry-secondary-btn" href={waitlistUrl} target="_blank" rel="noreferrer">
+                Join the waitlist
+              </a>
+            ) : null}
             <button type="button" className="auth-entry-secondary-btn" onClick={() => navigate(withNextQuery("/login", nextPath))}>
-              Go to Login
+              Go to sign in
             </button>
           </div>
         ) : null}

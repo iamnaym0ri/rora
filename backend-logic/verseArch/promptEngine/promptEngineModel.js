@@ -245,6 +245,36 @@ export async function getResponseById({ responseId, verseId }) {
   return data || null;
 }
 
+export async function deleteOwnedResponse({ responseId, promptId, verseId, subaccountId }) {
+  const vid = num(verseId);
+  const sid = num(subaccountId);
+  if (!responseId || !promptId || vid == null || sid == null) {
+    return { ok: false, code: "MISSING_SCOPE", removed: false };
+  }
+
+  const { error: reactionError } = await supabase
+    .from("verse_prompt_response_reactions")
+    .delete()
+    .eq("response_id", String(responseId))
+    .eq("prompt_id", String(promptId))
+    .eq("verse_id", vid);
+  if (reactionError && !isMissingTableError(reactionError)) throw reactionError;
+
+  const { data, error } = await supabase
+    .from("verse_prompt_responses")
+    .delete()
+    .eq("id", String(responseId))
+    .eq("prompt_id", String(promptId))
+    .eq("verse_id", vid)
+    .eq("subaccount_id", sid)
+    .select("id");
+  if (error) {
+    if (isMissingTableError(error)) return { ok: false, code: PROMPT_TABLES_ABSENT, removed: false };
+    throw error;
+  }
+  return { ok: true, removed: Array.isArray(data) && data.length === 1 };
+}
+
 export async function listResponses({ promptId, verseId, limit = 100 }) {
   const vid = num(verseId);
   if (!promptId || vid == null) return [];

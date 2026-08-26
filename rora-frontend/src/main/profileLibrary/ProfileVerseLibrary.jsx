@@ -19,9 +19,17 @@ import { useLocation, useNavigate } from "react-router";
 import axios from "../../axios.jsx";
 import ShareSheetModal from "../components/ShareSheetModal.jsx";
 import MainSurfaceModal from "../components/MainSurfaceModal.jsx";
-import { RENDERER_COMPONENTS, resolveRenderer } from "../contracts/rendererRegistry.js";
+import { getSafeNavigationTarget, toClientPath } from "../utils/safeNavigation.js";
 import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
 import { buildProfileVerseTimeline } from "./profileVerseTimeline.js";
+import SavedContentFocusOverlay from "./SavedContentFocusOverlay.jsx";
+import {
+  getSavedDestination,
+  getSavedMediaItems,
+  getSavedRecipeKey,
+  getSavedTitle,
+  packetFromSaved,
+} from "./savedContentPresentation.js";
 
 function countLabel(value) {
   const count = Math.max(0, Number(value || 0));
@@ -49,10 +57,23 @@ function ownerName(owner = {}) {
   return String(owner.name || owner.displayName || owner.username || "Rora creator").trim();
 }
 
-function audienceLabel(publication = {}) {
-  if (publication.audience === "public") return "Everyone";
-  if (publication.audience === "friends") return "Friends only";
+function postAudienceLabel(audience) {
+  if (audience === "public") return "all profile viewers";
+  if (audience === "friends") return "Rora friends only";
   return "Only me";
+}
+
+function audienceLabel(publication = {}) {
+  if (publication.followsVerseVisibility !== false) return "Follows Verse visibility";
+  if (publication.audience === "public") return "Follows profile visibility";
+  return postAudienceLabel(publication.audience);
+}
+
+function profileVisibilityLabel(visibility) {
+  const value = String(visibility || "").trim().toLowerCase();
+  if (value === "friends") return "Friends";
+  if (value === "private") return "Private";
+  return "Public";
 }
 
 function inheritedAudience(visibility) {
@@ -62,7 +83,7 @@ function inheritedAudience(visibility) {
   return "self";
 }
 
-function ProfileVersePublicationModal({ open, verse, publication, onClose, onUpdated, onHidden }) {
+function ProfileVersePublicationModal({ open, verse, publication, profileVisibility, onClose, onUpdated, onHidden }) {
   const [selection, setSelection] = useState("inherit");
   const [pending, setPending] = useState(false);
   const [confirmAction, setConfirmAction] = useState("");
@@ -90,27 +111,35 @@ function ProfileVersePublicationModal({ open, verse, publication, onClose, onUpd
   };
 
   const maxAudience = inheritedAudience(verse.visibility);
+  const profileGate = profileVisibilityLabel(profileVisibility);
+  const currentProfileAudience = profileGate === "Public"
+    ? "anyone can open your profile"
+    : profileGate === "Friends"
+      ? "only accepted Rora friends can open your profile"
+      : "only you can open your profile";
   const choices = [
     {
       value: "inherit",
       icon: <LockKeyhole size={17} />,
-      title: "Match Verse access",
-      detail: `Automatically follows this Verse (${audienceLabel({ audience: maxAudience })}).`,
+      title: "Follow Verse visibility",
+      detail: `Updates automatically if the Verse visibility changes. Current post limit: ${postAudienceLabel(maxAudience)}.`,
       allowed: true,
     },
     {
       value: "public",
       icon: <Globe2 size={17} />,
-      title: "Everyone",
-      detail: "Anyone who can view this profile can see the Verse post.",
+      title: "Follow profile visibility",
+      detail: `Updates with your overall ${profileGate} profile setting. Right now, ${currentProfileAudience}.`,
       allowed: maxAudience === "public",
+      disabledDetail: "The Verse is not public, so profile-wide visibility would be too broad.",
     },
     {
       value: "friends",
       icon: <Users size={17} />,
-      title: "Friends only",
-      detail: "Only your Rora friends can see the Verse post.",
+      title: "Rora friends only",
+      detail: "A fixed friends-only limit. It stays in place unless a stricter Verse setting narrows it.",
       allowed: maxAudience !== "self",
+      disabledDetail: "The Verse is private, so a friends audience would be too broad.",
     },
     {
       value: "self",
@@ -167,14 +196,14 @@ function ProfileVersePublicationModal({ open, verse, publication, onClose, onUpd
           <section className="main-profile-verse-publication-section">
             <div className="main-profile-verse-publication-section-head">
               <strong>Who can see this post?</strong>
-              <span>Profile visibility can be stricter than Verse access, never broader.</span>
+              <span>Your overall {profileGate} profile is the first gate. This setting can only narrow it and can never exceed the Verse's visibility tier.</span>
             </div>
             <div className="main-profile-verse-audience-options">
               {choices.map((choice) => (
                 <label key={choice.value} className={`${selection === choice.value ? "is-selected" : ""}${choice.allowed ? "" : " is-disabled"}`}>
                   <input type="radio" name={`verse-publication-${verse.verseId}`} value={choice.value} checked={selection === choice.value} onChange={() => setSelection(choice.value)} disabled={!choice.allowed || pending} />
                   <span className="main-profile-verse-audience-icon">{choice.icon}</span>
-                  <span><strong>{choice.title}</strong><small>{choice.allowed ? choice.detail : "This would be broader than the Verse's current access."}</small></span>
+                  <span><strong>{choice.title}</strong><small>{choice.allowed ? choice.detail : choice.disabledDetail}</small></span>
                   <span className="main-profile-verse-audience-check" aria-hidden="true" />
                 </label>
               ))}
@@ -206,24 +235,58 @@ function CommentActor({ comment }) {
     <div className="main-profile-verse-comment-actor">
       {comment?.profilePicture ? <img src={comment.profilePicture} alt="" /> : <span>{name.charAt(0).toUpperCase()}</span>}
       <strong>{name}</strong>
-      <small>{relativeTime(comment?.createdAt)}</small>
+      <small>{relativeTime(comment?.createdAt)}{comment?.editedAt ? " · edited" : ""}</small>
     </div>
   );
 }
 
-function VerseComment({ comment, replies, onReply }) {
+function EditableVerseComment({ comment, viewerUserId, onReply, onEdit, onDelete, isReply = false }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(String(comment?.body || ""));
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [pending, setPending] = useState(false);
+  const mine = Number(comment?.userId) === Number(viewerUserId);
+
+  const save = async (event) => {
+    event.preventDefault();
+    const body = draft.trim();
+    if (!body || pending) return;
+    setPending(true);
+    const ok = await onEdit(comment, body);
+    setPending(false);
+    if (ok) setEditing(false);
+  };
+
   return (
-    <div className="main-profile-verse-comment">
+    <div className={`main-profile-verse-comment${isReply ? " is-reply" : ""}`}>
       <CommentActor comment={comment} />
-      <p>{comment.body}</p>
-      <button type="button" onClick={() => onReply(comment)}>Reply</button>
+      {editing ? (
+        <form className="main-profile-verse-comment-edit" onSubmit={save}>
+          <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} autoFocus />
+          <div><button type="submit" disabled={pending || !draft.trim()}>{pending ? "Saving…" : "Save"}</button><button type="button" onClick={() => { setEditing(false); setDraft(comment.body); }}>Cancel</button></div>
+        </form>
+      ) : <p>{comment.body}</p>}
+      <div className="main-profile-verse-comment-actions">
+        {!isReply ? <button type="button" onClick={() => onReply(comment)}>Reply</button> : null}
+        {mine && !editing ? <button type="button" onClick={() => { setConfirmDelete(false); setDraft(comment.body); setEditing(true); }}>Edit</button> : null}
+        {mine ? (
+          confirmDelete
+            ? <><button type="button" className="is-danger" disabled={pending} onClick={async () => { setPending(true); await onDelete(comment); setPending(false); }}>Confirm delete</button><button type="button" onClick={() => setConfirmDelete(false)}>Cancel</button></>
+            : <button type="button" className="is-danger" onClick={() => { setEditing(false); setConfirmDelete(true); }}>Delete</button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function VerseComment({ comment, replies, viewerUserId, onReply, onEdit, onDelete }) {
+  return (
+    <div>
+      <EditableVerseComment comment={comment} viewerUserId={viewerUserId} onReply={onReply} onEdit={onEdit} onDelete={onDelete} />
       {replies.length > 0 ? (
         <div className="main-profile-verse-comment-replies">
           {replies.map((reply) => (
-            <div key={reply.id} className="main-profile-verse-comment is-reply">
-              <CommentActor comment={reply} />
-              <p>{reply.body}</p>
-            </div>
+            <EditableVerseComment key={reply.id} comment={reply} viewerUserId={viewerUserId} onReply={onReply} onEdit={onEdit} onDelete={onDelete} isReply />
           ))}
         </div>
       ) : null}
@@ -381,6 +444,37 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
     }
   };
 
+  const editComment = async (comment, body) => {
+    try {
+      const response = await axios.patch(`/rora/main/profile/verses/${verse.verseId}/comments/${comment.id}`, { body });
+      if (response.data?.comment) {
+        setComments((rows) => rows.map((row) => Number(row.id) === Number(comment.id) ? response.data.comment : row));
+      }
+      return true;
+    } catch (error) {
+      toast.error(error?.response?.data?.error || "Could not edit your comment.");
+      return false;
+    }
+  };
+
+  const deleteComment = async (comment) => {
+    try {
+      await axios.delete(`/rora/main/profile/verses/${verse.verseId}/comments/${comment.id}`);
+      const removedCount = comments.filter((row) => (
+        Number(row.id) === Number(comment.id) || Number(row.parentCommentId) === Number(comment.id)
+      )).length;
+      setComments((rows) => rows.filter((row) => (
+        Number(row.id) !== Number(comment.id) && Number(row.parentCommentId) !== Number(comment.id)
+      )));
+      setCommentCount((count) => Math.max(0, count - Math.max(1, removedCount)));
+      if (Number(replyTarget?.id) === Number(comment.id)) setReplyTarget(null);
+      return true;
+    } catch (error) {
+      toast.error(error?.response?.data?.error || "Could not delete your comment.");
+      return false;
+    }
+  };
+
   const openShare = () => {
     if (requireAccount()) return;
     onShareTarget(buildVerseShareTarget(verse, owner, {
@@ -471,7 +565,15 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
           {!commentsLoading && parentComments.length === 0 ? <p className="main-profile-verse-comments-status">Start the conversation about this Verse.</p> : null}
           <div className="main-profile-verse-comment-list">
             {parentComments.map((comment) => (
-              <VerseComment key={comment.id} comment={comment} replies={repliesByParent.get(Number(comment.id)) || []} onReply={setReplyTarget} />
+              <VerseComment
+                key={comment.id}
+                comment={comment}
+                replies={repliesByParent.get(Number(comment.id)) || []}
+                viewerUserId={viewer?.id}
+                onReply={setReplyTarget}
+                onEdit={editComment}
+                onDelete={deleteComment}
+              />
             ))}
           </div>
           <form className="main-profile-verse-comment-composer" onSubmit={submitComment}>
@@ -493,6 +595,7 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
           open={manageOpen}
           verse={verse}
           publication={publication}
+          profileVisibility={owner?.profileVisibility}
           onClose={() => setManageOpen(false)}
           onUpdated={setPublication}
           onHidden={onHidden}
@@ -502,88 +605,43 @@ function VerseLibraryCard({ verse, owner, viewer, timeline, onPreview, onRequire
   );
 }
 
-function mediaPreview(snapshot) {
-  const source = snapshot?.preview || snapshot;
-  if (typeof source === "string") return { url: source, kind: "image" };
-  if (source && typeof source === "object") {
-    const url = String(source.url || source.src || source.previewUrl || "").trim();
-    if (url) return { ...source, url, kind: source.kind || source.type || "image" };
-  }
-  return null;
-}
-
-function packetFromSaved(item) {
-  const snapshotPacket = item?.mediaSnapshot?.packet;
-  if (snapshotPacket && typeof snapshotPacket === "object") {
-    return {
-      ...snapshotPacket,
-      meta: { ...(snapshotPacket.meta || {}), isSaved: true, createdAt: item.savedAt || snapshotPacket.meta?.createdAt },
-    };
-  }
-  const preview = mediaPreview(item?.mediaSnapshot);
-  const recipeKey = item?.navTarget?.params?.recipeKey || null;
-  const verseKey = item?.navTarget?.params?.slug || item?.sourceVerseKey || "verse";
-  return {
-    packetId: `saved:${item.id}`,
-    verse: { verseKey, verseName: item.sourceVerseKey || "Verse", recipeKey, slug: item?.navTarget?.params?.slug || null },
-    content: { contentId: item.contentId, contentType: item.contentType, authorUsername: item.authorUsername, authorPfp: item.authorPfp },
-    packetType: preview ? "media" : "post",
-    renderVariant: "standard",
-    payload: { text: item.titleSnapshot || "Saved Verse content", media: preview ? [preview] : [], stats: {}, actions: [] },
-    nav: item.navTarget || null,
-    meta: { createdAt: item.savedAt, isSaved: true },
-  };
-}
-
-function savedDestination(item, packet) {
-  const direct = String(packet?.enterVerseUrl || "").trim();
-  if (direct.startsWith("/")) return direct;
-  const nav = item?.navTarget || packet?.nav || {};
-  const params = nav.params || {};
-  const slug = String(params.slug || packet?.verse?.slug || nav.verseKey || item?.sourceVerseKey || "").trim();
-  if (!slug) return null;
-  const surface = String(params.defaultSurface || "").trim();
-  const postId = params.postId || item?.contentId || null;
-  const query = postId ? `?focusPostId=${encodeURIComponent(String(postId))}` : "";
-  return `/verse/${encodeURIComponent(slug)}${surface ? `/${encodeURIComponent(surface)}` : ""}${query}`;
-}
-
-function SavedLibraryItem({ item, onRemove, onShareTarget }) {
+function SavedLibraryItem({ item, isOwner, viewer, onRequireAuth, onRemove, onShareTarget }) {
   const navigate = useNavigate();
   const [packet, setPacket] = useState(() => packetFromSaved(item));
-  const rendererKey = packet?.verse?.recipeKey || packet?.verse?.verseKey;
-  const rendererId = packet?.renderHints?.rendererId || resolveRenderer(rendererKey, packet.packetType, packet.renderVariant);
-  const Renderer = RENDERER_COMPONENTS[rendererId] || RENDERER_COMPONENTS.GenericPacketCard;
+  const [focusOpen, setFocusOpen] = useState(false);
+  const mediaItems = useMemo(() => getSavedMediaItems(packet, item), [item, packet]);
+  const firstMedia = mediaItems[0] || null;
+  const title = getSavedTitle(packet, item);
+  const recipeKey = getSavedRecipeKey(packet, item);
+  const authorUsername = String(packet?.content?.authorUsername || item.authorUsername || "member").replace(/^@/, "");
+  const verseName = packet?.verse?.verseName || item.sourceVerseKey || "Verse";
   const enter = () => {
-    const destination = savedDestination(item, packet);
-    if (destination) navigate(destination);
-    else toast.error("This saved item no longer has a Verse destination.");
+    const destination = getSavedDestination(item, packet);
+    const safeTarget = destination ? getSafeNavigationTarget(destination, { allowExternal: false }) : null;
+    if (!safeTarget) {
+      toast.error("This saved item no longer has a safe Verse destination.");
+      return;
+    }
+    setFocusOpen(false);
+    navigate(toClientPath(safeTarget));
   };
   const unsave = async () => {
+    if (!isOwner || onRequireAuth?.() === true) return;
     try {
       const response = await axios.post("/rora/main/saved/toggle", {
         contentId: String(item.contentId),
         contentType: item.contentType,
       });
-      if (response.data?.saved === false) onRemove(item.id);
+      if (response.data?.saved === false) {
+        setFocusOpen(false);
+        onRemove(item.id);
+      }
     } catch {
       toast.error("Could not remove this saved item.");
     }
   };
-  const toggleLike = async (currentPacket) => {
-    const action = currentPacket?.payload?.actions?.find((entry) => entry?.key === "like");
-    if (!action?.endpoint) return;
-    const response = await axios.post(action.endpoint);
-    setPacket((current) => ({
-      ...current,
-      payload: {
-        ...current.payload,
-        stats: { ...current.payload?.stats, likeCount: Number(response.data?.likeCount ?? current.payload?.stats?.likeCount ?? 0) },
-        actions: (current.payload?.actions || []).map((entry) => entry.key === "like" ? { ...entry, active: response.data?.liked === true } : entry),
-      },
-    }));
-  };
   const share = () => {
+    if (onRequireAuth?.() === true) return;
     const contentId = String(packet?.content?.contentId || item.contentId || "");
     const isVerseContent = !!(packet?.verse?.verseKey || item.sourceVerseKey);
     onShareTarget({
@@ -591,21 +649,60 @@ function SavedLibraryItem({ item, onRemove, onShareTarget }) {
       id: contentId,
       title: item.titleSnapshot || "Saved from Rora",
       description: packet?.payload?.text || item.titleSnapshot || "Saved Verse content",
-      thumbnailUrl: mediaPreview(item.mediaSnapshot)?.url || "",
-      internalShare: { contentId, contentType: packet?.content?.contentType || item.contentType, contentPreview: item.titleSnapshot || null, navTarget: item.navTarget || packet.nav || null },
+      thumbnailUrl: firstMedia?.url || "",
+      internalShare: {
+        contentId,
+        contentType: packet?.content?.contentType || item.contentType,
+        contentPreview: item.titleSnapshot || null,
+        enterVerseUrl: packet?.enterVerseUrl || null,
+        navTarget: item.navTarget || packet.nav || null,
+      },
     });
   };
+
   return (
     <div className="main-profile-saved-native-card">
-      <Renderer
-        packet={packet}
-        meta={{ displayName: packet?.verse?.verseName || item.sourceVerseKey || "Verse", accentColor: packet?.verse?.accentColor }}
-        onToggleLike={toggleLike}
-        onSave={unsave}
-        onShare={share}
-        onEnterVerse={enter}
-        onOpenOverlay={enter}
-      />
+      <button
+        type="button"
+        className={`main-profile-saved-strip${firstMedia ? " has-media" : " is-text-only"}${recipeKey ? ` is-${recipeKey.replace(/[^a-z0-9_-]/g, "-")}` : ""}`}
+        onClick={() => setFocusOpen(true)}
+        aria-label={`Open saved content: ${title}`}
+      >
+        {firstMedia ? (
+          firstMedia.kind === "video"
+            ? <video src={firstMedia.url} muted playsInline preload="metadata" />
+            : <img src={firstMedia.url} alt="" loading="lazy" />
+        ) : null}
+        <span className="main-profile-saved-strip-shade" aria-hidden="true" />
+        <span className="main-profile-saved-strip-head">
+          {packet?.content?.authorPfp || item.authorPfp ? (
+            <img src={packet?.content?.authorPfp || item.authorPfp} alt="" />
+          ) : (
+            <span>{authorUsername.charAt(0).toUpperCase()}</span>
+          )}
+          <strong>@{authorUsername}</strong>
+          <small>{verseName}</small>
+          <time dateTime={item.savedAt || undefined}>{relativeTime(item.savedAt)}</time>
+        </span>
+        <span className="main-profile-saved-strip-copy">
+          <strong>{title}</strong>
+          {mediaItems.length > 1 ? <small>{mediaItems.length} media items</small> : null}
+        </span>
+      </button>
+      {focusOpen ? (
+        <SavedContentFocusOverlay
+          item={item}
+          packet={packet}
+          isOwner={isOwner}
+          viewer={viewer}
+          onClose={() => setFocusOpen(false)}
+          onPacketChange={setPacket}
+          onShare={share}
+          onUnsave={() => void unsave()}
+          onViewInsideVerse={enter}
+          onRequireAuth={onRequireAuth}
+        />
+      ) : null}
     </div>
   );
 }
@@ -637,6 +734,7 @@ export default function ProfileVerseLibrary({
   const verseTimeline = useMemo(() => {
     return buildProfileVerseTimeline(visibleVerses, timelineNow);
   }, [timelineNow, visibleVerses]);
+  const isOwner = Number(owner?.userId) === Number(viewer?.id);
   const openPreview = (verse, cardNode = null) => {
     const scrollContainer = cardNode?.closest?.(".main-profile-content-panel") || null;
     const cardBounds = cardNode?.getBoundingClientRect?.() || null;
@@ -706,7 +804,17 @@ export default function ProfileVerseLibrary({
         <div className="main-empty-state"><p>Saved content is private for this profile.</p></div>
       ) : visibleSavedItems.length > 0 ? (
         <div className="main-profile-saved-native-library">
-          {visibleSavedItems.map((item) => <SavedLibraryItem key={item.id || `${item.contentType}:${item.contentId}`} item={item} onRemove={removeSaved} onShareTarget={setShareTarget} />)}
+          {visibleSavedItems.map((item) => (
+            <SavedLibraryItem
+              key={item.id || `${item.contentType}:${item.contentId}`}
+              item={item}
+              isOwner={isOwner}
+              viewer={viewer}
+              onRequireAuth={onRequireAuth}
+              onRemove={removeSaved}
+              onShareTarget={setShareTarget}
+            />
+          ))}
         </div>
       ) : <div className="main-empty-state"><p>No saved Verse content.</p></div>}
 

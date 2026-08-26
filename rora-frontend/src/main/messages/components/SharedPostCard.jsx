@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight, Heart, MessageCircle, Share2 } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, GalleryHorizontal, Heart, MessageCircle } from "lucide-react";
 import { normalizeMedia } from "../lib/messageNormalize.js";
 import { formatShortDate, getVerseMeta } from "../../utils/verseVisuals.js";
 
@@ -31,6 +31,11 @@ export default function SharedPostCard({ sharedContent, messageBody, createdAt, 
     if (!item?.url) return false;
     if (type.startsWith("video") || kind === "video" || type.startsWith("audio") || kind === "audio") return false;
     return type.startsWith("image") || type === "image" || kind === "image" || !type || type === "file" || /\.(png|jpe?g|webp|gif|bmp|svg)(\?|$)/.test(url);
+  });
+  const videos = media.filter((item) => {
+    const type = String(item?.type || item?.kind || "").toLowerCase();
+    const url = String(item?.url || "");
+    return !!item?.url && (type.startsWith("video") || type === "video" || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(url));
   });
   const isSlideshow = images.length > 1;
   const [slideIndex, setSlideIndex] = useState(0);
@@ -132,7 +137,17 @@ export default function SharedPostCard({ sharedContent, messageBody, createdAt, 
   const verseType = sharedContent?.verseType || null;
   const verseFontClass = verseType ? resolveVerseFontClass(verseType) : "";
   const verseDisplayName = verseType ? resolveVerseDisplayName(verseType) : null;
+  const recipeKey = String(sharedContent?.recipeKey || sharedContent?.navTarget?.params?.recipeKey || "").trim().toLowerCase();
+  const recipeContent = sharedContent?.recipeContent && typeof sharedContent.recipeContent === "object"
+    ? sharedContent.recipeContent
+    : {};
+  const nativeTitle = String(recipeContent?.title || recipeContent?.name || "").trim();
+  const nativeDetail = recipeKey === "showcase_wall"
+    ? [recipeContent?.medium, recipeContent?.year, recipeContent?.series].filter(Boolean).join(" · ")
+    : String(recipeContent?.topic || recipeContent?.sourceLabel || "").trim();
   const captionText = String(
+    recipeContent?.excerpt ||
+    recipeContent?.statement ||
     sharedContent?.text ||
     sharedContent?.caption ||
     sharedContent?.media?.caption ||
@@ -147,6 +162,18 @@ export default function SharedPostCard({ sharedContent, messageBody, createdAt, 
       {verseDisplayName ? (
         <div className={`shared-post-card-verse ${verseFontClass}`}>
           <span>{verseDisplayName}</span>
+        </div>
+      ) : null}
+
+      {nativeTitle ? (
+        <div className={`shared-post-card-native-head is-${recipeKey || "content"}`}>
+          <span aria-hidden="true">
+            {recipeKey === "reader" ? <BookOpen size={15} /> : <GalleryHorizontal size={15} />}
+          </span>
+          <div>
+            <strong>{nativeTitle}</strong>
+            {nativeDetail ? <small>{nativeDetail}</small> : null}
+          </div>
         </div>
       ) : null}
 
@@ -189,6 +216,12 @@ export default function SharedPostCard({ sharedContent, messageBody, createdAt, 
               </div>
             </>
           ) : null}
+        </div>
+      ) : null}
+
+      {images.length === 0 && videos.length > 0 ? (
+        <div className="shared-post-card-media" onClick={(event) => event.stopPropagation()}>
+          <video className="shared-post-card-img" src={videos[0].url} controls preload="metadata" />
         </div>
       ) : null}
 

@@ -111,6 +111,14 @@ export const leaveTrace = guard(async ({ req, res, vid, uid }) => {
   return send(res, await trace.leaveTrace({ verseId: vid, userId: uid, kind, note, surfaceRef: surfaceRef || surface_ref || null }));
 }, "leaveTrace");
 
+export const editTrace = guard(async ({ req, res, vid, uid }) => {
+  return send(res, await trace.editOwnTrace({ verseId: vid, userId: uid, traceId: req.params.traceId, note: req.body?.note }));
+}, "editTrace");
+
+export const deleteTrace = guard(async ({ req, res, vid, uid }) => {
+  return send(res, await trace.deleteOwnTrace({ verseId: vid, userId: uid, traceId: req.params.traceId }));
+}, "deleteTrace");
+
 export const featureTrace = guard(async ({ req, res, vid, uid }) => {
   return send(res, await trace.featureTrace({ verseId: vid, userId: uid, traceId: req.params.traceId }));
 }, "featureTrace");
@@ -137,6 +145,15 @@ export const createDrop = guard(async ({ req, res, vid, uid }) => {
   const { kind, body, url } = req.body || {};
   return send(res, await hearthGA.createDrop({ verseId: vid, userId: uid, kind, body, url }));
 }, "createDrop");
+
+export const editDrop = guard(async ({ req, res, vid, uid }) => {
+  const { kind, body, url } = req.body || {};
+  return send(res, await hearthGA.editOwnDrop({ verseId: vid, userId: uid, dropId: req.params.dropId, kind, body, url }));
+}, "editDrop");
+
+export const deleteDrop = guard(async ({ req, res, vid, uid }) => {
+  return send(res, await hearthGA.deleteOwnDrop({ verseId: vid, userId: uid, dropId: req.params.dropId }));
+}, "deleteDrop");
 
 export const acceptSuggestedDrop = guard(async ({ req, res, vid, uid }) => {
   const { kind, body, url } = req.body || {};

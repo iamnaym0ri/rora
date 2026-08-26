@@ -9,6 +9,30 @@
  */
 
 import { supabase } from "../shared/db.js";
+import {
+  getEffectiveProfileVisibility,
+  toProfileVisibilityField,
+} from "../roraArch/contracts/profileVisibility.js";
+
+/**
+ * Overlay the effective profile visibility onto a profile row.
+ *
+ * The share gates (`isProfileShareable`, `isTrackerShareable`) read
+ * `profile.privacy_settings.profileVisibility`. That key is a legacy fallback
+ * present on no live profile row — the authority is `rora_main_settings`. Both
+ * gates therefore saw `undefined`, defaulted to "public", and shared profiles
+ * whose owners had chosen otherwise in Settings. Resolving here keeps both
+ * gates pure.
+ */
+async function withShareVisibility(userId, profile) {
+  if (!userId) return profile || null;
+  const legacy = profile?.privacy_settings || {};
+  const visibility = await getEffectiveProfileVisibility(userId, legacy);
+  return {
+    ...(profile || {}),
+    privacy_settings: { ...legacy, ...toProfileVisibilityField(visibility) },
+  };
+}
 
 // ──────────────────────────────────────────────────────────────────────
 // Posts (rora_posts) — both Main posts and Verse aesthetic posts
@@ -207,7 +231,7 @@ export async function getProfileForShare(idOrUsername) {
     .maybeSingle();
   if (profErr) throw profErr;
 
-  return { user, profile: profile || null };
+  return { user, profile: await withShareVisibility(user?.id, profile) };
 }
 
 /**
@@ -428,7 +452,13 @@ export async function getTrackerForShare(subaccountId) {
     }
   }
 
-  return { subAcc, user, profile, verseRouting, snapshot };
+  return {
+    subAcc,
+    user,
+    profile: await withShareVisibility(subAcc?.user_id, profile),
+    verseRouting,
+    snapshot,
+  };
 }
 
 // ──────────────────────────────────────────────────────────────────────

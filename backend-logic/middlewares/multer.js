@@ -180,7 +180,7 @@ export const uploadResource = multer({
   },
 });
 
-// Describe-first Verse creation accepts two optional presentation images in a
+// Describe-first Verse creation accepts three optional presentation images in a
 // single multipart request. The route still hands the bytes to Resource Core;
 // this parser only applies the same public-image MIME and size boundary before
 // any generation work begins.
@@ -188,9 +188,9 @@ export const uploadVerseGeneration = multer({
   storage,
   limits: {
     fileSize: 12 * 1024 * 1024,
-    files: 2,
-    fields: 16,
-    parts: 18,
+    files: 3,
+    fields: 18,
+    parts: 22,
     fieldNestingDepth: 0,
   },
   fileFilter: (req, file, cb) => {

@@ -19,6 +19,7 @@
 //   GET    /verses/dm/messages
 //   POST   /verses/dm/thread
 //   POST   /verses/dm/message     (json + multipart)
+//   PATCH/DELETE /verses/dm/messages/:messageId
 //   POST   /verses/dm/read
 //   POST   /verses/dm/group/leave
 //   POST   /verses/dm/thread/delete
@@ -26,9 +27,11 @@
 //   POST   /verses/dm/group/members/remove
 //   GET    /verses/chat/messages
 //   POST   /verses/chat/send       (json + multipart)
+//   PATCH/DELETE /verses/chat/messages/:messageId
 //   POST   /verses/chat/presence/heartbeat
 //
-// No new backend, API, recipe, or payload contracts are introduced.
+// The shared sender-owned message mutation contract is also consumed here so
+// this phone-native renderer keeps parity with the recipe-shared ChatBlock.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -43,6 +46,7 @@ import {
   MessageCircle,
   MoreHorizontal,
   Paperclip,
+  Pencil,
   Reply,
   Send,
   Sparkles,
@@ -307,6 +311,7 @@ function normalizeMessage(row) {
     pfp: pd.pfp || null,
     content: m.content || "",
     createdAt: m.createdAt || m.created_at || null,
+    editedAt: m.editedAt || m.edited_at || null,
     attachments,
     replyToId: replyToId != null ? String(replyToId) : null,
   };
@@ -854,6 +859,11 @@ function AestheticPhoneChatDetail({
   const [newMessageCount, setNewMessageCount] = useState(0);
   // Full-screen image lightbox: { url, alt } or null.
   const [lightbox, setLightbox] = useState(null);
+  const [editingMessageId, setEditingMessageId] = useState(null);
+  const [editDraft, setEditDraft] = useState("");
+  const [deleteMessageId, setDeleteMessageId] = useState(null);
+  const [messageMutationId, setMessageMutationId] = useState(null);
+  const [messageMutationError, setMessageMutationError] = useState("");
 
   // Stable identifiers used in fetch params + dependency arrays.
   const roomId = Number.isFinite(Number(room?.id)) ? Number(room.id) : null;
@@ -957,6 +967,11 @@ function AestheticPhoneChatDetail({
     setLoading(true);
     setLoadError("");
     setPollFailures(0);
+    setEditingMessageId(null);
+    setEditDraft("");
+    setDeleteMessageId(null);
+    setMessageMutationId(null);
+    setMessageMutationError("");
     // Reset scroll bookkeeping so the new thread jumps to its latest message.
     atBottomRef.current = true;
     seenIdsRef.current = new Set();
@@ -1199,6 +1214,63 @@ function AestheticPhoneChatDetail({
   }, [selfSubAccId]);
 
   const clearReply = useCallback(() => setReplyTarget(null), []);
+
+  const messageMutationTarget = useCallback(() => (
+    kind === "dm"
+      ? { verseType, verseId, threadId }
+      : {
+          verseType,
+          verseId,
+          channelKey,
+          room_id: Number.isFinite(roomId) ? roomId : undefined,
+        }
+  ), [channelKey, kind, roomId, threadId, verseId, verseType]);
+
+  const saveMessageEdit = useCallback(async (messageId) => {
+    const content = editDraft.trim();
+    if (!messageId || !content || messageMutationId) return;
+    setMessageMutationId(String(messageId));
+    setMessageMutationError("");
+    try {
+      const path = kind === "dm" ? "/verses/dm/messages" : "/verses/chat/messages";
+      const response = await axios.patch(`${path}/${encodeURIComponent(String(messageId))}`, {
+        ...messageMutationTarget(),
+        content,
+      });
+      const editedAt = response.data?.message?.edited_at || response.data?.message?.editedAt || new Date().toISOString();
+      setMessages((current) => current.map((message) => String(message.id) === String(messageId)
+        ? { ...message, content, editedAt }
+        : message));
+      setEditingMessageId(null);
+      setEditDraft("");
+      await loadMessages();
+    } catch (error) {
+      setMessageMutationError(error?.response?.data?.error || "Could not edit this message.");
+    } finally {
+      setMessageMutationId(null);
+    }
+  }, [editDraft, kind, loadMessages, messageMutationId, messageMutationTarget]);
+
+  const removeMessage = useCallback(async (messageId) => {
+    if (!messageId || messageMutationId) return;
+    setMessageMutationId(String(messageId));
+    setMessageMutationError("");
+    try {
+      const path = kind === "dm" ? "/verses/dm/messages" : "/verses/chat/messages";
+      await axios.delete(`${path}/${encodeURIComponent(String(messageId))}`, {
+        data: messageMutationTarget(),
+      });
+      setMessages((current) => current.filter((message) => String(message.id) !== String(messageId)));
+      setReplyTarget((current) => String(current?.id || "") === String(messageId) ? null : current);
+      setDeleteMessageId(null);
+      setEditingMessageId(null);
+      await loadMessages();
+    } catch (error) {
+      setMessageMutationError(error?.response?.data?.error || "Could not delete this message.");
+    } finally {
+      setMessageMutationId(null);
+    }
+  }, [kind, loadMessages, messageMutationId, messageMutationTarget]);
 
   const handleSend = useCallback(async () => {
     const content = draft.trim();
@@ -1582,6 +1654,33 @@ function AestheticPhoneChatDetail({
                           <span>Reply</span>
                         </button>
                       ) : null}
+                      {isSelf && !m.pending && String(editingMessageId || "") !== String(m.id)
+                        && String(deleteMessageId || "") !== String(m.id) ? (
+                        <span className="av-phone-chat-msg__ownActions">
+                          {m.content && m.content !== "[attachment]" && !m.attachments?.length ? (
+                            <button type="button" onClick={() => {
+                              setMessageMutationError("");
+                              setDeleteMessageId(null);
+                              setEditingMessageId(String(m.id));
+                              setEditDraft(String(m.content || ""));
+                            }}><Pencil size={12} aria-hidden="true" /> Edit</button>
+                          ) : null}
+                          <button type="button" className="is-danger" onClick={() => {
+                            setMessageMutationError("");
+                            setEditingMessageId(null);
+                            setDeleteMessageId(String(m.id));
+                          }}><Trash2 size={12} aria-hidden="true" /> Delete</button>
+                        </span>
+                      ) : null}
+                      {String(deleteMessageId || "") === String(m.id) ? (
+                        <span className="av-phone-chat-msg__deleteConfirm">
+                          <span>Delete?</span>
+                          <button type="button" onClick={() => setDeleteMessageId(null)}>Cancel</button>
+                          <button type="button" className="is-danger" disabled={String(messageMutationId || "") === String(m.id)} onClick={() => void removeMessage(m.id)}>
+                            {String(messageMutationId || "") === String(m.id) ? "Deleting…" : "Delete"}
+                          </button>
+                        </span>
+                      ) : null}
                     </div>
                     {m.replyToId ? (
                       <button
@@ -1638,9 +1737,34 @@ function AestheticPhoneChatDetail({
                         )}
                       </div>
                     ) : null}
-                    {m.content ? (
-                      <p className="av-phone-chat-msg__text">{m.content}</p>
+                    {String(editingMessageId || "") === String(m.id) ? (
+                      <div className="av-phone-chat-msg__edit">
+                        <input
+                          value={editDraft}
+                          maxLength={kind === "dm" ? 5000 : 2000}
+                          autoFocus
+                          disabled={String(messageMutationId || "") === String(m.id)}
+                          onChange={(event) => setEditDraft(event.target.value)}
+                          onKeyDown={(event) => {
+                            if (event.key === "Escape") { setEditingMessageId(null); setEditDraft(""); }
+                            if (event.key === "Enter") { event.preventDefault(); void saveMessageEdit(m.id); }
+                          }}
+                        />
+                        <button type="button" onClick={() => { setEditingMessageId(null); setEditDraft(""); }}>Cancel</button>
+                        <button type="button" disabled={!editDraft.trim()} onClick={() => void saveMessageEdit(m.id)}>
+                          {String(messageMutationId || "") === String(m.id) ? "Saving…" : "Save"}
+                        </button>
+                      </div>
+                    ) : m.content ? (
+                      <p className="av-phone-chat-msg__text">
+                        {m.content}{m.editedAt ? <span className="av-phone-chat-msg__edited"> (edited)</span> : null}
+                      </p>
                     ) : null}
+                    {messageMutationError && (
+                      String(editingMessageId || "") === String(m.id)
+                      || String(deleteMessageId || "") === String(m.id)
+                      || String(messageMutationId || "") === String(m.id)
+                    ) ? <p className="av-phone-chat-msg__mutationError" role="alert">{messageMutationError}</p> : null}
                   </div>
                 </article>
               );

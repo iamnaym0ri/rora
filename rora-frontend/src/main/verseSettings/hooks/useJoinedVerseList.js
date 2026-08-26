@@ -217,7 +217,14 @@ export default function useJoinedVerseList() {
     const key = normalizeVerseKey(row?.verseKey || row?.verseType || verseRef);
     if (!key) return false;
 
-    setLeavingKey(key);
+    // Key the busy state on the INSTANCE. Keying it on the versetype put all 37
+    // of a user's `aesthetic_club` rows into the leaving state at once, because
+    // every self-verse of an archetype shares one key. The request below was
+    // already instance-correct; only the spinner lied.
+    const busyKey = Number(row?.verseId || row?.verse_id) > 0
+      ? `id:${Number(row?.verseId || row?.verse_id)}`
+      : key;
+    setLeavingKey(busyKey);
     try {
       await axios.post("/rora/main/verses/leave", {
         verseKey: key,

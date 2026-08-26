@@ -260,6 +260,8 @@ export function subscribeToThreadInserts({
   threadId,
   enabled,
   onInsert,
+  onUpdate,
+  onDelete,
   onStatus,
   onDebug,
 }) {
@@ -348,16 +350,19 @@ export function subscribeToThreadInserts({
       .on(
         "postgres_changes",
         {
-          event: "INSERT",
+          event: "*",
           schema: "public",
           table,
           filter: `thread_id=eq.${threadId}`,
         },
         (payload) => {
-          emitDebug("insert", {
-            messageId: payload?.new?.id || payload?.new?.message_id || null,
+          const eventType = String(payload?.eventType || "INSERT").toUpperCase();
+          emitDebug(eventType.toLowerCase(), {
+            messageId: payload?.new?.id || payload?.new?.message_id || payload?.old?.id || payload?.old?.message_id || null,
           });
-          if (typeof onInsert === "function") onInsert(payload);
+          if (eventType === "UPDATE" && typeof onUpdate === "function") onUpdate(payload);
+          else if (eventType === "DELETE" && typeof onDelete === "function") onDelete(payload);
+          else if (eventType === "INSERT" && typeof onInsert === "function") onInsert(payload);
         }
       )
       .subscribe((status) => {

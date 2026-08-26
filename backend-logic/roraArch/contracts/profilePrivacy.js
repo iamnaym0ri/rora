@@ -22,6 +22,13 @@ export const VISIBILITY = {
 // These match the DB default in user_profiles.privacy_settings
 
 export const DEFAULT_PRIVACY = {
+  // The legacy fallback for profile visibility. The AUTHORITY is
+  // `rora_main_settings.settings.privacy.profileVisibility` — see
+  // `contracts/profileVisibility.js`. This key was previously absent from this
+  // object while six enforcement paths read it, so every one of them saw
+  // `undefined` and fell back to its own hardcoded default. Seeded here so a
+  // fresh row is at least self-consistent; never read it directly.
+  profileVisibility: VISIBILITY.PUBLIC,
   saved_content_visibility: VISIBILITY.FRIENDS,
   friends_activity_visibility: VISIBILITY.SELF,
   friends_activity_allowed_user_ids: [],

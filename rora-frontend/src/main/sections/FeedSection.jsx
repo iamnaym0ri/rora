@@ -150,15 +150,16 @@ function normalizeMediaItem(raw, index = 0) {
 function normalizeCommentRow(row) {
   const rawId = row?.id ?? row?.commentId ?? `comment-${Math.random().toString(16).slice(2)}`;
   const parentRaw = row?.parentCommentId ?? row?.parent_comment_id ?? row?.parentId ?? null;
-  const userId = Number(row?.userId ?? row?.user_id ?? 0);
+  const userId = Number(row?.userId ?? row?.user_id ?? row?.user?.userId ?? 0);
   return {
     id: String(rawId),
     text: String(row?.text || "").trim(),
     createdAt: row?.createdAt || row?.created_at || new Date().toISOString(),
+    editedAt: row?.editedAt || row?.edited_at || null,
     parentCommentId: parentRaw == null || parentRaw === "" ? null : String(parentRaw),
     userId: Number.isFinite(userId) ? userId : null,
-    username: String(row?.username || "user").replace(/^@/, ""),
-    pfp: String(row?.pfp || row?.profilePicture || ""),
+    username: String(row?.username || row?.user?.username || "user").replace(/^@/, ""),
+    pfp: String(row?.pfp || row?.profilePicture || row?.user?.pfp || ""),
   };
 }
 
@@ -434,6 +435,7 @@ function JoinedVerseMediaTile({
   onEnterVerse,
   onOpenOverlay,
   onLikeChanged,
+  viewerUserId,
   mobileMode = false,
 }) {
   const likeAction = getPacketAction(packet, "like");
@@ -464,6 +466,10 @@ function JoinedVerseMediaTile({
   const [draftText, setDraftText] = useState("");
   const [postingComment, setPostingComment] = useState(false);
   const [replyTarget, setReplyTarget] = useState(null);
+  const [editingCommentId, setEditingCommentId] = useState(null);
+  const [commentEditDraft, setCommentEditDraft] = useState("");
+  const [confirmDeleteCommentId, setConfirmDeleteCommentId] = useState(null);
+  const [mutatingCommentId, setMutatingCommentId] = useState(null);
 
   // Swipe-down-to-close for the phone comments sheet. Drag is captured on the
   // handle + header only (never the scrollable list), mirroring MobileBottomSheet.
@@ -516,6 +522,10 @@ function JoinedVerseMediaTile({
     setDraftText("");
     setPostingComment(false);
     setReplyTarget(null);
+    setEditingCommentId(null);
+    setCommentEditDraft("");
+    setConfirmDeleteCommentId(null);
+    setMutatingCommentId(null);
     setCarouselIndex(0);
     setCarouselBaselineHeight(null);
     const viewport = carouselViewportRef.current;
@@ -647,6 +657,43 @@ function JoinedVerseMediaTile({
     event.preventDefault();
     onSubmitComment();
   }, [onSubmitComment]);
+
+  const saveCommentEdit = useCallback(async (comment) => {
+    const text = String(commentEditDraft || "").trim();
+    if (!comment?.id || !commentGetEndpoint || !text) return;
+    setMutatingCommentId(String(comment.id));
+    try {
+      const res = await axios.patch(`${commentGetEndpoint}/${comment.id}`, { text });
+      const updated = normalizeCommentRow(res.data?.interaction || { ...comment, text, editedAt: new Date().toISOString() });
+      setCommentsRows((prev) => prev.map((row) => String(row.id) === String(comment.id) ? { ...row, ...updated } : row));
+      setEditingCommentId(null);
+      setCommentEditDraft("");
+    } catch (error) {
+      toast.error(error?.response?.data?.error || "Could not edit this comment.");
+    } finally {
+      setMutatingCommentId(null);
+    }
+  }, [commentEditDraft, commentGetEndpoint]);
+
+  const deleteComment = useCallback(async (comment) => {
+    if (!comment?.id || !commentGetEndpoint) return;
+    setMutatingCommentId(String(comment.id));
+    try {
+      await axios.delete(`${commentGetEndpoint}/${comment.id}`);
+      setCommentsRows((prev) => prev.filter((row) => (
+        String(row.id) !== String(comment.id) && String(row.parentCommentId || "") !== String(comment.id)
+      )));
+      if (!comment.parentCommentId) setCommentCount((prev) => Math.max(0, prev - 1));
+      if (String(replyTarget?.id || "") === String(comment.id)) setReplyTarget(null);
+      setConfirmDeleteCommentId(null);
+      setEditingCommentId(null);
+      setCommentEditDraft("");
+    } catch (error) {
+      toast.error(error?.response?.data?.error || "Could not delete this comment.");
+    } finally {
+      setMutatingCommentId(null);
+    }
+  }, [commentGetEndpoint, replyTarget?.id]);
 
   const scrollCarouselTo = useCallback((nextIndex, behavior = "smooth") => {
     if (mediaItems.length <= 1) return;
@@ -964,19 +1011,30 @@ function JoinedVerseMediaTile({
                       {renderCommentAvatar(comment)}
                       <div>
                         {renderCommentAuthor(comment)}
-                        <small>{formatShortDate(comment.createdAt)}</small>
+                        <small>{formatShortDate(comment.createdAt)}{comment.editedAt ? " · edited" : ""}</small>
                       </div>
                     </div>
-                    <p className="main-media-comment-text">
-                      <MentionRichText text={comment.text} mentionClassName="main-mention-inline-btn" onMentionClick={onMentionClick} />
-                    </p>
-                    <button
-                      type="button"
-                      className="main-media-comment-reply"
-                      onClick={() => setReplyTarget({ id: comment.id, username: comment.username })}
-                    >
-                      Reply
-                    </button>
+                    {String(editingCommentId || "") === String(comment.id) ? (
+                      <form className="main-media-comment-edit" onSubmit={(event) => { event.preventDefault(); void saveCommentEdit(comment); }}>
+                        <textarea value={commentEditDraft} onChange={(event) => setCommentEditDraft(event.target.value)} maxLength={2000} autoFocus />
+                        <div><button type="submit" disabled={!commentEditDraft.trim() || String(mutatingCommentId || "") === String(comment.id)}>Save</button><button type="button" onClick={() => setEditingCommentId(null)}>Cancel</button></div>
+                      </form>
+                    ) : (
+                      <p className="main-media-comment-text">
+                        <MentionRichText text={comment.text} mentionClassName="main-mention-inline-btn" onMentionClick={onMentionClick} />
+                      </p>
+                    )}
+                    <div className="main-media-comment-actions">
+                      <button type="button" className="main-media-comment-reply" onClick={() => setReplyTarget({ id: comment.id, username: comment.username })}>Reply</button>
+                      {Number(comment.userId) === Number(viewerUserId) && String(editingCommentId || "") !== String(comment.id) ? (
+                        <button type="button" onClick={() => { setConfirmDeleteCommentId(null); setEditingCommentId(String(comment.id)); setCommentEditDraft(comment.text); }}>Edit</button>
+                      ) : null}
+                      {Number(comment.userId) === Number(viewerUserId) ? (
+                        String(confirmDeleteCommentId || "") === String(comment.id) ? (
+                          <><button type="button" className="is-danger" onClick={() => void deleteComment(comment)} disabled={String(mutatingCommentId || "") === String(comment.id)}>Confirm delete</button><button type="button" onClick={() => setConfirmDeleteCommentId(null)}>Cancel</button></>
+                        ) : <button type="button" className="is-danger" onClick={() => { setEditingCommentId(null); setConfirmDeleteCommentId(String(comment.id)); }}>Delete</button>
+                      ) : null}
+                    </div>
 
                     {replies.length > 0 ? (
                       <div className="main-media-comment-replies">
@@ -986,12 +1044,27 @@ function JoinedVerseMediaTile({
                               {renderCommentAvatar(reply)}
                               <div>
                                 {renderCommentAuthor(reply)}
-                                <small>{formatShortDate(reply.createdAt)}</small>
+                                <small>{formatShortDate(reply.createdAt)}{reply.editedAt ? " · edited" : ""}</small>
                               </div>
                             </div>
-                            <p className="main-media-comment-text">
-                              <MentionRichText text={reply.text} mentionClassName="main-mention-inline-btn" onMentionClick={onMentionClick} />
-                            </p>
+                            {String(editingCommentId || "") === String(reply.id) ? (
+                              <form className="main-media-comment-edit" onSubmit={(event) => { event.preventDefault(); void saveCommentEdit(reply); }}>
+                                <textarea value={commentEditDraft} onChange={(event) => setCommentEditDraft(event.target.value)} maxLength={2000} autoFocus />
+                                <div><button type="submit" disabled={!commentEditDraft.trim() || String(mutatingCommentId || "") === String(reply.id)}>Save</button><button type="button" onClick={() => setEditingCommentId(null)}>Cancel</button></div>
+                              </form>
+                            ) : (
+                              <p className="main-media-comment-text">
+                                <MentionRichText text={reply.text} mentionClassName="main-mention-inline-btn" onMentionClick={onMentionClick} />
+                              </p>
+                            )}
+                            {Number(reply.userId) === Number(viewerUserId) ? (
+                              <div className="main-media-comment-actions">
+                                {String(editingCommentId || "") !== String(reply.id) ? <button type="button" onClick={() => { setConfirmDeleteCommentId(null); setEditingCommentId(String(reply.id)); setCommentEditDraft(reply.text); }}>Edit</button> : null}
+                                {String(confirmDeleteCommentId || "") === String(reply.id) ? (
+                                  <><button type="button" className="is-danger" onClick={() => void deleteComment(reply)} disabled={String(mutatingCommentId || "") === String(reply.id)}>Confirm delete</button><button type="button" onClick={() => setConfirmDeleteCommentId(null)}>Cancel</button></>
+                                ) : <button type="button" className="is-danger" onClick={() => { setEditingCommentId(null); setConfirmDeleteCommentId(String(reply.id)); }}>Delete</button>}
+                              </div>
+                            ) : null}
                           </div>
                         ))}
                       </div>
@@ -1565,6 +1638,7 @@ export default function FeedSection({ versePriorityContext = null }) {
         contentId,
         contentType,
         contentPreview: text.slice(0, 100) || null,
+        enterVerseUrl: packet?.enterVerseUrl || null,
         navTarget: packet?.nav || null,
       },
       onInternalShareSuccess: () => {
@@ -1911,6 +1985,7 @@ export default function FeedSection({ versePriorityContext = null }) {
           onEnterVerse={enterVerseFromPacket}
           onOpenOverlay={openPostOverlay}
           onOpenAuthorProfile={(userId) => openProfileForUser(userId)}
+          viewerUserId={user?.id}
           mobileMode={isPhoneFeedLayout}
         />
       );

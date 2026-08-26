@@ -1548,3 +1548,33 @@ p {
   color: rgba(180, 195, 230, 0.9);
   text-decoration: underline;
 }
+
+/* ─── Password recovery + login affordance (2026-08-26) ───────────────
+   Rora had no password recovery at all, so a forgotten password was a
+   permanent lockout. These carry the link on the login form and the
+   two-step reset page, reusing the existing auth-entry vocabulary. */
+
+.auth-entry-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.auth-entry-link,
+.auth-entry-link:visited {
+  color: rgba(255, 255, 255, .78);
+  font-size: .73rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.auth-entry-link:hover {
+  color: #fff;
+}
+
+.auth-entry-link:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, .6);
+  outline-offset: 2px;
+  border-radius: 3px;
+}

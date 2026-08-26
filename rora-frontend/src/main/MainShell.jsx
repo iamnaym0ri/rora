@@ -111,6 +111,21 @@ function parseTextId(...values) {
   return "";
 }
 
+function parseSafeInboxVersePath(...values) {
+  for (const value of values) {
+    const candidate = String(value || "").trim();
+    if (!candidate.startsWith("/verse/") || candidate.startsWith("//")) continue;
+    try {
+      const parsed = new URL(candidate, "https://rora.local");
+      if (parsed.origin !== "https://rora.local" || !parsed.pathname.startsWith("/verse/")) continue;
+      return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    } catch {
+      // Ignore malformed or external navigation hints.
+    }
+  }
+  return "";
+}
+
 function normalizeVerseKey(value) {
   const key = String(value || "").trim().toLowerCase();
   return key === "aesthetic" ? "aesthetics" : key;
@@ -180,6 +195,7 @@ function MainShellInner({ customStageContent = null }) {
     setVerseBrowseSearch,
     toggleVerseBrowseMode,
     pushInboxFocusIntent,
+    openVerseHubFor,
   } = useMain();
   const routeProfileUsername = useMemo(() => {
     const match = String(location.pathname || "").match(/^\/profile\/([^/?#]+)/i);
@@ -570,6 +586,7 @@ function MainShellInner({ customStageContent = null }) {
     const route = String(navTarget?.route || "").trim().toLowerCase();
     const surface = String(focusTarget?.surface || "").trim().toLowerCase();
     const entityType = String(focusTarget?.entityType || "").trim().toLowerCase();
+    const targetType = String(event?.target_type || "").trim().toLowerCase();
 
     const rememberFocus = (payload = {}) => {
       pushInboxFocusIntent({
@@ -579,6 +596,23 @@ function MainShellInner({ customStageContent = null }) {
         ...payload,
       });
     };
+
+    // Shared Verse content carries the exact instance + surface + content
+    // coordinate. Prefer that server-verified path to any template-level
+    // reconstruction so Reader/Showcase Works and self-Verse instances land
+    // on the item that actually produced the notification.
+    const exactVerseContentPath = parseSafeInboxVersePath(
+      navTarget?.enterVerseUrl,
+      navTarget?.params?.enterVerseUrl,
+    );
+    if (exactVerseContentPath) {
+      rememberFocus({
+        surface: "verse_content",
+        verseId: navTarget?.params?.verseId || navTarget?.verseId || null,
+      });
+      navigate(exactVerseContentPath);
+      return true;
+    }
 
     if (surface === "messages" || route === "messages") {
       const threadId = parseTextId(
@@ -665,6 +699,19 @@ function MainShellInner({ customStageContent = null }) {
       }
     }
 
+    // Lifecycle/platform notices can intentionally omit a slug while retaining
+    // a stable Verse id. In that case the safe destination is the Verse Hub,
+    // focused on that exact instance—not an unrelated Feed fallback.
+    if (route === "verse") {
+      const verseId = parseNumericId(navTarget?.verseId, navTarget?.id, event?.target_id);
+      const verseKey = parseTextId(navTarget?.templateKey, navTarget?.verseKey);
+      const slug = parseTextId(navTarget?.slug, navTarget?.verseSlug);
+      if (verseId || verseKey || slug) {
+        openVerseHubFor({ verseId, verseKey, slug });
+        return true;
+      }
+    }
+
     if (route === "profile" || surface === "profile" || entityType === "user") {
       const userId = parseNumericId(navTarget?.userId, navTarget?.user_id, event?.target_id, event?.actor_id);
       if (userId) {
@@ -723,7 +770,6 @@ function MainShellInner({ customStageContent = null }) {
       return true;
     }
 
-    const targetType = String(event?.target_type || "").trim().toLowerCase();
     if (targetType === "user") {
       const userId = parseNumericId(event?.target_id, event?.actor_id);
       if (userId) {
@@ -755,9 +801,8 @@ function MainShellInner({ customStageContent = null }) {
       return true;
     }
 
-    navigate("/main/feed");
     return false;
-  }, [navigate, openOwnProfile, openProfileForUser, pushInboxFocusIntent, user?.id]);
+  }, [navigate, openOwnProfile, openProfileForUser, openVerseHubFor, pushInboxFocusIntent, user?.id]);
 
   const openInboxEvent = useCallback((event) => {
     if (!event) return;
@@ -766,8 +811,8 @@ function MainShellInner({ customStageContent = null }) {
       markInboxEventRead(event.id);
     }
 
-    navigateInboxTarget(event);
-    closeInbox();
+    const navigated = navigateInboxTarget(event);
+    if (navigated) closeInbox();
   }, [closeInbox, markInboxEventRead, navigateInboxTarget]);
 
   const markInboxItemRead = useCallback((event) => {
@@ -777,7 +822,7 @@ function MainShellInner({ customStageContent = null }) {
 
   const dismissInboxItem = useCallback((event) => {
     if (!event?.id) return;
-    dismissInboxEvent(event.id);
+    return dismissInboxEvent(event.id);
   }, [dismissInboxEvent]);
 
   const runInboxAction = useCallback(async (event, action) => {
@@ -1307,49 +1352,73 @@ function MainShellInner({ customStageContent = null }) {
   const versePriorityContext = useMemo(() => {
     const joinedRows = Array.isArray(verseSettingsState.joined) ? verseSettingsState.joined : [];
     const byVerse = {};
+    const byVerseId = {};
     for (const row of joinedRows) {
       const key = normalizeVerseKey(row?.verseType);
       if (!key) continue;
-      byVerse[key] = row;
+      // Keep the first template row for legacy callers, but never let sibling
+      // self-verses overwrite one another: their authority is the numeric id.
+      if (!byVerse[key]) byVerse[key] = row;
+      if (row?.verseId) byVerseId[String(row.verseId)] = row;
     }
 
+    const defaultRow = joinedRows.find((row) => row?.isDefault === true) || null;
     const defaultVerse = normalizeVerseKey(
       verseSettingsState.context?.defaultVerse
-      || joinedRows.find((row) => row.isDefault)?.verseType
+      || defaultRow?.verseType
     );
+    const contextDefaultId = Number(verseSettingsState.context?.defaultVerseId);
+    const defaultVerseId = Number.isFinite(contextDefaultId) && contextDefaultId > 0
+      ? contextDefaultId
+      : (Number(defaultRow?.verseId) || null);
     const pinnedVerses = (Array.isArray(verseSettingsState.context?.pinned)
       ? verseSettingsState.context.pinned
       : [])
       .map((value) => normalizeVerseKey(value))
       .filter(Boolean);
+    const pinnedVerseIds = Array.from(new Set(
+      (Array.isArray(verseSettingsState.context?.pinnedIds)
+        ? verseSettingsState.context.pinnedIds
+        : joinedRows.filter((row) => row?.isPinned).map((row) => row?.verseId))
+        .map((value) => Number(value))
+        .filter((value) => Number.isFinite(value) && value > 0)
+    ));
     const favouriteVerses = (Array.isArray(verseSettingsState.context?.favourites)
       ? verseSettingsState.context.favourites
       : joinedRows.filter((row) => row.isFavourite).map((row) => row.verseType))
       .map((value) => normalizeVerseKey(value))
       .filter(Boolean);
+    const favouriteVerseIds = Array.from(new Set(
+      (Array.isArray(verseSettingsState.context?.favouriteIds)
+        ? verseSettingsState.context.favouriteIds
+        : joinedRows.filter((row) => row?.isFavourite).map((row) => row?.verseId))
+        .map((value) => Number(value))
+        .filter((value) => Number.isFinite(value) && value > 0)
+    ));
 
     return {
       defaultVerse,
-      hasDefault: !!defaultVerse,
+      defaultVerseId,
+      hasDefault: !!defaultVerse || !!defaultVerseId,
       pinnedVerses,
+      pinnedVerseIds,
       favouriteVerses,
+      favouriteVerseIds,
       joinedVerses: joinedRows,
       byVerse,
+      byVerseId,
     };
   }, [verseSettingsState.context, verseSettingsState.joined]);
 
   const pinnedWorkbenchRows = useMemo(() => {
-    const rows = versePriorityContext.pinnedVerses
-      .map((verseKey) => versePriorityContext.byVerse[verseKey] || null)
-      .filter(Boolean);
+    const rows = versePriorityContext.joinedVerses.filter((row) => row?.isPinned === true);
 
-    const defaultKey = normalizeVerseKey(versePriorityContext.defaultVerse);
-    if (!defaultKey || rows.length < 2) return rows;
+    if (!versePriorityContext.hasDefault || rows.length < 2) return rows;
 
-    const defaultIndex = rows.findIndex((row) => normalizeVerseKey(row?.verseType) === defaultKey);
+    const defaultIndex = rows.findIndex((row) => row?.isDefault === true);
     if (defaultIndex <= 0) return rows;
     return [rows[defaultIndex], ...rows.filter((_, index) => index !== defaultIndex)];
-  }, [versePriorityContext.byVerse, versePriorityContext.defaultVerse, versePriorityContext.pinnedVerses]);
+  }, [versePriorityContext.hasDefault, versePriorityContext.joinedVerses]);
 
   const refreshVersePriorityContext = useCallback(async () => {
     await loadVerseSettings({ silent: true });
@@ -1773,7 +1842,7 @@ function MainShellInner({ customStageContent = null }) {
                         if (!key) return null;
                         return (
                           <button
-                            key={`tablet-pin-workbench-${key}`}
+                            key={`tablet-pin-workbench-${row?.verseId || key}`}
                             type="button"
                             className="main-pinned-workbench-chip main-top-quick-access-tablet-chip"
                             onClick={() => {
@@ -1786,7 +1855,7 @@ function MainShellInner({ customStageContent = null }) {
                             {comingSoon ? (
                               <span className="main-pinned-workbench-chip-tag">Coming soon</span>
                             ) : null}
-                            {key === versePriorityContext.defaultVerse ? (
+                            {row?.isDefault === true ? (
                               <span className="main-pinned-workbench-chip-tag">Default</span>
                             ) : null}
                           </button>
@@ -1827,7 +1896,7 @@ function MainShellInner({ customStageContent = null }) {
                       if (!key) return null;
                       return (
                         <button
-                          key={`pin-dropdown-${key}`}
+                          key={`pin-dropdown-${row?.verseId || key}`}
                           type="button"
                           className="main-top-quick-access-dropdown-row"
                           onClick={() => {
@@ -1840,7 +1909,7 @@ function MainShellInner({ customStageContent = null }) {
                           {comingSoon ? (
                             <span className="main-pinned-workbench-chip-tag">Coming soon</span>
                           ) : null}
-                          {key === versePriorityContext.defaultVerse ? (
+                          {row?.isDefault === true ? (
                             <span className="main-pinned-workbench-chip-tag">Default</span>
                           ) : null}
                         </button>
@@ -1865,7 +1934,7 @@ function MainShellInner({ customStageContent = null }) {
                     if (!key) return null;
                     return (
                       <button
-                        key={`pin-workbench-${key}`}
+                        key={`pin-workbench-${row?.verseId || key}`}
                         type="button"
                         className="main-pinned-workbench-chip"
                         onClick={() => {
@@ -1877,7 +1946,7 @@ function MainShellInner({ customStageContent = null }) {
                         {comingSoon ? (
                           <span className="main-pinned-workbench-chip-tag">Coming soon</span>
                         ) : null}
-                        {key === versePriorityContext.defaultVerse ? (
+                        {row?.isDefault === true ? (
                           <span className="main-pinned-workbench-chip-tag">Default</span>
                         ) : null}
                       </button>

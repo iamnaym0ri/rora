@@ -1284,15 +1284,52 @@ export async function deleteResource(ctxInput, resourceId, db = supabase) {
   const updated = await model.deleteResource({ resourceId, verseId: loaded.verseId }, db);
   if (!updated) return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
 
-  await emitResourceEvent({ event: RESOURCE_EVENTS.DELETED, verseId: loaded.verseId, context: loaded.context, resource: updated });
+  const links = await model.deleteResourceLinks({ resourceId, verseId: loaded.verseId }, db);
+  const hasStoredObject = Boolean(existing.storage_bucket && existing.storage_object_key);
+  const byteRemoval = hasStoredObject
+    ? await __deps.deleteResourceObject({
+        bucket: existing.storage_bucket,
+        objectKey: existing.storage_object_key,
+      })
+    : { ok: true, removed: 0 };
+  const cleanupComplete = byteRemoval?.ok === true;
+  let finalRow = updated;
+  if (cleanupComplete) {
+    finalRow = await model.updateResourceRow({
+      resourceId,
+      verseId: loaded.verseId,
+      patch: {
+        title: "[deleted]",
+        description: null,
+        url: null,
+        storage_bucket: null,
+        storage_object_key: null,
+        storage_public_url: null,
+        storage_access_mode: null,
+        mime_type: null,
+        size_bytes: null,
+        original_filename: null,
+        checksum: null,
+        metadata: { cleanupStatus: "complete" },
+      },
+    }, db) || updated;
+  } else {
+    finalRow = await model.updateResourceRow({
+      resourceId,
+      verseId: loaded.verseId,
+      patch: { metadata: { ...(updated.metadata || {}), cleanupStatus: "retry_required" } },
+    }, db) || updated;
+  }
+
+  await emitResourceEvent({ event: RESOURCE_EVENTS.DELETED, verseId: loaded.verseId, context: loaded.context, resource: finalRow });
   return {
     ok: true,
-    resource: shapeResource(updated, { context: loaded.context }),
+    resource: shapeResource(finalRow, { context: loaded.context }),
     removal: {
       state: "removed_from_library",
       resourceRow: "soft_deleted",
-      storedBytes: "retained",
-      placementLinks: "retained",
+      storedBytes: cleanupComplete ? "deleted" : "cleanup_retry_required",
+      placementLinks: links.ok ? "deleted" : "cleanup_retry_required",
       restoreAvailableHere: false,
     },
   };

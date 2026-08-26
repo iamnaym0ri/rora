@@ -1,5 +1,5 @@
 export const STORED_ONLY_POLICY = "hide";
-export const MAIN_SETTINGS_SCHEMA_VERSION = 2;
+export const MAIN_SETTINGS_SCHEMA_VERSION = 3;
 export const VERSE_KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const SECTION_DEFINITIONS = [
@@ -27,6 +27,18 @@ const SECTION_DEFINITIONS = [
         helpText: "Changing your email requires verification of the new address.",
       },
       {
+        key: "twoFactorEnabled",
+        label: "Two-Factor Authentication",
+        type: "boolean",
+        defaultValue: false,
+        // Present so the value survives normalizeSettings and can be read by
+        // the Sessions & Password card. `readOnly` keeps it OUT of every patch:
+        // the server marks it serviceOwned and would reject it, and turning off
+        // your own second factor must go through the password-checked flow.
+        companion: true,
+        readOnly: true,
+      },
+      {
         key: "name",
         label: "Display Name",
         type: "string",
@@ -40,7 +52,7 @@ const SECTION_DEFINITIONS = [
   {
     key: "privacy",
     label: "Privacy",
-    description: "Control how people can reach you and see your status.",
+    description: "Control how people can reach you, and what each part of your profile shows.",
     fields: [
       {
         key: "profileVisibility",
@@ -50,12 +62,12 @@ const SECTION_DEFINITIONS = [
         enum: ["public", "friends", "private"],
         control: "select",
         options: [
-          { value: "public", label: "Public" },
-          { value: "friends", label: "Friends" },
-          { value: "private", label: "Private" },
+          { value: "public", label: "Public — anyone" },
+          { value: "friends", label: "Friends — accepted friends" },
+          { value: "private", label: "Private — only you" },
         ],
         enforced: true,
-        description: "Control who can open your profile.",
+        description: "This is the first visibility gate for your profile and every Verse post on it.",
       },
       {
         key: "friendRequestPolicy",
@@ -71,6 +83,21 @@ const SECTION_DEFINITIONS = [
         ],
         enforced: true,
         description: "Choose who can send friend requests.",
+      },
+      {
+        key: "directMessagePolicy",
+        label: "Who Can Message You",
+        type: "string",
+        defaultValue: "everyone",
+        enum: ["everyone", "friends", "none"],
+        control: "select",
+        options: [
+          { value: "everyone", label: "Everyone" },
+          { value: "friends", label: "Friends" },
+          { value: "none", label: "Nobody" },
+        ],
+        enforced: true,
+        description: "Who can start a new conversation with you. People you already talk to are unaffected.",
       },
       {
         key: "showOnlineStatus",
@@ -137,16 +164,146 @@ const SECTION_DEFINITIONS = [
         enforced: true,
         description: "Only these people can see the Friends activity window when Specific people is selected.",
       },
+      {
+        key: "savedContentVisibility",
+        label: "Saved Content",
+        type: "string",
+        defaultValue: "friends",
+        enum: ["public", "friends", "self"],
+        control: "select",
+        options: [
+          { value: "public", label: "Everyone" },
+          { value: "friends", label: "Friends" },
+          { value: "self", label: "Only me" },
+        ],
+        enforced: true,
+        description: "Who can see what you've saved.",
+      },
+      {
+        key: "friendListVisibility",
+        label: "Friends List",
+        type: "string",
+        defaultValue: "friends",
+        enum: ["public", "friends", "self"],
+        control: "select",
+        options: [
+          { value: "public", label: "Everyone" },
+          { value: "friends", label: "Friends" },
+          { value: "self", label: "Only me" },
+        ],
+        enforced: true,
+        description: "Who can see who you're friends with.",
+      },
+      {
+        key: "connectorActivityVisibility",
+        label: "Connector Activity",
+        type: "string",
+        defaultValue: "self",
+        enum: ["public", "friends", "self"],
+        control: "select",
+        options: [
+          { value: "public", label: "Everyone" },
+          { value: "friends", label: "Friends" },
+          { value: "self", label: "Only me" },
+        ],
+        enforced: true,
+        description: "Who can see your connector activity.",
+      },
+      {
+        key: "joinedVerseCountVisibility",
+        label: "Joined Verse Count",
+        type: "string",
+        defaultValue: "public",
+        enum: ["public", "friends", "self"],
+        control: "select",
+        options: [
+          { value: "public", label: "Everyone" },
+          { value: "friends", label: "Friends" },
+          { value: "self", label: "Only me" },
+        ],
+        enforced: true,
+        description: "Who can see how many Verses you're in.",
+      },
+      {
+        key: "subaccountCountVisibility",
+        label: "Subaccount Count",
+        type: "string",
+        defaultValue: "public",
+        enum: ["public", "friends", "self"],
+        control: "select",
+        options: [
+          { value: "public", label: "Everyone" },
+          { value: "friends", label: "Friends" },
+          { value: "self", label: "Only me" },
+        ],
+        enforced: true,
+        description: "Who can see how many Verse identities you hold.",
+      },
+      {
+        key: "contentCountVisibility",
+        label: "Content Count",
+        type: "string",
+        defaultValue: "public",
+        enum: ["public", "friends", "self"],
+        control: "select",
+        options: [
+          { value: "public", label: "Everyone" },
+          { value: "friends", label: "Friends" },
+          { value: "self", label: "Only me" },
+        ],
+        enforced: true,
+        description: "Who can see how much you've posted.",
+      },
+      {
+        key: "bannerVisibility",
+        label: "Profile Banner",
+        type: "string",
+        defaultValue: "public",
+        enum: ["public", "friends", "self"],
+        control: "select",
+        options: [
+          { value: "public", label: "Everyone" },
+          { value: "friends", label: "Friends" },
+          { value: "self", label: "Only me" },
+        ],
+        enforced: true,
+        description: "Who can see your banner image.",
+      },
+      {
+        key: "backgroundVisibility",
+        label: "Profile Background",
+        type: "string",
+        defaultValue: "public",
+        enum: ["public", "friends", "self"],
+        control: "select",
+        options: [
+          { value: "public", label: "Everyone" },
+          { value: "friends", label: "Friends" },
+          { value: "self", label: "Only me" },
+        ],
+        enforced: true,
+        description: "Who can see your background image.",
+      },
     ],
   },
   {
     key: "notifications",
     label: "Notifications",
-    description: "Choose which inbox events should notify you.",
+    description: "Choose which inbox events should notify you. To silence a single Verse instead, open that Verse's own settings.",
     fields: [
       {
         key: "friendRequests",
         label: "Friend Requests",
+        description: "When someone sends, accepts, or declines a friend request.",
+        type: "boolean",
+        defaultValue: true,
+        control: "toggle",
+        enforced: true,
+      },
+      {
+        key: "verseInvites",
+        label: "Verse Invites",
+        description: "When you're invited to a Verse, or an invite you sent is accepted.",
         type: "boolean",
         defaultValue: true,
         control: "toggle",
@@ -162,9 +319,27 @@ const SECTION_DEFINITIONS = [
         enforced: true,
       },
       {
-        key: "verseActivity",
-        label: "Verse Activity",
-        description: "Likes and comments on your Verse posts, new members, and join requests.",
+        key: "versePostEngagement",
+        label: "Likes & Comments",
+        description: "When someone reacts to or replies to a Verse you published.",
+        type: "boolean",
+        defaultValue: true,
+        control: "toggle",
+        enforced: true,
+      },
+      {
+        key: "verseMembership",
+        label: "New Members",
+        description: "When someone joins a Verse you run.",
+        type: "boolean",
+        defaultValue: true,
+        control: "toggle",
+        enforced: true,
+      },
+      {
+        key: "verseJoinRequests",
+        label: "Join Requests",
+        description: "When someone asks to join a Verse you run.",
         type: "boolean",
         defaultValue: true,
         control: "toggle",
@@ -173,6 +348,25 @@ const SECTION_DEFINITIONS = [
       {
         key: "directMessages",
         label: "Direct Messages",
+        description: "Messages sent straight to you.",
+        type: "boolean",
+        defaultValue: true,
+        control: "toggle",
+        enforced: true,
+      },
+      {
+        key: "emailDigest",
+        label: "Email Digest",
+        type: "object",
+        defaultValue: { enabled: false, frequency: "daily", lastSentAt: null },
+        control: "emailDigest",
+        enforced: true,
+        description: "A periodic summary of what you haven't read. It never includes message content \u2014 just what's waiting.",
+      },
+      {
+        key: "contentShared",
+        label: "Shares",
+        description: "When someone shares a post or Verse with you.",
         type: "boolean",
         defaultValue: true,
         control: "toggle",
@@ -192,14 +386,6 @@ const SECTION_DEFINITIONS = [
         defaultValue: true,
         control: "toggle",
       },
-      {
-        key: "includeFriendVerseActivityInOverview",
-        label: "Include Friend Verse Activity In Overview",
-        type: "boolean",
-        defaultValue: true,
-        control: "toggle",
-        comingSoon: true,
-      },
     ],
   },
   {
@@ -208,30 +394,26 @@ const SECTION_DEFINITIONS = [
     description: "Tune global preferences used across Rora Main.",
     fields: [
       {
-        key: "dashboardDensity",
-        label: "Dashboard Density",
-        type: "string",
-        defaultValue: "comfortable",
-        enum: ["compact", "comfortable", "expanded"],
-        control: "select",
-        options: [
-          { value: "compact", label: "Compact" },
-          { value: "comfortable", label: "Comfortable" },
-          { value: "expanded", label: "Expanded" },
-        ],
-        comingSoon: true,
-        uiPreference: true,
-      },
-      {
         key: "quickSwitchPinnedVerses",
         label: "Quick Switch Pinned Verses",
         type: "array",
         defaultValue: [],
-        control: "chips",
+        control: "verseRefList",
         joinedOnly: true,
         lowercaseItems: true,
         itemPattern: VERSE_KEY_PATTERN,
+        idCompanion: "quickSwitchPinnedVerseIds",
+        enforced: true,
         helperText: "You can pin verses from the Verse gear drawer too.",
+      },
+      {
+        key: "quickSwitchPinnedVerseIds",
+        label: "Quick Switch Pinned Verse IDs",
+        type: "array",
+        itemType: "number",
+        maxItems: 100,
+        defaultValue: [],
+        companion: true,
       },
     ],
   },
@@ -246,27 +428,41 @@ const SECTION_DEFINITIONS = [
         type: "string",
         defaultValue: null,
         nullable: true,
-        control: "defaultVerse",
+        control: "verseRef",
         joinedOnly: true,
         lowercase: true,
+        idCompanion: "defaultVerseId",
+        enforced: true,
+        description: "The Verse Rora opens into.",
       },
       {
-        key: "autoSyncSubaccounts",
-        label: "Auto Sync Subaccounts",
-        type: "boolean",
-        defaultValue: true,
-        control: "toggle",
-        comingSoon: true,
+        key: "defaultVerseId",
+        label: "Default Verse ID",
+        type: "number",
+        defaultValue: null,
+        nullable: true,
+        companion: true,
       },
       {
         key: "favouriteVerses",
         label: "Favourite Verses",
         type: "array",
         defaultValue: [],
-        control: "chips",
+        control: "verseRefList",
         joinedOnly: true,
         lowercaseItems: true,
         itemPattern: VERSE_KEY_PATTERN,
+        idCompanion: "favouriteVerseIds",
+        enforced: true,
+      },
+      {
+        key: "favouriteVerseIds",
+        label: "Favourite Verse IDs",
+        type: "array",
+        itemType: "number",
+        maxItems: 100,
+        defaultValue: [],
+        companion: true,
       },
     ],
   },
@@ -326,10 +522,28 @@ function normalizeArrayValue(field, value) {
   return output;
 }
 
+/**
+ * Companion fields carry the instance-native coordinate that sits beside a
+ * user-visible one — `defaultVerseId` beside `defaultVerse`. They are written
+ * by the same control and must ride along in the patch, but they are never
+ * rendered as their own row.
+ */
+export function isCompanionField(field) {
+  return field?.companion === true;
+}
+
 export function shouldRenderField(field) {
+  if (isCompanionField(field)) return false;
   if (!field?.comingSoon) return true;
   if (field.uiPreference) return true;
   return STORED_ONLY_POLICY !== "hide";
+}
+
+/** Fields that participate in a saved patch: everything editable, companions included. */
+export function isPatchableField(field) {
+  if (!field || field.readOnly) return false;
+  if (isCompanionField(field)) return true;
+  return shouldRenderField(field);
 }
 
 export function getSectionDefinitions() {
@@ -406,6 +620,21 @@ export function sanitizeFieldValue(field, value) {
     return Boolean(value);
   }
 
+  if (field.type === "number") {
+    const next = Number(value);
+    if (!Number.isFinite(next)) return field.nullable ? null : 0;
+    return next;
+  }
+
+  if (field.type === "object") {
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+      return cloneDefaultValue(field.defaultValue);
+    }
+    // Merge over the defaults so service-written keys (emailDigest.lastSentAt)
+    // survive a round trip through the form instead of being dropped.
+    return { ...cloneDefaultValue(field.defaultValue), ...value };
+  }
+
   if (field.type === "array") {
     return normalizeArrayValue(field, value);
   }
@@ -457,7 +686,8 @@ export function areFieldValuesEqual(field, leftValue, rightValue) {
 
 export function buildSectionPatch(sectionKey, draftSettings, serverSettings) {
   const patch = {};
-  const fields = getSectionFields(sectionKey, { renderableOnly: true, editableOnly: true });
+  const section = getSectionDefinition(sectionKey);
+  const fields = (section?.fields || []).filter(isPatchableField);
 
   for (const field of fields) {
     const draftValue = draftSettings?.[sectionKey]?.[field.key];
@@ -493,6 +723,18 @@ export function validateFieldValue(field, value) {
 
   if (field.type === "boolean" && typeof normalized !== "boolean") {
     return `${field.label} must be on or off.`;
+  }
+
+  if (field.type === "number") {
+    if (!Number.isInteger(normalized) || normalized <= 0) {
+      return `${field.label} must be a positive whole number.`;
+    }
+  }
+
+  if (field.type === "object") {
+    if (!normalized || typeof normalized !== "object" || Array.isArray(normalized)) {
+      return `${field.label} must be a set of options.`;
+    }
   }
 
   if (field.type === "string") {
@@ -538,7 +780,7 @@ export function collectLocalValidationErrors(draftSettings, sections) {
   const errors = [];
 
   for (const sectionKey of targetSections) {
-    const fields = getSectionFields(sectionKey, { renderableOnly: true, editableOnly: true });
+    const fields = (getSectionDefinition(sectionKey)?.fields || []).filter(isPatchableField);
     for (const field of fields) {
       const keyPath = `${sectionKey}.${field.key}`;
       const message = validateFieldValue(field, draftSettings?.[sectionKey]?.[field.key]);
@@ -548,4 +790,97 @@ export function collectLocalValidationErrors(draftSettings, sections) {
   }
 
   return errors;
+}
+
+// ─── Verse reference tokens ──────────────────────────────────────────
+//
+// A verse setting has TWO coordinates and which one governs depends on the
+// verse. `feedInstancePlan.resolveInstanceSettingFlags` on the server is the
+// authority:
+//
+//   predefined verse  → matched by versetype KEY   ("aesthetics")
+//   self-verse        → matched by verse ID        (47 live Verses share the
+//                                                   single key "aesthetic_club")
+//
+// The Settings page used to write only the key list, so choosing a self-verse
+// as your default did nothing, and the archetype chip it rendered could not be
+// told apart from its 36 siblings. One control now writes both coordinates.
+//
+// A token is the UI's single value for a verse: `id:<verseId>` for a
+// self-verse, `key:<versetype>` for a predefined one.
+
+export function buildVerseToken(row) {
+  if (!row) return "";
+  if (row.isPredefined === true) {
+    const key = String(row.verseKey || "").trim().toLowerCase();
+    return key ? `key:${key}` : "";
+  }
+  const id = Number(row.verseId);
+  if (Number.isInteger(id) && id > 0) return `id:${id}`;
+  const key = String(row.verseKey || "").trim().toLowerCase();
+  return key ? `key:${key}` : "";
+}
+
+/**
+ * Split a token list into the two stored coordinates.
+ *
+ * The key list still receives a self-verse's archetype key, because the Verse
+ * Hub writes it that way too and the two writers must agree — but the key
+ * alone never marks a self-verse, so the id list is what actually governs.
+ */
+export function decomposeVerseTokens(tokens, options = []) {
+  const byToken = new Map((options || []).map((option) => [option.token, option]));
+  const keys = [];
+  const ids = [];
+  const seenKeys = new Set();
+  const seenIds = new Set();
+
+  for (const token of Array.isArray(tokens) ? tokens : []) {
+    const option = byToken.get(token);
+    const verseKey = String(option?.verseKey || "").trim().toLowerCase()
+      || (String(token).startsWith("key:") ? String(token).slice(4) : "");
+    const verseId = Number(option?.verseId ?? (String(token).startsWith("id:") ? String(token).slice(3) : NaN));
+
+    if (verseKey && !seenKeys.has(verseKey)) {
+      seenKeys.add(verseKey);
+      keys.push(verseKey);
+    }
+    if (Number.isInteger(verseId) && verseId > 0 && !seenIds.has(verseId)) {
+      seenIds.add(verseId);
+      ids.push(verseId);
+    }
+  }
+
+  return { keys, ids };
+}
+
+/**
+ * Rebuild the token list the UI shows from the two stored coordinates.
+ *
+ * An id match wins over a key match, so a user who pinned three self-verses
+ * sees three rows rather than one archetype chip standing in for all of them.
+ * A key with no id is only shown when it belongs to a predefined verse —
+ * otherwise it is the stale archetype echo the Verse Hub left behind, and
+ * rendering it would resurrect exactly the lying mirror this replaces.
+ */
+export function composeVerseTokens({ keys = [], ids = [] } = {}, options = []) {
+  const idSet = new Set(
+    (Array.isArray(ids) ? ids : []).map(Number).filter((id) => Number.isInteger(id) && id > 0),
+  );
+  const keySet = new Set(
+    (Array.isArray(keys) ? keys : []).map((k) => String(k || "").trim().toLowerCase()).filter(Boolean),
+  );
+
+  const tokens = [];
+  for (const option of options || []) {
+    const id = Number(option.verseId);
+    if (Number.isInteger(id) && id > 0 && idSet.has(id)) {
+      tokens.push(option.token);
+      continue;
+    }
+    if (option.isPredefined === true && keySet.has(String(option.verseKey || "").toLowerCase())) {
+      tokens.push(option.token);
+    }
+  }
+  return tokens;
 }

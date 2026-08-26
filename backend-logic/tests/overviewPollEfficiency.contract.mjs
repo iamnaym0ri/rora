@@ -125,14 +125,36 @@ check("every slot gets a summary, including ones with no rows at all", () => {
   assert.equal(badges.get(9).total, 0);
 });
 
+check("a muted Verse keeps unread data but suppresses its Overview badge", () => {
+  const key = "12::aesthetics";
+  const badges = foldBadgeRows({
+    slots: [{ id: 12, verseKey: "aesthetics", isMuted: true }],
+    activityByKey: new Map([[key, 4]]),
+    messageByKey: new Map([[key, 3]]),
+  });
+  assert.equal(badges.get(12).activityUnread, 0);
+  assert.equal(badges.get(12).messageUnread, 0);
+  assert.equal(badges.get(12).total, 0);
+});
+
 // ── Batching, structurally ──────────────────────────────────────────────────
 
 check("the poll uses the batched path, not the per-slot loop", () => {
   const source = readFileSync(resolve(HERE, "../roraArch/services/overviewService.js"), "utf8");
-  assert.ok(source.includes("await computeBadgesForSlots(allActive)"), "the poll does not batch");
+  assert.ok(source.includes("computeBadgesForSlots(allActive)"), "the poll does not batch");
   assert.ok(
     !/allActive\.map\(async \(slot\) => \{\s*const badges = await computeBadges\(/.test(source),
     "the per-slot badge loop is still in the poll",
+  );
+});
+
+check("independent poll branches run concurrently", () => {
+  const source = readFileSync(resolve(HERE, "../roraArch/services/overviewService.js"), "utf8");
+  assert.ok(source.includes("const unreadCountPromise = countUnreadThreads(userId)"));
+  assert.ok(source.includes("const membershipPayloadPromise = buildMembershipPayloads(userId)"));
+  assert.ok(
+    /Promise\.all\(\[\s*computeBadgesForSlots\(allActive\)[\s\S]*?membershipPayloadPromise/.test(source),
+    "badges, panel, unread, and membership payloads are still awaited serially",
   );
 });
 

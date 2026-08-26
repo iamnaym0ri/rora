@@ -20,6 +20,25 @@ function isProtocolRelativeUrl(value) {
   return /^\/\//.test(String(value || "").trim());
 }
 
+/**
+ * Anything carrying a URI scheme that is not http(s) — `javascript:`, `data:`,
+ * `mailto:`, an app deep link.
+ *
+ * Callers already strip the dangerous ones before they get here, but this is
+ * the last gate before a value becomes a Location header, so it refuses them
+ * on its own rather than trusting that. Without it, `javascript:alert(1)` was
+ * pasted onto the frontend origin as a path — harmless, but a redirect guard
+ * that emits a value like that is one refactor away from not being harmless.
+ */
+function hasNonHttpScheme(value) {
+  const raw = String(value || "").trim();
+  if (!raw || raw.startsWith("/")) return false;
+  const match = /^([a-z][a-z0-9+.-]*):/i.exec(raw);
+  if (!match) return false;
+  const scheme = match[1].toLowerCase();
+  return scheme !== "http" && scheme !== "https";
+}
+
 function normalizePath(value, fallback = "/") {
   const raw = String(value || "").trim();
   if (!raw) return fallback;
@@ -60,6 +79,7 @@ export function resolveFrontendRedirectTarget(rawTarget, fallbackPath = "/") {
   const target = targetRaw || normalizePath(fallbackPath, "/");
 
   if (isProtocolRelativeUrl(target)) return fallbackTarget;
+  if (hasNonHttpScheme(target)) return fallbackTarget;
 
   const frontendOrigin = getFrontendOrigin();
 

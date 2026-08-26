@@ -11,7 +11,7 @@ const MISSING_TABLE_CODES = new Set(["42P01", "PGRST205", "PGRST204"]);
 export const HEARTH_GA_TABLES_ABSENT = "HEARTH_GA_TABLES_ABSENT";
 
 const DROP_COLS =
-  "id, verse_id, recipe_instance_id, subaccount_id, kind, body, url, status, created_at, updated_at";
+  "id, verse_id, recipe_instance_id, subaccount_id, kind, body, url, status, created_at, updated_at, edited_at";
 const PIN_COLS =
   "id, verse_id, recipe_instance_id, target_type, target_id, label, status, created_by, created_at, unpinned_by, unpinned_at";
 
@@ -159,6 +159,44 @@ export async function updateDropRow({ dropId, verseId, patch }) {
     throw error;
   }
   return data || null;
+}
+
+export async function updateOwnedDrop({ dropId, verseId, subaccountId, patch }) {
+  const vid = num(verseId);
+  const sid = num(subaccountId);
+  if (!dropId || vid == null || sid == null) return null;
+  const { data, error } = await supabase
+    .from("verse_hearth_drops")
+    .update({ ...patch, updated_at: new Date().toISOString() })
+    .eq("id", String(dropId))
+    .eq("verse_id", vid)
+    .eq("subaccount_id", sid)
+    .eq("status", "visible")
+    .select(DROP_COLS)
+    .maybeSingle();
+  if (error) {
+    if (isMissingTableError(error)) return null;
+    throw error;
+  }
+  return data || null;
+}
+
+export async function deleteOwnedDrop({ dropId, verseId, subaccountId }) {
+  const vid = num(verseId);
+  const sid = num(subaccountId);
+  if (!dropId || vid == null || sid == null) return { ok: false, removed: false, code: "MISSING_SCOPE" };
+  const { data, error } = await supabase
+    .from("verse_hearth_drops")
+    .delete()
+    .eq("id", String(dropId))
+    .eq("verse_id", vid)
+    .eq("subaccount_id", sid)
+    .select("id");
+  if (error) {
+    if (isMissingTableError(error)) return { ok: false, removed: false, code: HEARTH_GA_TABLES_ABSENT };
+    throw error;
+  }
+  return { ok: true, removed: Array.isArray(data) && data.length === 1 };
 }
 
 // ─── Pinned Drop ────────────────────────────────────────────────────────────

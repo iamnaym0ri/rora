@@ -10,11 +10,17 @@ import * as verseService from "./verseService.js"
 import requireAuth from "../middlewares/requireAuth.js";
 import optionalAuth from "../middlewares/optionalAuth.js";
 import { attachVerseRuntimeContext } from "./shared/verseRuntimeContext.js";
-import { upload, uploadChat } from "../middlewares/multer.js";
+import { upload, uploadChat, uploadVerseGeneration } from "../middlewares/multer.js";
 import { rateLimitKeyed } from "../shared/rateLimit.js";
 import { validate } from "../middlewares/validate.js";
 import { verseDmSendSchema } from "./schemas/verseDmSendSchema.js";
 import { verseChatSendSchema } from "./schemas/verseChatSendSchema.js";
+import {
+  verseChatMessageDeleteSchema,
+  verseChatMessageEditSchema,
+  verseDmMessageDeleteSchema,
+  verseDmMessageEditSchema,
+} from "./schemas/verseMessageMutationSchema.js";
 import { feedEventSchema } from "./schemas/feedEventSchema.js";
 import { seedAssetEventSchema } from "./schemas/seedAssetEventSchema.js";
 import { verseSearchSubmitSchema } from "./schemas/verseSearchSubmitSchema.js";
@@ -22,6 +28,7 @@ import { versePostUpdateSchema } from "./schemas/versePostUpdateSchema.js";
 import { toggleFollowSchema } from "./schemas/toggleFollowSchema.js";
 import { respondFollowRequestSchema } from "./schemas/respondFollowRequestSchema.js";
 import { createVerseCommentSchema } from "./schemas/createVerseCommentSchema.js";
+import { commentEditSchema } from "../roraArch/schemas/commentMutationSchema.js";
 import { createDmThreadSchema } from "./schemas/createDmThreadSchema.js";
 import { deleteDmThreadSchema } from "./schemas/deleteDmThreadSchema.js";
 import { dmGroupMembersSchema } from "./schemas/dmGroupMembersSchema.js";
@@ -255,6 +262,21 @@ router.post("/builder/compile-preview", requireAuth, rateLimit("vbp", 60, 30), v
 // Verse System V2 — Phase C6: Browse/Discover search contract (user-created verses)
 router.get("/discover", requireAuth, verseService.discoverVerses);
 router.patch("/:id/admin/config", requireAuth, verseService.updateVerseAdminConfig);
+// Platform-native Verse presentation slots. These are available independently
+// of recipe/manifest command declarations and remain owner-only in the service.
+router.get(
+  "/:id/design/visuals",
+  requireAuth,
+  rateLimit("vdvr", 60, 60),
+  verseService.getVerseDesignVisuals,
+);
+router.post(
+  "/:id/design/visuals",
+  requireAuth,
+  rateLimit("vdv", 60, 20),
+  uploadVerseGeneration.single("image"),
+  verseService.updateVerseDesignVisual,
+);
 // PHASE-8: owner control room — canonical control-plane snapshot.
 router.get("/:id/admin/audit", requireAuth, rateLimit("voa", 60, 60), verseService.getVerseOwnerAudit);
 router.get("/:id/admin/overview", requireAuth, verseService.getVerseControlOverview);
@@ -351,6 +373,11 @@ router.get("/dm/messages", requireAuth, attachVerseRuntimeContext, verseService.
 //POST messages
 router.post("/dm/message", requireAuth, rateLimit("vdm", 60, 30), uploadChat.array("attachments", 4), validate(verseDmSendSchema), attachVerseRuntimeContext, verseService.sendDmMessage);
 
+// Sender-owned message mutations. Text-only rows may be edited; every row may
+// be deleted. The service re-proves thread membership and exact authorship.
+router.patch("/dm/messages/:messageId", requireAuth, rateLimit("vdm-mutate", 60, 30), validate(verseDmMessageEditSchema), attachVerseRuntimeContext, verseService.editDmMessage);
+router.delete("/dm/messages/:messageId", requireAuth, rateLimit("vdm-mutate", 60, 30), validate(verseDmMessageDeleteSchema), attachVerseRuntimeContext, verseService.deleteDmMessage);
+
 //POST mark DM thread as read
 router.post("/dm/read", requireAuth, attachVerseRuntimeContext, verseService.markDmThreadRead);
 
@@ -378,6 +405,9 @@ router.get("/chat/messages", requireAuth, attachVerseRuntimeContext, verseServic
 
 //POST chatroom messages
 router.post("/chat/send", requireAuth, rateLimit("vchat", 60, 60), uploadChat.array("attachments", 4), validate(verseChatSendSchema), attachVerseRuntimeContext, verseService.sendChatMessage);
+
+router.patch("/chat/messages/:messageId", requireAuth, rateLimit("vchat-mutate", 60, 30), validate(verseChatMessageEditSchema), attachVerseRuntimeContext, verseService.editChatMessage);
+router.delete("/chat/messages/:messageId", requireAuth, rateLimit("vchat-mutate", 60, 30), validate(verseChatMessageDeleteSchema), attachVerseRuntimeContext, verseService.deleteChatMessage);
 
 //POST heartbeat for chat presence
 router.post("/chat/presence/heartbeat", requireAuth, attachVerseRuntimeContext, verseService.heartbeatChatPresence);
@@ -413,6 +443,7 @@ router.post("/aesthetic/posts/create", requireAuth, rateLimit("vpost", 60, 5), u
 
 //POST update
 router.post("/aesthetic/posts/update", requireAuth, upload.array("media", 10), validate(versePostUpdateSchema), attachVerseRuntimeContext, verseService.updateAestheticPost);
+router.delete("/aesthetic/posts/:postId", requireAuth, rateLimit("vpost-delete", 60, 20), attachVerseRuntimeContext, verseService.deleteAestheticPost);
 
 //GET posts
 router.get("/aesthetic/posts/get", requireAuth, attachVerseRuntimeContext, verseService.getAestheticPost);
@@ -422,6 +453,8 @@ router.get("/posts/:postId/comments", requireAuth, attachVerseRuntimeContext, ve
 
 //POST comment
 router.post("/posts/:postId/comments", requireAuth, rateLimit("comment", 60, 20), validate(createVerseCommentSchema), attachVerseRuntimeContext, verseService.createVersePostComment);
+router.patch("/posts/:postId/comments/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), validate(commentEditSchema), attachVerseRuntimeContext, verseService.editVersePostComment);
+router.delete("/posts/:postId/comments/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), attachVerseRuntimeContext, verseService.deleteVersePostComment);
 
 //POST unique views
 router.post("/posts/:postId/view", requireAuth, attachVerseRuntimeContext, verseService.viewVersePost);

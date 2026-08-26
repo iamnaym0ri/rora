@@ -371,7 +371,7 @@ await assertAsync("[lifecycle] archive sets status + archived_at", async () => {
   return archived.ok && archived.resource.status === "archived" && !!row.archived_at;
 });
 
-await assertAsync("[lifecycle] delete sets status + deleted_at (soft delete)", async () => {
+await assertAsync("[lifecycle] delete redacts content and removes placement data", async () => {
   const db = seedBaseWorld();
   const created = await service.createTextResource(OWNER, { title: "note", description: "hello world" }, db);
   const deleted = await service.deleteResource(OWNER, created.resource.id, db);
@@ -380,8 +380,13 @@ await assertAsync("[lifecycle] delete sets status + deleted_at (soft delete)", a
     && deleted.resource.status === "deleted"
     && !!row.deleted_at
     && deleted.removal?.resourceRow === "soft_deleted"
-    && deleted.removal?.storedBytes === "retained"
-    && deleted.removal?.placementLinks === "retained"
+    && row.title === "[deleted]"
+    && row.description == null
+    && row.url == null
+    && row.storage_bucket == null
+    && row.storage_object_key == null
+    && deleted.removal?.storedBytes === "deleted"
+    && deleted.removal?.placementLinks === "deleted"
     && deleted.removal?.restoreAvailableHere === false;
 });
 

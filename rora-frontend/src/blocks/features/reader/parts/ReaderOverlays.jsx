@@ -39,7 +39,7 @@ export default function ReaderOverlays({ presentation, actions, works, verseTitl
           <div className="rd-cactions">
             <button type="button" className="rd-btn" onClick={actions.cancelConfirm}>Cancel</button>
             <span className="sp" />
-            <button type="button" className="rd-btn primary" data-reader-autofocus onClick={actions.acceptConfirm}>
+            <button type="button" className={`rd-btn ${confirmAction.danger ? "danger" : "primary"}`} data-reader-autofocus onClick={actions.acceptConfirm}>
               {confirmAction.confirmLabel}
             </button>
           </div>

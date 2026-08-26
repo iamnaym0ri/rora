@@ -78,6 +78,12 @@ export function useHearthCore(verseId) {
   const leaveTrace = useCallback((payload) =>
     run(() => axios.post(`${base}/traces`, payload)), [run, base]);
 
+  const editTrace = useCallback((traceId, payload) =>
+    run(() => axios.patch(`${base}/traces/${encodeURIComponent(traceId)}`, payload)), [run, base]);
+
+  const deleteTrace = useCallback((traceId) =>
+    run(() => axios.delete(`${base}/traces/${encodeURIComponent(traceId)}`)), [run, base]);
+
   const featureTrace = useCallback((traceId) =>
     run(() => axios.post(`${base}/traces/${traceId}/feature`, {})), [run, base]);
 
@@ -86,6 +92,12 @@ export function useHearthCore(verseId) {
 
   const createDrop = useCallback((payload) =>
     run(() => axios.post(`${base}/drops`, payload)), [run, base]);
+
+  const editDrop = useCallback((dropId, payload) =>
+    run(() => axios.patch(`${base}/drops/${encodeURIComponent(dropId)}`, payload)), [run, base]);
+
+  const deleteDrop = useCallback((dropId) =>
+    run(() => axios.delete(`${base}/drops/${encodeURIComponent(dropId)}`)), [run, base]);
 
   const acceptSuggestedDrop = useCallback((payload) =>
     run(() => axios.post(`${base}/drops/accept-suggested`, payload)), [run, base]);
@@ -120,9 +132,13 @@ export function useHearthCore(verseId) {
     setMood,
     acceptSuggestedMood,
     leaveTrace,
+    editTrace,
+    deleteTrace,
     featureTrace,
     hideTrace,
     createDrop,
+    editDrop,
+    deleteDrop,
     acceptSuggestedDrop,
     hideDrop,
     pinTarget,

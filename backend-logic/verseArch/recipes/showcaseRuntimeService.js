@@ -27,6 +27,7 @@ import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import * as verseModel from "../verseModel.js";
 import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";
+import { recordVerseAuditEvent } from "../services/auditService.js";
 import { resolveShowcaseLayoutSelection } from "../showcase/layoutSelection.js";
 import { designStudioService } from "../designStudio/designStudioService.js";
 import * as verseResourceModel from "../resources/verseResourceModel.js";
@@ -45,6 +46,7 @@ import { evaluateSelfVersePostVisibility } from "../shared/selfVerseVisibilityPo
 // rather than growing a second moderation or block-list policy of its own.
 import { filterComments, moderateSharedContent } from "../../moderationArch/moderationHooks.js";
 import { getBidirectionalBlockedIds } from "../../roraArch/models/blockModel.js";
+import { mutateOwnedComment } from "../../shared/commentMutationModel.js";
 import {
   SHOWCASE_FEED_V2,
   SHOWCASE_FIELD_KEYS,
@@ -1182,6 +1184,46 @@ export async function mutateShowcaseWork({ verseId, userId, workId, operation, b
   };
 }
 
+export async function deleteShowcaseWork({ verseId, userId, workId, expectedUpdatedAt }) {
+  const context = await resolveShowcaseRuntimeAuthority({ verseId, userId, requireOwner: true });
+  const expected = String(expectedUpdatedAt || "");
+  if (!Number.isFinite(new Date(expected).getTime())) {
+    throw new ShowcaseRuntimeError("SHOWCASE_STALE_COORDINATE_INVALID", "A valid work revision is required.", 400);
+  }
+  const existing = await fetchWorkRow(context, workId);
+  if (String(existing.updated_at || "") !== expected) {
+    throw new ShowcaseRuntimeError("SHOWCASE_STALE_WRITE", "This work changed elsewhere. Refresh before deleting it.", 409, {
+      currentUpdatedAt: existing.updated_at || null,
+    });
+  }
+  const showcase = isObject(existing.metadata?.showcase) ? existing.metadata.showcase : null;
+  const coverResourceId = String(showcase?.coverResourceId || "").trim().toLowerCase() || null;
+  const { data, error } = await supabase
+    .from("rora_posts")
+    .delete()
+    .eq("id", Number(existing.id))
+    .eq("verse_id", String(context.verseId))
+    .eq("updated_at", expected)
+    .select("id")
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) {
+    throw new ShowcaseRuntimeError("SHOWCASE_STALE_WRITE", "This work changed elsewhere. Refresh before deleting it.", 409);
+  }
+
+  if (coverResourceId) await bindWorkImage(context, null, coverResourceId);
+  await recordVerseAuditEvent({
+    verseId: context.verseId,
+    actorUserId: context.userId,
+    eventType: "showcase.work_deleted",
+    entityType: "showcase_work",
+    entityId: String(existing.id),
+    summary: "Showcase work permanently deleted by the Verse owner",
+    metadata: { cover_resource_id: coverResourceId },
+  });
+  return { deleted: true, workId: String(existing.id) };
+}
+
 // ── Share ────────────────────────────────────────────────────────────────────
 
 /**
@@ -1352,6 +1394,7 @@ async function loadCommentAuthors(context, subaccountIds) {
       // a storage path structurally cannot travel through it.
       ...projectArtist(row, "A gallery member", { verseId: context.verseId }),
       isOwner: Number(row.user_id) === Number(context.verse.owner_user_id),
+      userId: Number(row.user_id),
     }]));
 }
 
@@ -1363,6 +1406,8 @@ function projectShowcaseComment(row, authors) {
     // Rendered as text by the surface. No markup contract exists here.
     text: String(row.text || ""),
     createdAt: row.created_at || null,
+    editedAt: row.edited_at || null,
+    canManage: Number(row.user_id) === Number(authors.viewerUserId),
     author: author ? {
       subaccountId: author.subaccountId,
       displayName: author.displayName,
@@ -1391,7 +1436,7 @@ export async function listShowcaseDiscussion({ verseId, userId, workId, limit = 
   const decoded = decodeDiscussionCursor(cursor);
 
   let rootQuery = supabase.from("rora_comments")
-    .select("id, post_id, parent_comment_id, user_id, text, created_at, verse_subaccount_id")
+    .select("id, post_id, parent_comment_id, user_id, text, created_at, edited_at, verse_subaccount_id")
     .eq("post_id", work.id).is("parent_comment_id", null)
     .order("created_at", { ascending: false }).order("id", { ascending: false })
     .limit(pageSize + 1);
@@ -1408,7 +1453,7 @@ export async function listShowcaseDiscussion({ verseId, userId, workId, limit = 
   let replies = [];
   if (rootIds.length) {
     const { data, error } = await supabase.from("rora_comments")
-      .select("id, post_id, parent_comment_id, user_id, text, created_at, verse_subaccount_id")
+      .select("id, post_id, parent_comment_id, user_id, text, created_at, edited_at, verse_subaccount_id")
       .eq("post_id", work.id).in("parent_comment_id", rootIds)
       .order("created_at", { ascending: true }).order("id", { ascending: true })
       .limit(DISCUSSION_REPLY_FANOUT);
@@ -1418,6 +1463,7 @@ export async function listShowcaseDiscussion({ verseId, userId, workId, limit = 
 
   const visible = await visibleShowcaseComments([...roots, ...replies], context.userId);
   const authors = await loadCommentAuthors(context, visible.map((row) => row.verse_subaccount_id));
+  authors.viewerUserId = context.userId;
   const projected = visible.map((row) => projectShowcaseComment(row, authors));
   const repliesByRoot = new Map();
   for (const comment of projected.filter((row) => row.parentId)) {
@@ -1475,7 +1521,35 @@ export async function createShowcaseDiscussionComment({ verseId, userId, workId,
   ));
 
   const authors = await loadCommentAuthors(context, [row.verse_subaccount_id]);
+  authors.viewerUserId = context.userId;
   return { comment: projectShowcaseComment(row, authors) };
+}
+
+export async function mutateShowcaseDiscussionComment({ verseId, userId, workId, commentId, operation, text = null }) {
+  const context = await resolveShowcaseRuntimeAuthority({ verseId, userId });
+  const work = await fetchWorkRow(context, workId);
+  const id = requirePositiveId(commentId, "SHOWCASE_COMMENT_INVALID");
+  const value = operation === "edit" ? String(text || "").trim() : null;
+  if (operation === "edit" && (!value || value.length > DISCUSSION_TEXT_MAX)) {
+    throw new ShowcaseRuntimeError("SHOWCASE_COMMENT_INVALID", "Write a shorter comment.", 400);
+  }
+  const mutation = await mutateOwnedComment({
+    commentId: id,
+    postId: work.id,
+    userId: context.userId,
+    operation,
+    text: value,
+  });
+  if (mutation.outcome === "not_found") {
+    throw new ShowcaseRuntimeError("SHOWCASE_COMMENT_NOT_FOUND", "Comment not found.", 404);
+  }
+  if (operation === "delete") return { deleted: true, commentId: String(id) };
+  moderateSharedContent("comment", mutation.result, {
+    originArch: "verse", verseType: context.verse.template_key, verseId: context.verseId,
+  }).catch((error) => logger.error({ err: error, context: "showcase.comment.edit.moderation" }, "Showcase edited-comment moderation failed"));
+  const authors = await loadCommentAuthors(context, [mutation.result.verse_subaccount_id]);
+  authors.viewerUserId = context.userId;
+  return { comment: projectShowcaseComment(mutation.result, authors) };
 }
 
 // ── Work views ───────────────────────────────────────────────────────────────

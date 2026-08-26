@@ -314,6 +314,30 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     return work;
   }, [base, patchLocalWork]);
 
+  const deleteWork = useCallback(async (work) => {
+    if (!work?.id || !work?.updatedAt) throw new Error("STALE");
+    const id = String(work.id);
+    const res = await axios.delete(`${base}/works/${encodeURIComponent(id)}`, {
+      data: { expectedUpdatedAt: work.updatedAt },
+    });
+    setWorks((prev) => prev.filter((entry) => String(entry.id) !== id));
+    setActiveWork((prev) => (prev && String(prev.id) === id ? null : prev));
+    setRuntime((prev) => (prev ? {
+      ...prev,
+      summary: {
+        ...prev.summary,
+        workCount: Math.max(0, Number(prev.summary?.workCount || 0) - 1),
+        featuredWorkId: String(prev.summary?.featuredWorkId || "") === id
+          ? null
+          : prev.summary?.featuredWorkId,
+        featuredOverflow: String(prev.summary?.featuredWorkId || "") === id
+          ? 0
+          : prev.summary?.featuredOverflow,
+      },
+    } : prev));
+    return res.data || { deleted: true, workId: id };
+  }, [base]);
+
   /**
    * Feature/unfeature.
    *
@@ -502,6 +526,38 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     void fetchDiscussion(discussion.workId, discussion.cursor);
   }, [discussion.cursor, discussion.loading, discussion.workId, fetchDiscussion]);
 
+  const editDiscussionComment = useCallback(async (commentId, text) => {
+    const target = discussion.workId;
+    if (!target || !commentId || discussion.busy) return false;
+    setDiscussion((prev) => ({ ...prev, busy: true, error: "" }));
+    try {
+      await axios.patch(`${base}/works/${encodeURIComponent(String(target))}/discussion/${encodeURIComponent(String(commentId))}`, {
+        text: String(text || "").trim(),
+      });
+      await fetchDiscussion(target);
+      setDiscussion((prev) => ({ ...prev, busy: false }));
+      return true;
+    } catch (err) {
+      setDiscussion((prev) => ({ ...prev, busy: false, error: errorMessage(err, "Comment could not be edited.") }));
+      return false;
+    }
+  }, [base, discussion.busy, discussion.workId, fetchDiscussion]);
+
+  const deleteDiscussionComment = useCallback(async (commentId) => {
+    const target = discussion.workId;
+    if (!target || !commentId || discussion.busy) return false;
+    setDiscussion((prev) => ({ ...prev, busy: true, error: "" }));
+    try {
+      await axios.delete(`${base}/works/${encodeURIComponent(String(target))}/discussion/${encodeURIComponent(String(commentId))}`);
+      await fetchDiscussion(target);
+      setDiscussion((prev) => ({ ...prev, busy: false, replyTo: String(prev.replyTo?.id || "") === String(commentId) ? null : prev.replyTo }));
+      return true;
+    } catch (err) {
+      setDiscussion((prev) => ({ ...prev, busy: false, error: errorMessage(err, "Comment could not be deleted.") }));
+      return false;
+    }
+  }, [base, discussion.busy, discussion.workId, fetchDiscussion]);
+
   const refresh = useCallback(() => load(), [load]);
 
   return {
@@ -531,8 +587,10 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
       setReplyTo: setDiscussionReplyTo,
       post: postDiscussionComment,
       loadMore: loadMoreDiscussion,
+      edit: editDiscussionComment,
+      delete: deleteDiscussionComment,
     },
-    actions: { stageMedia, discardMedia, createWork, editWork, featureWork, share },
+    actions: { stageMedia, discardMedia, createWork, editWork, deleteWork, featureWork, share },
     newIdempotencyKey: uuid,
     errorCode,
   };

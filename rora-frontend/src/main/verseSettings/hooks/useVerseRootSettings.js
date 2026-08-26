@@ -2,10 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import axios from "../../../axios.jsx";
 import {
-  buildOverridePatch,
   buildVerseSystemDefaults,
   normalizeJoinedVerses,
-  normalizeVerseOverrides,
   normalizeVerseSystem,
   VERSE_SYSTEM_GROUPS,
 } from "../verseSettingsRegistry.js";
@@ -171,9 +169,7 @@ export default function useVerseRootSettings() {
   const [errors, setErrors] = useState([]);
 
   const [serverVerseSystem, setServerVerseSystem] = useState(() => buildVerseSystemDefaults());
-  const [serverOverrides, setServerOverrides] = useState({});
   const [draftVerseSystem, setDraftVerseSystem] = useState(() => buildVerseSystemDefaults());
-  const [draftOverrides, setDraftOverrides] = useState({});
   const [joinedVerses, setJoinedVerses] = useState([]);
   const [meta, setMeta] = useState(DEFAULT_META);
 
@@ -188,7 +184,6 @@ export default function useVerseRootSettings() {
       const payload = response?.data || {};
 
       const normalizedSystem = normalizeVerseSystem(payload?.verseSystem);
-      const normalizedOverrides = normalizeVerseOverrides(payload?.verseOverrides);
 
       const payloadJoined = normalizeJoinedVerses(payload?.joinedVerses || [], metadataMap);
       let fallbackJoined = payloadJoined;
@@ -202,8 +197,6 @@ export default function useVerseRootSettings() {
 
       setServerVerseSystem(normalizedSystem);
       setDraftVerseSystem(deepClone(normalizedSystem));
-      setServerOverrides(normalizedOverrides);
-      setDraftOverrides(deepClone(normalizedOverrides));
       setJoinedVerses(fallbackJoined);
       setErrors([]);
       setMeta({
@@ -238,144 +231,10 @@ export default function useVerseRootSettings() {
     }));
   }, []);
 
-  const setVerseOverride = useCallback((verseKey, overrideValue) => {
-    const key = String(verseKey || "").trim().toLowerCase();
-    if (!key) return;
-    setErrors((prev) => prev.filter((entry) => !String(entry.keyPath || "").startsWith(`verseOverrides.${key}`)));
-    setDraftOverrides((prev) => ({
-      ...(prev || {}),
-      [key]: normalizeVerseOverrides({ [key]: overrideValue })[key] || {},
-    }));
-  }, []);
-
-  const saveOverrideForVerse = useCallback(async (verseKey, overrideValue) => {
-    const key = String(verseKey || "").trim().toLowerCase();
-    if (!key) return false;
-
-    const normalized = normalizeVerseOverrides({ [key]: overrideValue })[key] || {};
-
-    setSaving(true);
-    setErrors((prev) => prev.filter((entry) => !String(entry.keyPath || "").startsWith(`verseOverrides.${key}`)));
-
-    try {
-      const response = await sendVerseRootPatch({ verseOverrides: { [key]: normalized } });
-      const responseOverrides = response?.data?.verseOverrides;
-      const nextServerOverrides = responseOverrides
-        ? normalizeVerseOverrides(responseOverrides)
-        : normalizeVerseOverrides({ ...serverOverrides, [key]: normalized });
-
-      setServerOverrides(nextServerOverrides);
-      setDraftOverrides(deepClone(nextServerOverrides));
-      setMeta((prev) => ({
-        version: response?.data?.meta?.version || prev.version,
-        updatedAt: response?.data?.meta?.updatedAt || prev.updatedAt,
-      }));
-      toast.success("Saved Overrides");
-      return true;
-    } catch (error) {
-      const apiErrors = parseApiErrors(error, `verseOverrides.${key}`);
-      setErrors((prev) => dedupeErrors([...prev, ...apiErrors]));
-      const genericError = apiErrors.find((entry) => !entry.keyPath && entry.message);
-      toast.error(genericError?.message || "Could not save overrides.");
-      return false;
-    } finally {
-      setSaving(false);
-    }
-  }, [serverOverrides]);
-
-  const resetOverrideForVerse = useCallback(async (verseKey) => {
-    const key = String(verseKey || "").trim().toLowerCase();
-    if (!key) return false;
-
-    setSaving(true);
-    setErrors((prev) => prev.filter((entry) => !String(entry.keyPath || "").startsWith(`verseOverrides.${key}`)));
-
-    const applyResponse = (response) => {
-      const responseOverrides = response?.data?.verseOverrides;
-      const nextServerOverrides = responseOverrides
-        ? normalizeVerseOverrides(responseOverrides)
-        : normalizeVerseOverrides({ ...serverOverrides, [key]: {} });
-
-      setServerOverrides(nextServerOverrides);
-      setDraftOverrides(deepClone(nextServerOverrides));
-      setMeta((prev) => ({
-        version: response?.data?.meta?.version || prev.version,
-        updatedAt: response?.data?.meta?.updatedAt || prev.updatedAt,
-      }));
-    };
-
-    try {
-      const response = await sendVerseRootPatch({ verseOverrides: { [key]: null } });
-      applyResponse(response);
-      toast.success("Reset overrides");
-      return true;
-    } catch (error) {
-      const apiErrors = parseApiErrors(error, `verseOverrides.${key}`);
-      setErrors((prev) => dedupeErrors([...prev, ...apiErrors]));
-      const genericError = apiErrors.find((entry) => !entry.keyPath && entry.message);
-      toast.error(genericError?.message || "Could not reset overrides.");
-      return false;
-    } finally {
-      setSaving(false);
-    }
-  }, [serverOverrides]);
-
-  const resetOverrideField = useCallback(async (verseKey, fieldKey) => {
-    const key = String(verseKey || "").trim().toLowerCase();
-    const leaf = String(fieldKey || "").trim();
-    if (!key || !leaf) return false;
-
-    setSaving(true);
-    const keyPath = `verseOverrides.${key}.${leaf}`;
-    setErrors((prev) => prev.filter((entry) => String(entry.keyPath || "") !== keyPath));
-
-    try {
-      const response = await sendVerseRootPatch({
-        verseOverrides: {
-          [key]: {
-            [leaf]: null,
-          },
-        },
-      });
-
-      const responseOverrides = response?.data?.verseOverrides;
-      const nextServerOverrides = responseOverrides
-        ? normalizeVerseOverrides(responseOverrides)
-        : (() => {
-          const existingOverride = normalizeVerseOverrides({ [key]: serverOverrides?.[key] })?.[key] || {};
-          const nextOverride = { ...existingOverride };
-          delete nextOverride[leaf];
-
-          const merged = { ...(serverOverrides || {}) };
-          if (Object.keys(nextOverride).length === 0) delete merged[key];
-          else merged[key] = nextOverride;
-          return normalizeVerseOverrides(merged);
-        })();
-
-      setServerOverrides(nextServerOverrides);
-      setDraftOverrides(deepClone(nextServerOverrides));
-      setMeta((prev) => ({
-        version: response?.data?.meta?.version || prev.version,
-        updatedAt: response?.data?.meta?.updatedAt || prev.updatedAt,
-      }));
-      toast.success("Reset override");
-      return true;
-    } catch (error) {
-      const apiErrors = parseApiErrors(error, keyPath);
-      setErrors((prev) => dedupeErrors([...prev, ...apiErrors]));
-      const genericError = apiErrors.find((entry) => !entry.keyPath && entry.message);
-      toast.error(genericError?.message || "Could not reset override.");
-      return false;
-    } finally {
-      setSaving(false);
-    }
-  }, [serverOverrides]);
-
   const discardChanges = useCallback(() => {
     setDraftVerseSystem(deepClone(serverVerseSystem));
-    setDraftOverrides(deepClone(serverOverrides));
     setErrors([]);
-  }, [serverOverrides, serverVerseSystem]);
+  }, [serverVerseSystem]);
 
   const dirtyVerseSystemGroups = useMemo(() => {
     const dirty = [];
@@ -390,12 +249,7 @@ export default function useVerseRootSettings() {
     return dirty;
   }, [draftVerseSystem, serverVerseSystem]);
 
-  const dirtyOverridePatch = useMemo(
-    () => buildOverridePatch(draftOverrides, serverOverrides),
-    [draftOverrides, serverOverrides]
-  );
-
-  const hasDirty = dirtyVerseSystemGroups.length > 0 || Object.keys(dirtyOverridePatch).length > 0;
+  const hasDirty = dirtyVerseSystemGroups.length > 0;
 
   const saveChanges = useCallback(async () => {
     if (!hasDirty) return true;
@@ -404,7 +258,6 @@ export default function useVerseRootSettings() {
     setErrors([]);
 
     let nextServerSystem = deepClone(serverVerseSystem);
-    let nextServerOverrides = deepClone(serverOverrides);
     let nextMeta = { ...meta };
     const apiErrors = [];
 
@@ -434,26 +287,6 @@ export default function useVerseRootSettings() {
         }
       }
 
-      const nextOverridePatch = buildOverridePatch(draftOverrides, nextServerOverrides);
-      if (Object.keys(nextOverridePatch).length > 0) {
-        try {
-          const response = await sendVerseRootPatch({ verseOverrides: nextOverridePatch });
-          const responseOverrides = response?.data?.verseOverrides;
-          nextServerOverrides = responseOverrides
-            ? normalizeVerseOverrides(responseOverrides)
-            : normalizeVerseOverrides({ ...nextServerOverrides, ...nextOverridePatch });
-          nextMeta = {
-            version: response?.data?.meta?.version || nextMeta.version,
-            updatedAt: response?.data?.meta?.updatedAt || nextMeta.updatedAt,
-          };
-          toast.success("Saved Overrides");
-        } catch (error) {
-          apiErrors.push(...parseApiErrors(error, "verseOverrides"));
-        }
-      }
-
-      setServerVerseSystem(nextServerSystem);
-      setServerOverrides(nextServerOverrides);
       setMeta(nextMeta);
 
       if (apiErrors.length > 0) {
@@ -470,11 +303,9 @@ export default function useVerseRootSettings() {
     }
   }, [
     dirtyVerseSystemGroups,
-    draftOverrides,
     draftVerseSystem,
     hasDirty,
     meta,
-    serverOverrides,
     serverVerseSystem,
   ]);
 
@@ -486,18 +317,11 @@ export default function useVerseRootSettings() {
     errors,
     meta,
     serverVerseSystem,
-    serverOverrides,
     draftVerseSystem,
-    draftOverrides,
     joinedVerses,
     dirtyVerseSystemGroups,
-    dirtyOverridePatch,
     hasDirty,
     setVerseSystemField,
-    setVerseOverride,
-    saveOverrideForVerse,
-    resetOverrideField,
-    resetOverrideForVerse,
     discardChanges,
     saveChanges,
     reload: loadSettings,

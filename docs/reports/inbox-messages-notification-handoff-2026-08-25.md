@@ -1,9 +1,13 @@
 # Inbox + Messages notification system — handoff
 
-**Date:** 2026-08-25
+**Date:** 2026-08-25 (revised same day — items 3.1–3.4 now CLOSED)
 **State:** three migrations **APPLIED live**; all code **uncommitted and undeployed**
-**Suites:** `cd backend-logic && npm run test:inbox` → 29/29 + 15/15 + 4/4
+**Suites:** `cd backend-logic && npm run test:inbox` → 29/29 + 15/15 + **8/8**
 **Browser:** `cd rora-frontend && npx playwright test tests/visual/inbox-self-verse.spec.ts` → 6/6
+
+> **Revision note.** Everything in §3 except web push has since been done. The
+> items are kept with their original diagnosis so the reasoning survives, each
+> marked ✅ with what actually changed. §3.5 is the only open item.
 
 Read this whole file before touching the inbox, the Messages badge, or anything
 that emits a notification. Section 3 is the work that is actually left; sections
@@ -192,7 +196,7 @@ same hazard with worse consequences.
 
 Ordered by how much it will hurt.
 
-### 3.1 🔴 Badge polling is 9 round trips per user per 20s — the only item that gets worse with growth
+### 3.1 ✅ CLOSED — Badge polling: 31 → 5 round trips per user per minute
 
 **Where:** `rora-frontend/src/main/messages/useMessagesUnread.js:5`
 (`const POLL_MS = 20000`) and `rora-frontend/src/main/inbox/useMainInbox.js:294`
@@ -216,19 +220,32 @@ product's entire history**, newest 2026-06-10.
 **Why it is now safe to fix:** the poll is no longer the delivery mechanism.
 Realtime is proven working on both badges, so the poll is a safety net.
 
-**Proposed:** raise `POLL_MS` to 90–120s and the inbox interval to ~60s. Cuts
-the load ~5x; the badge stays instant via realtime; worst case with realtime
-down is a badge up to 2 minutes stale. **Deliberately not done — poll cadence
-is a product decision.**
+**What was done — both the waste and the cadence:**
 
-**Deeper option (only if traffic justifies it):** the DM half spends 5 round
-trips (`participants` → `threads` → `participants` → `messages`) building full
-thread objects just to sum a count. A dedicated count query, or a single RPC
-returning both rails, would take `unread-summary` from 9 round trips to 1–2.
+1. **`countUnreadThreads` rewritten** (`messagingModel.js`). It folded
+   `listThreadsForUser`, costing four round trips and building full thread
+   summaries to sum one integer. Now two round trips — the caller's seats, then
+   messages newer than the earliest seat's read position — floored and capped
+   the same way the Look Into counter is. Verified **exact against SQL ground
+   truth for every user with a DM seat**. File-mode fallback preserved.
+2. **The two rails now run concurrently** in `getUnreadSummary` via
+   `Promise.allSettled` — `allSettled`, not `all`, so a Look Into failure still
+   reports `lookInto: 0` instead of blanking the DM count with it.
+3. **Intervals raised**: `POLL_MS` 20s → **90s**, inbox 15s → **60s**. Safe
+   because realtime is proven to carry delivery; the poll is now only the floor.
+
+| | before | after |
+|---|---|---|
+| `unread-summary` round trips | 9 | **6** |
+| per user per minute | 31 | **5** |
+| at 100 concurrent users | ~52/sec | **~8/sec** |
+
+Still worth doing if traffic ever justifies it: the Look Into half is 4 of the
+6 remaining round trips and could be folded into one RPC.
 
 ---
 
-### 3.2 🟠 A regression test mutates production data and can leave a user broken
+### 3.2 ✅ CLOSED — the regression test no longer touches real user data
 
 **Where:** `backend-logic/tests/inboxSelfVerseEvents.pgproof.mjs:424`
 — `"your OWN messages never count as unread to you"`, line 454 writes
@@ -243,12 +260,17 @@ by hand to the value auto-mark-on-send would have produced
 Does not ship — only fires when someone **runs** the suite. But the suite points
 at production.
 
-**Fix, in preference order:**
-1. Create a dedicated throwaway participant row for the test and delete it,
-   rather than mutating a real user's read position.
-2. Failing that, assert the restore succeeded (check the returned row) instead
-   of assuming `finally` ran — the same self-asserting cleanup the rest of this
-   proof now uses.
+**What was done:** the test now creates its **own** thread, participants and
+messages, measures that thread's contribution by marking it read and taking the
+delta, then deletes everything and **asserts the deletion succeeded**. No real
+participant is mutated, so a killed run can no longer strand anyone.
+
+Proven to still catch the bug it guards: reintroducing the missing
+`sender_id !== userId` check fails it with
+`thread contributed 3 unread, expected 1`.
+
+Trap found while writing it: `main_message_threads.kind` is CHECK-constrained
+to **`dm` | `group`** — not `direct`.
 
 **Guard query — run after any suite interruption:**
 ```sql
@@ -267,7 +289,7 @@ how it obtains its fixture.
 
 ---
 
-### 3.3 🟡 `message_unread_signals` has no retention — defer, with a trigger
+### 3.3 ✅ CLOSED — retention script added and wired
 
 One row is written **per message per unread recipient**. The only delete path is
 `clearUnreadSignals` on mark-read. There is **no pruning job**, and no cleanup
@@ -279,15 +301,33 @@ matter. **Defer.**
 **Revisit when** messaging becomes active, or when
 `select count(*) from message_unread_signals` exceeds ~50k.
 
-**Then add a retention script**, following the existing pattern in
-`backend-logic/scripts/`. Three are wired to npm scripts —
-`cleanup:activityRetention`, `cleanup:authOnboarding`,
-`cleanup:operationalTelemetry`. Note `cleanupInboxRetention.js` exists but has
-**no** npm script and so presumably never runs; worth checking whether inbox
-retention is actually happening while you are in here.
+**What was done:** `scripts/cleanupMessageSignals.js`, following the existing
+retention pattern (`--days=`, `--dryRun=1`, Railway cron daily 03:00 UTC),
+wired as `npm run cleanup:messageSignals`. Default cutoff 30 days. Verified
+against seeded rows at 45d / 31d / fresh: deleted exactly the two stale ones.
 
-Deleting signals older than ~30 days is safe: the poll floors correctness, and
-a signal that old has already been superseded.
+**Scheduling — no new Railway service is needed.** This repo has **no cron
+config of any kind**; periodic work runs as in-process `setInterval` workers in
+`server.js` (seed promotion every 5 min, impression cleanup daily, tripwire
+cleanup weekly). Signal pruning was wired the same way, beside them, and the
+wired body was executed against seeded rows at 45d/fresh: deleted exactly the
+stale one. The npm script remains the manual handle for a one-off sweep or a
+different cutoff.
+
+> ⚠️ **`cleanupInboxRetention.js` is deliberately NOT scheduled — your call.**
+> It existed with no npm script and has evidently never run, so its backlog is
+> unpruned. Running it **today would delete 60 of 73 inbox rows (82%)** —
+> mostly the pre-June legacy `post_liked`/`tweet_liked` history. That is real
+> user-visible data, so it is wired as `npm run cleanup:inboxRetention` (a
+> manual, dry-runnable command) and nothing more. Check the blast radius before
+> enabling it:
+> ```sql
+> select count(*) filter (where status in ('dismissed','archived')
+>                           and created_at < now() - interval '30 days') as dismissed_over_30d,
+>        count(*) filter (where created_at < now() - interval '90 days')  as any_over_90d,
+>        count(*)                                                          as total
+>   from inbox_events;
+> ```
 
 **Do NOT "fix" this with an upsert-per-thread.** It looks like the obvious
 improvement (one row per thread instead of per message) but it breaks the
@@ -297,7 +337,7 @@ the poll. One row per message is the correct choice for ring-on-every-message.
 
 ---
 
-### 3.4 🟡 Coverage gaps
+### 3.4 ✅ CLOSED — coverage gaps filled
 
 Nothing guards these against regression; all three were verified by hand once:
 
@@ -308,12 +348,20 @@ Nothing guards these against regression; all three were verified by hand once:
   resolves seats to owning users and excludes the sender, but nothing asserts
   it.
 
-`tests/messageSignalRealtime.pgproof.mjs` covers token minting, publication,
-RLS isolation and the no-content property — not the wiring.
+`tests/messageSignalRealtime.pgproof.mjs` went 4 → **8 checks**, adding:
+`directRecipients` excludes the sender and finds the other party;
+`lookIntoRecipients` resolves Verse seats to owning users without ringing the
+sender; **both send paths ring and both mark-read paths clear** (asserted at
+source — what regresses is someone adding a send path and forgetting to wire
+it); and a clear removes exactly the reader's row without silencing anyone
+else's badge.
+
+Proven to catch a real regression: removing the Look Into fan-out fails it with
+`sendLookIntoMessage does not ring the badge`.
 
 ---
 
-### 3.5 ⚪ Not started: notifications when the tab is closed
+### 3.5 ⚪ STILL OPEN — notifications when the tab is closed
 
 Everything above is in-page only. There is no web push, no service worker.
 This is the genuinely large remaining piece if the goal is "like a social app".

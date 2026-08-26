@@ -84,6 +84,11 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
   const [toast, setToast] = useState("");
   const toastTimerRef = useRef(null);
   const [textNote, setTextNote] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const deleteReturnFocusRef = useRef(null);
+  const deleteRestoreFocusRef = useRef(true);
   const noteReturnFocusRef = useRef(null);
   const [resources, setResources] = useState([]);
   const [resourcesLoading, setResourcesLoading] = useState(!publicSlug);
@@ -269,17 +274,24 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     if (!work) return;
     try {
       const result = await actions.share("work", work.id);
-      const message = result.publiclyReadable
-        ? "Work link copied — anyone with the link can view it."
-        : "Work link copied — the recipient will still need access to open it.";
-      if (navigator?.clipboard?.writeText) {
-        await navigator.clipboard.writeText(result.url);
-        showToast(message);
-      } else showToast(result.url);
+      emitIntent?.({
+        type: "SHARE_POST",
+        from: "ShowcaseWallBlock",
+        payload: {
+          postId: work.id,
+          post: work.rawPost || work,
+          verseType: verse?.verseType || verse?.verseName,
+          recipeKey: "showcase_wall",
+          title: work.title,
+          text: work.statement,
+          thumbnailUrl: work.image?.url || work.coverUrl || "",
+          canonicalUrl: result.url,
+        },
+      });
     } catch (err) {
       showToast(err?.response?.data?.error || "Could not create a link for this work.");
     }
-  }, [actions, showToast]);
+  }, [actions, emitIntent, showToast, verse?.verseName, verse?.verseType]);
 
   const toggleFeature = useCallback(async (work) => {
     if (!work || !canFeature) return;
@@ -294,6 +306,43 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
       } else showToast(err?.response?.data?.error || "Could not update the featured work.");
     }
   }, [actions, canFeature, refresh, showToast]);
+
+  const requestDeleteWork = useCallback((work) => {
+    if (!work || !canEdit) return;
+    deleteReturnFocusRef.current = document.activeElement;
+    deleteRestoreFocusRef.current = true;
+    setDeleteError("");
+    setDeleteTarget(work);
+  }, [canEdit]);
+
+  const cancelDeleteWork = useCallback(() => {
+    if (deleteBusy) return;
+    setDeleteError("");
+    setDeleteTarget(null);
+  }, [deleteBusy]);
+
+  const confirmDeleteWork = useCallback(async () => {
+    if (!deleteTarget || deleteBusy) return;
+    setDeleteBusy(true);
+    setDeleteError("");
+    try {
+      await actions.deleteWork(deleteTarget);
+      deleteRestoreFocusRef.current = false;
+      setDeleteTarget(null);
+      backToWall();
+      showToast("Work permanently deleted");
+      void refresh();
+    } catch (err) {
+      if (err?.response?.data?.code === "SHOWCASE_STALE_WRITE") {
+        setDeleteError("This work changed elsewhere. Refresh it before deleting.");
+        void refresh();
+      } else {
+        setDeleteError(err?.response?.data?.error || "This work could not be deleted.");
+      }
+    } finally {
+      setDeleteBusy(false);
+    }
+  }, [actions, backToWall, deleteBusy, deleteTarget, refresh, showToast]);
 
   const openAddMaterial = useCallback(() => {
     if (!canManageMaterials) return;
@@ -423,7 +472,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     loadMore, loading, loadingMore, materialsLabel, navigate, newIdempotencyKey: sc.newIdempotencyKey,
     onComposerSaved, openAddMaterial, openCompose, openResource, openSeries, openWork,
     refresh, resources, resourcesError, resourcesLoading, runtimeActions: actions,
-    selectSeries, seriesFacets, seriesKey, seriesLabel, shareWall, shareWork,
+    requestDeleteWork, selectSeries, seriesFacets, seriesKey, seriesLabel, shareWall, shareWork,
     sortedWorks, stats, toggleFeature, wallStatement, wallTitle, workId,
     works, worksError, worksOwnerLabel, section, backToWall,
   };
@@ -462,6 +511,24 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     {toast ? <div className="sw-toast" role="status">{toast}</div> : null}
     {textNote ? <ShowcaseDialog title={textNote.title} onClose={() => setTextNote(null)} returnFocus={noteReturnFocusRef.current}>
       <div className="sw-note-body">{textNote.body}</div>
+    </ShowcaseDialog> : null}
+    {deleteTarget ? <ShowcaseDialog
+      title="Remove this work?"
+      onClose={cancelDeleteWork}
+      returnFocus={deleteReturnFocusRef.current}
+      restoreFocusRef={deleteRestoreFocusRef}
+      className="sw-delete-dialog"
+    >
+      <div className="sw-delete-confirm">
+        <p>“{deleteTarget.title}” and its discussion will be permanently removed. This cannot be undone.</p>
+        {deleteError ? <div className="sw-delete-error" role="alert">{deleteError}</div> : null}
+        <div className="sw-delete-actions">
+          <button type="button" className="sw-btn" onClick={cancelDeleteWork} disabled={deleteBusy}>Keep work</button>
+          <button type="button" className="sw-btn danger" data-autofocus onClick={confirmDeleteWork} disabled={deleteBusy}>
+            {deleteBusy ? "Deleting…" : "Delete permanently"}
+          </button>
+        </div>
+      </div>
     </ShowcaseDialog> : null}
   </section>;
 }

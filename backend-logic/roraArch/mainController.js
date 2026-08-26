@@ -21,6 +21,9 @@ import * as social from "./services/socialService.js";
 import * as feed from "./services/feedService.js";
 import * as messaging from "./services/messagingService.js";
 import * as settings from "./services/settingsService.js";
+import * as accountSecurity from "./services/accountSecurityService.js";
+import * as accountDeletion from "./services/accountDeletionService.js";
+import * as verseOwnership from "./services/verseOwnershipService.js";
 import * as legalConsent from "./services/legalConsentService.js";
 import * as backerAds from "./services/backerAdsService.js";
 import * as verseHub from "./services/verseHubService.js";
@@ -49,6 +52,11 @@ import { registerSchema } from "./schemas/registerSchema.js";
 import { loginSchema } from "./schemas/loginSchema.js";
 import { createContentSchema } from "./schemas/createContentSchema.js";
 import { sendMessageSchema } from "./schemas/sendMessageSchema.js";
+import {
+  mainMessageEditSchema,
+  mainMessageDeleteSchema,
+  mainMessageForwardSchema,
+} from "./schemas/mainMessageMutationSchema.js";
 import { friendRequestSchema } from "./schemas/friendRequestSchema.js";
 import { createSubaccountSchema } from "./schemas/createSubaccountSchema.js";
 import { updateProfileSchema } from "./schemas/updateProfileSchema.js";
@@ -56,14 +64,17 @@ import { signupStartSchema } from "./schemas/signupStartSchema.js";
 import { signupVerifyEmailSchema } from "./schemas/signupVerifyEmailSchema.js";
 import { signupCompleteProfileSchema } from "./schemas/signupCompleteProfileSchema.js";
 import { oauthCompleteProfileSchema } from "./schemas/oauthCompleteProfileSchema.js";
+import { disconnectProviderSchema } from "./schemas/disconnectProviderSchema.js";
 import { legacyUploadSchema } from "./schemas/legacyUploadSchema.js";
 import { verseHubEventSchema } from "./schemas/verseHubEventSchema.js";
 import { createInteractionSchema } from "./schemas/createInteractionSchema.js";
 import { createInteractionV2Schema } from "./schemas/createInteractionV2Schema.js";
+import { commentEditSchema } from "./schemas/commentMutationSchema.js";
 import { deleteContentBatchSchema } from "./schemas/deleteContentBatchSchema.js";
 import { shareContentSchema } from "./schemas/shareContentSchema.js";
 import { externalShareSchema } from "./schemas/externalShareSchema.js";
 import { profileVerseCommentSchema } from "./schemas/profileVerseCommentSchema.js";
+import { profileVerseCommentEditSchema } from "./schemas/profileVerseCommentMutationSchema.js";
 import { profileVersePublicationSchema } from "./schemas/profileVersePublicationSchema.js";
 import { verseJoinRequestSchema } from "./schemas/verseJoinRequestSchema.js";
 import { createThreadSchema } from "./schemas/createThreadSchema.js";
@@ -98,6 +109,15 @@ import { updateSettingsSchema } from "./schemas/updateSettingsSchema.js";
 import { changeUsernameSchema } from "./schemas/changeUsernameSchema.js";
 import { requestEmailChangeSchema } from "./schemas/requestEmailChangeSchema.js";
 import { confirmEmailChangeSchema } from "./schemas/confirmEmailChangeSchema.js";
+import {
+  changePasswordSchema,
+  requestPasswordResetSchema,
+  confirmPasswordResetSchema,
+  twoFactorCodeSchema,
+  disableTwoFactorSchema,
+  requestDeletionSchema,
+  transferVerseSchema,
+} from "./schemas/accountSecuritySchemas.js";
 
 // Overview & bridge services (overview/message foundation pass)
 import * as overview from "./services/overviewService.js";
@@ -148,31 +168,56 @@ import { setVerseMuted } from "./services/verseMembershipPayloadService.js";
 const router = express.Router();
 const OAUTH_INTENT_MAX_AGE_MS = 15 * 60 * 1000;
 
-function oauthFailureRedirect(req, code, bucket = "passport_failure") {
-  const base = resolveFrontendRedirectTarget(process.env.OAUTH_REDIRECT_ERROR_URL, "/login");
+// The two screens an OAuth round trip can come back to. Kept as functions
+// because the env is read at call time, not at module load.
+function oauthErrorBase() {
+  return resolveFrontendRedirectTarget(process.env.OAUTH_REDIRECT_ERROR_URL, "/login");
+}
+function oauthConnectBase() {
+  return resolveFrontendRedirectTarget(process.env.OAUTH_CONNECT_RETURN_URL, "/settings");
+}
+
+// `routeProvider` is the provider whose callback route we are actually in.
+// It must win over the session snapshot: the snapshot reflects the last start
+// this browser made, which on a stale or forged callback is a DIFFERENT
+// provider — and naming the wrong service in an auth error is worse than
+// naming none.
+function oauthFailureRedirect(req, code, bucket = "passport_failure", routeProvider = "") {
+  const base = oauthErrorBase();
   const snapshot = req?.session?.oauthIntent || {};
   const debugRequested = snapshot?.debugRequested === true || normalizeFlag(req?.query?.oauth_debug, false);
   const trace = String(snapshot?.trace || req?.query?.trace || "").trim();
   return appendQueryParams(base, {
     error: code,
+    ...((routeProvider || snapshot?.provider)
+      ? { provider: String(routeProvider || snapshot.provider) }
+      : {}),
     ...(debugRequested ? { oauth_trace: trace || "missing", oauth_bucket: bucket } : {}),
   });
 }
 
-function oauthConnectFailureRedirect(req, code, bucket = "connect_passport_failure") {
-  const base = resolveFrontendRedirectTarget(process.env.OAUTH_REDIRECT_SUCCESS_URL, "/app");
+// Linking starts on the settings screen, so every linking outcome has to land
+// back there. This used to resolve to OAUTH_REDIRECT_SUCCESS_URL ("/app"),
+// which dropped people somewhere they never asked to be.
+function oauthConnectFailureRedirect(req, code, bucket = "connect_passport_failure", routeProvider = "") {
+  const base = oauthConnectBase();
   const snapshot = req?.session?.oauthIntent || {};
   const debugRequested = snapshot?.debugRequested === true || normalizeFlag(req?.query?.oauth_debug, false);
   const trace = String(snapshot?.trace || req?.query?.trace || "").trim();
   return appendQueryParams(base, {
     error: code,
+    ...((routeProvider || snapshot?.provider)
+      ? { provider: String(routeProvider || snapshot.provider) }
+      : {}),
     ...(debugRequested ? { oauth_trace: trace || "missing", oauth_bucket: bucket } : {}),
   });
 }
 
+// Kept in step with normalizeOAuthIntent in authOnboardingService.js — the
+// callback reads the same vocabulary back out of the session.
 function normalizeOAuthIntent(value) {
   const clean = String(value || "").trim().toLowerCase();
-  if (clean === "login" || clean === "signup") return clean;
+  if (clean === "login" || clean === "signup" || clean === "connect") return clean;
   return "";
 }
 
@@ -200,8 +245,11 @@ function normalizeOAuthNextPath(value) {
   return raw;
 }
 
-function stashOAuthIntent(req, provider) {
-  const intent = normalizeOAuthIntent(req.query?.intent);
+function stashOAuthIntent(req, provider, forcedIntent = "") {
+  // `forcedIntent` is how the connect routes declare themselves. It is never
+  // read from the query string, so a crafted ?intent=connect on a login start
+  // cannot turn a sign-in into a silent account link.
+  const intent = normalizeOAuthIntent(forcedIntent) || normalizeOAuthIntent(req.query?.intent);
   const providerKey = String(provider || "").trim().toLowerCase();
   const debugRequested = normalizeFlag(req.query?.oauth_debug, false);
   const trace = String(req.query?.trace || "").trim() || createOAuthTraceId();
@@ -236,12 +284,126 @@ function stashOAuthIntent(req, provider) {
   });
 }
 
-function beginOAuth(provider, strategy, options = {}) {
+/**
+ * Persist the session before redirecting to the provider, even when there is
+ * no intent to stash. Passport's CSRF `state` also lives in the session, and
+ * it has to be on disk before the 302 leaves or the callback cannot verify it.
+ */
+function persistSessionBeforeRedirect(req) {
+  if (!req?.session || typeof req.session.save !== "function") return Promise.resolve();
+  return new Promise((resolve) => {
+    req.session.save(() => resolve());
+  });
+}
+
+/**
+ * A start route for a provider that may not be configured.
+ *
+ * Without this, hitting /auth/google/start on a backend with no Google
+ * credentials throws "Unknown authentication strategy" out of passport and
+ * renders a 500 HTML page — no message, no way back. Now it lands on the
+ * login screen with a code the SPA has copy for.
+ */
+/**
+ * `requireAuth` answers with a JSON 401, which is right for fetch callers and
+ * wrong for a browser navigation — the person would be staring at raw JSON on
+ * a blank page. Connect start is a top-level navigation, so it redirects.
+ */
+async function requireAuthForRedirect(req, res, next) {
+  const auth = await validateSessionUser(req, res, { useCache: true });
+  if (auth.ok) return next();
+  return res.redirect(appendQueryParams(oauthErrorBase(), {
+    error: "connect_requires_login",
+  }));
+}
+
+function requireStrategy(provider, resolveBase) {
+  return (req, res, next) => {
+    if (typeof passport._strategy === "function" && passport._strategy(provider)) return next();
+    logger.error(
+      { provider, context: "oauth.requireStrategy" },
+      "OAuth start blocked: strategy is not registered (missing client id/secret?)",
+    );
+    return res.redirect(appendQueryParams(resolveBase(), {
+      error: "oauth_provider_unavailable",
+      provider,
+    }));
+  };
+}
+
+function beginOAuth(provider, strategy, options = {}, forcedIntent = "") {
   return async (req, res, next) => {
-    await stashOAuthIntent(req, provider);
+    await stashOAuthIntent(req, provider, forcedIntent);
+    await persistSessionBeforeRedirect(req);
+    // NOTE: CSRF `state` is configured on the Strategy in passportSetup.js, not
+    // here — passport-oauth2 picks its state store in the constructor, and an
+    // `state: true` passed to authenticate() is read as a literal state VALUE
+    // and silently does nothing useful.
     return passport.authenticate(strategy, {
       session: false,
       ...options,
+    })(req, res, next);
+  };
+}
+
+/**
+ * Turn a passport failure into something a person can act on.
+ *
+ * `failureRedirect` collapses every cause into one code, so a cancelled
+ * sign-in, an expired security check and a provider outage all read as
+ * "sign-in failed". They need different sentences, because they need
+ * different actions.
+ */
+function classifyOAuthFailure(provider, err, info, req) {
+  const providerError = String(req?.query?.error || "").trim().toLowerCase();
+  if (providerError === "access_denied" || providerError === "user_cancelled_login") {
+    return "oauth_cancelled";
+  }
+  if (providerError) return "oauth_provider_refused";
+
+  const text = `${err?.message || ""} ${err?.name || ""} ${info?.message || ""}`.toLowerCase();
+  if (text.includes("state")) return "oauth_state_mismatch";
+  if (text.includes("econnrefused") || text.includes("etimedout") || text.includes("enotfound")
+    || text.includes("socket") || text.includes("network")) {
+    return "oauth_provider_unreachable";
+  }
+  if (text.includes("failed to obtain access token") || text.includes("tokenerror")) {
+    return "oauth_token_exchange_failed";
+  }
+  if (text.includes("failed to fetch user profile") || text.includes("userinfo")) {
+    return "oauth_profile_unavailable";
+  }
+  return `${provider}_failed`;
+}
+
+/**
+ * Callback handler with a custom passport callback, so failures can be
+ * classified rather than funnelled through a single failureRedirect.
+ */
+function oauthCallback(provider, { onFailure, onSuccess }) {
+  return (req, res, next) => {
+    passport.authenticate(provider, { session: false }, async (err, user, info) => {
+      if (err || !user) {
+        const code = classifyOAuthFailure(provider, err, info, req);
+        logger.warn(
+          {
+            context: "oauth.callbackFailure",
+            provider,
+            code,
+            providerError: String(req?.query?.error || "") || null,
+            reason: String(err?.message || info?.message || "unknown"),
+            trace: String(req.session?.oauthIntent?.trace || "") || "missing",
+          },
+          "OAuth callback failed",
+        );
+        return res.redirect(onFailure(req, code));
+      }
+      try {
+        return await onSuccess(req, res, user);
+      } catch (handlerErr) {
+        logger.error({ err: handlerErr, provider, context: "oauth.callbackHandler" }, "OAuth callback handler threw");
+        return res.redirect(onFailure(req, "oauth_failed"));
+      }
     })(req, res, next);
   };
 }
@@ -332,7 +494,11 @@ async function buildPublicProfilePayload(profileUserId, {
     return { ok: false, status: 404, error: "Profile not found" };
   }
 
-  const visibilityResult = await canViewUserProfile(null, numericProfileUserId);
+  const visibilityResult = await canViewUserProfile(
+    null,
+    numericProfileUserId,
+    profile?.privacy_settings || {},
+  );
   if (!visibilityResult?.allowed) {
     return { ok: false, status: 403, error: "Profile unavailable", canonicalUsername: user.username };
   }
@@ -451,6 +617,59 @@ router.post("/account/change-username", requireAuth, validate(changeUsernameSche
 router.get("/account/username-cooldown", requireAuth, identity.getUsernameCooldown);
 router.post("/account/change-email", requireAuth, validate(requestEmailChangeSchema), identity.requestEmailChange);
 router.post("/account/confirm-email", requireAuth, validate(confirmEmailChangeSchema), identity.confirmEmailChange);
+
+// ─── Account security: sessions + password ───────────────────────────
+// Sessions live in the Postgres `session` table. Deleting a row IS the
+// revocation — express-session reads the store on every request.
+router.get("/account/sessions", requireAuth, accountSecurity.listSessions);
+router.delete("/account/sessions/:sessionId", requireAuth, accountSecurity.revokeSession);
+router.post("/account/sessions/revoke-others", requireAuth, accountSecurity.revokeOtherSessions);
+
+router.post(
+  "/account/change-password",
+  requireAuth,
+  validate(changePasswordSchema),
+  accountSecurity.changePassword,
+);
+
+// Password reset is the one account route that CANNOT require auth — it exists
+// for people who are locked out. Both steps are rate-limited by email+IP, and
+// the request step answers identically whether or not the account exists.
+router.post(
+  "/auth/password/forgot",
+  validate(requestPasswordResetSchema),
+  accountSecurity.requestPasswordReset,
+);
+router.post(
+  "/auth/password/reset",
+  validate(confirmPasswordResetSchema),
+  accountSecurity.confirmPasswordReset,
+);
+
+// ─── Two-factor authentication ───────────────────────────────────────
+// The flag lives in settings but is `serviceOwned`, so it can ONLY change
+// through these verified flows — never through a plain settings PATCH.
+router.post("/account/2fa/enable", requireAuth, accountSecurity.startTwoFactorEnrollment);
+router.post("/account/2fa/confirm", requireAuth, validate(twoFactorCodeSchema), accountSecurity.confirmTwoFactorEnrollment);
+router.post("/account/2fa/disable", requireAuth, validate(disableTwoFactorSchema), accountSecurity.disableTwoFactor);
+
+// Unauthenticated by necessity: the caller has given a correct password but is
+// not signed in yet. The pending challenge lives in their session, so the user
+// id is never taken from the request body.
+router.post("/auth/2fa/verify", validate(twoFactorCodeSchema), accountSecurity.verifyTwoFactorLogin);
+
+// ─── Verse ownership transfer ────────────────────────────────────────
+// The only way for an owner to leave a Verse other people are still using,
+// which makes it a precondition of account deletion rather than a convenience.
+router.get("/verses/:verseId/transfer-candidates", requireAuth, verseOwnership.listTransferCandidates);
+router.post("/verses/:verseId/transfer", requireAuth, validate(transferVerseSchema), verseOwnership.transferVerseOwnership);
+
+// ─── Account deletion ────────────────────────────────────────────────
+// Nothing is destroyed at request time. The hold is a real window in which the
+// owner — and the members of any Verse being erased — can act.
+router.get("/account/deletion", requireAuth, accountDeletion.getDeletionStatus);
+router.post("/account/deletion", requireAuth, validate(requestDeletionSchema), accountDeletion.requestDeletion);
+router.delete("/account/deletion", requireAuth, accountDeletion.cancelDeletion);
 
 router.get("/me", async (req, res) => {
   const oauthDebug = normalizeFlag(process.env.OAUTH_DEBUG, false)
@@ -612,47 +831,74 @@ router.get("/auth/oauth/tripwire", (req, res) => {
   });
 });
 
-// Google OAuth
-router.get("/auth/google/start", beginOAuth("google", "google", { scope: ["profile", "email"] }));
-router.get("/auth/google/callback",
-  logOAuthCallbackEntry("google"),
-  (req, res, next) => passport.authenticate("google", {
-    session: false,
-    failureRedirect: oauthFailureRedirect(req, "google_failed", "google_passport_failure"),
-  })(req, res, next),
-  (req, res) => authOnboarding.handleOAuthCallback(req, res, req.user)
-);
+// ─── OAuth: sign in / sign up ────────────────────────────────────────
+//
+// Both providers share ONE callback per provider. The connect flow rides the
+// same callback with `intent=connect` stashed in the session, because
+// passport-oauth2 resolves `options.callbackURL || this._callbackURL` and the
+// old dedicated /auth/connect/:provider/callback routes never passed an
+// override — so they could never fire, and account linking has never worked.
+// Routing intent through the session fixes it without a second redirect URI
+// in the Google and Discord consoles.
 
-// Discord OAuth
-router.get("/auth/discord/start", beginOAuth("discord", "discord"));
-router.get("/auth/discord/callback",
-  logOAuthCallbackEntry("discord"),
-  (req, res, next) => passport.authenticate("discord", {
-    session: false,
-    failureRedirect: oauthFailureRedirect(req, "discord_failed", "discord_passport_failure"),
-  })(req, res, next),
-  (req, res) => authOnboarding.handleOAuthCallback(req, res, req.user)
-);
+// Signing in asks for the minimum. Linking asks for more, because linking is
+// what populates the connector card — and a permission prompt is far easier to
+// justify on a button that says "Connect Discord" than on one that says
+// "Continue with Discord".
+const OAUTH_SCOPES = {
+  login: {
+    google: ["profile", "email"],
+    discord: ["identify", "email"],
+  },
+  connect: {
+    google: ["profile", "email"],
+    discord: ["identify", "email", "connections"],
+  },
+};
 
-// Account linking (logged-in user connects a provider)
-router.get("/auth/connect/google/start", requireAuth, passport.authenticate("google", { session: false, scope: ["profile", "email"] }));
-router.get("/auth/connect/google/callback",
+for (const provider of ["google", "discord"]) {
+  router.get(
+    `/auth/${provider}/start`,
+    requireStrategy(provider, oauthErrorBase),
+    beginOAuth(provider, provider, { scope: OAUTH_SCOPES.login[provider] }),
+  );
+
+  router.get(
+    `/auth/${provider}/callback`,
+    logOAuthCallbackEntry(provider),
+    oauthCallback(provider, {
+      // A failure has to land where the person STARTED. Someone who pressed
+      // Connect in Settings and then cancelled at the provider is still signed
+      // in — dropping them on the login screen reads as "you've been logged
+      // out". The intent is still in the session here; it is consumed later,
+      // inside handleOAuthCallback.
+      onFailure: (req, code) => (
+        req.session?.oauthIntent?.intent === "connect"
+          ? oauthConnectFailureRedirect(req, code, `${provider}_connect_passport_failure`, provider)
+          : oauthFailureRedirect(req, code, `${provider}_passport_failure`, provider)
+      ),
+      onSuccess: (req, res, user) => authOnboarding.handleOAuthCallback(req, res, user),
+    }),
+  );
+
+  // Account linking start. `requireAuth` first: linking is meaningless without
+  // a signed-in account to link TO, and failing here — before the provider
+  // round trip — is a far clearer error than failing after it.
+  router.get(
+    `/auth/connect/${provider}/start`,
+    requireAuthForRedirect,
+    requireStrategy(provider, oauthConnectBase),
+    beginOAuth(provider, provider, { scope: OAUTH_SCOPES.connect[provider] }, "connect"),
+  );
+}
+
+// Unlinking a provider. POST rather than DELETE because it carries a password
+// in the body, and a reauthenticated write is not a plain resource deletion.
+router.post(
+  "/auth/connect/:provider/disconnect",
   requireAuth,
-  (req, res, next) => passport.authenticate("google", {
-    session: false,
-    failureRedirect: oauthConnectFailureRedirect(req, "google_link_failed"),
-  })(req, res, next),
-  (req, res) => authOnboarding.handleConnectCallback(req, res, req.user)
-);
-
-router.get("/auth/connect/discord/start", requireAuth, passport.authenticate("discord", { session: false }));
-router.get("/auth/connect/discord/callback",
-  requireAuth,
-  (req, res, next) => passport.authenticate("discord", {
-    session: false,
-    failureRedirect: oauthConnectFailureRedirect(req, "discord_link_failed"),
-  })(req, res, next),
-  (req, res) => authOnboarding.handleConnectCallback(req, res, req.user)
+  validate(disconnectProviderSchema),
+  authOnboarding.disconnectProvider,
 );
 router.get("/auth/connect/status", requireAuth, authOnboarding.getConnectStatus);
 
@@ -687,6 +933,8 @@ router.get("/content/:postId", requireAuth, mainContent.getContent);
 router.post("/content/:postId/like", requireAuth, mainContent.toggleLike);
 router.get("/content/:postId/interactions", requireAuth, mainContent.getInteractions);
 router.post("/content/:postId/interaction", requireAuth, validate(createInteractionSchema), mainContent.createInteraction);
+router.patch("/content/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), validate(commentEditSchema), mainContent.editInteraction);
+router.delete("/content/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), mainContent.deleteInteraction);
 router.get("/content/:postId/likes", requireAuth, mainContent.getLikeActors);
 
 // ─── Feed Legacy (DEPRECATED — use /content/* above) ────────────────
@@ -699,6 +947,8 @@ router.get("/posts", requireAuth, feed.fetchPosts);
 router.get("/posts/:postId/interactions", requireAuth, mainContent.getInteractions);
 router.get("/posts/:postId/likes", requireAuth, mainContent.getLikeActors);
 router.post("/posts/:postId/interaction", requireAuth, validate(createInteractionSchema), mainContent.createInteraction);
+router.patch("/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), validate(commentEditSchema), mainContent.editInteraction);
+router.delete("/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), mainContent.deleteInteraction);
 router.post("/posts/:postId/like", requireAuth, mainContent.toggleLike);
 
 // ─── Feed V2 (Subaccount-Aware Interactions) ────────────────────────
@@ -706,6 +956,8 @@ router.post("/posts/:postId/like", requireAuth, mainContent.toggleLike);
 router.post("/feed/posts/:postId/like", requireAuth, feedInteraction.toggleLikeV2);
 router.get("/feed/posts/:postId/interactions", requireAuth, feedInteraction.getInteractionsV2);
 router.post("/feed/posts/:postId/interaction", requireAuth, validate(createInteractionV2Schema), feedInteraction.createInteractionV2);
+router.patch("/feed/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), validate(commentEditSchema), mainContent.editInteraction);
+router.delete("/feed/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), mainContent.deleteInteraction);
 router.post("/feed/share", requireAuth, validate(shareContentSchema), feedInteraction.shareContent);
 router.post("/feed/share/external", requireAuth, validate(externalShareSchema), feedInteraction.trackExternalShare);
 
@@ -713,6 +965,8 @@ router.post("/feed/share/external", requireAuth, validate(externalShareSchema), 
 // instance; access is rechecked by the service for every request.
 router.get("/profile/verses/:verseId/comments", requireAuth, rateLimit("profile-verse-comments-read", 60, 60), profileVerseLibrary.listComments);
 router.post("/profile/verses/:verseId/comments", requireAuth, rateLimit("profile-verse-comments-write", 60, 20), validate(profileVerseCommentSchema), profileVerseLibrary.createComment);
+router.patch("/profile/verses/:verseId/comments/:commentId", requireAuth, rateLimit("profile-verse-comments-mutate", 60, 30), validate(profileVerseCommentEditSchema), profileVerseLibrary.editComment);
+router.delete("/profile/verses/:verseId/comments/:commentId", requireAuth, rateLimit("profile-verse-comments-mutate", 60, 30), profileVerseLibrary.deleteComment);
 router.post("/profile/verses/:verseId/like", requireAuth, rateLimit("profile-verse-like", 60, 60), profileVerseLibrary.toggleLike);
 router.patch("/profile/verses/:verseId/publication", requireAuth, rateLimit("profile-verse-publication", 60, 20), validate(profileVersePublicationSchema), profileVerseLibrary.updatePublication);
 
@@ -732,6 +986,9 @@ router.get("/messages/unread-summary", requireAuth, messaging.getUnreadSummary);
 router.get("/messages/threads/:threadId", requireAuth, messaging.getThread);
 router.post("/messages/thread", requireAuth, validate(createThreadSchema), messaging.createThread);
 router.post("/messages/send", requireAuth, rateLimit("msg", 60, 30), uploadChat.array("attachments", 4), validate(sendMessageSchema), messaging.sendMessage);
+router.post("/messages/forward", requireAuth, rateLimit("msg", 60, 30), validate(mainMessageForwardSchema), messaging.forwardMessage);
+router.patch("/messages/:messageId", requireAuth, rateLimit("msg-mutate", 60, 30), validate(mainMessageEditSchema), messaging.editMessage);
+router.delete("/messages/:messageId", requireAuth, rateLimit("msg-mutate", 60, 30), validate(mainMessageDeleteSchema), messaging.deleteMessage);
 router.post("/messages/threads/:threadId/read", requireAuth, messaging.markThreadRead);
 router.post("/messages/read", requireAuth, messaging.markThreadRead);
 
@@ -1163,8 +1420,18 @@ router.post("/presence/batch", requireAuth, validate(presenceBatchSchema), async
 router.get("/connectors", requireAuth, async (req, res) => {
   try {
     const data = await connectors.getUserConnectors(req.session.user.id);
-    return res.json({ connectors: data });
+    // `cards` is the rendered shape the profile connector card consumes, built
+    // here so the self view and the viewer view (in /profile/:username/activity)
+    // cannot drift apart. `unlockedTileKeys` is what a linked Discord's verified
+    // connections light up — see collectUnlockedTileKeys.
+    const cards = data.map((row) => connectors.buildConnectorCardView(row)).filter(Boolean);
+    return res.json({
+      connectors: data,
+      cards,
+      unlockedTileKeys: connectors.collectUnlockedTileKeys(cards),
+    });
   } catch (err) {
+    logger.error({ err, context: "connectors.list" }, "Failed to fetch connectors");
     return res.status(500).json({ error: "Failed to fetch connectors" });
   }
 });
@@ -1306,7 +1573,11 @@ router.get("/profile/resolve/:username", requireAuth, rateLimit("profile", 60, 1
     // Privacy check — return limited data for private profiles
     if (!isOwnProfile) {
       try {
-        const { allowed } = await canViewUserProfile(viewerUserId, profileUserId);
+        const { allowed } = await canViewUserProfile(
+          viewerUserId,
+          profileUserId,
+          (profile || {}).privacy_settings || {},
+        );
         if (!allowed) {
           return res.status(200).json({
             userId: profileUserId,
@@ -1318,7 +1589,10 @@ router.get("/profile/resolve/:username", requireAuth, rateLimit("profile", 60, 1
                 userId: profileUserId,
                 username: canonicalUsername,
                 profilePicture: resolveProfilePicture((profile || {}).profile_picture),
-                profileVisibility: (profile || {}).privacy_settings?.profileVisibility || "private",
+                // The effective profile carries the resolved visibility. Reading
+                // the raw row here used to report "private" for everyone, since
+                // the key exists on no profile row.
+                profileVisibility: effectiveProfile.privacy_settings?.profileVisibility,
               },
             },
             verses: [],
@@ -1672,7 +1946,7 @@ router.get("/profile/:userId/activity", requireAuth, async (req, res) => {
     const visible = (key) => isFieldVisible(key, viewerRelation, privacy, { viewerUserId });
 
     // Load activity data in parallel (only what privacy allows)
-    const [verseActivityData, connectorActivityRows, friendsActivityData] = await Promise.all([
+    const [verseActivityData, connectorActivityRows, friendsActivityData, linkedConnectorRows] = await Promise.all([
       visible("verse_activity_visibility")
         ? verseActivity.getProfileVerseActivity(profileUserId, { viewerUserId }).catch(() => null)
         : Promise.resolve(null),
@@ -1682,10 +1956,27 @@ router.get("/profile/:userId/activity", requireAuth, async (req, res) => {
       visible("friends_activity_visibility")
         ? friendActivity.getFriendActivityStream(profileUserId, { viewerUserId, limit: 20 }).catch(() => null)
         : Promise.resolve(null),
+      // Linked connectors ride the SAME visibility key as connector activity.
+      // A Discord connector has no activity stream — it is identity plus
+      // verified accounts — so without this it would have been invisible to
+      // everyone no matter what the person set.
+      visible("connector_activity_visibility")
+        ? connectors.getUserConnectors(profileUserId).catch(() => [])
+        : Promise.resolve([]),
     ]);
 
     const activity = {};
     if (verseActivityData) activity.verseActivity = verseActivityData;
+
+    const connectorCards = (linkedConnectorRows || [])
+      .map((row) => connectors.buildConnectorCardView(row))
+      .filter(Boolean);
+    if (connectorCards.length > 0) {
+      activity.linkedConnectors = {
+        cards: connectorCards,
+        unlockedTileKeys: connectors.collectUnlockedTileKeys(connectorCards),
+      };
+    }
     if (connectorActivityRows.length > 0) {
       activity.connectorActivity = {
         recentActivity: connectorActivityRows.slice(0, 8).map((row) => ({

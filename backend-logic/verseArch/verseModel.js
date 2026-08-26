@@ -803,8 +803,13 @@ export async function getDmMessages({ threadId, limit = 50, before }) {
       content,
       media_url,
       media_type,
+      media_storage_provider,
+      media_storage_bucket,
+      media_storage_object_key,
+      attachments,
       reply_to_message_id,
       created_at,
+      edited_at,
       sender:verse_sub_accounts!dm_messages_sender_subaccount_id_fkey (
         id,
         profiledata
@@ -827,6 +832,9 @@ export async function insertDmMessage({
   content,
   mediaUrl,
   mediaType,
+  mediaStorageProvider = null,
+  mediaStorageBucket = null,
+  mediaStorageObjectKey = null,
   replyToMessageId,
 }) {
   const { data, error } = await supabase
@@ -837,6 +845,9 @@ export async function insertDmMessage({
       content: content ?? null,
       media_url: mediaUrl ?? null,
       media_type: mediaType ?? null,
+      media_storage_provider: mediaStorageProvider,
+      media_storage_bucket: mediaStorageBucket,
+      media_storage_object_key: mediaStorageObjectKey,
       reply_to_message_id: replyToMessageId ?? null,
     })
     .select("*")
@@ -844,6 +855,28 @@ export async function insertDmMessage({
 
   if (error) throw error;
   return data;
+}
+
+export async function getDmMessageForMutation({ messageId, threadId }) {
+  const { data, error } = await supabase
+    .from("dm_messages")
+    .select("id, thread_id, sender_subaccount_id, content, media_url, media_type, media_storage_provider, media_storage_bucket, media_storage_object_key, attachments, reply_to_message_id, created_at, edited_at")
+    .eq("id", String(messageId))
+    .eq("thread_id", String(threadId))
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+export async function mutateOwnedDmMessage({ messageId, senderSubAccId, operation, content = null }) {
+  const { data, error } = await supabase.rpc("mutate_owned_dm_message_v1", {
+    p_message_id: String(messageId),
+    p_sender_subaccount_id: Number(senderSubAccId),
+    p_operation: String(operation),
+    p_content: content == null ? null : String(content),
+  });
+  if (error) throw error;
+  return Array.isArray(data) ? data[0] || null : data || null;
 }
 
 export async function touchDmThread({ threadId, lastMessageText, lastSenderSubAccId }) {
@@ -976,7 +1009,11 @@ export async function getLatestRoomMessage({
       reply_to_message_id,
       media_url,
       media_type,
+      media_storage_provider,
+      media_storage_bucket,
+      media_storage_object_key,
       created_at,
+      edited_at,
       sender:verse_sub_accounts!verse_chat_messages_sender_subaccount_id_fkey (
         id,
         profiledata
@@ -1040,6 +1077,9 @@ export async function getRoomMessages({ verseType, channelKey, limit = 50, befor
       reply_to_message_id,
       media_url,
       media_type,
+      media_storage_provider,
+      media_storage_bucket,
+      media_storage_object_key,
       created_at,
       sender:verse_sub_accounts!verse_chat_messages_sender_subaccount_id_fkey (
         id,
@@ -1066,6 +1106,9 @@ export async function sendRoomMessage({
   replyToId = null,
   mediaUrl = null,
   mediaType = null,
+  mediaStorageProvider = null,
+  mediaStorageBucket = null,
+  mediaStorageObjectKey = null,
 }) {
   const { data, error } = await supabase
     .from("verse_chat_messages")
@@ -1077,9 +1120,12 @@ export async function sendRoomMessage({
       reply_to_message_id: replyToId,
       media_url: mediaUrl,
       media_type: mediaType,
+      media_storage_provider: mediaStorageProvider,
+      media_storage_bucket: mediaStorageBucket,
+      media_storage_object_key: mediaStorageObjectKey,
     }])
     .select(`
-      id, verse_type, channel_key, sender_subaccount_id, content, reply_to_message_id, media_url, media_type, created_at,
+      id, verse_type, channel_key, sender_subaccount_id, content, reply_to_message_id, media_url, media_type, media_storage_provider, media_storage_bucket, media_storage_object_key, created_at, edited_at,
       sender:verse_sub_accounts!verse_chat_messages_sender_subaccount_id_fkey (id, profiledata)
     `)
     .single();
@@ -1507,6 +1553,19 @@ export async function createVersePost(args) {
 
 export async function updateVersePost(args) {
   return await sharedModels.updateVersePost(args); 
+}
+
+export async function deleteOwnedVersePost({ postId, userId, verseSubaccountId, verseType, verseId = null }) {
+  const { data, error } = await supabase.rpc("delete_owned_verse_post_v1", {
+    p_post_id: Number(postId),
+    p_user_id: Number(userId),
+    p_verse_subaccount_id: Number(verseSubaccountId),
+    p_verse_type: String(verseType),
+    p_verse_id: verseId == null ? null : String(verseId),
+  });
+  if (error) throw error;
+  const semantic = Array.isArray(data) ? data[0] : data;
+  return { outcome: semantic?.outcome || "not_found", result: semantic?.result || null };
 }
 
 export async function getVersePost({ userId, postId }) {
@@ -2159,28 +2218,18 @@ export async function listVerseSettingsForUser({ userId }) {
   return data || [];
 }
 
-export async function getVerseSettingsForUserVerse({ userId, verseType }) {
-  const subAcc = await fetchSubAccountUser(userId, verseType);
-  const acc = subAcc?.acc_settings || {};
-  return acc?.verse_settings || {};
-}
-
-export async function setVerseSettingsForUserVerse({ userId, verseType, settings }) {
-  const subAcc = await fetchSubAccountUser(userId, verseType);
-  if (!subAcc?.id) return null;
-
-  const nextAcc = { ...(subAcc.acc_settings || {}) };
-  nextAcc.verse_settings = settings || {};
-
-  const updated = await updateAccSettingsForUserVerse(userId, verseType, nextAcc);
-
-  return updated?.acc_settings?.verse_settings || {};
-}
-
-export async function resetVerseSettingsForUserVerse({ userId, verseType }) {
-  // Reset just clears stored settings; defaults are applied in service
-  return setVerseSettingsForUserVerse({ userId, verseType, settings: {} });
-}
+// REMOVED 2026-08-26 — `getVerseSettingsForUserVerse`, `setVerseSettingsForUserVerse`
+// and `resetVerseSettingsForUserVerse` lived here and had NO callers.
+//
+// They looked up the subaccount with `fetchSubAccountUser(userId, verseType)` —
+// Mode 1, which by design returns null when a user holds more than one
+// subaccount of that versetype. Live, two users hold 37 and 30 subaccounts under
+// `aesthetic_club`, so for them the read returned `{}` and the WRITE silently
+// no-opped (`if (!subAcc?.id) return null`).
+//
+// The live route uses `verseService.patchVerseSettings`, which resolves the
+// subaccount by verseId and is instance-correct. Deleted rather than fixed:
+// a second, instance-blind settings writer is a defect waiting to be called.
 
 export async function listPublicBoardsBySubAccIds({
   verseType,
@@ -2624,7 +2673,7 @@ export async function updateBoard({
   boardId,
   patch = {},
 }) {
-  await _boardGetOwnedBoardOrThrow({ boardId, ownerSubAccId, verseType });
+  const previousBoard = await _boardGetOwnedBoardOrThrow({ boardId, ownerSubAccId, verseType });
 
   const next = {};
   if (patch.name != null) {
@@ -2678,6 +2727,7 @@ export async function updateBoard({
     displayImageUrl: _boardGetDisplayImageUrl(q.data),
     createdAt: q.data.created_at,
     updatedAt: q.data.updated_at,
+    previousCoverStoragePath: previousBoard.cover_image_object_key || null,
   };
 }
 
@@ -2686,7 +2736,7 @@ export async function deleteBoard({
   ownerSubAccId,
   boardId,
 }) {
-  await _boardGetOwnedBoardOrThrow({ boardId, ownerSubAccId, verseType });
+  const board = await _boardGetOwnedBoardOrThrow({ boardId, ownerSubAccId, verseType });
 
   const q = await supabase
     .from("verse_boards")
@@ -2695,7 +2745,7 @@ export async function deleteBoard({
 
   assertOk(!q.error, `verse_boards.delete: ${q.error?.message}`);
 
-  return { ok: true };
+  return { ok: true, coverStoragePath: board.cover_image_object_key || null };
 }
 
 /**
@@ -3990,6 +4040,7 @@ export async function getRoomMessagesByRoomId({
       media_url,
       media_type,
       created_at,
+      edited_at,
       sender:verse_sub_accounts!verse_chat_messages_sender_subaccount_id_fkey (
         id,
         profiledata
@@ -4023,6 +4074,28 @@ export async function getVerseChatMessageById({ messageId }) {
     .maybeSingle();
   if (error) throw error;
   return data || null;
+}
+
+export async function getVerseChatMessageForMutation({ messageId }) {
+  if (messageId == null || String(messageId).trim() === "") return null;
+  const { data, error } = await supabase
+    .from("verse_chat_messages")
+    .select("id, verse_type, channel_key, room_id, channel_id, recipe_instance_id, sender_subaccount_id, content, media_url, media_type, media_storage_provider, media_storage_bucket, media_storage_object_key, reply_to_message_id, created_at, edited_at")
+    .eq("id", String(messageId))
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+export async function mutateOwnedVerseChatMessage({ messageId, senderSubAccId, operation, content = null }) {
+  const { data, error } = await supabase.rpc("mutate_owned_verse_chat_message_v1", {
+    p_message_id: String(messageId),
+    p_sender_subaccount_id: Number(senderSubAccId),
+    p_operation: String(operation),
+    p_content: content == null ? null : String(content),
+  });
+  if (error) throw error;
+  return Array.isArray(data) ? data[0] || null : data || null;
 }
 
 // PHASE 11UX v2 — Channel Hub recipe completion pass.
@@ -4455,6 +4528,9 @@ export async function sendRoomMessageByRoomId({
   replyToId = null,
   mediaUrl = null,
   mediaType = null,
+  mediaStorageProvider = null,
+  mediaStorageBucket = null,
+  mediaStorageObjectKey = null,
   // PHASE 11UX — Optional first-class channel id (verse_chat_channels.id).
   // When supplied, persists the message as part of that channel so the
   // Channel Hub recipe can fetch by channel_id without parsing channel_key.
@@ -4473,6 +4549,9 @@ export async function sendRoomMessageByRoomId({
     reply_to_message_id: replyToId,
     media_url: mediaUrl,
     media_type: mediaType,
+    media_storage_provider: mediaStorageProvider,
+    media_storage_bucket: mediaStorageBucket,
+    media_storage_object_key: mediaStorageObjectKey,
   };
   if (channelId != null) insertRow.channel_id = channelId;
   if (recipeInstanceId != null) insertRow.recipe_instance_id = recipeInstanceId;
@@ -4481,7 +4560,7 @@ export async function sendRoomMessageByRoomId({
     .from("verse_chat_messages")
     .insert([insertRow])
     .select(`
-      id, verse_type, channel_key, room_id, channel_id, recipe_instance_id, sender_subaccount_id, content, reply_to_message_id, media_url, media_type, created_at,
+      id, verse_type, channel_key, room_id, channel_id, recipe_instance_id, sender_subaccount_id, content, reply_to_message_id, media_url, media_type, media_storage_provider, media_storage_bucket, media_storage_object_key, created_at, edited_at,
       sender:verse_sub_accounts!verse_chat_messages_sender_subaccount_id_fkey (id, profiledata)
     `)
     .single();

@@ -22,6 +22,8 @@ router.get("/:id/hearth/ambient/moderation-target", requireAuth, ctrl.getAmbient
 // Presence Trace.
 router.get("/:id/hearth/traces",                 requireAuth, ctrl.listTraces);
 router.post("/:id/hearth/traces",                requireAuth, ctrl.leaveTrace);
+router.patch("/:id/hearth/traces/:traceId",      requireAuth, ctrl.editTrace);
+router.delete("/:id/hearth/traces/:traceId",     requireAuth, ctrl.deleteTrace);
 router.post("/:id/hearth/traces/prune",          requireAuth, ctrl.pruneTraces);
 router.post("/:id/hearth/traces/:traceId/feature", requireAuth, ctrl.featureTrace);
 router.post("/:id/hearth/traces/:traceId/hide",    requireAuth, ctrl.hideTrace);
@@ -30,6 +32,8 @@ router.get("/:id/hearth/traces/:traceId/moderation-target", requireAuth, ctrl.ge
 // Hearth GA (Phase 4): Soft Composer drops, Pinned Drop, Host Steward.
 router.get("/:id/hearth/drops", requireAuth, ctrl.listDrops);
 router.post("/:id/hearth/drops", requireAuth, ctrl.createDrop);
+router.patch("/:id/hearth/drops/:dropId", requireAuth, ctrl.editDrop);
+router.delete("/:id/hearth/drops/:dropId", requireAuth, ctrl.deleteDrop);
 router.post("/:id/hearth/drops/accept-suggested", requireAuth, ctrl.acceptSuggestedDrop);
 router.post("/:id/hearth/drops/:dropId/hide", requireAuth, ctrl.hideDrop);
 router.get("/:id/hearth/drops/:dropId/moderation-target", requireAuth, ctrl.getDropModerationTarget);

@@ -14,7 +14,9 @@ import {
   listReaderSavedWorks,
   listReaderWorks,
   createReaderDiscussionComment,
+  mutateReaderDiscussionComment,
   discardReaderProfileMedia,
+  deleteReaderWork,
   mutateReaderWork,
   setReaderWorkSaved,
   updateReaderCuratorProfile,
@@ -131,6 +133,28 @@ router.post("/:id/reader/works/:workId/discussion", requireAuth, rateLimit("read
   } catch (err) { return sendFailure(res, err, "reader.discussion.create"); }
 });
 
+router.patch("/:id/reader/works/:workId/discussion/:commentId", requireAuth, rateLimit("reader-comment-mutate", 60, 30), async (req, res) => {
+  try {
+    const keys = req.body && typeof req.body === "object" ? Object.keys(req.body) : [];
+    if (keys.length !== 1 || keys[0] !== "text") {
+      throw new ReaderRuntimeError("READER_COMMENT_INVALID", "Invalid comment request.", 400);
+    }
+    return res.json({ ok: true, ...(await mutateReaderDiscussionComment({
+      verseId: req.params.id, userId: req.user?.id, workId: req.params.workId,
+      commentId: req.params.commentId, operation: "edit", text: req.body?.text,
+    })) });
+  } catch (err) { return sendFailure(res, err, "reader.discussion.edit"); }
+});
+
+router.delete("/:id/reader/works/:workId/discussion/:commentId", requireAuth, rateLimit("reader-comment-mutate", 60, 30), async (req, res) => {
+  try {
+    return res.json({ ok: true, ...(await mutateReaderDiscussionComment({
+      verseId: req.params.id, userId: req.user?.id, workId: req.params.workId,
+      commentId: req.params.commentId, operation: "delete",
+    })) });
+  } catch (err) { return sendFailure(res, err, "reader.discussion.delete"); }
+});
+
 router.get("/:id/reader/profiles/:subaccountId", requireAuth, rateLimit("reader-read", 60, 120), async (req, res) => {
   try {
     return res.json({ ok: true, ...(await getReaderMemberProfile({
@@ -231,6 +255,20 @@ async function mutationHandler(req, res, operation) {
 
 router.patch("/:id/reader/works/:workId", requireAuth, rateLimit("reader-write", 60, 20), (req, res) =>
   mutationHandler(req, res, "edit"));
+router.delete("/:id/reader/works/:workId", requireAuth, rateLimit("reader-write", 60, 12), async (req, res) => {
+  try {
+    const keys = req.body && typeof req.body === "object" ? Object.keys(req.body) : [];
+    if (keys.length !== 1 || keys[0] !== "expectedUpdatedAt") {
+      throw new ReaderRuntimeError("READER_MUTATION_INVALID", "Invalid delete request.", 400);
+    }
+    return res.json({ ok: true, ...(await deleteReaderWork({
+      verseId: req.params.id,
+      userId: req.user?.id,
+      workId: req.params.workId,
+      expectedUpdatedAt: req.body.expectedUpdatedAt,
+    })) });
+  } catch (err) { return sendFailure(res, err, "reader.works.delete"); }
+});
 router.post("/:id/reader/works/:workId/feature", requireAuth, rateLimit("reader-write", 60, 30), (req, res) =>
   mutationHandler(req, res, "feature"));
 router.post("/:id/reader/works/:workId/archive", requireAuth, rateLimit("reader-write", 60, 12), (req, res) =>

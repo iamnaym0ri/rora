@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
-import { Share2 } from "lucide-react";
+import { Pencil, Share2, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "../../../axios.jsx";
 import { useVerse, useVerseRuntime } from "../../../verseContext.js";
@@ -327,6 +327,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const [mediaOverlayOpen, setMediaOverlayOpen] = useState(false);
   const [mediaOverlayClosing, setMediaOverlayClosing] = useState(false);
   const [mediaOverlayIndex, setMediaOverlayIndex] = useState(0);
+  const [confirmPostDelete, setConfirmPostDelete] = useState(false);
   const savePickerRef = useRef(null);
   const rightPanelScrollRef = useRef(null);
   const preBoardPickerScrollTopRef = useRef(0);
@@ -350,6 +351,10 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const verseType = normalizeVerseAvailabilityKey(rawVerseType) || "aesthetics";
   const verseId = runtime.verseId;
   const subAccId = runtime.subaccountId || userSubAccount?.id || null;
+  const isOwnPost = Boolean(
+    post && subAccId != null
+    && String(post?.subAccId ?? post?.author?.subAccId ?? post?.author?.id ?? "") === String(subAccId)
+  );
 
   const cfg = useMemo(() => {
     const endpointBase = behavior?.endpointBase || "/verses";
@@ -376,6 +381,17 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     (type, payload = {}, meta = {}) => emitIntent({ type, from: "PostFocusBlock", payload, meta }),
     [emitIntent]
   );
+
+  const deletePost = useCallback(async () => {
+    if (!post?.id || isSeedAssetLikePost(post)) return;
+    try {
+      await axios.delete(`/verses/aesthetic/posts/${encodeURIComponent(post.id)}`, { params: { verseType, verseId } });
+      toast.success("Post removed");
+      handleIntent("CLOSE_POST_FOCUS", { ignorePFReturnTo: true });
+    } catch (error) {
+      toast.error(error?.response?.data?.error || "Could not remove this post.");
+    }
+  }, [handleIntent, post, verseId, verseType]);
 
   const activeBoards = useMemo(
     () => (Array.isArray(availableBoards) ? availableBoards.filter(isBoardActive) : []),
@@ -1421,6 +1437,25 @@ export default function PostFocusBlock({ data, ui, behavior }) {
           </div>
         ) : null}
 
+        {isOwnPost && !isSeedAssetPost ? (
+          <div className="v-postFocus-ownerActions" aria-label="Manage your post">
+            <button type="button" onClick={() => handleIntent("OPEN_POST_MODAL", { postId: post.id, post, mode: "edit" })}>
+              <Pencil size={14} /> Edit post
+            </button>
+            {confirmPostDelete ? (
+              <span className="v-postFocus-ownerDeleteConfirm">
+                <span>Remove permanently?</span>
+                <button type="button" onClick={() => setConfirmPostDelete(false)}>Keep</button>
+                <button type="button" className="is-danger" onClick={deletePost}>Remove</button>
+              </span>
+            ) : (
+              <button type="button" className="is-danger" onClick={() => setConfirmPostDelete(true)}>
+                <Trash2 size={14} /> Remove post
+              </button>
+            )}
+          </div>
+        ) : null}
+
         {isTabletLayout ? (
           <div className="v-postFocus-tabletActions" aria-label="Post actions">
             <button
@@ -1816,6 +1851,9 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                     onOpenProfile={openProfile}
                     postOwnerSubAccId={post?.subAccId ?? post?.author?.subAccId ?? post?.author?.id ?? null}
                     postOwnerUsername={post?.author?.username || null}
+                    viewerUserId={runtime.userId || null}
+                    viewerSubAccId={subAccId}
+                    viewerUsername={userSubAccount?.profiledata?.username || userSubAccount?.username || null}
                     onOptimisticAdd={() => bumpCommentCount(1)}
                     onOptimisticRollback={() => bumpCommentCount(-1)}
                   />
@@ -1937,6 +1975,9 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                 onOpenProfile={openProfile}
                 postOwnerSubAccId={post?.subAccId ?? post?.author?.subAccId ?? post?.author?.id ?? null}
                 postOwnerUsername={post?.author?.username || null}
+                viewerUserId={runtime.userId || null}
+                viewerSubAccId={subAccId}
+                viewerUsername={userSubAccount?.profiledata?.username || userSubAccount?.username || null}
                 onOptimisticAdd={() => bumpCommentCount(1)}
                 onOptimisticRollback={() => bumpCommentCount(-1)}
               />
@@ -2069,6 +2110,9 @@ function PostFocusCommentsPanel({
   onOpenProfile,
   postOwnerSubAccId = null,
   postOwnerUsername = null,
+  viewerUserId = null,
+  viewerSubAccId = null,
+  viewerUsername = null,
   onOptimisticAdd,
   onOptimisticRollback,
 }) {
@@ -2076,6 +2120,9 @@ function PostFocusCommentsPanel({
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [confirmRemoveId, setConfirmRemoveId] = useState(null);
+  const [mutatingId, setMutatingId] = useState(null);
 
   // reply mode
   const [replyTo, setReplyTo] = useState(null); // { id, username } | null
@@ -2273,6 +2320,36 @@ function PostFocusCommentsPanel({
     }
   };
 
+  const editComment = async (commentId) => {
+    const value = String(editing?.text || "").trim();
+    if (!value || mutatingId) return;
+    setMutatingId(commentId);
+    try {
+      await axios.patch(`/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(commentId)}`, { text: value }, { params: { verseType, verseId } });
+      setEditing(null);
+      await refresh();
+    } catch (error) {
+      toast.error(error?.response?.data?.error || "Could not edit that comment.");
+    } finally {
+      setMutatingId(null);
+    }
+  };
+
+  const deleteComment = async (comment) => {
+    if (!comment?.id || mutatingId) return;
+    setMutatingId(comment.id);
+    try {
+      await axios.delete(`/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(comment.id)}`, { params: { verseType, verseId } });
+      setRows((current) => current.filter((entry) => String(entry.id) !== String(comment.id) && String(entry.parent_comment_id || "") !== String(comment.id)));
+      if (comment.parent_comment_id == null) onOptimisticRollback?.();
+      setConfirmRemoveId(null);
+    } catch (error) {
+      toast.error(error?.response?.data?.error || "Could not remove that comment.");
+    } finally {
+      setMutatingId(null);
+    }
+  };
+
   const renderCommentRow = (c, { isReply = false } = {}) => {
     const pd = c.user || c.user_profile || {};
     const name = pd.displayName || pd.name || pd.username || "user";
@@ -2297,39 +2374,65 @@ function PostFocusCommentsPanel({
       username &&
       String(username).toLowerCase() === String(postOwnerUsername).toLowerCase();
     const isPostOwner = isPostOwnerById || isPostOwnerByUsername;
+    const isOwn = (
+      (viewerUserId != null && c?.user_id != null && String(c.user_id) === String(viewerUserId))
+      || (viewerSubAccId != null && commenterSubAccId != null && String(commenterSubAccId) === String(viewerSubAccId))
+      || (viewerUsername && username && String(username).toLowerCase() === String(viewerUsername).toLowerCase())
+    );
 
     return (
       <div key={c.id} className={`v-postComments-rowWrap ${isReply ? "is-reply" : ""}`}>
-        <button
-          type="button"
-          className="v-postComments-row"
-          onClick={() => onOpenProfile?.(profileId)}
-          title="Open profile"
-        >
-          <CardContain
-            dataType="image"
-            shape="circle"
-            dimensions={isReply ? "2rem" : "2.5rem"}
-            border="1px solid rgba(255, 255, 255, 0.45)"
-            upData={true}
-            content={pfp}
-          />
-          <div className="v-postComments-container">
-            <div className="v-postComments-meta">
-              <div className="v-postComments-name">{name}</div>
-              <div className="v-postComments-handleWrap">
-                <div className="v-postComments-handle">@{username}</div>
-                {isPostOwner ? (
-                  <span className="v-postComments-ownerBadge" title="Post author">
-                    <CrownI size={12} />
-                  </span>
-                ) : null}
+        {editing?.id === c.id ? (
+          <form className="v-postComments-inlineEdit" onSubmit={(event) => { event.preventDefault(); editComment(c.id); }}>
+            <input maxLength={2000} value={editing.text} disabled={mutatingId === c.id} onChange={(event) => setEditing({ id: c.id, text: event.target.value })} />
+            <button type="submit" disabled={!editing.text.trim() || mutatingId === c.id}>Save</button>
+            <button type="button" disabled={mutatingId === c.id} onClick={() => setEditing(null)}>Cancel</button>
+          </form>
+        ) : (
+          <button
+            type="button"
+            className="v-postComments-row"
+            onClick={() => onOpenProfile?.(profileId)}
+            title="Open profile"
+          >
+            <CardContain
+              dataType="image"
+              shape="circle"
+              dimensions={isReply ? "2rem" : "2.5rem"}
+              border="1px solid rgba(255, 255, 255, 0.45)"
+              upData={true}
+              content={pfp}
+            />
+            <div className="v-postComments-container">
+              <div className="v-postComments-meta">
+                <div className="v-postComments-name">{name}</div>
+                <div className="v-postComments-handleWrap">
+                  <div className="v-postComments-handle">@{username}</div>
+                  {isPostOwner ? (
+                    <span className="v-postComments-ownerBadge" title="Post author">
+                      <CrownI size={12} />
+                    </span>
+                  ) : null}
+                </div>
               </div>
+              <div className="v-postComments-text">{c.text || c.content || ""}{c.editedAt || c.edited_at ? <em> (edited)</em> : null}</div>
+              <span onClick={(e) => { e.stopPropagation(); startReply(c); }} className="v-postComments-replyTrigger">reply</span>
             </div>
-            <div className="v-postComments-text">{c.text || c.content || ""}</div>
-            <span onClick={(e) => { e.stopPropagation(); startReply(c); }} className="v-postComments-replyTrigger">reply</span>
+          </button>
+        )}
+        {isOwn && editing?.id !== c.id ? (
+          <div className="v-postComments-authorActions">
+            <button type="button" disabled={Boolean(mutatingId)} onClick={() => setEditing({ id: c.id, text: c.text || c.content || "" })}><Pencil size={11} /> Edit</button>
+            {confirmRemoveId === c.id ? (
+              <>
+                <button type="button" disabled={Boolean(mutatingId)} onClick={() => setConfirmRemoveId(null)}>Keep</button>
+                <button type="button" className="is-danger" disabled={Boolean(mutatingId)} onClick={() => deleteComment(c)}>Remove</button>
+              </>
+            ) : (
+              <button type="button" disabled={Boolean(mutatingId)} onClick={() => setConfirmRemoveId(c.id)}><Trash2 size={11} /> Remove</button>
+            )}
           </div>
-        </button>
+        ) : null}
       </div>
     );
   };

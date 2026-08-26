@@ -57,12 +57,13 @@ export default function AestheticTabletViewerBlock() {
   }, [userSubAccount?.id]);
 
   const items = Array.isArray(viewer?.items) ? viewer.items : [];
-  const identity = viewer?.identity || buildAestheticSelfIdentity({
+  const selfIdentity = buildAestheticSelfIdentity({
     authUser,
     userSubAccount,
     apiBase,
     badgeState: selfBadgeState,
   });
+  const identity = viewer?.identity || selfIdentity;
   const title =
     viewer?.source === "board"
       ? `${identity?.displayName || "Profile"}'s Board Posts`
@@ -112,6 +113,9 @@ export default function AestheticTabletViewerBlock() {
           <PostViewerPane
             item={activeBoardPost}
             identity={identity}
+            viewerUserId={authUser?.id}
+            viewerSubAccId={userSubAccount?.id}
+            viewerUsername={selfIdentity?.username}
             apiBase={apiBase}
             verseType={verseType}
             verseId={verseId}
@@ -148,6 +152,9 @@ export default function AestheticTabletViewerBlock() {
                 key={String(item?.id || "") || `post-${index}`}
                 item={item}
                 identity={identity}
+                viewerUserId={authUser?.id}
+                viewerSubAccId={userSubAccount?.id}
+                viewerUsername={selfIdentity?.username}
                 apiBase={apiBase}
                 verseType={verseType}
                 verseId={verseId}

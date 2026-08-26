@@ -31,7 +31,7 @@ import {
   roleAtLeast,
   unavailablePayload,
 } from "../roraArch/contracts/verseMembershipPayload.js";
-import { buildMembershipPayload } from "../roraArch/services/verseMembershipPayloadService.js";
+import { buildMembershipPayload, readMuted } from "../roraArch/services/verseMembershipPayloadService.js";
 import { normalizeDisplaySlot, normalizeSlotMap, splitByLayout } from "../roraArch/contracts/subaccountCockpit.js";
 import {
   resolveHeroFromParts,
@@ -165,6 +165,21 @@ check("mute toggles to unmute and never offers both", () => {
   const on = resolveControls({ role: "member", muted: true }).map((c) => c.key);
   assert.ok(off.includes("mute") && !off.includes("unmute"));
   assert.ok(on.includes("unmute") && !on.includes("mute"));
+});
+
+check("Overview mute reads the Verse subaccount setting enforced by notifications", () => {
+  const legacyMuted = { metadata: { muted: true } };
+  const explicitlyUnmutedSubaccount = {
+    acc_settings: { verse_settings: { notifications: { muted: false } } },
+  };
+  const mutedSubaccount = {
+    acc_settings: { verse_settings: { notifications: { muted: true } } },
+  };
+  assert.equal(readMuted(legacyMuted, explicitlyUnmutedSubaccount), false,
+    "canonical subaccount preference must override stale membership metadata");
+  assert.equal(readMuted({ metadata: {} }, mutedSubaccount), true);
+  assert.equal(readMuted(legacyMuted, null), true,
+    "legacy metadata remains a rolling-deploy fallback");
 });
 
 // ── Attention counts ────────────────────────────────────────────────────────
@@ -449,6 +464,50 @@ check("the card never falls back to the viewer's own main-account banner", () =>
     card.includes("fallbackToBackground: false"),
     "an orbit card without a hero is still borrowing the full Verse background instead of using the neutral bed",
   );
+});
+
+check("the membership payload carries the Verse instance's compiled native title font", () => {
+  const payload = buildMembershipPayload({
+    membership: { role: "member", verse_id: 900 },
+    verse: verse({
+      recipeKey: "reader",
+      themeFontDisplay: '"Source Serif Pro", Georgia, serif',
+    }),
+    counters: emptyCounters,
+  });
+  assert.equal(payload.identity.name, "Test Verse");
+  assert.equal(payload.identity.nativeFontFamily, '"Source Serif Pro", Georgia, serif');
+
+  const service = readFileSync(resolve(HERE, "../roraArch/services/verseMembershipPayloadService.js"), "utf8");
+  assert.ok(service.includes("themeFontDisplay:compiled_payload->manifest->runtime->themeTokens->>fontDisplay"));
+  assert.ok(service.includes("designFontDisplay:compiled_payload->manifest->runtime->designTokens->>fontDisplay"));
+});
+
+check("Overview title surfaces resolve native identity instead of one Aesthetic font", () => {
+  const titles = read("main/utils/verseCardData.js");
+  const card = read("main/components/renderers/VerseOrbitCard.jsx");
+  const widget = read("main/components/renderers/VerseMembershipWidget.jsx");
+  const overview = read("main/sections/OverviewSection.jsx");
+
+  for (const recipeClass of [
+    "verse-font-channel-hub",
+    "verse-font-hearth",
+    "verse-font-open-hours",
+    "verse-font-reader",
+    "verse-font-showcase",
+    "verse-font-collection-atlas",
+    "verse-font-discovery-loop",
+  ]) {
+    assert.ok(titles.includes(recipeClass), `${recipeClass} has no rolling-deploy fallback`);
+  }
+  assert.ok(titles.includes("payload?.identity?.nativeFontFamily"));
+  assert.ok(card.includes("verseTitlePresentation({ slot, payload })"));
+  assert.ok(widget.includes("verseTitlePresentation({ payload })"));
+  assert.ok(overview.includes("verseNameOf(selectedSubaccount, selectedPayload)"));
+  assert.ok(overview.includes("rowTitlePresentationFor(row)"));
+  assert.ok(!card.includes("main-verse-name-font"));
+  assert.ok(!widget.includes("main-verse-name-font"));
+  assert.ok(!overview.includes('isAestheticVerse(row?.verseKey, row?.verseName) ? "main-aesthetic-verse-label"'));
 });
 
 check("a Verse with no picture gets ONE neutral bed, not four different ones", () => {

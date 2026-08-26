@@ -17,13 +17,18 @@ import {
   emitContentShared,
   emitVersePostShared,
 } from "./inboxService.js";
-import { findOrCreateDirectThread, addMessage } from "../models/messagingModel.js";
+import { findOrCreateDirectThread, addMessage, getThreadForUser } from "../models/messagingModel.js";
+import * as messageSignalModel from "../models/messageSignalModel.js";
 import { moderateComment, filterComments } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
 import {
   getAccessibleVerseForShare,
   recordShare as recordProfileVerseShare,
 } from "./profileVerseLibraryService.js";
+import {
+  projectJoinedVerseRecipeContent,
+  resolveJoinedVerseFeedProfile,
+} from "../contracts/joinedVerseFeed.js";
 
 // ─── Helpers ─────────────────────────────────────────────────
 
@@ -79,6 +84,87 @@ function firstNonEmptyString(...values) {
     if (text) return text;
   }
   return "";
+}
+
+function safeInternalVersePath(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw, "https://rora.invalid");
+    if (parsed.origin !== "https://rora.invalid" || !parsed.pathname.startsWith("/verse/")) return null;
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return null;
+  }
+}
+
+function buildSharedPostRoute(postData, verseData) {
+  const postId = Number(postData?.id);
+  if (!Number.isInteger(postId) || postId <= 0) return null;
+  const manifest = verseData?.compiled_payload?.manifest || {};
+  const recipeKey = String(manifest?.recipe?.key || "").trim().toLowerCase() || null;
+  const defaultSurface = String(manifest?.runtime?.defaultSurface || "").trim().toLowerCase();
+  const slug = String(verseData?.slug || "").trim();
+  if (slug) {
+    const focusKey = recipeKey === "reader" || recipeKey === "showcase_wall" ? "work" : "focusPostId";
+    const surface = /^[a-z0-9_-]+$/.test(defaultSurface) ? `/${encodeURIComponent(defaultSurface)}` : "";
+    return `/verse/${encodeURIComponent(slug)}${surface}?${focusKey}=${encodeURIComponent(String(postId))}`;
+  }
+  const verseType = String(postData?.verse_type || "").trim().toLowerCase();
+  if (!verseType) return null;
+  return `/verse/${encodeURIComponent(verseType)}?focusPostId=${encodeURIComponent(String(postId))}`;
+}
+
+async function recipientsCanViewSharedVersePost(postData, recipientUserIds = []) {
+  const authorSubaccountId = Number(postData?.verse_subaccount_id);
+  if (!Number.isInteger(authorSubaccountId) || authorSubaccountId <= 0 || recipientUserIds.length === 0) return true;
+
+  const { data: authorSubaccount, error: authorError } = await supabase
+    .from("verse_sub_accounts")
+    .select("id, user_id, verse_id, versetype, acc_settings")
+    .eq("id", authorSubaccountId)
+    .maybeSingle();
+  if (authorError) throw authorError;
+  if (!authorSubaccount) return false;
+
+  const { data: privacyRow, error: privacyError } = await supabase
+    .from("verse_user_settings")
+    .select("settings")
+    .eq("user_id", authorSubaccount.user_id)
+    .eq("verse_type", authorSubaccount.versetype)
+    .maybeSingle();
+  if (privacyError) throw privacyError;
+  const settings = parseMaybeJson(privacyRow?.settings) || {};
+  if (settings?.privacy?.accountPrivate !== true) return true;
+
+  let viewerQuery = supabase
+    .from("verse_sub_accounts")
+    .select("id, user_id, verse_id, versetype, acc_settings")
+    .in("user_id", recipientUserIds)
+    .is("deactivated_at", null);
+  const numericVerseId = Number(authorSubaccount.verse_id);
+  viewerQuery = Number.isInteger(numericVerseId) && numericVerseId > 0
+    ? viewerQuery.eq("verse_id", numericVerseId)
+    : viewerQuery.eq("versetype", authorSubaccount.versetype);
+  const { data: viewerSubaccounts, error: viewerError } = await viewerQuery;
+  if (viewerError) throw viewerError;
+
+  const viewerByUserId = new Map((viewerSubaccounts || []).map((row) => [Number(row.user_id), row]));
+  const authorFollowing = new Set(
+    (Array.isArray(parseMaybeJson(authorSubaccount.acc_settings)?.following)
+      ? parseMaybeJson(authorSubaccount.acc_settings).following
+      : []).map(String)
+  );
+  return recipientUserIds.every((recipientUserId) => {
+    if (Number(recipientUserId) === Number(authorSubaccount.user_id)) return true;
+    const viewer = viewerByUserId.get(Number(recipientUserId));
+    if (!viewer) return false;
+    const viewerSettings = parseMaybeJson(viewer.acc_settings) || {};
+    const viewerFollowing = new Set(
+      (Array.isArray(viewerSettings.following) ? viewerSettings.following : []).map(String)
+    );
+    return viewerFollowing.has(String(authorSubaccount.id)) && authorFollowing.has(String(viewer.id));
+  });
 }
 
 function isVideoShareUrl(url = "") {
@@ -400,7 +486,7 @@ export async function getInteractionsV2(req, res) {
 
     const { data: comments, error } = await supabase
       .from("rora_comments")
-      .select("id, post_id, user_id, verse_subaccount_id, text, parent_comment_id, created_at")
+      .select("id, post_id, user_id, verse_subaccount_id, text, parent_comment_id, created_at, edited_at")
       .eq("post_id", postId)
       .order("created_at", { ascending: true });
 
@@ -449,6 +535,7 @@ export async function getInteractionsV2(req, res) {
         postId: c.post_id,
         text: c.text,
         createdAt: c.created_at,
+        editedAt: c.edited_at || null,
         parentCommentId: c.parent_comment_id,
         userId: c.user_id,
         subaccountId: c.verse_subaccount_id || null,
@@ -480,35 +567,47 @@ export async function shareContent(req, res) {
   try {
     const userId = req.session.user.id;
     const user = req.session.user;
-    const { friendId, contentId, contentType, contentPreview, navTarget } = req.body;
+    const { friendId, threadId, contentId, contentType, contentPreview, navTarget, enterVerseUrl } = req.body;
 
-    if (!friendId || !contentId || !contentType) {
-      return res.status(400).json({ error: "friendId, contentId, and contentType required" });
+    if ((!friendId && !threadId) || !contentId || !contentType) {
+      return res.status(400).json({ error: "A destination, contentId, and contentType are required" });
     }
 
     // Coerce IDs to numbers for DB queries (schema accepts strings but columns are bigint)
-    const numericFriendId = Number(friendId);
+    const numericFriendId = friendId == null ? null : Number(friendId);
+    const numericThreadId = threadId == null ? null : Number(threadId);
     const numericContentId = Number(contentId);
 
-    if (!Number.isFinite(numericFriendId) || numericFriendId <= 0) {
+    if (friendId != null && (!Number.isFinite(numericFriendId) || numericFriendId <= 0)) {
       return res.status(400).json({ error: "Invalid friendId" });
     }
-
-    // Verify friendship
-    const { data: friendship, error: friendErr } = await supabase
-      .from("friends")
-      .select("friend_id")
-      .eq("user_id", userId)
-      .eq("friend_id", numericFriendId)
-      .maybeSingle();
-
-    if (friendErr) {
-      logger.error({ err: friendErr, context: 'shareContent.friendship' }, 'Friendship check failed');
-      return res.status(500).json({ error: "Failed to verify friendship" });
+    if (threadId != null && (!Number.isFinite(numericThreadId) || numericThreadId <= 0)) {
+      return res.status(400).json({ error: "Invalid threadId" });
     }
 
-    if (!friendship) {
-      return res.status(403).json({ error: "Not friends with recipient" });
+    let thread = null;
+    if (numericThreadId) {
+      const membership = await getThreadForUser(userId, numericThreadId, { limit: 1 });
+      if (!membership) return res.status(404).json({ error: "Conversation not found" });
+      if (membership.thread?.kind !== "group") {
+        return res.status(400).json({ error: "Use a friend destination for direct messages" });
+      }
+      thread = membership.thread;
+    } else {
+      // A direct content send remains friend-only. Group destinations prove
+      // authority through active thread membership above.
+      const { data: friendship, error: friendErr } = await supabase
+        .from("friends")
+        .select("friend_id")
+        .eq("user_id", userId)
+        .eq("friend_id", numericFriendId)
+        .maybeSingle();
+      if (friendErr) {
+        logger.error({ err: friendErr, context: "shareContent.friendship" }, "Friendship check failed");
+        return res.status(500).json({ error: "Failed to verify friendship" });
+      }
+      if (!friendship) return res.status(403).json({ error: "Not friends with recipient" });
+      thread = await findOrCreateDirectThread(userId, numericFriendId);
     }
 
     // Load content data for DM embed
@@ -516,6 +615,7 @@ export async function shareContent(req, res) {
     let boardData = null;
     let trackerData = null;
     let profileVerseData = null;
+    let sourceVerseData = null;
     const normalizedContentType = String(contentType || "").trim().toLowerCase();
 
     if (normalizedContentType === "verse") {
@@ -570,8 +670,53 @@ export async function shareContent(req, res) {
       }
     }
 
-    // Deliver via DM (find or create thread, then send message with shared content meta)
-    const thread = await findOrCreateDirectThread(userId, numericFriendId);
+    if (
+      normalizedContentType !== "verse"
+      && normalizedContentType !== "tracker"
+      && normalizedContentType !== "board"
+      && !postData
+    ) {
+      return res.status(404).json({ error: "Content not found" });
+    }
+    if (normalizedContentType === "tracker" && !trackerData) {
+      return res.status(404).json({ error: "Tracker not found" });
+    }
+    if (normalizedContentType === "board" && !boardData) {
+      return res.status(404).json({ error: "Board not found" });
+    }
+
+    if (postData && Number.isInteger(Number(postData.verse_id)) && Number(postData.verse_id) > 0) {
+      const { data: verseRow, error: verseError } = await supabase
+        .from("verses")
+        .select("verse_id, owner_user_id, slug, template_key, status, is_predefined, compiled_payload")
+        .eq("verse_id", Number(postData.verse_id))
+        .maybeSingle();
+      if (verseError) throw verseError;
+      if (!verseRow || verseRow.status !== "active") return res.status(404).json({ error: "Content not found" });
+      const accessible = await getAccessibleVerseForShare(verseRow.verse_id, userId);
+      if (!accessible) return res.status(404).json({ error: "Content not found" });
+      sourceVerseData = verseRow;
+    }
+
+    const recipientUserIds = await messageSignalModel.directRecipients(thread.id, userId);
+    const gatedVerseId = Number(profileVerseData?.verse_id || sourceVerseData?.verse_id || 0);
+    if (Number.isInteger(gatedVerseId) && gatedVerseId > 0) {
+      const recipientAccess = await Promise.all(
+        recipientUserIds.map((recipientUserId) => getAccessibleVerseForShare(gatedVerseId, recipientUserId))
+      );
+      if (recipientAccess.some((access) => !access)) {
+        return res.status(403).json({
+          error: "One or more recipients do not currently have access to this Verse",
+          code: "share_recipient_verse_access_denied",
+        });
+      }
+    }
+    if (postData && !(await recipientsCanViewSharedVersePost(postData, [userId, ...recipientUserIds]))) {
+      return res.status(403).json({
+        error: "One or more recipients cannot currently view this Verse post",
+        code: "share_recipient_post_access_denied",
+      });
+    }
 
     const trackerSnapshot = trackerData
       ? (trackerData.acc_settings?.aesthetic_tracker || trackerData.acc_settings?.aestheticTracker || null)
@@ -583,6 +728,49 @@ export async function shareContent(req, res) {
       || null;
     const sharedPostText = pickSharedPostText(postData, contentPreview);
     const sharedPostMedia = collectSharedPostMedia(postData?.media);
+    const sourceManifest = sourceVerseData?.compiled_payload?.manifest || {};
+    const sourceRecipeKey = String(sourceManifest?.recipe?.key || "").trim().toLowerCase() || null;
+    const sourceDefaultSurface = String(sourceManifest?.runtime?.defaultSurface || "").trim() || null;
+    const sourceFeedProfile = resolveJoinedVerseFeedProfile({
+      recipeKey: sourceRecipeKey,
+      verseKey: postData?.verse_type || null,
+      isPredefined: sourceVerseData?.is_predefined === true,
+    });
+    const recipeContent = projectJoinedVerseRecipeContent(sourceRecipeKey, postData?.metadata);
+    if (recipeContent?.archivedAt) {
+      return res.status(409).json({ error: "Archived content cannot be shared" });
+    }
+    if (
+      sourceRecipeKey === "showcase_wall"
+      && sourceVerseData?.verse_id
+      && recipeContent?.coverResourceId
+      && sharedPostMedia.length === 0
+    ) {
+      sharedPostMedia.push({
+        url: `/verses/${sourceVerseData.verse_id}/showcase/works/${postData.id}/image`,
+        type: "image",
+      });
+    }
+    const canonicalEnterVerseUrl = buildSharedPostRoute(postData, sourceVerseData)
+      || safeInternalVersePath(enterVerseUrl)
+      || safeInternalVersePath(navTarget?.enterVerseUrl)
+      || null;
+    const canonicalNavTarget = postData
+      ? {
+          ...(navTarget && typeof navTarget === "object" ? navTarget : {}),
+          verseKey: sourceVerseData?.slug || navTarget?.verseKey || postData?.verse_type || null,
+          enterVerseUrl: canonicalEnterVerseUrl,
+          params: {
+            ...(navTarget?.params && typeof navTarget.params === "object" ? navTarget.params : {}),
+            postId: postData.id,
+            verseId: sourceVerseData?.verse_id || postData?.verse_id || null,
+            slug: sourceVerseData?.slug || navTarget?.params?.slug || null,
+            templateKey: sourceVerseData?.template_key || navTarget?.params?.templateKey || null,
+            recipeKey: sourceRecipeKey || navTarget?.params?.recipeKey || null,
+            defaultSurface: sourceDefaultSurface || navTarget?.params?.defaultSurface || null,
+          },
+        }
+      : navTarget || null;
 
     const sharedContentMeta = normalizedContentType === "verse"
       ? {
@@ -638,7 +826,13 @@ export async function shareContent(req, res) {
           media: sharedPostMedia.length > 0 ? sharedPostMedia : null,
           likeCount: postData?.like_count || 0,
           commentCount: postData?.comment_count || 0,
-          navTarget: navTarget || null,
+          verseSlug: sourceVerseData?.slug || navTarget?.params?.slug || null,
+          recipeKey: sourceRecipeKey || navTarget?.params?.recipeKey || null,
+          defaultSurface: sourceDefaultSurface || navTarget?.params?.defaultSurface || null,
+          contentKind: sourceFeedProfile?.contentKind || null,
+          recipeContent: recipeContent || null,
+          enterVerseUrl: canonicalEnterVerseUrl,
+          navTarget: canonicalNavTarget,
         };
 
     const messageBody = normalizedContentType === "verse"
@@ -659,6 +853,17 @@ export async function shareContent(req, res) {
       },
     });
 
+    messageSignalModel
+      .signalUnread({
+        recipientUserIds,
+        source: messageSignalModel.SIGNAL_SOURCES.DIRECT,
+        threadId: thread.id,
+      })
+      .catch((signalError) => logger.error(
+        { err: signalError, context: "shareContent.signal", threadId: thread.id },
+        "Shared content unread signal fan-out failed"
+      ));
+
     // Persist share (fire-and-forget — don't block the response)
     if (postData) {
       Promise.all([
@@ -675,7 +880,7 @@ export async function shareContent(req, res) {
         verseId: profileVerseData.verse_id,
         userId,
         channel: "internal",
-        recipientUserId: numericFriendId,
+        recipientUserId: numericFriendId || null,
       }).catch((err) => logger.error({ err, context: "shareContent.profileVersePersist" }, "Profile Verse share tracking failed"));
     }
 
@@ -687,14 +892,14 @@ export async function shareContent(req, res) {
     //
     // A shared Verse post carries the Verse deep link so the recipient lands
     // on the owner's profile card, not on a /post/ route that has no post.
-    const sharerIdentity = {
+    const sharerIdentity = numericFriendId ? {
       sharerId: userId,
       sharerUsername: user.username,
       sharerPfp: user.pfp,
       sharerDisplayName: user.name || user.username,
       recipientId: numericFriendId,
-    };
-    const shareEvent = profileVerseData
+    } : null;
+    const shareEvent = sharerIdentity && profileVerseData
       ? emitVersePostShared({
           ...sharerIdentity,
           verseId: profileVerseData.verse_id,
@@ -704,19 +909,19 @@ export async function shareContent(req, res) {
             || profileVerseData.slug,
           ownerUserId: profileVerseData.owner_user_id,
         })
-      : emitContentShared({
+      : sharerIdentity ? emitContentShared({
           ...sharerIdentity,
           contentId: String(contentId),
           contentType,
           contentPreview: contentPreview || null,
-          navTarget: navTarget || null,
-        });
-    shareEvent.catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
+          navTarget: canonicalNavTarget || navTarget || null,
+        }) : null;
+    shareEvent?.catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
 
     return res.json({
       shared: true,
       threadId: thread.id,
-      deliveredToUserId: numericFriendId,
+      deliveredToUserId: numericFriendId || null,
     });
   } catch (err) {
     logger.error({ err, context: 'shareContent' }, 'Failed to share content');

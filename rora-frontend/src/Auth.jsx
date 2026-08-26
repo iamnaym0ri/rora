@@ -174,12 +174,24 @@ export default function AuthProvider({ children }) {
     const login = async (identifier, password, source = "manual") => {
         try {
             const res = await axios.post("/rora/main/login", { identifier, password }, { withCredentials: true });
+            // With 2FA on, a correct password is not a session yet — the server
+            // returns a challenge and no user. Setting an undefined user here
+            // would clear the auth state and look like a failed login.
+            if (res.data?.twoFactorRequired) return res.data;
             setAuthedUser(res.data.user, source);
             return res.data;
         } catch (err) {
             console.error("Error inside login:", err);
             throw err; 
         }
+    };
+
+    // Second step of a 2FA login. The pending challenge lives in the session
+    // cookie, so only the code travels.
+    const verifyTwoFactor = async (code, source = "manual") => {
+        const res = await axios.post("/rora/main/auth/2fa/verify", { code }, { withCredentials: true });
+        setAuthedUser(res.data.user, source);
+        return res.data;
     };
 
 
@@ -287,6 +299,7 @@ export default function AuthProvider({ children }) {
         <AuthContext.Provider value={{
             user,
             login,
+            verifyTwoFactor,
             logout,
             refreshUser,
             setAuthedUser,

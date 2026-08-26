@@ -7,6 +7,7 @@ import { buildBackendUrl, getBackendBaseUrl } from "../main/utils/backendUrl.js"
 import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
 import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
 import { getPendingOAuthIntent, setPendingOAuthIntent, clearPendingOAuthIntent } from "../main/utils/oauthIntent.js";
+import { describeOAuthError, providerLabel as oauthProviderLabel } from "../main/utils/oauthErrorCopy.js";
 import AuthShell from "./auth/AuthShell.jsx";
 import SignupClosedOverlay from "./auth/SignupClosedOverlay.jsx";
 import { getCachedSignupAvailability, loadSignupAvailability } from "./auth/signupAvailability.js";
@@ -28,7 +29,7 @@ function normalizeOAuthProvider(value) {
 }
 
 function providerLabel(provider) {
-  return normalizeOAuthProvider(provider) === "google" ? "Google" : "Discord";
+  return oauthProviderLabel(provider);
 }
 
 function inferOauthProvider(payload, fallbackProvider = "") {
@@ -39,7 +40,10 @@ function inferOauthProvider(payload, fallbackProvider = "") {
   if (errorCode.startsWith("google")) return "google";
   if (errorCode.startsWith("discord")) return "discord";
 
-  return normalizeOAuthProvider(fallbackProvider) || "discord";
+  // Deliberately NOT defaulting to Discord any more. With Google live, a wrong
+  // guess puts the wrong service's name in an error the person is trying to
+  // act on; an unnamed provider is better than a misnamed one.
+  return normalizeOAuthProvider(fallbackProvider);
 }
 
 function parseOAuthParams(search) {
@@ -93,80 +97,47 @@ function resolvePostAuthPath(rawValue) {
   return isAuthRoutePath(normalized) ? "" : normalized;
 }
 
-function describeIdentifierKind(value) {
-  const input = String(value || "").trim();
-  if (!input) return "account";
-  return input.includes("@") ? "email" : "username";
-}
-
+/**
+ * Turn an OAuth redirect payload into something the person can read and act on.
+ *
+ * This used to hand-roll five codes and return null for everything else, which
+ * meant the most common Google outcome — `oauth_email_match_needs_link`, hit by
+ * anyone whose Google address already has a Rora account — produced no message
+ * at all. The copy now lives in one shared module and covers every code the
+ * backend can emit, with an explicit fallback so an unmapped code still speaks.
+ */
 function mapOauthNotice(payload, fallbackProvider = "") {
   const provider = inferOauthProvider(payload, fallbackProvider);
   const providerName = providerLabel(provider);
 
+  // Not an error: a half-finished signup that just needs a username.
   if (payload.token && payload.via) {
     return {
       code: "needs_complete",
-      title: "Finish account setup",
-      message: `Your ${providerName} signup needs a username before you can log in.`,
+      title: "Finish setting up your account",
+      message: `Your ${providerName} signup just needs a username before you can sign in.`,
       token: payload.token,
       via: payload.via,
-      variant: "is-warning",
-    };
-  }
-
-  if (payload.error === "oauth_not_linked" || payload.error === "provider_not_linked") {
-    return {
-      code: "oauth_not_linked",
-      title: `This ${providerName} account is not linked`,
-      message: `Log in with your password, then connect ${providerName} in Settings. Or create a new account with ${providerName}.`,
       provider,
       variant: "is-warning",
     };
   }
 
-  if (payload.error === "session_missing") {
-    return {
-      code: "session_missing",
-      title: "Session didn't stick",
-      message: `We couldn't restore your session after redirect. Retry ${providerName} sign-in.`,
-      provider,
-      variant: "is-error",
-    };
-  }
-
-  if (payload.error === "discord_failed" || payload.error === "oauth_failed" || payload.error === "google_failed") {
-    return {
-      code: "oauth_failed",
-      title: `${providerName} sign-in failed`,
-      message: "Try again. If this keeps happening, OAuth app config might be incorrect.",
-      provider,
-      variant: "is-error",
-    };
-  }
-
-  if (payload.error === "not_authenticated") {
-    return {
-      code: "not_authenticated",
-      title: "Please log in first",
-      message: "That action requires an authenticated session.",
-      provider,
-      variant: "is-warning",
-    };
-  }
-
-  return null;
+  if (!payload.error) return null;
+  return describeOAuthError(payload.error, provider);
 }
 
 export default function Login() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, verifyTwoFactor } = useAuth();
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [oauthBusy, setOauthBusy] = useState("");
   const [oauthNotice, setOauthNotice] = useState(null);
+  const [suggestedProviders, setSuggestedProviders] = useState([]);
   const [lastOauthDebug, setLastOauthDebug] = useState(null);
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [signupAvailability, setSignupAvailability] = useState(() => getCachedSignupAvailability());
@@ -360,8 +331,46 @@ export default function Login() {
     window.location.href = url;
   };
 
-  const oauthNoticeProvider = normalizeOAuthProvider(oauthNotice?.provider) || "discord";
+  // No Discord default: with Google live, guessing puts the wrong service name
+  // into an error the person is trying to act on.
+  const oauthNoticeProvider = normalizeOAuthProvider(oauthNotice?.provider);
   const oauthNoticeProviderLabel = providerLabel(oauthNoticeProvider);
+
+  // ── Two-factor challenge ──
+  // A correct password with 2FA on returns a challenge instead of a session.
+  const [twoFactorPending, setTwoFactorPending] = useState(false);
+  const [twoFactorCode, setTwoFactorCode] = useState("");
+
+  const handleTwoFactorSubmit = async (event) => {
+    event.preventDefault();
+    if (submitting) return;
+    if (twoFactorCode.trim().length !== 6) {
+      setErrors((prev) => ({ ...prev, form: "Enter the 6-digit code from your email." }));
+      return;
+    }
+
+    setSubmitting(true);
+    setErrors({ identifier: "", password: "", form: "" });
+    try {
+      await verifyTwoFactor(twoFactorCode.trim(), "login");
+      navigate(nextPath || "/app", { replace: true });
+    } catch (error) {
+      const code = String(error?.response?.data?.code || "");
+      // An expired or missing challenge means the password step must be redone —
+      // dropping back is clearer than leaving them on a code box that cannot work.
+      if (code === "challenge_expired" || code === "no_challenge") {
+        setTwoFactorPending(false);
+        setTwoFactorCode("");
+        setPassword("");
+      }
+      setErrors((prev) => ({
+        ...prev,
+        form: String(error?.response?.data?.message || "That code did not work."),
+      }));
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const handleLoginSubmit = async (event) => {
     event.preventDefault();
@@ -372,14 +381,22 @@ export default function Login() {
 
     try {
       const submittedIdentifier = String(identifier || "").trim();
-      await login(submittedIdentifier, password, "login");
+      const result = await login(submittedIdentifier, password, "login");
+      if (result?.twoFactorRequired) {
+        setTwoFactorPending(true);
+        setTwoFactorCode("");
+        return;
+      }
       navigate(nextPath || "/app", { replace: true });
     } catch (error) {
       const status = Number(error?.response?.status || 0);
       const code = String(error?.response?.data?.code || "");
       const message = String(error?.response?.data?.message || "Unable to log in right now.");
-      const submittedIdentifier = String(identifier || "").trim();
-      const identifierKind = describeIdentifierKind(submittedIdentifier);
+      // Which providers this account can actually sign in with, when the server
+      // knows. Drives the inline CTA below the form.
+      const providers = Array.isArray(error?.response?.data?.providers)
+        ? error.response.data.providers.filter((p) => p === "google" || p === "discord")
+        : [];
 
       if (code === "account_banned") {
         setErrors((prev) => ({ ...prev, form: "Your account has been permanently banned." }));
@@ -392,11 +409,18 @@ export default function Login() {
           _suspended: true,
         }));
       } else if (status === 404 || code === "account_not_found") {
-        setErrors((prev) => ({ ...prev, identifier: `No account with this ${identifierKind} exists.` }));
+        // Server copy names the likely causes (typo, different email, signed up
+        // with a provider); it is more useful than anything we can say here.
+        setErrors((prev) => ({ ...prev, identifier: message }));
       } else if (code === "password_login_unavailable") {
+        // This account has no password anyone has ever seen — it was created
+        // through a provider. Show the provider buttons right here instead of
+        // leaving them to hunt for them.
         setErrors((prev) => ({ ...prev, form: message }));
+        setSuggestedProviders(providers);
       } else if (status === 401) {
-        setErrors((prev) => ({ ...prev, password: "Incorrect password. Please try again." }));
+        setErrors((prev) => ({ ...prev, password: message }));
+        setSuggestedProviders(providers);
       } else {
         setErrors((prev) => ({ ...prev, form: message }));
         toast.error(message);
@@ -442,19 +466,50 @@ export default function Login() {
           </div>
         ) : null}
 
+        {/* When the server tells us how this account actually signs in, put
+            that button here rather than describing it. Someone who created
+            their account with Google should not have to work out that the
+            answer is further down the page. */}
+        {suggestedProviders.length > 0 ? (
+          <div className="auth-entry-inline-actions">
+            {suggestedProviders.map((provider) => (
+              <button
+                key={`suggested-${provider}`}
+                type="button"
+                className="auth-entry-secondary-btn"
+                onClick={() => startOAuth(provider, "login")}
+                disabled={oauthBusy === provider}
+              >
+                {`Continue with ${providerLabel(provider)}`}
+              </button>
+            ))}
+            <Link to="/forgot-password" className="auth-entry-secondary-btn">
+              Set a password instead
+            </Link>
+          </div>
+        ) : null}
+
         {oauthNotice ? (
           <div className="auth-entry-inline-actions">
-            {oauthNotice.code === "oauth_failed" ? (
+            {/* Actions come from the notice's `action`, not its code, so every
+                retryable failure offers a retry rather than only the handful of
+                codes that happened to be spelled out here. */}
+            {oauthNotice.action === "retry" && oauthNoticeProvider ? (
               <button type="button" className="auth-entry-secondary-btn" onClick={() => startOAuth(oauthNoticeProvider, "login")}>
                 {`Try ${oauthNoticeProviderLabel} again`}
               </button>
             ) : null}
-            {oauthNotice.code === "oauth_not_linked" ? (
+            {oauthNotice.action === "retry" || oauthNotice.action === "password_login" ? (
               <button type="button" className="auth-entry-secondary-btn" onClick={focusPasswordLogin}>
-                Log in with password
+                Sign in with password
               </button>
             ) : null}
-            {oauthNotice.code === "oauth_not_linked" ? (
+            {oauthNotice.action === "link_or_signup" ? (
+              <button type="button" className="auth-entry-secondary-btn" onClick={focusPasswordLogin}>
+                Sign in with password
+              </button>
+            ) : null}
+            {oauthNotice.action === "link_or_signup" && oauthNoticeProvider ? (
               <button
                 type="button"
                 className="auth-entry-secondary-btn"
@@ -463,15 +518,10 @@ export default function Login() {
                 {signupGateChecking ? "Checking signup..." : `Create account with ${oauthNoticeProviderLabel}`}
               </button>
             ) : null}
-            {oauthNotice.code === "session_missing" ? (
-              <button type="button" className="auth-entry-secondary-btn" onClick={() => startOAuth(oauthNoticeProvider, "login")}>
-                {`Retry ${oauthNoticeProviderLabel} sign-in`}
-              </button>
-            ) : null}
-            {oauthNotice.code === "session_missing" ? (
-              <button type="button" className="auth-entry-secondary-btn" onClick={focusPasswordLogin}>
-                Use password login
-              </button>
+            {oauthNotice.action === "waitlist" ? (
+              <Link className="auth-entry-secondary-btn" to="/register">
+                Join the waitlist
+              </Link>
             ) : null}
             {oauthNotice.code === "needs_complete" ? (
               <button
@@ -485,6 +535,55 @@ export default function Login() {
           </div>
         ) : null}
 
+        {twoFactorPending ? (
+          <form className="auth-entry-form" onSubmit={handleTwoFactorSubmit}>
+            <p className="auth-entry-footer-copy">
+              We emailed you a 6-digit code. Enter it to finish signing in.
+            </p>
+
+            <div className="auth-entry-field">
+              <label htmlFor="login-2fa-code">Verification code</label>
+              <input
+                id="login-2fa-code"
+                inputMode="numeric"
+                maxLength={6}
+                autoFocus
+                autoComplete="one-time-code"
+                value={twoFactorCode}
+                className={errors.form ? "is-error" : ""}
+                onChange={(event) => {
+                  setTwoFactorCode(event.target.value.replace(/\D/g, ""));
+                  setErrors((prev) => ({ ...prev, form: "" }));
+                }}
+                required
+              />
+              {errors.form ? <p className="auth-entry-field-error">{errors.form}</p> : null}
+            </div>
+
+            <button type="submit" className="auth-entry-submit" disabled={submitting}>
+              {submitting ? (
+                <>
+                  <span className="auth-entry-inline-spinner" aria-hidden="true" />
+                  Verifying...
+                </>
+              ) : "Verify and sign in"}
+            </button>
+
+            <button
+              type="button"
+              className="auth-entry-secondary-btn"
+              disabled={submitting}
+              onClick={() => {
+                setTwoFactorPending(false);
+                setTwoFactorCode("");
+                setPassword("");
+                setErrors({ identifier: "", password: "", form: "" });
+              }}
+            >
+              Start over
+            </button>
+          </form>
+        ) : (
         <form className="auth-entry-form" onSubmit={handleLoginSubmit}>
           <div className="auth-entry-field">
             <label htmlFor="login-identifier">Email or Username</label>
@@ -505,7 +604,10 @@ export default function Login() {
           </div>
 
           <div className="auth-entry-field">
-            <label htmlFor="login-password">Password</label>
+            <div className="auth-entry-label-row">
+              <label htmlFor="login-password">Password</label>
+              <Link to="/forgot-password" className="auth-entry-link">Forgot password?</Link>
+            </div>
             <div className="auth-entry-password-shell">
               <input
                 ref={passwordRef}
@@ -543,8 +645,9 @@ export default function Login() {
             ) : "Log in"}
           </button>
         </form>
+        )}
 
-        {visibleProviders.length > 0 ? (
+        {!twoFactorPending && visibleProviders.length > 0 ? (
           <>
             <div className="auth-entry-separator" role="separator" aria-label="Or continue with" />
             <div className="auth-entry-oauth-grid">

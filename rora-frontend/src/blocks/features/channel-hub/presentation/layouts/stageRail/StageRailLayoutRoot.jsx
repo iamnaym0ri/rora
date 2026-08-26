@@ -235,6 +235,7 @@ export default function StageRailLayoutRoot({
   network = null,
   composerState = null,
   attachmentAccess = null,
+  messageActions = null,
   inviteControl = null,
   createControl = null,
   ownerSetupControl = null,
@@ -655,6 +656,7 @@ export default function StageRailLayoutRoot({
                           onReleaseAttachmentPreview={attachmentAccess?.releaseAttachmentPreview || null}
                           accessState={attachmentAccess?.accessState || {}}
                           previewState={attachmentAccess?.previewState || {}}
+                          messageActions={messageActions}
                           emptyLabel={
                             stage.messageState === "loading"
                               ? "Loading conversation…"

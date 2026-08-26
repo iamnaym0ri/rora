@@ -389,6 +389,7 @@ export function ShowcaseStageGate({ model, children, workHeadingLevel = 1 }) {
       onBack={model.backToWall}
       onShare={model.canShare ? model.shareWork : null}
       onEdit={(work) => model.openCompose(work, '[data-focus-key="edit-work"]')}
+      onDelete={model.canEdit ? model.requestDeleteWork : null}
       onToggleFeature={model.toggleFeature}
       onOpenResource={model.openResource}
       discussion={model.discussion}

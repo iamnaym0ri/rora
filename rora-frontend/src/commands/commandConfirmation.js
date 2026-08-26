@@ -135,7 +135,7 @@ const COPY = Object.freeze({
   },
   [DESTRUCTIVE_ACTION.RESOURCE_DELETE]: {
     severity: "severe",
-    prompt: "Remove this resource from the library?\n\nIts row is soft-deleted and disappears from active and archived library views. Stored bytes and existing placement links remain. There is no restore control here.",
+    prompt: "Remove this resource from the library?\n\nIt disappears from every placement, its stored file is deleted, and its library record is redacted for audit. This cannot be restored here.",
   },
   [DESTRUCTIVE_ACTION.RESOURCE_DETACH]: {
     severity: "elevated",

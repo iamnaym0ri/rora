@@ -19,6 +19,7 @@ export default function SwitchboardStage({
   identity = null,
   composerState = null,
   attachmentAccess = null,
+  messageActions = null,
   domain = null,
   ownerSetupControl = null,
   quietStart = false,
@@ -116,6 +117,7 @@ export default function SwitchboardStage({
           onReleaseAttachmentPreview={attachmentAccess?.releaseAttachmentPreview || null}
           accessState={attachmentAccess?.accessState || {}}
           previewState={attachmentAccess?.previewState || {}}
+          messageActions={messageActions}
           emptyLabel={
             stage.messageState === "loading"
               ? "Loading conversation…"

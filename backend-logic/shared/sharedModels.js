@@ -193,8 +193,22 @@ export async function getInteractionsForPost({ postId, scope = null, verseType =
 
   if (error) throw error;
 
-  return (data || []).map(({ user_profile, ...rest }) => ({
+  const rows = data || [];
+  const ids = rows.map((row) => row.id).filter(Boolean);
+  let editedById = new Map();
+  if (ids.length) {
+    const { data: editRows, error: editError } = await supabase
+      .from("rora_comments")
+      .select("id, edited_at")
+      .in("id", ids);
+    if (editError) throw editError;
+    editedById = new Map((editRows || []).map((row) => [String(row.id), row.edited_at || null]));
+  }
+
+  return rows.map(({ user_profile, ...rest }) => ({
     ...rest,
+    edited_at: editedById.get(String(rest.id)) || null,
+    editedAt: editedById.get(String(rest.id)) || null,
     user: user_profile,
   }));
 }

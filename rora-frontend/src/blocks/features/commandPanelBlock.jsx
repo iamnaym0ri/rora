@@ -97,6 +97,7 @@ import {
 } from "../../commands/commandTriggerRegistry.js";
 import CommandPanelMembersSection from "./commandPanelMembersSection.jsx";
 import CommandPanelResourcesSection from "./commandPanelResourcesSection.jsx";
+import CommandPanelDesignSection from "./commandPanelDesignSection.jsx";
 import CommandPanelOverviewSection, {
   CommandPanelInsightsSection,
   CommandPanelVerseLogsSection,
@@ -322,12 +323,15 @@ export default function CommandPanelBlock({ payload }) {
     [verseManifest],
   );
 
-  // The contract decides which sections exist. Runtime supply is the final
-  // resilience check: a command-backed section with no rows is omitted rather
-  // than rendered as an empty tab, while embedded surfaces remain available
-  // and render their own honest loading/error/empty states.
-  const visibleSections = useMemo(
-    () => panelTier === PANEL_TIER.OPERATOR
+  const nativeDesignAllowed = panelTier === PANEL_TIER.OPERATOR
+    && can(actor, VERSE_CAPABILITY.SETTINGS_MANAGE);
+
+  // Recipe sections still resolve from the compiled operations contract. The
+  // platform-native Design destination is then injected for canonical owners:
+  // every Verse has these presentation fields, so this section must not depend
+  // on an archetype/recipe declaring a design command first.
+  const visibleSections = useMemo(() => {
+    const resolved = panelTier === PANEL_TIER.OPERATOR
       ? resolveCommandPanelSections({
         manifest: verseManifest,
         commands: allCommands,
@@ -337,9 +341,30 @@ export default function CommandPanelBlock({ payload }) {
       : resolveAudienceCommandPanelSections({
         tier: panelTier,
         canActor: (capability) => can(actor, capability),
-      }),
-    [verseManifest, allCommands, actor, panelTier],
-  );
+      });
+    if (!nativeDesignAllowed) return resolved;
+
+    const nativeDesign = {
+      key: "design",
+      label: "Design",
+      groups: ["design"],
+      supply: "embedded",
+      status: "available",
+      actorCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,
+      audience: "all",
+      native: true,
+    };
+    const existingIndex = resolved.findIndex((section) => section.key === "design");
+    if (existingIndex >= 0) {
+      return resolved.map((section, index) => index === existingIndex
+        ? { ...section, ...nativeDesign }
+        : section);
+    }
+    const setupIndex = resolved.findIndex((section) => section.key === "setup");
+    const next = resolved.slice();
+    next.splice(setupIndex >= 0 ? setupIndex : next.length, 0, nativeDesign);
+    return next;
+  }, [verseManifest, allCommands, actor, panelTier, nativeDesignAllowed]);
 
   const effectiveActiveSection = useMemo(
     () => visibleSections.some((section) => section.key === activeSection)
@@ -431,6 +456,9 @@ export default function CommandPanelBlock({ payload }) {
   const showAnalytics = !query.trim() && effectiveActiveSection === "analytics";
   const showDiagnostics = !query.trim() && effectiveActiveSection === "diagnostics";
   const showSetup = !query.trim() && effectiveActiveSection === "setup";
+  const showNativeDesign = !query.trim()
+    && effectiveActiveSection === "design"
+    && nativeDesignAllowed;
   const showModerationServices = !query.trim()
     && effectiveActiveSection === "moderation"
     && panelTier === PANEL_TIER.OPERATOR;
@@ -440,7 +468,7 @@ export default function CommandPanelBlock({ payload }) {
   const showVerseLogs = !query.trim() && effectiveActiveSection === "logs" && can(actor, VERSE_CAPABILITY.SETTINGS_MANAGE);
   const showDataSection = showVerseHome || showMembersDirectory || showResourceLibrary
     || showRecipeControls || showSectionControls || showSetup || showInsights || showVerseLogs
-    || showAnalytics || showDiagnostics;
+    || showAnalytics || showDiagnostics || showNativeDesign;
 
   // Reset selection when the filter changes, except when Tab just completed a
   // highlighted row. In that case retain the exact row identity so Enter can
@@ -957,6 +985,9 @@ export default function CommandPanelBlock({ payload }) {
           {showVerseLogs && <CommandPanelVerseLogsSection />}
           {showAnalytics && <CommandPanelAnalyticsSection />}
           {showDiagnostics && <CommandPanelDiagnosticsSection />}
+          {showNativeDesign && (
+            <CommandPanelDesignSection commands={allCommands} onRunCommand={runCommand} />
+          )}
           {showModerationServices && <CommandPanelServicesForSection section="moderation" />}
           {showResourceLibrary && (
             <CommandPanelResourcesSection

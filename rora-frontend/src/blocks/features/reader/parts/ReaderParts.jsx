@@ -21,7 +21,7 @@ import { useRef } from "react";
 import {
   Archive, BookOpen, Bookmark, ChevronRight, CloudOff, ExternalLink, FileText, Library, Link2,
   ListFilter, Loader2, Lock, MessageCircle, PenLine, Plus, RotateCcw, Share2, Star, TriangleAlert,
-  User, Users, X,
+  Trash2, User, Users, X,
 } from "lucide-react";
 
 import { formatWorkDate, readingMinutes } from "../readerWork.js";
@@ -262,7 +262,8 @@ export function ReaderWorkRow({ work, ctx, archived = false, columns = false, pr
   const featurePending = Boolean(pending[`${work.id}:feature`]);
   const archivePending = Boolean(pending[`${work.id}:archive`]);
   const restorePending = Boolean(pending[`${work.id}:restore`]);
-  const actionPending = featurePending || archivePending || restorePending;
+  const deletePending = Boolean(pending[`${work.id}:delete`]);
+  const actionPending = featurePending || archivePending || restorePending || deletePending;
   const savePending = Boolean(pending[`save-work:${work.id}`]);
   const presenceCopy = readerPresenceCopy(work.presence);
   const spin = <Loader2 size={12} className="rd-skel-spin" aria-hidden="true" />;
@@ -315,14 +316,28 @@ export function ReaderWorkRow({ work, ctx, archived = false, columns = false, pr
             {archivePending ? "Archiving…" : "Archive"}
             <span className="rd-sr"> “{work.title}”</span>
           </button>
+          <button type="button" className="rd-alink danger" disabled={actionPending} aria-busy={deletePending || undefined}
+            onClick={() => actions.requestDelete(work)}>
+            {deletePending ? spin : <Trash2 size={12} aria-hidden="true" />}
+            {deletePending ? "Deleting…" : "Delete"}
+            <span className="rd-sr"> “{work.title}” permanently</span>
+          </button>
         </> : null}
         {capabilities.canManageWorks && archived ? (
-          <button type="button" className="rd-alink" disabled={actionPending} aria-busy={restorePending || undefined}
-            onClick={() => actions.requestRestore(work)}>
-            {restorePending ? spin : <RotateCcw size={12} aria-hidden="true" />}
-            {restorePending ? "Restoring…" : "Restore"}
-            <span className="rd-sr"> “{work.title}”</span>
-          </button>
+          <>
+            <button type="button" className="rd-alink" disabled={actionPending} aria-busy={restorePending || undefined}
+              onClick={() => actions.requestRestore(work)}>
+              {restorePending ? spin : <RotateCcw size={12} aria-hidden="true" />}
+              {restorePending ? "Restoring…" : "Restore"}
+              <span className="rd-sr"> “{work.title}”</span>
+            </button>
+            <button type="button" className="rd-alink danger" disabled={actionPending} aria-busy={deletePending || undefined}
+              onClick={() => actions.requestDelete(work)}>
+              {deletePending ? spin : <Trash2 size={12} aria-hidden="true" />}
+              {deletePending ? "Deleting…" : "Delete"}
+              <span className="rd-sr"> “{work.title}” permanently</span>
+            </button>
+          </>
         ) : null}
         {archived ? (
           <button type="button" className="rd-alink" onClick={() => actions.openWork(work)}>

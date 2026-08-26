@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
-import { ArrowLeft, EllipsisVertical, LogOut, Trash2, UserMinus, UserPlus } from "lucide-react";
+import { ArrowLeft, EllipsisVertical, LogOut, Pencil, Trash2, UserMinus, UserPlus } from "lucide-react";
 import axios from "../../axios.jsx";
 import { useVerse, useVerseBehavior, useVerseRuntime } from "../../verseContext.js";
 import CardContain from "../../MainComponents/CardContain.jsx";
@@ -165,6 +165,11 @@ export default function ChatBlock({
   const [groupError, setGroupError] = useState("");
   const [messageStatus, setMessageStatus] = useState("initial");
   const [messageSourceKey, setMessageSourceKey] = useState(null);
+  const [editingMessageId, setEditingMessageId] = useState(null);
+  const [editDraft, setEditDraft] = useState("");
+  const [deleteConfirmId, setDeleteConfirmId] = useState(null);
+  const [messageMutationId, setMessageMutationId] = useState(null);
+  const [messageMutationError, setMessageMutationError] = useState("");
 
   const listRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -366,6 +371,7 @@ export default function ChatBlock({
       pfp: pd.pfp || null,
       content: row.content || "",
       createdAt: row.createdAt || row.created_at || null,
+      editedAt: row.editedAt || row.edited_at || null,
       replyToId: row.replyToId || row.reply_to_message_id || null,
       replyToSnippet: row.replyToSnippet || null,
       replyToName: row.replyToName || null,
@@ -542,6 +548,11 @@ export default function ChatBlock({
     setJustSentId(null);
     setText("");
     setHeaderMenuOpen(false);
+    setEditingMessageId(null);
+    setEditDraft("");
+    setDeleteConfirmId(null);
+    setMessageMutationId(null);
+    setMessageMutationError("");
     setGroupModalMode(null);
     setGroupQuery("");
     setGroupResults([]);
@@ -665,6 +676,7 @@ export default function ChatBlock({
 
     const optimistic = normalizeMessage({
       id: tempId,
+      senderSubAccId: selfSubAccId,
       userHandle: selfHandle,
       displayName: runtime.subaccount?.profiledata?.name || selfHandle,
       content,
@@ -750,6 +762,75 @@ export default function ChatBlock({
       // Sending failures are surfaced by the next refresh.
     }
   };
+
+  const mutationTarget = useCallback(() => (
+    kind === "dm"
+      ? { verseType, verseId, threadId }
+      : {
+          verseType,
+          verseId,
+          channelKey,
+          room_id: Number.isFinite(roomId) ? roomId : undefined,
+          channel_id: channelId || undefined,
+        }
+  ), [channelId, channelKey, kind, roomId, threadId, verseId, verseType]);
+
+  const editMessage = useCallback(async (messageId, content) => {
+    const value = String(content || "").trim();
+    if (!messageId || !value || messageMutationId) return false;
+    setMessageMutationId(String(messageId));
+    setMessageMutationError("");
+    try {
+      const path = kind === "dm" ? "/verses/dm/messages" : "/verses/chat/messages";
+      const response = await axios.patch(`${path}/${encodeURIComponent(String(messageId))}`, {
+        ...mutationTarget(),
+        content: value,
+      });
+      const editedAt = response.data?.message?.edited_at || response.data?.message?.editedAt || new Date().toISOString();
+      setMessages((current) => current.map((message) => (
+        String(message.id) === String(messageId)
+          ? { ...message, content: value, editedAt }
+          : message
+      )));
+      setEditingMessageId(null);
+      setEditDraft("");
+      await loadMessages();
+      return true;
+    } catch (error) {
+      setMessageMutationError(error?.response?.data?.error || "Could not edit this message.");
+      return false;
+    } finally {
+      setMessageMutationId(null);
+    }
+  }, [kind, loadMessages, messageMutationId, mutationTarget]);
+
+  const deleteMessage = useCallback(async (messageId) => {
+    if (!messageId || messageMutationId) return false;
+    setMessageMutationId(String(messageId));
+    setMessageMutationError("");
+    try {
+      const path = kind === "dm" ? "/verses/dm/messages" : "/verses/chat/messages";
+      await axios.delete(`${path}/${encodeURIComponent(String(messageId))}`, {
+        data: mutationTarget(),
+      });
+      setMessages((current) => current.filter((message) => String(message.id) !== String(messageId)));
+      setReplyTo((current) => (String(current?.id || "") === String(messageId) ? null : current));
+      setDeleteConfirmId(null);
+      if (String(editingMessageId || "") === String(messageId)) {
+        setEditingMessageId(null);
+        setEditDraft("");
+      }
+      await loadMessages();
+      return true;
+    } catch (error) {
+      setMessageMutationError(error?.response?.data?.error || "Could not delete this message.");
+      return false;
+    } finally {
+      setMessageMutationId(null);
+    }
+  }, [editingMessageId, kind, loadMessages, messageMutationId, mutationTarget]);
+
+  const messageActions = useMemo(() => ({ editMessage, deleteMessage }), [deleteMessage, editMessage]);
 
   const currentMembers = useMemo(
     () => (Array.isArray(threadMeta?.members) ? threadMeta.members : []),
@@ -976,8 +1057,9 @@ export default function ChatBlock({
       roomId: Number.isFinite(roomId) ? roomId : null,
       channelId,
       messages: sourceMatches ? messages : [],
+      actions: messageActions,
     });
-  }, [channelId, currentMessageSourceKey, messageSourceKey, messageStatus, messages, roomId, runtimeObserver, verseId]);
+  }, [channelId, currentMessageSourceKey, messageActions, messageSourceKey, messageStatus, messages, roomId, runtimeObserver, verseId]);
 
   if (headless) return null;
 
@@ -1057,7 +1139,17 @@ export default function ChatBlock({
       </div>
 
       <div className={`v-chat-list ${!messages.length ? "v-chat-center" : "v-chat-start"}`} ref={listRef}>
-        {messages.map((m) => (
+        {messages.map((m) => {
+          const isSelfMessage = selfSubAccId != null
+            && String(m.senderSubAccId || "") === String(selfSubAccId);
+          const canEditMessage = isSelfMessage
+            && !m.attachments?.length
+            && Boolean(String(m.content || "").trim())
+            && String(m.content || "").trim() !== "[attachment]";
+          const isEditing = String(editingMessageId || "") === String(m.id);
+          const isDeleting = String(deleteConfirmId || "") === String(m.id);
+          const isMutating = String(messageMutationId || "") === String(m.id);
+          return (
           <div
             key={m.id}
             className={`v-chat-msg ${m.id === justSentId ? "is-justsent" : ""}`}
@@ -1133,6 +1225,48 @@ export default function ChatBlock({
                 >
                   Report
                 </button>
+                {isSelfMessage && !isEditing && !isDeleting ? (
+                  <span className="v-chat-ownActions">
+                    {canEditMessage ? (
+                      <button
+                        type="button"
+                        className="v-chat-replyAction"
+                        onClick={(event) => {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          setMessageMutationError("");
+                          setDeleteConfirmId(null);
+                          setEditingMessageId(String(m.id));
+                          setEditDraft(String(m.content || ""));
+                        }}
+                      >
+                        <Pencil size={11} aria-hidden="true" /> Edit
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      className="v-chat-replyAction is-danger"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        setMessageMutationError("");
+                        setEditingMessageId(null);
+                        setDeleteConfirmId(String(m.id));
+                      }}
+                    >
+                      <Trash2 size={11} aria-hidden="true" /> Delete
+                    </button>
+                  </span>
+                ) : null}
+                {isDeleting ? (
+                  <span className="v-chat-deleteConfirm" onClick={(event) => event.stopPropagation()}>
+                    <span>Delete this message?</span>
+                    <button type="button" disabled={isMutating} onClick={() => setDeleteConfirmId(null)}>Cancel</button>
+                    <button type="button" className="is-danger" disabled={isMutating} onClick={() => void deleteMessage(m.id)}>
+                      {isMutating ? "Deleting…" : "Delete"}
+                    </button>
+                  </span>
+                ) : null}
               </div>
 
               {m.replyToId ? (
@@ -1194,17 +1328,48 @@ export default function ChatBlock({
                 </div>
               ) : null}
 
-              {m.content && !(m.content === "[attachment]" && Array.isArray(m.attachments) && m.attachments.length > 0) ? (
-                <MentionRichText
-                  text={m.content}
-                  className="v-chat-text"
-                  mentionClassName="v-chat-mention"
-                  onMentionClick={verseType === "channel_hub" ? onMentionClick : undefined}
-                />
+              {isEditing ? (
+                <div className="v-chat-edit" onClick={(event) => event.stopPropagation()}>
+                  <input
+                    value={editDraft}
+                    maxLength={kind === "dm" ? 5000 : 2000}
+                    autoFocus
+                    disabled={isMutating}
+                    onChange={(event) => setEditDraft(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") {
+                        setEditingMessageId(null);
+                        setEditDraft("");
+                      }
+                      if (event.key === "Enter" && !event.shiftKey) {
+                        event.preventDefault();
+                        void editMessage(m.id, editDraft);
+                      }
+                    }}
+                  />
+                  <button type="button" disabled={isMutating} onClick={() => { setEditingMessageId(null); setEditDraft(""); }}>Cancel</button>
+                  <button type="button" disabled={isMutating || !editDraft.trim()} onClick={() => void editMessage(m.id, editDraft)}>
+                    {isMutating ? "Saving…" : "Save"}
+                  </button>
+                </div>
+              ) : m.content && !(m.content === "[attachment]" && Array.isArray(m.attachments) && m.attachments.length > 0) ? (
+                <>
+                  <MentionRichText
+                    text={m.content}
+                    className="v-chat-text"
+                    mentionClassName="v-chat-mention"
+                    onMentionClick={verseType === "channel_hub" ? onMentionClick : undefined}
+                  />
+                  {m.editedAt ? <span className="v-chat-edited"> (edited)</span> : null}
+                </>
+              ) : null}
+              {messageMutationError && (isEditing || isDeleting || isMutating) ? (
+                <div className="v-chat-mutationError" role="alert">{messageMutationError}</div>
               ) : null}
             </div>
           </div>
-        ))}
+          );
+        })}
 
         {!messages.length ? (
           <ChannelEmptyStateBlock

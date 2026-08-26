@@ -5669,6 +5669,79 @@ body.is-aesthetic-tablet-ui .v-overlay-panel.v-overlay-panel--aesthetic-tracker-
 .v-chat-replyAction:hover{
   color: rgba(255,255,255,0.95);
 }
+.v-chat-time,
+.v-chat-edited{
+  color: rgba(255,255,255,0.52);
+  font-size: 0.74rem;
+}
+.v-chat-edited{
+  font-style: italic;
+}
+.v-chat-ownActions,
+.v-chat-deleteConfirm{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.v-chat-ownActions .v-chat-replyAction{
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+}
+.v-chat-replyAction.is-danger,
+.v-chat-deleteConfirm .is-danger{
+  color: rgba(255,145,145,0.94);
+}
+.v-chat-deleteConfirm{
+  padding: 4px 7px;
+  border: 1px solid rgba(255,110,110,0.22);
+  border-radius: 9px;
+  background: rgba(80,12,12,0.24);
+  color: rgba(255,255,255,0.82);
+  font-size: 0.76rem;
+}
+.v-chat-deleteConfirm button,
+.v-chat-edit button{
+  border: 0;
+  background: transparent;
+  color: rgba(255,255,255,0.86);
+  font: inherit;
+  cursor: pointer;
+}
+.v-chat-deleteConfirm button:disabled,
+.v-chat-edit button:disabled{
+  cursor: wait;
+  opacity: 0.55;
+}
+.v-chat-edit{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(0,0,0,0.22);
+}
+.v-chat-edit input{
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.v-chat-edit button:last-child{
+  color: rgba(175,220,255,0.95);
+  font-weight: 700;
+}
+.v-chat-mutationError{
+  margin-top: 6px;
+  color: rgba(255,155,155,0.96);
+  font-size: 0.78rem;
+}
 
 .v-roomMembers { height: 100%; display: flex; flex-direction: column; }
 .v-roomMembers-head { padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.08); }
@@ -6106,6 +6179,28 @@ body.is-aesthetic-tablet-ui .v-overlay-panel.v-overlay-panel--aesthetic-tracker-
   background:rgba(0,0,0,0.30);
   color:rgba(255,255,255,0.75);
 }
+.v-postFocus-ownerActions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+.v-postFocus-ownerActions button{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:9px;
+  padding:6px 9px;
+  background:rgba(255,255,255,0.035);
+  color:rgba(255,255,255,0.76);
+  font:inherit;
+  font-size:.75rem;
+  cursor:pointer;
+}
+.v-postFocus-ownerActions button.is-danger{ color:#ffb6b6; border-color:rgba(255,110,110,.28); }
+.v-postFocus-ownerDeleteConfirm{ display:inline-flex; align-items:center; gap:7px; font-size:.75rem; color:rgba(255,255,255,.68); }
 
 /* Related (masonry-ish, like the feed) */
 .v-postFocus-related{
@@ -6565,6 +6660,46 @@ body.is-aesthetic-tablet-ui .v-overlay-panel.v-overlay-panel--aesthetic-tracker-
   line-height: 1;
 }
 .v-postComments-text{ margin-top:3px; color:rgba(255,255,255,0.8); line-height:1.25; }
+.v-postComments-text em{ color:rgba(255,255,255,.45); font-size:.75em; font-style:normal; }
+.v-postComments-authorActions{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  padding:3px 3px 0 10px;
+}
+.v-postComments-authorActions button,
+.v-postComments-inlineEdit button{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  border:0;
+  padding:3px 5px;
+  background:transparent;
+  color:rgba(255,255,255,.5);
+  font:inherit;
+  font-size:.68rem;
+  cursor:pointer;
+}
+.v-postComments-authorActions button.is-danger{ color:#ffb6b6; }
+.v-postComments-inlineEdit{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:7px 9px;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:10px;
+  background:rgba(0,0,0,.18);
+}
+.v-postComments-inlineEdit input{
+  min-width:0;
+  flex:1;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:8px;
+  padding:7px 9px;
+  background:rgba(0,0,0,.26);
+  color:#fff;
+}
 
 .v-postComments-sendBtn{
   width: fit-content;
@@ -9621,6 +9756,71 @@ body:not(.is-aesthetic-tablet-ui) .aprofX2__pane--post.is-comments-open .aprofX2
   user-select: none;
 }
 .aprofX2__commentReplyTrigger:hover { opacity: 1; }
+
+.aprofX2__commentActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+}
+
+.aprofX2__commentActions button {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  opacity: 0.58;
+  cursor: pointer;
+}
+
+.aprofX2__commentActions button:hover:not(:disabled) { opacity: 1; }
+.aprofX2__commentActions button:disabled { cursor: wait; opacity: 0.34; }
+.aprofX2__commentActions button.is-danger { color: #ff9f9f; opacity: 0.9; }
+
+.aprofX2__commentEdit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 7px;
+  margin-top: 5px;
+}
+
+.aprofX2__commentEdit input {
+  min-width: 0;
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 9px;
+  padding: 7px 9px;
+  background: rgba(0,0,0,0.18);
+  color: inherit;
+  font: inherit;
+}
+
+.aprofX2__commentEdit button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  opacity: 0.72;
+}
+
+.aprofX2__commentEdit button:hover:not(:disabled) { opacity: 1; }
+.aprofX2__commentEdit button:disabled { cursor: wait; opacity: 0.35; }
+
+.aprofX2__commentText em {
+  margin-left: 0.3em;
+  font-size: 0.72rem;
+  font-style: normal;
+  opacity: 0.58;
+}
 
 .aprofX2__commentReplyMode {
   display: flex;

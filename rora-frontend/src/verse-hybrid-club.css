@@ -415,6 +415,8 @@
   color: var(--rora-bg-base, #000);
   border-color: transparent;
 }
+[data-navigation-skin="single-room"] .v-hc-btn.compact { padding: 5px 8px; border-radius: 8px; font-size: 11.5px; }
+[data-navigation-skin="single-room"] .v-hc-btn.danger { color: #ffb4a9; border-color: color-mix(in srgb, #ff7b70 45%, transparent); }
 [data-navigation-skin="single-room"] .v-hc-btn:disabled,
 [data-navigation-skin="single-room"] .v-hc-icon-btn:disabled { cursor: not-allowed; opacity: 0.48; }
 
@@ -479,7 +481,11 @@
   border-color: transparent;
   font-weight: 600;
 }
-[data-navigation-skin="single-room"] .v-hc-your-answer { font-size: 12.5px; color: var(--hc-dim); }
+[data-navigation-skin="single-room"] .v-hc-your-answer { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--hc-dim); }
+[data-navigation-skin="single-room"] .v-hc-edited-mark { font: inherit; font-size: 0.82em; color: var(--hc-faint); }
+[data-navigation-skin="single-room"] .v-hc-inline-edit { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+[data-navigation-skin="single-room"] .v-hc-inline-edit .v-hc-prompt-input { min-width: 0; }
+[data-navigation-skin="single-room"] .v-hc-inline-edit.is-drop { align-items: stretch; flex-direction: column; }
 [data-navigation-skin="single-room"] .v-hc-prompt-meta { font-size: 11.5px; color: var(--hc-faint); }
 
 /* Response stream */

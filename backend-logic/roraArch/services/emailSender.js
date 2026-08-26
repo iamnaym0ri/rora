@@ -18,6 +18,30 @@ import { resolveEmailSenderMode } from "../contracts/systemSettings.js";
  * @param {{ to: string, code: string, purpose: string }} params
  * @returns {Promise<{ sent: boolean }>}
  */
+/**
+ * Subject and lead line per purpose. A password-reset mail that says only
+ * "Your Rora verification code" gives the reader no way to tell a reset they
+ * asked for from one someone else triggered on their account.
+ */
+const PURPOSE_COPY = {
+  email_change: {
+    subject: (code) => `Confirm your new Rora email: ${code}`,
+    lead: "Use this code to confirm your new email address.",
+  },
+  password_reset: {
+    subject: (code) => `Reset your Rora password: ${code}`,
+    lead: "Use this code to reset your password. If you didn't ask to reset it, someone else may know your email — ignore this and your password stays unchanged.",
+  },
+};
+
+function purposeCopy(purpose, code) {
+  const entry = PURPOSE_COPY[String(purpose || "")] || null;
+  return {
+    subject: entry ? entry.subject(code) : `Your Rora verification code: ${code}`,
+    lead: entry ? entry.lead : "Use this code to continue.",
+  };
+}
+
 export async function sendVerificationEmail({ to, code, purpose }) {
   const mode = await resolveEmailSenderMode();
 
@@ -28,6 +52,7 @@ export async function sendVerificationEmail({ to, code, purpose }) {
   }
 
   if (mode === "resend") {
+    const copy = purposeCopy(purpose, code);
     const apiKey = process.env.RESEND_API_KEY;
     if (!apiKey) {
       throw Object.assign(
@@ -52,9 +77,9 @@ export async function sendVerificationEmail({ to, code, purpose }) {
         {
           from: fromAddress,
           to: [to],
-          subject: `Your Rora verification code: ${code}`,
-          text: `Your verification code is: ${code}\n\nThis code expires in 10 minutes. If you didn't request this, ignore this email.`,
-          html: `<p>Your verification code is: <strong>${code}</strong></p><p>This code expires in 10 minutes. If you didn't request this, ignore this email.</p>`,
+          subject: copy.subject,
+          text: `${copy.lead}\n\nYour code is: ${code}\n\nThis code expires in 10 minutes.`,
+          html: `<p>${copy.lead}</p><p>Your code is: <strong>${code}</strong></p><p>This code expires in 10 minutes.</p>`,
         },
         {
           headers: {

@@ -178,6 +178,7 @@ export function shapeTrace(t, viewerSubaccountId = null) {
     note: t.note || null,
     featured: !!t.featured_at,
     createdAt: t.created_at,
+    editedAt: t.edited_at || null,
     expiresAt: t.expires_at,
     isOwn: viewerSubaccountId != null && Number(t.subaccount_id) === Number(viewerSubaccountId),
   };
@@ -215,6 +216,8 @@ export function resolveTraceModerationTarget({ verseId = null, recipeInstanceId 
 
 export const TRACE_EVENTS = Object.freeze({
   TRACE_CREATED:  "presence_trace_created",
+  TRACE_EDITED:   "presence_trace_edited",
+  TRACE_REMOVED:  "presence_trace_removed",
   TRACE_FEATURED: "presence_trace_featured",
   TRACE_HIDDEN:   "presence_trace_hidden",
   TRACE_PRUNED:   "presence_trace_pruned",

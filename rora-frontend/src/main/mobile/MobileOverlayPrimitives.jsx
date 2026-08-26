@@ -34,6 +34,8 @@ export function MobileOverlayStack({ active = false, children }) {
 export function MobileBottomSheet({
   open = false,
   title = "",
+  titleClassName = "",
+  titleStyle,
   kicker = "",
   onClose,
   children,
@@ -123,7 +125,7 @@ export function MobileBottomSheet({
         <header className="main-mobile-sheet-header" {...grabHandlers}>
           <div>
             {kicker ? <p className="main-mobile-sheet-kicker">{kicker}</p> : null}
-            {title ? <h2 id={labelledBy}>{title}</h2> : null}
+            {title ? <h2 id={labelledBy} className={titleClassName || undefined} style={titleStyle}>{title}</h2> : null}
           </div>
           {hideClose ? null : (
             <button
@@ -190,6 +192,8 @@ export function MobileDrawer({
 export function MobileActionSheet({
   open = false,
   title = "",
+  titleClassName = "",
+  titleStyle,
   actions = [],
   onClose,
   swipeToClose = false,
@@ -198,7 +202,16 @@ export function MobileActionSheet({
   if (!open) return null;
 
   return (
-    <MobileBottomSheet open={open} title={title} onClose={onClose} swipeToClose={swipeToClose} hideClose={hideClose} labelledBy="main-mobile-action-sheet-title">
+    <MobileBottomSheet
+      open={open}
+      title={title}
+      titleClassName={titleClassName}
+      titleStyle={titleStyle}
+      onClose={onClose}
+      swipeToClose={swipeToClose}
+      hideClose={hideClose}
+      labelledBy="main-mobile-action-sheet-title"
+    >
       <div className="main-mobile-action-list">
         {actions.map((action) => (
           <button

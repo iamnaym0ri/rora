@@ -64,6 +64,14 @@ function resolveVerseInstanceName(verse) {
   return humanizeSlug(verse?.slug);
 }
 
+function readSubaccountMuted(accSettings) {
+  if (!accSettings || typeof accSettings !== "object" || Array.isArray(accSettings)) return false;
+  const verseSettings = accSettings.verse_settings;
+  if (!verseSettings || typeof verseSettings !== "object" || Array.isArray(verseSettings)) return false;
+  const notifications = verseSettings.notifications;
+  return !!(notifications && typeof notifications === "object" && notifications.muted === true);
+}
+
 async function loadMembershipContextBySubaccount(userId, subaccountIds = [], subaccountVerseIds = new Map()) {
   const ids = [...new Set(
     (Array.isArray(subaccountIds) ? subaccountIds : [])
@@ -393,6 +401,7 @@ export async function buildCockpitData(userId) {
       state,
       isDefault: !!sa.is_default,
       isPinned: !!sa.is_pinned,
+      isMuted: readSubaccountMuted(sa.acc_settings),
       displaySlot: sa.display_slot ?? null,
       lastActiveAt: sa.last_active_at || sa.created_at || null,
       deactivatedAt: sa.deactivated_at || null,

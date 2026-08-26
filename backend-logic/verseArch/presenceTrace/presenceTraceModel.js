@@ -28,7 +28,7 @@ export const TRACE_TABLE_ABSENT = "TRACE_TABLE_ABSENT";
 
 const TRACE_COLS =
   "id, verse_id, subaccount_id, recipe_instance_id, kind, note, surface_ref, " +
-  "status, featured_at, featured_by, created_at, expires_at";
+  "status, featured_at, featured_by, created_at, edited_at, expires_at";
 
 function num(value) {
   const n = Number(value);
@@ -126,6 +126,44 @@ export async function updateTraceRow({ traceId, verseId, patch }) {
     throw error;
   }
   return data || null;
+}
+
+export async function updateOwnedTrace({ traceId, verseId, subaccountId, patch }) {
+  const vid = num(verseId);
+  const sid = num(subaccountId);
+  if (!traceId || vid == null || sid == null) return null;
+  const { data, error } = await supabase
+    .from("verse_presence_traces")
+    .update(patch)
+    .eq("id", String(traceId))
+    .eq("verse_id", vid)
+    .eq("subaccount_id", sid)
+    .eq("status", "visible")
+    .select(TRACE_COLS)
+    .maybeSingle();
+  if (error) {
+    if (isMissingTableError(error)) return null;
+    throw error;
+  }
+  return data || null;
+}
+
+export async function deleteOwnedTrace({ traceId, verseId, subaccountId }) {
+  const vid = num(verseId);
+  const sid = num(subaccountId);
+  if (!traceId || vid == null || sid == null) return { ok: false, removed: false, code: "MISSING_SCOPE" };
+  const { data, error } = await supabase
+    .from("verse_presence_traces")
+    .delete()
+    .eq("id", String(traceId))
+    .eq("verse_id", vid)
+    .eq("subaccount_id", sid)
+    .select("id");
+  if (error) {
+    if (isMissingTableError(error)) return { ok: false, removed: false, code: TRACE_TABLE_ABSENT };
+    throw error;
+  }
+  return { ok: true, removed: Array.isArray(data) && data.length === 1 };
 }
 
 /**

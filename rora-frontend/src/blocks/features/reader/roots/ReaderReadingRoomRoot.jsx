@@ -377,6 +377,7 @@ export default function ReaderReadingRoomRoot({
             onEdit={capabilities.canManageWorks ? actions.beginCompose : null}
             onArchive={capabilities.canManageWorks ? actions.requestArchive : null}
             onRestore={capabilities.canManageWorks ? actions.requestRestore : null}
+            onDelete={capabilities.canManageWorks ? actions.requestDelete : null}
             onOpenProfile={actions.openProfile}
             onToggleSave={actions.toggleSave}
             savePending={pending[`save-work:${activeWork.id}`] === true}
@@ -384,6 +385,8 @@ export default function ReaderReadingRoomRoot({
             onDiscussionChange={(text) => actions.setDiscussion({ ...discussion, text })}
             onDiscussionSubmit={actions.postDiscussion}
             onDiscussionReply={(replyTo) => actions.setDiscussion({ ...discussion, replyTo })}
+            onDiscussionEdit={actions.editDiscussionComment}
+            onDiscussionDelete={actions.deleteDiscussionComment}
             onDiscussionMore={() => actions.fetchDiscussion(activeWork.id, discussion.cursor, true)}
             mutationPending={activeMutationPending} />
         </div>

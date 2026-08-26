@@ -130,7 +130,7 @@ export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data
   // allowed to replace the whole surface.
   const fatal = Boolean(model.server.error) && !runtime && works.length === 0;
   const activeMutationPending = activeWork
-    ? Boolean(pending[`${activeWork.id}:archive`] || pending[`${activeWork.id}:restore`])
+    ? Boolean(pending[`${activeWork.id}:archive`] || pending[`${activeWork.id}:restore`] || pending[`${activeWork.id}:delete`])
     : false;
 
   // The SHARED Verse celebration, identical across every recipe's checklist.

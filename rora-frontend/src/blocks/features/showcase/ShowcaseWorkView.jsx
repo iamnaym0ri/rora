@@ -14,7 +14,7 @@
 
 import {
   ArrowLeft, Share2, PencilLine, Star, FileText, File, Link2, Newspaper,
-  Image as ImageIcon, ExternalLink, Lock, Users,
+  Image as ImageIcon, ExternalLink, Lock, Trash2, Users,
 } from "lucide-react";
 import { Eye } from "lucide-react";
 import { workImageOrientation, workImageSizing, workImageSrc, workImageUnavailableReason } from "./showcaseImage.js";
@@ -61,6 +61,7 @@ export default function ShowcaseWorkView({
   onBack,
   onShare,
   onEdit,
+  onDelete,
   onToggleFeature,
   onOpenResource,
   backLabel = "Back to wall",
@@ -101,6 +102,11 @@ export default function ShowcaseWorkView({
         {canEdit && onEdit ? (
           <button type="button" className="sw-ghostbtn" data-focus-key="edit-work" onClick={() => onEdit(work)}>
             <PencilLine size={13} strokeWidth={1.8} aria-hidden="true" /> Edit
+          </button>
+        ) : null}
+        {canEdit && onDelete ? (
+          <button type="button" className="sw-ghostbtn danger" onClick={() => onDelete(work)}>
+            <Trash2 size={13} strokeWidth={1.8} aria-hidden="true" /> Delete
           </button>
         ) : null}
         {/* A Members/Private work still gets a link; the server states plainly
@@ -221,6 +227,8 @@ export default function ShowcaseWorkView({
           onChange={discussionActions.setText}
           onSubmit={discussionActions.post}
           onReply={discussionActions.setReplyTo}
+          onEdit={discussionActions.edit}
+          onDelete={discussionActions.delete}
           onLoadMore={discussionActions.loadMore}
         />
       ) : null}

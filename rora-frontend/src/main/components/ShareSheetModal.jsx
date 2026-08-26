@@ -32,10 +32,24 @@ function normalizeFriendRow(row = {}) {
   ).trim();
 
   return {
+    targetType: "friend",
     userId,
     username,
     displayName,
     profilePicture: String(row?.profilePicture || row?.pfp || row?.avatar || ""),
+  };
+}
+
+function normalizeConversationTarget(row = {}) {
+  const threadId = Number(row?.id);
+  if (!Number.isInteger(threadId) || threadId <= 0 || String(row?.kind || "").toLowerCase() !== "group") return null;
+  return {
+    targetType: "thread",
+    threadId,
+    displayName: String(row?.title || "Group conversation").trim() || "Group conversation",
+    username: "group",
+    profilePicture: String(row?.avatar || ""),
+    participantCount: Array.isArray(row?.participants) ? row.participants.length : 0,
   };
 }
 
@@ -62,11 +76,21 @@ async function loadShareTargets() {
     candidates = [];
   }
 
-  if (candidates.length > 0) return candidates;
+  if (candidates.length === 0) {
+    const friendsResponse = await axios.get("/rora/main/friends");
+    const rawRows = Array.isArray(friendsResponse?.data?.friends) ? friendsResponse.data.friends : [];
+    candidates = dedupeUsersById(rawRows.map((row) => normalizeFriendRow(row)).filter(Boolean));
+  }
 
-  const friendsResponse = await axios.get("/rora/main/friends");
-  const rawRows = Array.isArray(friendsResponse?.data?.friends) ? friendsResponse.data.friends : [];
-  return dedupeUsersById(rawRows.map((row) => normalizeFriendRow(row)).filter(Boolean));
+  try {
+    const threadsResponse = await axios.get("/rora/main/messages/threads");
+    const groups = (Array.isArray(threadsResponse?.data?.threads) ? threadsResponse.data.threads : [])
+      .map(normalizeConversationTarget)
+      .filter(Boolean);
+    return [...groups, ...candidates];
+  } catch {
+    return candidates;
+  }
 }
 
 function shareTypeLabel(type) {
@@ -300,6 +324,8 @@ export default function ShareSheetModal({
   const previewImage = resolvePreviewImage(target, resolvedShare);
   const sharePreview = useMemo(() => resolveSharePreview(target, resolvedShare), [target, resolvedShare]);
   const internalShare = target?.internalShare || null;
+  const isForwardShare = internalShare?.mode === "message-forward";
+  const isInternalOnly = target?.internalOnly === true || isForwardShare;
   const isProfileShare = String(target?.type || "").trim().toLowerCase() === "profile";
   const isBoardShare = String(target?.type || "").trim().toLowerCase() === "board";
   const isTrackerShare = String(target?.type || "").trim().toLowerCase() === "tracker";
@@ -342,7 +368,9 @@ export default function ShareSheetModal({
   const previewDateLabel = formatSharePreviewDate(sharePreview.createdAt);
   const genericHeading = String(
     target?.shareHeading
-      || (isBoardShare
+      || (isForwardShare
+        ? "Forward this message"
+        : isBoardShare
         ? "Share this board"
           : String(target?.type || "").trim().toLowerCase() === "verse"
             ? "Share this Verse"
@@ -361,6 +389,11 @@ export default function ShareSheetModal({
       setCanonicalUrl("");
       setShareError("");
       setShareLoading(true);
+
+      if (isInternalOnly) {
+        setShareLoading(false);
+        return;
+      }
 
       if (target.shareableHint === false) {
         setShareError(String(target.shareBlockedMessage || "This item can't be shared outside Rora."));
@@ -448,7 +481,7 @@ export default function ShareSheetModal({
     return () => {
       cancelled = true;
     };
-  }, [internalShare, open, target]);
+  }, [internalShare, isInternalOnly, open, target]);
 
   useEffect(() => {
     setPendingBoardShareFriend(null);
@@ -545,10 +578,14 @@ export default function ShareSheetModal({
     toast.success("Public link copied.");
   };
 
-  const handleShareToFriend = async (friendId) => {
-    if (!internalShare || !friendId || sharingFriendId) return;
+  const handleShareToTarget = async (destination) => {
+    if (!internalShare || !destination || sharingFriendId) return;
+    const isThread = destination.targetType === "thread";
+    const destinationId = isThread ? destination.threadId : destination.userId;
+    if (!destinationId) return;
+    const destinationKey = `${isThread ? "thread" : "friend"}:${destinationId}`;
 
-    setSharingFriendId(friendId);
+    setSharingFriendId(destinationKey);
     try {
       if (internalShare.mode === "verse-invite") {
         // A DIRECTED INVITE, not a DM'd link. `/rora/main/feed/share` delivers a
@@ -559,7 +596,7 @@ export default function ShareSheetModal({
         // MainShell already routes to `/join/<token>` — so the recipient lands
         // in the same deep link an external link would have taken them through.
         const response = await axios.post(`/verses/${encodeURIComponent(String(internalShare.verseId))}/invites`, {
-          recipient_user_id: friendId,
+          recipient_user_id: destination.userId,
           expires_in_days: Number(internalShare.expiresInDays) || 7,
         });
         // The endpoint always mints a usable token; it reports separately
@@ -570,21 +607,29 @@ export default function ShareSheetModal({
         } else {
           toast.success("Invite created — they're already a member, so nothing was sent.");
         }
+      } else if (isForwardShare) {
+        await axios.post("/rora/main/messages/forward", {
+          sourceThreadId: internalShare.sourceThreadId,
+          messageId: internalShare.messageId,
+          ...(isThread ? { targetThreadId: destinationId } : { targetUserId: destinationId }),
+        });
+        toast.success("Message forwarded.");
       } else {
         await axios.post("/rora/main/feed/share", {
-          friendId,
+          ...(isThread ? { threadId: destinationId } : { friendId: destinationId }),
           contentId: internalShare.contentId,
           contentType: internalShare.contentType || target?.type || "post",
           contentPreview: internalShare.contentPreview || null,
+          enterVerseUrl: internalShare.enterVerseUrl || null,
           navTarget: internalShare.navTarget || null,
         });
         toast.success("Sent in Rora.");
       }
-      target?.onInternalShareSuccess?.({ friendId });
+      target?.onInternalShareSuccess?.(isThread ? { threadId: destinationId } : { friendId: destinationId });
       setPendingBoardShareFriend(null);
       onClose?.();
     } catch (error) {
-      toast.error(String(error?.response?.data?.error || "Failed to share inside Rora."));
+      toast.error(String(error?.response?.data?.error || error?.response?.data?.message || "Failed to share inside Rora."));
     } finally {
       setSharingFriendId(null);
     }
@@ -596,7 +641,7 @@ export default function ShareSheetModal({
       setPendingBoardShareFriend(friend);
       return;
     }
-    void handleShareToFriend(friend.userId);
+    void handleShareToTarget(friend);
   };
 
   const handleSheetDragStart = useCallback((event) => {
@@ -674,7 +719,11 @@ export default function ShareSheetModal({
     ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.68), rgba(0,0,0,0.9)), url(${profileBackdrop})` }
     : undefined;
 
-  const externalSectionContent = shareLoading ? (
+  const externalSectionContent = isInternalOnly ? (
+    <div className="main-share-sheet-state">
+      <p>This message can be forwarded inside Rora.</p>
+    </div>
+  ) : shareLoading ? (
     <div className="main-share-sheet-state">
       <LoadingState compact />
     </div>
@@ -736,6 +785,12 @@ export default function ShareSheetModal({
   const pendingBoardFriendName = String(
     pendingBoardShareFriend?.displayName || pendingBoardShareFriend?.username || "this friend"
   ).trim();
+  const pendingBoardDestinationKey = pendingBoardShareFriend
+    ? `${pendingBoardShareFriend.targetType === "thread" ? "thread" : "friend"}:${pendingBoardShareFriend.targetType === "thread" ? pendingBoardShareFriend.threadId : pendingBoardShareFriend.userId}`
+    : null;
+  const internalTargets = friends.filter(
+    (destination) => !isVerseInviteShare || destination.targetType === "friend"
+  );
 
   const internalSectionContent = !hasInternalShare ? (
     <div className="main-share-sheet-state">
@@ -749,6 +804,10 @@ export default function ShareSheetModal({
     <div className={`main-share-sheet-state${friends.length === 0 ? " is-error" : ""}`}>
       <p>{friendsError}</p>
     </div>
+  ) : internalTargets.length === 0 ? (
+    <div className="main-share-sheet-state is-error">
+      <p>{isVerseInviteShare ? "No friends are available to invite." : "No conversations are available."}</p>
+    </div>
   ) : pendingBoardShareFriend ? (
     <div className="main-share-sheet-confirm">
       <div className="main-share-sheet-confirm-copy">
@@ -760,17 +819,17 @@ export default function ShareSheetModal({
           type="button"
           className="main-share-sheet-confirm-btn"
           onClick={() => setPendingBoardShareFriend(null)}
-          disabled={sharingFriendId === pendingBoardShareFriend.userId}
+          disabled={sharingFriendId === pendingBoardDestinationKey}
         >
           Cancel
         </button>
         <button
           type="button"
           className="main-share-sheet-confirm-btn is-primary"
-          onClick={() => void handleShareToFriend(pendingBoardShareFriend.userId)}
-          disabled={sharingFriendId === pendingBoardShareFriend.userId}
+          onClick={() => void handleShareToTarget(pendingBoardShareFriend)}
+          disabled={sharingFriendId === pendingBoardDestinationKey}
         >
-          {sharingFriendId === pendingBoardShareFriend.userId ? (
+          {sharingFriendId === pendingBoardDestinationKey ? (
             <>
               <Loader2 size={14} className="spin" />
               <span>Sending...</span>
@@ -783,13 +842,16 @@ export default function ShareSheetModal({
     </div>
   ) : (
     <div className="main-share-sheet-friends">
-      {friends.map((friend) => (
+      {internalTargets.map((friend) => {
+        const isThread = friend.targetType === "thread";
+        const destinationKey = `${isThread ? "thread" : "friend"}:${isThread ? friend.threadId : friend.userId}`;
+        return (
         <button
-          key={`share-friend-${friend.userId}`}
+          key={`share-${destinationKey}`}
           type="button"
           className="main-share-sheet-friend"
           onClick={() => handleFriendShareClick(friend)}
-          disabled={sharingFriendId === friend.userId}
+          disabled={sharingFriendId === destinationKey}
         >
           <span className="main-share-sheet-friend-main">
             {friend.profilePicture ? (
@@ -801,16 +863,17 @@ export default function ShareSheetModal({
             )}
             <span>
               <strong>{friend.displayName || friend.username || "Friend"}</strong>
-              <small>@{friend.username || "user"}</small>
+              <small>{isThread ? `${friend.participantCount || 0} members` : `@${friend.username || "user"}`}</small>
             </span>
           </span>
-          {sharingFriendId === friend.userId ? (
+          {sharingFriendId === destinationKey ? (
             <Loader2 size={14} className="spin" />
           ) : (
             <Send size={14} />
           )}
         </button>
-      ))}
+        );
+      })}
     </div>
   );
 
@@ -920,6 +983,18 @@ export default function ShareSheetModal({
                       </span>
                     ) : null}
                   </div>
+                </article>
+              ) : isForwardShare ? (
+                <article className="main-share-sheet-post-preview">
+                  <div className="main-share-sheet-post-preview-body">
+                    <strong>Forwarded message</strong>
+                    {sharePreview.text ? <p>{sharePreview.text}</p> : null}
+                  </div>
+                  {previewMediaUrl ? (
+                    <div className="main-share-sheet-post-preview-media-shell">
+                      <img src={previewMediaUrl} alt="Attachment preview" className="main-share-sheet-post-preview-media" />
+                    </div>
+                  ) : null}
                 </article>
               ) : isTrackerShare ? (
                 /* Foundation preview — the dedicated tracker-share UI pass can

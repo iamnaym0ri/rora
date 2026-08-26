@@ -11,7 +11,6 @@ import LeaveVerseModal from "./components/LeaveVerseModal.jsx";
 import OwnedVerseLifecycleSection from "./components/OwnedVerseLifecycleSection.jsx";
 import { toastApiError } from "./components/SettingsToastErrors.jsx";
 import VerseJoinedManager from "./components/VerseJoinedManager.jsx";
-import VerseOverridesSection from "./components/VerseOverridesSection.jsx";
 import VerseSettingsLayout from "./components/VerseSettingsLayout.jsx";
 import VerseSettingsRail from "./components/VerseSettingsRail.jsx";
 import VerseSystemSection from "./components/VerseSystemSection.jsx";
@@ -22,15 +21,10 @@ import useVerseRootSettings from "./hooks/useVerseRootSettings.js";
 import LoadingState from "../../components/LoadingState.jsx";
 import {
   buildVerseSystemDefaults,
-  OVERRIDE_FIELD_DEFINITIONS,
   VERSE_SYSTEM_GROUPS,
 } from "./lib/verseSettingsRegistry.js";
 import "../main.css";
 
-const OVERRIDES_SECTION = {
-  key: "overrides",
-  label: "Overrides",
-};
 
 const JOINED_SECTION = {
   key: "joined-manager",
@@ -125,14 +119,9 @@ export default function VerseSettingsPage() {
     errors,
     meta,
     draftVerseSystem,
-    draftOverrides,
     dirtyVerseSystemGroups,
-    dirtyOverridePatch,
     hasDirty,
     setVerseSystemField,
-    saveOverrideForVerse,
-    resetOverrideField,
-    resetOverrideForVerse,
     discardChanges,
     saveChanges,
     reload,
@@ -173,7 +162,6 @@ export default function VerseSettingsPage() {
   const sections = useMemo(
     () => [
       ...VERSE_SYSTEM_GROUPS.map((group) => ({ key: group.key, label: group.label })),
-      OVERRIDES_SECTION,
       LIFECYCLE_SECTION,
       JOINED_SECTION,
       BLOCKS_SECTION,
@@ -193,7 +181,7 @@ export default function VerseSettingsPage() {
   const [savingBackerBadge, setSavingBackerBadge] = useState(false);
   const contentScrollerRef = useRef(null);
 
-  const dirtyCount = dirtyVerseSystemGroups.length + Object.keys(dirtyOverridePatch || {}).length;
+  const dirtyCount = dirtyVerseSystemGroups.length;
   const verseSystemFieldCount = useMemo(
     () => VERSE_SYSTEM_GROUPS.reduce((total, group) => total + (Array.isArray(group.fields) ? group.fields.length : 0), 0),
     []
@@ -429,10 +417,6 @@ export default function VerseSettingsPage() {
         <strong>{verseSystemFieldCount}</strong>
       </p>
       <p>
-        <span>Override fields</span>
-        <strong>{OVERRIDE_FIELD_DEFINITIONS.length}</strong>
-      </p>
-      <p>
         <span>Joined verses</span>
         <strong>{joinedRows.length}</strong>
       </p>
@@ -493,20 +477,6 @@ export default function VerseSettingsPage() {
           registerSectionRef={registerSectionRef}
         />
 
-        <VerseOverridesSection
-          sectionKey={OVERRIDES_SECTION.key}
-          title={OVERRIDES_SECTION.label}
-          joinedRows={joinedRows}
-          draftOverrides={draftOverrides}
-          draftVerseSystem={draftVerseSystem}
-          errorByKeyPath={errorByKeyPath}
-          saving={saving}
-          onSaveOverride={saveOverrideForVerse}
-          onResetOverrideField={resetOverrideField}
-          onResetOverride={resetOverrideForVerse}
-          allowReset
-          registerSectionRef={registerSectionRef}
-        />
 
         <OwnedVerseLifecycleSection
           sectionKey={LIFECYCLE_SECTION.key}

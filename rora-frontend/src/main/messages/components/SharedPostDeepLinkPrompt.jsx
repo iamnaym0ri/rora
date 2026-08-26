@@ -17,6 +17,7 @@ export default function SharedPostDeepLinkPrompt({
   open,
   verseType,
   isMember,
+  canAutoJoin = true,
   busy,
   onConfirm,
   onJoinAndOpen,
@@ -26,7 +27,7 @@ export default function SharedPostDeepLinkPrompt({
 
   const verseDisplayName = resolveVerseDisplayName(verseType);
   const fontClass = resolveVerseFontClass(verseType);
-  const primaryLabel = isMember
+  const primaryLabel = isMember || !canAutoJoin
     ? (busy ? "Opening..." : "Open post")
     : (busy ? "Joining..." : "Join and open");
 
@@ -41,10 +42,10 @@ export default function SharedPostDeepLinkPrompt({
           {verseDisplayName}
         </div>
 
-        <h3>{isMember ? "Open this post in the verse?" : "Join this verse to open the post?"}</h3>
+        <h3>{isMember || !canAutoJoin ? "Open this content in the Verse?" : "Join this verse to open the post?"}</h3>
         <p>
-          {isMember
-            ? "You will leave Messages and land on the shared post so you can like, comment, view, or share it there."
+          {isMember || !canAutoJoin
+            ? "You will leave Messages and land on the exact shared content. The Verse will enforce its current access rules when it opens."
             : "Joining unlocks the post, then Rora will take you straight to it so you can interact with it."}
         </p>
 
@@ -52,7 +53,7 @@ export default function SharedPostDeepLinkPrompt({
           <button
             type="button"
             className="shared-post-deeplink-primary"
-            onClick={isMember ? onConfirm : onJoinAndOpen}
+            onClick={isMember || !canAutoJoin ? onConfirm : onJoinAndOpen}
             disabled={busy}
           >
             {primaryLabel}

@@ -488,6 +488,22 @@ export async function deleteResourceLink({ linkId, verseId }, db = supabase) {
   return { ok: true, removed: Array.isArray(data) ? data.length : 0 };
 }
 
+export async function deleteResourceLinks({ resourceId, verseId }, db = supabase) {
+  const vid = num(verseId);
+  if (!resourceId || vid == null) return { ok: false, removed: 0 };
+  const { data, error } = await db
+    .from("verse_resource_links")
+    .delete()
+    .eq("resource_id", String(resourceId))
+    .eq("verse_id", vid)
+    .select("id");
+  if (error) {
+    if (isMissingTableError(error)) return { ok: false, code: VERSE_RESOURCE_TABLES_ABSENT, removed: 0 };
+    throw error;
+  }
+  return { ok: true, removed: Array.isArray(data) ? data.length : 0 };
+}
+
 export async function listResourceLinks({ resourceId, verseId }, db = supabase) {
   const vid = num(verseId);
   if (!resourceId || vid == null) return [];

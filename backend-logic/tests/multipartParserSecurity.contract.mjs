@@ -77,6 +77,7 @@ function verseGenerationUploadApp() {
     uploadVerseGeneration.fields([
       { name: "heroImage", maxCount: 1 },
       { name: "backgroundImage", maxCount: 1 },
+      { name: "searchImage", maxCount: 1 },
     ]),
     (req, res) => res.json({
       fields: Object.keys(req.body).sort(),
@@ -162,16 +163,17 @@ await test("a second file is rejected by the one-file route contract", async () 
   assert.equal(publicBody.includes("LIMIT_"), false);
 });
 
-await test("Verse generation accepts exactly one optional hero and background image", async () => {
+await test("Verse generation accepts exactly one optional hero, background, and search image", async () => {
   const response = await request(verseGenerationUploadApp())
     .post("/generate")
     .set("Authorization", "Bearer test")
     .field("name", "Reading Room")
     .attach("heroImage", PNG, { filename: "hero.png", contentType: "image/png" })
-    .attach("backgroundImage", PNG, { filename: "background.png", contentType: "image/png" });
+    .attach("backgroundImage", PNG, { filename: "background.png", contentType: "image/png" })
+    .attach("searchImage", PNG, { filename: "search.png", contentType: "image/png" });
   assert.equal(response.status, 200);
   assert.deepEqual(response.body.fields, ["name"]);
-  assert.deepEqual(response.body.fileFields, ["backgroundImage", "heroImage"]);
+  assert.deepEqual(response.body.fileFields, ["backgroundImage", "heroImage", "searchImage"]);
 });
 
 await test("Verse generation rejects non-image visuals through the stable upload boundary", async () => {

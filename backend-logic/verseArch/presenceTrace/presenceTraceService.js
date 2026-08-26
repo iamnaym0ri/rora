@@ -87,6 +87,8 @@ async function loadInstance({ verseId, userId = null }) {
 // `extra.hasNote` from the write site, never in the event itself.
 const TRACE_CONTENT_CHANGE = Object.freeze({
   [TRACE_EVENTS.TRACE_CREATED]: CONTENT_CHANGE.CREATED,
+  [TRACE_EVENTS.TRACE_EDITED]: CONTENT_CHANGE.UPDATED,
+  [TRACE_EVENTS.TRACE_REMOVED]: CONTENT_CHANGE.REMOVED,
   [TRACE_EVENTS.TRACE_HIDDEN]: CONTENT_CHANGE.REMOVED,
   [TRACE_EVENTS.TRACE_PRUNED]: CONTENT_CHANGE.REMOVED,
   // `featured` changes placement, not content.
@@ -232,6 +234,64 @@ export async function getPresenceTraceSummary({ verseId, userId = null }) {
     },
     supportState: { presence: "polling" },
   };
+}
+
+export async function editOwnTrace({ verseId, userId, traceId, note }) {
+  const instance = await loadInstance({ verseId, userId });
+  if (!instance.ok) return instance;
+  if (!canLeaveTrace(instance.membership)) return fail("FORBIDDEN", "membership required to edit a trace", 403);
+  const trace = await model.getTraceById({ traceId, verseId });
+  if (!trace) return fail("TRACE_NOT_FOUND", "trace not found in this verse", 404);
+  const subaccountId = Number(instance.membership.subaccount_id);
+  if (Number(trace.subaccount_id) !== subaccountId) return fail("FORBIDDEN", "you can edit only your own trace", 403);
+  const trimmed = String(note ?? "").trim();
+  if (!trimmed) return fail("NOTE_REQUIRED", "trace text is required", 422);
+  const valid = validateTraceInput({ kind: trace.kind, note: trimmed, surfaceRef: trace.surface_ref });
+  if (!valid.ok) return fail(valid.code, valid.error, 422);
+  const updated = await model.updateOwnedTrace({
+    traceId,
+    verseId,
+    subaccountId,
+    patch: { note: valid.value.note, edited_at: new Date().toISOString() },
+  });
+  if (!updated) return fail("TRACE_NOT_FOUND", "trace not found in this verse", 404);
+  await emitTraceEvent({
+    event: TRACE_EVENTS.TRACE_EDITED,
+    verseId,
+    instanceContext: instance.instanceContext,
+    actorUserId: userId,
+    actorSubaccountId: subaccountId,
+    traceId,
+    kind: trace.kind,
+    extra: { hasNote: true },
+  });
+  return { ok: true, trace: shapeTrace(updated, subaccountId), edited: true };
+}
+
+export async function deleteOwnTrace({ verseId, userId, traceId }) {
+  const instance = await loadInstance({ verseId, userId });
+  if (!instance.ok) return instance;
+  if (!canLeaveTrace(instance.membership)) return fail("FORBIDDEN", "membership required to remove a trace", 403);
+  const trace = await model.getTraceById({ traceId, verseId });
+  if (!trace) return fail("TRACE_NOT_FOUND", "trace not found in this verse", 404);
+  const subaccountId = Number(instance.membership.subaccount_id);
+  if (Number(trace.subaccount_id) !== subaccountId) return fail("FORBIDDEN", "you can remove only your own trace", 403);
+  const removed = await model.deleteOwnedTrace({ traceId, verseId, subaccountId });
+  if (!removed.ok) {
+    if (removed.code === model.TRACE_TABLE_ABSENT) return fail("TRACE_TABLE_ABSENT", "Presence Trace table is not applied yet", 503);
+    return fail(removed.code || "TRACE_DELETE_FAILED", "could not remove this trace", 400);
+  }
+  if (!removed.removed) return fail("TRACE_NOT_FOUND", "trace not found in this verse", 404);
+  await emitTraceEvent({
+    event: TRACE_EVENTS.TRACE_REMOVED,
+    verseId,
+    instanceContext: instance.instanceContext,
+    actorUserId: userId,
+    actorSubaccountId: subaccountId,
+    traceId,
+    kind: trace.kind,
+  });
+  return { ok: true, removed: true, traceId: String(traceId) };
 }
 
 // ─── Host actions: feature / hide ────────────────────────────────────────────

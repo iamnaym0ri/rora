@@ -2537,6 +2537,51 @@
   overflow-wrap: anywhere;
 }
 
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__commentText em {
+  color: var(--av-ink-mute);
+  font-size: 0.72rem;
+  font-style: normal;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__commentManage,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__commentEdit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__commentManage button,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__commentEdit button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  padding: 3px 5px;
+  background: transparent;
+  color: var(--av-ink-mute);
+  font: inherit;
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__commentManage button.is-danger {
+  color: #ffb6b6;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__commentEdit input {
+  flex: 1 1 160px;
+  min-width: 0;
+  border: 1px solid var(--av-glass-border);
+  border-radius: 8px;
+  padding: 7px 9px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--av-ink);
+  font: inherit;
+  font-size: 0.8rem;
+}
+
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__commentHint {
   margin: 16px 4px;
   font-family: var(--av-body);
@@ -2743,6 +2788,34 @@
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__actionList button.is-destructive {
   color: #ffb6b6;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__deleteConfirm {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 10px 8px 12px;
+  border: 1px solid rgba(214, 70, 70, 0.32);
+  border-radius: 10px;
+  background: rgba(214, 70, 70, 0.1);
+  color: var(--av-ink);
+  font-family: var(--av-body);
+  font-size: 0.82rem;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__actionList .av-phone-postFocus__deleteConfirm button {
+  width: auto;
+  min-height: 34px;
+  padding: 0 10px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 0.78rem;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__actionList .av-phone-postFocus__deleteConfirm button.is-danger {
+  background: rgba(214, 70, 70, 0.24);
+  color: #ffd3cf;
 }
 
 /* Immersive media viewer (sub-state) */
@@ -4388,6 +4461,7 @@
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"]
   .av-phone-chat-msg__meta {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 6px;
   align-items: baseline;
   font-family: var(--av-body);
@@ -4746,6 +4820,93 @@
   .av-phone-chat-msg:active .av-phone-chat-msg__reply {
   opacity: 1;
   color: var(--av-accent);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
+  .av-phone-chat-msg__edited {
+  font-size: 0.64rem;
+  font-style: italic;
+  color: var(--av-ink-mute);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
+  .av-phone-chat-msg__ownActions,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
+  .av-phone-chat-msg__deleteConfirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
+  .av-phone-chat-msg__ownActions button,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
+  .av-phone-chat-msg__deleteConfirm button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--av-ink-mute);
+  font: inherit;
+  cursor: pointer;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
+  .av-phone-chat-msg__ownActions button.is-danger,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
+  .av-phone-chat-msg__deleteConfirm button.is-danger {
+  color: var(--av-accent);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
+  .av-phone-chat-msg__deleteConfirm {
+  padding: 3px 6px;
+  border: 1px solid rgba(217, 111, 104, 0.25);
+  border-radius: 999px;
+  background: var(--av-accent-soft);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
+  .av-phone-chat-msg__edit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: min(100%, 320px);
+  padding: 7px 9px;
+  border: 1px solid var(--av-border-soft);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
+  .av-phone-chat-msg__edit input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--av-ink);
+  font-family: var(--av-body);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
+  .av-phone-chat-msg__edit button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--av-ink-mute);
+  font-family: var(--av-body);
+  font-size: 0.68rem;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
+  .av-phone-chat-msg__mutationError {
+  margin: 0;
+  color: var(--av-accent);
+  font-family: var(--av-body);
+  font-size: 0.7rem;
 }
 
 /* Quoted preview chip (the message this one replies to). */

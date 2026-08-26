@@ -38,6 +38,8 @@ import useLiveKitRoom from "./vc/hooks/useLiveKitRoom.js";
 import { normalizeCallFailure, noticeFromTokenStatus } from "./vc/lib/vcFormat.js";
 import {
   isNativeLookIntoTarget,
+  editLookIntoMessage,
+  deleteLookIntoMessage,
   loadNativeLookIntoConversation,
   LOOK_INTO_MEDIUM,
   markNativeLookIntoRead,
@@ -50,11 +52,14 @@ import SharedPostCard from "./components/SharedPostCard.jsx";
 import SharedBoardCard from "./components/SharedBoardCard.jsx";
 import SharedPostDeepLinkPrompt from "./components/SharedPostDeepLinkPrompt.jsx";
 import JoinVerseModal from "./components/JoinVerseModal.jsx";
+import MessageActionMenu from "./components/MessageActionMenu.jsx";
+import ShareSheetModal from "../components/ShareSheetModal.jsx";
 import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
 import useMobileViewport from "../mobile/useMobileViewport.js";
 import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
+import { resolveSharedVerseContentPath } from "./lib/sharedContentNavigation.js";
 
 const COMPOSER_MIN_HEIGHT = 40;
 const COMPOSER_MAX_HEIGHT = 176;
@@ -350,6 +355,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const [loadingThread, setLoadingThread] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [sending, setSending] = useState(false);
+  const [editingMessageId, setEditingMessageId] = useState(null);
+  const [messageEditDraft, setMessageEditDraft] = useState("");
+  const [deleteConfirmMessageId, setDeleteConfirmMessageId] = useState(null);
+  const [mutatingMessageId, setMutatingMessageId] = useState(null);
 
   const [contactQuery, setContactQuery] = useState("");
   const [startingDmId, setStartingDmId] = useState(null);
@@ -415,6 +424,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const [sharedPostDeepLinkBusy, setSharedPostDeepLinkBusy] = useState(false);
   const [imageViewer, setImageViewer] = useState(null);
   const [joinVerseModal, setJoinVerseModal] = useState(null);
+  const [forwardShareTarget, setForwardShareTarget] = useState(null);
 
   const [groupDraftOpen, setGroupDraftOpen] = useState(false);
   const [groupTitle, setGroupTitle] = useState("");
@@ -947,6 +957,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setUploadPercent(0);
     setAttachmentsNotice("");
     setComposerReply(null);
+    setEditingMessageId(null);
+    setMessageEditDraft("");
+    setDeleteConfirmMessageId(null);
+    setMutatingMessageId(null);
     setLookIntoReplyTargetSubaccountId("");
     setComposerFiles((prev) => {
       prev.forEach(revokeComposerDraft);
@@ -1182,6 +1196,32 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         });
         loadLookInto({ silent: true });
       },
+      onUpdate: async () => {
+        setRealtimeState("on");
+        setRealtimeFallback(false);
+        if (mode === "main") {
+          await loadThread(threadId, { silent: true });
+          refreshThreads({ silent: true });
+          return;
+        }
+        const target = lookIntoThreadRef.current;
+        if (!target?.verseKey || !target?.threadId) return;
+        await loadLookIntoThread(target, { silent: true });
+        loadLookInto({ silent: true });
+      },
+      onDelete: async () => {
+        setRealtimeState("on");
+        setRealtimeFallback(false);
+        if (mode === "main") {
+          await loadThread(threadId, { silent: true });
+          refreshThreads({ silent: true });
+          return;
+        }
+        const target = lookIntoThreadRef.current;
+        if (!target?.verseKey || !target?.threadId) return;
+        await loadLookIntoThread(target, { silent: true });
+        loadLookInto({ silent: true });
+      },
       onStatus: (status) => {
         const normalized = String(status || "").trim().toUpperCase();
         if (normalized === "SUBSCRIBED") {
@@ -1210,7 +1250,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       setRealtimeDetail(formatRealtimeReason(sub.reason));
     }
     return () => sub.unsubscribe();
-  }, [activeMode, formatRealtimeReason, loadLookInto, loadLookIntoThread, lookIntoThread?.surfaceKind, lookIntoThread?.threadId, realtimeEnabled, selectedThreadId]);
+  }, [activeMode, formatRealtimeReason, loadLookInto, loadLookIntoThread, loadThread, lookIntoThread?.surfaceKind, lookIntoThread?.threadId, realtimeEnabled, refreshThreads, selectedThreadId]);
 
   const selectedThread = useMemo(
     () => threads.find((row) => String(row.id) === String(selectedThreadId)) || null,
@@ -1225,13 +1265,46 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   ).trim() || "Your";
   const selectedMainThreadName = selectedThread?.title || userLabel(selectedThread?.counterpart);
   const selectedMainThreadAvatar = threadAvatar(selectedThread);
-  const selectedMainThreadHandle = selectedThread?.counterpart?.username ? `@${selectedThread.counterpart.username}` : "";
+  const selectedMainThreadHandle = selectedThread?.kind !== "group" && selectedThread?.counterpart?.username
+    ? `@${selectedThread.counterpart.username}`
+    : "";
   const selfHandle = user?.username ? `@${user.username}` : "";
+  const selectedParticipantProfiles = useMemo(() => new Map(
+    (selectedThread?.participantProfiles || []).map((profile) => [String(profile?.id), profile])
+  ), [selectedThread?.participantProfiles]);
+
+  const openForwardMainMessage = useCallback((message) => {
+    if (!message?.id || message.pending || !selectedThreadId) return;
+    const media = messageMedia(message);
+    const body = String(message.body || "").trim();
+    setForwardShareTarget({
+      type: "message-forward",
+      id: String(message.id),
+      title: "Forward message",
+      description: body && body !== "[attachment]" ? body.slice(0, 240) : "Forward this attachment in Rora.",
+      internalOnly: true,
+      preview: {
+        kind: "message",
+        text: body === "[attachment]" ? "" : body,
+        mediaUrls: media.map((item) => item?.url).filter(Boolean),
+      },
+      internalShare: {
+        mode: "message-forward",
+        sourceThreadId: selectedThreadId,
+        messageId: message.id,
+      },
+    });
+  }, [selectedThreadId]);
 
   const joinedVerseKeys = useMemo(() => {
     const rows = versePriorityContext?.joinedVerses || [];
     return new Set(rows.map((row) => normalizeVerseKey(row?.verseType || row?.verseKey)).filter(Boolean));
   }, [versePriorityContext?.joinedVerses]);
+  const joinedVerseIds = useMemo(() => new Set(
+    (versePriorityContext?.joinedVerses || [])
+      .map((row) => Number(row?.verseId || row?.verse_id))
+      .filter((value) => Number.isInteger(value) && value > 0)
+  ), [versePriorityContext?.joinedVerses]);
 
   const isUserInVerse = useCallback((verseType) => {
     const key = normalizeVerseKey(verseType);
@@ -1239,7 +1312,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     return joinedVerseKeys.has(key);
   }, [joinedVerseKeys]);
 
-  const deepLinkToVersePost = useCallback(async ({ verseType, postId, verseId = null } = {}) => {
+  const isUserInSharedVerse = useCallback((shared = {}) => {
+    const verseId = resolveSharedPostVerseId(shared);
+    if (verseId && joinedVerseIds.has(Number(verseId))) return true;
+    return isUserInVerse(resolveSharedPostVerseType(shared));
+  }, [isUserInVerse, joinedVerseIds]);
+
+  const deepLinkToVersePost = useCallback(async ({ verseType, postId, verseId = null, sharedContent = null } = {}) => {
     const verseKey = normalizeVerseKey(verseType);
     const targetPostId = String(postId || "").trim();
     if (!verseKey || !targetPostId) {
@@ -1267,7 +1346,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (Number.isFinite(Number(verseId)) && Number(verseId) > 0) {
       routeState.verseId = Number(verseId);
     }
-    navigate(`/verse/${encodeURIComponent(verseKey)}/feed?focusPostId=${encodeURIComponent(targetPostId)}`, {
+    const exactPath = resolveSharedVerseContentPath(sharedContent || {});
+    navigate(exactPath || `/verse/${encodeURIComponent(verseKey)}/feed?focusPostId=${encodeURIComponent(targetPostId)}`, {
       state: Object.keys(routeState).length ? routeState : undefined,
     });
   }, [navigate]);
@@ -1400,14 +1480,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   const confirmSharedPostDeepLink = useCallback(async ({ joinFirst = false } = {}) => {
     if (!sharedPostDeepLinkPrompt || sharedPostDeepLinkBusy) return;
-    const { verseType, postId, verseId } = sharedPostDeepLinkPrompt;
+    const { verseType, postId, verseId, sharedContent } = sharedPostDeepLinkPrompt;
     setSharedPostDeepLinkBusy(true);
     try {
-      if (joinFirst) {
+      if (joinFirst && !verseId) {
         await joinVerseForSharedPost(verseType);
       }
       setSharedPostDeepLinkPrompt(null);
-      await deepLinkToVersePost({ verseType, postId, verseId });
+      await deepLinkToVersePost({ verseType, postId, verseId, sharedContent });
     } catch (err) {
       toast.error(err?.response?.data?.message || "Failed to open this verse post.");
     } finally {
@@ -1810,6 +1890,69 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     });
   }, [selectedMainThreadHandle, selectedMainThreadName, selfHandle, user?.id]);
 
+  const startEditingMainMessage = useCallback((message) => {
+    if (!message?.id || message.pending) return;
+    setDeleteConfirmMessageId(null);
+    setEditingMessageId(String(message.id));
+    setMessageEditDraft(String(message.body || ""));
+  }, []);
+
+  const cancelEditingMainMessage = useCallback(() => {
+    setEditingMessageId(null);
+    setMessageEditDraft("");
+  }, []);
+
+  const saveMainMessageEdit = useCallback(async (message) => {
+    const body = String(messageEditDraft || "").trim();
+    if (!message?.id || !selectedThreadId || !body) return;
+    setMutatingMessageId(String(message.id));
+    try {
+      const res = await axios.patch(`/rora/main/messages/${message.id}`, {
+        threadId: selectedThreadId,
+        body,
+      });
+      const updated = toMainMessage(res.data?.payload || {});
+      setMessages((prev) => prev.map((row) => (
+        String(row.id) === String(message.id) ? { ...row, ...updated } : row
+      )));
+      setThreads((prev) => prev.map((row) => (
+        String(row.id) === String(selectedThreadId) && String(row.lastMessage?.id) === String(message.id)
+          ? { ...row, lastMessage: { ...row.lastMessage, body: updated.body, editedAt: updated.editedAt } }
+          : row
+      )));
+      setEditingMessageId(null);
+      setMessageEditDraft("");
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Could not edit this message.");
+    } finally {
+      setMutatingMessageId(null);
+    }
+  }, [messageEditDraft, selectedThreadId]);
+
+  const unsendMainMessage = useCallback(async (message) => {
+    if (!message?.id || !selectedThreadId) return;
+    setMutatingMessageId(String(message.id));
+    try {
+      await axios.delete(`/rora/main/messages/${message.id}`, {
+        data: { threadId: selectedThreadId },
+      });
+      setMessages((prev) => prev.filter((row) => String(row.id) !== String(message.id)));
+      setComposerReply((prev) => (
+        prev?.mode === "main" && String(prev.messageId) === String(message.id) ? null : prev
+      ));
+      setDeleteConfirmMessageId(null);
+      if (String(editingMessageId) === String(message.id)) cancelEditingMainMessage();
+      await Promise.all([
+        loadThread(selectedThreadId, { silent: true }),
+        refreshThreads({ silent: true }),
+      ]);
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Could not unsend this message.");
+    } finally {
+      setMutatingMessageId(null);
+    }
+  }, [cancelEditingMainMessage, editingMessageId, loadThread, refreshThreads, selectedThreadId]);
+
   const startReplyToLookIntoMessage = useCallback((message) => {
     const messageId = message?.id || message?.messageId;
     if (!messageId) return;
@@ -1830,6 +1973,45 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       setLookIntoReplyTargetSubaccountId(String(message.senderSubaccountId));
     }
   }, [lookIntoSelfSubaccountId]);
+
+  const saveLookIntoMessageEdit = useCallback(async (message) => {
+    const target = lookIntoThreadRef.current;
+    const text = String(messageEditDraft || "").trim();
+    if (!target || !message?.id || !text) return;
+    setMutatingMessageId(String(message.id));
+    try {
+      await editLookIntoMessage(axios, target, message, text);
+      setEditingMessageId(null);
+      setMessageEditDraft("");
+      await loadLookIntoThread(target, { silent: true });
+      loadLookInto({ silent: true });
+    } catch (error) {
+      toast.error(error?.response?.data?.error || "Could not edit this message.");
+    } finally {
+      setMutatingMessageId(null);
+    }
+  }, [loadLookInto, loadLookIntoThread, messageEditDraft]);
+
+  const deleteActiveLookIntoMessage = useCallback(async (message) => {
+    const target = lookIntoThreadRef.current;
+    if (!target || !message?.id) return;
+    setMutatingMessageId(String(message.id));
+    try {
+      await deleteLookIntoMessage(axios, target, message);
+      setDeleteConfirmMessageId(null);
+      setEditingMessageId(null);
+      setMessageEditDraft("");
+      setComposerReply((prev) => (
+        prev?.mode === "lookInto" && String(prev.messageId) === String(message.id) ? null : prev
+      ));
+      await loadLookIntoThread(target, { silent: true });
+      loadLookInto({ silent: true });
+    } catch (error) {
+      toast.error(error?.response?.data?.error || "Could not delete this message.");
+    } finally {
+      setMutatingMessageId(null);
+    }
+  }, [loadLookInto, loadLookIntoThread]);
 
   const sendMainMessage = useCallback(async () => {
     const activeReply = composerReply?.mode === "main" ? composerReply : null;
@@ -3055,6 +3237,24 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                       onOpenImage={openImageAttachmentViewer}
                       attachmentAccess={lookIntoAttachmentAccess}
                       renderText={linkifyMessage}
+                      editingMessageId={editingMessageId}
+                      editDraft={messageEditDraft}
+                      deleteConfirmMessageId={deleteConfirmMessageId}
+                      mutatingMessageId={mutatingMessageId}
+                      onStartEdit={(message) => {
+                        setDeleteConfirmMessageId(null);
+                        setEditingMessageId(String(message.id));
+                        setMessageEditDraft(String(message.text || ""));
+                      }}
+                      onEditDraftChange={setMessageEditDraft}
+                      onCancelEdit={cancelEditingMainMessage}
+                      onSaveEdit={saveLookIntoMessageEdit}
+                      onRequestDelete={(message) => {
+                        cancelEditingMainMessage();
+                        setDeleteConfirmMessageId(String(message.id));
+                      }}
+                      onCancelDelete={() => setDeleteConfirmMessageId(null)}
+                      onConfirmDelete={deleteActiveLookIntoMessage}
                     />
                   ) : (activeMode === "main" ? messages.length === 0 : lookIntoMessages.length === 0) ? (
                     <div className="main-chat-empty-center">
@@ -3066,24 +3266,39 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                         let prevDateKey = "";
                         return messages.map((message) => {
                           const mine = String(message.senderId) === String(user?.id);
+                          const senderProfile = selectedParticipantProfiles.get(String(message.senderId)) || null;
                           const media = messageMedia(message);
                           const messageMeta = normalizeMessageMeta(message?.meta);
                           const replyId = messageMeta.replyToMessageId || messageMeta.replyToId || null;
                           const replyTarget = replyId
                             ? messages.find((row) => String(row.id) === String(replyId))
                             : null;
+                          const replySenderProfile = replyTarget
+                            ? selectedParticipantProfiles.get(String(replyTarget.senderId)) || null
+                            : null;
                           const replyName = messageMeta.replyToName
                             || (replyTarget
-                              ? (String(replyTarget.senderId) === String(user?.id) ? "You" : selectedMainThreadName)
+                              ? (String(replyTarget.senderId) === String(user?.id)
+                                ? "You"
+                                : (replySenderProfile?.name || replySenderProfile?.username || selectedMainThreadName))
                               : "Message");
                           const replySnippetRaw = messageMeta.replyToSnippet || replyTarget?.body || "";
                           const replySnippet = String(replySnippetRaw || "").trim() || "Reply";
                           const hideBody = String(message.body || "").trim() === "[attachment]" && media.length > 0;
-                          const displayName = mine ? "You" : selectedMainThreadName;
-                          const displayHandle = mine ? selfHandle : selectedMainThreadHandle;
+                          const editableText = mine
+                            && !message.pending
+                            && media.length === 0
+                            && String(messageMeta.type || "").toLowerCase() !== "shared_content"
+                            && String(message.body || "").trim()
+                            && String(message.body || "").trim() !== "[attachment]";
+                          const isEditing = String(editingMessageId || "") === String(message.id);
+                          const isDeleteConfirming = String(deleteConfirmMessageId || "") === String(message.id);
+                          const isMutating = String(mutatingMessageId || "") === String(message.id);
+                          const displayName = mine ? "You" : (senderProfile?.name || senderProfile?.username || selectedMainThreadName);
+                          const displayHandle = mine ? selfHandle : (senderProfile?.username ? `@${senderProfile.username}` : selectedMainThreadHandle);
                           const displayAvatar = mine
                             ? (user?.pfp || user?.profilePicture || user?.avatar || "")
-                            : selectedMainThreadAvatar;
+                            : (senderProfile?.pfp || selectedMainThreadAvatar);
 
                           const dateKey = dateKeyFromIso(message.createdAt);
                           const showDate = !!dateKey && dateKey !== prevDateKey;
@@ -3106,10 +3321,27 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                     <span className="main-chat-row-name">{displayName}</span>
                                     {displayHandle ? <span className="main-chat-row-handle">{displayHandle}</span> : null}
                                     <span className="main-chat-row-time">{message.pending ? "Sending..." : formatShortDate(message.createdAt)}</span>
-                                    <button type="button" className="main-chat-row-reply" onClick={() => startReplyToMainMessage(message)}>
-                                      Reply
-                                    </button>
+                                    {message.editedAt ? <span className="main-chat-row-edited">(edited)</span> : null}
+                                    {messageMeta.forwarded ? <span className="main-chat-row-edited">Forwarded</span> : null}
                                   </div>
+                                  <MessageActionMenu
+                                    mine={mine}
+                                    canReply={!message.pending}
+                                    canForward={!message.pending}
+                                    canEdit={Boolean(editableText && !isEditing)}
+                                    canDelete={mine && !message.pending}
+                                    confirmingDelete={isDeleteConfirming}
+                                    busy={isMutating}
+                                    onForward={() => openForwardMainMessage(message)}
+                                    onReply={() => startReplyToMainMessage(message)}
+                                    onEdit={() => startEditingMainMessage(message)}
+                                    onRequestDelete={() => {
+                                      cancelEditingMainMessage();
+                                      setDeleteConfirmMessageId(String(message.id));
+                                    }}
+                                    onConfirmDelete={() => void unsendMainMessage(message)}
+                                    onCancelDelete={() => setDeleteConfirmMessageId(null)}
+                                  />
                                 {replyId ? (
                                   <div className="main-chat-reply-preview">
                                     <div className="main-chat-reply-preview-line" />
@@ -3119,7 +3351,30 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                     </div>
                                   </div>
                                 ) : null}
-                                {messageMeta.type === "shared_content" && messageMeta.sharedContent ? (
+                                {isEditing ? (
+                                  <form
+                                    className="main-chat-inline-edit"
+                                    onSubmit={(event) => {
+                                      event.preventDefault();
+                                      void saveMainMessageEdit(message);
+                                    }}
+                                  >
+                                    <textarea
+                                      value={messageEditDraft}
+                                      onChange={(event) => setMessageEditDraft(event.target.value)}
+                                      rows={2}
+                                      maxLength={4000}
+                                      autoFocus
+                                      aria-label="Edit message"
+                                    />
+                                    <div className="main-chat-inline-edit-actions">
+                                      <button type="submit" disabled={isMutating || !String(messageEditDraft || "").trim()}>
+                                        {isMutating ? "Saving..." : "Save edit"}
+                                      </button>
+                                      <button type="button" onClick={cancelEditingMainMessage} disabled={isMutating}>Cancel</button>
+                                    </div>
+                                  </form>
+                                ) : messageMeta.type === "shared_content" && messageMeta.sharedContent ? (
                                   String(messageMeta.sharedContent.contentType || "").toLowerCase() === "tracker" ? (
                                     /* Foundation card — the dedicated tracker-share UI pass can
                                        replace this with a richer SharedTrackerCard. Reads the
@@ -3223,6 +3478,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                           const mine = String(message.senderSubaccountId) === String(lookIntoSelfSubaccountId);
                           const media = messageMedia(message, "lookInto");
                           const hideBody = String(message.text || "").trim() === "[attachment]" && media.length > 0;
+                          const messageId = message.id || message.messageId;
+                          const canEdit = mine && !message.pending && media.length === 0 && String(message.text || "").trim();
+                          const isEditing = String(editingMessageId || "") === String(messageId);
+                          const isDeleteConfirming = String(deleteConfirmMessageId || "") === String(messageId);
+                          const isMutating = String(mutatingMessageId || "") === String(messageId);
                           const replyId = message.replyToMessageId || null;
                           const replyTarget = replyId
                             ? lookIntoMessages.find((row) => String(row.id || row.messageId) === String(replyId))
@@ -3255,10 +3515,29 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                     <span className="main-chat-row-name">{displayName}</span>
                                     {displayHandle ? <span className="main-chat-row-handle">{displayHandle}</span> : null}
                                     <span className="main-chat-row-time">{message.pending ? "Sending..." : formatShortDate(message.createdAt)}</span>
-                                    <button type="button" className="main-chat-row-reply" onClick={() => startReplyToLookIntoMessage(message)}>
-                                      Reply
-                                    </button>
+                                    {message.editedAt ? <span className="main-chat-row-edited">(edited)</span> : null}
                                   </div>
+                                  <MessageActionMenu
+                                    mine={mine}
+                                    canReply={!message.pending}
+                                    canEdit={Boolean(canEdit && !isEditing)}
+                                    canDelete={mine && !message.pending}
+                                    confirmingDelete={isDeleteConfirming}
+                                    busy={isMutating}
+                                    deleteLabel="Delete message"
+                                    onReply={() => startReplyToLookIntoMessage(message)}
+                                    onEdit={() => {
+                                      setDeleteConfirmMessageId(null);
+                                      setEditingMessageId(String(messageId));
+                                      setMessageEditDraft(String(message.text || ""));
+                                    }}
+                                    onRequestDelete={() => {
+                                      cancelEditingMainMessage();
+                                      setDeleteConfirmMessageId(String(messageId));
+                                    }}
+                                    onConfirmDelete={() => void deleteActiveLookIntoMessage(message)}
+                                    onCancelDelete={() => setDeleteConfirmMessageId(null)}
+                                  />
                                 {replyId ? (
                                   <div className="main-chat-reply-preview">
                                     <div className="main-chat-reply-preview-line" />
@@ -3268,6 +3547,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                     </div>
                                   </div>
                                 ) : null}
+                                {isEditing ? (
+                                  <form className="main-chat-inline-edit" onSubmit={(event) => { event.preventDefault(); void saveLookIntoMessageEdit(message); }}>
+                                    <textarea value={messageEditDraft} onChange={(event) => setMessageEditDraft(event.target.value)} rows={2} maxLength={5000} autoFocus />
+                                    <div className="main-chat-inline-edit-actions"><button type="submit" disabled={isMutating || !messageEditDraft.trim()}>{isMutating ? "Saving..." : "Save edit"}</button><button type="button" onClick={cancelEditingMainMessage}>Cancel</button></div>
+                                  </form>
+                                ) : <>
                                 {media.length > 0 ? (
                                   <div className="main-chat-media">
                                     {media.map((item, idx) => {
@@ -3302,6 +3587,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                     {linkifyMessage(message.text)}
                                   </p>
                                 ) : null}
+                                </>}
                                 </div>
                               </article>
                             </div>
@@ -3514,10 +3800,17 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         onSelect={selectGif}
       />
 
+      <ShareSheetModal
+        open={!!forwardShareTarget}
+        target={forwardShareTarget}
+        onClose={() => setForwardShareTarget(null)}
+      />
+
       <SharedPostDeepLinkPrompt
         open={!!sharedPostDeepLinkPrompt}
         verseType={sharedPostDeepLinkPrompt?.verseType || ""}
-        isMember={isUserInVerse(sharedPostDeepLinkPrompt?.verseType)}
+        isMember={isUserInSharedVerse(sharedPostDeepLinkPrompt?.sharedContent)}
+        canAutoJoin={!sharedPostDeepLinkPrompt?.verseId}
         busy={sharedPostDeepLinkBusy}
         onConfirm={() => confirmSharedPostDeepLink()}
         onJoinAndOpen={() => confirmSharedPostDeepLink({ joinFirst: true })}

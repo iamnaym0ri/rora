@@ -18,11 +18,6 @@ const VERSE_SYSTEM_SCHEMA = {
     allowCooccurrenceLearning: { type: "boolean", default: true },
     allowTasteLearning: { type: "boolean", default: true },
   },
-  privacy: {
-    defaultProfileVisibility: { type: "string", default: "public", enum: ["public", "friends", "private"] },
-    defaultAllowDMs: { type: "boolean", default: true },
-    defaultShowInDirectory: { type: "boolean", default: true },
-  },
   recommendations: {
     enabled: { type: "boolean", default: true },
     explain: { type: "boolean", default: true },
@@ -33,12 +28,21 @@ const VERSE_SYSTEM_SCHEMA = {
   },
 };
 
-// Per-verse override keys that are allowed
-const OVERRIDE_ALLOWED_KEYS = {
-  "privacy.allowDMs": { type: "boolean" },
-  "notifications.directMessages": { type: "boolean" },
-  "discovery.saveSearchHistory": { type: "boolean" },
-};
+// REMOVED 2026-08-26 — the per-verse override plane.
+//
+// It offered three keys (`privacy.allowDMs`, `notifications.directMessages`,
+// `discovery.saveSearchHistory`) that NOTHING read: the values were validated,
+// stored and echoed back to the UI, and no enforcement path ever consulted
+// them. Live adoption was 0 rows, so nothing is lost.
+//
+// The capability it advertised now exists where it is actually enforced — the
+// Verse's own settings surface, declared in
+// `verseArch/contracts/verseSettingsDeclaration.js`, which carries a real
+// per-Verse notification set including "Mute this Verse".
+//
+// The `verseSystem.privacy.*` group went the same way: "defaults applied when
+// you join new verses" that the join flow never read.
+const OVERRIDE_ALLOWED_KEYS = {};
 
 // ─── Defaults ───────────────────────────────────────────────────────
 

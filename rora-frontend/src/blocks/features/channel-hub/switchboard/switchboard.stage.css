@@ -96,6 +96,19 @@
  * `--sbw-font-ui` can never reach it (contract invariant
  * `messageBodyTypography.immutable`). */
 .sbw-msg-text { font-family: var(--sbw-font-body); font-size: 13.5px; line-height: 1.55; color: var(--sbw-text-dim); overflow-wrap: anywhere; white-space: pre-wrap; }
+.sbw-msg-edited { color: var(--sbw-text-faint); font-family: var(--sbw-font-mono); font-size: 9.5px; font-style: italic; }
+.sbw-msg-own,
+.sbw-msg-edit { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 3px; color: var(--sbw-text-faint); font-family: var(--sbw-font-mono); font-size: 9.5px; }
+.sbw-msg-own button,
+.sbw-msg-edit button { display: inline-flex; align-items: center; gap: 3px; border: 0; padding: 0; background: transparent; color: var(--sbw-text-mute); font: inherit; cursor: pointer; }
+.sbw-msg-own button:hover,
+.sbw-msg-edit button:hover { color: var(--sbw-text); }
+.sbw-msg-own button.is-danger { color: var(--sbw-danger); }
+.sbw-msg-own button:disabled,
+.sbw-msg-edit button:disabled { opacity: 0.55; cursor: wait; }
+.sbw-msg-edit { width: min(100%, 560px); padding: 6px 8px; border: 1px solid var(--sbw-line); border-radius: 5px; background: var(--sbw-elevated); }
+.sbw-msg-edit input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--sbw-text); font-family: var(--sbw-font-body); font-size: 13px; }
+.sbw-msg-mutation-error { color: var(--sbw-danger); font-family: var(--sbw-font-mono); font-size: 9.5px; }
 .sbw-msg-grouped .sbw-msg-body { margin-left: 0; }
 
 .sbw-msg-attach {

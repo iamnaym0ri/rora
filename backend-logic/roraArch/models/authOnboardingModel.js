@@ -280,3 +280,37 @@ export async function grantBackerBadge(userId, grantValues) {
   if (error) throw normalizeBackerBadgeCapError(error);
   return data;
 }
+
+/**
+ * Every provider this account can sign in with.
+ *
+ * Used to tell someone HOW to get in when a password won't work, and to check
+ * what would be left before unlinking one.
+ */
+export async function listOAuthProviders(userId) {
+  const { data, error } = await supabase
+    .from("oauth_identities")
+    .select("provider")
+    .eq("user_id", userId);
+
+  if (error) throw error;
+  return (data || []).map((row) => String(row.provider || "").toLowerCase()).filter(Boolean);
+}
+
+/**
+ * Remove a provider link. This is the ONLY way an OAuth identity is ever
+ * deleted — until this existed, a mistaken link was permanent, and because
+ * (provider, provider_user_id) is unique, that provider account could never be
+ * attached to the right Rora account either.
+ */
+export async function deleteOAuthIdentity(userId, provider) {
+  const { data, error } = await supabase
+    .from("oauth_identities")
+    .delete()
+    .eq("user_id", userId)
+    .eq("provider", provider)
+    .select();
+
+  if (error) throw error;
+  return Array.isArray(data) ? data.length : 0;
+}

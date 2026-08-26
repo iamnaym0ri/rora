@@ -10,6 +10,6 @@ export const createThreadSchema = z.object({
   targetUsername: z.string().max(100).optional(),
   participantUserIds: z.array(
     z.union([z.number().int().positive(), z.string().min(1).max(40)])
-  ).optional(),
+  ).max(49).optional(),
   meta: z.record(z.string(), z.unknown()).optional(),
 });

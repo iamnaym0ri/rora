@@ -1,8 +1,14 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import { RefreshCw, Trash2, X } from "lucide-react";
 import MainInboxItem from "./MainInboxItem.jsx";
 import { INBOX_FILTER_TABS } from "../inbox/inboxEventRegistry.js";
 import { getInboxDateGroupLabel } from "../inbox/inboxTime.js";
+
+const ROW_EXIT_MS = 220;
+
+function waitForRowExit() {
+  return new Promise((resolve) => window.setTimeout(resolve, ROW_EXIT_MS));
+}
 
 function buildSkeletonRows(count = 5) {
   return Array.from({ length: count }, (_, idx) => ({
@@ -85,15 +91,54 @@ export default function MainInboxOverlay({
   mobileMode = false,
 }) {
   const panelRef = useRef(null);
+  const contentRef = useRef(null);
   const [position, setPosition] = useState({
     top: 84,
     left: 20,
-    width: 480,
+    width: 608,
     maxHeight: 620,
   });
+  const [rendered, setRendered] = useState(open);
+  const [visible, setVisible] = useState(false);
+  const [panelHeight, setPanelHeight] = useState(null);
 
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState(new Set());
+  const [dismissingIds, setDismissingIds] = useState(new Set());
+  const dismissingIdsRef = useRef(new Set());
+
+  const setRowsDismissing = useCallback((eventIds, dismissing) => {
+    const next = new Set(dismissingIdsRef.current);
+    for (const eventId of eventIds) {
+      const key = String(eventId);
+      if (dismissing) next.add(key);
+      else next.delete(key);
+    }
+    dismissingIdsRef.current = next;
+    setDismissingIds(next);
+  }, []);
+
+  useEffect(() => {
+    let firstFrame = 0;
+    let secondFrame = 0;
+    let closeTimer = 0;
+
+    if (open) {
+      setRendered(true);
+      firstFrame = window.requestAnimationFrame(() => {
+        secondFrame = window.requestAnimationFrame(() => setVisible(true));
+      });
+    } else {
+      setVisible(false);
+      closeTimer = window.setTimeout(() => setRendered(false), 300);
+    }
+
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+      window.clearTimeout(closeTimer);
+    };
+  }, [open]);
 
   // Exit select mode when overlay closes or events change drastically
   useEffect(() => {
@@ -132,10 +177,32 @@ export default function MainInboxOverlay({
     if (!selectedIds.size) return;
     const ids = Array.from(selectedIds).map(Number).filter(Number.isFinite);
     if (!ids.length) return;
+    const keys = ids.map(String);
+    if (keys.some((key) => dismissingIdsRef.current.has(key))) return;
+
+    setRowsDismissing(keys, true);
+    await waitForRowExit();
     setSelectedIds(new Set());
     setSelectMode(false);
-    await onDismissBatch?.(ids);
-  }, [onDismissBatch, selectedIds]);
+    try {
+      await onDismissBatch?.(ids);
+    } finally {
+      setRowsDismissing(keys, false);
+    }
+  }, [onDismissBatch, selectedIds, setRowsDismissing]);
+
+  const dismissWithMotion = useCallback(async (event) => {
+    const key = String(event?.id || "");
+    if (!key || dismissingIdsRef.current.has(key)) return false;
+
+    setRowsDismissing([key], true);
+    await waitForRowExit();
+    try {
+      return await onDismiss?.(event);
+    } finally {
+      setRowsDismissing([key], false);
+    }
+  }, [onDismiss, setRowsDismissing]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -143,8 +210,8 @@ export default function MainInboxOverlay({
     const recalc = () => {
       const anchor = anchorRef?.current;
       const rect = anchor?.getBoundingClientRect?.();
-      const desiredWidth = Math.min(520, Math.max(360, window.innerWidth - 24));
-      const width = window.innerWidth < 640 ? Math.min(window.innerWidth - 18, 520) : desiredWidth;
+      const desiredWidth = Math.min(608, Math.max(360, window.innerWidth - 24));
+      const width = window.innerWidth < 640 ? Math.min(window.innerWidth - 18, 608) : desiredWidth;
       const top = rect ? rect.bottom + 10 : 84;
       let left = rect ? rect.right - width : window.innerWidth - width - 20;
       left = Math.max(10, Math.min(left, window.innerWidth - width - 10));
@@ -187,7 +254,37 @@ export default function MainInboxOverlay({
     };
   }, [anchorRef, onClose, open]);
 
-  if (!open) return null;
+  useLayoutEffect(() => {
+    if (!rendered) return undefined;
+
+    const content = contentRef.current;
+    if (!content) return undefined;
+
+    let measurementFrame = 0;
+    const measure = () => {
+      window.cancelAnimationFrame(measurementFrame);
+      measurementFrame = window.requestAnimationFrame(() => {
+        const naturalHeight = Math.ceil(content.scrollHeight);
+        const nextHeight = Math.min(position.maxHeight, naturalHeight);
+        setPanelHeight((current) => (
+          current == null || Math.abs(current - nextHeight) > 1 ? nextHeight : current
+        ));
+      });
+    };
+
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(content);
+    window.addEventListener("resize", measure);
+
+    return () => {
+      window.cancelAnimationFrame(measurementFrame);
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [position.maxHeight, rendered]);
+
+  if (!rendered) return null;
 
   const emptyCopy = EMPTY_COPY[filter] || EMPTY_COPY.all;
   const timelineRows = buildTimelineRows(events);
@@ -196,160 +293,172 @@ export default function MainInboxOverlay({
   return (
     <aside
       id="main-inbox-overlay"
-      className={`main-inbox-overlay${mobileMode ? " is-mobile-sheet" : ""}`}
-      style={mobileMode ? undefined : {
-        top: `${position.top}px`,
-        left: `${position.left}px`,
-        width: `${position.width}px`,
-        maxHeight: `${position.maxHeight}px`,
+      className={`main-inbox-overlay${mobileMode ? " is-mobile-sheet" : ""}${visible ? " is-visible" : ""}`}
+      style={{
+        "--main-inbox-max-height": `${position.maxHeight}px`,
+        ...(panelHeight != null ? { height: `${panelHeight}px` } : {}),
+        ...(mobileMode ? {} : {
+          top: `${position.top}px`,
+          left: `${position.left}px`,
+          width: `${position.width}px`,
+          maxHeight: `${position.maxHeight}px`,
+        }),
       }}
       ref={panelRef}
       aria-label="Main inbox"
+      aria-hidden={!open}
     >
-      <header className="main-inbox-header">
-        <div>
-          <p className="main-inbox-kicker">Rora Main</p>
-          <h3>Inbox</h3>
-        </div>
-        <div className="main-inbox-head-actions">
-          {events.length > 0 ? (
+      <div className="main-inbox-surface" ref={contentRef}>
+        <header className="main-inbox-header">
+          <div className="main-inbox-title">
+            <h3>Inbox</h3>
+            <p className="main-inbox-kicker">Rora Main</p>
+          </div>
+          <div className="main-inbox-head-actions">
+            {events.length > 0 ? (
+              <button
+                type="button"
+                className={`main-icon-btn is-delete-toggle${selectMode ? " is-active" : ""}`}
+                title={selectMode ? "Cancel selection" : "Select items"}
+                aria-label={selectMode ? "Cancel selection" : "Select items"}
+                onClick={toggleSelectMode}
+              >
+                <Trash2 size={14} />
+              </button>
+            ) : null}
             <button
               type="button"
-              className={`main-icon-btn${selectMode ? " is-active" : ""}`}
-              title={selectMode ? "Cancel selection" : "Select items"}
-              aria-label={selectMode ? "Cancel selection" : "Select items"}
-              onClick={toggleSelectMode}
+              className="main-icon-btn"
+              title="Refresh inbox"
+              aria-label="Refresh inbox"
+              onClick={onRefresh}
+              disabled={loading}
             >
-              <Trash2 size={14} />
+              <RefreshCw size={14} />
             </button>
-          ) : null}
-          <button
-            type="button"
-            className="main-icon-btn"
-            title="Refresh inbox"
-            aria-label="Refresh inbox"
-            onClick={onRefresh}
-            disabled={loading}
-          >
-            <RefreshCw size={14} />
-          </button>
-          <button
-            type="button"
-            className="main-icon-btn"
-            title="Close inbox"
-            aria-label="Close inbox"
-            onClick={onClose}
-          >
-            <X size={14} />
-          </button>
-        </div>
-      </header>
-
-      {selectMode ? (
-        <div className="main-inbox-select-bar">
-          <button
-            type="button"
-            className="main-inline-btn"
-            onClick={allSelected ? deselectAll : selectAll}
-          >
-            {allSelected ? "Deselect all" : "Select all"}
-          </button>
-          <span className="main-inbox-select-count">
-            {selectedIds.size} selected
-          </span>
-          <button
-            type="button"
-            className="main-inline-btn is-danger"
-            disabled={!selectedIds.size}
-            onClick={deleteSelected}
-          >
-            Delete selected
-          </button>
-        </div>
-      ) : (
-        <div className="main-inbox-toolbar">
-          <div className="main-inbox-tabs" role="tablist" aria-label="Inbox filters">
-            {INBOX_FILTER_TABS.map((tab) => {
-              const active = filter === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  className={`main-inbox-tab${active ? " is-active" : ""}`}
-                  onClick={() => onFilterChange?.(tab.key)}
-                  role="tab"
-                  aria-selected={active}
-                >
-                  {tab.label}
-                  {tab.key === "unread" ? (
-                    <span>{unreadCount > 99 ? "99+" : unreadCount}</span>
-                  ) : null}
-                </button>
-              );
-            })}
+            <button
+              type="button"
+              className="main-icon-btn is-close"
+              title="Close inbox"
+              aria-label="Close inbox"
+              onClick={onClose}
+            >
+              <X size={14} />
+            </button>
           </div>
+        </header>
 
-          <button
-            type="button"
-            className="main-inline-btn"
-            onClick={onMarkAllRead}
-            disabled={unreadCount <= 0}
-          >
-            Mark all read
-          </button>
-        </div>
-      )}
-
-      <div className="main-inbox-list">
-        {loading ? (
-          <div className="main-inbox-skeleton-list">
-            {buildSkeletonRows().map((row) => (
-              <div key={row.key} className="main-inbox-skeleton-row" />
-            ))}
-          </div>
-        ) : error ? (
-          <div className="main-empty-state is-error">
-            <p>{error}</p>
-            <button type="button" onClick={onRefresh}>Retry</button>
-          </div>
-        ) : events.length === 0 ? (
-          <div className="main-inbox-empty">
-            <p>{emptyCopy.title}</p>
-            <span>{emptyCopy.subtitle}</span>
+        {selectMode ? (
+          <div className="main-inbox-select-bar">
+            <span className="main-inbox-select-count">
+              {selectedIds.size} selected
+            </span>
+            <div className="main-inbox-select-actions">
+              <button
+                type="button"
+                className="main-inline-btn"
+                onClick={allSelected ? deselectAll : selectAll}
+              >
+                {allSelected ? "Deselect all" : "Select all"}
+              </button>
+              <button
+                type="button"
+                className="main-inline-btn is-danger"
+                disabled={!selectedIds.size}
+                onClick={deleteSelected}
+              >
+                Delete selected
+              </button>
+            </div>
           </div>
         ) : (
-          timelineRows.map((row) => (
-            row.kind === "separator" ? (
-              <p key={row.key} className="main-inbox-date-separator">{row.label}</p>
-            ) : (
-              <MainInboxItem
-                key={`inbox-${row.event.id}`}
-                event={row.event}
-                pending={!!pendingById[String(row.event.id)]}
-                selectMode={selectMode}
-                selected={selectedIds.has(String(row.event.id))}
-                onToggleSelect={toggleSelected}
-                onOpen={onOpenEvent}
-                onMarkRead={onMarkRead}
-                onDismiss={onDismiss}
-                onAction={onAction}
-              />
-            )
-          ))
-        )}
-      </div>
+          <div className="main-inbox-toolbar">
+            <div className="main-inbox-tabs" role="tablist" aria-label="Inbox filters">
+              {INBOX_FILTER_TABS.map((tab) => {
+                const active = filter === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    className={`main-inbox-tab${active ? " is-active" : ""}`}
+                    onClick={() => onFilterChange?.(tab.key)}
+                    role="tab"
+                    aria-selected={active}
+                  >
+                    {tab.label}
+                    {tab.key === "unread" ? (
+                      <span>{unreadCount > 99 ? "99+" : unreadCount}</span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
 
-      {!loading && !error && events.length > 0 ? (
-        <footer className="main-inbox-footer">
-          {hasMore ? (
+            <button
+              type="button"
+              className="main-inline-btn main-inbox-mark-read"
+              onClick={onMarkAllRead}
+              disabled={unreadCount <= 0}
+            >
+              Mark all read
+            </button>
+          </div>
+        )}
+
+        <div key={filter} className="main-inbox-list">
+          {loading ? (
+            <div className="main-inbox-skeleton-list">
+              {buildSkeletonRows().map((row) => (
+                <div key={row.key} className="main-inbox-skeleton-row" />
+              ))}
+            </div>
+          ) : error ? (
+            <div className="main-empty-state is-error">
+              <p>{error}</p>
+              <button type="button" onClick={onRefresh}>Retry</button>
+            </div>
+          ) : events.length === 0 ? (
+            <div className="main-inbox-empty">
+              <p>{emptyCopy.title}</p>
+              <span>{emptyCopy.subtitle}</span>
+            </div>
+          ) : (
+            timelineRows.map((row) => (
+              row.kind === "separator" ? (
+                <p key={row.key} className="main-inbox-date-separator">{row.label}</p>
+              ) : (
+                <div
+                  key={`inbox-${row.event.id}`}
+                  className={`main-inbox-row-slot${dismissingIds.has(String(row.event.id)) ? " is-dismissing" : ""}`}
+                >
+                  <div className="main-inbox-row-motion-inner">
+                    <MainInboxItem
+                      event={row.event}
+                      pending={!!pendingById[String(row.event.id)]}
+                      dismissing={dismissingIds.has(String(row.event.id))}
+                      selectMode={selectMode}
+                      selected={selectedIds.has(String(row.event.id))}
+                      onToggleSelect={toggleSelected}
+                      onOpen={onOpenEvent}
+                      onMarkRead={onMarkRead}
+                      onDismiss={dismissWithMotion}
+                      onAction={onAction}
+                    />
+                  </div>
+                </div>
+              )
+            ))
+          )}
+        </div>
+
+        {!loading && !error && events.length > 0 && hasMore ? (
+          <footer className="main-inbox-footer">
             <button type="button" className="main-inline-btn" onClick={onLoadMore} disabled={loadingMore}>
               {loadingMore ? "Loading..." : "Load more"}
             </button>
-          ) : (
-            <span className="main-inbox-end">End of inbox</span>
-          )}
-        </footer>
-      ) : null}
+          </footer>
+        ) : null}
+      </div>
     </aside>
   );
 }

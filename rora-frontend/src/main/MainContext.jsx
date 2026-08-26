@@ -170,10 +170,20 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
     setProfileReturn(null);
   }, [navigate, profileReturn, user?.id]);
 
-  const openVerseHubFor = useCallback((verseKey) => {
-    const key = String(verseKey || "").trim().toLowerCase();
-    if (!key) return;
-    setVerseHubIntent({ verseKey: key, at: Date.now() });
+  const openVerseHubFor = useCallback((verseRef) => {
+    const source = verseRef && typeof verseRef === "object"
+      ? verseRef
+      : { verseKey: verseRef };
+    const verseId = Number(source?.verseId ?? source?.verse_id);
+    const verseKey = String(source?.verseKey || source?.templateKey || "").trim().toLowerCase();
+    const slug = String(source?.slug || source?.verseSlug || "").trim().toLowerCase();
+    if ((!Number.isFinite(verseId) || verseId <= 0) && !verseKey && !slug) return;
+    setVerseHubIntent({
+      verseId: Number.isFinite(verseId) && verseId > 0 ? verseId : null,
+      verseKey: verseKey || null,
+      slug: slug || null,
+      at: Date.now(),
+    });
     navigate("/main/verses");
   }, [navigate]);
 

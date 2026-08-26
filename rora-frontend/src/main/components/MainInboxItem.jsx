@@ -5,6 +5,7 @@ import {
   DoorClosed,
   DoorOpen,
   Heart,
+  Trash2,
   LibraryBig,
   Megaphone,
   MessageCircle,
@@ -15,6 +16,8 @@ import {
   UserRoundX,
   UsersRound,
   X,
+  Archive,
+  ArchiveRestore,
 } from "lucide-react";
 import {
   getInboxBodyPreview,
@@ -30,7 +33,10 @@ import {
 import { formatInboxRelativeTime } from "../inbox/inboxTime.js";
 
 const ICON_MAP = {
+  Archive,
+  ArchiveRestore,
   AtSign,
+  Trash2,
   Bell,
   Check,
   DoorClosed,
@@ -50,6 +56,7 @@ const ICON_MAP = {
 export default function MainInboxItem({
   event,
   pending = false,
+  dismissing = false,
   selectMode = false,
   selected = false,
   onToggleSelect,
@@ -89,9 +96,10 @@ export default function MainInboxItem({
   // preview line printed the same sentence twice in one card. The card block
   // wins; the generic line is suppressed only when it would be a duplicate.
   const bodyPreview = rawBodyPreview && rawBodyPreview === joinRequestNote ? "" : rawBodyPreview;
+  const interactionPending = pending || dismissing;
 
   const handleOpen = () => {
-    if (pending) return;
+    if (interactionPending) return;
     if (selectMode) {
       onToggleSelect?.(event?.id);
       return;
@@ -101,9 +109,9 @@ export default function MainInboxItem({
 
   return (
     <article
-      className={`main-inbox-row${unread ? " is-unread" : ""}${actionable ? " is-actionable" : ""}${selectMode ? " is-select-mode" : ""}${selected ? " is-selected" : ""} bucket-${String(event?.bucket || "social").toLowerCase()}`}
+      className={`main-inbox-row${unread ? " is-unread" : ""}${actionable ? " is-actionable" : ""}${selectMode ? " is-select-mode" : ""}${selected ? " is-selected" : ""}${dismissing ? " is-dismissing" : ""} bucket-${String(event?.bucket || "social").toLowerCase()}`}
       onClick={handleOpen}
-      tabIndex={0}
+      tabIndex={dismissing ? -1 : 0}
       role="button"
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -125,7 +133,7 @@ export default function MainInboxItem({
             {avatar ? <img src={avatar} alt={actorName} /> : actorInitial}
           </span>
           <span className="main-inbox-row-icon">
-            <Icon size={13} />
+            <Icon size={9} />
           </span>
         </div>
       )}
@@ -154,61 +162,63 @@ export default function MainInboxItem({
         ) : null}
         {bodyPreview ? <p className="main-inbox-row-preview">{bodyPreview}</p> : null}
 
-        <div className="main-inbox-row-meta">
-          <span>{bucketLabel}</span>
-          <span>{meta.label}</span>
-          <span>{sourceDomain}</span>
-          {unread ? <span className="main-inbox-unread-dot" aria-hidden="true" /> : null}
-        </div>
+        <div className="main-inbox-row-footer">
+          <div className="main-inbox-row-meta">
+            <span>{bucketLabel}</span>
+            <span>{meta.label}</span>
+            <span>{sourceDomain}</span>
+            {unread ? <span className="main-inbox-unread-dot" aria-hidden="true" /> : null}
+          </div>
 
-        {!selectMode ? (
-          <div className="main-inbox-row-actions">
-            {actionable
-              ? eventActions.map(({ action, label, danger }) => (
-                  <button
-                    key={action}
-                    type="button"
-                    className={`main-inline-btn${danger ? " is-danger" : ""}`}
-                    disabled={pending}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onAction?.(event, action);
-                    }}
-                  >
-                    {pending ? "..." : label}
-                  </button>
-                ))
-              : null}
+          {!selectMode ? (
+            <div className="main-inbox-row-actions">
+              {actionable
+                ? eventActions.map(({ action, label, danger }) => (
+                    <button
+                      key={action}
+                      type="button"
+                      className={`main-inline-btn${danger ? " is-danger" : ""}`}
+                      disabled={interactionPending}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onAction?.(event, action);
+                      }}
+                    >
+                      {pending ? "..." : label}
+                    </button>
+                  ))
+                : null}
 
-            {unread && !actionable ? (
+              {unread && !actionable ? (
+                <button
+                  type="button"
+                  className="main-inline-btn"
+                  disabled={interactionPending}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onMarkRead?.(event);
+                  }}
+                >
+                  Mark read
+                </button>
+              ) : null}
+
               <button
                 type="button"
-                className="main-inline-btn"
-                disabled={pending}
+                className="main-inbox-row-dismiss"
+                aria-label="Dismiss notification"
+                title="Dismiss"
+                disabled={interactionPending}
                 onClick={(e) => {
                   e.stopPropagation();
-                  onMarkRead?.(event);
+                  onDismiss?.(event);
                 }}
               >
-                Mark read
+                <X size={11} />
               </button>
-            ) : null}
-
-            <button
-              type="button"
-              className="main-inbox-row-dismiss"
-              aria-label="Dismiss notification"
-              title="Dismiss"
-              disabled={pending}
-              onClick={(e) => {
-                e.stopPropagation();
-                onDismiss?.(event);
-              }}
-            >
-              <X size={14} />
-            </button>
-          </div>
-        ) : null}
+            </div>
+          ) : null}
+        </div>
       </div>
     </article>
   );

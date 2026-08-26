@@ -75,6 +75,10 @@ export function foldBadgeRows({ slots, activityByKey, messageByKey }) {
   const out = new Map();
   for (const slot of slots || []) {
     const key = `${Number(slot.id)}::${slot.verseKey || ""}`;
+    if (slot?.isMuted === true) {
+      out.set(slot.id, buildBadgeSummary());
+      continue;
+    }
     out.set(slot.id, buildBadgeSummary({
       activityUnread: isCapable(slot.verseKey, "verse.activity.recent") ? (activityByKey?.get(key) || 0) : 0,
       messageUnread: isCapable(slot.verseKey, "verse.messaging.summary") ? (messageByKey?.get(key) || 0) : 0,
@@ -308,12 +312,31 @@ export async function getOverviewPoll(req, res) {
     const selectedSubId = req.query.selectedSubId ? Number(req.query.selectedSubId) : null;
     const selectedPanelKey = req.query.selectedPanelKey || null;
 
+    // These two reads do not depend on the cockpit. Start them before the
+    // cockpit projection so poll latency is the slowest branch, not the sum of
+    // four sequential branches.
+    const unreadCountPromise = countUnreadThreads(userId).catch(() => 0);
+    const membershipPayloadPromise = buildMembershipPayloads(userId).catch((err) => {
+      logger.error({ err, userId, context: "getOverviewPoll.membershipPayloads" }, "Membership payloads unavailable");
+      return [];
+    });
+
     // 1. Build cockpit data (slots)
     const cockpitRaw = await buildCockpitData(userId);
 
-    // 2. Compute badges for all active subaccounts (visible + overflow)
+    // 2. Compute the cockpit-dependent branches together.
     const allActive = [...cockpitRaw.visible, ...cockpitRaw.overflow];
-    const badgeMap = await computeBadgesForSlots(allActive);
+    const selectedSlot = selectedSubId && selectedPanelKey
+      ? allActive.find((slot) => Number(slot.id) === selectedSubId)
+      : null;
+    const [badgeMap, activePanelData, mainUnreadCount, membershipPayloadRows] = await Promise.all([
+      computeBadgesForSlots(allActive),
+      selectedSlot
+        ? loadPanelData(selectedSlot.verseKey, selectedPanelKey, selectedSubId)
+        : Promise.resolve(null),
+      unreadCountPromise,
+      membershipPayloadPromise,
+    ]);
 
     // Attach badges to slots
     const attachBadges = (slots) =>
@@ -331,28 +354,7 @@ export async function getOverviewPoll(req, res) {
       })),
     };
 
-    // 3. Load active panel data if selected
-    let activePanelData = null;
-    if (selectedSubId && selectedPanelKey) {
-      const selectedSlot = allActive.find((s) => s.id === selectedSubId);
-      if (selectedSlot) {
-        activePanelData = await loadPanelData(
-          selectedSlot.verseKey,
-          selectedPanelKey,
-          selectedSubId,
-        );
-      }
-    }
-
-    // 4. Main unread count
-    let mainUnreadCount = 0;
-    try {
-      mainUnreadCount = await countUnreadThreads(userId);
-    } catch {
-      // silent — main messaging may be in file mode
-    }
-
-    // 5. The membership payloads — what each Verse says about this member.
+    // 3. The membership payloads — what each Verse says about this member.
     //
     // Keyed by verseId and shipped ALONGSIDE the cockpit rather than merged
     // into it. The cockpit's slot/default/pinned semantics are about the
@@ -362,15 +364,11 @@ export async function getOverviewPoll(req, res) {
     //
     // Failure is contained: an Overview that loses its payloads still renders
     // the cockpit it rendered before this existed.
-    let membershipPayloads = {};
-    try {
-      const payloads = await buildMembershipPayloads(userId);
-      membershipPayloads = Object.fromEntries(
-        payloads.filter((p) => p?.verseId != null).map((p) => [String(p.verseId), p]),
-      );
-    } catch (err) {
-      logger.error({ err, userId, context: "getOverviewPoll.membershipPayloads" }, "Membership payloads unavailable");
-    }
+    const membershipPayloads = Object.fromEntries(
+      membershipPayloadRows
+        .filter((payload) => payload?.verseId != null)
+        .map((payload) => [String(payload.verseId), payload]),
+    );
 
     return res.json({
       ...buildPollPayload({ cockpit, activePanelData, mainUnreadCount }),

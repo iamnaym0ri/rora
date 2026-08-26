@@ -49,7 +49,7 @@ import {
 import { resolveCockpitDetailRenderer } from "../contracts/rendererRegistry.js";
 import VerseMembershipWidget from "../components/renderers/VerseMembershipWidget.jsx";
 import VerseOrbitCard from "../components/renderers/VerseOrbitCard.jsx";
-import { verseNameOf } from "../utils/verseCardData.js";
+import { verseNameOf, verseTitlePresentation } from "../utils/verseCardData.js";
 import { MAIN_TABLET_MEDIA_QUERY, buildTabletLikeMediaQuery } from "../utils/tabletMedia.js";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata, normalizeVerseKey } from "../utils/verseVisuals.js";
 import { sortRowsByMainPriority } from "../utils/versePriority.js";
@@ -256,6 +256,29 @@ function flattenCockpit(cockpit) {
 function pickInitialSelection(cockpit, priority = {}) {
   const allRows = flattenCockpit(cockpit);
   if (allRows.length === 0) return null;
+
+  const defaultVerseId = normalizeVerseId(priority?.defaultVerseId);
+  if (defaultVerseId) {
+    const exactDefault = allRows.find((row) => normalizeVerseId(row?.verseId) === defaultVerseId);
+    if (exactDefault) return exactDefault.id;
+  }
+
+  const storedDefault = allRows.find((row) => row?.isDefault === true || row?.is_default === true);
+  if (storedDefault) return storedDefault.id;
+
+  for (const pinnedId of Array.isArray(priority?.pinnedVerseIds) ? priority.pinnedVerseIds : []) {
+    const exactPinned = allRows.find((row) => normalizeVerseId(row?.verseId) === normalizeVerseId(pinnedId));
+    if (exactPinned) return exactPinned.id;
+  }
+
+  const storedPinned = allRows.find((row) => row?.isPinned === true || row?.is_pinned === true);
+  if (storedPinned) return storedPinned.id;
+
+  for (const favouriteId of Array.isArray(priority?.favouriteVerseIds) ? priority.favouriteVerseIds : []) {
+    const exactFavourite = allRows.find((row) => normalizeVerseId(row?.verseId) === normalizeVerseId(favouriteId));
+    if (exactFavourite) return exactFavourite.id;
+  }
+
   const ordered = sortRowsByMainPriority(allRows, {
     defaultVerse: normalizeVerseKey(priority?.defaultVerse),
     pinnedVerses: Array.isArray(priority?.pinnedVerses) ? priority.pinnedVerses : [],
@@ -1743,9 +1766,19 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
 
   const selectionPriority = useMemo(() => ({
     defaultVerse: normalizeVerseKey(versePriorityContext?.defaultVerse),
+    defaultVerseId: normalizeVerseId(versePriorityContext?.defaultVerseId),
     pinnedVerses: Array.isArray(versePriorityContext?.pinnedVerses) ? versePriorityContext.pinnedVerses : [],
+    pinnedVerseIds: Array.isArray(versePriorityContext?.pinnedVerseIds) ? versePriorityContext.pinnedVerseIds : [],
     favouriteVerses: Array.isArray(versePriorityContext?.favouriteVerses) ? versePriorityContext.favouriteVerses : [],
-  }), [versePriorityContext?.defaultVerse, versePriorityContext?.favouriteVerses, versePriorityContext?.pinnedVerses]);
+    favouriteVerseIds: Array.isArray(versePriorityContext?.favouriteVerseIds) ? versePriorityContext.favouriteVerseIds : [],
+  }), [
+    versePriorityContext?.defaultVerse,
+    versePriorityContext?.defaultVerseId,
+    versePriorityContext?.favouriteVerseIds,
+    versePriorityContext?.favouriteVerses,
+    versePriorityContext?.pinnedVerseIds,
+    versePriorityContext?.pinnedVerses,
+  ]);
 
   const applySelectionFromCockpit = useCallback((nextCockpit, desiredSelectedId = null) => {
     const flattened = flattenCockpit(nextCockpit);
@@ -2088,6 +2121,13 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     [...activeAccounts, ...(cockpit.deactivated || [])].find((row) => String(row.id) === String(selectedSubId)) || null
   ), [activeAccounts, cockpit.deactivated, selectedSubId]);
 
+  // Keyed on Verse id rather than subaccount id so membership-only rows resolve
+  // the same native Verse identity as rows with a profile facet.
+  const selectedPayload = useMemo(() => {
+    const verseId = normalizeVerseId(selectedSubaccount?.verseId);
+    return verseId ? (membershipPayloads[String(verseId)] || null) : null;
+  }, [membershipPayloads, selectedSubaccount?.verseId]);
+
   /**
    * The detail panels beneath the membership widget.
    *
@@ -2101,13 +2141,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
    * A Verse with no payload yet keeps the old list unchanged, so this is
    * additive rather than a cutover.
    */
-  // Declared before the panel list because that list is gated on it. Reads the
-  // payload map directly rather than `selectedPayload`, which is defined lower
-  // down alongside the detail renderer.
-  const selectedPayloadSurfaces = useMemo(() => {
-    const verseId = normalizeVerseId(selectedSubaccount?.verseId);
-    return verseId ? (membershipPayloads[String(verseId)]?.surfaces || null) : null;
-  }, [membershipPayloads, selectedSubaccount?.verseId]);
+  const selectedPayloadSurfaces = selectedPayload?.surfaces || null;
 
   const selectedPanels = useMemo(() => {
     if (!selectedSubaccount) return [];
@@ -2744,22 +2778,31 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   const focusedAestheticPosts = focusedAestheticIndex >= 0 ? aestheticPosts.slice(focusedAestheticIndex) : [];
   const showAestheticPostFocus = showAestheticNativeProfile && focusedAestheticPosts.length > 0;
   const selectedVerseTitle = selectedSubaccount
-    ? subaccountVerseLabel(selectedSubaccount, selectedMeta, { full: true })
+    ? verseNameOf(selectedSubaccount, selectedPayload)
     : "Select a subaccount";
+  const selectedVerseTitlePresentation = verseTitlePresentation({
+    slot: selectedSubaccount,
+    payload: selectedPayload,
+    meta: selectedMeta,
+  });
   const selectedIsDefault = !!selectedSubaccount && (
     selectedSubaccount?.isDefault === true
     || selectedSubaccount?.is_default === true
-    || normalizeVerseKey(selectedSubaccount?.verseKey) === normalizeVerseKey(versePriorityContext?.defaultVerse)
   );
   const enterPromptMeta = useMemo(
     () => getVerseMeta(enterVersePrompt.verseKey, metaMap),
     [enterVersePrompt.verseKey, metaMap]
   );
-  const enterPromptTitle = formatVerseLabel(
-    enterVersePrompt.verseKey,
-    enterVersePrompt.verseName || enterPromptMeta?.displayName || "Verse",
-    { full: true }
-  );
+  const enterPromptPayload = useMemo(() => {
+    const verseId = normalizeVerseId(enterVersePrompt.verseId);
+    return verseId ? (membershipPayloads[String(verseId)] || null) : null;
+  }, [enterVersePrompt.verseId, membershipPayloads]);
+  const enterPromptTitle = verseNameOf(enterVersePrompt, enterPromptPayload);
+  const enterPromptTitlePresentation = verseTitlePresentation({
+    slot: enterVersePrompt,
+    payload: enterPromptPayload,
+    meta: enterPromptMeta,
+  });
   const mainAccountAvatar = normalizeAvatarSource(
     user?.pfp ||
     user?.profile_picture ||
@@ -3196,25 +3239,28 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         {deactivatedRows.length > 0 ? (
           <>
             <p className="main-overflow-subtitle">Deactivated</p>
-            {deactivatedRows.map((row) => (
-              <button key={`deact-${row.id}`} type="button" className="is-deactivated" onClick={() => openOverflowSubaccount(row)}>
-                {verseNameOf(row, payloadFor(row))} ({row?.deactivationMeta?.duration || "indefinite"})
-              </button>
-            ))}
+            {deactivatedRows.map((row) => {
+              const rowPayload = payloadFor(row);
+              const rowTitlePresentation = verseTitlePresentation({
+                slot: row,
+                payload: rowPayload,
+                meta: getVerseMeta(row?.verseKey, metaMap),
+              });
+              return (
+                <button key={`deact-${row.id}`} type="button" className="is-deactivated" onClick={() => openOverflowSubaccount(row)}>
+                  <span className={rowTitlePresentation.className} style={rowTitlePresentation.style}>
+                    {verseNameOf(row, rowPayload)}
+                  </span>{" "}
+                  ({row?.deactivationMeta?.duration || "indefinite"})
+                </button>
+              );
+            })}
           </>
         ) : null}
       </div>
     </>
     );
   };
-
-  // The payload for whichever Verse is selected. Keyed on verseId, so a
-  // synthetic membership-only row (which has no subaccount id) resolves exactly
-  // like any other.
-  const selectedPayload = useMemo(() => {
-    const verseId = normalizeVerseId(selectedSubaccount?.verseId);
-    return verseId ? (membershipPayloads[String(verseId)] || null) : null;
-  }, [membershipPayloads, selectedSubaccount?.verseId]);
 
   /**
    * Run one membership control.
@@ -3249,23 +3295,35 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
 
     setBusyControl(key);
     try {
+      let successMessage = "";
+      let refreshPriority = false;
       switch (key) {
         case "mute":
         case "unmute":
           await axios.post("/rora/main/overview/verse-mute", { verseId, muted: key === "mute" });
+          successMessage = key === "mute"
+            ? "Verse muted. Its Overview unread badges and new Verse notifications are paused."
+            : "Verse unmuted. New Verse notifications are active again.";
           break;
         case "set-default":
           await axios.post("/rora/main/verses/subaccounts/default", {
             verseType: normalizeVerseKey(selectedSubaccount?.verseKey),
             verseId,
           });
+          refreshPriority = true;
+          successMessage = "Default subaccount updated.";
           break;
         case "pin":
         case "unpin":
           await axios.post("/rora/main/verses/subaccounts/pin", {
             verseType: normalizeVerseKey(selectedSubaccount?.verseKey),
             verseId,
+            pinned: key === "pin",
           });
+          refreshPriority = true;
+          successMessage = key === "pin"
+            ? "Pinned in Overview and Quick Access."
+            : "Unpinned from Overview and Quick Access.";
           break;
         case "deactivate":
           // Reuses the existing prompt so the reason/duration the backend
@@ -3275,6 +3333,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
           return;
         case "reactivate":
           await axios.post("/rora/main/cockpit/reactivate", { subaccountId: selectedSubaccount?.id });
+          successMessage = "Subaccount reactivated.";
           break;
         case "leave": {
           const name = payload?.identity?.name || "this Verse";
@@ -3283,13 +3342,18 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
             return;
           }
           await axios.post("/rora/main/verses/leave", { verseId });
+          refreshPriority = true;
+          successMessage = `You left ${name}.`;
           break;
         }
         case "invite":
-          // Minting and sending lives in the Verse's own Command Panel, which
-          // is where the invite surface and the share sheet already are. From
-          // out here the honest move is to take the owner to it.
-          navigate(`/verse/${encodeURIComponent(payload?.slug || "")}`);
+          // The Verse runtime owns invite minting and the shared people-picker.
+          // Carry a one-shot intent so arriving from Overview opens that real
+          // surface instead of merely navigating nearby and making the user
+          // find the command again.
+          navigate(`/verse/${encodeURIComponent(payload?.slug || "")}`, {
+            state: { verseId, overviewIntent: "invite" },
+          });
           return;
         default:
           toast.error("That control isn't available yet.");
@@ -3297,12 +3361,16 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
           return;
       }
       await syncPoll();
+      if (refreshPriority && typeof refreshVersePriorityContext === "function") {
+        await refreshVersePriorityContext();
+      }
+      if (successMessage) toast.success(successMessage);
     } catch (err) {
       toast.error(err?.response?.data?.error || "That didn't go through.");
     } finally {
       setBusyControl("");
     }
-  }, [navigate, selectedSubaccount?.id, selectedSubaccount?.verseKey, syncPoll]);
+  }, [navigate, refreshVersePriorityContext, selectedSubaccount?.id, selectedSubaccount?.verseKey, syncPoll]);
 
   /** An attention row only ever navigates — see the rule in the widget. */
   const openAttention = useCallback((row) => {
@@ -3473,7 +3541,13 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     deactivatePrompt && selectedSubaccount ? (
       <div className="main-modal-overlay">
         <div className="main-modal-card">
-          <h4>Deactivate {subaccountVerseLabel(selectedSubaccount, selectedMeta, { full: true })} subaccount?</h4>
+          <h4>
+            Deactivate{" "}
+            <span className={selectedVerseTitlePresentation.className} style={selectedVerseTitlePresentation.style}>
+              {selectedVerseTitle}
+            </span>{" "}
+            subaccount?
+          </h4>
           <label>
             Duration
             <select value={deactivateDuration} onChange={(e) => setDeactivateDuration(e.target.value)}>
@@ -3515,7 +3589,10 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
           </button>
           <h4 className="main-enter-verse-question">
             <span>Do you want to enter</span>
-            <span className={`main-enter-verse-title ${enterPromptMeta?.fontClass || ""}${isAestheticVerse(enterVersePrompt.verseKey, enterPromptTitle) ? " main-aesthetic-verse-label" : ""}`}>
+            <span
+              className={`main-enter-verse-title ${enterPromptTitlePresentation.className}`}
+              style={enterPromptTitlePresentation.style}
+            >
               {enterPromptTitle}?
             </span>
           </h4>
@@ -3574,13 +3651,15 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     const phoneDeactivatedRows = cockpit.deactivated || [];
     const hasAnySubaccount = phoneActiveRowsRaw.length > 0 || phoneDeactivatedRows.length > 0;
 
-    const isRowDefault = (row) => !!row && (
-      row.isDefault === true || row.is_default === true ||
-      normalizeVerseKey(row.verseKey) === normalizeVerseKey(versePriorityContext?.defaultVerse)
-    );
+    const isRowDefault = (row) => !!row && (row.isDefault === true || row.is_default === true);
     const rowMetaFor = (row) => getVerseMeta(row?.verseKey, metaMap);
     const rowAvatarFor = (row) => avatarFromProfile(normalizeProfileData(row?.profileData), rowMetaFor(row), user);
-    const rowTitleFor = (row) => subaccountVerseLabel(row, rowMetaFor(row), { full: true });
+    const rowTitleFor = (row) => verseNameOf(row, payloadFor(row));
+    const rowTitlePresentationFor = (row) => verseTitlePresentation({
+      slot: row,
+      payload: payloadFor(row),
+      meta: rowMetaFor(row),
+    });
     const rowUsernameFor = (row) => profileUsername(normalizeProfileData(row?.profileData), row, user);
 
     // Sort the rail: default first, then pinned, then anything with an unread
@@ -3716,6 +3795,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                       const badge = slotBadgeConfig(row);
                       const selected = String(selectedSubId) === String(row.id);
                       const rowTitle = rowTitleFor(row);
+                      const rowTitlePresentation = rowTitlePresentationFor(row);
                       const rowUsername = rowUsernameFor(row) || "subaccount";
                       return (
                         <button
@@ -3734,7 +3814,9 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                             ) : null}
                           </span>
                           <span className="main-overview-mobile-slot-chip-copy">
-                            <strong className={isAestheticVerse(row?.verseKey, row?.verseName) ? "main-aesthetic-verse-label" : ""}>{rowTitle}</strong>
+                            <strong className={rowTitlePresentation.className} style={rowTitlePresentation.style}>
+                              {rowTitle}
+                            </strong>
                             <small>@{rowUsername}</small>
                           </span>
                           <span className="main-overview-mobile-slot-chip-flags" aria-hidden="true">
@@ -3763,7 +3845,10 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                           ? <img src={profileAvatar} alt={selectedDisplayName} />
                           : <span className="main-overview-mobile-avatar-fallback">{String(selectedDisplayName || "U").charAt(0).toUpperCase()}</span>}
                         <div className="main-overview-mobile-primary-name">
-                          <strong className={`${selectedMeta?.fontClass || ""}${isAestheticVerse(selectedSubaccount?.verseKey, selectedSubaccount?.verseName) ? " main-aesthetic-verse-label" : ""}`}>
+                          <strong
+                            className={selectedVerseTitlePresentation.className}
+                            style={selectedVerseTitlePresentation.style}
+                          >
                             {selectedVerseTitle}
                           </strong>
                           <span>
@@ -3815,6 +3900,8 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         <MobileBottomSheet
           open={phonePanelOpen && !!selectedSubaccount}
           title={selectedVerseTitle}
+          titleClassName={selectedVerseTitlePresentation.className}
+          titleStyle={selectedVerseTitlePresentation.style}
           kicker="Cockpit panel"
           swipeToClose
           onClose={closePhonePanel}
@@ -3894,6 +3981,8 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         <MobileActionSheet
           open={phoneActionsOpen && !!selectedSubaccount}
           title={selectedVerseTitle}
+          titleClassName={selectedVerseTitlePresentation.className}
+          titleStyle={selectedVerseTitlePresentation.style}
           actions={phoneSubaccountActions}
           onClose={() => setPhoneActionsOpen(false)}
         />
@@ -4028,9 +4117,12 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                 <div className="main-overview-tablet-widget-header">
                   <div className="main-overview-tablet-widget-copy">
                     <div className="main-cockpit-head-title-row">
-                      <h3 className={`${selectedMeta?.fontClass || ""}${isAestheticVerse(selectedSubaccount?.verseKey, selectedSubaccount?.verseName) ? " main-aesthetic-verse-label" : ""}`}>
-                          {selectedVerseTitle}
-                        </h3>
+                      <h3
+                        className={selectedVerseTitlePresentation.className}
+                        style={selectedVerseTitlePresentation.style}
+                      >
+                        {selectedVerseTitle}
+                      </h3>
                         {selectedIsDefault ? (
                           <span className="main-overview-default-chip">Default</span>
                         ) : null}

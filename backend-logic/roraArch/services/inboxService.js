@@ -4,8 +4,10 @@ import * as identityModel from "../models/identityModel.js";
 import * as settingsModel from "../models/settingsModel.js";
 import * as blockModel from "../models/blockModel.js";
 import * as joinRequestModel from "../models/verseJoinRequestModel.js";
+import { isVerseNotificationEnabled } from "../contracts/verseNotificationPreference.js";
 import { logger } from "../../shared/logger.js";
-import { settingForEvent, actionsForEvent } from "../contracts/inboxEventVocabulary.js";
+import { settingForEvent, actionsForEvent, isKnownEventType } from "../contracts/inboxEventVocabulary.js";
+import { supabase } from "../../shared/db.js";
 import { extractMentionUsernames } from "../contracts/mainContentContract.js";
 import {
   recordOwnerAuditEvent,
@@ -58,7 +60,7 @@ async function isNotificationEnabled(userId, category) {
  *
  * @returns {Promise<{ allowed: boolean, reason: string|null }>}
  */
-async function gateEvent({ eventType, recipientId, actorId = null }) {
+async function gateEvent({ eventType, recipientId, actorId = null, verseId = null }) {
   if (!recipientId) return { allowed: false, reason: "no_recipient" };
   if (actorId != null && Number(actorId) === Number(recipientId)) {
     return { allowed: false, reason: "self_actor" };
@@ -71,6 +73,24 @@ async function gateEvent({ eventType, recipientId, actorId = null }) {
       "Inbox event suppressed by notification settings"
     );
     return { allowed: false, reason: "setting_off" };
+  }
+
+  // Second gate: this Verse specifically. The account-level category above is
+  // global, which is a blunt tool when one member holds dozens of Verses.
+  // Fails OPEN by design — see verseNotificationPreference.js.
+  if (verseId != null) {
+    const versePreference = await isVerseNotificationEnabled({
+      userId: recipientId,
+      verseId,
+      category,
+    });
+    if (!versePreference.allowed) {
+      logger.info(
+        { userId: recipientId, verseId, category, eventType, reason: versePreference.reason },
+        "Inbox event suppressed by per-Verse notification settings"
+      );
+      return { allowed: false, reason: versePreference.reason };
+    }
   }
 
   if (actorId != null) {
@@ -645,6 +665,7 @@ export async function emitVersePostLiked({
     eventType: "verse_post_liked",
     recipientId: ownerUserId,
     actorId: likerId,
+    verseId,
   });
   if (!gate.allowed) return null;
 
@@ -707,6 +728,7 @@ export async function emitVersePostCommented({
       eventType: "verse_post_reply",
       recipientId: replyRecipientId,
       actorId: commenterId,
+      verseId,
     });
     if (gate.allowed) {
       await inboxModel.createInboxEvent({
@@ -738,6 +760,7 @@ export async function emitVersePostCommented({
       eventType: "verse_post_commented",
       recipientId: ownerUserId,
       actorId: commenterId,
+      verseId,
     });
     if (gate.allowed) {
       await inboxModel.createInboxEvent({
@@ -783,6 +806,7 @@ export async function emitVerseMemberJoined({
     eventType: "verse_member_joined",
     recipientId: ownerUserId,
     actorId: memberId,
+    verseId,
   });
   if (!gate.allowed) return null;
 
@@ -818,6 +842,7 @@ export async function emitVerseInviteAccepted({
     eventType: "verse_invite_accepted",
     recipientId: inviterId,
     actorId: accepterId,
+    verseId,
   });
   if (!gate.allowed) return null;
 
@@ -936,6 +961,7 @@ export async function emitVerseJoinRequested({
     eventType: "verse_join_requested",
     recipientId: ownerUserId,
     actorId: requesterId,
+    verseId,
   });
   if (!gate.allowed) return null;
 
@@ -1010,12 +1036,134 @@ export async function emitVerseJoinDeclined({
  * Like `verse_invite_received`, this type was missing from both event_type
  * CHECK constraints, so every moderation notice ever emitted was rejected.
  */
+/**
+ * A notice from Rora itself.
+ *
+ * `platform_notice` is ungated in the vocabulary (`setting: null`), so it
+ * reaches people who have muted everything else. That is the point — these are
+ * things that HAPPEN TO an account rather than activity it can opt out of:
+ * a Verse handed to you, a Verse about to be erased, an account scheduled for
+ * deletion. Use it sparingly; anything a person could reasonably want to mute
+ * belongs behind a category instead.
+ */
+/**
+ * Tell a Verse's members that its lifecycle changed.
+ *
+ * The lifecycle service emitted NOTHING before this — archive, restore and
+ * discard all flipped `verses.status` and told nobody, so a Verse could vanish
+ * from under the people using it with no notice at all.
+ *
+ * Fans out to every active member except the actor. Best-effort per member: one
+ * bad recipient must not stop the rest, and a notice failure must never fail
+ * the lifecycle transition that caused it.
+ *
+ * @param {"verse_archived"|"verse_restored"|"verse_removed"} eventType
+ */
+export async function emitVerseLifecycleChanged({
+  eventType,
+  verseId,
+  verseName,
+  verseSlug,
+  actorUserId,
+}) {
+  if (!verseId || !isKnownEventType(eventType)) return { delivered: 0 };
+
+  const name = String(verseName || verseSlug || `Verse ${verseId}`).trim();
+  const copy = {
+    verse_archived: `${name} has been archived. It is paused, not deleted.`,
+    verse_restored: `${name} is active again.`,
+    verse_removed:  `${name} has been removed.`,
+  }[eventType];
+
+  const { data: members, error } = await supabase
+    .from("verse_memberships")
+    .select("user_id")
+    .eq("verse_id", verseId)
+    .neq("status", "inactive");
+
+  if (error) {
+    logger.warn({ err: error, verseId, eventType, context: "verseLifecycleNotice" },
+      "Could not load members to notify");
+    return { delivered: 0 };
+  }
+
+  const recipients = [...new Set((members || [])
+    .map((row) => Number(row.user_id))
+    .filter((id) => Number.isInteger(id) && id > 0 && id !== Number(actorUserId)))];
+
+  let delivered = 0;
+  for (const recipientId of recipients) {
+    try {
+      const gate = await gateEvent({ eventType, recipientId, actorId: actorUserId, verseId });
+      if (!gate.allowed) continue;
+
+      await inboxModel.createInboxEvent({
+        userId: recipientId,
+        actorId: actorUserId ? Number(actorUserId) : null,
+        eventType,
+        status: "unread",
+        message: copy,
+        targetType: "verse",
+        targetId: String(verseId),
+        // A removed Verse has nowhere to navigate TO. Sending someone to a
+        // 404 is worse than giving them a card that only reads.
+        navTarget: eventType === "verse_removed" ? null : { route: "verse", id: verseId },
+        actorUsername: "Rora",
+        actorPfp: null,
+        actorDisplayName: "Rora",
+        idempotencyKey: `${eventType}_${verseId}_${recipientId}`,
+        bodyPreview: truncate(copy),
+        focusTarget: null,
+      });
+      delivered += 1;
+    } catch (err) {
+      logger.warn({ err, verseId, recipientId, eventType, context: "verseLifecycleNotice" },
+        "Verse lifecycle notice failed for one member; continuing");
+    }
+  }
+
+  logger.info({ verseId, eventType, delivered, of: recipients.length, context: "verseLifecycleNotice" },
+    "Verse lifecycle notice fan-out");
+  return { delivered, recipients: recipients.length };
+}
+
+export async function emitPlatformNotice({
+  recipientId,
+  title,
+  body,
+  targetType = "platform",
+  targetId = null,
+  navTarget = null,
+  idempotencyKey = null,
+}) {
+  if (!recipientId) return null;
+  const message = [title, body].filter(Boolean).join(" — ") || "A notice from Rora.";
+
+  return inboxModel.createInboxEvent({
+    userId: recipientId,
+    actorId: null,
+    eventType: "platform_notice",
+    status: "unread",
+    message,
+    targetType,
+    targetId: targetId != null ? String(targetId) : null,
+    navTarget,
+    actorUsername: "Rora",
+    actorPfp: null,
+    actorDisplayName: "Rora",
+    idempotencyKey: idempotencyKey || `platform_notice_${recipientId}_${Date.now()}`,
+    bodyPreview: truncate(message),
+    focusTarget: null,
+  });
+}
+
 export async function emitModerationNotice({
   userId,
   subjectType,
   subjectId,
   notificationType,
   customMessage,
+  idempotencyKey = null,
 }) {
   const message =
     customMessage ||
@@ -1033,7 +1181,10 @@ export async function emitModerationNotice({
     actorUsername: "Rora Moderation",
     actorPfp: null,
     actorDisplayName: "Rora Moderation",
-    idempotencyKey: `mod_notice_${userId}_${subjectType}_${subjectId}_${Date.now()}`,
+    // A caller-supplied key lets a repeat evaluation landing on the SAME
+    // verdict dedupe. The Date.now() fallback never dedupes anything, which is
+    // fine for a one-off manual action but would spam on an automated re-run.
+    idempotencyKey: idempotencyKey || `mod_notice_${userId}_${subjectType}_${subjectId}_${Date.now()}`,
     bodyPreview: truncate(message),
     focusTarget: null,
   });

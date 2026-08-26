@@ -46,8 +46,11 @@ function normalizeAccountName(value) {
 // Keys that affect recommendation snapshot and should trigger cache invalidation
 const CACHE_INVALIDATING_KEYS = new Set([
   "verses.defaultVerse",
+  "verses.defaultVerseId",
   "verses.favouriteVerses",
+  "verses.favouriteVerseIds",
   "platform.quickSwitchPinnedVerses",
+  "platform.quickSwitchPinnedVerseIds",
   "intelligence.recommendVerses",
   "intelligence.explainRecommendations",
   "verseSystem.recommendations.enabled",
@@ -139,26 +142,80 @@ function normalizeRequestPayload(body) {
 // ─── Verse Invariant Validation ────────────────────────────────────
 // Enforces that defaultVerse / pinnedVerses / favouriteVerses reference only joined verses.
 
+const VERSE_KEY_FIELDS = ["defaultVerse", "favouriteVerses"];
+const VERSE_ID_FIELDS = ["defaultVerseId", "favouriteVerseIds"];
+const PLATFORM_KEY_FIELDS = ["quickSwitchPinnedVerses"];
+const PLATFORM_ID_FIELDS = ["quickSwitchPinnedVerseIds"];
+
+function supplies(patch, fields) {
+  return fields.some((key) => patch?.[key] !== undefined);
+}
+
 async function validateVerseInvariants(userId, sectionKey, patch) {
   const errors = [];
-  let needsJoinedList = false;
 
   // Determine which keys to check
   const versePatch = sectionKey === "verses" ? patch : null;
   const platformPatch = sectionKey === "platform" ? patch : null;
 
-  if (versePatch?.defaultVerse !== undefined) needsJoinedList = true;
-  if (versePatch?.favouriteVerses !== undefined) needsJoinedList = true;
-  if (platformPatch?.quickSwitchPinnedVerses !== undefined) needsJoinedList = true;
+  const needsKeys = supplies(versePatch, VERSE_KEY_FIELDS)
+    || supplies(platformPatch, PLATFORM_KEY_FIELDS);
+  // Self-verses are addressed by verse id, and a versetype-keyed lookup cannot
+  // tell two instances of the same archetype apart — live, one user holds 37
+  // subaccounts under `aesthetic_club`. Ids are therefore checked against the
+  // instance-level membership list, not the subaccount list.
+  const needsIds = supplies(versePatch, VERSE_ID_FIELDS)
+    || supplies(platformPatch, PLATFORM_ID_FIELDS);
 
-  if (!needsJoinedList) return errors;
+  if (!needsKeys && !needsIds) return errors;
 
-  const joinedRows = await verseHubModel.getJoinedVerseSubaccounts(userId);
+  const [joinedRows, memberships] = await Promise.all([
+    needsKeys ? verseHubModel.getJoinedVerseSubaccounts(userId) : Promise.resolve([]),
+    needsIds ? verseHubModel.getJoinedMemberships(userId) : Promise.resolve([]),
+  ]);
+
   const joinedSet = new Set(
     (joinedRows || [])
       .map((r) => String(r.versetype || "").trim().toLowerCase())
       .filter(Boolean)
   );
+  const joinedIdSet = new Set(
+    (memberships || [])
+      .map((m) => Number(m.verseId ?? m.verse_id))
+      .filter((id) => Number.isInteger(id) && id > 0)
+  );
+
+  // The membership read has a degraded fallback that returns rows with a null
+  // verseId. Silently treating that as "no joined verses" would reject a
+  // legitimate save with a 400 that blames the user. Throw instead, so the
+  // caller answers 503 "unable to validate right now".
+  if (needsIds && (memberships || []).length > 0 && joinedIdSet.size === 0) {
+    throw new Error("verse membership ids unavailable; cannot validate instance-native verse settings");
+  }
+
+  const checkIds = (values, label) => {
+    for (const value of Array.isArray(values) ? values : [values]) {
+      if (value === null || value === undefined) continue;
+      const id = Number(value);
+      if (!Number.isInteger(id) || id <= 0) {
+        errors.push(`${label}: '${value}' is not a valid verse id`);
+        continue;
+      }
+      if (!joinedIdSet.has(id)) {
+        errors.push(`${label}: verse ${id} is not one of your joined verses`);
+      }
+    }
+  };
+
+  if (versePatch?.defaultVerseId !== undefined) {
+    checkIds(versePatch.defaultVerseId, "verses.defaultVerseId");
+  }
+  if (versePatch?.favouriteVerseIds !== undefined) {
+    checkIds(versePatch.favouriteVerseIds, "verses.favouriteVerseIds");
+  }
+  if (platformPatch?.quickSwitchPinnedVerseIds !== undefined) {
+    checkIds(platformPatch.quickSwitchPinnedVerseIds, "platform.quickSwitchPinnedVerseIds");
+  }
 
   // defaultVerse must be null or a joined verse
   if (versePatch?.defaultVerse !== undefined) {
@@ -250,10 +307,35 @@ export async function getSettings(req, res) {
     const row = await settingsModel.getSettingsRow(userId);
     let stored = clone(row?.settings || {});
 
-    // Migrate if needed
-    const version = stored.settings_version || 0;
-    if (version < MAIN_SETTINGS_VERSION) {
+    // ── Migrate, and PERSIST the result ──
+    //
+    // This used to migrate into the response only. Every read re-migrated in
+    // memory and the row stayed at its old version forever: all 39 live rows
+    // sat at v1 while the code was at v2, so the v2 activity-audience keys were
+    // present in NO stored document. Writing the migrated doc back is what
+    // makes a version bump actually land.
+    //
+    // A migration write failure must not fail the read — the caller still gets
+    // the correctly migrated payload, and the next read retries the write.
+    const version = Number(stored.settings_version) || 0;
+    const needsMigration = row && version < MAIN_SETTINGS_VERSION;
+    let updatedAt = row?.updatedAt || null;
+
+    if (needsMigration) {
       stored = migrateSettings(stored);
+      try {
+        const saved = await settingsModel.upsertSettingsRow(userId, stored);
+        updatedAt = saved?.updatedAt || updatedAt;
+        logger.info(
+          { userId, from: version, to: MAIN_SETTINGS_VERSION, context: "getSettings.migrate" },
+          "Main settings migrated and persisted",
+        );
+      } catch (migrateError) {
+        logger.warn(
+          { err: migrateError, userId, context: "getSettings.migrate" },
+          "Settings migration could not be persisted; serving migrated payload and retrying next read",
+        );
+      }
     }
 
     const settings = deepMerge(defaults, stored);
@@ -263,7 +345,7 @@ export async function getSettings(req, res) {
       settings,
       meta: {
         source: row?.source || "defaults",
-        updatedAt: row?.updatedAt || null,
+        updatedAt,
         version: settings.settings_version || MAIN_SETTINGS_VERSION,
       },
     });
@@ -352,7 +434,13 @@ export async function updateSettings(req, res) {
   try {
     const defaults = buildDefaults(req.user);
     const row = await settingsModel.getSettingsRow(userId);
-    const existing = deepMerge(defaults, clone(row?.settings || {}));
+    // Migrate BEFORE merging. Stamping the new version onto an unmigrated
+    // document would mark it done while its old-shape keys survived — e.g. a
+    // retired `notifications.verseActivity` that then fails validation as an
+    // unknown key on the next save. A save can arrive before any read, so the
+    // read path's migration cannot be relied on to have run.
+    const stored = migrateSettings(clone(row?.settings || {}));
+    const existing = deepMerge(defaults, stored);
 
     const fullPatch = sectionKey ? { [sectionKey]: patch } : patch;
     const merged = deepMerge(existing, fullPatch);

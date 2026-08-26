@@ -43,6 +43,7 @@ export function normalizeChannelConversation(rows = []) {
     ]),
     replyToMessageId: row?.reply_to_message_id || null,
     createdAt: row?.created_at || null,
+    editedAt: row?.edited_at || null,
     depth: 0,
     nativeKind: "channel_message",
   })).filter((row) => row.id);
@@ -64,6 +65,8 @@ export function flattenWorkDiscussion(threads = []) {
       attachments: [],
       replyToMessageId: null,
       createdAt: root?.createdAt || null,
+      editedAt: root?.editedAt || null,
+      canManage: root?.canManage === true,
       depth: 0,
       rootId: String(root.id),
       nativeKind: "discussion_comment",
@@ -82,6 +85,8 @@ export function flattenWorkDiscussion(threads = []) {
         attachments: [],
         replyToMessageId: String(reply?.parentId || root.id),
         createdAt: reply?.createdAt || null,
+        editedAt: reply?.editedAt || null,
+        canManage: reply?.canManage === true,
         depth: 1,
         rootId: String(root.id),
         nativeKind: "discussion_reply",
@@ -215,6 +220,54 @@ export async function sendNativeLookIntoReply(client, target, {
   }
 
   throw new Error("Unsupported Look Into communication medium");
+}
+
+function chatMutationBody(target, extra = {}) {
+  return {
+    verseType: target.verseKey,
+    ...(target.verseId ? { verseId: target.verseId } : {}),
+    ...(target.channelKey ? { channelKey: target.channelKey } : {}),
+    ...(target.roomId ? { room_id: target.roomId } : {}),
+    ...(target.channelId ? { channel_id: target.channelId } : {}),
+    ...extra,
+  };
+}
+
+export async function editLookIntoMessage(client, target, message, text) {
+  const messageId = encoded(message?.messageId || message?.id);
+  if (target?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL) {
+    return client.patch(`/verses/chat/messages/${messageId}`, chatMutationBody(target, { content: String(text || "").trim() }));
+  }
+  if (target?.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION) {
+    const recipePath = target.recipeKey === "reader" ? "reader" : "showcase";
+    return client.patch(`/verses/${encoded(target.verseId)}/${recipePath}/works/${encoded(target.workId)}/discussion/${messageId}`, {
+      text: String(text || "").trim(),
+    });
+  }
+  return client.patch(`/verses/dm/messages/${messageId}`, {
+    verseType: target.verseKey,
+    ...(target.verseId ? { verseId: target.verseId } : {}),
+    threadId: target.threadId,
+    content: String(text || "").trim(),
+  });
+}
+
+export async function deleteLookIntoMessage(client, target, message) {
+  const messageId = encoded(message?.messageId || message?.id);
+  if (target?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL) {
+    return client.delete(`/verses/chat/messages/${messageId}`, { data: chatMutationBody(target) });
+  }
+  if (target?.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION) {
+    const recipePath = target.recipeKey === "reader" ? "reader" : "showcase";
+    return client.delete(`/verses/${encoded(target.verseId)}/${recipePath}/works/${encoded(target.workId)}/discussion/${messageId}`);
+  }
+  return client.delete(`/verses/dm/messages/${messageId}`, {
+    data: {
+      verseType: target.verseKey,
+      ...(target.verseId ? { verseId: target.verseId } : {}),
+      threadId: target.threadId,
+    },
+  });
 }
 
 export const __test = Object.freeze({ nativeReplyId });

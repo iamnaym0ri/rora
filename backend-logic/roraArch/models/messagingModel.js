@@ -305,7 +305,7 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null, si
     const sinceParsed = parseSinceCursor(since);
     let sinceQuery = supabase
       .from("main_messages")
-      .select("id, thread_id, sender_id, body, meta, attachments, created_at")
+      .select("id, thread_id, sender_id, body, meta, attachments, created_at, edited_at")
       .eq("thread_id", threadId)
       .order("created_at", { ascending: true })
       .limit(requestedLimit + 1);
@@ -337,6 +337,7 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null, si
         meta: m.meta || {},
         attachments: m.attachments || [],
         createdAt: m.created_at || null,
+        editedAt: m.edited_at || null,
       })),
       pagination: {
         hasMore: sinceHasMore,
@@ -349,7 +350,7 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null, si
   // Default mode: paginate backwards from newest
   let messageQuery = supabase
     .from("main_messages")
-    .select("id, thread_id, sender_id, body, meta, attachments, created_at")
+    .select("id, thread_id, sender_id, body, meta, attachments, created_at, edited_at")
     .eq("thread_id", threadId)
     .order("created_at", { ascending: false })
     .limit(requestedLimit + 1);
@@ -380,6 +381,7 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null, si
       meta: m.meta || {},
       attachments: m.attachments || [],
       createdAt: m.created_at || null,
+      editedAt: m.edited_at || null,
     })),
     pagination: {
       hasMore,
@@ -431,7 +433,9 @@ async function getThreadFromFile(userId, threadId, { limit = 60, before = null }
       senderId: Number(m.senderId),
       body: m.body || "",
       meta: m.meta || {},
+      attachments: m.attachments || m.meta?.attachments || [],
       createdAt: m.createdAt || null,
+      editedAt: m.editedAt || null,
     })),
     pagination: {
       hasMore,
@@ -532,7 +536,14 @@ export async function createThreadWithParticipants({
 
   try {
     const thread = await createThreadInDb({ kind, title, meta });
-    await addParticipantsInDb(thread.id, participantUserIds);
+    try {
+      await addParticipantsInDb(thread.id, participantUserIds);
+    } catch (participantError) {
+      // Thread creation and participant insertion are separate PostgREST calls.
+      // If the second call fails, do not leave an inaccessible orphan behind.
+      await supabase.from("main_message_threads").delete().eq("id", thread.id);
+      throw participantError;
+    }
     return thread;
   } catch (error) {
     if (!canFallback(error)) throw error;
@@ -640,7 +651,7 @@ async function addMessageInDb({ threadId, senderUserId, body, meta = {} }) {
   const { data, error } = await supabase
     .from("main_messages")
     .insert(payload)
-    .select("id, thread_id, sender_id, body, meta, attachments, created_at")
+    .select("id, thread_id, sender_id, body, meta, attachments, created_at, edited_at")
     .single();
   if (error) throw error;
 
@@ -689,6 +700,150 @@ export async function addMessage({ threadId, senderUserId, body, meta = {} }) {
     if (!canFallback(error)) throw error;
     cachedMode = "file";
     return await addMessageInFile({ threadId, senderUserId, body, meta });
+  }
+}
+
+async function findMessageForParticipantInDb({ userId, threadId, messageId }) {
+  const { data: membership, error: membershipError } = await supabase
+    .from("main_message_participants")
+    .select("thread_id")
+    .eq("thread_id", threadId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (membershipError) throw membershipError;
+  if (!membership) return null;
+
+  const { data, error } = await supabase
+    .from("main_messages")
+    .select("id, thread_id, sender_id, body, meta, attachments, created_at, edited_at")
+    .eq("id", messageId)
+    .eq("thread_id", threadId)
+    .maybeSingle();
+  if (error) throw error;
+  return normalizeMutationResult(data);
+}
+
+async function findMessageForParticipantInFile({ userId, threadId, messageId }) {
+  const state = await loadFileState();
+  const membership = state.participants.some((row) => (
+    String(row.threadId) === String(threadId) && Number(row.userId) === Number(userId)
+  ));
+  if (!membership) return null;
+  const message = state.messages.find((row) => (
+    String(row.id) === String(messageId) && String(row.threadId) === String(threadId)
+  ));
+  return normalizeMutationResult(message);
+}
+
+export async function findMessageForParticipant({ userId, threadId, messageId }) {
+  const mode = await detectMode();
+  if (mode === "file") return findMessageForParticipantInFile({ userId, threadId, messageId });
+  try {
+    return await findMessageForParticipantInDb({ userId, threadId, messageId });
+  } catch (error) {
+    if (!canFallback(error)) throw error;
+    cachedMode = "file";
+    return findMessageForParticipantInFile({ userId, threadId, messageId });
+  }
+}
+
+function normalizeMutationResult(row) {
+  if (!row || typeof row !== "object") return null;
+  const meta = row.meta || {};
+  return {
+    id: row.id,
+    threadId: row.thread_id ?? row.threadId,
+    senderId: Number(row.sender_id ?? row.senderId),
+    body: row.body || "",
+    meta,
+    attachments: row.attachments || (Array.isArray(meta.attachments) ? meta.attachments : []),
+    createdAt: row.created_at ?? row.createdAt ?? null,
+    editedAt: row.edited_at ?? row.editedAt ?? null,
+  };
+}
+
+async function mutateOwnedMessageInDb({ messageId, threadId, senderUserId, operation, body = null }) {
+  const { data, error } = await supabase.rpc("mutate_owned_main_message_v1", {
+    p_message_id: Number(messageId),
+    p_thread_id: Number(threadId),
+    p_sender_user_id: Number(senderUserId),
+    p_operation: operation,
+    p_body: operation === "edit" ? String(body || "").trim() : null,
+  });
+  if (error) throw error;
+  const semantic = Array.isArray(data) ? data[0] : data;
+  return {
+    outcome: semantic?.outcome || "not_found",
+    result: normalizeMutationResult(semantic?.result),
+  };
+}
+
+async function mutateOwnedMessageInFile({ messageId, threadId, senderUserId, operation, body = null }) {
+  const state = await loadFileState();
+  const isParticipant = state.participants.some((row) => (
+    String(row.threadId) === String(threadId)
+    && Number(row.userId) === Number(senderUserId)
+  ));
+  if (!isParticipant) return { outcome: "not_found", result: null };
+
+  const index = state.messages.findIndex((row) => (
+    String(row.id) === String(messageId)
+    && String(row.threadId) === String(threadId)
+    && Number(row.senderId) === Number(senderUserId)
+  ));
+  if (index < 0) return { outcome: "not_found", result: null };
+
+  const existing = state.messages[index];
+  const attachments = Array.isArray(existing?.attachments) && existing.attachments.length
+    ? existing.attachments
+    : (Array.isArray(existing?.meta?.attachments) ? existing.meta.attachments : []);
+  const shared = String(existing?.meta?.type || "").trim().toLowerCase() === "shared_content";
+  if (operation === "edit" && (attachments.length > 0 || shared)) {
+    return { outcome: "not_editable", result: normalizeMutationResult(existing) };
+  }
+
+  if (operation === "edit") {
+    const nextBody = String(body || "").trim();
+    if (!nextBody) return { outcome: "invalid_body", result: normalizeMutationResult(existing) };
+    const editedAt = new Date().toISOString();
+    state.messages[index] = { ...existing, body: nextBody, editedAt };
+    await saveFileState(state);
+    return { outcome: "updated", result: normalizeMutationResult(state.messages[index]) };
+  }
+
+  const removed = normalizeMutationResult(existing);
+  state.messages.splice(index, 1);
+  state.messages = state.messages.map((row) => {
+    if (String(row.threadId) !== String(threadId)) return row;
+    if (String(row?.meta?.replyToMessageId || row?.meta?.replyToId || "") !== String(messageId)) return row;
+    const nextMeta = { ...(row.meta || {}) };
+    delete nextMeta.replyToMessageId;
+    delete nextMeta.replyToId;
+    delete nextMeta.replyToName;
+    delete nextMeta.replyToSnippet;
+    nextMeta.replyRemoved = true;
+    return { ...row, meta: nextMeta };
+  });
+  const thread = state.threads.find((row) => String(row.id) === String(threadId));
+  if (thread) {
+    const remaining = state.messages
+      .filter((row) => String(row.threadId) === String(threadId))
+      .sort((left, right) => String(right.createdAt || "").localeCompare(String(left.createdAt || "")));
+    thread.updatedAt = remaining[0]?.createdAt || thread.createdAt || new Date().toISOString();
+  }
+  await saveFileState(state);
+  return { outcome: "deleted", result: removed };
+}
+
+export async function mutateOwnedMessage(args) {
+  const mode = await detectMode();
+  if (mode === "file") return mutateOwnedMessageInFile(args);
+  try {
+    return await mutateOwnedMessageInDb(args);
+  } catch (error) {
+    if (!canFallback(error)) throw error;
+    cachedMode = "file";
+    return mutateOwnedMessageInFile(args);
   }
 }
 
@@ -741,9 +896,81 @@ export async function markThreadRead({ threadId, userId, readAt = null }) {
   }
 }
 
+/**
+ * Total unread DMs for a user — the number behind the Messages dock badge.
+ *
+ * This used to fold `listThreadsForUser`, which costs FOUR round trips and
+ * builds full thread summaries (participants, last message, titles) purely to
+ * sum one integer. The badge polls on every authenticated page, so that was
+ * the single most expensive recurring query in the product.
+ *
+ * Two round trips now: the caller's own seats, then the messages in those
+ * threads that are newer than the earliest seat's read position. Bounded the
+ * same way the Look Into counter is — floored by `last_read_at` and capped —
+ * so cost tracks UNREAD messages, not history.
+ *
+ * `main_message_participants.last_read_at` is NOT NULL, so there is always a
+ * floor here (unlike `dm_members`, where a null means "never read").
+ *
+ * Keeps the file-mode fallback: `listThreadsFromFile` already computes this
+ * correctly and the dev fallback path must not silently diverge.
+ */
+const UNREAD_SCAN_CAP = 500;
+
 export async function countUnreadThreads(userId) {
-  const threads = await listThreadsForUser(userId);
-  return threads.reduce((acc, row) => acc + Number(row.unreadCount || 0), 0);
+  const mode = await detectMode();
+  if (mode === "file") {
+    const threads = await listThreadsFromFile(userId);
+    return threads.reduce((acc, row) => acc + Number(row.unreadCount || 0), 0);
+  }
+
+  try {
+    const { data: seats, error: seatError } = await supabase
+      .from("main_message_participants")
+      .select("thread_id, last_read_at")
+      .eq("user_id", userId);
+    if (seatError) throw seatError;
+
+    const rows = seats || [];
+    if (rows.length === 0) return 0;
+
+    const threadIds = [...new Set(rows.map((row) => row.thread_id).filter((id) => id != null))];
+    if (threadIds.length === 0) return 0;
+
+    const floor = rows
+      .map((row) => row.last_read_at)
+      .filter(Boolean)
+      .sort()[0] || null;
+
+    let query = supabase
+      .from("main_messages")
+      .select("thread_id, sender_id, created_at")
+      .in("thread_id", threadIds)
+      // Your own messages are never unread to you. Excluded in the query so
+      // the cap is spent on rows that can actually count.
+      .neq("sender_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(UNREAD_SCAN_CAP);
+    if (floor) query = query.gt("created_at", floor);
+
+    const { data: messages, error: messageError } = await query;
+    if (messageError) throw messageError;
+
+    const readAt = new Map(rows.map((row) => [String(row.thread_id), row.last_read_at]));
+    let total = 0;
+    for (const message of messages || []) {
+      const lastRead = readAt.get(String(message.thread_id));
+      if (lastRead === undefined) continue; // not a thread this user belongs to
+      if (lastRead && !(String(message.created_at || "") > String(lastRead))) continue;
+      total += 1;
+    }
+    return total;
+  } catch (error) {
+    if (!canFallback(error)) throw error;
+    cachedMode = "file";
+    const threads = await listThreadsFromFile(userId);
+    return threads.reduce((acc, row) => acc + Number(row.unreadCount || 0), 0);
+  }
 }
 
 export async function getBackendMode() {

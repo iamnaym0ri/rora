@@ -4,6 +4,7 @@ import { formatShortDate } from "../../utils/verseVisuals.js";
 import { dateKeyFromIso, formatDateHeading } from "../lib/cursorUtils.js";
 import { isImageMime, isImageUrl, messageMedia } from "../lib/messageNormalize.js";
 import { useAttachmentAccess } from "../../../blocks/features/channel-hub/runtime/send/useAttachmentAccess.js";
+import MessageActionMenu from "./MessageActionMenu.jsx";
 
 function isGif(item) {
   return String(item?.type || "").toLowerCase() === "gif";
@@ -154,6 +155,17 @@ export default function LookIntoNativeConversation({
   onReply,
   onOpenImage,
   renderText,
+  editingMessageId,
+  editDraft,
+  deleteConfirmMessageId,
+  mutatingMessageId,
+  onStartEdit,
+  onEditDraftChange,
+  onCancelEdit,
+  onSaveEdit,
+  onRequestDelete,
+  onCancelDelete,
+  onConfirmDelete,
 }) {
   const discussion = target?.surfaceKind === "work_discussion";
   const attachmentAccess = useAttachmentAccess({
@@ -180,6 +192,11 @@ export default function LookIntoNativeConversation({
           const avatar = message.senderPfp || (mine ? selfAvatar : "");
           const media = messageMedia(message, "lookInto");
           const hideBody = String(message.text || "").trim() === "[attachment]" && media.length > 0;
+          const canManage = mine && (!discussion || message.canManage === true);
+          const canEdit = canManage && !message.pending && media.length === 0 && String(message.text || "").trim();
+          const isEditing = String(editingMessageId || "") === String(id);
+          const isDeleteConfirming = String(deleteConfirmMessageId || "") === String(id);
+          const isMutating = String(mutatingMessageId || "") === String(id);
           const dateKey = dateKeyFromIso(message.createdAt);
           const showDate = !!dateKey && dateKey !== previousDateKey;
           if (showDate) previousDateKey = dateKey;
@@ -200,19 +217,34 @@ export default function LookIntoNativeConversation({
                   <div className="main-chat-row-meta">
                     <span className="main-chat-row-name">{name}</span>
                     <span className="main-chat-row-time">{message.pending ? "Sending..." : formatShortDate(message.createdAt)}</span>
-                    {target?.capabilities?.canReply !== false ? (
-                      <button type="button" className="main-chat-row-reply" onClick={() => onReply?.(message)}>Reply</button>
-                    ) : null}
+                    {message.editedAt ? <span className="main-chat-row-edited">(edited)</span> : null}
                   </div>
-                  {discussion && Number(message.depth || 0) > 0 ? <span className="main-native-reply-label">Reply</span> : null}
-                  <NativeMedia
-                    message={message}
-                    onOpenImage={onOpenImage}
-                    attachmentAccess={attachmentAccess}
+                  <MessageActionMenu
+                    mine={mine}
+                    canReply={target?.capabilities?.canReply !== false}
+                    canEdit={canEdit && !isEditing}
+                    canDelete={canManage && !message.pending}
+                    confirmingDelete={isDeleteConfirming}
+                    busy={isMutating}
+                    deleteLabel="Delete message"
+                    onReply={() => onReply?.(message)}
+                    onEdit={() => onStartEdit?.(message)}
+                    onRequestDelete={() => onRequestDelete?.(message)}
+                    onConfirmDelete={() => onConfirmDelete?.(message)}
+                    onCancelDelete={onCancelDelete}
                   />
-                  {message.text && !hideBody ? (
-                    <p className="main-chat-text">{renderText ? renderText(message.text) : message.text}</p>
-                  ) : null}
+                  {discussion && Number(message.depth || 0) > 0 ? <span className="main-native-reply-label">Reply</span> : null}
+                  {isEditing ? (
+                    <form className="main-chat-inline-edit" onSubmit={(event) => { event.preventDefault(); onSaveEdit?.(message); }}>
+                      <textarea value={editDraft || ""} onChange={(event) => onEditDraftChange?.(event.target.value)} rows={2} maxLength={discussion ? 2000 : 5000} autoFocus />
+                      <div className="main-chat-inline-edit-actions"><button type="submit" disabled={isMutating || !String(editDraft || "").trim()}>{isMutating ? "Saving..." : "Save edit"}</button><button type="button" onClick={onCancelEdit}>Cancel</button></div>
+                    </form>
+                  ) : (
+                    <>
+                      <NativeMedia message={message} onOpenImage={onOpenImage} attachmentAccess={attachmentAccess} />
+                      {message.text && !hideBody ? <p className="main-chat-text">{renderText ? renderText(message.text) : message.text}</p> : null}
+                    </>
+                  )}
                 </div>
               </article>
             </div>

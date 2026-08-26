@@ -244,10 +244,13 @@ export default function ProfileActivityBar({
       systemUpdating={connector.systemUpdating}
       isSpotifyLinked={connector.isSpotifyLinked}
       spotifyConnector={connector.spotifyConnector}
+      discordCard={connector.discordCard}
+      isDiscordLinked={connector.isDiscordLinked}
       comingSoonTiles={connector.comingSoonTiles}
       actionBusy={connector.actionBusy}
       onConnectSpotify={connector.connectSpotify}
       onDisconnectSpotify={connector.disconnectSpotify}
+      onDisconnectDiscord={connector.disconnectDiscord}
       onRefresh={connector.refresh}
     />
   );

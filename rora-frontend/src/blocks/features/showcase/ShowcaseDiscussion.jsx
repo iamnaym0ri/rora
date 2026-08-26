@@ -13,7 +13,7 @@
 // It deliberately does NOT import any Reader styling: the functional model is
 // shared, the visual language is Showcase's own.
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Loader2, MessageSquare, Send, CornerDownRight } from "lucide-react";
 
 function initialOf(name) {
@@ -38,20 +38,32 @@ function when(value) {
   return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
-function Comment({ comment, canReply, onReply, isReply = false }) {
+function Comment({ comment, canReply, onReply, onEdit, onDelete, busy, isReply = false }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(String(comment?.text || ""));
+  const [confirmDelete, setConfirmDelete] = useState(false);
   return (
     <li className={`sw-cmt${isReply ? " reply" : ""}`} data-role="showcase-comment">
       <div className="hd">
         {isReply ? <CornerDownRight size={12} strokeWidth={1.8} aria-hidden="true" className="rr" /> : null}
         <Author author={comment.author} />
-        {when(comment.createdAt) ? <span className="ts">{when(comment.createdAt)}</span> : null}
+        {when(comment.createdAt) ? <span className="ts">{when(comment.createdAt)}{comment.editedAt ? " · edited" : ""}</span> : null}
       </div>
-      <p className="bd">{comment.text}</p>
-      {!isReply && canReply ? (
-        <div className="ac">
-          <button type="button" className="sw-alink" onClick={() => onReply(comment)}>Reply</button>
-        </div>
-      ) : null}
+      {editing ? (
+        <form className="sw-cmt-edit" onSubmit={async (event) => { event.preventDefault(); if (await onEdit?.(comment.id, draft)) setEditing(false); }}>
+          <textarea value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} autoFocus />
+          <div><button type="submit" className="sw-alink" disabled={busy || !draft.trim()}>Save edit</button><button type="button" className="sw-alink" onClick={() => { setEditing(false); setDraft(comment.text); }}>Cancel</button></div>
+        </form>
+      ) : <p className="bd">{comment.text}</p>}
+      <div className="ac">
+        {!isReply && canReply ? <button type="button" className="sw-alink" onClick={() => onReply(comment)}>Reply</button> : null}
+        {comment.canManage && !editing ? <button type="button" className="sw-alink" onClick={() => { setConfirmDelete(false); setDraft(comment.text); setEditing(true); }}>Edit</button> : null}
+        {comment.canManage ? (
+          confirmDelete
+            ? <><button type="button" className="sw-alink danger" disabled={busy} onClick={() => onDelete?.(comment.id)}>Confirm delete</button><button type="button" className="sw-alink" onClick={() => setConfirmDelete(false)}>Cancel</button></>
+            : <button type="button" className="sw-alink danger" onClick={() => { setEditing(false); setConfirmDelete(true); }}>Delete</button>
+        ) : null}
+      </div>
     </li>
   );
 }
@@ -71,6 +83,8 @@ export default function ShowcaseDiscussion({
   onChange,
   onSubmit,
   onReply,
+  onEdit,
+  onDelete,
   onLoadMore,
 }) {
   const threads = state?.threads || [];
@@ -155,9 +169,9 @@ export default function ShowcaseDiscussion({
           {threads.map((thread) => (
             <li key={thread.id} className="sw-thread">
               <ul className="sw-cmts">
-                <Comment comment={thread} canReply={canReply} onReply={onReply} />
+                <Comment comment={thread} canReply={canReply} onReply={onReply} onEdit={onEdit} onDelete={onDelete} busy={state?.busy} />
                 {(thread.replies || []).map((reply) => (
-                  <Comment key={reply.id} comment={reply} canReply={false} onReply={onReply} isReply />
+                  <Comment key={reply.id} comment={reply} canReply={false} onReply={onReply} onEdit={onEdit} onDelete={onDelete} busy={state?.busy} isReply />
                 ))}
               </ul>
             </li>

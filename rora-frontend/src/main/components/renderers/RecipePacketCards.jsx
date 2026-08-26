@@ -131,7 +131,7 @@ export function ReaderWorkCard({ packet, ...actions }) {
   const wordCount = String(excerpt).trim().split(/\s+/).filter(Boolean).length;
   const minutes = Math.max(1, Math.round(wordCount / 200));
   return (
-    <RecipeCardShell packet={packet} tone="reader" showActions={false} {...actions}>
+    <RecipeCardShell packet={packet} tone="reader" {...actions}>
       <button type="button" className="main-reader-work-trigger" onClick={() => actions.onOpenOverlay?.(packet, 0)}>
         <div className="main-reader-work-body">
           <div className="main-reader-work-topline">
@@ -157,7 +157,7 @@ export function ShowcaseWorkCard({ packet, onOpenOverlay, ...actions }) {
   const title = content.title || packet?.payload?.text || "Untitled work";
   const details = [content.medium, content.year, content.series].filter(Boolean);
   return (
-    <RecipeCardShell packet={packet} tone="showcase" showActions={false} {...actions}>
+    <RecipeCardShell packet={packet} tone="showcase" {...actions}>
       <MediaWell packet={packet} onOpenOverlay={onOpenOverlay} alt={title} className="is-showcase" />
       <div className="main-showcase-work-copy">
         <span className="main-recipe-kicker">{content.featured ? "Featured showcase work" : "Showcase work"}</span>

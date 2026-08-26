@@ -108,7 +108,7 @@ export function stageSourceKey({ verseId, roomId, channelId } = {}) {
   return verse && room && channel ? `${verse}:${room}:${channel}` : null;
 }
 
-export function mapChatRuntimeToStage(runtime, { verseId, roomId, channelId } = {}) {
+export function mapChatRuntimeToStage(runtime, { verseId, roomId, channelId, actorSubaccountId = null } = {}) {
   const verse = positiveId(verseId);
   const room = positiveId(roomId);
   const channel = positiveId(channelId);
@@ -121,6 +121,8 @@ export function mapChatRuntimeToStage(runtime, { verseId, roomId, channelId } = 
     const createdAt = isoTimestamp(raw?.createdAt);
     if (id == null || !createdAt) continue;
     const mapped = { id, roomId: room, channelId: channel, createdAt };
+    const editedAt = isoTimestamp(raw?.editedAt);
+    if (editedAt) mapped.editedAt = editedAt;
     const safeText = boundedText(raw?.content, 2000);
     if (safeText) mapped.safeText = safeText;
     const subaccountId = positiveId(raw?.senderSubAccId);
@@ -132,6 +134,7 @@ export function mapChatRuntimeToStage(runtime, { verseId, roomId, channelId } = 
         displayName,
         ...(avatar ? { avatar } : {}),
       };
+      if (positiveId(actorSubaccountId) === subaccountId) mapped.isOwn = true;
     }
     // R4B §9.4: surface the sanctioned committed-attachment descriptor only.
     // Legacy/media chat URLs are never projected here — access is a deliberate

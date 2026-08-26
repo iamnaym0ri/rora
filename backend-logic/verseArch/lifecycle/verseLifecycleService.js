@@ -101,6 +101,20 @@ function numericId(value) {
  * @param {(event:object) => Promise<any>}                 deps.recordOwnerAuditEvent
  * @param {object} [deps.logger]
  */
+/**
+ * Which inbox event each terminal status produces.
+ *
+ * `discarded` maps to `verse_removed` rather than a "discarded" word of its
+ * own: discard is a platform-internal outcome (a failed generation, a reroll,
+ * an account purge) and the concept is deliberately never surfaced to people.
+ * What a member needs to know is that the Verse is gone.
+ */
+const LIFECYCLE_NOTICE_EVENT = Object.freeze({
+  archived: "verse_archived",
+  active: "verse_restored",
+  discarded: "verse_removed",
+});
+
 export function makeVerseLifecycleService(deps) {
   const {
     fetchVerseById,
@@ -211,6 +225,33 @@ export function makeVerseLifecycleService(deps) {
       });
     } catch (err) {
       logger.warn?.({ err, verseId, where: "verseLifecycle.audit" }, "Lifecycle audit write failed");
+    }
+
+    // Tell the Verse's members. Until this existed, archive/restore/discard all
+    // changed `verses.status` and notified nobody, so a Verse could disappear
+    // from under the people using it with no signal at all.
+    //
+    // Fire-and-forget for the same reason the audit write above is: a lifecycle
+    // transition that SUCCEEDED must not be reported as failed because a notice
+    // could not be delivered. Only real transitions notify — re-archiving an
+    // already-archived Verse changes nothing and should say nothing.
+    if (before !== nextStatus) {
+      const eventType = LIFECYCLE_NOTICE_EVENT[nextStatus];
+      if (eventType) {
+        try {
+          const { emitVerseLifecycleChanged } = await import("../../roraArch/services/inboxService.js");
+          await emitVerseLifecycleChanged({
+            eventType,
+            verseId,
+            verseName: verse.compiled_payload?.name || null,
+            verseSlug: verse.slug || null,
+            actorUserId: Number(actorUserId),
+          });
+        } catch (err) {
+          logger.warn?.({ err, verseId, nextStatus, where: "verseLifecycle.notice" },
+            "Lifecycle notice fan-out failed");
+        }
+      }
     }
 
     return {

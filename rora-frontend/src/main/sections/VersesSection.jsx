@@ -17,6 +17,7 @@ import {
   mergeVerseMetadata,
   normalizeVerseKey,
   resolveBrowseHeroAsset,
+  resolveBrowsePreviewAsset,
   resolveHeroAsset,
   titleCaseVerse,
 } from "../utils/verseVisuals.js";
@@ -68,6 +69,20 @@ function verseInstanceIdentity(row = {}) {
   const slug = normalizeVerseKey(row?.slug);
   if (slug) return `s:${slug}`;
   return normalizeVerseKey(row?.verseType || row?.verseKey || row?.name);
+}
+
+function matchesVerseHubIntent(row = {}, intent = {}) {
+  const intendedId = Number(intent?.verseId);
+  const rowId = Number(row?.verseId || row?.verse_id);
+  if (Number.isFinite(intendedId) && intendedId > 0) {
+    return Number.isFinite(rowId) && rowId === intendedId;
+  }
+
+  const intendedSlug = normalizeVerseKey(intent?.slug);
+  if (intendedSlug && normalizeVerseKey(row?.slug) === intendedSlug) return true;
+
+  const intendedKey = normalizeVerseKey(intent?.verseKey);
+  return !!intendedKey && normalizeVerseKey(row?.verseType || row?.verseKey) === intendedKey;
 }
 
 function isAestheticVerseKey(value) {
@@ -372,15 +387,15 @@ export default function VersesSection({ versePriorityContext = null }) {
   const pickFocus = useCallback((nextHub) => {
     const all = dedupeByVerse([...(nextHub.joined || []), ...(nextHub.directory || [])]);
     if (all.length === 0) return "";
-    if (verseHubIntent?.verseKey) {
-      const hit = all.find((row) => normalizeVerseKey(row.verseType) === verseHubIntent.verseKey);
+    if (verseHubIntent?.verseId || verseHubIntent?.slug || verseHubIntent?.verseKey) {
+      const hit = all.find((row) => matchesVerseHubIntent(row, verseHubIntent));
       if (hit) {
         clearVerseHubIntent();
         return verseInstanceIdentity(hit);
       }
     }
     return verseInstanceIdentity(all[0]);
-  }, [verseHubIntent?.verseKey, clearVerseHubIntent]);
+  }, [verseHubIntent, clearVerseHubIntent]);
 
   const loadHub = useCallback(async () => {
     setLoadingHub(true);
@@ -416,13 +431,17 @@ export default function VersesSection({ versePriorityContext = null }) {
           .filter(Boolean)
       );
       setFavouritesSet(favs);
-      setFocusVerseKey((prev) => prev || pickFocus(nextHub));
+      const hasRequestedFocus = !!(
+        verseHubIntent?.verseId || verseHubIntent?.slug || verseHubIntent?.verseKey
+      );
+      const nextFocus = pickFocus(nextHub);
+      setFocusVerseKey((prev) => (hasRequestedFocus ? nextFocus : (prev || nextFocus)));
     } catch (error) {
       setHubError(error?.response?.data?.message || "Failed to load Verse Hub.");
     } finally {
       setLoadingHub(false);
     }
-  }, [pickFocus]);
+  }, [pickFocus, verseHubIntent?.slug, verseHubIntent?.verseId, verseHubIntent?.verseKey]);
 
   const loadBrowse = useCallback(async () => {
     setLoadingBrowse(true);
@@ -1082,11 +1101,20 @@ export default function VersesSection({ versePriorityContext = null }) {
     }
 
     if (previewCarousel.length < 2) return;
-    const current = previewCarousel.findIndex((row) => verseInstanceIdentity(row) === verseInstanceIdentity(focusVerse));
-    const at = current >= 0 ? current : 0;
-    const next = (at + direction + previewCarousel.length) % previewCarousel.length;
-    setFocusVerseKey(verseInstanceIdentity(previewCarousel[next]));
-  }, [verseBrowseMode, browseVerses.length, hubTab, ownedCarousel.length, previewCarousel, focusVerse?.verseType]);
+    // Resolve from the latest key inside the state setter. Self-verses can share
+    // one template/verseType, so closing over `focusVerse?.verseType` left the
+    // Joined carousel pointing at its first instance after the first click.
+    // Using instance identity here keeps both Previous and Next circular across
+    // distinct joined Verse instances.
+    setFocusVerseKey((currentKey) => {
+      const current = previewCarousel.findIndex((row) => (
+        verseInstanceIdentity(row) === currentKey
+      ));
+      const at = current >= 0 ? current : 0;
+      const next = (at + direction + previewCarousel.length) % previewCarousel.length;
+      return verseInstanceIdentity(previewCarousel[next]);
+    });
+  }, [verseBrowseMode, browseVerses.length, hubTab, ownedCarousel.length, previewCarousel]);
 
   const isInteractiveElement = useCallback((target) => {
     if (!target || typeof target.closest !== "function") return false;
@@ -1666,7 +1694,9 @@ export default function VersesSection({ versePriorityContext = null }) {
         verseKey: key,
         title,
         titleClass,
-        heroImage: resolveBrowseHeroAsset(meta, row),
+        heroImage: String(verseBrowseSearch || "").trim()
+          ? resolveBrowsePreviewAsset(row, meta)
+          : resolveBrowseHeroAsset(meta, row),
         description: row.tagline || row.description || "A public verse in the Rora library.",
         statusLabel,
         comingSoon,
@@ -1978,7 +2008,9 @@ export default function VersesSection({ versePriorityContext = null }) {
                         : row?.is_predefined
                           ? "Core verse"
                           : "Public";
-                    const heroAsset = resolveBrowseHeroAsset(rowMeta, row);
+                    const heroAsset = String(verseBrowseSearch || "").trim()
+                      ? resolveBrowsePreviewAsset(row, rowMeta)
+                      : resolveBrowseHeroAsset(rowMeta, row);
                     const heroStyle = heroAsset
                       ? { backgroundImage: `linear-gradient(180deg, rgba(4,5,8,0.18), rgba(4,5,8,0.88)), url(${heroAsset})` }
                       : { background: "linear-gradient(180deg, rgba(7,7,9,0.96), rgba(0,0,0,0.98))" };

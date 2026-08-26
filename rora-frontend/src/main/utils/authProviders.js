@@ -6,8 +6,18 @@ function envFlag(value, fallback) {
   return fallback;
 }
 
+/**
+ * Which providers the auth screens offer.
+ *
+ * Google defaulted to `false` while the strategy was being built. It has been
+ * live on the backend for some time — /auth/google/start returns a correct 302
+ * to Google — so the default now matches reality. Either flag can still be
+ * forced off from the environment (VITE_AUTH_GOOGLE_ENABLED=false) without a
+ * deploy of this file, which is the switch to reach for if a provider needs to
+ * be pulled in a hurry.
+ */
 export const AUTH_PROVIDER_FLAGS = {
-  google: envFlag(import.meta.env.VITE_AUTH_GOOGLE_ENABLED, false),
+  google: envFlag(import.meta.env.VITE_AUTH_GOOGLE_ENABLED, true),
   discord: envFlag(import.meta.env.VITE_AUTH_DISCORD_ENABLED, true),
 };
 

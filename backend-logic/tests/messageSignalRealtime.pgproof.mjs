@@ -173,6 +173,117 @@ await check("the doorbell carries no message content", async () => {
   }
 });
 
+// ── The wiring, not just the plumbing ───────────────────────────────
+// The checks above prove the doorbell RINGS. These prove it is CONNECTED:
+// that the send paths fan out, that the read paths clear, and that Look Into
+// resolves Verse seats back to the people who own them. All three were
+// verified by hand once and guarded by nothing.
+
+await check("directRecipients excludes the sender and returns the other party", async () => {
+  const sig = await import("../roraArch/models/messageSignalModel.js");
+  const { data: seats } = await admin
+    .from("main_message_participants").select("thread_id, user_id").limit(200);
+
+  const byThread = new Map();
+  for (const seat of seats || []) {
+    const key = String(seat.thread_id);
+    if (!byThread.has(key)) byThread.set(key, []);
+    byThread.get(key).push(Number(seat.user_id));
+  }
+  const pair = [...byThread.entries()].find(([, ids]) => new Set(ids).size >= 2);
+  assert.ok(pair, "no two-party DM thread to test against");
+
+  const [threadId, ids] = pair;
+  const [sender, expected] = [...new Set(ids)];
+  const recipients = await sig.directRecipients(threadId, sender);
+
+  assert.ok(!recipients.includes(Number(sender)), "sender must not ring their own badge");
+  assert.ok(recipients.includes(Number(expected)), "the other party was not resolved");
+});
+
+await check("lookIntoRecipients resolves Verse seats to owning users", async () => {
+  // Look Into threads are keyed by SUBACCOUNT. The badge is per person, so
+  // seats must resolve back to users — and a sender holding two seats in one
+  // thread must not ring themselves.
+  const sig = await import("../roraArch/models/messageSignalModel.js");
+  const { data: members } = await admin
+    .from("dm_members").select("thread_id, subaccount_id").limit(200);
+
+  const byThread = new Map();
+  for (const member of members || []) {
+    const key = String(member.thread_id);
+    if (!byThread.has(key)) byThread.set(key, []);
+    byThread.get(key).push(Number(member.subaccount_id));
+  }
+  const pair = [...byThread.entries()].find(([, seats]) => seats.length >= 2);
+  if (!pair) {
+    assert.ok(true, "no multi-seat Look Into thread available — skipped");
+    return;
+  }
+
+  const [threadId, seats] = pair;
+  const senderSeat = seats[0];
+  const { data: owner } = await admin
+    .from("verse_sub_accounts").select("user_id").eq("id", senderSeat).single();
+
+  const recipients = await sig.lookIntoRecipients(threadId, senderSeat);
+  assert.ok(recipients.every((id) => Number.isFinite(id) && id > 0),
+    "seats did not resolve to real user ids");
+  assert.ok(!recipients.includes(Number(owner.user_id)),
+    "the sender's own user must not be rung");
+});
+
+await check("the send paths call the fan-out and the read paths clear it", async () => {
+  // Source-level, deliberately. Driving the real HTTP handlers needs a
+  // session, a CSRF token and an upload middleware; what actually regresses
+  // is someone adding a send path and forgetting to ring it. Both send
+  // handlers and both mark-read handlers must reference the model.
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const read = (rel) => fs.readFileSync(path.resolve(here, "..", rel), "utf8");
+
+  const messaging = read("roraArch/services/messagingService.js");
+  const lookInto = read("roraArch/services/lookIntoService.js");
+
+  const sendMessage = messaging.slice(messaging.indexOf("export async function sendMessage"));
+  assert.ok(
+    sendMessage.slice(0, sendMessage.indexOf("export async function", 1)).includes("signalUnread"),
+    "sendMessage does not ring the badge"
+  );
+  const markRead = messaging.slice(messaging.indexOf("export async function markThreadRead"));
+  assert.ok(
+    markRead.slice(0, markRead.indexOf("export async function", 1) || undefined).includes("clearUnreadSignals"),
+    "markThreadRead does not clear signals — the table would grow forever"
+  );
+
+  const sendLookInto = lookInto.slice(lookInto.indexOf("export async function sendLookIntoMessage"));
+  assert.ok(
+    sendLookInto.slice(0, sendLookInto.indexOf("export async function", 1)).includes("signalUnread"),
+    "sendLookIntoMessage does not ring the badge"
+  );
+  const markLookInto = lookInto.slice(lookInto.indexOf("export async function markLookIntoRead"));
+  assert.ok(
+    markLookInto.slice(0, markLookInto.indexOf("export async function", 1) || undefined).includes("clearUnreadSignals"),
+    "markLookIntoRead does not clear signals"
+  );
+});
+
+await check("a cleared signal really is gone, and only that user's", async () => {
+  const sig = await import("../roraArch/models/messageSignalModel.js");
+  const threadId = `${marker}-clear`;
+
+  await sig.signalUnread({ recipientUserIds: [me, other], source: "direct", threadId });
+  const cleared = await sig.clearUnreadSignals({ userId: me, source: "direct", threadId });
+  assert.equal(cleared, 1, `clear removed ${cleared} rows, expected 1`);
+
+  const { count: mineLeft } = await admin.from("message_unread_signals")
+    .select("id", { count: "exact", head: true }).eq("user_id", me).eq("thread_id", threadId);
+  assert.equal(mineLeft, 0, "the reader's signal survived the clear");
+
+  const { count: theirsLeft } = await admin.from("message_unread_signals")
+    .select("id", { count: "exact", head: true }).eq("user_id", other).eq("thread_id", threadId);
+  assert.equal(theirsLeft, 1, "clearing one user's signal silenced another user's badge");
+});
+
 // ── Cleanup ─────────────────────────────────────────────────────────
 try { if (channel && client) await client.removeChannel(channel); } catch { /* no-op */ }
 const { data: removed, error: cleanupError } = await admin
@@ -180,8 +291,8 @@ const { data: removed, error: cleanupError } = await admin
 if (cleanupError) {
   console.error(`  CLEANUP FAILED: ${cleanupError.message}`);
   process.exitCode = 1;
-} else if ((removed || []).length !== 2) {
-  console.error(`  CLEANUP removed ${(removed || []).length} of 2 rows`);
+} else if ((removed || []).length < 2) {
+  console.error(`  CLEANUP removed only ${(removed || []).length} rows`);
   process.exitCode = 1;
 }
 

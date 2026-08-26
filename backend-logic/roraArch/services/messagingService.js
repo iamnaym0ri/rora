@@ -3,15 +3,18 @@ import * as identityModel from "../models/identityModel.js";
 import * as socialModel from "../models/socialModel.js";
 import * as verseHubModel from "../models/verseHubModel.js";
 import * as blockModel from "../models/blockModel.js";
+import { checkDirectMessagePolicy } from "../contracts/directMessagePolicy.js";
 import * as messageSignalModel from "../models/messageSignalModel.js";
 import fs from "fs/promises";
 import path from "path";
 import crypto from "crypto";
 import { fileURLToPath } from "url";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
+import { deleteResourceObject } from "../../shared/resourceStorage.js";
 import { parseAndValidateGif } from "./gifProxyService.js";
 import { moderateMainDm, filterMainMessages } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
+import { supabase } from "../../shared/db.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -139,6 +142,9 @@ async function uploadMainAttachmentWithFallback({ req, file, folder }) {
       type: file.mimetype || "application/octet-stream",
       size: Number(file.size) || null,
       url: uploaded?.publicUrl || null,
+      storageProvider: "supabase",
+      storageBucket: process.env.SUPABASE_MEDIA_BUCKET || "rora-media",
+      storageObjectKey: uploaded?.objectKey || null,
     };
   } catch (bucketErr) {
     logger.warn({ err: bucketErr, context: "messaging.uploadAttachmentFallback" }, "Bucket upload failed, using local fallback");
@@ -160,8 +166,113 @@ async function uploadMainAttachmentWithFallback({ req, file, folder }) {
       type: file.mimetype || "application/octet-stream",
       size: Number(file.size) || null,
       url: `${publicOriginFromReq(req)}/${rel}`,
+      storageProvider: "local",
+      storageObjectKey: rel,
     };
   }
+}
+
+function ownedMainMessagePrefix(threadId, userId) {
+  return `main/messages/${sanitizePathChunk(threadId, "thread")}/${sanitizePathChunk(userId, "user")}/`;
+}
+
+async function deleteOwnedMainAttachment(attachment, { threadId, userId }) {
+  if (!attachment || typeof attachment !== "object") return;
+  const provider = sanitizeText(attachment.storageProvider).toLowerCase();
+  const objectKey = sanitizeText(attachment.storageObjectKey);
+  if (!provider || !objectKey) return; // Legacy/external media is deliberately never guessed from a URL.
+
+  if (provider === "supabase") {
+    const bucket = sanitizeText(attachment.storageBucket);
+    const expectedBucket = process.env.SUPABASE_MEDIA_BUCKET || "rora-media";
+    if (bucket !== expectedBucket || !objectKey.startsWith(ownedMainMessagePrefix(threadId, userId))) return;
+    await deleteResourceObject({ bucket, objectKey });
+    return;
+  }
+
+  if (provider === "local") {
+    const expectedRelativePrefix = path.posix.join(
+      "uploads",
+      "main-messages",
+      ownedMainMessagePrefix(threadId, userId)
+    );
+    if (!objectKey.startsWith(expectedRelativePrefix)) return;
+    const uploadRoot = path.resolve(__dirname, "..", "..", "uploads", "main-messages");
+    const absolute = path.resolve(__dirname, "..", "..", objectKey);
+    if (!absolute.startsWith(`${uploadRoot}${path.sep}`)) return;
+    try {
+      await fs.unlink(absolute);
+    } catch (error) {
+      if (error?.code !== "ENOENT") {
+        logger.warn(
+          { err: error, context: "messaging.deleteAttachment", objectKey },
+          "Local message attachment cleanup failed"
+        );
+      }
+    }
+  }
+}
+
+async function deleteOwnedMainAttachments(message, authority) {
+  const attachments = Array.isArray(message?.attachments) && message.attachments.length
+    ? message.attachments
+    : (Array.isArray(message?.meta?.attachments) ? message.meta.attachments : []);
+  await Promise.allSettled(
+    attachments.map((attachment) => deleteOwnedMainAttachment(attachment, authority))
+  );
+}
+
+async function cloneMainAttachmentForForward(attachment, { req, sourceThreadId, sourceUserId, targetThreadId, targetUserId }) {
+  if (!attachment || typeof attachment !== "object") return attachment;
+  const provider = sanitizeText(attachment.storageProvider).toLowerCase();
+  const objectKey = sanitizeText(attachment.storageObjectKey);
+  // External GIFs and historical URL-only attachments are references. The
+  // deletion path deliberately never claims them, so retaining their URL is
+  // both safe and durable relative to the source message.
+  if (!provider || !objectKey) return { ...attachment };
+
+  const expectedSourcePrefix = ownedMainMessagePrefix(sourceThreadId, sourceUserId);
+  const destinationPrefix = ownedMainMessagePrefix(targetThreadId, targetUserId);
+  const originalName = sanitizePathChunk(attachment.name || attachmentNameFromUrl(attachment.url), "attachment");
+  const destinationName = `${crypto.randomUUID()}-${originalName}`;
+
+  if (provider === "supabase") {
+    const bucket = sanitizeText(attachment.storageBucket);
+    const expectedBucket = process.env.SUPABASE_MEDIA_BUCKET || "rora-media";
+    if (bucket !== expectedBucket || !objectKey.startsWith(expectedSourcePrefix)) return { ...attachment };
+    const destinationKey = `${destinationPrefix}${destinationName}`;
+    const { error } = await supabase.storage.from(bucket).copy(objectKey, destinationKey);
+    if (error) throw error;
+    const { data } = supabase.storage.from(bucket).getPublicUrl(destinationKey);
+    return {
+      ...attachment,
+      url: data?.publicUrl || attachment.url || null,
+      storageProvider: "supabase",
+      storageBucket: bucket,
+      storageObjectKey: destinationKey,
+    };
+  }
+
+  if (provider === "local") {
+    const expectedRelativePrefix = path.posix.join("uploads", "main-messages", expectedSourcePrefix);
+    if (!objectKey.startsWith(expectedRelativePrefix)) return { ...attachment };
+    const uploadRoot = path.resolve(__dirname, "..", "..", "uploads", "main-messages");
+    const sourceAbsolute = path.resolve(__dirname, "..", "..", objectKey);
+    if (!sourceAbsolute.startsWith(`${uploadRoot}${path.sep}`)) return { ...attachment };
+    const destinationRelative = path.posix.join("uploads", "main-messages", destinationPrefix, destinationName);
+    const destinationAbsolute = path.resolve(__dirname, "..", "..", destinationRelative);
+    if (!destinationAbsolute.startsWith(`${uploadRoot}${path.sep}`)) return { ...attachment };
+    await fs.mkdir(path.dirname(destinationAbsolute), { recursive: true });
+    await fs.copyFile(sourceAbsolute, destinationAbsolute);
+    return {
+      ...attachment,
+      url: `${publicOriginFromReq(req)}/${destinationRelative}`,
+      storageProvider: "local",
+      storageObjectKey: destinationRelative,
+    };
+  }
+
+  return { ...attachment };
 }
 
 async function enrichThreadsWithUsers(userId, threads = []) {
@@ -184,6 +295,16 @@ async function enrichThreadsWithUsers(userId, threads = []) {
     );
     const otherUser = other ? byId.get(Number(other.userId)) : null;
 
+    const participantProfiles = (thread.participants || [])
+      .map((participant) => byId.get(Number(participant.userId)))
+      .filter(Boolean)
+      .map((participant) => ({
+        id: Number(participant.id),
+        username: participant.username || null,
+        name: participant.name || null,
+        pfp: participant.pfp || null,
+      }));
+
     return {
       ...thread,
       title:
@@ -199,8 +320,27 @@ async function enrichThreadsWithUsers(userId, threads = []) {
             pfp: otherUser.pfp || null,
           }
         : null,
+      participantProfiles,
     };
   });
+}
+
+async function validateFriendDestinations(userId, candidateIds = []) {
+  const requested = Array.from(new Set(
+    candidateIds.map((value) => Number(value)).filter((value) => Number.isInteger(value) && value > 0)
+  ));
+  if (!requested.length) return { allowed: false, reason: "Choose at least one friend" };
+
+  const [friendRows, blockedRows] = await Promise.all([
+    socialModel.myFriends(userId),
+    blockModel.getBidirectionalBlockedIds(userId),
+  ]);
+  const friendIds = new Set((friendRows || []).map((row) => Number(row.friend_id)));
+  const blockedIds = new Set((blockedRows || []).map(Number));
+  const invalid = requested.filter((id) => !friendIds.has(id) || blockedIds.has(id));
+  return invalid.length
+    ? { allowed: false, reason: "Groups can only include available Rora friends" }
+    : { allowed: true, ids: requested };
 }
 
 async function resolveTargetUser({ targetUserId, targetUsername }) {
@@ -285,15 +425,28 @@ export async function getUnreadSummary(req, res) {
   try {
     const userId = req.user.id;
 
-    const direct = await messagingModel.countUnreadThreads(userId);
+    // The two rails are independent, so they run CONCURRENTLY. Sequentially
+    // this endpoint paid both round-trip chains end to end on every poll, on
+    // every authenticated page.
+    //
+    // `allSettled`, not `all`: Look Into is best-effort. A failure there must
+    // report `lookInto: 0` rather than reject the whole summary and blank the
+    // DM count with it.
+    const { countUnreadLookInto } = await import("./lookIntoService.js");
+    const [directResult, lookIntoResult] = await Promise.allSettled([
+      messagingModel.countUnreadThreads(userId),
+      countUnreadLookInto(userId),
+    ]);
+
+    if (directResult.status === "rejected") throw directResult.reason;
+    const direct = directResult.value;
 
     let lookInto = 0;
-    try {
-      const { countUnreadLookInto } = await import("./lookIntoService.js");
-      lookInto = await countUnreadLookInto(userId);
-    } catch (lookIntoErr) {
+    if (lookIntoResult.status === "fulfilled") {
+      lookInto = lookIntoResult.value;
+    } else {
       logger.warn(
-        { err: lookIntoErr, context: "messaging.getUnreadSummary.lookInto", userId },
+        { err: lookIntoResult.reason, context: "messaging.getUnreadSummary.lookInto", userId },
         "Look Into unread count unavailable"
       );
     }
@@ -392,6 +545,23 @@ export async function createThread(req, res) {
         return res.status(400).json({ message: "Cannot create a DM with yourself" });
       }
 
+      try {
+        if (await blockModel.isBlocked(userId, Number(target.id))) {
+          return res.status(403).json({ message: "Cannot message this user", code: "blocked_user" });
+        }
+      } catch (blockError) {
+        logger.warn({ err: blockError, context: "messaging.createThread.block" }, "DM block validation failed");
+        return res.status(403).json({ message: "Unable to verify messaging permissions right now" });
+      }
+      const dmPolicy = await checkDirectMessagePolicy(Number(target.id), userId);
+      if (!dmPolicy.allowed) {
+        return res.status(403).json({
+          message: dmPolicy.reason,
+          code: "dm_policy_blocked",
+          policy: dmPolicy.policy,
+        });
+      }
+
       const thread = await messagingModel.findOrCreateDirectThread(userId, Number(target.id));
       const [enriched] = await enrichThreadsWithUsers(userId, [
         {
@@ -423,8 +593,22 @@ export async function createThread(req, res) {
           .filter((x) => Number.isFinite(x))
       )
     );
-    if (members.length < 2) {
-      return res.status(400).json({ message: "Group threads require at least two members" });
+    if (members.length < 3) {
+      return res.status(400).json({ message: "Group threads require you and at least two friends" });
+    }
+
+    let destinationPolicy;
+    try {
+      destinationPolicy = await validateFriendDestinations(
+        userId,
+        members.filter((memberId) => Number(memberId) !== Number(userId))
+      );
+    } catch (policyError) {
+      logger.warn({ err: policyError, context: "messaging.createThread.policy" }, "Group member validation failed");
+      return res.status(403).json({ message: "Unable to verify group members right now" });
+    }
+    if (!destinationPolicy.allowed) {
+      return res.status(403).json({ message: destinationPolicy.reason });
     }
 
     const thread = await messagingModel.createThreadWithParticipants({
@@ -511,6 +695,18 @@ export async function sendMessage(req, res) {
         });
       }
 
+      // Who may open a conversation with this person. Rora Main had no such
+      // control until 2026-08-26 — blocks were the only gate, which only works
+      // after an unwanted first message has arrived.
+      const dmPolicy = await checkDirectMessagePolicy(Number(target.id), userId);
+      if (!dmPolicy.allowed) {
+        return res.status(403).json({
+          message: dmPolicy.reason,
+          code: "dm_policy_blocked",
+          policy: dmPolicy.policy,
+        });
+      }
+
       const thread = await messagingModel.findOrCreateDirectThread(userId, Number(target.id));
       resolvedThreadId = thread.id;
     }
@@ -518,6 +714,24 @@ export async function sendMessage(req, res) {
     const membership = await messagingModel.getThreadForUser(userId, resolvedThreadId, { limit: 1 });
     if (!membership) {
       return res.status(403).json({ message: "You are not a participant in this thread" });
+    }
+    if (membership.thread?.kind === "dm") {
+      const counterpart = (membership.thread.participants || []).find(
+        (participant) => Number(participant.userId) !== Number(userId)
+      );
+      if (counterpart?.userId) {
+        try {
+          if (await blockModel.isBlocked(userId, Number(counterpart.userId))) {
+            return res.status(403).json({ message: "Cannot send message to this user", code: "blocked_user" });
+          }
+        } catch (blockError) {
+          logger.warn({ err: blockError, context: "messaging.sendMessage.threadBlock" }, "Existing DM block validation failed");
+          return res.status(403).json({
+            message: "Unable to verify messaging permissions right now",
+            code: "block_check_unavailable",
+          });
+        }
+      }
     }
 
     let attachments = [];
@@ -582,12 +796,205 @@ export async function sendMessage(req, res) {
         meta: message.meta || outgoingMeta,
         attachments: message.attachments || (outgoingMeta.attachments || null),
         createdAt: message.created_at || message.createdAt || null,
+        editedAt: message.edited_at || message.editedAt || null,
       },
     });
   } catch (error) {
     logger.error({ err: error, context: "messaging.sendMessage" }, "Failed to send message");
     return res.status(500).json({ message: "Failed to send message" });
   }
+}
+
+export async function forwardMessage(req, res) {
+  const userId = Number(req.user?.id);
+  const sourceThreadId = req.body.sourceThreadId;
+  const messageId = req.body.messageId;
+  if (!Number.isInteger(userId) || userId <= 0) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  try {
+    const source = await messagingModel.findMessageForParticipant({
+      userId,
+      threadId: sourceThreadId,
+      messageId,
+    });
+    if (!source) return res.status(404).json({ message: "Message not found" });
+
+    let targetThreadId = req.body.targetThreadId || null;
+    if (targetThreadId) {
+      const membership = await messagingModel.getThreadForUser(userId, targetThreadId, { limit: 1 });
+      if (!membership) return res.status(404).json({ message: "Conversation not found" });
+      if (membership.thread?.kind !== "group") {
+        return res.status(400).json({ message: "Use a friend destination for direct messages" });
+      }
+    } else {
+      const targetUserId = Number(req.body.targetUserId);
+      let policy;
+      try {
+        policy = await validateFriendDestinations(userId, [targetUserId]);
+      } catch (policyError) {
+        logger.warn({ err: policyError, context: "messaging.forwardMessage.policy" }, "Forward recipient validation failed");
+        return res.status(403).json({ message: "Unable to verify this recipient right now" });
+      }
+      if (!policy.allowed) return res.status(403).json({ message: policy.reason });
+      const targetThread = await messagingModel.findOrCreateDirectThread(userId, targetUserId);
+      targetThreadId = targetThread.id;
+    }
+
+    const sourceMeta = source.meta && typeof source.meta === "object" && !Array.isArray(source.meta)
+      ? { ...source.meta }
+      : {};
+    delete sourceMeta.replyToMessageId;
+    delete sourceMeta.replyToId;
+    delete sourceMeta.replyToName;
+    delete sourceMeta.replyToSnippet;
+    const sourceAttachments = Array.isArray(source.attachments) ? source.attachments : [];
+    const attachments = [];
+    try {
+      for (const attachment of sourceAttachments) {
+        attachments.push(await cloneMainAttachmentForForward(attachment, {
+          req,
+          sourceThreadId: source.threadId,
+          sourceUserId: source.senderId,
+          targetThreadId,
+          targetUserId: userId,
+        }));
+      }
+    } catch (cloneError) {
+      await deleteOwnedMainAttachments({ attachments }, { threadId: targetThreadId, userId });
+      throw cloneError;
+    }
+    const forwardedMeta = {
+      ...sourceMeta,
+      ...(attachments.length ? { attachments } : {}),
+      forwarded: true,
+      forwardedFrom: {
+        messageId: String(source.id),
+        threadId: String(source.threadId),
+        senderUserId: Number(source.senderId) || null,
+      },
+    };
+
+    let forwarded;
+    try {
+      forwarded = await messagingModel.addMessage({
+        threadId: targetThreadId,
+        senderUserId: userId,
+        body: String(source.body || "").trim() || "[attachment]",
+        meta: forwardedMeta,
+      });
+    } catch (writeError) {
+      await deleteOwnedMainAttachments({ attachments }, { threadId: targetThreadId, userId });
+      throw writeError;
+    }
+    await messagingModel.markThreadRead({ threadId: targetThreadId, userId });
+
+    moderateMainDm({ ...forwarded, sender_id: userId }).catch((error) => logger.error(
+      { err: error, context: "messaging.forwardMessage.moderation", messageId: forwarded.id },
+      "Moderation hook failed after forwarding message"
+    ));
+    messageSignalModel
+      .directRecipients(targetThreadId, userId)
+      .then((recipientUserIds) => messageSignalModel.signalUnread({
+        recipientUserIds,
+        source: messageSignalModel.SIGNAL_SOURCES.DIRECT,
+        threadId: targetThreadId,
+      }))
+      .catch((error) => logger.error(
+        { err: error, context: "messaging.forwardMessage.signal", threadId: targetThreadId },
+        "Forward unread signal fan-out failed"
+      ));
+
+    return res.status(201).json({
+      message: "Message forwarded",
+      threadId: targetThreadId,
+      payload: {
+        id: forwarded.id,
+        threadId: forwarded.thread_id || forwarded.threadId,
+        senderId: Number(forwarded.sender_id || forwarded.senderId),
+        body: forwarded.body || "",
+        meta: forwarded.meta || forwardedMeta,
+        attachments: forwarded.attachments || attachments,
+        createdAt: forwarded.created_at || forwarded.createdAt || null,
+      },
+    });
+  } catch (error) {
+    logger.error({ err: error, context: "messaging.forwardMessage", sourceThreadId, messageId }, "Failed to forward message");
+    return res.status(500).json({ message: "Failed to forward message" });
+  }
+}
+
+async function mutateMessage(req, res, operation) {
+  const userId = Number(req.user?.id);
+  const messageId = Number(req.params.messageId);
+  const threadId = req.body.threadId;
+  if (!Number.isFinite(userId)) return res.status(401).json({ message: "Unauthorized" });
+  if (!Number.isSafeInteger(messageId) || messageId <= 0) {
+    return res.status(400).json({ message: "Invalid messageId" });
+  }
+
+  try {
+    const membership = await messagingModel.getThreadForUser(userId, threadId, { limit: 1 });
+    if (!membership) return res.status(404).json({ message: "Message not found" });
+
+    const mutation = await messagingModel.mutateOwnedMessage({
+      messageId,
+      threadId,
+      senderUserId: userId,
+      operation,
+      body: operation === "edit" ? req.body.body : null,
+    });
+
+    if (mutation.outcome === "not_found") {
+      return res.status(404).json({ message: "Message not found" });
+    }
+    if (mutation.outcome === "not_editable") {
+      return res.status(409).json({
+        message: "Attachments, GIFs, and shared content can be deleted but not edited",
+        code: "message_not_editable",
+      });
+    }
+    if (mutation.outcome === "invalid_body") {
+      return res.status(400).json({ message: "Message body is required" });
+    }
+
+    if (operation === "delete") {
+      await deleteOwnedMainAttachments(mutation.result, { threadId, userId });
+      return res.status(200).json({
+        message: "Message unsent",
+        deleted: true,
+        messageId,
+      });
+    }
+
+    moderateMainDm({
+      ...mutation.result,
+      sender_id: userId,
+    }).catch((error) => logger.error(
+      { err: error, context: "messaging.editMessage.moderation", messageId },
+      "Moderation hook failed after message edit"
+    ));
+
+    return res.status(200).json({
+      message: "Message updated",
+      payload: mutation.result,
+    });
+  } catch (error) {
+    logger.error(
+      { err: error, context: `messaging.${operation}Message`, messageId, threadId },
+      `Failed to ${operation} message`
+    );
+    return res.status(500).json({ message: `Failed to ${operation} message` });
+  }
+}
+
+export function editMessage(req, res) {
+  return mutateMessage(req, res, "edit");
+}
+
+export function deleteMessage(req, res) {
+  return mutateMessage(req, res, "delete");
 }
 
 export async function markThreadRead(req, res) {

@@ -9,6 +9,9 @@ import {
 } from "./inboxEventRegistry.js";
 
 const PAGE_LIMIT = 50;
+// Floor, not delivery: `subscribeToInboxEvents` pushes the badge in realtime.
+// A dropped channel degrades to "up to a minute late", never to "silent".
+const BADGE_POLL_MS = 60000;
 
 function mergeUniqueById(existing = [], incoming = []) {
   const map = new Map();
@@ -74,11 +77,15 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
   const fetchInbox = useCallback(async ({
     reset = false,
     filterOverride = null,
+    silent = false,
   } = {}) => {
     const selectedFilter = filterOverride || filter;
 
-    if (reset) setLoading(true);
-    else setLoadingMore(true);
+    if (reset) {
+      if (!silent) setLoading(true);
+    } else {
+      setLoadingMore(true);
+    }
 
     try {
       const params = {
@@ -104,12 +111,19 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
       setHasMore(serverHasMore);
       setError("");
     } catch (err) {
-      if (reset) setEvents([]);
-      setError(err?.response?.data?.message || "Failed to load inbox.");
-      setHasMore(false);
+      // Background reconciliation should never replace a usable open inbox
+      // with an error/empty state after a transient network failure.
+      if (!silent) {
+        if (reset) setEvents([]);
+        setError(err?.response?.data?.message || "Failed to load inbox.");
+        setHasMore(false);
+      }
     } finally {
-      setLoading(false);
-      setLoadingMore(false);
+      if (reset) {
+        if (!silent) setLoading(false);
+      } else {
+        setLoadingMore(false);
+      }
     }
   }, [filter]);
 
@@ -291,7 +305,7 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
   // it instant; the interval guarantees it is never wrong for long.
   useEffect(() => {
     fetchUnreadCount();
-    const interval = setInterval(fetchUnreadCount, 15000);
+    const interval = setInterval(fetchUnreadCount, BADGE_POLL_MS);
     return () => clearInterval(interval);
   }, [fetchUnreadCount]);
 
@@ -327,7 +341,7 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
         // does not need the rows, just the number.
         if (openRef.current) {
           cursorRef.current = null;
-          fetchInboxRef.current?.({ reset: true });
+          fetchInboxRef.current?.({ reset: true, silent: true });
         }
       },
     });
@@ -348,7 +362,7 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
     if (!open) return;
     const interval = setInterval(() => {
       cursorRef.current = null;
-      fetchInbox({ reset: true, filterOverride: filter });
+      fetchInbox({ reset: true, filterOverride: filter, silent: true });
       fetchUnreadCount();
     }, 25000);
     return () => clearInterval(interval);

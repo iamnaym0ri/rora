@@ -119,7 +119,8 @@ function normalizeImagePosition(value) {
 async function applyCreationVisuals({ actor, verseId, files, body }) {
   const heroFile = files?.heroImage?.[0] || null;
   const backgroundFile = files?.backgroundImage?.[0] || null;
-  if (!heroFile && !backgroundFile) return { ok: true, applied: false };
+  const searchFile = files?.searchImage?.[0] || null;
+  if (!heroFile && !backgroundFile && !searchFile) return { ok: true, applied: false };
 
   const verse = await verseModel.fetchVerseById(verseId);
   if (!verse) return { ok: false, error: "The new Verse could not be prepared for its images." };
@@ -129,13 +130,21 @@ async function applyCreationVisuals({ actor, verseId, files, body }) {
       : {}),
   };
 
-  for (const [kind, file] of [["hero", heroFile], ["background", backgroundFile]]) {
+  for (const [kind, file] of [
+    ["hero", heroFile],
+    ["background", backgroundFile],
+    ["search", searchFile],
+  ]) {
     if (!file) continue;
     const created = await verseResourceService.createResource(
       { verseId, userId: actor.id },
       {
         resource_type: "image",
-        title: kind === "hero" ? "Verse hero image" : "Verse background image",
+        title: kind === "hero"
+          ? "Verse hero image"
+          : kind === "background"
+            ? "Verse background image"
+            : "Verse search image",
         visibility: "public",
         metadata: { authority: "verse_creation_visual", visualSlot: kind },
       },
@@ -148,9 +157,13 @@ async function applyCreationVisuals({ actor, verseId, files, body }) {
     if (kind === "hero") {
       showcase.heroImageUrl = publicUrl;
       showcase.heroImagePosition = normalizeImagePosition(body?.heroImagePosition);
-    } else {
+    } else if (kind === "background") {
       showcase.backgroundImageUrl = publicUrl;
       showcase.backgroundImagePosition = normalizeImagePosition(body?.backgroundImagePosition);
+    } else {
+      // This is the existing universal Verse discovery/search slot. Despite the
+      // historical name it accepts either a still image or an animated GIF.
+      showcase.browseAnimationUrl = publicUrl;
     }
   }
 
@@ -168,6 +181,7 @@ async function applyCreationVisuals({ actor, verseId, files, body }) {
     showcase: {
       heroImageUrl: showcase.heroImageUrl || null,
       backgroundImageUrl: showcase.backgroundImageUrl || null,
+      browseAnimationUrl: showcase.browseAnimationUrl || null,
       heroImagePosition: showcase.heroImagePosition || null,
       backgroundImagePosition: showcase.backgroundImagePosition || null,
     },
@@ -260,6 +274,7 @@ router.post(
   uploadVerseGeneration.fields([
     { name: "heroImage", maxCount: 1 },
     { name: "backgroundImage", maxCount: 1 },
+    { name: "searchImage", maxCount: 1 },
   ]),
   async (req, res) => {
     const actor = req.user;

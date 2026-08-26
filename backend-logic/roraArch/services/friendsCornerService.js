@@ -12,6 +12,10 @@ import { getPresenceBatch } from "../contracts/presenceContract.js";
 import { logger } from "../../shared/logger.js";
 import { getAllVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { resolveHeroFromParts } from "../../verseArch/shared/verseHeroImage.js";
+import {
+  canViewAtVisibility,
+  getEffectiveProfileVisibilityMany,
+} from "../contracts/profileVisibility.js";
 
 const RECENT_VERSE_LIMIT = 2;
 const FRIEND_QUERY_BATCH = 10;
@@ -76,6 +80,14 @@ async function loadRecentVersePosts(friendIds, metadataByKey) {
     for (const [friendId, rows] of results) byFriend.set(friendId, rows);
   }
   return byFriend;
+}
+
+async function profileVisibleFriendIds(friendIds) {
+  const visibilityByUserId = await getEffectiveProfileVisibilityMany(friendIds);
+  return friendIds.filter((friendId) => canViewAtVisibility({
+    visibility: visibilityByUserId.get(Number(friendId)),
+    isFriend: true,
+  }));
 }
 
 export const __test = Object.freeze({ FRIEND_VERSE_SELECT, shapeVersePost });
@@ -143,7 +155,8 @@ export async function getFriendsCorner(req, res) {
     // Verse profile-publication is the privacy authority. Friends may see
     // public + friends-audience publications; self-only/archive rows never enter
     // the projection.
-    const versesByFriend = await loadRecentVersePosts(friendIds, metadataByKey);
+    const visibleFriendIds = await profileVisibleFriendIds(friendIds);
+    const versesByFriend = await loadRecentVersePosts(visibleFriendIds, metadataByKey);
 
     // 6. Build friend entries
     const friends = friendIds.map((fid) => {
@@ -199,8 +212,11 @@ export async function getFriendVerses(req, res) {
     if (friendshipError) throw friendshipError;
     if (!friendship) return res.status(403).json({ error: "Not friends" });
 
-    const metadataByKey = await getAllVerseMetadata();
-    const byFriend = await loadRecentVersePosts([friendId], metadataByKey);
+    const [metadataByKey, visibleFriendIds] = await Promise.all([
+      getAllVerseMetadata(),
+      profileVisibleFriendIds([friendId]),
+    ]);
+    const byFriend = await loadRecentVersePosts(visibleFriendIds, metadataByKey);
     return res.json({ verses: byFriend.get(friendId) || [] });
   } catch (err) {
     logger.error({ err, context: "getFriendVerses" }, "Failed to fetch friend Verse posts");

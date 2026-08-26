@@ -9,7 +9,7 @@ import connectPgSimple from "connect-pg-simple";
 import cookieParser from "cookie-parser";
 import pinoHttp from "pino-http";
 import attachRoutes from "./routes.js";
-import sessionTimeout from "./middlewares/sessionTimeout.js";
+import sessionTimeout, { SESSION_IDLE_MAX_AGE_MS } from "./middlewares/sessionTimeout.js";
 import csrfDoubleSubmit, { mintCsrfToken } from "./middlewares/csrfDoubleSubmit.js";
 import emergencyMiddleware from "./moderationArch/emergencyMiddleware.js";
 import passport from "passport";
@@ -146,11 +146,21 @@ const sessionConfig = {
   secret: SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
+  // `rolling` re-issues the cookie on every response, so an active person's
+  // 30 days is measured from their LAST visit rather than their first. Without
+  // it the cookie would expire on a fixed date no matter how much they used
+  // the product, and they would be signed out mid-use.
+  rolling: true,
   cookie: {
     httpOnly: true,
     secure: allowInsecureLocalCookies ? false : true,
     sameSite: allowInsecureLocalCookies ? "lax" : "none",
-    maxAge: 1000 * 60 * 60 * 24,
+    // Was 24 hours, which with two-factor sign-in meant a fresh emailed code
+    // roughly every day. Thirty days is the ordinary shape for a consumer
+    // social product. Kept in step with SESSION_IDLE_MAX_AGE_MS in
+    // middlewares/sessionTimeout.js — the two must not disagree, or one of them
+    // silently wins and nobody knows which.
+    maxAge: SESSION_IDLE_MAX_AGE_MS,
   },
 };
 
@@ -413,6 +423,42 @@ setInterval(async () => {
     logger.error({ err, context: "impressionCleanup" }, "Impression cleanup failed");
   }
 }, IMPRESSION_CLEANUP_INTERVAL_MS);
+
+// Message unread signal cleanup — prune doorbells older than 30 days (daily).
+//
+// `message_unread_signals` is written per unread message per recipient and
+// deleted when that person reads the thread. Anyone who never reads leaves
+// rows nothing clears, so the table needs a floor.
+//
+// Safe to run unattended: a signal is NOT the source of truth. It only tells a
+// client "re-read /messages/unread-summary"; the count always comes from that
+// endpoint. A signal past the cutoff has already been acted on or superseded,
+// and the badge poll floors correctness regardless. Nothing user-visible is
+// deleted — a doorbell carries no message content.
+//
+// In-process rather than a separate Railway cron service, matching the two
+// cleanups below and above: this codebase has no cron config at all.
+const MESSAGE_SIGNAL_CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
+const MESSAGE_SIGNAL_RETENTION_DAYS = 30;
+setInterval(async () => {
+  try {
+    const { supabase } = await import("./shared/db.js");
+    const cutoff = new Date(
+      Date.now() - MESSAGE_SIGNAL_RETENTION_DAYS * 24 * 60 * 60 * 1000
+    ).toISOString();
+    const { data, error } = await supabase
+      .from("message_unread_signals")
+      .delete()
+      .lt("created_at", cutoff)
+      .select("id");
+    if (error) throw error;
+    if ((data || []).length > 0) {
+      logger.info({ deleted: data.length }, "Message unread signal cleanup completed");
+    }
+  } catch (err) {
+    logger.error({ err, context: "messageSignalCleanup" }, "Message signal cleanup failed");
+  }
+}, MESSAGE_SIGNAL_CLEANUP_INTERVAL_MS);
 
 // Tripwire table cleanup — prune diagnostic data older than 60 days (runs weekly)
 const TRIPWIRE_CLEANUP_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;

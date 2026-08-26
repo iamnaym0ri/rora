@@ -43,7 +43,7 @@ import {
 } from "lucide-react";
 
 import { hasHeroImage, verseHeroStyle } from "../../utils/verseHeroStyle.js";
-import { compactCount, verseFactRows } from "../../utils/verseCardData.js";
+import { compactCount, verseFactRows, verseTitlePresentation } from "../../utils/verseCardData.js";
 
 const ROLE_BADGE = {
   owner: { label: "Owner", Icon: Crown },
@@ -287,7 +287,7 @@ export default function VerseMembershipWidget({
     : identity.visibility === "unlisted"
       ? EyeOff
       : LockKeyhole;
-  const titleClass = identity.fontClass || "main-verse-name-font";
+  const titlePresentation = verseTitlePresentation({ payload });
 
   return (
     <article
@@ -316,7 +316,9 @@ export default function VerseMembershipWidget({
           <span className="main-vmw-kicker">
             {payload.recipeLabel}{payload.isPredefined ? " · Rora Verse" : ""}
           </span>
-          <h3 className={titleClass}>{identity.name || "Untitled Verse"}</h3>
+          <h3 className={titlePresentation.className} style={titlePresentation.style}>
+            {identity.name || "Untitled Verse"}
+          </h3>
           {identity.tagline ? <p className="main-vmw-tagline">{identity.tagline}</p> : null}
         </div>
 
@@ -326,6 +328,7 @@ export default function VerseMembershipWidget({
             {viewer.customRole || role.label}
           </span>
           {viewer.isDefault ? <span className="main-vmw-chip"><Star size={11} />Default</span> : null}
+          {viewer.isPinned ? <span className="main-vmw-chip"><Pin size={11} />Pinned</span> : null}
           {dormant ? <span className="main-vmw-dormant">Dormant</span> : null}
           {viewer.muted ? <span className="main-vmw-muted-chip">Muted</span> : null}
         </div>

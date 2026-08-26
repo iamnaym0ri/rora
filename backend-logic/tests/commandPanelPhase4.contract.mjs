@@ -391,11 +391,11 @@ check("H14 exposes partial placement while retaining the primary resource", () =
   assert.doesNotMatch(resources, /H14[\s\S]{0,500}deleteResource/);
 });
 
-check("resource removal semantics name retained bytes, links, and absent restore", () => {
+check("resource removal semantics name deleted bytes, links, and absent restore", () => {
   const resources = source("backend-logic/verseArch/resources/verseResourceService.js");
   assert.match(resources, /resourceRow: "soft_deleted"/);
-  assert.match(resources, /storedBytes: "retained"/);
-  assert.match(resources, /placementLinks: "retained"/);
+  assert.match(resources, /storedBytes: cleanupComplete \? "deleted" : "cleanup_retry_required"/);
+  assert.match(resources, /placementLinks: links\.ok \? "deleted" : "cleanup_retry_required"/);
   assert.match(resources, /restoreAvailableHere: false/);
 });
 

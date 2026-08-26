@@ -98,7 +98,11 @@ export async function createInboxEvent({
       source_domain: sourceDomain,
       group_key: groupKey,
       body_preview: bodyPreview,
-      focus_target: Object.keys(focusTarget).length > 0 ? focusTarget : null,
+      // `focusTarget = {}` above only defaults an ABSENT argument — an explicit
+      // `null` reaches here intact and `Object.keys(null)` throws. Callers do
+      // pass null (emitModerationNotice always has), so every moderation notice
+      // was dying on this line inside a fire-and-forget catch.
+      focus_target: focusTarget && Object.keys(focusTarget).length > 0 ? focusTarget : null,
     })
     .select()
     .single();

@@ -1,8 +1,16 @@
 import * as identityModel from "../models/identityModel.js";
+import * as authOnboardingModel from "../models/authOnboardingModel.js";
+import { describeProviders } from "../contracts/oauthContracts.js";
 import * as blockModel from "../models/blockModel.js";
 import * as socialModel from "../models/socialModel.js";
-import { canViewUserProfile } from "../contracts/profileVisibility.js";
+import {
+  canViewAtVisibility,
+  canViewUserProfile,
+  getEffectiveProfileVisibility,
+} from "../contracts/profileVisibility.js";
 import { buildSessionUser } from "../contracts/sessionUser.js";
+import { stampSessionDevice } from "../contracts/sessionDevice.js";
+import { isTwoFactorEnabled } from "../contracts/twoFactor.js";
 import { buildDefaults } from "../contracts/mainSettingsSchema.js";
 import { validateUsername, validateEmail, validatePassword } from "../contracts/usernamePolicy.js";
 import { buildNewAccountSettings, getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
@@ -211,6 +219,7 @@ export async function register(req, res) {
 
     req.session.user = sessionUser;
     req.session.lastActivity = Date.now();
+    stampSessionDevice(req);
 
     return res.status(201).json({
       message: "Registration successful",
@@ -240,6 +249,47 @@ export async function register(req, res) {
   }
 }
 
+/**
+ * Build and establish a session. The ONE place a signed-in session is created
+ * from a user row, so the password path and the two-factor path cannot drift
+ * apart on session rotation, device stamping, or what the session carries.
+ */
+async function establishSession(req, { userRow, profileRow }) {
+  const sessionUser = buildSessionUser({ userRow, profileRow: profileRow || {} });
+
+  // Session rotation to prevent fixation attacks.
+  await new Promise((resolve, reject) => {
+    req.session.regenerate((err) => (err ? reject(err) : resolve()));
+  });
+
+  req.session.user = sessionUser;
+  req.session.lastActivity = Date.now();
+  // Stamp a recognisable descriptor so the account-security surface can show
+  // "Chrome on Windows" rather than a session id.
+  stampSessionDevice(req);
+  await persistSession(req);
+
+  return sessionUser;
+}
+
+/**
+ * Establish a session from a user id alone. Used by the two-factor verify
+ * step, which has proved identity by code rather than by password.
+ */
+export async function establishSessionForUserId(req, userId) {
+  const userRow = await identityModel.findUserByIdentifier(String(userId));
+  if (!userRow) return null;
+
+  let profileRow = null;
+  try {
+    profileRow = await identityModel.findUserProfile(userRow.id);
+  } catch (error) {
+    if (!isMissingProfileRowError(error)) throw error;
+  }
+
+  return establishSession(req, { userRow, profileRow });
+}
+
 export async function login(req, res) {
   const identifierInput = String(req.body?.identifier || "").trim();
   const passwordInput = String(req.body?.password || "");
@@ -253,6 +303,11 @@ export async function login(req, res) {
     .trim() || "unknown";
   const loginKey = identifierInput.toLowerCase();
 
+  // Two buckets, deliberately. The per-identifier one throttles guessing at a
+  // single account; on its own it does nothing against someone sweeping a list
+  // of addresses, because every new identifier opens a fresh budget. The per-IP
+  // bucket is what actually costs an attacker something. Signup has had both
+  // for a while (`signup:` + `signup_ip:`); login was the outlier.
   const loginRL = await rateLimitKeyed({
     key: `login:${loginKey}:${ip}`,
     windowSec: 15 * 60,
@@ -260,7 +315,21 @@ export async function login(req, res) {
   });
   if (!loginRL.allowed) {
     return res.status(429).json({
-      message: "Too many login attempts. Try again later.",
+      message: "Too many attempts for this account. Try again in about 15 minutes, or reset your password.",
+      code: "rate_limited",
+    });
+  }
+
+  // Generous enough that a shared office or carrier NAT never notices, tight
+  // enough that sweeping a mailing list is not free.
+  const loginIpRL = await rateLimitKeyed({
+    key: `login_ip:${ip}`,
+    windowSec: 15 * 60,
+    limit: 40,
+  });
+  if (!loginIpRL.allowed) {
+    return res.status(429).json({
+      message: "Too many sign-in attempts from this network. Try again in about 15 minutes.",
       code: "rate_limited",
     });
   }
@@ -268,22 +337,48 @@ export async function login(req, res) {
   try {
     const foundUser = await identityModel.findUserByIdentifier(identifierInput);
     if (!foundUser) {
+      // The frontend puts this on the identifier field. Naming both likely
+      // causes — a typo, or signing up a different way — is what stops someone
+      // bouncing off this screen with no idea what to try.
       return res.status(404).json({
-        message: "This account does not exist.",
+        message: identifierInput.includes("@")
+          ? "We couldn't find an account with that email. Check the spelling, or you may have signed up with a different email or with Google or Discord."
+          : "We couldn't find an account with that username. Check the spelling, or try signing in with your email instead.",
         code: "account_not_found",
       });
     }
 
-    if (!foundUser.password) {
-      return res.status(400).json({
-        message: "This account does not have password login enabled. Use the sign-in method you registered with.",
-        code: "password_login_unavailable",
-      });
-    }
-
+    // NOTE: there is no `if (!foundUser.password)` branch any more. It used to
+    // exist and could never fire — `rora.password` is NOT NULL, and OAuth
+    // signup fills it with 32 random bytes the person never sees. So the one
+    // group who genuinely cannot use a password — everyone who signed up with
+    // Google or Discord — fell through to "Invalid credentials" for a password
+    // they never had. That is the single most confusing answer this endpoint
+    // could give, and it was the only one it gave them.
     const match = await bcrypt.compare(passwordInput, foundUser.password);
     if (!match) {
-      return res.status(401).json({ message: "Invalid credentials.", code: "invalid_credentials" });
+      const oauthProviders = await authOnboardingModel.listOAuthProviders(foundUser.id).catch(() => []);
+      const createdVia = String(foundUser.created_via || "").trim().toLowerCase();
+
+      // Only when the account was CREATED through a provider is it certain the
+      // stored hash is the random one. Someone who signed up with a password
+      // and later linked Google does have a real password, and telling them to
+      // "use Google instead" would be wrong.
+      if (oauthProviders.length > 0 && oauthProviders.includes(createdVia)) {
+        return res.status(400).json({
+          message: `This account signs in with ${describeProviders(oauthProviders)}. Use the ${describeProviders(oauthProviders)} button below — or reset your password if you'd rather sign in with one.`,
+          code: "password_login_unavailable",
+          providers: oauthProviders,
+        });
+      }
+
+      return res.status(401).json({
+        message: oauthProviders.length > 0
+          ? `Incorrect password. You can also sign in with ${describeProviders(oauthProviders)}, or reset your password.`
+          : "Incorrect password. Try again, or reset your password.",
+        code: "invalid_credentials",
+        ...(oauthProviders.length > 0 ? { providers: oauthProviders } : {}),
+      });
     }
 
     // ── Ban / suspension check ──────────────────────────────────
@@ -337,24 +432,61 @@ export async function login(req, res) {
         "Login continuing with default profile data because user profile row is missing"
       );
     }
-    const sessionUser = buildSessionUser({ userRow: foundUser, profileRow: profile || {} });
+    // ── Second factor ──
+    // A correct password is no longer a session when 2FA is on. The challenge
+    // lives in the session; no `user` is set until the code is verified.
+    const settingsRow = await settingsModel.getSettingsRow(foundUser.id);
+    if (isTwoFactorEnabled(settingsRow?.settings)) {
+      const { beginTwoFactorChallenge } = await import("./accountSecurityService.js");
+      try {
+        await beginTwoFactorChallenge(req, { userId: foundUser.id, email: foundUser.email });
+        await persistSession(req);
+      } catch (challengeError) {
+        logger.error(
+          { err: challengeError, userId: foundUser.id, context: "login.twoFactor" },
+          "Could not start the two-factor challenge",
+        );
+        return res.status(503).json({
+          message: "Could not send your sign-in code. Try again shortly.",
+          code: "two_factor_unavailable",
+        });
+      }
 
-    // Session rotation to prevent fixation attacks
-    const oldSession = req.session;
-    await new Promise((resolve, reject) => {
-      req.session.regenerate((err) => {
-        if (err) return reject(err);
-        resolve();
+      return res.status(200).json({
+        message: "Enter the code we emailed you.",
+        twoFactorRequired: true,
+        successful: false,
       });
-    });
-    req.session.user = sessionUser;
-    req.session.lastActivity = Date.now();
-    await persistSession(req);
+    }
+
+    const sessionUser = await establishSession(req, { userRow: foundUser, profileRow: profile });
+
+    // A dormant account can still sign in — that is the ONLY way to cancel a
+    // deletion. Surfacing the hold here means the client can lead with "your
+    // account is scheduled for deletion" rather than behaving normally right up
+    // until the day it vanishes.
+    let pendingDeletion = null;
+    try {
+      const { findPendingRequest } = await import("../models/accountDeletionModel.js");
+      const pending = await findPendingRequest(foundUser.id);
+      if (pending) {
+        const { daysRemaining } = await import("../contracts/accountDeletion.js");
+        pendingDeletion = {
+          purgeAfter: pending.purge_after,
+          daysRemaining: daysRemaining(pending.purge_after),
+        };
+      }
+    } catch (error) {
+      // The deletion table may not exist yet in an environment where the
+      // migration has not been applied. A login must not fail over that.
+      logger.warn({ err: error, context: "login.pendingDeletion" }, "Could not check deletion hold");
+    }
 
     return res.status(200).json({
       message: "Login Successful",
       user: sessionUser,
       successful: true,
+      ...(pendingDeletion ? { pendingDeletion } : {}),
     });
   } catch (err) {
     logger.error({ err, context: 'login' }, 'Login failed');
@@ -714,9 +846,14 @@ export async function getFullUserByIdentifier(identifier) {
   } catch (error) {
     if (!isMissingProfileRowError(error)) throw error;
   }
-  // Visibility lives in privacy_settings.profileVisibility on user_profiles —
-  // there is no top-level profile_visibility column (see migration 001).
-  const profileVisibility = String(profile?.privacy_settings?.profileVisibility || "public").toLowerCase();
+  // Visibility has two stores — the Settings page writes `rora_main_settings`,
+  // the profile row carries a legacy fallback that is empty on every live row.
+  // The resolver owns that precedence; reading the profile row alone reported
+  // "public" for a user who had chosen otherwise in Settings.
+  const profileVisibility = await getEffectiveProfileVisibility(
+    user.id,
+    profile?.privacy_settings || {},
+  );
 
   return {
     id: user.id,
@@ -837,6 +974,7 @@ export async function searchUsers(req, res) {
       const candidateId = Number(candidate.id);
       const isSelf = candidateId === viewerId;
       const isFriend = friendIds.has(candidateId);
+      const profileVisibility = candidate.profileVisibility || "public";
       const requestState = isSelf
         ? "none"
         : normalizeRequestState(
@@ -848,11 +986,11 @@ export async function searchUsers(req, res) {
         username: candidate.username || null,
         name: candidate.name || null,
         pfp: resolveProfilePicture(candidate.pfp),
-        profileVisibility: candidate.profileVisibility || "public",
+        profileVisibility,
         isPrivate: candidate.isPrivate === true,
         isFriend,
         requestState,
-        canOpenProfile: isSelf || isFriend || candidate.isPrivate !== true,
+        canOpenProfile: canViewAtVisibility({ visibility: profileVisibility, isSelf, isFriend }),
         redacted: false,
       };
     });
@@ -904,7 +1042,7 @@ export async function searchUser(req, res) {
 
   const isSelf = viewerId && Number(viewerId) === Number(fullUser.id);
   const isFriend = !!relationship?.isFriend;
-  const isPrivate = visibility === "private";
+  const isPrivate = visibility !== "public";
   const requestState = isSelf ? "none" : String(relationship?.requestState || "none");
   const payload = {
     ...fullUser,
@@ -912,7 +1050,7 @@ export async function searchUser(req, res) {
     isPrivate,
     isFriend,
     requestState,
-    canOpenProfile: !!isSelf || !!isFriend || !isPrivate || !!canOpenProfile,
+    canOpenProfile: !!isSelf || !!canOpenProfile,
     redacted: false,
   };
 

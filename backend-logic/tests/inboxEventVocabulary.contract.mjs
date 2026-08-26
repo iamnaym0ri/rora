@@ -113,8 +113,33 @@ check("Verse post engagement files under Content", () => {
   for (const type of ["verse_post_liked", "verse_post_commented", "verse_post_reply"]) {
     assert.ok(isKnownEventType(type), `${type} missing from the vocabulary`);
     assert.equal(bucketForEvent(type), "content", `${type} should file under Content`);
-    assert.equal(settingForEvent(type), "verseActivity");
+    assert.equal(settingForEvent(type), "versePostEngagement");
   }
+});
+
+check("every event's setting is a declared notification category", () => {
+  // The categories were widened from four to eight on 2026-08-26. A `setting`
+  // that is not in NOTIFICATION_CATEGORIES silently makes the event ungated,
+  // because `isNotificationEnabled` reads a key that will never be present.
+  const declared = new Set(NOTIFICATION_CATEGORIES);
+  for (const type of INBOX_EVENT_TYPE_LIST) {
+    const setting = settingForEvent(type);
+    if (setting === null) continue;
+    assert.ok(
+      declared.has(setting),
+      `${type} is gated by '${setting}', which is not a declared notification category`,
+    );
+  }
+});
+
+check("the widened categories cover the concerns that used to share a switch", () => {
+  // Before the repair a Verse owner could not separate "someone liked my post"
+  // from "someone is asking to join" — both sat under one `verseActivity`
+  // toggle — and muting friend requests also silenced Verse invites.
+  assert.notEqual(settingForEvent("verse_join_requested"), settingForEvent("verse_post_liked"));
+  assert.notEqual(settingForEvent("verse_invite_received"), settingForEvent("friend_request_received"));
+  assert.notEqual(settingForEvent("content_shared"), settingForEvent("directMessages"));
+  assert.equal(settingForEvent("verse_member_joined"), "verseMembership");
 });
 
 check("asks file under Requests, outcomes under Social", () => {
@@ -175,15 +200,36 @@ check("createInboxEvent refuses an unknown event type before the DB sees it", ()
 
 // ── 5. The SQL migration matches the vocabulary exactly ─────────────
 
-check("the migration's CHECK lists exactly the vocabulary", () => {
-  const sql = read("backend-logic/scripts/sql/2026-08-25_inbox_self_verse_realignment.sql");
-  const block = sql.slice(
-    sql.indexOf("add constraint inbox_events_valid_event_type"),
-    sql.indexOf("inbox_events_valid_bucket")
-  );
+check("the LATEST migration's CHECK lists exactly the vocabulary", () => {
+  // `inbox_events.event_type` is CHECK-constrained, and adding a type to the
+  // vocabulary without adding it there makes every insert fail with 23514 into
+  // a fire-and-forget catch — which is exactly how three event types were
+  // silently dead before the 2026-08-25 realignment.
+  //
+  // Reads the NEWEST migration that redefines the constraint rather than a
+  // fixed filename: each new one supersedes the last, and pinning the old file
+  // would make this check pass while the live constraint said something else.
+  const sqlDir = path.join(repoRoot, "backend-logic/scripts/sql");
+  const defining = fs.readdirSync(sqlDir)
+    .filter((name) => name.endsWith(".sql"))
+    .filter((name) => /add constraint inbox_events_valid_event_type/i
+      .test(fs.readFileSync(path.join(sqlDir, name), "utf8")))
+    .sort();
+
+  assert.ok(defining.length > 0, "no migration defines inbox_events_valid_event_type");
+  const latest = defining[defining.length - 1];
+  const sql = fs.readFileSync(path.join(sqlDir, latest), "utf8");
+
+  const start = sql.toLowerCase().indexOf("add constraint inbox_events_valid_event_type");
+  const block = sql.slice(start, sql.indexOf("]));", start));
   const inSql = [...block.matchAll(/'([a-z_]+)'/g)].map((m) => m[1])
-    .filter((value) => value !== "inbox_events_valid_event_type");
-  assert.deepEqual([...inSql].sort(), [...INBOX_EVENT_TYPE_LIST].sort());
+    .filter((value) => value !== "inbox_events_valid_event_type" && value !== "text");
+
+  assert.deepEqual(
+    [...new Set(inSql)].sort(),
+    [...INBOX_EVENT_TYPE_LIST].sort(),
+    `${latest} and the vocabulary disagree`,
+  );
 });
 
 check("the migration drops BOTH historical event_type constraints", () => {

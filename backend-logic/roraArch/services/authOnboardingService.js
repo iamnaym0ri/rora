@@ -15,6 +15,7 @@ import * as authModel from "../models/authOnboardingModel.js";
 import * as identityModel from "../models/identityModel.js";
 import * as settingsModel from "../models/settingsModel.js";
 import { buildSessionUser } from "../contracts/sessionUser.js";
+import { stampSessionDevice } from "../contracts/sessionDevice.js";
 import { reserveBackerClaim, finalizeReservation, releaseReservation } from "../contracts/backerClaimCode.js";
 import {
   isWaitlistOnly,
@@ -27,6 +28,8 @@ import {
 import { validateUsername, validateEmail, validatePassword } from "../contracts/usernamePolicy.js";
 import { buildNewAccountSettings, getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
 import { appendQueryParams, resolveFrontendRedirectTarget } from "../contracts/oauthRedirects.js";
+import { linkDiscordConnector, refreshDiscordConnectorOnSignIn, unlinkConnector } from "../contracts/connectorContract.js";
+import { describeProviders, isValidProvider } from "../contracts/oauthContracts.js";
 import { ensureStarterVerseMemberships } from "./starterVerseService.js";
 import { persistLegalAcceptanceForUser } from "./legalConsentService.js";
 import { sendVerificationEmail } from "./emailSender.js";
@@ -46,9 +49,20 @@ function hashCode(code) {
   return crypto.createHash("sha256").update(code).digest("hex");
 }
 
+/**
+ * The three things an OAuth round trip can mean.
+ *
+ * `connect` was added when we found that the dedicated
+ * /auth/connect/:provider/callback routes could never fire: passport-oauth2
+ * resolves `options.callbackURL || this._callbackURL`, and the connect routes
+ * passed no override, so every provider redirect came back to the LOGIN
+ * callback. Rather than register a second redirect URI in both provider
+ * consoles, the intent now rides in the session and the one callback fans out.
+ * See handleOAuthCallback.
+ */
 function normalizeOAuthIntent(value) {
   const clean = String(value || "").trim().toLowerCase();
-  if (clean === "login" || clean === "signup") return clean;
+  if (clean === "login" || clean === "signup" || clean === "connect") return clean;
   return "";
 }
 
@@ -80,7 +94,17 @@ function normalizeNextPath(value) {
 }
 
 function consumeOAuthIntent(req, provider) {
-  const queryIntent = normalizeOAuthIntent(req?.query?.intent);
+  // `connect` is deliberately NOT honoured from the query string. It may only
+  // arrive from the session snapshot the connect start route wrote.
+  //
+  // Otherwise an attacker could hand a signed-in victim a link to
+  // /auth/google/callback?intent=connect&code=<the attacker's own code>. The
+  // callback would exchange the attacker's code, and because the user id comes
+  // from the victim's session, it would attach the ATTACKER's Google account to
+  // the VICTIM's account — after which "Continue with Google" signs the
+  // attacker straight in as the victim.
+  const rawQueryIntent = normalizeOAuthIntent(req?.query?.intent);
+  const queryIntent = rawQueryIntent === "connect" ? "" : rawQueryIntent;
   const queryTrace = String(req?.query?.trace || "").trim();
   const queryDebug = normalizeFlag(req?.query?.oauth_debug, false);
   const queryNext = normalizeNextPath(req?.query?.next);
@@ -192,6 +216,15 @@ function setOAuthTripwireSnapshot(req, payload = {}) {
 }
 
 /**
+ * Where a connect round trip lands. Account linking starts on the settings
+ * screen, so it has to end there too — sending someone to /app after they
+ * pressed "Connect" reads as a failure even when the link succeeded.
+ */
+function resolveConnectReturnTarget() {
+  return resolveFrontendRedirectTarget(process.env.OAUTH_CONNECT_RETURN_URL, "/settings");
+}
+
+/**
  * Shared logic for creating a user + bootstrapping profile/settings + setting session.
  */
 async function createUserAndSetSession(req, {
@@ -285,6 +318,7 @@ async function createUserAndSetSession(req, {
   });
   req.session.user = sessionUser;
   req.session.lastActivity = Date.now();
+  stampSessionDevice(req);
   await persistSession(req);
 
   return sessionUser;
@@ -373,9 +407,16 @@ export async function signupStart(req, res) {
   // Check if email already exists
   const existing = await identityModel.findUserByEmail(normalizedEmail);
   if (existing) {
+    // Say HOW to get in, not just that they can't proceed. Someone who signed
+    // up with Google months ago and has forgotten will otherwise read
+    // "an account already exists" as a dead end and give up.
+    const existingProviders = await authModel.listOAuthProviders(existing.id).catch(() => []);
     return res.status(409).json({
-      message: "An account already exists with this email. Please log in.",
+      message: existingProviders.length > 0
+        ? `An account already exists with this email. Sign in with ${describeProviders(existingProviders)}.`
+        : "An account already exists with this email. Sign in with your password, or reset it if you've forgotten.",
       code: "email_taken",
+      ...(existingProviders.length > 0 ? { providers: existingProviders } : {}),
     });
   }
 
@@ -731,8 +772,16 @@ export async function handleOAuthCallback(req, res, profile) {
       provider,
       intent: intent || "none",
       emailPresent: Boolean(email),
+      sessionUserPresent: Boolean(req.session?.user?.id),
       debugRequested: oauthContext.debugRequested === true,
     }, "Processing OAuth callback");
+
+    // 0. Account linking. The connect flow shares this callback (see
+    // normalizeOAuthIntent) and is a different operation from signing in, so it
+    // forks before any of the login branches can regenerate the session.
+    if (intent === "connect") {
+      return await handleConnectCallback(req, res, profile, oauthContext);
+    }
 
     // 1. Check if OAuth identity already exists -> login
     const existingIdentity = await authModel.findOAuthIdentity(provider, providerUserId);
@@ -750,7 +799,34 @@ export async function handleOAuthCallback(req, res, profile) {
         });
         req.session.user = sessionUser;
         req.session.lastActivity = Date.now();
+        stampSessionDevice(req);
         await authModel.updateLastLogin(userRow.id);
+
+        // Opportunistic connector refresh. Signing in with Discord hands us a
+        // fresh profile for free, so an already-linked connector picks up a new
+        // avatar or display name without any background worker, stored tokens,
+        // or refresh-token rotation to get wrong.
+        //
+        // Strictly best-effort and strictly non-creating — see
+        // refreshDiscordConnectorOnSignIn for why both of those matter. A
+        // failure here must never cost someone their sign-in.
+        if (profile.connectorSnapshot) {
+          try {
+            const outcome = await refreshDiscordConnectorOnSignIn(userRow.id, profile.connectorSnapshot);
+            if (outcome === "updated") {
+              logger.info(
+                { userId: userRow.id, provider, trace, context: "authOnboarding.connectorResync" },
+                "Refreshed Discord connector from sign-in",
+              );
+            }
+          } catch (resyncErr) {
+            logger.error(
+              { err: resyncErr, userId: userRow.id, provider, trace, context: "authOnboarding.connectorResync" },
+              "Connector re-sync failed; sign-in continues",
+            );
+          }
+        }
+
         setOAuthTripwireSnapshot(req, {
           trace,
           provider,
@@ -796,6 +872,28 @@ export async function handleOAuthCallback(req, res, profile) {
         provider,
         ...makeOAuthDebugParams(oauthContext, "login_intent_not_linked"),
       }), "login_intent_not_linked");
+    }
+
+    // 2b. Someone who is ALREADY signed in has reached the signup branch —
+    // usually a stale tab, or a "Continue with X" press from a second window.
+    // Minting a pending signup here would offer them a second account, which is
+    // never what they meant. Send them back to settings, where linking is a
+    // deliberate action, and say so.
+    const signedInUserId = Number(req.session?.user?.id) || 0;
+    if (signedInUserId > 0) {
+      setOAuthTripwireSnapshot(req, {
+        trace,
+        provider,
+        intent,
+        bucket: "already_signed_in_no_signup",
+        matchedBy: "session",
+        userId: signedInUserId,
+      });
+      return redirectWithSession(req, res, appendQueryParams(resolveConnectReturnTarget(), {
+        error: "oauth_already_signed_in",
+        provider,
+        ...makeOAuthDebugParams(oauthContext, "already_signed_in_no_signup"),
+      }), "already_signed_in_no_signup");
     }
 
     // 3. New user -> create pending signup, redirect to username setup.
@@ -1041,71 +1139,248 @@ export async function oauthCompleteProfile(req, res) {
 // ═════════════════════════════════════════════════════════════════════
 
 /**
- * Process account linking after OAuth callback for a logged-in user.
+ * Process account linking after an OAuth callback for a logged-in user.
+ *
+ * Reached from handleOAuthCallback when the stashed intent is `connect`.
+ *
+ * EVERY exit here is a redirect, never JSON. The browser is mid-navigation on
+ * a provider redirect — a 409 body would render as raw JSON on a blank page
+ * with no way back, which is exactly the kind of dead end that costs trust on
+ * an auth surface. Each outcome carries a distinct code the settings screen
+ * turns into a sentence; see AUTH_CONNECT_ERROR_COPY in SettingsPage.jsx.
  */
-export async function handleConnectCallback(req, res, profile) {
-  const userId = req.session?.user?.id;
-  if (!userId) {
-    const loginUrl = resolveFrontendRedirectTarget(
-      process.env.OAUTH_REDIRECT_ERROR_URL,
-      "/login"
+export async function handleConnectCallback(req, res, profile, oauthContext = {}) {
+  const { provider, providerUserId, email } = profile;
+  const trace = String(oauthContext.trace || req.query?.trace || "").trim() || "missing";
+  const returnUrl = resolveConnectReturnTarget();
+  const debugParams = makeOAuthDebugParams(oauthContext, "connect");
+
+  const finish = (params, bucket) => {
+    setOAuthTripwireSnapshot(req, {
+      trace,
+      provider,
+      intent: "connect",
+      bucket,
+      userId: Number(req.session?.user?.id) || null,
+    });
+    return redirectWithSession(
+      req,
+      res,
+      appendQueryParams(returnUrl, { provider, ...params, ...debugParams }),
+      bucket,
     );
-    return res.redirect(appendQueryParams(loginUrl, { error: "not_authenticated" }));
+  };
+
+  // The session has to survive the provider round trip for a link to mean
+  // anything — the identity is being attached to whoever is signed in. If the
+  // cookie did not come back, say that plainly instead of linking to nobody.
+  const userId = Number(req.session?.user?.id) || 0;
+  if (!userId) {
+    const loginUrl = resolveFrontendRedirectTarget(process.env.OAUTH_REDIRECT_ERROR_URL, "/login");
+    setOAuthTripwireSnapshot(req, { trace, provider, intent: "connect", bucket: "connect_session_lost" });
+    return redirectWithSession(req, res, appendQueryParams(loginUrl, {
+      error: "connect_session_lost",
+      provider,
+      ...debugParams,
+    }), "connect_session_lost");
   }
 
-  const { provider, providerUserId, email } = profile;
-  const trace = String(req.session?.oauthIntent?.trace || req.query?.trace || "").trim() || "missing";
-
   try {
-    // Check if this provider identity is already linked to another user
     const existing = await authModel.findOAuthIdentity(provider, providerUserId);
-    if (existing && existing.user_id !== userId) {
-      return res.status(409).json({
-        message: "This provider account is already linked to another user.",
-        code: "provider_already_linked",
-      });
+
+    // Already linked to THIS account — pressing Connect twice is not an error,
+    // so report the true state rather than a failure.
+    if (existing && Number(existing.user_id) === userId) {
+      return await finish({ connected: provider, already: "1" }, "connect_already_mine");
     }
 
-    if (existing && existing.user_id === userId) {
-      return res.status(200).json({ message: "Provider already connected." });
+    // Linked to someone else. Never silently steal it, and never imply the
+    // person did something wrong — tell them what has to happen instead.
+    if (existing) {
+      return await finish({ error: "connect_taken_by_other_account" }, "connect_taken_by_other_account");
     }
 
-    // Check if user already has a different identity for this provider
+    // This account already has a different provider account of the same kind.
+    // The DB would reject it anyway (UNIQUE (user_id, provider)); catching it
+    // here is what turns a 500 into a sentence.
     const userExisting = await authModel.findOAuthIdentityByUserId(userId, provider);
     if (userExisting) {
+      return await finish({ error: "connect_other_account_of_same_provider" }, "connect_other_account_of_same_provider");
+    }
+
+    await authModel.createOAuthIdentity({ userId, provider, providerUserId, email });
+
+    // Populate the profile connector card from the same round trip.
+    //
+    // Deliberately non-fatal: the link itself has already succeeded and is
+    // durable. If the connector write fails, the person can sign in with
+    // Discord — which is what they asked for — and the card fills in on the
+    // next link. Failing the whole flow here would undo a successful link over
+    // a display concern.
+    if (profile.connectorSnapshot) {
+      try {
+        await linkDiscordConnector(userId, profile.connectorSnapshot);
+      } catch (connectorErr) {
+        logger.error(
+          { err: connectorErr, userId, provider, trace, context: "authOnboarding.connect.connector" },
+          "Provider linked, but the profile connector row could not be written",
+        );
+      }
+    }
+
+    return await finish({ connected: provider }, "connect_success");
+  } catch (err) {
+    // A race between the two lookups above and the insert lands here as a
+    // unique violation. It is not an internal failure — it is one of the two
+    // conflicts we already have copy for, so resolve which and say it.
+    const code = String(err?.code || "");
+    const message = String(err?.message || "").toLowerCase();
+    if (code === "23505" || message.includes("duplicate") || message.includes("unique")) {
+      logger.warn(
+        { err, context: `authOnboarding.connect.${provider}`, trace, userId },
+        "Provider link lost a race; resolving the conflict for the user",
+      );
+      try {
+        const raced = await authModel.findOAuthIdentity(provider, providerUserId);
+        if (raced && Number(raced.user_id) === userId) {
+          return await finish({ connected: provider, already: "1" }, "connect_already_mine");
+        }
+        if (raced) {
+          return await finish({ error: "connect_taken_by_other_account" }, "connect_taken_by_other_account");
+        }
+      } catch { /* fall through to the generic failure below */ }
+      return await finish({ error: "connect_other_account_of_same_provider" }, "connect_other_account_of_same_provider");
+    }
+
+    logger.error({ err, context: `authOnboarding.connect.${provider}`, trace, userId }, "Provider link failed");
+    return await finish({ error: "connect_failed" }, "connect_error");
+  }
+}
+
+// ═════════════════════════════════════════════════════════════════════
+// Test surface
+// ═════════════════════════════════════════════════════════════════════
+
+/**
+ * Internals the OAuth contract test needs to assert on directly.
+ *
+ * Exported as one namespaced object rather than as loose named exports so the
+ * module's real API stays the handful of route handlers above — these are not
+ * for production callers.
+ */
+export const __oauthTestables = {
+  normalizeOAuthIntent,
+  consumeOAuthIntent,
+  resolveConnectReturnTarget,
+};
+
+// ═════════════════════════════════════════════════════════════════════
+// 2.4  Disconnect a provider
+// ═════════════════════════════════════════════════════════════════════
+
+/**
+ * POST /rora/main/auth/connect/:provider/disconnect
+ * Body: { password }
+ *
+ * Until this existed there was NO way to unlink a provider — no route, no model
+ * call, no UI. A mistaken link was permanent, and because
+ * `UNIQUE (provider, provider_user_id)` is enforced, that provider account
+ * could never be attached to the right Rora account either. Two accounts
+ * broken, no self-service repair.
+ *
+ * The password check is the lockout guard, and it is load-bearing rather than
+ * ceremonial. `rora.password` is NOT NULL and OAuth signup fills it with 32
+ * random bytes the person never sees, so "does this account have a password?"
+ * is true for everyone and proves nothing. Requiring them to TYPE it proves
+ * they have a working second way in. Someone who signed up with Discord simply
+ * cannot pass this — which is correct: they must set a password via
+ * forgot-password first, and then they are safe to unlink.
+ */
+export async function disconnectProvider(req, res) {
+  const userId = Number(req.session?.user?.id) || 0;
+  const provider = String(req.params?.provider || "").trim().toLowerCase();
+  const password = String(req.body?.password || "");
+
+  if (!userId) {
+    return res.status(401).json({ message: "Please sign in first.", code: "not_authenticated" });
+  }
+  if (!isValidProvider(provider)) {
+    return res.status(400).json({ message: "Unknown provider.", code: "invalid_provider" });
+  }
+  if (!password) {
+    return res.status(400).json({
+      message: "Enter your password to disconnect an account.",
+      code: "password_required",
+    });
+  }
+
+  const rl = await rateLimitKeyed({ key: `disconnect:${userId}`, windowSec: 15 * 60, limit: 10 });
+  if (!rl.allowed) {
+    return res.status(429).json({
+      message: "Too many attempts. Try again in about 15 minutes.",
+      code: "rate_limited",
+    });
+  }
+
+  try {
+    const user = await identityModel.findUserById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "Account not found.", code: "account_not_found" });
+    }
+
+    const linked = await authModel.listOAuthProviders(userId);
+    if (!linked.includes(provider)) {
       return res.status(409).json({
-        message: `You already have a ${provider} account linked.`,
-        code: "provider_already_connected",
+        message: `${describeProviders([provider])} isn't connected to this account.`,
+        code: "provider_not_connected",
       });
     }
 
-    await authModel.createOAuthIdentity({
-      userId,
-      provider,
-      providerUserId,
-      email,
-    });
+    const passwordOk = await bcrypt.compare(password, user.password);
+    if (!passwordOk) {
+      // The message has to carry the way out, because for anyone who signed up
+      // through a provider this is not a typo — they have never had a password,
+      // and no amount of retrying will produce one.
+      const createdVia = String(user.created_via || "").trim().toLowerCase();
+      const neverHadPassword = linked.includes(createdVia);
+      return res.status(401).json({
+        message: neverHadPassword
+          ? `You signed up with ${describeProviders([createdVia])}, so you don't have a password yet. Set one with "Forgot password" first — that way you'll still have a way to sign in after disconnecting.`
+          : "That password is incorrect. Try again, or reset your password.",
+        code: neverHadPassword ? "password_never_set" : "invalid_password",
+      });
+    }
 
-    const successUrl = resolveFrontendRedirectTarget(
-      process.env.OAUTH_REDIRECT_SUCCESS_URL,
-      "/app"
-    );
-    setOAuthTripwireSnapshot(req, {
-      trace,
+    const removed = await authModel.deleteOAuthIdentity(userId, provider);
+    if (removed === 0) {
+      return res.status(409).json({
+        message: `${describeProviders([provider])} isn't connected to this account.`,
+        code: "provider_not_connected",
+      });
+    }
+
+    // The profile connector is derived from the link, so it goes too. Leaving a
+    // Discord card on a profile whose Discord has just been unlinked would be
+    // showing something that is no longer true.
+    let connectorRemoved = false;
+    try {
+      await unlinkConnector(userId, "social", provider);
+      connectorRemoved = true;
+    } catch (connectorErr) {
+      logger.error(
+        { err: connectorErr, userId, provider, context: "authOnboarding.disconnect.connector" },
+        "Provider unlinked, but its profile connector could not be revoked",
+      );
+    }
+
+    logger.info({ userId, provider, connectorRemoved, context: "authOnboarding.disconnect" }, "Provider disconnected");
+    return res.status(200).json({
+      message: `${describeProviders([provider])} disconnected. You can reconnect it any time.`,
       provider,
-      bucket: "connect_success",
-      userId,
+      remainingProviders: linked.filter((p) => p !== provider),
     });
-    return res.redirect(appendQueryParams(successUrl, { connected: provider }));
   } catch (err) {
-    setOAuthTripwireSnapshot(req, {
-      trace,
-      provider,
-      bucket: "connect_error",
-      userId,
-      error: String(err?.message || "unknown_error"),
-    });
-    logger.error({ err, context: `authOnboarding.connect.${provider}`, trace }, "Provider link failed");
-    return res.status(500).json({ message: "Failed to link provider." });
+    logger.error({ err, userId, provider, context: "authOnboarding.disconnect" }, "Disconnect failed");
+    return res.status(500).json({ message: "Couldn't disconnect that account. Try again.", code: "disconnect_failed" });
   }
 }

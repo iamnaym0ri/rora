@@ -67,6 +67,7 @@ export default function SwitchboardLayoutRoot({
   network = null,
   composerState = null,
   attachmentAccess = null,
+  messageActions = null,
   inviteControl = null,
   createControl = null,
   ownerSetupControl = null,
@@ -170,6 +171,7 @@ export default function SwitchboardLayoutRoot({
                 identity={identity}
                 composerState={composerState}
                 attachmentAccess={attachmentAccess}
+                messageActions={messageActions}
                 domain={domain}
                 ownerSetupControl={ownerSetupControl}
                 quietStart={quietStart}

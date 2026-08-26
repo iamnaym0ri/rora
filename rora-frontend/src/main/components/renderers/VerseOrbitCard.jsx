@@ -26,7 +26,12 @@ import { Pin, Star, Radio } from "lucide-react";
 
 import { UsernameWithBadge } from "../../../components/BackerBadge.jsx";
 import { verseHeroStyle } from "../../utils/verseHeroStyle.js";
-import { verseCardIdentity, verseCardStats, verseNameOf } from "../../utils/verseCardData.js";
+import {
+  verseCardIdentity,
+  verseCardStats,
+  verseNameOf,
+  verseTitlePresentation,
+} from "../../utils/verseCardData.js";
 
 export default function VerseOrbitCard({
   slot,
@@ -47,6 +52,7 @@ export default function VerseOrbitCard({
   }
 
   const verseName = verseNameOf(slot, payload);
+  const titlePresentation = verseTitlePresentation({ slot, payload });
   const identity = verseCardIdentity({ slot, payload, user, inheritedAvatar });
   const stats = verseCardStats(payload);
   const dormant = slot?.state === "deactivated" || payload?.viewer?.standing === "dormant";
@@ -69,7 +75,12 @@ export default function VerseOrbitCard({
       <span className="main-orbit-card-veil" aria-hidden="true" />
 
       <span className="main-orbit-card-head">
-        <span className="main-orbit-card-name main-verse-name-font">{verseName}</span>
+        <span
+          className={`main-orbit-card-name ${titlePresentation.className}`}
+          style={titlePresentation.style}
+        >
+          {verseName}
+        </span>
         <span className="main-orbit-card-flags" aria-hidden="true">
           {slot?.isDefault ? <Star size={12} /> : null}
           {slot?.isPinned ? <Pin size={12} /> : null}

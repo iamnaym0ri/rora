@@ -98,6 +98,33 @@ export async function upsertSubjectState({
     .single();
 
   if (error) throw error;
+
+  // Tell the owner their content was actioned.
+  //
+  // Only the privilege PORTAL notified anyone before this — the automated path
+  // that runs on posts, comments, DMs and Verse content told nobody at all, so
+  // content could be hidden and its author never learn why. 118 actions had
+  // been taken platform-wide with zero notices delivered.
+  //
+  // Fire-and-forget: this is the moderation write path, and a notice that
+  // cannot be delivered must never fail the action itself. `visible` is skipped
+  // — a clean evaluation is not news — and the idempotency key includes the
+  // state so a re-evaluation landing on the SAME verdict does not notify twice.
+  if (ownerUserId && visibilityState && visibilityState !== VISIBILITY_STATES.VISIBLE) {
+    import("../../roraArch/services/inboxService.js")
+      .then(({ emitModerationNotice }) => emitModerationNotice({
+        userId: ownerUserId,
+        subjectType,
+        subjectId,
+        notificationType: visibilityState,
+        idempotencyKey: `mod_notice_${subjectType}_${subjectId}_${visibilityState}`,
+      }))
+      .catch((err) => logger.warn(
+        { err, subjectType, subjectId, context: "moderation.notice" },
+        "Moderation applied but the owner could not be notified",
+      ));
+  }
+
   return data;
 }
 

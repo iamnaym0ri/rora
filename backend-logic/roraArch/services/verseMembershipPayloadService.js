@@ -103,8 +103,24 @@ async function countFounderTotals(slug) {
   return entry;
 }
 
-/** Per-instance mute lives on the membership row's own metadata. */
-export function readMuted(membership) {
+function readSubaccountMute(subaccount) {
+  const accSettings = subaccount?.acc_settings;
+  if (!accSettings || typeof accSettings !== "object" || Array.isArray(accSettings)) return null;
+  const verseSettings = accSettings.verse_settings;
+  if (!verseSettings || typeof verseSettings !== "object" || Array.isArray(verseSettings)) return null;
+  const notifications = verseSettings.notifications;
+  if (!notifications || typeof notifications !== "object" || Array.isArray(notifications)) return null;
+  return typeof notifications.muted === "boolean" ? notifications.muted : null;
+}
+
+/**
+ * Per-instance mute uses the same subaccount notification setting enforced by
+ * the inbox gate. Membership metadata is read only as a rolling-deploy/legacy
+ * fallback for toggles written before Overview shared the canonical setting.
+ */
+export function readMuted(membership, subaccount = null) {
+  const canonical = readSubaccountMute(subaccount);
+  if (canonical != null) return canonical;
   const meta = membership?.metadata;
   if (!meta || typeof meta !== "object" || Array.isArray(meta)) return false;
   return meta.muted === true;
@@ -154,6 +170,20 @@ function defaultSurfaceOf(verse) {
   return verse?.defaultSurface
     ?? verse?.compiled_payload?.manifest?.runtime?.defaultSurface
     ?? null;
+}
+
+function nativeFontFamilyOf(verse) {
+  const candidates = [
+    verse?.designFontDisplay,
+    verse?.themeFontDisplay,
+    verse?.compiled_payload?.manifest?.runtime?.designTokens?.fontDisplay,
+    verse?.compiled_payload?.manifest?.runtime?.themeTokens?.fontDisplay,
+  ];
+  for (const candidate of candidates) {
+    const fontFamily = String(candidate || "").trim();
+    if (fontFamily) return fontFamily;
+  }
+  return null;
 }
 
 function countMap(rows, key, { since = null, sinceKey = "" } = {}) {
@@ -536,6 +566,10 @@ export function buildMembershipPayload({
       heroPalette: resolvePaletteFromParts({ builderConfig: verse.builder_config, heroUi }),
       accentColor: hero.accentColor,
       fontClass: verseMeta?.fontClass || null,
+      // Compiled per-instance identity, not template metadata. Self-verses all
+      // share `aesthetic_club`, so a template lookup cannot distinguish a
+      // Reader title from a Channel Hub title.
+      nativeFontFamily: nativeFontFamilyOf(verse),
       defaultSurface: defaultSurfaceOf(verse),
       visibility: visibility || null,
     },
@@ -547,7 +581,7 @@ export function buildMembershipPayload({
       // removes chat READ.
       customRole,
       standing,
-      muted: readMuted(membership),
+      muted: readMuted(membership, subaccount),
       joinedAt: membership?.joined_at || null,
       isDefault: subaccount?.is_default === true,
       isPinned: subaccount?.is_pinned === true,
@@ -622,7 +656,7 @@ export function buildMembershipPayload({
       isPredefined,
       isDefault: subaccount?.is_default === true,
       isPinned: subaccount?.is_pinned === true,
-      muted: readMuted(membership),
+      muted: readMuted(membership, subaccount),
     }),
   };
 }
@@ -634,6 +668,8 @@ const VERSE_PROJECTION = `
   compiledName:compiled_payload->>name,
   recipeKey:compiled_payload->manifest->recipe->>key,
   defaultSurface:compiled_payload->manifest->runtime->>defaultSurface,
+  designFontDisplay:compiled_payload->manifest->runtime->designTokens->>fontDisplay,
+  themeFontDisplay:compiled_payload->manifest->runtime->themeTokens->>fontDisplay,
   heroUi:compiled_payload->routes->feed->features->0->props->ui
 `;
 
@@ -701,8 +737,8 @@ async function loadSubaccountVersesWithoutMembership(subaccountRows, coveredVers
 export async function buildMembershipPayloads(userId) {
   // PROJECTED, not `compiled_payload`. Selecting the whole column pulled 970KB
   // for a 37-membership user against 44KB for the fields actually read — 22x
-  // the bytes, every 30 seconds, for four values. The four jsonb paths below
-  // are exactly what `buildMembershipPayload` consumes.
+  // the bytes, every 30 seconds, for a small scalar projection. The jsonb
+  // paths below are exactly what `buildMembershipPayload` consumes.
   const [{ data: memberships, error }, subaccountRows] = await Promise.all([
     supabase
       .from("verse_memberships")
@@ -819,22 +855,21 @@ export async function buildMembershipPayloads(userId) {
 /**
  * Mute or unmute a Verse for one member.
  *
- * The flag lives on `verse_memberships.metadata`, which is the row that already
- * says "this person, this Verse". The obvious-looking alternative,
- * `verse_user_settings`, is keyed on `verse_type` — a TEMPLATE — so muting one
- * Channel Hub would mute every Channel Hub the user belongs to. Measured live:
- * one account holds 12 Verses on a single template.
+ * The flag lives on the Verse-scoped subaccount notification settings already
+ * enforced by `isVerseNotificationEnabled`. `verse_user_settings` is keyed on
+ * `verse_type` — a TEMPLATE — so muting one Channel Hub there would mute every
+ * Channel Hub the user belongs to. Measured live: one account holds 12 Verses
+ * on a single template.
  *
- * Read-modify-write on a jsonb column races a concurrent writer. The scope here
- * is one user's own membership row and the only writer is that user, so the
- * race needs two of their own devices to collide on the same Verse in the same
- * instant; the cost if it happens is a lost mute toggle, which they can see and
- * redo. A CAS loop would be the answer if anything else wrote this key.
+ * Read-modify-write on `acc_settings` can race another settings save. The scope
+ * is one user's own exact Verse identity and this endpoint is rate-limited; the
+ * nested documents are preserved. A database json-path setter is the next step
+ * if concurrent Verse-settings editing becomes common.
  */
 export async function setVerseMuted({ userId, verseId, muted }) {
   const { data: existing, error: readError } = await supabase
     .from("verse_memberships")
-    .select("id, metadata")
+    .select("id, subaccount_id")
     .eq("user_id", userId)
     .eq("verse_id", verseId)
     .eq("status", "active")
@@ -847,15 +882,52 @@ export async function setVerseMuted({ userId, verseId, muted }) {
     throw error;
   }
 
-  const current = existing.metadata && typeof existing.metadata === "object" && !Array.isArray(existing.metadata)
-    ? existing.metadata
+  const subaccountId = Number(existing.subaccount_id);
+  if (!Number.isInteger(subaccountId) || subaccountId <= 0) {
+    const error = new Error("This Verse membership has no editable subaccount settings.");
+    error.status = 409;
+    error.code = "subaccount_missing";
+    throw error;
+  }
+
+  const { data: subaccount, error: subaccountError } = await supabase
+    .from("verse_sub_accounts")
+    .select("id, acc_settings")
+    .eq("id", subaccountId)
+    .eq("user_id", userId)
+    .eq("verse_id", verseId)
+    .maybeSingle();
+  if (subaccountError) throw subaccountError;
+  if (!subaccount) {
+    const error = new Error("This Verse subaccount could not be found.");
+    error.status = 409;
+    error.code = "subaccount_missing";
+    throw error;
+  }
+
+  const current = subaccount.acc_settings && typeof subaccount.acc_settings === "object" && !Array.isArray(subaccount.acc_settings)
+    ? subaccount.acc_settings
     : {};
-  const next = { ...current, muted: muted === true };
+  const verseSettings = current.verse_settings && typeof current.verse_settings === "object" && !Array.isArray(current.verse_settings)
+    ? current.verse_settings
+    : {};
+  const notifications = verseSettings.notifications && typeof verseSettings.notifications === "object" && !Array.isArray(verseSettings.notifications)
+    ? verseSettings.notifications
+    : {};
+  const next = {
+    ...current,
+    verse_settings: {
+      ...verseSettings,
+      notifications: { ...notifications, muted: muted === true },
+    },
+  };
 
   const { error: writeError } = await supabase
-    .from("verse_memberships")
-    .update({ metadata: next })
-    .eq("id", existing.id);
+    .from("verse_sub_accounts")
+    .update({ acc_settings: next })
+    .eq("id", subaccountId)
+    .eq("user_id", userId)
+    .eq("verse_id", verseId);
   if (writeError) throw writeError;
 
   return { verseId: Number(verseId), muted: muted === true };

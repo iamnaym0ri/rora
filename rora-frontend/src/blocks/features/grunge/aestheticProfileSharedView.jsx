@@ -458,6 +458,9 @@ export function BoardFocusPane({
 export function PostViewerPane({
   item,
   identity,
+  viewerUserId = null,
+  viewerSubAccId = null,
+  viewerUsername = null,
   apiBase,
   verseType = "aesthetics",
   verseId = null,
@@ -538,7 +541,7 @@ export function PostViewerPane({
     return () => {
       cancelled = true;
     };
-  }, [item?.id, verseType]);
+  }, [item?.id, verseId, verseType]);
 
   useEffect(() => {
     if (!(commentsOpen && commentsMounted)) return;
@@ -652,7 +655,7 @@ export function PostViewerPane({
     } finally {
       setLiking(false);
     }
-  }, [counts.likes, item?.id, likedByMe, liking, verseType]);
+  }, [counts.likes, item?.id, likedByMe, liking, verseId, verseType]);
 
   const handleMediaDoubleLike = useCallback(() => {
     if (!enableDoubleTapLike || likedByMe || liking) return;
@@ -832,6 +835,9 @@ export function PostViewerPane({
                     verseType={verseType}
                     verseId={verseId}
                     apiBase={apiBase}
+                    viewerUserId={viewerUserId}
+                    viewerSubAccId={viewerSubAccId}
+                    viewerUsername={viewerUsername}
                     postOwnerSubAccId={
                       displayItem?.subAccId ??
                       displayItem?.subAccID ??
@@ -1071,6 +1077,9 @@ function PostCommentsDropdown({
   verseType = "aesthetics",
   verseId = null,
   apiBase = "",
+  viewerUserId = null,
+  viewerSubAccId = null,
+  viewerUsername = null,
   postOwnerSubAccId,
   postOwnerUsername = null,
   onOptimisticAdd,
@@ -1083,6 +1092,9 @@ function PostCommentsDropdown({
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [replyTo, setReplyTo] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [confirmRemoveId, setConfirmRemoveId] = useState(null);
+  const [mutatingId, setMutatingId] = useState(null);
   const inputRef = useRef(null);
 
   const parseList = (data) =>
@@ -1215,10 +1227,12 @@ function PostCommentsDropdown({
     setRows((prev) => [...prev, {
       id: tempId,
       post_id: Number(postId),
+      user_id: viewerUserId,
+      subAccId: viewerSubAccId,
       text: t,
       parent_comment_id: parentId,
       created_at: new Date().toISOString(),
-      user: { username: "you", name: "you", pfp: null },
+      user: { id: viewerSubAccId, username: viewerUsername || "you", name: "you", pfp: null },
     }]);
 
     try {
@@ -1238,6 +1252,49 @@ function PostCommentsDropdown({
       setText(t);
     } finally {
       setSending(false);
+    }
+  };
+
+  const editComment = async (commentId) => {
+    const value = String(editing?.text || "").trim();
+    if (!value || mutatingId) return;
+    setMutatingId(commentId);
+    setError("");
+    try {
+      await axios.patch(
+        `/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(commentId)}`,
+        { text: value },
+        { params: { verseType, verseId } }
+      );
+      setEditing(null);
+      await refresh();
+    } catch (err) {
+      setError(err?.response?.data?.error || "Could not edit that comment.");
+    } finally {
+      setMutatingId(null);
+    }
+  };
+
+  const deleteComment = async (comment) => {
+    if (!comment?.id || mutatingId) return;
+    setMutatingId(comment.id);
+    setError("");
+    try {
+      await axios.delete(
+        `/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(comment.id)}`,
+        { params: { verseType, verseId } }
+      );
+      setRows((current) => current.filter((entry) => (
+        String(entry.id) !== String(comment.id)
+        && String(entry.parent_comment_id || "") !== String(comment.id)
+      )));
+      if (comment.parent_comment_id == null) onOptimisticRollback?.();
+      setConfirmRemoveId(null);
+      if (editing?.id === comment.id) setEditing(null);
+    } catch (err) {
+      setError(err?.response?.data?.error || "Could not remove that comment.");
+    } finally {
+      setMutatingId(null);
     }
   };
 
@@ -1266,6 +1323,11 @@ function PostCommentsDropdown({
       username &&
       String(username).toLowerCase() === String(postOwnerUsername).toLowerCase();
     const isOwner = isOwnerById || isOwnerByUsername;
+    const isOwn = (
+      (viewerUserId != null && c?.user_id != null && String(c.user_id) === String(viewerUserId))
+      || (viewerSubAccId != null && commenterSubAccId != null && String(commenterSubAccId) === String(viewerSubAccId))
+      || (viewerUsername && username && String(username).toLowerCase() === String(viewerUsername).toLowerCase())
+    );
 
     return (
       <div key={key} className={`aprofX2__commentRow ${isReply ? "is-reply" : ""}`}>
@@ -1282,8 +1344,46 @@ function PostCommentsDropdown({
               </span>
             ) : null}
           </div>
-          <div className="aprofX2__commentText">{body}</div>
-          <span className="aprofX2__commentReplyTrigger" onClick={() => startReply(c)}>reply</span>
+          {editing?.id === c.id ? (
+            <form className="aprofX2__commentEdit" onSubmit={(event) => { event.preventDefault(); editComment(c.id); }}>
+              <input
+                maxLength={2000}
+                value={editing.text}
+                disabled={mutatingId === c.id}
+                onChange={(event) => setEditing({ id: c.id, text: event.target.value })}
+              />
+              <button type="submit" disabled={!editing.text.trim() || mutatingId === c.id}>Save</button>
+              <button type="button" disabled={mutatingId === c.id} onClick={() => setEditing(null)}>Cancel</button>
+            </form>
+          ) : (
+            <div className="aprofX2__commentText">
+              {body}{c?.editedAt || c?.edited_at ? <em> (edited)</em> : null}
+            </div>
+          )}
+          {editing?.id !== c.id ? (
+            <div className="aprofX2__commentActions">
+              <button type="button" onClick={() => startReply(c)}>Reply</button>
+              {isOwn ? (
+                <>
+                  <button
+                    type="button"
+                    disabled={Boolean(mutatingId)}
+                    onClick={() => setEditing({ id: c.id, text: body })}
+                  >
+                    Edit
+                  </button>
+                  {confirmRemoveId === c.id ? (
+                    <>
+                      <button type="button" disabled={Boolean(mutatingId)} onClick={() => setConfirmRemoveId(null)}>Keep</button>
+                      <button type="button" className="is-danger" disabled={Boolean(mutatingId)} onClick={() => deleteComment(c)}>Remove</button>
+                    </>
+                  ) : (
+                    <button type="button" disabled={Boolean(mutatingId)} onClick={() => setConfirmRemoveId(c.id)}>Remove</button>
+                  )}
+                </>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </div>
     );

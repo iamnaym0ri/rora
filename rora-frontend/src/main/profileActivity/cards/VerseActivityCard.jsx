@@ -205,7 +205,7 @@ export default function VerseActivityCard({ activity, metaMap, onVerseNavigate }
                       : sessionState === "away"
                         ? `Away from ${resolveRowName(currentVerse, metaMap)}`
                         : `Last in ${resolveRowName(currentVerse, metaMap)}`}
-                  </strong>
+                  </strong>{" "}
                   <small>
                     {[
                       currentVerse.recipeKey ? formatVerseLabel(currentVerse.recipeKey) : "",

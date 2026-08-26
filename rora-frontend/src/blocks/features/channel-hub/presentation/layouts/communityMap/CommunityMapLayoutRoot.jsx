@@ -100,6 +100,7 @@ export default function CommunityMapLayoutRoot({
   network = null,
   composerState = null,
   attachmentAccess = null,
+  messageActions = null,
   inviteControl = null,
   createControl = null,
   ownerSetupControl = null,
@@ -567,6 +568,7 @@ export default function CommunityMapLayoutRoot({
                   onReleaseAttachmentPreview={attachmentAccess?.releaseAttachmentPreview || null}
                   accessState={attachmentAccess?.accessState || {}}
                   previewState={attachmentAccess?.previewState || {}}
+                  messageActions={messageActions}
                   emptyLabel={
                     stage.messageState === "loading"
                       ? "Loading conversation…"

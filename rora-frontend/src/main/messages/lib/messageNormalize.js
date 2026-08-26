@@ -208,6 +208,7 @@ export function toMainMessage(row) {
     meta,
     attachments,
     createdAt: safe.createdAt || safe.created_at || null,
+    editedAt: safe.editedAt || safe.edited_at || null,
     pending: !!safe.pending,
   };
 }
@@ -226,6 +227,7 @@ export function toLookIntoMessage(row) {
     attachments: normalizeAttachmentRows(safe.attachments || []),
     replyToMessageId: safe.replyToMessageId || safe.reply_to_message_id || null,
     createdAt: safe.createdAt || safe.created_at || null,
+    editedAt: safe.editedAt || safe.edited_at || null,
     pending: !!safe.pending,
   };
 }
@@ -268,6 +270,9 @@ export function userLabel(entity) {
 }
 
 export function threadAvatar(thread) {
+  if (String(thread?.kind || "").toLowerCase() === "group") {
+    return thread?.avatar || "";
+  }
   return (
     thread?.counterpart?.profilePicture ||
     thread?.counterpart?.pfp ||

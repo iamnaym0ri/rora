@@ -12,6 +12,7 @@ import RegisterComplete from './pages/RegisterComplete.jsx';
 import TermsOfService from './pages/TermsOfService.jsx';
 import PrivacyPolicy from './pages/PrivacyPolicy.jsx';
 import Appeal from './pages/Appeal.jsx';
+import ForgotPassword from './pages/ForgotPassword.jsx';
 import Settings from './pages/Settings.jsx';
 import VerseSettings from './pages/VerseSettings.jsx';
 import VerseNav from './verseNav.jsx';
@@ -47,6 +48,7 @@ createRoot(document.getElementById('root')).render(
             <Route path='/showcase/:verseSlug' element={<ShowcasePublicPage />} />
             <Route path="/profile/:username" element={<ProfileRouteEntry />} />
             <Route path='/app' element={<Navigate to="/main/feed" replace />} />
+            <Route path='/forgot-password' element={<ForgotPassword />} />
             <Route path='/settings' element={<Protect><Settings /></Protect>} />
             <Route path='/verse-settings' element={<Protect><VerseSettings /></Protect>} />
             <Route path='/connectors/spotify/callback' element={<Protect><SpotifyConnectorCallback /></Protect>} />

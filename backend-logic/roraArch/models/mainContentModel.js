@@ -8,6 +8,10 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import {
+  getEffectiveProfileVisibilityMany,
+  toProfileVisibilityField,
+} from "../contracts/profileVisibility.js";
 
 // Strict cursor format. The cursor is `${created_at}|${id}` and gets
 // embedded into a PostgREST `.or()` filter, so the parts must not contain
@@ -173,7 +177,7 @@ export async function toggleLike({ postId, userId }) {
 export async function getInteractions(postId) {
   const { data, error } = await supabase
     .from("rora_comments")
-    .select("id, post_id, user_id, text, parent_comment_id, created_at")
+    .select("id, post_id, user_id, text, parent_comment_id, created_at, edited_at")
     .eq("post_id", postId)
     .order("created_at", { ascending: true });
 
@@ -251,8 +255,28 @@ export async function resolveAuthors(userIds) {
   const userMap = {};
   for (const u of users || []) userMap[u.id] = u;
 
+  // Overlay the effective profile visibility onto each row's privacy_settings.
+  // The authority is `rora_main_settings`; the profile row's own key is a
+  // legacy fallback that is absent on every live row. Doing it here keeps
+  // `buildAuthorInfo` a pure read of `privacy_settings.profileVisibility`.
+  const legacyByUserId = new Map(
+    (profiles || []).map((p) => [Number(p.user_id), p.privacy_settings || {}]),
+  );
+  const visibilityByUserId = await getEffectiveProfileVisibilityMany(
+    (profiles || []).map((p) => Number(p.user_id)),
+    { legacyByUserId },
+  );
+
   const profileMap = {};
-  for (const p of profiles || []) profileMap[p.user_id] = p;
+  for (const p of profiles || []) {
+    profileMap[p.user_id] = {
+      ...p,
+      privacy_settings: {
+        ...(p.privacy_settings || {}),
+        ...toProfileVisibilityField(visibilityByUserId.get(Number(p.user_id))),
+      },
+    };
+  }
 
   return { userMap, profileMap };
 }
@@ -320,7 +344,7 @@ export async function getOwnedMainContentRows(postIds, userId) {
 
   const { data, error } = await supabase
     .from("rora_posts")
-    .select("id, user_id, post_type, verse_type")
+    .select("id, user_id, post_type, verse_type, metadata, media")
     .in("id", ids)
     .eq("user_id", userId)
     .is("verse_type", null);
@@ -364,7 +388,7 @@ export async function deleteOwnedMainContent(postIds, userId) {
     .in("id", ids)
     .eq("user_id", userId)
     .is("verse_type", null)
-    .select("id, post_type");
+    .select("id, post_type, metadata, media");
   if (postsError) throw postsError;
 
   if ((deletedRows || []).length !== ids.length) {

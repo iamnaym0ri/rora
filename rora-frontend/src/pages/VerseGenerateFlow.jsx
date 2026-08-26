@@ -1,6 +1,6 @@
 // Translation Layer V1 — the describe-first Creator.
 //
-// Six inputs: name, address, who can see it, two optional visual assets, and a
+// Seven inputs: name, address, who can see it, three optional visual assets, and a
 // description. Everything the
 // old Creator asked the user to decide — layout, preset, palette, fonts, feed
 // family, navbar, regions, drawer, style profile — is now either a catalog
@@ -112,6 +112,7 @@ export default function VerseGenerateFlow({ onClose }) {
   const [description, setDescription] = useState("");
   const [heroVisual, setHeroVisual] = useState(null);
   const [backgroundVisual, setBackgroundVisual] = useState(null);
+  const [searchVisual, setSearchVisual] = useState(null);
 
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState("");
@@ -128,6 +129,10 @@ export default function VerseGenerateFlow({ onClose }) {
   useEffect(() => () => {
     if (backgroundVisual?.url) URL.revokeObjectURL(backgroundVisual.url);
   }, [backgroundVisual?.url]);
+
+  useEffect(() => () => {
+    if (searchVisual?.url) URL.revokeObjectURL(searchVisual.url);
+  }, [searchVisual?.url]);
 
   const selectVisual = useCallback((setter, file) => {
     if (!file) return;
@@ -180,7 +185,7 @@ export default function VerseGenerateFlow({ onClose }) {
         ...(replacesVerseId ? { replacesVerseId } : {}),
       };
       let payload = fields;
-      if (heroVisual?.file || backgroundVisual?.file) {
+      if (heroVisual?.file || backgroundVisual?.file || searchVisual?.file) {
         payload = new FormData();
         Object.entries(fields).forEach(([key, value]) => payload.append(key, String(value)));
         if (heroVisual?.file) {
@@ -190,6 +195,9 @@ export default function VerseGenerateFlow({ onClose }) {
         if (backgroundVisual?.file) {
           payload.append("backgroundImage", backgroundVisual.file);
           payload.append("backgroundImagePosition", positionValue(backgroundVisual.position));
+        }
+        if (searchVisual?.file) {
+          payload.append("searchImage", searchVisual.file);
         }
       }
       const response = await axios.post("/verses/generate", payload);
@@ -220,7 +228,7 @@ export default function VerseGenerateFlow({ onClose }) {
     } finally {
       setGenerating(false);
     }
-  }, [backgroundVisual, description, heroVisual, name, privacy, slug]);
+  }, [backgroundVisual, description, heroVisual, name, privacy, searchVisual, slug]);
 
   // The reroll address. `-2`, `-3`, … off the ORIGINAL base the person chose,
   // using the same "404 from /verses/resolve/:slug means free" contract the
@@ -310,8 +318,10 @@ export default function VerseGenerateFlow({ onClose }) {
                   setDescription={setDescription}
                   heroVisual={heroVisual}
                   backgroundVisual={backgroundVisual}
+                  searchVisual={searchVisual}
                   onSelectHero={(file) => selectVisual(setHeroVisual, file)}
                   onSelectBackground={(file) => selectVisual(setBackgroundVisual, file)}
+                  onSelectSearch={(file) => selectVisual(setSearchVisual, file)}
                   onHeroPosition={(position) => setHeroVisual((current) => (
                     current ? { ...current, position } : current
                   ))}
@@ -333,7 +343,8 @@ export default function VerseGenerateFlow({ onClose }) {
 function Form({
   name, setName, slug, setSlug, slugStatus,
   privacy, setPrivacy, description, setDescription,
-  heroVisual, backgroundVisual, onSelectHero, onSelectBackground,
+  heroVisual, backgroundVisual, searchVisual,
+  onSelectHero, onSelectBackground, onSelectSearch,
   onHeroPosition, onBackgroundPosition,
   canGenerate, onGenerate,
 }) {
@@ -427,8 +438,10 @@ function Form({
         name={name}
         heroVisual={heroVisual}
         backgroundVisual={backgroundVisual}
+        searchVisual={searchVisual}
         onSelectHero={onSelectHero}
         onSelectBackground={onSelectBackground}
+        onSelectSearch={onSelectSearch}
         onHeroPosition={onHeroPosition}
         onBackgroundPosition={onBackgroundPosition}
       />
@@ -533,8 +546,9 @@ function DraggableVisual({ visual, className, label, onPosition, children }) {
 }
 
 function VerseVisualPreview({
-  name, heroVisual, backgroundVisual,
-  onSelectHero, onSelectBackground, onHeroPosition, onBackgroundPosition,
+  name, heroVisual, backgroundVisual, searchVisual,
+  onSelectHero, onSelectBackground, onSelectSearch,
+  onHeroPosition, onBackgroundPosition,
 }) {
   return (
     <section className="vg-visuals vg-form-section" aria-labelledby="vg-visuals-title">
@@ -543,12 +557,13 @@ function VerseVisualPreview({
           <span className="vg-section-index" aria-hidden="true">03</span>
           <span>
             <h2 id="vg-visuals-title">Set the scene</h2>
-            <p>Set hero and background image of your new Verse or choose them later.</p>
+            <p>Choose the images people see inside your Verse and while finding it, or add them later.</p>
           </span>
         </div>
         <div className="vg-visual-pickers">
           <VisualUploadButton label="Hero image" visual={heroVisual} onSelect={onSelectHero} />
           <VisualUploadButton label="Background image" visual={backgroundVisual} onSelect={onSelectBackground} />
+          <VisualUploadButton label="Verse search image" visual={searchVisual} onSelect={onSelectSearch} />
         </div>
       </div>
 
@@ -571,6 +586,23 @@ function VerseVisualPreview({
           </div>
         </DraggableVisual>
       </DraggableVisual>
+
+      <div className="vg-search-preview-block">
+        <div className="vg-search-preview-heading">
+          <span>Verse search preview</span>
+          <small>Shown in navbar and Verse Library results</small>
+        </div>
+        <div
+          className={`vg-search-preview${searchVisual ? " has-image" : ""}`}
+          style={searchVisual ? { backgroundImage: `url(${searchVisual.url})` } : undefined}
+          role="img"
+          aria-label={searchVisual ? "Verse search image preview" : "Verse search image not selected"}
+        >
+          <span className="vg-search-preview-shade" aria-hidden="true" />
+          {!searchVisual ? <span className="vg-search-preview-empty">Search image or GIF</span> : null}
+          <strong>{name.trim() || "Your Verse"}</strong>
+        </div>
+      </div>
     </section>
   );
 }

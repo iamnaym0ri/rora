@@ -1,12 +1,65 @@
-import { Gamepad2, Link2, Loader2, Lock, Music2, RefreshCw, Tv } from "lucide-react";
+import { Link } from "react-router";
+import {
+  Gamepad2, Github, Link2, Loader2, Lock, Music2, RefreshCw, Tv, Twitch,
+} from "lucide-react";
+import DiscordIcon from "../../components/DiscordIcon.jsx";
 import { formatConnectorState, formatRelativeTimeShort } from "../lib/activityFormatters.js";
+
+// Account linking lives in Settings, so the profile sends people there rather
+// than starting a second OAuth entry point. It deep-links to the exact section
+// so the redirect lands on the control, not the top of the page.
+const CONNECT_SETTINGS_PATH = "/settings?section=connectedAccounts";
 
 function resolveTileIcon(label = "") {
   const key = String(label || "").toLowerCase();
   if (key.includes("spotify")) return Music2;
-  if (key.includes("xbox") || key.includes("playstation")) return Gamepad2;
+  if (key.includes("xbox") || key.includes("playstation") || key.includes("steam")) return Gamepad2;
   if (key.includes("youtube")) return Tv;
+  if (key.includes("twitch")) return Twitch;
+  if (key.includes("github")) return Github;
+  if (key.includes("discord")) return DiscordIcon;
   return Link2;
+}
+
+/**
+ * Discord's own label for each connection type. Showing "playstation" raw is
+ * the kind of small carelessness that makes a profile feel unfinished.
+ */
+const CONNECTION_LABELS = {
+  steam: "Steam",
+  spotify: "Spotify",
+  youtube: "YouTube",
+  twitch: "Twitch",
+  github: "GitHub",
+  xbox: "Xbox",
+  playstation: "PlayStation",
+  reddit: "Reddit",
+  tiktok: "TikTok",
+  instagram: "Instagram",
+  battlenet: "Battle.net",
+  epicgames: "Epic Games",
+  riotgames: "Riot Games",
+  leagueoflegends: "League of Legends",
+  crunchyroll: "Crunchyroll",
+  bluesky: "Bluesky",
+  mastodon: "Mastodon",
+  domain: "Website",
+};
+
+function connectionLabel(type) {
+  const key = String(type || "").toLowerCase();
+  return CONNECTION_LABELS[key] || (key ? key[0].toUpperCase() + key.slice(1) : "Account");
+}
+
+/**
+ * "Discord member since Mar 2016". Month + year only — a precise timestamp
+ * reads as surveillance, and the year is the part people are proud of.
+ */
+function formatMemberSince(iso) {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString(undefined, { month: "short", year: "numeric" });
 }
 
 function ConnectorSkeletonRows() {
@@ -19,6 +72,63 @@ function ConnectorSkeletonRows() {
   );
 }
 
+/**
+ * The Discord block: identity hero, then the verified accounts it vouches for.
+ *
+ * Discord does not expose presence over OAuth, so nothing here pretends to be
+ * live — the pill says "Linked", not "Online". What it can honestly show is who
+ * the account is, how long it has existed, and which other accounts Discord has
+ * verified and the person has already chosen to display publicly.
+ */
+function DiscordConnectorBlock({ card }) {
+  const identity = card.identity || {};
+  const memberSince = formatMemberSince(identity.accountCreatedAt);
+  const connections = Array.isArray(card.connections) ? card.connections : [];
+
+  return (
+    <div className="profile-connector-identity">
+      <div className="profile-connector-top-row">
+        {identity.avatar ? (
+          <img
+            src={identity.avatar}
+            alt=""
+            className="profile-connector-thumb"
+            loading="lazy"
+            referrerPolicy="no-referrer"
+          />
+        ) : (
+          <div className="profile-connector-thumb-fallback"><DiscordIcon size={16} /></div>
+        )}
+
+        <div className="profile-connector-top-copy">
+          <div className="profile-connector-top-head">
+            <strong>{identity.displayName || identity.username || "Discord"}</strong>
+            <span className="profile-connector-state-pill">Linked</span>
+          </div>
+          {identity.username ? <p>@{identity.username}</p> : null}
+          {memberSince ? <small>Discord member since {memberSince}</small> : null}
+        </div>
+      </div>
+
+      {connections.length > 0 ? (
+        <div className="profile-connector-connections">
+          {connections.map((conn) => {
+            const Icon = resolveTileIcon(conn.type);
+            return (
+              <div className="profile-connector-connection-row" key={`conn-${conn.type}`}>
+                <Icon size={13} />
+                <strong>{connectionLabel(conn.type)}</strong>
+                {conn.name ? <span>{conn.name}</span> : null}
+                <small>verified</small>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export default function ConnectorActivityCard({
   isSelf,
   rows,
@@ -27,20 +137,32 @@ export default function ConnectorActivityCard({
   systemUpdating,
   isSpotifyLinked,
   spotifyConnector,
+  discordCard,
+  isDiscordLinked,
   comingSoonTiles,
   actionBusy,
+  onDisconnectDiscord,
   onDisconnectSpotify,
   onRefresh,
 }) {
-  if (!isSelf) {
+  // Spotify counts as "something" even with no listening history yet —
+  // otherwise a person who just linked it drops into the empty state and is
+  // told to connect Discord, as though the link had not worked.
+  const hasAnything = Boolean(discordCard) || rows.length > 0 || (isSelf && isSpotifyLinked);
+
+  // Viewing someone else. The server already decided what this viewer may see
+  // by gating on connector_activity_visibility — if nothing came back, either
+  // they keep it private or there is nothing to show. Either way we say so
+  // once, plainly, rather than implying a permission problem.
+  if (!isSelf && !hasAnything) {
     return (
       <article className="main-profile-activity-card profile-activity-card profile-connector-card is-private">
         <div className="profile-activity-card-head">
-          <h4>Connector activity</h4>
+          <h4>Connections</h4>
         </div>
         <div className="profile-activity-private">
           <Lock size={14} />
-          <p>Connector activity is private.</p>
+          <p>This person keeps their connections private.</p>
         </div>
       </article>
     );
@@ -48,41 +170,45 @@ export default function ConnectorActivityCard({
 
   const topRow = rows[0] || null;
   const recentRows = rows.slice(1, 3);
+  const unlockedTiles = (comingSoonTiles || []).filter((tile) => tile.unlocked);
+  const pendingTiles = (comingSoonTiles || []).filter((tile) => !tile.unlocked);
 
   return (
     <article className="main-profile-activity-card profile-activity-card profile-connector-card">
       <div className="profile-activity-card-head">
-        <h4>Connector activity</h4>
-        {typeof onRefresh === "function" ? (
+        <h4>Connections</h4>
+        {isSelf && typeof onRefresh === "function" ? (
           <button
             type="button"
             className="profile-activity-refresh-btn is-icon"
             onClick={onRefresh}
-            aria-label="Refresh connector activity"
-            title="Refresh connector activity"
+            aria-label="Refresh connections"
+            title="Refresh connections"
           >
             <RefreshCw size={13} />
           </button>
         ) : null}
       </div>
 
-      {loading && rows.length === 0 ? <ConnectorSkeletonRows /> : null}
+      {loading && !hasAnything ? <ConnectorSkeletonRows /> : null}
 
-      {!loading && error && rows.length === 0 ? (
+      {!loading && error && !hasAnything ? (
         <div className="profile-activity-error">
-          <p>{error || "Could not load connector activity."}</p>
+          <p>{error || "Could not load connections."}</p>
           {typeof onRefresh === "function" ? (
             <button type="button" onClick={onRefresh}>Retry</button>
           ) : null}
         </div>
       ) : null}
 
-      {!loading && rows.length > 0 ? (
+      {!loading && hasAnything ? (
         <div className="profile-connector-activity-content">
+          {discordCard ? <DiscordConnectorBlock card={discordCard} /> : null}
+
           {topRow ? (
             <div className="profile-connector-top-row">
               {topRow.mediaThumbUrl ? (
-                <img src={topRow.mediaThumbUrl} alt={topRow.trackTitle || topRow.summary} className="profile-connector-thumb" />
+                <img src={topRow.mediaThumbUrl} alt="" className="profile-connector-thumb" loading="lazy" />
               ) : (
                 <div className="profile-connector-thumb-fallback"><Music2 size={16} /></div>
               )}
@@ -111,28 +237,38 @@ export default function ConnectorActivityCard({
             </div>
           ) : null}
 
-          {isSpotifyLinked ? (
-            <button
-              type="button"
-              className="profile-connector-disconnect-btn"
-              onClick={onDisconnectSpotify}
-              disabled={actionBusy === "disconnect"}
-            >
-              {actionBusy === "disconnect" ? <Loader2 size={14} className="spin" /> : null}
-              <span>{actionBusy === "disconnect" ? "Disconnecting..." : "Disconnect Spotify"}</span>
-            </button>
+          {isSelf && isSpotifyLinked && rows.length === 0 ? (
+            <p className="profile-connector-note">
+              Spotify connected{spotifyConnector?.externalUsername ? ` as ${spotifyConnector.externalUsername}` : ""}.
+              Play something and it will show up here.
+            </p>
           ) : null}
-        </div>
-      ) : null}
 
-      {!loading && rows.length === 0 && !error ? (
-        <div className="profile-connector-empty-state">
-          {!isSpotifyLinked ? (
+          {isSelf && unlockedTiles.length > 0 ? (
             <>
-              <p>Connectors are in development.</p>
-
+              <span className="profile-connector-section-label">Unlocked from Discord</span>
               <div className="profile-connector-coming-soon-list">
-                {comingSoonTiles.map((tile) => {
+                {unlockedTiles.map((tile) => {
+                  const Icon = resolveTileIcon(tile.label);
+                  return (
+                    <div key={tile.key} className="connector-tile is-unlocked">
+                      <Icon size={14} />
+                      <div>
+                        <strong>{tile.label}</strong>
+                        <small>{tile.description}</small>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          ) : null}
+
+          {isSelf && pendingTiles.length > 0 ? (
+            <>
+              <span className="profile-connector-section-label">Coming soon</span>
+              <div className="profile-connector-coming-soon-list">
+                {pendingTiles.map((tile) => {
                   const Icon = resolveTileIcon(tile.label);
                   return (
                     <div key={tile.key} className="connector-tile is-disabled" aria-disabled="true">
@@ -145,25 +281,81 @@ export default function ConnectorActivityCard({
                   );
                 })}
               </div>
+            </>
+          ) : null}
 
-              {systemUpdating ? <small>Connector system updating.</small> : null}
-            </>
-          ) : (
-            <>
-              <p>Spotify connected{spotifyConnector?.externalUsername ? ` as ${spotifyConnector.externalUsername}` : ""}.</p>
-              <span>No recent listening activity yet.</span>
-              <small>Once you play music, it will appear here.</small>
-              <button
-                type="button"
-                className="profile-connector-disconnect-btn"
-                onClick={onDisconnectSpotify}
-                disabled={actionBusy === "disconnect"}
-              >
-                {actionBusy === "disconnect" ? <Loader2 size={14} className="spin" /> : null}
-                <span>{actionBusy === "disconnect" ? "Disconnecting..." : "Disconnect Spotify"}</span>
-              </button>
-            </>
-          )}
+          {isSelf && !isDiscordLinked ? (
+<Link
+              to={CONNECT_SETTINGS_PATH}
+              className="profile-connector-connect-btn"
+            >
+              <DiscordIcon size={15} />
+              <span>Connect Discord</span>
+            </Link>
+          ) : null}
+
+          {isSelf ? (
+            <div className="profile-connector-actions">
+              {isDiscordLinked ? (
+                <button
+                  type="button"
+                  className="profile-connector-disconnect-btn"
+                  onClick={onDisconnectDiscord}
+                  disabled={actionBusy === "disconnect-discord"}
+                  // Says exactly what happens. Removing the card does NOT
+                  // remove Discord sign-in, and people need to know that
+                  // before they press it.
+                  title="Removes Discord from your profile. You can still sign in with Discord."
+                >
+                  {actionBusy === "disconnect-discord" ? <Loader2 size={14} className="spin" /> : null}
+                  <span>
+                    {actionBusy === "disconnect-discord" ? "Removing..." : "Remove Discord from profile"}
+                  </span>
+                </button>
+              ) : null}
+              {isSpotifyLinked ? (
+                <button
+                  type="button"
+                  className="profile-connector-disconnect-btn"
+                  onClick={onDisconnectSpotify}
+                  disabled={actionBusy === "disconnect"}
+                >
+                  {actionBusy === "disconnect" ? <Loader2 size={14} className="spin" /> : null}
+                  <span>{actionBusy === "disconnect" ? "Disconnecting..." : "Disconnect Spotify"}</span>
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {!loading && !hasAnything && !error && isSelf ? (
+        <div className="profile-connector-empty-state">
+          <p>Link an account to show it on your profile.</p>
+
+          <Link to={CONNECT_SETTINGS_PATH} className="profile-connector-connect-btn">
+            <DiscordIcon size={15} />
+            <span>Connect Discord</span>
+          </Link>
+
+          {pendingTiles.length > 0 ? (
+            <div className="profile-connector-coming-soon-list">
+              {pendingTiles.map((tile) => {
+                const Icon = resolveTileIcon(tile.label);
+                return (
+                  <div key={tile.key} className="connector-tile is-disabled" aria-disabled="true">
+                    <Icon size={14} />
+                    <div>
+                      <strong>{tile.label}</strong>
+                      <small>{tile.description || "Coming soon"}</small>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : null}
+
+          {systemUpdating ? <small>Connector system updating.</small> : null}
         </div>
       ) : null}
     </article>

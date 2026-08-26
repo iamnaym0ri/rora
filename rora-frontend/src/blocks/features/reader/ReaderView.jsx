@@ -21,7 +21,7 @@ import {
   ArrowLeft, Share2, BookOpen, ExternalLink, FileText, Link2, File, Image as ImageIcon,
   Newspaper, Quote, Lock, Users,
   PenLine, Archive, RotateCcw, Loader2, Bookmark, ChevronLeft, ChevronRight,
-  MessageCircle, Send, User,
+  MessageCircle, Send, Trash2, User,
 } from "lucide-react";
 import { formatWorkDate, readingMinutes } from "./readerWork.js";
 import { readerPresenceCopy } from "./readerRuntimeModel.js";
@@ -70,6 +70,40 @@ function ResourceRow({ resource, onOpen }) {
   );
 }
 
+function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onReply, onEdit, onDelete, busy }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(String(entry?.text || ""));
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const Wrapper = reply ? "article" : "div";
+  return (
+    <Wrapper className={reply ? "rd-reply" : "rd-thread-content"}>
+      <header>
+        {entry.author?.subaccountId && onOpenProfile ? (
+          <button type="button" className="rd-profile-link" onClick={() => onOpenProfile(entry.author.subaccountId)}>
+            {!reply ? <User size={12} aria-hidden="true" /> : null} {entry.author.displayName}
+          </button>
+        ) : <span>Former member</span>}
+        <span>{formatWorkDate(entry.createdAt)}{entry.editedAt ? " · edited" : ""}</span>
+      </header>
+      {editing ? (
+        <form className="rd-comment-edit" onSubmit={async (event) => { event.preventDefault(); if (await onEdit?.(entry.id, draft)) setEditing(false); }}>
+          <textarea value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} autoFocus />
+          <div><button type="submit" className="rd-alink" disabled={busy || !draft.trim()}>Save edit</button><button type="button" className="rd-alink" onClick={() => { setEditing(false); setDraft(entry.text); }}>Cancel</button></div>
+        </form>
+      ) : <p>{entry.text}</p>}
+      <div className="rd-comment-actions">
+        {!reply ? <button type="button" className="rd-alink" onClick={() => onReply?.(entry)}><MessageCircle size={12} aria-hidden="true" /> Reply</button> : null}
+        {entry.canManage && !editing ? <button type="button" className="rd-alink" onClick={() => { setConfirmDelete(false); setDraft(entry.text); setEditing(true); }}>Edit</button> : null}
+        {entry.canManage ? (
+          confirmDelete
+            ? <><button type="button" className="rd-alink danger" disabled={busy} onClick={() => onDelete?.(entry.id)}>Confirm delete</button><button type="button" className="rd-alink" onClick={() => setConfirmDelete(false)}>Cancel</button></>
+            : <button type="button" className="rd-alink danger" onClick={() => { setEditing(false); setConfirmDelete(true); }}>Delete</button>
+        ) : null}
+      </div>
+    </Wrapper>
+  );
+}
+
 export default function ReaderView({
   work,
   resources = [],
@@ -82,6 +116,7 @@ export default function ReaderView({
   onEdit,
   onArchive,
   onRestore,
+  onDelete,
   mutationPending = false,
   onOpenProfile,
   onToggleSave,
@@ -91,6 +126,8 @@ export default function ReaderView({
   onDiscussionSubmit,
   onDiscussionReply,
   onDiscussionMore,
+  onDiscussionEdit,
+  onDiscussionDelete,
   backLabel = "Back to archive",
 }) {
   const bodyParas = useMemo(() => {
@@ -421,6 +458,11 @@ export default function ReaderView({
               {mutationPending ? "Working…" : "Restore"}
             </button>
           ) : null}
+          {onDelete ? (
+            <button type="button" className="rd-ghostbtn danger" onClick={() => onDelete(work)} disabled={mutationPending}>
+              <Trash2 size={14} strokeWidth={1.8} aria-hidden="true" /> Delete
+            </button>
+          ) : null}
         </div>
 
         <header className="rd-rv-head">
@@ -543,28 +585,11 @@ export default function ReaderView({
           <div className="rd-threads">
             {(discussion?.threads || []).map((thread) => (
               <article className="rd-thread" key={thread.id}>
-                <header>
-                  {thread.author?.subaccountId && onOpenProfile ? (
-                    <button type="button" className="rd-profile-link" onClick={() => onOpenProfile(thread.author.subaccountId)}>
-                      <User size={12} aria-hidden="true" /> {thread.author.displayName}
-                    </button>
-                  ) : <span>Former member</span>}
-                  <span>{formatWorkDate(thread.createdAt)}</span>
-                </header>
-                <p>{thread.text}</p>
-                <button type="button" className="rd-alink" onClick={() => onDiscussionReply?.(thread)}>
-                  <MessageCircle size={12} aria-hidden="true" /> Reply
-                </button>
+                <ReaderDiscussionEntry entry={thread} onOpenProfile={onOpenProfile} onReply={onDiscussionReply}
+                  onEdit={onDiscussionEdit} onDelete={onDiscussionDelete} busy={discussion?.busy} />
                 {(thread.replies || []).map((reply) => (
-                  <article className="rd-reply" key={reply.id}>
-                    <header>
-                      {reply.author?.subaccountId && onOpenProfile ? (
-                        <button type="button" className="rd-profile-link" onClick={() => onOpenProfile(reply.author.subaccountId)}>{reply.author.displayName}</button>
-                      ) : <span>Former member</span>}
-                      <span>{formatWorkDate(reply.createdAt)}</span>
-                    </header>
-                    <p>{reply.text}</p>
-                  </article>
+                  <ReaderDiscussionEntry key={reply.id} entry={reply} reply onOpenProfile={onOpenProfile}
+                    onEdit={onDiscussionEdit} onDelete={onDiscussionDelete} busy={discussion?.busy} />
                 ))}
               </article>
             ))}

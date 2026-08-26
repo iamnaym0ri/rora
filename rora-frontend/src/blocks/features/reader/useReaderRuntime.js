@@ -620,6 +620,38 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     confirmLabel: "Restore work",
     run: () => mutateWork(work, "restore"),
   }), [mutateWork]);
+  const deleteWork = useCallback(async (work) => {
+    if (!work || !capabilities.canManageWorks) return;
+    const pendingKey = `${work.id}:delete`;
+    if (pending[pendingKey] || inFlight.current.has(pendingKey)) return;
+    if (!online) { raiseNotice("You are offline. This deletion was not sent."); return; }
+    inFlight.current.add(pendingKey);
+    setPending((value) => ({ ...value, [pendingKey]: true }));
+    setNotice(null);
+    try {
+      await axios.delete(`/verses/${encodeURIComponent(verseId)}/reader/works/${encodeURIComponent(work.id)}`, {
+        data: { expectedUpdatedAt: work.updatedAt },
+      });
+      setWorks((current) => current.filter((item) => item.id !== work.id));
+      setArchivedWorks((current) => current.filter((item) => item.id !== work.id));
+      setSavedWorks((current) => current.filter((item) => item.id !== work.id));
+      if (activeWork?.id === work.id) closeWork();
+      raiseNotice("Work permanently deleted.", "success");
+    } catch (err) {
+      raiseNotice(errorMessage(err, "This work could not be deleted."));
+      if (Number(err?.response?.status) === 409) void load();
+    } finally {
+      inFlight.current.delete(pendingKey);
+      if (mounted.current) setPending((value) => ({ ...value, [pendingKey]: false }));
+    }
+  }, [activeWork?.id, capabilities.canManageWorks, closeWork, load, online, pending, raiseNotice, verseId]);
+  const requestDelete = useCallback((work) => setConfirmAction({
+    title: `Delete “${work.title}” permanently?`,
+    message: "This removes the work, its discussion, saves, and activity. It cannot be restored.",
+    confirmLabel: "Delete permanently",
+    danger: true,
+    run: () => deleteWork(work),
+  }), [deleteWork]);
   const acceptConfirm = useCallback(() => {
     const run = confirmAction?.run; setConfirmAction(null); if (run) void run();
   }, [confirmAction]);
@@ -763,7 +795,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       raiseNotice("Only public works can be shared."); return;
     }
     emitIntent?.({ type: "SHARE_POST", from: "ReaderRuntimeModel", payload: {
-      postId: work.id, post: work.rawPost, verseType, title: work.title, text: work.excerpt,
+      postId: work.id, post: work.rawPost, verseType, recipeKey: "reader", title: work.title, text: work.excerpt,
     } });
   }, [emitIntent, raiseNotice, verseType]);
 
@@ -1222,6 +1254,36 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     }
   }, [activeWork?.id, discussion.busy, discussion.replyTo, discussion.text, fetchDiscussion, verseId]);
 
+  const editDiscussionComment = useCallback(async (commentId, text) => {
+    if (!activeWork?.id || !commentId || discussion.busy) return false;
+    setDiscussion((value) => ({ ...value, busy: true, error: "" }));
+    try {
+      await axios.patch(`/verses/${encodeURIComponent(verseId)}/reader/works/${encodeURIComponent(activeWork.id)}/discussion/${encodeURIComponent(commentId)}`, {
+        text: String(text || "").trim(),
+      });
+      await fetchDiscussion(activeWork.id);
+      setDiscussion((value) => ({ ...value, busy: false }));
+      return true;
+    } catch (err) {
+      setDiscussion((value) => ({ ...value, busy: false, error: errorMessage(err, "Comment could not be edited.") }));
+      return false;
+    }
+  }, [activeWork?.id, discussion.busy, fetchDiscussion, verseId]);
+
+  const deleteDiscussionComment = useCallback(async (commentId) => {
+    if (!activeWork?.id || !commentId || discussion.busy) return false;
+    setDiscussion((value) => ({ ...value, busy: true, error: "" }));
+    try {
+      await axios.delete(`/verses/${encodeURIComponent(verseId)}/reader/works/${encodeURIComponent(activeWork.id)}/discussion/${encodeURIComponent(commentId)}`);
+      await fetchDiscussion(activeWork.id);
+      setDiscussion((value) => ({ ...value, busy: false, replyTo: String(value.replyTo?.id || "") === String(commentId) ? null : value.replyTo }));
+      return true;
+    } catch (err) {
+      setDiscussion((value) => ({ ...value, busy: false, error: errorMessage(err, "Comment could not be deleted.") }));
+      return false;
+    }
+  }, [activeWork?.id, discussion.busy, fetchDiscussion, verseId]);
+
   useEffect(() => {
     if (!activeWork?.id || activeWork.discussionEnabled !== true || activeWork.archivedAt) {
       setDiscussion({ workId: null, threads: [], cursor: null, loading: false, error: "", text: "", replyTo: null, busy: false });
@@ -1338,7 +1400,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     actions: {
       load, loadMore, loadMoreArchived, loadMoreResources, retryWorks, retryResources, retryAll,
       setSection, setTopic, openWork, closeWork, beginCompose, closeCompose,
-      setDraft, saveDraft, featureWork, requestArchive, requestRestore,
+      setDraft, saveDraft, featureWork, requestArchive, requestRestore, requestDelete,
       confirmDiscard, cancelDiscard, acceptConfirm, cancelConfirm: () => setConfirmAction(null),
       setIdentityEditor, openIdentityEditor, saveIdentity,
       setCuratorEditor, openCuratorEditor, closeCuratorEditor, selectCuratorAvatar, removeCuratorAvatar, saveCuratorProfile,
@@ -1346,7 +1408,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       openProfile, closeProfile, setProfileOverlay,
       editOpenProfile, selectOpenProfileAvatar, removeOpenProfileAvatar, cancelOpenProfileEdit,
       saveOpenProfile, openProfileSavedWork,
-      setDiscussion, fetchDiscussion, postDiscussion,
+      setDiscussion, fetchDiscussion, postDiscussion, editDiscussionComment, deleteDiscussionComment,
       setSetupVisible, activateSetupTask, refreshResources, openAddReference, shareArchive, shareWork,
       openResource, closeTextNote: () => setTextNote(null), showToast,
       raiseNotice, clearNotice, clearError: () => setError(""),

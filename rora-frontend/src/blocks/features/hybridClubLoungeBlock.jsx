@@ -15,7 +15,7 @@
 // live ritual, countdown, This Week, archive, streak, featured response, and
 // broadcast sampling from /verses/:id/open-hours/today.
 import { useEffect, useState } from "react";
-import { Archive, CalendarDays, Check, Clock, EyeOff, Link2, Pause, Pin, PinOff, Play, Send, ShieldCheck, SkipForward, Sparkles, StickyNote, Trophy, UserPlus } from "lucide-react";
+import { Archive, CalendarDays, Check, Clock, EyeOff, Link2, Pause, Pencil, Pin, PinOff, Play, Send, ShieldCheck, SkipForward, Sparkles, StickyNote, Trash2, Trophy, UserPlus } from "lucide-react";
 import { useVerse } from "../../verseContext.js";
 import { usePromptEngine } from "./usePromptEngine.js";
 import { useHearthCore } from "./useHearthCore.js";
@@ -169,7 +169,8 @@ function ResponseInput({ prompt, viewerResponse, busy, onSubmit }) {
 
 // ─── Live prompt card (Phase 2) ──────────────────────────────────────────────
 function PromptCard({ pe, canManage, canPin, onPinResponse, pinLabel = "Pin answer" }) {
-  const { data, loading, error, busy, respond, react, refetch } = pe;
+  const { data, loading, error, busy, respond, react, deleteResponse, refetch } = pe;
+  const [confirmRemove, setConfirmRemove] = useState(false);
 
   if (loading) {
     return (
@@ -219,8 +220,20 @@ function PromptCard({ pe, canManage, canPin, onPinResponse, pinLabel = "Pin answ
         onSubmit={(value) => respond(prompt.id, value).catch(() => {})}
       />
 
-      {viewerResponse && prompt.responseShape !== "one_tap" && (
-        <div className="v-hc-your-answer">You answered — “{responseText(viewerResponse.value)}”. Edit above anytime.</div>
+      {viewerResponse && (
+        <div className="v-hc-your-answer">
+          <span>You answered — “{responseText(viewerResponse.value)}”.{viewerResponse.editedAt ? " (edited)" : ""} Edit above anytime.</span>
+          {confirmRemove ? (
+            <span className="v-hc-row-actions" aria-label="Confirm answer removal">
+              <button type="button" className="v-hc-btn" disabled={busy} onClick={() => setConfirmRemove(false)}>Keep</button>
+              <button type="button" className="v-hc-btn danger" disabled={busy} onClick={() => deleteResponse(viewerResponse.id).then(() => setConfirmRemove(false)).catch(() => {})}>Remove</button>
+            </span>
+          ) : (
+            <button type="button" className="v-hc-icon-btn" disabled={busy} aria-label="Remove your answer" title="Remove your answer" onClick={() => setConfirmRemove(true)}>
+              <Trash2 size={14} aria-hidden="true" />
+            </button>
+          )}
+        </div>
       )}
 
       <div className="v-hc-prompt-meta">
@@ -233,7 +246,7 @@ function PromptCard({ pe, canManage, canPin, onPinResponse, pinLabel = "Pin answ
             const rx = reactions[String(r.id)] || { count: 0, viewerReacted: false };
             return (
               <li className="v-hc-response-row" key={r.id} data-own={r.isOwn ? "true" : "false"}>
-                <span className="v-hc-response-value">{responseText(r.value) || "—"}</span>
+                <span className="v-hc-response-value">{responseText(r.value) || "—"}{r.editedAt ? <em className="v-hc-edited-mark"> (edited)</em> : null}</span>
                 <span className="v-hc-row-actions">
                   {canPin && (
                     <button
@@ -483,6 +496,8 @@ function PresenceTraces({ hc, selfName, role, canManage, onPinTrace }) {
   const recent = presence?.recentTraces || [];
   const activeCount = presence?.activeMemberCount ?? null;
   const canLeave = viewer.canLeaveTrace === true;
+  const [editing, setEditing] = useState(null);
+  const [confirmRemoveId, setConfirmRemoveId] = useState(null);
 
   return (
     <section className="v-hc-section" data-role="presence">
@@ -510,8 +525,43 @@ function PresenceTraces({ hc, selfName, role, canManage, onPinTrace }) {
           {recent.map((t) => (
             <li className="v-hc-trace-item" key={t.id} data-own={t.isOwn ? "true" : "false"} data-kind={t.kind}>
               <span className="v-hc-trace-dot" aria-hidden="true" />
-              <span className="v-hc-trace-text">{traceLabel(t, selfName)}</span>
+              {editing?.id === t.id ? (
+                <form
+                  className="v-hc-inline-edit"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    const note = editing.note.trim();
+                    if (!note || hc.busy) return;
+                    hc.editTrace(t.id, { note }).then(() => setEditing(null)).catch(() => {});
+                  }}
+                >
+                  <input className="v-hc-prompt-input" maxLength={200} value={editing.note} disabled={hc.busy} onChange={(event) => setEditing({ id: t.id, note: event.target.value })} />
+                  <button type="submit" className="v-hc-btn" disabled={hc.busy || !editing.note.trim()}>Save</button>
+                  <button type="button" className="v-hc-btn" disabled={hc.busy} onClick={() => setEditing(null)}>Cancel</button>
+                </form>
+              ) : (
+                <span className="v-hc-trace-text">{traceLabel(t, selfName)}{t.editedAt ? <em className="v-hc-edited-mark"> (edited)</em> : null}</span>
+              )}
               {t.featured && <span className="v-hc-trace-featured" title="Featured">★</span>}
+              {t.isOwn && editing?.id !== t.id && (
+                <span className="v-hc-row-actions">
+                  {t.note ? (
+                    <button type="button" className="v-hc-icon-btn" disabled={hc.busy} aria-label="Edit your trace" title="Edit your trace" onClick={() => setEditing({ id: t.id, note: t.note || "" })}>
+                      <Pencil size={13} aria-hidden="true" />
+                    </button>
+                  ) : null}
+                  {confirmRemoveId === t.id ? (
+                    <>
+                      <button type="button" className="v-hc-btn compact" disabled={hc.busy} onClick={() => setConfirmRemoveId(null)}>Keep</button>
+                      <button type="button" className="v-hc-btn compact danger" disabled={hc.busy} onClick={() => hc.deleteTrace(t.id).then(() => setConfirmRemoveId(null)).catch(() => {})}>Remove</button>
+                    </>
+                  ) : (
+                    <button type="button" className="v-hc-icon-btn" disabled={hc.busy} aria-label="Remove your trace" title="Remove your trace" onClick={() => setConfirmRemoveId(t.id)}>
+                      <Trash2 size={13} aria-hidden="true" />
+                    </button>
+                  )}
+                </span>
+              )}
               {canManage && (
                 <button
                   type="button"
@@ -758,6 +808,8 @@ function SoftComposer({ hc, suggestedDrops }) {
 
 function DropList({ hc, canManage }) {
   const drops = Array.isArray(hc.data?.drops) ? hc.data.drops : [];
+  const [editing, setEditing] = useState(null);
+  const [confirmRemoveId, setConfirmRemoveId] = useState(null);
   return (
     <section className="v-hc-section" data-role="drop-list">
       <div className="v-hc-section-head">
@@ -772,14 +824,47 @@ function DropList({ hc, canManage }) {
                 {drop.kind === "link" ? <Link2 size={14} /> : <StickyNote size={14} />}
               </span>
               <span className="v-hc-drop-copy">
-                <span className="v-hc-drop-title">{dropTitle(drop)}</span>
-                {drop.kind === "link" && drop.url && (
-                  <a className="v-hc-drop-url" href={drop.url} target="_blank" rel="noreferrer">{drop.url}</a>
+                {editing?.id === drop.id ? (
+                  <form
+                    className="v-hc-inline-edit is-drop"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      if (hc.busy || (editing.kind === "note" ? !editing.body.trim() : !editing.url.trim())) return;
+                      hc.editDrop(drop.id, { kind: editing.kind, body: editing.body.trim() || null, url: editing.url.trim() || null }).then(() => setEditing(null)).catch(() => {});
+                    }}
+                  >
+                    <input className="v-hc-prompt-input" maxLength={editing.kind === "link" ? 180 : 280} value={editing.body} disabled={hc.busy} placeholder={editing.kind === "link" ? "Link label" : "Room note"} onChange={(event) => setEditing({ ...editing, body: event.target.value })} />
+                    {editing.kind === "link" ? <input className="v-hc-prompt-input" type="url" maxLength={500} value={editing.url} disabled={hc.busy} placeholder="https://" onChange={(event) => setEditing({ ...editing, url: event.target.value })} /> : null}
+                    <span className="v-hc-row-actions">
+                      <button type="submit" className="v-hc-btn compact" disabled={hc.busy}>Save</button>
+                      <button type="button" className="v-hc-btn compact" disabled={hc.busy} onClick={() => setEditing(null)}>Cancel</button>
+                    </span>
+                  </form>
+                ) : (
+                  <>
+                    <span className="v-hc-drop-title">{dropTitle(drop)}{drop.editedAt ? <em className="v-hc-edited-mark"> (edited)</em> : null}</span>
+                    {drop.kind === "link" && drop.url && (
+                      <a className="v-hc-drop-url" href={drop.url} target="_blank" rel="noreferrer">{drop.url}</a>
+                    )}
+                  </>
                 )}
               </span>
-              {canManage && (
+              {(drop.isOwn || canManage) && editing?.id !== drop.id && (
                 <span className="v-hc-row-actions">
-                  <button
+                  {drop.isOwn ? <button type="button" className="v-hc-icon-btn" disabled={hc.busy} aria-label="Edit your drop" title="Edit your drop" onClick={() => setEditing({ id: drop.id, kind: drop.kind, body: drop.body || "", url: drop.url || "" })}>
+                    <Pencil size={13} aria-hidden="true" />
+                  </button> : null}
+                  {drop.isOwn ? (confirmRemoveId === drop.id ? (
+                    <>
+                      <button type="button" className="v-hc-btn compact" disabled={hc.busy} onClick={() => setConfirmRemoveId(null)}>Keep</button>
+                      <button type="button" className="v-hc-btn compact danger" disabled={hc.busy} onClick={() => hc.deleteDrop(drop.id).then(() => setConfirmRemoveId(null)).catch(() => {})}>Remove</button>
+                    </>
+                  ) : (
+                    <button type="button" className="v-hc-icon-btn" disabled={hc.busy} aria-label="Remove your drop" title="Remove your drop" onClick={() => setConfirmRemoveId(drop.id)}>
+                      <Trash2 size={13} aria-hidden="true" />
+                    </button>
+                  )) : null}
+                  {canManage ? <button
                     type="button"
                     className="v-hc-icon-btn"
                     disabled={hc.busy}
@@ -788,8 +873,8 @@ function DropList({ hc, canManage }) {
                     onClick={() => hc.pinTarget({ targetType: "hearth_drop", targetId: drop.id }).catch(() => {})}
                   >
                     <Pin size={14} aria-hidden="true" />
-                  </button>
-                  <button
+                  </button> : null}
+                  {canManage ? <button
                     type="button"
                     className="v-hc-icon-btn"
                     disabled={hc.busy}
@@ -798,7 +883,7 @@ function DropList({ hc, canManage }) {
                     onClick={() => hc.hideDrop(drop.id).catch(() => {})}
                   >
                     <EyeOff size={14} aria-hidden="true" />
-                  </button>
+                  </button> : null}
                 </span>
               )}
             </li>

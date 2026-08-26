@@ -59,6 +59,7 @@ import {
   Link as LinkIcon,
   ScrollText,
   Sparkles,
+  Trash2,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "../../axios.jsx";
@@ -674,6 +675,25 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
     emitIntent({ type: "CLOSE_POST_FOCUS", from: "AestheticPhonePostFocus" });
   }, [emitIntent, post, verseId, verseType]);
 
+  const handleDelete = useCallback(async () => {
+    if (!post?.id || post.isSeedAsset) return;
+    try {
+      await axios.delete(`/verses/aesthetic/posts/${encodeURIComponent(post.id)}`, {
+        params: { verseType, verseId },
+      });
+      toast.success("Post removed");
+      setActiveSheet(null);
+      emitIntent({
+        type: "POST_CREATED",
+        from: "AestheticPhonePostFocus",
+        payload: { postId: post.id, mode: "delete" },
+        meta: { source: "phone_post_focus_actions" },
+      });
+    } catch (error) {
+      toast.error(error?.response?.data?.error || "Could not remove this post.");
+    }
+  }, [emitIntent, post, verseId, verseType]);
+
   const handleCopyLink = useCallback(() => {
     if (typeof navigator === "undefined" || !post?.id) return;
     const link = `${window.location.origin}/verse/${verseType}/feed/item?postId=${encodeURIComponent(post.id)}`;
@@ -1115,6 +1135,9 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
           verseId={verseId}
           ownerSubAccId={post.verseSubaccountId || null}
           ownerUsername={post.author?.username || null}
+          viewerUserId={runtime.userId || null}
+          viewerSubAccId={currentUserSubAccId}
+          viewerUsername={userSubAccount?.profiledata?.username || userSubAccount?.username || null}
           onClose={() => setActiveSheet(null)}
           onCountDelta={(delta) =>
             setPost((p) => (p ? { ...p, commentCount: Math.max(0, Number(p.commentCount || 0) + delta) } : p))
@@ -1181,8 +1204,9 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
                 verseType,
               },
               meta: { source: "phone_post_actions_edit" },
-            });
-          }}
+              });
+            }}
+          onDelete={handleDelete}
         />
       ) : null}
 
@@ -1305,12 +1329,15 @@ function ImmersiveMediaViewer({ items, index, baseUrl, onClose, onIndexChange })
   );
 }
 
-function CommentsSheet({ postId, verseType, verseId, ownerSubAccId, ownerUsername, onClose, onCountDelta }) {
+function CommentsSheet({ postId, verseType, verseId, ownerSubAccId, ownerUsername, viewerUserId, viewerSubAccId, viewerUsername, onClose, onCountDelta }) {
   const [rows, setRows] = useState([]);
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const [editing, setEditing] = useState(null);
+  const [confirmRemoveId, setConfirmRemoveId] = useState(null);
+  const [mutatingId, setMutatingId] = useState(null);
   const inputRef = useRef(null);
   const listRef = useRef(null);
 
@@ -1370,6 +1397,36 @@ function CommentsSheet({ postId, verseType, verseId, ownerSubAccId, ownerUsernam
     }
   }, [text, postId, sending, onCountDelta, refresh, verseId, verseType]);
 
+  const editComment = useCallback(async (commentId) => {
+    const value = String(editing?.text || "").trim();
+    if (!value || mutatingId) return;
+    setMutatingId(commentId);
+    try {
+      await axios.patch(`/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(commentId)}`, { text: value }, { params: { verseType, verseId } });
+      setEditing(null);
+      await refresh();
+    } catch (err) {
+      setError(err?.response?.data?.error || "Couldn’t edit that comment.");
+    } finally {
+      setMutatingId(null);
+    }
+  }, [editing?.text, mutatingId, postId, refresh, verseId, verseType]);
+
+  const deleteComment = useCallback(async (row) => {
+    if (!row?.id || mutatingId) return;
+    setMutatingId(row.id);
+    try {
+      await axios.delete(`/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(row.id)}`, { params: { verseType, verseId } });
+      setConfirmRemoveId(null);
+      setRows((current) => current.filter((entry) => String(entry.id) !== String(row.id) && String(entry.parent_comment_id || "") !== String(row.id)));
+      if (row.parent_comment_id == null) onCountDelta?.(-1);
+    } catch (err) {
+      setError(err?.response?.data?.error || "Couldn’t remove that comment.");
+    } finally {
+      setMutatingId(null);
+    }
+  }, [mutatingId, onCountDelta, postId, verseId, verseType]);
+
   const renderRow = (row) => {
     const profile = row.user || row.user_profile || {};
     const username = profile.username || row.username || "user";
@@ -1382,6 +1439,11 @@ function CommentsSheet({ postId, verseType, verseId, ownerSubAccId, ownerUsernam
     const isOwnerByUsername =
       !isOwnerById && ownerUsername && username && String(username).toLowerCase() === String(ownerUsername).toLowerCase();
     const isOwner = isOwnerById || isOwnerByUsername;
+    const isOwn = (
+      (viewerUserId != null && row?.user_id != null && String(row.user_id) === String(viewerUserId))
+      || (viewerSubAccId != null && commenterSubAccId != null && String(commenterSubAccId) === String(viewerSubAccId))
+      || (viewerUsername && username && String(username).toLowerCase() === String(viewerUsername).toLowerCase())
+    );
     return (
       <li key={row.id} className="av-phone-postFocus__commentRow" data-role="comment-row">
         <div className="av-phone-postFocus__commentAvatar">
@@ -1393,7 +1455,28 @@ function CommentsSheet({ postId, verseType, verseId, ownerSubAccId, ownerUsernam
             <em>@{username}</em>
             {isOwner ? <i className="av-phone-postFocus__commentOwnerBadge">author</i> : null}
           </div>
-          <div className="av-phone-postFocus__commentText">{row.text || row.content || ""}</div>
+          {editing?.id === row.id ? (
+            <form className="av-phone-postFocus__commentEdit" onSubmit={(event) => { event.preventDefault(); editComment(row.id); }}>
+              <input maxLength={2000} value={editing.text} disabled={mutatingId === row.id} onChange={(event) => setEditing({ id: row.id, text: event.target.value })} />
+              <button type="submit" disabled={!editing.text.trim() || mutatingId === row.id}>Save</button>
+              <button type="button" disabled={mutatingId === row.id} onClick={() => setEditing(null)}>Cancel</button>
+            </form>
+          ) : (
+            <div className="av-phone-postFocus__commentText">{row.text || row.content || ""}{row.editedAt || row.edited_at ? <em> (edited)</em> : null}</div>
+          )}
+          {isOwn && editing?.id !== row.id ? (
+            <div className="av-phone-postFocus__commentManage">
+              <button type="button" disabled={Boolean(mutatingId)} onClick={() => setEditing({ id: row.id, text: row.text || row.content || "" })}><Edit3 size={12} /> Edit</button>
+              {confirmRemoveId === row.id ? (
+                <>
+                  <button type="button" disabled={Boolean(mutatingId)} onClick={() => setConfirmRemoveId(null)}>Keep</button>
+                  <button type="button" className="is-danger" disabled={Boolean(mutatingId)} onClick={() => deleteComment(row)}>Remove</button>
+                </>
+              ) : (
+                <button type="button" disabled={Boolean(mutatingId)} onClick={() => setConfirmRemoveId(row.id)}><Trash2 size={12} /> Remove</button>
+              )}
+            </div>
+          ) : null}
         </div>
       </li>
     );
@@ -1642,7 +1725,8 @@ function SaveSheet({ postId, verseType, verseId, subAccId, onClose, onSaveDelta,
   );
 }
 
-function PostActionsSheet({ post, isOwner, isSeedAsset, onClose, onHide, onCopyLink, onShare, onSave, onReport, onEdit }) {
+function PostActionsSheet({ post, isOwner, isSeedAsset, onClose, onHide, onCopyLink, onShare, onSave, onReport, onEdit, onDelete }) {
+  const [confirmDelete, setConfirmDelete] = useState(false);
   return (
     <BottomSheet ariaLabel="Post actions" onClose={onClose} role="dialog" dataRole="actions-sheet">
       <header className="av-phone-postFocus__sheetHeader">
@@ -1693,12 +1777,28 @@ function PostActionsSheet({ post, isOwner, isSeedAsset, onClose, onHide, onCopyL
           </li>
         ) : null}
         {isOwner && !isSeedAsset ? (
-          <li>
-            <button type="button" onClick={onEdit} data-action="owner-edit">
-              <Edit3 size={16} />
-              <span>Edit post</span>
-            </button>
-          </li>
+          <>
+            <li>
+              <button type="button" onClick={onEdit} data-action="owner-edit">
+                <Edit3 size={16} />
+                <span>Edit post</span>
+              </button>
+            </li>
+            <li>
+              {confirmDelete ? (
+                <div className="av-phone-postFocus__deleteConfirm" data-action="owner-delete-confirm">
+                  <span>Remove this post permanently?</span>
+                  <button type="button" onClick={() => setConfirmDelete(false)}>Keep</button>
+                  <button type="button" className="is-danger" onClick={onDelete}>Remove</button>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setConfirmDelete(true)} data-action="owner-delete">
+                  <Trash2 size={16} />
+                  <span>Remove post</span>
+                </button>
+              )}
+            </li>
+          </>
         ) : null}
       </ul>
 

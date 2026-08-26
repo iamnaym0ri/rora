@@ -20,6 +20,9 @@ export function canSurfaceProfileVerse(audience, relation) {
 export function defaultProfileVerseAudience(visibility) {
   const normalized = String(visibility || "").trim().toLowerCase();
   if (normalized === "public") return "public";
+  // This is a Main profile-post visibility tier, not a Verse-membership test.
+  // Unlisted/invite-only Verses therefore inherit the narrower Rora-friends
+  // profile audience; entering the Verse still uses Verse-native membership.
   if (normalized === "unlisted" || normalized === "invite_only") return "friends";
   return "self";
 }

@@ -468,6 +468,7 @@ export default function VerseNav() {
   const focusPostIntentHandledRef = useRef("");
   const dmThreadIntentHandledRef = useRef("");
   const profileBoardsIntentHandledRef = useRef("");
+  const overviewIntentHandledRef = useRef("");
   const prevTabletSectionRef = useRef(null);
   const explicitVerseExitRef = useRef(false);
 
@@ -1014,6 +1015,11 @@ export default function VerseNav() {
 
     const post = payload?.post && typeof payload.post === "object" ? payload.post : null;
     const verseType = normalizeVerseAvailabilityKey(payload?.verseType || post?.verseType || canonicalVerseType || canonicalWriteVerseType || verseName);
+    const recipeKey = String(payload?.recipeKey || verseManifest?.recipe?.key || "").trim().toLowerCase() || null;
+    const focusKey = recipeKey === "reader" || recipeKey === "showcase_wall" ? "work" : "focusPostId";
+    const routeSurface = String(payload?.defaultSurface || defaultSurface || "feed").trim().toLowerCase();
+    const constructedEnterVerseUrl = `/verse/${encodeURIComponent(verseName)}${routeSurface ? `/${encodeURIComponent(routeSurface)}` : ""}?${focusKey}=${encodeURIComponent(postId)}`;
+    const enterVerseUrl = String(payload?.enterVerseUrl || payload?.canonicalUrl || constructedEnterVerseUrl).trim();
     const text = String(payload?.text || post?.text || post?.caption || "").trim();
     const thumbnailUrl = resolveSharePreviewImage(
       payload?.thumbnailUrl
@@ -1030,18 +1036,31 @@ export default function VerseNav() {
       title: payload?.title || (subAccnt?.profiledata?.displayName ? `${subAccnt.profiledata.displayName} · ${verseType}` : `Rora ${verseType}`),
       subtitle: verseType,
       description: text || "Shared from a Rora verse.",
+      canonicalUrl: payload?.canonicalUrl || undefined,
       thumbnailUrl,
       internalShare: {
         contentId: postId,
         contentType: "post",
         contentPreview: text.slice(0, 100) || null,
+        enterVerseUrl,
         navTarget: {
+          verseKey: verseName,
           verseType,
+          enterVerseUrl,
           postId,
+          params: {
+            postId,
+            verseId: resolvedVerseId || null,
+            slug: verseName,
+            subaccountId: subAccnt?.id || null,
+            templateKey: canonicalVerseType || canonicalWriteVerseType || null,
+            recipeKey,
+            defaultSurface: routeSurface || null,
+          },
         },
       },
     };
-  }, [canonicalVerseType, canonicalWriteVerseType, subAccnt?.profiledata?.displayName, verseName]);
+  }, [canonicalVerseType, canonicalWriteVerseType, defaultSurface, resolvedVerseId, subAccnt?.id, subAccnt?.profiledata?.displayName, verseManifest?.recipe?.key, verseName]);
 
   const buildBoardShareTarget = useCallback((payload = {}) => {
     const board = payload?.board && typeof payload.board === "object" ? payload.board : null;
@@ -5363,6 +5382,31 @@ export default function VerseNav() {
         "That command hit an error and stopped. Nothing was confirmed.");
     }
   }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, canonicalVerseMode, canonicalVerseType, canonicalWriteVerseType, navigate, replaceRouteLocationState, stripLiveChatState, buildSettingsRouteState, location.pathname, location.search, location.hash, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, isAestheticPhone, navTabletSection, tabletSection, actorIsVerseOwner, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget, buildVerseInviteShareTarget, refreshVerseMembers, refreshRecipeState, refetchVerse, markChannelRead, verseRooms, verseManifest?.recipe?.key, recipeState?.design_studio]);
+
+  // One-shot handoff from Main Overview. The runtime must own this operation:
+  // it proves owner authority, mints the revocable invite, then opens the same
+  // Rora share sheet used by the Command Panel. Consuming router state prevents
+  // a refresh/back navigation from minting a second invite.
+  useEffect(() => {
+    if (state?.overviewIntent !== "invite" || !resolvedVerseId || !rawPayload || !subAccnt) return;
+    const handledKey = `${resolvedVerseId}:invite`;
+    if (overviewIntentHandledRef.current === handledKey) return;
+    overviewIntentHandledRef.current = handledKey;
+
+    const nextState = { ...(state || {}) };
+    delete nextState.overviewIntent;
+    replaceRouteLocationState(nextState);
+
+    void handleIntent({
+      type: "SHARE_VERSE_INVITE",
+      payload: {},
+      from: "OverviewSection",
+    }).then((result) => {
+      if (result?.state === "failed" || result?.state === "unavailable") {
+        toast.error(result?.message || "The invite surface could not be opened.");
+      }
+    });
+  }, [handleIntent, rawPayload, replaceRouteLocationState, resolvedVerseId, state, subAccnt]);
 
   useEffect(() => {
     if (focusPostIdFromQuery) return;

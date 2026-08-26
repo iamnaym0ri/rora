@@ -20,10 +20,45 @@ export const INBOX_BUCKETS = ["requests", "social", "content", "mentions", "plat
 // Notification setting keys under `settings.notifications` (mainSettingsSchema).
 export const NOTIFICATION_CATEGORIES = [
   "friendRequests",
+  "verseInvites",
   "mentions",
-  "verseActivity",
+  "versePostEngagement",
+  "verseMembership",
+  "verseJoinRequests",
   "directMessages",
+  "contentShared",
 ];
+
+/**
+ * How the four pre-2026-08-26 categories map onto the eight above.
+ *
+ * The old set was written for a post/tweet surface and had drifted into
+ * mislabelling: "Friend Requests" also silenced Verse INVITES, "Direct
+ * Messages" also silenced shares, and a single "Verse Activity" switch covered
+ * eight events — so a Verse owner could not separate "someone liked my post"
+ * from "someone is asking to join". A user who had turned an old category off
+ * meant it, so the migration carries that choice onto every category the old
+ * one used to cover. Consumed by `migrateSettings` (v2 → v3).
+ */
+export const LEGACY_NOTIFICATION_CATEGORY_MAP = Object.freeze({
+  friendRequests: ["friendRequests", "verseInvites"],
+  mentions: ["mentions"],
+  verseActivity: ["versePostEngagement", "verseMembership", "verseJoinRequests"],
+  directMessages: ["directMessages", "contentShared"],
+});
+
+/**
+ * The per-Verse counterpart of a category, for the "Mute this Verse" surface
+ * declared in `verseSettingsDeclaration.js`. A category with no counterpart is
+ * account-level only — a Verse invite has no per-Verse preference to read,
+ * because the recipient is not a member yet.
+ */
+export const VERSE_SCOPED_CATEGORY_KEYS = Object.freeze({
+  versePostEngagement: "postEngagement",
+  verseMembership: "membership",
+  verseJoinRequests: "joinRequests",
+  directMessages: "directMessages",
+});
 
 /**
  * `status: "actionable"` events show buttons. `actions` is the exact pair the
@@ -79,7 +114,7 @@ export const INBOX_EVENT_TYPES = {
   },
   content_shared: {
     bucket: "social",
-    setting: "directMessages",
+    setting: "contentShared",
     label: "Share",
     icon: "Send",
   },
@@ -99,19 +134,19 @@ export const INBOX_EVENT_TYPES = {
   // ── Self-Verse: a Verse published to your profile ("Verse post") ─────
   verse_post_liked: {
     bucket: "content",
-    setting: "verseActivity",
+    setting: "versePostEngagement",
     label: "Like",
     icon: "Heart",
   },
   verse_post_commented: {
     bucket: "content",
-    setting: "verseActivity",
+    setting: "versePostEngagement",
     label: "Comment",
     icon: "MessageCircle",
   },
   verse_post_reply: {
     bucket: "content",
-    setting: "verseActivity",
+    setting: "versePostEngagement",
     label: "Reply",
     icon: "MessageCircle",
   },
@@ -119,7 +154,7 @@ export const INBOX_EVENT_TYPES = {
   // ── Self-Verse: membership ──────────────────────────────────────────
   verse_invite_received: {
     bucket: "requests",
-    setting: "friendRequests",
+    setting: "verseInvites",
     actionable: true,
     actions: ["accept", "decline"],
     actionLabels: { accept: "Accept", decline: "Decline" },
@@ -128,13 +163,13 @@ export const INBOX_EVENT_TYPES = {
   },
   verse_invite_accepted: {
     bucket: "social",
-    setting: "verseActivity",
+    setting: "verseInvites",
     label: "Verse invite",
     icon: "LibraryBig",
   },
   verse_member_joined: {
     bucket: "social",
-    setting: "verseActivity",
+    setting: "verseMembership",
     label: "New member",
     icon: "UsersRound",
   },
@@ -145,7 +180,7 @@ export const INBOX_EVENT_TYPES = {
   // "approved" notice would be a second card announcing the same thing.
   verse_join_requested: {
     bucket: "requests",
-    setting: "verseActivity",
+    setting: "verseJoinRequests",
     actionable: true,
     actions: ["approve", "decline"],
     actionLabels: { approve: "Approve", decline: "Decline" },
@@ -154,9 +189,35 @@ export const INBOX_EVENT_TYPES = {
   },
   verse_join_declined: {
     bucket: "social",
-    setting: "verseActivity",
+    setting: "verseJoinRequests",
     label: "Join request",
     icon: "DoorClosed",
+  },
+
+  // ── Self-Verse: the Verse's own lifecycle ───────────────────────────
+  // A member had no way to learn that a Verse they were in had been put away
+  // or removed — the lifecycle service emitted nothing at all, so a Verse
+  // could vanish from under people with no notice.
+  verse_archived: {
+    bucket: "social",
+    setting: "verseMembership",
+    label: "Verse archived",
+    icon: "Archive",
+  },
+  verse_restored: {
+    bucket: "social",
+    setting: "verseMembership",
+    label: "Verse restored",
+    icon: "ArchiveRestore",
+  },
+  // Deliberately UNGATED. Archive and restore are routine and mutable; removal
+  // is not something a person can usefully opt out of being told about, because
+  // afterwards there is no Verse left to go and look at.
+  verse_removed: {
+    bucket: "platform",
+    setting: null,
+    label: "Verse removed",
+    icon: "Trash2",
   },
 };
 

@@ -422,66 +422,76 @@ await check("the Messages badge matches SQL ground truth for DM and Look Into", 
 });
 
 await check("your OWN messages never count as unread to you", async () => {
-  // This is the case the ground-truth check above cannot reach on its own.
-  // Sending auto-marks the sender read, so in normal data every unread
-  // message happens to be from someone else and a fold that forgets to
-  // exclude your own messages gives the right answer by luck.
+  // The rule: a fold that forgets `sender_id !== userId` counts your own
+  // messages as unread to you. Normal data cannot expose it — sending
+  // auto-marks the sender read, so every unread message happens to be from
+  // someone else and the buggy fold is right by luck.
   //
-  // Force the condition: roll a participant's read position back behind their
-  // OWN messages. A correct counter still ignores them.
+  // This builds its OWN thread to force the condition. The previous version
+  // rolled a REAL participant's `last_read_at` back to 2000-01-01 and restored
+  // it in `finally` — which does not run if the process is killed, and did
+  // not: it left a live user showing a phantom unread badge. A test that
+  // points at production must not need its cleanup to be lucky.
   const messagingModel = await import("../roraArch/models/messagingModel.js");
 
-  const { data: mine } = await supabase
-    .from("main_messages").select("thread_id, sender_id").limit(200);
-  const { data: seats } = await supabase
-    .from("main_message_participants").select("thread_id, user_id, last_read_at");
+  const { data: thread, error: threadError } = await supabase
+    .from("main_message_threads")
+    // `kind` is CHECK-constrained to 'dm' | 'group' — not 'direct'.
+    .insert({ kind: "dm", title: `pgproof-${process.pid}`, meta: {} })
+    .select("id").single();
+  if (threadError) throw threadError;
 
-  // A participant who has sent at least one message in their own thread.
-  const seat = (seats || []).find((row) => (mine || []).some(
-    (m) => String(m.thread_id) === String(row.thread_id) && Number(m.sender_id) === Number(row.user_id)
-  ));
-  assert.ok(seat, "no participant has sent a message in their own thread");
+  const cleanup = async () => {
+    await supabase.from("main_messages").delete().eq("thread_id", thread.id);
+    await supabase.from("main_message_participants").delete().eq("thread_id", thread.id);
+    await supabase.from("main_message_threads").delete().eq("id", thread.id);
+  };
 
-  const selfSent = (mine || []).filter(
-    (m) => String(m.thread_id) === String(seat.thread_id) && Number(m.sender_id) === Number(seat.user_id)
-  ).length;
-  assert.ok(selfSent > 0, "expected self-sent messages");
-
-  const original = seat.last_read_at;
   try {
-    await supabase
-      .from("main_message_participants")
-      .update({ last_read_at: "2000-01-01T00:00:00.000Z" })
-      .eq("user_id", seat.user_id)
-      .eq("thread_id", seat.thread_id);
+    // `last_read_at` is NOT NULL on this table, so "never read" is expressed
+    // as an epoch timestamp rather than null — behind everything below.
+    const readFloor = "2000-01-01T00:00:00.000Z";
+    await supabase.from("main_message_participants").insert([
+      { thread_id: thread.id, user_id: recipient.id, last_read_at: readFloor },
+      { thread_id: thread.id, user_id: actor.id,     last_read_at: readFloor },
+    ]);
 
-    // Ground truth for this seat, computed independently.
-    const { data: participants } = await supabase
-      .from("main_message_participants").select("thread_id, user_id, last_read_at")
-      .eq("user_id", seat.user_id);
-    const { data: messages } = await supabase
-      .from("main_messages").select("thread_id, sender_id, created_at");
-    let expected = 0;
-    for (const p of participants || []) {
-      for (const m of messages || []) {
-        if (String(m.thread_id) !== String(p.thread_id)) continue;
-        if (Number(m.sender_id) === Number(p.user_id)) continue;  // the rule under test
-        if (p.last_read_at && !(m.created_at > p.last_read_at)) continue;
-        expected += 1;
-      }
-    }
+    // Two of the recipient's OWN messages, one from the other party.
+    await supabase.from("main_messages").insert([
+      { thread_id: thread.id, sender_id: recipient.id, body: "mine 1" },
+      { thread_id: thread.id, sender_id: recipient.id, body: "mine 2" },
+      { thread_id: thread.id, sender_id: actor.id,     body: "theirs" },
+    ]);
 
-    const actual = await messagingModel.countUnreadThreads(seat.user_id);
+    // Truth for THIS thread is 1: only the other party's message is unread.
+    // A fold missing the sender check would answer 3.
+    const before = await messagingModel.countUnreadThreads(recipient.id);
+    assert.ok(
+      before >= 1,
+      "the seeded thread should contribute at least one unread message"
+    );
+
+    // Isolate this thread's contribution by marking it fully read and
+    // measuring the drop — exact regardless of what else the user has.
+    await supabase.from("main_message_participants")
+      .update({ last_read_at: new Date(Date.now() + 60_000).toISOString() })
+      .eq("thread_id", thread.id).eq("user_id", recipient.id);
+    const after = await messagingModel.countUnreadThreads(recipient.id);
+
     assert.equal(
-      actual, expected,
-      `unread counted ${actual}, truth is ${expected} — ${selfSent} self-sent message(s) in this thread are being counted as unread`
+      before - after, 1,
+      `thread contributed ${before - after} unread, expected 1 — `
+      + "the recipient's own 2 messages are being counted as unread to them"
     );
   } finally {
-    await supabase
-      .from("main_message_participants")
-      .update({ last_read_at: original })
-      .eq("user_id", seat.user_id)
-      .eq("thread_id", seat.thread_id);
+    await cleanup();
+    // Assert the cleanup, rather than trusting it. This test creates rows in
+    // production tables; leaving them behind is the failure mode that bit us.
+    const { count } = await supabase
+      .from("main_message_threads")
+      .select("id", { count: "exact", head: true })
+      .eq("id", thread.id);
+    assert.equal(count, 0, `pgproof thread ${thread.id} was not cleaned up`);
   }
 });
 

@@ -82,6 +82,10 @@ export const respond = guard(async ({ req, res, vid, uid }) => {
   return send(res, await service.respondToPrompt({ verseId: vid, userId: uid, promptId: req.params.promptId, value: (req.body || {}).value }));
 }, "respond");
 
+export const deleteResponse = guard(async ({ req, res, vid, uid }) => {
+  return send(res, await service.deletePromptResponse({ verseId: vid, userId: uid, responseId: req.params.responseId }));
+}, "deleteResponse");
+
 export const react = guard(async ({ req, res, vid, uid }) => {
   return send(res, await service.reactToPromptResponse({ verseId: vid, userId: uid, responseId: req.params.responseId, reaction: (req.body || {}).reaction || "like" }));
 }, "react");

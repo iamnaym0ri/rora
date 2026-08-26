@@ -10,18 +10,24 @@ import SettingsFooterBar from "./components/SettingsFooterBar.jsx";
 import SettingsLayout from "./components/SettingsLayout.jsx";
 import SettingsRail from "./components/SettingsRail.jsx";
 import SettingsRow from "./components/SettingsRow.jsx";
+import SettingsProviderRow from "./components/SettingsProviderRow.jsx";
 import SettingsSectionCard from "./components/SettingsSectionCard.jsx";
 import SettingsSelect from "./components/SettingsSelect.jsx";
 import SettingsSupportSection from "./components/SettingsSupportSection.jsx";
+import SettingsSessionSection from "./components/SettingsSessionSection.jsx";
+import SettingsDangerZone from "./components/SettingsDangerZone.jsx";
 import SettingsTextInput from "./components/SettingsTextInput.jsx";
 import SettingsToggle from "./components/SettingsToggle.jsx";
+import SettingsEmailDigest from "./components/SettingsEmailDigest.jsx";
 import SettingsEmailInput from "./components/SettingsEmailInput.jsx";
 import SettingsUsernameInput from "./components/SettingsUsernameInput.jsx";
-import SettingsVerseMultiSelect from "./components/SettingsVerseMultiSelect.jsx";
+import SettingsVerseInstanceSelect from "./components/SettingsVerseInstanceSelect.jsx";
 import SettingsUserAllowlist from "./components/SettingsUserAllowlist.jsx";
 import useMainSettings from "./hooks/useMainSettings.js";
+import { describeOAuthError, describeConnectSuccess } from "../utils/oauthErrorCopy.js";
 import LoadingState from "../../components/LoadingState.jsx";
 import {
+  composeVerseTokens,
   getRenderableSections,
   getSectionDefinitions,
   shouldRenderField,
@@ -66,7 +72,12 @@ const SUPPORT_SECTION = {
 
 const SESSION_SECTION = {
   key: "session",
-  label: "Session",
+  label: "Sessions & Password",
+};
+
+const DANGER_SECTION = {
+  key: "danger",
+  label: "Delete Account",
 };
 
 function formatTime(value) {
@@ -75,13 +86,6 @@ function formatTime(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Never";
   return date.toLocaleString();
-}
-
-function formatProviderName(value) {
-  const key = String(value || "").trim().toLowerCase();
-  if (key === "google") return "Google";
-  if (key === "discord") return "Discord";
-  return "Provider";
 }
 
 function buildBadges(field) {
@@ -116,6 +120,7 @@ export default function SettingsPage() {
     hasDirty,
     verseOptions,
     setFieldValue,
+    setVerseSelection,
     discardChanges,
     saveChanges,
     reload,
@@ -130,6 +135,7 @@ export default function SettingsPage() {
       LEGAL_SECTION,
       CONNECTED_ACCOUNTS_SECTION,
       SESSION_SECTION,
+      DANGER_SECTION,
     ],
     [renderableSections, user?.isBacker]
   );
@@ -141,6 +147,7 @@ export default function SettingsPage() {
   const [backerAdsSaving, setBackerAdsSaving] = useState(false);
   const [backerAdsDisabled, setBackerAdsDisabled] = useState(Boolean(user?.backerAdsDisabled));
   const [connectingProvider, setConnectingProvider] = useState("");
+  const [disconnectingProvider, setDisconnectingProvider] = useState("");
   const [linkedAccounts, setLinkedAccounts] = useState(() => ({
     google: { connected: false, connectedAt: null, email: null },
     discord: { connected: false, connectedAt: null, email: null },
@@ -173,6 +180,32 @@ export default function SettingsPage() {
     if (!node) return;
     node.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [isPhone]);
+
+  // Deep link: /settings?section=connectedAccounts opens straight on that
+  // section. The profile's "Connect Discord" button sends people here, and
+  // dropping them at the top of a long settings page to hunt for the control
+  // would waste the redirect.
+  //
+  // Runs once per section value, and strips the param afterwards so a later
+  // manual navigation isn't yanked back to the same place.
+  const consumedSectionDeepLink = useRef("");
+  useEffect(() => {
+    const params = new URLSearchParams(location.search || "");
+    const requested = String(params.get("section") || "").trim();
+    if (!requested) return;
+    if (consumedSectionDeepLink.current === requested) return;
+    if (!railSections.some((section) => section.key === requested)) return;
+
+    consumedSectionDeepLink.current = requested;
+    selectSettingsSection(requested);
+
+    params.delete("section");
+    const nextSearch = params.toString();
+    navigate(
+      { pathname: location.pathname, search: nextSearch ? `?${nextSearch}` : "" },
+      { replace: true }
+    );
+  }, [location.pathname, location.search, navigate, railSections, selectSettingsSection]);
 
   useEffect(() => {
     if (!isPhone && phoneSectionKey) {
@@ -261,32 +294,52 @@ export default function SettingsPage() {
     void loadConnectedAccounts();
   }, [loadConnectedAccounts]);
 
+  // Account linking comes back here as a redirect. Every outcome the backend
+  // can produce gets a sentence — before this, only two `*_link_failed` codes
+  // were mapped and everything else (including the flow succeeding on a second
+  // press, and the provider account belonging to someone else) landed silently.
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const connected = String(params.get("connected") || "").trim().toLowerCase();
     const error = String(params.get("error") || "").trim().toLowerCase();
+    const already = String(params.get("already") || "").trim() === "1";
+    const provider = String(params.get("provider") || "").trim().toLowerCase();
 
     if (!connected && !error) return;
 
     if (connected === "google" || connected === "discord") {
-      const providerName = formatProviderName(connected);
-      setLinkedAccountsNotice(`${providerName} linked.`);
-      toast.success(`${providerName} connected.`);
+      const copy = describeConnectSuccess(connected, already);
+      setLinkedAccountsNotice(copy.message);
+      if (already) {
+        toast(copy.title, { id: "connect-already" });
+      } else {
+        toast.success(copy.title, { id: "connect-success" });
+      }
       if (typeof refreshUser === "function") {
         void refreshUser({ clearOnError: false, source: "settings" });
       }
       void loadConnectedAccounts();
     }
 
-    if (error === "google_link_failed" || error === "discord_link_failed") {
-      const providerName = error.startsWith("google") ? "Google" : "Discord";
-      setLinkedAccountsNotice(`${providerName} linking failed. Try again.`);
-      toast.error(`${providerName} linking failed.`);
+    if (error) {
+      const copy = describeOAuthError(error, provider);
+      if (copy) {
+        setLinkedAccountsNotice(copy.message);
+        if (copy.variant === "is-error") {
+          toast.error(copy.title, { id: `connect-${copy.code}` });
+        } else {
+          toast(copy.title, { id: `connect-${copy.code}` });
+        }
+      }
+      // Re-read the real state either way: a failed link tells us nothing about
+      // what IS connected, and a stale panel is its own kind of wrong answer.
       void loadConnectedAccounts();
     }
 
     params.delete("connected");
     params.delete("error");
+    params.delete("already");
+    params.delete("provider");
     const nextSearch = params.toString();
     navigate(
       {
@@ -303,6 +356,41 @@ export default function SettingsPage() {
     setConnectingProvider(cleanProvider);
     window.location.href = buildBackendUrl(`/rora/main/auth/connect/${cleanProvider}/start`);
   }, []);
+
+  const disconnectProviderLink = useCallback(async (provider, password) => {
+    const cleanProvider = String(provider || "").trim().toLowerCase();
+    if (!cleanProvider || disconnectingProvider) return { ok: false, message: "Try again in a moment." };
+
+    setDisconnectingProvider(cleanProvider);
+    try {
+      const res = await axios.post(
+        `/rora/main/auth/connect/${cleanProvider}/disconnect`,
+        { password },
+      );
+      const message = res?.data?.message || "Account disconnected.";
+      setLinkedAccountsNotice(message);
+      toast.success(message);
+      await loadConnectedAccounts();
+      if (typeof refreshUser === "function") {
+        void refreshUser({ clearOnError: false, source: "settings" });
+      }
+      return { ok: true };
+    } catch (err) {
+      // Surfaced inline rather than as a toast: the useful cases here are
+      // "wrong password" and "you never had one", and both need to be read
+      // right next to the field.
+      return {
+        ok: false,
+        message: String(
+          err?.response?.data?.message
+          || err?.response?.data?.error
+          || "Couldn't disconnect that account. Try again.",
+        ),
+      };
+    } finally {
+      setDisconnectingProvider("");
+    }
+  }, [disconnectingProvider, loadConnectedAccounts, refreshUser]);
 
   const refreshConnectedAccounts = useCallback(async () => {
     if (refreshingLinkedAccounts || loadingLinkedAccounts) return;
@@ -398,6 +486,16 @@ export default function SettingsPage() {
       );
     }
 
+    if (field.control === "emailDigest") {
+      return (
+        <SettingsEmailDigest
+          value={value}
+          disabled={disabled || field.readOnly}
+          onChange={(next) => setFieldValue(section.key, field.key, next)}
+        />
+      );
+    }
+
     if (field.control === "select") {
       return (
         <SettingsSelect
@@ -409,18 +507,35 @@ export default function SettingsPage() {
       );
     }
 
-    if (field.control === "chips") {
-      if (field.joinedOnly) {
-        return (
-          <SettingsVerseMultiSelect
-            values={Array.isArray(value) ? value : []}
-            options={verseOptions}
-            disabled={disabled || field.readOnly || verseOptions.length === 0}
-            onChange={(next) => setFieldValue(section.key, field.key, next)}
-          />
-        );
-      }
+    // A verse setting stores two coordinates — versetype keys for predefined
+    // verses, verse ids for self-verses. One control writes both.
+    if (field.control === "verseRef" || field.control === "verseRefList") {
+      const multiple = field.control === "verseRefList";
+      const tokens = composeVerseTokens(
+        {
+          keys: multiple ? value : (value ? [value] : []),
+          ids: (() => {
+            const companion = draftSettings?.[section.key]?.[field.idCompanion];
+            if (multiple) return Array.isArray(companion) ? companion : [];
+            return companion ? [companion] : [];
+          })(),
+        },
+        verseOptions,
+      );
 
+      return (
+        <SettingsVerseInstanceSelect
+          values={multiple ? tokens : (tokens[0] || "")}
+          options={verseOptions}
+          multiple={multiple}
+          emptyLabel="No default verse"
+          disabled={disabled || field.readOnly}
+          onChange={(next) => setVerseSelection(section.key, field.key, next)}
+        />
+      );
+    }
+
+    if (field.control === "chips") {
       return (
         <SettingsChipsInput
           values={Array.isArray(value) ? value : []}
@@ -451,16 +566,6 @@ export default function SettingsPage() {
       );
     }
 
-    if (field.control === "defaultVerse") {
-      return (
-        <SettingsSelect
-          value={value || ""}
-          disabled={disabled || field.readOnly || verseOptions.length === 0}
-          options={[{ value: "", label: "No default verse" }, ...verseOptions]}
-          onChange={(next) => setFieldValue(section.key, field.key, next || null)}
-        />
-      );
-    }
 
     if (field.control === "userAllowlist") {
       return (
@@ -818,44 +923,34 @@ export default function SettingsPage() {
               <p className="main-settings-connected-note">{linkedAccountsNotice}</p>
 
               {AUTH_PROVIDER_FLAGS.google ? (
-                <SettingsRow
+                <SettingsProviderRow
+                  provider="google"
                   label="Google"
                   description="Use your Google account to sign in."
-                >
-                  <div className="main-settings-connected-control">
-                    <span className={`main-settings-connected-status${linkedAccounts.google.connected ? " is-on" : ""}`}>
-                      {linkedAccounts.google.connected ? "Connected" : "Not connected"}
-                    </span>
-                    <button
-                      type="button"
-                      className="main-settings-connected-btn"
-                      onClick={() => startProviderLink("google")}
-                      disabled={connectingProvider === "google" || refreshingLinkedAccounts || loadingLinkedAccounts}
-                    >
-                      {connectingProvider === "google" ? "Redirecting..." : "Connect"}
-                    </button>
-                  </div>
-                </SettingsRow>
+                  connected={linkedAccounts.google.connected}
+                  connectedAt={linkedAccounts.google.connectedAt}
+                  email={linkedAccounts.google.email}
+                  connecting={connectingProvider === "google"}
+                  disconnecting={disconnectingProvider === "google"}
+                  disabled={refreshingLinkedAccounts || loadingLinkedAccounts}
+                  onConnect={startProviderLink}
+                  onDisconnect={disconnectProviderLink}
+                />
               ) : null}
 
-              <SettingsRow
+              <SettingsProviderRow
+                provider="discord"
                 label="Discord"
                 description="Use your Discord account to sign in."
-              >
-                <div className="main-settings-connected-control">
-                  <span className={`main-settings-connected-status${linkedAccounts.discord.connected ? " is-on" : ""}`}>
-                    {linkedAccounts.discord.connected ? "Connected" : "Not connected"}
-                  </span>
-                  <button
-                    type="button"
-                    className="main-settings-connected-btn"
-                    onClick={() => startProviderLink("discord")}
-                    disabled={connectingProvider === "discord" || refreshingLinkedAccounts || loadingLinkedAccounts}
-                  >
-                    {connectingProvider === "discord" ? "Redirecting..." : "Connect"}
-                  </button>
-                </div>
-              </SettingsRow>
+                connected={linkedAccounts.discord.connected}
+                connectedAt={linkedAccounts.discord.connectedAt}
+                email={linkedAccounts.discord.email}
+                connecting={connectingProvider === "discord"}
+                disconnecting={disconnectingProvider === "discord"}
+                disabled={refreshingLinkedAccounts || loadingLinkedAccounts}
+                onConnect={startProviderLink}
+                onDisconnect={disconnectProviderLink}
+              />
 
               <SettingsRow
                 label="Refresh status"
@@ -875,28 +970,21 @@ export default function SettingsPage() {
           ) : null}
 
           {shouldRenderSection(SESSION_SECTION.key) ? (
-            <SettingsSectionCard
-              id="settings-session"
+            <SettingsSessionSection
               sectionKey={SESSION_SECTION.key}
-              title="Session"
-              description="Control your current authenticated session."
               innerRef={(node) => registerSectionRef(SESSION_SECTION.key, node)}
-            >
-              <SettingsRow
-                label="Sign Out"
-                description="Log out from this device."
-              >
-                <button
-                  type="button"
-                  className="main-settings-session-btn"
-                  disabled={saving}
-                  onClick={handleLogout}
-                >
-                  <LogOut size={14} />
-                  <span>Log Out</span>
-                </button>
-              </SettingsRow>
-            </SettingsSectionCard>
+              disabled={saving}
+              onLogout={handleLogout}
+              twoFactorEnabled={draftSettings?.account?.twoFactorEnabled === true}
+              onTwoFactorChanged={() => { void reload(); }}
+            />
+          ) : null}
+
+          {shouldRenderSection(DANGER_SECTION.key) ? (
+            <SettingsDangerZone
+              sectionKey={DANGER_SECTION.key}
+              innerRef={(node) => registerSectionRef(DANGER_SECTION.key, node)}
+            />
           ) : null}
         </>
       )}

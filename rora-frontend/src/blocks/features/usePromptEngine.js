@@ -64,6 +64,9 @@ export function usePromptEngine(verseId) {
   const react = useCallback((responseId) =>
     run(() => axios.post(`/verses/${verseId}/prompt-responses/${responseId}/react`, {})), [run, verseId]);
 
+  const deleteResponse = useCallback((responseId) =>
+    run(() => axios.delete(`/verses/${verseId}/prompt-responses/${encodeURIComponent(responseId)}`)), [run, verseId]);
+
   const createPrompt = useCallback((payload) =>
     run(() => axios.post(`${base}`, payload)), [run, base]);
 
@@ -73,7 +76,7 @@ export function usePromptEngine(verseId) {
   const closePrompt = useCallback((promptId) =>
     run(() => axios.post(`${base}/${promptId}/close`, {})), [run, base]);
 
-  return { data, loading, error, busy, refetch: load, respond, react, createPrompt, acceptSuggested, closePrompt };
+  return { data, loading, error, busy, refetch: load, respond, react, deleteResponse, createPrompt, acceptSuggested, closePrompt };
 }
 
 export default usePromptEngine;

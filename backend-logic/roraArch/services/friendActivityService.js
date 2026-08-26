@@ -13,6 +13,11 @@
 import * as friendActivityModel from "../models/friendActivityModel.js";
 import * as blockModel from "../models/blockModel.js";
 import * as presenceContract from "../contracts/presenceContract.js";
+import {
+  canViewAtVisibility,
+  getEffectiveProfileVisibility,
+  resolveProfileVisibility,
+} from "../contracts/profileVisibility.js";
 import { supabase } from "../../shared/db.js";
 import {
   canViewActivityRule,
@@ -67,6 +72,11 @@ async function getEligibleViewers(actorUserId) {
   if (friendIds.length === 0) return [];
 
   if (actorProfileResult.error || actorSettingsResult.error) return [];
+  const profileVisibility = resolveProfileVisibility({
+    mainSettings: actorSettingsResult.data?.settings || {},
+    legacyPrivacy: actorProfileResult.data?.privacy_settings || {},
+  });
+  if (!canViewAtVisibility({ visibility: profileVisibility, isFriend: true })) return [];
   const privacy = resolveProfileActivityPrivacy({
     mainSettings: actorSettingsResult.data?.settings || {},
     legacyPrivacy: actorProfileResult.data?.privacy_settings || {},
@@ -91,10 +101,11 @@ async function getEligibleViewers(actorUserId) {
  */
 async function fetchActorIdentity(actorUserId) {
   try {
-    // user_profiles has no `profile_visibility` column — visibility lives in
-    // privacy_settings.profileVisibility (see migration 001). The previous
-    // select hit a Postgres error and silently fell through to the catch
-    // fallback, so every actor identity was the "Unknown" placeholder.
+    // user_profiles has no `profile_visibility` column. The previous select hit
+    // a Postgres error and silently fell through to the catch fallback, so
+    // every actor identity was the "Unknown" placeholder. The row's own
+    // visibility key is only a legacy fallback — the resolver below owns the
+    // precedence.
     const [{ data: user }, { data: profile }] = await Promise.all([
       supabase.from("rora").select("id, username, name").eq("id", actorUserId).maybeSingle(),
       supabase.from("user_profiles").select("profile_picture, privacy_settings").eq("user_id", actorUserId).maybeSingle(),
@@ -105,7 +116,13 @@ async function fetchActorIdentity(actorUserId) {
       username: user?.username || "Unknown",
       displayName: user?.name || user?.username || "Unknown",
       pfp: profile?.profile_picture || null,
-      profileVisibility: profile?.privacy_settings?.profileVisibility || "public",
+      // The profile row's own key is a legacy fallback that is absent on every
+      // live row — the authority is `rora_main_settings`. Reading the row alone
+      // reported "public" for a user who had chosen otherwise in Settings.
+      profileVisibility: await getEffectiveProfileVisibility(
+        actorUserId,
+        profile?.privacy_settings || {},
+      ),
     };
   } catch {
     return {
@@ -313,6 +330,12 @@ export async function getFriendActivityStream(profileOwnerUserId, options = 20) 
     if (!Number.isInteger(actorUserId) || blockedSet.has(actorUserId)) return false;
     if (actorUserId === viewerId) return true;
     if (settingsResult.error || profilesResult.error || friendshipsResult.error) return false;
+    const isFriend = viewerFriendActorIds.has(actorUserId);
+    const profileVisibility = resolveProfileVisibility({
+      mainSettings: settingsByActor.get(actorUserId) || {},
+      legacyPrivacy: profilesByActor.get(actorUserId) || {},
+    });
+    if (!canViewAtVisibility({ visibility: profileVisibility, isFriend })) return false;
     const privacy = resolveProfileActivityPrivacy({
       mainSettings: settingsByActor.get(actorUserId) || {},
       legacyPrivacy: profilesByActor.get(actorUserId) || {},
@@ -320,7 +343,7 @@ export async function getFriendActivityStream(profileOwnerUserId, options = 20) 
     return canViewActivityRule({
       ownerUserId: actorUserId,
       viewerUserId: Number.isInteger(viewerId) ? viewerId : null,
-      viewerRelation: viewerFriendActorIds.has(actorUserId) ? "friend" : "outsider",
+      viewerRelation: isFriend ? "friend" : "outsider",
       rule: privacy.verse,
     });
   });

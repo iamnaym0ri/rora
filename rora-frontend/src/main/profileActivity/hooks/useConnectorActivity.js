@@ -9,7 +9,7 @@ import {
 } from "../lib/activityNormalize.js";
 
 const FALLBACK_COMING_SOON = {
-  discord: { key: "discord", label: "Discord", description: "Link your Discord presence", status: "planned" },
+  discord: { key: "discord", label: "Discord", description: "Show your Discord identity and verified accounts", status: "available" },
   steam: { key: "steam", label: "Steam", description: "Coming soon", status: "planned" },
   spotify: { key: "spotify", label: "Spotify", description: "Coming soon", status: "planned" },
   xbox: { key: "xbox", label: "Xbox", description: "Coming soon", status: "planned" },
@@ -50,8 +50,17 @@ function normalizeCatalog(catalogRaw = {}) {
     .filter((item) => item.key);
 }
 
-function buildComingSoonTiles(catalogRows = []) {
+/**
+ * The tile strip under the card.
+ *
+ * A tile is "unlocked" when a linked connector vouches for it — today that
+ * means Discord reported a verified, publicly-visible account of that type. An
+ * unlocked tile is no longer "Coming soon": Rora has not integrated Steam, but
+ * it can honestly say the person has a verified Steam account.
+ */
+function buildComingSoonTiles(catalogRows = [], unlockedTileKeys = []) {
   const byKey = new Map((catalogRows || []).map((row) => [row.key, row]));
+  const unlocked = new Set(unlockedTileKeys || []);
   const rows = [];
 
   for (const key of COMING_SOON_ORDER) {
@@ -59,23 +68,28 @@ function buildComingSoonTiles(catalogRows = []) {
     if (!source) continue;
 
     const status = String(source.status || "").trim().toLowerCase();
-    const forcedComingSoon = FORCED_COMING_SOON_KEYS.has(key);
-    if (status === "available" && !forcedComingSoon) continue;
+    const forcedComingSoon = FORCED_COMING_SOON_KEYS.has(key) && !unlocked.has(key);
+    if (status === "available" && !forcedComingSoon && !unlocked.has(key)) continue;
 
     rows.push({
       key,
       label: source.label || source.displayName || key,
-      description: FORCED_COMING_SOON_KEYS.has(key)
-        ? "Coming soon"
-        : (source.description || "Coming soon"),
+      unlocked: unlocked.has(key),
+      description: unlocked.has(key)
+        ? "Verified via Discord"
+        : (forcedComingSoon ? "Coming soon" : (source.description || "Coming soon")),
     });
   }
+
+  // Unlocked tiles earn their place ahead of placeholders.
+  rows.sort((a, b) => Number(b.unlocked) - Number(a.unlocked));
 
   if (rows.length > 0) return rows.slice(0, 4);
 
   return COMING_SOON_ORDER
     .map((key) => FALLBACK_COMING_SOON[key])
     .filter(Boolean)
+    .map((row) => ({ ...row, unlocked: false }))
     .slice(0, 4);
 }
 
@@ -116,8 +130,20 @@ export default function useConnectorActivity({ activity, isSelf }) {
     [activity?.connectorActivity, activity?.connectorActivityLegacy]
   );
 
+  // Someone viewing another person's profile never calls /connectors — that is
+  // a self-only endpoint. Their card is built from the profile activity
+  // payload, which the server already gated on connector_activity_visibility.
+  const viewerConnectors = useMemo(() => ({
+    cards: Array.isArray(activity?.linkedConnectors?.cards) ? activity.linkedConnectors.cards : [],
+    unlockedTileKeys: Array.isArray(activity?.linkedConnectors?.unlockedTileKeys)
+      ? activity.linkedConnectors.unlockedTileKeys
+      : [],
+  }), [activity?.linkedConnectors]);
+
   const [rows, setRows] = useState(snapshot.rows);
   const [source, setSource] = useState(snapshot.source);
+  const [cards, setCards] = useState(viewerConnectors.cards);
+  const [unlockedTileKeys, setUnlockedTileKeys] = useState(viewerConnectors.unlockedTileKeys);
   const [linkedConnectors, setLinkedConnectors] = useState([]);
   const [catalogRows, setCatalogRows] = useState([]);
   const [loading, setLoading] = useState(Boolean(isSelf));
@@ -129,6 +155,12 @@ export default function useConnectorActivity({ activity, isSelf }) {
     setRows(snapshot.rows);
     setSource(snapshot.source);
   }, [snapshot.rows, snapshot.source]);
+
+  useEffect(() => {
+    if (isSelf) return;
+    setCards(viewerConnectors.cards);
+    setUnlockedTileKeys(viewerConnectors.unlockedTileKeys);
+  }, [isSelf, viewerConnectors]);
 
   const refresh = useCallback(async () => {
     if (!isSelf) {
@@ -147,10 +179,11 @@ export default function useConnectorActivity({ activity, isSelf }) {
     ]);
 
     if (connectorsResult.status === "fulfilled") {
-      const rawRows = Array.isArray(connectorsResult.value?.data?.connectors)
-        ? connectorsResult.value.data.connectors
-        : [];
+      const payload = connectorsResult.value?.data || {};
+      const rawRows = Array.isArray(payload.connectors) ? payload.connectors : [];
       setLinkedConnectors(rawRows.map((row) => normalizeLinkedConnectorRow(row)).filter((row) => row.status === "linked"));
+      setCards(Array.isArray(payload.cards) ? payload.cards : []);
+      setUnlockedTileKeys(Array.isArray(payload.unlockedTileKeys) ? payload.unlockedTileKeys : []);
     } else {
       if (detectRouteMissing(connectorsResult.reason)) missingRoutesDetected = true;
       setError((prev) => prev || summarizeError(connectorsResult.reason, "Could not load connectors."));
@@ -232,12 +265,44 @@ export default function useConnectorActivity({ activity, isSelf }) {
     }
   }, [actionBusy, isSelf, refresh]);
 
+  /**
+   * Removes the card, NOT the sign-in method.
+   *
+   * The `oauth_identities` row stays, so anyone who signs in with Discord can
+   * still do so. Wiping that here would mean someone tidying up their profile
+   * silently loses a way into their account.
+   */
+  const disconnectDiscord = useCallback(async () => {
+    if (!isSelf || actionBusy) return;
+    setActionBusy("disconnect-discord");
+    try {
+      await axios.post("/rora/main/connectors/unlink", {
+        connectorType: "social",
+        connectorKey: "discord",
+      });
+      toast.success("Discord removed from your profile. You can still sign in with it.");
+      await refresh();
+    } catch (err) {
+      toast.error(summarizeError(err, "Could not remove Discord from your profile."));
+    } finally {
+      setActionBusy("");
+    }
+  }, [actionBusy, isSelf, refresh]);
+
   const spotifyConnector = useMemo(
     () => linkedConnectors.find((row) => row.connectorKey === "spotify" && row.status === "linked") || null,
     [linkedConnectors]
   );
 
-  const comingSoonTiles = useMemo(() => buildComingSoonTiles(catalogRows), [catalogRows]);
+  const comingSoonTiles = useMemo(
+    () => buildComingSoonTiles(catalogRows, unlockedTileKeys),
+    [catalogRows, unlockedTileKeys]
+  );
+
+  const discordCard = useMemo(
+    () => cards.find((card) => card?.connectorKey === "discord") || null,
+    [cards]
+  );
 
   return {
     rows,
@@ -250,7 +315,12 @@ export default function useConnectorActivity({ activity, isSelf }) {
     actionBusy,
     isSpotifyLinked: Boolean(spotifyConnector),
     spotifyConnector,
+    cards,
+    discordCard,
+    isDiscordLinked: Boolean(discordCard),
+    unlockedTileKeys,
     comingSoonTiles,
+    disconnectDiscord,
     onRealtimeInsert,
     connectSpotify,
     disconnectSpotify,
