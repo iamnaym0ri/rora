@@ -141,6 +141,14 @@ check("defaults cover every declared field", () => {
   }
 });
 
+check("the runtime imports every declaration helper it calls", () => {
+  const service = read("backend-logic/verseArch/verseService.js");
+  assert.match(
+    service,
+    /import\s*\{[\s\S]*buildDefaultsFromDeclaration[\s\S]*getVerseSettingsDeclaration[\s\S]*validateVerseSettingsPatch[\s\S]*\}\s*from\s*["']\.\/contracts\/verseSettingsDeclaration\.js["']/,
+  );
+});
+
 check("the validator refuses everything outside the declaration", () => {
   const rejected = (patch) => validateVerseSettingsPatch("aesthetics", patch).valid === false;
   assert.ok(rejected({ ui: { theme: "neon" } }), "accepted a select value outside its options");

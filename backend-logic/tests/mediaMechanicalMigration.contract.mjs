@@ -186,6 +186,14 @@ check("§9 every assigned API family has an explicit response projection seam", 
     ["backend-logic/roraArch/services/savedContentService.js", /mediaSnapshot:\s*projectSavedMediaSnapshot/],
     ["backend-logic/roraArch/services/friendActivityService.js", /return projectMediaDeep\(\{ recentActivity/],
     ["backend-logic/shareArch/shareService.js", /return projectMediaDeep\([\s\S]*assertShareTargetNotContained/],
+    ["backend-logic/roraArch/mainController.js", /json\(projectMediaDeep\(\{ user: req\.session\.user \}\)\)/],
+    ["backend-logic/roraArch/mainController.js", /json\(projectMediaDeep\(data\)\)/],
+    ["backend-logic/roraArch/services/contentDeliveryService.js", /json\(projectMediaDeep\(\{[\s\S]*packets: filteredPackets/],
+    ["backend-logic/roraArch/services/friendsCornerService.js", /json\(projectMediaDeep\(\{ friends \}\)\)/],
+    ["backend-logic/roraArch/services/overviewService.js", /json\(projectMediaDeep\(\{[\s\S]*buildPollPayload/],
+    ["backend-logic/roraArch/services/subaccountContentService.js", /json\(projectMediaDeep\(\{[\s\S]*profileData: sa\.profiledata/],
+    ["backend-logic/roraArch/services/verseHubService.js", /json\(projectMediaDeep\(\{[\s\S]*message: "Verse hub fetched"/],
+    ["backend-logic/verseArch/verseService.js", /json\(projectMediaDeep\(\{[\s\S]*targetSubAccId: target\.id/],
   ];
   for (const [file, pattern] of seams) {
     assert.match(source(file), pattern, file);

@@ -13,6 +13,7 @@ import { getVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { getCapability } from "../contracts/verseCapabilityGate.js";
 import { filterPosts } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
+import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
 import { deriveBackerBadgeDisplayState, normalizeBackerBadgeEntitlement } from "../contracts/backerBadge.js";
 import {
   listSubAccountPosts,
@@ -115,13 +116,13 @@ export async function getSubaccountContent(req, res) {
       items = hasMore ? activities.slice(0, limit) : activities;
     }
 
-    return res.json({
+    return res.json(projectMediaDeep({
       contentType,
       verseKey,
       items,
       hasMore,
       capability,
-    });
+    }));
   } catch (err) {
     logger.error({ err, context: "subaccountContent.getContent" }, "Failed to fetch subaccount content");
     return res.status(500).json({ error: "Failed to fetch subaccount content" });
@@ -180,7 +181,7 @@ export async function getSubaccountProfile(req, res) {
       showBackerBadge: sa.show_backer_badge !== false,
     });
 
-    return res.json({
+    return res.json(projectMediaDeep({
       subaccountId: sa.id,
       verseKey: sa.versetype,
       verseName: verseMeta?.displayName || sa.versetype,
@@ -195,7 +196,7 @@ export async function getSubaccountProfile(req, res) {
       backerBadgeTier: badgeState.backerBadgeTier,
       showBackerBadge: badgeState.showBackerBadge,
       shouldShowBackerBadge: badgeState.shouldShowBackerBadge,
-    });
+    }));
   } catch (err) {
     logger.error({ err, context: "subaccountContent.getProfile" }, "Failed to fetch subaccount profile");
     return res.status(500).json({ error: "Failed to fetch subaccount profile" });

@@ -20,6 +20,7 @@ import { getCapability, isCapable } from "../contracts/verseCapabilityGate.js";
 import { buildBadgeSummary, buildPanelDataSlice, buildPollPayload } from "../contracts/overviewPollingContract.js";
 import { countUnreadThreads } from "../models/messagingModel.js";
 import { logger } from "../../shared/logger.js";
+import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
 import {
   countUnreadActivities,
   getDmMemberThreadIds,
@@ -370,11 +371,11 @@ export async function getOverviewPoll(req, res) {
         .map((payload) => [String(payload.verseId), payload]),
     );
 
-    return res.json({
+    return res.json(projectMediaDeep({
       ...buildPollPayload({ cockpit, activePanelData, mainUnreadCount }),
       membershipPayloads,
       membershipPayloadVersion: MEMBERSHIP_PAYLOAD_VERSION,
-    });
+    }));
   } catch (err) {
     logger.error({ err, context: "getOverviewPoll" }, "Failed to fetch overview poll data");
     return res.status(500).json({ error: "Failed to fetch overview poll data" });
@@ -419,7 +420,7 @@ export async function getPanelDataDirect(req, res) {
     }
 
     const panelData = await loadPanelData(verseKey, panelKey, subaccountId);
-    return res.json(panelData);
+    return res.json(projectMediaDeep(panelData));
   } catch (err) {
     logger.error({ err, context: "getPanelDataDirect" }, "Failed to load overview panel data");
     return res.status(500).json({ error: "Failed to load panel data" });

@@ -12,6 +12,7 @@ import { getPresenceBatch } from "../contracts/presenceContract.js";
 import { logger } from "../../shared/logger.js";
 import { getAllVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { resolveHeroFromParts } from "../../verseArch/shared/verseHeroImage.js";
+import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
 import {
   canViewAtVisibility,
   getEffectiveProfileVisibilityMany,
@@ -188,7 +189,7 @@ export async function getFriendsCorner(req, res) {
       return a.username.localeCompare(b.username);
     });
 
-    return res.json({ friends });
+    return res.json(projectMediaDeep({ friends }));
   } catch (err) {
     logger.error({ err, context: "getFriendsCorner" }, "Failed to fetch Friends Corner");
     return res.status(500).json({ error: "Failed to fetch Friends Corner" });
@@ -217,7 +218,7 @@ export async function getFriendVerses(req, res) {
       profileVisibleFriendIds([friendId]),
     ]);
     const byFriend = await loadRecentVersePosts(visibleFriendIds, metadataByKey);
-    return res.json({ verses: byFriend.get(friendId) || [] });
+    return res.json(projectMediaDeep({ verses: byFriend.get(friendId) || [] }));
   } catch (err) {
     logger.error({ err, context: "getFriendVerses" }, "Failed to fetch friend Verse posts");
     return res.status(500).json({ error: "Failed to fetch friend Verse posts" });
@@ -294,7 +295,7 @@ export async function getFriendPosts(req, res) {
       ? `${lastItem.created_at}|${lastItem.id}`
       : null;
 
-    return res.json({ posts, hasMore, nextCursor });
+    return res.json(projectMediaDeep({ posts, hasMore, nextCursor }));
   } catch (err) {
     logger.error({ err, context: "getFriendPosts" }, "Failed to fetch friend posts");
     return res.status(500).json({ error: "Failed to fetch friend posts" });

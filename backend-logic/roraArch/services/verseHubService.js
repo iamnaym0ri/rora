@@ -33,6 +33,7 @@ import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import { refuseIfContained } from "../../verseSupportArch/verseContainmentGate.js";
 import { ACCESS_CLASS, blockStatesFor } from "../../verseSupportArch/verseAccessRegistry.js";
+import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
 
 function summarizeFriendVerseActivity(friendVerseParticipation = {}) {
   return Object.entries(friendVerseParticipation || {})
@@ -221,11 +222,11 @@ export async function getJoinedVerses(req, res) {
       is_pinned: !!row.isPinned,
     }));
 
-    return res.status(200).json({
+    return res.status(200).json(projectMediaDeep({
       message: "Joined verses fetched",
       subaccounts,
       settingsContext: snapshot.settingsContext,
-    });
+    }));
   } catch (err) {
     logger.error({ err, context: 'getJoinedVerses' }, 'Failed to fetch joined verses');
     return res.status(500).json({ message: "Failed to fetch joined verses" });
@@ -677,11 +678,11 @@ export async function getSubaccountPanel(req, res) {
 
   try {
     const snapshot = await buildRecommendationSnapshot(userId);
-    return res.status(200).json({
+    return res.status(200).json(projectMediaDeep({
       message: "Subaccount panel fetched",
       subaccounts: snapshot.subaccountPanel,
       settingsContext: snapshot.settingsContext,
-    });
+    }));
   } catch (error) {
     logger.error({ err: error, context: 'getSubaccountPanel' }, 'Failed to fetch subaccount panel');
     return res.status(500).json({ message: "Failed to fetch subaccount panel" });
@@ -694,12 +695,12 @@ export async function getVerseDirectory(req, res) {
 
   try {
     const snapshot = await buildRecommendationSnapshot(userId);
-    return res.status(200).json({
+    return res.status(200).json(projectMediaDeep({
       message: "Verse directory fetched",
       verses: snapshot.directory,
       hiddenRecommendations: snapshot.hiddenRecommendations,
       signals: snapshot.signals,
-    });
+    }));
   } catch (err) {
     logger.error({ err, context: 'getVerseDirectory' }, 'Failed to fetch verse directory');
     return res.status(500).json({ message: "Failed to fetch verse directory" });
@@ -714,7 +715,7 @@ export async function getRecommendations(req, res) {
 
   try {
     const snapshot = await buildRecommendationSnapshot(userId);
-    return res.status(200).json({
+    return res.status(200).json(projectMediaDeep({
       message: "Verse recommendations fetched",
       recommendations: snapshot.recommendedVerses.slice(0, limit),
       buckets: {
@@ -726,7 +727,7 @@ export async function getRecommendations(req, res) {
       settingsContext: snapshot.settingsContext,
       signals: snapshot.signals,
       v2: snapshot.v2 || null,
-    });
+    }));
   } catch (err) {
     logger.error({ err, context: 'getRecommendations' }, 'Failed to fetch recommendations');
     return res.status(500).json({ message: "Failed to fetch recommendations" });
@@ -739,7 +740,7 @@ export async function getVerseHub(req, res) {
 
   try {
     const snapshot = await buildRecommendationSnapshot(userId);
-    return res.status(200).json({
+    return res.status(200).json(projectMediaDeep({
       message: "Verse hub fetched",
       joined: snapshot.joinedVerses,
       recommended: snapshot.recommendedVerses,
@@ -751,7 +752,7 @@ export async function getVerseHub(req, res) {
       signals: snapshot.signals,
       v1: snapshot.v1 || null,
       v2: snapshot.v2 || null,
-    });
+    }));
   } catch (err) {
     logger.error({ err, context: 'getVerseHub' }, 'Failed to fetch verse hub');
     return res.status(500).json({
@@ -771,10 +772,10 @@ export async function searchVerses(req, res) {
 
   try {
     const matches = await searchVersesForUser(userId, query);
-    return res.status(200).json({
+    return res.status(200).json(projectMediaDeep({
       message: "Verse search complete",
       matches,
-    });
+    }));
   } catch (err) {
     logger.error({ err, context: 'searchVerses' }, 'Failed to search verses');
     return res.status(500).json({ message: "Failed to search verses" });

@@ -178,6 +178,11 @@ import { validateUsername } from "../roraArch/contracts/usernamePolicy.js";
 import { emitCreatedVerse } from "../roraArch/services/friendActivityService.js";
 import { recordEventSafe } from "../roraArch/services/verseEventService.js";
 import { invalidateSnapshotCache } from "../roraArch/services/recommendationService.js";
+import {
+  buildDefaultsFromDeclaration,
+  getVerseSettingsDeclaration,
+  validateVerseSettingsPatch,
+} from "./contracts/verseSettingsDeclaration.js";
 import { normalizeChannelHubAccountUrl } from "./schemas/channelHubAccountUrlPolicy.js";
 // Verse Resources R3 — Channel Hub runtime adapter. When a channel is
 // archived/deleted its channel-scoped resource links must be cleaned up
@@ -9438,13 +9443,13 @@ export async function getVerseUserConnections(req, res) {
       .sort(byDisplayName)
       .map((sub) => subAccToConnectionSummary(sub, meFollowingSet, mePendingSet));
 
-    return res.json({
+    return res.json(projectMediaDeep({
       targetSubAccId: target.id,
       followers,
       following,
       me: { id: me.id },
       privacy: access,
-    });
+    }));
   } catch (err) {
     logger.error({ err, context: 'getVerseUserConnections' }, 'Failed to load verse user connections');
     return res.status(500).json({ error: "Failed to load user connections" });

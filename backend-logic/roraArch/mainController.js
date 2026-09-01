@@ -3,6 +3,7 @@ import { upload, uploadChat } from "../middlewares/multer.js";
 import requireAuth from "../middlewares/requireAuth.js";
 import checkHeaders from "../middlewares/checkHeaders.js";
 import { rateLimitKeyed } from "../shared/rateLimit.js";
+import { projectMediaDeep } from "../mediaArch/mediaProjection.js";
 
 // Rate limit middleware factory
 function rateLimit(prefix, windowSec, limit) {
@@ -755,7 +756,7 @@ router.get("/me", async (req, res) => {
       : "Not authenticated";
     return res.status(401).json({ message, code });
   }
-  res.status(200).json({ user: req.session.user });
+  res.status(200).json(projectMediaDeep({ user: req.session.user }));
 });
 
 router.post("/logout", (req, res) => {
@@ -1333,7 +1334,7 @@ router.get("/cockpit", requireAuth, async (req, res) => {
   try {
     const userId = req.session.user.id;
     const data = await cockpit.buildCockpitData(userId);
-    return res.json(data);
+    return res.json(projectMediaDeep(data));
   } catch (err) {
     logger.error({ err, context: "cockpit" }, "Failed to build cockpit data");
     return res.status(500).json({ error: "Failed to build cockpit data" });

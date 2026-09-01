@@ -18,6 +18,7 @@ import { logger } from "../../shared/logger.js";
 import { planJoinedVerseFeedQuery, selfVerseScopeKey } from "./feedInstancePlan.js";
 import { buildVerseRouteTarget, buildVerseInstanceRefFromVerseRow } from "../../verseArch/shared/verseInstanceRef.js";
 import { TERMINAL_STATUS_IN_LIST } from "../../verseArch/lifecycle/verseLifecycleStatus.js";
+import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
 import {
   projectFeedV2Semantics,
   projectJoinedVerseRecipeContent,
@@ -492,12 +493,12 @@ export async function getJoinedVerseFeed(req, res) {
       ? `${paginationLastItem.created_at}|${paginationLastItem.id}`
       : null;
 
-    return res.json({
+    return res.json(projectMediaDeep({
       packets: filteredPackets,
       hasMore,
       nextCursor,
       feedModel: "recipe_bundles_v1",
-    });
+    }));
   } catch (err) {
     logger.error({ err, context: "getJoinedVerseFeed" }, "Failed to fetch joined-verse feed");
     return res.status(500).json({ error: "Failed to fetch joined-verse feed" });
